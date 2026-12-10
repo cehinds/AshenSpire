@@ -30,6 +30,7 @@ import {
   reloadLabel,
   StudioSaveDir,
 } from '../tools/serve.mjs';
+import { GameContentDir } from '../tools/lib/gamePaths.mjs';
 
 const SERVE = fileURLToPath(new URL('../tools/serve.mjs', import.meta.url));
 const studioSaveFileNames = Object.freeze([
@@ -41,7 +42,7 @@ const contentBuildTool = 'content-build.mjs';
 const buildLogLine = 'content-build';
 const buildLogName = 'build.log';
 const toolsFolder = 'tools';
-const gameSourceFile = 'content/source/cards.json';
+const gameSourceFile = 'games/ashenspire/content/cards.json';
 const pathSeparator = '/';
 const emptyJson = '{}\n';
 const reloadEvent = 'reload';
@@ -64,8 +65,9 @@ test('a reload is labelled by the last file in the batch, never by a directory W
 });
 
 test('authored directory replacement selects its builder without matching sibling names', () => {
-  for (const [path, builder] of [
-    ['content/source', 'content-build.mjs'],
+  // A sibling of the game content folder still sits under games/, which game-config builds.
+  for (const [path, builder, siblingBuilder = null] of [
+    ['games/ashenspire/content', 'content-build.mjs', 'game-config.mjs build'],
     ['content/config', 'config-build.mjs'],
     ['content/hud-layout', 'hud-layout-css.mjs'],
     ['content/framework', 'framework-data-build.mjs'],
@@ -74,8 +76,8 @@ test('authored directory replacement selects its builder without matching siblin
   ]) {
     assert.equal(buildToolFor(path), builder, path);
     assert.equal(buildToolFor(`${path}/authored.json`), builder, `${path}/authored.json`);
-    assert.equal(buildToolFor(`${path}-backup`), null, `${path}-backup`);
-    assert.equal(buildToolFor(`${path}-backup/authored.json`), null, `${path}-backup/authored.json`);
+    assert.equal(buildToolFor(`${path}-backup`), siblingBuilder, `${path}-backup`);
+    assert.equal(buildToolFor(`${path}-backup/authored.json`), siblingBuilder, `${path}-backup/authored.json`);
   }
   assert.equal(buildToolFor('content/config/notes.txt'), null);
 });
@@ -91,14 +93,14 @@ test('a change to ui/tokens.json (or a replaced content/config) owes config-buil
   assert.deepEqual(buildToolsFor('src/main.js'), []);
   const balanceTables = ['combat-power-report.mjs', 'level-lists.mjs'];
   const packChain = ['enemy-level-cards.mjs --write', 'game-config.mjs build'];
-  assert.deepEqual(buildToolsFor('content/source/weapons.csv'), ['content-build.mjs', ...packChain, ...balanceTables], 'content edits refresh level cards, packs, ranks and bands');
+  assert.deepEqual(buildToolsFor('games/ashenspire/content/weapons.csv'), ['content-build.mjs', ...packChain, ...balanceTables], 'content edits refresh level cards, packs, ranks and bands');
   assert.deepEqual(buildToolsFor('games/ashenspire/packs/core/cards.json'), ['game-config.mjs build', 'enemy-level-cards.mjs --write', ...balanceTables]);
 });
 
 function makeTree() {
   const root = mkdtempSync(join(tmpdir(), 'serve-watch-'));
   mkdirSync(join(root, 'src', 'deep'), { recursive: true });
-  mkdirSync(join(root, 'content', 'source'), { recursive: true });
+  mkdirSync(GameContentDir(root), { recursive: true });
   mkdirSync(join(root, 'content', 'config'), { recursive: true });
   mkdirSync(join(root, 'tools'), { recursive: true });
   writeFileSync(join(root, 'index.html'), INDEX);
@@ -243,24 +245,24 @@ test(`--watch: a directory deleted and recreated is watched on its new inode (${
 });
 }
 
-test('--watch: replacing content/source rebuilds before reload and watches the replacement', { skip: REPLACES_WATCHED_DIR }, async () => {
+test('--watch: replacing games/ashenspire/content rebuilds before reload and watches the replacement', { skip: REPLACES_WATCHED_DIR }, async () => {
   const root = makeTree();
   mkdirSync(join(root, 'src', 'generated'), { recursive: true });
   writeFileSync(join(root, 'src', 'generated', 'value.json'), '{"value":"old"}\n');
   writeFileSync(join(root, 'tools', 'content-build.mjs'),
     "import { readFileSync, writeFileSync } from 'node:fs';\n" +
-    "writeFileSync('src/generated/value.json', readFileSync('content/source/value.json'));\n");
+    "writeFileSync('src/generated/value.json', readFileSync('games/ashenspire/content/value.json'));\n");
   mkdirSync(join(root, 'replacement'));
   writeFileSync(join(root, 'replacement', 'value.json'), '{"value":"replacement"}\n');
   const { port, child } = await start(root, ['--watch'], { SERVE_WATCH_NO_RECURSIVE: '1' });
   const stream = await events(port);
   const reload = stream.next('reload', 3000);
-  renameSync(join(root, 'content', 'source'), join(root, 'previous-source'));
-  renameSync(join(root, 'replacement'), join(root, 'content', 'source'));
+  renameSync(GameContentDir(root), join(root, 'previous-source'));
+  renameSync(join(root, 'replacement'), GameContentDir(root));
   await reload;
   assert.equal(JSON.parse(readFileSync(join(root, 'src', 'generated', 'value.json'), 'utf8')).value, 'replacement');
   const again = stream.next('reload', 3000);
-  writeFileSync(join(root, 'content', 'source', 'value.json'), '{"value":"edited"}\n');
+  writeFileSync(join(GameContentDir(root), 'value.json'), '{"value":"edited"}\n');
   await again;
   assert.equal(JSON.parse(readFileSync(join(root, 'src', 'generated', 'value.json'), 'utf8')).value, 'edited');
   stream.close();
@@ -273,7 +275,7 @@ test('--watch: a failed build sends the stderr tail as an error event and no rel
   const { port, child } = await start(root, ['--watch']);
   const stream = await events(port);
   const error = stream.next('error', 3000);
-  writeFileSync(join(root, 'content', 'source', 'cards.json'), '{}\n');
+  writeFileSync(join(GameContentDir(root), 'cards.json'), '{}\n');
   const text = await error;
   const lines = text.split('\n');
   assert.equal(lines.length, 20, 'the last 20 lines');
@@ -284,8 +286,8 @@ test('--watch: a failed build sends the stderr tail as an error event and no rel
   // The build passes once fixed: reload follows.
   writeFileSync(join(root, 'tools', 'content-build.mjs'), 'process.exit(0);\n');
   const reload = stream.next('reload', 3000);
-  writeFileSync(join(root, 'content', 'source', 'cards.json'), '{"a":1}\n');
-  assert.equal(await reload, 'content/source/cards.json');
+  writeFileSync(join(GameContentDir(root), 'cards.json'), '{"a":1}\n');
+  assert.equal(await reload, 'games/ashenspire/content/cards.json');
   stream.close();
   child.kill();
 });
@@ -311,7 +313,7 @@ test('--watch: an edit saved while a build runs is not dropped (error, then relo
   child.kill();
 });
 
-test('Score Studio Save files under content/source/studio/ owe no build', () =>
+test('Score Studio Save files under games/ashenspire/content/studio/ owe no build', () =>
 {
   const studioPaths = [
     StudioSaveDir,
@@ -331,7 +333,7 @@ test('Score Studio Save files under content/source/studio/ owe no build', () =>
     );
   }
   assert.equal(
-    buildToolFor('content/source/studioDecks.json'),
+    buildToolFor('games/ashenspire/content/studioDecks.json'),
     contentBuildTool,
     'a sibling name is still game source',
   );
@@ -355,7 +357,7 @@ function writeLoggingContentBuild(root, buildLogPath)
   writeFileSync(toolPath, toolSource);
 }
 
-test('--watch: a Studio Save under content/source/studio/ runs no build and sends no reload', async () =>
+test('--watch: a Studio Save under games/ashenspire/content/studio/ runs no build and sends no reload', async () =>
 {
   const root = makeTree();
   const buildLogPath = join(root, buildLogName);
@@ -466,7 +468,7 @@ test('--watch: a batch touching config, hud-layout and source runs the builders 
   const stream = await events(port);
   const reload = stream.next('reload', 3000);
   // Source first, so insertion order alone would run content-build first.
-  writeFileSync(join(root, 'content', 'source', 'cards.json'), '{}\n');
+  writeFileSync(join(GameContentDir(root), 'cards.json'), '{}\n');
   writeFileSync(join(root, 'games', 'g.json'), '{}\n');
   writeFileSync(join(root, 'content', 'framework', 'assets.json'), '{}\n');
   writeFileSync(join(root, 'content', 'hud-layout', 'mobile.json'), '{}\n');
@@ -489,7 +491,7 @@ test('--watch: a builder an earlier failure skipped runs in the next round, and 
   const { port, child } = await start(root, ['--watch']);
   const stream = await events(port);
   const error = stream.next('error', 3000);
-  writeFileSync(join(root, 'content', 'source', 'cards.json'), '{}\n');
+  writeFileSync(join(GameContentDir(root), 'cards.json'), '{}\n');
   writeFileSync(join(root, 'content', 'config', 'a.json'), '{}\n');
   await error;
   // config-build failed, so content-build never ran and is owed.

@@ -4895,7 +4895,7 @@
       "max": 46
     },
     "tests/separation-guard.test.mjs": {
-      "max": 45
+      "max": 18
     },
     "tests/serve-watch.test.mjs": {
       "max": 534
@@ -6002,7 +6002,7 @@
       "max": 62
     },
     "tools/attribute-migrate.mjs": {
-      "max": 3
+      "max": 1
     },
     "tools/axisfit.mjs": {
       "max": 494
@@ -7346,7 +7346,7 @@
       "max": 51
     },
     "tools/serve.mjs": {
-      "max": 491
+      "max": 484
     },
     "tools/settingsreach.mjs": {
       "max": 253

@@ -1,9 +1,11 @@
 // A card row's price as the game charges it, from the engine's own cardPlayCosts in a short fight.
 // The fight plays the composed card with this session's edits laid over it, so lessons apply.
 import { isCostOptOut } from '../../../src/model/actionCosts.js';
-import { cardPlayCosts } from '../../../src/engine/combat.js';
-import { createRng } from '../../../src/engine/rng.js';
-import { createRunCombat } from '../../../src/engine/runCombat.js';
+import {
+    CardPlayCosts,
+    CreateRng,
+    CreateRunCombat,
+} from '../engineAdapter.js';
 import { createRunState } from '../../../src/model/state.js';
 import { registries, UNLOCK_META } from '../studio/studioCore.js';
 import { CloneJson, GetFieldValue } from './fieldPaths.js';
@@ -117,10 +119,10 @@ export function ChargedCosts(card, fight)
         seed: fight.seed,
         profileMeta: UNLOCK_META,
     });
-    const combat = createRunCombat({
+    const combat = CreateRunCombat({
         registries: fightRegistries,
         run,
-        rng: createRng(fight.seed),
+        rng: CreateRng(fight.seed),
         enemyIds: [fight.enemyId],
     });
     combat.piles.hand.unshift({
@@ -128,7 +130,7 @@ export function ChargedCosts(card, fight)
         cardId: card.id,
         upgraded: fight.upgraded,
     });
-    const costs = cardPlayCosts(combat, fight.instanceId);
+    const costs = CardPlayCosts(combat, fight.instanceId);
     lastCharged.set(card.id, costs);
     return costs;
 }

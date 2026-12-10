@@ -59,7 +59,7 @@ const source = {
         },
         {
             name: 'decks',
-            path: 'content/source/studio/decks.json',
+            path: 'games/ashenspire/content/studio/decks.json',
         },
     ],
     cards: [

@@ -1,6 +1,6 @@
 // src/model/tierUnlocks.js — Data-driven rank & rarity tier unlock gates (owner, 2026-11-25).
 //
-// Pure and headless (no browser globals). Reads `scoring.tierUnlocks` (content/source/scoring.json)
+// Pure and headless (no browser globals). Reads `scoring.tierUnlocks` (games/ashenspire/content/scoring.json)
 // so upgrades, card generation, pool planning, and Score Studio all enforce the exact same progression ladder:
 //   effectiveTier = max(0, floor(cardRank)) + (rarityBonus[rarity] ?? 0)
 // Example: with rarityBonus = { common: 0, uncommon: 0, rare: 1 }, a minTier of 2 unlocks on

@@ -48,7 +48,7 @@
         "gradedBy": {
           "$note": "A card the game prices by ability grade keeps the grade's price; its cost fields only show it.",
           "key": "gradeProfiles",
-          "file": "content/source/progressionLessonRecipes.json",
+          "file": "games/ashenspire/content/progressionLessonRecipes.json",
           "note": "Set by its ability grade in {file}. Change the price there.",
           "noteClass": "ce-template-note"
         },
@@ -77,12 +77,12 @@
         "featureSaveStep"
       ],
       "featureFiles": {
-        "parent": "content/source/features/features.json",
-        "templates": "content/source/features/templates.json",
-        "methods": "content/source/features/methods.json",
-        "statusRows": "content/source/statuses.json"
+        "parent": "games/ashenspire/content/features/features.json",
+        "templates": "games/ashenspire/content/features/templates.json",
+        "methods": "games/ashenspire/content/features/methods.json",
+        "statusRows": "games/ashenspire/content/statuses.json"
       },
-      "featuresFolder": "content/source/features",
+      "featuresFolder": "games/ashenspire/content/features",
       "warningCodes": [
         "requirementOff"
       ],
@@ -115,7 +115,7 @@
           "type": "list",
           "itemType": "select",
           "from": {
-            "folder": "content/source/features"
+            "folder": "games/ashenspire/content/features"
           },
           "hint": "Features that must be on for this one to work."
         },
@@ -139,11 +139,11 @@
           "type": "featureRules",
           "hint": "When something happens, the steps this feature takes.",
           "events": {
-            "file": "content/source/features/features.json",
+            "file": "games/ashenspire/content/features/features.json",
             "path": "events"
           },
           "methods": {
-            "file": "content/source/features/methods.json",
+            "file": "games/ashenspire/content/features/methods.json",
             "path": "methods",
             "labelKey": "label"
           },
@@ -170,10 +170,10 @@
               "from": {
                 "any": [
                   {
-                    "file": "content/source/statuses.json"
+                    "file": "games/ashenspire/content/statuses.json"
                   },
                   {
-                    "folder": "content/source/features"
+                    "folder": "games/ashenspire/content/features"
                   }
                 ]
               }
@@ -181,21 +181,21 @@
             "cardType": {
               "type": "select",
               "from": {
-                "file": "content/source/balanceUi.json",
+                "file": "games/ashenspire/content/balanceUi.json",
                 "path": "cardTypes"
               }
             },
             "entity": {
               "type": "select",
               "from": {
-                "file": "content/source/features/methods.json",
+                "file": "games/ashenspire/content/features/methods.json",
                 "path": "entities"
               }
             },
             "quantity": {
               "type": "select",
               "from": {
-                "file": "content/source/features/methods.json",
+                "file": "games/ashenspire/content/features/methods.json",
                 "path": "quantities"
               }
             },
@@ -341,7 +341,7 @@
         "type": "text",
         "omitEmpty": true,
         "suggest": {
-          "file": "content/source/balanceCombatRules.json",
+          "file": "games/ashenspire/content/balanceCombatRules.json",
           "path": "damageTypes"
         }
       },
@@ -362,7 +362,7 @@
       },
       {
         "chargedCost": {
-          "file": "content/source/balanceCardCharge.json"
+          "file": "games/ashenspire/content/balanceCardCharge.json"
         },
         "type": "number",
         "formulaPrice": {
@@ -491,7 +491,7 @@
             "label": "Damage type",
             "type": "text",
             "suggest": {
-              "file": "content/source/balanceCombatRules.json",
+              "file": "games/ashenspire/content/balanceCombatRules.json",
               "path": "damageTypes"
             }
           },
@@ -563,7 +563,7 @@
         "label": "Magic type",
         "type": "select",
         "from": {
-          "file": "content/source/balanceCombatRules.json",
+          "file": "games/ashenspire/content/balanceCombatRules.json",
           "path": "damageTypes"
         },
         "hint": "The damage type the magic part deals."
@@ -573,7 +573,7 @@
         "label": "Physical type",
         "type": "select",
         "from": {
-          "file": "content/source/balanceCombatRules.json",
+          "file": "games/ashenspire/content/balanceCombatRules.json",
           "path": "damageTypes"
         },
         "omitEmpty": true,
@@ -1000,6 +1000,12 @@
       "$include": "sections/customTags.json"
     },
     {
+      "$include": "sections/tags.json"
+    },
+    {
+      "$include": "sections/schools.json"
+    },
+    {
       "id": "starterDecks",
       "label": "Starting decks",
       "file": "games/ashenspire/packs/core/starterDeck.json",
@@ -1111,7 +1117,7 @@
           "type": "list",
           "itemType": "text",
           "suggest": {
-            "file": "content/source/attributes.json"
+            "file": "games/ashenspire/content/attributes.json"
           }
         },
         {
@@ -1156,7 +1162,7 @@
       "id": "sourceCards",
       "extends": "sourceCardFile",
       "label": "Cards: {name}",
-      "filesIn": "content/source/cards",
+      "filesIn": "games/ashenspire/content/cards",
       "fileSuffix": "Cards.json"
     },
     {
@@ -1164,7 +1170,7 @@
       "extends": "arrayFile",
       "label": "Relics",
       "templates": "relics",
-      "file": "content/source/relics.json",
+      "file": "games/ashenspire/content/relics.json",
       "listValue": "{rarity}",
       "listDetail": "{textTemplate}",
       "fields": [
@@ -1222,10 +1228,13 @@
       ]
     },
     {
+      "$include": "sections/flasks.json"
+    },
+    {
       "id": "statuses",
       "extends": "arrayFile",
       "label": "Statuses",
-      "file": "content/source/statuses.json",
+      "file": "games/ashenspire/content/statuses.json",
       "listValue": "{part}",
       "code": [
         {
@@ -1293,7 +1302,7 @@
       "id": "keywords",
       "extends": "arrayFile",
       "label": "Keywords",
-      "file": "content/source/keywords.json",
+      "file": "games/ashenspire/content/keywords.json",
       "listDetail": "{tooltip}",
       "fields": [
         {
@@ -1537,7 +1546,7 @@
     {
       "id": "designChoices",
       "label": "Design choices",
-      "file": "content/source/balanceDesignChoices.json",
+      "file": "games/ashenspire/content/balanceDesignChoices.json",
       "entries": [
         {
           "path": "",
@@ -1592,7 +1601,7 @@
     {
       "id": "combatRules",
       "label": "Combat rules",
-      "file": "content/source/balanceCombatRules.json",
+      "file": "games/ashenspire/content/balanceCombatRules.json",
       "entries": [
         {
           "each": "damageTypes",
@@ -1618,7 +1627,7 @@
     {
       "id": "recoveryRules",
       "label": "Recovery",
-      "file": "content/source/balanceRecovery.json",
+      "file": "games/ashenspire/content/balanceRecovery.json",
       "entries": [
         {
           "path": "defaults",
@@ -1668,7 +1677,7 @@
     {
       "id": "saves",
       "label": "Saves",
-      "file": "content/source/balanceSaveUpgrades.json",
+      "file": "games/ashenspire/content/balanceSaveUpgrades.json",
       "entries": [
         {
           "path": "",
@@ -1705,7 +1714,7 @@
     {
       "id": "hudBars",
       "label": "HUD bars",
-      "file": "content/source/balanceHudBars.json",
+      "file": "games/ashenspire/content/balanceHudBars.json",
       "keyField": "id",
       "labelField": "name",
       "entries": [
@@ -1726,18 +1735,18 @@
       "id": "mechanicsDefense",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Defense",
-      "folder": "content/source/features/defense"
+      "folder": "games/ashenspire/content/features/defense"
     },
     {
       "id": "mechanicsModifiers",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Modifiers",
-      "folder": "content/source/features/modifiers"
+      "folder": "games/ashenspire/content/features/modifiers"
     },
     {
       "id": "mechanicsGuard",
       "label": "Mechanics: Guard",
-      "file": "content/source/mechanics/guardInteraction.json",
+      "file": "games/ashenspire/content/mechanics/guardInteraction.json",
       "entries": [
         {
           "path": "blockBreak",
@@ -1778,31 +1787,31 @@
       "id": "mechanicsDamageOverTime",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Damage over time",
-      "folder": "content/source/features/damageOverTime"
+      "folder": "games/ashenspire/content/features/damageOverTime"
     },
     {
       "id": "mechanicsControl",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Control",
-      "folder": "content/source/features/control"
+      "folder": "games/ashenspire/content/features/control"
     },
     {
       "id": "mechanicsBuildup",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Build-up",
-      "folder": "content/source/features/buildup"
+      "folder": "games/ashenspire/content/features/buildup"
     },
     {
       "id": "mechanicsClassBuffs",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Class buffs",
-      "folder": "content/source/features/classBuffs"
+      "folder": "games/ashenspire/content/features/classBuffs"
     },
     {
       "id": "wording",
       "kind": "wording",
       "label": "Wording",
-      "file": "content/source/uiStrings.csv",
+      "file": "games/ashenspire/content/uiStrings.csv",
       "code": [
         {
           "file": "src/model/cardFaceText.js",
@@ -1994,7 +2003,7 @@
     {
       "id": "cardArtByTag",
       "label": "Card art by tag",
-      "file": "content/source/balanceCardArt.json",
+      "file": "games/ashenspire/content/balanceCardArt.json",
       "entries": [
         {
           "path": "",
@@ -2027,7 +2036,7 @@
             {
               "label": "Tags",
               "source": {
-                "file": "content/source/nodes.csv"
+                "file": "games/ashenspire/content/nodes.csv"
               },
               "labelKey": "label",
               "colorKey": "color",
@@ -2040,7 +2049,7 @@
             {
               "label": "Statuses",
               "source": {
-                "file": "content/source/statuses.json",
+                "file": "games/ashenspire/content/statuses.json",
                 "prefix": "status:"
               },
               "labelKey": "id"
@@ -2048,7 +2057,7 @@
             {
               "label": "Keywords",
               "source": {
-                "file": "content/source/keywords.json",
+                "file": "games/ashenspire/content/keywords.json",
                 "prefix": "keyword:"
               },
               "labelKey": "name"
@@ -2056,7 +2065,7 @@
             {
               "label": "Maneuvers",
               "source": {
-                "file": "content/source/nodes.csv",
+                "file": "games/ashenspire/content/nodes.csv",
                 "whereIn": {
                   "parentId": [
                     "maneuver"
@@ -2082,7 +2091,7 @@
             {
               "label": "Tags",
               "source": {
-                "file": "content/source/nodes.csv"
+                "file": "games/ashenspire/content/nodes.csv"
               },
               "labelKey": "label",
               "colorKey": "color",
@@ -2095,7 +2104,7 @@
             {
               "label": "Statuses",
               "source": {
-                "file": "content/source/statuses.json",
+                "file": "games/ashenspire/content/statuses.json",
                 "prefix": "status:"
               },
               "labelKey": "id"
@@ -2103,7 +2112,7 @@
             {
               "label": "Keywords",
               "source": {
-                "file": "content/source/keywords.json",
+                "file": "games/ashenspire/content/keywords.json",
                 "prefix": "keyword:"
               },
               "labelKey": "name"
@@ -2111,7 +2120,7 @@
             {
               "label": "Maneuvers",
               "source": {
-                "file": "content/source/nodes.csv",
+                "file": "games/ashenspire/content/nodes.csv",
                 "whereIn": {
                   "parentId": [
                     "maneuver"
@@ -2137,7 +2146,7 @@
             {
               "label": "Tags",
               "source": {
-                "file": "content/source/nodes.csv"
+                "file": "games/ashenspire/content/nodes.csv"
               },
               "labelKey": "label",
               "colorKey": "color",
@@ -2150,7 +2159,7 @@
             {
               "label": "Statuses",
               "source": {
-                "file": "content/source/statuses.json",
+                "file": "games/ashenspire/content/statuses.json",
                 "prefix": "status:"
               },
               "labelKey": "id"
@@ -2158,7 +2167,7 @@
             {
               "label": "Keywords",
               "source": {
-                "file": "content/source/keywords.json",
+                "file": "games/ashenspire/content/keywords.json",
                 "prefix": "keyword:"
               },
               "labelKey": "name"
@@ -2166,7 +2175,7 @@
             {
               "label": "Maneuvers",
               "source": {
-                "file": "content/source/nodes.csv",
+                "file": "games/ashenspire/content/nodes.csv",
                 "whereIn": {
                   "parentId": [
                     "maneuver"
@@ -2192,7 +2201,7 @@
             {
               "label": "Tags",
               "source": {
-                "file": "content/source/nodes.csv"
+                "file": "games/ashenspire/content/nodes.csv"
               },
               "labelKey": "label",
               "colorKey": "color",
@@ -2205,7 +2214,7 @@
             {
               "label": "Statuses",
               "source": {
-                "file": "content/source/statuses.json",
+                "file": "games/ashenspire/content/statuses.json",
                 "prefix": "status:"
               },
               "labelKey": "id"
@@ -2213,7 +2222,7 @@
             {
               "label": "Keywords",
               "source": {
-                "file": "content/source/keywords.json",
+                "file": "games/ashenspire/content/keywords.json",
                 "prefix": "keyword:"
               },
               "labelKey": "name"
@@ -2221,7 +2230,7 @@
             {
               "label": "Maneuvers",
               "source": {
-                "file": "content/source/nodes.csv",
+                "file": "games/ashenspire/content/nodes.csv",
                 "whereIn": {
                   "parentId": [
                     "maneuver"
@@ -2247,7 +2256,7 @@
             {
               "label": "Tags",
               "source": {
-                "file": "content/source/nodes.csv"
+                "file": "games/ashenspire/content/nodes.csv"
               },
               "labelKey": "label",
               "colorKey": "color",
@@ -2260,7 +2269,7 @@
             {
               "label": "Statuses",
               "source": {
-                "file": "content/source/statuses.json",
+                "file": "games/ashenspire/content/statuses.json",
                 "prefix": "status:"
               },
               "labelKey": "id"
@@ -2268,7 +2277,7 @@
             {
               "label": "Keywords",
               "source": {
-                "file": "content/source/keywords.json",
+                "file": "games/ashenspire/content/keywords.json",
                 "prefix": "keyword:"
               },
               "labelKey": "name"
@@ -2276,7 +2285,7 @@
             {
               "label": "Maneuvers",
               "source": {
-                "file": "content/source/nodes.csv",
+                "file": "games/ashenspire/content/nodes.csv",
                 "whereIn": {
                   "parentId": [
                     "maneuver"
@@ -2294,7 +2303,7 @@
     {
       "id": "handRules",
       "label": "Hand rules",
-      "file": "content/source/balanceHandRules.json",
+      "file": "games/ashenspire/content/balanceHandRules.json",
       "entries": [
         {
           "path": "",
@@ -2367,7 +2376,7 @@
     {
       "id": "classLevelBonus",
       "label": "Class level bonus",
-      "file": "content/source/balanceClassLevelBonus.json",
+      "file": "games/ashenspire/content/balanceClassLevelBonus.json",
       "entries": [
         {
           "path": "",
@@ -2398,7 +2407,7 @@
           "valueType": "select",
           "fixedKeys": true,
           "from": {
-            "file": "content/source/attributes.json",
+            "file": "games/ashenspire/content/attributes.json",
             "path": ""
           },
           "hint": "The attribute each class raises."
@@ -2408,7 +2417,7 @@
     {
       "id": "staminaOrb",
       "label": "Stamina orb",
-      "file": "content/source/balanceStaminaOrb.json",
+      "file": "games/ashenspire/content/balanceStaminaOrb.json",
       "entries": [
         {
           "path": "",
@@ -2429,7 +2438,7 @@
     {
       "id": "cardCharge",
       "label": "Card costs",
-      "file": "content/source/balanceCardCharge.json",
+      "file": "games/ashenspire/content/balanceCardCharge.json",
       "entries": [
         {
           "path": "",

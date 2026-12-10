@@ -1,0 +1,13 @@
+{
+  "$note": "A switched-off row reads at its base through the calculator's row reader, as the resolver holds it.",
+  "statId": "stamina",
+  "boostedAttribute": "agility",
+  "boostedValue": 5,
+  "classId": null,
+  "level": 1,
+  "names": {
+    "parity": "a switched-off stat reads the same through the calculator reader as through the resolved table",
+    "base": "a switched-off stat with a boosted attribute reads its base, not its growth",
+    "on": "a switched-on stat still grows with its attribute"
+  }
+}

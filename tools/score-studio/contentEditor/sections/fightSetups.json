@@ -152,7 +152,7 @@
           "label": "Status",
           "type": "text",
           "suggest": {
-            "file": "content/source/statuses.json"
+            "file": "games/ashenspire/content/statuses.json"
           }
         },
         {
@@ -180,7 +180,7 @@
           "label": "Status",
           "type": "text",
           "suggest": {
-            "file": "content/source/statuses.json"
+            "file": "games/ashenspire/content/statuses.json"
           }
         },
         {
@@ -254,7 +254,7 @@
               "label": "Status",
               "type": "text",
               "suggest": {
-                "file": "content/source/statuses.json"
+                "file": "games/ashenspire/content/statuses.json"
               }
             },
             {
@@ -285,7 +285,7 @@
           "label": "Status",
           "type": "text",
           "suggest": {
-            "file": "content/source/statuses.json"
+            "file": "games/ashenspire/content/statuses.json"
           }
         },
         {
@@ -366,9 +366,9 @@
       "label": "Save as encounter in",
       "type": "select",
       "options": [
-        "content/source/marchesEncounters.json",
-        "content/source/wealdEncounters.json",
-        "content/source/reachEncounters.json"
+        "games/ashenspire/content/marchesEncounters.json",
+        "games/ashenspire/content/wealdEncounters.json",
+        "games/ashenspire/content/reachEncounters.json"
       ],
       "hint": "The act's encounter file that Save as encounter adds to."
     },

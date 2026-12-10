@@ -634,7 +634,7 @@ export function fixCoreStatusDefinition(ctx, id, baseDefinition, holder = null) 
   const facts = {
     evade: FixCoreHitRollOff(rules) ? 'The next attack against you misses.' : `Each stack adds ${rules.accuracy.baseAC} + DEX to fixed Evasion. Only attacks roll.`,
   };
-  // A feature with a coreStatus part words its status under Core (content/source/features/);
+  // A feature with a coreStatus part words its status under Core (games/ashenspire/content/features/);
   // its {rules.…} tokens read this run's Core rules, not the feature file.
   if (CORE_STATUS_PARTS.has(id))
   {

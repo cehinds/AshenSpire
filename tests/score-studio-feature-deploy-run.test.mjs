@@ -89,7 +89,7 @@ test('on a feature branch it pushes and reports the short commit, branch and fil
 {
     const deps = fakeDeps({
         current: 'feature/Probe',
-        answer: deployed('feature/Probe', ['content/source/a.json']),
+        answer: deployed('feature/Probe', ['games/ashenspire/content/a.json']),
     });
     const data = await DeployToFeatureBranch(undefined, deps);
     assert.equal(data.branch, 'feature/Probe');
@@ -115,7 +115,7 @@ test('off a feature branch it offers New branch first and then deploys the new o
     const deps = fakeDeps({
         current: 'dev',
         created: 'feature/Fresh',
-        answer: deployed('feature/Fresh', ['content/source/a.json']),
+        answer: deployed('feature/Fresh', ['games/ashenspire/content/a.json']),
     });
     const changed = [];
     await DeployToFeatureBranch((name) => changed.push(name), deps);

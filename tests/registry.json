@@ -568,7 +568,7 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "actionCosts": "content/source/actionCosts.json"
+        "actionCosts": "games/ashenspire/content/actionCosts.json"
       },
       "criteria": {}
     },
@@ -579,7 +579,7 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "legacyCards": "content/source/cards/*.json",
+        "legacyCards": "games/ashenspire/content/cards/*.json",
         "coreCards": "games/ashenspire/packs/core/cards.json",
         "enemyCards": "games/ashenspire/packs/core/enemyCards.json",
         "enemyLevelCards": "games/ashenspire/packs/core/enemyLevelCards.json",
@@ -639,15 +639,15 @@
       "criteria": {}
     },
     "contentFilesValid": {
-      "$note": "Every content/source JSON file (nested folders included) and Core pack JSON file parses, and every top-level number in a content/source/balance*.json file has its own $note entry. Numbers without one yet are listed in criteria.off.",
+      "$note": "Every games/ashenspire/content JSON file (nested folders included) and Core pack JSON file parses, and every top-level number in a games/ashenspire/content/balance*.json file has its own $note entry. Numbers without one yet are listed in criteria.off.",
       "check": "contentFilesValid",
       "category": "content",
       "lane": "core",
       "on": true,
       "configs": {
-        "content": "content/source/**/*.json",
+        "content": "games/ashenspire/content/**/*.json",
         "packs": "games/ashenspire/packs/core/**/*.json",
-        "balance": "content/source/balance*.json"
+        "balance": "games/ashenspire/content/balance*.json"
       },
       "criteria": {
         "parseConfigs": [
@@ -659,20 +659,20 @@
         ],
         "noteKey": "$note",
         "off": {
-          "note › content/source/balanceCosts.json › action": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceCosts.json › stamina": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceCosts.json › mana": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceLevelUp.json › pointsPerLevel": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceSeatTiers.json › 1": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceSeatTiers.json › 2": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceSeatTiers.json › 3": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › cardStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › relicStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › flaskStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › armamentStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › weaponArtStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceUi.json › backdropActs": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceUi.json › parchmentActs": "No $note yet; add one to switch this check on."
+          "note › games/ashenspire/content/balanceCosts.json › action": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceCosts.json › stamina": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceCosts.json › mana": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceLevelUp.json › pointsPerLevel": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceSeatTiers.json › 1": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceSeatTiers.json › 2": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceSeatTiers.json › 3": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceShop.json › cardStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceShop.json › relicStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceShop.json › flaskStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceShop.json › armamentStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceShop.json › weaponArtStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceUi.json › backdropActs": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceUi.json › parchmentActs": "No $note yet; add one to switch this check on."
         }
       }
     },
@@ -705,15 +705,15 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "statuses": "content/source/statuses.json",
-        "fixCore": "content/source/fixCoreMechanics.json",
+        "statuses": "games/ashenspire/content/statuses.json",
+        "fixCore": "games/ashenspire/content/fixCoreMechanics.json",
         "game": "games/ashenspire/game.json"
       },
       "criteria": {
         "classId": "reaver",
         "seed": 7,
         "stackLimit": 100,
-        "featureSourceDir": "content/source",
+        "featureSourceDir": "games/ashenspire/content",
         "holders": [
           {
             "enemyId": "ashRevenant",
@@ -735,13 +735,13 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "balanceUi": "content/source/balanceUi.json",
+        "balanceUi": "games/ashenspire/content/balanceUi.json",
         "actionPacing": "content/config/ui/presentation/actionPacing.json",
         "startupGate": "content/config/ui/presentation/startupGate.json",
         "cardComponent": "content/config/ui/components/card.json",
         "tooltipHelp": "content/config/ui/presentation/tooltipHelp.json",
-        "fixCoreMechanics": "content/source/fixCoreMechanics.json",
-        "characterCreation": "content/source/characterCreation.json"
+        "fixCoreMechanics": "games/ashenspire/content/fixCoreMechanics.json",
+        "characterCreation": "games/ashenspire/content/characterCreation.json"
       },
       "criteria": {
         "settings": {
@@ -956,7 +956,7 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "uiStrings": "content/source/uiStrings.csv"
+        "uiStrings": "games/ashenspire/content/uiStrings.csv"
       },
       "criteria": {
         "folders": [
@@ -1095,7 +1095,7 @@
       "configs": {
         "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
         "characters": "games/ashenspire/packs/core/characters.json",
-        "weaponPackages": "content/source/weaponCardPackages.json",
+        "weaponPackages": "games/ashenspire/content/weaponCardPackages.json",
         "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
         "game": "games/ashenspire/game.json"
       },
@@ -1133,7 +1133,7 @@
       "on": true,
       "configs": {
         "routes": "games/ashenspire/packs/core/routes.json",
-        "seats": "content/source/seats.json"
+        "seats": "games/ashenspire/content/seats.json"
       },
       "criteria": {
         "profile": "core",
@@ -2457,9 +2457,21 @@
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
+    "tests/attribute-bulk-edit.test.mjs": {
+      "category": "general",
+      "$note": "Enable all and Disable all: what they change and what they leave alone.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-code-checks.test.mjs": {
       "category": "general",
       "$note": "What Apply checks in the code views of the Attributes tab, and the JSON text round trip.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-feature-switch-save.test.mjs": {
+      "category": "general",
+      "$note": "The attribute Studio may write an allow-listed feature switch, and nothing else of that file.",
       "on": true,
       "tests": {}
     },
@@ -2523,9 +2535,33 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-save-feedback.test.mjs": {
+      "category": "general",
+      "$note": "The Studio's save feedback: every toast text exists, and every tone it uses is a toast tone.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-save-hardening.test.mjs": {
+      "category": "general",
+      "$note": "A derived-stat save is checked before it is written, and a failed rebuild is not reported ok.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-save-model.test.mjs": {
       "category": "general",
       "$note": "The per-attribute save helpers: dirty compare, the single-attribute payload, export, import.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-save-reply.test.mjs": {
+      "category": "general",
+      "$note": "How the Studio reads the save server's answer when the rebuild after a write fails.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-section-menus.test.mjs": {
+      "category": "general",
+      "$note": "The Attributes section menus: items, order, words, the Show disabled tick and what each calls.",
       "on": true,
       "tests": {}
     },
@@ -2538,6 +2574,54 @@
     "tests/attribute-split-heir.test.mjs": {
       "category": "general",
       "$note": "A split migration moves a save's retired seats to its first target, so no points appear.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-stat-dialog-config.test.mjs": {
+      "category": "general",
+      "$note": "Every word the Add stat and Remove stat dialogs and their menu entries read has a text.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-stat-edit.test.mjs": {
+      "category": "general",
+      "$note": "Adding and removing a custom stat: ids, checks, the table that results and what points at it.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-stat-presentation.test.mjs": {
+      "category": "general",
+      "$note": "The Studio reads stat labels, order and groups from the table's presentation block.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-stat-references.test.mjs": {
+      "category": "general",
+      "$note": "What names a stat across the game's content, and the save check built on it.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-stat-switches.test.mjs": {
+      "category": "general",
+      "$note": "The On column's model: which stats switch, whether each is on, and what a toggle changes.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-transfer-ui-config.test.mjs": {
+      "category": "general",
+      "$note": "Every word the attribute Save As, Load, Import and Export UI reads has a text, and the",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-transfer.test.mjs": {
+      "category": "general",
+      "$note": "The attribute document: how it is named, built, read back and kept in the preset folder.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-trigger-rules.test.mjs": {
+      "category": "general",
+      "$note": "The attribute trigger evaluator: v1 rules read as before, v2 rules take several WHENs, IFs,",
       "on": true,
       "tests": {}
     },
@@ -2911,6 +2995,12 @@
       "reasons": {
         "current rewards can draw the expanded authored pool and preserve old balanced definitions": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
+    },
+    "tests/base-card-stat-of.test.mjs": {
+      "category": "general",
+      "$note": "The base-card validator knows the stat keys a statOf formula may name.",
+      "on": true,
+      "tests": {}
     },
     "tests/base-status-integration.test.mjs": {
       "category": "general",
@@ -8251,27 +8341,27 @@
         "${kind}: src/content/${kind}.js is a shim with no object literal": true,
         "statuses: the export is the authored JSON rows followed by expansionStatuses": true,
         "statuses: src/content/statuses.js is a shim with no row literal": true,
-        "events: the export deep-equals content/source/events.json": true,
-        "events: ${table} deep-equals content/source/${table}.json": true,
+        "events: the export deep-equals games/ashenspire/content/events.json": true,
+        "events: ${table} deep-equals games/ashenspire/content/${table}.json": true,
         "events: the frozen exports are frozen at the depth they always were": true,
         "events: every event has one history id per choice": true,
         "events: src/content/events.js is a shim with no event literal": true,
-        "cards: ${exportName} deep-equals content/source/cards/${exportName}.json": true,
+        "cards: ${exportName} deep-equals games/ashenspire/content/cards/${exportName}.json": true,
         "cards: src/content/cards/${file}.js is a shim with no card literal": true,
         "cards: the pools keep the freeze depth they had (unfrozen, top level and rows)": true,
         "cards: the shim for a builder pool (coop) still authors its cards in JS": true,
-        "enemies: ${exportName} deep-equals content/source/${exportName}.json": true,
+        "enemies: ${exportName} deep-equals games/ashenspire/content/${exportName}.json": true,
         "enemies: src/content/enemies/${act}.js is a shim with no enemy literal": true,
         "enemies: the three acts still compose the 65-enemy roster": true,
-        "classes: the export deep-equals content/source/classes.json": true,
+        "classes: the export deep-equals games/ashenspire/content/classes.json": true,
         "classes: src/content/classes.js is a shim; LOCKED_CLASSES stays an empty JS export": true,
-        "expansion tables: ${name} deep-equals content/source/${name}.json": true,
+        "expansion tables: ${name} deep-equals games/ashenspire/content/${name}.json": true,
         "expansion tables: ${moduleName}.js imports ${name} from generated/ and authors no row": true,
-        "expansion cards: combatExpansionNewCards deep-equals content/source/cards/combatExpansionNewCards.json": true,
+        "expansion cards: combatExpansionNewCards deep-equals games/ashenspire/content/cards/combatExpansionNewCards.json": true,
         "progression: ${file}.js re-exports its JSON source and authors no row": true,
         "progression: feats, unlocks, lessons and cards keep their derivations in JS over generated rows": true,
         "the generated modules are current (content-build --check exits 0)": true,
-        "stats tables: ${name} deep-equals content/source/${name}.json": true,
+        "stats tables: ${name} deep-equals games/ashenspire/content/${name}.json": true,
         "stats tables: actionCosts.json holds one key per data export, and each export deep-equals it": true,
         "stats tables: the shims import the generated modules and author no data": true,
         "stats tables: equipment.js still stays JS (normalisers over generated tables, no rows of its own)": true,
@@ -8461,6 +8551,12 @@
         "an older section load that finishes last is dropped": true,
         "a single load is shown": true
       }
+    },
+    "tests/content-editor-list-editors.test.mjs": {
+      "category": "content",
+      "$note": "The Tags, Schools and Flasks sections of Game rules: an unchanged save keeps every byte, edits",
+      "on": true,
+      "tests": {}
     },
     "tests/content-editor-map-parity.test.mjs": {
       "category": "content",
@@ -8744,7 +8840,7 @@
     },
     "tests/content-editor-source-cards.test.mjs": {
       "category": "content",
-      "$note": "Every content/source/cards file has a Content tab section, and a card edit saves only that card.",
+      "$note": "Every games/ashenspire/content/cards file has a Content tab section, and a card edit saves only that card.",
       "on": true,
       "tests": {
         "every card pool file has a card section the owner may save and the game rebuilds": true,
@@ -10871,6 +10967,42 @@
         "a stock build deploys no starting deck for any class": true
       }
     },
+    "tests/derived-stat-calculator-disabled.test.mjs": {
+      "category": "general",
+      "$note": "The Studio calculator reads authored rows; a switched-off row must read at its base there too.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-catalog.test.mjs": {
+      "category": "general",
+      "$note": "The derived-stat catalog drives the id lists and the ruleset-10 custom-row vocabulary.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-custom-run.test.mjs": {
+      "category": "general",
+      "$note": "Custom rows survive the resolver and the run door; a disabled row is held at its base.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-feeds.test.mjs": {
+      "category": "general",
+      "$note": "A custom derived stat feeds a modifier target; only the player's fight takes it.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-live.test.mjs": {
+      "category": "general",
+      "$note": "A custom derived stat on the fight's entity: read by conditions, live, and saved mid-fight.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-table-v10.test.mjs": {
+      "category": "general",
+      "$note": "The shipped derived-stat table is at ruleset 10 and prices every class exactly as before.",
+      "on": true,
+      "tests": {}
+    },
     "tests/derived-tables.test.mjs": {
       "category": "general",
       "$note": "Derived tables (owner 2026-10-17) must match the resolved Core profile.",
@@ -12603,7 +12735,7 @@
     },
     "tests/feature-catalog.test.mjs": {
       "category": "features",
-      "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
+      "$note": "The feature catalog (games/ashenspire/content/features/) builds clean, fills its tokens, works out",
       "on": true,
       "tests": {
         "the shipped features build with nothing that stops the build": true,
@@ -12624,7 +12756,7 @@
     },
     "tests/feature-class-buffs.test.mjs": {
       "category": "general",
-      "$note": "Class-buff statuses live in content/source/features/classBuffs/.",
+      "$note": "Class-buff statuses live in games/ashenspire/content/features/classBuffs/.",
       "on": true,
       "tests": {
         "the family holds exactly the class-buff members": false,
@@ -12644,7 +12776,7 @@
     },
     "tests/feature-control.test.mjs": {
       "category": "general",
-      "$note": "Control statuses live in content/source/features/control/.",
+      "$note": "Control statuses live in games/ashenspire/content/features/control/.",
       "on": true,
       "tests": {
         "the family holds exactly the control members": true,
@@ -12670,7 +12802,7 @@
     },
     "tests/feature-damage-over-time.test.mjs": {
       "category": "general",
-      "$note": "Damage-over-time statuses live in content/source/features/damageOverTime/.",
+      "$note": "Damage-over-time statuses live in games/ashenspire/content/features/damageOverTime/.",
       "on": true,
       "tests": {
         "the family holds exactly the damage-over-time members": true,
@@ -12695,7 +12827,7 @@
     },
     "tests/feature-modifiers.test.mjs": {
       "category": "general",
-      "$note": "The modifier statuses live in content/source/features/modifiers/.",
+      "$note": "The modifier statuses live in games/ashenspire/content/features/modifiers/.",
       "on": true,
       "tests": {
         "every modifier feature fills its status row with no token left": true,
@@ -13857,6 +13989,12 @@
         "a stored formationGroups value is ignored": true
       }
     },
+    "tests/formula-stat-of.test.mjs": {
+      "category": "general",
+      "$note": "The statOf formula op: evaluation, card-face words, and the content door's reference check.",
+      "on": true,
+      "tests": {}
+    },
     "tests/formula-trait-bonus.test.mjs": {
       "category": "general",
       "$note": "traitBonus is the Counterstrike wrapper: a + max(floor(a × pct), 1) for a > 0.",
@@ -14051,6 +14189,18 @@
       "on": true,
       "tests": {
         "historical runs default on without a profile or without the historical optional animation key": true
+      }
+    },
+    "tests/game-content-home.test.mjs": {
+      "category": "run",
+      "$note": "The game's content lives in one folder; old paths resolve through the alias map only.",
+      "on": true,
+      "tests": {
+        "a tool runs for the default game unless the game flag names another": true,
+        "each game keeps its content in its own folder": true,
+        "an old content path resolves to the new home; other paths are untouched": true,
+        "the separation guard reads a moved path as its old alias": true,
+        "only history files still name the old content folder": true
       }
     },
     "tests/game-profile-cli.test.mjs": {
@@ -16115,6 +16265,24 @@
     "tests/mg-parity.test.mjs": {
       "category": "general",
       "$note": "the AshenSpire parity suite: seeded headless runs replay to a hash.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/mg-studio-switches.test.mjs": {
+      "category": "general",
+      "$note": "Studio's switches and engineAdapter.js, the one place Studio calls the engine.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/mg-switch-parity.test.mjs": {
+      "category": "general",
+      "$note": "switches and the parity runner: --switch, the env matrix, legacy values replay today's hashes.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/mg-switches.test.mjs": {
+      "category": "general",
+      "$note": "the switch loader: schema keys, layer merge, rejects and the shipped files.",
       "on": true,
       "tests": {}
     },
@@ -18335,6 +18503,12 @@
         "authored property associations reach each relic and resolve to conferring rules": true
       }
     },
+    "tests/relic-trigger-play-ordinals.test.mjs": {
+      "category": "rewards",
+      "$note": "Relic trigger gates read the play's ordinals from the cardPlayed event, which is emitted after",
+      "on": true,
+      "tests": {}
+    },
     "tests/replay-baselines-before-fight.test.mjs": {
       "category": "general",
       "$note": "A replay's baselines are installed before the fight is built, so a startup field such as",
@@ -18984,13 +19158,23 @@
         "the map build refuses a bad floorTypes that skipped the resolver": true
       }
     },
+    "tests/rule-bands-raw-action.test.mjs": {
+      "category": "general",
+      "$note": "The rule editor shows a raw effect's own fields, not the amount formula editor. Cases live in",
+      "on": true,
+      "tests": {}
+    },
     "tests/rule-save-model.test.mjs": {
       "category": "general",
       "$note": "The per-rule save helpers, run from JSON cases.",
       "on": true,
-      "tests": {
-        "with no saved copy nothing is dirty": true
-      }
+      "tests": {}
+    },
+    "tests/rule-text-line.test.mjs": {
+      "category": "general",
+      "$note": "The rule text line: when the sentence may be edited, and how an edit merges into the rule.",
+      "on": true,
+      "tests": {}
     },
     "tests/rule-vocab-behaviour.test.mjs": {
       "category": "general",
@@ -19126,6 +19310,12 @@
         "a choosing form is refused when its action entry lists it": true,
         "the shipped choosing forms are refused from the registry, not from balance": true
       }
+    },
+    "tests/rules-purity.test.mjs": {
+      "category": "general",
+      "$note": "Rules purity: rules code may not read the clock, roll an unseeded random or touch storage.",
+      "on": true,
+      "tests": {}
     },
     "tests/run-change-receipt.test.mjs": {
       "category": "run",
@@ -19876,8 +20066,8 @@
         "the floor file holds a number for every floor key": true
       },
       "reasons": {
-        "the real coverage check passes: rules cover every source, above the floor": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): content/source configs added without matching rules in docs/score-studio/coverage-rules.json",
-        "a stale coverage.json fails only the local fresh check": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): content/source configs added without matching rules in docs/score-studio/coverage-rules.json"
+        "the real coverage check passes: rules cover every source, above the floor": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): games/ashenspire/content configs added without matching rules in docs/score-studio/coverage-rules.json",
+        "a stale coverage.json fails only the local fresh check": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): games/ashenspire/content configs added without matching rules in docs/score-studio/coverage-rules.json"
       }
     },
     "tests/score-studio-deck-catalog.test.mjs": {
@@ -20521,6 +20711,17 @@
         "effect and stance palettes choose seeded subsets while blank count keeps the current number": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): four-stat rename fallout: card names and subclass signatures no longer match the seeded expectations"
       }
     },
+    "tests/score-studio-game-source.test.mjs": {
+      "category": "tooling",
+      "$note": "Studio reads the game's content only through the game seam: JSON kinds, module exports, and skipped failures.",
+      "on": true,
+      "tests": {
+        "LoadGameContent fetches JSON kinds and takes the named export of module kinds": true,
+        "LoadGameContent skips a kind that fails and still loads the others": true,
+        "LoadGameContent does not throw when the game descriptor cannot be read": true,
+        "GameContent returns what RegisterGameContent was given": true
+      }
+    },
     "tests/score-studio-gallery-all-sync.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -21076,7 +21277,7 @@
         "the endpoint refuses writes without --editor-write and reports it read-only": true,
         "with --editor-write the file backend saves, lists and reads a project": true,
         "the endpoint takes a project over 1 MiB, up to the project cap": true,
-        "projects live outside content/source, in a git-ignored folder": true,
+        "projects live outside games/ashenspire/content, in a git-ignored folder": true,
         "a project whose scoring would not restore is refused at import": true
       }
     },
@@ -21318,7 +21519,7 @@
       "$note": "The Studio's own Save: fixed files, schema, revision and all-or-nothing writes.",
       "on": true,
       "tests": {
-        "studio save: cards go to the game card file; the rest sit in content/source/studio/ or the loadouts deploy file": true,
+        "studio save: cards go to the game card file; the rest sit in games/ashenspire/content/studio/ or the loadouts deploy file": true,
         "studio save: a first save merges the card into the game card file, rebuilds,  + …": true,
         "studio save: a save with no data change keeps every byte, savedAt included": true,
         "studio save: a stale revision is refused with 409 and the files keep their bytes": true,
@@ -21737,7 +21938,7 @@
       "on": true,
       "tests": {
         "a status effect is a row with its name, stacks, target and points": true,
-        "the HP cost is Card basics, so it has no row and the others keep their index": true,
+        "the HP cost is a row too, and the others keep their index and score": true,
         "another op counts its amount, as the face prints it": true,
         "a formula count has no number to edit; an effect without a count has none": true,
         "an effect with no target keeps none; a row sharing its score says so": true,
@@ -22876,7 +23077,7 @@
       "$note": "Separation guard: Studio code and engine core may not name the game package or import it.",
       "on": true,
       "tests": {
-        "today's tree has no hit beyond the baseline": false,
+        "today's tree has no hit beyond the baseline": true,
         "the game ids come from the game package and are not empty": true,
         "a word, a kind, an id and an import in Studio code are each counted": true,
         "an id in engine core is counted": true,
@@ -22886,10 +23087,11 @@
         "deleting an id from the game package, a content-only change, does not fail": true,
         "register lowers hits and drops clean files but never raises or adds": true,
         "register raises and adds only with the allow-raise flag": true,
-        "a generated file that names the game is ignored when its path is excluded": true
-      },
-      "reasons": {
-        "today's tree has no hit beyond the baseline": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): Studio contentEditor enemies files added game-package references beyond the baseline (ratchet)"
+        "a generated file that names the game is ignored when its path is excluded": true,
+        "an id listed by name in the rules is counted like a game-package id": true,
+        "a scope with its own import roots counts only imports into those roots": true,
+        "the real rules name the five class ids and scan the src engine and model": true,
+        "allow-raise is refused in CI and honoured on a desk": true
       }
     },
     "tests/serve-watch.test.mjs": {
@@ -22902,11 +23104,11 @@
         "a change to ui/tokens.json (or a replaced content/config) owes config-build and then tokens-css": true,
         "--watch: a changed file arrives as a reload event within 2 s (${label})": true,
         "--watch: a directory deleted and recreated is watched on its new inode (${label})": true,
-        "--watch: replacing content/source rebuilds before reload and watches the replacement": true,
+        "--watch: replacing games/ashenspire/content rebuilds before reload and watches the replacement": true,
         "--watch: a failed build sends the stderr tail as an error event and no reload": true,
         "--watch: an edit saved while a build runs is not dropped (error, then reload)": true,
-        "Score Studio Save files under content/source/studio/ owe no build": true,
-        "--watch: a Studio Save under content/source/studio/ runs no build and sends no reload": true,
+        "Score Studio Save files under games/ashenspire/content/studio/ owe no build": true,
+        "--watch: a Studio Save under games/ashenspire/content/studio/ runs no build and sends no reload": true,
         "--watch: a content/hud-layout change runs hud-layout-css, reloads, and ignores its generated CSS": true,
         "--watch: a content/framework change runs framework-data-build, reloads once, ignores its src/framework/data output": true,
         "--watch: a games/ change runs `game-config build`, reloads once, ignores game.lock.json and generated output": true,
@@ -25010,6 +25212,18 @@
         "Keep mine asks again when the file changes once more, and Cancel then keeps the draft": true
       }
     },
+    "tests/studio-effects-hp-cost-row.test.mjs": {
+      "category": "general",
+      "$note": "The Effects list shows every effect, the HP cost included, and its rows price the HP cost",
+      "on": true,
+      "tests": {}
+    },
+    "tests/studio-engine-agreement.test.mjs": {
+      "category": "general",
+      "$note": "Whatever the Studio reads, writes or previews must agree with the engine. For every rule in the",
+      "on": true,
+      "tests": {}
+    },
     "tests/studio-exhaust-recurring-trigger.test.mjs": {
       "category": "general",
       "$note": "",
@@ -25335,6 +25549,12 @@
         "the start wait is replaced once the fight shows": true
       }
     },
+    "tests/studio-rule-roundtrip.test.mjs": {
+      "category": "general",
+      "$note": "A rule the Studio reads and writes back fires exactly as before. Cases live in",
+      "on": true,
+      "tests": {}
+    },
     "tests/studio-score-parts-split.test.mjs": {
       "category": "general",
       "$note": "The Score Breakdown lists every contribution once: an all-enemies card's multiplier is its own",
@@ -25407,6 +25627,12 @@
         "Auto on rewrites custom upgrade text, and Undo brings back the text and the custom mode": true,
         "typing custom text then Undo back to the effects text reads as Auto again": true
       }
+    },
+    "tests/studio-vocab-pickable.test.mjs": {
+      "category": "general",
+      "$note": "Every predicate and effect the rule builder offers can be filled in: each required argument has",
+      "on": true,
+      "tests": {}
     },
     "tests/studio-x-cost-save.test.mjs": {
       "category": "general",
@@ -25500,6 +25726,12 @@
       "tests": {
         "Dynamic Systems Studio text keys resolve cleanly with zero hardcoded Toasts": true
       }
+    },
+    "tests/tag-list-model.test.mjs": {
+      "category": "general",
+      "$note": "The Card Tag list: tags only, once each, with a count.",
+      "on": true,
+      "tests": {}
     },
     "tests/tag-triggers-engine.test.mjs": {
       "category": "general",
@@ -25922,6 +26154,66 @@
       "tests": {
         "triangle: every triangle stance is a valid concurrent row in a saved fight": true
       }
+    },
+    "tests/trigger-amount-formula.test.mjs": {
+      "category": "general",
+      "$note": "The DO row amount as one formula: the old scale and flat fields read as text, text saves as a",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-amount-preview.test.mjs": {
+      "category": "general",
+      "$note": "The calculator's amount for an attribute action: a stored formula runs through the shared",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-model.test.mjs": {
+      "category": "general",
+      "$note": "The triggered rule clause model, run from JSON cases.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-node-edit.test.mjs": {
+      "category": "general",
+      "$note": "A row of the rule editor edited as text: the row's text, and the rows after the text is read",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-node-text.test.mjs": {
+      "category": "general",
+      "$note": "One part of a rule written and read on its own (FormatRuleNode, ParseRuleNode), for Studio's",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-shape.test.mjs": {
+      "category": "general",
+      "$note": "The triggered-rule shape: v1 and v2 rules pass, anything outside the vocabulary is refused",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-templates-save.test.mjs": {
+      "category": "general",
+      "$note": "The template list saves through the attributes config save: the list lands in its own file,",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-templates.test.mjs": {
+      "category": "general",
+      "$note": "The rule template list: shipped templates parse, and the list is ordered by most recent use,",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-text.test.mjs": {
+      "category": "general",
+      "$note": "The trigger rule text form: a rule written as one sentence with {keywords}.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-vocabulary.test.mjs": {
+      "category": "general",
+      "$note": "The published closed trigger vocabulary: every list a trigger editor shows comes from data.",
+      "on": true,
+      "tests": {}
     },
     "tests/turn-banner-hold.test.mjs": {
       "category": "combat",

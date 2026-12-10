@@ -1095,6 +1095,38 @@ export const ruleVocab = {
       "scope": "formula"
     },
     {
+      "id": "statOf",
+      "words": "someone's stat, attribute or rating",
+      "handler": "statOf",
+      "scope": "formula",
+      "tablesOf": "stat",
+      "describe": {
+        "locations": {
+          "self": "on you",
+          "owner": "on the owner",
+          "target": "on the target",
+          "enemy": "on the enemy",
+          "player": "on the player"
+        },
+        "nameSeparator": " ",
+        "bounds": [
+          {
+            "field": "min",
+            "words": "minimum"
+          },
+          {
+            "field": "max",
+            "words": "maximum"
+          }
+        ],
+        "plain": "{name} {location}",
+        "scaled": "{per} per {name} {location}",
+        "minimum": " (minimum {limit})",
+        "maximum": " (maximum {limit})",
+        "roundedDown": " (rounded down)"
+      }
+    },
+    {
       "id": "count",
       "words": "the number of cards in a zone",
       "scope": "condition",
@@ -1136,7 +1168,8 @@ export const ruleVocab = {
       ],
       "tables": [
         "attributes",
-        "ratings"
+        "ratings",
+        "derivedStats"
       ]
     },
     {

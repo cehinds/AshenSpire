@@ -1,6 +1,7 @@
 // Single generic modifier, retain-choice, and equipment-budget evaluator for all entities
 // (weapons, armor, relics, statuses, stances, characters). Zero bespoke item methods.
 import { entityModifiers as config } from '../content/generated/entityModifiers.js';
+import { FeedModifiersOf } from './derivedStatFeeds.js';
 
 export const MODIFIER_TARGET = Object.freeze(config.targets);
 export const MODIFIER_OP = Object.freeze(config.ops);
@@ -44,6 +45,7 @@ export function CollectEntityModifiers(ctx, entity)
     {
         out.push(...entity.modifiers);
     }
+    out.push(...FeedModifiersOf(ctx, entity));
     const key = ownerKeyOf(ctx, entity);
     const mounts = key && ctx?.propertyMounts?.[key];
     if (mounts)

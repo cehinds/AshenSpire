@@ -45,7 +45,7 @@ test('Milestone 3: balanceLevels.json has zero inert flags and declares both pro
     assert.ok(DEFAULT_CR_FORMULA.hpWeight > 0);
     assert.ok(DEFAULT_CR_BUDGETS.act1.normal.target > 0);
     assert.ok(DEFAULT_AUTO_ADJUST_CLAMPS.maxHpMult > 1);
-    const raw = readFileSync('content/source/balanceLevels.json', 'utf8');
+    const raw = readFileSync('games/ashenspire/content/balanceLevels.json', 'utf8');
     assert.ok(!raw.includes('"inert": true'), 'balanceLevels.json must no longer contain inert markers');
 });
 

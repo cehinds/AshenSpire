@@ -1,4 +1,4 @@
-// Plans each feature's engine/mechanics/<slug>/ folder from content/source/features/.
+// Plans each feature's engine/mechanics/<slug>/ folder from games/ashenspire/content/features/.
 // tools/mechanics-generate.mjs writes the plan, deletes folders of removed features, checks drift.
 import { FillTemplate } from '../../src/model/textTemplate.js';
 import { RuleSentences } from '../../src/model/features/ruleText.js';

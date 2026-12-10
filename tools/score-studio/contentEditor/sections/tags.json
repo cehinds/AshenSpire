@@ -1,0 +1,97 @@
+{
+  "$note": "Every base tag: one row of the tag tree in nodes.csv. A new tag lands after the last row; schools also have their own list.",
+  "id": "tags",
+  "label": "Tags",
+  "file": "games/ashenspire/content/nodes.csv",
+  "templates": "tags",
+  "code": [
+    {
+      "file": "tools/content-build.mjs",
+      "find": "nodes.csv"
+    }
+  ],
+  "keyField": "id",
+  "labelField": "label",
+  "listValue": "{parentId}",
+  "listDetail": "{blurb}",
+  "entries": [
+    {
+      "each": ""
+    }
+  ],
+  "fields": [
+    {
+      "path": "label",
+      "label": "Name",
+      "type": "text",
+      "hint": "The word players and Studio lists show for this tag."
+    },
+    {
+      "path": "parentId",
+      "label": "Parent",
+      "type": "select",
+      "from": {
+        "file": "games/ashenspire/content/nodes.csv"
+      },
+      "allowEmpty": true,
+      "hint": "The tag this one sits under. Blank makes it a root, which needs a domain only if the framework reads it."
+    },
+    {
+      "path": "color",
+      "label": "Chip colour",
+      "type": "text",
+      "hint": "Hex colour of the tag chip, without #. Blank shows no chip."
+    },
+    {
+      "path": "glyph",
+      "label": "Chip glyph",
+      "type": "text",
+      "hint": "The symbol or icon key on the tag chip."
+    },
+    {
+      "path": "blurb",
+      "label": "Description",
+      "type": "text",
+      "multiline": true,
+      "hint": "What the tag means, shown on hover."
+    },
+    {
+      "path": "visibility",
+      "label": "Visibility",
+      "type": "select",
+      "from": {
+        "module": "src/model/schemas.js",
+        "export": "NODE_VISIBILITIES"
+      },
+      "allowEmpty": true,
+      "hint": "How the framework shows the tag. INTERNAL is never player-facing; blank means the framework does not read it."
+    },
+    {
+      "path": "priority",
+      "label": "Priority",
+      "type": "text",
+      "hint": "Sort order among tags the framework shows; lower comes first."
+    },
+    {
+      "path": "domain",
+      "label": "Domain",
+      "type": "select",
+      "from": {
+        "module": "src/model/schemas.js",
+        "export": "NODE_DOMAINS"
+      },
+      "allowEmpty": true,
+      "hint": "Roots only: the framework domain every tag under this root belongs to."
+    },
+    {
+      "path": "aside",
+      "label": "Aside",
+      "type": "select",
+      "options": [
+        "true"
+      ],
+      "allowEmpty": true,
+      "hint": "Roots only: true when this root's tags never join an object's tag list, as they have a reader of their own."
+    }
+  ]
+}

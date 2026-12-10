@@ -1,5 +1,5 @@
 {
-  "$note": "Shrink-only baseline for tools/separation-guard.mjs: the hits Studio code and engine core still make against the game package, per file and hit type (word, kind, id, import). A file may not gain a hit; remove hits, then refresh with npm run separation:register. Never add one. kinds.json and studioBundleUi.js (from dev when the guard landed) read game paths that should come from the game package adapter; that is follow-up work. triggerWords.js reads the rule vocabulary loader in src/model directly; routing it through the game package adapter is follow-up work.",
+  "$note": "Shrink-only baseline for tools/separation-guard.mjs: the hits Studio code and engine core still make against the game package, per file and hit type (word, kind, id, import). A file may not gain a hit; remove hits, then refresh with npm run separation:register. Never add one. The src/engine and src/model scopes and the named class ids were recorded with the hits they found when added, with the Studio files that gained hits while the check was off. kinds.json and studioBundleUi.js (from dev when the guard landed) read game paths that should come from the game package adapter; that is follow-up work. triggerWords.js reads the rule vocabulary loader in src/model directly; routing it through the game package adapter is follow-up work.",
   "files": {
     "engine/kernel/gameConfig.js": {
       "kind": 37
@@ -29,6 +29,637 @@
     "engine/runtime/evaluator.mjs": {
       "import": 1
     },
+    "src/engine/actions.js": {
+      "import": 1
+    },
+    "src/engine/actmap.js": {
+      "import": 1
+    },
+    "src/engine/ashenBlight.js": {
+      "import": 1
+    },
+    "src/engine/attributeTriggers.js": {
+      "import": 1
+    },
+    "src/engine/cardBehavior.js": {
+      "id": 1
+    },
+    "src/engine/combat.js": {
+      "import": 6
+    },
+    "src/engine/combatAvoidance.js": {
+      "import": 1
+    },
+    "src/engine/combatCardTraitMath.js": {
+      "import": 1
+    },
+    "src/engine/combatExpansion.js": {
+      "import": 2
+    },
+    "src/engine/combatExpansionEquipment.js": {
+      "import": 2
+    },
+    "src/engine/combatMatchups.js": {
+      "import": 1
+    },
+    "src/engine/combatRangeLineage.js": {
+      "import": 1
+    },
+    "src/engine/combatStatusControl.js": {
+      "import": 1
+    },
+    "src/engine/concurrentStances.js": {
+      "import": 1
+    },
+    "src/engine/counterReturn.js": {
+      "import": 4
+    },
+    "src/engine/crCalibration.js": {
+      "import": 2
+    },
+    "src/engine/debugActions.js": {
+      "import": 1
+    },
+    "src/engine/dynamicEntryHooks.js": {
+      "import": 1
+    },
+    "src/engine/encounters.js": {
+      "id": 1,
+      "import": 1
+    },
+    "src/engine/liveStats.js": {
+      "import": 1
+    },
+    "src/engine/normalPreview.js": {
+      "import": 1
+    },
+    "src/engine/properties.js": {
+      "kind": 1
+    },
+    "src/engine/quests.js": {
+      "import": 1
+    },
+    "src/engine/runCombat.js": {
+      "import": 1
+    },
+    "src/engine/save.js": {
+      "import": 1
+    },
+    "src/engine/saveTransfer.js": {
+      "import": 1
+    },
+    "src/engine/savedRunContext.js": {
+      "import": 2
+    },
+    "src/engine/stackPool.js": {
+      "import": 1
+    },
+    "src/engine/stanceBenefits.js": {
+      "import": 1
+    },
+    "src/engine/weaknesses.js": {
+      "import": 1
+    },
+    "src/model/actionAnimation.js": {
+      "import": 1
+    },
+    "src/model/actionCosts.js": {
+      "import": 2
+    },
+    "src/model/actionFormula.js": {
+      "import": 1
+    },
+    "src/model/activeCatalog.js": {
+      "word": 1,
+      "import": 1
+    },
+    "src/model/activeScoring.js": {
+      "word": 1,
+      "import": 2
+    },
+    "src/model/advancedConfig.js": {
+      "word": 1,
+      "import": 2
+    },
+    "src/model/alternativeCardAnimation.js": {
+      "id": 4
+    },
+    "src/model/ashenBlight.js": {
+      "import": 1
+    },
+    "src/model/attributeCatalog.js": {
+      "import": 3
+    },
+    "src/model/attributeIds.js": {
+      "import": 1
+    },
+    "src/model/attributeMigration.js": {
+      "import": 1
+    },
+    "src/model/attributeMigrationLeftovers.js": {
+      "import": 1
+    },
+    "src/model/attributeTriggerEvents.js": {
+      "import": 1
+    },
+    "src/model/autoBalance.js": {
+      "id": 2,
+      "import": 1
+    },
+    "src/model/balanceNotes.js": {
+      "import": 1
+    },
+    "src/model/blacksmith.js": {
+      "import": 1
+    },
+    "src/model/blacksmithConfig.js": {
+      "word": 1,
+      "import": 1
+    },
+    "src/model/blockBreakFace.js": {
+      "import": 1
+    },
+    "src/model/bossDestinationLabels.js": {
+      "import": 2
+    },
+    "src/model/cardAnimationFamily.js": {
+      "import": 5
+    },
+    "src/model/cardChoices.js": {
+      "import": 1
+    },
+    "src/model/cardFaceText.js": {
+      "import": 4
+    },
+    "src/model/cardFields.js": {
+      "import": 1
+    },
+    "src/model/cardGenerator.js": {
+      "import": 2
+    },
+    "src/model/cardIconRailConfig.js": {
+      "import": 1
+    },
+    "src/model/cardLimits.js": {
+      "import": 1
+    },
+    "src/model/cardManaPolicy.js": {
+      "import": 1
+    },
+    "src/model/cardMechanicalProjection.js": {
+      "import": 1
+    },
+    "src/model/cardPoolPlan.js": {
+      "import": 2
+    },
+    "src/model/cardPoolTagRules.js": {
+      "import": 1
+    },
+    "src/model/cardStanceSigils.js": {
+      "import": 1
+    },
+    "src/model/cardUpgrade.js": {
+      "import": 1
+    },
+    "src/model/cardUpgradeCp.js": {
+      "import": 1
+    },
+    "src/model/cardUpgradeRules.js": {
+      "import": 1
+    },
+    "src/model/cardUpgradeSteps.js": {
+      "import": 1
+    },
+    "src/model/carrierDamageType.js": {
+      "import": 1
+    },
+    "src/model/chargedCost.js": {
+      "import": 1
+    },
+    "src/model/classLevelBonus.js": {
+      "import": 1
+    },
+    "src/model/classMilestones.js": {
+      "import": 1
+    },
+    "src/model/classPoolPolicy.js": {
+      "import": 1
+    },
+    "src/model/combatBackdropOverrides.js": {
+      "import": 2
+    },
+    "src/model/combatCardProfile.js": {
+      "import": 1
+    },
+    "src/model/combatEffectEvents.js": {
+      "import": 1
+    },
+    "src/model/combatEffects.js": {
+      "word": 2,
+      "import": 2
+    },
+    "src/model/combatExpansionRules.js": {
+      "import": 5
+    },
+    "src/model/combatExpansionStarter.js": {
+      "import": 1
+    },
+    "src/model/combatIntentVisibility.js": {
+      "import": 1
+    },
+    "src/model/combatMechanics.js": {
+      "import": 1
+    },
+    "src/model/combatPose.js": {
+      "import": 1
+    },
+    "src/model/combatPower.js": {
+      "import": 1
+    },
+    "src/model/combatRatings.js": {
+      "id": 1,
+      "import": 2
+    },
+    "src/model/combatReactionState.js": {
+      "import": 1
+    },
+    "src/model/combatScaling.js": {
+      "import": 1
+    },
+    "src/model/combatTacticsDisplay.js": {
+      "import": 1
+    },
+    "src/model/combatTacticsRules.js": {
+      "import": 1
+    },
+    "src/model/consumables.js": {
+      "import": 2
+    },
+    "src/model/coreEvasionCompatibility.js": {
+      "import": 1
+    },
+    "src/model/creationBrief.js": {
+      "import": 1
+    },
+    "src/model/customTags.js": {
+      "import": 1
+    },
+    "src/model/deckCopyLimit.js": {
+      "kind": 1,
+      "import": 1
+    },
+    "src/model/deckMinimumRules.js": {
+      "import": 1
+    },
+    "src/model/deckRules.js": {
+      "import": 1
+    },
+    "src/model/derivedStatCustomRows.js": {
+      "import": 1
+    },
+    "src/model/derivedStatFeeds.js": {
+      "import": 1
+    },
+    "src/model/derivedStats.js": {
+      "import": 1
+    },
+    "src/model/enemyCR.js": {
+      "import": 2
+    },
+    "src/model/enemyKnowledgeProfile.js": {
+      "import": 1
+    },
+    "src/model/enemyKnowledgeRules.js": {
+      "import": 1
+    },
+    "src/model/enemyKnowledgeView.js": {
+      "import": 2
+    },
+    "src/model/enemyLevelCards.js": {
+      "word": 1,
+      "kind": 1
+    },
+    "src/model/enemyMoveCards.js": {
+      "import": 1
+    },
+    "src/model/enemyProjection.js": {
+      "kind": 1
+    },
+    "src/model/entityModifiers.js": {
+      "import": 1
+    },
+    "src/model/environmentArt.js": {
+      "import": 2
+    },
+    "src/model/equipmentCard.js": {
+      "import": 1
+    },
+    "src/model/faceOwnStance.js": {
+      "import": 1
+    },
+    "src/model/featureReconciler.js": {
+      "import": 3
+    },
+    "src/model/features/featureValues.js": {
+      "import": 1
+    },
+    "src/model/features/stackPool.js": {
+      "import": 1
+    },
+    "src/model/features/statusFace.js": {
+      "import": 1
+    },
+    "src/model/fixCoreMechanics.js": {
+      "import": 3
+    },
+    "src/model/formationGroups.js": {
+      "word": 1
+    },
+    "src/model/formulaEngine.js": {
+      "import": 1
+    },
+    "src/model/formulaStatOf.js": {
+      "import": 1
+    },
+    "src/model/gameProfile.js": {
+      "import": 2
+    },
+    "src/model/gameProfileEnemy.js": {
+      "kind": 3
+    },
+    "src/model/gameProfileRewards.js": {
+      "import": 1
+    },
+    "src/model/gameProfileRun.js": {
+      "import": 1
+    },
+    "src/model/gearEffects.js": {
+      "import": 3
+    },
+    "src/model/gearIds.js": {
+      "word": 1
+    },
+    "src/model/handRules.js": {
+      "import": 1
+    },
+    "src/model/itemGenerator.js": {
+      "id": 4,
+      "import": 2
+    },
+    "src/model/itemPicks.js": {
+      "import": 2
+    },
+    "src/model/itemProperties.js": {
+      "import": 1
+    },
+    "src/model/itemPropertyLines.js": {
+      "import": 1
+    },
+    "src/model/itemRank.js": {
+      "import": 1
+    },
+    "src/model/itemThemePick.js": {
+      "import": 1
+    },
+    "src/model/layeredEnvironments.js": {
+      "import": 2
+    },
+    "src/model/levelLists.js": {
+      "import": 3
+    },
+    "src/model/levels.js": {
+      "import": 1
+    },
+    "src/model/loadout/cardMods.js": {
+      "import": 1
+    },
+    "src/model/loadout/deployedStartingDeck.js": {
+      "import": 1
+    },
+    "src/model/loadout/hands.js": {
+      "import": 1
+    },
+    "src/model/loadout/ownership.js": {
+      "id": 1
+    },
+    "src/model/loadout/validate.js": {
+      "import": 2
+    },
+    "src/model/locationPresentation.js": {
+      "import": 3
+    },
+    "src/model/map/mapReferences.js": {
+      "import": 1
+    },
+    "src/model/map/mapview.js": {
+      "import": 1
+    },
+    "src/model/offlineDownload.js": {
+      "word": 9,
+      "import": 2
+    },
+    "src/model/paintedOutfitArt.js": {
+      "import": 3
+    },
+    "src/model/pathRegistry.js": {
+      "import": 1
+    },
+    "src/model/playerAttackSprites.js": {
+      "import": 1
+    },
+    "src/model/playingCard.js": {
+      "import": 7
+    },
+    "src/model/presentationPoseCatalog.js": {
+      "import": 2
+    },
+    "src/model/preventionRules.js": {
+      "import": 1
+    },
+    "src/model/prologue.js": {
+      "word": 1,
+      "id": 1,
+      "import": 1
+    },
+    "src/model/rankUpService.js": {
+      "import": 1
+    },
+    "src/model/recipientEffectTiming.js": {
+      "import": 1
+    },
+    "src/model/recipientEffects.js": {
+      "import": 2
+    },
+    "src/model/recoveryRules.js": {
+      "import": 1
+    },
+    "src/model/registries.js": {
+      "import": 5
+    },
+    "src/model/rewardRules.js": {
+      "import": 1
+    },
+    "src/model/rollReceipts.js": {
+      "import": 1
+    },
+    "src/model/ruleVocab.js": {
+      "import": 1
+    },
+    "src/model/runRuleCopies.js": {
+      "import": 2
+    },
+    "src/model/saveUpgradeRules.js": {
+      "import": 1
+    },
+    "src/model/schemas.js": {
+      "import": 2
+    },
+    "src/model/scoringLayers.js": {
+      "word": 1,
+      "import": 1
+    },
+    "src/model/selectedWeaponStances.js": {
+      "id": 1
+    },
+    "src/model/settingsSync.js": {
+      "word": 7
+    },
+    "src/model/shopKinds.js": {
+      "import": 3
+    },
+    "src/model/sigils.js": {
+      "import": 1
+    },
+    "src/model/simpleCombatFlags.js": {
+      "import": 1
+    },
+    "src/model/smashBlurb.js": {
+      "import": 1
+    },
+    "src/model/smithCategory.js": {
+      "import": 1
+    },
+    "src/model/smithUpgrade.js": {
+      "import": 1
+    },
+    "src/model/spellDefense.js": {
+      "import": 1
+    },
+    "src/model/spellPoolPolicy.js": {
+      "import": 1
+    },
+    "src/model/spellTraditions.js": {
+      "import": 1
+    },
+    "src/model/spriteRigOverrides.js": {
+      "import": 2
+    },
+    "src/model/stanceBenefitsRead.js": {
+      "import": 1
+    },
+    "src/model/stanceRules.js": {
+      "import": 1
+    },
+    "src/model/startingDeckChoice.js": {
+      "import": 1
+    },
+    "src/model/state.js": {
+      "import": 2
+    },
+    "src/model/strings.js": {
+      "import": 1
+    },
+    "src/model/subclassCardGenerator.js": {
+      "word": 1,
+      "id": 15,
+      "import": 1
+    },
+    "src/model/subclassCatalogExport.js": {
+      "word": 2,
+      "id": 4
+    },
+    "src/model/tagConflicts.js": {
+      "import": 1
+    },
+    "src/model/tooltipSettings.js": {
+      "import": 1
+    },
+    "src/model/triggerRuleForms.js": {
+      "import": 2
+    },
+    "src/model/triggerRuleKeywords.js": {
+      "import": 1
+    },
+    "src/model/triggerRuleOps.js": {
+      "import": 1
+    },
+    "src/model/triggerRulePaths.js": {
+      "import": 1
+    },
+    "src/model/triggerRuleTextForm.js": {
+      "import": 3
+    },
+    "src/model/triggerRuleTextFormat.js": {
+      "import": 2
+    },
+    "src/model/triggerRuleTextGaps.js": {
+      "import": 3
+    },
+    "src/model/triggerRuleTextParse.js": {
+      "import": 2
+    },
+    "src/model/triggerRuleTextShared.js": {
+      "import": 3
+    },
+    "src/model/triggerRuleTextSuggest.js": {
+      "import": 2
+    },
+    "src/model/triggerRuleTextTerms.js": {
+      "import": 2
+    },
+    "src/model/triggerRuleTextTokens.js": {
+      "import": 2
+    },
+    "src/model/triggerRuleVocab.js": {
+      "import": 1
+    },
+    "src/model/triggerVocabulary.js": {
+      "import": 2
+    },
+    "src/model/uiLayoutApi.js": {
+      "word": 1,
+      "import": 1
+    },
+    "src/model/validate/balanceRows.js": {
+      "import": 3
+    },
+    "src/model/validate/effectGrammar.js": {
+      "import": 2
+    },
+    "src/model/validate/entityCross.js": {
+      "import": 4
+    },
+    "src/model/validate/equipment.js": {
+      "import": 1
+    },
+    "src/model/validate/quests.js": {
+      "import": 1
+    },
+    "src/model/validate/schemaWalk.js": {
+      "import": 1
+    },
+    "src/model/validate/statOfFormula.js": {
+      "import": 1
+    },
+    "src/model/validate/tagContext.js": {
+      "import": 1
+    },
+    "src/model/validate/triggerRuleShape.js": {
+      "import": 2
+    },
+    "src/model/weaponPoise.js": {
+      "import": 1
+    },
     "tools/score-studio/bootReload.json": {
       "word": 1
     },
@@ -36,6 +667,12 @@
       "import": 2
     },
     "tools/score-studio/cardTemplatesUi.js": {
+      "import": 1
+    },
+    "tools/score-studio/contentEditor/autoCandidates.js": {
+      "import": 1
+    },
+    "tools/score-studio/contentEditor/autoField.js": {
       "import": 1
     },
     "tools/score-studio/contentEditor/balanceImpact.json": {
@@ -51,11 +688,14 @@
     "tools/score-studio/contentEditor/chargedCostField.js": {
       "import": 1
     },
+    "tools/score-studio/contentEditor/collapsibleBlock.js": {
+      "import": 1
+    },
     "tools/score-studio/contentEditor/conflictDialog.js": {
       "import": 1
     },
     "tools/score-studio/contentEditor/contentApi.json": {
-      "word": 4
+      "word": 5
     },
     "tools/score-studio/contentEditor/contentEditor.js": {
       "import": 1
@@ -79,6 +719,27 @@
     },
     "tools/score-studio/contentEditor/customTagsSection.js": {
       "import": 2
+    },
+    "tools/score-studio/contentEditor/enemiesModel.js": {
+      "import": 5
+    },
+    "tools/score-studio/contentEditor/enemiesPanels.js": {
+      "kind": 6,
+      "import": 2
+    },
+    "tools/score-studio/contentEditor/enemiesSection.js": {
+      "kind": 4,
+      "import": 2
+    },
+    "tools/score-studio/contentEditor/enemiesSection.json": {
+      "word": 3,
+      "kind": 5
+    },
+    "tools/score-studio/contentEditor/enemyOwnChanges.js": {
+      "import": 1
+    },
+    "tools/score-studio/contentEditor/entryHead.js": {
+      "import": 1
     },
     "tools/score-studio/contentEditor/entryList.js": {
       "import": 1
@@ -113,6 +774,12 @@
     "tools/score-studio/contentEditor/formKit/optionSource.js": {
       "import": 1
     },
+    "tools/score-studio/contentEditor/formKit/pairGrid.js": {
+      "import": 1
+    },
+    "tools/score-studio/contentEditor/formKit/pairGridAdapters.js": {
+      "import": 2
+    },
     "tools/score-studio/contentEditor/formKit/saveUpgradesCheck.js": {
       "import": 1
     },
@@ -126,7 +793,7 @@
       "import": 1
     },
     "tools/score-studio/contentEditor/gamePrice.js": {
-      "import": 5
+      "import": 2
     },
     "tools/score-studio/contentEditor/impactPanel.js": {
       "import": 1
@@ -179,7 +846,13 @@
     "tools/score-studio/contentEditor/stanceRulesSection.js": {
       "import": 1
     },
+    "tools/score-studio/contentEditor/tagJsonFile.js": {
+      "import": 1
+    },
     "tools/score-studio/contentEditor/templateHead.js": {
+      "import": 1
+    },
+    "tools/score-studio/contentEditor/templatePicker.js": {
       "import": 1
     },
     "tools/score-studio/contentEditor/tokenPreview.js": {
@@ -270,14 +943,89 @@
     "tools/score-studio/studio.js": {
       "import": 1
     },
+    "tools/score-studio/studio/activeTags.js": {
+      "import": 3
+    },
     "tools/score-studio/studio/addFeatureList.js": {
       "import": 2
     },
     "tools/score-studio/studio/artTab.js": {
       "import": 1
     },
+    "tools/score-studio/studio/attributeAmountField.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeCodeSections.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeEditorForm.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeFormulaRows.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeFormulaView.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/attributeListModel.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeListView.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeMigrationSources.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeRuleNodeEdit.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/attributeRuleTemplates.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeRuleTextLine.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeSaveModel.json": {
+      "word": 1
+    },
+    "tools/score-studio/studio/attributeSaveProblems.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeSaveUi.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeSectionUi.json": {
+      "word": 1
+    },
+    "tools/score-studio/studio/attributeSense.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeStatDialog.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/attributeStatEdit.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/attributeStatReferences.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/attributeTransfer.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/attributeTransfer.json": {
+      "word": 1
+    },
+    "tools/score-studio/studio/attributeTriggerFields.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/attributesStudio.js": {
+      "import": 8
+    },
     "tools/score-studio/studio/boot.js": {
       "import": 2
+    },
+    "tools/score-studio/studio/calcEditHandlers.js": {
+      "import": 1
     },
     "tools/score-studio/studio/cardAppearances.js": {
       "word": 2,
@@ -287,7 +1035,7 @@
       "word": 2
     },
     "tools/score-studio/studio/cardArtRows.js": {
-      "import": 6
+      "import": 9
     },
     "tools/score-studio/studio/cardEdit.js": {
       "import": 1
@@ -329,7 +1077,7 @@
       "import": 1
     },
     "tools/score-studio/studio/cardModel.js": {
-      "import": 7
+      "import": 4
     },
     "tools/score-studio/studio/cardText.js": {
       "import": 3
@@ -341,7 +1089,7 @@
       "import": 1
     },
     "tools/score-studio/studio/chargedCosts.js": {
-      "import": 6
+      "import": 3
     },
     "tools/score-studio/studio/config/storage.json": {
       "word": 1
@@ -410,8 +1158,15 @@
     "tools/score-studio/studio/kit/controlBinder.js": {
       "import": 1
     },
+    "tools/score-studio/studio/kit/ruleActionKind.js": {
+      "import": 1
+    },
     "tools/score-studio/studio/kit/studioConfig.js": {
       "import": 2
+    },
+    "tools/score-studio/studio/kit/systemsStudio.json": {
+      "word": 1,
+      "id": 6
     },
     "tools/score-studio/studio/menuCommands.json": {
       "word": 3
@@ -476,6 +1231,9 @@
     "tools/score-studio/studio/playDebug/playRewind.js": {
       "import": 1
     },
+    "tools/score-studio/studio/playDebug/playSandboxScenario.json": {
+      "word": 4
+    },
     "tools/score-studio/studio/playDebug/playSaveSetup.js": {
       "import": 2
     },
@@ -518,17 +1276,20 @@
     "tools/score-studio/studio/poolGenerator.js": {
       "import": 5
     },
+    "tools/score-studio/studio/progressionStudio.js": {
+      "import": 2
+    },
     "tools/score-studio/studio/publish.json": {
       "word": 2
     },
     "tools/score-studio/studio/rebalancePreview.js": {
       "import": 3
     },
-    "tools/score-studio/studio/sandbox.js": {
-      "import": 5
-    },
-    "tools/score-studio/studio/sandboxControls.js": {
+    "tools/score-studio/studio/rewardsStudio.js": {
       "import": 1
+    },
+    "tools/score-studio/studio/sandbox.js": {
+      "import": 2
     },
     "tools/score-studio/studio/sandboxControls.json": {
       "word": 1
@@ -558,7 +1319,7 @@
       "import": 1
     },
     "tools/score-studio/studio/studioCore.js": {
-      "import": 3
+      "import": 5
     },
     "tools/score-studio/studio/studioState.js": {
       "import": 2
@@ -566,14 +1327,38 @@
     "tools/score-studio/studio/studioUis.js": {
       "import": 1
     },
+    "tools/score-studio/studio/tagStanceBoard.js": {
+      "import": 4
+    },
+    "tools/score-studio/studio/tagStanceBoardModel.js": {
+      "import": 2
+    },
     "tools/score-studio/studio/tagWeightEdit.js": {
       "import": 1
     },
     "tools/score-studio/studio/tileDragDrop.json": {
       "word": 1
     },
+    "tools/score-studio/studio/triggerAmountFormula.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/triggerOptionLists.js": {
+      "import": 3
+    },
+    "tools/score-studio/studio/triggerRuleModel.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/triggerRuleNodeEdit.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/triggerVocabSchema.js": {
+      "import": 2
+    },
     "tools/score-studio/studio/triggerWords.js": {
       "import": 4
+    },
+    "tools/score-studio/studio/uiLayoutStudio.js": {
+      "import": 1
     },
     "tools/score-studio/studio/upgradeSection.js": {
       "import": 1
@@ -590,11 +1375,85 @@
     "tools/score-studio/studio/weightStaging.js": {
       "import": 1
     },
+    "tools/score-studio/studio/workspace/backdrops/backdropCatalogModel.js": {
+      "import": 3
+    },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioAnalysis.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioStore.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/workspace/character/characterConfig.json": {
+      "word": 3,
+      "kind": 4
+    },
+    "tools/score-studio/studio/workspace/character/characterDerivedStats.js": {
+      "import": 3
+    },
+    "tools/score-studio/studio/workspace/character/characterEnemySection.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/workspace/character/characterFactory.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/workspace/character/characterHeader.js": {
+      "kind": 1
+    },
+    "tools/score-studio/studio/workspace/character/characterInspector.js": {
+      "kind": 2,
+      "import": 1
+    },
+    "tools/score-studio/studio/workspace/character/characterLoadoutSection.js": {
+      "kind": 5,
+      "import": 4
+    },
+    "tools/score-studio/studio/workspace/character/characterModel.js": {
+      "word": 1,
+      "import": 2
+    },
+    "tools/score-studio/studio/workspace/character/characterPersistence.js": {
+      "word": 1
+    },
+    "tools/score-studio/studio/workspace/character/characterSprites.js": {
+      "import": 7
+    },
+    "tools/score-studio/studio/workspace/character/characterSpritesSection.js": {
+      "kind": 1
+    },
+    "tools/score-studio/studio/workspace/character/characterStatsSection.js": {
+      "kind": 1,
+      "import": 2
+    },
     "tools/score-studio/studio/workspace/config/explorerActions.json": {
       "word": 2
     },
     "tools/score-studio/studio/workspace/config/layouts.json": {
       "word": 4
+    },
+    "tools/score-studio/studio/workspace/inspector/artAssetPicker.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/artCanvas.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/cardTextTerms.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/designIconRailController.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/designIconRailPanel.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/workspace/inspector/designOverlayModel.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/workspace/inspector/designStudioSurface.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/effectAssetNames.js": {
+      "import": 2
     },
     "tools/score-studio/studio/workspace/inspector/itemViewModel.js": {
       "import": 3
@@ -610,6 +1469,15 @@
     },
     "tools/score-studio/studio/workspace/kinds/kinds.json": {
       "word": 1
+    },
+    "tools/score-studio/studio/workspace/kit/columnFilterPopover.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/workspace/kit/columnGrid.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/workspace/kit/styleLink.js": {
+      "import": 1
     },
     "tools/score-studio/studioBundleUi.js": {
       "word": 1

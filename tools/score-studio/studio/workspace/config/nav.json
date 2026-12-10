@@ -24,7 +24,7 @@
     "carriageReturn": "\r",
     "editableExtension": ".json",
     "editableRoots": [
-      "content/source/",
+      "games/ashenspire/content/",
       "games/"
     ],
     "excludedSuffixes": [

@@ -64,7 +64,7 @@ test('an unlimited-kind item property lifts the Core copy limit, so a minted Bas
 
 test('a relic row may author item properties; they must name real rows', async () => {
   const { AuthoredPropertyIds } = await import('../src/model/itemPicks.js');
-  const relics = ReadResolvedContent('content/source/relics.json');
+  const relics = ReadResolvedContent('games/ashenspire/content/relics.json');
   for (const row of relics) assert.deepEqual(AuthoredPropertyIds(`relic/${row.id}`), row.properties || [], row.id);
   assert.deepEqual(AuthoredPropertyIds('armament/greatsword'), []);
   const { validateContent } = await import('../src/model/validate.js');
@@ -75,8 +75,8 @@ test('a relic row may author item properties; they must name real rows', async (
 
 test('authored relic deck-size properties reach the runtime and stack with level reductions', async () => {
   const { ItemMinDeckDelta } = await import('../src/model/itemProperties.js');
-  const relics = ReadResolvedContent('content/source/relics.json');
-  const properties = JSON.parse(readFileSync(new URL('../content/source/itemProperties.json', import.meta.url))).properties;
+  const relics = ReadResolvedContent('games/ashenspire/content/relics.json');
+  const properties = JSON.parse(readFileSync(new URL('../games/ashenspire/content/itemProperties.json', import.meta.url))).properties;
   const contribution = row => (row.properties || []).reduce((sum, id) => sum + (properties.find(prop => prop.id === id)?.fx?.minDeckDelta || 0), 0);
   const lowering = relics.filter(row => contribution(row) > 0);
   const run = make((deckRules.minimumReductionLevels.at(-1) || 1) + 1);
@@ -93,7 +93,7 @@ test('authored relic deck-size properties reach the runtime and stack with level
 // rarity tuning, and which relics currently happen to grant each property.
 test('unlimited item properties distinguish Basic and Cantrip and enforce ownership, class, rarity and enemy exclusions', async () => {
   const { ItemUnlimitedCardIds, configuredDeckCopyLimit } = await import('../src/model/deckCopyLimit.js');
-  const properties = JSON.parse(readFileSync(new URL('../content/source/itemProperties.json', import.meta.url))).properties;
+  const properties = JSON.parse(readFileSync(new URL('../games/ashenspire/content/itemProperties.json', import.meta.url))).properties;
   const basic = { id: 'fixture.basic', class: 'colorless', type: 'attack', rarity: 'common', tags: ['camp:physical'], effects: [] };
   const cantrip = { id: 'fixture.cantrip', class: 'starseer', type: 'skill', rarity: 'common', tags: ['camp:spell', 'rank.cantrip'], effects: [] };
   const cards = [basic, cantrip, { ...basic, id: 'fixture.uncollected' }, { ...basic, id: 'fixture.foreign', class: 'rogue' },

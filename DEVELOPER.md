@@ -35,7 +35,7 @@ Use these folders as the first stops when finding code:
 | `src/model/` | Pure game state, formulas, validation and projections. |
 | `src/engine/` | Headless game rules, simulation, orchestration and persistence. |
 | `src/ui/` | Browser presentation: screens, view models, component models and renderers. |
-| `content/source/` | Authoritative authored card, class, enemy, relic, status and related tables. |
+| `games/ashenspire/content/` | Authoritative authored card, class, enemy, relic, status and related tables. |
 | `content/config/`, `content/framework/` | Authored UI configuration and framework definitions. |
 | `src/content/generated/` | Compiler output. Change its source data and rebuild; do not author here. |
 | `styles/` | Game stylesheets and generated design-token CSS. |
@@ -209,7 +209,7 @@ size, AR, DR, PR, Ward, Poise — is one row of `src/content/derivedStats.js`
 `src/model/statRows.js` decides which rows a run, fight or preview reads (the
 run's snapshot, the retired homes restated exactly for a pre-ruleset-7 run, or
 the live table) and converts the retired settings keys. Hand behaviour options
-live in `content/source/balanceHandRules.json` (defaults), `src/model/handRules.js`
+live in `games/ashenspire/content/balanceHandRules.json` (defaults), `src/model/handRules.js`
 (settings and the fight's rows), and `src/engine/handRules.js`
 (draw/retention/discard planning). Run
 `node --test tests/stat-rows.test.mjs tests/hand-rules.test.mjs tests/advanced-config.test.mjs tests/advanced-settings-groups.test.mjs`
@@ -399,7 +399,7 @@ Run `node tools/attack-source-audit.mjs --write` after editing the tag junction;
 
 Layout numbers (sizes, positions, layers, timings, which parts appear) are
 authored as JSON in `content/config/`, the third authored tree after
-`content/source/` and `content/framework/`. Its README explains the folders,
+`games/ashenspire/content/` and `content/framework/`. Its README explains the folders,
 the sections, and the `"$name"` variables. `node tools/config-build.mjs`
 compiles it into `src/config/generated/ui.js` (`uiConfig`), and
 `tools/launch.mjs` runs it before every build. `--check` is the drift gate that
@@ -526,7 +526,7 @@ holds — the merchant's shelves, a mount's deck list — is authored once at
 `content/config/ui/components/card.json -> sizing.shelf`, laid out by
 `.card-shelf` in styles/kit.css, and checked by
 `node --test tests/card-shelf.test.mjs`. Weapon-art packages are authored in
-`content/source/weaponCardPackages.json`; regenerate with `node tools/content-build.mjs`.
+`games/ashenspire/content/weaponCardPackages.json`; regenerate with `node tools/content-build.mjs`.
 Combat HUD regression checks: `node tools/attic/combat-hud-menus.mjs` exercises
 desktop and phone potion quantities, cancellation, weapon-art targeting and
 separate pile tabs. `node tools/attic/ui-sweep.mjs --out docs/sweep` photographs every
@@ -543,7 +543,7 @@ node tools/serve.mjs   # then http://localhost:8080 (or node tools/launch.mjs, w
 
 # build the authored trees (launch.mjs runs the first two for you)
 node tools/config-build.mjs            # content/config/**.json → src/config/generated/ui.js
-node tools/content-build.mjs           # content/source/* → src/content/generated/ (+ the tag tree's views: tags, domains,
+node tools/content-build.mjs           # games/ashenspire/content/* → src/content/generated/ (+ the tag tree's views: tags, domains,
                                        #   pairings, property rules, and src/framework/data/{properties,relations}.js)
 node tools/framework-data-build.mjs    # content/framework/*.json → src/framework/data/ (entities, terms, assets, …)
 node tools/config-build.mjs --check    # drift gate: the generated UI config is current
@@ -556,7 +556,7 @@ node tests/run-node.mjs --selftests-only  # the slow half: each tool's --selftes
 ```
 
 **What is JSON-authored now.** Relics, stances, flasks and the authored statuses
-are authored in `content/source/relics.json`, `stances.json`, `flasks.json` and
+are authored in `games/ashenspire/content/relics.json`, `stances.json`, `flasks.json` and
 `statuses.json`; `node tools/content-build.mjs` compiles each to
 `src/content/generated/<kind>.js` (`launch.mjs` runs it before every build,
 `--check` is the drift gate), and `src/content/relics.js`, `stances.js`,
@@ -564,7 +564,7 @@ are authored in `content/source/relics.json`, `stances.json`, `flasks.json` and
 unchanged (`statuses.js` also joins the derived `expansionStatuses` from
 `combatStatusRules.js`, which stay JS). Base cards come through
 `tools/base-cards.mjs`; the interface strings (`uiStrings.csv`) and the node
-tables are CSV/JSON in `content/source/` too. Events and the class card files are
+tables are CSV/JSON in `games/ashenspire/content/` too. Events and the class card files are
 still hand-written JS and follow the same way in later changes.
 
 Every `*.test.mjs` in the repository runs: `tests/run-node.mjs` finds them
@@ -891,7 +891,7 @@ model IDs remain in [`docs/COMPONENT-CATALOG.md`](docs/COMPONENT-CATALOG.md).
 
 - Author view labels, pane composition, ratios, snap stops, compact thresholds,
   List/Grid defaults, comparison presentation, and card-class capabilities in
-  `content/source/armouryUi.json`. Run the content build; never hand-edit
+  `games/ashenspire/content/armouryUi.json`. Run the content build; never hand-edit
   `src/content/generated/armouryUi.js`.
 - The persisted view keys remain `grid`, `rack`, and `hybrid` for save
   compatibility, but their player-facing labels are **Character**,
@@ -1044,7 +1044,7 @@ Use these source locations when changing it in Visual Studio:
 
 | Change | Source |
 |---|---|
-| Default toggle, Advance price, Reach bonus or Throw penalty | `content/source/fixCoreMechanics.json`, `range` |
+| Default toggle, Advance price, Reach bonus or Throw penalty | `games/ashenspire/content/fixCoreMechanics.json`, `range` |
 | Weapon coverage and Throw property | `games/ashenspire/packs/core/gear.json` |
 | Player movement cards | `games/ashenspire/packs/core/cards.json` |
 | Enemy starting range and paid closing move | `games/ashenspire/packs/core/characters.json` and `enemyCards.json`; conversion helper `tools/lib/core-range-content.mjs` |
@@ -1060,9 +1060,9 @@ After editing authored data, run `node tools/content-build.mjs` followed by
 fight uses its saved policy and accepted action receipts. Keep price formulas
 in the shared planner so solo play and displayed choices agree.
 
-## Reword the interface (one file: `content/source/uiStrings.csv`)
+## Reword the interface (one file: `games/ashenspire/content/uiStrings.csv`)
 
-Every sentence a screen says is a row in `content/source/uiStrings.csv`, and a
+Every sentence a screen says is a row in `games/ashenspire/content/uiStrings.csv`, and a
 screen asks for it by id:
 
 ```js
@@ -1100,7 +1100,7 @@ drift. Before that nothing ran it, and from 2026-09-17 to 2026-10-02 about 230
 sentences landed in code across 24 files without anyone seeing the red. Never
 regenerate the baseline to cover a file that GREW: move the sentence to a row.
 
-## Add a card (one file: `content/source/cards/<class>Cards.json`)
+## Add a card (one file: `games/ashenspire/content/cards/<class>Cards.json`)
 
 The Herald, Reaver and Starseer pools, the armament cards, the colorless cards and the
 corrupted cards are plain JSON (an array of rows, two-space indent), named for the export
@@ -1110,7 +1110,7 @@ they compile to: `heraldCards.json`, `reaverCards.json`, `starseerCards.json`,
 `src/content/generated/cards/<name>.js`; do not author there. Add the row, then compile
 (`node tools/launch.mjs` does it for you; by hand: `node tools/content-build.mjs`) and commit
 the regenerated file. Design notes that used to be comments in the JS live in
-`content/source/CONTENT-NOTES.md` under "Cards", keyed by card id. JSON has no comments, no
+`games/ashenspire/content/CONTENT-NOTES.md` under "Cards", keyed by card id. JSON has no comments, no
 shared constants and no functions, so write a repeated value out in full. The builder
 pool `rogue.js` holds functions and stays JS: author it in the JS file.
 
@@ -1130,7 +1130,7 @@ pool `rogue.js` holds functions and stays JS: author it in the JS file.
 }
 ```
 
-Then add its id to the class `cardPool` in `content/source/classes.json` if it
+Then add its id to the class `cardPool` in `games/ashenspire/content/classes.json` if it
 should appear in rewards. Notes:
 
 - `{damage}` tokens bind to effects **in order**; repeats are `{damage.2}`.
@@ -1151,7 +1151,7 @@ should appear in rewards. Notes:
   combat. Its numbers bind to the card's text template after `effects`
   (Guilt's text says `{loseHp}`).
 
-## Add a status (one file: `content/source/statuses.json`)
+## Add a status (one file: `games/ashenspire/content/statuses.json`)
 
 Statuses are plain JSON (an array of rows, two-space indent).
 `src/content/statuses.js` is only a shim over the compiled
@@ -1159,7 +1159,7 @@ Statuses are plain JSON (an array of rows, two-space indent).
 `combatStatusRules.js`); do not author there. Add the row, then compile
 (`node tools/launch.mjs` does it for you; by hand: `node tools/content-build.mjs`)
 and commit the regenerated file. Design notes that used to be comments in the JS
-live in `content/source/CONTENT-NOTES.md`, keyed by id.
+live in `games/ashenspire/content/CONTENT-NOTES.md`, keyed by id.
 
 ```json
 {
@@ -1176,7 +1176,7 @@ The engine interprets `stackMode` (add/refresh/unique), `decay`
 Bleed, Crimson Blight, and Staggered are all plain data here — test 17 proves a
 brand-new status needs zero engine changes.
 
-## Add a relic (`content/source/relics.json`, plus one node for its combat trigger)
+## Add a relic (`games/ashenspire/content/relics.json`, plus one node for its combat trigger)
 
 Relics are plain JSON (an array of rows, two-space indent). `src/content/relics.js`
 is only a re-export of the compiled `src/content/generated/relics.js`; do not
@@ -1196,16 +1196,16 @@ and commit the regenerated file.
 
 A relic's COMBAT behaviour is not in the row: since plan phase 2 `validate.js`
 refuses `triggers` on a relic. They are a property rule that shares the relic's
-id — a `property` node row in `content/source/nodes.csv`, its triggers under that
-id in `content/source/nodeEffects.json`, and a `relic,,<id>,<id>` line in
-`content/source/tagging.csv` (see `forsakenMedallion` in all three). The relic's
+id — a `property` node row in `games/ashenspire/content/nodes.csv`, its triggers under that
+id in `games/ashenspire/content/nodeEffects.json`, and a `relic,,<id>,<id>` line in
+`games/ashenspire/content/tagging.csv` (see `forsakenMedallion` in all three). The relic's
 `textTemplate` is checked against both halves. Design notes that used to be
-comments in the JS live in `content/source/CONTENT-NOTES.md`, keyed by id.
+comments in the JS live in `games/ashenspire/content/CONTENT-NOTES.md`, keyed by id.
 
-A flask is added the same way in `content/source/flasks.json`, and a stance in
-`content/source/stances.json`.
+A flask is added the same way in `games/ashenspire/content/flasks.json`, and a stance in
+`games/ashenspire/content/stances.json`.
 
-## Add an enemy (one file: `content/source/act<N>Enemies.json`)
+## Add an enemy (one file: `games/ashenspire/content/act<N>Enemies.json`)
 
 ```json
 {
@@ -1219,7 +1219,7 @@ A flask is added the same way in `content/source/flasks.json`, and a stance in
 
 Then `node tools/content-build.mjs` (launch does it). `src/content/enemies/act<N>.js` is a
 re-export, not a place to author; the design notes that were comments in it are in
-`content/source/CONTENT-NOTES.md`. The pack rows are converted from these files by
+`games/ashenspire/content/CONTENT-NOTES.md`. The pack rows are converted from these files by
 `tools/enemy-decks-convert.mjs`.
 
 Add it to an encounter in `src/content/encounters/act<N>.js` so it can appear.
@@ -1227,9 +1227,9 @@ Special moves: `delay: { turns, whileCharging }` makes a telegraphed
 delayed attack (Held Blade pattern — Stagger cancels it); `locked: true` +
 `phases[].unlockMoves` gates moves behind HP-threshold phase changes.
 
-## Add an event (`content/source/events.json`, plus its choice ids)
+## Add an event (`games/ashenspire/content/events.json`, plus its choice ids)
 
-Add one object to the array in `content/source/events.json` (JSON, so quoted keys; then
+Add one object to the array in `games/ashenspire/content/events.json` (JSON, so quoted keys; then
 `node tools/content-build.mjs`, which launch does). `src/content/events.js` is a shim, not a
 place to author.
 
@@ -1253,18 +1253,18 @@ but run-level (SPEC §3.4): `addCinders`, `addRelic {random?|id}`,
 (e.g. `{ cinders: 50 }`) gates a choice; a `startCombat` effect hands control to
 the combat orchestrator after `resultText` shows. Nothing to register — every
 shipped event is reachable via Unknown nodes — except its **choice ids**: add
-`"testShrine": ["pray", "leave"]` to `content/source/eventChoiceIds.json`, one
+`"testShrine": ["pray", "leave"]` to `games/ashenspire/content/eventChoiceIds.json`, one
 durable id per choice in order. `eventChoicesWithHistory` needs
 `eventChoiceIds[event.id]` to be the same length as `choices`; if it is not, the
 event offers no choices at all. A choice that needs an earlier choice in the run
 goes in `eventChoiceHistoryRequirements.json` (one slot per choice, `null` for
 none); an event that should wait for one goes in `eventHistoryRequirements.json`.
-Design notes that used to be comments live in `content/source/CONTENT-NOTES.md`
+Design notes that used to be comments live in `games/ashenspire/content/CONTENT-NOTES.md`
 under "Events".
 
 A **quest chain** is a sidecar beside the events: list its steps and completing
-choices in `content/source/questChains.json`, and name each step's speaker in
-`content/source/eventSpeakers.json`. A speaker is a row in `content/source/speakers.csv`
+choices in `games/ashenspire/content/questChains.json`, and name each step's speaker in
+`games/ashenspire/content/eventSpeakers.json`. A speaker is a row in `games/ashenspire/content/speakers.csv`
 (`id,name,portraitKey`; the key names existing art, and a blank key shows the
 name plate). A chain's steps open in the dialogue screen, one beat per
 blank-line paragraph of the event's `text`. Both event screens commit a choice
@@ -1668,7 +1668,7 @@ Every sheet may carry an integer `order`, its position in `characters.json`; a s
 - **References** carry a type prefix: `card:<enemyCards id>`, `gear:<gear id>`, `relic:<enemyRelics id>`, and `enemy:<id>` (reference table only). `enemies/_reference.md` and `_reference.json` (generated) list what every id means.
 
 Shared enemy IDs, HP ranges, legacy move payloads and AI weights live in
-`content/source/act<N>Enemies.json`. The Core sheets own Core stats, equipment, deck and adapter hints.
+`games/ashenspire/content/act<N>Enemies.json`. The Core sheets own Core stats, equipment, deck and adapter hints.
 `games/ashenspire/packs/core/enemyCards.json` owns the referenced cards’ effects and prices.
 At registry creation, the Core profile overlays the authored closing and retreat cards and their range data.
 Each `ai` hint can reference a shared or declared range move with `legacyMove`.

@@ -82,6 +82,39 @@
       ]
     },
     {
+      "id": "attributes",
+      "actions": [
+        {
+          "textKey": "loadSet",
+          "studioUi": {
+            "ui": "attributesUi",
+            "method": "Load"
+          }
+        },
+        {
+          "textKey": "import",
+          "studioUi": {
+            "ui": "attributesUi",
+            "method": "Import"
+          }
+        },
+        {
+          "textKey": "saveAsSet",
+          "studioUi": {
+            "ui": "attributesUi",
+            "method": "SaveAs"
+          }
+        },
+        {
+          "textKey": "download",
+          "studioUi": {
+            "ui": "attributesUi",
+            "method": "Export"
+          }
+        }
+      ]
+    },
+    {
       "id": "catalog",
       "actions": [
         {

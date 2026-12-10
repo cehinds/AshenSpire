@@ -1,7 +1,7 @@
 {
   "id": "effectCount",
   "label": "Effect count",
-  "file": "content/source/scoring.json",
+  "file": "games/ashenspire/content/scoring.json",
   "entries": [
     {
       "path": "effectCount",

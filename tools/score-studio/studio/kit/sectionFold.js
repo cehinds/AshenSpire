@@ -38,6 +38,22 @@ function buildGlyph(head)
     return glyph;
 }
 
+/** Folds or unfolds the section under `host` directly, as a double-click on its head does. */
+export function SetSectionFold(host, id, isFolded)
+{
+    const head = host?.querySelector(config.headSelector);
+    const glyph = head?.querySelector(config.glyphSelector);
+    if (!head || !glyph)
+    {
+        return;
+    }
+    WriteStoredJson(StorageKey(config.storageKey), {
+        ...readFolds(),
+        [id]: isFolded,
+    });
+    applyFold(head, glyph, isFolded);
+}
+
 /** Marks the first pane head under `host` foldable; section is a key of config.sections. */
 export function BindSectionFold(host, id)
 {

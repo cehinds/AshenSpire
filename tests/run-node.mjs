@@ -664,6 +664,21 @@ if (CORE) {
       zoomExtra++;
     }
   }
+  // Rules code may not read the clock, roll an unseeded random or touch storage
+  // beyond tests/fixtures/rules-purity-baseline.json (tests/rules-purity.test.mjs).
+  {
+    const { CheckPurity } = await import('../tools/rules-purity.mjs');
+    const result = CheckPurity();
+    console.log(result.line);
+    if (result.ok)
+    {
+      zoomPassed++;
+    }
+    else
+    {
+      zoomExtra++;
+    }
+  }
   // tests/registry.json switches must each name a real test; a lost switch would turn a test on.
   try {
     const out = execFileSync(process.execPath, ['tools/test-registry.mjs', '--check'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
@@ -691,7 +706,7 @@ if (CORE) {
   // balance.js that was not rebuilt is red here.
   try {
     execFileSync(process.execPath, ['tools/content-build.mjs', '--check'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
-    console.log('PASS  generated content is current with content/source, the tag tree\'s views included (content-build --check)');
+    console.log('PASS  generated content is current with games/ashenspire/content, the tag tree\'s views included (content-build --check)');
     zoomPassed++;
   } catch (error) {
     console.log(`FAIL  generated content: ${String(error.stderr || error.stdout || error.message).slice(0, 600)}`);

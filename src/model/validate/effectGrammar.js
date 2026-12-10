@@ -1,7 +1,8 @@
 // src/model/validate/effectGrammar.js — the effect / trigger / predicate / formula grammar checks (SPEC §3.4–§3.6).
 // Split out of validate.js; validate.js re-exports the four exported validators, so importers are unchanged.
-// Validation rules, closed sets, and message templates live in content/source/effectGrammarConfig.json.
+// Validation rules, closed sets, and message templates live in games/ashenspire/content/effectGrammarConfig.json.
 
+import { ValidateStatOf } from './statOfFormula.js';
 import { gameProfileCatalog } from '../../content/generated/gameProfiles.js';
 import { validateZoneEffect } from '../../engine/cardZones.js';
 import { validateAttack } from '../combatRules.js';
@@ -463,22 +464,34 @@ export function validateEffects(effects, path, vctx)
     effects.forEach((eff, i) => validateSingleEffect(eff, `${path}[${i}]`, vctx));
 }
 
+function refuseChoiceEffect(effect, path, vctx)
+{
+    const rule = RefusedChoiceEffect(effect);
+    if (rule)
+    {
+        vctx.err(
+            path,
+            msg('triggerChoiceRefused', {
+                op: rule.op,
+                field: rule.field,
+            }),
+        );
+    }
+}
+
 function refuseChoiceEffects(effects, path, vctx)
 {
     (Array.isArray(effects) ? effects : []).forEach((effect, index) =>
     {
-        const rule = RefusedChoiceEffect(effect);
-        if (rule)
-        {
-            vctx.err(
-                `${path}[${index}]`,
-                msg('triggerChoiceRefused', {
-                    op: rule.op,
-                    field: rule.field,
-                }),
-            );
-        }
+        refuseChoiceEffect(effect, `${path}[${index}]`, vctx);
     });
+}
+
+/** One effect of a trigger's `do`: the effect grammar, and no effect that asks the player. */
+export function ValidateTriggerEffect(effect, path, vctx)
+{
+    validateSingleEffect(effect, path, vctx);
+    refuseChoiceEffect(effect, path, vctx);
 }
 
 function applyTriggerFieldRules(trig, p, err)
@@ -881,6 +894,10 @@ export function validateFormula(value, path, vctx)
     if (FORMULA_OF_REQUIRED_OPS.includes(value.f) && value.of === undefined)
     {
         err(`${path}.of`, msg('formulaRequiresOf', { op: value.f }));
+    }
+    if (value.f === FORMULA_OP_IDS.statOf)
+    {
+        ValidateStatOf(value, path, vctx);
     }
     if (value.f === FORMULA_OP_IDS.traitBonus)
     {

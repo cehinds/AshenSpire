@@ -125,7 +125,7 @@ test('the smith and card-upgrade choosers review on a tap and never commit on a 
 
 // ---- leaving a reward unclaimed asks once, in the shared modal ----------------------------------------
 test('leaving rewards unclaimed asks once with the specific line; nothing unclaimed goes straight on', () => {
-  const strings = read('content/source/uiStrings.csv');
+  const strings = read('games/ashenspire/content/uiStrings.csv');
   assert.match(strings, /^reward\.leave\.question,,Leave without taking a reward\?,,$/m);
   assert.match(strings, /^reward\.leave\.confirm,,Leave it,/m);
   assert.match(strings, /^reward\.leave\.take,,Take a reward,/m);

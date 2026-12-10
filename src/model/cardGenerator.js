@@ -1,6 +1,6 @@
 // Pure, headless, JSON-driven card generator: builds cards or batches at a target combat power.
 // Vocabularies, shapes, rider descriptors, text templates, and tuning live in
-// content/source/cardGeneratorConfig.json (compiled to src/content/generated/cardGeneratorConfig.js).
+// games/ashenspire/content/cardGeneratorConfig.json (compiled to src/content/generated/cardGeneratorConfig.js).
 import { cardGeneratorConfig as defaultConfig } from '../content/generated/cardGeneratorConfig.js';
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
 import { BaseFace, CardName, CombatPower, RankOf, ScoreCard } from './combatPower.js';

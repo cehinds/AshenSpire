@@ -12,7 +12,7 @@ import { reconcileGrantedCards } from '../src/model/loadout.js';
 import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const bundle = read('content/source/studioDecks.json');
+const bundle = read('games/ashenspire/content/studioDecks.json');
 const active = bundle.customDecks.find(row => row.id === 'deck_starseeruncommonlist');
 const authored = active.cardIds.map(id => bundle.cards.find(card => card.id === id));
 const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
@@ -83,7 +83,7 @@ test('actual Starseer run creation supplies the authored base cards and equipmen
   assert.deepEqual(counts(ordinary), expectedCounts);
   const arts = run.deck.filter(card => card.equipmentRole === 'weaponArt');
   const character = read('games/ashenspire/packs/core/characters.json').find(row => row.id === 'starseer');
-  const packages = read('content/source/weaponCardPackages.json');
+  const packages = read('games/ashenspire/content/weaponCardPackages.json');
   const expectedArts = [...new Set(character.defaultGear.flatMap(item => packages.find(row => row.weaponId === item.id)?.package.weaponArtDefaults || []))];
   assert.deepEqual(arts.map(card => card.cardId).sort(), expectedArts.sort());
   const expectedTotal = ordinary.length + expectedArts.length;

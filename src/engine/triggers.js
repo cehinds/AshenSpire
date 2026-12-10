@@ -301,7 +301,7 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
     });
   }
 
-  // Dynamic attribute triggered rules (`content/source/attributes.json` -> `triggeredRules`).
+  // Dynamic attribute triggered rules (`games/ashenspire/content/attributes.json` -> `triggeredRules`).
   ScanAttributeTriggers(ctx, event, owners, rangeCarrier);
 }
 
@@ -415,6 +415,8 @@ function enqueueTriggerActions(
 
 // Best-effort contextual entity for a trigger's effects: the event's target
 // if it names one, else null (effects should declare explicit targets).
+export const ResolveEventEntity = (ctx, event) => resolveEventEntity(ctx, event);
+
 function resolveEventEntity(ctx, event) {
   if (event.targetPlayerId && ctx.players) return ctx.players.get(event.targetPlayerId)?.entity || null;
   const id = event.targetId || event.enemyId || null;

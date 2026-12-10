@@ -7,11 +7,11 @@ import {
 } from '../tools/score-studio/contentEditor/sectionSearchBox.js';
 
 const SECTIONS = [
-    { id: 'statuses', label: 'Statuses', file: 'content/source/statuses.json' },
-    { id: 'attributes', label: 'Attributes', file: 'content/source/attributes.json' },
+    { id: 'statuses', label: 'Statuses', file: 'games/ashenspire/content/statuses.json' },
+    { id: 'attributes', label: 'Attributes', file: 'games/ashenspire/content/attributes.json' },
     { id: 'coreStats', label: 'Core stat rules', file: 'packs/core/stats.json' },
-    { id: 'derivedStats', label: 'Stat formulas', file: 'content/source/derivedStatRules.json' },
-    { id: 'playerClasses', label: 'Player classes', file: 'content/source/playerClasses.json' },
+    { id: 'derivedStats', label: 'Stat formulas', file: 'games/ashenspire/content/derivedStatRules.json' },
+    { id: 'playerClasses', label: 'Player classes', file: 'games/ashenspire/content/playerClasses.json' },
 ];
 
 const ENTRIES = [

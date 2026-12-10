@@ -87,8 +87,8 @@ Risks:
 ## Addendum: making every value editable in Studio
 
 ### What Studio edits today
-- **Game content tab** (`contentEditor/contentEditor.json`): cards, enemies, relics, routes, rewards, shops, feature mechanics (`content/source/features/*`), and Wording (`content/source/uiStrings.csv`).
-- **Weights tab:** `content/source/scoring.json`.
+- **Game content tab** (`contentEditor/contentEditor.json`): cards, enemies, relics, routes, rewards, shops, feature mechanics (`games/ashenspire/content/features/*`), and Wording (`games/ashenspire/content/uiStrings.csv`).
+- **Weights tab:** `games/ashenspire/content/scoring.json`.
 - **Card templates:** `games/ashenspire/templates.json`.
 
 ### Gaps

@@ -309,374 +309,374 @@ resource:poise,◈,assets/player-polish/ui/icons/poise.svg (via engraved alias i
 stance:gorefire,🔥,(text glyph),emoji text,,"Stance ""Gorefire Stance"" (class reaver) icon",src/content/stances.js,symbol.stance,src/content/stances.js
 stance:bulwark,🛡,(text glyph),emoji text,,"Stance ""Bulwark Stance"" (class reaver) icon",src/content/stances.js,symbol.stance,src/content/stances.js
 stance:brace,🦶,(text glyph),emoji text,,"Stance ""Brace"" (class reaver) icon",src/content/stances.js,symbol.stance,src/content/stances.js
-tag:blade,⚔,(text glyph),,C9502E,"Tag node ""Blade"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:bow,➶,(text glyph),,7FA8C9,"Tag node ""Bow"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:guard,🛡,(text glyph),,7FA8C9,"Tag node ""Guard"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:blood,🩸,(text glyph),,8A1A1A,"Tag node ""Blood"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:gorefire,🔥,(text glyph),,C9502E,"Tag node ""Gorefire"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:starstone,✦,(text glyph),,7FA8C9,"Tag node ""Starstone"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ritual,◈,(text glyph),,C9A227,"Tag node ""Ritual"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:blight,☣,(text glyph),,B5541C,"Tag node ""Blight"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:oath,✚,(text glyph),,C9A227,"Tag node ""Oath"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:flourish,✧,(text glyph),,9FC3E8,"Tag node ""Flourish"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ash,•,(text glyph),,7A6F5A,"Tag node ""Ash"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:heavy,◆,(text glyph),,C9A227,"Tag node ""Heavy"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:basic,○,(text glyph),,7A6F5A,"Tag node ""Basic"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:pierce,†,(text glyph),,9FC3E8,"Tag node ""Pierce"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ranged,➶,(text glyph),,7FA8C9,"Tag node ""Ranged"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:precision,◎,(text glyph),,C9A227,"Tag node ""Precision"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:guile,◇,(text glyph),,647B73,"Tag node ""Guile"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:venom,☠,(text glyph),,7FAF63,"Tag node ""Venom"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:extractable,⚙,(text glyph),,C9A227,"Tag node ""Extractable"" (parent card)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:bound,⛓,(text glyph),,C9A227,"Tag node ""Bound"" (parent item)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:beast,🐾,(text glyph),,7A6F5A,"Tag node ""Beast"" (parent creature)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:humanoid,👤,(text glyph),,B8B0A0,"Tag node ""Humanoid"" (parent creature)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:undead,💀,(text glyph),,647B73,"Tag node ""Undead"" (parent creature)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:construct,⚙,(text glyph),,9FC3E8,"Tag node ""Construct"" (parent creature)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:spirit,👻,(text glyph),,7FA8C9,"Tag node ""Spirit"" (parent creature)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:item:blade,⚔,(text glyph),,C9502E,"Tag node ""Blade"" (parent itemType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:item:shield,🛡,(text glyph),,7FA8C9,"Tag node ""Shield"" (parent itemType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:item:magic-focus,✦,(text glyph),,9FC3E8,"Tag node ""Magic Focus"" (parent itemType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:item:armor,▣,(text glyph),,B8B0A0,"Tag node ""Armor"" (parent itemType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:from:global,🌐,(text glyph),,B8B0A0,"Tag node ""Global"" (parent grantSource)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:from:relic,◈,(text glyph),,C9A227,"Tag node ""Relic"" (parent grantSource)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:from:armor,▣,(text glyph),,7FA8C9,"Tag node ""Armor"" (parent grantSource)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:from:weapon,⚔,(text glyph),,C9502E,"Tag node ""Weapon"" (parent grantSource)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:from:class,✦,(text glyph),,9FC3E8,"Tag node ""Class"" (parent grantSource)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:blade,✧,(text glyph),,9FC3E8,"Tag node ""blade"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:guard,✧,(text glyph),,9FC3E8,"Tag node ""guard"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:blood,✧,(text glyph),,9FC3E8,"Tag node ""blood"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:gorefire,✧,(text glyph),,9FC3E8,"Tag node ""gorefire"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:starstone,✧,(text glyph),,9FC3E8,"Tag node ""starstone"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:ritual,✧,(text glyph),,9FC3E8,"Tag node ""ritual"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:blight,✧,(text glyph),,9FC3E8,"Tag node ""blight"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:oath,✧,(text glyph),,9FC3E8,"Tag node ""oath"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:flourish,✧,(text glyph),,9FC3E8,"Tag node ""flourish"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:ash,✧,(text glyph),,9FC3E8,"Tag node ""ash"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:heavy,✧,(text glyph),,9FC3E8,"Tag node ""heavy"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:pierce,✧,(text glyph),,9FC3E8,"Tag node ""pierce"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:ranged,✧,(text glyph),,9FC3E8,"Tag node ""ranged"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:precision,✧,(text glyph),,9FC3E8,"Tag node ""precision"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:guile,✧,(text glyph),,9FC3E8,"Tag node ""guile"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:venom,✧,(text glyph),,9FC3E8,"Tag node ""venom"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:shield,✧,(text glyph),,9FC3E8,"Tag node ""shield"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:barrier,✧,(text glyph),,9FC3E8,"Tag node ""barrier"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:ward,✧,(text glyph),,9FC3E8,"Tag node ""ward"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:magic,✧,(text glyph),,9FC3E8,"Tag node ""magic"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:arcane,✧,(text glyph),,9FC3E8,"Tag node ""arcane"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:dodge,✧,(text glyph),,9FC3E8,"Tag node ""dodge"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:riposte,✧,(text glyph),,9FC3E8,"Tag node ""riposte"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:heal,✧,(text glyph),,9FC3E8,"Tag node ""heal"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:cleanse,✧,(text glyph),,9FC3E8,"Tag node ""cleanse"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:bind,✧,(text glyph),,9FC3E8,"Tag node ""bind"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:frost,✧,(text glyph),,9FC3E8,"Tag node ""frost"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:bulwark,✧,(text glyph),,9FC3E8,"Tag node ""bulwark"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fx:utility,✧,(text glyph),,9FC3E8,"Tag node ""utility"" (parent presentation)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:source:weapon,◇,(text glyph),,9FC3E8,"Tag node ""Weapon"" (parent attackSource)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:source:spell,◇,(text glyph),,9FC3E8,"Tag node ""Spell"" (parent attackSource)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:source:unarmed,◇,(text glyph),,9FC3E8,"Tag node ""Unarmed"" (parent attackSource)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:delivery:melee,◇,(text glyph),,9FC3E8,"Tag node ""Melee"" (parent delivery)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:delivery:projectile,◇,(text glyph),,9FC3E8,"Tag node ""Projectile"" (parent delivery)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:delivery:area,◇,(text glyph),,9FC3E8,"Tag node ""Area"" (parent delivery)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:damage:slashing,◇,(text glyph),,9FC3E8,"Tag node ""Slashing"" (parent damageType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:damage:piercing,◇,(text glyph),,9FC3E8,"Tag node ""Piercing"" (parent damageType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:damage:blunt,◇,(text glyph),,9FC3E8,"Tag node ""Blunt"" (parent damageType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:damage:fire,◇,(text glyph),,9FC3E8,"Tag node ""Fire"" (parent damageType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:damage:frost,◇,(text glyph),,9FC3E8,"Tag node ""Cold"" (parent damageType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:damage:lightning,◇,(text glyph),,9FC3E8,"Tag node ""Lightning"" (parent damageType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:damage:arcane,◇,(text glyph),,9BC8BE,"Tag node ""Force"" (parent damageType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:damage:sacred,◇,(text glyph),,9FC3E8,"Tag node ""Holy"" (parent damageType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:damage:decay,◇,(text glyph),,9FC3E8,"Tag node ""Necrotic"" (parent damageType)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:technique:heavy,◇,(text glyph),,9FC3E8,"Tag node ""Heavy"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:technique:precision,◇,(text glyph),,9FC3E8,"Tag node ""Precision"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:technique:cleave,◇,(text glyph),,9FC3E8,"Tag node ""Cleave"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:technique:counter,◇,(text glyph),,9FC3E8,"Tag node ""Counter"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:technique:flourish,◇,(text glyph),,9FC3E8,"Tag node ""Flourish"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:theme:blood,◇,(text glyph),,9FC3E8,"Tag node ""Blood"" (parent theme)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:theme:blight,◇,(text glyph),,9FC3E8,"Tag node ""Blight"" (parent theme)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:theme:astral,◇,(text glyph),,9FC3E8,"Tag node ""Astral"" (parent theme)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:theme:oath,◇,(text glyph),,9FC3E8,"Tag node ""Oath"" (parent theme)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:theme:stance,◇,(text glyph),,9FC3E8,"Tag node ""Stance"" (parent theme)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:siphon,◈,(text glyph),,7FA8C9,"Tag node ""Siphon"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:overcharge,✧,(text glyph),,9FC3E8,"Tag node ""Overcharge"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:staggerBreak,✦,(text glyph),,C9A96B,"Tag node ""Stagger Break"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:resonance,◎,(text glyph),,9FC3E8,"Tag node ""Resonance"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:forsakenMedallion,🏅,(text glyph),,8C7A5B,"Tag node ""Forsaken Medallion"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:starstoneShard,💠,(text glyph),,8C7A5B,"Tag node ""Starstone Shard"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:cutpursesCoin,🪙,(text glyph),,8C7A5B,"Tag node ""Cutpurse's Coin"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:goldFigurine,🗿,(text glyph),,8C7A5B,"Tag node ""Gold Figurine"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:goldenSprout,🌰,(text glyph),,9A9A9A,"Tag node ""Golden Sprout"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:whetstoneFragment,🪨,(text glyph),,9A9A9A,"Tag node ""Whetstone Fragment"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:kindlingCharm,🕯,(text glyph),,9A9A9A,"Tag node ""Kindling Charm"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:goldleafCharm,🍂,(text glyph),,9A9A9A,"Tag node ""Goldleaf Charm"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:crackedLantern,🏮,(text glyph),,9A9A9A,"Tag node ""Cracked Lantern"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:sacrificialKnife,🔪,(text glyph),,9A9A9A,"Tag node ""Sacrificial Knife"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:curedHide,🛡,(text glyph),,9A9A9A,"Tag node ""Cured Hide"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ivoryComb,🪮,(text glyph),,9A9A9A,"Tag node ""Ivory Comb"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fellWardenBrand,🔱,(text glyph),,6E9C6E,"Tag node ""Fell Warden Brand"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:bloodiedTalisman,🩸,(text glyph),,6E9C6E,"Tag node ""Bloodied Talisman"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:twinnedArmor,👥,(text glyph),,6E9C6E,"Tag node ""Twinned Armor"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:blightTouchedIdol,☣,(text glyph),,6E9C6E,"Tag node ""Blight-Touched Idol"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:companion,☥,(text glyph),,B08D57,"Tag node ""Companion"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:hollowSquire,🛡,(text glyph),,B08D57,"Tag node ""Hollow Squire"" (parent companion)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:emberHound,🐕,(text glyph),,C9502E,"Tag node ""Ember Hound"" (parent companion)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:sigil,◈,(text glyph),,7A6FB0,"Tag node ""Sigil"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:emberSigil,🔥,(text glyph),,C9502E,"Tag node ""Ember Sigil"" (parent sigil)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:thornSigil,🌿,(text glyph),,8E3B3B,"Tag node ""Thorn Sigil"" (parent sigil)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:tideSigil,🌊,(text glyph),,3F6FA0,"Tag node ""Tide Sigil"" (parent sigil)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:hearthSigil,🏠,(text glyph),,B08D57,"Tag node ""Hearth Sigil"" (parent sigil)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:vigilSigil,🕯,(text glyph),,8A7A3C,"Tag node ""Sigil of the Last Vigil"" (parent sigil)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:pyreSigil,🔥,(text glyph),,B5522A,"Tag node ""Pyre Sigil"" (parent sigil)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:gravelightSigil,💀,(text glyph),,6F7FA8,"Tag node ""Gravelight Sigil"" (parent sigil)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:warhorn,📣,(text glyph),,6E9C6E,"Tag node ""Warhorn"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:vowOfVengeance,⚔,(text glyph),,6E9C6E,"Tag node ""Vow of Vengeance"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:pearlOfSagacity,🔮,(text glyph),,6E9C6E,"Tag node ""Pearl of Sagacity"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:blessedDew,💧,(text glyph),,6E9C6E,"Tag node ""Blessed Dew"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:azureSigil,🔵,(text glyph),,6E9C6E,"Tag node ""Azure Sigil"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:bloodstainedChalice,🍷,(text glyph),,6E9C6E,"Tag node ""Bloodstained Chalice"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:goldboughSapling,🌱,(text glyph),,B08CC9,"Tag node ""Goldbough Sapling"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:wyrmHeart,🫀,(text glyph),,B08CC9,"Tag node ""Wyrm Heart"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:titansCinder,🌟,(text glyph),,B08CC9,"Tag node ""Titan's Cinder"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:radiantAegis,🛡,(text glyph),,B08CC9,"Tag node ""Radiant Aegis"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:flayersCenser,🔥,(text glyph),,B08CC9,"Tag node ""Flayer's Censer"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:vigilantHalo,🌸,(text glyph),,B08CC9,"Tag node ""Vigilant Halo"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:carrionTalon,🦅,(text glyph),,B08CC9,"Tag node ""Carrion Talon"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:emberIdol,🌋,(text glyph),,B08CC9,"Tag node ""Ember Idol"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:crownOfStitches,👑,(text glyph),,C9A227,"Tag node ""Crown of Stitches"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:wardenHorn,📯,(text glyph),,C9A227,"Tag node ""Warden Horn"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ashOfRemembrance,⚱,(text glyph),,C9A227,"Tag node ""Ash of Remembrance"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:cinderOfTheFallen,☠,(text glyph),,C9A227,"Tag node ""Cinder of the Fallen"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:crimsonCovenant,🩸,(text glyph),,C9A227,"Tag node ""Crimson Covenant"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:travelersWhetstone,🔪,(text glyph),,9A9A9A,"Tag node ""Traveler's Whetstone"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:moonlitVial,🧪,(text glyph),,9A9A9A,"Tag node ""Moonlit Vial"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:wardensLantern,🏮,(text glyph),,9A9A9A,"Tag node ""Warden's Lantern"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:hollowedHorn,📯,(text glyph),,6E9C6E,"Tag node ""Hollowed Horn"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:gildedTear,💛,(text glyph),,6E9C6E,"Tag node ""Gilded Tear"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:watchmansBadge,🎖,(text glyph),,B08CC9,"Tag node ""Watchman's Badge"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:howlingStandard,🚩,(text glyph),,B08CC9,"Tag node ""Howling Standard"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:emberwickCharm,🕯,(text glyph),,9A9A9A,"Tag node ""Emberwick Charm"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:carrionMorsel,🍖,(text glyph),,9A9A9A,"Tag node ""Carrion Morsel"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:gravetendersBell,🔔,(text glyph),,6E9C6E,"Tag node ""Gravetender's Bell"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:sentinelsOath,🛡,(text glyph),,6E9C6E,"Tag node ""Sentinel's Oath"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:forsakenWarflag,🏴,(text glyph),,B08CC9,"Tag node ""Forsaken Warflag"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:wrathCoil,⚡,(text glyph),,B08CC9,"Tag node ""Wrath Coil"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:favored,✦,(text glyph),,9FC3E8,"Tag node ""Favored"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ashenGrip,🤚,(text glyph),,8C7A5B,"Tag node ""Ashen Grip"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:lodestarShard,🌟,(text glyph),,8C7A5B,"Tag node ""Lodestar Shard"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:waxenSeal,🕯,(text glyph),,8C7A5B,"Tag node ""Waxen Seal"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:whetstonePouch,👝,(text glyph),,8C7A5B,"Tag node ""Whetstone Pouch"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ironFooting,🦶,(text glyph),,9FC3E8,"Tag node ""Iron Footing"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:bloodTempo,♪,(text glyph),,9FC3E8,"Tag node ""Blood Tempo"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ashenReserve,🤚,(text glyph),,9FC3E8,"Tag node ""Ashen Reserve"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:grimHarvest,🩸,(text glyph),,9FC3E8,"Tag node ""Grim Harvest"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:restHpSmall,♨,(text glyph),,7FA8C9,"Tag node ""Small rest"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:restHpPartial,♨,(text glyph),,7FA8C9,"Tag node ""Partial rest"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:restHpFull,♨,(text glyph),,7FA8C9,"Tag node ""Full rest"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:restMana,◈,(text glyph),,7FA8C9,"Tag node ""Mana rest"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:restManaFlat,◈,(text glyph),,7FA8C9,"Tag node ""Flat mana rest"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:restManaFloor,◈,(text glyph),,7FA8C9,"Tag node ""Mana rest to a floor"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:restManaFull,◈,(text glyph),,7FA8C9,"Tag node ""Full mana rest"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:restFlasks,⚗,(text glyph),,7FA8C9,"Tag node ""Flask refill"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:smith,⚒,(text glyph),,9A9A9A,"Tag node ""Smith"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:levelUp,✦,(text glyph),,9A9A9A,"Tag node ""Level-up"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:questBoard,✉,(text glyph),,C9A227,"Tag node ""Quest board"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:deckEdit,✎,(text glyph),,C9A227,"Tag node ""Deck editing"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:warlord,👑,(text glyph),,9FC3E8,"Tag node ""Warlord"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:bulwarkKing,🏰,(text glyph),,9FC3E8,"Tag node ""Bulwark King"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:attunedMind,✴,(text glyph),,9FC3E8,"Tag node ""Attuned Mind"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:starlitFocus,✦,(text glyph),,9FC3E8,"Tag node ""Starlit Focus"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:lodestarCap,🌟,(text glyph),,9FC3E8,"Tag node ""Lodestar Cap"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:arcaneDraw,🌀,(text glyph),,9FC3E8,"Tag node ""Arcane Draw"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:conduit,⚡,(text glyph),,9FC3E8,"Tag node ""Conduit"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:reservoir,🫙,(text glyph),,9FC3E8,"Tag node ""Reservoir"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:warmth,☀,(text glyph),,9FC3E8,"Tag node ""Warmth"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:vigil,🕯,(text glyph),,9FC3E8,"Tag node ""Vigil"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:sealOfPlenty,📿,(text glyph),,9FC3E8,"Tag node ""Seal of Plenty"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:wakingRot,🦠,(text glyph),,9FC3E8,"Tag node ""Waking Rot"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:martyr,✝,(text glyph),,9FC3E8,"Tag node ""Martyr"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:saint,🌞,(text glyph),,9FC3E8,"Tag node ""Saint"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:quickHands,🤏,(text glyph),,9FC3E8,"Tag node ""Quick Hands"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:secondWind,💨,(text glyph),,9FC3E8,"Tag node ""Second Wind"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:honedEdge,🔪,(text glyph),,9FC3E8,"Tag node ""Honed Edge"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:poisonedPouch,☠,(text glyph),,9FC3E8,"Tag node ""Poisoned Pouch"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:assassin,🗡,(text glyph),,9FC3E8,"Tag node ""Assassin"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:shadow,🌑,(text glyph),,9FC3E8,"Tag node ""Shadow"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:partingBlow,⚔,(text glyph),,9FC3E8,"Tag node ""Parting Blow"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ironRebuke,⛓,(text glyph),,9FC3E8,"Tag node ""Iron Rebuke"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:cinderGrip,✊,(text glyph),,9FC3E8,"Tag node ""Cinder Grip"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:mendingGrip,🩹,(text glyph),,9FC3E8,"Tag node ""Mending Grip"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:spentStars,💫,(text glyph),,9FC3E8,"Tag node ""Spent Stars"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:fallingStar,☄,(text glyph),,9FC3E8,"Tag node ""Falling Star"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:lodestarPull,🧲,(text glyph),,9FC3E8,"Tag node ""Lodestar Pull"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:shardHunger,💠,(text glyph),,9FC3E8,"Tag node ""Shard Hunger"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:burningGrace,🔥,(text glyph),,9FC3E8,"Tag node ""Burning Grace"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:dazzlingLight,✨,(text glyph),,9FC3E8,"Tag node ""Dazzling Light"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:anointedBlade,🗡,(text glyph),,9FC3E8,"Tag node ""Anointed Blade"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:unsealedScroll,📜,(text glyph),,9FC3E8,"Tag node ""Unsealed Scroll"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:lowProfile,🫥,(text glyph),,9FC3E8,"Tag node ""Low Profile"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feint,🎭,(text glyph),,9FC3E8,"Tag node ""Baiting Feint"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:spareWhetstone,🪨,(text glyph),,9FC3E8,"Tag node ""Spare Whetstone"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:whettedGuard,🤺,(text glyph),,9FC3E8,"Tag node ""Whetted Guard"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:searing-edge,✦,(text glyph),,D7B36B,"Tag node ""Searing Edge"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:guarded-strike,✦,(text glyph),,D7B36B,"Tag node ""Guarded Strike"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:bloodstep,✦,(text glyph),,D7B36B,"Tag node ""Bloodstep"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:hammerfall,✦,(text glyph),,D7B36B,"Tag node ""Hammerfall"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:forgewake,✦,(text glyph),,D7B36B,"Tag node ""Forgewake"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:crimson-reprisal,✦,(text glyph),,D7B36B,"Tag node ""Crimson Reprisal"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:last-stand,✦,(text glyph),,D7B36B,"Tag node ""Last Stand"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:war-tempo,✦,(text glyph),,D7B36B,"Tag node ""War Tempo"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:wide-cleave,✦,(text glyph),,D7B36B,"Tag node ""Wide Cleave"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:ember-crown,✦,(text glyph),,D7B36B,"Tag node ""Ember Crown"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:dreadweight,✦,(text glyph),,D7B36B,"Tag node ""Dreadweight"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:oathscar,✦,(text glyph),,D7B36B,"Tag node ""Oathscar"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:wound-harvest,✦,(text glyph),,D7B36B,"Tag node ""Wound Harvest"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:cinder-orbit,✦,(text glyph),,D7B36B,"Tag node ""Cinder Orbit"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:lunar-guard,✦,(text glyph),,D7B36B,"Tag node ""Lunar Guard"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:comet-mark,✦,(text glyph),,D7B36B,"Tag node ""Comet Mark"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:rime-mirror,✦,(text glyph),,D7B36B,"Tag node ""Rime Mirror"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:constellation,✦,(text glyph),,D7B36B,"Tag node ""Constellation"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:mana-weave,✦,(text glyph),,D7B36B,"Tag node ""Mana Weave"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:gravity-snare,✦,(text glyph),,D7B36B,"Tag node ""Gravity Snare"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:nightglass,✦,(text glyph),,D7B36B,"Tag node ""Nightglass"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:eclipse-window,✦,(text glyph),,D7B36B,"Tag node ""Eclipse Window"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:warded-casting,✦,(text glyph),,D7B36B,"Tag node ""Warded Casting"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:celestial-echo,✦,(text glyph),,D7B36B,"Tag node ""Celestial Echo"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:cold-memory,✦,(text glyph),,D7B36B,"Tag node ""Cold Memory"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:astral-convergence,✦,(text glyph),,D7B36B,"Tag node ""Astral Convergence"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:ash-opener,✦,(text glyph),,D7B36B,"Tag node ""Ash Opener"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:discard-weave,✦,(text glyph),,D7B36B,"Tag node ""Discard Weave"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:crooked-guard,✦,(text glyph),,D7B36B,"Tag node ""Crooked Guard"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:exposed-flank,✦,(text glyph),,D7B36B,"Tag node ""Exposed Flank"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:sleight-hand,✦,(text glyph),,D7B36B,"Tag node ""Sleight of Hand"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:tether-cut,✦,(text glyph),,D7B36B,"Tag node ""Tether Cut"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:smoke-edge,✦,(text glyph),,D7B36B,"Tag node ""Smoke Edge"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:carrion-finish,✦,(text glyph),,D7B36B,"Tag node ""Carrion Finish"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:paired-strikes,✦,(text glyph),,D7B36B,"Tag node ""Paired Strikes"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:trapdoor,✦,(text glyph),,D7B36B,"Tag node ""Trapdoor"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:clean-escape,✦,(text glyph),,D7B36B,"Tag node ""Clean Escape"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:razor-debt,✦,(text glyph),,D7B36B,"Tag node ""Razor Debt"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:mercy-ash,✦,(text glyph),,D7B36B,"Tag node ""Mercy in Ash"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:blood-censer,✦,(text glyph),,D7B36B,"Tag node ""Blood Censer"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:blight-seed,✦,(text glyph),,D7B36B,"Tag node ""Blight Seed"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:funeral-guard,✦,(text glyph),,D7B36B,"Tag node ""Funeral Guard"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:ember-tithe,✦,(text glyph),,D7B36B,"Tag node ""Ember Tithe"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:bone-chorus,✦,(text glyph),,D7B36B,"Tag node ""Bone Chorus"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:requiem-brand,✦,(text glyph),,D7B36B,"Tag node ""Requiem Brand"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:pilgrim-shelter,✦,(text glyph),,D7B36B,"Tag node ""Pilgrim Shelter"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:scarred-rite,✦,(text glyph),,D7B36B,"Tag node ""Scarred Rite"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:dawn-rite,✦,(text glyph),,D7B36B,"Tag node ""Dawn Rite"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:burden-bearer,✦,(text glyph),,D7B36B,"Tag node ""Burden Bearer"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:ability:sepulchral-pact,✦,(text glyph),,D7B36B,"Tag node ""Sepulchral Pact"" (parent technique)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:coal-on-steel,✦,(text glyph),,D7B36B,"Tag node ""Coal on Steel"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:brace-and-bite,✦,(text glyph),,D7B36B,"Tag node ""Brace and Bite"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:red-footwork,✦,(text glyph),,D7B36B,"Tag node ""Red Footwork"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:anvil-discipline,✦,(text glyph),,D7B36B,"Tag node ""Anvil Discipline"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:forge-momentum,✦,(text glyph),,D7B36B,"Tag node ""Forge Momentum"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:paid-in-blood,✦,(text glyph),,D7B36B,"Tag node ""Paid in Blood"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:last-rampart,✦,(text glyph),,D7B36B,"Tag node ""Last Rampart"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:war-cadence,✦,(text glyph),,D7B36B,"Tag node ""War Cadence"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:broad-sentence,✦,(text glyph),,D7B36B,"Tag node ""Broad Sentence"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:ember-sovereign,✦,(text glyph),,D7B36B,"Tag node ""Ember Sovereign"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:dread-of-the-hammer,✦,(text glyph),,D7B36B,"Tag node ""Dread of the Hammer"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:scarred-oath,✦,(text glyph),,D7B36B,"Tag node ""Scarred Oath"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:harvest-the-wound,✦,(text glyph),,D7B36B,"Tag node ""Harvest the Wound"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:orbit-keeper,✦,(text glyph),,D7B36B,"Tag node ""Orbit Keeper"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:moonward-scholar,✦,(text glyph),,D7B36B,"Tag node ""Moonward Scholar"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:comet-reader,✦,(text glyph),,D7B36B,"Tag node ""Comet Reader"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:mirror-of-rime,✦,(text glyph),,D7B36B,"Tag node ""Mirror of Rime"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:constellation-keeper,✦,(text glyph),,D7B36B,"Tag node ""Constellation Keeper"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:patient-wellspring,✦,(text glyph),,D7B36B,"Tag node ""Patient Wellspring"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:weight-of-the-void,✦,(text glyph),,D7B36B,"Tag node ""Weight of the Void"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:nightglass-scholar,✦,(text glyph),,D7B36B,"Tag node ""Nightglass Scholar"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:eclipse-hunter,✦,(text glyph),,D7B36B,"Tag node ""Eclipse Hunter"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:firmament-keeper,✦,(text glyph),,D7B36B,"Tag node ""Firmament Keeper"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:celestial-refrain,✦,(text glyph),,D7B36B,"Tag node ""Celestial Refrain"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:memory-of-winter,✦,(text glyph),,D7B36B,"Tag node ""Memory of Winter"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:threefold-sky,✦,(text glyph),,D7B36B,"Tag node ""Threefold Sky"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:first-knife,✦,(text glyph),,D7B36B,"Tag node ""First Knife"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:pocket-method,✦,(text glyph),,D7B36B,"Tag node ""Pocket Method"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:crooked-measure,✦,(text glyph),,D7B36B,"Tag node ""Crooked Measure"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:open-flank,✦,(text glyph),,D7B36B,"Tag node ""Open Flank"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:hidden-palm,✦,(text glyph),,D7B36B,"Tag node ""Hidden Palm"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:tighten-the-wire,✦,(text glyph),,D7B36B,"Tag node ""Tighten the Wire"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:smoke-dancer,✦,(text glyph),,D7B36B,"Tag node ""Smoke Dancer"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:carrion-measure,✦,(text glyph),,D7B36B,"Tag node ""Carrion Measure"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:two-quiet-knives,✦,(text glyph),,D7B36B,"Tag node ""Two Quiet Knives"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:trapdoor-smile,✦,(text glyph),,D7B36B,"Tag node ""Trapdoor Smile"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:clean-exit,✦,(text glyph),,D7B36B,"Tag node ""Clean Exit"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:razor-ledger,✦,(text glyph),,D7B36B,"Tag node ""Razor Ledger"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:ashen-mercy,✦,(text glyph),,D7B36B,"Tag node ""Ashen Mercy"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:censer-keeper,✦,(text glyph),,D7B36B,"Tag node ""Censer Keeper"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:sower-of-blight,✦,(text glyph),,D7B36B,"Tag node ""Sower of Blight"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:funeral-watch,✦,(text glyph),,D7B36B,"Tag node ""Funeral Watch"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:ember-almoner,✦,(text glyph),,D7B36B,"Tag node ""Ember Almoner"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:choir-of-bone,✦,(text glyph),,D7B36B,"Tag node ""Choir of Bone"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:requiem-reader,✦,(text glyph),,D7B36B,"Tag node ""Requiem Reader"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:pilgrim-of-scars,✦,(text glyph),,D7B36B,"Tag node ""Pilgrim of Scars"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:crowned-offering,✦,(text glyph),,D7B36B,"Tag node ""Crowned Offering"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:dawn-cantor,✦,(text glyph),,D7B36B,"Tag node ""Dawn Cantor"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:bearer-of-burdens,✦,(text glyph),,D7B36B,"Tag node ""Bearer of Burdens"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:feat:sepulchral-promise,✦,(text glyph),,D7B36B,"Tag node ""Sepulchral Promise"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:progression-emberjaw-token,🦷,(text glyph),,C79C64,"Tag node ""Emberjaw Token"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:progression-cracked-war-anvil,⚒️,(text glyph),,C79C64,"Tag node ""Cracked War Anvil"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:progression-cinderbound-crown,👑,(text glyph),,C79C64,"Tag node ""Cinderbound Crown"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:progression-moonwell-lens,🔮,(text glyph),,C79C64,"Tag node ""Moonwell Lens"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:progression-nightglass-rosary,📿,(text glyph),,C79C64,"Tag node ""Nightglass Rosary"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:progression-fragment-of-the-third-sky,🌌,(text glyph),,C79C64,"Tag node ""Fragment of the Third Sky"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:progression-whisperglass-die,🎲,(text glyph),,C79C64,"Tag node ""Whisperglass Die"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:progression-purse-of-borrowed-shadows,👝,(text glyph),,C79C64,"Tag node ""Purse of Borrowed Shadows"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:progression-ember-alms-bowl,🥣,(text glyph),,C79C64,"Tag node ""Ember Alms Bowl"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:progression-ossuary-prayer-wheel,🛞,(text glyph),,C79C64,"Tag node ""Ossuary Prayer Wheel"" (parent property)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:camp:physical,⚔,(text glyph),,D7B36B,"Tag node ""Physical"" (parent camp)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:camp:spell,✦,(text glyph),,9FC3E8,"Tag node ""Spell"" (parent camp)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:maneuver:attack,⚔,(text glyph),,D7B36B,"Tag node ""Attack"" (parent maneuver)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:maneuver:defend,🛡,(text glyph),,9FC3E8,"Tag node ""Defend"" (parent maneuver)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:maneuver:counter,↩,(text glyph),,C8A3D8,"Tag node ""Counter"" (parent maneuver)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:maneuver:sweep,🌀,(text glyph),,93C9BC,"Tag node ""Sweep"" (parent maneuver)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:maneuver:ranged,➶,(text glyph),,AAC88A,"Tag node ""Ranged"" (parent maneuver)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:maneuver:smash,⚒,(text glyph),,DB9871,"Tag node ""Smash"" (parent maneuver)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:school:frost,❄,(text glyph),,A6D8EF,"Tag node ""Frost"" (parent school)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:school:fire,🔥,(text glyph),,E47C43,"Tag node ""Fire"" (parent school)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:school:lightning,ϟ,(text glyph),,E8D46A,"Tag node ""Lightning"" (parent school)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:school:force,✦,(text glyph),,9BC8BE,"Tag node ""Force"" (parent school)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:school:alteration,◇,(text glyph),,9BC8BE,"Tag node ""Alteration"" (parent school)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:school:illusion,◎,(text glyph),,C59BD7,"Tag node ""Illusion"" (parent school)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:school:divine,✚,(text glyph),,F0D99A,"Tag node ""Divine"" (parent school)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:school:decay,☣,(text glyph),,A4BD72,"Tag node ""Decay"" (parent school)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:counter:melee,◇,(text glyph),,D7B36B,"Tag node ""Melee counter"" (parent counterMode)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:counter:ranged,◇,(text glyph),,D7B36B,"Tag node ""Ranged counter"" (parent counterMode)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:counter:spell,◇,(text glyph),,D7B36B,"Tag node ""Spell counter"" (parent counterMode)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:maneuver:casting,◇,(text glyph),,9FC3E8,"Tag node ""Spell"" (parent maneuver)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:reach:contact,◇,(text glyph),,9FC3E8,"Tag node ""Contact"" (parent reach)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:reach:near,◇,(text glyph),,9FC3E8,"Tag node ""Near"" (parent reach)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:reach:far,◇,(text glyph),,9FC3E8,"Tag node ""Far"" (parent reach)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:targeting:single,◇,(text glyph),,9FC3E8,"Tag node ""Single"" (parent targeting)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:targeting:area,◇,(text glyph),,9FC3E8,"Tag node ""Area"" (parent targeting)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:trait:adequateReach,◇,(text glyph),,9FC3E8,"Tag node ""Adequatereach"" (parent trait)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:trait:closing,◇,(text glyph),,9FC3E8,"Tag node ""Closing"" (parent trait)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:trait:conductive,◇,(text glyph),,9FC3E8,"Tag node ""Conductive"" (parent trait)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:trait:grounded,◇,(text glyph),,9FC3E8,"Tag node ""Grounded"" (parent trait)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:trait:insulated,◇,(text glyph),,9FC3E8,"Tag node ""Insulated"" (parent trait)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:trait:mental,◇,(text glyph),,9FC3E8,"Tag node ""Mental"" (parent trait)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:trait:projectile,◇,(text glyph),,9FC3E8,"Tag node ""Projectile"" (parent trait)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:trait:reveal,◇,(text glyph),,9FC3E8,"Tag node ""Reveal"" (parent trait)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:trait:shattering,◇,(text glyph),,9FC3E8,"Tag node ""Shattering"" (parent trait)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:trait:unavoidable,◇,(text glyph),,9FC3E8,"Tag node ""Unavoidable"" (parent trait)",content/source/nodes.csv,tag,content/source/nodes.csv
-tag:trait:unreflectable,◇,(text glyph),,9FC3E8,"Tag node ""Unreflectable"" (parent trait)",content/source/nodes.csv,tag,content/source/nodes.csv
+tag:blade,⚔,(text glyph),,C9502E,"Tag node ""Blade"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:bow,➶,(text glyph),,7FA8C9,"Tag node ""Bow"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:guard,🛡,(text glyph),,7FA8C9,"Tag node ""Guard"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:blood,🩸,(text glyph),,8A1A1A,"Tag node ""Blood"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:gorefire,🔥,(text glyph),,C9502E,"Tag node ""Gorefire"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:starstone,✦,(text glyph),,7FA8C9,"Tag node ""Starstone"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ritual,◈,(text glyph),,C9A227,"Tag node ""Ritual"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:blight,☣,(text glyph),,B5541C,"Tag node ""Blight"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:oath,✚,(text glyph),,C9A227,"Tag node ""Oath"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:flourish,✧,(text glyph),,9FC3E8,"Tag node ""Flourish"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ash,•,(text glyph),,7A6F5A,"Tag node ""Ash"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:heavy,◆,(text glyph),,C9A227,"Tag node ""Heavy"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:basic,○,(text glyph),,7A6F5A,"Tag node ""Basic"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:pierce,†,(text glyph),,9FC3E8,"Tag node ""Pierce"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ranged,➶,(text glyph),,7FA8C9,"Tag node ""Ranged"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:precision,◎,(text glyph),,C9A227,"Tag node ""Precision"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:guile,◇,(text glyph),,647B73,"Tag node ""Guile"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:venom,☠,(text glyph),,7FAF63,"Tag node ""Venom"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:extractable,⚙,(text glyph),,C9A227,"Tag node ""Extractable"" (parent card)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:bound,⛓,(text glyph),,C9A227,"Tag node ""Bound"" (parent item)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:beast,🐾,(text glyph),,7A6F5A,"Tag node ""Beast"" (parent creature)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:humanoid,👤,(text glyph),,B8B0A0,"Tag node ""Humanoid"" (parent creature)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:undead,💀,(text glyph),,647B73,"Tag node ""Undead"" (parent creature)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:construct,⚙,(text glyph),,9FC3E8,"Tag node ""Construct"" (parent creature)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:spirit,👻,(text glyph),,7FA8C9,"Tag node ""Spirit"" (parent creature)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:item:blade,⚔,(text glyph),,C9502E,"Tag node ""Blade"" (parent itemType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:item:shield,🛡,(text glyph),,7FA8C9,"Tag node ""Shield"" (parent itemType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:item:magic-focus,✦,(text glyph),,9FC3E8,"Tag node ""Magic Focus"" (parent itemType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:item:armor,▣,(text glyph),,B8B0A0,"Tag node ""Armor"" (parent itemType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:from:global,🌐,(text glyph),,B8B0A0,"Tag node ""Global"" (parent grantSource)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:from:relic,◈,(text glyph),,C9A227,"Tag node ""Relic"" (parent grantSource)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:from:armor,▣,(text glyph),,7FA8C9,"Tag node ""Armor"" (parent grantSource)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:from:weapon,⚔,(text glyph),,C9502E,"Tag node ""Weapon"" (parent grantSource)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:from:class,✦,(text glyph),,9FC3E8,"Tag node ""Class"" (parent grantSource)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:blade,✧,(text glyph),,9FC3E8,"Tag node ""blade"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:guard,✧,(text glyph),,9FC3E8,"Tag node ""guard"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:blood,✧,(text glyph),,9FC3E8,"Tag node ""blood"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:gorefire,✧,(text glyph),,9FC3E8,"Tag node ""gorefire"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:starstone,✧,(text glyph),,9FC3E8,"Tag node ""starstone"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:ritual,✧,(text glyph),,9FC3E8,"Tag node ""ritual"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:blight,✧,(text glyph),,9FC3E8,"Tag node ""blight"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:oath,✧,(text glyph),,9FC3E8,"Tag node ""oath"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:flourish,✧,(text glyph),,9FC3E8,"Tag node ""flourish"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:ash,✧,(text glyph),,9FC3E8,"Tag node ""ash"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:heavy,✧,(text glyph),,9FC3E8,"Tag node ""heavy"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:pierce,✧,(text glyph),,9FC3E8,"Tag node ""pierce"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:ranged,✧,(text glyph),,9FC3E8,"Tag node ""ranged"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:precision,✧,(text glyph),,9FC3E8,"Tag node ""precision"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:guile,✧,(text glyph),,9FC3E8,"Tag node ""guile"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:venom,✧,(text glyph),,9FC3E8,"Tag node ""venom"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:shield,✧,(text glyph),,9FC3E8,"Tag node ""shield"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:barrier,✧,(text glyph),,9FC3E8,"Tag node ""barrier"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:ward,✧,(text glyph),,9FC3E8,"Tag node ""ward"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:magic,✧,(text glyph),,9FC3E8,"Tag node ""magic"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:arcane,✧,(text glyph),,9FC3E8,"Tag node ""arcane"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:dodge,✧,(text glyph),,9FC3E8,"Tag node ""dodge"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:riposte,✧,(text glyph),,9FC3E8,"Tag node ""riposte"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:heal,✧,(text glyph),,9FC3E8,"Tag node ""heal"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:cleanse,✧,(text glyph),,9FC3E8,"Tag node ""cleanse"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:bind,✧,(text glyph),,9FC3E8,"Tag node ""bind"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:frost,✧,(text glyph),,9FC3E8,"Tag node ""frost"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:bulwark,✧,(text glyph),,9FC3E8,"Tag node ""bulwark"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fx:utility,✧,(text glyph),,9FC3E8,"Tag node ""utility"" (parent presentation)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:source:weapon,◇,(text glyph),,9FC3E8,"Tag node ""Weapon"" (parent attackSource)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:source:spell,◇,(text glyph),,9FC3E8,"Tag node ""Spell"" (parent attackSource)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:source:unarmed,◇,(text glyph),,9FC3E8,"Tag node ""Unarmed"" (parent attackSource)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:delivery:melee,◇,(text glyph),,9FC3E8,"Tag node ""Melee"" (parent delivery)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:delivery:projectile,◇,(text glyph),,9FC3E8,"Tag node ""Projectile"" (parent delivery)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:delivery:area,◇,(text glyph),,9FC3E8,"Tag node ""Area"" (parent delivery)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:damage:slashing,◇,(text glyph),,9FC3E8,"Tag node ""Slashing"" (parent damageType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:damage:piercing,◇,(text glyph),,9FC3E8,"Tag node ""Piercing"" (parent damageType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:damage:blunt,◇,(text glyph),,9FC3E8,"Tag node ""Blunt"" (parent damageType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:damage:fire,◇,(text glyph),,9FC3E8,"Tag node ""Fire"" (parent damageType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:damage:frost,◇,(text glyph),,9FC3E8,"Tag node ""Cold"" (parent damageType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:damage:lightning,◇,(text glyph),,9FC3E8,"Tag node ""Lightning"" (parent damageType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:damage:arcane,◇,(text glyph),,9BC8BE,"Tag node ""Force"" (parent damageType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:damage:sacred,◇,(text glyph),,9FC3E8,"Tag node ""Holy"" (parent damageType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:damage:decay,◇,(text glyph),,9FC3E8,"Tag node ""Necrotic"" (parent damageType)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:technique:heavy,◇,(text glyph),,9FC3E8,"Tag node ""Heavy"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:technique:precision,◇,(text glyph),,9FC3E8,"Tag node ""Precision"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:technique:cleave,◇,(text glyph),,9FC3E8,"Tag node ""Cleave"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:technique:counter,◇,(text glyph),,9FC3E8,"Tag node ""Counter"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:technique:flourish,◇,(text glyph),,9FC3E8,"Tag node ""Flourish"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:theme:blood,◇,(text glyph),,9FC3E8,"Tag node ""Blood"" (parent theme)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:theme:blight,◇,(text glyph),,9FC3E8,"Tag node ""Blight"" (parent theme)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:theme:astral,◇,(text glyph),,9FC3E8,"Tag node ""Astral"" (parent theme)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:theme:oath,◇,(text glyph),,9FC3E8,"Tag node ""Oath"" (parent theme)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:theme:stance,◇,(text glyph),,9FC3E8,"Tag node ""Stance"" (parent theme)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:siphon,◈,(text glyph),,7FA8C9,"Tag node ""Siphon"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:overcharge,✧,(text glyph),,9FC3E8,"Tag node ""Overcharge"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:staggerBreak,✦,(text glyph),,C9A96B,"Tag node ""Stagger Break"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:resonance,◎,(text glyph),,9FC3E8,"Tag node ""Resonance"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:forsakenMedallion,🏅,(text glyph),,8C7A5B,"Tag node ""Forsaken Medallion"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:starstoneShard,💠,(text glyph),,8C7A5B,"Tag node ""Starstone Shard"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:cutpursesCoin,🪙,(text glyph),,8C7A5B,"Tag node ""Cutpurse's Coin"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:goldFigurine,🗿,(text glyph),,8C7A5B,"Tag node ""Gold Figurine"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:goldenSprout,🌰,(text glyph),,9A9A9A,"Tag node ""Golden Sprout"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:whetstoneFragment,🪨,(text glyph),,9A9A9A,"Tag node ""Whetstone Fragment"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:kindlingCharm,🕯,(text glyph),,9A9A9A,"Tag node ""Kindling Charm"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:goldleafCharm,🍂,(text glyph),,9A9A9A,"Tag node ""Goldleaf Charm"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:crackedLantern,🏮,(text glyph),,9A9A9A,"Tag node ""Cracked Lantern"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:sacrificialKnife,🔪,(text glyph),,9A9A9A,"Tag node ""Sacrificial Knife"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:curedHide,🛡,(text glyph),,9A9A9A,"Tag node ""Cured Hide"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ivoryComb,🪮,(text glyph),,9A9A9A,"Tag node ""Ivory Comb"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fellWardenBrand,🔱,(text glyph),,6E9C6E,"Tag node ""Fell Warden Brand"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:bloodiedTalisman,🩸,(text glyph),,6E9C6E,"Tag node ""Bloodied Talisman"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:twinnedArmor,👥,(text glyph),,6E9C6E,"Tag node ""Twinned Armor"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:blightTouchedIdol,☣,(text glyph),,6E9C6E,"Tag node ""Blight-Touched Idol"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:companion,☥,(text glyph),,B08D57,"Tag node ""Companion"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:hollowSquire,🛡,(text glyph),,B08D57,"Tag node ""Hollow Squire"" (parent companion)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:emberHound,🐕,(text glyph),,C9502E,"Tag node ""Ember Hound"" (parent companion)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:sigil,◈,(text glyph),,7A6FB0,"Tag node ""Sigil"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:emberSigil,🔥,(text glyph),,C9502E,"Tag node ""Ember Sigil"" (parent sigil)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:thornSigil,🌿,(text glyph),,8E3B3B,"Tag node ""Thorn Sigil"" (parent sigil)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:tideSigil,🌊,(text glyph),,3F6FA0,"Tag node ""Tide Sigil"" (parent sigil)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:hearthSigil,🏠,(text glyph),,B08D57,"Tag node ""Hearth Sigil"" (parent sigil)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:vigilSigil,🕯,(text glyph),,8A7A3C,"Tag node ""Sigil of the Last Vigil"" (parent sigil)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:pyreSigil,🔥,(text glyph),,B5522A,"Tag node ""Pyre Sigil"" (parent sigil)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:gravelightSigil,💀,(text glyph),,6F7FA8,"Tag node ""Gravelight Sigil"" (parent sigil)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:warhorn,📣,(text glyph),,6E9C6E,"Tag node ""Warhorn"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:vowOfVengeance,⚔,(text glyph),,6E9C6E,"Tag node ""Vow of Vengeance"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:pearlOfSagacity,🔮,(text glyph),,6E9C6E,"Tag node ""Pearl of Sagacity"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:blessedDew,💧,(text glyph),,6E9C6E,"Tag node ""Blessed Dew"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:azureSigil,🔵,(text glyph),,6E9C6E,"Tag node ""Azure Sigil"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:bloodstainedChalice,🍷,(text glyph),,6E9C6E,"Tag node ""Bloodstained Chalice"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:goldboughSapling,🌱,(text glyph),,B08CC9,"Tag node ""Goldbough Sapling"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:wyrmHeart,🫀,(text glyph),,B08CC9,"Tag node ""Wyrm Heart"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:titansCinder,🌟,(text glyph),,B08CC9,"Tag node ""Titan's Cinder"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:radiantAegis,🛡,(text glyph),,B08CC9,"Tag node ""Radiant Aegis"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:flayersCenser,🔥,(text glyph),,B08CC9,"Tag node ""Flayer's Censer"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:vigilantHalo,🌸,(text glyph),,B08CC9,"Tag node ""Vigilant Halo"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:carrionTalon,🦅,(text glyph),,B08CC9,"Tag node ""Carrion Talon"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:emberIdol,🌋,(text glyph),,B08CC9,"Tag node ""Ember Idol"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:crownOfStitches,👑,(text glyph),,C9A227,"Tag node ""Crown of Stitches"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:wardenHorn,📯,(text glyph),,C9A227,"Tag node ""Warden Horn"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ashOfRemembrance,⚱,(text glyph),,C9A227,"Tag node ""Ash of Remembrance"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:cinderOfTheFallen,☠,(text glyph),,C9A227,"Tag node ""Cinder of the Fallen"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:crimsonCovenant,🩸,(text glyph),,C9A227,"Tag node ""Crimson Covenant"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:travelersWhetstone,🔪,(text glyph),,9A9A9A,"Tag node ""Traveler's Whetstone"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:moonlitVial,🧪,(text glyph),,9A9A9A,"Tag node ""Moonlit Vial"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:wardensLantern,🏮,(text glyph),,9A9A9A,"Tag node ""Warden's Lantern"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:hollowedHorn,📯,(text glyph),,6E9C6E,"Tag node ""Hollowed Horn"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:gildedTear,💛,(text glyph),,6E9C6E,"Tag node ""Gilded Tear"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:watchmansBadge,🎖,(text glyph),,B08CC9,"Tag node ""Watchman's Badge"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:howlingStandard,🚩,(text glyph),,B08CC9,"Tag node ""Howling Standard"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:emberwickCharm,🕯,(text glyph),,9A9A9A,"Tag node ""Emberwick Charm"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:carrionMorsel,🍖,(text glyph),,9A9A9A,"Tag node ""Carrion Morsel"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:gravetendersBell,🔔,(text glyph),,6E9C6E,"Tag node ""Gravetender's Bell"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:sentinelsOath,🛡,(text glyph),,6E9C6E,"Tag node ""Sentinel's Oath"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:forsakenWarflag,🏴,(text glyph),,B08CC9,"Tag node ""Forsaken Warflag"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:wrathCoil,⚡,(text glyph),,B08CC9,"Tag node ""Wrath Coil"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:favored,✦,(text glyph),,9FC3E8,"Tag node ""Favored"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ashenGrip,🤚,(text glyph),,8C7A5B,"Tag node ""Ashen Grip"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:lodestarShard,🌟,(text glyph),,8C7A5B,"Tag node ""Lodestar Shard"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:waxenSeal,🕯,(text glyph),,8C7A5B,"Tag node ""Waxen Seal"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:whetstonePouch,👝,(text glyph),,8C7A5B,"Tag node ""Whetstone Pouch"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ironFooting,🦶,(text glyph),,9FC3E8,"Tag node ""Iron Footing"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:bloodTempo,♪,(text glyph),,9FC3E8,"Tag node ""Blood Tempo"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ashenReserve,🤚,(text glyph),,9FC3E8,"Tag node ""Ashen Reserve"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:grimHarvest,🩸,(text glyph),,9FC3E8,"Tag node ""Grim Harvest"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:restHpSmall,♨,(text glyph),,7FA8C9,"Tag node ""Small rest"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:restHpPartial,♨,(text glyph),,7FA8C9,"Tag node ""Partial rest"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:restHpFull,♨,(text glyph),,7FA8C9,"Tag node ""Full rest"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:restMana,◈,(text glyph),,7FA8C9,"Tag node ""Mana rest"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:restManaFlat,◈,(text glyph),,7FA8C9,"Tag node ""Flat mana rest"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:restManaFloor,◈,(text glyph),,7FA8C9,"Tag node ""Mana rest to a floor"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:restManaFull,◈,(text glyph),,7FA8C9,"Tag node ""Full mana rest"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:restFlasks,⚗,(text glyph),,7FA8C9,"Tag node ""Flask refill"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:smith,⚒,(text glyph),,9A9A9A,"Tag node ""Smith"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:levelUp,✦,(text glyph),,9A9A9A,"Tag node ""Level-up"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:questBoard,✉,(text glyph),,C9A227,"Tag node ""Quest board"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:deckEdit,✎,(text glyph),,C9A227,"Tag node ""Deck editing"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:warlord,👑,(text glyph),,9FC3E8,"Tag node ""Warlord"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:bulwarkKing,🏰,(text glyph),,9FC3E8,"Tag node ""Bulwark King"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:attunedMind,✴,(text glyph),,9FC3E8,"Tag node ""Attuned Mind"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:starlitFocus,✦,(text glyph),,9FC3E8,"Tag node ""Starlit Focus"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:lodestarCap,🌟,(text glyph),,9FC3E8,"Tag node ""Lodestar Cap"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:arcaneDraw,🌀,(text glyph),,9FC3E8,"Tag node ""Arcane Draw"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:conduit,⚡,(text glyph),,9FC3E8,"Tag node ""Conduit"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:reservoir,🫙,(text glyph),,9FC3E8,"Tag node ""Reservoir"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:warmth,☀,(text glyph),,9FC3E8,"Tag node ""Warmth"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:vigil,🕯,(text glyph),,9FC3E8,"Tag node ""Vigil"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:sealOfPlenty,📿,(text glyph),,9FC3E8,"Tag node ""Seal of Plenty"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:wakingRot,🦠,(text glyph),,9FC3E8,"Tag node ""Waking Rot"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:martyr,✝,(text glyph),,9FC3E8,"Tag node ""Martyr"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:saint,🌞,(text glyph),,9FC3E8,"Tag node ""Saint"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:quickHands,🤏,(text glyph),,9FC3E8,"Tag node ""Quick Hands"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:secondWind,💨,(text glyph),,9FC3E8,"Tag node ""Second Wind"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:honedEdge,🔪,(text glyph),,9FC3E8,"Tag node ""Honed Edge"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:poisonedPouch,☠,(text glyph),,9FC3E8,"Tag node ""Poisoned Pouch"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:assassin,🗡,(text glyph),,9FC3E8,"Tag node ""Assassin"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:shadow,🌑,(text glyph),,9FC3E8,"Tag node ""Shadow"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:partingBlow,⚔,(text glyph),,9FC3E8,"Tag node ""Parting Blow"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ironRebuke,⛓,(text glyph),,9FC3E8,"Tag node ""Iron Rebuke"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:cinderGrip,✊,(text glyph),,9FC3E8,"Tag node ""Cinder Grip"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:mendingGrip,🩹,(text glyph),,9FC3E8,"Tag node ""Mending Grip"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:spentStars,💫,(text glyph),,9FC3E8,"Tag node ""Spent Stars"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:fallingStar,☄,(text glyph),,9FC3E8,"Tag node ""Falling Star"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:lodestarPull,🧲,(text glyph),,9FC3E8,"Tag node ""Lodestar Pull"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:shardHunger,💠,(text glyph),,9FC3E8,"Tag node ""Shard Hunger"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:burningGrace,🔥,(text glyph),,9FC3E8,"Tag node ""Burning Grace"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:dazzlingLight,✨,(text glyph),,9FC3E8,"Tag node ""Dazzling Light"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:anointedBlade,🗡,(text glyph),,9FC3E8,"Tag node ""Anointed Blade"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:unsealedScroll,📜,(text glyph),,9FC3E8,"Tag node ""Unsealed Scroll"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:lowProfile,🫥,(text glyph),,9FC3E8,"Tag node ""Low Profile"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feint,🎭,(text glyph),,9FC3E8,"Tag node ""Baiting Feint"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:spareWhetstone,🪨,(text glyph),,9FC3E8,"Tag node ""Spare Whetstone"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:whettedGuard,🤺,(text glyph),,9FC3E8,"Tag node ""Whetted Guard"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:searing-edge,✦,(text glyph),,D7B36B,"Tag node ""Searing Edge"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:guarded-strike,✦,(text glyph),,D7B36B,"Tag node ""Guarded Strike"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:bloodstep,✦,(text glyph),,D7B36B,"Tag node ""Bloodstep"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:hammerfall,✦,(text glyph),,D7B36B,"Tag node ""Hammerfall"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:forgewake,✦,(text glyph),,D7B36B,"Tag node ""Forgewake"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:crimson-reprisal,✦,(text glyph),,D7B36B,"Tag node ""Crimson Reprisal"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:last-stand,✦,(text glyph),,D7B36B,"Tag node ""Last Stand"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:war-tempo,✦,(text glyph),,D7B36B,"Tag node ""War Tempo"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:wide-cleave,✦,(text glyph),,D7B36B,"Tag node ""Wide Cleave"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:ember-crown,✦,(text glyph),,D7B36B,"Tag node ""Ember Crown"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:dreadweight,✦,(text glyph),,D7B36B,"Tag node ""Dreadweight"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:oathscar,✦,(text glyph),,D7B36B,"Tag node ""Oathscar"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:wound-harvest,✦,(text glyph),,D7B36B,"Tag node ""Wound Harvest"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:cinder-orbit,✦,(text glyph),,D7B36B,"Tag node ""Cinder Orbit"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:lunar-guard,✦,(text glyph),,D7B36B,"Tag node ""Lunar Guard"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:comet-mark,✦,(text glyph),,D7B36B,"Tag node ""Comet Mark"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:rime-mirror,✦,(text glyph),,D7B36B,"Tag node ""Rime Mirror"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:constellation,✦,(text glyph),,D7B36B,"Tag node ""Constellation"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:mana-weave,✦,(text glyph),,D7B36B,"Tag node ""Mana Weave"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:gravity-snare,✦,(text glyph),,D7B36B,"Tag node ""Gravity Snare"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:nightglass,✦,(text glyph),,D7B36B,"Tag node ""Nightglass"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:eclipse-window,✦,(text glyph),,D7B36B,"Tag node ""Eclipse Window"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:warded-casting,✦,(text glyph),,D7B36B,"Tag node ""Warded Casting"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:celestial-echo,✦,(text glyph),,D7B36B,"Tag node ""Celestial Echo"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:cold-memory,✦,(text glyph),,D7B36B,"Tag node ""Cold Memory"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:astral-convergence,✦,(text glyph),,D7B36B,"Tag node ""Astral Convergence"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:ash-opener,✦,(text glyph),,D7B36B,"Tag node ""Ash Opener"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:discard-weave,✦,(text glyph),,D7B36B,"Tag node ""Discard Weave"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:crooked-guard,✦,(text glyph),,D7B36B,"Tag node ""Crooked Guard"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:exposed-flank,✦,(text glyph),,D7B36B,"Tag node ""Exposed Flank"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:sleight-hand,✦,(text glyph),,D7B36B,"Tag node ""Sleight of Hand"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:tether-cut,✦,(text glyph),,D7B36B,"Tag node ""Tether Cut"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:smoke-edge,✦,(text glyph),,D7B36B,"Tag node ""Smoke Edge"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:carrion-finish,✦,(text glyph),,D7B36B,"Tag node ""Carrion Finish"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:paired-strikes,✦,(text glyph),,D7B36B,"Tag node ""Paired Strikes"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:trapdoor,✦,(text glyph),,D7B36B,"Tag node ""Trapdoor"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:clean-escape,✦,(text glyph),,D7B36B,"Tag node ""Clean Escape"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:razor-debt,✦,(text glyph),,D7B36B,"Tag node ""Razor Debt"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:mercy-ash,✦,(text glyph),,D7B36B,"Tag node ""Mercy in Ash"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:blood-censer,✦,(text glyph),,D7B36B,"Tag node ""Blood Censer"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:blight-seed,✦,(text glyph),,D7B36B,"Tag node ""Blight Seed"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:funeral-guard,✦,(text glyph),,D7B36B,"Tag node ""Funeral Guard"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:ember-tithe,✦,(text glyph),,D7B36B,"Tag node ""Ember Tithe"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:bone-chorus,✦,(text glyph),,D7B36B,"Tag node ""Bone Chorus"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:requiem-brand,✦,(text glyph),,D7B36B,"Tag node ""Requiem Brand"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:pilgrim-shelter,✦,(text glyph),,D7B36B,"Tag node ""Pilgrim Shelter"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:scarred-rite,✦,(text glyph),,D7B36B,"Tag node ""Scarred Rite"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:dawn-rite,✦,(text glyph),,D7B36B,"Tag node ""Dawn Rite"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:burden-bearer,✦,(text glyph),,D7B36B,"Tag node ""Burden Bearer"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:ability:sepulchral-pact,✦,(text glyph),,D7B36B,"Tag node ""Sepulchral Pact"" (parent technique)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:coal-on-steel,✦,(text glyph),,D7B36B,"Tag node ""Coal on Steel"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:brace-and-bite,✦,(text glyph),,D7B36B,"Tag node ""Brace and Bite"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:red-footwork,✦,(text glyph),,D7B36B,"Tag node ""Red Footwork"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:anvil-discipline,✦,(text glyph),,D7B36B,"Tag node ""Anvil Discipline"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:forge-momentum,✦,(text glyph),,D7B36B,"Tag node ""Forge Momentum"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:paid-in-blood,✦,(text glyph),,D7B36B,"Tag node ""Paid in Blood"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:last-rampart,✦,(text glyph),,D7B36B,"Tag node ""Last Rampart"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:war-cadence,✦,(text glyph),,D7B36B,"Tag node ""War Cadence"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:broad-sentence,✦,(text glyph),,D7B36B,"Tag node ""Broad Sentence"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:ember-sovereign,✦,(text glyph),,D7B36B,"Tag node ""Ember Sovereign"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:dread-of-the-hammer,✦,(text glyph),,D7B36B,"Tag node ""Dread of the Hammer"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:scarred-oath,✦,(text glyph),,D7B36B,"Tag node ""Scarred Oath"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:harvest-the-wound,✦,(text glyph),,D7B36B,"Tag node ""Harvest the Wound"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:orbit-keeper,✦,(text glyph),,D7B36B,"Tag node ""Orbit Keeper"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:moonward-scholar,✦,(text glyph),,D7B36B,"Tag node ""Moonward Scholar"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:comet-reader,✦,(text glyph),,D7B36B,"Tag node ""Comet Reader"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:mirror-of-rime,✦,(text glyph),,D7B36B,"Tag node ""Mirror of Rime"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:constellation-keeper,✦,(text glyph),,D7B36B,"Tag node ""Constellation Keeper"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:patient-wellspring,✦,(text glyph),,D7B36B,"Tag node ""Patient Wellspring"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:weight-of-the-void,✦,(text glyph),,D7B36B,"Tag node ""Weight of the Void"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:nightglass-scholar,✦,(text glyph),,D7B36B,"Tag node ""Nightglass Scholar"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:eclipse-hunter,✦,(text glyph),,D7B36B,"Tag node ""Eclipse Hunter"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:firmament-keeper,✦,(text glyph),,D7B36B,"Tag node ""Firmament Keeper"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:celestial-refrain,✦,(text glyph),,D7B36B,"Tag node ""Celestial Refrain"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:memory-of-winter,✦,(text glyph),,D7B36B,"Tag node ""Memory of Winter"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:threefold-sky,✦,(text glyph),,D7B36B,"Tag node ""Threefold Sky"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:first-knife,✦,(text glyph),,D7B36B,"Tag node ""First Knife"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:pocket-method,✦,(text glyph),,D7B36B,"Tag node ""Pocket Method"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:crooked-measure,✦,(text glyph),,D7B36B,"Tag node ""Crooked Measure"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:open-flank,✦,(text glyph),,D7B36B,"Tag node ""Open Flank"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:hidden-palm,✦,(text glyph),,D7B36B,"Tag node ""Hidden Palm"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:tighten-the-wire,✦,(text glyph),,D7B36B,"Tag node ""Tighten the Wire"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:smoke-dancer,✦,(text glyph),,D7B36B,"Tag node ""Smoke Dancer"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:carrion-measure,✦,(text glyph),,D7B36B,"Tag node ""Carrion Measure"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:two-quiet-knives,✦,(text glyph),,D7B36B,"Tag node ""Two Quiet Knives"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:trapdoor-smile,✦,(text glyph),,D7B36B,"Tag node ""Trapdoor Smile"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:clean-exit,✦,(text glyph),,D7B36B,"Tag node ""Clean Exit"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:razor-ledger,✦,(text glyph),,D7B36B,"Tag node ""Razor Ledger"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:ashen-mercy,✦,(text glyph),,D7B36B,"Tag node ""Ashen Mercy"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:censer-keeper,✦,(text glyph),,D7B36B,"Tag node ""Censer Keeper"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:sower-of-blight,✦,(text glyph),,D7B36B,"Tag node ""Sower of Blight"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:funeral-watch,✦,(text glyph),,D7B36B,"Tag node ""Funeral Watch"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:ember-almoner,✦,(text glyph),,D7B36B,"Tag node ""Ember Almoner"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:choir-of-bone,✦,(text glyph),,D7B36B,"Tag node ""Choir of Bone"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:requiem-reader,✦,(text glyph),,D7B36B,"Tag node ""Requiem Reader"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:pilgrim-of-scars,✦,(text glyph),,D7B36B,"Tag node ""Pilgrim of Scars"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:crowned-offering,✦,(text glyph),,D7B36B,"Tag node ""Crowned Offering"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:dawn-cantor,✦,(text glyph),,D7B36B,"Tag node ""Dawn Cantor"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:bearer-of-burdens,✦,(text glyph),,D7B36B,"Tag node ""Bearer of Burdens"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:feat:sepulchral-promise,✦,(text glyph),,D7B36B,"Tag node ""Sepulchral Promise"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:progression-emberjaw-token,🦷,(text glyph),,C79C64,"Tag node ""Emberjaw Token"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:progression-cracked-war-anvil,⚒️,(text glyph),,C79C64,"Tag node ""Cracked War Anvil"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:progression-cinderbound-crown,👑,(text glyph),,C79C64,"Tag node ""Cinderbound Crown"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:progression-moonwell-lens,🔮,(text glyph),,C79C64,"Tag node ""Moonwell Lens"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:progression-nightglass-rosary,📿,(text glyph),,C79C64,"Tag node ""Nightglass Rosary"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:progression-fragment-of-the-third-sky,🌌,(text glyph),,C79C64,"Tag node ""Fragment of the Third Sky"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:progression-whisperglass-die,🎲,(text glyph),,C79C64,"Tag node ""Whisperglass Die"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:progression-purse-of-borrowed-shadows,👝,(text glyph),,C79C64,"Tag node ""Purse of Borrowed Shadows"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:progression-ember-alms-bowl,🥣,(text glyph),,C79C64,"Tag node ""Ember Alms Bowl"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:progression-ossuary-prayer-wheel,🛞,(text glyph),,C79C64,"Tag node ""Ossuary Prayer Wheel"" (parent property)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:camp:physical,⚔,(text glyph),,D7B36B,"Tag node ""Physical"" (parent camp)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:camp:spell,✦,(text glyph),,9FC3E8,"Tag node ""Spell"" (parent camp)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:maneuver:attack,⚔,(text glyph),,D7B36B,"Tag node ""Attack"" (parent maneuver)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:maneuver:defend,🛡,(text glyph),,9FC3E8,"Tag node ""Defend"" (parent maneuver)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:maneuver:counter,↩,(text glyph),,C8A3D8,"Tag node ""Counter"" (parent maneuver)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:maneuver:sweep,🌀,(text glyph),,93C9BC,"Tag node ""Sweep"" (parent maneuver)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:maneuver:ranged,➶,(text glyph),,AAC88A,"Tag node ""Ranged"" (parent maneuver)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:maneuver:smash,⚒,(text glyph),,DB9871,"Tag node ""Smash"" (parent maneuver)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:school:frost,❄,(text glyph),,A6D8EF,"Tag node ""Frost"" (parent school)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:school:fire,🔥,(text glyph),,E47C43,"Tag node ""Fire"" (parent school)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:school:lightning,ϟ,(text glyph),,E8D46A,"Tag node ""Lightning"" (parent school)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:school:force,✦,(text glyph),,9BC8BE,"Tag node ""Force"" (parent school)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:school:alteration,◇,(text glyph),,9BC8BE,"Tag node ""Alteration"" (parent school)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:school:illusion,◎,(text glyph),,C59BD7,"Tag node ""Illusion"" (parent school)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:school:divine,✚,(text glyph),,F0D99A,"Tag node ""Divine"" (parent school)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:school:decay,☣,(text glyph),,A4BD72,"Tag node ""Decay"" (parent school)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:counter:melee,◇,(text glyph),,D7B36B,"Tag node ""Melee counter"" (parent counterMode)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:counter:ranged,◇,(text glyph),,D7B36B,"Tag node ""Ranged counter"" (parent counterMode)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:counter:spell,◇,(text glyph),,D7B36B,"Tag node ""Spell counter"" (parent counterMode)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:maneuver:casting,◇,(text glyph),,9FC3E8,"Tag node ""Spell"" (parent maneuver)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:reach:contact,◇,(text glyph),,9FC3E8,"Tag node ""Contact"" (parent reach)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:reach:near,◇,(text glyph),,9FC3E8,"Tag node ""Near"" (parent reach)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:reach:far,◇,(text glyph),,9FC3E8,"Tag node ""Far"" (parent reach)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:targeting:single,◇,(text glyph),,9FC3E8,"Tag node ""Single"" (parent targeting)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:targeting:area,◇,(text glyph),,9FC3E8,"Tag node ""Area"" (parent targeting)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:trait:adequateReach,◇,(text glyph),,9FC3E8,"Tag node ""Adequatereach"" (parent trait)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:trait:closing,◇,(text glyph),,9FC3E8,"Tag node ""Closing"" (parent trait)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:trait:conductive,◇,(text glyph),,9FC3E8,"Tag node ""Conductive"" (parent trait)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:trait:grounded,◇,(text glyph),,9FC3E8,"Tag node ""Grounded"" (parent trait)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:trait:insulated,◇,(text glyph),,9FC3E8,"Tag node ""Insulated"" (parent trait)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:trait:mental,◇,(text glyph),,9FC3E8,"Tag node ""Mental"" (parent trait)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:trait:projectile,◇,(text glyph),,9FC3E8,"Tag node ""Projectile"" (parent trait)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:trait:reveal,◇,(text glyph),,9FC3E8,"Tag node ""Reveal"" (parent trait)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:trait:shattering,◇,(text glyph),,9FC3E8,"Tag node ""Shattering"" (parent trait)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:trait:unavoidable,◇,(text glyph),,9FC3E8,"Tag node ""Unavoidable"" (parent trait)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
+tag:trait:unreflectable,◇,(text glyph),,9FC3E8,"Tag node ""Unreflectable"" (parent trait)",games/ashenspire/content/nodes.csv,tag,games/ashenspire/content/nodes.csv
 keyword:exhaust,,none (no icon field),,,"Card keyword ""Exhaust""",src/content/keywords.js,symbol.keyword,src/content/keywords.js
 keyword:ethereal,,none (no icon field),,,"Card keyword ""Ethereal""",src/content/keywords.js,symbol.keyword,src/content/keywords.js
 keyword:innate,,none (no icon field),,,"Card keyword ""Innate""",src/content/keywords.js,symbol.keyword,src/content/keywords.js
 keyword:retain,,none (no icon field),,,"Card keyword ""Retain""",src/content/keywords.js,symbol.keyword,src/content/keywords.js
 keyword:unplayable,,none (no icon field),,,"Card keyword ""Unplayable""",src/content/keywords.js,symbol.keyword,src/content/keywords.js
-uistring-glyph:⚒,⚒,(text glyph),,,Used 2x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
-uistring-glyph:→,→,(text glyph),,,Used 12x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
-uistring-glyph:×,×,(text glyph),,,Used 6x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
-uistring-glyph:∞,∞,(text glyph),,,Used 2x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
-uistring-glyph:＋,＋,(text glyph),,,Used 2x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
-uistring-glyph:▲,▲,(text glyph),,,Used 2x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
-uistring-glyph:▼,▼,(text glyph),,,Used 2x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
-uistring-glyph:−,−,(text glyph),,,Used 1x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
-uistring-glyph:⊙,⊙,(text glyph),,,Used 1x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
-uistring-glyph:▾,▾,(text glyph),,,Used 1x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
-uistring-glyph:←,←,(text glyph),,,Used 1x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
-uistring-glyph:≤,≤,(text glyph),,,Used 1x inside content/source/uiStrings.csv text,content/source/uiStrings.csv,uistring-glyph,content/source/uiStrings.csv
+uistring-glyph:⚒,⚒,(text glyph),,,Used 2x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv
+uistring-glyph:→,→,(text glyph),,,Used 12x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv
+uistring-glyph:×,×,(text glyph),,,Used 6x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv
+uistring-glyph:∞,∞,(text glyph),,,Used 2x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv
+uistring-glyph:＋,＋,(text glyph),,,Used 2x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv
+uistring-glyph:▲,▲,(text glyph),,,Used 2x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv
+uistring-glyph:▼,▼,(text glyph),,,Used 2x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv
+uistring-glyph:−,−,(text glyph),,,Used 1x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv
+uistring-glyph:⊙,⊙,(text glyph),,,Used 1x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv
+uistring-glyph:▾,▾,(text glyph),,,Used 1x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv
+uistring-glyph:←,←,(text glyph),,,Used 1x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv
+uistring-glyph:≤,≤,(text glyph),,,Used 1x inside games/ashenspire/content/uiStrings.csv text,games/ashenspire/content/uiStrings.csv,uistring-glyph,games/ashenspire/content/uiStrings.csv

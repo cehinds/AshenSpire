@@ -129,7 +129,7 @@ export const coreContentBundle = {
   events,
   eventHistoryRequirements,
   // Plan phase 10a: quest chains complete through one door, and every chain
-  // step is spoken by a speaker row (content/source/speakers.csv).
+  // step is spoken by a speaker row (games/ashenspire/content/speakers.csv).
   eventChoiceIds,
   questChains,
   eventSpeakers,
@@ -179,7 +179,7 @@ export const coreContentBundle = {
   // What each `property` tag confers — one rule per tag (content/propertyRules.js).
   propertyRules: PROPERTY_RULES,
   // THE TREE the five tag tables and the property rules are views of
-  // (content/source/nodes.csv and its six companions; tools/content-build.mjs
+  // (games/ashenspire/content/nodes.csv and its six companions; tools/content-build.mjs
   // derives tags/tagDomains/tagFamilyDomains/propertyRules/propertyRuleEffects
   // and the framework's properties/relations from these). They ride the bundle
   // so validate.js can check the tree itself — parents, cycles, edges,

@@ -14,16 +14,16 @@ import {
 test('ParsePorcelain handles modified, untracked, renamed, and quoted paths', () =>
 {
     const raw = [
-        ' M content/source/scoring.json',
+        ' M games/ashenspire/content/scoring.json',
         '?? games/ashenspire/packs/core/cards.json',
-        'R  content/source/old.json -> content/source/new.json',
+        'R  games/ashenspire/content/old.json -> games/ashenspire/content/new.json',
         ' M "src/content/generated/scoring.js"',
     ].join('\n');
     const parsed = ParsePorcelain(raw);
     assert.deepEqual(parsed.map(entry => entry.path), [
-        'content/source/scoring.json',
+        'games/ashenspire/content/scoring.json',
         'games/ashenspire/packs/core/cards.json',
-        'content/source/new.json',
+        'games/ashenspire/content/new.json',
         'src/content/generated/scoring.js',
     ]);
 });
@@ -31,18 +31,18 @@ test('ParsePorcelain handles modified, untracked, renamed, and quoted paths', ()
 test('ClassifyPublishFiles allows only Studio save prefixes and rejects traversal or unrelated paths', () =>
 {
     const sample = [
-        'content/source/scoring.json',
+        'games/ashenspire/content/scoring.json',
         'games/ashenspire/packs/core/cards.json',
         'games/ashenspire/bundles/core/bundle.json',
         'engine/modules/stances/defaults.json',
         'src/content/generated/scoring.js',
         'src/engine/combat.js',
-        'content/source/../../secrets.txt',
+        'games/ashenspire/content/../../secrets.txt',
         'README.md',
     ];
     const result = ClassifyPublishFiles(sample);
     assert.deepEqual(result.allowed, [
-        'content/source/scoring.json',
+        'games/ashenspire/content/scoring.json',
         'games/ashenspire/packs/core/cards.json',
         'games/ashenspire/bundles/core/bundle.json',
         'engine/modules/stances/defaults.json',
@@ -50,7 +50,7 @@ test('ClassifyPublishFiles allows only Studio save prefixes and rejects traversa
     ]);
     assert.deepEqual(result.unrelated, [
         'src/engine/combat.js',
-        'content/source/../../secrets.txt',
+        'games/ashenspire/content/../../secrets.txt',
         'README.md',
     ]);
     assert.deepEqual(Object.keys(result.grouped).sort(), [
@@ -69,7 +69,7 @@ test('BuildPublishCommands uses spawn argument arrays with no shell and targets 
     const commands = BuildPublishCommands({
         branch,
         files: [
-            'content/source/scoring.json',
+            'games/ashenspire/content/scoring.json',
             'src/content/generated/scoring.js',
         ],
         title: 'Tune damage weight',
@@ -83,7 +83,7 @@ test('BuildPublishCommands uses spawn argument arrays with no shell and targets 
     });
     assert.deepEqual(commands[1], {
         command: 'git',
-        args: ['add', '--', 'content/source/scoring.json', 'src/content/generated/scoring.js'],
+        args: ['add', '--', 'games/ashenspire/content/scoring.json', 'src/content/generated/scoring.js'],
     });
     assert.deepEqual(commands[2], {
         command: 'git',
@@ -105,7 +105,7 @@ test('RunStudioPublish refuses unrelated dirty files without running any write c
     const mockRun = (_cwd, cmd, args) =>
     {
         calls.push([cmd, ...args]);
-        return ' M content/source/scoring.json\n M src/engine/combat.js\n';
+        return ' M games/ashenspire/content/scoring.json\n M src/engine/combat.js\n';
     };
     assert.throws(
         () => RunStudioPublish('/repo', { target: 'dev', title: 'Test publish' }, { run: mockRun }),
@@ -139,7 +139,7 @@ test('RunStudioPublish executes branch, add, commit, push, and gh pr create for 
         calls.push([cmd, ...args]);
         if (cmd === 'git' && args[0] === 'status')
         {
-            return ' M content/source/scoring.json\n M src/content/generated/scoring.js\n';
+            return ' M games/ashenspire/content/scoring.json\n M src/content/generated/scoring.js\n';
         }
         if (cmd === 'gh' && args[0] === 'pr')
         {

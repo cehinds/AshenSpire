@@ -41,6 +41,7 @@ function deps(changes = {})
       .filter(effect => effect.op !== 'loseHp')
       .map(() => ({ sign: 1 })),
     chipsOf: () => fixtureChips,
+    hpCostOf: () => [],
     faceAmountOf: () => undefined,
     formatScore: value => (value > 0 ? `+${value}` : String(value)),
     statusWeightOf: status => STATUS_WEIGHTS[status],
@@ -79,15 +80,15 @@ test('a status effect is a row with its name, stacks, target and points', () =>
   assert.equal(vulnerable.points.text, '+4');
 });
 
-test('the HP cost is Card basics, so it has no row and the others keep their index', () =>
+test('the HP cost is a row too, and the others keep their index and score', () =>
 {
   const card = frailCard([
     { op: 'loseHp', target: 'self', amount: 3 },
     { op: 'applyStatus', target: 'enemy', status: 'frail', stacks: 2 },
   ]);
   const rows = model.EffectRows(card, deps());
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].index, 1);
+  assert.deepEqual(rows.map(row => row.index), [0, 1]);
+  assert.equal(rows[1].points.text, deps().formatScore(fixtureChips[0].total));
 });
 
 test('another op counts its amount, as the face prints it', () =>

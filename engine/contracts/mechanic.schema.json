@@ -138,7 +138,7 @@
     },
     "feature": {
       "type": "string",
-      "description": "The feature id whose file in content/source/features/ generates this folder; tools/mechanics-generate.mjs rewrites it and deletes it when the feature is removed."
+      "description": "The feature id whose file in games/ashenspire/content/features/ generates this folder; tools/mechanics-generate.mjs rewrites it and deletes it when the feature is removed."
     },
     "source": {
       "type": "string",

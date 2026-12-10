@@ -1,4 +1,4 @@
-// Control statuses live in content/source/features/control/.
+// Control statuses live in games/ashenspire/content/features/control/.
 // The content build fills their status rows and Core element numbers from those files.
 import test from 'node:test';
 import assert from 'node:assert/strict';

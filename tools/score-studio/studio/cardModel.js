@@ -1,8 +1,10 @@
 // Studio card definitions: reference contexts, card faces, play style, schools, targets and scores.
 import { createRunState } from '../../../src/model/state.js';
-import { createRng } from '../../../src/engine/rng.js';
-import { createRunCombat } from '../../../src/engine/runCombat.js';
-import { dispatch } from '../../../src/engine/combat.js';
+import {
+    CreateRng,
+    CreateRunCombat,
+    Dispatch,
+} from '../engineAdapter.js';
 import {
     CardKind,
     CardCategories,
@@ -67,7 +69,7 @@ const ATTACK_ICON_TYPES = Object.freeze(modelConfig.icons.attackTypes);
 export const LIVE_ID_PREFIX = modelConfig.liveIdPrefix;
 // The studio's Card Type is the play style: the type plus the maneuver tag combatProfileFor reads.
 // Martial is the physical camp, Magic the spell camp.
-// Every Card Type is a row of balance.cardTypes (content/source/balanceCardTypes.json).
+// Every Card Type is a row of balance.cardTypes (games/ashenspire/content/balanceCardTypes.json).
 export const CARD_TYPE_ROWS = Object.freeze(balance.cardTypes.types);
 // The scoring categories the types are read as, in first-seen order.
 export const CARD_KINDS = Object.freeze([...new Set(CARD_TYPE_ROWS.map(row => row.scoringKind))]);
@@ -146,13 +148,13 @@ function createReferenceContext(referenceClass)
         profileMeta: UNLOCK_META,
     });
     run.relics = [];
-    const combat = createRunCombat({
+    const combat = CreateRunCombat({
         registries: studioRegistries,
         run,
-        rng: createRng(ReferenceCombat.seed),
+        rng: CreateRng(ReferenceCombat.seed),
         enemyIds: [ReferenceCombat.enemyId],
     });
-    dispatch(combat, {
+    Dispatch(combat, {
         type: SET_REACTIONS_ACTION,
         enabled: false,
     });

@@ -1,0 +1,16 @@
+{
+  "$note": "Where each game's content lives, and old paths that still resolve for one release.",
+  "defaultGame": "ashenspire",
+  "gameFlag": "--game",
+  "flagPrefix": "-",
+  "missingGameText": "--game needs a game id",
+  "gamePlaceholder": "{game}",
+  "gameContentPath": "games/{game}/content",
+  "aliases": [
+    {
+      "$note": "The content home before MG-F13.1; resolves to the AshenSpire content folder.",
+      "from": "content/source/",
+      "to": "games/ashenspire/content/"
+    }
+  ]
+}

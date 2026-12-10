@@ -14,7 +14,7 @@ As a designer, I want to save a card's mechanics as a named template and start n
 
 The owner accepted these decisions.
 
-1. Storage. Templates live in a committed Studio file, `content/source/studio/templates.json`, written by the SS-003 Save path. Not browser storage. Until File > Save, a new or changed template is part of the draft like any other change, and the indicator reads Draft.
+1. Storage. Templates live in a committed Studio file, `games/ashenspire/content/studio/templates.json`, written by the SS-003 Save path. Not browser storage. Until File > Save, a new or changed template is part of the draft like any other change, and the indicator reads Draft.
 2. Content. A template keeps mechanics only: type, target, school, costs, effects, tags, rarity and art layers. It drops the ID, the name and the Studio-only `_` flags. A card made from it gets a fresh ID and a generated name.
 3. Copy, not linked. Later template edits never change existing cards. A card made from a template stores no link to it.
 4. Create. The card ⋮ menu gets "Save as template…". It asks for a name. The card is checked by the same checks as the JSON dialog: `cardJsonProblem`, then `normalizeStudioCard`, then a scoring dry run. If the name is already taken, the prompt asks "Replace template <name>?" with Replace and Cancel; only Replace overwrites it, keeping its ID. Cancel, or Escape, stores nothing.
@@ -72,7 +72,7 @@ All criteria are pending until executed. Counts below are targets, not measured 
 | AC04 | Activate the Add card tile, and separately File > New card. | Both open the same picker: Blank first, then templates grouped by card type. Blank makes the same card New makes today. Escape closes it and creates nothing. |
 | AC05 | Choose a template in the picker. | A new card appears with a fresh unique ID, a generated name and mechanics equal to the template. It is the active card (SS-002), in view and in the banner. One Undo removes it. |
 | AC06 | Make a card from a template, then rename the template, replace it (Save as template with its name, then confirm Replace), and delete it. | The card made earlier is byte-identical after each step. The replaced template keeps its ID and holds the new content. |
-| AC07 | File > Save, clear site data, reload. | `content/source/studio/templates.json` holds the templates and they return in the picker and the list. The indicator reads Saved. |
+| AC07 | File > Save, clear site data, reload. | `games/ashenspire/content/studio/templates.json` holds the templates and they return in the picker and the list. The indicator reads Saved. |
 | AC08 | Rename and delete a template in the list, then Undo each. | Rename keeps the template's ID and content. Delete asks once and names the template. Each is one Undo step. No card changes. |
 | AC09 | Export the templates, then Import that file into a Studio with none. Import a broken file. Import a file whose names clash. | The round trip reproduces the templates. A broken file changes nothing and names its first problem. Clashing names get a number, and every imported template gets a fresh ID. |
 | AC10 | Use the picker and the list with keyboard only, and at 390 x 844. | Every action is reachable without hover. Focus starts on Blank, Escape returns focus to Add card, and nothing is clipped or overflows. |

@@ -13,6 +13,7 @@
 // Headless: no document/window/localStorage/timers.
 
 import { ValueHandlers } from './formulaHandlers.js';
+import { DescribeStatOf } from './formulaStatOf.js';
 import {
   AssertVocabHandlers,
   VALUE_SCOPES,
@@ -86,6 +87,8 @@ export function constantFormulaValue(formula) {
 
 /** State-dependent stack quantities on authored faces, without evaluating an actor. */
 export function describeFormula(formula) {
+  const statOfText = DescribeStatOf(formula);
+  if (statOfText !== undefined) return statOfText;
   // A sum of describable stack counts (Herald payoffs read Crimson + Necrotic
   // Blight together, SPEC §4.4) reads as its terms joined by "plus".
   if (isFormula(formula) && formula.f === 'add') {

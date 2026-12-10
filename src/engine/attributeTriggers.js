@@ -1,13 +1,32 @@
 // src/engine/attributeTriggers.js — runtime evaluator for attribute-attached triggered rules
 // (`WHEN` -> `IF` -> `LIMIT / ODDS` -> `DO`). Headless, deterministic, enqueues standard opcodes.
 import { ActiveAttributes } from '../model/attributeCatalog.js';
+import { AttributeTriggerEvents } from '../model/attributeTriggerEvents.js';
+import {
+    ActionFormulaVocab,
+    EvaluateActionFormula,
+    IsStatFormula,
+    RawEffectQuantity,
+} from '../model/actionFormula.js';
 import { ApplyRounding, EvaluateFormula } from '../model/formulaEngine.js';
+import {
+    ActionAmountParts,
+    IsRawEffectAction,
+    RuleLimitEntries,
+    RuleOddsChances,
+    RuleWhenNames,
+    SplitCondition,
+} from '../model/triggerRuleForms.js';
+import * as Triggers from './triggers.js';
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 
 const {
     numbers: TRIG_NUMS,
     flags: TRIG_FLAGS,
     emptyString: EMPTY_STR,
+    objectType: OBJECT_TYPE,
+    stringType: STRING_TYPE,
+    predicateKey: { key: PREDICATE_KEY },
     formulas: TRIG_FORMULAS,
     percentScale: PERCENT_SCALE,
     rngStream: TRIGGER_RNG_STREAM,
@@ -23,6 +42,7 @@ const {
     sourceKinds: SOURCE_KINDS,
     specialEvents: SPECIAL_EVENTS,
     triggerKind: TRIGGER_KIND,
+    limits: LIMITS,
 } = attributeTriggersConfig;
 
 const { zero: ZERO, one: ONE, unsetTurn: UNSET_TURN } = TRIG_NUMS;
@@ -34,15 +54,28 @@ function liveAttrValue(entity, id)
     return Number.isFinite(value) ? value : ZERO;
 }
 
-export const ATTRIBUTE_TRIGGER_EVENTS = Object.freeze([
-    ...attributeTriggersConfig.events,
-]);
+// Combat keeps the player's level on the combat, not the entity, so formulas read it from there.
+function pricedOwner(ctx, owner)
+{
+    const combatLevel = ctx?.characterLevel;
+    const needsLevel = owner?.kind === SOURCE_KINDS.player
+        && !Number.isInteger(owner.level)
+        && Number.isInteger(combatLevel);
+    return needsLevel
+        ? {
+            ...owner,
+            level: combatLevel,
+        }
+        : owner;
+}
+
+export const ATTRIBUTE_TRIGGER_EVENTS = Object.freeze(AttributeTriggerEvents());
 
 export const ATTRIBUTE_TRIGGER_OPS = Object.freeze([
     ...attributeTriggersConfig.ops,
 ]);
 
-function eventMatchesWhen(when, eventType)
+function eventMatchesName(when, eventType)
 {
     if (!when || !eventType)
     {
@@ -54,6 +87,12 @@ function eventMatchesWhen(when, eventType)
     }
     const aliases = EVENT_ALIASES[when];
     return Array.isArray(aliases) && aliases.includes(eventType);
+}
+
+// A `when` is one event name or { any: [names] }; events are instants, so there is no all.
+function eventMatchesWhen(when, eventType)
+{
+    return RuleWhenNames(when).some(name => eventMatchesName(name, eventType));
 }
 
 function normalizeCardType(card, event)
@@ -99,7 +138,7 @@ function cardIsSpell(card, event)
     });
 }
 
-function matchesCondition(
+function matchesLeaf(
     condition,
     ctx,
     owner,
@@ -108,7 +147,7 @@ function matchesCondition(
     card,
 )
 {
-    if (!condition || typeof condition !== 'object')
+    if (!condition || typeof condition !== OBJECT_TYPE)
     {
         return YES;
     }
@@ -180,6 +219,72 @@ function matchesCondition(
     return YES;
 }
 
+// A leaf naming a shared predicate reads the event like a relic's trigger does; any other
+// leaf is one of the attribute's own flat checks.
+function leafHolds(
+    leaf,
+    ctx,
+    owner,
+    attrValue,
+    event,
+    card,
+)
+{
+    if (typeof leaf[PREDICATE_KEY] === STRING_TYPE)
+    {
+        // The event carries the play's ordinals, which card-play predicates read as meta.
+        return Triggers.evalPredicate(ctx, leaf, {
+            owner,
+            target: Triggers.ResolveEventEntity(ctx, event),
+            event,
+            meta: event,
+        });
+    }
+    return matchesLeaf(leaf, ctx, owner, attrValue, event, card);
+}
+
+// An `if` node is a flat leaf object, or all / any / not around nodes; keys beside a nesting
+// word are a leaf too, and every part must hold.
+function matchesCondition(
+    condition,
+    ctx,
+    owner,
+    attrValue,
+    event,
+    card,
+)
+{
+    if (!condition || typeof condition !== OBJECT_TYPE)
+    {
+        return YES;
+    }
+    const {
+        allParts,
+        anyParts,
+        notPart,
+        leaf,
+    } = SplitCondition(condition);
+    const holds = part => matchesCondition(part, ctx, owner, attrValue, event, card);
+    const checks = [];
+    if (Array.isArray(allParts))
+    {
+        checks.push(allParts.every(holds));
+    }
+    if (Array.isArray(anyParts))
+    {
+        checks.push(anyParts.some(holds));
+    }
+    if (notPart !== undefined)
+    {
+        checks.push(!holds(notPart));
+    }
+    if (Object.keys(leaf).length > ZERO)
+    {
+        checks.push(leafHolds(leaf, ctx, owner, attrValue, event, card));
+    }
+    return checks.every(Boolean);
+}
+
 function readTriggerGate(ctx, gateKey)
 {
     if (ctx.triggerState instanceof Map)
@@ -205,9 +310,10 @@ function readTriggerGate(ctx, gateKey)
     return ctx.triggerState[gateKey];
 }
 
-function checkAndConsumeGate(ctx, gateKey, limit)
+// Every entry must have room; the counters move only when all of them do.
+function checkAndConsumeGate(ctx, gateKey, entries)
 {
-    if (!limit || typeof limit !== 'object')
+    if (entries.length === ZERO)
     {
         return YES;
     }
@@ -220,21 +326,8 @@ function checkAndConsumeGate(ctx, gateKey, limit)
         state.turn = currentTurn;
         state.turnFires = ZERO;
     }
-    if (limit.once && state.fires >= ONE)
-    {
-        return NO;
-    }
-    const perCombatReached = Number.isInteger(limit.perCombat)
-        && limit.perCombat > ZERO
-        && state.fires >= limit.perCombat;
-    if (perCombatReached)
-    {
-        return NO;
-    }
-    const perTurnReached = Number.isInteger(limit.perTurn)
-        && limit.perTurn > ZERO
-        && state.turnFires >= limit.perTurn;
-    if (perTurnReached)
+    const hasRoom = entries.every(entry => state[LIMITS.counters[entry.per]] < entry.max);
+    if (!hasRoom)
     {
         return NO;
     }
@@ -243,10 +336,9 @@ function checkAndConsumeGate(ctx, gateKey, limit)
     return YES;
 }
 
-function passesOdds(ctx, odds)
+function rollPasses(ctx, chance)
 {
-    const chance = odds?.chancePct;
-    if (!Number.isFinite(chance) || chance >= PERCENT_SCALE)
+    if (chance >= PERCENT_SCALE)
     {
         return YES;
     }
@@ -254,21 +346,39 @@ function passesOdds(ctx, odds)
     {
         return NO;
     }
-    const sample = typeof ctx?.rng?.float === 'function'
-        ? ctx.rng.float(TRIGGER_RNG_STREAM)
-        : Math.random();
+    // A partial chance rolls only on the run's seeded rng, so replays match; without one it misses.
+    const canRoll = typeof ctx?.rng?.float === 'function';
+    if (!canRoll)
+    {
+        return NO;
+    }
+    const sample = ctx.rng.float(TRIGGER_RNG_STREAM);
     return sample * PERCENT_SCALE < chance;
 }
 
-function resolveAmount(action, attrValue)
+// Every roll must pass, in order; the first miss stops the rolling.
+function passesOdds(ctx, odds)
 {
-    const scaleByAttribute = action.scaleByAttribute !== NO;
-    const scale = Number.isFinite(action.scale)
-        ? action.scale
-        : (scaleByAttribute ? ONE : ZERO);
-    const flat = Number.isFinite(action.flat)
-        ? action.flat
-        : ZERO;
+    return RuleOddsChances(odds).every(chance => rollPasses(ctx, chance));
+}
+
+// A stat-row formula is priced like a passive stat; an engine spec keeps the old arithmetic.
+function resolveStatFormulaAmount(action, owner, vocab)
+{
+    return EvaluateActionFormula(action.formula, owner, vocab, action.rounding);
+}
+
+function resolveAmount(action, attrValue, owner, vocab)
+{
+    if (IsStatFormula(action.formula))
+    {
+        return resolveStatFormulaAmount(action, owner, vocab);
+    }
+    const {
+        scaleByAttribute,
+        scale,
+        flat,
+    } = ActionAmountParts(action);
     const formulaSpec = action.formula || TRIG_FORMULAS.defaultAmount;
     const raw = EvaluateFormula(formulaSpec, {
         attrValue,
@@ -334,6 +444,34 @@ function buildEffect(action, amount)
     return null;
 }
 
+/**
+ * The amount one do entry gives, as combat prices it: a raw effect gives its own quantity; any
+ * other entry is a stat-row formula, an engine formula or the old scale and flat form.
+ */
+export function ActionAmount(action, attrValue, owner, vocab)
+{
+    if (IsRawEffectAction(action))
+    {
+        return RawEffectQuantity(action);
+    }
+    return resolveAmount(action, attrValue, owner, vocab);
+}
+
+// A raw effect object of the game's grammar goes to the queue as written.
+function effectOfAction(
+    action,
+    attrValue,
+    owner,
+    vocab,
+)
+{
+    if (IsRawEffectAction(action))
+    {
+        return { ...action };
+    }
+    return buildEffect(action, resolveAmount(action, attrValue, owner, vocab));
+}
+
 /** Returns true if any active attribute has an enabled triggered rule listening for `eventType`. */
 export function HasAttributeTriggersForEvent(ctx, eventType)
 {
@@ -368,6 +506,7 @@ export function ScanAttributeTriggers(
     {
         return;
     }
+    const formulaVocab = ActionFormulaVocab(defs);
     const resolvedCard = card || (event.cardId && ctx.registries?.cards?.has?.(event.cardId)
         ? ctx.registries.cards.get(event.cardId)
         : null);
@@ -418,7 +557,7 @@ export function ScanAttributeTriggers(
                 }
                 const ownerKey = owner.id || SOURCE_KINDS.player;
                 const gateKey = `attr:${ownerKey}:${attrDef.id}:${rule.id || index}`;
-                if (!checkAndConsumeGate(ctx, gateKey, rule.limit))
+                if (!checkAndConsumeGate(ctx, gateKey, RuleLimitEntries(rule)))
                 {
                     return;
                 }
@@ -427,19 +566,21 @@ export function ScanAttributeTriggers(
                     : (rule.do ? [rule.do] : []);
                 for (const action of actionList)
                 {
-                    if (!action || typeof action !== 'object')
+                    if (!action || typeof action !== OBJECT_TYPE)
                     {
                         continue;
                     }
-                    const amount = resolveAmount(action, attrValue);
-                    const effect = buildEffect(action, amount);
+                    const effect = effectOfAction(
+                        action,
+                        attrValue,
+                        pricedOwner(ctx, owner),
+                        formulaVocab,
+                    );
                     if (!effect)
                     {
                         continue;
                     }
-                    const eventTarget = event.targetId
-                        ? (ctx.enemies || []).find(enemy => enemy.id === event.targetId) || null
-                        : null;
+                    const eventTarget = Triggers.ResolveEventEntity(ctx, event);
                     ctx.enqueue({
                         effect,
                         source: owner,

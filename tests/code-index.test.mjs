@@ -237,7 +237,7 @@ test('a renamed op handler still fails --check, since that is real drift', () =>
 });
 
 const STATUS_FILE = 'games/ashenspire/packs/base-cards/statuses.json';
-const NEW_FEATURE_FILE = 'content/source/features/modifiers/fixtureNew.json';
+const NEW_FEATURE_FILE = 'games/ashenspire/content/features/modifiers/fixtureNew.json';
 const NEW_FEATURE = {
     id: 'fixtureNew',
     statusId: 'fixtureNewStatus',

@@ -15,8 +15,8 @@ import { RunShipScript, ShipJob, StartShip } from '../tools/content-editor-ship.
 import { FakeRequest, FakeResponse, LOCAL_HOST } from './helpers/content-editor-requests.mjs';
 
 const ROUTES_PATH = 'games/ashenspire/packs/core/routes.json';
-const TABLE_PATH = 'content/source/rewards.csv';
-const ADDED_PATH = 'content/source/newTable.json';
+const TABLE_PATH = 'games/ashenspire/content/rewards.csv';
+const ADDED_PATH = 'games/ashenspire/content/newTable.json';
 const BASE_REF = 'refs/remotes/origin/dev';
 const PULL_URL = 'https://github.com/owner/game/pull/42';
 const SHIP_TITLE = 'Tune routes';

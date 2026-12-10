@@ -112,7 +112,7 @@
             4402
         ]
     },
-    "classesPath": "content/source/classes.json",
+    "classesPath": "games/ashenspire/content/classes.json",
     "fixtureDir": "tests/fixtures/parity",
     "fileSuffix": ".json",
     "canonicalFixture": "canonical.json",
@@ -135,7 +135,9 @@
     },
     "flag": {
         "write": "--write",
-        "check": "--check"
+        "check": "--check",
+        "switch": "--switch",
+        "envMatrix": "--env-matrix"
     },
     "token": {
         "classId": "{classId}",
@@ -145,7 +147,11 @@
         "path": "{path}",
         "count": "{count}",
         "min": "{min}",
-        "command": "{command}"
+        "command": "{command}",
+        "key": "{key}",
+        "value": "{value}",
+        "legacyHash": "{legacyHash}",
+        "story": "{story}"
     },
     "fixtureNote": "Recorded by tools/mg/recordParity.mjs; do not edit by hand.",
     "recordCommand": "node tools/mg/recordParity.mjs --write",
@@ -158,7 +164,14 @@
         "missingFixture": "No parity fixture for class {classId} at {path}.",
         "tooFewRuns": "Class {classId} has {count} recorded runs; at least {min} needed.",
         "tooFewTotal": "Parity fixtures hold {count} runs; at least {min} needed.",
-        "replayDrift": "Replay of {classId} seed {seed} gave {hash}, recorded {expected}. Re-record with {command} only when a change is meant to alter gameplay."
+        "replayDrift": "Replay of {classId} seed {seed} gave {hash}, recorded {expected}. Re-record with {command} only when a change is meant to alter gameplay.",
+        "switchLine": "{classId} seed {seed} [{key}] legacy {legacyHash} switched {hash}",
+        "switchMismatch": "Switch parity mismatch: {classId} seed {seed} with {key} gave {hash}, the legacy path {legacyHash}.",
+        "switchesMatch": "switch-parity: OK — {count} of {count} switched runs ran",
+        "noDifferingSwitch": "No game switch differs between environments, so no run to compare.",
+        "badSwitchArgument": "--switch takes key=value; got {value}.",
+        "switchKeysChecked": "switch-parity: OK — {count} checks passed",
+        "notImplemented": "{key}={value} has no engine code yet (story {story} adds it), so a parity run would only replay the legacy path."
     },
     "testName": {
         "everyClass": "every class has a parity fixture with at least one run",
@@ -167,6 +180,18 @@
         "sortedKeys": "CanonicalJson hashes key order away",
         "canonicalText": "CanonicalJson writes sorted keys without whitespace",
         "arrayOrder": "CanonicalJson keeps array order",
-        "cinderReward": "a changed cinder reward changes the final state hash"
+        "cinderReward": "a changed cinder reward changes the final state hash",
+        "switchLegacy": "{key} at its legacy value replays every class to its recorded hash",
+        "switchArgs": "--switch arguments parse into overrides",
+        "differing": "only switches whose value differs between environments enter the matrix"
+    },
+    "switches": {
+        "$note": "--switch key=value (repeatable) replays every run on the legacy path and on the switched path and compares the hashes; --env-matrix does it for every value of each game switch whose value differs between environments. Keys and values are in engine/contracts/switches.schema.json.",
+        "gameId": "ashenspire",
+        "scope": "game",
+        "assignment": "=",
+        "legacyPath": "legacy",
+        "switchedPath": "switched",
+        "labelSeparator": " "
     }
 }

@@ -11,14 +11,12 @@ import {
     MERGE_POLICIES,
     NormalizeMigrationPlan,
 } from '../../../src/model/attributeMigration.js';
-import {
-    ATTRIBUTE_TRIGGER_EVENTS,
-    ATTRIBUTE_TRIGGER_OPS,
-} from '../../../src/engine/attributeTriggers.js';
+import { ATTRIBUTE_TRIGGER_OPS } from '../engineAdapter.js';
 import {
     ApplyStudioAttributeOverrides,
     Clone,
     EscapeHtml,
+    featureCatalog,
     registries,
 } from './studioCore.js';
 import { Toast } from './toast.js';
@@ -80,6 +78,31 @@ import {
     SectionResetData,
     SectionSaveData,
 } from './sectionSaveModel.js';
+import {
+    IsRuleDirty,
+    ReadRuleImport,
+    RuleSaveData,
+} from './ruleSaveModel.js';
+import {
+    CreateRuleTools,
+    RuleImportError,
+    ToastRule,
+} from './attributeRuleTools.js';
+import {
+    ExtraDoFields,
+    ExtraIfFields,
+} from './attributeTriggerFields.js';
+import { CreateAmountField } from './attributeAmountField.js';
+import {
+    PreviewAmount,
+    WhenText,
+} from './triggerAmountPreview.js';
+import { CreateNodeEdit } from './attributeRuleNodeEdit.js';
+import { ActionFormulaVocab } from '../../../src/model/actionFormula.js';
+import ruleTemplateConfig from './triggerRuleTemplates.json' with { type: 'json' };
+import { CreateRuleTemplates } from './attributeRuleTemplates.js';
+import { CreateRuleTextLine } from './attributeRuleTextLine.js';
+import ruleToolsConfig from './attributeRuleTools.json' with { type: 'json' };
 import { BindSectionHead } from './kit/components/sectionHead.js';
 import saveModelConfig from './attributeSaveModel.json' with { type: 'json' };
 import {
@@ -96,15 +119,46 @@ import {
 } from './attributeListView.js';
 import {
     BindGroupToggles,
+    FocusStatFormula,
+    FormulaGroupChoices,
     GroupedHtml,
     RenderFormulaGroups,
 } from './attributeFormulaView.js';
+import {
+    ShowAddStatDialog,
+    ShowRemoveStatDialog,
+} from './attributeStatDialog.js';
+import { StatReferencesInContent } from './attributeStatReferences.js';
+import { contentBundle } from '../../../src/content/index.js';
+import {
+    StatReferences,
+    WithStatAdded,
+    WithStatRemoved,
+} from './attributeStatEdit.js';
+import {
+    PresentedRuleIds,
+    StatLabels,
+    StatShortLabels,
+} from './attributeStatPresentation.js';
+import {
+    FeatureSwitchesFromCatalog,
+    IsStatOn,
+    StatToggleChange,
+} from './attributeStatSwitches.js';
+import {
+    RulesNeedChange,
+    RulesWithEnabled,
+    StatsSwitchChange,
+} from './attributeBulkEdit.js';
+import { derivedStatCatalog } from '../../../src/content/generated/derivedStatCatalog.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
     BindSectionFold,
+    SetSectionFold,
 } from './kit/sectionFold.js';
 import { DomEvent } from './kit/dom.js';
 import { RenderRuleBuilder } from './kit/ruleBuilder.js';
+import { VocabSchema } from './triggerVocabSchema.js';
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
 import {
     SystemsText,
@@ -117,6 +171,20 @@ import {
     SystemsSyncBadgeHtml,
 } from './kit/systemsChrome.js';
 import { CreateSystemsStore } from './kit/systemsStore.js';
+import {
+    RebuildErrorMessage,
+    SavedButNotRebuilt,
+} from './attributeSaveReply.js';
+import {
+    AttributeSaveProblems,
+    ProblemSummary,
+} from './attributeSaveProblems.js';
+import {
+    AttributeTransferActions,
+    AttributeTransferMenuEntries,
+} from './attributeTransferUi.js';
+import { StudioUi } from './studioState.js';
+import { WithCurrentDerivedRuleset } from './derivedRulesetStamp.js';
 import {
     SystemsFocusButtonHtml,
     ToggleSystemsFocus,
@@ -184,11 +252,6 @@ const CODE_IDS = ATTR_DEFAULTS.codeSectionIds;
 const CALC_CONTROLS = ATTR_DEFAULTS.calcControls;
 const STEPPER_CONFIG = stepperConfig;
 
-const TRIGGER_EVENT_OPTIONS = ATTRIBUTE_TRIGGER_EVENTS.map(id => ({
-    id,
-    label: SystemsText(`attributes.triggerEvents.${id}`),
-}));
-
 const TRIGGER_OP_OPTIONS = ATTRIBUTE_TRIGGER_OPS.map(id => ({
     id,
     label: SystemsText(`attributes.triggerOps.${id}`),
@@ -200,6 +263,7 @@ const attrState = {
     dirty: SYS_FLAGS.no,
     attributes: [],
     derivedStatRules: null,
+    featureSwitches: {},
     attributeRules: null,
     creationModes: [],
     coreStats: null,
@@ -216,6 +280,7 @@ const attrState = {
     calcAttrs: {},
     migrationDraft: null,
     migrationPreview: null,
+    showDisabled: SYS_FLAGS.yes,
 };
 
 function snapshotAttrData()
@@ -223,10 +288,18 @@ function snapshotAttrData()
     return Clone({
         attributes: attrState.attributes,
         derivedStatRules: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
         attributeRules: attrState.attributeRules,
         coreStats: attrState.coreStats,
         charactersDefaults: attrState.charactersDefaults,
     });
+}
+
+// A draft saved under an older derived-stat ruleset reads as the current one.
+function restoreAttrData(targetState, data)
+{
+    const current = WithCurrentDerivedRuleset(data, ATTR_DEFAULTS.derivedRulesetVersion);
+    return Object.assign(targetState, current);
 }
 
 const attrStore = CreateSystemsStore({
@@ -234,6 +307,7 @@ const attrStore = CreateSystemsStore({
     panelId: ATTR_PANEL.panelId,
     state: attrState,
     snapshot: snapshotAttrData,
+    restore: restoreAttrData,
     isValidDraft: payload => (
         Array.isArray(payload?.attributes)
         && payload.attributes.length > SYS_NUMS.zero
@@ -293,6 +367,7 @@ async function loadFromServer()
                 rules: {},
             },
         );
+        attrState.featureSwitches = Clone(data.featureSwitches || {});
         attrState.attributeRules = Clone(
             data.attributeRules || {
                 defaultMode: ATTR_DEFAULTS.defaultRuleMode,
@@ -308,6 +383,10 @@ async function loadFromServer()
         attrState.writable = SYS_FLAGS.no;
         attrState.attributes = Clone(registries.attributes.all());
         attrState.derivedStatRules = Clone(registries.derivedStatRules);
+        attrState.featureSwitches = FeatureSwitchesFromCatalog({
+            catalog: derivedStatCatalog,
+            featureCatalog,
+        });
         attrState.attributeRules = Clone(registries.attributeRules);
         attrState.creationModes = Clone(registries.creationModes.all());
     }
@@ -404,7 +483,7 @@ async function postAttributeConfig(body)
         body: JSON.stringify(body),
     });
     const data = await response.json();
-    if (!response.ok || !data.ok)
+    if (!SavedButNotRebuilt(response.ok, data) && (!response.ok || !data.ok))
     {
         throw new Error(data.error || `Save failed (${response.status})`);
     }
@@ -421,7 +500,7 @@ function toastSaveFailed(error)
 {
     Toast(
         SystemsText('attributes.toasts.saveFailed', { message: error.message }),
-        TOAST_LEVELS.error,
+        { tone: TOAST_LEVELS.error },
     );
 }
 
@@ -512,6 +591,7 @@ function sectionFlags(id)
     const draft = {
         attributes: attrState.attributes,
         derivedStatRules: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
     };
     return {
         isDirty: id !== SECTION_IDS.calculator && IsSectionDirty({
@@ -549,10 +629,21 @@ async function postSection(id)
         draft: Clone({
             attributes: attrState.attributes,
             derivedStatRules: attrState.derivedStatRules,
+            featureSwitches: attrState.featureSwitches,
         }),
         section: id,
         attributeId: attrState.selectedId,
     });
+    await postSavedData(data, (count) =>
+    {
+        flashSection(id);
+        ToastSectionSaved(id, count);
+    });
+}
+
+// What was sent becomes the saved copy; `after` runs the feedback for the part that was saved.
+async function postSavedData(data, after)
+{
     try
     {
         const result = await postAttributeConfig({
@@ -563,8 +654,7 @@ async function postSection(id)
             },
         });
         attrState.baseline = data;
-        flashSection(id);
-        ToastSectionSaved(id, result.written?.length || ZERO_COUNT);
+        after(result.written?.length || ZERO_COUNT);
         RefreshAttributes(refreshConfig.bundles.saved);
     }
     catch (error)
@@ -572,6 +662,126 @@ async function postSection(id)
         toastSaveFailed(error);
     }
 }
+
+let savedRuleId = null;
+let savedRuleTimer = null;
+
+function selectedRules()
+{
+    const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
+    return selected?.triggeredRules ?? [];
+}
+
+function ruleFlags(ruleId)
+{
+    const rule = selectedRules().find(entry => entry.id === ruleId);
+    return {
+        isDirty: Boolean(rule) && IsRuleDirty({
+            saved: attrState.baseline,
+            rule,
+            attributeId: attrState.selectedId,
+        }),
+        isSaved: savedRuleId === ruleId,
+        isSaving: pendingSaves > ZERO_COUNT,
+    };
+}
+
+async function postRule(rule)
+{
+    const saved = attrState.baseline;
+    if (!saved)
+    {
+        return;
+    }
+    const data = RuleSaveData({
+        saved,
+        rule: Clone(rule),
+        attributeId: attrState.selectedId,
+    });
+    await postSavedData(data, () =>
+    {
+        savedRuleId = rule.id;
+        clearTimeout(savedRuleTimer);
+        savedRuleTimer = setTimeout(() =>
+        {
+            savedRuleId = null;
+            RefreshAttributes(refreshConfig.bundles.ruleMarks);
+        }, saveModelConfig.savedFlashMs);
+        ToastRule(ruleToolsConfig.toastNames.saved, { [ruleToolsConfig.tokens.name]: rule.name });
+    });
+}
+
+function importRule(rule, fileText)
+{
+    const read = ReadRuleImport(fileText);
+    const problem = read.code
+        ? RuleImportError(read.code)
+        : ApplySectionJson(
+            codeContext,
+            SECTION_IDS.triggers,
+            selectedRules().map(entry => (
+                entry.id === rule.id
+                    ? read.rule
+                    : entry
+            )),
+        );
+    const names = ruleToolsConfig.toastNames;
+    const tokens = ruleToolsConfig.tokens;
+    if (problem)
+    {
+        ToastRule(names.importFailed, { [tokens.message]: problem });
+        return;
+    }
+    ToastRule(names.imported, { [tokens.name]: read.rule.name });
+}
+
+async function copyRuleJson(rule)
+{
+    await navigator.clipboard.writeText(JSON.stringify(rule, null, saveModelConfig.file.indent));
+    ToastRule(ruleToolsConfig.toastNames.copied);
+}
+
+// Saves the template list through the attributes save queue; a failure reaches the caller.
+function saveTemplateList(list)
+{
+    let failure = null;
+    const task = async () =>
+    {
+        try
+        {
+            await postAttributeConfig({
+                [ruleTemplateConfig.payloadKey]: {
+                    ...ruleTemplateConfig,
+                    [ruleTemplateConfig.listKey]: list,
+                },
+            });
+        }
+        catch (error)
+        {
+            failure = error;
+        }
+    };
+    return queueSave(task).then(() =>
+    {
+        if (failure)
+        {
+            throw failure;
+        }
+    });
+}
+
+const ruleTemplates = CreateRuleTemplates(() => attrState.attributes, saveTemplateList);
+
+const ruleTools = CreateRuleTools({
+    flags: ruleFlags,
+    saveRule: rule => queueSave(() => postRule(rule)),
+    copyJson: copyRuleJson,
+    importRule,
+    saveTemplate: rule => ruleTemplates.SaveAsTemplate(
+        rule,
+        attrState.attributes.find(attr => attr.id === attrState.selectedId),
+    ),
+});
 
 function saveSection(id)
 {
@@ -590,16 +800,22 @@ function resetSection(id)
         draft: {
             attributes: attrState.attributes,
             derivedStatRules: attrState.derivedStatRules,
+            featureSwitches: attrState.featureSwitches,
         },
         section: id,
         attributeId: attrState.selectedId,
     });
     attrState.attributes = next.attributes;
     attrState.derivedStatRules = next.derivedStatRules;
+    attrState.featureSwitches = next.featureSwitches ?? attrState.featureSwitches;
     ensureCalcAttrs();
     RefreshAttributes();
 }
 
+const triggerBounds = {
+    attributeMax: ATTR_DEFAULTS.ruleMaxCount,
+    percent: SYS_NUMS.percentScale,
+};
 let triggerSchema = null;
 let triggerBuilder = null;
 
@@ -627,15 +843,6 @@ function resetCalcInputs()
     RefreshAttributes(refreshConfig.bundles.calculator);
 }
 
-function setFormulaGroups(isOpen)
-{
-    const pane = document.getElementById(ATTR_PANEL.panelId);
-    pane.querySelectorAll(FORMULA_VIEW.selectors.group).forEach((group) =>
-    {
-        group.open = isOpen;
-    });
-}
-
 function sectionHandlers(id)
 {
     return CreateSectionHandlers({
@@ -654,7 +861,12 @@ function sectionHandlers(id)
             attrState.openId = null;
             RefreshAttributes(refreshConfig.bundles.closeEditor);
         },
-        setFormulaGroups,
+        addStat: () => addStat(FORMULA_VIEW.otherGroup.id),
+        setAllEnabled,
+        showsDisabled: () => attrState.showDisabled,
+        toggleShowDisabled,
+        setExpanded,
+        calcInputs,
         addRule: () => addTriggerRule(triggerSchema.defaultRule()),
         presets: () => (triggerSchema?.presets || []).map(preset => (
             {
@@ -733,17 +945,73 @@ function restoreOneAttribute(id)
     RefreshAttributes();
 }
 
+function saveProblemsToast(problems)
+{
+    Toast(
+        SystemsText(ATTR_DEFAULTS.saveToastTexts.invalid, { detail: ProblemSummary(problems) }),
+        { tone: TOAST_LEVELS.error },
+    );
+}
+
+// A migration or restore wrote its files; a failed rebuild afterwards is a warning, not a failure.
+function warnIfNotRebuilt(data)
+{
+    const message = RebuildErrorMessage(data);
+    if (message === null)
+    {
+        return;
+    }
+    Toast(
+        SystemsText(ATTR_DEFAULTS.saveToastTexts.migrationRebuildFailed, { message }),
+        { tone: TOAST_LEVELS.warning },
+    );
+}
+
+function savedToast(data)
+{
+    const rebuildError = data.errors?.[ZERO_COUNT];
+    if (rebuildError)
+    {
+        Toast(
+            SystemsText(ATTR_DEFAULTS.saveToastTexts.rebuildFailed, {
+                count: data.written?.length || ZERO_COUNT,
+                message: rebuildError.message,
+            }),
+            { tone: TOAST_LEVELS.warning },
+        );
+        return;
+    }
+    Toast(
+        SystemsText(ATTR_DEFAULTS.saveToastTexts.saved, {
+            count: data.written?.length || ZERO_COUNT,
+        }),
+        { tone: TOAST_LEVELS.success },
+    );
+}
+
 async function saveToRepo()
 {
     syncCoreStatsAndDefaults();
+    const derivedStatRules = {
+        ...attrState.derivedStatRules,
+        rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
+    };
+    const problems = AttributeSaveProblems({
+        derivedStatRules,
+        attributes: attrState.attributes,
+        content: contentBundle,
+    });
+    if (problems.length > ZERO_COUNT)
+    {
+        saveProblemsToast(problems);
+        return;
+    }
     try
     {
         const data = await postAttributeConfig({
             attributes: attrState.attributes,
-            derivedStatRules: {
-                ...attrState.derivedStatRules,
-                rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
-            },
+            derivedStatRules,
+            featureSwitches: attrState.featureSwitches,
             attributeRules: attrState.attributeRules,
             coreStats: attrState.coreStats,
             charactersDefaults: attrState.charactersDefaults,
@@ -751,12 +1019,7 @@ async function saveToRepo()
         attrState.baseline = snapshotAttrData();
         attrState.dirty = SYS_FLAGS.no;
         syncLiveOverrides();
-        Toast(
-            SystemsText(
-                'attributes.toasts.saved',
-                { count: data.written?.length || ZERO_COUNT },
-            ),
-        );
+        savedToast(data);
         RefreshAttributes(refreshConfig.bundles.saved);
     }
     catch (error)
@@ -877,7 +1140,7 @@ function closeGovernsPickerOutside(event)
 function governsStatItems()
 {
     const statIds = Object.keys(attrState.derivedStatRules?.rules || {});
-    const labels = SystemsTextGroup(GOVERNS_UI.statLabelKey);
+    const labels = StatLabels(attrState.derivedStatRules);
     return statIds.map(statId => (
         {
             id: statId,
@@ -888,7 +1151,7 @@ function governsStatItems()
 
 function governsChipContent(attributeId)
 {
-    const shortLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
+    const shortLabels = StatShortLabels(attrState.derivedStatRules);
     return item => GovernsChipContent({
         item,
         rules: attrState.derivedStatRules?.rules,
@@ -928,6 +1191,7 @@ const sectionRefreshers = {
     [refreshConfig.scopes.editor]: root => renderEditorPane(root.querySelector(PANES.editor)),
     [refreshConfig.scopes.formulas]: root => refreshEditorBody(root, PANES.formulasBody),
     [refreshConfig.scopes.triggers]: root => refreshEditorBody(root, PANES.triggersBody),
+    [refreshConfig.scopes.ruleMarks]: root => ruleTools.updateMarks(root),
     [refreshConfig.scopes.calculator]: root => renderCalculatorPane(root.querySelector(PANES.calculator)),
     [refreshConfig.scopes.code]: root => MountAttributeCode(root, codeContext),
     [refreshConfig.scopes.heads]: refreshHeads,
@@ -999,11 +1263,19 @@ function mountGovernsPicker(host, attribute)
     host.addEventListener(DomEvent.PointerDown, closeGovernsPickerOutside);
 }
 
+function triggerFieldContext(selected)
+{
+    return {
+        shortLabel: selected.shortLabel,
+        attributes: () => attrState.attributes,
+        bounds: triggerBounds,
+    };
+}
+
 function triggerSchemaFor(selected)
 {
     return {
-        whenOptions: TRIGGER_EVENT_OPTIONS,
-        doOptions: TRIGGER_OP_OPTIONS,
+        ...VocabSchema(() => attrState.attributes, TRIGGER_OP_OPTIONS),
         doLabel: SystemsText('attributes.ruleBuilder.doLabel'),
         addLabel: SystemsText('attributes.ruleBuilder.addLabel'),
         ifFields: [
@@ -1031,12 +1303,7 @@ function triggerSchemaFor(selected)
                 min: SYS_NUMS.zero,
                 max: ATTR_DEFAULTS.ruleMaxCount,
             },
-            {
-                key: 'cardTag',
-                label: SystemsText('attributes.ruleBuilder.cardTag'),
-                type: 'text',
-                placeholder: SystemsText('attributes.ruleBuilder.cardTagPlaceholder'),
-            },
+            ...ExtraIfFields(triggerFieldContext(selected)),
         ],
         limitFields: [
             {
@@ -1053,6 +1320,7 @@ function triggerSchemaFor(selected)
             },
         ],
         doFields: [
+            ...ExtraDoFields(triggerFieldContext(selected)),
             {
                 key: 'target',
                 label: SystemsText('attributes.ruleBuilder.target'),
@@ -1171,7 +1439,11 @@ function renderTriggersBody(container, selected)
     triggerSchema = {
         ...triggerSchemaFor(selected),
         hideFooter: SYS_FLAGS.yes,
+        amountField: CreateAmountField(selected, () => attrState.attributes),
+        nodeEdit: CreateNodeEdit(selected, attrState.attributes),
         emptyText: SystemsText('attributes.section.emptyRules'),
+        ruleTools,
+        ruleText: CreateRuleTextLine(selected, attrState.attributes, ruleTemplates),
     };
     triggerBuilder = RenderRuleBuilder({
         doc: document,
@@ -1189,8 +1461,7 @@ function renderTriggersBody(container, selected)
 
 function statRuleIds()
 {
-    const ruleIds = Object.keys(attrState.derivedStatRules?.rules || {});
-    return [...new Set([...ATTR_DEFAULTS.derivedRowIds, ...ruleIds])];
+    return PresentedRuleIds(attrState.derivedStatRules);
 }
 
 function editFormulaRows(nextRows)
@@ -1204,13 +1475,211 @@ function editFormulaRows(nextRows)
     refreshGovernedViews();
 }
 
+function applyStatChange(change)
+{
+    if (!change.rules && !change.featureSwitches)
+    {
+        return;
+    }
+    pushUndo();
+    attrState.derivedStatRules.rulesetVersion = ATTR_DEFAULTS.derivedRulesetVersion;
+    attrState.derivedStatRules.rules = {
+        ...attrState.derivedStatRules.rules,
+        ...change.rules,
+    };
+    attrState.featureSwitches = change.featureSwitches ?? attrState.featureSwitches;
+    refreshGovernedViews();
+}
+
+function toggleStat(statId, isOn)
+{
+    applyStatChange(StatToggleChange({
+        statId,
+        isOn,
+        table: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
+        catalog: derivedStatCatalog,
+    }));
+}
+
+function enableAllStats(isOn)
+{
+    applyStatChange(StatsSwitchChange({
+        statIds: statRuleIds(),
+        isOn,
+        table: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
+        catalog: derivedStatCatalog,
+    }));
+}
+
+function setRulesEnabled(isEnabled)
+{
+    const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
+    if (!selected || !RulesNeedChange(selected.triggeredRules, isEnabled))
+    {
+        return;
+    }
+    pushUndo();
+    selected.triggeredRules = RulesWithEnabled(selected.triggeredRules, isEnabled);
+    RefreshAttributes(refreshConfig.bundles.triggerEdit);
+}
+
+function setAllEnabled(sectionId, isEnabled)
+{
+    if (sectionId === SECTION_IDS.formulas)
+    {
+        enableAllStats(isEnabled);
+        return;
+    }
+    setRulesEnabled(isEnabled);
+}
+
+function toggleShowDisabled()
+{
+    attrState.showDisabled = !attrState.showDisabled;
+    RefreshAttributes(refreshConfig.bundles.formulaEdit);
+}
+
+// A hidden stat is a disabled one; the views draw only what this lets through.
+function shownStatRuleIds()
+{
+    return statRuleIds().filter(statId => attrState.showDisabled || IsStatOn({
+        statId,
+        table: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
+        catalog: derivedStatCatalog,
+    }));
+}
+
+function setExpanded(sectionId, isOpen)
+{
+    const block = SectionBlockOf(document.getElementById(ATTR_PANEL.panelId), sectionId);
+    if (sectionId === SECTION_IDS.triggers)
+    {
+        SetSectionFold(block, sectionId, !isOpen);
+        return;
+    }
+    block.querySelectorAll(FORMULA_VIEW.selectors.group).forEach((group) =>
+    {
+        group.open = isOpen;
+    });
+}
+
+function calcInputs()
+{
+    return {
+        class: attrState.calcClass,
+        level: attrState.calcLevel,
+        attributes: attrState.calcAttrs,
+    };
+}
+
+// A loaded or imported set replaces the four tables at once, so one Undo brings them back.
+function applyAttributesDocument(data)
+{
+    pushUndo();
+    const current = WithCurrentDerivedRuleset(data, ATTR_DEFAULTS.derivedRulesetVersion);
+    attrState.attributes = Clone(current.attributes);
+    attrState.derivedStatRules = Clone(current.derivedStatRules);
+    attrState.attributeRules = Clone(current.attributeRules);
+    attrState.featureSwitches = Clone(current.featureSwitches);
+    attrState.selectedId = attrState.attributes.some(entry => entry.id === attrState.selectedId)
+        ? attrState.selectedId
+        : null;
+    ensureCalcAttrs();
+    RefreshAttributes();
+}
+
+const transferContext = {
+    read: () => attrState,
+    apply: applyAttributesDocument,
+};
+
+async function addStat(groupId)
+{
+    const fields = await ShowAddStatDialog({
+        table: attrState.derivedStatRules,
+        attributeIds: attrState.attributes.map(attribute => attribute.id),
+        groups: FormulaGroupChoices(),
+        groupId,
+    });
+    if (!fields)
+    {
+        return;
+    }
+    pushUndo();
+    attrState.derivedStatRules = WithStatAdded({
+        table: attrState.derivedStatRules,
+        fields,
+    });
+    refreshGovernedViews();
+    FocusStatFormula(fields.id);
+}
+
+function weightCountOf(statId)
+{
+    const row = attrState.derivedStatRules.rules[statId] ?? {};
+    const attributeIds = new Set(attrState.attributes.map(attribute => attribute.id));
+    return Object.keys(row).filter(key => attributeIds.has(key)).length;
+}
+
+// Everything that would dangle: the attributes' formulas and the game's `stat` and `statOf` uses.
+function statReferencesOf(statId)
+{
+    const withoutStat = WithStatRemoved({
+        table: attrState.derivedStatRules,
+        statId,
+    });
+    return [
+        ...StatReferences({
+            statId,
+            attributes: attrState.attributes,
+        }),
+        ...StatReferencesInContent({
+            statId,
+            bundle: {
+                ...contentBundle,
+                attributes: attrState.attributes,
+            },
+            table: withoutStat,
+        }),
+    ];
+}
+
+async function removeStat(statId)
+{
+    const labels = StatLabels(attrState.derivedStatRules);
+    const confirmed = await ShowRemoveStatDialog({
+        label: labels[statId] || statId,
+        weightCount: weightCountOf(statId),
+        references: statReferencesOf(statId),
+    });
+    if (!confirmed)
+    {
+        return;
+    }
+    pushUndo();
+    attrState.derivedStatRules = WithStatRemoved({
+        table: attrState.derivedStatRules,
+        statId,
+    });
+    refreshGovernedViews();
+}
+
 function renderFormulaTable(host)
 {
     RenderFormulaGroups({
         host,
+        table: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
+        onToggle: toggleStat,
+        onAddStat: addStat,
+        onRemoveStat: removeStat,
         rules: attrState.derivedStatRules?.rules || {},
         attributes: attrState.attributes,
         ruleIds: statRuleIds(),
+        shownRuleIds: shownStatRuleIds(),
         defaultWeight: attributeMigrationConfig.defaultWeight,
         onEdit: editFormulaRows,
     });
@@ -1286,6 +1755,28 @@ const calcEditHandlers = CreateCalcEditHandlers({
     apply: editFormulaRows,
 });
 
+// Every attribute and derived stat at the calculator's values, by id, for a stored formula.
+function calcVariables()
+{
+    const derived = statRuleIds().map(statId =>
+    {
+        const row = resolvedRuleRow(attrState.derivedStatRules, statId, attrState.calcClass);
+        const receipt = row
+            ? statRowValue(row, {
+                attributes: attrState.calcAttrs,
+                level: attrState.calcLevel,
+                statId,
+                lenientAttributes: SYS_FLAGS.yes,
+            })
+            : null;
+        return [statId, receipt?.value ?? SYS_NUMS.zero];
+    });
+    return {
+        ...attrState.calcAttrs,
+        ...Object.fromEntries(derived),
+    };
+}
+
 // With keepControls the control lines stay in place, so a slider being dragged is not replaced.
 function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
 {
@@ -1293,7 +1784,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
     const keptControls = keepControls
         ? host.querySelector(CALC_CONTROLS.gridSelector)
         : null;
-    const rowLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
+    const rowLabels = StatShortLabels(attrState.derivedStatRules);
     const cardById = new Map(statRuleIds().map(statId => [statId, statCardHtml(statId, rowLabels)]));
 
     const triggerLines = attrState.attributes.flatMap(attr =>
@@ -1304,11 +1795,14 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
                 const action = Array.isArray(rule.do)
                     ? (rule.do[SYS_NUMS.zero] || {})
                     : (rule.do || {});
-                const statVal = attrState.calcAttrs[attr.id] ?? SYS_NUMS.zero;
-                const statTerm = action.scaleByAttribute !== SYS_FLAGS.no
-                    ? statVal * (action.scale ?? SYS_NUMS.one)
-                    : SYS_NUMS.zero;
-                const scaled = Math.floor(statTerm + (action.flat ?? SYS_NUMS.zero));
+                const scaled = PreviewAmount(action, {
+                    ownerValue: attrState.calcAttrs[attr.id] ?? SYS_NUMS.zero,
+                    level: attrState.calcLevel,
+                    attributes: attrState.calcAttrs,
+                    values: calcVariables(),
+                    vocab: ActionFormulaVocab(attrState.attributes),
+                    defaultRounding: ATTR_DEFAULTS.defaultRounding,
+                });
                 const cardTypeHint = rule.if?.cardType
                     ? ` (${EscapeHtml(rule.if.cardType)})`
                     : SYS_TOKENS.empty;
@@ -1316,7 +1810,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
                     content: [
                         StrongHtml({ text: attr.label }),
                         ': When ',
-                        CodeInlineHtml(rule.when),
+                        CodeInlineHtml(WhenText(rule.when)),
                         cardTypeHint,
                         ' -> ',
                         CodeInlineHtml(action.op),
@@ -1355,7 +1849,8 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
         }),
         GroupedHtml({
             scope: FORMULA_VIEW.scopes.readout,
-            ruleIds: statRuleIds(),
+            table: attrState.derivedStatRules,
+            ruleIds: shownStatRuleIds(),
             bodyHtml: ids => StatCardsGridHtml({ cards: ids.map(id => cardById.get(id)) }),
         }),
         PaneHeadHtml({
@@ -1883,10 +2378,11 @@ function renderMigrationModal(modal)
                 body: JSON.stringify({ plan: draft }),
             });
             const data = await response.json();
-            if (!response.ok || !data.ok)
+            if (!SavedButNotRebuilt(response.ok, data) && (!response.ok || !data.ok))
             {
                 throw new Error(data.error || `Apply failed (${response.status})`);
             }
+            warnIfNotRebuilt(data);
             attrState.lastBackupId = data.backupId;
             attrStore.clearDraft();
             Toast(
@@ -1906,7 +2402,7 @@ function renderMigrationModal(modal)
         {
             Toast(
                 SystemsText('migrationWizard.toasts.applyFailed', { message: error.message }),
-                TOAST_LEVELS.error,
+                { tone: TOAST_LEVELS.error },
             );
         }
     });
@@ -1920,10 +2416,11 @@ function renderMigrationModal(modal)
                 body: JSON.stringify({ backupId: attrState.lastBackupId }),
             });
             const data = await response.json();
-            if (!response.ok || !data.ok)
+            if (!SavedButNotRebuilt(response.ok, data) && (!response.ok || !data.ok))
             {
                 throw new Error(data.error || `Restore failed (${response.status})`);
             }
+            warnIfNotRebuilt(data);
             Toast(
                 SystemsText(
                     'migrationWizard.toasts.restored',
@@ -2017,6 +2514,7 @@ export async function RenderAttributesStudio()
             label: SystemsText('attributes.migrateButton'),
             run: openMigrationWizard,
         },
+        ...AttributeTransferMenuEntries(transferContext),
     ]);
     root.querySelector('#attr-save').addEventListener('click', async () =>
     {
@@ -2035,6 +2533,7 @@ export async function RenderAttributesStudio()
 
 export function Wire()
 {
+    StudioUi.attributesUi = AttributeTransferActions(transferContext);
     attrStore.bindShortcuts();
     document.getElementById(ATTR_PANEL.quickButtonId)?.addEventListener(
         'click',

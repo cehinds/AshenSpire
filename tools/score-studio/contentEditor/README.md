@@ -18,7 +18,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 `suggest` (text suggestions) or `tokens` (a token list).
 
 - `{ "options": ["a", "b"] }`: a fixed list.
-- `{ "file": "content/source/statuses.json" }`: the `id` of each item in that file.
+- `{ "file": "games/ashenspire/content/statuses.json" }`: the `id` of each item in that file.
   - `path`: a dot path inside the file to the list (default: the whole file).
   - `key`: which key of each item to list (default `id`).
   - An object instead of a list gives its keys; a list of strings gives the strings.
@@ -144,7 +144,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 
 ## Mechanics (`mechanics/`)
 
-Feature files under `content/source/features/<family>/`, one per entry. Sections extend the
+Feature files under `games/ashenspire/content/features/<family>/`, one per entry. Sections extend the
 `mechanicsFolder` template; words and classes are under `mechanics` in `contentEditorUi.json`.
 
 - `featureValues` (path `values`): one number line per key of the entry's `values`; the label
@@ -155,7 +155,7 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   method select (`methods` source, shown by `labelKey`) and one input per setting, typed by
   `paramInputs[<param type>]` (else `defaultParamInput`).
   - A `quantity` setting picks a `quantities` key.
-- Feature ids (`requires`, `featureId`) read the source `{"folder": "content/source/features"}`.
+- Feature ids (`requires`, `featureId`) read the source `{"folder": "games/ashenspire/content/features"}`.
   - Every family lists, and Mistakes also see the other families' files.
   - Keys starting with `$` are never options.
 - `listWords` on a section shows a stored value as a word in the entry list (`default` for
@@ -180,4 +180,4 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
 - `chargedCost: { file }`: the field edits the card field the game charges, named in that rules file.
   - Its path, label and `alsoWrites` come from the rules (`chargedCostField.js`).
   - Every other cost field gets the same value, so the fields never disagree.
-  - The Card costs section edits those rules (`content/source/balanceCardCharge.json`).
+  - The Card costs section edits those rules (`games/ashenspire/content/balanceCardCharge.json`).

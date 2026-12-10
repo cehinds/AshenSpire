@@ -48,7 +48,7 @@ test('timing comes from the first matching rule and an unknown field is restart'
     assert.equal(TimingOf('card', 'someNewField'), 'restart');
     assert.equal(TimingOf('card', 'class'), 'restart');
     assert.equal(TimingOf('live', 'e1.hp'), 'now');
-    assert.equal(TimingOf('rules', 'content/source/x.json'), 'restart');
+    assert.equal(TimingOf('rules', 'games/ashenspire/content/x.json'), 'restart');
 });
 
 test('a kind the game cannot patch yet is restart whatever its rule says', () =>

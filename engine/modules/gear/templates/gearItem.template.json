@@ -30,7 +30,7 @@
     "herald"
   ],
   "source": {
-    "file": "content/source/weapons.csv",
+    "file": "games/ashenspire/content/weapons.csv",
     "id": "emberGreatsword"
   }
 }

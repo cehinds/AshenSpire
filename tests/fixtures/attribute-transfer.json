@@ -1,0 +1,115 @@
+{
+  "$note": "Cases for the attribute document Save As, Export, Load and Import share: file names, what a read refuses, and the preset folder round trip.",
+  "tempPrefix": "attr-transfer-",
+  "encoding": "utf8",
+  "slugs": [
+    {
+      "name": "My Build!",
+      "slug": "my-build"
+    },
+    {
+      "name": "  --Fast & Loose--  ",
+      "slug": "fast-loose"
+    },
+    {
+      "name": "???",
+      "slug": "attributes"
+    },
+    {
+      "name": "",
+      "slug": "attributes"
+    }
+  ],
+  "fileName": {
+    "name": "Fire Mage",
+    "expected": "fire-mage.attributes.json"
+  },
+  "presetName": "Fire Mage",
+  "badSlugs": [
+    "../escape",
+    "no such",
+    "Fire Mage"
+  ],
+  "refusals": [
+    {
+      "title": "a value that is not an object",
+      "value": 5,
+      "problem": "notDocument"
+    },
+    {
+      "title": "a list",
+      "value": [],
+      "problem": "notDocument"
+    },
+    {
+      "title": "another schema",
+      "patch": {
+        "schema": "other"
+      },
+      "problem": "wrongSchema"
+    },
+    {
+      "title": "a newer format",
+      "patch": {
+        "formatVersion": 99
+      },
+      "problem": "newerVersion"
+    },
+    {
+      "title": "attributes that are not a list",
+      "patch": {
+        "attributes": {}
+      },
+      "problem": "badShape"
+    },
+    {
+      "title": "a missing rule table",
+      "patch": {
+        "attributeRules": null
+      },
+      "problem": "badShape"
+    },
+    {
+      "title": "a switch the Studio does not write",
+      "patch": {
+        "featureSwitches": {
+          "stamina": true
+        }
+      },
+      "problem": "badSwitch"
+    },
+    {
+      "title": "a switch that is not true or false",
+      "patch": {
+        "featureSwitches": {
+          "poise": "yes"
+        }
+      },
+      "problem": "badSwitch"
+    }
+  ],
+  "badRule": {
+    "id": "hp",
+    "field": "base",
+    "value": "many"
+  },
+  "titles": {
+    "slugs": "a name becomes a safe file stem",
+    "fileName": "an export is named for the set with the attributes suffix",
+    "roundTrip": "a document read back gives the fields it was built from",
+    "refuses": "a read refuses {title} with its problem code",
+    "invalid": "a read refuses a table that breaks its rules",
+    "presets": "a saved set is listed, read back and refused when its name is not a stored slug",
+    "unsafeSave": "a document that fails the read is not written as a set",
+    "corrupt": "a corrupt saved set is skipped and reported, and the rest are listed",
+    "overwrite": "saving over a set with the same name needs overwrite"
+  },
+  "corruptFile": "broken.json",
+  "corruptText": "{ not json",
+  "titleToken": "{title}",
+  "valueField": "value",
+  "invalidProblem": "invalid",
+  "rulesWord": "rules",
+  "pathJoin": ".",
+  "otherSchema": "other"
+}

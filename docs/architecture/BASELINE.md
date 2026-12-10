@@ -153,23 +153,23 @@ Total: 4101 literals in 752 files. Top 20:
 27 % of sources and 27 % of kinds. Floor (`coverage-floor.json`): 27 % and 26 %, so the floor
 holds. `--check` still fails: these 18 sources match no rule in `coverage-rules.json`:
 
-- `content/source/attributeMigrationConfig.json`
-- `content/source/attributeTriggersConfig.json`
-- `content/source/backdropRules.json`
-- `content/source/cardFaceTextConfig.json`
-- `content/source/cardGeneratorConfig.json`
-- `content/source/cardPoolTagTypeDefaults.json`
-- `content/source/combatBackdropOverrides.json`
-- `content/source/dynamicEntryHooks.json`
-- `content/source/effectGrammarConfig.json`
-- `content/source/effectLifecycleConfig.json`
-- `content/source/formulaEngineConfig.json`
-- `content/source/levelsConfig.json`
-- `content/source/rewardSettlementConfig.json`
-- `content/source/spriteRigOverrides.json`
-- `content/source/spriteRigRules.json`
-- `content/source/studioPathRegistry.json`
-- `content/source/uiLayoutApiConfig.json`
+- `games/ashenspire/content/attributeMigrationConfig.json`
+- `games/ashenspire/content/attributeTriggersConfig.json`
+- `games/ashenspire/content/backdropRules.json`
+- `games/ashenspire/content/cardFaceTextConfig.json`
+- `games/ashenspire/content/cardGeneratorConfig.json`
+- `games/ashenspire/content/cardPoolTagTypeDefaults.json`
+- `games/ashenspire/content/combatBackdropOverrides.json`
+- `games/ashenspire/content/dynamicEntryHooks.json`
+- `games/ashenspire/content/effectGrammarConfig.json`
+- `games/ashenspire/content/effectLifecycleConfig.json`
+- `games/ashenspire/content/formulaEngineConfig.json`
+- `games/ashenspire/content/levelsConfig.json`
+- `games/ashenspire/content/rewardSettlementConfig.json`
+- `games/ashenspire/content/spriteRigOverrides.json`
+- `games/ashenspire/content/spriteRigRules.json`
+- `games/ashenspire/content/studioPathRegistry.json`
+- `games/ashenspire/content/uiLayoutApiConfig.json`
 - `content/config/ui/presentation/screenLayouts.json`
 
 ## Separation guard
@@ -315,8 +315,8 @@ so it needs its own PR with re-recorded parity. Switched off:
 - `tests/run-node-lanes.test.mjs` › the configured discovery shards and isolated jobs cover the …: lane census and shard coverage checks disagree with the registry (runner exclusions 4 vs 3, slow-lane list)
 - `tests/run-node-lanes.test.mjs` › a registry shard list that drops a CI shard, or a slow file,…: lane census and shard coverage checks disagree with the registry (runner exclusions 4 vs 3, slow-lane list)
 - `tests/run-node-lanes.test.mjs` › a registry shard list that drops or repeats a Dev shard fail…: lane census and shard coverage checks disagree with the registry (runner exclusions 4 vs 3, slow-lane list)
-- `tests/score-studio-coverage.test.mjs` › the real coverage check passes…: rules cover every source, above the fl: content/source configs added without matching rules in docs/score-studio/coverage-rules.json
-- `tests/score-studio-coverage.test.mjs` › a stale coverage.json fails only the local fresh check…: content/source configs added without matching rules in docs/score-studio/coverage-rules.json
+- `tests/score-studio-coverage.test.mjs` › the real coverage check passes…: rules cover every source, above the fl: games/ashenspire/content configs added without matching rules in docs/score-studio/coverage-rules.json
+- `tests/score-studio-coverage.test.mjs` › a stale coverage.json fails only the local fresh check…: games/ashenspire/content configs added without matching rules in docs/score-studio/coverage-rules.json
 - `tests/score-studio-deck-catalog.test.mjs` (whole file): imports studioState.js, which reads localStorage at load; Node 24 has none and the test installs no stub
 - `tests/score-studio-focused-rebalance.test.mjs` › all twelve subclass signatures keep conditions/charges and r…: four-stat rename fallout: card names and subclass signatures no longer match the seeded expectations
 - `tests/score-studio-focused-rebalance.test.mjs` › manual names remain stable and opt-in convention names refle…: four-stat rename fallout: card names and subclass signatures no longer match the seeded expectations
@@ -326,7 +326,6 @@ so it needs its own PR with re-recorded parity. Switched off:
 - `tests/score-studio-source-contracts.test.mjs` › the Score Studio module manifest names distinct files that e…: studio modules activeTags, attributeMigrationSources, cardComponentRows, dynamicChoices are not in studioModules.json
 - `tests/score-studio-workspace-css.test.mjs` › each file equals its mockup range minus exclusions, with onl…: 10-frame-controls.css no longer equals its mockup range after a mockup edit
 - `tests/score-studio-workspace-css.test.mjs` › the joined files equal mockup lines first-last minus exclusi…: 10-frame-controls.css no longer equals its mockup range after a mockup edit
-- `tests/separation-guard.test.mjs` › today's tree has no hit beyond the baseline…: Studio contentEditor enemies files added game-package references beyond the baseline (ratchet)
 - `tests/setting-overrides.test.mjs` › every new switch is a known key, so a configuration file car…: four-stat rename fallout: unknown setting gameConfig.own.equipmentRequirements.greatsword.strength
 - `tests/setting-overrides.test.mjs` › an item switched on with nothing typed uses its authored req…: four-stat rename fallout: unknown setting gameConfig.own.equipmentRequirements.greatsword.strength
 - `tests/tree-equivalence.test.mjs` › registered tags retain identity, approved tactical metadata …: tag delivery:area label changed from Area to Area (AOE); content change

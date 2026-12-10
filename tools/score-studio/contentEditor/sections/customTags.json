@@ -2,7 +2,7 @@
   "id": "customTags",
   "label": "Master tags",
   "kind": "customTags",
-  "file": "content/source/balanceCustomTags.json",
+  "file": "games/ashenspire/content/balanceCustomTags.json",
   "code": [
     {
       "file": "src/model/customTags.js",

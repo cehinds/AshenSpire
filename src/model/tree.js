@@ -1,7 +1,7 @@
 // src/model/tree.js — the node tree's rules, as one validation pass, and its
 // two runtime readers.
 //
-// The whole tag vocabulary is one tree (content/source/nodes.csv): a node's
+// The whole tag vocabulary is one tree (games/ashenspire/content/nodes.csv): a node's
 // parent is its parentId and nothing else, roots are what the five tag tables
 // call domains, and tools/content-build.mjs derives those tables, the property
 // rules and the framework's property rows from it. Six companion tables hang
@@ -273,7 +273,7 @@ export function treeProblems(bundle) {
   for (const row of familyNodes) {
     const family = (row && row.family) || '?';
     const path = `familyNodes.${family}.${(row && row.nodeId) || '?'}`;
-    if (!families.has(family)) { err(path, `unknown family '${family}' — add it to content/source/tagFamilies.csv`); continue; }
+    if (!families.has(family)) { err(path, `unknown family '${family}' — add it to games/ashenspire/content/tagFamilies.csv`); continue; }
     if (!row || !byId.has(row.nodeId)) { err(path, `names '${row && row.nodeId}', which is not a node`); continue; }
     const key = `${family}\u0000${row.nodeId}`;
     if (seenPair.has(key)) err(path, 'duplicate pair');

@@ -1,0 +1,59 @@
+{
+    "$note": "Cases for tests/mg-studio-switches.test.mjs: Studio's switches (studioSwitches.js) and its engine adapter (engineAdapter.js).",
+    "environment": "dev",
+    "seed": 4101,
+    "draws": 5,
+    "studioRoot": "tools/score-studio",
+    "adapterFile": "tools/score-studio/engineAdapter.js",
+    "engineImport": "(?:from\\s*|import\\s*\\(\\s*)['\"`](?:\\.\\./)+src/engine/[^'\"`]+\\.m?js['\"`]",
+    "scriptExtensions": [
+        ".js",
+        ".mjs"
+    ],
+    "skipFolders": [
+        "node_modules"
+    ],
+    "repoRootFromTests": [
+        ".."
+    ],
+    "pathSeparator": "/",
+    "fileEncoding": "utf8",
+    "loadCase": {
+        "files": {
+            "games/ashenspire/switches.json": {
+                "runtime.state": "v1"
+            },
+            "games/ashenspire/switches.dev.json": {
+                "runtime.state": "v2"
+            }
+        },
+        "implementations": {
+            "$note": "a note",
+            "panels.cards": "plugin"
+        },
+        "expect": {
+            "runtime.state": "v2",
+            "runtime.flow": "main",
+            "panels.cards": "plugin",
+            "security.writeAllowlist": "warn"
+        }
+    },
+    "badImplementations": {
+        "panels.cards": "sideways"
+    },
+    "unroutedState": {
+        "game": {
+            "runtime.state": "v9"
+        },
+        "studio": {}
+    },
+    "testName": {
+        "legacyBeforeLoad": "before boot loads them every switch is listed at its legacy value",
+        "loadBoth": "LoadStudioSwitches reads the game files for the environment and the implementations block",
+        "badImplementations": "an unknown implementations value stops the load",
+        "shippedAppsettings": "the shipped appsettings files hold a valid implementations block in every environment",
+        "routesLegacy": "every runtime.state value routes Studio to today's engine",
+        "noRoute": "a switch value with no route fails loudly",
+        "onlyAdapter": "engineAdapter.js is the only Studio file that imports the engine's code"
+    }
+}

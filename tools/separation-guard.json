@@ -1,5 +1,9 @@
 {
   "$note": "Rules for tools/separation-guard.mjs (tests/separation-guard.test.mjs). Studio code and engine core stay generic: they may not name the game. Today's hits are the shrink-only baseline in tests/fixtures/separation-baseline.json; refresh it with npm run separation:register after removing hits, never to add them.",
+  "pathAliases": {
+    "$note": "Read game paths as their old aliases (tools/lib/pathAliases.json) while those last, so moving a folder neither adds nor hides hits. Remove with the aliases.",
+    "readOldPaths": true
+  },
   "scopes": [
     {
       "$note": "Score Studio is a generic editor: no game kinds, class lists or storage keys named after the game.",
@@ -14,6 +18,22 @@
       "roots": ["engine"],
       "extensions": [".js", ".mjs", ".json"],
       "skip": ["/node_modules/"]
+    },
+    {
+      "$note": "The rules the game runs today (src/engine): game ids and imports of game content shrink only. importRoots replaces forbiddenImports.roots here, so imports between rule files are not hits.",
+      "id": "src-engine",
+      "roots": ["src/engine"],
+      "extensions": [".js"],
+      "skip": [],
+      "importRoots": ["src/content/", "games/"]
+    },
+    {
+      "$note": "The game model (src/model): game ids and imports of game content shrink only; imports between model files are not hits.",
+      "id": "src-model",
+      "roots": ["src/model"],
+      "extensions": [".js"],
+      "skip": [],
+      "importRoots": ["src/content/", "games/"]
     }
   ],
   "forbiddenWords": {
@@ -34,10 +54,12 @@
     "$note": "Ids read from the game package at check time and matched as exact quoted strings. An id shorter than minLength, or listed in ignore, is too common to tell the game from the generic code.",
     "minLength": 4,
     "ignore": [],
+    "names": ["reaver", "starseer", "rogue", "warden", "herald"],
+    "$note_names": "Class ids named outright, so they stay forbidden even if classes.json changes; warden is an armour line that carries a class name.",
     "sources": [
       {
         "$note": "Class ids.",
-        "file": "content/source/classes.json",
+        "file": "games/ashenspire/content/classes.json",
         "idKey": "id"
       },
       {
@@ -65,11 +87,16 @@
   "forbiddenImports": {
     "$note": "A relative import that lands under one of these folders breaks the split unless the importing file is an allowed adapter (a path, or a folder ending in /**).",
     "roots": ["src/", "games/"],
-    "allowedAdapters": ["games/ashenspire/studio/adapter.js"]
+    "allowedAdapters": ["games/ashenspire/studio/adapter.js", "tools/score-studio/engineAdapter.js"]
   },
   "exclude": {
     "$note": "Generated outputs (globs: `**` any depth, `*` within a folder) that no scope scans: they mirror authored files, so the source is where a reference is fixed.",
     "paths": ["src/content/generated/**", "src/config/generated/**", "src/framework/data/**", "**/*.generated.js", "src/content/alternativeCardAnimations.js", "src/content/alternativeStances.js", "src/content/classSmashAnimations.js", "src/content/combatEffectArt.js", "src/content/layeredEnvironments.js", "src/content/playerAttackSprites.js", "src/content/playerCounterSweepSprites.js", "src/content/playerHurtFrames.js", "src/content/poseSprites.js", "src/content/readinessPoseArt.js", "src/ui/alternativeArtCatalog.js", "src/ui/extendedCardArtwork.js"]
+  },
+  "ci": {
+    "$note": "When envKey is set (GitHub Actions sets CI), --allow-raise is refused with raiseRefused: CI may only lower the baseline.",
+    "envKey": "CI",
+    "raiseRefused": "refused: --allow-raise is not allowed in CI; remove hits instead."
   },
   "baseline": "tests/fixtures/separation-baseline.json"
 }

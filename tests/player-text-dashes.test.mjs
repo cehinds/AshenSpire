@@ -53,7 +53,7 @@ const dashed = (rows) => rows
   .filter((row) => row.text !== PLACEHOLDER && DASH.test(row.text))
   .map((row) => `${row.where}: ${row.text.slice(0, 90)}`);
 
-const events = readJson('content/source/events.json');
+const events = readJson('games/ashenspire/content/events.json');
 
 test('event bodies, choice labels and results carry no em dash, en dash or ellipsis', () => {
   const offenders = [];
@@ -78,20 +78,20 @@ test(`every event body is at most ${EVENT_BODY_MAX_WORDS} words`, () => {
 
 test('authored JSON a player reads carries no em or en dash', () => {
   const files = [
-    ...filesUnder('content/source', '.json'),
+    ...filesUnder('games/ashenspire/content', '.json'),
     ...filesUnder('content/config/ui/presentation', '.json'),
     ...filesUnder('games/ashenspire/packs', '.json'),
     // Template text reaches the player through every entry that extends it.
     'games/ashenspire/templates.json',
   ];
-  assert.ok(files.includes('content/source/relics.json') && files.includes('games/ashenspire/packs/core/cards.json'));
+  assert.ok(files.includes('games/ashenspire/content/relics.json') && files.includes('games/ashenspire/packs/core/cards.json'));
   const rows = files.flatMap((file) => stringsIn(readJson(file), file));
   assert.deepEqual(dashed(rows), []);
 });
 
 test('CSV rows carry no em or en dash; only # comment lines may', () => {
   const offenders = [];
-  for (const file of filesUnder('content/source', '.csv')) {
+  for (const file of filesUnder('games/ashenspire/content', '.csv')) {
     readFileSync(join(ROOT, file), 'utf8').split(/\r?\n/).forEach((line, at) => {
       if (line.startsWith('#') || !DASH.test(line)) return;
       if (file.endsWith('uiStrings.csv') && EXEMPT_UI_ROWS.has(line.split(',')[0])) return;

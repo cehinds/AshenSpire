@@ -10,7 +10,7 @@
     "save": "Save Layers to Repo",
     "download": "Download JSON",
     "description": "Assign PNG assets to card components, set priority match rules (tag, school, status, type, or default), reorder Z-index layers, and adjust position, scale, opacity, and blend mode. Changes reflect live on the selected card and gallery.",
-    "itemsDescription": "Configure layered art for weapons, armours, and relics (content/source/itemArtLayers.json). Match by trait, element, poise, weapon type, armour group, rarity, or default, and combine approved cutout PNGs with SVG motifs."
+    "itemsDescription": "Configure layered art for weapons, armours, and relics (games/ashenspire/content/itemArtLayers.json). Match by trait, element, poise, weapon type, armour group, rarity, or default, and combine approved cutout PNGs with SVG motifs."
   },
   "preview": {
     "$note": "The live preview section and its card picker; the picker's first option when no card or item is active.",

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tools/statusreach.mjs — CAN A PLAYER EVER MEET THIS STATUS?
 //
-// Every row in content/source/statuses.json (plus the derived expansion rows in
+// Every row in games/ashenspire/content/statuses.json (plus the derived expansion rows in
 // src/content/combatStatusRules.js) is applied by something a player can
 // actually encounter, or this goes red and names the row.
 //
@@ -142,13 +142,13 @@
 //      Six, not two: the two proc rows took their resist rows and their
 //      exposure rows down with them, which is R2/R3 being transitive and is
 //      the honest size of the hole.
-//   2. A new row `plantedRimeAsh` appended to content/source/statuses.json and
+//   2. A new row `plantedRimeAsh` appended to games/ashenspire/content/statuses.json and
 //      recompiled with `node tools/content-build.mjs` (it was appended to
 //      src/content/statuses.js when this was observed; that file is a shim now)
 //      — the population's own door:
 //        FAIL — 7 of 44 … plantedRimeAsh, exit 1.
 //   3. `strike.burn=+2` deleted from `torch` (and `gorefireBrand`) in
-//      content/source/weapons.csv, recompiled — R4's door:
+//      games/ashenspire/content/weapons.csv, recompiled — R4's door:
 //        FAIL — 7 of 43 … burn, exit 1. The mod field still exists; nothing
 //        wields it; that is not reach.
 //   4. All 25 `{op:'applyStatus', … status:'bleed'}` lines deleted from the
@@ -198,7 +198,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const CODE_APPLIERS = [
   {
     status: 'stoneHide',
-    file: 'content/source/fixCoreMechanics.json',
+    file: 'games/ashenspire/content/fixCoreMechanics.json',
     needle: `"skinStatus": "stoneHide"`,
     why: 'Stone Skin (owner 2026-11-18): Earth Defend cards grant it as an ordinary applyStatus effect; no card is retuned to say so yet (the Earth cards are a later pass), so the engine rule that reads it is the declared half until they do',
   },
@@ -552,8 +552,8 @@ on the real tree at dev = cd3da94, four times, each plant entering by the door
 the real input enters and travelling every stage the real run travels
 (content-build recompile -> src/content/index.js -> the same statusReach()):
   · no plant at all, the shipped content:  FAIL 6/43, exit 1
-  · a row appended to content/source/statuses.json, recompiled:  FAIL 7/44, names it, exit 1
-  · strike.burn=+2 deleted from content/source/weapons.csv, recompiled:  FAIL 7/43, exit 1
+  · a row appended to games/ashenspire/content/statuses.json, recompiled:  FAIL 7/44, names it, exit 1
+  · strike.burn=+2 deleted from games/ashenspire/content/weapons.csv, recompiled:  FAIL 7/43, exit 1
   · all 25 bleed appliers deleted from the nine content files:  FAIL 8/43
     (bleed AND bleedResist), exit 1
 R6 (the exposure door, added 2026-08-13) was observed the same way, from the
@@ -563,8 +563,8 @@ same entry point, at dev = 86564e6 + this file's R6 diff, node v22, one Linux bo
   · wanderingSoldier's arcaneExposure block deleted from
     src/content/enemies/act1.js:  FAIL 1/44 magicVulnerable, exit 1
   · schoolBuildupMultipliers zeroed in src/content/balance.js:  FAIL 1/44, exit 1
-  · every magic/arcane carrier zeroed in content/source/cardExposure.csv AND
-    content/source/basicCardProfiles.csv, then \`node tools/content-build.mjs\`
+  · every magic/arcane carrier zeroed in games/ashenspire/content/cardExposure.csv AND
+    games/ashenspire/content/basicCardProfiles.csv, then \`node tools/content-build.mjs\`
     recompiled:  FAIL 1/44, exit 1 — the CSV door, through the real compile
 \`--selftest\` plants the same mechanisms in memory, including the two that must
 go GREEN — a check that can only go red proves as little as one that cannot.`;

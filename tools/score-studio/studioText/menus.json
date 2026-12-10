@@ -73,9 +73,9 @@
     "downloadJson": "Download JSON",
     "uploadJson": "Upload JSON…",
     "repoFile": "Repo file",
-    "repoPathDefault": "content/source/scoring.json",
+    "repoPathDefault": "games/ashenspire/content/scoring.json",
     "load": "Load",
-    "pathStatusDefault": "Default: content/source/scoring.json",
+    "pathStatusDefault": "Default: games/ashenspire/content/scoring.json",
     "autoSave": " Auto-save draft"
   },
   "artBanner": {

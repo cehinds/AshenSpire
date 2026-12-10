@@ -268,6 +268,7 @@ import {
 // Deck restamping goes through the framework's adopted composition door.
 import { stampDeck, reconcileGrantedCardsInCombat } from '../framework/deckComposition.js';
 import { limitEnemyIds } from '../model/combatLimits.js';
+import { DerivedStatValues } from '../model/derivedStatValues.js';
 import { cardChoice, assertCardChoice, CardModeEffects } from '../model/cardChoices.js';
 import { chargeFlaskId } from '../model/gracerefill.js';
 import {
@@ -742,6 +743,11 @@ export function createCombat({
             ...(player.ratings || {}),
         };
         combat.player.attributes = { ...(player.attributes || {}) };
+        const derivedStats = DerivedStatValues(combat, combat.player, combat.player.attributes);
+        if (derivedStats)
+        {
+            combat.player.derivedStats = derivedStats;
+        }
         combat.player.ratingSources = structuredClone(
             player.ratingSources || combat.player.ratingSources || [],
         );
@@ -4072,6 +4078,7 @@ function doPlayCard(
         targetId: target ? target.id : null,
         ordinalThisTurn: meta.ordinalThisTurn,
         ordinalThisCombat: meta.ordinalThisCombat,
+        attackOrdinal: meta.attackOrdinal,
         energySpent: cost,
         manaSpent: manaCost,
         staminaSpent: staminaCost,
@@ -4213,7 +4220,7 @@ function finishAbilityPlay(combat)
     // The destination is the framework's call; this engine moves the card.
     if (!combat.result)
     {
-        // Wither N (content/source/mechanics/useLimit.json): the copy's Nth play this fight exhausts it. Exhaust keeps precedence.
+        // Wither N (games/ashenspire/content/mechanics/useLimit.json): the copy's Nth play this fight exhausts it. Exhaust keeps precedence.
         const {
             keywords: lifecycleKeywords,
             destinations: lifecycleDestinations,

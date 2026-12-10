@@ -1,12 +1,15 @@
 // Pure, DOM-free Sprite, Animation Set, Trigger & Reference Model catalog builder and filter
 // for Score Studio's Sprite Studio. Reads real game sprite/animation manifests and merges overrides.
-import classesData from '../../../../../content/source/classes.json' with { type: 'json' };
-import equipmentAnimations from '../../../../../content/config/ui/presentation/equipmentAnimations.json' with { type: 'json' };
-import { alternativeCardAnimations } from '../../../../../src/content/alternativeCardAnimations.js';
-import { alternativeSelectedStances } from '../../../../../src/content/alternativeSelectedStances.js';
-import { enemyExpansion } from '../../../../../src/content/enemyExpansion.js';
-import { COMBAT_BODY_LANDMARKS } from '../../../../../src/content/combatBodyLandmarks.js';
-import { FillTemplate } from '../../../../../src/model/textTemplate.js';
+import { FillTemplate } from '../../../../../engine/foundation/textTemplate.js';
+import {
+    BodyLandmarks,
+    CardAnimations,
+    ClassRows,
+    DefaultActorId,
+    EnemyArt,
+    EquipmentAnimations,
+    SelectedStances,
+} from './spriteGameContent.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
 
 const {
@@ -33,32 +36,32 @@ function makeFrame(file, durationMs = limits.defaultFrameMs, isContact = false)
 
 function classNameOf(classId)
 {
-    const found = (classesData ?? []).find((row) => row.id === classId);
+    const found = ClassRows().find((row) => row.id === classId);
     return found?.name || classId || strings.empty;
 }
 
 function playerActors()
 {
-    return (classesData ?? []).map((cls) => ({
+    return ClassRows().map((cls) => ({
         id: cls.id,
         label: cls.name || cls.id,
         classId: cls.id,
         isEnemy: false,
-        idleFile: alternativeCardAnimations.classes?.[cls.id]?.frames?.ready?.path || strings.empty,
+        idleFile: CardAnimations().classes?.[cls.id]?.frames?.ready?.path || strings.empty,
     }));
 }
 
 function enemyActors()
 {
-    return Object.keys(enemyExpansion ?? {}).map((enemyId) => ({
+    return Object.keys(EnemyArt()).map((enemyId) => ({
         id: enemyId,
         label: enemyId,
         classId: classFilterEnemy,
         isEnemy: true,
         idleFile: FillTemplate(strings.enemyAssetPattern, {
             id: enemyId,
-            pose: Object.keys(enemyExpansion[enemyId]?.poses ?? {}).length
-                ? enemyExpansion[enemyId].poses[0]
+            pose: Object.keys(EnemyArt()[enemyId]?.poses ?? {}).length
+                ? EnemyArt()[enemyId].poses[0]
                 : strings.empty,
         }),
     }));
@@ -74,7 +77,7 @@ export function AllSpriteActors()
 export function DefaultActorGroups(actorId)
 {
     const groups = {};
-    const playerAnim = alternativeCardAnimations.classes?.[actorId];
+    const playerAnim = CardAnimations().classes?.[actorId];
     if (playerAnim?.sequences)
     {
         for (const [seqKey, seq] of Object.entries(playerAnim.sequences))
@@ -106,7 +109,7 @@ export function DefaultActorGroups(actorId)
         }
         return groups;
     }
-    const enemyAnim = enemyExpansion?.[actorId];
+    const enemyAnim = EnemyArt()[actorId];
     if (enemyAnim?.actions)
     {
         for (const [actionKey, steps] of Object.entries(enemyAnim.actions))
@@ -143,7 +146,7 @@ export function DefaultActorGroups(actorId)
 
 function collectPlayerEntries(sprites, sets, models, seenSprites)
 {
-    for (const [classId, classAnim] of Object.entries(alternativeCardAnimations.classes ?? {}))
+    for (const [classId, classAnim] of Object.entries(CardAnimations().classes ?? {}))
     {
         const modelId = [strings.playerModelPrefix, classId].join(strings.empty);
         const classLabel = classNameOf(classId);
@@ -172,7 +175,7 @@ function collectPlayerEntries(sprites, sets, models, seenSprites)
                 actorId: classId,
                 modelId,
                 file: frame.path,
-                landmarks: COMBAT_BODY_LANDMARKS[frame.path] ?? null,
+                landmarks: BodyLandmarks()[frame.path] ?? null,
             });
         }
         for (const [seqKey, seq] of Object.entries(classAnim.sequences ?? {}))
@@ -195,7 +198,7 @@ function collectPlayerEntries(sprites, sets, models, seenSprites)
 
 function collectPilotAndEquipmentModels(sprites, models, seenSprites)
 {
-    const pilot = alternativeSelectedStances.weaponProfiles?.[strings.pilotModelId];
+    const pilot = SelectedStances().weaponProfiles?.[strings.pilotModelId];
     if (pilot?.frames)
     {
         const entries = Object.entries(pilot.frames);
@@ -223,18 +226,18 @@ function collectPilotAndEquipmentModels(sprites, models, seenSprites)
                 actorId: pilot.classId,
                 modelId: strings.pilotModelId,
                 file: frame.path,
-                landmarks: COMBAT_BODY_LANDMARKS[frame.path] ?? null,
+                landmarks: BodyLandmarks()[frame.path] ?? null,
             });
         }
     }
-    for (const [profileId, profile] of Object.entries(equipmentAnimations.motionProfiles ?? {}))
+    for (const [profileId, profile] of Object.entries(EquipmentAnimations().motionProfiles ?? {}))
     {
         models.push({
             kind: galleryKinds.models,
             id: [strings.equipmentModelPrefix, profileId].join(strings.empty),
             label: profileId,
             classId: strings.empty,
-            actorId: strings.defaultActorId,
+            actorId: DefaultActorId(),
             file: strings.empty,
             count: Object.keys(profile?.clips ?? {}).length,
         });
@@ -243,7 +246,7 @@ function collectPilotAndEquipmentModels(sprites, models, seenSprites)
 
 function collectEnemyEntries(sprites, sets, models, seenSprites)
 {
-    for (const [enemyId, art] of Object.entries(enemyExpansion ?? {}))
+    for (const [enemyId, art] of Object.entries(EnemyArt()))
     {
         const modelId = [strings.enemyModelPrefix, enemyId].join(strings.empty);
         const idlePose = art.poses?.[0] || strings.empty;
@@ -273,7 +276,7 @@ function collectEnemyEntries(sprites, sets, models, seenSprites)
                 actorId: enemyId,
                 modelId,
                 file: idleFile,
-                landmarks: COMBAT_BODY_LANDMARKS[idleFile] ?? null,
+                landmarks: BodyLandmarks()[idleFile] ?? null,
             });
         }
         for (const [actionKey, steps] of Object.entries(art.actions ?? {}))
@@ -310,7 +313,7 @@ function collectTriggerEntries(sets)
             id: triggerKey,
             label: triggerKey,
             classId: strings.empty,
-            actorId: matching[0]?.actorId || strings.defaultActorId,
+            actorId: matching[0]?.actorId || DefaultActorId(),
             groupId: triggerKey,
             file: matching[0]?.file || strings.empty,
             count: matching.length,
@@ -391,7 +394,7 @@ function sanitizeRigEntry(rig)
     };
 }
 
-/** Serializes the active override map cleanly for content/source/spriteRigOverrides.json. */
+/** Serializes the active override map cleanly for games/ashenspire/content/spriteRigOverrides.json. */
 export function SerializeSpriteRigTable(actorsMap, classesMap = {})
 {
     const cleanClasses = {};

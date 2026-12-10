@@ -1,6 +1,6 @@
 // tests/ui-strings.test.mjs — the rules the copy table promises.
 //
-// The table (content/source/uiStrings.csv) and its lookup (src/ui/strings.js)
+// The table (games/ashenspire/content/uiStrings.csv) and its lookup (src/ui/strings.js)
 // exist so prose lives in one authored place. These are the promises a screen
 // relies on when it stops holding its own sentences: the three forms are
 // distinct, `extends` fills only what a row leaves blank, and every way of

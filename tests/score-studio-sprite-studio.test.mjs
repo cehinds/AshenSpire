@@ -35,6 +35,35 @@ import {
     SerializeSpriteRigTable,
 } from '../tools/score-studio/studio/workspace/sprites/spriteCatalogModel.js';
 
+import classes from '../games/ashenspire/content/classes.json' with { type: 'json' };
+import equipmentAnimations from '../content/config/ui/presentation/equipmentAnimations.json' with { type: 'json' };
+import stockOverrides from '../games/ashenspire/content/spriteRigOverrides.json' with { type: 'json' };
+import protocol from '../src/dev/studioDebugProtocol.json' with { type: 'json' };
+import { alternativeCardAnimations } from '../src/content/alternativeCardAnimations.js';
+import { alternativeSelectedStances } from '../src/content/alternativeSelectedStances.js';
+import { enemyExpansion } from '../src/content/enemyExpansion.js';
+import { COMBAT_BODY_LANDMARKS } from '../src/content/combatBodyLandmarks.js';
+import { LAYERED_SCENES } from '../src/content/layeredEnvironments.js';
+import { RegisterGameContent } from '../tools/score-studio/studio/gameSource.js';
+
+const REGISTERED_CONTENT = {
+    classes,
+    equipmentAnimations,
+    alternativeCardAnimations,
+    alternativeSelectedStances,
+    enemyExpansion,
+    combatBodyLandmarks: COMBAT_BODY_LANDMARKS,
+    layeredScenes: LAYERED_SCENES,
+    spriteRigOverrides: stockOverrides,
+    studioDebugProtocol: protocol,
+    spriteRigValidator: ValidateSpriteRigTable,
+};
+
+for (const [kind, value] of Object.entries(REGISTERED_CONTENT))
+{
+    RegisterGameContent(kind, value);
+}
+
 test('spriteRigOverrides applies live scale, anchor, and trigger overrides with clamping and revision bumps', () =>
 {
     ResetLiveSpriteRigOverrides();

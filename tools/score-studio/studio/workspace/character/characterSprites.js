@@ -3,8 +3,8 @@
 // selectedWeaponSequences, alternativeCardAnimations, enemyExpansion) plus character overrides.
 import equipmentAnimations from '../../../../../content/config/ui/presentation/equipmentAnimations.json' with { type: 'json' };
 import actionAnimations from '../../../../../content/config/ui/presentation/actionAnimations.json' with { type: 'json' };
-import defeatedArt from '../../../../../content/source/defeatedArt.json' with { type: 'json' };
-import paintedOutfits from '../../../../../content/source/paintedOutfits.json' with { type: 'json' };
+import defeatedArt from '../../../../../games/ashenspire/content/defeatedArt.json' with { type: 'json' };
+import paintedOutfits from '../../../../../games/ashenspire/content/paintedOutfits.json' with { type: 'json' };
 import { selectedWeaponSequence } from '../../../../../src/model/selectedWeaponSequences.js';
 import { alternativeCardAnimations } from '../../../../../src/content/alternativeCardAnimations.js';
 import { alternativeSelectedStances } from '../../../../../src/content/alternativeSelectedStances.js';

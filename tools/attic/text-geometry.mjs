@@ -74,9 +74,9 @@ if (process.argv.includes('--selftest')) {
         // both copy plants died patching the old sentence. Same intent at the
         // current copy: plant the overclaiming promise, expect the gate red.
         name: 'the Text size help copy promises a completed non-text sweep',
-        // Since #1489 the row's words are content/source/uiStrings.csv's
+        // Since #1489 the row's words are games/ashenspire/content/uiStrings.csv's
         // settings.row.textSize (its `full` form), not a literal in settings.js.
-        file: 'content/source/uiStrings.csv',
+        file: 'games/ashenspire/content/uiStrings.csv',
         find: "settings.row.textSize,,Text size,Scales interface text. Auto follows the browser. Stacks with UI size.,",
         replace: "settings.row.textSize,,Text size,Scale interface text without resizing controls or artwork. Stacks with UI size.,",
         expectRed: /text size setting overclaims non-text stability/,
@@ -330,9 +330,9 @@ async function main() {
     const assets = selectedArtifact ?? readFileSync(resolve(ROOT, 'src/ui/assets.js'), 'utf8');
     const enemyStage = selectedArtifact ?? readFileSync(resolve(ROOT, 'src/ui/enemyExpansionStage.js'), 'utf8');
     // The Text size row's note is the `full` form of settings.row.textSize in
-    // content/source/uiStrings.csv (#1489 moved it out of settings.js); the
+    // games/ashenspire/content/uiStrings.csv (#1489 moved it out of settings.js); the
     // artifact carries the same sentence in its generated table.
-    const settings = selectedArtifact ?? readFileSync(resolve(ROOT, 'content/source/uiStrings.csv'), 'utf8');
+    const settings = selectedArtifact ?? readFileSync(resolve(ROOT, 'games/ashenspire/content/uiStrings.csv'), 'utf8');
     if (!kit.includes('--cc-control-floor:max(48px,calc(48px / var(--ui-zoom,1)));')) failures.push(`${ownershipKind} ownership seam missing: creation control floor`);
     // Quick-nav rows and overview tabs now share the Kit atoms. The legacy
     // ui.css copies no longer own their floors.

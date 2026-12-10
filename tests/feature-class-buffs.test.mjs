@@ -1,4 +1,4 @@
-// Class-buff statuses live in content/source/features/classBuffs/.
+// Class-buff statuses live in games/ashenspire/content/features/classBuffs/.
 // Their statuses.json rows are placeholders that the content build fills from the feature files.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,12 +12,12 @@ import { RuleSentences } from '../src/model/features/ruleText.js';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
-const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
+const SOURCE_DIR = fileURLToPath(new URL('../games/ashenspire/content/', import.meta.url));
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/feature-class-buffs.json', import.meta.url));
 const FIXTURE = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 const FAMILY = FIXTURE.family;
 const FEATURES_DIR = FIXTURE.featuresDir;
-const FAMILY_FOLDER = `content/source/${FEATURES_DIR}/${FAMILY}`;
+const FAMILY_FOLDER = `games/ashenspire/content/${FEATURES_DIR}/${FAMILY}`;
 const STATUSES_FILE = FIXTURE.statusesFile;
 const STATUS_PART = 'status';
 const TOOLTIP_KEY = 'tooltip';

@@ -1,7 +1,7 @@
 // src/model/gearEffects.js — the gear vocabulary made executable (owner, 2026-11-18, rulings 13 and 16-19).
 //
-// Equipment carries no code. A piece's `mods` strings, its TYPE's base mods and its armour GROUP's base mods (content/source/equipmentTypes.json) are
-// parsed here against the vocabulary rows of content/source/equipMods.csv and folded into ONE summary the fight reads (`player.itemProps`):
+// Equipment carries no code. A piece's `mods` strings, its TYPE's base mods and its armour GROUP's base mods (games/ashenspire/content/equipmentTypes.json) are
+// parsed here against the vocabulary rows of games/ashenspire/content/equipMods.csv and folded into ONE summary the fight reads (`player.itemProps`):
 //
 //   cardRules   [{ selector, arg, conds, stat, amount }]   a number on every matching card (damage, Poise damage, Block, Pierce, Multi-hit, Reach, cost ...)
 //   hitRules    [{ selector, arg, conds, status, stacks } | { ..., remove }]   what a matching hit applies to, or takes off, its target

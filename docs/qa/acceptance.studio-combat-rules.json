@@ -111,7 +111,7 @@
     },
     {
       "name": "combat-rules-file-saved",
-      "url": "/content/source/balanceCombatRules.json",
+      "url": "/games/ashenspire/content/balanceCombatRules.json",
       "ready": "body",
       "settleMs": 500,
       "actions": [],

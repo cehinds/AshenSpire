@@ -4,9 +4,9 @@
 // 'tone' and 'noise' — and each recipe is a list of layers spoken in that
 // closed vocabulary. Tuning a sound (hit too loud, click too shrill) is a table
 // edit, never an engine edit: the same rule the music beds in music.js and the
-// cards follow. The tables are authored in content/source/sfxRecipes.json,
+// cards follow. The tables are authored in games/ashenspire/content/sfxRecipes.json,
 // sfxFamilyIds.json and sfxHitTiers.json (the layer fields, the id scheme, and
-// what each row is for are in content/source/CONTENT-NOTES.md, "Sound
+// what each row is for are in games/ashenspire/content/CONTENT-NOTES.md, "Sound
 // effects"); content-build compiles them to src/content/generated/. Edit the
 // JSON; this file freezes the shared tables and keeps the functions. Schema:
 // SFX_LAYER_SCHEMAS in model/schemas.js; validated at boot and in tests via the

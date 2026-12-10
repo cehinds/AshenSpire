@@ -11,6 +11,7 @@
 //   { k: 'union', anyOf: [nodes] }
 //   { k: 'ref', reg: 'cards' | ... }          // id cross-reference (dangling check)
 //   { k: 'effects' } | { k: 'triggers' } | { k: 'predicate' } | { k: 'formulaOrNum' }
+//   { k: 'triggerRule' }                      // an attribute's triggered rule, v1 or v2
 //
 // The engine contains no entity-specific code (design law §3.1(2)); these
 // closed sets are the entire vocabulary content may use.
@@ -42,6 +43,7 @@ import { RESOURCE_WEIGHTS, HUD_SURFACES } from './resources.js';
 // so the schema and the screen cannot drift into two homes — same reasoning as
 // the bar vocabulary above. disclosure.js imports nothing — no cycle.
 import { DISCLOSURE_TIERS } from './disclosure.js';
+import { triggerRuleShapeConfig } from '../content/generated/triggerRuleShapeConfig.js';
 
 // The actions a rule can run, from the actions vocabulary: combat ones, then run-level ones.
 export const COMBAT_OPCODES = Object.freeze(VocabIdsWhere(VOCAB_KINDS.actions, 'scope', 'combat'));
@@ -93,7 +95,7 @@ export const PREDICATES = Object.freeze(VocabIds(VOCAB_KINDS.conditions));
 
 export const ABILITY_TURN_METRICS = Object.freeze(['tagPlays', 'distinctTagPlays', 'manaSpent', 'discarded', 'hpLostSinceTurnStart', 'offeringsPaid', 'cardsPlayed', 'previousSpell', 'turnStartHpPct', 'sameCardPlays', 'attacksPlayed', 'cardPlaysCombat']);
 
-// THE TREE (content/source/nodes.csv and its companions). Every tag is a node;
+// THE TREE (games/ashenspire/content/nodes.csv and its companions). Every tag is a node;
 // a node's parent is its parentId and nothing else; the five tag tables, the
 // property rules and the framework's property rows are views derived from it
 // by tools/content-build.mjs. These are the closed sets its rows draw from.
@@ -268,15 +270,15 @@ export const STATUS_DURATION_TOKENS = Object.freeze(['turns']);
 export const VULN_STACKING = Object.freeze(['additive', 'multiplicative']);
 
 // Creature tags used to be a frozen array here, and then a field on the enemy
-// def. They are now nodes in the one tag tree (content/source/nodes.csv)
-// carrying domain 'creature', authored in content/source/tagging.csv like every
+// def. They are now nodes in the one tag tree (games/ashenspire/content/nodes.csv)
+// carrying domain 'creature', authored in games/ashenspire/content/tagging.csv like every
 // other tag and stamped onto the enemy at boot. Nothing about them is a schema
 // field any more, which is why neither the enemy nor the profile declares one.
 // model/tags.js gates them: an enemy and a proc row's `resistance.tags` may
 // draw from that domain and no other.
 
 export const CARD_TYPES = Object.freeze(['attack', 'skill', 'power', 'curse', 'status']);
-// One authority: the rarity list in content/source/balanceRarities.json.
+// One authority: the rarity list in games/ashenspire/content/balanceRarities.json.
 export const CARD_RARITIES = Object.freeze(balanceRarities.rarities.map(row => row.id));
 export const RELIC_RARITIES = Object.freeze(['starter', 'common', 'uncommon', 'rare', 'boss']);
 // Sigils have their own closed rarity vocabulary (SPEC §14.3, §15.4); relic
@@ -345,7 +347,7 @@ export const REGISTRY_TYPES = Object.freeze([
   'attributes',
   'creationModes',
   'cards',
-  // HUD resource bars as data (content/source/balanceHudBars.json). A registry, not a balance
+  // HUD resource bars as data (games/ashenspire/content/balanceHudBars.json). A registry, not a balance
   // sub-object, because a bar is an entry with an id — and because that is what
   // makes "add a row, a bar appears" the same act as adding any other content.
   'resources',
@@ -381,6 +383,7 @@ const bool = { k: 'bool' };
 const any = { k: 'any' };
 const effects = { k: 'effects' };
 const triggersNode = { k: 'triggers' };
+const triggerRule = { k: triggerRuleShapeConfig.kindName };
 const en = (...values) => ({ k: 'enum', values });
 const arr = (of, len) => (len != null ? { k: 'arr', of, len } : { k: 'arr', of });
 const mapOf = (of) => ({ k: 'map', of });
@@ -576,7 +579,7 @@ export const SCHEMAS = Object.freeze({
     icon: opt(str),
     color: opt(str),
     startingValue: opt(num),
-    triggeredRules: opt(arr(any)),
+    triggeredRules: opt(arr(triggerRule)),
   }),
   creationMode: obj({
     id: str,
@@ -662,7 +665,7 @@ export const SCHEMAS = Object.freeze({
     legacyFace: opt(any),
     requirements: opt(any),
     playLimit:opt(int),
-    // Wither N (content/source/mechanics/useLimit.json): each copy exhausts on its Nth play this fight.
+    // Wither N (games/ashenspire/content/mechanics/useLimit.json): each copy exhausts on its Nth play this fight.
     wither: opt(int),
     burden: opt(obj({skipActions:opt(int),staminaTax:opt(int),manaTax:opt(int),status:opt(ref('statuses')),ranges:opt(arr(str)),cardTypes:opt(arr(str))})),
     costGrowth: opt(costGrowthSchema),
@@ -730,7 +733,7 @@ export const SCHEMAS = Object.freeze({
     pool: opt(en(...RELIC_POOLS)),
     textTemplate: str,
     // OPTIONAL SINCE PLAN PHASE 2, AND EMPTY ON EVERY SHIPPED RELIC: a relic's
-    // triggers are a property rule now (content/source/nodeEffects.json), and
+    // triggers are a property rule now (games/ashenspire/content/nodeEffects.json), and
     // it carries them through the same mount path equipment does. The field
     // stays declared for one release so a relic authored against the old shape
     // is refused BY NAME here instead of loading with its triggers silently
@@ -741,7 +744,7 @@ export const SCHEMAS = Object.freeze({
     modifiers: opt(arr(any)),
     eventTriggers: opt(triggersNode),
     disabled: opt(bool),
-    // Item property ids (content/source/itemProperties.json) the relic always
+    // Item property ids (games/ashenspire/content/itemProperties.json) the relic always
     // holds: deck rules such as a lower minimum or unlimited Basics
     // (model/itemPicks.js ItemPropertyIds reads them for `relic/<id>`).
     properties: opt(arr(str)),
@@ -762,7 +765,7 @@ export const SCHEMAS = Object.freeze({
     script: opt(ref('scripts')),
   }),
 
-  // One conferring node of content/source/nodes.csv joined with its nodeEffects.json entry
+  // One conferring node of games/ashenspire/content/nodes.csv joined with its nodeEffects.json entry
   // (src/content/propertyRules.js). Built from the relic's nodes: the same
   // passives fields (PASSIVE_TYPES, via passiveFields) and the same triggers
   // node, so a property can confer nothing a relic could not. Relic `modifiers`

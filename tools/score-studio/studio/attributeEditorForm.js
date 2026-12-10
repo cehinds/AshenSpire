@@ -4,10 +4,8 @@ import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
 import {
     attributeMigrationConfig,
 } from '../../../src/content/generated/attributeMigrationConfig.js';
-import {
-    SystemsText,
-    SystemsTextGroup,
-} from './kit/systemsText.js';
+import { SystemsText } from './kit/systemsText.js';
+import { StatLabels } from './attributeStatPresentation.js';
 import {
     DivHtml,
     FieldHtml,
@@ -243,7 +241,7 @@ function bindSense(container, attribute, context)
         writeSense(attribute, context, AutoSenseText({
             attributeId: attribute.id,
             rules: state.derivedStatRules?.rules,
-            statLabels: SystemsTextGroup(GOVERNS.statLabelKey),
+            statLabels: StatLabels(state.derivedStatRules),
         }));
     });
     const undoButton = container.querySelector(SENSE.selectors.undo);

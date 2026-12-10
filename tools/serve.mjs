@@ -31,7 +31,7 @@
 // `node tools/config-build.mjs` (and, for ui/tokens.json, then
 // `node tools/tokens-css.mjs`), one under content/hud-layout/ (*.json) runs
 // `node tools/hud-layout-css.mjs`, one under content/framework/ (*.json) runs
-// `node tools/framework-data-build.mjs`, one under content/source/ runs
+// `node tools/framework-data-build.mjs`, one under games/ashenspire/content/ runs
 // `node tools/content-build.mjs`, and one under games/ or engine/modules/ runs
 // `node tools/game-config.mjs build` (last: it reads the other outputs), one
 // build at a time with the newest change winning; a failed build sends `event: error` (data: the last 20 lines of its
@@ -86,9 +86,13 @@ import {
 } from './studio-publish.mjs';
 import {
   ApplyAttributeMigration,
+  ListAttributePresets,
   PreviewAttributeMigration,
+  RebuildReply,
+  ReadAttributePreset,
   ReadAttributeStudioConfig,
   RestoreAttributeMigrationBackup,
+  SaveAttributePreset,
   SaveAttributeStudioConfig,
 } from './attribute-migrate.mjs';
 import {
@@ -112,6 +116,7 @@ import {
   HandleDeployRequest,
   ServeLocalGenerated,
 } from './studio-deploy-routes.mjs';
+import { ResolvePathAlias } from './lib/gamePaths.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -184,6 +189,8 @@ const BUILD_ORDER = ['config-build.mjs', 'tokens-css.mjs', 'hud-layout-css.mjs',
 
 const studioSaveDirPrefix = `${StudioSaveDir}/`;
 const httpOk = 200;
+const HttpGet = 'GET';
+const AttributePresetsPath = '/__studio/attributes/presets';
 const httpBadRequest = 400;
 const largeStudioPayloadPaths = Object.freeze([
   '/__studio/custom-decks',
@@ -202,6 +209,7 @@ const studioApiPaths = Object.freeze([
   '/__studio/subclass-catalog',
   '/__studio/upload-art',
   '/__studio/attributes/config',
+  AttributePresetsPath,
   '/__studio/attributes/migrate-preview',
   '/__studio/attributes/migrate-apply',
   '/__studio/attributes/migrate-restore',
@@ -237,7 +245,7 @@ function studioPayloadLimit(urlPath)
     : studioPayloadBytes;
 }
 
-// The Studio's own Save files live under content/source/ but are not game content:
+// The Studio's own Save files live under games/ashenspire/content/ but are not game content:
 // no build reads them, so a Save there owes no build and no page reload.
 export { StudioSaveDir };
 
@@ -256,7 +264,7 @@ export function buildToolFor(rel) {
   // not a descendant filename. That event still owes the tree's builder.
   const jsonTree = tree => rel === tree || (rel.startsWith(tree + '/') && rel.endsWith('.json'));
   if (jsonTree('content/config') || rel === 'content/config/ui') return 'config-build.mjs';
-  if (rel === 'content/source' || rel.startsWith('content/source/')) return 'content-build.mjs';
+  if (rel === 'games/ashenspire/content' || rel.startsWith('games/ashenspire/content/')) return 'content-build.mjs';
   // content/hud-layout/*.json → styles/hud-layout.generated.css (no flag = --write).
   if (jsonTree('content/hud-layout')) return 'hud-layout-css.mjs';
   // content/framework/*.json → src/framework/data/*.js (no flag = compile + report).
@@ -586,7 +594,7 @@ export function serve({
         const reply=(status,body)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(body));};
         if(!editorWrite||!local||!/^(localhost|127\.0\.0\.1):\d+$/.test(host)){reply(403,{error:'Game editing is unavailable on this server.'});return;}
         const {readCardLayout,saveCardLayout}=await import('./card-layout-save.mjs');
-        if(req.method==='GET'){const saved=readCardLayout(rootResolved),download=new URL(req.url,`http://${host}`).searchParams.get('download');if(download){if(download!==saved.revision){reply(409,{error:'The game layout changed. Save again before exporting.'});return;}res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="ashen-card-layout.json"','Cache-Control':'no-store'});res.end(JSON.stringify(saved.document,null,2)+'\n');}else reply(200,{ok:true,...saved});return;}
+        if(req.method===HttpGet){const saved=readCardLayout(rootResolved),download=new URL(req.url,`http://${host}`).searchParams.get('download');if(download){if(download!==saved.revision){reply(409,{error:'The game layout changed. Save again before exporting.'});return;}res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="ashen-card-layout.json"','Cache-Control':'no-store'});res.end(JSON.stringify(saved.document,null,2)+'\n');}else reply(200,{ok:true,...saved});return;}
         if(req.method!=='POST'||req.headers.origin!==`http://${host}`||!String(req.headers['content-type']).startsWith('application/json')){reply(403,{error:'Save from the local card editor.'});return;}
         try{const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>131072)throw Error('Card layout exceeds the save limit.');chunks.push(chunk);}reply(200,{ok:true,...saveCardLayout(rootResolved,JSON.parse(Buffer.concat(chunks).toString('utf8')))});}catch(error){reply(400,{error:error.message});}return;
       }
@@ -605,7 +613,7 @@ export function serve({
           return;
         }
         const { readRecipientEffects, saveRecipientEffects } = await import('./recipient-effects-save.mjs');
-        if (req.method === 'GET') {
+        if (req.method === HttpGet) {
           reply(200, readRecipientEffects(rootResolved));
           return;
         }
@@ -646,7 +654,7 @@ export function serve({
           res.end(JSON.stringify(value));
         };
         if (!authorized) { reply(403, { ok: false, error: 'Project editing is unavailable on this server.' }); return; }
-        if (req.method === 'GET') { reply(200, { ok: true, projectDefaults: true }); return; }
+        if (req.method === HttpGet) { reply(200, { ok: true, projectDefaults: true }); return; }
         if (req.method !== 'POST' || req.headers.origin !== `http://${host}` || !String(req.headers['content-type']).startsWith('application/json')) {
           reply(403, { ok: false, error: 'This save must come from the local scene editor.' }); return;
         }
@@ -683,14 +691,14 @@ export function serve({
         };
         if (!local || !safeHost) { reply(403, { ok: false, error: 'Score Studio API is localhost-only.' }); return; }
         if (urlPath === '/__studio/config') {
-          if (req.method !== 'GET') { reply(405, { ok: false, error: 'Method not allowed on /__studio/config.' }); return; }
+          if (req.method !== HttpGet) { reply(405, { ok: false, error: 'Method not allowed on /__studio/config.' }); return; }
           try {
             const u = new URL(req.url, `http://${host}`);
             reply(200, { ok: true, ...readStudioConfig(rootResolved, { scoringPath: u.searchParams.get('scoringPath') || '', artLayersPath: u.searchParams.get('artLayersPath') || '', itemArtLayersPath: u.searchParams.get('itemArtLayersPath') || '', customDecksPath: u.searchParams.get('customDecksPath') || '' }) });
           } catch (error) { reply(400, { ok: false, error: error.message }); }
           return;
         }
-        if (urlPath === StudioSaveEndpoint && req.method === 'GET')
+        if (urlPath === StudioSaveEndpoint && req.method === HttpGet)
         {
           try
           {
@@ -702,7 +710,7 @@ export function serve({
           }
           return;
         }
-        if (StudioPublishEndpoints.includes(urlPath) && req.method === 'GET')
+        if (StudioPublishEndpoints.includes(urlPath) && req.method === HttpGet)
         {
           try
           {
@@ -721,7 +729,7 @@ export function serve({
           }
           return;
         }
-        if (urlPath === '/__studio/ui-layout/bundle' && req.method === 'GET')
+        if (urlPath === '/__studio/ui-layout/bundle' && req.method === HttpGet)
         {
           try
           {
@@ -737,7 +745,7 @@ export function serve({
           }
           return;
         }
-        if (urlPath === '/__studio/progression/config' && req.method === 'GET')
+        if (urlPath === '/__studio/progression/config' && req.method === HttpGet)
         {
           try
           {
@@ -753,7 +761,7 @@ export function serve({
           }
           return;
         }
-        if (urlPath === '/__studio/rewards/config' && req.method === 'GET')
+        if (urlPath === '/__studio/rewards/config' && req.method === HttpGet)
         {
           try
           {
@@ -769,7 +777,7 @@ export function serve({
           }
           return;
         }
-        if (urlPath === '/__studio/attributes/config' && req.method === 'GET')
+        if (urlPath === '/__studio/attributes/config' && req.method === HttpGet)
         {
           try
           {
@@ -785,7 +793,23 @@ export function serve({
           }
           return;
         }
-        if (urlPath === ProjectEndpoint && req.method === 'GET')
+        if (urlPath === AttributePresetsPath && req.method === HttpGet)
+        {
+          try
+          {
+            const slug = new URL(req.url, `http://${host}`).searchParams.get('slug');
+            const found = slug === null
+              ? ListAttributePresets(rootResolved)
+              : ReadAttributePreset(rootResolved, slug);
+            reply(httpOk, { ok: true, ...found });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
+        if (urlPath === ProjectEndpoint && req.method === HttpGet)
         {
           try
           {
@@ -884,7 +908,7 @@ export function serve({
             const stem = rawName.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'custom';
             const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
             const fileName = `${stem}-${digest}.${ext}`;
-            const relDir = 'content/source/studio/custom-art';
+            const relDir = 'games/ashenspire/content/studio/custom-art';
             const outDir = resolve(rootResolved, relDir);
             await mkdir(outDir, { recursive: true });
             const outFile = join(outDir, fileName);
@@ -926,7 +950,11 @@ export function serve({
           }
           else if (urlPath === '/__studio/attributes/config')
           {
-            reply(httpOk, { ok: true, ...SaveAttributeStudioConfig(rootResolved, body) });
+            reply(httpOk, RebuildReply(SaveAttributeStudioConfig(rootResolved, body)));
+          }
+          else if (urlPath === AttributePresetsPath)
+          {
+            reply(httpOk, { ok: true, ...SaveAttributePreset(rootResolved, body) });
           }
           else if (urlPath === '/__studio/attributes/migrate-preview')
           {
@@ -934,11 +962,14 @@ export function serve({
           }
           else if (urlPath === '/__studio/attributes/migrate-apply')
           {
-            reply(httpOk, { ok: true, ...ApplyAttributeMigration(rootResolved, body.plan) });
+            reply(httpOk, RebuildReply(ApplyAttributeMigration(rootResolved, body.plan)));
           }
           else if (urlPath === '/__studio/attributes/migrate-restore')
           {
-            reply(httpOk, { ok: true, ...RestoreAttributeMigrationBackup(rootResolved, body.backupId) });
+            reply(
+              httpOk,
+              RebuildReply(RestoreAttributeMigrationBackup(rootResolved, body.backupId)),
+            );
           }
           else if (urlPath === '/__studio/subclass-catalog') {
             reply(200, { ok: true, ...saveStudioSubclassCatalog(rootResolved, body) });
@@ -960,7 +991,10 @@ export function serve({
         }
         return;
       }
-      const rel = normalize(urlPath).replace(/^([/\\]|\.\.([/\\]|$))+/, '').split(sep).join('/');
+      // An old content path still serves the file at its new home for one release.
+      const rel = ResolvePathAlias(
+        normalize(urlPath).replace(/^([/\\]|\.\.([/\\]|$))+/, '').split(sep).join('/'),
+      );
       let filePath = rel ? join(rootResolved, rel) : rootResolved;
       if (!resolve(filePath).startsWith(rootResolved)) {
         res.writeHead(403);

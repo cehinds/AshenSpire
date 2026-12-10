@@ -1,7 +1,7 @@
 {
   "id": "counterStacks",
   "label": "Counter stacks",
-  "file": "content/source/fixCoreMechanics.json",
+  "file": "games/ashenspire/content/fixCoreMechanics.json",
   "entries": [
     {
       "path": "counter",
@@ -90,7 +90,7 @@
       "label": "Counters answer",
       "type": "allExceptOnly",
       "from": {
-        "file": "content/source/nodes.csv",
+        "file": "games/ashenspire/content/nodes.csv",
         "whereIn": {
           "parentId": [
             "camp",
@@ -108,7 +108,7 @@
       },
       "groupBy": "parentId",
       "groupSource": {
-        "file": "content/source/nodes.csv"
+        "file": "games/ashenspire/content/nodes.csv"
       },
       "labelKey": "label",
       "hintKey": "blurb",

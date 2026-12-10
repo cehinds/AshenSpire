@@ -7,7 +7,7 @@ import {
 import {
     ATTRIBUTE_TRIGGER_EVENTS,
     ATTRIBUTE_TRIGGER_OPS,
-} from '../../../src/engine/attributeTriggers.js';
+} from '../engineAdapter.js';
 import { MountSectionCode } from './kit/sectionCode.js';
 import {
     CheckAttribute,
@@ -17,6 +17,7 @@ import {
     CheckGoverned,
     CheckTriggerRules,
 } from './attributeCodeChecks.js';
+import refreshConfig from './attributeRefresh.json' with { type: 'json' };
 import {
     GovernedStats,
     SetGovernedStats,
@@ -131,7 +132,7 @@ function triggersSpec(context, attribute)
             {
                 context.pushUndo();
                 attribute.triggeredRules = value;
-                context.render();
+                context.render(refreshConfig.bundles.triggerEdit);
             },
         ),
     };

@@ -43,6 +43,7 @@ export function BuildHeaderMenu({
     onExpandAll,
     onCollapseAll,
     onReset,
+    onAddStat,
 })
 {
     const checks = columns
@@ -53,6 +54,8 @@ export function BuildHeaderMenu({
             onChange: () => pickAndClose(() => onToggle(column))(),
         }));
     return [
+        menuItem(WORDS.addStat, onAddStat),
+        RenderMenuSeparator(),
         RenderMenuHead(menuText(WORDS.columnsHead)),
         ...checks,
         RenderMenuSeparator(),
@@ -67,9 +70,17 @@ export function BuildHeaderMenu({
 export function BuildGroupMenu({
     onCollapseOthers,
     onExpandAll,
+    onAddStat = null,
 })
 {
+    const add = onAddStat
+        ? [
+            menuItem(WORDS.addStat, onAddStat),
+            RenderMenuSeparator(),
+        ]
+        : [];
     return [
+        ...add,
         menuItem(WORDS.collapseOthers, onCollapseOthers),
         menuItem(WORDS.expandGroups, onExpandAll),
     ];

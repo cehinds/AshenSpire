@@ -1,13 +1,13 @@
 {
   "$note": "Cases for tests/content-editor-rebuild.test.mjs: which saved paths rebuild, and a fake build that writes one generated file.",
   "rebuildPaths": [
-    "content/source/balanceExample.json",
-    "content/source/balanceOther.json"
+    "games/ashenspire/content/balanceExample.json",
+    "games/ashenspire/content/balanceOther.json"
   ],
   "otherPaths": [
-    "content/source/statuses.json",
+    "games/ashenspire/content/statuses.json",
     "games/ashenspire/packs/core/routes.json",
-    "content/source/balance/nested.json"
+    "games/ashenspire/content/balance/nested.json"
   ],
   "generatedFile": "src/content/generated/balanceExample.js",
   "generatedBefore": "export const before = 1;\n",

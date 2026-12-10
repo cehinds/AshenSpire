@@ -48,7 +48,7 @@ import {
     SyncReserveAndPhases,
 } from '../tools/score-studio/contentEditor/enemiesModel.js';
 import ACTIVE_CFG from '../tools/active-catalog.json' with { type: 'json' };
-import BALANCE_REWARDS from '../content/source/balanceRewards.json' with { type: 'json' };
+import BALANCE_REWARDS from '../games/ashenspire/content/balanceRewards.json' with { type: 'json' };
 import ENEMIES_CONFIG from '../tools/score-studio/contentEditor/enemiesSection.json' with { type: 'json' };
 import FIX from './fixtures/enemies-section-and-card-text.json' with { type: 'json' };
 

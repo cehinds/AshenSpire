@@ -28,7 +28,7 @@ import * as CarrierDamage from './carrierDamageType.js';
 import * as FixCore from './fixCoreRulesCache.js';
 import { AuthoredUpgradesOnly } from './simpleCombatFlags.js';
 
-// canUpgrade's refusal text lives in content/source/uiStrings.csv.
+// canUpgrade's refusal text lives in games/ashenspire/content/uiStrings.csv.
 const RefusalSentence = 'upgrade.refuse.';
 const OneSlotSentence = 'slots.one';
 const ManySlotsSentence = 'slots.many';

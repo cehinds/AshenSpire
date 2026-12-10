@@ -154,7 +154,7 @@
       }
     },
     {
-      "path": "content/source/relics.json",
+      "path": "games/ashenspire/content/relics.json",
       "entries": [
         {
           "id": "templateProbe.boss",
@@ -170,7 +170,7 @@
       }
     }
   ],
-  "untemplatedPath": "content/source/statuses.json",
+  "untemplatedPath": "games/ashenspire/content/statuses.json",
   "enemySheet": {
     "sheet": {
       "id": "templateProbeElite",
