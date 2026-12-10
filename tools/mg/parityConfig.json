@@ -122,8 +122,6 @@
     "mkdirOptions": {
         "recursive": true
     },
-    "hashAlgorithm": "sha256",
-    "digestEncoding": "hex",
     "typeName": {
         "object": "object"
     },

@@ -251,7 +251,7 @@
         {
             "id": "MG-F1.1.1",
             "story": "MG-F1.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -259,7 +259,7 @@
         {
             "id": "MG-F1.1.2",
             "story": "MG-F1.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -267,7 +267,7 @@
         {
             "id": "MG-F1.1.3",
             "story": "MG-F1.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -275,7 +275,7 @@
         {
             "id": "MG-F1.1.4",
             "story": "MG-F1.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
