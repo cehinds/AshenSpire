@@ -14,6 +14,22 @@
       "roots": ["engine"],
       "extensions": [".js", ".mjs", ".json"],
       "skip": ["/node_modules/"]
+    },
+    {
+      "$note": "The rules the game runs today (src/engine): game ids and imports of game content shrink only. importRoots replaces forbiddenImports.roots here, so imports between rule files are not hits.",
+      "id": "src-engine",
+      "roots": ["src/engine"],
+      "extensions": [".js"],
+      "skip": [],
+      "importRoots": ["src/content/", "games/"]
+    },
+    {
+      "$note": "The game model (src/model): game ids and imports of game content shrink only; imports between model files are not hits.",
+      "id": "src-model",
+      "roots": ["src/model"],
+      "extensions": [".js"],
+      "skip": [],
+      "importRoots": ["src/content/", "games/"]
     }
   ],
   "forbiddenWords": {
@@ -34,6 +50,8 @@
     "$note": "Ids read from the game package at check time and matched as exact quoted strings. An id shorter than minLength, or listed in ignore, is too common to tell the game from the generic code.",
     "minLength": 4,
     "ignore": [],
+    "names": ["reaver", "starseer", "rogue", "warden", "herald"],
+    "$note_names": "Class ids named outright, so they stay forbidden even if classes.json changes; warden is an armour line that carries a class name.",
     "sources": [
       {
         "$note": "Class ids.",
@@ -70,6 +88,11 @@
   "exclude": {
     "$note": "Generated outputs (globs: `**` any depth, `*` within a folder) that no scope scans: they mirror authored files, so the source is where a reference is fixed.",
     "paths": ["src/content/generated/**", "src/config/generated/**", "src/framework/data/**", "**/*.generated.js", "src/content/alternativeCardAnimations.js", "src/content/alternativeStances.js", "src/content/classSmashAnimations.js", "src/content/combatEffectArt.js", "src/content/layeredEnvironments.js", "src/content/playerAttackSprites.js", "src/content/playerCounterSweepSprites.js", "src/content/playerHurtFrames.js", "src/content/poseSprites.js", "src/content/readinessPoseArt.js", "src/ui/alternativeArtCatalog.js", "src/ui/extendedCardArtwork.js"]
+  },
+  "ci": {
+    "$note": "When envKey is set (GitHub Actions sets CI), --allow-raise is refused with raiseRefused: CI may only lower the baseline.",
+    "envKey": "CI",
+    "raiseRefused": "refused: --allow-raise is not allowed in CI; remove hits instead."
   },
   "baseline": "tests/fixtures/separation-baseline.json"
 }
