@@ -10,7 +10,7 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Ratchet: mg-done ran the shrink-only writes after merging `origin/dev` (see the PR)
 
 ## Next
-- Slices: F0.4 complete (#3468); F1.1 complete (#3465, #3469), F2.1 unblocked; MG-MAINT-15 next
+- Slices: F0.4 complete (#3468); F1.1 complete (#3465, #3469), F2.1 unblocked; F1.2 complete (#3472, 3 slices): v1 ops run on v2 via `adapters/v1Paths.json`, game stays v1; MG-MAINT-15 next
 
 ## Open
 - Debt: tool self-tests 45 (link check: 348 broken imports) and 52 (closed-set recall 6/7) red

@@ -19573,6 +19573,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/runtime-v1-adapter.test.mjs": {
+      "category": "run",
+      "$note": "v1 state through the combat-stats and zones modules: the v1 to v2 adapter round trip and every portable mechanic case on v2.",
+      "on": true,
+      "tests": {}
+    },
     "tests/sandboxed-run-start.test.mjs": {
       "category": "features",
       "$note": "A SANDBOXED FRAME CAN START A RUN (owner, 2026-10-11: \"can't start game on",
