@@ -45,11 +45,11 @@ test(fixture.names.noNames, () =>
     const text = JSON.stringify(studioKit);
     for (const key of fixture.removedConfigKeys)
     {
-        assert.equal(text.includes(`"${key}"`), false, key);
+        assert.equal(text.includes([fixture.quote, key, fixture.quote].join(fixture.noJoin)), false, key);
     }
     for (const group of studioKit.attributeDefaults.formulaView.groups)
     {
-        assert.equal(Object.hasOwn(group, 'ruleIds'), false);
+        assert.equal(Object.hasOwn(group, fixture.retiredGroupField), false);
     }
 });
 

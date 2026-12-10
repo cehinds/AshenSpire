@@ -14,5 +14,6 @@
     "notBoolean": "a switch that is not true or false is refused and nothing is written",
     "read": "the config read reports each allowed switch"
   },
-  "notBooleanValue": "yes"
+  "notBooleanValue": "yes",
+  "lineBreak": "\n"
 }

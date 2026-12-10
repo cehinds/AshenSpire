@@ -12,7 +12,6 @@ import { tmpdir } from 'node:os';
 import {
     dirname,
     join,
-    resolve,
 } from 'node:path';
 import fixture from './fixtures/attribute-save-hardening.json' with { type: 'json' };
 import {
@@ -26,7 +25,7 @@ import {
 import { ProblemSummary } from '../tools/score-studio/studio/attributeSaveProblems.js';
 import { WithStatAdded } from '../tools/score-studio/studio/attributeStatEdit.js';
 
-const REPO_ROOT = resolve(import.meta.dirname, '..');
+const REPO_ROOT = dirname(import.meta.dirname);
 const studioPaths = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeStudio);
 const featurePaths = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeFeatureSwitches);
 const rulesPath = studioPaths.derivedStatRules;
@@ -76,7 +75,7 @@ test(fixture.titles.refused, () =>
         table.rules[fixture.badRuleId][fixture.badRuleField] = fixture.badRuleValue;
         assert.throws(
             () => saveTable(root, table),
-            new RegExp(`rules.${fixture.badRuleId}.${fixture.badRuleField}`),
+            new RegExp(fixture.badRulePattern),
         );
         assert.equal(readFileSync(join(root, rulesPath), fixture.encoding), before);
     });

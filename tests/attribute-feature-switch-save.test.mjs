@@ -13,7 +13,6 @@ import { tmpdir } from 'node:os';
 import {
     dirname,
     join,
-    resolve,
 } from 'node:path';
 import fixture from './fixtures/attribute-feature-switch-save.json' with { type: 'json' };
 import {
@@ -25,7 +24,7 @@ import {
     SaveAttributeStudioConfig,
 } from '../tools/attribute-migrate.mjs';
 
-const REPO_ROOT = resolve(import.meta.dirname, '..');
+const REPO_ROOT = dirname(import.meta.dirname);
 const switchPaths = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeFeatureSwitches);
 const studioPaths = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeStudio);
 const switchPath = switchPaths[fixture.featureId];
@@ -81,8 +80,9 @@ test(fixture.titles.flip, () =>
         const current = JSON.parse(before).enabled;
         const result = save(root, { [fixture.featureId]: !current });
         assert.deepEqual(result.written, [switchPath]);
-        const changed = textOf(root).split('\n').filter((line, index) => (
-            line !== before.split('\n')[index]
+        const beforeLines = before.split(fixture.lineBreak);
+        const changed = textOf(root).split(fixture.lineBreak).filter((line, index) => (
+            line !== beforeLines[index]
         ));
         assert.equal(changed.length, 1);
         assert.equal(JSON.parse(textOf(root)).enabled, !current);

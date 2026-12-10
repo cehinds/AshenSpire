@@ -13,16 +13,41 @@
     "note": "Extra damage on your hits."
   },
   "unusedId": "neverUsed",
-  "statOfSource": { "f": "statOf", "of": "self", "key": "addedDamage" },
+  "statOfSource": {
+    "f": "statOf",
+    "of": "self",
+    "key": "addedDamage"
+  },
   "statSource": {
     "p": "compare",
-    "left": { "f": "stat", "of": "self", "key": "addedDamage" },
+    "left": {
+      "f": "stat",
+      "of": "self",
+      "key": "addedDamage"
+    },
     "op": ">=",
     "right": 1
   },
   "expected": [
-    { "kind": "statOf", "owner": "cards.CARD", "path": ["effects[0]", "amount", "key"] },
-    { "kind": "stat", "owner": "cards.CARD", "path": ["effects", "0", "if", "left"] }
+    {
+      "kind": "statOf",
+      "owner": "cards.CARD",
+      "path": [
+        "effects[0]",
+        "amount",
+        "key"
+      ]
+    },
+    {
+      "kind": "stat",
+      "owner": "cards.CARD",
+      "path": [
+        "effects",
+        "0",
+        "if",
+        "left"
+      ]
+    }
   ],
   "cardToken": "CARD",
   "names": {
@@ -31,5 +56,6 @@
     "saveCheck": "a save check names a stat the table lost while a card still uses it",
     "saveOk": "a save check passes when the table still has the stat",
     "server": "the save server refuses a table that drops a stat the content uses and writes nothing"
-  }
+  },
+  "numberType": "number"
 }

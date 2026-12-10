@@ -12,7 +12,6 @@ import { tmpdir } from 'node:os';
 import {
     dirname,
     join,
-    resolve,
 } from 'node:path';
 import fixture from './fixtures/attribute-stat-references.json' with { type: 'json' };
 import { contentBundle } from '../src/content/index.js';
@@ -28,7 +27,7 @@ import {
     WithStatRemoved,
 } from '../tools/score-studio/studio/attributeStatEdit.js';
 
-const REPO_ROOT = resolve(import.meta.dirname, '..');
+const REPO_ROOT = dirname(import.meta.dirname);
 const studioPaths = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeStudio);
 const featurePaths = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeFeatureSwitches);
 const statId = fixture.newStat.id;
@@ -41,14 +40,17 @@ function tableWithStat()
     });
 }
 
+function isNumberAmount(effect)
+{
+    return typeof effect.amount === fixture.numberType;
+}
+
 function firstDamageEffect(cards)
 {
-    const card = cards.find(candidate => candidate.effects?.some(
-        effect => typeof effect.amount === 'number',
-    ));
+    const card = cards.find(candidate => candidate.effects?.some(isNumberAmount));
     return {
         card,
-        effect: card.effects.find(effect => typeof effect.amount === 'number'),
+        effect: card.effects.find(isNumberAmount),
     };
 }
 

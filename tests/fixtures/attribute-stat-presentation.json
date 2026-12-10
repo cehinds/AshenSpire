@@ -35,8 +35,14 @@
     }
   },
   "groups": [
-    { "id": "combat", "open": true },
-    { "id": "resources", "open": true }
+    {
+      "id": "combat",
+      "open": true
+    },
+    {
+      "id": "resources",
+      "open": true
+    }
   ],
   "expected": {
     "labels": {
@@ -77,5 +83,8 @@
     "shortRowLabels",
     "statLabelKey",
     "shortLabelKey"
-  ]
+  ],
+  "quote": "\"",
+  "noJoin": "",
+  "retiredGroupField": "ruleIds"
 }

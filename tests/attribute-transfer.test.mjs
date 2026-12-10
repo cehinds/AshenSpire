@@ -13,7 +13,6 @@ import { tmpdir } from 'node:os';
 import {
     dirname,
     join,
-    resolve,
 } from 'node:path';
 import fixture from './fixtures/attribute-transfer.json' with { type: 'json' };
 import {
@@ -35,7 +34,7 @@ import {
     ReadAttributesDocument,
 } from '../tools/score-studio/studio/attributeTransfer.js';
 
-const REPO_ROOT = resolve(import.meta.dirname, '..');
+const REPO_ROOT = dirname(import.meta.dirname);
 const studioPaths = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeStudio);
 const featurePaths = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeFeatureSwitches);
 

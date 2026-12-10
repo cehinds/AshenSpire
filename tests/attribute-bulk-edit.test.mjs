@@ -28,7 +28,7 @@ test(fixture.names.enable, () =>
     assert.deepEqual(Object.keys(result.rules), fixture.enableAll.ruleIds);
     fixture.enableAll.enabledFieldGone.forEach(statId =>
     {
-        assert.equal('enabled' in result.rules[statId], false, statId);
+        assert.equal(Object.hasOwn(result.rules[statId], fixture.enabledField), false, statId);
     });
     assert.deepEqual(result.featureSwitches, fixture.enableAll.featureSwitches);
     fixture.unchangedIds.forEach(statId => assert.equal(statId in result.rules, false));
@@ -62,7 +62,7 @@ test(fixture.names.rulesEnabled, () =>
 {
     const result = RulesWithEnabled(fixture.rules.mixed, false);
     assert.deepEqual(result.map(rule => rule.enabled), [false, false]);
-    assert.deepEqual(result.map(rule => rule.id), ['a', 'b']);
+    assert.deepEqual(result.map(rule => rule.id), fixture.rules.mixed.map(rule => rule.id));
     assert.equal(RulesWithEnabled(undefined, true).length, 0);
 });
 
