@@ -1,0 +1,220 @@
+{
+    "$note": "Data for tests/commands-bus.test.mjs: a v2 registry over a counter state, a v1 registry for the upgrader, and the calls each test makes.",
+    "testName": {
+        "unknownId": "an unknown command id is refused and logged as not ok",
+        "badParams": "params that break the schema are refused and the state is unchanged",
+        "refParams": "params are checked through a shared schema reference",
+        "snapshotUndo": "undo snapshot restores the state from before and redo puts it back",
+        "inverseUndo": "undo inverse runs the inverse command the handler returned",
+        "noneUndo": "an undo none command leaves the undo stack alone",
+        "logShape": "each event log entry is { id, paramsHash, ok, at } with at a sequence",
+        "resultDev": "a result its schema refuses fails in test mode and passes in production",
+        "agentSafe": "an agent may not run a command that is not agentSafe unless confirmed",
+        "upgradeV1": "a v1 registry loads through the upgrader with the v2 defaults",
+        "v2Schema": "a v2 registry is checked against ashen.commands@2",
+        "unchangedInput": "loading and upgrading leave the caller's registry unchanged",
+        "examples": "every example in the fixture registry passes its params schema"
+    },
+    "initialState": {
+        "count": 0
+    },
+    "registry": {
+        "format": "ashen.commands@2",
+        "defs": {
+            "amount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+            }
+        },
+        "commands": {
+            "counter.add": {
+                "scope": "game",
+                "handler": "add",
+                "description": "Adds an amount to the counter.",
+                "params": {
+                    "type": "object",
+                    "required": [
+                        "amount"
+                    ],
+                    "properties": {
+                        "amount": {
+                            "$ref": "#/defs/amount"
+                        }
+                    }
+                },
+                "result": {
+                    "type": "object",
+                    "required": [
+                        "count"
+                    ],
+                    "properties": {
+                        "count": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "undo": "snapshot",
+                "agentSafe": true,
+                "examples": [
+                    {
+                        "params": {
+                            "amount": 4
+                        },
+                        "result": {
+                            "count": 4
+                        }
+                    }
+                ]
+            },
+            "counter.set": {
+                "scope": "game",
+                "handler": "set",
+                "description": "Sets the counter and returns the set that undoes it.",
+                "params": {
+                    "type": "object",
+                    "required": [
+                        "value"
+                    ],
+                    "properties": {
+                        "value": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "result": {
+                    "type": "object"
+                },
+                "undo": "inverse",
+                "agentSafe": false,
+                "examples": [
+                    {
+                        "params": {
+                            "value": 7
+                        }
+                    }
+                ]
+            },
+            "counter.read": {
+                "scope": "host",
+                "handler": "read",
+                "description": "Reads the counter.",
+                "params": {
+                    "type": "object"
+                },
+                "result": {
+                    "type": "object",
+                    "required": [
+                        "count"
+                    ]
+                },
+                "undo": "none",
+                "agentSafe": true,
+                "examples": [
+                    {
+                        "params": {}
+                    }
+                ]
+            },
+            "counter.broken": {
+                "scope": "studio",
+                "handler": "broken",
+                "description": "Returns a result its schema refuses.",
+                "params": {
+                    "type": "object"
+                },
+                "result": {
+                    "type": "object",
+                    "required": [
+                        "count"
+                    ]
+                },
+                "undo": "none",
+                "agentSafe": true,
+                "examples": []
+            }
+        }
+    },
+    "calls": {
+        "unknownId": "counter.missing",
+        "add": {
+            "amount": 4
+        },
+        "badAdd": {
+            "amount": 101
+        },
+        "missingAdd": {},
+        "set": {
+            "value": 7
+        },
+        "count": "count",
+        "afterAdd": 4,
+        "afterSet": 7
+    },
+    "modes": {
+        "test": "test",
+        "production": "production"
+    },
+    "agent": {
+        "caller": "agent",
+        "confirmed": true
+    },
+    "logKeys": [
+        "at",
+        "id",
+        "ok",
+        "paramsHash"
+    ],
+    "firstAt": 1,
+    "v1Registry": {
+        "format": "ashen.commands@1",
+        "commands": {
+            "app.quit": {
+                "kind": "app",
+                "handler": "quit",
+                "description": "Quit."
+            },
+            "turn.end": {
+                "kind": "mechanic",
+                "handler": "endTurn",
+                "description": "End the turn."
+            }
+        }
+    },
+    "v1Expected": {
+        "app.quit": {
+            "scope": "studio",
+            "handler": "quit",
+            "description": "Quit.",
+            "params": {
+                "type": "object"
+            },
+            "result": {},
+            "undo": "none",
+            "agentSafe": false,
+            "examples": []
+        },
+        "turn.end": {
+            "scope": "game",
+            "handler": "endTurn",
+            "description": "End the turn.",
+            "params": {
+                "type": "object"
+            },
+            "result": {},
+            "undo": "none",
+            "agentSafe": false,
+            "examples": []
+        }
+    },
+    "badV2": {
+        "format": "ashen.commands@2",
+        "commands": {
+            "x.y": {
+                "scope": "everywhere",
+                "handler": "h",
+                "description": "Bad scope."
+            }
+        }
+    }
+}
