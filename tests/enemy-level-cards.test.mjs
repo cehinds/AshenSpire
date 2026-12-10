@@ -10,7 +10,7 @@ import { createRegistries } from '../src/model/registries.js';
 import { LEVEL_CARD_TOP, LevelCardMoves, LevelCardsFor } from '../src/model/enemyLevelCards.js';
 import {
     buildEnemyLevelCards,
-    loadAttributeLeanings,
+    loadSources,
     serialise,
 } from '../tools/enemy-level-cards.mjs';
 
@@ -71,20 +71,10 @@ test('the committed list is what the generator builds', () =>
 {
     assert.equal(committedText.replace(/\r\n/g, '\n'), serialise(buildEnemyLevelCards()),
         'run node tools/enemy-level-cards.mjs --write');
-});
-
-// An unknown attribute id gives every shared card a fit of 0 and silently empties the shared lists.
-test('enemy attribute priorities and card leanings use the authored attribute ids', () =>
-{
-    const known = new Set(readJson('games/ashenspire/content/attributes.json').map(row => row.id));
-    const enemyRows = readJson('games/ashenspire/packs/core/characters.json')
-        .filter(row => (row.tags || []).includes('character.enemy'));
-    for (const row of enemyRows)
-    {
-        const unknown = (row.attributePriority || []).filter(attribute => !known.has(attribute));
-        assert.deepEqual(unknown, [], `${row.id}: attributePriority`);
-    }
-    assert.doesNotThrow(() => loadAttributeLeanings());
+    // An unknown attribute id would fit no shared card and silently empty the shared lists.
+    const sources = loadSources();
+    const unknownPriority = sources.rows.map(row => ({ ...row, attributePriority: [row.id] }));
+    assert.throws(() => buildEnemyLevelCards({ ...sources, rows: unknownPriority }), Error);
 });
 
 test('no level card hits harder than 1.6x the enemy\'s strongest move in the shipped game', () =>

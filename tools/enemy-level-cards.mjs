@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
+import LEANING_CONFIG from './enemy-level-cards.config.json' with { type: 'json' };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PACK = join(ROOT, 'games/ashenspire/packs/core');
@@ -37,43 +38,39 @@ const UNIQUE_KINDS = [
     { kind: 'debuff', word: 'Bitter' },
 ];
 
-const CONTENT = join(ROOT, 'games/ashenspire/content');
-const ATTRIBUTES_FILE = join(CONTENT, 'attributes.json');
-const SPELL_TRADITIONS_FILE = join(CONTENT, 'spellTraditions.json');
-// Attribute ids from attributes.json; loadAttributeLeanings fails loudly when a rename drops one.
-const PHYSICAL_ATTRIBUTE = 'might';
-const BLOCK_ATTRIBUTE = 'agility';
-const SPELL_TAG = 'camp:spell';
-const TRADITION_TAG_PREFIX = 'tradition:';
-const PHYSICAL_SCHOOL = 'physical';
-
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const PLAYER_CARDS_FILE = 'cards.json';
+const display = name => String(name).replace(/_/g, ' ');
+const upperFirst = text => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** The attribute each kind of card leans on, checked against the authored attribute list. */
-export function loadAttributeLeanings()
+function failOnUnknownAttributes(owner, attributes, known)
 {
-    const known = new Set(json(ATTRIBUTES_FILE).map(attribute => attribute.id));
-    const traditionRows = Object.entries(json(SPELL_TRADITIONS_FILE).traditions || {});
+    const unknown = attributes.filter(attribute => !known.has(attribute));
+    if (unknown.length)
+    {
+        throw new Error(`${owner}: unknown attribute ids ${unknown.join(', ')}`);
+    }
+}
+
+/** The attribute each kind of card leans on, from enemy-level-cards.config.json. */
+export function loadAttributeLeanings(config = LEANING_CONFIG)
+{
+    const known = new Set(json(join(ROOT, config.attributesFile)).map(attribute => attribute.id));
+    const spellTraditions = json(join(ROOT, config.spellTraditionsFile));
+    const traditionRows = Object.entries(spellTraditions.traditions || {});
     const leanings = {
-        physical: PHYSICAL_ATTRIBUTE,
-        block: BLOCK_ATTRIBUTE,
+        ...config,
+        known,
         traditions: traditionRows.map(([tradition, row]) => [tradition, row.attribute]),
     };
     const used = [
-        leanings.physical,
-        leanings.block,
+        config.physicalAttribute,
+        config.blockAttribute,
         ...leanings.traditions.map(([, attribute]) => attribute),
     ];
-    const unknown = used.filter(attribute => !known.has(attribute));
-    if (unknown.length)
-    {
-        throw new Error(`enemy-level-cards: unknown attribute ids ${unknown.join(', ')}`);
-    }
+    failOnUnknownAttributes(config.attributesFile, used, known);
     return leanings;
 }
-const display = name => String(name).replace(/_/g, ' ');
-const upperFirst = text => text.charAt(0).toUpperCase() + text.slice(1);
 
 export function loadSources()
 {
@@ -269,12 +266,12 @@ export function cardAttributes(card, leanings = loadAttributeLeanings())
 {
     const attributes = new Set();
     const tags = card.tags || [];
-    const spell = tags.includes(SPELL_TAG);
+    const spell = tags.includes(leanings.spellTag);
     const traditions = () =>
     {
         for (const [tradition, attribute] of leanings.traditions)
         {
-            if (tags.includes(`${TRADITION_TAG_PREFIX}${tradition}`))
+            if (tags.includes(`${leanings.traditionTagPrefix}${tradition}`))
             {
                 attributes.add(attribute);
             }
@@ -283,15 +280,15 @@ export function cardAttributes(card, leanings = loadAttributeLeanings())
     for (const effect of card.effects || [])
     {
         const physicalDamage = effect.op === 'damage'
-            && card.damageSchool === PHYSICAL_SCHOOL
+            && card.damageSchool === leanings.physicalSchool
             && !spell;
         if (physicalDamage)
         {
-            attributes.add(leanings.physical);
+            attributes.add(leanings.physicalAttribute);
         }
         else if (effect.op === 'block')
         {
-            attributes.add(leanings.block);
+            attributes.add(leanings.blockAttribute);
         }
         else if (effect.op === 'damage' || spell)
         {
@@ -299,7 +296,7 @@ export function cardAttributes(card, leanings = loadAttributeLeanings())
         }
         else
         {
-            attributes.add(leanings.physical);
+            attributes.add(leanings.physicalAttribute);
         }
     }
     return attributes;
@@ -464,10 +461,9 @@ function bestFirst(entries)
 }
 
 /** Every player card with whether an enemy move can express it, and why not. */
-export function playerCardEligibility(sources = loadSources())
+export function playerCardEligibility(sources = loadSources(), leanings = loadAttributeLeanings())
 {
     const statuses = enemyStatusSet(sources.sharedEnemies);
-    const leanings = loadAttributeLeanings();
     return sources.playerCards.map(card =>
     {
         const problem = playerCardProblem(card, statuses);
@@ -487,7 +483,8 @@ export function buildEnemyLevelCards(sources = loadSources())
 {
     const cardsById = new Map(sources.enemyCards.map(card => [card.id, card]));
     const sharedById = new Map(sources.sharedEnemies.map(enemy => [enemy.id, enemy]));
-    const eligible = playerCardEligibility(sources).filter(row => !row.problem);
+    const leanings = loadAttributeLeanings();
+    const eligible = playerCardEligibility(sources, leanings).filter(row => !row.problem);
     const out = {};
     for (const row of sources.rows)
     {
@@ -500,6 +497,7 @@ export function buildEnemyLevelCards(sources = loadSources())
         {
             throw new Error(`${row.id}: no shared enemy row in games/ashenspire/content/act*Enemies.json`);
         }
+        failOnUnknownAttributes(row.id, row.attributePriority || [], leanings.known);
         const moves = projectedMoves(row, shared, cardsById);
         const strongest = Math.max(0, ...Object.values(moves).map(moveDamage));
         const cap = Math.floor(strongest * DAMAGE_CAP);

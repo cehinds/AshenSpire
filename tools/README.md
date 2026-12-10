@@ -157,7 +157,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `enemy-back-motion-normalize.py` | Conservative grid-aware export. Never redraw, mask or overwrite master artwork. | (none) |
 | `enemy-back-normalize.py` | Mechanical proposal export: fixed cells, one scale, no inferred pixels. | (none) |
 | `enemy-decks-convert.mjs` | Re-runnable conversion: legacy weighted 'moves' enemies (src/content/enemies/act1-3.js) -> enemies-module | docs docs/plans/enemy-decks.md, engine/modules/characters/guide.md, engine/modules/enemies/guide.md |
-| `enemy-level-cards.mjs` | Generate or check deterministic Core enemy level-card lists. | tests enemy-level-cards; docs plans/enemy-level-scaling.md |
+| `enemy-level-cards.mjs` | Generate or check deterministic Core enemy level-card lists. | tests enemy-level-cards; tools enemy-level-cards.config.json; docs plans/enemy-level-scaling.md |
 | `enemy-level-content.mjs` | Focused inert-content gate for issue #238. | tests content-validators; docs docs/FINISH.md |
 | `enemy-roster-table.mjs` | tools/enemy-roster-table.mjs - read-only markdown roster of Core enemies (default: the 32 Codex enemies). | tests alternative-art, gear-module; docs docs/content/codex-art-buildout-2026-11-18.md |
 | `character-sheets.mjs` | tools/character-sheets.mjs - one editable sheet per Core character, players and enemies (owner request 2026-11-01). | tests character-sheets; tools jev; docs CONTRIBUTING.md, DEVELOPER.md, games/ashenspire/packs/core/characters/_reference.md; other games/ashenspire/packs/core/characters/_reference.json, games/ashenspire/packs/core/characters/ashRevenant.json, games/ashenspire/packs/core/characters/ashheartDragon.json +31 |
