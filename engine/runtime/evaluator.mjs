@@ -1,6 +1,8 @@
 // Host-neutral mechanics runtime. Hosts inject compiled mechanics and the op catalog.
 import { compileBindings, evaluateModifiers, evaluateCondition } from './bindings.mjs';
 import { evaluate, evaluateRaw } from '../../src/model/formulas.js';
+import { StateRuntime } from './stateRuntime.js';
+import stateConfig from './stateConfig.json' with { type: 'json' };
 export const MAX_DEPTH = 32;
 const PILES = ['draw', 'hand', 'discard', 'exhaust'];
 const COMPARATORS = ['<', '<=', '==', '!=', '>=', '>'];
@@ -70,7 +72,10 @@ function mergeDeep(base, over) {
 // Runtime
 // ---------------------------------------------------------------------------
 
-export function createRuntime({ mechanics, ops, bindings, attachments, moduleParameters, enabledMechanics } = {}) {
+export function createRuntime(options = {}) {
+  const { mechanics, ops, bindings, attachments, moduleParameters, enabledMechanics } = options;
+  // runtime.state switch: null keeps the v1 path below; v2 starts, reads, sets and checks through it.
+  const stateShape = StateRuntime(options);
   const activeBindings = bindings ?? (attachments ? compileBindings({ mechanics, attachments, moduleParameters, enabledMechanics }) : null);
   if (!(mechanics instanceof Map)) throw new Error('createRuntime needs mechanics as a Map of slug to mechanic');
   if (!ops?.ops) throw new Error('createRuntime needs the compiled op catalog');
@@ -90,7 +95,7 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
 
   // ----- scope lookup -----
   function lookup(rt, scope, ref) {
-    const path = ref.slice(1).split('.');
+    const path = ref.slice(1).split(stateConfig.pathSeparator);
     if (path[0] === 'state') {
       let cur = scope.binding ? rt.state.bindingState?.[scope.binding.stateKey || scope.binding.id] : rt.state.mechanics[scope.slug];
       for (const key of path.slice(1)) cur = cur == null ? undefined : cur[key];
@@ -111,6 +116,7 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
       if (cur === undefined) throw new Error(`Unresolved ${ref}`);
       return cur;
     }
+    if (stateShape?.ReadsPath(path, scope.vars)) return stateShape.ReadPath(rt.state, scope.vars, path, ref);
     if (!Object.hasOwn(scope.vars, path[0])) throw new Error(`Unresolved ${ref}`);
     let cur = scope.vars[path[0]];
     for (const key of path.slice(1)) {
@@ -267,7 +273,11 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
       return invokeCommand(rt, step.call, structuredClone(value(rt, scope, step.with || {})));
     }
     if ('set' in step) {
-      const path = String(step.set).split('.');
+      const path = String(step.set).split(stateConfig.pathSeparator);
+      if (stateShape) {
+        rt.state = stateShape.SetModel(rt.state, scope, path, structuredClone(value(rt, scope, step.value)));
+        return undefined;
+      }
       let cur = scope.binding ? ((rt.state.bindingState ||= {})[scope.binding.stateKey || scope.binding.id] ||= {}) : (rt.state.mechanics[scope.slug] ||= {});
       // Replace any non-record prefix (SPEC §6), as the C# runtime does.
       for (const key of path.slice(0, -1)) { if (!cur[key] || typeof cur[key] !== 'object' || Array.isArray(cur[key])) cur[key] = {}; cur = cur[key]; }
@@ -320,9 +330,13 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
     }
   }
 
+  function finishState(state) {
+    return stateShape ? stateShape.FinishState(state) : state;
+  }
+
   function start(state) {
     if (state?.bindingStateVersion !== undefined && state.bindingStateVersion !== 1) throw new Error('Unsupported binding state version');
-    const copy = createState(state);
+    const copy = stateShape ? stateShape.StartState(state) : createState(state);
     if (activeBindings !== null) copy.bindingStateVersion = 1;
     return { state: copy, events: [], depth: 0 };
   }
@@ -332,12 +346,12 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
     command(state, full, params = {}) {
       const rt = start(state);
       invokeCommand(rt, full, structuredClone(params)); // host values are snapshotted at the boundary
-      return { state: rt.state, events: rt.events };
+      return { state: finishState(rt.state), events: rt.events };
     },
     emit(state, full, payload = {}) {
       const rt = start(state);
       dispatchEvent(rt, full, structuredClone(payload));
-      return { state: rt.state, events: rt.events };
+      return { state: finishState(rt.state), events: rt.events };
     },
     query(state, full, params = {}) {
       const rt = start(state);

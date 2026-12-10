@@ -73,6 +73,15 @@
         ]
     },
     "entityRoot": "entity",
+    "modelRoots": {
+        "$note": "Where a set step writes: a mechanic's model, or an active binding's model.",
+        "mechanic": "mechanics",
+        "binding": "bindingState"
+    },
+    "typeName": {
+        "object": "object",
+        "string": "string"
+    },
     "$note_entityRoot": "A value path $entity.<ref>.<component>.<field> reads an entity's component.",
     "message": {
         "unknownVersion": "Unknown runtime.state value {value}; expected {expected}.",
