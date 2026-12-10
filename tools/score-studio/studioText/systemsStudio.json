@@ -376,7 +376,9 @@
     },
     "toasts": {
       "saved": "Saved attributes & derived rules ({count} files rebuilt).",
-      "saveFailed": "Attribute save failed: {message}"
+      "saveFailed": "Attribute save failed: {message}",
+      "saveInvalid": "Not saved. {detail}",
+      "saveRebuildFailed": "Saved {count} files, but the rebuild failed: {message}"
     },
     "codeView": {
       "errors": {

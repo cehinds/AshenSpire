@@ -54,7 +54,9 @@
     "act3"
   ],
   "toastLevels": {
-    "error": "error"
+    "error": "error",
+    "warning": "warning",
+    "success": "success"
   },
   "historyActions": {
     "undo": "undo",
@@ -858,6 +860,11 @@
       "triggers": "triggers",
       "calculator": "calculator",
       "governs": "governs"
+    },
+    "saveToastTexts": {
+      "saved": "attributes.toasts.saved",
+      "invalid": "attributes.toasts.saveInvalid",
+      "rebuildFailed": "attributes.toasts.saveRebuildFailed"
     }
   },
   "rewardsUi": {

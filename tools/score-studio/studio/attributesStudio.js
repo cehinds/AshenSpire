@@ -164,6 +164,10 @@ import {
     SystemsSyncBadgeHtml,
 } from './kit/systemsChrome.js';
 import { CreateSystemsStore } from './kit/systemsStore.js';
+import {
+    AttributeSaveProblems,
+    ProblemSummary,
+} from './attributeSaveProblems.js';
 import { WithCurrentDerivedRuleset } from './derivedRulesetStamp.js';
 import {
     SystemsFocusButtonHtml,
@@ -462,7 +466,8 @@ async function postAttributeConfig(body)
         body: JSON.stringify(body),
     });
     const data = await response.json();
-    if (!response.ok || !data.ok)
+    const savedButNotRebuilt = response.ok && data.errors?.length > ZERO_COUNT;
+    if (!savedButNotRebuilt && (!response.ok || !data.ok))
     {
         throw new Error(data.error || `Save failed (${response.status})`);
     }
@@ -479,7 +484,7 @@ function toastSaveFailed(error)
 {
     Toast(
         SystemsText('attributes.toasts.saveFailed', { message: error.message }),
-        TOAST_LEVELS.error,
+        { tone: TOAST_LEVELS.error },
     );
 }
 
@@ -928,17 +933,57 @@ function restoreOneAttribute(id)
     RefreshAttributes();
 }
 
+function saveProblemsToast(problems)
+{
+    Toast(
+        SystemsText(ATTR_DEFAULTS.saveToastTexts.invalid, { detail: ProblemSummary(problems) }),
+        { tone: TOAST_LEVELS.error },
+    );
+}
+
+function savedToast(data)
+{
+    const rebuildError = data.errors?.[ZERO_COUNT];
+    if (rebuildError)
+    {
+        Toast(
+            SystemsText(ATTR_DEFAULTS.saveToastTexts.rebuildFailed, {
+                count: data.written?.length || ZERO_COUNT,
+                message: rebuildError.message,
+            }),
+            { tone: TOAST_LEVELS.warning },
+        );
+        return;
+    }
+    Toast(
+        SystemsText(ATTR_DEFAULTS.saveToastTexts.saved, {
+            count: data.written?.length || ZERO_COUNT,
+        }),
+        { tone: TOAST_LEVELS.success },
+    );
+}
+
 async function saveToRepo()
 {
     syncCoreStatsAndDefaults();
+    const derivedStatRules = {
+        ...attrState.derivedStatRules,
+        rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
+    };
+    const problems = AttributeSaveProblems({
+        derivedStatRules,
+        attributes: attrState.attributes,
+    });
+    if (problems.length > ZERO_COUNT)
+    {
+        saveProblemsToast(problems);
+        return;
+    }
     try
     {
         const data = await postAttributeConfig({
             attributes: attrState.attributes,
-            derivedStatRules: {
-                ...attrState.derivedStatRules,
-                rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
-            },
+            derivedStatRules,
             featureSwitches: attrState.featureSwitches,
             attributeRules: attrState.attributeRules,
             coreStats: attrState.coreStats,
@@ -947,12 +992,7 @@ async function saveToRepo()
         attrState.baseline = snapshotAttrData();
         attrState.dirty = SYS_FLAGS.no;
         syncLiveOverrides();
-        Toast(
-            SystemsText(
-                'attributes.toasts.saved',
-                { count: data.written?.length || ZERO_COUNT },
-            ),
-        );
+        savedToast(data);
         RefreshAttributes(refreshConfig.bundles.saved);
     }
     catch (error)
@@ -2215,7 +2255,7 @@ function renderMigrationModal(modal)
         {
             Toast(
                 SystemsText('migrationWizard.toasts.applyFailed', { message: error.message }),
-                TOAST_LEVELS.error,
+                { tone: TOAST_LEVELS.error },
             );
         }
     });
