@@ -98,5 +98,33 @@
     "text": "2.5",
     "rounding": "floor",
     "shown": "1.5"
+  },
+  "unreadableNodeCase": {
+    "title": "a linear node with a cap or a conditional term stays read-only",
+    "actions": [
+      {
+        "op": "block",
+        "formula": {
+          "op": "linear",
+          "base": 10,
+          "terms": [],
+          "max": 3
+        }
+      },
+      {
+        "op": "block",
+        "formula": {
+          "op": "linear",
+          "base": 1,
+          "terms": [
+            {
+              "var": "attrValue",
+              "coeff": 1,
+              "when": "x"
+            }
+          ]
+        }
+      }
+    ]
   }
 }

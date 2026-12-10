@@ -61,3 +61,11 @@ test(fixture.actionRoundingCase.title, () =>
     const saved = ActionWithFormula(action, ParseAmountFormula(text, context), context);
     assert.equal(effective(AmountRow(saved, context)), rounding);
 });
+
+test(fixture.unreadableNodeCase.title, () =>
+{
+    fixture.unreadableNodeCase.actions.forEach(action =>
+    {
+        assert.equal(FormatAmountFormula(action, context), null);
+    });
+});

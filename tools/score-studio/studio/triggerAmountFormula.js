@@ -19,6 +19,15 @@ const {
     node: NODE,
     variables: VARIABLES,
 } = config;
+const NODE_KEYS = [
+    NODE.op,
+    NODE.base,
+    NODE.terms,
+];
+const NODE_TERM_KEYS = [
+    NODE.variable,
+    NODE.coefficient,
+];
 const NONE = 0;
 const ONE_WEIGHT = 1;
 
@@ -46,13 +55,28 @@ function termWeight(term)
     return term[NODE.coefficient] ?? ONE_WEIGHT;
 }
 
+// A key the stat row cannot hold (min, max, a term's when) would be lost on save,
+// so such a node stays read-only.
+function hasOnlyKeys(entry, keys)
+{
+    return Object.keys(entry).every(key => keys.includes(key));
+}
+
+function isPlainTerm(term)
+{
+    return hasOnlyKeys(term, NODE_TERM_KEYS)
+        && isVariable(term)
+        && isNumber(termWeight(term));
+}
+
 function rowFromNode(formula, context)
 {
     const terms = formula[NODE.terms] ?? [];
     const base = formula[NODE.base] ?? NONE;
     const readable = formula[NODE.op] === NODE.linear
+        && hasOnlyKeys(formula, NODE_KEYS)
         && isNumber(base)
-        && terms.every(term => isVariable(term) && isNumber(termWeight(term)));
+        && terms.every(isPlainTerm);
     if (!readable)
     {
         return null;
