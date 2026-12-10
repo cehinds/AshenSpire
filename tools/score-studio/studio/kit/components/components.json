@@ -166,6 +166,7 @@
   "buttonVariants": {
     "default": "s-btn s-btn-sm",
     "primary": "s-btn s-btn-sm s-btn-primary",
-    "base": "s-btn"
+    "base": "s-btn",
+    "icon": "s-btn s-btn-sm sys-icon-btn"
   }
 }

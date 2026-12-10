@@ -4,6 +4,7 @@
 
 import { attributeMigrationConfig } from '../content/generated/attributeMigrationConfig.js';
 import { EvaluatePolicyAggregate } from './formulaEngine.js';
+import { ToTargetIds, TargetsValue } from './attributeMigrationTargets.js';
 import {
     MigrateElementAttributes,
     MigrateItemStatOptions,
@@ -204,11 +205,12 @@ function buildLookupTables(sourceAttributes, plan)
     const newToGroup = new Map();
     for (const mapping of plan.mappings || [])
     {
-        const to = String(mapping.to || DELIMS.empty).trim();
-        if (!to || !targetById.has(to))
+        const targets = ToTargetIds(mapping.to).filter(id => targetById.has(id));
+        if (!targets.length)
         {
             continue;
         }
+        const to = targets[MIG_NUMS.zero];
         const fromList = (Array.isArray(mapping.from) ? mapping.from : [mapping.from])
             .map(id => String(id || DELIMS.empty).trim())
             .filter(Boolean);
@@ -218,13 +220,14 @@ function buildLookupTables(sourceAttributes, plan)
         const group = {
             from: fromList,
             to,
+            targets,
             policy,
             weights: isPlainObject(mapping.weights) ? { ...mapping.weights } : null,
             defaultValue: Number.isFinite(mapping.defaultValue)
                 ? mapping.defaultValue
                 : (targetById.get(to)?.startingValue ?? defaultStarting),
         };
-        newToGroup.set(to, group);
+        targets.forEach(targetId => newToGroup.set(targetId, group));
         for (const oldId of fromList)
         {
             oldToNew.set(oldId, group);
@@ -263,17 +266,30 @@ function buildLookupTables(sourceAttributes, plan)
     };
 }
 
-function mapAttributeId(oldId, lookup)
+// Every target an old id maps to (a split has several); empty when it maps nowhere.
+function mapAttributeIds(oldId, lookup)
 {
     if (lookup.oldToNew.has(oldId))
     {
-        return lookup.oldToNew.get(oldId).to;
+        return lookup.oldToNew.get(oldId).targets;
     }
     if (lookup.targetById.has(oldId))
     {
-        return oldId;
+        return [oldId];
     }
-    return null;
+    return [];
+}
+
+// Single-id sites take the first target.
+function mapAttributeId(oldId, lookup)
+{
+    return mapAttributeIds(oldId, lookup)[MIG_NUMS.zero] ?? null;
+}
+
+// Id-list sites keep every target, once each.
+function mapAttributeIdList(ids, lookup)
+{
+    return [...new Set(ids.flatMap(id => mapAttributeIds(id, lookup)))];
 }
 
 function migrateAttributeRecord(record, lookup, options = {})
@@ -303,12 +319,11 @@ function migrateAttributeRecord(record, lookup, options = {})
             out[key] = rawVal;
             continue;
         }
-        const targetId = mapAttributeId(key, lookup);
-        if (!targetId)
+        if (!Number.isFinite(Number(rawVal)))
         {
             continue;
         }
-        if (Number.isFinite(Number(rawVal)))
+        for (const targetId of mapAttributeIds(key, lookup))
         {
             const list = buckets.get(targetId) || [];
             list.push({ id: key, value: Number(rawVal) });
@@ -354,14 +369,10 @@ function migratePriorityList(list, lookup)
     }
     const seen = new Set();
     const out = [];
-    for (const id of list)
+    for (const mapped of mapAttributeIdList(list, lookup))
     {
-        const mapped = mapAttributeId(id, lookup);
-        if (mapped && !seen.has(mapped))
-        {
-            seen.add(mapped);
-            out.push(mapped);
-        }
+        seen.add(mapped);
+        out.push(mapped);
     }
     for (const id of lookup.targetIds)
     {
@@ -526,9 +537,7 @@ function migrateDerivedStatRow(row, lookup)
     }
     if (Array.isArray(row.maxOf))
     {
-        const mapped = [
-            ...new Set(row.maxOf.map(id => mapAttributeId(id, lookup)).filter(Boolean)),
-        ];
+        const mapped = mapAttributeIdList(row.maxOf, lookup);
         if (mapped.length > MIG_NUMS.one)
         {
             migrated.maxOf = mapped;
@@ -751,6 +760,7 @@ function categoryForPath(path)
 const LEFTOVER_HELPERS = Object.freeze({
     isPlainObject,
     mapAttributeId,
+    mapAttributeIds,
     migrateAttributeRecord,
     migrateCardEffectsArray,
     migrateDerivedStatRow,
@@ -923,8 +933,9 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 });
             }
         }
-        const migrations = [...lookup.newToGroup.values()]
-            .filter(group => group.from.some(id => id !== group.to))
+        const migrations = [...new Set(lookup.newToGroup.values())]
+            .filter(group => group.targets.length > MIG_NUMS.one
+                || group.from.some(id => id !== group.to))
             .map(group =>
             {
                 const defaultValObj = Number.isFinite(group.defaultValue)
@@ -932,7 +943,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                     : {};
                 return {
                     from: group.from,
-                    to: group.to,
+                    to: TargetsValue(group.targets),
                     policy: group.policy,
                     ...(group.weights ? { weights: group.weights } : {}),
                     ...defaultValObj,
@@ -1032,9 +1043,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         if (Array.isArray(fix.ratings?.prAttributes))
         {
             const before = [...fix.ratings.prAttributes];
-            const mapped = [
-                ...new Set(before.map(id => mapAttributeId(id, lookup)).filter(Boolean)),
-            ];
+            const mapped = mapAttributeIdList(before, lookup);
             fix.ratings.prAttributes = mapped;
             if (JSON.stringify(before) !== JSON.stringify(mapped))
             {
@@ -2030,9 +2039,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                     continue;
                 }
                 const before = JSON.stringify(list);
-                const nextList = [
-                    ...new Set(list.map(id => mapAttributeId(id, lookup)).filter(Boolean)),
-                ];
+                const nextList = mapAttributeIdList(list, lookup);
                 if (nextList.length && JSON.stringify(nextList) !== before)
                 {
                     skill.linkedAttributes[key] = nextList;
@@ -2104,9 +2111,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                     continue;
                 }
                 const before = JSON.stringify(list);
-                const nextList = [
-                    ...new Set(list.map(id => mapAttributeId(id, lookup)).filter(Boolean)),
-                ];
+                const nextList = mapAttributeIdList(list, lookup);
                 if (nextList.length && JSON.stringify(nextList) !== before)
                 {
                     prog.classAttributes[cls] = nextList;
@@ -2213,9 +2218,62 @@ export function BuildIdentityMigrationPlan(attributes = [], options = {})
     };
 }
 
+// Name and Short on a row describe its first target; the others keep their own label.
+function buildNormalizedAttribute(
+    targetId,
+    row,
+    isFirstTarget,
+    context,
+)
+{
+    const {
+        meta,
+        palette,
+        order,
+        existingById,
+        currentById,
+    } = context;
+    const base = existingById.get(targetId) || currentById.get(targetId) || {};
+    const head = targetId[meta.capitalizeIndex].toUpperCase();
+    const fallbackLabel = head + targetId.slice(meta.capitalizeTailIndex);
+    const fallbackShort = targetId
+        .slice(meta.firstSliceIndex, meta.shortLabelLength)
+        .toUpperCase();
+    const fallbackSense = String(meta.senseTemplate || DELIMS.empty)
+        .replace(meta.senseIdToken, targetId);
+    const paletteIdx = (order - meta.initialOrder) % palette.length;
+    const rowLabel = isFirstTarget
+        ? row.label
+        : undefined;
+    const rowShort = isFirstTarget
+        ? row.shortLabel
+        : undefined;
+    return {
+        id: targetId,
+        label: rowLabel || base.label || fallbackLabel,
+        shortLabel: rowShort || base.shortLabel || fallbackShort,
+        order,
+        disclosure: base.disclosure || meta.disclosure,
+        sense: base.sense || fallbackSense,
+        icon: base.icon || meta.icon,
+        color: base.color || palette[paletteIdx],
+        startingValue: base.startingValue ?? meta.startingValue,
+        triggeredRules: Array.isArray(base.triggeredRules)
+            ? base.triggeredRules
+            : [],
+    };
+}
+
+function rowTargetIds(row)
+{
+    return ToTargetIds(row?.to)
+        .map(id => id.replace(ID_SANITIZE_REGEX, DELIMS.empty))
+        .filter(Boolean);
+}
+
 /**
  * Rebuilds `draft.newAttributes` cleanly from `draft.mappings` for N -> M edits.
- * Mutates and returns `draft.newAttributes`.
+ * A mapping's `to` may list several targets. Mutates and returns `draft.newAttributes`.
  */
 export function NormalizeMigrationPlan(
     draft,
@@ -2230,45 +2288,32 @@ export function NormalizeMigrationPlan(
     const palette = Array.isArray(meta.palette) && meta.palette.length > meta.firstSliceIndex
         ? meta.palette
         : attributeMigrationConfig.palette;
-    const existingById = new Map((draft?.newAttributes || []).map(attr => [attr.id, attr]));
-    const currentById = new Map((currentAttributes || []).map(attr => [attr.id, attr]));
+    const context = {
+        meta,
+        palette,
+        order: meta.initialOrder,
+        existingById: new Map((draft?.newAttributes || []).map(attr => [attr.id, attr])),
+        currentById: new Map((currentAttributes || []).map(attr => [attr.id, attr])),
+    };
     const seen = new Set();
     const nextAttrs = [];
-    let order = meta.initialOrder;
     for (const row of draft?.mappings || [])
     {
-        const targetId = String(row?.to || DELIMS.empty)
-            .trim()
-            .replace(ID_SANITIZE_REGEX, DELIMS.empty);
-        if (!targetId || seen.has(targetId))
+        rowTargetIds(row).forEach((targetId, index) =>
         {
-            continue;
-        }
-        seen.add(targetId);
-        const base = existingById.get(targetId) || currentById.get(targetId) || {};
-        const head = targetId[meta.capitalizeIndex].toUpperCase();
-        const fallbackLabel = head + targetId.slice(meta.capitalizeTailIndex);
-        const fallbackShort = targetId
-            .slice(meta.firstSliceIndex, meta.shortLabelLength)
-            .toUpperCase();
-        const fallbackSense = String(meta.senseTemplate || DELIMS.empty)
-            .replace(meta.senseIdToken, targetId);
-        const paletteIdx = (order - meta.initialOrder) % palette.length;
-        nextAttrs.push({
-            id: targetId,
-            label: row.label || base.label || fallbackLabel,
-            shortLabel: row.shortLabel || base.shortLabel || fallbackShort,
-            order,
-            disclosure: base.disclosure || meta.disclosure,
-            sense: base.sense || fallbackSense,
-            icon: base.icon || meta.icon,
-            color: base.color || palette[paletteIdx],
-            startingValue: base.startingValue ?? meta.startingValue,
-            triggeredRules: Array.isArray(base.triggeredRules)
-                ? base.triggeredRules
-                : [],
+            if (seen.has(targetId))
+            {
+                return;
+            }
+            seen.add(targetId);
+            nextAttrs.push(buildNormalizedAttribute(
+                targetId,
+                row,
+                index === MIG_NUMS.zero,
+                context,
+            ));
+            context.order += meta.orderStep;
         });
-        order += meta.orderStep;
     }
     if (draft && typeof draft === 'object')
     {

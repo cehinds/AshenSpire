@@ -61,5 +61,8 @@
     "triggerPlaceholder": "Trigger event...",
     "actionPlaceholder": "Action...",
     "addRule": "+ Add Rule"
+  },
+  "selectors": {
+    "card": ".rb-card"
   }
 }

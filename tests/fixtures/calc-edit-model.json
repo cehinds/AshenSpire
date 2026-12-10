@@ -1,0 +1,24 @@
+{
+  "$note": "Cases for the calculator's inline edit helpers: parsing a typed value, which parts are editable, and the row an edit writes.",
+  "parseCases": [
+    { "name": "a whole number", "text": "35", "expected": { "ok": true, "value": 35 } },
+    { "name": "a negative number", "text": " -2 ", "expected": { "ok": true, "value": -2 } },
+    { "name": "a decimal", "text": "0.5", "expected": { "ok": true, "value": 0.5 } },
+    { "name": "empty text is not a number", "text": "", "expected": { "ok": false, "value": 0 } },
+    { "name": "words are not a number", "text": "abc", "expected": { "ok": false } }
+  ],
+  "editableCases": [
+    { "name": "a numeric base is editable", "plainRow": { "base": 35 }, "resolvedRow": { "base": 35 }, "key": "base", "expected": true },
+    { "name": "a class override locks the part", "plainRow": { "base": 35 }, "resolvedRow": { "base": 40 }, "key": "base", "expected": false },
+    { "name": "a missing term is locked", "plainRow": { "base": 35 }, "resolvedRow": { "base": 35 }, "key": "might", "expected": false },
+    { "name": "a numeric term is editable", "plainRow": { "might": 2 }, "resolvedRow": { "might": 2 }, "key": "might", "expected": true },
+    { "name": "no row is locked", "plainRow": null, "resolvedRow": null, "key": "base", "expected": false }
+  ],
+  "editCases": [
+    { "name": "the base is set", "row": { "base": 35, "might": 2 }, "key": "base", "value": 40, "keepAtZero": ["base"], "expected": { "base": 40, "might": 2 } },
+    { "name": "a base set to zero stays", "row": { "base": 35 }, "key": "base", "value": 0, "keepAtZero": ["base"], "expected": { "base": 0 } },
+    { "name": "a term is set", "row": { "base": 35, "might": 2 }, "key": "might", "value": 3, "keepAtZero": [], "expected": { "base": 35, "might": 3 } },
+    { "name": "a term set to zero is dropped", "row": { "base": 35, "might": 2 }, "key": "might", "value": 0, "keepAtZero": [], "expected": { "base": 35 } },
+    { "name": "other keys are kept", "row": { "base": 1, "min": 0, "byClass": {} }, "key": "base", "value": 2, "keepAtZero": [], "expected": { "base": 2, "min": 0, "byClass": {} } }
+  ]
+}

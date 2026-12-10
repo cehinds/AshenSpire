@@ -155,8 +155,8 @@ body.studio-body .sys-grid-2 {
 body.studio-body .sys-pane {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: var(--sys-pane-gap, 6px);
+    padding: var(--sys-pane-pad, 6px);
     border: 1px solid var(--line, #2a3140);
     border-radius: 6px;
     background: var(--panel, #161a22);
@@ -170,8 +170,24 @@ body.studio-body .sys-pane-head {
     align-items: center;
     justify-content: space-between;
     gap: 6px 8px;
-    padding-bottom: 6px;
+    padding-bottom: 4px;
     border-bottom: 1px solid var(--line, #2a3140);
+}
+
+body.studio-body .sys-pane-head .sys-fold-glyph {
+    display: inline-block;
+    width: 1em;
+    margin-right: 2px;
+    color: var(--muted, #8b95a8);
+    cursor: pointer;
+}
+
+body.studio-body .sys-pane-head.is-folded ~ :not(details) {
+    display: none;
+}
+
+body.studio-body .sys-attr-row {
+    user-select: none;
 }
 
 body.studio-body .sys-pane-head h3 {
@@ -302,40 +318,102 @@ body.studio-body .rb-list {
     gap: 8px;
 }
 
+/* A rule card: one control height, one font size and one tag width on every row, so the
+   WHEN, IF, LIMIT and DO rows line up as a single table */
 body.studio-body .rb-card {
-    border: 1px solid var(--line, #2a3140);
-    border-radius: 6px;
-    padding: 10px;
-    background: var(--bg, #101319);
+    --rb-control-height: 22px;
+    --rb-font-size: 1.1rem;
+    --rb-tag-width: 7.2em;
+    --rb-gap: 6px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 6px;
+    background: var(--bg, #101319);
+    font-size: var(--rb-font-size);
 }
 
-body.studio-body .rb-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-
+body.studio-body .rb-card-head,
 body.studio-body .rb-clause-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    padding: 6px 8px;
-    border-radius: 6px;
+    gap: 4px var(--rb-gap);
+    min-height: var(--rb-control-height);
+}
+
+body.studio-body .rb-clause-row {
+    padding: 4px var(--rb-gap);
+    border-radius: 4px;
     background: rgba(0, 0, 0, 0.22);
 }
 
+body.studio-body .rb-card-head > .rb-inline-input {
+    flex: 1 1 auto;
+}
+
+body.studio-body .rb-card :is(.rb-inline-input, select, .s-btn, .pane-deck-combo, .studio-muted,
+    .studio-check) {
+    box-sizing: border-box;
+    height: var(--rb-control-height);
+    min-height: var(--rb-control-height);
+    font-size: var(--rb-font-size);
+    line-height: calc(var(--rb-control-height) - 2px);
+}
+
+body.studio-body .rb-card :is(.rb-inline-input, select) {
+    padding: 0 6px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: var(--bg, #101319);
+    color: inherit;
+}
+
+body.studio-body .rb-clause-row > .rb-inline-input {
+    flex: none;
+}
+
+body.studio-body .rb-card .s-btn {
+    padding: 0 8px;
+}
+
+body.studio-body .rb-card .pane-deck-picker {
+    flex: 1 1 160px;
+    min-width: 140px;
+}
+
+body.studio-body .rb-card :is(.pane-deck-search, .pane-deck-caret) {
+    height: calc(var(--rb-control-height) - 2px);
+    font-size: var(--rb-font-size);
+}
+
+body.studio-body .rb-card .pane-deck-search {
+    padding: 0 6px;
+}
+
+body.studio-body .rb-card .studio-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
 body.studio-body .rb-pill {
-    font-size: 0.7rem;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--rb-tag-width);
+    height: var(--rb-control-height);
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 0.85em;
     font-weight: 700;
     letter-spacing: 0.04em;
-    padding: 2px 7px;
-    border-radius: 4px;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 body.studio-body .rb-pill.is-when { background: #2c4a6e; color: #c7e2ff; }
@@ -343,46 +421,52 @@ body.studio-body .rb-pill.is-if { background: #5a4521; color: #f6d99c; }
 body.studio-body .rb-pill.is-limit { background: #4a2e5c; color: #e2c5f7; }
 body.studio-body .rb-pill.is-do { background: #275338; color: #b5f0c8; }
 
-body.studio-body .rb-inline-input {
-    padding: 3px 6px;
-    border-radius: 4px;
-    border: 1px solid var(--line, #2a3140);
-    background: var(--bg, #101319);
-    color: inherit;
-    font-size: 0.78rem;
-}
-
-/* Live calculator / simulator readout */
+/* Live calculator / simulator readout: one dense row per stat, label | formula | value */
 body.studio-body .sys-stat-cards {
+    --sys-stat-row-height: 22px;
+    --sys-stat-column-min: 220px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--sys-stat-column-min), 100%), 1fr));
+    column-gap: 14px;
 }
 
 body.studio-body .sys-stat-card {
-    padding: 8px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--line, #2a3140);
-    background: var(--bg, #101319);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+    min-height: var(--sys-stat-row-height);
+    padding: 0 2px;
+    border-bottom: 1px solid var(--line, #2a3140);
 }
 
 body.studio-body .sys-stat-card .stat-label {
-    font-size: 0.72rem;
-    color: var(--muted, #9aa4b2);
-}
-
-body.studio-body .sys-stat-card .stat-value {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--fg, #e6ebf5);
+    grid-row: 1;
+    grid-column: 1;
+    overflow: hidden;
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 body.studio-body .sys-stat-card .stat-formula {
+    grid-row: 1;
+    grid-column: 2;
+    overflow: hidden;
     font-size: 0.7rem;
     color: var(--muted, #9aa4b2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.studio-body .sys-stat-card > :not(.stat-label):not(.stat-formula) {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: end;
+    font-size: 0.82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg, #e6ebf5);
 }
 
 body.studio-body .sys-modal-wide {
@@ -728,7 +812,7 @@ body.studio-body #attr-migration-modal .sys-table td {
 }
 
 body.studio-body #attr-migration-modal .sys-table th:nth-child(1) {
-    width: 32%;
+    width: 28%;
 }
 
 body.studio-body #attr-migration-modal .sys-table th:nth-child(2) {
@@ -736,15 +820,15 @@ body.studio-body #attr-migration-modal .sys-table th:nth-child(2) {
 }
 
 body.studio-body #attr-migration-modal .sys-table th:nth-child(3) {
-    width: 17%;
+    width: 24%;
 }
 
 body.studio-body #attr-migration-modal .sys-table th:nth-child(4) {
-    width: 20%;
+    width: 16%;
 }
 
 body.studio-body #attr-migration-modal .sys-table th:nth-child(5) {
-    width: 9%;
+    width: 8%;
 }
 
 body.studio-body #attr-migration-modal .sys-table th:nth-child(7) {
@@ -835,4 +919,1110 @@ body.studio-body #attr-migration-modal .sys-table .pane-deck-check
 {
     width: auto;
     height: auto;
+}
+
+/* Governs field: chips run in one dense row and the weight sits at the chip's right edge */
+body.studio-body #attr-edit-governs .pane-deck-chips {
+    gap: 3px;
+    margin-top: 3px;
+    padding-left: 0;
+}
+
+body.studio-body #attr-edit-governs .pane-deck-chip {
+    min-width: 92px;
+    max-width: 100%;
+}
+
+/* Passive stat formulas and the stat readout: collapsible groups, one dense line per stat */
+body.studio-body .sys-formula-group {
+    --sys-formula-row-height: 24px;
+    --sys-formula-number-min: 3ch;
+    --sys-formula-number-max: 8ch;
+    --sys-formula-pill-width: 190px;
+    --sys-formula-terms-min: 140px;
+    --sys-formula-narrow: 560px;
+    margin: 0 0 4px;
+    container-type: inline-size;
+}
+
+/* A category reads as a heading over its stats: tinted, small caps, the only rule line */
+body.studio-body .sys-formula-group > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-height: var(--sys-formula-row-height);
+    padding: var(--sys-formula-pad, 4px);
+    border-bottom: 1px solid var(--line, #2a3140);
+    border-radius: 4px 4px 0 0;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--accent, #8fb4ff);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    user-select: none;
+}
+
+body.studio-body .sys-formula-group .sys-formula-row {
+    border-bottom: 0;
+}
+
+body.studio-body .sys-formula-count {
+    font-size: 0.7rem;
+    font-weight: 400;
+}
+
+body.studio-body .sys-formula-host {
+    --sys-formula-row-height: 24px;
+    --sys-term-height: calc(var(--sys-formula-row-height) - 2 * var(--sys-formula-pad, 4px));
+    container-type: inline-size;
+}
+
+body.studio-body .sys-formula-row {
+    display: grid;
+    grid-template-columns: var(--sys-formula-cols);
+    align-items: center;
+    gap: 2px 6px;
+    min-height: var(--sys-formula-row-height);
+    padding: var(--sys-formula-pad, 4px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.78rem;
+}
+
+body.studio-body .sys-formula-row > * {
+    grid-row: 1;
+    min-width: 0;
+}
+
+body.studio-body .sys-formula-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* One sticky header row labels the shared columns; each divider drags to size its column */
+body.studio-body .sys-formula-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--panel, var(--bg, #101319));
+    color: var(--muted, #9aa4b2);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+body.studio-body .sys-col-head {
+    position: relative;
+    display: block;
+    overflow: visible;
+    white-space: nowrap;
+}
+
+body.studio-body .sys-col-resizer {
+    position: absolute;
+    top: 0;
+    right: -4px;
+    z-index: 4;
+    width: 7px;
+    height: 100%;
+    cursor: col-resize;
+}
+
+body.studio-body .sys-col-resizer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 3px;
+    width: 1px;
+    height: 100%;
+    background: var(--line, #2a3140);
+    opacity: 0;
+}
+
+body.studio-body .sys-col-resizer:hover::after,
+body.studio-body .sys-col-resizer.is-dragging::after {
+    background: var(--accent, #6aa7ff);
+    opacity: 1;
+}
+
+body.studio-body .sys-col-resizer.is-dragging::after {
+    height: var(--sys-col-guide-height, 100%);
+}
+
+body.studio-body .sys-formula-label {
+    flex: 0 0 76px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+body.studio-body .sys-formula-op,
+body.studio-body .sys-formula-unit {
+    color: var(--muted, #9aa4b2);
+}
+
+body.studio-body .sys-formula-row select {
+    width: 100%;
+}
+
+body.studio-body .sys-formula-row input[type="number"],
+body.studio-body .sys-formula-row select {
+    padding: 1px 3px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: var(--bg, #101319);
+    color: inherit;
+    font-size: 0.78rem;
+}
+
+body.studio-body .sys-formula-row input[type="number"] {
+    box-sizing: border-box;
+    min-width: var(--sys-formula-number-min);
+    max-width: var(--sys-formula-number-max);
+    field-sizing: content;
+    text-align: right;
+    appearance: textfield;
+}
+
+body.studio-body .sys-formula-row input[type="number"]::-webkit-inner-spin-button,
+body.studio-body .sys-formula-row input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+/* A term chip is only as wide as its text, [[1] × MGT]; chips wrap like words, "+" follows the last */
+body.studio-body .sys-formula-terms {
+    --sys-term-gap: 2px;
+    --sys-term-input-min: 2ch;
+    display: flex;
+    flex: 1 1 var(--sys-formula-terms-min);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--sys-term-gap) var(--sys-attr-gap, 4px);
+    min-width: 0;
+}
+
+body.studio-body .sys-formula-chip {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--sys-term-gap);
+    height: var(--sys-term-height);
+    padding: 0 var(--sys-formula-pad, 4px);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    white-space: nowrap;
+}
+
+body.studio-body .sys-formula-chip input[type="number"] {
+    box-sizing: border-box;
+    width: var(--sys-term-input-width, auto);
+    min-width: var(--sys-term-input-min);
+    max-width: none;
+    height: 100%;
+    padding: 0 var(--sys-term-gap);
+    border: 0;
+    background: transparent;
+    field-sizing: content;
+    text-align: left;
+}
+
+body.studio-body .sys-formula-btn {
+    padding: 0 5px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted, #9aa4b2);
+    font-size: 0.78rem;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+body.studio-body .sys-formula-chip .sys-formula-op {
+    min-width: var(--sys-term-op-width, auto);
+    text-align: center;
+}
+
+/* The stat name opens a searchable list to switch the term to another stat */
+body.studio-body .sys-formula-terms .sys-formula-btn.sys-formula-unit {
+    box-sizing: border-box;
+    min-width: var(--sys-term-unit-width, auto);
+    height: 100%;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    opacity: 1;
+}
+
+body.studio-body .sys-formula-terms .sys-formula-btn.sys-formula-unit:hover,
+body.studio-body .sys-formula-terms .sys-formula-btn.sys-formula-unit:focus-visible {
+    text-decoration: underline dotted;
+}
+
+/* Remove sits over the chip's corner on hover, so it takes no width */
+/* The remove x keeps its own slot at the chip's end, so it never covers the stat name */
+body.studio-body .sys-formula-chip .sys-formula-remove {
+    min-width: 0;
+    height: 100%;
+    padding: 0 var(--sys-term-gap, 2px);
+    border: 0;
+    background: transparent;
+    visibility: hidden;
+}
+
+@media (hover: none) {
+    body.studio-body .sys-formula-chip .sys-formula-remove {
+        visibility: visible;
+    }
+}
+
+body.studio-body .sys-formula-chip:hover .sys-formula-remove,
+body.studio-body .sys-formula-chip .sys-formula-remove:focus-visible {
+    visibility: visible;
+}
+
+/* An empty picker host takes no room, so the row menu ends at the head menu's edge */
+body.studio-body .sys-formula-tail > .sys-formula-picker:empty {
+    display: none;
+}
+
+/* The row menu sits at the row's right edge */
+body.studio-body .sys-formula-tail {
+    position: relative;
+    display: inline-flex;
+    justify-self: end;
+    align-items: center;
+    gap: 6px;
+}
+
+body.studio-body .sys-formula-range {
+    position: absolute;
+    right: 100%;
+    z-index: 2;
+    display: none;
+    margin-right: 6px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--bg, #101319);
+    white-space: nowrap;
+    color: var(--muted, #9aa4b2);
+    font-size: 0.7rem;
+}
+
+body.studio-body .sys-formula-row:hover .sys-formula-range {
+    display: inline-block;
+}
+
+body.studio-body .sys-formula-picker .pane-deck-picker {
+    min-width: 120px;
+}
+
+body.studio-body .sys-formula-group .sys-stat-cards {
+    margin-bottom: 2px;
+}
+
+/* Formula text pill and its inline editor; the copy button shows on row hover only */
+/* Every pill is an editable box filling the column up to the row menu; it wraps a long formula,
+   grows with its text, and its corner drags it taller */
+body.studio-body .sys-formula-pill {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+body.studio-body .sys-formula-pill > .sys-formula-text {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: var(--sys-term-height);
+    max-height: 8lh;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--muted, #9aa4b2);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.7rem;
+    line-height: calc(var(--sys-term-height) - 2px);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    field-sizing: content;
+    resize: vertical;
+}
+
+body.studio-body .sys-formula-pill > .sys-formula-text:focus {
+    border-color: var(--accent, #6ea8fe);
+    color: var(--fg, #e6ebf5);
+    outline: none;
+}
+
+body.studio-body .sys-formula-pill > .sys-formula-error:empty {
+    display: none;
+}
+
+body.studio-body .sys-formula-pill.is-editing {
+    display: flex;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+    background: transparent;
+    cursor: auto;
+}
+
+body.studio-body .sys-formula-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 2px 6px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: var(--bg, #101319);
+    color: var(--fg, #e6ebf5);
+    font: inherit;
+}
+
+body.studio-body .sys-formula-error {
+    color: var(--danger, #e07a7a);
+    white-space: nowrap;
+}
+
+body.studio-body .sys-formula-copy {
+    visibility: hidden;
+}
+
+body.studio-body .sys-formula-row:hover .sys-formula-copy,
+body.studio-body .sys-formula-copy:focus-visible {
+    visibility: visible;
+}
+
+/* Caret suggestions under the formula text input */
+body.studio-body .sys-formula-pill.is-editing {
+    position: relative;
+    overflow: visible;
+}
+
+body.studio-body .sys-formula-text.is-invalid {
+    text-decoration: underline wavy var(--danger, #e07a7a);
+}
+
+body.studio-body .sys-suggest-list {
+    position: absolute;
+    top: 100%;
+    z-index: 20;
+    min-width: 160px;
+    max-width: 320px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: var(--bg, #101319);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+body.studio-body .sys-suggest-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+body.studio-body .sys-suggest-item.is-active,
+body.studio-body .sys-suggest-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+body.studio-body .sys-suggest-detail {
+    color: var(--muted, #9aa4b2);
+}
+
+/* Narrow panes: the chips already show the formula, so its text folds into an fx button */
+@container (max-width: 560px) {
+    body.studio-body .sys-formula-row {
+        grid-template-columns: var(--sys-formula-cols-narrow);
+    }
+
+    body.studio-body .sys-formula-pill:not(.is-editing) {
+        padding: 0 6px;
+        font-size: 0;
+    }
+
+    body.studio-body .sys-formula-pill:not(.is-editing)::before {
+        content: "92x";
+        font-size: 0.72rem;
+        font-style: italic;
+    }
+}
+
+/* Calculator controls: one dense line each, label [-] slider [+] value */
+body.studio-body .sys-calc-grid {
+    --sys-stepper-height: 24px;
+    --sys-stepper-item-min: 260px;
+    --sys-stepper-slider-min: 60px;
+    --sys-stepper-narrow: 320px;
+    --sys-calc-label-width: 96px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sys-stepper-item-min)), 1fr));
+    gap: 2px 14px;
+    margin-bottom: 4px;
+    container-type: inline-size;
+}
+
+body.studio-body .sys-calc-lead {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sys-stepper-item-min)), 1fr));
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 2px 14px;
+}
+
+body.studio-body .sys-calc-grid .sys-stepper {
+    display: grid;
+    grid-template-columns: var(--sys-calc-label-width) auto 1fr auto auto;
+    column-gap: 3px;
+}
+
+body.studio-body .sys-calc-grid .sys-stepper > .sys-stepper-label {
+    min-width: 0;
+    margin-right: 0;
+}
+
+body.studio-body .sys-stepper {
+    display: flex;
+    flex: 1 1 var(--sys-stepper-item-min);
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: var(--sys-stepper-height);
+    font-size: 0.78rem;
+}
+
+body.studio-body .sys-stepper-label {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 0.78rem;
+}
+
+body.studio-body .sys-stepper-label .sys-calc-select {
+    padding: 1px 3px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: var(--bg, #101319);
+    color: inherit;
+    font-size: 0.78rem;
+}
+
+body.studio-body .sys-stepper > .sys-stepper-label {
+    flex: 0 0 auto;
+    margin-right: 2px;
+}
+
+body.studio-body .sys-stepper-btn {
+    padding: 0 5px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted, #9aa4b2);
+    font-size: 0.78rem;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+body.studio-body .sys-stepper-input {
+    box-sizing: border-box;
+    min-width: 2ch;
+    max-width: 6ch;
+    padding: 1px 3px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: var(--bg, #101319);
+    color: inherit;
+    font-size: 0.78rem;
+    field-sizing: content;
+    text-align: right;
+    appearance: textfield;
+}
+
+body.studio-body .sys-stepper-input::-webkit-inner-spin-button,
+body.studio-body .sys-stepper-input::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+body.studio-body .sys-stepper-range {
+    flex: 1 1 var(--sys-stepper-slider-min);
+    min-width: 0;
+    margin: 0 4px;
+}
+
+@container (max-width: 320px) {
+    body.studio-body .sys-stepper {
+        flex-basis: 100%;
+    }
+
+    body.studio-body .sys-stepper-range {
+        flex-basis: 0;
+    }
+}
+
+/* Menu buttons: on a group's row they show on hover; the header's stays faintly visible */
+body.studio-body .sys-formula-menu {
+    margin-left: auto;
+    padding: 0 5px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted, #9aa4b2);
+    cursor: pointer;
+    visibility: hidden;
+}
+
+body.studio-body .sys-formula-group > summary:hover .sys-formula-menu,
+body.studio-body .sys-formula-menu:focus-visible,
+body.studio-body .sys-formula-head .sys-formula-menu {
+    visibility: visible;
+}
+
+body.studio-body .sys-formula-spacer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Icon buttons: one 24px square for every glyph-only button */
+body.studio-body .s-btn.sys-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-size: 0.86rem;
+    line-height: 1;
+}
+
+/* Every list and row menu matches the section icon buttons: same width, glyph, size and colour */
+body.studio-body .systems-panel .sys-formula-btn.sys-formula-menu,
+body.studio-body .systems-panel .sys-formula-btn.sys-formula-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: var(--sys-term-height, 16px);
+    padding: 0;
+    color: var(--text, #e6ebf5);
+    font-size: 0.86rem;
+    line-height: 1;
+}
+
+/* Attributes list: one dense line per attribute; one inset on all four sides of a row */
+body.studio-body .sys-attr-list {
+    --sys-attr-inset: 4px;
+    --sys-attr-order-width: 1.8em;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sys-attr-inset);
+}
+
+body.studio-body .sys-attr-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    padding: var(--sys-attr-inset);
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 6px;
+    background: var(--bg, #101319);
+    cursor: pointer;
+    user-select: none;
+}
+
+body.studio-body .sys-attr-row:focus-visible {
+    outline: 1px solid var(--accent, #5b8cff);
+}
+
+body.studio-body .sys-attr-row:hover {
+    border-color: color-mix(in srgb, var(--accent, #5b8cff) 55%, var(--line, #2a3140));
+    background: var(--raised, #1c212c);
+}
+
+body.studio-body .sys-attr-row.is-selected {
+    border-color: var(--accent, #5b8cff);
+    background: color-mix(in srgb, var(--accent, #5b8cff) 16%, var(--bg, #101319));
+}
+
+body.studio-body .sys-attr-order {
+    flex: 0 0 var(--sys-attr-order-width);
+    color: var(--muted, #9aa4b2);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+body.studio-body .sys-attr-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.studio-body .sys-attr-tail {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+}
+
+body.studio-body .sys-attr-row .sys-icon-btn {
+    visibility: hidden;
+}
+
+body.studio-body .sys-attr-row .sys-save-split {
+    display: inline-flex;
+    align-items: center;
+}
+
+body.studio-body .sys-attr-row .sys-save-split .sys-icon-btn,
+body.studio-body .sys-attr-row .sys-attr-revert {
+    height: var(--sys-attr-control-height, 24px);
+    padding: 0 var(--sys-attr-input-pad, 4px);
+}
+
+body.studio-body .sys-attr-row.is-dirty .sys-icon-btn {
+    visibility: visible;
+}
+
+body.studio-body .sys-attr-dirty-mark {
+    margin-left: 1px;
+}
+
+body.studio-body .sys-attr-saved-flash {
+    margin-left: 6px;
+    color: var(--ok, #5cb85c);
+    font-size: 0.7rem;
+}
+
+body.studio-body .sys-attr-row:hover .sys-icon-btn,
+body.studio-body .sys-attr-row:focus-within .sys-icon-btn,
+body.studio-body .sys-attr-row.is-selected .sys-icon-btn,
+body.studio-body .sys-attr-row .sys-icon-btn.is-open {
+    visibility: visible;
+}
+
+/* The editor unfolds under its row: small inline labels, three fields a line, two when narrow */
+body.studio-body .sys-attr-editor {
+    --sys-attr-control-height: 24px;
+    --sys-attr-label-width: 64px;
+    --sys-attr-gap: 4px;
+    --sys-attr-governs-search: 220px;
+    --sys-attr-input-pad: 4px;
+    --sys-attr-line: 14px;
+    container-type: inline-size;
+    position: relative;
+    margin-top: var(--sys-attr-inset);
+    padding: 6px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 6px;
+    background: var(--panel, #161a22);
+}
+
+body.studio-body .sys-attr-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) var(--sys-attr-control-height);
+    gap: var(--sys-attr-gap) 10px;
+}
+
+@container (max-width: 420px) {
+    body.studio-body .sys-attr-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) var(--sys-attr-control-height);
+    }
+}
+
+body.studio-body .sys-attr-fields .sys-field {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+body.studio-body .sys-attr-fields .sys-field label {
+    display: flex;
+    flex: 0 0 var(--sys-attr-label-width);
+    align-items: center;
+    gap: var(--sys-attr-gap);
+    min-height: var(--sys-attr-control-height);
+    overflow: hidden;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+body.studio-body .sys-attr-fields .sys-field input {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--sys-attr-control-height);
+    padding: var(--sys-attr-input-pad);
+    line-height: var(--sys-attr-line);
+}
+
+body.studio-body .sys-attr-color-host {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+body.studio-body .sys-color-field {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: var(--sys-attr-gap);
+    min-width: 0;
+}
+
+body.studio-body .sys-color-field .pane-deck-picker {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+body.studio-body .sys-color-swatch {
+    box-sizing: border-box;
+    flex: 0 0 var(--sys-attr-control-height);
+    width: var(--sys-attr-control-height);
+    height: var(--sys-attr-control-height);
+    padding: 0;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+body.studio-body .sys-attr-fields .sys-color-field .sys-color-native {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    flex: none;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.studio-body .sys-color-field .pane-deck-search.is-invalid {
+    border-color: var(--danger, #d9534f);
+}
+
+body.studio-body .pane-deck-swatch {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 2px;
+}
+
+body.studio-body .sys-attr-fields .is-wide {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+}
+
+body.studio-body .sys-attr-sense {
+    display: flex;
+    flex: 1 1 0;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+
+body.studio-body .sys-attr-fields .sys-field textarea {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: var(--sys-attr-control-height);
+    padding: var(--sys-attr-input-pad);
+    line-height: var(--sys-attr-line);
+    resize: vertical;
+    overflow-y: auto;
+}
+
+body.studio-body .sys-attr-sense-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 2px;
+}
+
+/* The wizard's mapping rows are dragged by this grip */
+body.studio-body .sys-mig-grip {
+    color: var(--muted, #9aa4b2);
+    cursor: grab;
+    user-select: none;
+}
+
+/* The </> code view of a section: an icon in its header, and an editable JSON box in its place */
+body.studio-body .sys-code-toggle {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.7rem;
+}
+
+body.studio-body .sys-code-toggle.is-open {
+    border-color: var(--accent, #5b8cff);
+    color: var(--accent, #5b8cff);
+}
+
+body.studio-body .is-code-hidden {
+    display: none !important;
+}
+
+body.studio-body .sys-code-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+body.studio-body .sys-code-panel .sys-code-text {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 4px 6px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 5px;
+    background: var(--bg, #101319);
+    color: inherit;
+    font: 0.74rem ui-monospace, Consolas, monospace;
+    resize: vertical;
+    white-space: pre;
+    overflow: auto;
+}
+
+body.studio-body .sys-code-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+body.studio-body .sys-code-error {
+    color: var(--err, #ff7b72);
+    font-size: 0.76rem;
+}
+
+body.studio-body .sys-code-error:empty {
+    display: none;
+}
+
+body.studio-body .sys-attr-title-actions {
+    grid-row: 1;
+    grid-column: -2;
+    align-self: center;
+}
+
+/* The saved / unsaved status: a dot, green when saved and amber when there are unsaved changes */
+body.studio-body .sys-badge.sys-sync-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    gap: 0;
+    border: 0;
+    font-size: 0;
+}
+
+body.studio-body .sys-badge.sys-sync-dot.is-ok {
+    background: #4fbf6a;
+}
+
+body.studio-body .sys-badge.sys-sync-dot.is-warn {
+    background: #e0a43a;
+}
+
+/* The add-term button ends the Terms cell like one more chip, muted until hover */
+body.studio-body .sys-formula-terms .sys-formula-btn {
+    padding: 0 6px;
+    border-color: transparent;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    opacity: 0.6;
+}
+
+body.studio-body .sys-formula-terms .sys-formula-btn:hover,
+body.studio-body .sys-formula-terms .sys-formula-btn:focus-visible {
+    opacity: 1;
+}
+
+body.studio-body .sys-formula-terms .sys-formula-picker {
+    position: relative;
+}
+
+/* The code toggle leads the head's right-hand buttons instead of floating mid-row. */
+body.studio-body .sys-pane-head > .sys-code-toggle
+{
+    margin-left: auto;
+}
+
+/* Secondary buttons look like plain text until hovered or focused; only the primary action keeps a fill. */
+body.studio-body .systems-panel button:not(.s-btn-primary):not(.is-open)
+{
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.studio-body .systems-panel button:not(.s-btn-primary):hover,
+body.studio-body .systems-panel button:not(.s-btn-primary):focus-visible
+{
+    border-color: var(--line, #2c3445);
+    background: var(--panel-2, rgba(255, 255, 255, 0.06));
+}
+
+/* Governs: the search box and its chips share one line of 24px controls, wrapping as one flow. */
+body.studio-body .sys-attr-editor div:has(> .pane-deck-chips) {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sys-attr-gap);
+    min-width: 0;
+}
+
+body.studio-body .sys-attr-editor .pane-deck-picker {
+    flex: 1 1 var(--sys-attr-governs-search);
+    min-width: 0;
+}
+
+body.studio-body .sys-attr-editor .pane-deck-combo {
+    height: var(--sys-attr-control-height);
+}
+
+body.studio-body .sys-attr-editor .pane-deck-search {
+    box-sizing: border-box;
+    height: var(--sys-attr-control-height);
+    padding: var(--sys-attr-input-pad);
+    line-height: var(--sys-attr-line);
+}
+
+body.studio-body .sys-attr-editor .pane-deck-caret {
+    height: var(--sys-attr-control-height);
+}
+
+body.studio-body .sys-attr-editor .pane-deck-chips {
+    display: contents;
+}
+
+body.studio-body .sys-attr-editor .pane-deck-chip > * {
+    flex: none;
+}
+
+body.studio-body .sys-attr-editor .pane-deck-chip {
+    box-sizing: border-box;
+    height: var(--sys-attr-control-height);
+    min-width: 0;
+    gap: var(--sys-attr-gap);
+    padding: var(--sys-attr-input-pad);
+    align-items: center;
+    font-size: 0.72rem;
+}
+
+body.studio-body .sys-attr-editor .pane-deck-chip-detail {
+    font-size: 0.68rem;
+}
+
+body.studio-body .sys-attr-sense {
+    align-items: center;
+}
+
+/* One row per section head: [▾ Title * | Saved] then </> Save ▾ + ⋮ at the right edge */
+body.studio-body .sys-section-head {
+    --sys-section-head-height: 24px;
+    --sys-section-pad: 4px;
+    box-sizing: border-box;
+    flex-wrap: nowrap;
+    min-height: var(--sys-section-head-height);
+    padding: var(--sys-section-pad);
+}
+
+body.studio-body .sys-section-head h3 {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+body.studio-body .sys-section-tools {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+}
+
+body.studio-body .sys-section-tools button {
+    height: var(--sys-section-head-height);
+    padding: 0 var(--sys-section-pad);
+}
+
+body.studio-body .sys-section-tools .sys-save-split {
+    display: inline-flex;
+    align-items: center;
+}
+
+body.studio-body .sys-section-title:empty,
+body.studio-body .sys-section-mark:empty,
+body.studio-body .sys-section-saved:empty {
+    display: none;
+}
+
+body.studio-body .sys-section-mark {
+    color: var(--muted, #9aa4b2);
+    font-weight: 400;
+}
+
+body.studio-body .sys-section-saved {
+    color: var(--ok, #5cb85c);
+    font-size: 0.7rem;
+    font-weight: 400;
+}
+
+body.studio-body .sys-section-body {
+    min-width: 0;
+}
+
+/* Calculator numbers that can be edited in place look like text until hovered */
+body.studio-body .sys-calc-edit {
+    cursor: text;
+}
+
+body.studio-body .sys-calc-edit:hover {
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+}
+
+body.studio-body .sys-calc-edit-input {
+    box-sizing: border-box;
+    height: 24px;
+    padding: 0 2px;
+    border: 1px solid var(--accent, #6aa7ff);
+    border-radius: 3px;
+    background: var(--bg-input, #11151c);
+    color: var(--fg, #e6ebf5);
+    font: inherit;
+    font-size: 0.7rem;
 }

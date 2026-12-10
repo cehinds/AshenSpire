@@ -129,6 +129,11 @@ body.studio-body [data-studio-hosted] .ce-splitter
     overflow: hidden;
 }
 
+.node-head.is-bare-head
+{
+    display: none;
+}
+
 .node-head .grip
 {
     flex: none;

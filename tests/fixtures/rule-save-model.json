@@ -1,0 +1,36 @@
+{
+  "$note": "Cases for the per-rule save helpers: the saved copy, which rules differ from it, what saving one rule writes, and what an imported text reads as.",
+  "saved": {
+    "attributes": [
+      { "id": "might", "triggeredRules": [{ "id": "a", "name": "A" }, { "id": "b", "name": "B" }] },
+      { "id": "agility", "triggeredRules": [] }
+    ],
+    "coreStats": { "kept": true }
+  },
+  "dirtyCases": [
+    { "name": "an unchanged rule is clean", "attributeId": "might", "rule": { "id": "a", "name": "A" }, "expected": false },
+    { "name": "an edited rule is dirty", "attributeId": "might", "rule": { "id": "a", "name": "A2" }, "expected": true },
+    { "name": "a new rule is dirty", "attributeId": "might", "rule": { "id": "c", "name": "C" }, "expected": true },
+    { "name": "a rule of an attribute with none saved is dirty", "attributeId": "agility", "rule": { "id": "a", "name": "A" }, "expected": true }
+  ],
+  "saveCases": [
+    {
+      "name": "saving a rule replaces only that rule",
+      "attributeId": "might",
+      "rule": { "id": "b", "name": "B2" },
+      "expectedRules": [{ "id": "a", "name": "A" }, { "id": "b", "name": "B2" }]
+    },
+    {
+      "name": "saving a new rule adds it last and leaves the others as saved",
+      "attributeId": "might",
+      "rule": { "id": "c", "name": "C" },
+      "expectedRules": [{ "id": "a", "name": "A" }, { "id": "b", "name": "B" }, { "id": "c", "name": "C" }]
+    }
+  ],
+  "importCases": [
+    { "name": "a rule object reads as the rule", "text": "{\"id\":\"x\"}", "expected": { "rule": { "id": "x" } } },
+    { "name": "bad text is bad json", "text": "{", "expected": { "code": "badJson" } },
+    { "name": "an array is not a rule", "text": "[]", "expected": { "code": "notObject" } },
+    { "name": "a number is not a rule", "text": "3", "expected": { "code": "notObject" } }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "$note": "Cases for moving one entry within an ordered list (the index math every drag-to-reorder list shares).",
+  "cases": [
+    { "name": "a move down lands at the target index", "list": ["a", "b", "c", "d"], "from": 0, "to": 2, "expected": ["b", "c", "a", "d"] },
+    { "name": "a move up lands at the target index", "list": ["a", "b", "c", "d"], "from": 3, "to": 1, "expected": ["a", "d", "b", "c"] },
+    { "name": "a neighbour swap", "list": ["a", "b", "c"], "from": 1, "to": 2, "expected": ["a", "c", "b"] },
+    { "name": "the same place changes nothing", "list": ["a", "b"], "from": 1, "to": 1, "unchanged": true },
+    { "name": "a target past the end changes nothing", "list": ["a", "b"], "from": 0, "to": 2, "unchanged": true },
+    { "name": "a source before the start changes nothing", "list": ["a", "b"], "from": -1, "to": 0, "unchanged": true },
+    { "name": "a fractional index changes nothing", "list": ["a", "b"], "from": 0.5, "to": 1, "unchanged": true },
+    { "name": "an empty list changes nothing", "list": [], "from": 0, "to": 0, "unchanged": true }
+  ]
+}

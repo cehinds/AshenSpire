@@ -18,7 +18,20 @@
     "remove": "Remove",
     "deleteGlyph": "×",
     "up": "Up",
-    "down": "Down"
+    "down": "Down",
+    "codeView": {
+      "toggleGlyph": "</>",
+      "toggleTip": "Edit this section as JSON",
+      "applyGlyph": "✓",
+      "applyTip": "Apply the JSON",
+      "cancelGlyph": "✕",
+      "cancelTip": "Back to the form",
+      "badJson": "Not valid JSON: {detail}"
+    },
+    "savedTip": "Saved",
+    "unsavedTip": "Unsaved changes",
+    "menuGlyph": "⋮",
+    "menuTip": "More actions"
   },
   "panels": {
     "attributes": {
@@ -39,9 +52,105 @@
     "migrateTip": "Attribute Migration Wizard (N -> M)",
     "list": {
       "heading": "Attributes ({count})",
-      "newButton": "+ New",
       "ruleSingular": "{count} rule",
-      "rulePlural": "{count} rules"
+      "rulePlural": "{count} rules",
+      "newGlyph": "+",
+      "newTip": "New attribute",
+      "editGlyph": "✎",
+      "editTip": "Edit this attribute",
+      "dirtyMark": "*",
+      "savedFlash": "Saved",
+      "revertGlyph": "↶",
+      "revertTip": "Restore the saved version",
+      "saveLabel": "Save",
+      "saveTip": "Save only this attribute",
+      "saveMenuGlyph": "▾",
+      "saveMenuTip": "More ways to save",
+      "saveMenu": {
+        "$note": "The entries of a row's Save split menu.",
+        "saveAsJson": "Save as JSON…",
+        "exportAll": "Export",
+        "importFile": "Import…",
+        "load": "Load…",
+        "loadNone": "No saved presets yet"
+      },
+      "transfer": {
+        "$note": "Toasts and problems of a row's save, import and export.",
+        "imported": "Imported {id}.",
+        "importFailed": "Import failed: {message}",
+        "notJson": "The file is not JSON.",
+        "notObject": "The file does not hold an attribute.",
+        "savedOne": "Saved {id} ({count} files rebuilt)."
+      },
+      "menuGlyph": "⋮",
+      "menuTip": "More actions",
+      "menu": {
+        "edit": "Edit",
+        "duplicate": "Duplicate",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "copyId": "Copy id",
+        "remove": "Remove"
+      },
+      "confirmRemove": {
+        "title": "Remove {name}?",
+        "text": "The attribute leaves the list. Undo brings it back.",
+        "confirm": "Remove"
+      },
+      "copiedId": "Copied {id}",
+      "shortLabel": "({short})"
+    },
+    "section": {
+      "$note": "The section heads of the Attributes tab: their words, their menus and their toasts.",
+      "dirtyMark": "*",
+      "savedFlash": "Saved",
+      "saveLabel": "Save",
+      "saveTip": "Save only this section",
+      "saveMenuGlyph": "▾",
+      "saveMenuTip": "More ways to save",
+      "addGlyph": "+",
+      "menuGlyph": "⋮",
+      "menuTip": "More actions",
+      "addAttributeTip": "Add attribute",
+      "addRuleTip": "Add triggered rule",
+      "emptyRules": "No triggered rules yet",
+      "names": {
+        "$note": "What each section is called in toasts.",
+        "list": "Attributes",
+        "formulas": "Formula bindings",
+        "triggers": "Triggered rules",
+        "calculator": "Calculator"
+      },
+      "menu": {
+        "$note": "The entries of each section's ⋮ menu.",
+        "addAttribute": "Add attribute",
+        "migrate": "Migrate attributes…",
+        "collapseRows": "Collapse all rows",
+        "expandAll": "Expand all",
+        "collapseAll": "Collapse all",
+        "addRule": "Add rule",
+        "addPreset": "Add from preset",
+        "reset": "Reset section to saved",
+        "copyJson": "Copy JSON",
+        "resetInputs": "Reset inputs",
+        "copyReadout": "Copy readout"
+      },
+      "saveMenu": {
+        "$note": "The entries of a section's Save split menu.",
+        "saveAsJson": "Save as JSON…",
+        "exportSection": "Export",
+        "importFile": "Import…",
+        "load": "Load…",
+        "loadNone": "No saved presets yet"
+      },
+      "toasts": {
+        "$note": "Section toasts: {name} is the section's name.",
+        "copied": "Copied {name} JSON.",
+        "imported": "Imported {name}.",
+        "importFailed": "Import failed: {message}",
+        "reset": "Restored {name} to saved.",
+        "saved": "Saved {name} ({count} files rebuilt)."
+      }
     },
     "editor": {
       "emptyState": "Select or create an attribute to edit.",
@@ -53,9 +162,24 @@
       "iconKey": "Icon Key",
       "iconPlaceholder": "sword, shield, heart, spark",
       "color": "Color",
+      "colorPlaceholder": "color (#hex)",
+      "colorSwatchTip": "Pick a color",
+      "colorEmpty": "Type a color name or a hex like #c0442a.",
+      "colorCreate": "Use {id}",
       "tooltipSense": "Tooltip / Sense",
+      "governs": "Governs",
       "formulasHeading": "Passive Stat & Formula Bindings (derivedStatRules.json)",
-      "triggersHeading": "Triggered / Conditional Rules (WHEN -> IF -> LIMIT -> DO)"
+      "triggersHeading": "Triggered / Conditional Rules (WHEN -> IF -> LIMIT -> DO)",
+      "senseAutoGlyph": "✦",
+      "senseAutoTip": "Write the sense from the stats this attribute governs",
+      "senseUndoGlyph": "↶",
+      "senseUndoTip": "Restore the last saved sense",
+      "senseEntry": "{weight} {stat} per point"
+    },
+    "governs": {
+      "searchPlaceholder": "Search stats",
+      "emptyText": "No matching stat",
+      "weightTip": "{label}: {weight} per point"
     },
     "ruleBuilder": {
       "doLabel": "DO",
@@ -90,6 +214,7 @@
       "colMin": "Min",
       "colMax": "Max",
       "rowLabels": {
+        "energy": "Energy",
         "ar": "Damage Bonus (Physical / Attack)",
         "pr": "Damage Bonus (Spell / Magic)",
         "dr": "Block Bonus (Defense)",
@@ -101,6 +226,76 @@
         "draw": "Draw / Turn",
         "openingHand": "Opening Hand",
         "handSize": "Max Hand Size"
+      },
+      "shortRowLabels": {
+        "energy": "Energy",
+        "ar": "Phys Dmg",
+        "pr": "Spell Dmg",
+        "dr": "Block",
+        "hp": "HP",
+        "mana": "MP",
+        "stamina": "SP",
+        "poise": "Poise",
+        "ward": "Ward",
+        "draw": "Draw",
+        "openingHand": "Opening",
+        "handSize": "Hand Size"
+      },
+      "groups": {
+        "combat": "Combat",
+        "resources": "Resources",
+        "hand": "Hand",
+        "other": "Other"
+      },
+      "view": {
+        "equals": "=",
+        "baseTip": "Base value",
+        "roundTip": "Rounding",
+        "addGlyph": "+",
+        "addTip": "Add a term",
+        "removeGlyph": "×",
+        "removeTip": "Remove {label}",
+        "opAttribute": "×",
+        "opPerLevel": "/",
+        "perLevelUnit": "Lvl",
+        "weightTip": "{label}: {weight} per point",
+        "perLevelTip": "Per level: {weight} each level",
+        "rangeEntry": "{label} {value}",
+        "rangeJoin": ", ",
+        "addTerm": {
+          "searchPlaceholder": "Add a term",
+          "emptyText": "No more terms"
+        },
+        "formulaTip": "Click to edit as text. Terms: 10×CON, 5×Lvl, or a plain number.",
+        "copyGlyph": "⋮",
+        "copyTip": "Copy formula to…",
+        "swapTip": "Change {label} to another stat",
+        "errors": {
+          "empty": "Type a formula, for example floor(35 + 10×CON).",
+          "garbage": "Cannot read \"{detail}\".",
+          "unknownVar": "Unknown name \"{detail}\"."
+        },
+        "copyTarget": {
+          "searchPlaceholder": "Copy formula to…",
+          "emptyText": "No other stats"
+        },
+        "suggestAttributeTip": "{name}: current weight {weight}",
+        "suggestLevelTip": "Per level: current weight {weight}",
+        "suggestRoundTip": "Round the result with {word}",
+        "colStat": "Stat",
+        "colBase": "Base",
+        "colTerms": "Terms",
+        "colRound": "Round",
+        "colFormula": "Formula",
+        "colActions": "",
+        "menuGlyph": "⋮",
+        "menuTip": "Menu",
+        "menuColumns": "Columns",
+        "menuExpandAll": "Expand all groups",
+        "menuCollapseAll": "Collapse all groups",
+        "menuResetColumns": "Reset columns",
+        "menuCollapseOthers": "Collapse others",
+        "menuExpandGroups": "Expand all"
       }
     },
     "triggerEvents": {
@@ -127,13 +322,32 @@
     "calculator": {
       "heading": "Live Stat & Combat Calculator",
       "classLabel": "Class",
-      "levelLabel": "Level:",
+      "levelLabel": "Level",
       "activeRulesHeading": "Active Triggered Rules Preview",
-      "noTriggeredRules": "No triggered attribute rules attached yet."
+      "noTriggeredRules": "No triggered attribute rules attached yet.",
+      "decreaseTip": "Step down",
+      "increaseTip": "Step up",
+      "editBaseTip": "Click to edit base",
+      "editWeightTip": "Click to edit {label} weight"
     },
     "toasts": {
       "saved": "Saved attributes & derived rules ({count} files rebuilt).",
       "saveFailed": "Attribute save failed: {message}"
+    },
+    "codeView": {
+      "errors": {
+        "notArray": "{path} must be a list.",
+        "notObject": "{path} must be an object.",
+        "tooFew": "Keep at least {count} entry.",
+        "badId": "{path} \"{detail}\" can only use letters, digits and _.",
+        "dupId": "{path} \"{detail}\" is already used.",
+        "idChanged": "{path} cannot change here; use the id field.",
+        "badText": "{path} needs text.",
+        "badNumber": "{path} must be a number from {min} to {max}.",
+        "badChoice": "{path} must be one of: {options}.",
+        "emptyList": "{path} needs at least one entry.",
+        "notNumber": "{path} must be a number."
+      }
     }
   },
   "migrationWizard": {
@@ -153,9 +367,14 @@
       "searchPlaceholder": "Search attributes",
       "emptyText": "No matching attribute"
     },
+    "targetPicker": {
+      "searchPlaceholder": "Search targets",
+      "emptyText": "No matching target",
+      "createOption": "Add \"{id}\""
+    },
     "columns": {
       "sources": "Sources",
-      "targetId": "Target ID",
+      "targetId": "Targets",
       "name": "Name",
       "short": "Short",
       "policy": "Merge Policy"
@@ -171,7 +390,9 @@
       "applyFailed": "Migration apply failed: {message}",
       "restored": "Restored {count} files from backup {backupId}.",
       "restoreFailed": "Restore failed: {message}"
-    }
+    },
+    "gripGlyph": "⠿",
+    "gripTip": "Drag to reorder"
   },
   "rewards": {
     "subTabs": {

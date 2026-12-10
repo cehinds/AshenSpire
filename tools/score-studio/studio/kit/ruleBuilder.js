@@ -2,6 +2,9 @@
 // rule builder used across Attributes, Rewards, and other dynamic Studio systems.
 import rbConfig from './ruleBuilder.json' with { type: 'json' };
 import { CreateSearchableDropdown } from './searchableDropdown.js';
+import kitConfig from '../workspace/config/kit.json' with { type: 'json' };
+import { MoveItem } from './listOrder.js';
+import { MakeReorderable } from '../workspace/kit/reorder.js';
 import {
     DomEvent,
     DomTag,
@@ -16,6 +19,7 @@ const {
     defaults,
     flags,
     labels,
+    selectors,
 } = rbConfig;
 
 function makeElement(
@@ -494,6 +498,53 @@ function buildDoClause({
 /**
  * Renders a list of composable `WHEN -> IF -> LIMIT / ODDS -> DO` rules with add/delete/toggle.
  */
+function buildRuleCard({
+    doc,
+    rule,
+    index,
+    schema,
+    mutate,
+})
+{
+    const card = makeElement(doc, DomTag.Div, classes.card);
+    const whenRow = makeElement(doc, DomTag.Div, classes.clauseRow);
+    whenRow.append(makeElement(
+        doc,
+        DomTag.Span,
+        classes.pillWhen,
+        labels.when,
+    ));
+    whenRow.append(makeSearchPicker(
+        doc,
+        schema.whenOptions,
+        rule.when || schema.whenOptions[defaults.zero]?.id || '',
+        labels.triggerPlaceholder,
+        picked => mutate(draft =>
+        {
+            draft[index].when = picked;
+        }),
+    ));
+    const clauseCtx = {
+        doc,
+        rule,
+        index,
+        schema,
+        mutate,
+    };
+    card.append(
+        buildRuleHead(clauseCtx),
+        whenRow,
+        buildIfClause(clauseCtx),
+        buildLimitClause(clauseCtx),
+        buildDoClause(clauseCtx),
+    );
+    return card;
+}
+
+/**
+ * Draws the rules into container. Returns { Append(rule) }, which adds one more rule's card at the
+ * end and leaves the cards already drawn alone.
+ */
 export function RenderRuleBuilder({
     doc,
     container,
@@ -515,41 +566,45 @@ export function RenderRuleBuilder({
 
     safeRules.forEach((rule, index) =>
     {
-        const card = makeElement(doc, DomTag.Div, classes.card);
-        const whenRow = makeElement(doc, DomTag.Div, classes.clauseRow);
-        whenRow.append(makeElement(
-            doc,
-            DomTag.Span,
-            classes.pillWhen,
-            labels.when,
-        ));
-        whenRow.append(makeSearchPicker(
-            doc,
-            schema.whenOptions,
-            rule.when || schema.whenOptions[defaults.zero]?.id || '',
-            labels.triggerPlaceholder,
-            picked => mutate(draft =>
-            {
-                draft[index].when = picked;
-            }),
-        ));
-        const clauseCtx = {
+        list.append(buildRuleCard({
             doc,
             rule,
             index,
             schema,
             mutate,
-        };
-        card.append(
-            buildRuleHead(clauseCtx),
-            whenRow,
-            buildIfClause(clauseCtx),
-            buildLimitClause(clauseCtx),
-            buildDoClause(clauseCtx),
-        );
-        list.append(card);
+        }));
     });
 
+    MakeReorderable(list, {
+        itemSelector: selectors.card,
+        axis: kitConfig.reorder.verticalAxis,
+        onMove: (from, to) => onChange(structuredClone(MoveItem(safeRules, from, to))),
+    });
+
+    const empty = schema.hideFooter && !safeRules.length
+        ? makeElement(doc, DomTag.Div, classes.muted, schema.emptyText)
+        : null;
+    const handle = {
+        Append: (rule) =>
+        {
+            safeRules.push(structuredClone(rule));
+            empty?.remove();
+            const card = buildRuleCard({
+                doc,
+                rule,
+                index: safeRules.length - defaults.one,
+                schema,
+                mutate,
+            });
+            list.append(card);
+            return card;
+        },
+    };
+    if (schema.hideFooter)
+    {
+        container.append(...[list, empty].filter(Boolean));
+        return handle;
+    }
     const footer = makeElement(doc, DomTag.Div, classes.footer);
     const addBtn = makeElement(
         doc,
@@ -586,4 +641,5 @@ export function RenderRuleBuilder({
     }
 
     container.append(list, footer);
+    return handle;
 }

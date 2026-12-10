@@ -2457,9 +2457,39 @@
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
+    "tests/attribute-code-checks.test.mjs": {
+      "category": "general",
+      "$note": "What Apply checks in the code views of the Attributes tab, and the JSON text round trip.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-formula-order.test.mjs": {
+      "category": "general",
+      "$note": "The saved order of formula groups and stats applies to the configured groups and survives moves.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-formula-rows.test.mjs": {
+      "category": "general",
+      "$note": "The formula rows: terms read from a rule row, term edits, and grouping of stat ids.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-governed-stats.test.mjs": {
+      "category": "general",
+      "$note": "The Governs field reads and writes which stat rows carry an attribute's weight.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-heir.test.mjs": {
       "category": "general",
       "$note": "A retired attribute id resolves to the heir its authored migration names; a live id to itself.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-list-model.test.mjs": {
+      "category": "general",
+      "$note": "The Attributes list's pure rules: copy ids, copies, moves and copied weights.",
       "on": true,
       "tests": {}
     },
@@ -2475,9 +2505,39 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-migration-split.test.mjs": {
+      "category": "general",
+      "$note": "A migration mapping may name several targets: a record copies its value to each, an id list",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-point-preview.test.mjs": {
       "category": "general",
       "$note": "The preview prices one more attribute point exactly as the live rules and the allocation do.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-refresh-model.test.mjs": {
+      "category": "general",
+      "$note": "Which parts of the Attributes tab a change redraws, run from JSON cases.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-save-model.test.mjs": {
+      "category": "general",
+      "$note": "The per-attribute save helpers: dirty compare, the single-attribute payload, export, import.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-sense.test.mjs": {
+      "category": "general",
+      "$note": "The Auto sense text lists the governed stats with their weights; Undo restores the saved one.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-split-heir.test.mjs": {
+      "category": "general",
+      "$note": "A split migration moves a save's retired seats to its first target, so no points appear.",
       "on": true,
       "tests": {}
     },
@@ -3441,6 +3501,12 @@
       "tests": {
         "classic model entry ${entry} validates content and matches every native starting deck": true
       }
+    },
+    "tests/calc-edit-model.test.mjs": {
+      "category": "general",
+      "$note": "The calculator's inline edit helpers, run from JSON cases.",
+      "on": true,
+      "tests": {}
     },
     "tests/candidate-state-shared-profile.test.mjs": {
       "category": "rewards",
@@ -5543,6 +5609,18 @@
         "the site carries at most MAX_BRANCH_PREVIEWS previews, newest build first": true,
         "a capped collection drops the older previews from the manifest and the disk": true
       }
+    },
+    "tests/color-field.test.mjs": {
+      "category": "general",
+      "$note": "The color field's pure helpers: reading a typed color, filtering names, the box text.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/column-resizer.test.mjs": {
+      "category": "general",
+      "$note": "The column resizer's pure helpers: clamping, the grid template and the next prefs.",
+      "on": true,
+      "tests": {}
     },
     "tests/combat-action-identity.test.mjs": {
       "category": "combat",
@@ -15612,6 +15690,12 @@
         "tool packages declare their optional dependency exports without installing them": true
       }
     },
+    "tests/list-order.test.mjs": {
+      "category": "general",
+      "$note": "Moving one entry within an ordered list.",
+      "on": true,
+      "tests": {}
+    },
     "tests/literal-asset-references.test.mjs": {
       "category": "features",
       "$note": "",
@@ -16398,6 +16482,12 @@
         "item upgrade options and stance properties name the attribute": true
       }
     },
+    "tests/number-stepper.test.mjs": {
+      "category": "general",
+      "$note": "The number stepper's pure helpers: clamping to a range and stepping one way or the other.",
+      "on": true,
+      "tests": {}
+    },
     "tests/oath-rule.test.mjs": {
       "category": "general",
       "$note": "Oath (design elements-and-tag-mechanics §4.1, owner decision 11: PER FIGHT):",
@@ -16772,6 +16862,12 @@
     "tests/pair-grid.test.mjs": {
       "category": "general",
       "$note": "Pair grid and its stance matchup adapter. Cases come from tests/fixtures/pair-grid-cases.json",
+      "on": true,
+      "tests": {}
+    },
+    "tests/panel-title-rule.test.mjs": {
+      "category": "general",
+      "$note": "The pane head's title rule: hidden only when the tab label says the same thing.",
       "on": true,
       "tests": {}
     },
@@ -18886,6 +18982,14 @@
         "a shop pinned on the shared opening does not stand in for a branch shop": true,
         "each invalid floorTypes entry fails at resolve time with its message": true,
         "the map build refuses a bad floorTypes that skipped the resolver": true
+      }
+    },
+    "tests/rule-save-model.test.mjs": {
+      "category": "general",
+      "$note": "The per-rule save helpers, run from JSON cases.",
+      "on": true,
+      "tests": {
+        "with no saved copy nothing is dirty": true
       }
     },
     "tests/rule-vocab-behaviour.test.mjs": {
@@ -22683,6 +22787,18 @@
         "combat.js arms End Turn with a live ctx read from the same fact as the pulse": true,
         "the End Turn beat is card-only: a control-recovery action does not count as a playable card": true
       }
+    },
+    "tests/section-fold.test.mjs": {
+      "category": "general",
+      "$note": "The section fold helpers: flipping one fold without touching the others, and the glyph.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/section-save-model.test.mjs": {
+      "category": "general",
+      "$note": "The section save helpers: dirty compare, what each section saves and what a reset restores.",
+      "on": true,
+      "tests": {}
     },
     "tests/seed-driven-schedule-and-perf.test.mjs": {
       "category": "run",
