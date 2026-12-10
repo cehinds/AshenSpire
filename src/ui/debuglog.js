@@ -20,6 +20,7 @@
 // module stays one.
 import { t } from './strings.js';
 import { consoleRecorder } from './consoleLog.js';
+import traceConfig from './debuglog.json' with { type: 'json' };
 
 export const MAX_ENTRIES = 300;
 const entries = [];
@@ -255,6 +256,15 @@ export function isBenignPageNotice(message) {
   return RESIZE_OBSERVER_NOTICE.test(String(message ?? '').trim());
 }
 
+// Whole stack frames, never a cut mid-URL, so the failing line is always readable.
+function traceOf(stack) {
+  if (!stack) return '';
+  return String(stack)
+    .split(traceConfig.lineBreak)
+    .slice(0, traceConfig.traceFrames)
+    .join(traceConfig.frameSeparator);
+}
+
 if (typeof window !== 'undefined') {
   const where = (ev) => (ev.filename ? ` at ${String(ev.filename).split('/').pop()}:${ev.lineno}` : '');
   window.addEventListener('error', (ev) => {
@@ -269,7 +279,7 @@ if (typeof window !== 'undefined') {
     // stack. Read it once, then share the same bounded trace with both logs;
     // the general console formatter still never invokes arbitrary getters.
     const stack = ev.error && ev.error.stack;
-    const trace = stack ? String(stack).split('\n').slice(0, 4).join(' | ') : '';
+    const trace = traceOf(stack);
     const location = where(ev);
     dlog('ERROR', message, trace);
     consoleRecorder.append('error', message + location, trace);
@@ -280,7 +290,7 @@ if (typeof window !== 'undefined') {
     const reason = ev.reason;
     const msg = String((reason && reason.message) || reason || 'unhandled promise rejection');
     const stack = reason && reason.stack;
-    const trace = String(stack || reason).slice(0, 300);
+    const trace = traceOf(stack || reason);
     dlog('ERROR', 'unhandled promise rejection', trace);
     consoleRecorder.append('error', 'Unhandled promise rejection:', msg, trace);
     failureBanner(`rejection:${msg}`, 'SOMETHING JUST STOPPED WORKING',
