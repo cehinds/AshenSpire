@@ -151,6 +151,12 @@ jobs:
       - name: Engine suite and each tool's verdict on the tree
         run: node tools/verdict.mjs -- node tests/run-node.mjs --no-selftests --no-discovered
 
+      # Each game switch whose value differs between environments replays the parity runs on
+      # every value and fails when the hashes differ; with none differing it exits at once.
+      - name: Switch parity for every switch that differs between environments
+        if: always()
+        run: node tools/verdict.mjs -- node tools/mg/recordParity.mjs --env-matrix
+
       - name: CHANGELOG receipts run newest first and name builds that exist (no browser)
         if: always() # independent of the step above; a red there must not hide this
         run: |
