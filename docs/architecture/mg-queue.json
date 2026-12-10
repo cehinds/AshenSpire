@@ -1,5 +1,5 @@
 {
-    "session": 16,
+    "session": 17,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -941,10 +941,11 @@
         {
             "id": "MG-F13.2.3",
             "story": "MG-F13.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "b3eafc5bb5f",
+            "evidence": "PR #3488: actions.js 3,018 -> 1,186 lines, 7 op-module files in src/engine/actions/; npm test 168/0, mg-parity 14/14, literal and separation unchanged via splitFrom",
+            "kind": "task",
+            "doneSession": 17
         },
         {
             "id": "MG-F13.2.4",

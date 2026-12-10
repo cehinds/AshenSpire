@@ -216,7 +216,7 @@ export const CODE_APPLIERS = [
   },
   {
     status: 'barrier',
-    file: 'src/engine/actions.js',
+    file: 'src/engine/actions/actionDefenses.js',
     needle: `statuses.applyStatus(ctx, entity, 'barrier', amount, null);`,
     why: 'SPEC 4.1a: every gainBarrier point (and stance/enemy barrier grants) becomes one Barrier stack in code',
   },
