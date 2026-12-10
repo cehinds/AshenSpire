@@ -31,6 +31,9 @@ const GalleryIdSuffix = Object.freeze(loadingConfig.galleryIdSuffix);
 const ArtLoadingBarId = Object.freeze(loadingConfig.artLoadingBarId);
 const IMAGE_SETTLED_EVENTS = Object.freeze(loadingConfig.imageSettledEvents);
 
+// While held, the galleries keep showing Loading even when a grid draws, so the default game
+// never flashes before the saved work and project are in.
+let loadingHeld = false;
 let artLoadGeneration = 0;
 let artLoadSafetyTimer = null;
 
@@ -197,6 +200,20 @@ export function NextPaint()
     return new Promise(resolve => requestAnimationFrame(() => resolve()));
 }
 
+/** Keeps both galleries on their Loading state until ReleaseGalleryLoading. */
+export function HoldGalleryLoading()
+{
+    loadingHeld = true;
+}
+
+/** Ends the hold and clears both galleries' Loading state. */
+export function ReleaseGalleryLoading()
+{
+    loadingHeld = false;
+    SetCardsLoading(false);
+    SetItemsLoading(false);
+}
+
 export function SetCardsLoading(
     visible,
     title = DEFAULT_CARDS_TITLE,
@@ -204,6 +221,10 @@ export function SetCardsLoading(
     { error = false } = {},
 )
 {
+    if (!visible && loadingHeld)
+    {
+        return;
+    }
     if (visible)
     {
         ++artLoadGeneration;
@@ -226,6 +247,10 @@ export function SetItemsLoading(
     { error = false } = {},
 )
 {
+    if (!visible && loadingHeld)
+    {
+        return;
+    }
     setGalleryLoading(
         ITEMS_GALLERY,
         visible,
