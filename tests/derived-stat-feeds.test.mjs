@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import spec from './fixtures/derived-stat-live.json' with { type: 'json' };
-import { CustomStatFight } from './helpers/custom-stat-fight.mjs';
+import { CustomStatFight, CustomStatRegistries } from './helpers/custom-stat-fight.mjs';
+import { createRunState } from '../src/model/state.js';
+import { createRunCombat, runCombatEnd } from '../src/engine/runCombat.js';
 import { play } from './elementFixture.mjs';
 import { ChangeAttribute, RestoreLiveStats } from '../src/engine/liveStats.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
@@ -83,12 +85,37 @@ test(feeds.names.poolRepeat, () =>
         snapshot: serializeCombatSnapshot(combat),
     });
     ChangeAttribute(restored, restored.player, spec.boostAttribute, spec.boostAmount);
-    assert.equal(restored.player.maxHp, start + spec.boostAmount * 2);
+    assert.equal(restored.player.maxHp, start + spec.boostAmount * feeds.boostRounds);
     ChangeAttribute(combat, player, spec.boostAttribute, spec.boostAmount);
-    assert.equal(player.maxHp, start + spec.boostAmount * 2);
+    assert.equal(player.maxHp, start + spec.boostAmount * feeds.boostRounds);
     assert.equal(player.hp, restored.player.hp);
-    assert.equal(player.hp, start - feeds.poolDamage + spec.boostAmount * 2);
+    assert.equal(player.hp, start - feeds.poolDamage + spec.boostAmount * feeds.boostRounds);
     RestoreLiveStats(combat);
     assert.equal(player.maxHp, start);
     assert.equal(player.hp, start - feeds.poolDamage);
+});
+
+test(feeds.names.poolPersist, () =>
+{
+    const registries = CustomStatRegistries(spec, feeds.poolRow);
+    const run = createRunState({
+        registries,
+        classId: spec.classId,
+        seed: spec.seed,
+    });
+    const runMax = run.maxHp;
+    for (let fightNumber = 0; fightNumber < feeds.fights; fightNumber += 1)
+    {
+        const combat = createRunCombat({
+            registries,
+            run,
+            rng: createRng(spec.seed + fightNumber),
+            enemyIds: [feeds.enemyId],
+        });
+        assert.equal(combat.player.maxHp, runMax + combat.player.derivedStats[spec.customId]);
+        combat.player.hp = combat.player.maxHp;
+        runCombatEnd(run, combat);
+        assert.equal(run.maxHp, runMax);
+        assert.equal(run.hp, runMax);
+    }
 });

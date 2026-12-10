@@ -21,6 +21,7 @@ import { handRow, scaledCards } from '../model/handRules.js';
 import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { configuredCombat, profileHandSize } from './gameProfileCombat.js';
 import { AttributeIdsOf, DefaultAttributeIds } from '../model/attributeIds.js';
+import { livePools } from '../content/generated/livePools.js';
 import { DerivedStatValues } from '../model/derivedStatValues.js';
 import { ApplyEntityModifiers, ApplyPoolModifiersToEntity, StatModifierTarget } from '../model/entityModifiers.js';
 
@@ -204,14 +205,13 @@ export function RecomputeLiveStats(ctx, entity) {
   refreshFedPools(ctx, entity, heldBefore);
 }
 
-// Held amounts that follow their pool's fed maximum: [pool id, held field, floor].
-const FED_HELD_POOLS = [['hp', 'hp', 1], ['stamina', 'stamina', 0], ['mana', 'mana', 0]];
-const MAX_FIELD = { hp: 'maxHp', stamina: 'maxStamina', mana: 'maxMana' };
+// Held amounts that follow their pool's fed maximum (content/source/livePools.json).
+const FED_POOLS = livePools.fedPools;
 
 // The held amounts before a recompute resizes anything.
 function heldPools(entity)
 {
-  return Object.fromEntries(FED_HELD_POOLS.map(([id, field]) => [field, entity[field]]));
+  return Object.fromEntries(FED_POOLS.map(({ held }) => [held, entity[held]]));
 }
 
 // A custom stat that feeds a pool.* modifier changed with the attributes, so the pools follow it now.
@@ -235,17 +235,17 @@ function refreshFedPools(ctx, entity, held)
   }
   entity._appliedPoolDeltas = { ...recorded, ...baseline };
   ApplyPoolModifiersToEntity(ctx, entity, check);
-  for (const [id, field, floor] of FED_HELD_POOLS)
+  for (const { pool, held: field, max, floor, mirror } of FED_POOLS)
   {
-    const gained = (entity._appliedPoolDeltas[id] || 0) - (recorded[id] || 0);
-    if (Number.isFinite(held[field]) && Number.isFinite(entity[MAX_FIELD[id]]))
+    const gained = (entity._appliedPoolDeltas[pool] || 0) - (recorded[pool] || 0);
+    if (Number.isFinite(held[field]) && Number.isFinite(entity[max]))
     {
-      entity[field] = Math.min(entity[MAX_FIELD[id]], Math.max(floor, held[field] + gained));
+      entity[field] = Math.min(entity[max], Math.max(floor, held[field] + gained));
     }
-  }
-  if (Number.isFinite(entity.stamina))
-  {
-    entity.energy = entity.stamina;
+    if (mirror && Number.isFinite(entity[field]))
+    {
+      entity[mirror] = entity[field];
+    }
   }
 }
 

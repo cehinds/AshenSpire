@@ -2,6 +2,7 @@
 // Split out of validate.js; validate.js re-exports the four exported validators, so importers are unchanged.
 // Validation rules, closed sets, and message templates live in content/source/effectGrammarConfig.json.
 
+import { ValidateStatOf } from './statOfFormula.js';
 import { gameProfileCatalog } from '../../content/generated/gameProfiles.js';
 import { validateZoneEffect } from '../../engine/cardZones.js';
 import { validateAttack } from '../combatRules.js';
@@ -821,19 +822,6 @@ export function validatePredicate(pred, path, vctx)
     ValidateConditionTree(pred, path, vctx);
 }
 
-function validateStatOf(value, path, vctx)
-{
-    const { err } = vctx;
-    if (typeof value.key !== TYPES.string || !vctx.ids.statKeys?.has(value.key))
-    {
-        err(`${path}.key`, msg('danglingStatKey', { key: value.key }));
-    }
-    if (value.per !== undefined && !Number.isFinite(value.per))
-    {
-        err(`${path}.per`, msg('statOfPer'));
-    }
-}
-
 export function validateFormula(value, path, vctx)
 {
     const { err } = vctx;
@@ -909,7 +897,7 @@ export function validateFormula(value, path, vctx)
     }
     if (value.f === FORMULA_OP_IDS.statOf)
     {
-        validateStatOf(value, path, vctx);
+        ValidateStatOf(value, path, vctx);
     }
     if (value.f === FORMULA_OP_IDS.traitBonus)
     {

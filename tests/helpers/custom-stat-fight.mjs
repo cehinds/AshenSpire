@@ -7,12 +7,13 @@ import {
     applyGameProfileToContent,
     bindGameProfileRegistries,
 } from '../../src/model/gameProfile.js';
+import live from '../fixtures/derived-stat-live.json' with { type: 'json' };
 import { POISE_ON_MODULES } from './poise-on.mjs';
 import { fight } from '../elementFixture.mjs';
 
 const PROFILE = resolveGameProfile({
     formatVersion: 1,
-    core: 'ashen.core@2.0.0',
+    core: live.coreId,
     modules: POISE_ON_MODULES,
 });
 
@@ -35,6 +36,24 @@ export function CustomStatTable(spec, extraRow = {})
 }
 
 /**
+ * Registries bound to the Core profile under a table with a custom row.
+ * @param {object} spec The fixture.
+ * @param {object} [extraRow] Fields merged into the custom row.
+ * @returns {object} Registries.
+ */
+export function CustomStatRegistries(spec, extraRow = {})
+{
+    const content = {
+        ...contentBundle,
+        derivedStatRules: CustomStatTable(spec, extraRow),
+    };
+    return bindGameProfileRegistries(
+        createRegistries(applyGameProfileToContent(content, PROFILE)),
+        PROFILE,
+    );
+}
+
+/**
  * A fight under a table with a custom row.
  * @param {object} spec The fixture.
  * @param {object} [extraRow] Fields merged into the custom row.
@@ -42,16 +61,8 @@ export function CustomStatTable(spec, extraRow = {})
  */
 export function CustomStatFight(spec, extraRow = {})
 {
-    const content = {
-        ...contentBundle,
-        derivedStatRules: CustomStatTable(spec, extraRow),
-    };
-    const registries = bindGameProfileRegistries(
-        createRegistries(applyGameProfileToContent(content, PROFILE)),
-        PROFILE,
-    );
     return fight({
-        registries,
+        registries: CustomStatRegistries(spec, extraRow),
         classId: spec.classId,
         seed: spec.seed,
     });

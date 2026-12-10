@@ -10,9 +10,9 @@ function check(key)
         id: spec.baseCard.id,
         effects: [],
         targetLimit: {
-            f: 'statOf',
+            f: spec.formulaOp,
             key,
-            of: 'self',
+            of: spec.selfRef,
         },
     };
     try

@@ -587,6 +587,23 @@
       "messageKey": "percentMaxHpPct"
     }
   ],
+  "statOf": {
+    "pathSeparator": ".",
+    "$note": "The checks a statOf formula gets (src/model/validate/statOfFormula.js). registry: the field must name an id in the content door's id set; optionalNumber: the field is absent or a number.",
+    "rules": [
+      {
+        "field": "key",
+        "kind": "registry",
+        "registry": "statKeys",
+        "messageKey": "danglingStatKey"
+      },
+      {
+        "field": "per",
+        "kind": "optionalNumber",
+        "messageKey": "statOfPer"
+      }
+    ]
+  },
   "types": {
     "boolean": "boolean",
     "string": "string",
