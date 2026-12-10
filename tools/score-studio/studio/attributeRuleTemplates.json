@@ -5,6 +5,7 @@
     "panel": "rb-template-panel"
   },
   "popover": "auto",
+  "openSelector": ":popover-open",
   "glyph": "▾",
   "buttonType": "button",
   "textPath": "attributes.section.ruleTemplates",

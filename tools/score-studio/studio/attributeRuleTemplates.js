@@ -141,7 +141,22 @@ function buildButton(context)
     const panel = doc.createElement(DomTag.Div);
     panel.className = config.classes.panel;
     panel.popover = config.popover;
-    button.addEventListener(DomEvent.Click, () => openPanel(context, button, panel));
+    // A press on the button light-dismisses an open list first, so the click must not reopen it.
+    let wasOpenAtPress = false;
+    button.addEventListener(DomEvent.PointerDown, () =>
+    {
+        wasOpenAtPress = panel.matches(config.openSelector);
+    });
+    button.addEventListener(DomEvent.Click, () =>
+    {
+        if (wasOpenAtPress)
+        {
+            wasOpenAtPress = false;
+            panel.hidePopover?.();
+            return;
+        }
+        openPanel(context, button, panel);
+    });
     const holder = doc.createElement(DomTag.Span);
     holder.append(button, panel);
     return holder;
