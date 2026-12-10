@@ -1,0 +1,13 @@
+{
+  "$note": "Consecutive edits to one field update one toast.",
+  "testNames": {
+    "coalesces": "two toasts with one coalesce key inside the window show once, with the newest text",
+    "otherKeys": "toasts with different keys stack",
+    "afterWindow": "a toast after the window starts a new one"
+  },
+  "firstText": "Damage amount: 7.",
+  "secondText": "Damage amount: 8.",
+  "otherText": "Block amount: 3.",
+  "key": "amount|Damage",
+  "otherKey": "amount|Block"
+}

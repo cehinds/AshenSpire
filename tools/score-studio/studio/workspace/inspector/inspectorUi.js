@@ -85,12 +85,16 @@ export function AddLink(text, title, open)
 }
 
 /** Says what changed, with an Undo that steps Studio's history back (or runs the given undo). */
-export function ToastWithUndo(message, undo = UndoLast)
+export function ToastWithUndo(message, undo = UndoLast, settings = {})
 {
-    WorkspaceToast(message, {
-        label: StudioText(UNDO_TEXT),
-        run: undo,
-    });
+    WorkspaceToast(
+        message,
+        {
+            label: StudioText(UNDO_TEXT),
+            run: undo,
+        },
+        settings,
+    );
 }
 
 /** Opens the field's picker under the anchor; picking calls onPick(value). */

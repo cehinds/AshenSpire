@@ -2213,6 +2213,9 @@
     "tools/score-studio/studio/workspace/kit/toast.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/kit/toastCoalesce.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/kit/tooltip.js": {
       "max": 2
     },
