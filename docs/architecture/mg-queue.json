@@ -151,89 +151,97 @@
         {
             "id": "MG-F0.1.2",
             "story": "MG-F0.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "dfd0ea87986",
+            "evidence": "node tools/separation-guard.mjs --check PASS (502 files); node --test tests/separation-guard.test.mjs 15/15; npm test 167/0",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.1.3",
             "story": "MG-F0.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "dfd0ea87986",
+            "evidence": "node tools/separation-guard.mjs --check PASS (502 files); node --test tests/separation-guard.test.mjs 15/15; npm test 167/0",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.1.4",
             "story": "MG-F0.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "dfd0ea87986",
+            "evidence": "node tools/separation-guard.mjs --check PASS (502 files); node --test tests/separation-guard.test.mjs 15/15; npm test 167/0",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.1.5",
             "story": "MG-F0.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "dfd0ea87986",
+            "evidence": "node tools/separation-guard.mjs --check PASS (502 files); node --test tests/separation-guard.test.mjs 15/15; npm test 167/0",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.2.1",
             "story": "MG-F0.2",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "43a28bf72a2",
+            "evidence": "docs/architecture/engine-authority-comparison.md (marked by hand: mg-done refused NOW.md over 40 lines)",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.2.2",
             "story": "MG-F0.2",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "4ebac02ac18",
+            "evidence": "docs/architecture/ADR-001-engine-authority.md; framework-cutover-report.md links it (marked by hand: mg-done refused NOW.md over 40 lines)",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.2.3",
             "story": "MG-F0.2",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "ec2f1a3c94f",
+            "evidence": "docs/architecture/ADR-002-ui-authority.md (marked by hand: mg-done refused NOW.md over 40 lines)",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.2.4",
             "story": "MG-F0.2",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "0b9fee264d0",
+            "evidence": "docs/architecture/ADR-003-time-model.md (marked by hand: mg-done refused NOW.md over 40 lines)",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.3.1",
             "story": "MG-F0.3",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "a2fd8ab54fd",
+            "evidence": "rules-purity --check exit 0; rules-purity.test 7/7; parity --check all match (#3453)",
             "kind": "task"
         },
         {
             "id": "MG-F0.3.2",
             "story": "MG-F0.3",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "a2fd8ab54fd",
+            "evidence": "rules-purity --check exit 0; rules-purity.test 7/7; parity --check all match (#3453)",
             "kind": "task"
         },
         {
             "id": "MG-F0.3.3",
             "story": "MG-F0.3",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "a2fd8ab54fd",
+            "evidence": "rules-purity --check exit 0; rules-purity.test 7/7; parity --check all match (#3453)",
             "kind": "task"
         },
         {

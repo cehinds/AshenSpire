@@ -111,6 +111,8 @@
     "tools/mechanics-readme-counts.mjs",
     "tools/mechanics/readmeCounts.js",
     "tests/mechanics-readme-counts.test.mjs",
+    "tools/rules-purity.mjs",
+    "tests/rules-purity.test.mjs",
     "tools/lib/gamePaths.mjs",
     "tests/game-content-home.test.mjs"
   ],

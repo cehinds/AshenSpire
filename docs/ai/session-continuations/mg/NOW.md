@@ -39,6 +39,20 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 ## MG-F0.4 (parallel session)
 - Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
 
+## MG-F0.2 (2026-12-10)
+- ADR-001/002/003 + comparison in `docs/architecture/` (proposed); `src/framework` frozen, fixes only
+- Owner: accept ADR-001, ADR-002, ADR-003? Fold the framework at M5 (F12.3), not M1?
+
+## MG-F0.1 (parallel session, 2026-12-10)
+- F0.1.2-.5: guard scans `src/engine` + `src/model` (`importRoots`), names the 5 class ids,
+  runs as a PR step in `dev-preview.yml`, refuses `--allow-raise` under `CI`; real-tree test back on
+- Baseline recorded once (502 files): the new scopes plus Studio files that gained hits while off
+- F0.1.1: Studio reads game content through `games/active.json` + `gameSource.js`; sprites first
+- Next: move the other Studio folders onto the seam (kit, playDebug, backdrops, inspector, ...)
+
+## MG-F0.3 (parallel session, 2026-12-10)
+- Done (#3453): rules-purity lint gates npm test; 3 rule-path randoms seeded; parity unchanged
+
 ## MG-F13.1 (parallel session, 2026-12-10)
 - F13.1.1 (#3456): content lives in `games/ashenspire/content/`; tools use `tools/lib/gamePaths.mjs`;
-  `content/source/` resolves through `tools/lib/pathAliases.json` for one release. Next: F13.1.3, F13.1.2
+  the old folder resolves through `tools/lib/pathAliases.json` for one release. Next: F13.1.3, F13.1.2

@@ -201,8 +201,34 @@ export function createIdGen(prefix = 'i') {
   return () => `${prefix}${++n}`;
 }
 
-export function createCardInstance(cardId, upgraded = false, idGen) {
-  return { instanceId: idGen ? idGen() : `c_${cardId}_${Math.floor(Math.random() * 1e9)}`, cardId, upgraded: !!upgraded };
+// Ids for a card made without a generator (tests and tools): a counter, so a seeded run replays.
+const FALLBACK_INSTANCE_PREFIX = 'c_';
+const FALLBACK_INSTANCE_DELIMITER = '_';
+const fallbackInstanceNumbers = createIdGen('');
+
+function fallbackInstanceId(cardId)
+{
+    const number = fallbackInstanceNumbers();
+    return `${FALLBACK_INSTANCE_PREFIX}${cardId}${FALLBACK_INSTANCE_DELIMITER}${number}`;
+}
+
+/**
+ * One owned card.
+ * @param {string} cardId The card's id.
+ * @param {boolean} [upgraded] Whether it starts upgraded.
+ * @param {Function} [idGen] The run's instance-id generator.
+ * @returns {object} The card instance.
+ */
+export function createCardInstance(cardId, upgraded = false, idGen)
+{
+    const instanceId = idGen
+        ? idGen()
+        : fallbackInstanceId(cardId);
+    return {
+        instanceId,
+        cardId,
+        upgraded: !!upgraded,
+    };
 }
 
 /** Build a deck of card instances from an array of card ids. */

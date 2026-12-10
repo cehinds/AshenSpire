@@ -326,7 +326,6 @@ so it needs its own PR with re-recorded parity. Switched off:
 - `tests/score-studio-source-contracts.test.mjs` › the Score Studio module manifest names distinct files that e…: studio modules activeTags, attributeMigrationSources, cardComponentRows, dynamicChoices are not in studioModules.json
 - `tests/score-studio-workspace-css.test.mjs` › each file equals its mockup range minus exclusions, with onl…: 10-frame-controls.css no longer equals its mockup range after a mockup edit
 - `tests/score-studio-workspace-css.test.mjs` › the joined files equal mockup lines first-last minus exclusi…: 10-frame-controls.css no longer equals its mockup range after a mockup edit
-- `tests/separation-guard.test.mjs` › today's tree has no hit beyond the baseline…: Studio contentEditor enemies files added game-package references beyond the baseline (ratchet)
 - `tests/setting-overrides.test.mjs` › every new switch is a known key, so a configuration file car…: four-stat rename fallout: unknown setting gameConfig.own.equipmentRequirements.greatsword.strength
 - `tests/setting-overrides.test.mjs` › an item switched on with nothing typed uses its authored req…: four-stat rename fallout: unknown setting gameConfig.own.equipmentRequirements.greatsword.strength
 - `tests/tree-equivalence.test.mjs` › registered tags retain identity, approved tactical metadata …: tag delivery:area label changed from Area to Area (AOE); content change
