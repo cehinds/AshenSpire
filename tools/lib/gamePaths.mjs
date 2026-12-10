@@ -80,10 +80,11 @@ function withoutTrailingSlash(path)
 export function TextAtOldPaths(text)
 {
     return CONFIG.aliases.reduce(
-        (current, alias) => current.replaceAll(
-            withoutTrailingSlash(alias.to),
-            withoutTrailingSlash(alias.from),
-        ),
+        (current, alias) =>
+            current.replaceAll(
+                withoutTrailingSlash(alias.to),
+                withoutTrailingSlash(alias.from),
+            ),
         text,
     );
 }
