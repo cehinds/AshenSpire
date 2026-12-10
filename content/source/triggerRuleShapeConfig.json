@@ -66,6 +66,10 @@
     "pct": "number",
     "chancePct": "number"
   },
+  "requiredLimitFields": [
+    "per",
+    "max"
+  ],
   "listSeparator": ", ",
   "messages": {
     "expectedObject": "Expected an object, got {got}",
@@ -77,6 +81,7 @@
     "unknownOp": "Unknown op '{op}' (allowed: {allowed})",
     "missingOp": "A do needs an op",
     "unknownPer": "Unknown limit period '{per}' (allowed: {allowed})",
+    "missingField": "Missing '{field}'",
     "badMax": "'max' must be a whole number above zero, got {got}",
     "badPct": "A chance must be a number from 0 to 100, got {got}",
     "badOdds": "Odds must be a number, a chance, or a list of them, got {got}"

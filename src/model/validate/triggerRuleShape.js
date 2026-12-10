@@ -15,6 +15,7 @@ const {
     actionFields: ACTION_FIELDS,
     legacyLimitFields: LEGACY_LIMIT_FIELDS,
     limitFields: LIMIT_FIELDS,
+    requiredLimitFields: REQUIRED_LIMIT_FIELDS,
     oddsFields: ODDS_FIELDS,
     listSeparator: LIST_SEPARATOR,
     messages: MESSAGES,
@@ -86,6 +87,14 @@ function checkFields(value, fieldTypes, path, err)
                 got: describe(fieldValue),
             }));
         }
+    }
+}
+
+function checkRequired(value, fields, path, err)
+{
+    for (const field of fields.filter(name => value[name] === undefined))
+    {
+        err(fieldPath(path, field), msg(MESSAGES.missingField, { field }));
     }
 }
 
@@ -181,6 +190,7 @@ function validateLimitEntry(entry, path, err)
         return;
     }
     checkFields(entry, LIMIT_FIELDS, path, err);
+    checkRequired(entry, REQUIRED_LIMIT_FIELDS, path, err);
     if (typeof entry.per === TYPES.string && !PER_NAMES.includes(entry.per))
     {
         err(fieldPath(path, FIELD_NAMES.limitPer), msg(MESSAGES.unknownPer, {
@@ -219,6 +229,10 @@ function validateOddsEntry(entry, path, err)
         const chances = Object.keys(ODDS_FIELDS)
             .map(field => entry[field])
             .filter(value => value !== undefined);
+        if (chances.length === NUMS.zero)
+        {
+            err(path, msg(MESSAGES.badOdds, { got: describe(entry) }));
+        }
         chances.filter(value => !isChance(value))
             .forEach(value => err(path, msg(MESSAGES.badPct, { got: describe(value) })));
         return;

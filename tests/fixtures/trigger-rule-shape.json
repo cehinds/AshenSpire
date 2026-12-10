@@ -295,6 +295,50 @@
       },
       "path": "rule.do[0].amount",
       "contains": "Unknown field 'amount'"
+    },
+    {
+      "name": "a limit with no max",
+      "rule": {
+        "limits": [
+          {
+            "per": "turn"
+          }
+        ]
+      },
+      "path": "rule.limits[0].max",
+      "contains": "Missing 'max'"
+    },
+    {
+      "name": "a limit with no per",
+      "rule": {
+        "limits": [
+          {
+            "max": 1
+          }
+        ]
+      },
+      "path": "rule.limits[0].per",
+      "contains": "Missing 'per'"
+    },
+    {
+      "name": "an empty limit entry",
+      "rule": {
+        "limits": [
+          {}
+        ]
+      },
+      "path": "rule.limits[0].per",
+      "contains": "Missing 'per'"
+    },
+    {
+      "name": "an empty odds entry",
+      "rule": {
+        "odds": [
+          {}
+        ]
+      },
+      "path": "rule.odds[0]",
+      "contains": "Odds must be"
     }
   ],
   "labels": {
