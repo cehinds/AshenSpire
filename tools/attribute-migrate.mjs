@@ -27,6 +27,10 @@ import {
 } from '../src/model/pathRegistry.js';
 import { TemplateFile as templateConfig } from './score-studio/studio/triggerRuleTemplateFile.js';
 import {
+    AttributeSaveProblems,
+    ProblemSummary,
+} from './score-studio/studio/attributeSaveProblems.js';
+import {
     DEFAULT_5_TO_4_MIGRATION,
     PlanAttributeMigration,
 } from '../src/model/attributeMigration.js';
@@ -262,6 +266,41 @@ function featureSwitchMessage(name, key)
     return PATH_MESSAGES[name].replace(PATH_MESSAGES.keyPlaceholder, key);
 }
 
+function detailMessage(name, detail, key = PATH_TOKENS.empty)
+{
+    return PATH_MESSAGES[name]
+        .replace(PATH_MESSAGES.detailPlaceholder, detail)
+        .replace(PATH_MESSAGES.keyPlaceholder, key);
+}
+
+// A table that fails its own rules is refused whole, before any file is touched.
+function checkSaveProblems(rootDir, payload)
+{
+    const problems = AttributeSaveProblems({
+        derivedStatRules: payload.derivedStatRules,
+        attributes: payload.attributes ?? readJsonAt(rootDir, BUNDLE_PATHS.attributes),
+    });
+    if (problems.length > PATH_NUMS.zero)
+    {
+        throw new Error(detailMessage('saveRejected', ProblemSummary(problems)));
+    }
+}
+
+/** The reply for a save or migration: not ok when its rebuild failed, with the files it wrote. */
+export function RebuildReply(report)
+{
+    const failed = report.errors?.[PATH_NUMS.zero];
+    if (!failed)
+    {
+        return { ok: PATH_FLAGS.yes, ...report };
+    }
+    return {
+        ok: PATH_FLAGS.no,
+        error: detailMessage('rebuildFailed', failed.message, failed.step),
+        ...report,
+    };
+}
+
 // The switches the Studio may write are the registry's list; anything else is refused whole.
 function checkFeatureSwitches(switches)
 {
@@ -325,6 +364,7 @@ export function SaveAttributeStudioConfig(
 )
 {
     const written = [];
+    checkSaveProblems(rootDir, payload);
     checkFeatureSwitches(payload.featureSwitches);
     const writeJson = (relPath, data) =>
     {

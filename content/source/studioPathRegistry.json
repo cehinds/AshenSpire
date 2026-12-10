@@ -47,6 +47,8 @@
     "uiContractValidationFailed": "UI contract validation failed: {detail}",
     "unknownFeatureSwitch": "'{key}' is not a feature switch the attribute Studio may write",
     "badFeatureSwitch": "Feature switch '{key}' must be true or false",
+    "saveRejected": "Not saved: {detail}",
+    "rebuildFailed": "Saved, but the rebuild failed at {key}: {detail}",
     "keyPlaceholder": "{key}",
     "detailPlaceholder": "{detail}"
   },

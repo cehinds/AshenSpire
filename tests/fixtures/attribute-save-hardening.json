@@ -1,0 +1,39 @@
+{
+  "$note": "Cases for the attribute save checks: a table that breaks its rules is refused before any write, a valid table with a Studio-added stat is accepted, and a failed rebuild is not reported ok.",
+  "tempPrefix": "attr-harden-",
+  "encoding": "utf8",
+  "badRuleId": "hp",
+  "badRuleField": "base",
+  "badRuleValue": "many",
+  "newStat": {
+    "label": "Added Damage",
+    "shortLabel": "Added",
+    "id": "addedDamage",
+    "group": "combat",
+    "disclosure": "face",
+    "feedTarget": "",
+    "feedPer": 1,
+    "note": "Extra damage on your hits."
+  },
+  "rebuildError": {
+    "step": "tools/content-build.mjs",
+    "message": "boom"
+  },
+  "summary": {
+    "problems": [
+      { "path": "a", "msg": "one" },
+      { "path": "b", "msg": "two" },
+      { "path": "c", "msg": "three" },
+      { "path": "d", "msg": "four" },
+      { "path": "e", "msg": "five" }
+    ],
+    "expected": "a one; b two; c three (+2 more)"
+  },
+  "titles": {
+    "refused": "a table that breaks its rules is refused and nothing is written",
+    "accepted": "a table with a Studio-added stat passes and is written",
+    "failedRebuild": "a failed rebuild is reported not ok, with the files it wrote",
+    "goodRebuild": "a clean rebuild is reported ok",
+    "summary": "a problem summary lists the first few and counts the rest"
+  }
+}
