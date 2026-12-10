@@ -7475,7 +7475,7 @@
       "max": 11
     },
     "tools/ui-validate.mjs": {
-      "max": 100
+      "max": 99
     },
     "tools/uistrings.mjs": {
       "max": 132
