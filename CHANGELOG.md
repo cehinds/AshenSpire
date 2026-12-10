@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **Score Studio's editor fills a phone screen** ([#3442](https://github.com/cehinds/AshenSpire/pull/3442), `0.7.5.714`). On a narrow screen the open tab takes the whole screen and the docks stack below it, so none covers the editor. Nothing in the game changes.
+- **Score Studio's editor fills a phone screen** ([#3442](https://github.com/cehinds/AshenSpire/pull/3442), `0.7.5.716`). On a narrow screen the open tab takes the whole screen and the docks stack below it, so none covers the editor. Nothing in the game changes.
 - **Error logs keep the whole stack** ([#3441](https://github.com/cehinds/AshenSpire/pull/3441), `0.7.5.714`). The command log and console no longer cut an error off mid-line, so the failing file and line always show. Nothing in the game changes.
 - **Score Studio panes are tidier** ([#3440](https://github.com/cehinds/AshenSpire/pull/3440), `0.7.5.712`). Effect rows line up in columns, + Add stays on the right, the card header keeps one line, and pane titles lose the grip dots and gain a divider. Nothing in the game changes.
 - **Score Studio dropdowns close when you click away and are never covered** ([#3439](https://github.com/cehinds/AshenSpire/pull/3439), `0.7.5.710`). An open list closes on any click outside it and draws above every panel, and its search box has one clear button. Nothing in the game changes.
