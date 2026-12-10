@@ -1,5 +1,6 @@
 // Scoring persistence: loading the repo config, the weight diff, export, import and download.
 // It also keeps the studio's saved config and reverts to the repo version.
+import { ApplyRemovedItems } from './removedRecords.js';
 import persistConfig from './scoringPersistence.json' with { type: 'json' };
 import { contentBundle } from '../../../src/content/index.js';
 import { scoring as shippedScoring } from '../../../src/content/generated/scoring.js';
@@ -235,6 +236,7 @@ function resetEditedContent()
     StudioUi.cardTemplatesUi?.revert();
     const roster = buildItemRoster(contentBundle);
     state.items = roster.items;
+    ApplyRemovedItems();
     state.itemRules = roster.rules;
     // syncAllViews keeps a still-valid active card or item and clears a removed one.
     state.undoStack = [];

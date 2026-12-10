@@ -56,6 +56,22 @@
         },
         {
           "kind": "command",
+          "id": "menu-start-option-save",
+          "labelKey": "projects.menu.saveStartOption",
+          "action": "studioUi",
+          "method": "OpenSaveStartOption",
+          "ui": "projectUi"
+        },
+        {
+          "kind": "command",
+          "id": "menu-start-option-load",
+          "labelKey": "projects.menu.loadStartOption",
+          "action": "studioUi",
+          "method": "OpenLoadStartOption",
+          "ui": "projectUi"
+        },
+        {
+          "kind": "command",
           "id": "menu-project-rename",
           "labelKey": "projects.menu.renameProject",
           "action": "studioUi",

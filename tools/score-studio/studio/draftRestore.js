@@ -3,6 +3,16 @@
 import { state, StudioUi } from './studioState.js';
 import { Clone } from './studioCore.js';
 import { DRAFT_STORAGE_KEY } from './draft.js';
+import { StorageKeys } from './kit/storage.js';
+import {
+    DefaultProjectId,
+    ProjectStorageNames,
+} from '../projects/projectFormat.js';
+import {
+    ApplyRemovedItems,
+    RemovedRecordsField,
+    SetRemovedRecords,
+} from './removedRecords.js';
 import { ReplaceLoadouts } from '../loadoutStore.js';
 import { MigrateDecksIntoStore } from './deckItemMigrationApply.js';
 import {
@@ -114,6 +124,22 @@ function restoreLists(draft, draftArtLayers)
     }
 }
 
+// The default project is the game itself, so it never drops records, whatever a draft holds.
+function isDefaultProject()
+{
+    const scope = DRAFT_STORAGE_KEY.slice(StorageKeys.draft.length);
+    const activeId = localStorage.getItem(`${ProjectStorageNames.activeIdName}${scope}`);
+    return !activeId || activeId === DefaultProjectId;
+}
+
+function restoreRemovedRecords(draft)
+{
+    SetRemovedRecords(isDefaultProject()
+        ? null
+        : draft[RemovedRecordsField]);
+    ApplyRemovedItems();
+}
+
 function restoreItems(draft)
 {
     for (const draftItem of listOr(draft.editedItems, []))
@@ -167,6 +193,7 @@ async function applyDraft(draft)
     restoreLists(draft, draftArtLayers);
     StudioUi.cardTemplatesUi.restoreDraft(draft.templates);
     restoreItems(draft);
+    restoreRemovedRecords(draft);
     if (draft.generatorSettings && typeof draft.generatorSettings === OBJECT_TYPE)
     {
         state.generatorSettings = draft.generatorSettings;

@@ -16,7 +16,6 @@ export const ProjectKind = formatTable.kind;
 export const ProjectFormatVersion = formatTable.formatVersion;
 export const DefaultProjectId = formatTable.defaultProjectId;
 export const DefaultProjectName = formatTable.defaultProjectName;
-export const ProjectTemplate = Object.freeze({ ...formatTable.template });
 export const ProjectStorageNames = Object.freeze({ ...formatTable.storage });
 export const ProjectEndpoint = formatTable.endpoint;
 export const ProjectIdQueryKey = formatTable.idQueryKey;
@@ -43,7 +42,8 @@ function projectError(key, tokens)
 }
 
 // The same check the draft restore makes, so a project that would not restore is refused.
-function hasValidScoring(snapshot)
+/** True when a snapshot carries scoring a project can open with. */
+export function HasValidScoring(snapshot)
 {
     const scoring = snapshot?.scoring;
     return isRecord(scoring) && ValidateScoringConfig(scoring).length === 0;
@@ -149,7 +149,7 @@ export function ParseProjectRecord(rawTextOrObject)
         );
     }
     const hasSnapshot = data.snapshot !== null && data.snapshot !== undefined;
-    if (hasSnapshot && !hasValidScoring(data.snapshot))
+    if (hasSnapshot && !HasValidScoring(data.snapshot))
     {
         throw projectError('badSnapshot');
     }
