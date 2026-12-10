@@ -395,6 +395,38 @@
         }
       ]
     },
+    "studio.menu.menu-start-option-save": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-start-option-save",
+      "description": "Runs Save as start option from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-start-option-load": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-start-option-load",
+      "description": "Runs Load start option from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
     "studio.menu.menu-studio-save": {
       "scope": "studio",
       "handler": "tools/score-studio/studio/menus.js#menu-studio-save",
