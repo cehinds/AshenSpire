@@ -25,12 +25,14 @@
     },
     "message": {
         "unknownEnvironment": "Unknown switch environment {environment}; expected one of {environments}.",
-        "unknownScope": "Unknown switch scope {scope}."
+        "unknownScope": "Unknown switch scope {scope}.",
+        "unknownKey": "{key}: unknown setting; switch keys are in engine/contracts/switches.schema.json."
     },
     "messageTokens": {
         "environment": "{environment}",
         "environments": "{environments}",
-        "scope": "{scope}"
+        "scope": "{scope}",
+        "key": "{key}"
     },
     "listSeparator": ", "
 }

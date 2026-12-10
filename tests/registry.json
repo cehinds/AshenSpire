@@ -23048,7 +23048,7 @@
       "$note": "Separation guard: Studio code and engine core may not name the game package or import it.",
       "on": true,
       "tests": {
-        "today's tree has no hit beyond the baseline": false,
+        "today's tree has no hit beyond the baseline": true,
         "the game ids come from the game package and are not empty": true,
         "a word, a kind, an id and an import in Studio code are each counted": true,
         "an id in engine core is counted": true,
@@ -23058,10 +23058,11 @@
         "deleting an id from the game package, a content-only change, does not fail": true,
         "register lowers hits and drops clean files but never raises or adds": true,
         "register raises and adds only with the allow-raise flag": true,
-        "a generated file that names the game is ignored when its path is excluded": true
-      },
-      "reasons": {
-        "today's tree has no hit beyond the baseline": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): Studio contentEditor enemies files added game-package references beyond the baseline (ratchet)"
+        "a generated file that names the game is ignored when its path is excluded": true,
+        "an id listed by name in the rules is counted like a game-package id": true,
+        "a scope with its own import roots counts only imports into those roots": true,
+        "the real rules name the five class ids and scan the src engine and model": true,
+        "allow-raise is refused in CI and honoured on a desk": true
       }
     },
     "tests/serve-watch.test.mjs": {
