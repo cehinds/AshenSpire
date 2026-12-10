@@ -88,6 +88,14 @@ function expandList(list, gameId)
     return list.map((entry) => ExpandGameTokens(entry, gameId));
 }
 
+function expandFileOf(entry, gameId)
+{
+    return {
+        ...entry,
+        file: ExpandGameTokens([entry.file].flat().join(OverlayWords.emptyText), gameId),
+    };
+}
+
 function expandRemovalKind(kind, gameId)
 {
     return {
@@ -96,6 +104,11 @@ function expandRemovalKind(kind, gameId)
             ...file,
             path: ExpandGameTokens(file.path, gameId),
         })),
+        removeFiles: (kind.removeFiles ?? []).map((pattern) => ExpandGameTokens(pattern, gameId)),
+        references: (kind.references ?? []).map((reference) => expandFileOf(reference, gameId)),
+        minimum: kind.minimum
+            ? expandFileOf(kind.minimum, gameId)
+            : null,
     };
 }
 

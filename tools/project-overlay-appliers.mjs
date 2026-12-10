@@ -39,6 +39,11 @@ import {
     PackResourceVariantsPath,
 } from './score-studio-pack-cards.mjs';
 import { ApplyRemovals } from './project-overlay-removals.mjs';
+import {
+    ReadOverlayFile,
+    SourceFilePath,
+    WriteOverlayFile,
+} from './project-overlay-files.mjs';
 
 const {
     draftSegments,
@@ -54,36 +59,6 @@ function sameText(left, right)
     return String(left).replace(CRLF, lineEnd) === String(right).replace(CRLF, lineEnd);
 }
 
-function sourcePath(context, repoPath)
-{
-    return join(context.sourceDir, ...repoPath.split(pathSeparator));
-}
-
-/**
- * Writes a whole file into the overlay copy; a path outside the overlay folders throws.
- * @param {object} context The assembly context.
- * @param {string} repoPath The repo-relative path.
- * @param {string} text The file's text.
- * @returns {void}
- */
-export function WriteOverlayFile(
-    context,
-    repoPath,
-    text,
-)
-{
-    const target = AssertWritable(context.roots, sourcePath(context, repoPath));
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, text, encoding);
-}
-
-function readOverlayFile(context, repoPath)
-{
-    const target = sourcePath(context, repoPath);
-    return existsSync(target)
-        ? readFileSync(target, encoding)
-        : null;
-}
 
 function usableDraftPath(path)
 {
@@ -110,7 +85,7 @@ function draftTarget(context, path)
     {
         throw OverlayError(OverlayMessageKeys.draftNotAllowed, { path });
     }
-    const exists = existsSync(sourcePath(context, aliased.file));
+    const exists = existsSync(SourceFilePath(context, aliased.file));
     if (!exists && !root.allowCreate)
     {
         throw OverlayError(OverlayMessageKeys.draftCannotCreate, { path });
@@ -124,7 +99,7 @@ function draftTarget(context, path)
 function applyOneDraft(context, path, text)
 {
     const target = draftTarget(context, path);
-    AssertWritable(context.roots, sourcePath(context, target.file));
+    AssertWritable(context.roots, SourceFilePath(context, target.file));
     const base = context.payload.gameContentBases?.[path];
     const current = ReadKeyedFileText(context.sourceDir, path);
     if (base !== undefined && current !== null && !sameText(base, current))
@@ -133,7 +108,7 @@ function applyOneDraft(context, path, text)
     }
     if (!target.exists)
     {
-        mkdirSync(dirname(sourcePath(context, target.file)), { recursive: true });
+        mkdirSync(dirname(SourceFilePath(context, target.file)), { recursive: true });
     }
     WriteKeyedFileText(context.sourceDir, path, text);
 }
@@ -158,7 +133,7 @@ function cardsInNamespace(context, cards)
 
 function applyPackCards(context)
 {
-    const packText = readOverlayFile(context, StudioPackCardsPath);
+    const packText = ReadOverlayFile(context, StudioPackCardsPath);
     const packCards = JSON.parse(packText);
     const byId = new Map(packCards.map((card) => [card.id, card]));
     const cards = cardsInNamespace(context, context.payload.customCards ?? []);
@@ -173,7 +148,7 @@ function applyPackCards(context)
     }
     const mergedText = MergedPackCardsText(packText, data);
     WriteOverlayFile(context, StudioPackCardsPath, mergedText);
-    const variantsText = readOverlayFile(context, PackResourceVariantsPath);
+    const variantsText = ReadOverlayFile(context, PackResourceVariantsPath);
     const mergedCards = JSON.parse(mergedText);
     WriteOverlayFile(
         context,
@@ -192,7 +167,7 @@ function applyReplaceKeys(context, group)
         {
             continue;
         }
-        const text = documents.get(target.file) ?? readOverlayFile(context, target.file);
+        const text = documents.get(target.file) ?? ReadOverlayFile(context, target.file);
         if (text === null)
         {
             throw OverlayError(OverlayMessageKeys.keyFileMissing, {

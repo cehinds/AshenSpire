@@ -80,7 +80,8 @@
       {
         "id": "removed",
         "fields": [
-          "removedRecords"
+          "removedRecords",
+          "removedCardIds"
         ],
         "applier": "removals"
       },
@@ -113,12 +114,32 @@
     ]
   },
   "removals": {
-    "$note": "Per record kind (the kinds in projects/startOptions/startOptions.json): the rows to drop and the references to scrub. A kind with another applier is handled there. minimum is the fewest rows of the kind that must remain, or null.",
+    "$note": "Per record kind (the kinds in projects/startOptions/startOptions.json): files lists the files whose rows (by idKey) are dropped, removeFiles the files named for one record ({id}), references the places that mention a record and are scrubbed (file, at: a dot path with * for every child, action: dropRows with field, pruneIds, dropKeys or pruneTags with tagPrefix). minimum is the fewest rows that must remain, or null. A kind with another applier is handled there.",
     "card": {
       "applier": "packCards",
       "files": [],
-      "references": [],
-      "minimum": null
+      "references": [
+        {
+          "file": "{gameRoot}/packs/core/starterDeck.json",
+          "at": "shared",
+          "action": "dropRows",
+          "field": "card"
+        },
+        {
+          "file": "{gameRoot}/packs/core/starterDeck.json",
+          "at": "classDecks.*",
+          "action": "dropRows",
+          "field": "card"
+        },
+        {
+          "file": "{gameRoot}/packs/core/characters.json",
+          "at": "*.defaultDeck",
+          "action": "dropRows",
+          "field": "card"
+        }
+      ],
+      "minimum": null,
+      "idsField": "removedCardIds"
     },
     "character": {
       "applier": "removals",
@@ -126,10 +147,80 @@
         {
           "path": "{gameRoot}/packs/core/characters.json",
           "idKey": "id"
+        },
+        {
+          "path": "{gameRoot}/content/act1Enemies.json",
+          "idKey": "id"
+        },
+        {
+          "path": "{gameRoot}/content/act2Enemies.json",
+          "idKey": "id"
+        },
+        {
+          "path": "{gameRoot}/content/act3Enemies.json",
+          "idKey": "id"
         }
       ],
-      "references": [],
-      "minimum": null
+      "removeFiles": [
+        "{gameRoot}/packs/core/characters/{id}.json"
+      ],
+      "references": [
+        {
+          "file": ["{gameRoot}/packs/core/enemy", "LevelCards", ".json"],
+          "at": "",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/enemyStateArt.json",
+          "at": "",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/defeatedArt.json",
+          "at": "",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/combatExpansionEquipment.json",
+          "at": "enemies",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/wealdEncounters.json",
+          "at": "",
+          "action": "dropRowsIncluding",
+          "field": "enemies"
+        },
+        {
+          "file": "{gameRoot}/content/marchesEncounters.json",
+          "at": "",
+          "action": "dropRowsIncluding",
+          "field": "enemies"
+        },
+        {
+          "file": "{gameRoot}/content/reachEncounters.json",
+          "at": "",
+          "action": "dropRowsIncluding",
+          "field": "enemies"
+        },
+        {
+          "file": ["{gameRoot}/packs/core/enemy", "Cards", ".json"],
+          "at": "",
+          "action": "dropRowsByPrefix",
+          "field": "id",
+          "separator": "."
+        }
+      ],
+      "minimum": {
+        "$note": "At least count rows of file must keep the tag that tools/score-studio/studio/workspace/character/characterConfig.json names at tagPrefixes.player.",
+        "count": 1,
+        "file": "{gameRoot}/packs/core/characters.json",
+        "listField": "tags",
+        "valueFrom": {
+          "file": "tools/score-studio/studio/workspace/character/characterConfig.json",
+          "path": "tagPrefixes.player"
+        }
+      }
     },
     "class": {
       "applier": "removals",
@@ -139,7 +230,33 @@
           "idKey": "id"
         }
       ],
-      "references": [],
+      "references": [
+        {
+          "file": "{gameRoot}/packs/core/starterDeck.json",
+          "at": "classSpecials",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/packs/core/starterDeck.json",
+          "at": "classDecks",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/packs/core/classUnlocks.json",
+          "at": "sequence",
+          "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/packs/core/classUnlocks.json",
+          "at": "initial",
+          "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/content/characterCreation.json",
+          "at": "classes",
+          "action": "dropKeys"
+        }
+      ],
       "minimum": null
     },
     "item": {
@@ -150,7 +267,40 @@
           "idKey": "id"
         }
       ],
-      "references": [],
+      "references": [
+        {
+          "file": "{gameRoot}/packs/core/rewards.json",
+          "at": "equipmentGroups.*.members",
+          "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/packs/core/characters.json",
+          "at": "*.defaultGear",
+          "action": "dropRows",
+          "field": "id"
+        },
+        {
+          "file": "{gameRoot}/content/characterCreation.json",
+          "at": "classes.*.handIds",
+          "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/content/characterCreation.json",
+          "at": "classes.*.armourIds",
+          "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/content/combatExpansionEquipment.json",
+          "at": "armaments",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/weaponCardPackages.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "weaponId"
+        }
+      ],
       "minimum": null
     }
   },
@@ -207,6 +357,14 @@
       "tailLines": 20,
       "lineSplit": "\\r?\\n",
       "lineJoin": "\n"
+    },
+    "emptyText": "",
+    "removal": {
+      "$note": "How a removal reference names its place: dot paths with * for every child.",
+      "wildcard": "*",
+      "pathJoiner": ".",
+      "rootPath": "",
+      "dropRowsAction": "dropRows"
     },
     "draftSegments": {
       "$note": "Path pieces a drafted file may not hold.",

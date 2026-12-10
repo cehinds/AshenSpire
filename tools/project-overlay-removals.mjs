@@ -1,8 +1,185 @@
-// Drops the records a project removed, kind by kind, as the registry's removals list them.
+// Drops the records a project removed, kind by kind, as the registry's removals list them:
+// the rows in each kind's files, the files named for a record, and the references to scrub.
+import {
+    existsSync,
+    readFileSync,
+    rmSync,
+} from 'node:fs';
+import { join } from 'node:path';
 import {
     OverlayError,
     OverlayMessageKeys,
+    OverlayWords,
 } from './project-overlay-config.mjs';
+import { FillTemplate } from '../src/model/textTemplate.js';
+import { AssertWritable } from './lib/overlayRoots.mjs';
+import {
+    ReadOverlayFile,
+    SourceFilePath,
+    WriteOverlayFile,
+} from './project-overlay-files.mjs';
+
+const {
+    encoding,
+    jsonIndent,
+    lineEnd,
+    pathSeparator,
+    removal,
+} = OverlayWords;
+
+function readDocument(context, file)
+{
+    return JSON.parse(ReadOverlayFile(context, file));
+}
+
+function nodesAt(node, segments)
+{
+    if (!segments.length)
+    {
+        return [node];
+    }
+    const [head, ...rest] = segments;
+    if (node === null || typeof node !== OverlayWords.types.object)
+    {
+        return [];
+    }
+    const children = head === removal.wildcard
+        ? Object.values(node)
+        : [node[head]];
+    return children.flatMap((child) => nodesAt(child, rest));
+}
+
+function pathSegments(at)
+{
+    return at
+        ? at.split(removal.pathJoiner)
+        : [];
+}
+
+function filterInPlace(list, test)
+{
+    const kept = list.filter((item) => !test(item));
+    list.splice(0, list.length, ...kept);
+}
+
+// Each action edits the node it is given in place; ids is a Set of removed ids.
+export const RemovalScrubbers = Object.freeze({
+    dropRows(node, ids, reference)
+    {
+        if (Array.isArray(node))
+        {
+            filterInPlace(node, (row) => ids.has(row?.[reference.field]));
+        }
+    },
+    dropRowsByPrefix(node, ids, reference)
+    {
+        if (Array.isArray(node))
+        {
+            const owner = (row) => String(row?.[reference.field]).split(reference.separator)[0];
+            filterInPlace(node, (row) => ids.has(owner(row)));
+        }
+    },
+    dropRowsIncluding(node, ids, reference)
+    {
+        if (Array.isArray(node))
+        {
+            const mentions = (row) => (row?.[reference.field] ?? []).some((id) => ids.has(id));
+            filterInPlace(node, mentions);
+        }
+    },
+    pruneIds(node, ids)
+    {
+        if (Array.isArray(node))
+        {
+            filterInPlace(node, (value) => ids.has(value));
+        }
+    },
+    dropKeys(node, ids)
+    {
+        for (const key of Object.keys(node ?? {}))
+        {
+            if (ids.has(key))
+            {
+                delete node[key];
+            }
+        }
+    },
+    pruneTags(node, ids, reference)
+    {
+        if (Array.isArray(node))
+        {
+            const removedTags = [...ids].map((id) => `${reference.tagPrefix}${id}`);
+            filterInPlace(node, (value) => removedTags.includes(value));
+        }
+    },
+});
+
+function scrubFile(context, reference, ids, documents)
+{
+    const document = documents.get(reference.file) ?? readDocument(context, reference.file);
+    documents.set(reference.file, document);
+    const scrub = RemovalScrubbers[reference.action];
+    for (const node of nodesAt(document, pathSegments(reference.at)))
+    {
+        scrub(node, ids, reference);
+    }
+}
+
+function dropListedFiles(context, kind, ids)
+{
+    for (const pattern of kind.removeFiles ?? [])
+    {
+        for (const id of ids)
+        {
+            const file = FillTemplate(pattern, { id });
+            const target = AssertWritable(context.roots, SourceFilePath(context, file));
+            if (existsSync(target))
+            {
+                rmSync(target);
+            }
+        }
+    }
+}
+
+function minimumProblem(context, kindName, kind, documents)
+{
+    const { minimum } = kind;
+    if (!minimum)
+    {
+        return null;
+    }
+    const document = documents.get(minimum.file) ?? readDocument(context, minimum.file);
+    const wanted = minimum.valueFrom
+        ? valueFromFile(context, minimum.valueFrom)
+        : null;
+    const hasWanted = (row) => wanted === null || row[minimum.listField]?.includes(wanted);
+    const remaining = document.filter(hasWanted);
+    return remaining.length < minimum.count
+        ? OverlayError(OverlayMessageKeys.tooFewRemain, {
+            count: minimum.count,
+            kind: kindName,
+        })
+        : null;
+}
+
+function valueFromFile(context, source)
+{
+    const text = readFileSync(join(context.root, ...source.file.split(pathSeparator)), encoding);
+    const step = (node, key) => node?.[key];
+    return source.path.split(removal.pathJoiner).reduce(step, JSON.parse(text));
+}
+
+// The removed ids per kind: removedRecords, plus a kind's own snapshot field (removedCardIds).
+function removedByKind(context)
+{
+    const fromFields = Object.entries(context.config.removals)
+        .filter(([, kind]) => kind.idsField && context.payload[kind.idsField]?.length)
+        .map(([kindName, kind]) => [kindName, context.payload[kind.idsField]]);
+    return {
+        ...Object.fromEntries(fromFields),
+        ...(context.payload.removedRecords ?? {}),
+    };
+}
 
 /**
  * Applies the project's removed records to the overlay copy.
@@ -11,12 +188,46 @@ import {
  */
 export function ApplyRemovals(context)
 {
-    const removed = context.payload.removedRecords ?? {};
-    for (const [kind, ids] of Object.entries(removed))
+    const removed = removedByKind(context);
+    const documents = new Map();
+    const problems = [];
+    for (const [kindName, idList] of Object.entries(removed))
     {
-        if (ids.length)
+        const kind = context.config.removals[kindName];
+        if (!kind)
         {
-            throw OverlayError(OverlayMessageKeys.unknownRemovalKind, { kind });
+            throw OverlayError(OverlayMessageKeys.unknownRemovalKind, { kind: kindName });
         }
+        const ids = new Set(idList);
+        for (const file of kind.files)
+        {
+            scrubFile(context, {
+                file: file.path,
+                at: removal.rootPath,
+                action: removal.dropRowsAction,
+                field: file.idKey,
+            }, ids, documents);
+        }
+        for (const reference of kind.references)
+        {
+            scrubFile(context, reference, ids, documents);
+        }
+        dropListedFiles(context, kind, ids);
+    }
+    for (const [kindName, kind] of Object.entries(context.config.removals))
+    {
+        const problem = removed[kindName] && minimumProblem(context, kindName, kind, documents);
+        if (problem)
+        {
+            problems.push(problem);
+        }
+    }
+    if (problems.length)
+    {
+        throw problems[0];
+    }
+    for (const [file, document] of documents)
+    {
+        WriteOverlayFile(context, file, JSON.stringify(document, null, jsonIndent) + lineEnd);
     }
 }

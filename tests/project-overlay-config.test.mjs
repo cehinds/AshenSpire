@@ -20,7 +20,13 @@ const tokenPattern = new RegExp(fixture.tokenPattern);
 
 function repoPaths()
 {
-    const removalFiles = Object.values(config.removals).flatMap((kind) => kind.files);
+    const kinds = Object.values(config.removals);
+    const removalFiles = kinds.flatMap((kind) => kind.files);
+    const referenced = kinds.flatMap((kind) => kind.references.map((reference) => reference.file));
+    const minimumFiles = kinds.filter((kind) => kind.minimum).flatMap((kind) => [
+        kind.minimum.file,
+        kind.minimum.valueFrom.file,
+    ]);
     const servedFolders = config.servedPrefixes.map(
         (prefix) => prefix.slice(fixture.leadingSlash.length),
     );
@@ -30,6 +36,8 @@ function repoPaths()
         ...config.outputPrefixes,
         ...servedFolders,
         ...removalFiles.map((file) => file.path),
+        ...referenced,
+        ...minimumFiles,
         ...config.buildSteps.map((step) => step.tool),
     ];
 }
