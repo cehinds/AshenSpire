@@ -1,0 +1,22 @@
+{
+  "$note": "Names and values for tests/save-namespace.test.mjs.",
+  "names": {
+    "from": "a query string names a namespace only when its id is valid",
+    "apart": "a namespaced storage keeps its keys apart from the stock game's and from other projects'",
+    "backed": "a namespaced storage knows the browser storage under it",
+    "search": "a page boots with the stock storage unless its address names a namespace"
+  },
+  "searches": {
+    "named": "?saveNamespace=blank-project",
+    "none": "?other=1",
+    "empty": "",
+    "bad": "?saveNamespace=Bad%20Id",
+    "slash": "?saveNamespace=a/b"
+  },
+  "namespaceId": "blank-project",
+  "otherId": "second-project",
+  "runKey": "sote_run_v1",
+  "stockValue": "stock",
+  "projectValue": "project",
+  "otherValue": "other"
+}

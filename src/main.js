@@ -81,6 +81,7 @@ import { commitExpansionCandidate } from './engine/combatExpansionSave.js';
 import { buildActMap, bossEncounterForNode } from './engine/actmap.js';
 import { seatAtTier, seatTierHpMult, bossTierScale } from './model/seats.js';
 import { createSaveManager, createMemoryStorage, META_KEY, META_BACKUP_KEY, isStorageFullError } from './engine/save.js';
+import { IsStorageBackedBy, StorageForSearch } from './engine/saveNamespace.js';
 import { createBrowserSaveManager } from './engine/browserSave.js';
 import { createRunStartOwner } from './model/runStart.js';
 import { CreateSaveTransfer } from './engine/saveTransfer.js';
@@ -430,7 +431,7 @@ function pickStorage() {
   try {
     window.localStorage.setItem('sote_probe', '1');
     window.localStorage.removeItem('sote_probe');
-    return window.localStorage;
+    return StorageForSearch(window.localStorage, location.search);
   } catch (e) {
     return createMemoryStorage(); // e.g. blocked third-party storage
   }
@@ -457,7 +458,7 @@ if (shotState === 'crisis') {
 // also refuses the Web Locks API) belongs to this tab alone, so it needs none:
 // asking would make every run start fail.
 let persistentStorage = false;
-try { persistentStorage = bootStorage === window.localStorage; } catch { /* blocked browser storage */ }
+try { persistentStorage = IsStorageBackedBy(bootStorage, window.localStorage); } catch { /* blocked browser storage */ }
 // Dev toggle (content/config/ui/presentation/saves.json): a new build clears old run saves; settings are kept.
 // One-time HARD wipe (saves.json epoch): every game key, profile included; before the build wipe and before any save is read.
 const epochWipe = ApplyEpochWipe(bootStorage, { epoch: uiConfig.presentation.saves.behavior.epoch });
@@ -1477,7 +1478,7 @@ function showOfflinePlay() {
   openOfflinePlay({ transfer: ownedTransfer, onImported: refreshAfterImport, assertImportAllowed: () => {
     if (run) throw new Error('Return to the title screen before importing saves.');
     let persistent = false;
-    try { persistent = bootStorage === window.localStorage; } catch { /* blocked browser storage */ }
+    try { persistent = IsStorageBackedBy(bootStorage, window.localStorage); } catch { /* blocked browser storage */ }
     if (!persistent) throw new Error('This browser is not keeping saves. Enable browser storage and reopen the game before importing.');
   } });
 }

@@ -58,7 +58,10 @@ import { ProjectSession } from './projectSession.js';
 import { ProjectUi } from './projectUi.js';
 import { StudioText } from '../studioText.js';
 import { NotifyRunTargetChanged } from '../studio/deployRunTarget.js';
-import { ClearProjectOverlay } from '../studio/projectOverlayRun.js';
+import {
+    ClearProjectOverlay,
+    SyncProjectOverlay,
+} from '../studio/projectOverlayRun.js';
 
 function isoNow()
 {
@@ -262,6 +265,10 @@ function settleProjectOverlay(session)
     if (session.IsDefault())
     {
         ClearProjectOverlay();
+    }
+    else
+    {
+        SyncProjectOverlay();
     }
     NotifyRunTargetChanged();
 }
