@@ -2517,6 +2517,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-refresh-model.test.mjs": {
+      "category": "general",
+      "$note": "Which parts of the Attributes tab a change redraws, run from JSON cases.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-save-model.test.mjs": {
       "category": "general",
       "$note": "The per-attribute save helpers: dirty compare, the single-attribute payload, export, import.",

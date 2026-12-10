@@ -1,0 +1,25 @@
+{
+  "$note": "The parts of the Attributes tab that can be redrawn on their own (attributeRefreshModel.js): list is the attribute rows, editor is the whole Formulas and Triggers pane, formulas and triggers are one section's body, calculator is the right pane, code is the </> views and heads is the section head rows. order is the order they are drawn in; asking for editor covers formulas and triggers.",
+  "scopes": {
+    "list": "list",
+    "editor": "editor",
+    "formulas": "formulas",
+    "triggers": "triggers",
+    "calculator": "calculator",
+    "code": "code",
+    "heads": "heads"
+  },
+  "order": [
+    "list",
+    "editor",
+    "formulas",
+    "triggers",
+    "calculator",
+    "code",
+    "heads"
+  ],
+  "coveredByEditor": [
+    "formulas",
+    "triggers"
+  ]
+}
