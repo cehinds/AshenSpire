@@ -69,7 +69,8 @@ test(fixture.titles.order, () =>
                 ? fixture.presets
                 : [word]
         ));
-        const actual = entriesOf(id).map(entry => entry.word ?? entry.label.split(menuConfig.presetJoin)[1]);
+        const wordOf = entry => entry.word ?? entry.label.split(menuConfig.presetJoin)[1];
+        const actual = entriesOf(id).map(wordOf);
         assert.deepEqual(actual, expected, id);
     }
 });

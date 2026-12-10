@@ -180,7 +180,7 @@
   "references": {
     "addedDamage": [
       {
-        "attributeId": "might",
+        "owner": "might",
         "kind": "formula",
         "path": [
           "0",
@@ -189,8 +189,8 @@
         ]
       },
       {
-        "attributeId": "might",
-        "kind": "stat",
+        "owner": "might",
+        "kind": "formula",
         "path": [
           "1",
           "if",
@@ -218,7 +218,7 @@
     "addNoFeed": "a stat with no feed has no feeds field",
     "validRow": "the added table passes the engine's own custom row check",
     "remove": "removing a stat drops its row and presentation and leaves the rest",
-    "references": "references are the trigger formulas and stat keys that name the stat",
+    "references": "references are the attribute trigger formulas that write the stat's name",
     "form": "form data reads into fields with a numeric feed amount",
     "shorts": "a short label is the label when it fits, else its first word cut to fit"
   },

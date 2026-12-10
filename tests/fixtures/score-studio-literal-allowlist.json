@@ -167,6 +167,9 @@
     "tools/score-studio/studio/attributeSaveProblems.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeSaveReply.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeSaveUi.js": {
       "max": 0
     },
@@ -186,6 +189,9 @@
       "max": 0
     },
     "tools/score-studio/studio/attributeStatPresentation.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeStatReferences.js": {
       "max": 0
     },
     "tools/score-studio/studio/attributeStatSwitches.js": {

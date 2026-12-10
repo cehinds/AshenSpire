@@ -438,9 +438,10 @@
       "note": "Its row and its name leave the table. Undo brings them back until you save.",
       "weights": "{count} attribute weights go with it.",
       "blocked": "Something still uses this stat. Change that first:",
-      "reference": "{attributeId}: {path}",
+      "reference": "{owner}: {path}",
       "cancel": "Cancel",
-      "confirm": "Remove"
+      "confirm": "Remove",
+      "more": "and {rest} more"
     },
     "transfer": {
       "$note": "Save As, Export, Load and Import for the attribute set. {name} is the set's name, {fileName} a file, {message} a reason.",
@@ -470,8 +471,13 @@
         "wrongSchema": "It is not an attribute file.",
         "newerVersion": "It was made by a newer Studio ({detail}).",
         "badShape": "It is missing {detail}.",
-        "invalid": "{detail}"
-      }
+        "invalid": "{detail}",
+        "badSwitch": "It has a switch the Studio does not write: {detail}."
+      },
+      "overwriteHeading": "Replace {name}?",
+      "overwriteNote": "A saved set with this name already exists. Saving replaces it.",
+      "replace": "Replace",
+      "skipped": "Skipped {count} saved sets that could not be read."
     },
     "menuSaveAs": "Save as…",
     "menuExport": "Export…",
@@ -517,7 +523,8 @@
       "applied": "Migration applied ({files} files). Backup: {backupId}",
       "applyFailed": "Migration apply failed: {message}",
       "restored": "Restored {count} files from backup {backupId}.",
-      "restoreFailed": "Restore failed: {message}"
+      "restoreFailed": "Restore failed: {message}",
+      "rebuildFailed": "Files were written, but the rebuild failed: {message}"
     },
     "gripGlyph": "⠿",
     "gripTip": "Drag to reorder"

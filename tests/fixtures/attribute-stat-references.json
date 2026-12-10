@@ -1,0 +1,35 @@
+{
+  "$note": "Cases for what still names a custom stat: a statOf formula and a stat value source in a card, and the save check that refuses a table which drops a stat the content uses.",
+  "tempPrefix": "attr-refs-",
+  "encoding": "utf8",
+  "newStat": {
+    "label": "Added Damage",
+    "shortLabel": "Added",
+    "id": "addedDamage",
+    "group": "combat",
+    "disclosure": "face",
+    "feedTarget": "",
+    "feedPer": 1,
+    "note": "Extra damage on your hits."
+  },
+  "unusedId": "neverUsed",
+  "statOfSource": { "f": "statOf", "of": "self", "key": "addedDamage" },
+  "statSource": {
+    "p": "compare",
+    "left": { "f": "stat", "of": "self", "key": "addedDamage" },
+    "op": ">=",
+    "right": 1
+  },
+  "expected": [
+    { "kind": "statOf", "owner": "cards.CARD", "path": ["effects[0]", "amount", "key"] },
+    { "kind": "stat", "owner": "cards.CARD", "path": ["effects", "0", "if", "left"] }
+  ],
+  "cardToken": "CARD",
+  "names": {
+    "found": "a statOf formula and a stat source naming the stat are both found, by card id",
+    "unused": "a stat nothing names has no references",
+    "saveCheck": "a save check names a stat the table lost while a card still uses it",
+    "saveOk": "a save check passes when the table still has the stat",
+    "server": "the save server refuses a table that drops a stat the content uses and writes nothing"
+  }
+}

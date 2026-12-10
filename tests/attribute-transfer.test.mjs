@@ -6,6 +6,7 @@ import {
     mkdirSync,
     mkdtempSync,
     existsSync,
+    writeFileSync,
     rmSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -154,5 +155,41 @@ test(fixture.titles.unsafeSave, () =>
         }));
         assert.deepEqual(ListAttributePresets(root).presets, []);
         assert.ok(!existsSync(join(root, GetRepoFolder(REPO_FOLDER_KEYS.attributePresetsDir))));
+    });
+});
+
+test(fixture.titles.corrupt, () =>
+{
+    withRoot(root =>
+    {
+        SaveAttributePreset(root, {
+            name: fixture.presetName,
+            document: freshDocument(),
+        });
+        const folder = join(root, GetRepoFolder(REPO_FOLDER_KEYS.attributePresetsDir));
+        writeFileSync(join(folder, fixture.corruptFile), fixture.corruptText);
+        const listed = ListAttributePresets(root);
+        assert.deepEqual(listed.presets.map(preset => preset.name), [fixture.presetName]);
+        assert.deepEqual(listed.skipped.map(entry => entry.file), [fixture.corruptFile]);
+    });
+});
+
+test(fixture.titles.overwrite, () =>
+{
+    withRoot(root =>
+    {
+        const entry = {
+            name: fixture.presetName,
+            document: freshDocument(),
+        };
+        SaveAttributePreset(root, entry);
+        assert.throws(() => SaveAttributePreset(root, entry), /already saved/);
+        assert.deepEqual(
+            SaveAttributePreset(root, {
+                ...entry,
+                overwrite: true,
+            }).slug,
+            AttributesSlug(fixture.presetName),
+        );
     });
 });

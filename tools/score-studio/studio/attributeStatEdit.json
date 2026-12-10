@@ -44,13 +44,8 @@
     "refused": "refused"
   },
   "referenceKinds": {
-    "formula": "formula",
-    "stat": "stat"
+    "formula": "formula"
   },
-  "statKeys": [
-    "stat",
-    "of"
-  ],
   "textPath": "attributes.addStat",
   "wordFlags": "g",
   "empty": "",

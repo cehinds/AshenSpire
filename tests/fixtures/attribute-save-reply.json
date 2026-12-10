@@ -1,0 +1,20 @@
+{
+  "$note": "Server answers the Studio reads after a save, a migration apply or a restore.",
+  "cleanReply": { "ok": true, "written": ["a.json"], "errors": [], "backupId": "b1" },
+  "failedRebuild": {
+    "ok": false,
+    "error": "Saved, but the rebuild failed at x: boom",
+    "written": ["a.json"],
+    "backupId": "b1",
+    "errors": [{ "step": "x", "message": "boom" }]
+  },
+  "refused": { "ok": false, "error": "Not saved: rules.hp.base must be a number" },
+  "text": "migrationWizard.toasts.rebuildFailed",
+  "names": {
+    "message": "the first rebuild error's message is read, and a clean reply has none",
+    "saved": "a not-ok reply with rebuild errors over a good response is saved but not rebuilt",
+    "notSaved": "a refused reply or a bad response is not saved but not rebuilt",
+    "reply": "the server keeps the backup id on a failed rebuild reply",
+    "text": "the migration rebuild warning has a text"
+  }
+}

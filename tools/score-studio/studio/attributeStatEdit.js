@@ -1,7 +1,9 @@
 // Adding and removing a custom stat: the id a label suggests, what is wrong with a new stat, the
 // table that results, and what still points at a stat. None of it touches the page.
 import config from './attributeStatEdit.json' with { type: 'json' };
-import { derivedStatCatalog as CATALOG } from '../../../src/content/generated/derivedStatCatalog.js';
+import {
+    derivedStatCatalog as CATALOG,
+} from '../../../src/content/generated/derivedStatCatalog.js';
 
 const FIELDS = config.fields;
 const ROW = config.rowFields;
@@ -206,23 +208,14 @@ function collectReferences(value, statId, path, found)
     }
     Object.entries(value).forEach(([key, child]) =>
     {
-        const isStatKey = config.statKeys.includes(key) && child === statId;
-        const childPath = [...path, key];
-        if (isStatKey)
-        {
-            found.push({
-                kind: config.referenceKinds.stat,
-                path: childPath,
-            });
-            return;
-        }
-        collectReferences(child, statId, childPath, found);
+        collectReferences(child, statId, [...path, key], found);
     });
 }
 
 /**
- * What in the attributes still mentions the stat: a trigger formula that names it, or a stat
- * reference. Each is { attributeId, kind, path }. Content outside the attributes is not read.
+ * What in the attributes' trigger rules still writes the stat's name in a formula. Each is
+ * { owner, kind, path }; the content's `statOf` and `stat` sources are found by
+ * StatReferencesInContent.
  */
 export function StatReferences({
     statId,
@@ -235,7 +228,7 @@ export function StatReferences({
         collectReferences(attribute.triggeredRules ?? [], statId, [], found);
         return found.map(reference => (
             {
-                attributeId: attribute.id,
+                owner: attribute.id,
                 ...reference,
             }
         ));

@@ -37,15 +37,18 @@
       "blocked": "blocked",
       "reference": "reference",
       "cancel": "cancel",
-      "confirm": "confirm"
+      "confirm": "confirm",
+      "more": "more"
     },
     "tokens": {
       "label": "label",
       "count": "count",
-      "attributeId": "attributeId",
-      "path": "path"
+      "path": "path",
+      "owner": "owner",
+      "rest": "rest"
     },
-    "pathSeparator": "."
+    "pathSeparator": ".",
+    "referenceLimit": 8
   },
   "form": {
     "inputSelector": "input[name]",

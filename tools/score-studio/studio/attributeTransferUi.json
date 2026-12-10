@@ -27,13 +27,18 @@
     "imported": "imported",
     "importFailed": "importFailed",
     "badJson": "badJson",
-    "problems": "problems"
+    "problems": "problems",
+    "overwriteHeading": "overwriteHeading",
+    "overwriteNote": "overwriteNote",
+    "replace": "replace",
+    "skipped": "skipped"
   },
   "tokens": {
     "name": "name",
     "fileName": "fileName",
     "message": "message",
-    "detail": "detail"
+    "detail": "detail",
+    "count": "count"
   },
   "file": {
     "accept": ".json,application/json",

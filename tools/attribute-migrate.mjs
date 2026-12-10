@@ -26,6 +26,7 @@ import {
     REPO_FOLDER_KEYS,
 } from '../src/model/pathRegistry.js';
 import { TemplateFile as templateConfig } from './score-studio/studio/triggerRuleTemplateFile.js';
+import { contentBundle } from '../src/content/index.js';
 import {
     AttributeSaveProblems,
     ProblemSummary,
@@ -281,9 +282,14 @@ function detailMessage(name, detail, key = PATH_TOKENS.empty)
 // A table that fails its own rules is refused whole, before any file is touched.
 function checkSaveProblems(rootDir, payload)
 {
+    if (payload.derivedStatRules === undefined)
+    {
+        return;
+    }
     const problems = AttributeSaveProblems({
         derivedStatRules: payload.derivedStatRules,
         attributes: payload.attributes ?? readJsonAt(rootDir, BUNDLE_PATHS.attributes),
+        content: contentBundle,
     });
     if (problems.length > PATH_NUMS.zero)
     {
@@ -296,13 +302,43 @@ function presetPath(rootDir, slug)
     return resolve(rootDir, PRESETS_DIR_REL, slug + JSON_EXT);
 }
 
+function presetFileRel(fileName)
+{
+    return `${PRESETS_DIR_REL}${PATH_PREFIXES.pathSlash}${fileName}`;
+}
+
 function presetNameOf(rootDir, fileName)
 {
     const slug = fileName.slice(PATH_NUMS.zero, -JSON_EXT.length);
-    const saved = readJsonAt(rootDir, `${PRESETS_DIR_REL}${PATH_PREFIXES.pathSlash}${fileName}`);
+    const saved = readJsonAt(rootDir, presetFileRel(fileName));
     return {
         slug,
         name: saved.name || slug,
+    };
+}
+
+// A preset that will not read is reported and left out, so one bad file cannot hide the rest.
+function readPresetEntries(rootDir, fileNames)
+{
+    const presets = [];
+    const skipped = [];
+    fileNames.forEach(fileName =>
+    {
+        try
+        {
+            presets.push(presetNameOf(rootDir, fileName));
+        }
+        catch (error)
+        {
+            skipped.push({
+                file: fileName,
+                message: error.message,
+            });
+        }
+    });
+    return {
+        presets,
+        skipped,
     };
 }
 
@@ -312,13 +348,17 @@ export function ListAttributePresets(rootDir = ROOT_DEFAULT)
     const folder = resolve(rootDir, PRESETS_DIR_REL);
     if (!existsSync(folder))
     {
-        return { presets: [] };
+        return {
+            presets: [],
+            skipped: [],
+        };
     }
-    const presets = readdirSync(folder)
-        .filter(fileName => fileName.endsWith(JSON_EXT))
-        .map(fileName => presetNameOf(rootDir, fileName))
-        .sort((first, second) => first.name.localeCompare(second.name));
-    return { presets };
+    const found = readPresetEntries(
+        rootDir,
+        readdirSync(folder).filter(fileName => fileName.endsWith(JSON_EXT)),
+    );
+    found.presets.sort((first, second) => first.name.localeCompare(second.name));
+    return found;
 }
 
 function checkedDocument(value)
@@ -339,15 +379,22 @@ export function ReadAttributePreset(rootDir = ROOT_DEFAULT, slug = PATH_TOKENS.e
     {
         throw new Error(detailMessage('presetNotFound', PATH_TOKENS.empty, String(slug)));
     }
-    const saved = readJsonAt(rootDir, `${PRESETS_DIR_REL}${PATH_PREFIXES.pathSlash}${slug}${JSON_EXT}`);
+    const saved = readJsonAt(rootDir, presetFileRel(slug + JSON_EXT));
     return { document: { ...saved, ...checkedDocument(saved) } };
 }
 
 /** Writes an attribute set under its name; the document is checked first. */
-export function SaveAttributePreset(rootDir = ROOT_DEFAULT, { name, document } = {})
+export function SaveAttributePreset(
+    rootDir = ROOT_DEFAULT,
+    { name, document, overwrite = PATH_FLAGS.no } = {},
+)
 {
     const data = checkedDocument(document);
     const slug = AttributesSlug(name);
+    if (existsSync(presetPath(rootDir, slug)) && overwrite !== PATH_FLAGS.yes)
+    {
+        throw new Error(detailMessage('presetExists', PATH_TOKENS.empty, slug));
+    }
     const folder = resolve(rootDir, PRESETS_DIR_REL);
     mkdirSync(folder, { recursive: PATH_FLAGS.yes });
     const saved = { name: String(name).trim(), ...document, ...data };
@@ -359,7 +406,7 @@ export function SaveAttributePreset(rootDir = ROOT_DEFAULT, { name, document } =
     );
     return {
         slug,
-        written: [`${PRESETS_DIR_REL}${PATH_PREFIXES.pathSlash}${slug}${JSON_EXT}`],
+        written: [presetFileRel(slug + JSON_EXT)],
     };
 }
 
