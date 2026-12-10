@@ -1,5 +1,5 @@
 {
-    "session": 9,
+    "session": 10,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -147,10 +147,11 @@
         {
             "id": "MG-F0.1.1",
             "story": "MG-F0.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "99e864c143a",
+            "evidence": "separation-guard --check PASS, studio 621 -> 611 hits; sprite + game-source tests green; Sprite Studio loads in the browser",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.1.2",
@@ -1040,6 +1041,15 @@
             "commit": null,
             "evidence": null,
             "kind": "task"
+        },
+        {
+            "id": "MG-MAINT-10",
+            "story": null,
+            "status": "done",
+            "commit": "ce96a9aef82",
+            "evidence": "npm run test:all: 42/6794 discovered red, 40 environmental (art packs unfetched, Linux bash path), 2 fixed (build.summary, editor-config CSV read); selftests 45, 52 red, queued; 2 merged worktrees removed; no legacy path qualifies",
+            "kind": "maintenance",
+            "doneSession": 10
         }
     ]
 }

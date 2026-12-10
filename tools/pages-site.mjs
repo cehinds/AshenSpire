@@ -1463,7 +1463,7 @@ export const SCORE_STUDIO_TREES = [
   'games/ashenspire/content/paintedOutfits.json',
   'games/ashenspire/content/spriteRigOverrides.json',
   'games/ashenspire/content/statuses.json',
-  'games/ashenspire',
+  'games',
   'tools/deploy-lists.json',
 ];
 const SCORE_STUDIO_TIMING_FILES = [

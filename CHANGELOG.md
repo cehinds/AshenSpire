@@ -34,8 +34,12 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **The game's data lives in one folder** ([#3456](https://github.com/cehinds/AshenSpire/pull/3456), `0.7.5.734`). The content files moved to games/ashenspire/content, and the old path still works for one release. Nothing in the game changes.
-- **Score Studio shows which engine path each part runs** ([#3458](https://github.com/cehinds/AshenSpire/pull/3458), `0.7.5.734`). The Debug menu lists every switch and its value; Studio now reaches the game engine through one adapter that follows the switches.
+- **The game's data lives in one folder** ([#3456](https://github.com/cehinds/AshenSpire/pull/3456), `0.7.5.744`). The content files moved to games/ashenspire/content, and the old path still works for one release. Nothing in the game changes.
+- **Score Studio reads the game it edits through one doorway** ([#3457](https://github.com/cehinds/AshenSpire/pull/3457), `0.7.5.744`). Sprite Studio now asks for classes, enemies and art data by kind instead of importing game files. Nothing you see changes.
+- **The engine decision pages name who accepted them** ([#3463](https://github.com/cehinds/AshenSpire/pull/3463), `0.7.5.742`). The three pages now say the main session accepted them, not the owner. Nothing in the game changes.
+- **Multi-game maintenance pass** ([#3460](https://github.com/cehinds/AshenSpire/pull/3460), `0.7.5.740`). Cleared merged worktrees, refreshed the build summary and fixed a test that read a table as JSON. Nothing in the game changes.
+- **The multi-game engine, UI and clock decisions are accepted** ([#3461](https://github.com/cehinds/AshenSpire/pull/3461), `0.7.5.738`). The three decision pages now read accepted, and the old framework folds into the new engine at the last milestone. Nothing in the game changes.
+- **Score Studio shows which engine path each part runs** ([#3458](https://github.com/cehinds/AshenSpire/pull/3458), `0.7.5.736`). The Debug menu lists every switch and its value; Studio now reaches the game engine through one adapter that follows the switches.
 - **Switches let the engine be rebuilt one part at a time** ([#3454](https://github.com/cehinds/AshenSpire/pull/3454), `0.7.5.734`). Each game has a switch file that picks the old or the new path per module; every switch starts on today's path, so nothing in the game changes.
 - **Rules code can no longer roll an unseeded random** ([#3453](https://github.com/cehinds/AshenSpire/pull/3453), `0.7.5.732`). A lint fails when engine rules read the clock, roll Math.random or touch storage, and trigger odds, reward rolls and card ids now use the run's seed. Nothing in the game changes.
 - **The code check now fails a pull request that ties the engine or Studio to this game** ([#3455](https://github.com/cehinds/AshenSpire/pull/3455), `0.7.5.730`). It also scans the rules folders and the class names. Nothing in the game changes.

@@ -1,9 +1,6 @@
 // Live state, undo/redo history, class-level inheritance, dirty/diff/validation tracking, disk
 // persistence (games/ashenspire/content/spriteRigOverrides.json), Split Beside Playtest, and instant live
 // Playtest hot-patch bridge for Score Studio's Sprite & Animation Studio V2.
-import stockOverrides from '../../../../../games/ashenspire/content/spriteRigOverrides.json' with { type: 'json' };
-import protocol from '../../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
-import { ValidateSpriteRigTable } from '../../../../../src/model/spriteRigOverrides.js';
 import playDebugConfig from '../../playDebug/playDebug.json' with { type: 'json' };
 import { UpdateSandboxScenario } from '../../playDebug/playSandboxScenarioModel.js';
 import { StartPlayFight } from '../../playView.js';
@@ -12,6 +9,13 @@ import { MovePane } from '../panels/panelsActions.js';
 import { DropTypes } from '../panels/panelsShared.js';
 import { LoadSourceText, SaveSourceText } from '../nav/sourceFiles.js';
 import { DefaultActorGroups, SerializeSpriteRigTable } from './spriteCatalogModel.js';
+import {
+    DebugProtocol,
+    DefaultActorId,
+    StockRigLoaded,
+    StockRigOverrides,
+    ValidateRigTable,
+} from './spriteGameContent.js';
 import { BuildSpriteRigDiff } from './spriteRigAnalysis.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
 
@@ -31,15 +35,13 @@ const listeners = new Set();
 const undoStack = [];
 const redoStack = [];
 
-const initialStockTable = SerializeSpriteRigTable(
-    stockOverrides?.actors ?? {},
-    stockOverrides?.classes ?? {},
-);
+let initialStockTable = null;
+let stockApplied = false;
 
 const store = {
-    overrides: cloneJson(stockOverrides?.actors ?? {}),
-    classOverrides: cloneJson(stockOverrides?.classes ?? {}),
-    actorId: strings.defaultActorId,
+    overrides: {},
+    classOverrides: {},
+    actorId: strings.empty,
     groupId: strings.empty,
     frameIndex: defaults.frameIndex,
     playing: defaults.playing,
@@ -58,8 +60,36 @@ function cloneJson(value)
     return JSON.parse(JSON.stringify(value));
 }
 
+// The game's stock rigs load at boot, so the store takes them on first use, not at import.
+function ensureStock()
+{
+    if (stockApplied || !StockRigLoaded())
+    {
+        return;
+    }
+
+    const stock = StockRigOverrides();
+    stockApplied = true;
+    store.overrides = cloneJson(stock.actors ?? {});
+    store.classOverrides = cloneJson(stock.classes ?? {});
+    store.actorId = store.actorId || DefaultActorId();
+    initialStockTable = SerializeSpriteRigTable(
+        stock.actors ?? {},
+        stock.classes ?? {},
+    );
+}
+
+function currentActorId()
+{
+    ensureStock();
+
+    return store.actorId;
+}
+
 function snapshotState()
 {
+    ensureStock();
+
     return {
         overrides: cloneJson(store.overrides),
         classOverrides: cloneJson(store.classOverrides),
@@ -91,14 +121,16 @@ export function SubscribeSpriteStudio(fn)
 /** Returns the live Sprite Studio UI state object. */
 export function SpriteStudioState()
 {
+    ensureStock();
+
     return store;
 }
 
 /** Returns the unmodified stock rig entry for an actor (for A/B Stock Compare). */
 export function StockActorRigOf(actorId)
 {
-    const id = actorId || store.actorId || strings.defaultActorId;
-    const stock = stockOverrides?.actors?.[id];
+    const id = actorId || currentActorId() || DefaultActorId();
+    const stock = StockRigOverrides().actors?.[id];
     if (stock)
     {
         return cloneJson(stock);
@@ -116,7 +148,7 @@ export function StockActorRigOf(actorId)
 /** Ensures an editable rig entry exists for `actorId`, inheriting class defaults if defined. */
 export function ActorRigOf(actorId, classId = strings.empty)
 {
-    const id = actorId || store.actorId || strings.defaultActorId;
+    const id = actorId || currentActorId() || DefaultActorId();
     const existing = store.overrides[id];
     const classDefault = classId ? store.classOverrides[classId] : store.classOverrides[id];
     if (existing)
@@ -152,6 +184,8 @@ export function ActorRigOf(actorId, classId = strings.empty)
 /** Returns whether `actorId` currently inherits a class-level default vs. having an explicit override. */
 export function ActorInheritanceInfo(actorId, classId = strings.empty)
 {
+    ensureStock();
+
     const hasActor = Boolean(store.overrides[actorId]);
     const effectiveClass = classId || actorId;
     const hasClass = Boolean(effectiveClass && store.classOverrides[effectiveClass]);
@@ -166,8 +200,8 @@ export function ActorInheritanceInfo(actorId, classId = strings.empty)
 export function ActiveSpriteGroup(classId = strings.empty)
 {
     const rig = store.compareStock
-        ? StockActorRigOf(store.actorId)
-        : ActorRigOf(store.actorId, classId);
+        ? StockActorRigOf(currentActorId())
+        : ActorRigOf(currentActorId(), classId);
     const keys = Object.keys(rig.groups ?? {});
     const chosen = rig.groups?.[store.groupId]
         ? store.groupId
@@ -198,6 +232,7 @@ export function SelectSpriteActor(actorId, groupId = strings.empty)
     {
         return;
     }
+    ensureStock();
     store.actorId = actorId;
     store.groupId = groupId || strings.empty;
     store.frameIndex = defaults.frameIndex;
@@ -208,15 +243,16 @@ export function SelectSpriteActor(actorId, groupId = strings.empty)
 /** Updates UI-only Sprite Studio controls (gallery filters, layer toggles, view mode, playback). */
 export function PatchSpriteUi(patch)
 {
+    ensureStock();
     Object.assign(store, patch);
     notify();
 }
 
 /** Records an undo snapshot and mutates the active actor's editable sprite rig, pushing live. */
-export function MutateActorRig(mutator, actorId = store.actorId)
+export function MutateActorRig(mutator, actorId = currentActorId())
 {
     pushUndoSnapshot();
-    const id = actorId || strings.defaultActorId;
+    const id = actorId || DefaultActorId();
     const draft = cloneJson(ActorRigOf(id));
     mutator(draft);
     store.overrides[id] = draft;
@@ -225,7 +261,7 @@ export function MutateActorRig(mutator, actorId = store.actorId)
 }
 
 /** Saves the active actor's calibration as the shared class-level default for `classId`. */
-export function ApplyCalibrationToClassDefault(classId, actorId = store.actorId)
+export function ApplyCalibrationToClassDefault(classId, actorId = currentActorId())
 {
     if (!classId)
     {
@@ -291,7 +327,7 @@ export function RedoSpriteStudio()
 }
 
 /** Resets an actor's sprite rig overrides back to stock defaults. */
-export function ResetActorRig(actorId = store.actorId)
+export function ResetActorRig(actorId = currentActorId())
 {
     if (!store.overrides[actorId])
     {
@@ -308,13 +344,20 @@ export function ResetActorRig(actorId = store.actorId)
 /** Returns the full serialized spriteRigOverrides.json object reflecting live edits. */
 export function CurrentSpriteRigTable()
 {
+    ensureStock();
+
     return SerializeSpriteRigTable(store.overrides, store.classOverrides);
 }
 
 /** Returns structured diff rows comparing stock JSON vs. current live edits. */
 export function SpriteStudioDiff()
 {
-    return BuildSpriteRigDiff(initialStockTable, CurrentSpriteRigTable());
+    ensureStock();
+
+    return BuildSpriteRigDiff(
+        initialStockTable ?? SerializeSpriteRigTable({}, {}),
+        CurrentSpriteRigTable(),
+    );
 }
 
 /** Returns whether there are unsaved changes relative to stock spriteRigOverrides.json. */
@@ -326,7 +369,7 @@ export function IsSpriteStudioDirty()
 /** Runs pre-save contract validation on the live rig table. */
 export function SpriteStudioValidationIssues()
 {
-    return ValidateSpriteRigTable(CurrentSpriteRigTable());
+    return ValidateRigTable(CurrentSpriteRigTable());
 }
 
 /** Writes the live rig table to sessionStorage so Playtest reads it on boot/reload. */
@@ -348,8 +391,9 @@ export function PushSpriteRigLive()
 {
     SyncSpriteRigSession();
     const table = CurrentSpriteRigTable();
+    const protocol = DebugProtocol();
     const frameWin = globalThis.document?.getElementById(playDebugConfig.frameId)?.contentWindow;
-    if (!frameWin)
+    if (!frameWin || !protocol.patch)
     {
         return false;
     }
@@ -407,11 +451,11 @@ export function TestSpriteRigInCombat(isEnemy)
     SyncSpriteRigSession();
     const patch = isEnemy
         ? {
-            enemyId: store.actorId,
+            enemyId: currentActorId(),
             customActive: true,
         }
         : {
-            classId: store.actorId,
+            classId: currentActorId(),
             customActive: true,
         };
     UpdateSandboxScenario(patch);

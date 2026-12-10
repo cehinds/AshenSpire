@@ -1,0 +1,15 @@
+{
+  "$note": "What Score Studio reads from this game, by kind. A .json path is fetched; a .js path is imported, and path#name takes that named export.",
+  "kinds": {
+    "classes": "games/ashenspire/content/classes.json",
+    "equipmentAnimations": "content/config/ui/presentation/equipmentAnimations.json",
+    "alternativeCardAnimations": "src/content/alternativeCardAnimations.js#alternativeCardAnimations",
+    "alternativeSelectedStances": "src/content/alternativeSelectedStances.js#alternativeSelectedStances",
+    "enemyExpansion": "src/content/enemyExpansion.js#enemyExpansion",
+    "combatBodyLandmarks": "src/content/combatBodyLandmarks.js#COMBAT_BODY_LANDMARKS",
+    "layeredScenes": "src/content/layeredEnvironments.js#LAYERED_SCENES",
+    "spriteRigOverrides": "games/ashenspire/content/spriteRigOverrides.json",
+    "studioDebugProtocol": "src/dev/studioDebugProtocol.json",
+    "spriteRigValidator": "src/model/spriteRigOverrides.js#ValidateSpriteRigTable"
+  }
+}

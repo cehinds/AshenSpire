@@ -1029,7 +1029,7 @@
       "max": 10
     },
     "src/model/derivedStats.js": {
-      "max": 418
+      "max": 399
     },
     "src/model/disclosure.js": {
       "max": 11
@@ -1680,7 +1680,7 @@
       "max": 28
     },
     "src/model/state.js": {
-      "max": 967
+      "max": 966
     },
     "src/model/statusPresentation.js": {
       "max": 44
@@ -1703,7 +1703,7 @@
     "src/model/tags.js": {
       "max": 168
     },
-    "src/model/textTemplate.js": {
+    "engine/foundation/textTemplate.js": {
       "max": 2
     },
     "src/model/tierUnlocks.js": {
@@ -1832,7 +1832,7 @@
     "src/model/validate/uiHolds.js": {
       "max": 71
     },
-    "src/model/valuePath.js": {
+    "engine/foundation/valuePath.js": {
       "max": 2
     },
     "src/model/vendorStockRange.js": {
@@ -2511,7 +2511,7 @@
       "max": 1
     },
     "src/ui/debuglog.js": {
-      "max": 141
+      "max": 140
     },
     "src/ui/defaultCardArtwork.js": {
       "max": 828

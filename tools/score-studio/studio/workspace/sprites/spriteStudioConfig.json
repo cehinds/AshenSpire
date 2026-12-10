@@ -1,5 +1,18 @@
 {
   "$note": "Configuration for Score Studio's visual Sprite & Animation Studio V2 (tools/score-studio/studio/workspace/sprites/*.js): pane id, pose presets, anomaly scanner thresholds, canvas 2-handle gizmo geometry, keyboard shortcuts, drag MIME types, file paths, and CSS classes. Zero magic values in JS.",
+  "contentKinds": {
+    "$note": "The names of the game content Sprite Studio reads; the game lists where each lives.",
+    "classes": "classes",
+    "cardAnimations": "alternativeCardAnimations",
+    "selectedStances": "alternativeSelectedStances",
+    "equipmentAnimations": "equipmentAnimations",
+    "enemyArt": "enemyExpansion",
+    "bodyLandmarks": "combatBodyLandmarks",
+    "layeredScenes": "layeredScenes",
+    "stockOverrides": "spriteRigOverrides",
+    "debugProtocol": "studioDebugProtocol",
+    "rigValidator": "spriteRigValidator"
+  },
   "paneId": "X:sprites",
   "playPaneId": "J",
   "splitSide": "right",
@@ -382,7 +395,6 @@
     "pctSuffix": "%",
     "idReplace": "[^a-z0-9_]+",
     "idFlags": "g",
-    "defaultActorId": "reaver",
     "defaultOpponentId": "ash_warden",
     "stockTag": "STOCK",
     "zeroTabIndex": "0",
