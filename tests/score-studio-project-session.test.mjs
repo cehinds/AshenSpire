@@ -1,4 +1,5 @@
 // The project session with fake page parts: unsaved checks, the switch handoff and Save.
+import quietSave from './fixtures/score-studio-quiet-save.json' with { type: 'json' };
 import startOptionStubs from './fixtures/score-studio-start-option-stubs.json' with { type: 'json' };
 import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 import test from 'node:test';
@@ -735,18 +736,18 @@ test('a project restored from the handoff that fails to apply opens as recovered
     assert.equal(JSON.stringify(await first.session.store.Read('handed')), before);
 });
 
-test('Save on the default project hands its options to the game Save', async () =>
+test(quietSave.forwardTitle, async () =>
 {
     const received = [];
     const { session } = makeSession({
         saveGame: async (options) =>
         {
             received.push(options);
-            return { result: 'unchanged' };
+            return quietSave.unchangedOutcome;
         },
     });
     await session.Init();
-    const quiet = { quietWhenUnchanged: true };
+    const quiet = quietSave.quietOptions;
     await session.Save(quiet);
     await session.Save();
     assert.deepEqual(received, [

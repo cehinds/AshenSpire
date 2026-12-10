@@ -2,6 +2,7 @@
 // web-mode download, and that no view state is sent.
 
 import test from 'node:test';
+import quietSave from './fixtures/score-studio-quiet-save.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import {
   ClearStudioSaveFiles,
@@ -1124,13 +1125,12 @@ test('Use saved keeps the held classes when the file has no classes key, and tak
   assert.deepEqual(ClassesForDraft(undefined, held), held);
 });
 
-test('studio save: Unchanged stays quiet only when the caller says another save already spoke',
-  () =>
-  {
-    const unchanged = { result: StudioSaveResult.Unchanged };
-    const saved = { result: StudioSaveResult.Saved };
-    const quiet = { quietWhenUnchanged: true };
-    assert.equal(ToastsSaveOutcome(unchanged), true);
-    assert.equal(ToastsSaveOutcome(unchanged, quiet), false);
-    assert.equal(ToastsSaveOutcome(saved, quiet), true);
-  });
+test(quietSave.toastRuleTitle, () =>
+{
+  const unchanged = { result: StudioSaveResult.Unchanged };
+  const saved = { result: StudioSaveResult.Saved };
+  const quiet = quietSave.quietOptions;
+  assert.equal(ToastsSaveOutcome(unchanged), true);
+  assert.equal(ToastsSaveOutcome(unchanged, quiet), false);
+  assert.equal(ToastsSaveOutcome(saved, quiet), true);
+});
