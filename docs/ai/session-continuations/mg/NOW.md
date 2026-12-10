@@ -49,3 +49,6 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 - Baseline recorded once (502 files): the new scopes plus Studio files that gained hits while off
 - F0.1.1: Studio reads game content through `games/active.json` + `gameSource.js`; sprites first
 - Next: move the other Studio folders onto the seam (kit, playDebug, backdrops, inspector, ...)
+
+## MG-F0.3 (parallel session, 2026-12-10)
+- Done (#3453): rules-purity lint gates npm test; 3 rule-path randoms seeded; parity unchanged
