@@ -6,8 +6,7 @@ import setupConfig from '../playSetup.json' with { type: 'json' };
 import { ReadStoredJson, WriteStoredJson } from '../studioEnv.js';
 import { state } from '../studioState.js';
 import { registries, studioRegistries } from '../studioCore.js';
-import { createRng } from '../../../../src/engine/rng.js';
-import { RollDynamicCombatRewards } from '../../../../src/engine/encounters.js';
+import { CreateRng, RollDynamicCombatRewards } from '../../engineAdapter.js';
 import { ReferenceFight } from '../chargedCosts.js';
 import { resolveStudioDeck } from '../../deckCatalog.js';
 import { ChooseSetup } from '../playSetup.js';
@@ -339,7 +338,7 @@ export function RollSandboxScenarioSpoils(seed = Date.now())
     };
     const spoils = RollDynamicCombatRewards(
         studioRegistries,
-        createRng(seed),
+        CreateRng(seed),
         syntheticRun,
         {
             event: spoilsEvent,

@@ -2,13 +2,13 @@
 import sandboxConfig from './sandbox.json' with { type: 'json' };
 import logKeys from './sandboxLog.json' with { type: 'json' };
 import { createRunState } from '../../../src/model/state.js';
-import { createRng } from '../../../src/engine/rng.js';
-import { createRunCombat } from '../../../src/engine/runCombat.js';
 import {
-    cardPlayCosts,
-    dispatch,
-    previewCard,
-} from '../../../src/engine/combat.js';
+    CardPlayCosts,
+    CreateRng,
+    CreateRunCombat,
+    Dispatch,
+    PreviewCard,
+} from '../engineAdapter.js';
 import { FixCoreStackPoolPoints, WARD_STATUS_ID } from '../../../src/model/fixCoreMechanics.js';
 import { state } from './studioState.js';
 import {
@@ -123,7 +123,7 @@ function topUpForTestCard(combat, activeCard)
     };
     try
     {
-        costs = cardPlayCosts(combat, TEST_CARD_INSTANCE_ID);
+        costs = CardPlayCosts(combat, TEST_CARD_INSTANCE_ID);
     }
     catch
     {
@@ -165,13 +165,13 @@ function createSandboxCombat(classId, enemyId)
         profileMeta: UNLOCK_META,
     });
     applySandboxDeck(run, classId);
-    const combat = createRunCombat({
+    const combat = CreateRunCombat({
         registries: studioRegistries,
         run,
-        rng: createRng(SANDBOX_SEED),
+        rng: CreateRng(SANDBOX_SEED),
         enemyIds: [enemyId],
     });
-    dispatch(combat, {
+    Dispatch(combat, {
         type: IntentType.setReactions,
         enabled: false,
     });
@@ -390,7 +390,7 @@ function costLabelFor(combat, instanceId)
     let costLabel = handText.play();
     try
     {
-        const costs = cardPlayCosts(combat, instanceId);
+        const costs = CardPlayCosts(combat, instanceId);
         const parts = [];
         if (costs.stamina)
         {
@@ -416,7 +416,7 @@ function needsTargetFor(combat, instanceId)
 {
     try
     {
-        return Boolean(previewCard(combat, instanceId)?.needsTarget);
+        return Boolean(PreviewCard(combat, instanceId)?.needsTarget);
     }
     catch
     {
@@ -471,7 +471,7 @@ function playLogLine(
             ? { targetId }
             : {}),
     };
-    const result = dispatch(combat, intent);
+    const result = Dispatch(combat, intent);
     if (result && result.error)
     {
         return logText.cannotPlay({

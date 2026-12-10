@@ -7,7 +7,7 @@ import {
 import {
     ATTRIBUTE_TRIGGER_EVENTS,
     ATTRIBUTE_TRIGGER_OPS,
-} from '../../../src/engine/attributeTriggers.js';
+} from '../engineAdapter.js';
 import { MountSectionCode } from './kit/sectionCode.js';
 import {
     CheckAttribute,

@@ -1,8 +1,10 @@
 // Studio card definitions: reference contexts, card faces, play style, schools, targets and scores.
 import { createRunState } from '../../../src/model/state.js';
-import { createRng } from '../../../src/engine/rng.js';
-import { createRunCombat } from '../../../src/engine/runCombat.js';
-import { dispatch } from '../../../src/engine/combat.js';
+import {
+    CreateRng,
+    CreateRunCombat,
+    Dispatch,
+} from '../engineAdapter.js';
 import {
     CardKind,
     CardCategories,
@@ -146,13 +148,13 @@ function createReferenceContext(referenceClass)
         profileMeta: UNLOCK_META,
     });
     run.relics = [];
-    const combat = createRunCombat({
+    const combat = CreateRunCombat({
         registries: studioRegistries,
         run,
-        rng: createRng(ReferenceCombat.seed),
+        rng: CreateRng(ReferenceCombat.seed),
         enemyIds: [ReferenceCombat.enemyId],
     });
-    dispatch(combat, {
+    Dispatch(combat, {
         type: SET_REACTIONS_ACTION,
         enabled: false,
     });

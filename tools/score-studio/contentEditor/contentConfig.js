@@ -8,7 +8,8 @@ const GAME_ROOT_TOKEN = config.gameRootToken;
 const PATH_SEPARATOR = config.pathSeparator;
 const PATH_FIELDS = config.pathFields;
 
-function gameRootOf(editorConfig)
+/** The game folder Studio edits, from the folder of the editor config's templates file. */
+export function GameRootOf(editorConfig)
 {
     const templateFile = editorConfig?.templates?.file || '';
     const lastSlash = templateFile.lastIndexOf(PATH_SEPARATOR);
@@ -97,7 +98,7 @@ function expandSourceRefs(value, sources, seen = [])
 export function ResolveSections(editorConfig)
 {
     const templates = editorConfig.sectionTemplates || {};
-    const gameRoot = gameRootOf(editorConfig);
+    const gameRoot = GameRootOf(editorConfig);
     return editorConfig.sections.map((section) =>
     {
         const base = section[EXTENDS_KEY]
