@@ -5,66 +5,220 @@
     "name": "Old",
     "enabled": true,
     "when": "cardPlayed",
-    "if": { "cardType": "spell", "minAttribute": 3 },
-    "limit": { "perTurn": 1, "perCombat": 3 },
-    "odds": { "chancePct": 50 },
-    "do": [{ "op": "block", "flat": 2 }]
+    "if": {
+      "cardType": "spell",
+      "minAttribute": 3
+    },
+    "limit": {
+      "perTurn": 1,
+      "perCombat": 3
+    },
+    "odds": {
+      "chancePct": 50
+    },
+    "do": [
+      {
+        "op": "block",
+        "flat": 2
+      }
+    ]
   },
   "legacyClauses": {
-    "whens": ["cardPlayed"],
+    "whens": [
+      "cardPlayed"
+    ],
     "tree": {
       "kind": "group",
       "op": "all",
       "children": [
-        { "kind": "leaf", "field": "cardType", "value": "spell" },
-        { "kind": "leaf", "field": "minAttribute", "value": 3 }
+        {
+          "kind": "leaf",
+          "field": "cardType",
+          "value": "spell"
+        },
+        {
+          "kind": "leaf",
+          "field": "minAttribute",
+          "value": 3
+        }
       ]
     },
-    "limits": [{ "per": "turn", "max": 1 }, { "per": "fight", "max": 3 }],
-    "odds": [50],
-    "dos": [{ "op": "block", "flat": 2 }]
+    "limits": [
+      {
+        "per": "fight",
+        "max": 3
+      },
+      {
+        "per": "turn",
+        "max": 1
+      }
+    ],
+    "odds": [
+      50
+    ],
+    "dos": [
+      {
+        "op": "block",
+        "flat": 2
+      }
+    ]
   },
   "legacyWritten": {
     "id": "r1",
     "name": "Old",
     "enabled": true,
     "when": "cardPlayed",
-    "if": { "all": [{ "cardType": "spell" }, { "minAttribute": 3 }] },
-    "limits": [{ "per": "turn", "max": 1 }, { "per": "fight", "max": 3 }],
-    "odds": [{ "pct": 50 }],
-    "do": [{ "op": "block", "flat": 2 }]
+    "if": {
+      "all": [
+        {
+          "cardType": "spell"
+        },
+        {
+          "minAttribute": 3
+        }
+      ]
+    },
+    "limits": [
+      {
+        "per": "fight",
+        "max": 3
+      },
+      {
+        "per": "turn",
+        "max": 1
+      }
+    ],
+    "odds": [
+      {
+        "pct": 50
+      }
+    ],
+    "do": [
+      {
+        "op": "block",
+        "flat": 2
+      }
+    ]
   },
   "newRules": [
     {
       "name": "several events, nested if, several limits, odds and actions",
       "rule": {
         "id": "r2",
-        "when": { "any": ["cardPlayed", "turnStart"] },
-        "if": { "all": [{ "cardType": "spell" }, { "any": [{ "minAttribute": 3 }, { "cardTag": "fire" }] }] },
-        "limits": [{ "per": "turn", "max": 1 }],
-        "odds": [{ "pct": 50 }, { "pct": 80 }],
-        "do": [{ "op": "block" }, { "op": "drawCards", "flat": 1 }]
+        "when": {
+          "any": [
+            "cardPlayed",
+            "turnStart"
+          ]
+        },
+        "if": {
+          "all": [
+            {
+              "cardType": "spell"
+            },
+            {
+              "any": [
+                {
+                  "minAttribute": 3
+                },
+                {
+                  "cardTag": "fire"
+                }
+              ]
+            }
+          ]
+        },
+        "limits": [
+          {
+            "per": "turn",
+            "max": 1
+          }
+        ],
+        "odds": [
+          {
+            "pct": 50
+          },
+          {
+            "pct": 80
+          }
+        ],
+        "do": [
+          {
+            "op": "block"
+          },
+          {
+            "op": "drawCards",
+            "flat": 1
+          }
+        ]
       }
     },
     {
       "name": "one leaf if is stored bare",
-      "rule": { "id": "r3", "when": "turnStart", "if": { "cardType": "spell" }, "do": [{ "op": "block" }] }
+      "rule": {
+        "id": "r3",
+        "when": "turnStart",
+        "if": {
+          "cardType": "spell"
+        },
+        "do": [
+          {
+            "op": "block"
+          }
+        ]
+      }
     },
     {
       "name": "a rule with no if, limits or odds keeps none",
-      "rule": { "id": "r4", "when": "turnStart", "do": [{ "op": "block" }] }
+      "rule": {
+        "id": "r4",
+        "when": "turnStart",
+        "do": [
+          {
+            "op": "block"
+          }
+        ]
+      }
     },
     {
       "name": "a not condition is kept as it was",
-      "rule": { "id": "r5", "when": "turnStart", "if": { "all": [{ "not": { "cardType": "spell" } }, { "cardTag": "fire" }] }, "do": [{ "op": "block" }] }
+      "rule": {
+        "id": "r5",
+        "when": "turnStart",
+        "if": {
+          "all": [
+            {
+              "not": {
+                "cardType": "spell"
+              }
+            },
+            {
+              "cardTag": "fire"
+            }
+          ]
+        },
+        "do": [
+          {
+            "op": "block"
+          }
+        ]
+      }
     }
   ],
   "treeStart": {
     "kind": "group",
     "op": "all",
     "children": [
-      { "kind": "leaf", "field": "cardType", "value": "spell" },
-      { "kind": "leaf", "field": "cardTag", "value": "fire" }
+      {
+        "kind": "leaf",
+        "field": "cardType",
+        "value": "spell"
+      },
+      {
+        "kind": "leaf",
+        "field": "cardTag",
+        "value": "fire"
+      }
     ]
   },
   "treeCases": [
@@ -72,54 +226,252 @@
       "name": "adding appends a leaf at the root",
       "op": "add",
       "path": [],
-      "node": { "kind": "leaf", "field": "minAttribute", "value": 2 },
-      "expectedWritten": { "all": [{ "cardType": "spell" }, { "cardTag": "fire" }, { "minAttribute": 2 }] }
+      "node": {
+        "kind": "leaf",
+        "field": "minAttribute",
+        "value": 2
+      },
+      "expectedWritten": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "minAttribute": 2
+          }
+        ]
+      }
     },
     {
       "name": "removing leaves one bare leaf",
       "op": "remove",
-      "path": [0],
-      "expectedWritten": { "cardTag": "fire" }
+      "path": [
+        0
+      ],
+      "expectedWritten": {
+        "cardTag": "fire"
+      }
     },
     {
       "name": "toggling switches the root to any",
       "op": "toggle",
       "path": [],
-      "expectedWritten": { "any": [{ "cardType": "spell" }, { "cardTag": "fire" }] }
+      "expectedWritten": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
     },
     {
       "name": "grouping wraps a row in a group of the other combinator",
       "op": "group",
-      "path": [1],
-      "expectedWritten": { "all": [{ "cardType": "spell" }, { "any": [{ "cardTag": "fire" }] }] }
+      "path": [
+        1
+      ],
+      "expectedWritten": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "removing the only row of a group removes the group",
       "op": "groupThenRemove",
-      "path": [1],
-      "expectedWritten": { "cardType": "spell" }
+      "path": [
+        1
+      ],
+      "expectedWritten": {
+        "cardType": "spell"
+      }
     },
     {
       "name": "replacing a leaf changes only that row",
       "op": "replace",
-      "path": [0],
-      "node": { "kind": "leaf", "field": "cardType", "value": "attack" },
-      "expectedWritten": { "all": [{ "cardType": "attack" }, { "cardTag": "fire" }] }
+      "path": [
+        0
+      ],
+      "node": {
+        "kind": "leaf",
+        "field": "cardType",
+        "value": "attack"
+      },
+      "expectedWritten": {
+        "all": [
+          {
+            "cardType": "attack"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
     }
   ],
   "listCases": [
-    { "name": "a list with an item replaced", "op": "with", "list": [1, 2, 3], "index": 1, "item": 9, "expected": [1, 9, 3] },
-    { "name": "a list without an item", "op": "without", "list": [1, 2, 3], "index": 0, "expected": [2, 3] }
+    {
+      "name": "a list with an item replaced",
+      "op": "with",
+      "list": [
+        1,
+        2,
+        3
+      ],
+      "index": 1,
+      "item": 9,
+      "expected": [
+        1,
+        9,
+        3
+      ]
+    },
+    {
+      "name": "a list without an item",
+      "op": "without",
+      "list": [
+        1,
+        2,
+        3
+      ],
+      "index": 0,
+      "expected": [
+        2,
+        3
+      ]
+    }
   ],
   "whenCases": [
-    { "name": "one event is stored as the event", "whens": ["a"], "expected": "a" },
-    { "name": "several events are stored as an any-of", "whens": ["a", "b"], "expected": { "any": ["a", "b"] } }
+    {
+      "name": "one event is stored as the event",
+      "whens": [
+        "a"
+      ],
+      "expected": "a"
+    },
+    {
+      "name": "several events are stored as an any-of",
+      "whens": [
+        "a",
+        "b"
+      ],
+      "expected": {
+        "any": [
+          "a",
+          "b"
+        ]
+      }
+    }
   ],
   "legacyOddsCases": [
-    { "name": "a bare number is one odds row", "rule": { "odds": 40 }, "expected": [40] },
-    { "name": "no odds is no rows", "rule": {}, "expected": [] }
+    {
+      "name": "a bare number is one odds row",
+      "rule": {
+        "odds": 40
+      },
+      "expected": [
+        40
+      ]
+    },
+    {
+      "name": "no odds is no rows",
+      "rule": {},
+      "expected": []
+    }
   ],
   "legacyDoCases": [
-    { "name": "an action object is one do row", "rule": { "do": { "op": "block" } }, "expected": [{ "op": "block" }] }
+    {
+      "name": "an action object is one do row",
+      "rule": {
+        "do": {
+          "op": "block"
+        }
+      },
+      "expected": [
+        {
+          "op": "block"
+        }
+      ]
+    }
+  ],
+  "legacyLimitCases": [
+    {
+      "name": "once becomes one use per fight",
+      "rule": {
+        "id": "o",
+        "when": "turnStart",
+        "limit": {
+          "once": true
+        },
+        "do": [
+          {
+            "op": "block"
+          }
+        ]
+      },
+      "expectedLimits": [
+        {
+          "per": "fight",
+          "max": 1
+        }
+      ]
+    },
+    {
+      "name": "once false adds no limit",
+      "rule": {
+        "id": "o",
+        "when": "turnStart",
+        "limit": {
+          "once": false
+        },
+        "do": [
+          {
+            "op": "block"
+          }
+        ]
+      },
+      "expectedLimits": []
+    },
+    {
+      "name": "once and perTurn both read",
+      "rule": {
+        "id": "o",
+        "when": "turnStart",
+        "limit": {
+          "once": true,
+          "perTurn": 2
+        },
+        "do": [
+          {
+            "op": "block"
+          }
+        ]
+      },
+      "expectedLimits": [
+        {
+          "per": "fight",
+          "max": 1
+        },
+        {
+          "per": "turn",
+          "max": 2
+        }
+      ]
+    }
   ]
 }

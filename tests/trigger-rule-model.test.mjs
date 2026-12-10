@@ -93,3 +93,15 @@ for (const doCase of fixture.legacyDoCases)
         assert.deepEqual(ReadDos(doCase.rule), doCase.expected);
     });
 }
+
+for (const limitCase of fixture.legacyLimitCases)
+{
+    test(`an old limit: ${limitCase.name}`, () =>
+    {
+        const clauses = ReadClauses(limitCase.rule);
+        assert.deepEqual(clauses.limits, limitCase.expectedLimits);
+        const written = WriteClauses(limitCase.rule, clauses);
+        assert.equal('limit' in written, false);
+        assert.deepEqual(ReadClauses(written).limits, limitCase.expectedLimits);
+    });
+}

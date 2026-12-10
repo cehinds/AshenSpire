@@ -1,5 +1,5 @@
 {
-  "$note": "Config for the triggered rule's clause model (triggerRuleModel.js): the rule fields it reads and writes, the combinator names (all and any, as in the rule schema), how an old rule's fields map to the new lists, and the type names it checks. Old rules still read; every edit writes the new shape.",
+  "$note": "Config for the triggered rule's clause model (triggerRuleModel.js): the rule fields it reads and writes, the combinator names (all and any, as in the rule schema), and the type names it checks. Old rules still read; every edit writes the new shape.",
   "fields": {
     "when": "when",
     "if": "if",
@@ -21,16 +21,6 @@
     "per": "per",
     "max": "max"
   },
-  "pers": [
-    {
-      "id": "turn",
-      "legacyKey": "perTurn"
-    },
-    {
-      "id": "fight",
-      "legacyKey": "perCombat"
-    }
-  ],
   "oddsKeys": {
     "pct": "pct",
     "legacyPct": "chancePct"

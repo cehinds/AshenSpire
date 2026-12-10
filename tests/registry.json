@@ -25946,7 +25946,8 @@
       "tests": {
         "an old rule reads as one row per clause": true,
         "an old rule is written in the new shape": true,
-        "a new rule round-trips: ${ruleCase.name}": true
+        "a new rule round-trips: ${ruleCase.name}": true,
+        "an old limit: ${limitCase.name}": true
       }
     },
     "tests/trigger-rule-shape.test.mjs": {

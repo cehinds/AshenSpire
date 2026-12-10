@@ -2,13 +2,20 @@
 // each (WHEN, IF as a tree of AND/OR groups, LIMIT, ODDS, DO), and the rule written back in the
 // new shape. A rule in the old shape reads as one row per clause and is written new on any edit.
 import config from './triggerRuleModel.json' with { type: 'json' };
+import { attributeTriggersConfig } from '../../../src/content/generated/attributeTriggersConfig.js';
 
+const LIMITS = attributeTriggersConfig.limits;
 const FIELDS = config.fields;
 const COMBINATORS = config.combinators;
 const KINDS = config.kinds;
 const TYPES = config.types;
 /** The per values a LIMIT row can use, each with the old field it came from. */
-export const LimitPers = Object.freeze([...config.pers]);
+export const LimitPers = Object.freeze(Object.keys(LIMITS.counters).map(id => (
+    {
+        id,
+        legacyKey: LIMITS.legacy.find(spec => spec.per === id && spec.max === undefined)?.key,
+    }
+)));
 
 const FIRST = 0;
 const ONE = 1;
@@ -264,16 +271,26 @@ export function WriteWhens(whens)
         : { [COMBINATORS.any]: whens };
 }
 
+function legacyEntry(spec, limit)
+{
+    const value = limit?.[spec.key];
+    const hasFixedMax = spec.max !== undefined;
+    const isUsed = hasFixedMax
+        ? Boolean(value)
+        : isNumber(value);
+    return isUsed
+        ? {
+            [config.limitKeys.per]: spec.per,
+            [config.limitKeys.max]: spec.max ?? value,
+        }
+        : null;
+}
+
 function legacyLimits(limit)
 {
-    return config.pers
-        .filter(per => isNumber(limit?.[per.legacyKey]))
-        .map(per => (
-            {
-                [config.limitKeys.per]: per.id,
-                [config.limitKeys.max]: limit[per.legacyKey],
-            }
-        ));
+    return LIMITS.legacy
+        .map(spec => legacyEntry(spec, limit))
+        .filter(entry => entry !== null);
 }
 
 /** The LIMIT rows: { per, max }, from the new list or from the old perTurn and perCombat. */
