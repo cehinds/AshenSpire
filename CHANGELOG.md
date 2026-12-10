@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **Multi-game maintenance pass** ([#3460](https://github.com/cehinds/AshenSpire/pull/3460), `0.7.5.738`). Cleared merged worktrees, refreshed the build summary and fixed a test that read a table as JSON. Nothing in the game changes.
+- **Multi-game maintenance pass** ([#3460](https://github.com/cehinds/AshenSpire/pull/3460), `0.7.5.740`). Cleared merged worktrees, refreshed the build summary and fixed a test that read a table as JSON. Nothing in the game changes.
 - **The multi-game engine, UI and clock decisions are accepted** ([#3461](https://github.com/cehinds/AshenSpire/pull/3461), `0.7.5.738`). The three decision pages now read accepted, and the old framework folds into the new engine at the last milestone. Nothing in the game changes.
 - **Score Studio shows which engine path each part runs** ([#3458](https://github.com/cehinds/AshenSpire/pull/3458), `0.7.5.736`). The Debug menu lists every switch and its value; Studio now reaches the game engine through one adapter that follows the switches.
 - **Switches let the engine be rebuilt one part at a time** ([#3454](https://github.com/cehinds/AshenSpire/pull/3454), `0.7.5.734`). Each game has a switch file that picks the old or the new path per module; every switch starts on today's path, so nothing in the game changes.
