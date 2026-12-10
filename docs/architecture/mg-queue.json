@@ -225,25 +225,25 @@
         {
             "id": "MG-F0.3.1",
             "story": "MG-F0.3",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "a2fd8ab54fd",
+            "evidence": "rules-purity --check exit 0; rules-purity.test 7/7; parity --check all match (#3453)",
             "kind": "task"
         },
         {
             "id": "MG-F0.3.2",
             "story": "MG-F0.3",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "a2fd8ab54fd",
+            "evidence": "rules-purity --check exit 0; rules-purity.test 7/7; parity --check all match (#3453)",
             "kind": "task"
         },
         {
             "id": "MG-F0.3.3",
             "story": "MG-F0.3",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "a2fd8ab54fd",
+            "evidence": "rules-purity --check exit 0; rules-purity.test 7/7; parity --check all match (#3453)",
             "kind": "task"
         },
         {
