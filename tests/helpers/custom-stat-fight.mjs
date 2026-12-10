@@ -35,6 +35,24 @@ export function CustomStatTable(spec, extraRow = {})
 }
 
 /**
+ * Registries bound to the Core profile under a table with a custom row.
+ * @param {object} spec The fixture.
+ * @param {object} [extraRow] Fields merged into the custom row.
+ * @returns {object} Registries.
+ */
+export function CustomStatRegistries(spec, extraRow = {})
+{
+    const content = {
+        ...contentBundle,
+        derivedStatRules: CustomStatTable(spec, extraRow),
+    };
+    return bindGameProfileRegistries(
+        createRegistries(applyGameProfileToContent(content, PROFILE)),
+        PROFILE,
+    );
+}
+
+/**
  * A fight under a table with a custom row.
  * @param {object} spec The fixture.
  * @param {object} [extraRow] Fields merged into the custom row.
@@ -42,16 +60,8 @@ export function CustomStatTable(spec, extraRow = {})
  */
 export function CustomStatFight(spec, extraRow = {})
 {
-    const content = {
-        ...contentBundle,
-        derivedStatRules: CustomStatTable(spec, extraRow),
-    };
-    const registries = bindGameProfileRegistries(
-        createRegistries(applyGameProfileToContent(content, PROFILE)),
-        PROFILE,
-    );
     return fight({
-        registries,
+        registries: CustomStatRegistries(spec, extraRow),
         classId: spec.classId,
         seed: spec.seed,
     });
