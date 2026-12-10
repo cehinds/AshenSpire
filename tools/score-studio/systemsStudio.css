@@ -1139,9 +1139,11 @@ body.studio-body .sys-formula-remove:focus-visible {
     display: inline-block;
 }
 
+/* The row menu sits at the row's right edge */
 body.studio-body .sys-formula-tail {
     position: relative;
     display: inline-flex;
+    justify-self: end;
     align-items: center;
     gap: 6px;
 }
@@ -1173,11 +1175,11 @@ body.studio-body .sys-formula-group .sys-stat-cards {
 }
 
 /* Formula text pill and its inline editor; the copy button shows on row hover only */
-/* The pill fills its column at the height of a term chip */
+/* The pill is as wide as its formula, at the height of a term chip */
 body.studio-body .sys-formula-pill {
     box-sizing: border-box;
     display: block;
-    width: 100%;
+    width: fit-content;
     max-width: 100%;
     height: var(--sys-term-height);
     overflow: hidden;
