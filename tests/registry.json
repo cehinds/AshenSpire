@@ -18984,6 +18984,14 @@
         "the map build refuses a bad floorTypes that skipped the resolver": true
       }
     },
+    "tests/rule-save-model.test.mjs": {
+      "category": "general",
+      "$note": "The per-rule save helpers, run from JSON cases.",
+      "on": true,
+      "tests": {
+        "with no saved copy nothing is dirty": true
+      }
+    },
     "tests/rule-vocab-behaviour.test.mjs": {
       "category": "general",
       "$note": "Seeded Reaver fights play to the same event log before and after the trigger",
