@@ -427,7 +427,7 @@ function groupMenuButton(ctx, path)
     return button;
 }
 
-function prefixOf(ctx, group, groupPath, index, depth)
+function prefixOf(ctx, group, groupPath, index)
 {
     if (index === FIRST)
     {
@@ -441,7 +441,6 @@ function prefixOf(ctx, group, groupPath, index, depth)
     );
     toggle.type = InputType.button;
     toggle.title = labels.toggleTip;
-    toggle.style.setProperty(rbConfig.cssVars.depth, String(depth));
     toggle.addEventListener(
         DomEvent.Click,
         () => editTree(ctx, tree => TreeToggle(tree, groupPath, index - defaults.one)),
@@ -471,11 +470,10 @@ function leafRow(ctx, child, path, prefix)
 
 function ifRows(ctx, group, path)
 {
-    const depth = path.length;
     return group.children.map((child, index) =>
     {
         const childPath = [...path, index];
-        const prefix = prefixOf(ctx, group, path, index, depth);
+        const prefix = prefixOf(ctx, group, path, index);
         if (child.kind !== GROUP_KIND)
         {
             return leafRow(ctx, child, childPath, prefix);

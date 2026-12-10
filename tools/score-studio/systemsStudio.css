@@ -2150,7 +2150,8 @@ body.studio-body .rb-row:focus-within .rb-row-remove {
 body.studio-body .rb-card .rb-toggle {
     position: absolute;
     top: 0;
-    left: calc(-1 * (var(--rb-tag-width) + var(--rb-gap)) - var(--rb-depth, 0) * var(--rb-indent));
+    left: calc(-1 * (var(--rb-tag-width) + var(--rb-gap)));
+    z-index: 1;
     box-sizing: border-box;
     width: var(--rb-tag-width);
     min-width: 0;
@@ -2177,9 +2178,20 @@ body.studio-body .rb-subgroup {
 }
 
 body.studio-body .rb-subgroup > .rb-rows {
-    margin-left: calc(var(--rb-indent) - 8px);
-    padding-left: 6px;
-    border-left: 2px solid var(--line, #2a3140);
+    position: relative;
+    margin-left: calc(-1 * (var(--rb-tag-width) + var(--rb-gap)));
+    padding-left: calc(var(--rb-tag-width) + var(--rb-gap) + var(--rb-indent));
+}
+
+/* The guide line of a sub-group runs its full height, left of the group's joiners */
+body.studio-body .rb-subgroup > .rb-rows::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--rb-indent) / 2);
+    width: 2px;
+    background: var(--line, #2a3140);
 }
 
 body.studio-body .rb-pair {

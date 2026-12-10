@@ -112,8 +112,5 @@
     "op": "op"
   },
   "classJoin": " ",
-  "cssVars": {
-    "depth": "--rb-depth"
-  },
   "firstRow": 0
 }
