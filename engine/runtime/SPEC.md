@@ -266,8 +266,10 @@ Pile ops (no `target`):
   must be a string or an integer. It starts at `entities`, `globals` or `mechanics` and names at least
   one more key. Under `entities` the entity must exist.
 - A write copies only the objects on the path (section 1.1) and creates missing records. A list on the path
-  takes only an existing index; a number, string, boolean or null on the path is an error.
-- A missing number reads as 0, a missing list as `[]`. A number result must be finite.
+  takes only an existing index written canonically (`1`, not `01`); a number, string, boolean or null on the path
+  is an error. No write or delete may use the key `__proto__`, `constructor` or `prototype` (spawn ids included).
+- A missing number reads as 0, a missing list as `[]`; a null field is not missing. A number result,
+  `random`'s included, must be finite.
 
 | Op | Effect |
 | --- | --- |
