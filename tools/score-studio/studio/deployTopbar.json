@@ -42,10 +42,13 @@
   },
   "storageKeys": {
     "target": "ashenspire:scoreStudioRunTarget:v1",
+    "projectTarget": "ashenspire:scoreStudioProjectRunTarget:v1",
     "flags": "ashenspire:scoreStudioFeatureFlags:v1"
   },
   "defaultTarget": "localOverlay",
+  "projectDefaultTarget": "projectOverlay",
   "actions": {
+    "projectOverlay": "projectOverlay",
     "localOverlay": "localOverlay",
     "stock": "stock",
     "featureBranch": "featureBranch",
@@ -57,6 +60,13 @@
       "id": "localOverlay",
       "action": "localOverlay",
       "usesLocalServer": true
+    },
+    {
+      "$note": "Run posts the open project's rules to the overlay route, then opens Play. Only a project other than the default one shows it.",
+      "id": "projectOverlay",
+      "action": "projectOverlay",
+      "usesLocalServer": true,
+      "onlyInProject": true
     },
     {
       "id": "devBuild",
