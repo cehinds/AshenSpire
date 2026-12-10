@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
+- **Source files now have a size cap** ([#3480](https://github.com/cehinds/AshenSpire/pull/3480), `0.7.5.758`). A check fails any new source file over 1,500 lines, and two model files stopped reaching up into the engine. Nothing in the game changes.
 - **Balance settings live in one file per module** ([#3471](https://github.com/cehinds/AshenSpire/pull/3471), `0.7.5.758`). The 50 balance files merged into 15 module settings files checked by a schema, with every value unchanged, and Score Studio edits each part as before. Old balance paths still work for one release. Nothing in the game changes.
 - **The engine gains a small set of generic rule steps** ([#3473](https://github.com/cehinds/AshenSpire/pull/3473), `0.7.5.756`). Eighteen steps such as set, add, move, spawn and change scene let later games write rules as data. Nothing in the game changes.
 - **Old game state runs on the new engine state** ([#3472](https://github.com/cehinds/AshenSpire/pull/3472), `0.7.5.754`). Two modules now hold health, block, statuses and card piles as components, and every rule test passes on the new state through a converter. Nothing in the game changes.
