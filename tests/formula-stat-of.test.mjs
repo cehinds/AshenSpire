@@ -24,13 +24,13 @@ function statOfNode(key, extra = {})
     };
 }
 
-function doorProblems(node, withCustomRow)
+function doorProblems(node, withCustomRow, version = spec.tableVersion)
 {
     const bundle = { ...contentBundle };
     if (withCustomRow)
     {
         const table = structuredClone(contentBundle.derivedStatRules);
-        table.rulesetVersion = spec.tableVersion;
+        table.rulesetVersion = version;
         table.rules[spec.customId] = structuredClone(spec.customRow);
         table.presentation[spec.customId] = structuredClone(spec.customPresentation);
         bundle.derivedStatRules = table;
@@ -85,4 +85,16 @@ test(spec.names.accepted, () =>
 {
     assert.deepEqual(doorProblems(statOfNode(spec.customId), true), []);
     assert.deepEqual(doorProblems(statOfNode('might'), false), []);
+});
+
+test(spec.names.ratingOnOldTable, () =>
+{
+    const table = structuredClone(contentBundle.derivedStatRules);
+    table.rulesetVersion = spec.oldTableVersion;
+    const found = {};
+    idSetProblems({ ...contentBundle, derivedStatRules: table }, () => {}, found);
+    const problems = [];
+    const err = (path, message) => problems.push(message);
+    validateFormula(statOfNode(spec.ratingId), spec.formulaPath, { err, ids: found.ids });
+    assert.deepEqual(problems, []);
 });

@@ -4,8 +4,7 @@
 
 import { REGISTRY_TYPES } from '../schemas.js';
 import { KNOWN_BUNDLE_KEYS } from './bundleKeys.js';
-import { DerivedStatIdsOf } from '../derivedStats.js';
-import { KnownAttributeIds } from '../attributeCatalog.js';
+import { StatKeyIdsOf } from '../formulaStatOf.js';
 
 export function idSetProblems(b, err, ctx) {
   for (const key of Object.keys(b)) {
@@ -37,7 +36,7 @@ export function idSetProblems(b, err, ctx) {
     if (!Number.isInteger(rule.cap) || rule.cap < 1) err(`statuses.${status.id}.stacking.cap`, 'must be a positive integer');
     if (rule.duration !== undefined && (!Number.isInteger(rule.duration) || rule.duration < 1)) err(`statuses.${status.id}.stacking.duration`, 'must be a positive integer');
   }
-  // What a `statOf` formula may name: the attributes and the live derived-stat table's rows.
-  ids.statKeys = new Set([...KnownAttributeIds(), ...DerivedStatIdsOf(b.derivedStatRules)]);
+  // What a `statOf` formula may name: attributes, ratings and the live table's custom rows.
+  ids.statKeys = StatKeyIdsOf(b);
   ctx.ids = ids;
 }

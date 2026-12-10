@@ -1,6 +1,6 @@
-// The values of every row of a fight's derived-stat table, stamped on an entity as `derivedStats`.
-import { DerivedStatIdsOf, statRowValue } from './derivedStats.js';
-import { CustomRulesEnabled } from './derivedStatCustomRows.js';
+// The values of a fight's enabled custom derived-stat rows, stamped on an entity as `derivedStats`.
+import { statRowValue } from './derivedStats.js';
+import { CustomRuleIdsOf } from './derivedStatCustomRows.js';
 import { statRow } from './statRows.js';
 
 const DEFAULT_LEVEL = 1;
@@ -31,21 +31,22 @@ function rowValueOf(ctx, entity, id, attributes)
 }
 
 /**
- * Every row of the fight's table priced at the given attributes, by row id.
+ * Every enabled custom row of the fight's table priced at the given attributes, by row id.
  * @param {object} ctx The combat.
  * @param {object} entity The player.
  * @param {object} attributes The entity's current attributes.
- * @returns {object|null} Row values, or null before the custom ruleset or without a snapshot.
+ * @returns {object|null} Row values, or null when the table has no enabled custom row.
  */
 export function DerivedStatValues(ctx, entity, attributes)
 {
     const table = ctx.derivedStatRuleSnapshot?.rules;
-    if (!table || !CustomRulesEnabled(table.rulesetVersion))
+    const ids = CustomRuleIdsOf(table).filter(id => table.rules[id]?.enabled !== false);
+    if (ids.length === 0)
     {
         return null;
     }
     const values = {};
-    for (const id of DerivedStatIdsOf(table))
+    for (const id of ids)
     {
         const value = rowValueOf(ctx, entity, id, attributes);
         if (Number.isFinite(value))

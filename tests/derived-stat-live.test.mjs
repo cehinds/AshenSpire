@@ -76,3 +76,19 @@ test(spec.names.collisions, () =>
         assert.ok(isWired || problems.some(problem => problem.path.includes(id)), id);
     }
 });
+
+test(spec.names.customOnly, () =>
+{
+    const { combat, player } = CustomStatFight(spec);
+    assert.deepEqual(Object.keys(player.derivedStats), [spec.customId]);
+    assert.equal(player.derivedStats[spec.wiredId], undefined);
+    const off = CustomStatFight(spec, { enabled: false });
+    assert.equal(off.player.derivedStats, undefined);
+    const node = {
+        f: spec.conditionFunction,
+        of: spec.conditionOf,
+        key: spec.customId,
+    };
+    assert.equal(ReadValueSource(off.combat, node, { owner: off.player }), undefined);
+    assert.ok(combat);
+});

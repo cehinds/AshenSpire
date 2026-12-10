@@ -4,7 +4,8 @@
     "conditionRead": "a custom stat is read by the stat condition",
     "liveChange": "a custom stat follows an attribute change mid-fight",
     "saveRoundTrip": "a mid-fight save carries the custom stat and restores it",
-    "collisions": "a custom id equal to an id of any stat table is refused"
+    "collisions": "a custom id equal to an id of any stat table is refused",
+    "customOnly": "only enabled custom rows are stamped; a disabled one reads as absent"
   },
   "classId": "reaver",
   "seed": 5,
@@ -45,5 +46,6 @@
     },
     "cardId": "core.strike",
     "bonus": 2
-  }
+  },
+  "wiredId": "hp"
 }

@@ -5,7 +5,8 @@
     "missing": "statOf of a key the entity lacks, or of an entity with no stats, is 0",
     "describe": "statOf describes itself in plain words, with per and bounds",
     "refused": "the content door refuses a statOf naming an id the live table lacks",
-    "accepted": "the content door accepts a statOf naming a custom row of the live table"
+    "accepted": "the content door accepts a statOf naming a custom row of the live table",
+    "ratingOnOldTable": "the content door accepts a rating id on a ruleset-8 table"
   },
   "customId": "addedDamage",
   "missingKey": "noSuchStat",
@@ -30,22 +31,47 @@
   },
   "describe": {
     "plain": {
-      "node": { "f": "statOf", "key": "addedDamage", "of": "self" },
+      "node": {
+        "f": "statOf",
+        "key": "addedDamage",
+        "of": "self"
+      },
       "text": "Added Damage on you"
     },
     "scaled": {
-      "node": { "f": "statOf", "key": "addedDamage", "of": "target", "per": 2, "max": 10 },
+      "node": {
+        "f": "statOf",
+        "key": "addedDamage",
+        "of": "target",
+        "per": 2,
+        "max": 10
+      },
       "text": "2 per Added Damage on the target (maximum 10)"
     },
     "fractional": {
-      "node": { "f": "statOf", "key": "addedDamage", "of": "self", "per": 0.5, "min": 1 },
+      "node": {
+        "f": "statOf",
+        "key": "addedDamage",
+        "of": "self",
+        "per": 0.5,
+        "min": 1
+      },
       "text": "0.5 per Added Damage on you (minimum 1) (rounded down)"
     },
     "badOf": {
-      "node": { "f": "statOf", "key": "addedDamage", "of": "allEnemies" }
+      "node": {
+        "f": "statOf",
+        "key": "addedDamage",
+        "of": "allEnemies"
+      }
     },
     "badField": {
-      "node": { "f": "statOf", "key": "addedDamage", "of": "self", "status": "x" }
+      "node": {
+        "f": "statOf",
+        "key": "addedDamage",
+        "of": "self",
+        "status": "x"
+      }
     }
   },
   "tableVersion": 10,
@@ -60,5 +86,7 @@
     "disclosure": "reveal",
     "sense": "Extra damage on every hit."
   },
-  "formulaPath": "fixture.amount"
+  "formulaPath": "fixture.amount",
+  "ratingId": "ar",
+  "oldTableVersion": 8
 }

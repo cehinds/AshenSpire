@@ -1,6 +1,9 @@
 // The `statOf` formula op: a stat, attribute or rating of an entity, read from the same tables the
 // `stat` condition reads (the vocabulary's `tablesOf`). A key the entity lacks reads 0.
 import { VOCAB_KINDS, VocabEntry } from './ruleVocab.js';
+import { KnownAttributeIds } from './attributeCatalog.js';
+import { CustomRuleIdsOf } from './derivedStatCustomRows.js';
+import { RATING_STAT_IDS } from './derivedStats.js';
 
 const OP = 'statOf';
 const MISSING = 0;
@@ -26,6 +29,20 @@ function tablesOf()
 function say(template, values)
 {
     return template.replace(PLACEHOLDER, (placeholder, name) => String(values[name]));
+}
+
+/**
+ * The ids a `statOf` may name: attributes, ratings and the table's custom rows.
+ * @param {object} bundle A content bundle (or any object carrying `derivedStatRules`).
+ * @returns {Set<string>} The ids.
+ */
+export function StatKeyIdsOf(bundle)
+{
+    return new Set([
+        ...KnownAttributeIds(),
+        ...RATING_STAT_IDS,
+        ...CustomRuleIdsOf(bundle?.derivedStatRules),
+    ]);
 }
 
 /**
