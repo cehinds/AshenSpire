@@ -1175,14 +1175,14 @@ body.studio-body .sys-formula-group .sys-stat-cards {
 }
 
 /* Formula text pill and its inline editor; the copy button shows on row hover only */
-/* The pill is as wide as its formula, at the height of a term chip */
+/* Every pill fills the column up to the row menu; a long formula wraps instead of clipping */
 body.studio-body .sys-formula-pill {
     box-sizing: border-box;
     display: block;
-    width: fit-content;
+    width: 100%;
     max-width: 100%;
-    height: var(--sys-term-height);
-    overflow: hidden;
+    min-height: var(--sys-term-height);
+    overflow-wrap: anywhere;
     padding: 0 8px;
     border-radius: 4px;
     line-height: var(--sys-term-height);
@@ -1190,8 +1190,7 @@ body.studio-body .sys-formula-pill {
     color: var(--muted, #9aa4b2);
     font-family: ui-monospace, Consolas, monospace;
     font-size: 0.7rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
     cursor: text;
 }
 

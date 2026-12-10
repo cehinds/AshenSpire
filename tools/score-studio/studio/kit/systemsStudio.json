@@ -525,8 +525,8 @@
         {
           "id": "actions",
           "textName": "colActions",
-          "defaultPx": 40,
-          "minPx": 32,
+          "defaultPx": 20,
+          "minPx": 16,
           "maxPx": 160,
           "hideable": false
         }
