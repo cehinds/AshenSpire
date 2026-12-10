@@ -64,6 +64,13 @@ function isNumber(value)
     return typeof value === TYPES.number && Number.isFinite(value);
 }
 
+function typesOf(type)
+{
+    return Array.isArray(type)
+        ? type
+        : [type];
+}
+
 // Unknown keys and wrong value types for the fields that name a plain type.
 function checkFields(value, fieldTypes, path, err)
 {
@@ -78,12 +85,12 @@ function checkFields(value, fieldTypes, path, err)
             }));
             continue;
         }
-        const wrong = type !== STRUCTURE && typeof fieldValue !== type;
+        const wrong = type !== STRUCTURE && !typesOf(type).includes(typeof fieldValue);
         if (wrong)
         {
             err(fieldPath(path, field), msg(MESSAGES.wrongType, {
                 field,
-                type,
+                type: listOf(typesOf(type)),
                 got: describe(fieldValue),
             }));
         }

@@ -1,5 +1,5 @@
 {
-  "$note": "What a triggered rule may hold (src/model/validate/triggerRuleShape.js). Each field maps to its value type; `structure` marks a field with its own check. Events, ops, nesting words and per values come from attributeTriggersConfig.",
+  "$note": "What a triggered rule may hold (src/model/validate/triggerRuleShape.js). Each field maps to its value type, or a list of types it may take; `structure` marks a field with its own check. Events, ops, nesting words and per values come from attributeTriggersConfig.",
   "kindName": "triggerRule",
   "structureWord": "structure",
   "path": {
@@ -47,14 +47,22 @@
     "scaleByAttribute": "boolean",
     "scale": "number",
     "flat": "number",
-    "formula": "object",
+    "formula": [
+      "object",
+      "number",
+      "string"
+    ],
     "rounding": "string",
     "status": "string",
     "attribute": "string",
     "thisTurn": "boolean"
   },
   "legacyLimitFields": {
-    "once": "boolean",
+    "once": [
+      "boolean",
+      "number",
+      "string"
+    ],
     "perCombat": "number",
     "perTurn": "number"
   },

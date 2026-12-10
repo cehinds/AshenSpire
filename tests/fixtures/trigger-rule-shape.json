@@ -111,6 +111,24 @@
           "flat": 1
         }
       }
+    },
+    {
+      "name": "a formula that is a number or a name, and a once of any truthy kind",
+      "rule": {
+        "limit": {
+          "once": 1
+        },
+        "do": [
+          {
+            "op": "block",
+            "formula": 9
+          },
+          {
+            "op": "block",
+            "formula": "flat"
+          }
+        ]
+      }
     }
   ],
   "invalid": [
@@ -339,6 +357,21 @@
       },
       "path": "rule.odds[0]",
       "contains": "Odds must be"
+    },
+    {
+      "name": "a formula that is a list",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": [
+              1
+            ]
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "must be a object, number, string"
     }
   ],
   "labels": {
