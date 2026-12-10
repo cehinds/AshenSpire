@@ -1,0 +1,29 @@
+{
+  "$note": "Cases for tests/content-editor-reaction-grants.test.mjs: the reactionGrants Studio field.",
+  "sectionsWithField": ["relics", "equipment", "playerClasses"],
+  "fieldType": "reactionGrants",
+  "fieldPath": "reactionGrants",
+  "classes": {
+    "paramInput": "ce-mod-cond-value",
+    "note": "ce-grant-note",
+    "add": "ce-add",
+    "remove": "ce-remove",
+    "predicateAdd": "ce-pred-add"
+  },
+  "grants": [
+    {
+      "cards": {
+        "p": "all",
+        "preds": [
+          { "p": "cardTagIs", "tag": "maneuver:defend" },
+          { "p": "cardTypeIs", "type": "skill" }
+        ]
+      },
+      "if": { "p": "inStance", "stance": "defend" },
+      "$note": "Martial Adept"
+    }
+  ],
+  "editedStance": "counter",
+  "editedNote": "edited",
+  "editedTag": "maneuver:counter"
+}

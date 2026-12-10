@@ -54,6 +54,9 @@
       "hint": "Passive or conditional stat, pool, block, and damage modifiers."
     },
     {
+      "$include": "fieldSets/reactionGrants.json"
+    },
+    {
       "path": "triggers",
       "label": "Event triggers",
       "type": "triggers",
