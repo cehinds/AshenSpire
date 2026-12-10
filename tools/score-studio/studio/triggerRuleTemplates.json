@@ -3,6 +3,8 @@
   "file": "tools/score-studio/studio/triggerRuleTemplates.json",
   "payloadKey": "triggerRuleTemplates",
   "listKey": "triggerRuleTemplates",
+  "entryFields": ["id", "label", "text"],
+  "badListMessage": " must hold a list of { id, label, text }.",
   "triggerRuleTemplates": [
     {
       "id": "spellBlock",

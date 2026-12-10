@@ -2551,6 +2551,9 @@
     },
     "tools/score-studio/studio/triggerAmountPreview.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/triggerRuleTemplateFile.js": {
+      "max": 0
     }
   }
 }

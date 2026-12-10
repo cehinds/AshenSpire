@@ -2,9 +2,8 @@
 // stat-row formula (the passive-stat row the engine prices), and a bad text saves nothing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-    ActionFormulaVocab,
-} from '../src/model/actionFormula.js';
+import fixture from './fixtures/trigger-studio/amountFormula.json' with { type: 'json' };
+import { ActionFormulaVocab } from '../src/model/actionFormula.js';
 import {
     ActionWithFormula,
     FormatAmountFormula,
@@ -12,95 +11,42 @@ import {
 } from '../tools/score-studio/studio/triggerAmountFormula.js';
 
 const context = {
-    ownerId: 'mgt',
-    vocab: ActionFormulaVocab([
-        {
-            id: 'mgt',
-            shortLabel: 'MGT',
-        },
-        {
-            id: 'agi',
-            shortLabel: 'AGI',
-        },
-        {
-            id: 'con',
-            shortLabel: 'CON',
-        },
-    ]),
+    ownerId: fixture.ownerId,
+    vocab: ActionFormulaVocab(fixture.attributes),
 };
 
-test('the old scale and flat read as a formula over the rule attribute', () =>
+for (const readCase of fixture.readCases)
 {
-    const action = {
-        op: 'block',
-        scaleByAttribute: true,
-        scale: 2,
-        flat: 1,
-    };
-    assert.equal(FormatAmountFormula(action, context), '2×MGT + 1');
-});
+    test(readCase.title, () =>
+    {
+        assert.equal(FormatAmountFormula(readCase.action, context), readCase.text);
+    });
+}
 
-test('an action that does not scale reads as its flat amount', () =>
+test(fixture.saveCase.title, () =>
 {
-    const action = {
-        op: 'block',
-        scaleByAttribute: false,
-        flat: 3,
-    };
-    assert.equal(FormatAmountFormula(action, context), '3');
-});
-
-test('2×AGI + 1 saves as a stat-row formula and drops the old fields', () =>
-{
-    const action = {
-        op: 'block',
-        scaleByAttribute: true,
-        scale: 1,
-        flat: 0,
-        rounding: 'floor',
-    };
-    const parsed = ParseAmountFormula('2×AGI + 1', context);
+    const { action, text, saved: expected } = fixture.saveCase;
+    const parsed = ParseAmountFormula(text, context);
     assert.equal(parsed.ok, true);
     const saved = ActionWithFormula(action, parsed, context);
-    assert.deepEqual(saved, {
-        op: 'block',
-        formula: {
-            base: 1,
-            agi: 2,
-        },
+    assert.deepEqual(saved, expected);
+    assert.equal(FormatAmountFormula(saved, context), text);
+});
+
+test(fixture.badCase.title, () =>
+{
+    fixture.badCase.texts.forEach(text =>
+    {
+        assert.equal(ParseAmountFormula(text, context).ok, false);
     });
-    assert.equal(FormatAmountFormula(saved, context), '2×AGI + 1');
 });
 
-test('a linear node saved by an earlier build still reads', () =>
+test(fixture.derivedCase.title, () =>
 {
-    const action = {
-        op: 'block',
-        formula: {
-            op: 'linear',
-            base: 1,
-            terms: [
-                {
-                    var: 'attrValue',
-                    coeff: 2,
-                },
-            ],
-        },
-    };
-    assert.equal(FormatAmountFormula(action, context), '2×MGT + 1');
-});
-
-test('a text that does not parse is a failure', () =>
-{
-    assert.equal(ParseAmountFormula('2×ZZZ', context).ok, false);
-    assert.equal(ParseAmountFormula('', context).ok, false);
-});
-
-test('a derived stat is a term', () =>
-{
-    const parsed = ParseAmountFormula('1 + 3×HP', context);
+    const { text, key, weight, formatted } = fixture.derivedCase;
+    const parsed = ParseAmountFormula(text, context);
     assert.equal(parsed.ok, true);
-    const saved = ActionWithFormula({ op: 'block' }, parsed, context);
-    assert.equal(saved.formula.hp, 3);
-    assert.equal(FormatAmountFormula(saved, context), '3×HP + 1');
+    const saved = ActionWithFormula({}, parsed, context);
+    assert.equal(saved.formula[key], weight);
+    assert.equal(FormatAmountFormula(saved, context), formatted);
 });

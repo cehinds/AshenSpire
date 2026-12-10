@@ -13,12 +13,13 @@ import {
     dirname,
     join,
 } from 'node:path';
+import fixture from './fixtures/trigger-studio/templates.json' with { type: 'json' };
 import templateConfig from '../tools/score-studio/studio/triggerRuleTemplates.json' with { type: 'json' };
 import { SaveAttributeStudioConfig } from '../tools/attribute-migrate.mjs';
 
 function withRoot(run)
 {
-    const root = mkdtempSync(join(tmpdir(), 'templates-'));
+    const root = mkdtempSync(join(tmpdir(), fixture.written.tempPrefix));
     mkdirSync(dirname(join(root, templateConfig.file)), { recursive: true });
     try
     {
@@ -33,34 +34,28 @@ function withRoot(run)
     }
 }
 
-test('the list is written to its file and nothing is rebuilt', () =>
+test(fixture.titles.written, () =>
 {
     withRoot(root =>
     {
         const list = {
             ...templateConfig,
-            [templateConfig.listKey]: [
-                {
-                    id: '1',
-                    label: 'One',
-                    text: 'x',
-                },
-            ],
+            [templateConfig.listKey]: fixture.written.list,
         };
         const result = SaveAttributeStudioConfig(root, { [templateConfig.payloadKey]: list });
         assert.deepEqual(result.written, [templateConfig.file]);
         assert.deepEqual(result.rebuilt, []);
-        const saved = JSON.parse(readFileSync(join(root, templateConfig.file), 'utf8'));
-        assert.equal(saved[templateConfig.listKey][0].label, 'One');
+        const saved = JSON.parse(readFileSync(join(root, templateConfig.file), fixture.written.encoding));
+        assert.deepEqual(saved[templateConfig.listKey], fixture.written.list);
     });
 });
 
-test('a list that is not { id, label, text } entries is refused', () =>
+test(fixture.titles.refused, () =>
 {
     withRoot(root =>
     {
         assert.throws(() => SaveAttributeStudioConfig(root, {
-            [templateConfig.payloadKey]: { [templateConfig.listKey]: [{ id: 1 }] },
+            [templateConfig.payloadKey]: { [templateConfig.listKey]: fixture.refused.list },
         }));
     });
 });

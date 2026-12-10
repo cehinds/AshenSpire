@@ -2,79 +2,43 @@
 // then most uses, then label.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fixture from './fixtures/trigger-studio/templates.json' with { type: 'json' };
 import {
     ParseRuleText,
     TriggerRuleVocab,
 } from '../src/model/triggerRuleText.js';
 import templateConfig from '../tools/score-studio/studio/triggerRuleTemplates.json' with { type: 'json' };
 import {
-    RankTemplates,
     ConfiguredTemplates,
+    RankTemplates,
     RuleTemplate,
     WithTemplate,
     WithUsage,
 } from '../tools/score-studio/studio/triggerRuleTemplateModel.js';
 
-const ATTRIBUTE = {
-    id: 'might',
-    label: 'Might',
-    shortLabel: 'MGT',
-};
-
-test('every shipped template reads as a rule for an attribute', () =>
+test(fixture.titles.shipped, () =>
 {
-    const vocab = TriggerRuleVocab(ATTRIBUTE);
+    const vocab = TriggerRuleVocab(fixture.attribute);
     ConfiguredTemplates(templateConfig.triggerRuleTemplates).forEach(template =>
     {
         assert.equal(ParseRuleText(template.text, vocab).ok, true, template.label);
     });
 });
 
-test('templates rank by last use, then uses, then label', () =>
+test(fixture.titles.rank, () =>
 {
-    const items = [
-        {
-            id: 'a',
-            label: 'Alpha',
-        },
-        {
-            id: 'b',
-            label: 'Beta',
-        },
-        {
-            id: 'c',
-            label: 'Gamma',
-        },
-        {
-            id: 'd',
-            label: 'Delta',
-        },
-    ];
-    const usage = [
-        ['b', 10],
-        ['c', 20],
-        ['b', 30],
-        ['a', 5],
-    ].reduce((all, [id, now]) => WithUsage(all, id, now), {});
-    const order = RankTemplates(items, usage).map(item => item.id);
-    assert.deepEqual(order, ['b', 'c', 'a', 'd']);
-    assert.equal(RankTemplates(items, usage)[0].used, 2);
+    const usage = fixture.rank.uses.reduce((all, use) => WithUsage(all, use.id, use.at), {});
+    const ranked = RankTemplates(fixture.rank.items, usage);
+    assert.deepEqual(ranked.map(item => item.id), fixture.rank.order);
+    assert.equal(ranked[0].used, fixture.rank.firstUsed);
 });
 
-test('a saved template is a list item, and a repeat of its text replaces it', () =>
+test(fixture.titles.saved, () =>
 {
-    const first = WithTemplate([], {
-        label: 'One',
-        text: 'x',
-    }, 1);
-    const second = WithTemplate(first, {
-        label: 'Two',
-        text: 'x',
-    }, 2);
-    assert.equal(second.length, 1);
-    assert.equal(ConfiguredTemplates(second)[0].label, 'Two');
-    assert.equal(RuleTemplate(ATTRIBUTE, {
-        id: 'r',
-        name: 'Rule',
-    }, 'x').label, 'Might · Rule');
+    const { first, second, rule, ruleLabel } = fixture.saved;
+    const once = WithTemplate([], first, first.at);
+    const twice = WithTemplate(once, second, second.at);
+    assert.equal(twice.length, once.length);
+    assert.equal(ConfiguredTemplates(twice)[0].label, second.label);
+    assert.equal(RuleTemplate(fixture.attribute, rule, first.text).label, ruleLabel);
 });
