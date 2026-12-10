@@ -5,7 +5,7 @@ import sectionConfig from './gallerySections.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import { StudioText } from '../studioText.js';
 import { CreateLoadout } from '../loadoutStore.js';
-import { NewFromSection } from './gameRulesHost.js';
+import { NewFromSection } from './newFromSection.js';
 import { Capitalise } from './studioCore.js';
 import { GalleryClassName } from './galleryClasses.js';
 import {

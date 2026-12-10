@@ -3,10 +3,8 @@
 import config from './contentMenuActions.json' with { type: 'json' };
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import {
-    NewFromSection,
-    ShowGameRulesSection,
-} from '../../gameRulesHost.js';
+import { ShowGameRulesSection } from '../../gameRulesHost.js';
+import { NewFromSection } from '../../newFromSection.js';
 import { RevealDeployPaneWindow } from '../deploy/deployReveal.js';
 import { DeployPaneState, RedrawDeployNow } from '../deploy/deployState.js';
 import { NewActions } from '../gallery/galleryActions.js';

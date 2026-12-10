@@ -56,6 +56,7 @@
   },
   "itemSearchId": "item-filter-search",
   "newGearSection": "weapons",
+  "newClassSection": "classes",
   "newLoadoutNameKey": "gallery.sections.newLoadoutName",
   "deckFileUi": "deckFileUi",
   "deckFileMethod": "OpenNew",
