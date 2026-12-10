@@ -32,7 +32,7 @@ export function CalcEditRow({
     keepAtZero = [],
 })
 {
-    if (key === config.baseKey)
+    if (key === config.baseField)
     {
         return {
             ...row,
@@ -45,4 +45,61 @@ export function CalcEditRow({
         weight: value,
         keepAtZero,
     });
+}
+
+function part(row, key, number, shape)
+{
+    return {
+        key,
+        number,
+        prefix: shape.prefix,
+        suffix: shape.suffix,
+        label: key,
+        editable: IsCalcPartEditable({
+            plainRow: row.plainRow,
+            resolvedRow: row.resolvedRow,
+            key,
+        }),
+    };
+}
+
+/**
+ * The parts of a stat's readout formula, in reading order: the base, each term that adds
+ * something, then the level bonus. receipt is what statRowValue returned for the stat.
+ */
+export function CalcFormulaParts({ plainRow, resolvedRow, receipt })
+{
+    const rows = {
+        plainRow,
+        resolvedRow,
+    };
+    const plain = {
+        prefix: '',
+        suffix: '',
+    };
+    const terms = Object.entries(receipt.terms || {})
+        .filter(([, value]) => value !== 0)
+        .map(([id, value]) => part(rows, id, value, {
+            prefix: config.termPrefix,
+            suffix: config.suffixJoin + id,
+        }));
+    const level = receipt.levelBonus
+        ? [part(rows, config.perLevelField, receipt.levelBonus, {
+            prefix: config.termPrefix,
+            suffix: config.suffixJoin + config.levelWord,
+        })]
+        : [];
+    return [
+        part(rows, config.baseField, receipt.base, plain),
+        ...terms,
+        ...level,
+    ];
+}
+
+/** The readout formula as one line of text, as the card's tooltip shows it. */
+export function CalcFormulaText(parts)
+{
+    return parts
+        .map(item => item.prefix + item.number + item.suffix)
+        .join(config.suffixJoin);
 }

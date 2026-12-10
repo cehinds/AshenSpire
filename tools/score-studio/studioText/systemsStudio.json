@@ -326,7 +326,9 @@
       "activeRulesHeading": "Active Triggered Rules Preview",
       "noTriggeredRules": "No triggered attribute rules attached yet.",
       "decreaseTip": "Step down",
-      "increaseTip": "Step up"
+      "increaseTip": "Step up",
+      "editBaseTip": "Click to edit base",
+      "editWeightTip": "Click to edit {label} weight"
     },
     "toasts": {
       "saved": "Saved attributes & derived rules ({count} files rebuilt).",

@@ -59,6 +59,15 @@ import {
     SectionHead,
     ToastSectionSaved,
 } from './attributeSectionUi.js';
+import {
+    CalcFormulaParts,
+    CalcFormulaText,
+} from './calcEditModel.js';
+import {
+    BindCalcEdit,
+    CalcFormulaHtml,
+} from './calcInlineEdit.js';
+import { CreateCalcEditHandlers } from './calcEditHandlers.js';
 import sectionUiConfig from './attributeSectionUi.json' with { type: 'json' };
 import {
     IsSectionDirty,
@@ -1151,6 +1160,45 @@ function restoreCalcFocus(host)
     control?.querySelector(STEPPER_CONFIG.selectors.input).focus();
 }
 
+function statCardHtml(statId, rowLabels)
+{
+    const row = resolvedRuleRow(attrState.derivedStatRules, statId, attrState.calcClass);
+    const receipt = row
+        ? statRowValue(row, {
+            attributes: attrState.calcAttrs,
+            level: attrState.calcLevel,
+            statId,
+            lenientAttributes: SYS_FLAGS.yes,
+        })
+        : {
+            value: SYS_NUMS.zero,
+            base: SYS_NUMS.zero,
+            terms: {},
+            levelBonus: SYS_NUMS.zero,
+        };
+    const parts = CalcFormulaParts({
+        plainRow: attrState.derivedStatRules?.rules?.[statId],
+        resolvedRow: row,
+        receipt,
+    });
+    return StatCardHtml({
+        label: rowLabels[statId] || statId,
+        value: receipt.value,
+        formula: CalcFormulaText(parts),
+        formulaHtml: CalcFormulaHtml({
+            statId,
+            parts,
+        }),
+    });
+}
+
+const calcEditHandlers = CreateCalcEditHandlers({
+    state: attrState,
+    keepAtZero: FORMULA_VIEW.keepAtZero,
+    lenient: SYS_FLAGS.yes,
+    apply: editFormulaRows,
+});
+
 // With keepControls the control lines stay in place, so a slider being dragged is not replaced.
 function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
 {
@@ -1159,39 +1207,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
         ? host.querySelector(CALC_CONTROLS.gridSelector)
         : null;
     const rowLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
-    const cardById = new Map(statRuleIds().map(statId =>
-    {
-        const row = resolvedRuleRow(attrState.derivedStatRules, statId, attrState.calcClass);
-        const receipt = row
-            ? statRowValue(row, {
-                attributes: attrState.calcAttrs,
-                level: attrState.calcLevel,
-                statId,
-                lenientAttributes: SYS_FLAGS.yes,
-            })
-            : {
-                value: SYS_NUMS.zero,
-                base: SYS_NUMS.zero,
-                terms: {},
-                levelBonus: SYS_NUMS.zero,
-            };
-        const termParts = Object.entries(receipt.terms || {})
-            .filter(([, value]) => value !== SYS_NUMS.zero)
-            .map(([id, value]) => `+${value} ${id}`);
-        if (receipt.levelBonus)
-        {
-            termParts.push(`+${receipt.levelBonus} lvl`);
-        }
-        const formulaText = `${receipt.base}${termParts.length ? ` ${termParts.join(' ')}` : ''}`;
-        return [
-            statId,
-            StatCardHtml({
-                label: rowLabels[statId] || statId,
-                value: receipt.value,
-                formula: formulaText,
-            }),
-        ];
-    }));
+    const cardById = new Map(statRuleIds().map(statId => [statId, statCardHtml(statId, rowLabels)]));
 
     const triggerLines = attrState.attributes.flatMap(attr =>
         (attr.triggeredRules || [])
@@ -1274,6 +1290,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
         RenderAttributesStudio();
     });
     BindNumberSteppers(host, applyCalcChange);
+    BindCalcEdit(host, calcEditHandlers);
     restoreCalcFocus(host);
 }
 

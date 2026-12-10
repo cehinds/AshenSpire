@@ -143,9 +143,6 @@
     "tools/score-studio/studio/attributeMigrationSources.js": {
       "max": 0
     },
-    "tools/score-studio/studio/calcEditModel.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/attributeSaveModel.js": {
       "max": 0
     },
@@ -159,7 +156,7 @@
       "max": 0
     },
     "tools/score-studio/studio/attributesStudio.js": {
-      "max": 204
+      "max": 198
     },
     "tools/score-studio/studio/boot.js": {
       "max": 0
@@ -187,6 +184,15 @@
     },
     "tools/score-studio/studio/boxArt/boxArtView.js": {
       "max": 4
+    },
+    "tools/score-studio/studio/calcEditHandlers.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/calcEditModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/calcInlineEdit.js": {
+      "max": 0
     },
     "tools/score-studio/studio/cardAppearances.js": {
       "max": 0

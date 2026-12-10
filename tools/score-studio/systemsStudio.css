@@ -1927,3 +1927,25 @@ body.studio-body .sys-section-saved {
 body.studio-body .sys-section-body {
     min-width: 0;
 }
+
+/* Calculator numbers that can be edited in place look like text until hovered */
+body.studio-body .sys-calc-edit {
+    cursor: text;
+}
+
+body.studio-body .sys-calc-edit:hover {
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+}
+
+body.studio-body .sys-calc-edit-input {
+    box-sizing: border-box;
+    height: 24px;
+    padding: 0 2px;
+    border: 1px solid var(--accent, #6aa7ff);
+    border-radius: 3px;
+    background: var(--bg-input, #11151c);
+    color: var(--fg, #e6ebf5);
+    font: inherit;
+    font-size: 0.7rem;
+}
