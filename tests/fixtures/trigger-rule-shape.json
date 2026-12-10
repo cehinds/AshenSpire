@@ -129,6 +129,65 @@
           }
         ]
       }
+    },
+    {
+      "name": "a when on any bus trigger event",
+      "rule": {
+        "when": "healed",
+        "do": [
+          {
+            "op": "block",
+            "flat": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "a shared predicate leaf mixed with an old leaf",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "p": "inStance",
+              "stance": "attack"
+            },
+            {
+              "minAttribute": 2
+            },
+            {
+              "not": {
+                "p": "cardTagIs",
+                "tag": "school:fire"
+              }
+            }
+          ]
+        },
+        "do": [
+          {
+            "op": "block",
+            "flat": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "raw effects, one of an attribute op and one of another",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "applyStatus",
+            "status": "bleed",
+            "stacks": 2,
+            "target": "enemy"
+          },
+          {
+            "op": "gainBarrier",
+            "amount": 3
+          }
+        ]
+      }
     }
   ],
   "invalid": [
@@ -150,10 +209,10 @@
     {
       "name": "an unknown event",
       "rule": {
-        "when": "cardDrawn"
+        "when": "neverHappens"
       },
       "path": "rule.when",
-      "contains": "Unknown event 'cardDrawn'"
+      "contains": "Unknown event 'neverHappens'"
     },
     {
       "name": "an unknown event inside an any-of",
@@ -161,12 +220,12 @@
         "when": {
           "any": [
             "cardPlayed",
-            "cardDrawn"
+            "neverHappens"
           ]
         }
       },
       "path": "rule.when.any[1]",
-      "contains": "Unknown event 'cardDrawn'"
+      "contains": "Unknown event 'neverHappens'"
     },
     {
       "name": "an all-of when is not a thing",
@@ -307,12 +366,12 @@
         "do": [
           {
             "op": "draw",
-            "amount": 1
+            "bogus": 1
           }
         ]
       },
-      "path": "rule.do[0].amount",
-      "contains": "Unknown field 'amount'"
+      "path": "rule.do[0].bogus",
+      "contains": "bogus"
     },
     {
       "name": "a limit with no max",
@@ -396,6 +455,62 @@
       },
       "path": "rule.do[0].attribute",
       "contains": "Missing 'attribute'"
+    },
+    {
+      "name": "a run-level event",
+      "rule": {
+        "when": "arrived"
+      },
+      "path": "rule.when",
+      "contains": "Unknown event 'arrived'"
+    },
+    {
+      "name": "a predicate leaf with a field it does not take",
+      "rule": {
+        "if": {
+          "p": "inStance",
+          "stance": "attack",
+          "tag": "school:fire"
+        }
+      },
+      "path": "rule.if.tag",
+      "contains": "tag"
+    },
+    {
+      "name": "an unknown predicate",
+      "rule": {
+        "if": {
+          "p": "neverTrue"
+        }
+      },
+      "path": "rule.if",
+      "contains": "neverTrue"
+    },
+    {
+      "name": "a raw effect the engine keeps to itself",
+      "rule": {
+        "do": [
+          {
+            "op": "completeCombatAction"
+          }
+        ]
+      },
+      "path": "rule.do[0].op",
+      "contains": "completeCombatAction"
+    },
+    {
+      "name": "a raw effect missing its amount",
+      "rule": {
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "hits": 2
+          }
+        ]
+      },
+      "path": "rule.do[0]",
+      "contains": "amount"
     }
   ],
   "labels": {
@@ -408,5 +523,26 @@
     "lacks": " lacks ",
     "scenarioRules": "every rule in the evaluator scenarios passes the shape check",
     "quote": "\""
-  }
+  },
+  "ids": {
+    "$note": "The ids each registry holds for the cases that name one; a registry with no ids is an empty list.",
+    "statuses": [
+      "bleed"
+    ],
+    "stances": [
+      "attack"
+    ],
+    "tags": [
+      "fire"
+    ],
+    "cards": [],
+    "relics": [],
+    "flasks": [],
+    "encounters": [],
+    "classes": [],
+    "scripts": []
+  },
+  "nodeIds": [
+    "school:fire"
+  ]
 }

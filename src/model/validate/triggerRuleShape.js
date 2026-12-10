@@ -3,6 +3,9 @@
 // lists, several dos). Field sets, messages and closed sets live in config.
 import { attributeTriggersConfig } from '../../content/generated/attributeTriggersConfig.js';
 import { triggerRuleShapeConfig } from '../../content/generated/triggerRuleShapeConfig.js';
+import { AttributeTriggerEvents } from '../attributeTriggerEvents.js';
+import { IsRawEffectAction, RULE_ACTION_OPS } from '../triggerRuleForms.js';
+import { ValidateTriggerEffect, validatePredicate } from './effectGrammar.js';
 import { describe, isPlainObject } from './shared.js';
 import { FieldPath as fieldPath, IndexPath as indexPath } from '../triggerRulePaths.js';
 
@@ -22,18 +25,16 @@ const {
     messages: MESSAGES,
 } = triggerRuleShapeConfig;
 const {
-    events: EVENTS,
     eventAliases: EVENT_ALIASES,
-    ops: OPS,
-    opAliases: OP_ALIASES,
     combinators: COMBINATORS,
+    predicateKey: { key: PREDICATE_KEY },
     limits: LIMITS,
     percentScale: PERCENT_SCALE,
     numbers: NUMS,
 } = attributeTriggersConfig;
 
-const EVENT_NAMES = [...EVENTS, ...Object.keys(EVENT_ALIASES)];
-const OP_NAMES = [...OPS, ...Object.keys(OP_ALIASES)];
+const EVENT_NAMES = [...AttributeTriggerEvents(), ...Object.keys(EVENT_ALIASES)];
+const OP_NAMES = RULE_ACTION_OPS;
 const PER_NAMES = Object.keys(LIMITS.counters);
 
 function msg(template, tokens = {})
@@ -137,10 +138,16 @@ function validateWhen(when, path, err)
     names.forEach((name, index) => checkEventName(name, indexPath(namesPath, index), err));
 }
 
-function validateNested(node, path, err)
+function validateNested(node, path, vctx)
 {
+    const { err } = vctx;
     if (!checkObject(node, path, err))
     {
+        return;
+    }
+    if (typeof node[PREDICATE_KEY] === TYPES.string)
+    {
+        validatePredicate(node, path, vctx);
         return;
     }
     const nesting = [COMBINATORS.all, COMBINATORS.any];
@@ -150,11 +157,11 @@ function validateNested(node, path, err)
         const partPath = fieldPath(path, key);
         if (nesting.includes(key))
         {
-            validateParts(part, partPath, err);
+            validateParts(part, partPath, vctx);
         }
         else if (key === COMBINATORS.not)
         {
-            validateNested(part, partPath, err);
+            validateNested(part, partPath, vctx);
         }
         else
         {
@@ -164,14 +171,15 @@ function validateNested(node, path, err)
     checkFields(leaf, CONDITION_FIELDS, path, err);
 }
 
-function validateParts(parts, path, err)
+function validateParts(parts, path, vctx)
 {
+    const { err } = vctx;
     if (!Array.isArray(parts))
     {
         err(path, msg(MESSAGES.expectedList, { got: describe(parts) }));
         return;
     }
-    parts.forEach((part, index) => validateNested(part, indexPath(path, index), err));
+    parts.forEach((part, index) => validateNested(part, indexPath(path, index), vctx));
 }
 
 function validateLegacyLimit(limit, path, err)
@@ -252,12 +260,8 @@ function validateOdds(odds, path, err)
     odds.forEach((entry, index) => validateOddsEntry(entry, indexPath(path, index), err));
 }
 
-function validateAction(action, path, err)
+function validateLegacyAction(action, path, err)
 {
-    if (!checkObject(action, path, err))
-    {
-        return;
-    }
     checkFields(action, ACTION_FIELDS, path, err);
     if (action.op === undefined)
     {
@@ -277,20 +281,40 @@ function validateAction(action, path, err)
     }
 }
 
-function validateActions(actions, path, err)
+function validateAction(action, path, vctx)
+{
+    if (!checkObject(action, path, vctx.err))
+    {
+        return;
+    }
+    if (IsRawEffectAction(action))
+    {
+        ValidateTriggerEffect(action, path, vctx);
+        return;
+    }
+    validateLegacyAction(action, path, vctx.err);
+}
+
+function validateActions(actions, path, vctx)
 {
     const list = Array.isArray(actions)
         ? actions
         : [actions];
-    list.forEach((action, index) => validateAction(action, indexPath(path, index), err));
+    list.forEach((action, index) => validateAction(action, indexPath(path, index), vctx));
+}
+
+// Most checks need only `err`; the ones for ifs and dos need the whole context.
+function withErr(check)
+{
+    return (value, path, vctx) => check(value, path, vctx.err);
 }
 
 const STRUCTURE_CHECKS = {
-    when: validateWhen,
+    when: withErr(validateWhen),
     if: validateNested,
-    limit: validateLegacyLimit,
-    limits: validateLimits,
-    odds: validateOdds,
+    limit: withErr(validateLegacyLimit),
+    limits: withErr(validateLimits),
+    odds: withErr(validateOdds),
     do: validateActions,
 };
 
@@ -307,7 +331,7 @@ export function ValidateTriggerRule(rule, path, vctx)
     {
         if (rule[field] !== undefined)
         {
-            check(rule[field], fieldPath(path, field), err);
+            check(rule[field], fieldPath(path, field), vctx);
         }
     }
 }

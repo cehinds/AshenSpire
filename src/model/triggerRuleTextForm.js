@@ -8,12 +8,14 @@ import {
     ActionAmountParts,
     RuleLimitEntries,
     RuleOddsChances,
+    IsRawEffectAction,
     RuleWhenNames,
     SplitCondition,
 } from './triggerRuleForms.js';
 
 const {
     combinators: COMBINATORS,
+    predicateKey: { key: PREDICATE_KEY },
     opAliases: OP_ALIASES,
     defaultTarget: DEFAULT_TARGET,
     defaultRounding: DEFAULT_ROUNDING,
@@ -95,6 +97,10 @@ export function NormalizeCondition(node)
     if (!isPlainObject(node))
     {
         return null;
+    }
+    if (typeof node[PREDICATE_KEY] === TYPES.string)
+    {
+        return { ...node };
     }
     const {
         allParts,
@@ -180,7 +186,11 @@ function normalizeActions(actions)
         : [actions];
     return list
         .filter(action => isPlainObject(action) && action.op)
-        .map(NormalizeAction);
+        .map(action => (
+            IsRawEffectAction(action)
+                ? { ...action }
+                : NormalizeAction(action)
+        ));
 }
 
 /** The rule's when, if, limits, odds and do in canonical form; an empty clause is left out. */

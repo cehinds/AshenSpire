@@ -3,7 +3,9 @@
 // character range of the part that is wrong. Pure; every word and message comes from config.
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 import { triggerRuleText as TEXT } from '../content/generated/triggerRuleText.js';
+import { EVENT_KEYWORDS as EVENTS } from './triggerRuleKeywords.js';
 import { NormalizeTriggerRule, JoinConditionNodes } from './triggerRuleTextForm.js';
+import { HasSharedPrefix, ParseShared, SHARED_KINDS } from './triggerRuleTextShared.js';
 import { TokenReader, TextFailure, Tokenize } from './triggerRuleTextTokens.js';
 import {
     KeyOfKeyword,
@@ -21,7 +23,6 @@ const {
 const {
     syntax: SYNTAX,
     words: WORDS,
-    events: EVENTS,
     cardTypes: CARD_TYPES,
     conditions: CONDITIONS,
     valueConditions: VALUE_CONDITIONS,
@@ -90,6 +91,10 @@ function parseValueCondition(token)
 
 function parseLeaf(token, vocab)
 {
+    if (HasSharedPrefix(SHARED_KINDS.predicate, token.text))
+    {
+        return ParseShared(SHARED_KINDS.predicate, token);
+    }
     if (token.text.toLowerCase() === CONDITIONS.never.toLowerCase())
     {
         return { [COMBINATORS.any]: [] };
@@ -303,7 +308,12 @@ function parseOption(token, action)
 
 function parseAction(reader, vocab)
 {
-    const action = parseOp(expectBrace(reader, TEXT.messages.expectedAction));
+    const opToken = expectBrace(reader, TEXT.messages.expectedAction);
+    if (HasSharedPrefix(SHARED_KINDS.effect, opToken.text))
+    {
+        return ParseShared(SHARED_KINDS.effect, opToken);
+    }
+    const action = parseOp(opToken);
     const amountToken = expectBrace(reader, TEXT.messages.badAmount);
     Object.assign(action, ParseAmount(amountToken, vocab));
     while (reader.peek()?.kind === KINDS.brace)

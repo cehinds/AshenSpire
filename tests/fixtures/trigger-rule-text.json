@@ -282,6 +282,51 @@
       "name": "a rule with nothing is the empty string",
       "rule": {},
       "text": ""
+    },
+    {
+      "name": "a shared predicate beside an old condition, and a raw effect",
+      "rule": {
+        "when": "healed",
+        "if": {
+          "all": [
+            {
+              "p": "inStance",
+              "stance": "attack"
+            },
+            {
+              "minAttribute": 3
+            }
+          ]
+        },
+        "do": [
+          {
+            "op": "applyStatus",
+            "status": "bleed",
+            "stacks": 2,
+            "target": "enemy"
+          }
+        ]
+      },
+      "text": "When {Healed}, if {Check In Stance attack} and {MGT ≥ 3}: {Effect Apply Status status=bleed stacks=2 target=enemy}."
+    },
+    {
+      "name": "a predicate with several arguments names each one",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "p": "hasStatus",
+          "of": "target",
+          "status": "bleed",
+          "atLeast": 2
+        },
+        "do": [
+          {
+            "op": "gainBarrier",
+            "amount": 3
+          }
+        ]
+      },
+      "text": "When {Card Played}, if {Check Has Status of=target status=bleed atLeast=2}: {Effect Gain Barrier 3}."
     }
   ],
   "parseCases": [
@@ -413,6 +458,23 @@
             }
           ]
         }
+      }
+    },
+    {
+      "name": "a shared predicate and raw effect, lowercase",
+      "text": "when {card played}, if {check card tag is school:fire}: {effect gain barrier amount=3}",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "p": "cardTagIs",
+          "tag": "school:fire"
+        },
+        "do": [
+          {
+            "op": "gainBarrier",
+            "amount": 3
+          }
+        ]
       }
     }
   ],
@@ -556,6 +618,20 @@
       "at": 19,
       "end": 20,
       "contains": "Unexpected '#'"
+    },
+    {
+      "name": "a predicate that does not exist",
+      "text": "When {Card Played}, if {Check Nothing}",
+      "at": 23,
+      "end": 38,
+      "contains": "is not a predicate"
+    },
+    {
+      "name": "an effect missing its required argument",
+      "text": "When {Card Played}: {Effect Apply Status stacks=2}",
+      "at": 20,
+      "end": 50,
+      "contains": "is needed here"
     }
   ],
   "suggestCases": [
@@ -726,6 +802,27 @@
       "insertsInclude": [
         "{Card Played}"
       ]
+    },
+    {
+      "name": "after if the shared predicates are offered with their prefix",
+      "text": "When {Card Played}, if {Chec",
+      "caret": 28,
+      "start": 23,
+      "end": 28,
+      "insertsInclude": [
+        "{Check In Stance ",
+        "{Check Card Tag Is "
+      ]
+    },
+    {
+      "name": "after the colon the raw effects are offered with their prefix",
+      "text": "When {Card Played}: {Effect Apply",
+      "caret": 33,
+      "start": 20,
+      "end": 33,
+      "insertsInclude": [
+        "{Effect Apply Status "
+      ]
     }
   ],
   "labels": {
@@ -842,7 +939,7 @@
         "do": [
           {
             "op": "draw",
-            "amount": 1
+            "bogus": 1
           }
         ]
       },
@@ -868,7 +965,7 @@
           "harmless": false
         },
         {
-          "path": "rule.do[0].amount",
+          "path": "rule.do[0].bogus",
           "reason": "unknownField",
           "harmless": false
         }
@@ -896,7 +993,7 @@
         "when": {
           "any": [
             "cardPlayed",
-            "cardDrawn"
+            "neverHappens"
           ]
         },
         "do": [
@@ -993,6 +1090,49 @@
         {
           "path": "rule.do[0]",
           "reason": "missingArgument",
+          "harmless": false
+        }
+      ]
+    },
+    {
+      "name": "a predicate that holds other predicates has no words",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "p": "all",
+          "preds": [
+            {
+              "p": "firstCardThisTurn"
+            }
+          ]
+        }
+      },
+      "gaps": [
+        {
+          "path": "rule.if.preds",
+          "reason": "unwordedArgument",
+          "harmless": false
+        }
+      ]
+    },
+    {
+      "name": "an effect value that is a formula has no words",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "gainBarrier",
+            "amount": {
+              "f": "const",
+              "value": 3
+            }
+          }
+        ]
+      },
+      "gaps": [
+        {
+          "path": "rule.do[0].amount",
+          "reason": "unwordedArgument",
           "harmless": false
         }
       ]

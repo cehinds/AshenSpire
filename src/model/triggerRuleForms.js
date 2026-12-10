@@ -1,6 +1,8 @@
 // src/model/triggerRuleForms.js — reads the older and newer spellings of a triggered rule's
 // parts as one form, for the evaluator and the text form alike. Pure, no engine state.
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
+import { triggerRuleShapeConfig } from '../content/generated/triggerRuleShapeConfig.js';
+import { COMBAT_OPCODES } from './schemas.js';
 
 const {
     combinators: COMBINATORS,
@@ -8,7 +10,25 @@ const {
     objectType: OBJECT_TYPE,
     numbers: NUMS,
     flags: FLAGS,
+    ops: ATTRIBUTE_OPS,
+    opAliases: OP_ALIASES,
 } = attributeTriggersConfig;
+const {
+    actionFields: ACTION_FIELDS,
+    refusedOps: { ops: REFUSED_OPS },
+} = triggerRuleShapeConfig;
+
+const ATTRIBUTE_OP_NAMES = [...ATTRIBUTE_OPS, ...Object.keys(OP_ALIASES)];
+
+/** The opcodes of the game's effect grammar a rule's do may run as a raw effect. */
+export const RULE_EFFECT_OPS = Object.freeze(
+    COMBAT_OPCODES.filter(op => !REFUSED_OPS.includes(op)),
+);
+
+/** The ops a rule's do may name: the attribute ops and aliases, and the raw effect opcodes. */
+export const RULE_ACTION_OPS = Object.freeze(
+    [...new Set([...ATTRIBUTE_OP_NAMES, ...RULE_EFFECT_OPS])],
+);
 
 function isPlainObject(value)
 {
@@ -120,4 +140,19 @@ export function SplitCondition(node)
         notPart,
         leaf,
     };
+}
+
+/**
+ * True when a do entry is one effect object of the game's grammar, enqueued as written. An entry
+ * of an attribute op that holds only the amount-form fields is the older form, not a raw effect.
+ */
+export function IsRawEffectAction(action)
+{
+    if (!isPlainObject(action) || !RULE_EFFECT_OPS.includes(action.op))
+    {
+        return FLAGS.no;
+    }
+    const isAttributeOp = ATTRIBUTE_OP_NAMES.includes(action.op);
+    const hasEffectField = Object.keys(action).some(field => !Object.hasOwn(ACTION_FIELDS, field));
+    return !isAttributeOp || hasEffectField;
 }

@@ -5,7 +5,9 @@ import { attributeTriggersConfig } from '../content/generated/attributeTriggersC
 import { triggerRuleShapeConfig } from '../content/generated/triggerRuleShapeConfig.js';
 import { triggerRuleText as TEXT } from '../content/generated/triggerRuleText.js';
 import { FieldPath, IndexPath } from './triggerRulePaths.js';
+import { SHARED_KINDS, SharedProblems } from './triggerRuleTextShared.js';
 import {
+    IsRawEffectAction,
     RuleLimitEntries,
     RuleOddsChances,
     RuleWhenNames,
@@ -14,6 +16,7 @@ import {
 
 const {
     combinators: COMBINATORS,
+    predicateKey: { key: PREDICATE_KEY },
     opAliases: OP_ALIASES,
     defaultRounding: DEFAULT_ROUNDING,
     percentScale: PERCENT_SCALE,
@@ -84,11 +87,26 @@ function leafGaps(leaf, path)
     ];
 }
 
+// A shared predicate or raw effect is writable when the vocabulary has words for all of it.
+function sharedGaps(kind, node, path)
+{
+    return SharedProblems(kind, node).map(problem => gap(
+        problem.field === undefined
+            ? path
+            : FieldPath(path, problem.field),
+        problem.reason,
+    ));
+}
+
 function conditionGaps(node, path)
 {
     if (!isObject(node))
     {
         return [gap(path, REASONS.unusableCondition)];
+    }
+    if (typeof node[PREDICATE_KEY] === TYPES.string)
+    {
+        return sharedGaps(SHARED_KINDS.predicate, node, path);
     }
     const {
         allParts,
@@ -155,6 +173,10 @@ function actionGaps(action, path, vocab)
     if (!isObject(action))
     {
         return [gap(path, REASONS.unknownField)];
+    }
+    if (IsRawEffectAction(action))
+    {
+        return sharedGaps(SHARED_KINDS.effect, action, path);
     }
     const op = OP_ALIASES[action.op] || action.op;
     const argumentField = vocab.opArguments[op];

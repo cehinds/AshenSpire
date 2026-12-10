@@ -22,6 +22,10 @@ for (const scenario of fixture.scenarios)
         {
             const step = scenario.steps[index];
             assert.deepEqual(result.effects, step.effects, stepLabel(index, labels.effects));
+            if (step.queued !== undefined)
+            {
+                assert.deepEqual(result.queued, step.queued, stepLabel(index, labels.queued));
+            }
             if (step.rollsUsed !== undefined)
             {
                 assert.equal(result.rollsUsed, step.rollsUsed, stepLabel(index, labels.rolls));

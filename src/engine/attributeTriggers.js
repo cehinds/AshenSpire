@@ -1,14 +1,17 @@
 // src/engine/attributeTriggers.js — runtime evaluator for attribute-attached triggered rules
 // (`WHEN` -> `IF` -> `LIMIT / ODDS` -> `DO`). Headless, deterministic, enqueues standard opcodes.
 import { ActiveAttributes } from '../model/attributeCatalog.js';
+import { AttributeTriggerEvents } from '../model/attributeTriggerEvents.js';
 import { ApplyRounding, EvaluateFormula } from '../model/formulaEngine.js';
 import {
     ActionAmountParts,
+    IsRawEffectAction,
     RuleLimitEntries,
     RuleOddsChances,
     RuleWhenNames,
     SplitCondition,
 } from '../model/triggerRuleForms.js';
+import * as Triggers from './triggers.js';
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 
 const {
@@ -16,6 +19,8 @@ const {
     flags: TRIG_FLAGS,
     emptyString: EMPTY_STR,
     objectType: OBJECT_TYPE,
+    stringType: STRING_TYPE,
+    predicateKey: { key: PREDICATE_KEY },
     formulas: TRIG_FORMULAS,
     percentScale: PERCENT_SCALE,
     rngStream: TRIGGER_RNG_STREAM,
@@ -43,9 +48,7 @@ function liveAttrValue(entity, id)
     return Number.isFinite(value) ? value : ZERO;
 }
 
-export const ATTRIBUTE_TRIGGER_EVENTS = Object.freeze([
-    ...attributeTriggersConfig.events,
-]);
+export const ATTRIBUTE_TRIGGER_EVENTS = Object.freeze(AttributeTriggerEvents());
 
 export const ATTRIBUTE_TRIGGER_OPS = Object.freeze([
     ...attributeTriggersConfig.ops,
@@ -195,6 +198,37 @@ function matchesLeaf(
     return YES;
 }
 
+function eventTargetOf(ctx, event)
+{
+    if (!event.targetId)
+    {
+        return null;
+    }
+    return (ctx.enemies || []).find(enemy => enemy.id === event.targetId) || null;
+}
+
+// A leaf naming a shared predicate reads the event like a relic's trigger does; any other
+// leaf is one of the attribute's own flat checks.
+function leafHolds(
+    leaf,
+    ctx,
+    owner,
+    attrValue,
+    event,
+    card,
+)
+{
+    if (typeof leaf[PREDICATE_KEY] === STRING_TYPE)
+    {
+        return Triggers.evalPredicate(ctx, leaf, {
+            owner,
+            target: eventTargetOf(ctx, event),
+            event,
+        });
+    }
+    return matchesLeaf(leaf, ctx, owner, attrValue, event, card);
+}
+
 // An `if` node is a flat leaf object, or all / any / not around nodes; keys beside a nesting
 // word are a leaf too, and every part must hold.
 function matchesCondition(
@@ -232,7 +266,7 @@ function matchesCondition(
     }
     if (Object.keys(leaf).length > ZERO)
     {
-        checks.push(matchesLeaf(leaf, ctx, owner, attrValue, event, card));
+        checks.push(leafHolds(leaf, ctx, owner, attrValue, event, card));
     }
     return checks.every(Boolean);
 }
@@ -382,6 +416,16 @@ function buildEffect(action, amount)
     return null;
 }
 
+// A raw effect object of the game's grammar goes to the queue as written.
+function effectOfAction(action, attrValue)
+{
+    if (IsRawEffectAction(action))
+    {
+        return { ...action };
+    }
+    return buildEffect(action, resolveAmount(action, attrValue));
+}
+
 /** Returns true if any active attribute has an enabled triggered rule listening for `eventType`. */
 export function HasAttributeTriggersForEvent(ctx, eventType)
 {
@@ -479,15 +523,12 @@ export function ScanAttributeTriggers(
                     {
                         continue;
                     }
-                    const amount = resolveAmount(action, attrValue);
-                    const effect = buildEffect(action, amount);
+                    const effect = effectOfAction(action, attrValue);
                     if (!effect)
                     {
                         continue;
                     }
-                    const eventTarget = event.targetId
-                        ? (ctx.enemies || []).find(enemy => enemy.id === event.targetId) || null
-                        : null;
+                    const eventTarget = eventTargetOf(ctx, event);
                     ctx.enqueue({
                         effect,
                         source: owner,

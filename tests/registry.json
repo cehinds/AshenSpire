@@ -25959,6 +25959,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/trigger-vocabulary.test.mjs": {
+      "category": "general",
+      "$note": "The published closed trigger vocabulary: every list a trigger editor shows comes from data.",
+      "on": true,
+      "tests": {}
+    },
     "tests/turn-banner-hold.test.mjs": {
       "category": "combat",
       "$note": "A turn banner must be gone by the time the next beat starts, at every pace.",

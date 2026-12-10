@@ -1,0 +1,87 @@
+{
+  "$note": "Cases for the published closed trigger vocabulary (src/model/triggerVocabulary.js).",
+  "root": "../",
+  "shapeCases": [
+    {
+      "kind": "predicates",
+      "id": "hasStatus",
+      "arguments": [
+        {
+          "name": "of",
+          "type": "enum",
+          "source": "entityRefs",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "ref",
+          "source": "statuses",
+          "required": true
+        },
+        {
+          "name": "atLeast",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "snapshot",
+          "type": "enum",
+          "source": "snapshots",
+          "required": false
+        }
+      ]
+    },
+    {
+      "kind": "predicates",
+      "id": "cardTagIs",
+      "arguments": [
+        {
+          "name": "tag",
+          "type": "ref",
+          "source": "tags",
+          "required": true
+        }
+      ]
+    },
+    {
+      "kind": "effects",
+      "id": "enterStance",
+      "argumentNames": [
+        "stance",
+        "maneuver",
+        "choose"
+      ]
+    }
+  ],
+  "labels": {
+    "everyWordHasWords": "every event, predicate and effect has words: ",
+    "typesClosed": "every argument has a type of the closed list: ",
+    "sourcesExist": "every argument source is an option source: ",
+    "filesExist": "every option source file exists: ",
+    "keysRead": "the key of a data source is a field of its first row: ",
+    "shape": "published shape of ",
+    "argumentNames": "argument names of ",
+    "customTags": "the tags source names the custom tags file",
+    "closedValues": "a closed source lists its values: ",
+    "noRunLevelEvent": "no run-level event is offered",
+    "noInternalEffect": "no engine-internal effect is offered"
+  },
+  "refused": {
+    "events": [
+      "arrived",
+      "rested",
+      "hpBelowPct"
+    ],
+    "effects": [
+      "completeCombatAction"
+    ]
+  },
+  "customTagsFile": "content/source/balanceCustomTags.json",
+  "pathSplit": "[].",
+  "names": {
+    "encoding": "utf8",
+    "csvExtension": ".csv",
+    "stringType": "string",
+    "empty": ""
+  }
+}

@@ -12,6 +12,10 @@ function buildOwner(fixture, step)
     {
         owner.hp = step.hp;
     }
+    if (step.stanceId)
+    {
+        owner.stanceId = step.stanceId;
+    }
     if (step.statuses)
     {
         owner.statuses = step.statuses;
@@ -40,7 +44,9 @@ export function RunTriggerScenario(fixture, scenario, ruleOverride = null)
     {
         const queued = [];
         const rolls = [...(step.rolls ?? [])];
+        const owner = buildOwner(fixture, step);
         const ctx = {
+            player: owner,
             registries,
             triggerState,
             turn: step.turn ?? DEFAULT_TURN,
@@ -53,9 +59,10 @@ export function RunTriggerScenario(fixture, scenario, ruleOverride = null)
         const card = step.card
             ? fixture.cards[step.card]
             : null;
-        ScanAttributeTriggers(ctx, step.event, [buildOwner(fixture, step)], card);
+        ScanAttributeTriggers(ctx, step.event, [owner], card);
         return {
             effects: queued.map(entry => entry.effect.op),
+            queued: queued.map(entry => entry.effect),
             rollsUsed: (step.rolls ?? []).length - rolls.length,
         };
     });
