@@ -1,4 +1,4 @@
-// src/engine/actions/actionStagger.js — the stagger module's ops: poise damage, breaks and staggers.
+// src/engine/actions/actionStagger.js — the stagger ops: poise damage, breaks, staggers.
 
 import { GearProps, GearState } from '../gearReceipt.js';
 import { GearHitRiders } from '../../model/gearEffects.js';

@@ -1,4 +1,4 @@
-// src/engine/actions/actionDamage.js — the effects module's damage op: attack sums, crits, wards, thorns and expanded damage.
+// src/engine/actions/actionDamage.js — the damage op: attack sums, crits, wards, thorns.
 
 import { resolveAttackHit } from '../stanceHit.js';
 import { stanceEffectiveness } from '../../model/stanceRules.js';

@@ -1,4 +1,4 @@
-// src/engine/actions/actionCards.js — the cards module's pile ops: draw, discard, reshuffle and card moves.
+// src/engine/actions/actionCards.js — the cards module's pile ops: draw, discard, moves.
 
 import { moveCards } from '../cardZones.js';
 import { orderedReturn } from '../../model/deckRules.js';

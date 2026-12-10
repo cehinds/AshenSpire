@@ -1,4 +1,4 @@
-// src/engine/actions/actionDefenses.js — the defenses module's ops: Block, barrier, ward and guard stacks.
+// src/engine/actions/actionDefenses.js — the defenses ops: Block, barrier, ward, guard.
 
 import { ChannelWeight } from '../../model/damageChannels.js';
 import { GearGainBonus } from '../gearReceipt.js';

@@ -1,4 +1,4 @@
-// src/engine/actions/actionHp.js — the resources module's HP ops: lose HP, heal, and what follows an HP change.
+// src/engine/actions/actionHp.js — the HP ops: lose HP, heal, and what follows a change.
 
 import { proposalThreshold } from '../proposalStatusRuntime.js';
 import * as Triggers from '../triggers.js';
