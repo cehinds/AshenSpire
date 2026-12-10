@@ -217,10 +217,12 @@ function leafHolds(
 {
     if (typeof leaf[PREDICATE_KEY] === STRING_TYPE)
     {
+        // The event carries the play's ordinals, which card-play predicates read as meta.
         return Triggers.evalPredicate(ctx, leaf, {
             owner,
             target: Triggers.ResolveEventEntity(ctx, event),
             event,
+            meta: event,
         });
     }
     return matchesLeaf(leaf, ctx, owner, attrValue, event, card);

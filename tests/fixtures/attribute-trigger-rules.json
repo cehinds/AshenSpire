@@ -1185,6 +1185,45 @@
     },
     {
       "group": "if",
+      "name": "first card this turn reads the play's ordinal from the card-play event",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "p": "firstCardThisTurn"
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed",
+            "ordinalThisTurn": 1
+          },
+          "ownerFields": {
+            "counters": {
+              "cardsPlayedThisTurn": 1
+            }
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed",
+            "ordinalThisTurn": 2
+          },
+          "ownerFields": {
+            "counters": {
+              "cardsPlayedThisTurn": 2
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
       "name": "cardTagIs reads the tags the event carries, and not wraps a predicate",
       "rule": {
         "id": "r1",
