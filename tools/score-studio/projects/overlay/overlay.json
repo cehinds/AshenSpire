@@ -170,12 +170,19 @@
     "sourceRootToken": "{sourceRoot}",
     "outRootToken": "{outRoot}",
     "pathSeparator": "/",
+    "parentStep": "..",
     "encoding": "utf8",
     "jsonIndent": 2,
     "lineEnd": "\n",
     "types": {
       "object": "object",
       "string": "string"
+    },
+    "flags": {
+      "$note": "The build tools' flags that point them at an overlay.",
+      "prefix": "-",
+      "sourceRoot": "--source-root",
+      "outRoot": "--out-root"
     },
     "projectField": "projectId",
     "payloadField": "payload",
@@ -214,12 +221,15 @@
     "bodyTooLarge": "The request body is too large.",
     "unknownApplier": "The overlay registry names an unknown applier: {applier}.",
     "outsideOverlay": "Refusing to write outside the overlay folder: {path}.",
+    "flagNeedsValue": "{flag} needs a folder.",
+    "flagsTogether": "--source-root and --out-root go together.",
     "draftNotAllowed": "A drafted file may not be written here: {path}.",
     "draftCannotCreate": "A drafted file may not be created here: {path}.",
     "draftBaseMoved": "The game file changed since the draft was taken: {path}.",
     "unknownRemovalKind": "The project removes a record kind the overlay does not know: {kind}.",
     "tooFewRemain": "Removing these leaves fewer than {count} {kind} records.",
     "buildFailed": "The overlay build failed: {message}",
+    "contentBuilt": "content-build (overlay): {count} modules built.",
     "cleared": "The project overlay is off."
   }
 }

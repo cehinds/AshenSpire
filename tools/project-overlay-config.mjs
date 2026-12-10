@@ -24,6 +24,11 @@ export const OverlayWords = words;
 /** The largest request body the route accepts: the project file limit. */
 export const OverlayBodyLimit = ProjectMaxBytes;
 
+/** Each message name as its own value, so callers write MessageKeys.name, never a string. */
+export const OverlayMessageKeys = Object.freeze(
+    Object.fromEntries(Object.keys(messages).map((key) => [key, key])),
+);
+
 /**
  * A registry sentence with its {tokens} filled in.
  * @param {string} key The name in the registry's messages.
