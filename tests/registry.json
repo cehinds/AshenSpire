@@ -25923,6 +25923,16 @@
         "triangle: every triangle stance is a valid concurrent row in a saved fight": true
       }
     },
+    "tests/trigger-rule-model.test.mjs": {
+      "category": "general",
+      "$note": "The triggered rule clause model, run from JSON cases.",
+      "on": true,
+      "tests": {
+        "an old rule reads as one row per clause": true,
+        "an old rule is written in the new shape": true,
+        "a new rule round-trips: ${ruleCase.name}": true
+      }
+    },
     "tests/turn-banner-hold.test.mjs": {
       "category": "combat",
       "$note": "A turn banner must be gone by the time the next beat starts, at every pace.",

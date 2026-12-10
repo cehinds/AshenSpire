@@ -1082,6 +1082,9 @@
     "tools/score-studio/studio/sectionResizer.js": {
       "max": 3
     },
+    "tools/score-studio/studio/triggerRuleModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/sectionSaveModel.js": {
       "max": 0
     },
