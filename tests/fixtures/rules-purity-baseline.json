@@ -1,0 +1,11 @@
+{
+  "$note": "Shrink-only baseline for tools/rules-purity.mjs: hits per file and name in the baseline scopes of tools/rules-purity.json. Lower it with npm run rules-purity:register; never raise it.",
+  "files": {
+    "src/engine/saveArchive.js": {
+      "dateNow": 3
+    },
+    "src/engine/saveSharedProfile.js": {
+      "dateNow": 4
+    }
+  }
+}
