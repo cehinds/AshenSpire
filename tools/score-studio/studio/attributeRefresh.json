@@ -5,6 +5,7 @@
     "editor": "editor",
     "formulas": "formulas",
     "triggers": "triggers",
+    "ruleMarks": "ruleMarks",
     "calculator": "calculator",
     "code": "code",
     "heads": "heads"
@@ -14,6 +15,7 @@
     "editor",
     "formulas",
     "triggers",
+    "ruleMarks",
     "calculator",
     "code",
     "heads"
@@ -22,9 +24,9 @@
     "select": ["list", "triggers", "heads"],
     "closeEditor": ["list"],
     "addTrigger": ["list", "code", "heads"],
-    "triggerEdit": ["list", "triggers", "code", "heads"],
+    "triggerEdit": ["list", "triggers", "calculator", "code", "heads"],
     "formulaEdit": ["formulas", "calculator", "code", "heads"],
-    "saved": ["list", "heads"],
+    "saved": ["list", "ruleMarks", "heads"],
     "heads": ["heads"],
     "calculator": ["calculator"]
   },
@@ -40,6 +42,7 @@
   },
   "coveredByEditor": [
     "formulas",
-    "triggers"
+    "triggers",
+    "ruleMarks"
   ]
 }

@@ -2026,3 +2026,468 @@ body.studio-body .sys-calc-edit-input {
     font: inherit;
     font-size: 0.7rem;
 }
+
+/* A rule row's tools: mark, Save split and a ⋮ at the right edge, under the section head's ⋮ */
+body.studio-body .rb-tools {
+    --rb-tools-bleed: -3px;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    margin-right: var(--rb-tools-bleed);
+}
+
+body.studio-body .rb-card .rb-tools .sys-icon-btn {
+    min-width: 24px;
+    height: var(--rb-control-height);
+    min-height: var(--rb-control-height);
+    padding: 0 4px;
+}
+
+body.studio-body .rb-mark,
+body.studio-body .rb-saved {
+    font-size: 0.7rem;
+    font-weight: 400;
+}
+
+body.studio-body .rb-mark {
+    color: var(--muted, #9aa4b2);
+}
+
+body.studio-body .rb-saved {
+    color: var(--ok, #5cb85c);
+}
+
+body.studio-body .rb-mark:empty,
+body.studio-body .rb-saved:empty {
+    display: none;
+}
+
+/* Clause bands: a tag column, a column of 22px rows, and one tool column on the right
+   (+ on the first row, hover x and the row menu) centred on the card head menu */
+body.studio-body .rb-card {
+    --rb-tool-slot: 24px;
+    --rb-tool-gap: 4px;
+    --rb-tool-bleed: -9px;
+    --rb-indent: 16px;
+    --rb-bar-inset: 6px;
+    --rb-first-ratio: 0.43;
+    --rb-band-pad-y: 4px;
+    container-type: inline-size;
+}
+
+body.studio-body .rb-pill.is-odds { background: #3d2f5e; color: #dccbff; }
+
+body.studio-body .rb-band {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--rb-tag-width) minmax(0, 1fr);
+    align-items: start;
+    gap: 4px var(--rb-gap);
+    margin-right: var(--rb-tool-bleed);
+    padding: var(--rb-band-pad-y) var(--rb-gap);
+}
+
+body.studio-body .rb-band-head {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+body.studio-body .rb-band-head > .rb-pill {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    height: var(--rb-control-height);
+    text-align: center;
+}
+
+body.studio-body .rb-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+body.studio-body .rb-row {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--rb-gap);
+    min-height: var(--rb-control-height);
+    padding-right: calc(2 * var(--rb-tool-slot) + var(--rb-tool-gap));
+}
+
+body.studio-body .rb-row > .pane-deck-picker {
+    flex: 1 1 auto;
+}
+
+/* IF rows: the first field's right edge stays put as a sub-group shifts its rows right */
+body.studio-body .rb-band-if .rb-row > .rb-grip + .pane-deck-picker {
+    flex: 0 0 calc(
+        var(--rb-first-ratio) * 100%
+        - (1 - var(--rb-first-ratio)) * var(--rb-shift, 0px)
+    );
+}
+
+
+body.studio-body .rb-card .rb-row-remove,
+body.studio-body .rb-card .rb-row-menu {
+    position: absolute;
+    top: 0;
+    box-sizing: border-box;
+    min-width: var(--rb-tool-slot);
+    width: var(--rb-tool-slot);
+    height: var(--rb-control-height);
+    padding: 0;
+}
+
+body.studio-body .rb-card .rb-band-add {
+    flex: none;
+    box-sizing: border-box;
+    min-width: var(--rb-tool-slot);
+    width: var(--rb-tool-slot);
+    height: var(--rb-control-height);
+    padding: 0;
+}
+
+body.studio-body .rb-card .rb-row-menu {
+    right: 0;
+}
+
+body.studio-body .rb-card .rb-row-remove {
+    right: calc(var(--rb-tool-slot) + var(--rb-tool-gap));
+    opacity: 0;
+}
+
+body.studio-body .rb-row:hover .rb-row-remove,
+body.studio-body .rb-row:focus-within .rb-row-remove {
+    opacity: 1;
+}
+
+body.studio-body .rb-card .rb-toggle {
+    position: absolute;
+    top: 0;
+    left: calc(-1 * (var(--rb-tag-width) + var(--rb-gap)));
+    z-index: 1;
+    box-sizing: border-box;
+    width: var(--rb-tag-width);
+    min-width: 0;
+    height: var(--rb-control-height);
+    padding: 0;
+    border: 1px solid var(--line, #2a3140);
+    background: transparent;
+    color: var(--muted, #98a2b3);
+    font-size: var(--rb-font-size);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+body.studio-body .rb-card .rb-toggle:hover,
+body.studio-body .rb-card .rb-toggle:focus-visible {
+    background: var(--surface-hover, #1c2230);
+    color: var(--text, #d8dde6);
+    border-color: var(--accent, #6b8afd);
+}
+
+/* A nested row is the whole row shifted right by its depth; its guide lines sit in the tag
+   column */
+body.studio-body .rb-band-if .rb-row {
+    --rb-shift: calc(var(--rb-depth, 0) * var(--rb-indent));
+    margin-left: var(--rb-shift);
+}
+
+body.studio-body .rb-band-if .rb-row.rb-nested::before {
+    content: "";
+    position: absolute;
+    top: calc(-0.5 * var(--rb-row-gap, 4px));
+    bottom: calc(-0.5 * var(--rb-row-gap, 4px));
+    left: calc(-1 * (var(--rb-tag-width) + var(--rb-gap)) + var(--rb-indent)
+        - var(--rb-bar-inset) - var(--rb-shift));
+    width: var(--rb-shift);
+    background: repeating-linear-gradient(
+        90deg,
+        #8a6a2f 0 2px,
+        transparent 2px var(--rb-indent)
+    );
+    pointer-events: none;
+}
+
+body.studio-body .rb-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+@container (min-width: 600px) {
+    body.studio-body .rb-row-do {
+        flex-wrap: nowrap;
+    }
+}
+
+/* The rule sentence: a textarea over a mirror that underlines the bad range */
+body.studio-body .rb-text {
+    margin: 0 0 2px;
+    font-size: var(--rb-font-size);
+    line-height: 1.5;
+}
+
+body.studio-body .rb-text-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+body.studio-body .rb-text-box {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+body.studio-body .rb-text-mirror,
+body.studio-body .rb-text-field {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 2px 6px;
+    border: 1px solid transparent;
+    font: inherit;
+    line-height: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+body.studio-body .rb-text-mirror {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: transparent;
+    pointer-events: none;
+}
+
+body.studio-body .rb-text-bad {
+    text-decoration: underline wavy var(--danger, #e07a7a);
+}
+
+body.studio-body .rb-text-field {
+    position: relative;
+    display: block;
+    max-height: 8lh;
+    resize: vertical;
+    overflow: auto;
+    field-sizing: content;
+    background: transparent;
+    color: var(--text, #d8dde6);
+    border-color: var(--line, #2a3140);
+    border-radius: 4px;
+}
+
+body.studio-body .rb-text.is-readonly .rb-text-field {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+body.studio-body .rb-text-error {
+    color: var(--danger, #e07a7a);
+    font-size: 0.9em;
+    padding: 0 6px;
+}
+
+body.studio-body .rb-text-error:empty {
+    display: none;
+}
+
+/* The amount formula of a DO row: the passive-stat formula box, resizable */
+body.studio-body .rb-amount {
+    display: inline-flex;
+    flex: 1 1 140px;
+    flex-direction: column;
+    min-width: 120px;
+}
+
+body.studio-body .rb-amount-field {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--rb-control-height);
+    max-height: 8lh;
+    padding: 0 8px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--fg, #e6ebf5);
+    font-family: inherit;
+    font-size: var(--rb-font-size);
+    line-height: calc(var(--rb-control-height) - 2px);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    field-sizing: content;
+    resize: vertical;
+}
+
+body.studio-body .rb-amount-field:focus {
+    border-color: var(--accent, #6ea8fe);
+    outline: none;
+}
+
+body.studio-body .rb-amount-field.is-invalid {
+    border-color: var(--danger, #e07a7a);
+}
+
+body.studio-body .rb-amount.is-readonly .rb-amount-field {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+body.studio-body .rb-amount-error {
+    color: var(--danger, #e07a7a);
+    font-size: 0.9em;
+}
+
+body.studio-body .rb-amount-error:empty {
+    display: none;
+}
+
+/* Grips: the drag handle at the start of a row, and of a rule's head */
+body.studio-body .rb-grip,
+body.studio-body .rb-rule-grip {
+    flex: 0 0 10px;
+    width: 10px;
+    color: var(--muted, #98a2b3);
+    font-size: 0.9em;
+    line-height: var(--rb-control-height);
+    text-align: center;
+    cursor: grab;
+    opacity: 0.35;
+    user-select: none;
+}
+
+body.studio-body .rb-row:hover > .rb-grip,
+body.studio-body .rb-card-head:hover > .rb-rule-grip,
+body.studio-body .rb-grip:focus-visible,
+body.studio-body .rb-rule-grip:focus-visible {
+    opacity: 1;
+    outline: none;
+    color: var(--accent, #6ea8fe);
+}
+
+body.studio-body .rb-card .is-dragging {
+    opacity: 0.45;
+}
+
+/* Drop marks: a line above or below the row at the depth the drop lands, a box for a nest */
+body.studio-body .rb-card .rb-row.drop-before { box-shadow: 0 -3px 0 -1px var(--accent, #6ea8fe); }
+body.studio-body .rb-card .rb-row.drop-after { box-shadow: 0 3px 0 -1px var(--accent, #6ea8fe); }
+body.studio-body .rb-card .rb-rows.drop-after { box-shadow: 0 3px 0 -1px var(--accent, #6ea8fe); }
+body.studio-body .rb-list > .rb-card.drop-before { box-shadow: 0 -3px 0 var(--accent, #6ea8fe); }
+body.studio-body .rb-list > .rb-card.drop-after { box-shadow: 0 3px 0 var(--accent, #6ea8fe); }
+
+body.studio-body .rb-card .rb-row.drop-onto::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 var(--rb-indent);
+    border: 2px dashed var(--accent, #6ea8fe);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+/* The template button beside the rule sentence, and the floating list it opens */
+body.studio-body .rb-card .rb-template-button {
+    flex: none;
+    box-sizing: border-box;
+    width: var(--rb-control-height);
+    min-width: var(--rb-control-height);
+    height: var(--rb-control-height);
+    padding: 0;
+}
+
+body.studio-body .rb-template-panel {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: 560px;
+    max-width: calc(100vw - 8px);
+    margin: 0;
+    padding: 4px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 6px;
+    background: var(--surface, #161a22);
+    color: var(--text, #d8dde6);
+}
+
+body.studio-body .rb-template-panel .pane-deck-picker {
+    width: 100%;
+}
+
+body.studio-body .rb-template-panel .pane-deck-option {
+    flex-wrap: wrap;
+    row-gap: 0;
+}
+
+body.studio-body .rb-template-panel .pane-deck-option-name {
+    flex: 1 1 auto;
+}
+
+body.studio-body .rb-template-panel .pane-deck-option-meta {
+    flex: 1 1 100%;
+    order: 3;
+    overflow: hidden;
+    font-size: 0.85em;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Edit as text: one box in place of a row (and the group it opens) */
+body.studio-body .rb-row-text {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+}
+
+body.studio-body .rb-row-text-field {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--rb-control-height);
+    max-height: 8lh;
+    padding: 0 8px;
+    border: 1px solid var(--accent, #6ea8fe);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--fg, #e6ebf5);
+    font-family: inherit;
+    font-size: var(--rb-font-size);
+    line-height: calc(var(--rb-control-height) - 2px);
+    field-sizing: content;
+    resize: vertical;
+}
+
+body.studio-body .rb-row-text-field.is-invalid {
+    border-color: var(--danger, #e07a7a);
+}
+
+body.studio-body .rb-row-text-error {
+    color: var(--danger, #e07a7a);
+    font-size: 0.9em;
+}
+
+body.studio-body .rb-row-text-error:empty {
+    display: none;
+}
+
+body.studio-body .rb-text-field.is-previewing {
+    border-color: var(--accent, #6ea8fe);
+    font-style: italic;
+}
+
+/* The rule card's suggestion list and placeholders use the card's control font */
+body.studio-body .rb-card .sys-suggest-item,
+body.studio-body .rb-card .rb-amount-field::placeholder,
+body.studio-body .rb-card .rb-row-text-field::placeholder {
+    font-size: var(--rb-font-size);
+}

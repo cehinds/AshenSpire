@@ -17,6 +17,7 @@ import {
     CheckGoverned,
     CheckTriggerRules,
 } from './attributeCodeChecks.js';
+import refreshConfig from './attributeRefresh.json' with { type: 'json' };
 import {
     GovernedStats,
     SetGovernedStats,
@@ -131,7 +132,7 @@ function triggersSpec(context, attribute)
             {
                 context.pushUndo();
                 attribute.triggeredRules = value;
-                context.render();
+                context.render(refreshConfig.bundles.triggerEdit);
             },
         ),
     };

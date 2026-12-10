@@ -65,6 +65,7 @@ import {
     TextareaHtml,
 } from './kit/components/index.js';
 import { EscapeHtml } from './studioCore.js';
+import { actionFormula as ACTION_FORMULA } from '../../../src/content/generated/actionFormula.js';
 
 const ATTRIBUTE_DEFAULTS = systemsConfig.attributeDefaults;
 const VIEW = ATTRIBUTE_DEFAULTS.formulaView;
@@ -663,6 +664,12 @@ function nextControlRow(control, context)
     });
 }
 
+/** The inline error text of a failed formula parse. */
+export function FormulaErrorText(failure)
+{
+    return errorText(failure);
+}
+
 function errorText(failure)
 {
     const path = [
@@ -903,12 +910,22 @@ function formulaVocab(attributes, termKeys)
         defaultRounding: ATTRIBUTE_DEFAULTS.defaultRounding,
         termKeys,
         roundWords: ATTRIBUTE_DEFAULTS.roundingModes,
-        errorCodes: VIEW.errorCodes,
+        errorCodes: ACTION_FORMULA.errorCodes,
         syntax: {
-            ...VIEW.syntax,
+            ...ACTION_FORMULA.syntax,
             levelLabel: viewText(TEXT_NAMES.perLevelUnit),
         },
     };
+}
+
+/** The formula vocabulary (attributes, syntax, error codes) the stat formula text reads. */
+export function FormulaVocabFor(attributes)
+{
+    const termKeys = FormulaTermKeys({
+        attributeIds: attributes.map(attribute => attribute.id),
+        perLevelKey: KEYS.perLevel,
+    });
+    return formulaVocab(attributes, termKeys);
 }
 
 function copiedRows(sourceId, targetIds, context)

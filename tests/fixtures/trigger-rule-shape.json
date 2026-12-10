@@ -1,0 +1,664 @@
+{
+  "$note": "Rules the triggered-rule shape check accepts, and rules it refuses with the path and a fragment of the message (src/model/validate/triggerRuleShape.js).",
+  "attribute": {
+    "id": "might",
+    "label": "Might",
+    "shortLabel": "MGT",
+    "order": 1,
+    "disclosure": "face",
+    "sense": "Raw strength."
+  },
+  "valid": [
+    {
+      "name": "a rule with only an id and a name",
+      "rule": {
+        "id": "r1",
+        "name": "Hit"
+      }
+    },
+    {
+      "name": "a v1 rule as Studio writes it",
+      "rule": {
+        "id": "r1",
+        "name": "Arcane Ward",
+        "enabled": true,
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell"
+        },
+        "limit": {},
+        "odds": {
+          "chancePct": 100
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "scaleByAttribute": true,
+            "scale": 1,
+            "flat": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "a v2 rule with every list",
+      "rule": {
+        "id": "r1",
+        "when": {
+          "any": [
+            "cardPlayed",
+            "turnStart"
+          ]
+        },
+        "if": {
+          "all": [
+            {
+              "cardType": "spell"
+            },
+            {
+              "any": [
+                {
+                  "minAttribute": 3
+                },
+                {
+                  "not": {
+                    "cardTag": "fire"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "limits": [
+          {
+            "per": "turn",
+            "max": 1
+          },
+          {
+            "per": "fight",
+            "max": 3
+          }
+        ],
+        "odds": [
+          {
+            "pct": 50
+          },
+          {
+            "pct": 80
+          }
+        ],
+        "do": [
+          {
+            "op": "gainBlock",
+            "flat": 2
+          },
+          {
+            "op": "draw",
+            "flat": 1
+          }
+        ],
+        "text": "When a spell is played, gain block."
+      }
+    },
+    {
+      "name": "a bare number is odds, and one do object is a list of one",
+      "rule": {
+        "id": "r1",
+        "odds": 50,
+        "do": {
+          "op": "heal",
+          "flat": 1
+        }
+      }
+    },
+    {
+      "name": "a formula that is a number or a name, and a once of any truthy kind",
+      "rule": {
+        "limit": {
+          "once": 1
+        },
+        "do": [
+          {
+            "op": "block",
+            "formula": 9
+          },
+          {
+            "op": "block",
+            "formula": "flat"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a when on any bus trigger event",
+      "rule": {
+        "when": "healed",
+        "do": [
+          {
+            "op": "block",
+            "flat": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "a shared predicate leaf mixed with an old leaf",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "p": "inStance",
+              "stance": "attack"
+            },
+            {
+              "minAttribute": 2
+            },
+            {
+              "not": {
+                "p": "cardTagIs",
+                "tag": "school:fire"
+              }
+            }
+          ]
+        },
+        "do": [
+          {
+            "op": "block",
+            "flat": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "raw effects, one of an attribute op and one of another",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "applyStatus",
+            "status": "bleed",
+            "stacks": 2,
+            "target": "enemy"
+          },
+          {
+            "op": "gainBarrier",
+            "amount": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "a stat-row formula over known attributes",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "agility": 2,
+              "perLevel": 1,
+              "rounding": "ceil"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a stat formula in text",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": "floor(1 + 2×agility + Lvl)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an engine variable name as the formula",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": "attrValue"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a rule that is not an object",
+      "rule": "cardPlayed",
+      "path": "rule",
+      "contains": "Expected an object"
+    },
+    {
+      "name": "an unknown rule field",
+      "rule": {
+        "id": "r1",
+        "whenever": "cardPlayed"
+      },
+      "path": "rule.whenever",
+      "contains": "Unknown field 'whenever'"
+    },
+    {
+      "name": "an unknown event",
+      "rule": {
+        "when": "neverHappens"
+      },
+      "path": "rule.when",
+      "contains": "Unknown event 'neverHappens'"
+    },
+    {
+      "name": "an unknown event inside an any-of",
+      "rule": {
+        "when": {
+          "any": [
+            "cardPlayed",
+            "neverHappens"
+          ]
+        }
+      },
+      "path": "rule.when.any[1]",
+      "contains": "Unknown event 'neverHappens'"
+    },
+    {
+      "name": "an all-of when is not a thing",
+      "rule": {
+        "when": {
+          "all": [
+            "cardPlayed"
+          ]
+        }
+      },
+      "path": "rule.when",
+      "contains": "any-of"
+    },
+    {
+      "name": "an unknown condition key deep in a nest",
+      "rule": {
+        "if": {
+          "all": [
+            {
+              "any": [
+                {
+                  "cardColour": "red"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "path": "rule.if.all[0].any[0].cardColour",
+      "contains": "Unknown field 'cardColour'"
+    },
+    {
+      "name": "a nesting word that does not hold a list",
+      "rule": {
+        "if": {
+          "any": {
+            "cardType": "spell"
+          }
+        }
+      },
+      "path": "rule.if.any",
+      "contains": "Expected a list"
+    },
+    {
+      "name": "a condition value of the wrong type",
+      "rule": {
+        "if": {
+          "minAttribute": "3"
+        }
+      },
+      "path": "rule.if.minAttribute",
+      "contains": "must be a number"
+    },
+    {
+      "name": "an unknown limit period",
+      "rule": {
+        "limits": [
+          {
+            "per": "era",
+            "max": 1
+          }
+        ]
+      },
+      "path": "rule.limits[0].per",
+      "contains": "Unknown limit period 'era'"
+    },
+    {
+      "name": "a limit max below one",
+      "rule": {
+        "limits": [
+          {
+            "per": "turn",
+            "max": 0
+          }
+        ]
+      },
+      "path": "rule.limits[0].max",
+      "contains": "whole number above zero"
+    },
+    {
+      "name": "a limits field that is not a list",
+      "rule": {
+        "limits": {
+          "per": "turn",
+          "max": 1
+        }
+      },
+      "path": "rule.limits",
+      "contains": "Expected a list"
+    },
+    {
+      "name": "an odds above one hundred",
+      "rule": {
+        "odds": [
+          {
+            "pct": 150
+          }
+        ]
+      },
+      "path": "rule.odds[0]",
+      "contains": "from 0 to 100"
+    },
+    {
+      "name": "odds that are text",
+      "rule": {
+        "odds": "half"
+      },
+      "path": "rule.odds",
+      "contains": "Odds must be"
+    },
+    {
+      "name": "an unknown op",
+      "rule": {
+        "do": [
+          {
+            "op": "explode"
+          }
+        ]
+      },
+      "path": "rule.do[0].op",
+      "contains": "Unknown op 'explode'"
+    },
+    {
+      "name": "a do with no op",
+      "rule": {
+        "do": [
+          {
+            "flat": 1
+          }
+        ]
+      },
+      "path": "rule.do[0]",
+      "contains": "needs an op"
+    },
+    {
+      "name": "an unknown do field",
+      "rule": {
+        "do": [
+          {
+            "op": "draw",
+            "bogus": 1
+          }
+        ]
+      },
+      "path": "rule.do[0].bogus",
+      "contains": "bogus"
+    },
+    {
+      "name": "a limit with no max",
+      "rule": {
+        "limits": [
+          {
+            "per": "turn"
+          }
+        ]
+      },
+      "path": "rule.limits[0].max",
+      "contains": "Missing 'max'"
+    },
+    {
+      "name": "a limit with no per",
+      "rule": {
+        "limits": [
+          {
+            "max": 1
+          }
+        ]
+      },
+      "path": "rule.limits[0].per",
+      "contains": "Missing 'per'"
+    },
+    {
+      "name": "an empty limit entry",
+      "rule": {
+        "limits": [
+          {}
+        ]
+      },
+      "path": "rule.limits[0].per",
+      "contains": "Missing 'per'"
+    },
+    {
+      "name": "an empty odds entry",
+      "rule": {
+        "odds": [
+          {}
+        ]
+      },
+      "path": "rule.odds[0]",
+      "contains": "Odds must be"
+    },
+    {
+      "name": "a formula that is a boolean",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": true
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "must be a object, number, string"
+    },
+    {
+      "name": "applyStatus with no status",
+      "rule": {
+        "do": [
+          {
+            "op": "applyStatus",
+            "flat": 1
+          }
+        ]
+      },
+      "path": "rule.do[0].status",
+      "contains": "Missing 'status'"
+    },
+    {
+      "name": "changeAttribute with no attribute",
+      "rule": {
+        "do": [
+          {
+            "op": "changeAttribute",
+            "flat": 1
+          }
+        ]
+      },
+      "path": "rule.do[0].attribute",
+      "contains": "Missing 'attribute'"
+    },
+    {
+      "name": "a run-level event",
+      "rule": {
+        "when": "arrived"
+      },
+      "path": "rule.when",
+      "contains": "Unknown event 'arrived'"
+    },
+    {
+      "name": "a predicate leaf with a field it does not take",
+      "rule": {
+        "if": {
+          "p": "inStance",
+          "stance": "attack",
+          "tag": "school:fire"
+        }
+      },
+      "path": "rule.if.tag",
+      "contains": "tag"
+    },
+    {
+      "name": "an unknown predicate",
+      "rule": {
+        "if": {
+          "p": "neverTrue"
+        }
+      },
+      "path": "rule.if",
+      "contains": "neverTrue"
+    },
+    {
+      "name": "a raw effect the engine keeps to itself",
+      "rule": {
+        "do": [
+          {
+            "op": "completeCombatAction"
+          }
+        ]
+      },
+      "path": "rule.do[0].op",
+      "contains": "completeCombatAction"
+    },
+    {
+      "name": "an effect field on an attribute op that lacks its amount",
+      "rule": {
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "hits": 2
+          }
+        ]
+      },
+      "path": "rule.do[0].hits",
+      "contains": "Unknown field"
+    },
+    {
+      "name": "a formula row with an unknown term",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "str": 1
+            }
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "'str'"
+    },
+    {
+      "name": "a formula row with a bad rounding",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "agility": 1,
+              "rounding": "banana"
+            }
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "rounding 'banana'"
+    },
+    {
+      "name": "a formula row with a weight that is not a number",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "agility": "2"
+            }
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "finite number"
+    },
+    {
+      "name": "formula text that cannot be read",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": "garbage!!"
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "cannot be read"
+    },
+    {
+      "name": "formula text that names an unknown attribute",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": "2×LCK"
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "'LCK'"
+    }
+  ],
+  "labels": {
+    "attributePath": "attribute",
+    "rulePath": "rule",
+    "attributeRuleRoot": "attribute.triggeredRules[0]",
+    "accepts": "accepts ",
+    "refuses": "refuses ",
+    "noError": "no error at ",
+    "lacks": " lacks ",
+    "scenarioRules": "every rule in the evaluator scenarios passes the shape check",
+    "quote": "\""
+  },
+  "ids": {
+    "$note": "The ids each registry holds for the cases that name one; a registry with no ids is an empty list.",
+    "statuses": [
+      "bleed"
+    ],
+    "stances": [
+      "attack"
+    ],
+    "tags": [
+      "fire"
+    ],
+    "cards": [],
+    "relics": [],
+    "flasks": [],
+    "encounters": [],
+    "classes": [],
+    "scripts": [],
+    "attributes": [
+      "might",
+      "agility"
+    ]
+  },
+  "nodeIds": [
+    "school:fire"
+  ]
+}

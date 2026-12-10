@@ -1,0 +1,4 @@
+{
+  "$note": "The calculator previews amounts through the engine (triggerAmountPreview.js); this file holds only the WHEN joiner.",
+  "whenJoin": " / "
+}
