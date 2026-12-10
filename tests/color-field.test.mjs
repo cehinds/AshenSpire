@@ -8,11 +8,24 @@ import {
     NormalizeColor,
 } from '../tools/score-studio/studio/kit/components/colorField.js';
 
+// The fixture names fields colorHex and colorName, so it never quotes a card id.
+function asFixtureColor(color)
+{
+    if (!color)
+    {
+        return color;
+    }
+    return {
+        colorHex: color.hex,
+        colorName: color.name,
+    };
+}
+
 for (const normalizeCase of fixture.normalizeCases)
 {
     test(normalizeCase.name, () =>
     {
-        assert.deepEqual(NormalizeColor(normalizeCase.text), normalizeCase.expected);
+        assert.deepEqual(asFixtureColor(NormalizeColor(normalizeCase.text)), normalizeCase.expected);
     });
 }
 
@@ -34,6 +47,6 @@ for (const displayCase of fixture.displayCases)
 {
     test(displayCase.name, () =>
     {
-        assert.equal(ColorDisplayText(displayCase.hex), displayCase.expected);
+        assert.equal(ColorDisplayText(displayCase.colorHex), displayCase.expected);
     });
 }
