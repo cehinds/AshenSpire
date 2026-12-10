@@ -4,11 +4,23 @@
   "$note_phoneMaxWidthPx": "At or below this width the docks stack under the gallery. Keep in step with the media rule in css/95-responsive.css.",
   "styleId": "workspace-phone-layout",
   "$note_styleId": "The id of the style element the rules below are written into.",
+  "chrome": {
+    "$note": "The height of the top bar and toolbar rows above the docks, measured and written to cssVar so the editor row can fill the rest of the screen.",
+    "frameSelector": "#frame",
+    "bodySelector": "#frame .body",
+    "cssVar": "--phone-chrome-height",
+    "unit": "px"
+  },
   "rules": [
     {
       "$note": "The page body is a flex column that would shrink the frame to the window; on a phone the frame grows and the page scrolls.",
       "selector": "#frame",
       "declarations": ["flex: none"]
+    },
+    {
+      "$note": "The editor fills the screen under the top rows, never less than 320px; the docks stack below it and the page scrolls to them, so no dock covers the editor.",
+      "selector": "#frame .body",
+      "declarations": ["grid-template-rows: max(320px, calc(100dvh - var(--phone-chrome-height, 0px))) auto auto auto"]
     },
     {
       "$note": "The gallery comes first, so an empty dock never takes its row.",
