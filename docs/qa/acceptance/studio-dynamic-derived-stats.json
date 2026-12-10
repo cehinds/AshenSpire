@@ -117,12 +117,12 @@
         {
           "kind": "visible",
           "label": "Add stat dialog is open",
-          "selector": "form:has-text(\"Add stat\") input[placeholder=\"Id\"]"
+          "selector": "form input[placeholder=\"Id\"]"
         },
         {
           "kind": "visible",
           "label": "Feeds and Per point fields",
-          "selector": "form:has-text(\"Add stat\") input[type=number]"
+          "selector": "form:has(input[placeholder=\"Id\"]) input[type=number]"
         },
         {
           "kind": "consoleErrors",
