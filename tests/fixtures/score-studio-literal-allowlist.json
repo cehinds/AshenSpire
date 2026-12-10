@@ -716,6 +716,9 @@
     "tools/score-studio/studio/kit/ruleBuilder.js": {
       "max": 2
     },
+    "tools/score-studio/studio/kit/floatingList.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/searchableDropdown.js": {
       "max": 0
     },
