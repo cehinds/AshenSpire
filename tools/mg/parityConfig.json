@@ -150,7 +150,8 @@
         "command": "{command}",
         "key": "{key}",
         "value": "{value}",
-        "legacyHash": "{legacyHash}"
+        "legacyHash": "{legacyHash}",
+        "story": "{story}"
     },
     "fixtureNote": "Recorded by tools/mg/recordParity.mjs; do not edit by hand.",
     "recordCommand": "node tools/mg/recordParity.mjs --write",
@@ -169,7 +170,8 @@
         "switchesMatch": "switch-parity: OK — {count} of {count} switched runs ran",
         "noDifferingSwitch": "No game switch differs between environments, so no run to compare.",
         "badSwitchArgument": "--switch takes key=value; got {value}.",
-        "switchKeysChecked": "switch-parity: OK — {count} checks passed"
+        "switchKeysChecked": "switch-parity: OK — {count} checks passed",
+        "notImplemented": "{key}={value} has no engine code yet (story {story} adds it), so a parity run would only replay the legacy path."
     },
     "testName": {
         "everyClass": "every class has a parity fixture with at least one run",

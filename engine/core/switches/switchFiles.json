@@ -19,6 +19,7 @@
     "notePrefix": "$",
     "scopeKeyword": "x-scope",
     "storyKeyword": "x-story",
+    "implementedKeyword": "x-implemented",
     "scopes": {
         "game": "game",
         "studio": "studio"
