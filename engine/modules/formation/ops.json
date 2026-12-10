@@ -1,0 +1,52 @@
+{
+    "$note": "The ops the formation module declares (engine/contracts/module-ops.schema.json). runtime.ops.formation = module reads them in place of engine/runtime/ops.json; names and definitions match it.",
+    "format": "ashen.ops@1",
+    "ops": {
+        "moveEngagement": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": true
+                },
+                "bands": {
+                    "type": "number",
+                    "required": true
+                }
+            },
+            "description": "Moves the selected opposing engagement pair one band (-1 closing, +1 retreat), clamped to Melee..Ranged; inactive when range mechanics are disabled.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case moveEngagement"
+            }
+        },
+        "swapRows": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": true
+                }
+            },
+            "description": "Swaps the target enemy's front or back row with the nearest living enemy in the other row (the target alone crosses when none stands there); inactive in a fight without the bands rules.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case swapRows"
+            }
+        },
+        "pullEnemy": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": true
+                }
+            },
+            "description": "Removes one Retreat stack from the target enemy; with none left the target comes forward to the front row (Gale Pull); inactive in a fight without the bands rules.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case pullEnemy"
+            }
+        }
+    }
+}

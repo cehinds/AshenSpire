@@ -1,0 +1,214 @@
+{
+    "$note": "The ops the defenses module declares (engine/contracts/module-ops.schema.json). runtime.ops.defenses = module reads them in place of engine/runtime/ops.json; names and definitions match it.",
+    "format": "ashen.ops@1",
+    "ops": {
+        "grantRollMode": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "roll": {
+                    "type": "string",
+                    "required": true
+                },
+                "advantage": {
+                    "type": "boolean",
+                    "required": false
+                },
+                "disadvantage": {
+                    "type": "boolean",
+                    "required": false
+                }
+            },
+            "description": "Sets the target next evade roll to advantage or disadvantage.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case grantRollMode"
+            }
+        },
+        "block": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "amount": {
+                    "type": "value",
+                    "required": true
+                }
+            },
+            "description": "Adds block to each target.",
+            "reference": "portable",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case block"
+            },
+            "steps": [
+                {
+                    "forEach": "$targets",
+                    "as": "target",
+                    "do": [
+                        {
+                            "op": "add",
+                            "path": "entities.$target.components.combat.block",
+                            "amount": {
+                                "f": "add",
+                                "args": [
+                                    "$amount"
+                                ],
+                                "min": 0
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        "gainBarrier": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "amount": {
+                    "type": "value",
+                    "required": true
+                }
+            },
+            "description": "Adds barrier (a block that does not expire) to each target.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case gainBarrier"
+            }
+        },
+        "wardDamage": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "amount": {
+                    "type": "value",
+                    "required": true
+                }
+            },
+            "description": "Spends the target persistent ward.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case wardDamage"
+            }
+        },
+        "gainPoise": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "amount": {
+                    "type": "value",
+                    "required": true
+                }
+            },
+            "description": "Adds poise to each target, with no cap.",
+            "reference": "portable",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case gainPoise"
+            },
+            "steps": [
+                {
+                    "forEach": "$targets",
+                    "as": "target",
+                    "do": [
+                        {
+                            "op": "add",
+                            "path": "entities.$target.components.combat.poise",
+                            "amount": {
+                                "f": "add",
+                                "args": [
+                                    "$amount"
+                                ],
+                                "min": 0
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        "gainWard": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "amount": {
+                    "type": "value",
+                    "required": true
+                }
+            },
+            "description": "Adds ward to each target.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case gainWard"
+            }
+        },
+        "restorePoise": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "amount": {
+                    "type": "value",
+                    "required": true
+                },
+                "oncePerCombat": {
+                    "type": "string",
+                    "required": false
+                }
+            },
+            "description": "Refills the target poise toward poiseMax (no cap when poiseMax is absent).",
+            "reference": "portable",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case restorePoise"
+            }
+        },
+        "dodgeRoll": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                }
+            },
+            "description": "Rolls the dodge check and grants temporary guard on success.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case dodgeRoll"
+            }
+        },
+        "poiseDamage": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "amount": {
+                    "type": "value",
+                    "required": true
+                }
+            },
+            "description": "Reduces the target poise; reaching zero breaks the poise.",
+            "reference": "portable",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case poiseDamage"
+            }
+        }
+    }
+}

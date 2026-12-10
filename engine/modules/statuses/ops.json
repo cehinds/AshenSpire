@@ -1,0 +1,158 @@
+{
+    "$note": "The ops the statuses module declares (engine/contracts/module-ops.schema.json). runtime.ops.statuses = module reads them in place of engine/runtime/ops.json; names and definitions match it.",
+    "format": "ashen.ops@1",
+    "ops": {
+        "buildup": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "status": {
+                    "type": "string",
+                    "required": true
+                },
+                "amount": {
+                    "type": "value",
+                    "required": false
+                },
+                "chance": {
+                    "type": "value",
+                    "required": false
+                },
+                "advantage": {
+                    "type": "boolean",
+                    "required": false
+                },
+                "disadvantage": {
+                    "type": "boolean",
+                    "required": false
+                },
+                "camp": {
+                    "type": "string",
+                    "required": false
+                },
+                "recoveryProfile": {
+                    "type": "string",
+                    "required": false
+                },
+                "traits": {
+                    "type": "object",
+                    "required": false
+                }
+            },
+            "description": "Applies status build-up pressure to each target; the status triggers at its threshold.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case buildup"
+            }
+        },
+        "applyStatus": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "status": {
+                    "type": "string",
+                    "required": true
+                },
+                "stacks": {
+                    "type": "value",
+                    "required": false
+                }
+            },
+            "description": "Adds stacks (default 1) of a status to each target.",
+            "reference": "portable",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case applyStatus"
+            },
+            "stepDefaults": {
+                "stacks": 1
+            },
+            "steps": [
+                {
+                    "forEach": "$targets",
+                    "as": "target",
+                    "do": [
+                        {
+                            "op": "add",
+                            "path": "entities.$target.components.statuses.$status",
+                            "amount": {
+                                "f": "add",
+                                "args": [
+                                    "$stacks"
+                                ]
+                            }
+                        },
+                        {
+                            "if": {
+                                "cmp": [
+                                    "<=",
+                                    {
+                                        "f": "stacks",
+                                        "of": "target",
+                                        "status": "$status"
+                                    },
+                                    0
+                                ]
+                            },
+                            "then": [
+                                {
+                                    "op": "remove",
+                                    "path": "entities.$target.components.statuses.$status"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        "removeStatus": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "status": {
+                    "type": "string",
+                    "required": true
+                },
+                "amount": {
+                    "type": "value",
+                    "required": false
+                }
+            },
+            "description": "Removes a status, or amount stacks of it.",
+            "reference": "portable",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case removeStatus"
+            }
+        },
+        "arcaneBuildup": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "amount": {
+                    "type": "value",
+                    "required": false
+                },
+                "pct": {
+                    "type": "value",
+                    "required": false
+                }
+            },
+            "description": "Pours arcane build-up into each target, by points or percent of threshold.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case arcaneBuildup"
+            }
+        }
+    }
+}
