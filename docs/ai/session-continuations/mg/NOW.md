@@ -42,3 +42,10 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 ## MG-F0.2 (2026-12-10)
 - ADR-001/002/003 + comparison in `docs/architecture/` (proposed); `src/framework` frozen, fixes only
 - Owner: accept ADR-001, ADR-002, ADR-003? Fold the framework at M5 (F12.3), not M1?
+
+## MG-F0.1 (parallel session, 2026-12-10)
+- F0.1.2-.5: guard scans `src/engine` + `src/model` (`importRoots`), names the 5 class ids,
+  runs as a PR step in `dev-preview.yml`, refuses `--allow-raise` under `CI`; real-tree test back on
+- Baseline recorded once (502 files): the new scopes plus Studio files that gained hits while off
+- F0.1.1: Studio reads game content through `games/active.json` + `gameSource.js`; sprites first
+- Next: move the other Studio folders onto the seam (kit, playDebug, backdrops, inspector, ...)
