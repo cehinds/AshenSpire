@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:98ccf149c8cd083f83e3aaa9c1f53d8da17098db38973975c00c6f12cbc3f569",
+      "hash": "sha256:92d614dc2467830bce5dc1d72b134e05ac04708aadd1b055641b39a262cfaa26",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -418,7 +418,7 @@
           "id": "ashen.kernel-runtime",
           "version": "1.0.0",
           "path": "engine/{kernel,runtime}/** (no *.md) + engine/contracts/game-profile.json",
-          "hash": "sha256:7ed132e79a548748b5c9f22cb3b2162d2d0ae60b622a7ed5dd0fd18128653e8a"
+          "hash": "sha256:f8b65561d6176672cd6aac671c124cfcbd4263cc72559cc2f9a0db5e1f736aa0"
         },
         {
           "path": "games/ashenspire/bundles/core/bundle.json",
@@ -729,10 +729,10 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:1eed08b2db85f7e9d0104b7beeb04f71194ac51f0ea94dfaa4989697661218c4"
+      "runtimeHash": "sha256:6c12e9ff807e6899b7e2bc222b01f48679052cb6a9f87f15d2a153a5cf6e005a"
     },
     "core": {
-      "hash": "sha256:98ccf149c8cd083f83e3aaa9c1f53d8da17098db38973975c00c6f12cbc3f569",
+      "hash": "sha256:92d614dc2467830bce5dc1d72b134e05ac04708aadd1b055641b39a262cfaa26",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -1148,7 +1148,7 @@
           "id": "ashen.kernel-runtime",
           "version": "1.0.0",
           "path": "engine/{kernel,runtime}/** (no *.md) + engine/contracts/game-profile.json",
-          "hash": "sha256:7ed132e79a548748b5c9f22cb3b2162d2d0ae60b622a7ed5dd0fd18128653e8a"
+          "hash": "sha256:f8b65561d6176672cd6aac671c124cfcbd4263cc72559cc2f9a0db5e1f736aa0"
         },
         {
           "path": "games/ashenspire/bundles/core/bundle.json",
@@ -1459,7 +1459,7 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:1eed08b2db85f7e9d0104b7beeb04f71194ac51f0ea94dfaa4989697661218c4"
+      "runtimeHash": "sha256:6c12e9ff807e6899b7e2bc222b01f48679052cb6a9f87f15d2a153a5cf6e005a"
     }
   }
 }
