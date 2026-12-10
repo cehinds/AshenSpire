@@ -1,0 +1,24 @@
+{
+    "$note": "The ops the intent module declares (engine/contracts/module-ops.schema.json). runtime.ops.intent = module reads them in place of engine/runtime/ops.json; names and definitions match it.",
+    "format": "ashen.ops@1",
+    "ops": {
+        "revealIntent": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "amount": {
+                    "type": "value",
+                    "required": false
+                }
+            },
+            "description": "Reveals an enemy intent to the owner for N turns.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case revealIntent"
+            }
+        }
+    }
+}

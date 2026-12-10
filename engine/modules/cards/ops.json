@@ -1,0 +1,351 @@
+{
+    "$note": "The ops the cards module declares (engine/contracts/module-ops.schema.json). runtime.ops.cards = module reads them in place of engine/runtime/ops.json; names and definitions match it.",
+    "format": "ashen.ops@1",
+    "ops": {
+        "retain": {
+            "params": {
+                "amount": {
+                    "type": "value",
+                    "required": false
+                }
+            },
+            "description": "Marks the first N cards in hand as retained through the next turn end.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case retain"
+            }
+        },
+        "grantCardCharge": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "damage": {
+                    "type": "value",
+                    "required": false
+                },
+                "manaDiscount": {
+                    "type": "value",
+                    "required": false
+                },
+                "block": {
+                    "type": "value",
+                    "required": false
+                },
+                "heal": {
+                    "type": "value",
+                    "required": false
+                },
+                "break": {
+                    "type": "value",
+                    "required": false
+                },
+                "buildup": {
+                    "type": "value",
+                    "required": false
+                },
+                "key": {
+                    "type": "string",
+                    "required": false
+                },
+                "cardType": {
+                    "type": "string",
+                    "required": false
+                },
+                "abilityKind": {
+                    "type": "string",
+                    "required": false
+                },
+                "cardTag": {
+                    "type": "string",
+                    "required": false
+                }
+            },
+            "description": "Grants a one-shot charge that boosts the next card played.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case grantCardCharge"
+            }
+        },
+        "castLinkedSpell": {
+            "params": {
+                "card": {
+                    "type": "cardRef",
+                    "required": true
+                }
+            },
+            "description": "Queues the effects of another card as part of this action.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case castLinkedSpell"
+            }
+        },
+        "addBurden": {
+            "params": {
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                },
+                "card": {
+                    "type": "cardRef",
+                    "required": true
+                },
+                "count": {
+                    "type": "value",
+                    "required": false
+                },
+                "pile": {
+                    "type": "string",
+                    "required": false
+                }
+            },
+            "description": "Adds burden cards to an enemy piles.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case addBurden"
+            }
+        },
+        "modifyCards": {
+            "params": {
+                "from": {
+                    "type": "string",
+                    "required": true
+                },
+                "amount": {
+                    "type": "value",
+                    "required": true
+                },
+                "selection": {
+                    "type": "string",
+                    "required": false
+                },
+                "position": {
+                    "type": "string",
+                    "required": false
+                },
+                "look": {
+                    "type": "integer",
+                    "required": false
+                },
+                "transformTo": {
+                    "type": "cardRef",
+                    "required": false
+                },
+                "changes": {
+                    "type": "object",
+                    "required": true
+                }
+            },
+            "description": "Changes properties of cards in a zone (retain, hide, maneuver, range).",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case modifyCards"
+            }
+        },
+        "moveCards": {
+            "params": {
+                "from": {
+                    "type": "string",
+                    "required": true
+                },
+                "to": {
+                    "type": "string",
+                    "required": true
+                },
+                "amount": {
+                    "type": "value",
+                    "required": true
+                },
+                "selection": {
+                    "type": "string",
+                    "required": false
+                },
+                "position": {
+                    "type": "string",
+                    "required": false
+                },
+                "look": {
+                    "type": "integer",
+                    "required": false
+                },
+                "transformTo": {
+                    "type": "cardRef",
+                    "required": false
+                }
+            },
+            "description": "Moves cards between zones, optionally transforming them.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case moveCards"
+            }
+        },
+        "draw": {
+            "params": {
+                "amount": {
+                    "type": "value",
+                    "required": false
+                }
+            },
+            "description": "Draws cards (default 1) from the front of the draw pile into hand.",
+            "reference": "portable",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case draw"
+            }
+        },
+        "discard": {
+            "params": {
+                "amount": {
+                    "type": "value",
+                    "required": false
+                },
+                "choose": {
+                    "type": "boolean",
+                    "required": false
+                },
+                "random": {
+                    "type": "boolean",
+                    "required": false
+                }
+            },
+            "description": "Moves cards from hand to the discard pile.",
+            "reference": "portable",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case discard"
+            }
+        },
+        "exhaust": {
+            "params": {
+                "amount": {
+                    "type": "value",
+                    "required": false
+                },
+                "random": {
+                    "type": "boolean",
+                    "required": false
+                }
+            },
+            "description": "Moves cards from hand to the exhaust pile.",
+            "reference": "portable",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case exhaust"
+            }
+        },
+        "addCard": {
+            "params": {
+                "card": {
+                    "type": "cardRef",
+                    "required": true
+                },
+                "count": {
+                    "type": "value",
+                    "required": false
+                },
+                "pile": {
+                    "type": "string",
+                    "required": false
+                },
+                "position": {
+                    "type": "string",
+                    "required": false
+                },
+                "target": {
+                    "type": "entityRef",
+                    "required": false
+                }
+            },
+            "description": "Creates card copies in a pile.",
+            "reference": "portable",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case addCard"
+            }
+        },
+        "shuffleDiscardIntoDraw": {
+            "params": {},
+            "description": "Shuffles the discard pile into the draw pile.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case shuffleDiscardIntoDraw"
+            }
+        },
+        "addCardToDeck": {
+            "params": {
+                "card": {
+                    "type": "cardRef",
+                    "required": true
+                }
+            },
+            "description": "Run level: adds a card to the deck.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case addCardToDeck"
+            }
+        },
+        "removeCardFromDeck": {
+            "params": {
+                "card": {
+                    "type": "cardRef",
+                    "required": false
+                },
+                "random": {
+                    "type": "boolean",
+                    "required": false
+                }
+            },
+            "description": "Run level: removes a card from the deck.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case removeCardFromDeck"
+            }
+        },
+        "upgradeCard": {
+            "params": {
+                "card": {
+                    "type": "cardRef",
+                    "required": false
+                },
+                "random": {
+                    "type": "boolean",
+                    "required": false
+                }
+            },
+            "description": "Run level: upgrades a card or armament.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case upgradeCard"
+            }
+        },
+        "rankUpCard": {
+            "params": {
+                "random": {
+                    "type": "boolean",
+                    "required": false
+                },
+                "cost": {
+                    "type": "number",
+                    "required": false
+                }
+            },
+            "description": "Run level: raises one card's rank through the shared rank-up service; cost cinders are paid only when a card rises.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "src/engine/actions.js",
+                "symbol": "runOpcode case rankUpCard"
+            }
+        }
+    }
+}
