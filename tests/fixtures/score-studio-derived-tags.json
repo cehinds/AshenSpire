@@ -29,7 +29,6 @@
   "attackCopy": {
     "id": "fixtureGuardCard",
     "type": "attack",
-    "cardType": "defend",
     "tags": [
       "camp:physical",
       "targeting:single",
@@ -52,9 +51,10 @@
   "guardTags": [
     "camp:physical",
     "targeting.self",
-    "maneuver:defend",
     "classification.skill"
   ],
+  "maneuverPrefix": "maneuver:",
+  "guardBaseType": "skill",
   "selfTags": [
     "targeting.self"
   ],
