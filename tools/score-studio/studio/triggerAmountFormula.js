@@ -81,11 +81,11 @@ function rowFromOldFields(action, context)
     };
 }
 
-function rowFromFormula(formula, context)
+function rowFromFormula(formula, context, rounding)
 {
     if (IsStatFormula(formula))
     {
-        return ActionFormulaRow(formula, context.vocab);
+        return ActionFormulaRow(formula, context.vocab, rounding);
     }
     return rowFromNode(formula, context);
 }
@@ -93,8 +93,9 @@ function rowFromFormula(formula, context)
 /** The action's amount as a stat-formula row, or null when its stored formula cannot be read. */
 export function AmountRow(action, context)
 {
+    const actionRounding = action[config.roundingKey] ?? null;
     const row = action[config.formulaKey]
-        ? rowFromFormula(action[config.formulaKey], context)
+        ? rowFromFormula(action[config.formulaKey], context, actionRounding)
         : rowFromOldFields(action, context);
     if (row === null)
     {
@@ -103,7 +104,8 @@ export function AmountRow(action, context)
     const { roundingKey } = context.vocab;
     return {
         ...row,
-        [roundingKey]: row[roundingKey] ?? action[config.roundingKey],
+        // Combat gives the action's rounding precedence over the formula's own mode.
+        [roundingKey]: actionRounding ?? row[roundingKey],
     };
 }
 

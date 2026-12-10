@@ -6,6 +6,7 @@ import fixture from './fixtures/trigger-studio/amountFormula.json' with { type: 
 import { ActionFormulaVocab } from '../src/model/actionFormula.js';
 import {
     ActionWithFormula,
+    AmountRow,
     FormatAmountFormula,
     ParseAmountFormula,
 } from '../tools/score-studio/studio/triggerAmountFormula.js';
@@ -49,4 +50,14 @@ test(fixture.derivedCase.title, () =>
     const saved = ActionWithFormula({}, parsed, context);
     assert.equal(saved.formula[key], weight);
     assert.equal(FormatAmountFormula(saved, context), formatted);
+});
+
+test(fixture.actionRoundingCase.title, () =>
+{
+    const { action, shown, text, rounding } = fixture.actionRoundingCase;
+    const { roundingKey, defaultRounding } = context.vocab;
+    const effective = row => row[roundingKey] ?? defaultRounding;
+    assert.equal(FormatAmountFormula(action, context), shown);
+    const saved = ActionWithFormula(action, ParseAmountFormula(text, context), context);
+    assert.equal(effective(AmountRow(saved, context)), rounding);
 });
