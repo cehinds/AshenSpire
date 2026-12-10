@@ -1,0 +1,18 @@
+{
+  "id": "mechanics",
+  "label": "Mechanics: {name}",
+  "$note": "One section per file of the mechanics folder (a new file needs no entry here). A base lists its settings; a variant extends a base and holds only what it changes. New picks the base to extend; the settings shown follow the stored values.",
+  "filesIn": "games/ashenspire/content/mechanics",
+  "fileSuffix": ".json",
+  "fileExclude": ["guardInteraction.json"],
+  "entries": [
+    {
+      "each": ""
+    }
+  ],
+  "selfTemplates": true,
+  "inferFields": true,
+  "listValues": ["templateParent"],
+  "listValue": "{parent}",
+  "fields": []
+}

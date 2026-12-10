@@ -162,6 +162,7 @@ test('a section with list value providers fills every token of its list value', 
         {
             const entry = {
                 key,
+                Read: () => container[key],
                 View: () => container[key],
                 FileRoot: () => root,
             };

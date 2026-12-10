@@ -1,8 +1,13 @@
 // Everything templates add to one section: the New picker, resolved entries, inherited fields
 // and the form head note. A section without a templates kind gets none of it.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
-import { ApplyTemplates, LoadEntryTemplates } from './entryTemplates.js';
+import {
+    ApplyTemplates,
+    LoadEntryTemplates,
+    LoadSelfTemplates,
+} from './entryTemplates.js';
 import { RenderInheritedField } from './inheritedField.js';
+import { InferredFields } from './inferFields.js';
 import { FieldWritePaths } from './fieldPaths.js';
 import { SetOverride } from './inheritedValue.js';
 import { CreateFromTemplate } from './newEntry.js';
@@ -42,12 +47,33 @@ export class SectionTemplates
 
     async Load(entries)
     {
-        this.templates = await LoadEntryTemplates(
+        const load = this.config.selfTemplates
+            ? LoadSelfTemplates
+            : LoadEntryTemplates;
+        this.templates = await load(
             this.config,
             this.templateSource,
             this.store,
         );
         ApplyTemplates(entries, this.templates);
+        this.InferFields(entries);
+    }
+
+    // A section with inferFields lists no settings: each entry's come from its resolved value.
+    InferFields(entries)
+    {
+        if (!this.config.inferFields || !this.templates)
+        {
+            return;
+        }
+        const overrides = this.config.inferFields === true
+            ? {}
+            : this.config.inferFields;
+        for (const entry of entries)
+        {
+            const resolved = this.templates.ResolvedValue(entry.Read(), entry.key);
+            entry.fields = InferredFields(resolved, overrides);
+        }
     }
 
     ShowPicker()

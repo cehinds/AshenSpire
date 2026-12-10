@@ -1,0 +1,139 @@
+{
+  "$note": "Cases for the Mechanics section over the mechanics folder: the files it lists, a variant it adds, what a new id may not be, and the settings drawn for an entry.",
+  "sectionPrefix": "mechanics.",
+  "section": "mechanics.useLimit",
+  "excludedSection": "mechanics.guardInteraction",
+  "listedSections": [
+    "mechanics.costGrowth",
+    "mechanics.protection",
+    "mechanics.useLimit"
+  ],
+  "templateIds": [
+    "costGrowth.shared",
+    "exhaust",
+    "useLimit",
+    "wither.evade"
+  ],
+  "newEntry": {
+    "id": "quickBurn",
+    "extends": "wither"
+  },
+  "badIds": [
+    {
+      "id": "",
+      "why": "empty"
+    },
+    {
+      "id": "costGrowth",
+      "why": "used by a base in another file"
+    },
+    {
+      "id": "exhaust",
+      "why": "used in the same file"
+    },
+    {
+      "id": "has space",
+      "why": "not an id"
+    }
+  ],
+  "inherited": {
+    "entry": "exhaust",
+    "key": "countScope",
+    "value": "instance"
+  },
+  "baseEdit": {
+    "base": "useLimit",
+    "key": "countScope",
+    "value": "card",
+    "seenBy": "wither.evade"
+  },
+  "fields": {
+    "entry": "wither",
+    "expect": [
+      {
+        "path": "enabled",
+        "type": "boolean",
+        "label": "Enabled"
+      },
+      {
+        "path": "maxPlays",
+        "type": "number",
+        "label": "Max plays"
+      },
+      {
+        "path": "onLimit",
+        "type": "text",
+        "label": "On limit"
+      },
+      {
+        "path": "showsRemainingOnFace",
+        "type": "boolean",
+        "label": "Shows remaining on face"
+      }
+    ],
+    "absent": [
+      "extends"
+    ],
+    "samples": [
+      {
+        "value": {
+          "extends": "x",
+          "$note": "n",
+          "order": [
+            "a"
+          ],
+          "ratio": 0.5,
+          "nested": {
+            "a": 1
+          }
+        },
+        "expect": [
+          {
+            "path": "order",
+            "type": "list",
+            "itemType": "text"
+          },
+          {
+            "path": "ratio",
+            "type": "number"
+          },
+          {
+            "path": "nested",
+            "type": "json"
+          }
+        ]
+      },
+      {
+        "value": {
+          "steps": [
+            1,
+            2
+          ]
+        },
+        "expect": [
+          {
+            "path": "steps",
+            "type": "list",
+            "itemType": "number"
+          }
+        ]
+      }
+    ]
+  },
+  "parentWord": {
+    "base": "useLimit",
+    "variant": "exhaust",
+    "parent": "useLimit"
+  },
+  "encoding": "utf8",
+  "noParent": "",
+  "names": {
+    "listing": "every mechanics file but the one with its own section gets a section",
+    "templates": "the templates are the entries of every file in the folder",
+    "adding": "a new entry extends its base, holds only that, and the others are kept",
+    "badIds": "a new id may not be empty, malformed or used by any file of the folder",
+    "inherits": "a variant inherits from its base, and a base edit shows in every variant",
+    "fields": "the settings drawn follow the stored values and leave out extends",
+    "parent": "the list shows what a variant extends and nothing for a base"
+  }
+}
