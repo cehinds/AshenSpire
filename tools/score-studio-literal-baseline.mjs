@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { IsExcluded, RatchetMax } from './ratchet-max.mjs';
+import { FoldSplitCounts } from './lib/splitFrom.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_ALLOWLIST = 'tests/fixtures/score-studio-literal-allowlist.json';
@@ -469,7 +470,8 @@ export function ScanTargets(scanRules, root = ROOT)
     return targets.filter(path => !IsExcluded(path, scanRules.exclude)).sort();
 }
 
-// Literal counts for every scanned file, keyed by repo-relative path.
+// Literal counts for every scanned file, keyed by repo-relative path. A split file's parts
+// (scan.splitFrom) are summed into the file they came from, which keeps the one max.
 export function MeasureFiles(scanRules, root = ROOT)
 {
     const measured = {};
@@ -477,7 +479,7 @@ export function MeasureFiles(scanRules, root = ROOT)
     {
         measured[path] = CountLiterals(readFileSync(join(root, path), 'utf8'), scanRules);
     }
-    return measured;
+    return FoldSplitCounts(measured, scanRules.splitFrom);
 }
 
 // The cap for a file: its entry's max, else the unlisted max, else none (a missing entry).
