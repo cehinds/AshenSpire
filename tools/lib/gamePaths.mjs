@@ -78,6 +78,16 @@ export function ModuleRoots(gameId = CONFIG.defaultGame)
     ];
 }
 
+function hasManifest(folder, moduleId)
+{
+    const manifest = join(
+        folder,
+        moduleId,
+        CONFIG.moduleManifest,
+    );
+    return existsSync(manifest);
+}
+
 function modulesIn(root, moduleRoot)
 {
     const folder = join(root, ...moduleRoot.split(posix.sep));
@@ -86,7 +96,7 @@ function modulesIn(root, moduleRoot)
         return [];
     }
     return readdirSync(folder)
-        .filter((id) => existsSync(join(folder, id, CONFIG.moduleManifest)))
+        .filter((id) => hasManifest(folder, id))
         .map((id) => ({
             id,
             path: posix.join(moduleRoot, id),
@@ -118,7 +128,11 @@ export function ModuleFolders(root, gameId = CONFIG.defaultGame)
  * @param {string} [gameId]
  * @returns {string | undefined}
  */
-export function ModuleFolder(root, moduleId, gameId = CONFIG.defaultGame)
+export function ModuleFolder(
+    root,
+    moduleId,
+    gameId = CONFIG.defaultGame,
+)
 {
     return ModuleFolders(root, gameId).find((folder) => folder.id === moduleId)?.path;
 }
