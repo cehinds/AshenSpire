@@ -139,6 +139,12 @@ body.studio-body [data-studio-hosted] .ce-splitter
     flex: none;
 }
 
+/* Every pane head is divided from its body, as the inspector's card head is */
+.node > .node-head
+{
+    border-bottom: 1px solid var(--line);
+}
+
 .node-title
 {
     flex: 0 1 auto;
