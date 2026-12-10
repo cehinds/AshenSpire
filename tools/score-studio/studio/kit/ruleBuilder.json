@@ -19,7 +19,8 @@
     "pillDo": "rb-pill is-do",
     "btn": "s-btn s-btn-sm",
     "btnPrimary": "s-btn s-btn-sm s-btn-primary",
-    "footer": "sys-toolbar-group"
+    "footer": "sys-toolbar-group",
+    "tools": "rb-tools"
   },
   "sizes": {
     "numberWidth": "68px",
@@ -62,6 +63,7 @@
     "actionPlaceholder": "Action...",
     "addRule": "+ Add Rule"
   },
+  "ruleIdAttribute": "data-rule-id",
   "selectors": {
     "card": ".rb-card"
   }

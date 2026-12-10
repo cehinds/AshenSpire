@@ -2026,3 +2026,40 @@ body.studio-body .sys-calc-edit-input {
     font: inherit;
     font-size: 0.7rem;
 }
+
+/* A rule row's tools: mark, Save split and a ⋮ at the right edge, under the section head's ⋮ */
+body.studio-body .rb-tools {
+    --rb-tools-bleed: -3px;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    margin-right: var(--rb-tools-bleed);
+}
+
+body.studio-body .rb-card .rb-tools .sys-icon-btn {
+    min-width: 24px;
+    height: var(--rb-control-height);
+    min-height: var(--rb-control-height);
+    padding: 0 4px;
+}
+
+body.studio-body .rb-mark,
+body.studio-body .rb-saved {
+    font-size: 0.7rem;
+    font-weight: 400;
+}
+
+body.studio-body .rb-mark {
+    color: var(--muted, #9aa4b2);
+}
+
+body.studio-body .rb-saved {
+    color: var(--ok, #5cb85c);
+}
+
+body.studio-body .rb-mark:empty,
+body.studio-body .rb-saved:empty {
+    display: none;
+}

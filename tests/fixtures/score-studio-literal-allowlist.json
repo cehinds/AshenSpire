@@ -146,6 +146,9 @@
     "tools/score-studio/studio/attributeRefreshModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeRuleTools.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeSaveModel.js": {
       "max": 0
     },
@@ -1031,6 +1034,9 @@
     "tools/score-studio/studio/ruleLinks.js": {
       "max": 0
     },
+    "tools/score-studio/studio/ruleSaveModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/runTargetMenu.js": {
       "max": 0
     },
@@ -1075,9 +1081,6 @@
     },
     "tools/score-studio/studio/sectionResizer.js": {
       "max": 3
-    },
-    "tools/score-studio/studio/ruleSaveModel.js": {
-      "max": 0
     },
     "tools/score-studio/studio/sectionSaveModel.js": {
       "max": 0

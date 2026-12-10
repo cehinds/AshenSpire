@@ -156,8 +156,10 @@ function buildRuleHead({
     rule,
     index,
     mutate,
+    schema,
 })
 {
+    const tools = schema.ruleTools;
     const head = makeElement(doc, DomTag.Div, classes.cardHead);
     const defaultTitle = `${labels.rulePrefix}${index + defaults.one}`;
     const titleInput = makeElement(doc, DomTag.Input, classes.inlineInput);
@@ -191,46 +193,62 @@ function buildRuleHead({
     );
     enabledWrap.append(enabledBox, enabledLabel);
 
-    const dupBtn = makeElement(
-        doc,
-        DomTag.Button,
-        classes.btn,
-        labels.copy,
-    );
-    dupBtn.type = InputType.button;
-    dupBtn.addEventListener(DomEvent.Click, () =>
+    const rowActions = {
+        copy: {
+            label: labels.copy,
+            run: () => mutate(draft => copyRuleAt(draft, index)),
+        },
+        remove: {
+            label: labels.remove,
+            run: () => mutate(draft => draft.splice(index, defaults.one)),
+        },
+    };
+    head.append(titleInput, enabledWrap);
+    if (tools)
     {
-        mutate(draft =>
-        {
-            const copy = structuredClone(draft[index]);
-            copy.id = `${copy.id || labels.ruleFallbackId}_${Date.now()}`;
-            copy.name = `${copy.name || labels.ruleFallbackName}${labels.copySuffix}`;
-            draft.splice(index + defaults.one, defaults.zero, copy);
-        });
-    });
-
-    const delBtn = makeElement(
-        doc,
-        DomTag.Button,
-        classes.btn,
-        labels.remove,
-    );
-    delBtn.type = InputType.button;
-    delBtn.addEventListener(DomEvent.Click, () =>
-    {
-        mutate(draft =>
-        {
-            draft.splice(index, defaults.one);
-        });
-    });
-
-    head.append(
-        titleInput,
-        enabledWrap,
-        dupBtn,
-        delBtn,
-    );
+        head.append(buildRuleTools({
+            doc,
+            rule,
+            tools,
+            rowActions,
+        }));
+        return head;
+    }
+    head.append(...Object.values(rowActions).map(action => actionButton(doc, action)));
     return head;
+}
+
+function copyRuleAt(draft, index)
+{
+    const copy = structuredClone(draft[index]);
+    copy.id = `${copy.id || labels.ruleFallbackId}_${Date.now()}`;
+    copy.name = `${copy.name || labels.ruleFallbackName}${labels.copySuffix}`;
+    draft.splice(index + defaults.one, defaults.zero, copy);
+}
+
+function actionButton(doc, action)
+{
+    const button = makeElement(doc, DomTag.Button, classes.btn, action.label);
+    button.type = InputType.button;
+    button.addEventListener(DomEvent.Click, action.run);
+    return button;
+}
+
+// The tools are html the page supplies; their clicks go back to the page with the rule's actions.
+function buildRuleTools({
+    doc,
+    rule,
+    tools,
+    rowActions,
+})
+{
+    const holder = makeElement(doc, DomTag.Span, classes.tools);
+    holder.innerHTML = tools.html(rule);
+    holder.addEventListener(DomEvent.Click, event => tools.onClick(event, {
+        rule,
+        rowActions,
+    }));
+    return holder;
 }
 
 function buildIfClause({
@@ -507,6 +525,7 @@ function buildRuleCard({
 })
 {
     const card = makeElement(doc, DomTag.Div, classes.card);
+    card.setAttribute(rbConfig.ruleIdAttribute, rule.id ?? '');
     const whenRow = makeElement(doc, DomTag.Div, classes.clauseRow);
     whenRow.append(makeElement(
         doc,

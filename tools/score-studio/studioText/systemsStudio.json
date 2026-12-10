@@ -114,6 +114,28 @@
       "addAttributeTip": "Add attribute",
       "addRuleTip": "Add triggered rule",
       "emptyRules": "No triggered rules yet",
+      "ruleSaveTip": "Save only this rule",
+      "ruleMenu": {
+        "$note": "The extra entry of a triggered rule's ⋮ menu; Copy and Remove come from the rule builder.",
+        "copyJson": "Copy JSON"
+      },
+      "ruleSaveMenu": {
+        "$note": "The entries of a triggered rule's Save menu.",
+        "exportRule": "Export rule as JSON",
+        "importRule": "Import rule from JSON"
+      },
+      "ruleToasts": {
+        "$note": "Toasts of a rule's save, copy and import; {name} is the rule's name.",
+        "saved": "Saved rule {name}.",
+        "copied": "Copied rule JSON.",
+        "imported": "Imported rule {name}.",
+        "importFailed": "Import failed: {message}"
+      },
+      "ruleErrors": {
+        "$note": "Why an imported rule file was refused.",
+        "badJson": "The file is not valid JSON.",
+        "notObject": "The file must hold one rule object."
+      },
       "names": {
         "$note": "What each section is called in toasts.",
         "list": "Attributes",
