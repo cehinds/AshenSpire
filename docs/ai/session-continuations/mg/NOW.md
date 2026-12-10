@@ -40,8 +40,7 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 - Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
 
 ## MG-F0.2 (2026-12-10)
-- ADR-001/002/003 + comparison in `docs/architecture/` (proposed); `src/framework` frozen, fixes only
-- Owner: accept ADR-001, ADR-002, ADR-003? Fold the framework at M5 (F12.3), not M1?
+- ADR-001/002/003 accepted (owner, 2026-12-10); `src/framework` frozen, fixes only; fold at M5 (F12.3)
 
 ## MG-F0.1 (parallel session, 2026-12-10)
 - F0.1.2-.5: guard scans `src/engine` + `src/model` (`importRoots`), names the 5 class ids,
