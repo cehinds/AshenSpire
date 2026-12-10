@@ -5,6 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ToggleNodeFold } from './panelsActions.js';
+import { BindHeadFold } from './panelsHeadFold.js';
 import {
     ActiveTabOf,
     IsNeverRendered,
@@ -139,14 +140,11 @@ function renderNodeHead(panels, id)
     const { lead, custom } = nodeHeadParts(panels, id);
     head.append(lead, custom);
     head.classList.toggle(classes.bareHead, isBareHead(panels, id, custom));
-    head.addEventListener(DomEvent.Click, (event) =>
-    {
-        if (event.target.closest(selectors.headControls))
-        {
-            return;
-        }
-        ToggleNodeFold(id);
-    });
+    BindHeadFold(
+        head,
+        selectors.headControls,
+        () => ToggleNodeFold(id),
+    );
     BindPaneTitle(head, id);
     return head;
 }

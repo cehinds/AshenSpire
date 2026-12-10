@@ -2348,6 +2348,9 @@
     "tools/score-studio/studio/workspace/panels/panelsFloatWindows.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/panels/panelsHeadFold.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/panels/panelsHooks.js": {
       "max": 1
     },
