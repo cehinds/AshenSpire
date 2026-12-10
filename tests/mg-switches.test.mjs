@@ -71,6 +71,7 @@ test(cases.testName.everyKeyDescribed, () =>
     scoped.forEach((entry) =>
     {
         assert.ok(entry.values.includes(entry.legacy), entry.key);
+        assert.ok(entry.implemented.includes(entry.legacy), entry.key);
         assert.ok(entry.story, entry.key);
         assert.ok(entry.note, entry.key);
     });

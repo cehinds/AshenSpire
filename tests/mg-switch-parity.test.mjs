@@ -16,6 +16,7 @@ import {
     RecordRun,
 } from '../tools/mg/parity.js';
 import {
+    CompareSwitchPaths,
     DifferingAssignments,
     ParseSwitchArgs,
     SwitchedContext,
@@ -81,6 +82,24 @@ test(cases.testName.parityInheritedKey, () =>
         (error) =>
         {
             return error.message.includes(cases.parityArgs.inheritedError);
+        },
+    );
+});
+
+test(cases.testName.parityNotImplemented, () =>
+{
+    assert.throws(
+        () =>
+        {
+            CompareSwitchPaths(
+                {},
+                [],
+                cases.parityArgs.notImplemented.overrides,
+            );
+        },
+        (error) =>
+        {
+            return error.message.includes(cases.parityArgs.notImplemented.error);
         },
     );
 });

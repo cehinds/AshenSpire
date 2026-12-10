@@ -9,6 +9,7 @@ import {
     LegacySwitches,
     LoadSwitches,
     ResolveSwitches,
+    SwitchKeys,
 } from '../../engine/core/switches/switches.js';
 
 const { switches: switchConfig } = config;
@@ -49,6 +50,34 @@ function repoReader(root)
             ? JSON.parse(readFileSync(absolute, config.fileEncoding))
             : undefined;
     };
+}
+
+// A value with no engine code would replay the legacy path and report a parity it never tested.
+function requireImplemented(overrides)
+{
+    const entries = SwitchKeys(switchConfig.scope);
+
+    Object.entries(overrides).forEach(([key, value]) =>
+    {
+        const entry = entries.find((candidate) =>
+        {
+            return candidate.key === key;
+        });
+
+        if (entry.implemented.includes(value))
+        {
+            return;
+        }
+
+        throw new Error(FillMessage(
+            config.message.notImplemented,
+            {
+                [config.token.key]: key,
+                [config.token.value]: value,
+                [config.token.story]: entry.story,
+            },
+        ));
+    });
 }
 
 function distinctValues(byEnvironment, key)
@@ -165,6 +194,8 @@ export function CompareSwitchPaths(
         context,
         overrides,
     );
+
+    requireImplemented(overrides);
 
     return runs.map((run) =>
     {

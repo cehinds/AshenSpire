@@ -112,7 +112,7 @@ function filePath(
 /**
  * Lists the switch keys of one scope with their allowed and legacy values.
  * @param {string} scope game | studio.
- * @returns {object[]} Entries of key, values, legacy, story and note.
+ * @returns {object[]} Entries of key, values, legacy, implemented, story and note.
  */
 export function SwitchKeys(scope)
 {
@@ -122,6 +122,7 @@ export function SwitchKeys(scope)
             key,
             values: definition.enum,
             legacy: definition.default,
+            implemented: definition[config.implementedKeyword],
             story: definition[config.storyKeyword],
             note: definition.description,
         };

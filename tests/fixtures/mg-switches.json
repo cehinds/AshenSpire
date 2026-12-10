@@ -183,7 +183,8 @@
         "parityBadArgs": "a --switch without key=value fails",
         "differing": "only switches whose value differs between environments enter the matrix, once per value",
         "legacyReplay": "{name} at its legacy value replays a parity run to its recorded hash",
-        "parityInheritedKey": "--switch __proto__=typo stays a key and fails as an unknown switch"
+        "parityInheritedKey": "--switch __proto__=typo stays a key and fails as an unknown switch",
+        "parityNotImplemented": "a switched value with no engine code is refused, not reported as parity"
     },
     "nameToken": "{name}",
     "parityArgs": {
@@ -209,7 +210,13 @@
             "__proto__=typo"
         ],
         "inheritedKey": "__proto__",
-        "inheritedError": "unknown setting"
+        "inheritedError": "unknown setting",
+        "notImplemented": {
+            "overrides": {
+                "runtime.state": "v2"
+            },
+            "error": "no engine code yet"
+        }
     },
     "differingCase": {
         "byEnvironment": {
