@@ -107,16 +107,24 @@ function suggestions(vocab)
     };
 }
 
-/** Builds the line for one rule. commit(parsedRule) is called with the clauses to apply. */
+/**
+ * Builds the line for one rule. commit(parsedRule) is called with the clauses to apply; templates
+ * (optional) puts a button beside the box that offers whole rule sentences to start from.
+ */
 function buildLine({
     doc,
     rule,
     vocab,
     commit,
+    templates,
 })
 {
     const line = doc.createElement(DomTag.Div);
     line.className = CLS.line;
+    const row = doc.createElement(DomTag.Div);
+    row.className = CLS.row;
+    const box = doc.createElement(DomTag.Div);
+    box.className = CLS.box;
     const mirror = doc.createElement(DomTag.Div);
     mirror.className = CLS.mirror;
     const field = doc.createElement(DomTag.TextArea);
@@ -137,7 +145,9 @@ function buildLine({
             ? failure.message
             : EMPTY;
     };
-    line.append(mirror, field, error);
+    box.append(mirror, field);
+    row.append(box);
+    line.append(row, error);
     paint(null);
     if (!editable)
     {
@@ -146,9 +156,23 @@ function buildLine({
         line.title = gapTip(gaps);
         return line;
     }
+    const button = templates?.build({
+        doc,
+        rule,
+        vocab,
+        commit,
+        showError: message =>
+        {
+            error.textContent = message;
+        },
+    });
+    if (button)
+    {
+        row.append(button);
+    }
     bindLine({
         field,
-        line,
+        line: box,
         vocab,
         original,
         paint,
@@ -232,8 +256,11 @@ function parseFailure(text, vocab)
         : parsed;
 }
 
-/** The rule text line for an attribute: { build({ doc, rule, commit }) }. */
-export function CreateRuleTextLine(attribute)
+/**
+ * The rule text line for an attribute: { build({ doc, rule, commit }) }. templates, when given,
+ * is { build({ doc, rule, vocab, commit, showError }) } and returns the template button.
+ */
+export function CreateRuleTextLine(attribute, templates = null)
 {
     const vocab = TriggerRuleVocab(attribute);
     return {
@@ -246,6 +273,7 @@ export function CreateRuleTextLine(attribute)
             rule,
             vocab,
             commit,
+            templates,
         }),
     };
 }

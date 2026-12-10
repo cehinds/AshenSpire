@@ -2,6 +2,8 @@
   "$note": "Config for the one-line text of a triggered rule under its name (attributeRuleTextLine.js): style classes, the live check delay, and where its words live in studioText. The read-only tip lists the reasons the engine gives for what the sentence cannot say.",
   "classes": {
     "line": "rb-text",
+    "row": "rb-text-row",
+    "box": "rb-text-box",
     "mirror": "rb-text-mirror",
     "field": "rb-text-field",
     "bad": "rb-text-bad",
