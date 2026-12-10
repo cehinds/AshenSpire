@@ -7,7 +7,7 @@ import { pieceWeight } from './statProjection.js';
 import { balance } from '../content/balance.js';
 import { ItemRankOf, ItemRankBadge } from './itemRank.js';
 import { breakPropertyText } from './breakMeter.js';
-import { affinityTags } from '../engine/elementRules.js';
+import { AffinityTags as affinityTags } from './elementAffinity.js';
 import { AttributeIdsOf } from './attributeIds.js';
 
 /**
