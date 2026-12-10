@@ -49,6 +49,8 @@
     "badFeatureSwitch": "Feature switch '{key}' must be true or false",
     "saveRejected": "Not saved: {detail}",
     "rebuildFailed": "Saved, but the rebuild failed at {key}: {detail}",
+    "badPreset": "That attribute set cannot be used ({key}): {detail}",
+    "presetNotFound": "Attribute set '{key}' not found",
     "keyPlaceholder": "{key}",
     "detailPlaceholder": "{detail}"
   },
@@ -116,6 +118,7 @@
     "uiHudLayoutDir": "content/hud-layout",
     "uiConfigRoot": "content/config/ui",
     "migrationBackupsDir": ".studio-projects/backups",
+    "attributePresetsDir": "games/ashenspire/studio/attributePresets",
     "featuresDir": "/features/",
     "studioPartialsDir": "tools/score-studio/studio/kit/partials"
   },
