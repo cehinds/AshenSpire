@@ -38,3 +38,6 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 
 ## MG-F0.4 (parallel session)
 - Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
+
+## MG-F0.5 (parallel session, 2026-12-10)
+- F0.5.1+F0.5.4 (#3454): switches schema, `LoadSwitches`, parity `--switch`/`--env-matrix`. Next: F0.5.3, F0.5.2
