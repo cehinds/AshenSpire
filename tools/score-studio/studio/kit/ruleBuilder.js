@@ -1,7 +1,6 @@
 // tools/score-studio/studio/kit/ruleBuilder.js — shared composable `WHEN -> IF -> LIMIT / ODDS -> DO`
 // rule builder used across Attributes, Rewards, and other dynamic Studio systems.
 import rbConfig from './ruleBuilder.json' with { type: 'json' };
-import kitConfig from '../workspace/config/kit.json' with { type: 'json' };
 import { MoveItem } from './listOrder.js';
 import { MakeElement as makeElement } from './ruleFields.js';
 import { BuildRuleBands } from './ruleBands.js';
@@ -9,7 +8,11 @@ import {
     ReadClauses,
     WriteClauses,
 } from '../triggerRuleModel.js';
-import { MakeReorderable } from '../workspace/kit/reorder.js';
+import { WireBandDrag } from './ruleBandDrag.js';
+import {
+    MakeDragGrip,
+    WireDragList,
+} from './dragList.js';
 import {
     DomEvent,
     DomTag,
@@ -77,7 +80,11 @@ function buildRuleHead({
             run: () => mutate(draft => draft.splice(index, defaults.one)),
         },
     };
-    head.append(titleInput, enabledWrap);
+    head.append(
+        MakeDragGrip(doc, labels.dragRule, classes.ruleGrip),
+        titleInput,
+        enabledWrap,
+    );
     if (tools)
     {
         head.append(buildRuleTools({
@@ -150,6 +157,11 @@ function buildRuleCard({
             draft[index] = next;
         }),
     });
+    WireBandDrag({
+        card,
+        rule,
+        edit,
+    });
     card.append(
         buildRuleHead({
             doc,
@@ -203,10 +215,15 @@ export function RenderRuleBuilder({
         }));
     });
 
-    MakeReorderable(list, {
+    WireDragList({
+        root: list,
+        listSelector: selectors.list,
         itemSelector: selectors.card,
-        axis: kitConfig.reorder.verticalAxis,
-        onMove: (from, to) => onChange(structuredClone(MoveItem(safeRules, from, to))),
+        gripClass: classes.ruleGrip,
+        onMove: move => onChange(structuredClone(
+            MoveItem(safeRules, move.fromIndex, move.toIndex),
+        )),
+        accepts: ({ fromList, toList }) => fromList === toList,
     });
 
     const empty = schema.hideFooter && !safeRules.length

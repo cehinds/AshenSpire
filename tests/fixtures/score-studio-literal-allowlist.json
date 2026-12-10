@@ -699,7 +699,7 @@
       "max": 0
     },
     "tools/score-studio/studio/kit/dragList.js": {
-      "max": 5
+      "max": 4
     },
     "tools/score-studio/studio/kit/entityEditor.js": {
       "max": 0
@@ -732,6 +732,9 @@
       "max": 0
     },
     "tools/score-studio/studio/kit/pointerDrag.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/ruleBandDrag.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/ruleBands.js": {
