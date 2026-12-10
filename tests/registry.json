@@ -19281,6 +19281,12 @@
         "the shipped choosing forms are refused from the registry, not from balance": true
       }
     },
+    "tests/rules-purity.test.mjs": {
+      "category": "general",
+      "$note": "Rules purity: rules code may not read the clock, roll an unseeded random or touch storage.",
+      "on": true,
+      "tests": {}
+    },
     "tests/run-change-receipt.test.mjs": {
       "category": "run",
       "$note": "The what-changed receipt model: one row per kind, on real Core registries.",

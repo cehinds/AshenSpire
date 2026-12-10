@@ -1506,7 +1506,7 @@
       "max": 2
     },
     "src/model/rewardRules.js": {
-      "max": 20
+      "max": 19
     },
     "src/model/rewardXpPresentation.js": {
       "max": 4
