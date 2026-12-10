@@ -328,7 +328,15 @@
         "menuCollapseAll": "Collapse all groups",
         "menuResetColumns": "Reset columns",
         "menuCollapseOthers": "Collapse others",
-        "menuExpandGroups": "Expand all"
+        "menuExpandGroups": "Expand all",
+        "colOn": "On",
+        "lockGlyph": "🔒",
+        "lockTip": "Always on: the game cannot run without it.",
+        "hiddenTip": "Legacy stat: it has no switch.",
+        "onTip": "On. Click to switch {label} off.",
+        "offTip": "Off. Click to switch {label} on.",
+        "coreNoteGlyph": "*",
+        "coreNoteTip": "Core combat deals and draws from the Cards module, so changes here do not reach a Core fight."
       }
     },
     "triggerEvents": {

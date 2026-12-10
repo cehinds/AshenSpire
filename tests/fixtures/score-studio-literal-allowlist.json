@@ -173,6 +173,9 @@
     "tools/score-studio/studio/attributeStatPresentation.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeStatSwitches.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeTriggerFields.js": {
       "max": 0
     },

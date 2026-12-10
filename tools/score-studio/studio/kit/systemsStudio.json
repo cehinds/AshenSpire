@@ -331,7 +331,12 @@
         "head": "sys-formula-head",
         "cell": "sys-formula-cell",
         "spacer": "sys-formula-spacer",
-        "menuButton": "sys-formula-menu"
+        "menuButton": "sys-formula-menu",
+        "on": "sys-formula-on",
+        "onBox": "sys-formula-on-box",
+        "lock": "sys-formula-lock",
+        "off": "is-off",
+        "coreNote": "sys-formula-core-note"
       },
       "dataKeys": {
         "stat": "stat",
@@ -347,7 +352,8 @@
         "swap": "swap",
         "copy": "copy",
         "groupMenu": "group-menu",
-        "headMenu": "head-menu"
+        "headMenu": "head-menu",
+        "toggle": "toggle"
       },
       "buttonVariant": "sys-formula-btn",
       "newRow": {
@@ -378,7 +384,8 @@
         },
         "groupMenu": "[data-action=group-menu]",
         "headMenu": "[data-action=head-menu]",
-        "head": ".sys-formula-head"
+        "head": ".sys-formula-head",
+        "toggle": "input[data-action=toggle]"
       },
       "addTermTextKey": "attributes.formulas.view.addTerm",
       "scopeKeyJoin": ":",
@@ -410,7 +417,15 @@
         "colTerms": "colTerms",
         "colRound": "colRound",
         "colFormula": "colFormula",
-        "colActions": "colActions"
+        "colActions": "colActions",
+        "colOn": "colOn",
+        "lockGlyph": "lockGlyph",
+        "lockTip": "lockTip",
+        "hiddenTip": "hiddenTip",
+        "onTip": "onTip",
+        "offTip": "offTip",
+        "coreNoteGlyph": "coreNoteGlyph",
+        "coreNoteTip": "coreNoteTip"
       },
       "copyTextKey": "attributes.formulas.view.copyTarget",
       "pickerKinds": {
@@ -433,6 +448,14 @@
           "minPx": 48,
           "maxPx": 180,
           "hideable": false
+        },
+        {
+          "id": "on",
+          "textName": "colOn",
+          "defaultPx": 34,
+          "minPx": 28,
+          "maxPx": 64,
+          "hideable": true
         },
         {
           "id": "base",
@@ -514,7 +537,11 @@
         "listSelector": ".sys-formula-list",
         "rowSelector": ".sys-formula-row",
         "groupSelector": "details[data-group]"
-      }
+      },
+      "coreNoteGroups": [
+        "hand"
+      ],
+      "coreNoteGroupsNote": "Presentation groups whose stats the Core combat does not read from these rows (it deals from the Cards module); their label carries a hover note."
     },
     "calcControls": {
       "$note": "The Live Stat & Combat Calculator's controls: each is one dense line, label then [-][value][+] then a slider. calcKey is the data key that names the control (an attribute id, or levelKey for Level); the class select and Level share the first, full-width row. gridSelector finds the control lines inside the pane at paneSelector, which a slider drag keeps in place.",

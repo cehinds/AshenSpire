@@ -43,6 +43,12 @@ import {
     StatLabels,
     StatShortLabels,
 } from './attributeStatPresentation.js';
+import {
+    IsStatOn,
+    IsSwitchable,
+    SwitchModeOf,
+} from './attributeStatSwitches.js';
+import { derivedStatCatalog as CATALOG } from '../../../src/content/generated/derivedStatCatalog.js';
 import { OpenDeployPopover } from './deployPopover.js';
 import kitConfig from './workspace/config/kit.json' with { type: 'json' };
 import { MakeReorderable } from './workspace/kit/reorder.js';
@@ -396,12 +402,79 @@ function pillHtml(statId, row, context)
     });
 }
 
+function isCoreNoted(statId, context)
+{
+    return VIEW.coreNoteGroups.includes(context.table?.presentation?.[statId]?.group);
+}
+
 function statCellHtml(statId, context)
 {
+    const note = isCoreNoted(statId, context)
+        ? SpanHtml({
+            className: CLS.coreNote,
+            title: viewText(TEXT_NAMES.coreNoteTip),
+            content: EscapeHtml(viewText(TEXT_NAMES.coreNoteGlyph)),
+        })
+        : '';
     return SpanHtml({
         className: CLS.label,
         title: context.labels[statId] || statId,
-        content: EscapeHtml(context.shortLabels[statId] || statId),
+        content: [
+            EscapeHtml(context.shortLabels[statId] || statId),
+            note,
+        ],
+    });
+}
+
+function isRowOn(statId, context)
+{
+    return IsStatOn({
+        statId,
+        table: context.table,
+        featureSwitches: context.featureSwitches,
+        catalog: CATALOG,
+    });
+}
+
+function onControlHtml(statId, context)
+{
+    const mode = SwitchModeOf(statId, CATALOG);
+    if (mode === CATALOG.disableModes.locked)
+    {
+        return SpanHtml({
+            className: CLS.lock,
+            title: viewText(TEXT_NAMES.lockTip),
+            content: EscapeHtml(viewText(TEXT_NAMES.lockGlyph)),
+        });
+    }
+    if (!IsSwitchable(mode))
+    {
+        return SpanHtml({
+            className: CLS.lock,
+            title: viewText(TEXT_NAMES.hiddenTip),
+        });
+    }
+    const isOn = isRowOn(statId, context);
+    const tipName = isOn
+        ? TEXT_NAMES.onTip
+        : TEXT_NAMES.offTip;
+    return InputHtml({
+        type: InputType.checkbox,
+        className: CLS.onBox,
+        checked: isOn,
+        title: viewText(tipName, { label: context.shortLabels[statId] || statId }),
+        data: {
+            [DATA.stat]: statId,
+            [DATA.action]: ACTIONS.toggle,
+        },
+    });
+}
+
+function onCellHtml(statId, context)
+{
+    return SpanHtml({
+        className: CLS.on,
+        content: onControlHtml(statId, context),
     });
 }
 
@@ -451,6 +524,7 @@ function rowHtml(statId, context)
     const row = context.rules[statId] || VIEW.newRow;
     const cells = {
         stat: () => statCellHtml(statId, context),
+        on: () => onCellHtml(statId, context),
         base: () => baseCellHtml(statId, row),
         terms: () => termsCellHtml(statId, row, context),
         round: () => roundSelectHtml(statId, row),
@@ -458,7 +532,9 @@ function rowHtml(statId, context)
         actions: () => actionsHtml(statId, row),
     };
     return DivHtml({
-        className: CLS.row,
+        className: isRowOn(statId, context)
+            ? CLS.row
+            : [CLS.row, CLS.off].join(VIEW.classJoin),
         data: { [DATA.stat]: statId },
         content: VisibleColumns({
             columns: VIEW.columns,
@@ -868,6 +944,13 @@ function bindRowEvents(host, context)
             context.onEdit({ [statId]: nextControlRow(control, context) });
         });
     });
+    host.querySelectorAll(SELECTORS.toggle).forEach(box =>
+    {
+        box.addEventListener(DomEvent.Change, () =>
+        {
+            context.onToggle(box.dataset[DATA.stat], box.checked);
+        });
+    });
     host.querySelectorAll(SELECTORS.remove).forEach(button =>
     {
         button.addEventListener(DomEvent.Click, () =>
@@ -1076,7 +1159,8 @@ function applyPendingFocus(host)
 
 /**
  * Draws the grouped formula rows into host. table is the derived-stat table (rules and
- * presentation); rules is its rules map; onEdit({ statId: nextRow })
+ * presentation); rules is its rules map; featureSwitches are the feature switches the On
+ * column reads, and onToggle(statId, isOn) receives a flip of one; onEdit({ statId: nextRow })
  * receives every change, one or several rows at a time. Adding a term from the "+" picks the default weight and focuses it.
  */
 export function RenderFormulaGroups({
@@ -1086,7 +1170,9 @@ export function RenderFormulaGroups({
     attributes,
     ruleIds,
     defaultWeight,
+    featureSwitches,
     onEdit,
+    onToggle,
 })
 {
     dismissPicker(false);
@@ -1097,13 +1183,18 @@ export function RenderFormulaGroups({
         attributes,
         ruleIds,
         defaultWeight,
+        featureSwitches,
         onEdit,
+        onToggle,
     };
     const termKeys = FormulaTermKeys({
         attributeIds: attributes.map(attribute => attribute.id),
         perLevelKey: KEYS.perLevel,
     });
     const context = {
+        table,
+        featureSwitches,
+        onToggle,
         rules,
         onEdit,
         ruleIds,

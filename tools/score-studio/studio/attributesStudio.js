@@ -18,6 +18,7 @@ import {
     ApplyStudioAttributeOverrides,
     Clone,
     EscapeHtml,
+    featureCatalog,
     registries,
 } from './studioCore.js';
 import { Toast } from './toast.js';
@@ -128,6 +129,11 @@ import {
     StatLabels,
     StatShortLabels,
 } from './attributeStatPresentation.js';
+import {
+    FeatureSwitchesFromCatalog,
+    StatToggleChange,
+} from './attributeStatSwitches.js';
+import { derivedStatCatalog } from '../../../src/content/generated/derivedStatCatalog.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
     BindSectionFold,
@@ -226,6 +232,7 @@ const attrState = {
     dirty: SYS_FLAGS.no,
     attributes: [],
     derivedStatRules: null,
+    featureSwitches: {},
     attributeRules: null,
     creationModes: [],
     coreStats: null,
@@ -249,6 +256,7 @@ function snapshotAttrData()
     return Clone({
         attributes: attrState.attributes,
         derivedStatRules: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
         attributeRules: attrState.attributeRules,
         coreStats: attrState.coreStats,
         charactersDefaults: attrState.charactersDefaults,
@@ -327,6 +335,7 @@ async function loadFromServer()
                 rules: {},
             },
         );
+        attrState.featureSwitches = Clone(data.featureSwitches || {});
         attrState.attributeRules = Clone(
             data.attributeRules || {
                 defaultMode: ATTR_DEFAULTS.defaultRuleMode,
@@ -342,6 +351,10 @@ async function loadFromServer()
         attrState.writable = SYS_FLAGS.no;
         attrState.attributes = Clone(registries.attributes.all());
         attrState.derivedStatRules = Clone(registries.derivedStatRules);
+        attrState.featureSwitches = FeatureSwitchesFromCatalog({
+            catalog: derivedStatCatalog,
+            featureCatalog,
+        });
         attrState.attributeRules = Clone(registries.attributeRules);
         attrState.creationModes = Clone(registries.creationModes.all());
     }
@@ -546,6 +559,7 @@ function sectionFlags(id)
     const draft = {
         attributes: attrState.attributes,
         derivedStatRules: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
     };
     return {
         isDirty: id !== SECTION_IDS.calculator && IsSectionDirty({
@@ -583,6 +597,7 @@ async function postSection(id)
         draft: Clone({
             attributes: attrState.attributes,
             derivedStatRules: attrState.derivedStatRules,
+            featureSwitches: attrState.featureSwitches,
         }),
         section: id,
         attributeId: attrState.selectedId,
@@ -753,12 +768,14 @@ function resetSection(id)
         draft: {
             attributes: attrState.attributes,
             derivedStatRules: attrState.derivedStatRules,
+            featureSwitches: attrState.featureSwitches,
         },
         section: id,
         attributeId: attrState.selectedId,
     });
     attrState.attributes = next.attributes;
     attrState.derivedStatRules = next.derivedStatRules;
+    attrState.featureSwitches = next.featureSwitches ?? attrState.featureSwitches;
     ensureCalcAttrs();
     RefreshAttributes();
 }
@@ -911,6 +928,7 @@ async function saveToRepo()
                 ...attrState.derivedStatRules,
                 rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
             },
+            featureSwitches: attrState.featureSwitches,
             attributeRules: attrState.attributeRules,
             coreStats: attrState.coreStats,
             charactersDefaults: attrState.charactersDefaults,
@@ -1379,11 +1397,36 @@ function editFormulaRows(nextRows)
     refreshGovernedViews();
 }
 
+function toggleStat(statId, isOn)
+{
+    const change = StatToggleChange({
+        statId,
+        isOn,
+        table: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
+        catalog: derivedStatCatalog,
+    });
+    if (!change.rules && !change.featureSwitches)
+    {
+        return;
+    }
+    pushUndo();
+    attrState.derivedStatRules.rulesetVersion = ATTR_DEFAULTS.derivedRulesetVersion;
+    attrState.derivedStatRules.rules = {
+        ...attrState.derivedStatRules.rules,
+        ...change.rules,
+    };
+    attrState.featureSwitches = change.featureSwitches ?? attrState.featureSwitches;
+    refreshGovernedViews();
+}
+
 function renderFormulaTable(host)
 {
     RenderFormulaGroups({
         host,
         table: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
+        onToggle: toggleStat,
         rules: attrState.derivedStatRules?.rules || {},
         attributes: attrState.attributes,
         ruleIds: statRuleIds(),
