@@ -1,6 +1,7 @@
 import { playerPlacementRules as placementRules } from '../content/generated/playerPlacementRules.js';
 import { COMBAT_BODY_LANDMARKS } from '../content/combatBodyLandmarks.js';
-import { PlacePlayerFrame, PlayerFrameEnvelope } from './models/PlayerFramePlacement.js';
+import { PlacePlayerFrame, PlayerFrameEnvelope, ResolvePlayerFrame, PlayerReferenceBodyHeight } from './models/PlayerFramePlacement.js';
+import { CanonicalPlayerFramePath, KnownPlayerFrames } from './models/PlayerFrameCatalog.js';
 import { playerFrameCalibration } from '../content/playerFrameCalibration.js';
 import { selectedWeaponSequence, selectedWeaponSequenceTiming } from '../model/selectedWeaponSequences.js';
 import { sampleSequence, hitFlashOpacity, hitRecoilX, HURT_CLIP_MIN_MS } from '../model/alternativeCardAnimation.js';
@@ -56,9 +57,11 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   el.dataset.idleHeightRatio = '1';
   const height = placementRules.stageRoot[1]-family.frames.ready.bounds[1], scale = 190/height;
   const readyBody = COMBAT_BODY_LANDMARKS[family.frames.ready.path];
-  const readyDrawHeight = family.frames.ready.size?.[1] || placementRules.logicalSize[0];
-  const bodyHeight = (readyBody ? (readyBody.feetY - readyBody.headY) * readyDrawHeight / readyBody.height : height)
-    * (playerFrameCalibration(frames.ready.path)?.scale || 1);
+  const bodyHeight = PlayerReferenceBodyHeight({
+    frame: frames.ready,
+    calibration: playerFrameCalibration(frames.ready.path),
+    landmarks: readyBody,
+  });
   // The ready body's share of the 190 px stage: the battlefield sizes the player
   // by this head-to-feet body (combatSpriteGeometry), like every enemy.
   if (readyBody) el.dataset.bodyHeightRatio = String(bodyHeight * scale / 190);
@@ -102,26 +105,15 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   const overridePending = new Map();
   const frameForPath = path =>
   {
-      const known = Object.values(frames).find(frame => frame.path === path);
-      if (known)
-      {
-          return known;
-      }
-      // Static export bounds reserve painted reach; they never choose anatomical scale.
-      const authored = playerFrameCalibration(path)?.authoredFrame;
-      if (authored)
-      {
-          return { ...authored, path };
-      }
       const image = overrideImages.get(path);
-      const width = image?.naturalHeight > 0
-          ? placementRules.logicalSize[0] * image.naturalWidth / image.naturalHeight
-          : placementRules.logicalSize[0];
-      return {
-          path,
-          size: [width, placementRules.logicalSize[0]],
-          drawOffset: [placementRules.stageRoot[0] - width / 2, 0],
-      };
+      const knownFrames = KnownPlayerFrames();
+      const canonicalPath = CanonicalPlayerFramePath(path, knownFrames);
+      return ResolvePlayerFrame({
+          path: canonicalPath,
+          frames: knownFrames,
+          calibration: playerFrameCalibration(canonicalPath),
+          nativeSize: [image?.naturalWidth, image?.naturalHeight],
+      });
   };
   function placeFrame(frame, image, movement = [0, 0], group = null, overrideFrame = null)
   {
@@ -491,7 +483,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       const overlay=images.get(effect);
       if(overlay){ctx.drawImage(overlay,128+leftPadding+x,16+topPadding,placementRules.logicalSize[0],placementRules.logicalSize[0]);if(el.dataset.effect!==effect)el.dataset.effect=effect;}
     }
-    // Reduce flashes suppresses the red tint (SPEC §7.4); the knock-back stays.
+    // Reduce flashes suppresses the red tint (SPEC Â§7.4); the knock-back stays.
     const flash=flashAt===null||FxOff('flash')||document.body.classList.contains('reduce-flashes')?0:hitFlashOpacity('hurt',flashElapsed,{reduced,duration:flashMs});
     if (flash) {
       if(mask.width!==dimensions[0])mask.width=dimensions[0];

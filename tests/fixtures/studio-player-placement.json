@@ -1,0 +1,263 @@
+{
+  "title": "actual Studio canvas uses canonical logical placement and one stable Ready camera",
+  "providerKind": "spriteFramePlacement",
+  "actorId": "reaver",
+  "groupId": "preview",
+  "classId": "reaver",
+  "zero": 0,
+  "one": 1,
+  "epsilon": 1e-08,
+  "context": "2d",
+  "canvasTag": "canvas",
+  "drawMethod": "drawImage",
+  "loadEvent": "load",
+  "errorEvent": "error",
+  "unknownPath": "fixture/studio-portrait.webp",
+  "unknownNative": [
+    256,
+    512
+  ],
+  "fullNative": [
+    768,
+    768
+  ],
+  "mobileNative": [
+    256,
+    256
+  ],
+  "readyNative": [
+    256,
+    256
+  ],
+  "readyPath": "assets-display/alternative/card-reaver-ready.webp",
+  "path": "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v.webp",
+  "lite": "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v-256.webp",
+  "cropClass": "rogue",
+  "cropPath": "assets-display/alternative/class-smash-rogue-held.webp",
+  "cropNative": [
+    276,
+    420
+  ],
+  "cropMobileNative": [
+    138,
+    210
+  ],
+  "cropSize": [
+    257.0742857142857,
+    391.2
+  ],
+  "cropOffset": [
+    259.18857142857144,
+    84.90857142857143
+  ],
+  "floor": [
+    384,
+    480
+  ],
+  "referenceHeight": 261,
+  "expectedDraw": [
+    151.24,
+    63.44,
+    491.52,
+    491.52
+  ],
+  "expectedReady": [
+    128,
+    16,
+    512,
+    512
+  ],
+  "expectedUnknown": [
+    269,
+    18,
+    256,
+    512
+  ],
+  "rig": {
+    "version": 1,
+    "classes": {
+      "reaver": {
+        "combatScale": 1.5,
+        "anchorX": 10,
+        "anchorY": -5,
+        "groups": {
+          "preview": {
+            "poseScale": 0.8,
+            "frames": [
+              {
+                "file": "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v.webp",
+                "scale": 1.25,
+                "offsetX": 3,
+                "offsetY": 7,
+                "durationMs": 120
+              },
+              {
+                "file": "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v.webp",
+                "scale": 1,
+                "offsetX": 11,
+                "offsetY": -9,
+                "durationMs": 360
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actors": {}
+  },
+  "frameIndex": 0,
+  "secondIndex": 1,
+  "emptyRig": {
+    "classes": {},
+    "actors": {}
+  },
+  "rasterTier": "mobile",
+  "defaultTier": "full",
+  "expectedDurations": [
+    120,
+    360
+  ],
+  "globals": [
+    "document",
+    "window",
+    "Image"
+  ],
+  "noop": "function",
+  "rectKeys": [
+    "left",
+    "top",
+    "width",
+    "height"
+  ],
+  "screenKeys": [
+    "x",
+    "y",
+    "w",
+    "h"
+  ],
+  "pointerDown": "pointerdown",
+  "pointerMove": "pointermove",
+  "pointerUp": "pointerup",
+  "anchorDelta": [
+    20,
+    -10
+  ],
+  "canvasBox": {
+    "left": 0,
+    "top": 0,
+    "width": 480,
+    "height": 310
+  },
+  "layers": {
+    "body": true,
+    "shadow": false,
+    "silhouette": false,
+    "onion": false,
+    "caliper": false,
+    "landmarks": false,
+    "floor": false,
+    "backdrop": false,
+    "opponent": false,
+    "strike": false
+  },
+  "unsupported": "fixture-enemy",
+  "customActor": "fixture-hero",
+  "unknownExpectedSize": [
+    256,
+    512
+  ],
+  "unknownExpectedOffset": [
+    256,
+    0
+  ],
+  "unknownExpectedDraw": [
+    256,
+    16,
+    256,
+    512
+  ],
+  "uncalibrated": "uncalibrated",
+  "lockedWidth": 512,
+  "lockScale": 1,
+  "secondDraw": [
+    198.392,
+    136.152,
+    393.216,
+    393.216
+  ],
+  "movement": [
+    24,
+    -8
+  ],
+  "scalePointerFactor": 1.1,
+  "readyStatus": "candidate",
+  "targetDurationMs": 240,
+  "weightedDurations": [
+    120,
+    120
+  ],
+  "weightedMixedDurations": [
+    80,
+    160
+  ],
+  "highWeight": 2,
+  "virtualDraw": [
+    141.24,
+    68.44,
+    491.52,
+    491.52
+  ],
+  "scaleDragExpected": 0.88,
+  "virtualRig": {
+    "combatScale": 1,
+    "anchorX": 0,
+    "anchorY": 0,
+    "groups": {
+      "preview": {
+        "poseScale": 0.8,
+        "frames": [
+          {
+            "file": "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v.webp",
+            "scale": 1.25,
+            "offsetX": 3,
+            "offsetY": 7,
+            "durationMs": 120
+          },
+          {
+            "file": "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v.webp",
+            "scale": 1,
+            "offsetX": 11,
+            "offsetY": -9,
+            "durationMs": 360
+          }
+        ]
+      }
+    }
+  },
+  "referenceDraw": [
+    138,
+    11,
+    512,
+    512
+  ],
+  "defaultContactFile": "assets-display/alternative/card-reaver-attack-contact.webp",
+  "defaultGroupId": "attack",
+  "defaultDurations": [
+    120,
+    180
+  ],
+  "defaultGroup": {
+    "poseScale": 1,
+    "frames": [
+      {
+        "file": "assets-display/alternative/card-reaver-ready.webp",
+        "durationMs": 120
+      },
+      {
+        "file": "assets-display/alternative/card-reaver-attack-contact.webp",
+        "durationMs": 180,
+        "isContact": true
+      }
+    ]
+  }
+}

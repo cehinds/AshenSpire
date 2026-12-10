@@ -1,16 +1,21 @@
 # Player scale correction — second pass in progress
 
+**Current checkpoint authority:** The owner now authorizes a WIP commit/push to origin and continuation of work independent of the Herald blocker. The task remains incomplete; no release, publication or PR merge is authorized by this checkpoint.
+
+
 **Resumed10 December2026 at the owner's request.** The game checkpoint is `9a32cef6ef1aed9edece41d02cfde6673a258a28`; the art checkpoint is `d8875dff95c7f9f8e42c36322e9079722d29f06a`, both previously pushed to their task branches. [The pause handoff](PAUSED.md) records the historical source25b state and pending20-take verification. No latest-source acceptance is implied by that checkpoint.
 
 **Task incomplete. The owner rejected the first calibration: “they are still growing.”** The second pass is correcting individual raster densities and source proportions. Structural passes are not anatomical acceptance.
 
-Latest review and playback entry point: [second-pass review](C:/Users/const/.codex/visualizations/2026/12/10/01a25dbd-f0dc-7380-8fca-09bec0058e77/player-scale/second-pass-review.html). The current source/default/publication distinction and unresolved gates are recorded in [SECOND-PASS.md](SECOND-PASS.md); the earlier checkpoint tables below remain historical experiments.
+Latest work: [resumed verification and current integration](RESUMED-2026-12-10.md), including20 Source25b actual takes, per-family decisions, recording qualifications and the standalone Studio-preview correction. The owner-approved local dev integration is complete at `c28d0589e9cfd43ded1eebb7ec25245f5f3a6bc8`; subsequent implementation and verification were local at that pre-checkpoint snapshot.
+
+Latest review and playback entry point: [current Studio and gameplay evidence](C:/Users/const/.codex/visualizations/2026/12/10/01a25dbd-f0dc-7380-8fca-09bec0058e77/player-scale/postprovider-current-index.html). It covers4 Studio contexts,13 combat takes and the fresh56/0 structural sandbox result on the recorded local748 source. [The earlier second-pass review](C:/Users/const/.codex/visualizations/2026/12/10/01a25dbd-f0dc-7380-8fca-09bec0058e77/player-scale/second-pass-review.html) and the checkpoint tables below remain historical experiments. Source/default/publication distinctions and unresolved gates are in the resumed ledger.
 
 ## Checkouts and authority
 
 Game: `C:/Users/const/.codex/worktrees/player-scale-contract/AshenSpire`, branch `codex/player-scale-contract`, base `7f7b0f3155c85d5534b567a51fb4f466357f3319`. Live GitHub dev and fetched origin/dev agreed at task start. The supplied checkout remains independently on `codex/ci-balance-audit-current` at `440494eed5ff17e0c170ce17a582363826636209`; its untracked `TODO-CI-CD.md` is preserved.
 
-Untouched baseline: `C:/Users/const/.codex/worktrees/player-scale-baseline/AshenSpire`, detached at the same base. Art: `C:/Users/const/.codex/worktrees/player-reaction-art/AI-Art`, branch `codex/player-reaction-art`, base `8456c98b4a14356c274d10be24a06dc1d58626ad`. Live ashenspire and v31 agreed at start. No commit, push, merge, release, publication, pin advancement or pre-existing worktree cleanup has occurred.
+Untouched original baseline: `C:/Users/const/.codex/worktrees/player-scale-baseline/AshenSpire`, detached at the same base. The separate upstream verification baseline is `C:/Users/const/.codex/worktrees/player-scale-integration-baseline/AshenSpire`, detached at `95d0bc8b9741818928127ce5e5b05f1cb2ec99f8`. Art: `C:/Users/const/.codex/worktrees/player-reaction-art/AI-Art`, branch `codex/player-reaction-art`, original base `8456c98b4a14356c274d10be24a06dc1d58626ad`. The two task checkpoints were pushed at the owner's pause request; local dev integration was separately approved after resumption. At the pre-checkpoint read-only snapshot, no resumed push, GitHub merge, release, publication, pin advancement or pre-existing worktree cleanup had occurred. Later sections retain their explicitly historical experiment state.
 
 The game still pins `ashenspire-hd-assets-v31`. Immutable common/light cache is read through untracked junctions. The high pack is absent; the server substitutes light twins and captures record the actual native dimensions and hashes. Fixtures use isolated browser contexts and memory-only shot state. User saves, progression and existing Studio session remain untouched.
 

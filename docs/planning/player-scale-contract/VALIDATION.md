@@ -2,7 +2,11 @@
 
 Anatomical acceptance is **open**. The owner rejected the first calibration because characters still grew. The structural checks below do not override that rejection.
 
-Latest scoped result: [SECOND-PASS.md](SECOND-PASS.md). Earlier entries below are checkpoint results, not final acceptance.
+Latest resumed source and checks: [RESUMED-2026-12-10.md](RESUMED-2026-12-10.md). Earlier entries below and [SECOND-PASS.md](SECOND-PASS.md) retain their checkpoint chronology, not final acceptance.
+
+Current local748 freeze: build4/4 aliases PASS; core168 PASS /0 FAIL; focused35 PASS; content drift and strict diff PASS. Plantsites311 PASS retains its existing5 baseline drift/35 unreadable entries. Required sandbox56 PASS /0 FAIL has8 fresh desktop/phone screenshots. Four standalone Studio contexts verify63 files per case;13 actual combat takes verify52 owning combat/QA files per case, with the full63-file union unchanged before/after the batch and sandbox. Anatomical/video qualifications and exact scope are in the resumed ledger and current evidence index. These results do not complete the all-class/action matrix or select/publish new art.
+
+The earlier local747 core167/1 result is preserved. Its two fixture violations were resolved using an owning animation alias and unique current authored-card queries; all eight resolved IDs match their prior real selections. No checker waiver, allowance increase or mechanics edit was made. Current evidence: `postprovider-current-index.html`, `resumed-final-required-sandbox/report.md` and `resumed-trial185-final-source-freeze.json` beneath the evidence root below.
 
 Evidence root: `C:/Users/const/.codex/visualizations/2026/12/10/01a25dbd-f0dc-7380-8fca-09bec0058e77/player-scale/`.
 

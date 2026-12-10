@@ -65,43 +65,161 @@
   ],
   "actions": [
     {
-      "id": "strike",
-      "card": "core.strike",
-      "target": "enemy"
+      "id": "attack",
+      "target": "enemy",
+      "cardQuery": {
+        "source": "corePack",
+        "fields": {
+          "class": "colorless",
+          "cost": 1
+        },
+        "tagsExact": [
+          "camp:physical",
+          "maneuver:attack"
+        ],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy"
+          }
+        ]
+      }
     },
     {
       "id": "sweep",
-      "card": "core.sweep",
-      "target": "enemy"
+      "target": "enemy",
+      "cardQuery": {
+        "source": "corePack",
+        "fields": {
+          "class": "colorless"
+        },
+        "tagsExact": [
+          "camp:physical",
+          "maneuver:sweep",
+          "targeting:area"
+        ],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "allEnemies"
+          }
+        ]
+      }
     },
     {
       "id": "guard",
-      "card": "core.defend",
-      "target": "self"
+      "target": "self",
+      "cardQuery": {
+        "source": "corePack",
+        "fields": {
+          "class": "colorless",
+          "cost": 1
+        },
+        "tagsExact": [
+          "camp:physical",
+          "maneuver:defend"
+        ],
+        "effects": [
+          {
+            "op": "block",
+            "target": "self"
+          }
+        ],
+        "stance": null
+      }
     },
     {
       "id": "smash",
-      "card": "core.smash",
-      "target": "enemy"
+      "target": "enemy",
+      "cardQuery": {
+        "source": "corePack",
+        "fields": {
+          "class": "colorless"
+        },
+        "tagsExact": [
+          "camp:physical",
+          "maneuver:smash"
+        ],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy"
+          }
+        ]
+      }
     },
     {
       "id": "counter",
-      "card": "core.counter",
-      "target": "self"
+      "target": "self",
+      "cardQuery": {
+        "source": "corePack",
+        "fields": {
+          "class": "colorless"
+        },
+        "tagsExact": [
+          "camp:physical",
+          "maneuver:counter"
+        ],
+        "effects": [
+          {
+            "op": "block",
+            "target": "self"
+          },
+          {
+            "op": "damage",
+            "target": "enemy"
+          }
+        ]
+      }
     },
     {
       "id": "evade",
-      "card": "core.evade",
-      "target": "self"
+      "target": "self",
+      "cardQuery": {
+        "source": "corePack",
+        "fields": {
+          "class": "colorless"
+        },
+        "tagsExact": [
+          "camp:physical",
+          "maneuver:defend"
+        ],
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "self"
+          }
+        ],
+        "stance": "evade"
+      }
     },
     {
       "id": "cast",
-      "card": "core.cantrip",
-      "target": "enemy"
+      "target": "enemy",
+      "cardQuery": {
+        "source": "corePack",
+        "fields": {
+          "class": "colorless"
+        },
+        "tagsExact": [
+          "camp:spell",
+          "source:spell",
+          "maneuver:casting",
+          "rank.cantrip",
+          "tradition:arcane",
+          "tradition:divine"
+        ],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy"
+          }
+        ]
+      }
     }
   ],
   "expectedPhases": {
-    "strike": {
+    "attack": {
       "reaver": [
         "pilot-attack-1",
         "pilot-attack-2",
@@ -211,9 +329,9 @@
     "src/content/playerFrameCalibration.js",
     "src/model/spriteRigOverrides.js",
     "src/ui/components/combatSpriteGeometry.js",
-    "content/source/playerFrameCalibration.json",
+    "games/ashenspire/content/playerFrameCalibration.json",
     "src/content/generated/playerFrameCalibration.js",
-    "content/source/playerPlacementRules.json",
+    "games/ashenspire/content/playerPlacementRules.json",
     "src/content/generated/playerPlacementRules.js",
     "src/content/alternativeCardAnimations.js",
     "src/content/alternativeSelectedStances.js",
@@ -222,7 +340,7 @@
     "src/content/classSmashAnimations.js",
     "src/content/playerHurtFrames.js",
     "src/content/defeatedArt.js",
-    "content/source/spriteRigOverrides.json",
+    "games/ashenspire/content/spriteRigOverrides.json",
     "src/content/generated/spriteRigOverrides.js",
     "src/ui/components/battlefieldStage.js",
     "src/ui/models/AlternativeFormationModel.js",
@@ -235,7 +353,7 @@
     "src/model/combatWeaponPresentation.js",
     "art-release.json",
     "art-manifest.json",
-    "content/source/spriteRigRules.json",
+    "games/ashenspire/content/spriteRigRules.json",
     "src/content/generated/spriteRigRules.js",
     "src/ui/components/friendlyTargets.js",
     "src/ui/components/combatTargetHud.js",
@@ -247,7 +365,16 @@
     "buildordinal.json",
     "src/ui/services/PoseAnimator.js",
     "styles/combat-mini-hud.css",
-    "styles/combat.css"
+    "styles/combat.css",
+    "src/ui/models/PlayerFrameCatalog.js",
+    "src/ui/models/SpriteStudioPlacementModel.js",
+    "src/content/combatBodyLandmarks.js",
+    "tools/player-scale-protocol.json",
+    "games/ashenspire/packs/core/cards.json",
+    "games/ashenspire/content/cards/reaverCards.json",
+    "src/content/index.js",
+    "src/model/registries.js",
+    "src/model/gameProfile.js"
   ],
   "settleMs": 600,
   "playwrightFallback": "C:/repos/AshenSpire-worktrees/score-studio-audit-7de44c/node_modules/playwright-core/index.mjs",
@@ -275,9 +402,8 @@
     "entityDefeated": "entityDefeated",
     "playerDied": "playerDied",
     "sha256": "sha256",
-    "hex": "hex",
     "returnPng": "return.png",
-    "msStance": "ms \u00b7 stance=",
+    "msStance": "ms \u00c2\u00b7 stance=",
     "neutral": "neutral",
     "figcaption": "\"><figcaption>",
     "figcaptionFigure": "</figcaption></figure>",
@@ -298,7 +424,6 @@
     "physical": "physical",
     "counter": "counter",
     "melee": "melee",
-    "defend": "defend",
     "spell": "spell",
     "counterPrepare": "counterPrepare",
     "offensive": "offensive",
@@ -347,7 +472,7 @@
     "listSeparator": ",",
     "enabledQueryValue": "1",
     "loopbackHost": "127.0.0.1",
-    "captionSeparator": " \u00b7 ",
+    "captionSeparator": " \u00c2\u00b7 ",
     "htmlAttributeClose": "\">",
     "caseSeparator": "-",
     "queryPrefix": "/?",
@@ -426,7 +551,10 @@
     "compactCapture": "--compact-capture",
     "reactionCase": "--reaction-case",
     "canonicalCounterCase": "--canonical-counter-case",
-    "sameFileGeometryCase": "--same-file-geometry-case"
+    "sameFileGeometryCase": "--same-file-geometry-case",
+    "lowOverheadVideo": "--low-overhead-video",
+    "viewport": "--viewport",
+    "resolveCardsOnly": "--resolve-cards-only"
   },
   "geometry": {
     "halfDivisor": 2,
@@ -521,7 +649,7 @@
     "note": "Isolated production armament preview composer and Studio painted-equipment API; card fixtures remain the same real core cards. Combat resources/ratings stay posed, so this verifies art selection and playback, not equipment balance."
   },
   "expectedUnprofiledPhases": {
-    "strike": {
+    "attack": {
       "default": [
         "attack-load",
         "attack-contact"
@@ -545,7 +673,8 @@
   "files": {
     "refreshedOutline": "outline-refreshed.png",
     "resetOutline": "outline-reset.png",
-    "frameSelections": "contact-sheet-frame-selections.json"
+    "frameSelections": "contact-sheet-frame-selections.json",
+    "cardResolution": "card-resolution.json"
   },
   "reasons": {
     "intentionalSkip": "Real pointer input intentionally interrupts an in-progress authored action; complete phase coverage is verified in separate uninterrupted captures.",
@@ -589,7 +718,7 @@
     "invalidClassError": "Source preview supports only its annotated class and authored Strike or Smash.",
     "classId": "reaver",
     "actions": [
-      "strike",
+      "attack",
       "smash"
     ],
     "groupTriggers": [
@@ -612,21 +741,21 @@
     "calibrationTolerance": 1e-06,
     "calibrationMismatchError": "Authoring source path calibration scale/root/head/export SHA does not match measured annotation.",
     "actionTriggers": {
-      "strike": "attack",
-      "guard": "defend",
+      "attack": "attack",
+      "guard": "guard",
       "cast": "spell",
       "counter": "counterPrepare"
     },
     "actionStances": {
-      "strike": "offensive",
+      "attack": "offensive",
       "guard": "defensive",
       "cast": "casting"
     },
     "triggerStances": {
       "attack": "offensive",
-      "defend": "defensive",
       "spell": "casting",
-      "counterPrepare": "counter"
+      "counterPrepare": "counter",
+      "guard": "defensive"
     },
     "reactionTriggers": [
       "fully-defended",
@@ -654,7 +783,10 @@
     "sourceDisposedKind": "registered-player-stage-disposed",
     "copyCompositeOperation": "copy",
     "initialColorDifferenceLimit": 1,
-    "colorReadbackQualification": "Identity-copy readback may differ by at most one RGB LSB with identical alpha; source production PNGs remain preserved. This does not establish byte equality after lossy VP8 encoding."
+    "colorReadbackQualification": "Identity-copy readback may differ by at most one RGB LSB with identical alpha; source production PNGs remain preserved. This does not establish byte equality after lossy VP8 encoding.",
+    "standardComparisonMode": "synchronous-full-rgba",
+    "deferredComparisonMode": "offline-phase-identity-required",
+    "deferredComparisonNote": "Low-overhead observer: direct postpaint production PNGs and identity mirror/requestFrame remain unchanged. Per-paint RGBA equality and outline alpha scans are deferred to offline PNG/video source/mask verification; no pixel-delivery PASS is implied."
   },
   "endTurnControl": {
     "commitWaitMs": 1800,
@@ -696,12 +828,34 @@
   "conditionalEvadeReason": "evaded",
   "canonicalCounterCards": {
     "reaver": {
-      "card": "guardCounter",
       "returnAction": "counter-guard",
       "singleCopy": true,
       "afterTurnCaptureMs": {
         "normal": 8000,
         "slow": 25000
+      },
+      "cardQuery": {
+        "source": "classPack",
+        "fields": {
+          "class": "reaver",
+          "abilityKind": "maneuver",
+          "abilityRank": 0
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy"
+          }
+        ],
+        "tagsAll": [
+          "guard",
+          "camp:physical",
+          "maneuver:counter",
+          "counter:melee"
+        ],
+        "tagsNone": [
+          "damage:piercing"
+        ]
       }
     }
   },
@@ -729,5 +883,120 @@
       }
     ],
     "contactIndex": 1
+  },
+  "viewportError": "Requested QA viewport is not present in the configured acceptance viewports.",
+  "standaloneStudio": {
+    "page": "/tools/score-studio/index.html",
+    "providerKind": "spriteFramePlacement",
+    "storeModule": "/tools/score-studio/studio/workspace/sprites/spriteStudioStore.js",
+    "gameSourceModule": "/tools/score-studio/studio/gameSource.js",
+    "paneModule": "/tools/score-studio/studio/workspace/sprites/spriteStudioPane.js",
+    "uiConfig": "/tools/score-studio/studio/workspace/sprites/spriteStudioConfig.json",
+    "modes": [
+      {
+        "id": "editor-normal",
+        "speed": 1
+      },
+      {
+        "id": "editor-slow",
+        "speed": 0.5
+      }
+    ],
+    "defaultDurationMs": 400,
+    "editedFirstDurationMs": 600,
+    "timelineTimeoutMs": 30000,
+    "timelineToleranceMs": 160,
+    "fixtureGroupId": "qaNativePlacement",
+    "fixtureActorScale": 1.04,
+    "actorOverrideScale": 1.02,
+    "groupScale": 0.98,
+    "frameScale": 1.01,
+    "frameOffset": [
+      2,
+      -1
+    ],
+    "gizmoDelta": [
+      10,
+      -6
+    ],
+    "sourceCases": [
+      {
+        "actorId": "reaver",
+        "classId": "reaver",
+        "frames": [
+          "assets-display/alternative/card-reaver-ready.webp",
+          "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v.webp",
+          "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-g.webp",
+          "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-h.webp",
+          "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v-256.webp",
+          "assets/player-polish/illustrations/merchant-portrait.webp",
+          "assets-display/alternative/card-reaver-ready.webp"
+        ],
+        "portraitFallback": "assets/player-polish/illustrations/merchant-portrait.webp",
+        "mobileCanonical": "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v.webp",
+        "mobilePath": "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v-256.webp",
+        "mobileNativeSize": [
+          256,
+          256
+        ]
+      },
+      {
+        "actorId": "rogue",
+        "classId": "rogue",
+        "frames": [
+          "assets-display/alternative/card-rogue-ready.webp",
+          "assets-display/alternative/class-smash-rogue-held.webp",
+          "assets-display/alternative/class-smash-rogue-takeoff.webp",
+          "assets-display/alternative/card-rogue-ready.webp"
+        ],
+        "croppedPath": "assets-display/alternative/class-smash-rogue-held.webp",
+        "croppedNativeSize": [
+          276,
+          420
+        ],
+        "croppedLogicalSize": [
+          257.0742857142857,
+          391.2
+        ]
+      }
+    ],
+    "standaloneRequired": true,
+    "blockNetworkWrites": true,
+    "writeDeniedText": "QA isolated Studio: disk/network mutations are disabled; persistence is outside this test scope.",
+    "scopeNote": "Real standalone Sprite Studio UI, no combat frame required. Editor speed1/.5 and authored frame durations are editor pacing, not native combat timing. Fixtures modify only isolated in-memory Studio state; no Save or persistence claim.",
+    "sourceFiles": [
+      "games/ashenspire/studio/contentMap.json",
+      "src/ui/models/PlayerFrameCatalog.js",
+      "src/ui/models/SpriteStudioPlacementModel.js",
+      "tools/score-studio/studio/gameSource.js",
+      "tools/score-studio/studio/gameSource.json",
+      "tools/score-studio/studio/workspace/sprites/spriteGameContent.js",
+      "tools/score-studio/studio/workspace/sprites/spriteStudioStage.js",
+      "tools/score-studio/studio/workspace/sprites/spriteStudioPane.js",
+      "tools/score-studio/studio/workspace/sprites/spriteStudioStore.js",
+      "tools/score-studio/studio/workspace/sprites/spriteCatalogModel.js",
+      "tools/score-studio/studio/workspace/sprites/spriteRigAnalysis.js",
+      "tools/score-studio/studio/workspace/sprites/spriteStudioConfig.json",
+      "src/content/cardComponents.generated.js"
+    ],
+    "groupOverrideScale": 1.07,
+    "scaleGizmoFactor": 1.08,
+    "galleryListedRoguePath": "assets-display/alternative/card-rogue-ready.webp",
+    "crossClassCropNote": "The shipped Gallery lists base Rogue sprites, not class-smash cropped sources. Listed Rogue Gallery drop is real UI; cropped Rogue-under-Reaver is separately seeded isolated fixture geometry, not a claim that this crop is listed in Gallery."
+  },
+  "cardCatalog": {
+    "profile": "core",
+    "contentModule": "src/content/index.js",
+    "registriesModule": "src/model/registries.js",
+    "profileModule": "src/model/gameProfile.js",
+    "animationModule": "src/model/cardAnimationFamily.js",
+    "sources": {
+      "corePack": "games/ashenspire/packs/core/cards.json",
+      "classPack": "games/ashenspire/content/cards/reaverCards.json"
+    },
+    "matchError": "Actual card intent must resolve to exactly one current authored catalog row.",
+    "missingRegistryError": "Selected authored card is missing from the configured production registry.",
+    "fixtureModule": "../tests/fixtures/player-scale/scenarios.json",
+    "stanceField": "stance"
   }
 }

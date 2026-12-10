@@ -59,6 +59,10 @@ test(fixture.strings.title, async () =>
                 {
                     this.naturalWidth = this.naturalHeight = fixture.raster.fullNativeSide;
                 }
+                if (value.includes(fixture.crossProfile.file))
+                {
+                    [this.naturalWidth, this.naturalHeight] = fixture.crossProfile.nativeSize;
+                }
                 const finish = () =>
                     value.includes(fixture.strings.missing) || value.includes(fixture.raster.missingLiteFile)
                         ? this.onerror?.() : this.onload?.();
@@ -434,6 +438,35 @@ test(fixture.strings.title, async () =>
         assert.equal(stage.currentArt.receipt.raster.requestedPath, fixture.raster.missingLiteFile);
         assert.equal(stage.currentArt.receipt.raster.sha256, fixture.raster.otherFullSha256);
         assert.equal(stage.currentArt.receipt.raster.fallback, true);
+
+        stage.dispose();
+        ResetLiveSpriteRigOverrides();
+        SetLiveSpriteRigOverrides(fixture.crossProfile.rig);
+        stage = createAlternativeCardStage(fixture.crossProfile.classId);
+        await stage.ready;
+        stage.setStance(fixture.strings.offensive);
+        const cropped = stage.currentArt.receipt;
+        assert.equal(cropped.path, fixture.crossProfile.file);
+        assert.deepEqual(cropped.logical, fixture.crossProfile.logicalSize);
+        assert.deepEqual(cropped.authored.drawOffset, fixture.crossProfile.drawOffset);
+        assert.deepEqual(cropped.rootLocal, fixture.crossProfile.rootLocal);
+        assert.ok(Math.abs(cropped.draw.width - fixture.crossProfile.relativeDraw.width)
+            < fixture.numbers.numericTolerance);
+        assert.ok(Math.abs(cropped.draw.height - fixture.crossProfile.relativeDraw.height)
+            < fixture.numbers.numericTolerance);
+        stage.dispose();
+        SetLiveSpriteRigOverrides({ classes: {
+            [fixture.crossProfile.otherClassId]:
+                fixture.crossProfile.rig.classes[fixture.crossProfile.classId],
+        }, actors: {} });
+        stage = createAlternativeCardStage(fixture.crossProfile.otherClassId);
+        await stage.ready;
+        stage.setStance(fixture.strings.offensive);
+        const crossClass = stage.currentArt.receipt;
+        assert.deepEqual(crossClass.logical, cropped.logical);
+        assert.deepEqual(crossClass.rootLocal, cropped.rootLocal);
+        assert.equal(crossClass.draw.width, cropped.draw.width);
+        assert.equal(crossClass.draw.height, cropped.draw.height);
 
     }
     finally

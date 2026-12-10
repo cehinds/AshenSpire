@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { rewardDom } from './helpers/dom.mjs';
 import {selectedWeaponCounterOrigins,selectedWeaponSequence,selectedWeaponSequenceTiming} from '../src/model/selectedWeaponSequences.js';
 import { selectedWeaponProfileFor, selectedWeaponStanceFor, selectedWeaponReactionFor, REAVER_GREATSWORD_PILOT as pilot } from '../src/model/selectedWeaponStances.js';
+import { CARD_ANIMATION_ALIASES } from '../src/model/cardAnimationFamily.js';
 import { createAlternativeCardStage } from '../src/ui/alternativeCardStage.js';
 import { alternativeSelectedStances } from '../src/content/alternativeSelectedStances.js';
 import { applyDisplayAppearance } from '../src/ui/displayAppearance.js';
@@ -210,7 +211,8 @@ test('selected holds preserve existing returns and finite reactions restore the 
     await loading.ready;
     const stage=await make({weaponProfile:pilot});
     for(const row of envelopeFixture.rows){
-      if(row.stance)stage.setStance(row.stance);
+      const stance = row.stanceAlias ? CARD_ANIMATION_ALIASES[row.stanceAlias] : row.stance;
+      if(stance)stage.setStance(stance);
       else {stage.setStance(null);assert.equal(stage.setPose(row.pose),true);}
       const art=stage.currentArt;
       for(const point of row.sourcePoints)for(const travel of row.travel){

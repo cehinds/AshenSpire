@@ -3,6 +3,50 @@ import { playerPlacementRules as rules } from '../../content/generated/playerPla
 const DEFAULT_SIZE = rules.logicalSize;
 const DEFAULT_OFFSET = rules.drawOffset;
 const STAGE_ROOT = rules.stageRoot;
+const [DEFAULT_SIDE] = DEFAULT_SIZE;
+const [STAGE_CENTER] = STAGE_ROOT;
+const [, ZERO] = DEFAULT_OFFSET;
+
+/**
+ * Resolves authored logical geometry without fitting the posed bitmap.
+ * @param {object} options Canonical path, known frames, calibration and decoded raster size.
+ * @returns {object} Logical frame metadata with an honest aspect-preserving fallback.
+ */
+export function ResolvePlayerFrame({ path, frames, calibration, nativeSize = [] })
+{
+    const known = Object.values(frames).find(frame => frame.path === path);
+    if (known)
+    {
+        return known;
+    }
+    if (calibration?.authoredFrame)
+    {
+        return { ...calibration.authoredFrame, path };
+    }
+    const [nativeWidth, nativeHeight] = nativeSize;
+    const width = nativeHeight > ZERO ? DEFAULT_SIDE * nativeWidth / nativeHeight : DEFAULT_SIDE;
+    return {
+        path,
+        size: [width, DEFAULT_SIDE],
+        drawOffset: [STAGE_CENTER - width * rules.centerFraction, ZERO],
+    };
+}
+
+/**
+ * Measures only the neutral camera reference, never a posed frame's anatomy.
+ * @param {object} options Ready frame, calibration and optional authored landmarks.
+ * @returns {number} Neutral logical body extent used by viewport presentation.
+ */
+export function PlayerReferenceBodyHeight({ frame, calibration, landmarks })
+{
+    const [, logicalHeight] = frame.size || DEFAULT_SIZE;
+    const [, floorY] = STAGE_ROOT;
+    const [, top] = frame.bounds;
+    const extent = landmarks
+        ? (landmarks.feetY - landmarks.headY) * logicalHeight / landmarks.height
+        : floorY - top;
+    return extent * positive(calibration?.scale, rules.preview.identityScale);
+}
 
 function positive(value, fallback)
 {

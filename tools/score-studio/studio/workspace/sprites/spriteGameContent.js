@@ -121,10 +121,32 @@ export function ValidateRigTable(table)
 }
 
 /**
+ * Asks the game to place a sprite using its own logical geometry and calibration contract.
+ * @param {object} options Explicit actor, rig table, frame selection and decoded native size.
+ * @returns {object|null} Game placement, or null when that actor has no provider.
+ */
+export function FramePlacement(options)
+{
+    const provider = GameContent(contentKinds.framePlacement);
+    return provider instanceof Function ? provider(options) : null;
+}
+
+/**
  * Picks the actor shown first: the first class the game lists.
  * @returns {string} The actor id, or empty when no class is loaded.
  */
 export function DefaultActorId()
 {
     return ClassRows()[FIRST_INDEX]?.id ?? config.strings.empty;
+}
+
+/**
+ * Resolves inheritance and normalization through the game's pure table adapter.
+ * @param {object} options Explicit table and actor/class selection.
+ * @returns {object|null} Normalized rig selection, or null without a game adapter.
+ */
+export function RigSelection(options)
+{
+    const resolver = GameContent(contentKinds.rigResolver);
+    return resolver instanceof Function ? resolver(options) : null;
 }

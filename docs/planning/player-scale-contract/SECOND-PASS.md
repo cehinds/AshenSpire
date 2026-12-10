@@ -1,6 +1,6 @@
 # Second pass after the owner reported continued growth
 
-**Paused by the owner.** See [PAUSED.md](PAUSED.md) for the source25b checkpoint, exact validation boundaries and pending20-take batch. No latest-source captures ran before the pause; earlier queued descriptions below are historical.
+**Historical pause checkpoint. Work resumed10 December2026 at the owner's request.** See [RESUMED-2026-12-10.md](RESUMED-2026-12-10.md) and the current evidence index for later source integration, captures, tests, authority and remaining gates. [PAUSED.md](PAUSED.md) and the queued/no-commit/no-push descriptions below retain their earlier checkpoint chronology; they are not current repository status.
 
 **Incomplete.** The renderer and local source trials have improved, but new drawings are not selected as production defaults, published or pinned. Required class/action acceptance remains open. Do not interpret structural PASS results or absence of a confirmed gross pop in a reviewed subset as acceptance of the whole task.
 

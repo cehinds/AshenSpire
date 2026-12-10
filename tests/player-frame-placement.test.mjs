@@ -14,6 +14,7 @@ import {
     GetActorSpriteRig,
     GetActorTriggerOverride,
     ResetLiveSpriteRigOverrides,
+    ResolveSpriteRigSelection,
     SetLiveSpriteRigOverrides,
 } from '../src/model/spriteRigOverrides.js';
 
@@ -162,4 +163,43 @@ test(fixture.quad.title, () =>
     );
     assert.deepEqual(PlayerTargetPolygon(row), row.expected);
     assert.deepEqual(PlayerTargetPolygon({ ...row, actualRoot: row.canonicalRoot }), row.polygon);
+});
+
+
+test(fixture.triggerValidation.title, () =>
+{
+    const row = fixture.triggerValidation;
+    const sourceFor = group => ({ actors: {
+        [row.actorId]: { classId: row.classId,
+            groups: { [row.groupId]: { ...group, frames: [{ file: row.file }] } } },
+    }, classes: {} });
+    const select = (source, groupId) => ResolveSpriteRigSelection({
+        source, actorId: row.actorId, trigger: row.trigger, groupId,
+    });
+    try
+    {
+        for (const group of row.malformed)
+        {
+            const source = sourceFor(group);
+            assert.equal(select(source).group, null);
+            const explicit = select(source, row.groupId).group;
+            assert.equal(explicit.frames[row.firstFrameIndex].file, row.file);
+            assert.deepEqual(explicit.triggers, []);
+            SetLiveSpriteRigOverrides(source);
+            assert.equal(GetActorTriggerOverride(row.actorId, row.trigger), null);
+            source.classes[row.classId] = { groups: { [row.classGroupId]: {
+                triggers: row.validTriggers, frames: [{ file: row.classFile }],
+            } } };
+            assert.equal(select(source).group.frames[row.firstFrameIndex].file, row.classFile);
+        }
+        const valid = sourceFor({ triggers: row.validTriggers });
+        assert.equal(select(valid).group.frames[row.firstFrameIndex].file, row.file);
+        SetLiveSpriteRigOverrides(valid);
+        assert.equal(GetActorTriggerOverride(row.actorId, row.trigger)
+            .frames[row.firstFrameIndex].file, row.file);
+    }
+    finally
+    {
+        ResetLiveSpriteRigOverrides();
+    }
 });

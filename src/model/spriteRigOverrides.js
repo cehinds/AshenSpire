@@ -133,6 +133,17 @@ function normalizeGroup(groupId, group, sourceKind)
     };
 }
 
+/**
+ * Normalizes an unpersisted host group without assigning class or actor ownership.
+ * @param {string} groupId Host selection identity.
+ * @param {object} group Explicit group and frame values.
+ * @returns {object} The same normalized group contract used by runtime overrides.
+ */
+export function NormalizeSpriteRigGroup(groupId, group)
+{
+    return normalizeGroup(groupId, group);
+}
+
 /** Monotonic counter bumped on every live Studio rig hot-patch so stages invalidate paint caches. */
 export function SpriteRigRevision()
 {
@@ -166,13 +177,13 @@ export function ActiveSpriteRigOverrides()
 }
 
 /** Returns normalized class-level default sprite rig overrides for `classId`, or null. */
-export function GetClassSpriteRig(classId)
+function classRigFrom(source, classId)
 {
     if (!classId)
     {
         return null;
     }
-    const raw = activeSource()?.classes?.[classId];
+    const raw = source?.classes?.[classId];
     if (!raw || typeof raw !== types.object)
     {
         return null;
@@ -191,18 +202,17 @@ export function GetClassSpriteRig(classId)
  * Returns normalized combat rig overrides for an actor id (classId or enemyId), cleanly inheriting
  * class-level defaults when `classId` (or `raw.classId`) is defined. Returns null if neither exists.
  */
-export function GetActorSpriteRig(actorId, classId = strings.empty)
+function actorRigFrom(source, actorId, classId = strings.empty)
 {
     if (!actorId && !classId)
     {
         return null;
     }
-    const source = activeSource();
     const rawActor = actorId ? source?.actors?.[actorId] : null;
     const effectiveClassId = classId || rawActor?.classId || strings.empty;
     const classRig = effectiveClassId && effectiveClassId !== actorId
-        ? GetClassSpriteRig(effectiveClassId)
-        : GetClassSpriteRig(actorId);
+        ? classRigFrom(source, effectiveClassId)
+        : classRigFrom(source, actorId);
     const hasActor = Boolean(rawActor && typeof rawActor === types.object);
     if (!hasActor && !classRig)
     {
@@ -237,36 +247,73 @@ export function GetActorSpriteRig(actorId, classId = strings.empty)
     };
 }
 
-/** Finds a custom animation group assigned to `triggerKey` for `actorId`, or null. */
-export function GetActorTriggerOverride(actorId, triggerKey, classId = strings.empty)
+/**
+ * Resolves a normalized rig and selected group from an explicit immutable table.
+ * @param {object} options Source table, actor/class and optional group or trigger selection.
+ * @returns {object} Effective rig and normalized group without installing a live overlay.
+ */
+export function ResolveSpriteRigSelection({ source, actorId, classId, groupId, trigger })
 {
-    const rig = GetActorSpriteRig(actorId, classId);
-    if (!rig || !triggerKey)
+    const rig = actorRigFrom(source, actorId, classId);
+    if (!rig)
     {
-        return null;
+        return { rig: null, group: null };
+    }
+    if (!groupId && !trigger)
+    {
+        return { rig, group: null };
     }
     const actorKeys = new Set(rig.actorGroupKeys ?? []);
     const entries = Object.entries(rig.groups).sort(([left], [right]) =>
         Number(actorKeys.has(right)) - Number(actorKeys.has(left)));
-    for (const [groupId, group] of entries)
+    for (const [key, group] of entries)
     {
-        if (!group || !Array.isArray(group.triggers) || !Array.isArray(group.frames) || !group.frames.length)
+        const selected = groupId ? key === groupId
+            : Array.isArray(group?.triggers) && group.triggers.includes(trigger);
+        if (!selected || !Array.isArray(group?.frames) || !group.frames.length)
         {
             continue;
         }
-        if (group.triggers.includes(triggerKey))
+        const sourceKind = actorKeys.has(key) ? strings.actorSource : strings.classSource;
+        const normalized = normalizeGroup(key, group, sourceKind);
+        if (normalized.frames.length)
         {
-            const sourceKind = actorKeys.has(groupId)
-                ? strings.actorSource
-                : strings.classSource;
-            const normalized = normalizeGroup(groupId, group, sourceKind);
-            if (normalized.frames.length)
-            {
-                return normalized;
-            }
+            return { rig, group: normalized };
         }
     }
-    return null;
+    return { rig, group: null };
+}
+
+/**
+ * Reads the normalized class defaults from the active runtime table.
+ * @param {string} classId Class identity.
+ * @returns {object|null} Effective class rig.
+ */
+export function GetClassSpriteRig(classId)
+{
+    return classRigFrom(activeSource(), classId);
+}
+
+/**
+ * Reads actor inheritance from the active runtime table.
+ * @param {string} actorId Actor identity.
+ * @param {string} classId Optional inherited class identity.
+ * @returns {object|null} Effective actor rig.
+ */
+export function GetActorSpriteRig(actorId, classId = strings.empty)
+{
+    return actorRigFrom(activeSource(), actorId, classId);
+}
+
+/** Finds a custom animation group assigned to `triggerKey` for `actorId`, or null. */
+export function GetActorTriggerOverride(actorId, triggerKey, classId = strings.empty)
+{
+    return ResolveSpriteRigSelection({
+        source: activeSource(),
+        actorId,
+        classId,
+        trigger: triggerKey,
+    }).group;
 }
 
 /** Resolves effective pose scale & pixel-lock for a frame without ballooning crouched poses. */

@@ -1,25 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import fixture from './fixtures/player-authored-frame.json' with { type: 'json' };
-import { PlacePlayerFrame, PlayerFrameEnvelope } from '../src/ui/models/PlayerFramePlacement.js';
-import { playerPlacementRules as placementRules } from '../src/content/generated/playerPlacementRules.js';
+import { PlacePlayerFrame, PlayerFrameEnvelope, ResolvePlayerFrame } from '../src/ui/models/PlayerFramePlacement.js';
 
 test(fixture.title, () =>
 {
-    const source = readFileSync(new URL(fixture.sourceFile, import.meta.url), fixture.encoding);
-    const start = source.indexOf(fixture.start), end = source.indexOf(fixture.end, start);
-    assert.ok(start >= fixture.zero && end > start);
     const known = fixture.knownFrame;
-    const lookup = runInNewContext(source.slice(start, end) + fixture.returnBinding, {
-        frames: { known }, placementRules,
-        overrideImages: new Map([
-            [fixture.path, { naturalWidth: fixture.nativeSize[0], naturalHeight: fixture.nativeSize[1] }],
-            [fixture.unknownPath, { naturalWidth: fixture.fallbackNativeSize[0], naturalHeight: fixture.fallbackNativeSize[1] }],
-        ]),
-        playerFrameCalibration: path => path === fixture.unknownPath ? null
+    const lookup = path => ResolvePlayerFrame({
+        path,
+        frames: { known },
+        calibration: path === fixture.unknownPath ? null
             : { ...fixture.calibration, authoredFrame: fixture.authoredFrame },
+        nativeSize: path === fixture.unknownPath ? fixture.fallbackNativeSize : fixture.nativeSize,
     });
     const frame = lookup(fixture.path);
     assert.deepEqual(Array.from(frame.size), fixture.authoredFrame.size);

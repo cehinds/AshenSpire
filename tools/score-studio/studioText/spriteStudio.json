@@ -54,14 +54,14 @@
   },
   "stage": {
     "title": "Combat Rig Stage",
-    "lineupTitle": "Shared-Baseline Pose Lineup & Height Ruler",
-    "lineupHint": "Every animation group aligned on one floor line — spot oversized crouches or floating feet at a glance",
+    "lineupTitle": "Shared Ready Camera Lineup",
+    "lineupHint": "One Ready camera and authored roots; intentional crouches and jump lift remain visible",
     "anchorReadout": "Anchor ({x}, {y})",
     "scaleReadout": "Scale {scale}x",
     "poseReadout": "Pose {pose} ({ratio}x)",
     "caliperMatch": "Head Match {ratio}x",
     "caliperDrift": "Head Drift {ratio}x",
-    "dragAnchorHint": "Drag yellow pivot for foot anchor · drag green handle to scale pose · Space play/pause · [ ] step · Arrows nudge",
+    "dragAnchorHint": "Drag yellow root to translate in logical units · green handle scales the group · Space plays · [ ] steps",
     "autoGround": "Auto-Ground Feet",
     "autoGroundTip": "Scan sprite alpha bounds and snap lowest opaque pixels onto the floor baseline",
     "frameReadout": "Frame {current}/{total}",
@@ -82,6 +82,12 @@
       "opponent": "Opponent",
       "landmarks": "Bounds",
       "floor": "Floor"
+    },
+    "placementStatus": "Calibration: {status}",
+    "zoom": "Zoom {zoom}x",
+    "rasterTiers": {
+      "full": "Full raster",
+      "mobile": "Mobile raster"
     }
   },
   "anomalies": {
@@ -110,7 +116,7 @@
     "poseTitle": "Pose Height Ratio (Prevents Squat Ballooning)",
     "poseScale": "Group Pose Scale",
     "lockIdlePixel": "Lock Idle Pixel Density (1:1)",
-    "lockIdlePixelTip": "Scale this animation at the exact same pixel density as Standing Idle instead of stretching to standing height",
+    "lockIdlePixelTip": "Use Ready logical-pixel density instead of this frame’s anatomical scale; retain its root, pose scale and offsets. Native raster resolution does not change density.",
     "posePresets": {
       "standing": "Standing 1.00×",
       "guard": "Guard 0.88×",

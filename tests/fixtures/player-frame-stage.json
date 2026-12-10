@@ -276,5 +276,51 @@
       },
       "actors": {}
     }
+  },
+  "crossProfile": {
+    "classId": "rogue",
+    "file": "assets-display/alternative/class-smash-rogue-held.webp",
+    "nativeSize": [
+      276,
+      420
+    ],
+    "logicalSize": [
+      257.0742857142857,
+      391.2
+    ],
+    "drawOffset": [
+      259.18857142857144,
+      84.90857142857143
+    ],
+    "rootLocal": [
+      124.81142857142856,
+      379.09142857142854
+    ],
+    "relativeDraw": {
+      "left": -153.51805714285712,
+      "top": -466.2824571428571,
+      "width": 316.2013714285714,
+      "height": 481.176
+    },
+    "rig": {
+      "classes": {
+        "rogue": {
+          "groups": {
+            "croppedCustom": {
+              "triggers": [
+                "offensive"
+              ],
+              "frames": [
+                {
+                  "file": "assets-display/alternative/class-smash-rogue-held.webp"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "actors": {}
+    },
+    "otherClassId": "reaver"
   }
 }

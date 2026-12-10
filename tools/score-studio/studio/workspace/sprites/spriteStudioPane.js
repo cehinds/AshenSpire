@@ -50,7 +50,7 @@ import {
     CachedSpriteBounds,
     CreateSpriteStudioCanvas,
 } from './spriteStudioStage.js';
-import { ClassRows } from './spriteGameContent.js';
+import { ClassRows, FramePlacement, StockRigOverrides } from './spriteGameContent.js';
 import { AnalyzeFrameAnomalies } from './spriteRigAnalysis.js';
 import { BuildSpriteTimeline } from './spriteStudioTimeline.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
@@ -138,7 +138,7 @@ function stopPlayback()
     }
 }
 
-function schedulePlayback(state, frames)
+function schedulePlayback(state, frames, durations)
 {
     stopPlayback();
     if (!state.playing || frames.length <= ONE)
@@ -146,7 +146,8 @@ function schedulePlayback(state, frames)
         return;
     }
     const frame = frames[state.frameIndex] ?? frames[ZERO];
-    const baseMs = Number(frame?.durationMs) || limits.defaultFrameMs;
+    const baseMs = durations?.[state.frameIndex]
+        || Number(frame?.durationMs) || limits.defaultFrameMs;
     const waitMs = Math.max(limits.minFrameMs, Math.round(baseMs / (state.speed || ONE)));
     playTimer = setTimeout(() =>
     {
@@ -455,11 +456,25 @@ function buildGalleryColumn(state)
 function buildStageColumn(state, actorInfo, rig, groupId, group)
 {
     const col = El(DomTag.Div, classes.colCenter);
+    const selection = {
+        actorId: actorInfo?.id || state.actorId,
+        classId: actorInfo?.classId || state.actorId,
+        rigTable: state.compareStock ? StockRigOverrides() : CurrentSpriteRigTable(),
+        groupId,
+        group,
+        frame: group?.frames?.[state.frameIndex],
+        frameIndex: state.frameIndex,
+        rasterTier: state.rasterTier,
+        zoom: state.zoom,
+        targetDurationMs: (group?.frames?.length || ZERO) * limits.defaultFrameMs,
+    };
+    const placement = FramePlacement(selection);
     if (state.viewMode === viewModes.lineup)
     {
         stopPlayback();
         col.append(
             BuildSpriteLineupView({
+                ...selection,
                 rig,
                 activeGroupId: groupId,
                 idleFile: actorInfo?.idleFile || strings.empty,
@@ -490,7 +505,9 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
     const prevFrame = state.frameIndex > ZERO
         ? frames[state.frameIndex - ONE]
         : null;
-    const totalMs = frames.reduce((acc, f) => acc + (Number(f.durationMs) || limits.defaultFrameMs), ZERO);
+    const durations = placement?.durations.length ? placement.durations
+        : frames.map(frame => Number(frame.durationMs) || limits.defaultFrameMs);
+    const totalMs = durations.reduce((sum, duration) => sum + duration, ZERO);
     const poseRatio = Number(group?.poseScale) || defaults.poseScale;
     const formatMeta = (ax, ay, pRatio) => [
         textOf(stKeys.anchorReadout, { x: ax, y: ay }),
@@ -553,6 +570,13 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
         },
         onAnalysis: (report) =>
         {
+            if (report.placement)
+            {
+                caliperBadge.className = classes.badge;
+                caliperBadge.textContent = textOf(stKeys.placementStatus,
+                    { status: report.placement.receipt.status });
+                return;
+            }
             const matched = Math.abs(report.headRatio - ONE) <= analysis.caliperMatchTolerance;
             caliperBadge.className = matched
                 ? classes.badgeGood
@@ -564,6 +588,7 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
         },
     });
     canvasStage.render({
+        ...selection,
         rig,
         group,
         frame: activeFrame,
@@ -661,8 +686,30 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
         sBtn.classList.toggle(classes.active, state.speed === spd);
         speedPills.append(sBtn);
     }
-    controls.append(playBtn, prevBtn, nextBtn, autoGroundBtn, readout, speedPills);
-    schedulePlayback(state, frames);
+    const rasterPills = El(DomTag.Div, classes.pills);
+    for (const tier of config.rasterTiers)
+    {
+        const tierButton = btn(textOf(stKeys.rasterTiers[tier]), classes.pillBtn,
+            () => PatchSpriteUi({ rasterTier: tier }));
+        tierButton.dataset[attributes.rasterTier] = tier;
+        tierButton.classList.toggle(classes.active, state.rasterTier === tier);
+        rasterPills.append(tierButton);
+    }
+    const zoomPills = El(DomTag.Div, classes.pills);
+    for (const zoom of config.stage.zoomOptions)
+    {
+        const zoomButton = btn(textOf(stKeys.zoom, { zoom }), classes.pillBtn,
+            () => PatchSpriteUi({ zoom }));
+        zoomButton.dataset[attributes.zoom] = String(zoom);
+        zoomButton.classList.toggle(classes.active, state.zoom === zoom);
+        zoomPills.append(zoomButton);
+    }
+    controls.append(playBtn, prevBtn, nextBtn, readout, speedPills, rasterPills, zoomPills);
+    if (!placement)
+    {
+        controls.append(autoGroundBtn);
+    }
+    schedulePlayback(state, frames, durations);
     col.append(
         head,
         stageWrap,

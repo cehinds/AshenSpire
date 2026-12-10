@@ -6,12 +6,23 @@ import { execFileSync } from 'node:child_process';
 import { serve } from './serve.mjs';
 
 import fixture from '../tests/fixtures/player-scale/scenarios.json' with { type: 'json' };
+import protocol from './player-scale-protocol.json' with { type: 'json' };
 
 const qaValues = fixture.codeValues;
 const args = process.argv.slice(qaValues.argumentOffset);
 const arg = (name, fallback) => args.includes(name) ? args[args.indexOf(name) + 1] : fallback;
 const out = resolve(arg(qaValues.outputFlag, qaValues.qaPlayerScaleOut));
 const root = resolve(arg(qaValues.rootFlag, process.cwd()));
+qaValues.hex = protocol.hashEncoding;
+const { CARD_ANIMATION_ALIASES } = await import(pathToFileURL(
+    join(root, fixture.cardCatalog.animationModule)));
+qaValues.defend = CARD_ANIMATION_ALIASES.guard;
+fixture.openingPreview.actionTriggers = Object.fromEntries(
+    Object.entries(fixture.openingPreview.actionTriggers)
+        .map(([intent, trigger]) => [intent, CARD_ANIMATION_ALIASES[trigger] || trigger]));
+fixture.openingPreview.triggerStances = Object.fromEntries(
+    Object.entries(fixture.openingPreview.triggerStances)
+        .map(([trigger, stance]) => [CARD_ANIMATION_ALIASES[trigger] || trigger, stance]));
 const assetRoot = arg(fixture.flags.assetRoot, undefined);
 const previewPath = arg(fixture.flags.reactionArtPreview, null);
 const reactionArtPreview = previewPath ? await loadReactionArtPreview(previewPath) : null;
@@ -22,7 +33,8 @@ const captureDuration = Number(arg(fixture.flags.captureMs, fixture.captureMs));
 const jobs = Math.max(1, Number(arg(fixture.flags.jobs, fixture.jobs)));
 const baseline = args.includes(qaValues.baselineFlag);
 const classes = arg(qaValues.classesFlag, baseline ? qaValues.reaver : fixture.classes.join(qaValues.listSeparator)).split(qaValues.listSeparator);
-const actions = arg(qaValues.actionsFlag, baseline ? qaValues.strikeSweep : fixture.actions.map(a => a.id).join(qaValues.listSeparator)).split(qaValues.listSeparator);
+const actions = arg(qaValues.actionsFlag, baseline ? qaValues.strikeSweep : fixture.actions.map(a => a.id).join(qaValues.listSeparator)).split(qaValues.listSeparator)
+    .map(intent => protocol.cliActionAliases[intent] || intent);
 const modes = arg(qaValues.modesFlag, baseline ? qaValues.normal : fixture.modes.map(m => m.id).join(qaValues.listSeparator)).split(qaValues.listSeparator);
 const repeats = Number(arg(qaValues.repeatFlag, qaValues.defaultRepeats));
 const canonicalCounterCase = args.includes(fixture.flags.canonicalCounterCase);
@@ -37,8 +49,26 @@ const sameFileGeometryCase = args.includes(fixture.flags.sameFileGeometryCase);
 const outlineRefreshCase = args.includes(fixture.flags.outlineRefreshCase);
 const pixelLock = args.includes(fixture.flags.pixelLock);
 const canvasVideo = args.includes(fixture.flags.canvasVideo);
+const lowOverheadVideo = args.includes(fixture.flags.lowOverheadVideo);
+const requestedViewport = arg(fixture.flags.viewport, null);
+const viewports = fixture.viewports.filter(viewport => !requestedViewport
+    || [viewport.width, qaValues.x, viewport.height].join('') === requestedViewport);
+if (!viewports.length)
+{
+    throw new Error(fixture.viewportError);
+}
 const compactCapture = args.includes(fixture.flags.compactCapture);
-const startAction = fixture.actions.find(action => action.id === arg(qaValues.startWithFlag, ''));
+const cardCatalog = await resolveFixtureCards();
+const startIntent = arg(qaValues.startWithFlag, '');
+const startAction = fixture.actions.find(action => action.id
+    === (protocol.cliActionAliases[startIntent] || startIntent));
+if (args.includes(fixture.flags.resolveCardsOnly))
+{
+    await mkdir(out, { recursive: true });
+    await writeFile(join(out, fixture.files.cardResolution),
+        JSON.stringify(cardCatalog, null, qaValues.jsonIndent));
+    process.exit(0);
+}
 const playwright = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE || fixture.playwrightFallback));
 const browser = await playwright.chromium.launch({
     headless: true,
@@ -54,7 +84,75 @@ const results = [];
 const driverSha256 = createHash(qaValues.sha256)
     .update(await readFile(new URL(import.meta.url))).digest(qaValues.hex);
 const fixtureSha256 = createHash(qaValues.sha256)
-    .update(JSON.stringify(fixture)).digest(qaValues.hex);
+    .update(await readFile(new URL(fixture.cardCatalog.fixtureModule, import.meta.url)))
+    .digest(qaValues.hex);
+
+async function resolveFixtureCards()
+{
+    const configuration = fixture.cardCatalog;
+    const { contentBundle } = await import(pathToFileURL(join(root, configuration.contentModule)));
+    const { createRegistries } = await import(pathToFileURL(join(root, configuration.registriesModule)));
+    const { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } =
+        await import(pathToFileURL(join(root, configuration.profileModule)));
+    const profile = resolveGameProfile(configuration.profile);
+    const registries = bindGameProfileRegistries(
+        createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
+    const sources = {};
+    for (const [name, path] of Object.entries(configuration.sources))
+    {
+        const bytes = await readFile(join(root, path));
+        const data = JSON.parse(bytes.toString(qaValues.utf8));
+        sources[name] = {
+            path,
+            sha256: createHash(qaValues.sha256).update(bytes).digest(qaValues.hex),
+            rows: Array.isArray(data) ? data : data.cards,
+        };
+    }
+    const selections = [];
+    for (const action of [...fixture.actions, ...Object.values(fixture.canonicalCounterCards)])
+    {
+        const query = action.cardQuery;
+        const source = sources[query.source];
+        const matches = source.rows.map(row => row.definition || row).filter(authored =>
+        {
+            const card = registries.cards.get(authored.id);
+            const tags = card.tags || card.cardTags || [];
+            return Object.entries(query.fields).every(([field, value]) => card[field] === value)
+                && (!query.tagsExact || tags.length === query.tagsExact.length
+                    && query.tagsExact.every(tag => tags.includes(tag)))
+                && (query.tagsAll || []).every(tag => tags.includes(tag))
+                && (query.tagsNone || []).every(tag => !tags.includes(tag))
+                && card.effects.length === query.effects.length
+                && query.effects.every((effect, index) => Object.entries(effect)
+                    .every(([field, value]) => card.effects[index][field] === value))
+                && (!Object.hasOwn(query, configuration.stanceField)
+                    || (card.stanceTrigger?.stance || null) === query.stance);
+        });
+        if (matches.length !== 1)
+        {
+            throw new Error(JSON.stringify({ error: configuration.matchError, query,
+                matches: matches.map(card => card.id) }));
+        }
+        const authored = matches[0];
+        const card = registries.cards.get(authored.id);
+        if (!card)
+        {
+            throw new Error(configuration.missingRegistryError);
+        }
+        action.card = card.id;
+        action.cardSelection = {
+            query,
+            resolvedId: card.id,
+            source: { path: source.path, sha256: source.sha256 },
+            authoredSha256: createHash(qaValues.sha256)
+                .update(JSON.stringify(authored)).digest(qaValues.hex),
+            configuredSha256: createHash(qaValues.sha256)
+                .update(JSON.stringify(card)).digest(qaValues.hex),
+        };
+        selections.push(action.cardSelection);
+    }
+    return { profileId: profile.id, profileHash: profile.hash, selections };
+}
 
 function playbackChecks(capture, classId, action, mode)
 {
@@ -128,6 +226,9 @@ function playbackChecks(capture, classId, action, mode)
     return {
         previewNativeTiming: capture.openingPreview ? { pass: previewTiming.every(row => row.pass), rows: previewTiming } : null,
         sourceStable: capture.sourceStable,
+        configuredCardCatalog: { pass: capture.initialProfileHash === cardCatalog.profileHash,
+            expectedProfileHash: cardCatalog.profileHash,
+            actualProfileHash: capture.initialProfileHash },
         cardDispatch: { pass: played.length >= repeats, count: played.length, expected: repeats },
         phaseCoverage,
         finalActionReturn: { pass: !!returnSample && !returnSample.busy
@@ -210,15 +311,18 @@ function playbackChecks(capture, classId, action, mode)
             pass: capture.canvasRecording?.byteLength > 0
                 && capture.poses.filter(Boolean).every(pose => (capture.canvasRecording?.frames || []).some(frame => frame.pose === pose))
                 && capture.canvasRecording.dimensionMismatches.length === 0
-                && capture.canvasRecording.pixelSnapshots.every(snapshot => snapshot.rgbaEquality
+                && (lowOverheadVideo || capture.canvasRecording.pixelSnapshots.every(snapshot => snapshot.rgbaEquality
                     || snapshot.maximumDifference <= fixture.canvasRecording.initialColorDifferenceLimit
-                        && snapshot.alphaDifferences === 0),
-            qualifiedColorReadback: capture.canvasRecording.pixelSnapshots.filter(snapshot => !snapshot.rgbaEquality),
+                        && snapshot.alphaDifferences === 0)),
+            pixelIdentityDeferred: lowOverheadVideo,
+            comparisonMode: capture.canvasRecording.comparisonMode,
+            observerNote: capture.canvasRecording.observerNote,
+            qualifiedColorReadback: capture.canvasRecording.pixelSnapshots.filter(snapshot => snapshot.rgbaEquality === false),
             colorReadbackQualification: fixture.canvasRecording.colorReadbackQualification,
             stageAbsentSamples: capture.receipts.filter(receipt => !receipt.pose).length,
             canvasDimensionsStable: new Set(capture.canvasRecording.frames
                 .map(frame => JSON.stringify([frame.width, frame.height]))).size === 1,
-            note: fixture.canvasRecording.note,
+            note: capture.canvasRecording.observerNote,
         } : null,
         openingSourcePreview: capture.openingPreview ? {
             pass: (mode.id === qaValues.reduced || capture.openingPreview.expectedFiles.every(file =>
@@ -587,7 +691,7 @@ async function contactSheet(dir, capture)
 
 async function installRecorder(page)
 {
-    await page.evaluate(async videoEnabled =>
+    await page.evaluate(async ({ videoEnabled, lowOverheadVideo }) =>
     {
         const qaValues = globalThis.playerScaleQa.codeValues;
         const { stageFor } = await import('/src/ui/services/PoseAnimator.js');
@@ -613,6 +717,11 @@ async function installRecorder(page)
         const disposedCanvases = new WeakSet();
         const mismatchSignatures = new Set();
         const recording = { enabled: videoEnabled, method: recordingConfiguration.mirrorMethod,
+            pixelIdentityDeferred: lowOverheadVideo,
+            comparisonMode: lowOverheadVideo ? recordingConfiguration.deferredComparisonMode
+                : recordingConfiguration.standardComparisonMode,
+            observerNote: lowOverheadVideo ? recordingConfiguration.deferredComparisonNote
+                : recordingConfiguration.note,
             sourceEvents: [], pixelSnapshots: [], dimensionMismatches: [] };
         if (videoEnabled)
         {
@@ -642,6 +751,10 @@ async function installRecorder(page)
         };
         function alphaFacts(canvas, signature)
         {
+            if (lowOverheadVideo)
+            {
+                return { deferred: true, reason: recordingConfiguration.deferredComparisonNote };
+            }
             const cached = alphaCache.get(canvas);
             if (cached?.signature === signature)
             {
@@ -870,35 +983,43 @@ async function installRecorder(page)
         function captureBody(kind, source = currentSource())
         {
             if (stopped) return;
-            const copied = copyCurrentCanvas(performance.now(), source);
+            const paintObservedAt = performance.now();
+            const copied = copyCurrentCanvas(paintObservedAt, source);
             const { stage, art, element } = copied;
             const signature = JSON.stringify([copied.sourceCanvasId, stage?.pose, stage?.stance, art?.image?.src,
                 art?.left, art?.top, art?.width, art?.height, art?.canvas.width, art?.canvas.height]);
             if (!art?.canvas || !copied.sourceCanvasId || signature === lastBodySignature) return;
-            const sourcePixels = art.canvas.getContext(playerPlacementRules.canvasContext)
-                .getImageData(0, 0, art.canvas.width, art.canvas.height).data;
-            const mirrorPixels = mirrorContext.getImageData(0, 0, mirrorCanvas.width, mirrorCanvas.height).data;
-            const pixelEquality = copied.dimensionsMatch && sourcePixels.length === mirrorPixels.length
-                && sourcePixels.every((value, index) => value === mirrorPixels[index]);
-            let differingBytes = 0;
-            let maximumDifference = 0;
-            let alphaDifferences = 0;
-            if (!pixelEquality)
+            let pixelEquality = null;
+            let differingBytes = null;
+            let maximumDifference = null;
+            let alphaDifferences = null;
+            if (!lowOverheadVideo)
             {
-                sourcePixels.forEach((value, index) =>
+                const sourcePixels = art.canvas.getContext(playerPlacementRules.canvasContext)
+                    .getImageData(0, 0, art.canvas.width, art.canvas.height).data;
+                const mirrorPixels = mirrorContext.getImageData(0, 0, mirrorCanvas.width, mirrorCanvas.height).data;
+                pixelEquality = copied.dimensionsMatch && sourcePixels.length === mirrorPixels.length
+                    && sourcePixels.every((value, index) => value === mirrorPixels[index]);
+                differingBytes = 0;
+                maximumDifference = 0;
+                alphaDifferences = 0;
+                if (!pixelEquality)
                 {
-                    const difference = Math.abs(value - mirrorPixels[index]);
-                    if (!difference) return;
-                    differingBytes += 1;
-                    maximumDifference = Math.max(maximumDifference, difference);
-                    if (index % globalThis.playerScaleQa.geometry.channels === globalThis.playerScaleQa.geometry.alphaChannel)
-                        alphaDifferences += 1;
-                });
+                    sourcePixels.forEach((value, index) =>
+                    {
+                        const difference = Math.abs(value - mirrorPixels[index]);
+                        if (!difference) return;
+                        differingBytes += 1;
+                        maximumDifference = Math.max(maximumDifference, difference);
+                        if (index % globalThis.playerScaleQa.geometry.channels === globalThis.playerScaleQa.geometry.alphaChannel)
+                            alphaDifferences += 1;
+                    });
+                }
             }
             recording.pixelSnapshots.push({ now: performance.now(), kind, pose: stage.pose,
                 sourceCanvasId: copied.sourceCanvasId, rgbaEquality: pixelEquality,
                 differingBytes, maximumDifference, alphaDifferences });
-            bodyFrames.push({ now: performance.now(), kind, pose: stage.pose, stance: stage.stance,
+            bodyFrames.push({ now: performance.now(), paintObservedAt, kind, pose: stage.pose, stance: stage.stance,
                 sourceCanvasId: copied.sourceCanvasId, stageConnected: element.isConnected,
                 canvasConnected: art.canvas.isConnected, mirrorRgbaEquality: pixelEquality,
                 presentation: stage.presentation, drawReceipt: structuredClone(art.receipt),
@@ -906,6 +1027,7 @@ async function installRecorder(page)
                 outerTransform: { documentTransform: getComputedStyle(document.documentElement).transform,
                     spriteTransform: getComputedStyle(element.parentElement).transform },
                 dataUrl: art.canvas.toDataURL(recordingConfiguration.pngMimeType) });
+            bodyFrames.at(-1).pngReadbackCompletedAt = performance.now();
             lastBodySignature = signature;
         }
         if (videoEnabled)
@@ -976,7 +1098,7 @@ async function installRecorder(page)
                 enemies: window.__combat.enemies, events: window.__combat.eventLog })),
         };
         requestAnimationFrame(record);
-    }, canvasVideo);
+    }, { videoEnabled: canvasVideo, lowOverheadVideo });
 }
 
 async function applyReactionFixture(page, action)
@@ -1073,7 +1195,7 @@ async function applyOverlay(page, classId, action)
             globalThis.playerScaleQa.selectors.actualStage) || sprite);
         const family = familyModule.alternativeCardAnimationFamily(classId,
             combatWeaponProfilesFor({ classId }));
-        const trigger = { strike: qaValues.attack, guard: qaValues.defend, cast: qaValues.spell, counter: qaValues.counterPrepare }[action.id] || action.id;
+        const trigger = { attack: qaValues.attack, guard: qaValues.defend, cast: qaValues.spell, counter: qaValues.counterPrepare }[action.id] || action.id;
         const sequence = family.family?.sequences?.[trigger] || family.sequences?.[trigger];
         const frames = family.frames || family.family?.frames || {};
         const originStance = { strike: qaValues.offensive, guard: qaValues.defensive, cast: qaValues.casting }[action.id]
@@ -1177,6 +1299,7 @@ async function capture(classId, action, viewport, mode)
         await page.waitForSelector(qaValues.endTurn2, { timeout: qaValues.loadTimeoutMs });
         await page.waitForFunction(() => { const qaValues = globalThis.playerScaleQa.codeValues; return (window.__combat?.phase === qaValues.player); }, null, { timeout: qaValues.loadTimeoutMs });
         await page.waitForTimeout(fixture.settleMs);
+        const initialProfileHash = await page.evaluate(() => window.__combat.gameProfile.hash);
         const unprofiledFixture = unprofiledCase ? await applyUnprofiledFixture(page) : null;
         const reactionFixture = neutralCase || defeatedCase || interruptCase
             ? await applyReactionFixture(page, action) : null;
@@ -1389,8 +1512,9 @@ async function capture(classId, action, viewport, mode)
         const result = { id, revision, artPin, root, assetRoot, driverSha256, fixtureSha256,
             browserVersion: browser.version(), nodeVersion: process.version,
             capturedAtUtc: new Date().toISOString(), buildOrdinalStart, buildOrdinalEnd,
-            sourceStart, sourceEnd, sourceStable,
-            compactCapture, captureMethod: compactCapture ? fixture.captureMethods.compact : fixture.canvasRecording.note,
+            sourceStart, sourceEnd, sourceStable, initialProfileHash, cardCatalog,
+            selectedAction: action, startingAction: startAction,
+            compactCapture, lowOverheadVideo, captureMethod: compactCapture ? fixture.captureMethods.compact : fixture.canvasRecording.note,
             setup, mode, reactionFixture, reactionPreview, openingPreview, unprofiledFixture,
             outlineRefresh, overlay, overlayReset, effectivePacing,
             url, errors, browserWarnings, consoleMessages, endTurnResult, poses, resolved,
@@ -1439,7 +1563,7 @@ try
     else
     {
         const cases = classes.flatMap(classId => fixture.actions
-            .filter(entry => actions.includes(entry.id)).flatMap(action => fixture.viewports
+            .filter(entry => actions.includes(entry.id)).flatMap(action => viewports
                 .flatMap(viewport => fixture.modes.filter(entry => modes.includes(entry.id))
                     .map(mode => ({ classId, action, viewport, mode })))));
         let cursor = 0;

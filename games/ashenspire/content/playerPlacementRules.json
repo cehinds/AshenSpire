@@ -53,5 +53,14 @@
   "rootMeaning": "authored world/stage registration root, not a literal supporting sole in every pose",
   "authoredLiftProvenance": "source pose and crop registration preserve intentional lift; airborne root may lie outside the raster",
   "defeatedTrigger": "defeated",
-  "lightArtTier": "light"
+  "lightArtTier": "light",
+  "preview": {
+    "readyPose": "ready",
+    "identityScale": 1,
+    "zero": 0,
+    "defaultFrameIndex": 0,
+    "xIndex": 0,
+    "yIndex": 1,
+    "mobileTier": "mobile"
+  }
 }

@@ -11,7 +11,9 @@
     "layeredScenes": "layeredScenes",
     "stockOverrides": "spriteRigOverrides",
     "debugProtocol": "studioDebugProtocol",
-    "rigValidator": "spriteRigValidator"
+    "rigValidator": "spriteRigValidator",
+    "framePlacement": "spriteFramePlacement",
+    "rigResolver": "spriteRigResolver"
   },
   "paneId": "X:sprites",
   "playPaneId": "J",
@@ -50,7 +52,9 @@
       "opponent": false,
       "landmarks": true,
       "floor": true
-    }
+    },
+    "rasterTier": "full",
+    "zoom": 1
   },
   "codeFiles": {
     "overrides": "games/ashenspire/content/spriteRigOverrides.json",
@@ -235,7 +239,14 @@
     "dragModes": {
       "anchor": "anchor",
       "scale": "scale"
-    }
+    },
+    "lineupCanvasWidth": "100%",
+    "lineupCanvasHeight": "100%",
+    "zoomOptions": [
+      0.5,
+      1,
+      1.5
+    ]
   },
   "shortcuts": {
     "playPause": " ",
@@ -277,7 +288,9 @@
     "speedVal": "ssSpeed",
     "spriteFile": "ssFile",
     "posePreset": "ssPosePreset",
-    "viewMode": "ssView"
+    "viewMode": "ssView",
+    "rasterTier": "ssRasterTier",
+    "zoom": "ssZoom"
   },
   "classes": {
     "root": "ss-root",
@@ -400,5 +413,9 @@
     "zeroTabIndex": "0",
     "classScope": "classes",
     "actorScope": "actors"
-  }
+  },
+  "rasterTiers": [
+    "full",
+    "mobile"
+  ]
 }

@@ -1,0 +1,6 @@
+{
+  "hashEncoding": "hex",
+  "cliActionAliases": {
+    "strike": "attack"
+  }
+}

@@ -14,6 +14,7 @@ import {
     DefaultActorId,
     StockRigLoaded,
     StockRigOverrides,
+    RigSelection,
     ValidateRigTable,
 } from './spriteGameContent.js';
 import { BuildSpriteRigDiff } from './spriteRigAnalysis.js';
@@ -46,6 +47,8 @@ const store = {
     frameIndex: defaults.frameIndex,
     playing: defaults.playing,
     speed: defaults.speed,
+    rasterTier: defaults.rasterTier,
+    zoom: defaults.zoom,
     usePaintedEquipment: defaults.usePaintedEquipment,
     compareStock: defaults.compareStock,
     viewMode: viewModes.stage,
@@ -126,10 +129,24 @@ export function SpriteStudioState()
     return store;
 }
 
+function resolvedActorRig(table, actorId, classId)
+{
+    const resolved = RigSelection({ source: table, actorId, classId });
+    return resolved?.rig ? {
+        ...resolved.rig,
+        groups: { ...DefaultActorGroups(actorId), ...resolved.rig.groups },
+    } : null;
+}
+
 /** Returns the unmodified stock rig entry for an actor (for A/B Stock Compare). */
 export function StockActorRigOf(actorId)
 {
     const id = actorId || currentActorId() || DefaultActorId();
+    const resolved = resolvedActorRig(StockRigOverrides(), id, id);
+    if (resolved)
+    {
+        return resolved;
+    }
     const stock = StockRigOverrides().actors?.[id];
     if (stock)
     {
@@ -149,6 +166,11 @@ export function StockActorRigOf(actorId)
 export function ActorRigOf(actorId, classId = strings.empty)
 {
     const id = actorId || currentActorId() || DefaultActorId();
+    const resolved = resolvedActorRig(CurrentSpriteRigTable(), id, classId || id);
+    if (resolved)
+    {
+        return resolved;
+    }
     const existing = store.overrides[id];
     const classDefault = classId ? store.classOverrides[classId] : store.classOverrides[id];
     if (existing)

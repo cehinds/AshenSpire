@@ -362,5 +362,34 @@
         265.5
       ]
     ]
+  },
+  "triggerValidation": {
+    "title": "malformed trigger metadata is ignored by trigger lookup while explicit group selection remains usable",
+    "actorId": "fixture-trigger-validation",
+    "classId": "fixture-trigger-class",
+    "groupId": "fixture-clip",
+    "classGroupId": "class-clip",
+    "trigger": "attack",
+    "file": "fixture/valid-frame.webp",
+    "classFile": "fixture/class-frame.webp",
+    "validTriggers": [
+      "attack"
+    ],
+    "malformed": [
+      {
+        "triggers": 3
+      },
+      {
+        "triggers": {}
+      },
+      {
+        "triggers": "attack"
+      },
+      {
+        "triggers": null
+      },
+      {}
+    ],
+    "firstFrameIndex": 0
   }
 }

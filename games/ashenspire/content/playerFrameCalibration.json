@@ -9954,6 +9954,140 @@
         ]
       },
       "supportMeaning": "Boot contacts are separate perspective-depth references, not separately pinned onto dagger plane. Rear soleY1018 uncertain +/-5; forwardsole1007 +/-4. Dust extends below/around contact and does not register the body."
+    },
+    "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp": {
+      "status": "critical-preview",
+      "evidence": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/broader-uniform-trial-annotation.json",
+      "confidence": "source-reviewed-broader-uniform-trial-not-accepted",
+      "scale": 0.86,
+      "root": [
+        256,
+        469.9457735247209
+      ],
+      "rootMeaning": "X retains original canvas virtual axis; Y is fresh material front-sole plane1151, not whole posed-height fit or independent foot centering. Rear sole1144 remains above that plane.",
+      "rootNative": [
+        627,
+        1151
+      ],
+      "rootUncertaintySourceNativePx": [
+        12,
+        6
+      ],
+      "head": {
+        "point": [
+          705,
+          303
+        ],
+        "nativeSize": [
+          1254,
+          1254
+        ],
+        "confidence": "moderate visible cloth-shell crown, neutral nearest-pixel source view",
+        "uncertaintyNativePx": 4,
+        "uncertaintyXNativePx": 10,
+        "notes": "Crown is first visible hood material at alpha>=40 within isolated native hood ROI X650..755,Y285..350. Supersedes coarse [696,304] estimate. Excludes cape and weapons.",
+        "sourceView": "rogue-candidate-fresh-native-head-crown-grid.png"
+      },
+      "headYLogical": 123.71291866028709,
+      "headSourceSha256": "ab46047d23dcdedc8a606d7ac6ca59b34d208001dda3b4adb34c5213772c2f16",
+      "nativeReferenceSize": [
+        1254,
+        1254
+      ],
+      "sourceNativeSize": [
+        1254,
+        1254
+      ],
+      "logicalSize": [
+        512,
+        512
+      ],
+      "sourcePaddingLeftTopRightBottom": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sourcePath": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/rogue-offensive-hood-v1-raw.png",
+      "sourceSha256": "ab46047d23dcdedc8a606d7ac6ca59b34d208001dda3b4adb34c5213772c2f16",
+      "exportSha256": "5a342d033d2a2e84501bfa104b02c3809b2ba646271dcae5e1a24cd79b233f46",
+      "exportManifest": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/exports-broader-uniform-trial-v1.json",
+      "replacesPath": "assets-display/alternative/stances/rogue/offensive.webp",
+      "defaultSelection": false,
+      "artPinUnchanged": true,
+      "authoredFrame": {
+        "size": [
+          512,
+          512
+        ],
+        "bounds": [
+          94.3157894736842,
+          122.896331738437,
+          421.35885167464113,
+          472.8038277511962
+        ],
+        "drawOffset": [
+          128,
+          0
+        ],
+        "lite": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1-256.webp"
+      },
+      "authoredFrameBoundsProvenance": {
+        "paddedExportPaintBoundsNative": [
+          231,
+          301,
+          1032,
+          1158
+        ],
+        "alphaThresholdExclusive": 1,
+        "sourceAnyNonzeroAlphaBoundsNative": [
+          0,
+          19,
+          1240,
+          1254
+        ],
+        "sourceAlphaAbove8BoundsNative": [
+          233,
+          303,
+          1031,
+          1152
+        ],
+        "above1ToAbove8EdgeDifferenceNativePx": [
+          2,
+          2,
+          1,
+          6
+        ],
+        "noiseNotes": "Conservative reach only. Full RGBA retained, including low-alpha fringe and hidden RGB. Material front sole1151 supplies root independently of reach bottom1158. No body-height fit or perpose alpha cleanup.",
+        "consumerPolicy": "authoredFrame alpha>1 reach only; existing artBounds.js alpha>=40 consumer unchanged."
+      },
+      "features": [
+        "full-visible-hood-shell",
+        "full-visible-forward-boot"
+      ],
+      "reviewReason": "Source-reviewed full hood220x182 and boot181x98 at .86 produce hood77.249x63.907 vsReady78x60 and boot63.555x34.411 vsReady70x32; greave occlusion, forearm perspective and repainted daggers remain qualified. Alpha bounds are reach-only.",
+      "weaponReview": "Daggers retained, but broader repainted blade contours and small tip shifts need actual runtime review; no weapon invariance acceptance.",
+      "originalLocalizedRejection": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/rejection-manifest.json",
+      "broaderGoalSourceReview": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/broader-goal-source-review-v2.json",
+      "authoredLiftProvenance": "Fresh front sole plane1151; rearsole1144 remains about2.46stagepx above it. No pose-height or independent-foot fit.",
+      "rasterVariants": {
+        "lite": {
+          "path": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1-256.webp",
+          "sha256": "e5c75a73085d9cf5eaa53f009f90ce0a88342653f51ea14fd7f8ee66b9beb9e5",
+          "nativeSize": [
+            256,
+            256
+          ],
+          "logicalSize": [
+            512,
+            512
+          ],
+          "manifest": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/exports-mobile-broader-uniform-trial-v1.json",
+          "method": "Entire full square converted to premultiplied RGBa, uniform256square LANCZOS, then straight RGBA and exact lossless WebP. No crop or body fit.",
+          "resampledRgbaSha256": "a71a451f8806be8ff52ecb8a2022637f8f6e70f42cff12345f8c17655a346a3b"
+        }
+      },
+      "headSupersession": "Fresh nearest-pixel crown inspection [705,303] supersedes coarse [696,304]; material alpha>=40. Native reference remains1254 for both full and mobile rasters."
     }
   }
 }

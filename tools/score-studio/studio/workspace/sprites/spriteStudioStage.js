@@ -15,6 +15,7 @@ import {
 import { El } from '../kit/el.js';
 import {
     BodyLandmarks,
+    FramePlacement,
     LayeredScenes,
 } from './spriteGameContent.js';
 import { AnalyzeFrameAnomalies, MeasureImageAlphaBounds } from './spriteRigAnalysis.js';
@@ -51,23 +52,30 @@ function loadImage(src, onReady)
     const cached = imageCache.get(src);
     if (cached)
     {
+        if (!cached.loaded && !cached.failed && onReady)
+        {
+            cached.callbacks.add(onReady);
+        }
         return cached;
     }
     const entry = {
         img: new globalThis.Image(),
         loaded: false,
         failed: false,
+        callbacks: new Set(onReady ? [onReady] : []),
     };
     entry.img.addEventListener(DomEvent.Load, () =>
     {
         entry.loaded = true;
         boundsCache.set(src, MeasureImageAlphaBounds(entry.img));
-        onReady?.();
+        entry.callbacks.forEach(callback => callback());
+        entry.callbacks.clear();
     });
     entry.img.addEventListener(DomEvent.Error, () =>
     {
         entry.failed = true;
-        onReady?.();
+        entry.callbacks.forEach(callback => callback());
+        entry.callbacks.clear();
     });
     entry.img.src = src;
     imageCache.set(src, entry);
@@ -156,6 +164,70 @@ function drawSpriteLayer(ctx, entry, cx, floorY, scale, alpha)
         w: drawW,
         h: drawH,
     };
+}
+
+function projectPlacement(model, zoom)
+{
+    const cameraScale = cfg.baseHeight / model.reference.height * (zoom || defaults.zoom);
+    const density = cameraScale * model.outerScale;
+    const [floorX, floorY] = model.reference.floor;
+    const x = value => cfg.width / cfg.half + (value - floorX) * density;
+    const y = value => cfg.floorY + (value - floorY) * density;
+    return {
+        camera: { scale: cameraScale, density, floor: model.reference.floor },
+        screen: {
+            x: x(model.left),
+            y: y(model.top),
+            w: model.width * density,
+            h: model.height * density,
+            root: model.receipt.root.map((value, axis) => axis === ZERO ? x(value) : y(value)),
+            pivot: [x(floorX + (model.rig?.anchorX || ZERO)),
+                y(floorY + (model.rig?.anchorY || ZERO))],
+            headY: model.head ? y(model.head.y) : null,
+            envelope: {
+                x: x(model.envelope.left),
+                y: y(model.envelope.top),
+                w: (model.envelope.right - model.envelope.left) * density,
+                h: (model.envelope.bottom - model.envelope.top) * density,
+            },
+        },
+    };
+}
+
+function drawPlacedLayer(ctx, current, selection, alpha, onReady)
+{
+    const query = {
+        ...current,
+        targetDurationMs: current.targetDurationMs
+            ?? (current.group?.frames?.length || ZERO) * limits.defaultFrameMs,
+        file: current.frame?.file,
+        ...selection,
+    };
+    let model = FramePlacement(query);
+    if (!model)
+    {
+        return null;
+    }
+    let entry = loadImage(model.requestedPath, onReady);
+    if (entry?.failed && model.requestedPath !== model.fallbackPath)
+    {
+        entry = loadImage(model.fallbackPath, onReady);
+    }
+    if (entry?.loaded)
+    {
+        model = FramePlacement({ ...query,
+            nativeSize: [entry.img.naturalWidth, entry.img.naturalHeight] });
+    }
+    const projected = projectPlacement(model, current.zoom);
+    if (entry?.loaded && entry.img.naturalWidth && alpha > ZERO)
+    {
+        const rect = projected.screen;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(entry.img, rect.x, rect.y, rect.w, rect.h);
+        ctx.restore();
+    }
+    return { model, ...projected, loaded: Boolean(entry?.loaded), rasterPath: entry?.img.src };
 }
 
 function drawHeadCaliper(ctx, idleRect, bodyRect, headRatio)
@@ -282,14 +354,113 @@ export function CreateSpriteStudioCanvas({
     const ctx = canvas.getContext(cfg.twoD);
     let current = null;
     let dragState = null;
+    let lastPlacement = null;
     let lastScaleHandle = {
         x: cfg.width / cfg.half + cfg.shadowRx,
         y: cfg.floorY - cfg.baseHeight,
     };
 
+    function paintPlaced()
+    {
+        if (!FramePlacement(current))
+        {
+            lastPlacement = null;
+            return false;
+        }
+        const { layers, frame, prevFrame, compareStock } = current;
+        drawGridAndFloor(ctx, layers);
+        if (layers.backdrop)
+        {
+            drawBackdropPreview(ctx, paint);
+        }
+        if (layers.opponent && current.opponentFile)
+        {
+            drawSpriteLayer(ctx, loadImage(current.opponentFile, paint),
+                Math.round(cfg.width * cfg.opponentXRatio), cfg.floorY, ONE, cfg.opponentAlpha);
+        }
+        lastPlacement = drawPlacedLayer(ctx, current, {}, ZERO, paint);
+        const { model, screen, camera } = lastPlacement;
+        const [pivotX, pivotY] = screen.pivot;
+        if (layers.shadow)
+        {
+            ctx.save();
+            ctx.fillStyle = cfg.shadowColor;
+            ctx.beginPath();
+            ctx.ellipse(pivotX, pivotY, cfg.shadowRx * model.outerScale, cfg.shadowRy,
+                ZERO, ZERO, Math.PI * cfg.twoPi);
+            ctx.fill();
+            ctx.restore();
+        }
+        if (layers.silhouette)
+        {
+            drawPlacedLayer(ctx, current, { reference: true }, cfg.silhouetteAlpha, paint);
+        }
+        if (layers.onion && prevFrame?.file)
+        {
+            drawPlacedLayer(ctx, current, {
+                file: prevFrame.file,
+                frameIndex: Math.max(ZERO, current.frameIndex - ONE),
+            }, cfg.onionAlpha, paint);
+        }
+        if (layers.body)
+        {
+            lastPlacement = drawPlacedLayer(ctx, current, {}, ONE, paint);
+        }
+        if (layers.landmarks)
+        {
+            const rect = screen.envelope;
+            ctx.save();
+            ctx.strokeStyle = cfg.landmarkColor;
+            ctx.setLineDash(cfg.dash);
+            ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+            ctx.restore();
+        }
+        if (layers.caliper && screen.headY !== null)
+        {
+            ctx.save();
+            ctx.strokeStyle = cfg.landmarkColor;
+            ctx.beginPath();
+            ctx.moveTo(screen.envelope.x, screen.headY);
+            ctx.lineTo(screen.envelope.x + screen.envelope.w, screen.headY);
+            ctx.stroke();
+            ctx.restore();
+        }
+        if (layers.strike)
+        {
+            drawStrikeGuide(ctx, Boolean(frame?.isContact));
+        }
+        if (frame?.isContact)
+        {
+            ctx.save();
+            ctx.strokeStyle = cfg.contactColor;
+            ctx.lineWidth = cfg.gizmoLineWidth;
+            ctx.strokeRect(cfg.half, cfg.half, cfg.width - cfg.half * cfg.half,
+                cfg.height - cfg.half * cfg.half);
+            ctx.restore();
+        }
+        lastScaleHandle = {
+            x: Math.max(cfg.padding, Math.min(cfg.width - cfg.padding,
+                screen.envelope.x + screen.envelope.w)),
+            y: Math.max(cfg.padding, Math.min(cfg.floorY - cfg.padding, screen.envelope.y)),
+        };
+        drawCrosshair(ctx, pivotX, pivotY, dragState?.mode === cfg.dragModes.anchor);
+        drawScaleHandle(ctx, lastScaleHandle.x, lastScaleHandle.y,
+            dragState?.mode === cfg.dragModes.scale);
+        if (compareStock)
+        {
+            drawStockBadge(ctx);
+        }
+        onAnalysis?.({ placement: model, camera, screen });
+        return true;
+    }
+
     function paint()
     {
         if (!ctx || !current)
+        {
+            return;
+        }
+        if (paintPlaced())
         {
             return;
         }
@@ -431,28 +602,30 @@ export function CreateSpriteStudioCanvas({
         const dy = (event.clientY - dragState.startY) * dragState.scaleY;
         if (dragState.mode === cfg.dragModes.scale)
         {
-            const deltaRatio = -dy / cfg.baseHeight;
-            const rawNext = dragState.basePoseScale + deltaRatio;
+            const projection = (dx * dragState.handleX + dy * dragState.handleY)
+                / (dragState.handleX ** cfg.half + dragState.handleY ** cfg.half || ONE);
+            const rawNext = dragState.logicalDensity
+                ? dragState.basePoseScale * (ONE + projection)
+                : dragState.basePoseScale - dy / cfg.baseHeight;
             const clamped = Math.max(limits.minPoseScale, Math.min(limits.maxPoseScale, rawNext));
             const rounded = Number(clamped.toFixed(limits.scaleDecimals));
             dragState.lastPoseScale = rounded;
             current = {
                 ...current,
-                group: {
-                    ...(current.group ?? {}),
-                    poseScale: rounded,
-                },
+                group: { ...(current.group ?? {}), poseScale: rounded },
+                draft: { ...current.draft, group: { poseScale: rounded } },
             };
             paint();
             onScalePreview?.(rounded);
             return;
         }
-        const nextX = Math.max(limits.minAnchor, Math.min(limits.maxAnchor, Math.round(dragState.baseX + dx)));
-        const nextY = Math.max(limits.minAnchor, Math.min(limits.maxAnchor, Math.round(dragState.baseY + dy)));
+        const nextX = Math.max(limits.minAnchor, Math.min(limits.maxAnchor, Math.round(dragState.baseX + dx / (dragState.logicalDensity || ONE))));
+        const nextY = Math.max(limits.minAnchor, Math.min(limits.maxAnchor, Math.round(dragState.baseY + dy / (dragState.logicalDensity || ONE))));
         dragState.lastX = nextX;
         dragState.lastY = nextY;
         current = {
             ...current,
+            draft: { ...current.draft, rig: { anchorX: nextX, anchorY: nextY } },
             rig: {
                 ...current.rig,
                 anchorX: nextX,
@@ -493,7 +666,7 @@ export function CreateSpriteStudioCanvas({
 
     canvas.addEventListener(DomEvent.PointerDown, (event) =>
     {
-        if (!current)
+        if (!current || current.interactive === false)
         {
             return;
         }
@@ -514,9 +687,14 @@ export function CreateSpriteStudioCanvas({
             startY: event.clientY,
             scaleX,
             scaleY,
+            logicalDensity: lastPlacement?.camera.density,
+            handleX: lastScaleHandle.x - (lastPlacement?.screen.root[ZERO]
+                ?? cfg.width / cfg.half),
+            handleY: lastScaleHandle.y - (lastPlacement?.screen.root[ONE] ?? cfg.floorY),
             baseX: Number(current.rig.anchorX) || ZERO,
             baseY: Number(current.rig.anchorY) || ZERO,
-            basePoseScale: Number(current.group?.poseScale) || defaults.poseScale,
+            basePoseScale: lastPlacement?.model.group?.poseScale
+                ?? (Number(current.group?.poseScale) || defaults.poseScale),
         };
         globalThis.window?.addEventListener(DomEvent.PointerMove, onMove);
         globalThis.window?.addEventListener(DomEvent.PointerUp, onUp);
@@ -525,6 +703,7 @@ export function CreateSpriteStudioCanvas({
 
     return {
         node: canvas,
+        get placement() { return lastPlacement; },
         render(next)
         {
             current = next;
@@ -540,6 +719,7 @@ export function BuildSpriteLineupView({
     idleFile,
     onSelectGroup,
     onApplyPreset,
+    ...selection
 })
 {
     const wrap = El(DomTag.Div, classes.lineupWrap);
@@ -564,12 +744,28 @@ export function BuildSpriteLineupView({
         const stage = El(DomTag.Div, classes.lineupStage);
         const firstFrame = group?.frames?.[ZERO];
         const poseScale = Number(group?.poseScale) || defaults.poseScale;
-        if (firstFrame?.file)
+        const placed = FramePlacement({ ...selection, groupId, group, frame: firstFrame,
+            frameIndex: ZERO, file: firstFrame?.file,
+            targetDurationMs: (group.frames?.length || ZERO) * limits.defaultFrameMs });
+        if (placed)
+        {
+            const preview = CreateSpriteStudioCanvas({});
+            preview.node.style.width = cfg.lineupCanvasWidth;
+            preview.node.style.height = cfg.lineupCanvasHeight;
+            preview.render({ ...selection, rig, group, groupId, frameIndex: ZERO,
+                targetDurationMs: (group.frames?.length || ZERO) * limits.defaultFrameMs,
+                frame: firstFrame, idleFile, interactive: false,
+                layers: { ...defaults.defaultLayerState, caliper: false,
+                    silhouette: false, landmarks: false, onion: false } });
+            stage.append(preview.node);
+        }
+        else if (firstFrame?.file)
         {
             const img = El(DomTag.Image, classes.lineupImg);
             img.src = firstFrame.file;
             img.alt = group.label || groupId;
-            img.style.height = [Math.round(poseScale * limits.percentScale), strings.pctSuffix].join(strings.empty);
+            img.style.height = [Math.round(poseScale * limits.percentScale), strings.pctSuffix]
+                .join(strings.empty);
             stage.append(img);
         }
         const report = AnalyzeFrameAnomalies(CachedSpriteBounds(firstFrame?.file), idleBounds, poseScale);
@@ -581,7 +777,7 @@ export function BuildSpriteLineupView({
                 [poseScale.toFixed(limits.scaleDecimals), strings.xSuffix].join(strings.empty),
             ),
         );
-        for (const anom of report.anomalies)
+        for (const anom of placed ? [] : report.anomalies)
         {
             meta.append(El(DomTag.Span, classes.badgeWarn, textOf(anKeys[anom.kind], anom)));
         }

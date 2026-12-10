@@ -82,6 +82,12 @@
       "opponent": "stage.layers.opponent",
       "landmarks": "stage.layers.landmarks",
       "floor": "stage.layers.floor"
+    },
+    "placementStatus": "stage.placementStatus",
+    "zoom": "stage.zoom",
+    "rasterTiers": {
+      "full": "stage.rasterTiers.full",
+      "mobile": "stage.rasterTiers.mobile"
     }
   },
   "anomalies": {
