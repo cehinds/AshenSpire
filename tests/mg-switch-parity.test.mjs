@@ -62,6 +62,29 @@ test(cases.testName.parityBadArgs, () =>
     });
 });
 
+test(cases.testName.parityInheritedKey, () =>
+{
+    const overrides = ParseSwitchArgs(cases.parityArgs.inheritedFlags);
+
+    assert.ok(Object.hasOwn(
+        overrides,
+        cases.parityArgs.inheritedKey,
+    ));
+    assert.throws(
+        () =>
+        {
+            SwitchedContext(
+                {},
+                overrides,
+            );
+        },
+        (error) =>
+        {
+            return error.message.includes(cases.parityArgs.inheritedError);
+        },
+    );
+});
+
 test(cases.testName.differing, () =>
 {
     assert.deepEqual(

@@ -68,21 +68,15 @@ function distinctValues(byEnvironment, key)
  */
 export function ParseSwitchArgs(flags)
 {
-    const overrides = {};
-
-    flags.forEach((flag, index) =>
+    // fromEntries keeps a key such as __proto__ as own data, so validation can reject it.
+    const assignments = flags.flatMap((flag, index) =>
     {
-        if (flag !== config.flag.switch)
-        {
-            return;
-        }
-
-        const [key, value] = parseAssignment(flags[index + 1]);
-
-        overrides[key] = value;
+        return flag === config.flag.switch
+            ? [parseAssignment(flags[index + 1])]
+            : [];
     });
 
-    return overrides;
+    return Object.fromEntries(assignments);
 }
 
 /**
