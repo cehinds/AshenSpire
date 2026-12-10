@@ -1,0 +1,78 @@
+{
+  "$note": "Flasks the player can carry and drink, from flasks.json.",
+  "id": "flasks",
+  "extends": "arrayFile",
+  "label": "Flasks",
+  "templates": "flasks",
+  "file": "content/source/flasks.json",
+  "listValue": "{rarity}",
+  "listDetail": "{textTemplate}",
+  "code": [
+    {
+      "file": "src/content/flasks.js",
+      "find": "flasks"
+    }
+  ],
+  "fields": [
+    {
+      "path": "name",
+      "label": "Name",
+      "type": "text"
+    },
+    {
+      "path": "rarity",
+      "label": "Rarity",
+      "type": "select",
+      "from": {
+        "file": "content/source/balanceRarities.json",
+        "path": "rarities"
+      },
+      "hint": "How rare the flask is in rewards and shops."
+    },
+    {
+      "path": "textTemplate",
+      "label": "Text",
+      "type": "text",
+      "multiline": true,
+      "hint": "What the flask says it does."
+    },
+    {
+      "path": "effects",
+      "label": "Effects",
+      "type": "json",
+      "hint": "What drinking it does, in the card effect grammar."
+    },
+    {
+      "path": "targeted",
+      "label": "Targeted",
+      "type": "boolean",
+      "omitEmpty": true,
+      "hint": "Ticked when the player picks an enemy to throw it at."
+    },
+    {
+      "path": "icon",
+      "label": "Icon",
+      "type": "text",
+      "hint": "Icon key of the flask in the HUD."
+    },
+    {
+      "path": "tint",
+      "label": "Tint",
+      "type": "text",
+      "hint": "Hex colour of the flask, with #."
+    },
+    {
+      "path": "artKey",
+      "label": "Art key",
+      "type": "text",
+      "omitEmpty": true
+    },
+    {
+      "path": "artAsset",
+      "label": "Art file",
+      "type": "text",
+      "omitEmpty": true,
+      "hint": "Path of the flask picture."
+    }
+  ]
+}

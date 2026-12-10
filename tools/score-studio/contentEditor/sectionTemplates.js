@@ -126,7 +126,7 @@ export class SectionTemplates
             return false;
         }
         await this.hooks.onCreated(result.key);
-        this.setStatus(FillTemplate(this.ui.text.templates.created, { id: id.trim() }));
+        this.setStatus(FillTemplate(this.ui.text.templates.created, { id: result.id }));
         return true;
     }
 }

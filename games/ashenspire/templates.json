@@ -291,6 +291,69 @@
           }
         }
       }
+    },
+    "flasks": {
+      "$note": "Flasks the player can carry. Score Studio Game rules > Flasks starts here.",
+      "files": [
+        "content/source/flasks.json"
+      ],
+      "keyField": "id",
+      "copyOnCreate": true,
+      "templates": {
+        "flaskBase": {
+          "$note": "Every flask starts here: a small heal.",
+          "name": "New Flask",
+          "rarity": "common",
+          "icon": "flask-health",
+          "tint": "#ef7272",
+          "effects": [
+            {
+              "op": "heal",
+              "target": "self",
+              "amount": 5
+            }
+          ],
+          "textTemplate": "Heal 5 HP."
+        }
+      }
+    },
+    "tags": {
+      "$note": "Base tags: rows of the tag tree. Score Studio Game rules > Tags starts here. Tag ids may hold a colon (trait:reaction).",
+      "files": [
+        "content/source/nodes.csv"
+      ],
+      "keyField": "id",
+      "copyOnCreate": true,
+      "idPattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "templates": {
+        "tagBase": {
+          "$note": "A card tag with a plain chip.",
+          "parentId": "card",
+          "label": "New tag",
+          "color": "9FC3E8",
+          "glyph": "◇",
+          "blurb": ""
+        }
+      }
+    },
+    "schools": {
+      "$note": "Magic schools: tag rows under school. Score Studio Game rules > Schools starts here.",
+      "files": [
+        "content/source/nodes.csv"
+      ],
+      "keyField": "id",
+      "copyOnCreate": true,
+      "idPattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "templates": {
+        "schoolBase": {
+          "$note": "A school with a plain chip.",
+          "parentId": "school",
+          "label": "New school",
+          "color": "9FC3E8",
+          "glyph": "◇",
+          "blurb": ""
+        }
+      }
     }
   }
 }
