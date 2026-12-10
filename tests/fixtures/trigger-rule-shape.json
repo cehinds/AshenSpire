@@ -359,14 +359,12 @@
       "contains": "Odds must be"
     },
     {
-      "name": "a formula that is a list",
+      "name": "a formula that is a boolean",
       "rule": {
         "do": [
           {
             "op": "block",
-            "formula": [
-              1
-            ]
+            "formula": true
           }
         ]
       },
