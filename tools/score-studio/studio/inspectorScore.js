@@ -561,6 +561,66 @@ export function ChipHtml(chip)
     return `<span class="${chipClass}" title="${title}">${countHtml}${total}</span>`;
 }
 
+function costChipOf(row, parts)
+{
+    const total = parts[row.part] || 0;
+    return {
+        count: row.count,
+        total,
+        title: scoreChipTitle(
+            row,
+            [row],
+            total,
+        ),
+    };
+}
+
+function amountOf(effect)
+{
+    return Number.isFinite(effect.amount)
+        ? effect.amount
+        : 0;
+}
+
+function hpCostShare(partTotal, amount, amounts)
+{
+    const amountSum = amounts.reduce((sum, each) => sum + each, 0);
+    return amountSum
+        ? partTotal * amount / amountSum
+        : partTotal / amounts.length;
+}
+
+// One score per loseHp effect, in card order, for the Effects list: each prices its share of
+// the HP cost part by amount, so the rows add up to the card total.
+export function HpCostScores(def, scored)
+{
+    const hpRow = costScoreRows(def).find((row) => row.id === CostChipId.hp);
+    const partTotal = (scored.parts || {})[hpRow.part] || 0;
+    const amounts = (def.effects || [])
+        .filter((effect) => effect.op === EffectOp.loseHp)
+        .map(amountOf);
+    return amounts.map((amount) =>
+    {
+        const total = hpCostShare(partTotal, amount, amounts);
+        const row = {
+            ...hpRow,
+            count: amount,
+        };
+        return {
+            sign: hpRow.sign,
+            chip: {
+                count: amount,
+                total,
+                title: scoreChipTitle(
+                    row,
+                    [row],
+                    total,
+                ),
+            },
+        };
+    });
+}
+
 // Score chips beside the SP, MP and HP cost inputs in Card Basics.
 export function RenderCostChips(def, scored)
 {
@@ -572,16 +632,7 @@ export function RenderCostChips(def, scored)
         {
             continue;
         }
-        const total = parts[row.part] || 0;
-        const chip = {
-            count: row.count,
-            total,
-            title: scoreChipTitle(
-                row,
-                [row],
-                total,
-            ),
-        };
+        const chip = costChipOf(row, parts);
         const withId = `<span id="${row.id}" class="${ScoreClass.featureScore}`;
         chipElement.outerHTML = ChipHtml(chip).replace(FEATURE_SCORE_OPEN, withId);
     }
