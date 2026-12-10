@@ -193,6 +193,7 @@
             "release",
             "main"
         ],
+        "unnamed": null,
         "unknown": "staging",
         "unknownMessage": "Unknown runtime environment"
     },

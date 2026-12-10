@@ -115,12 +115,12 @@ export function ValidateStateV2(state)
 
 /**
  * Says whether a runtime environment checks every v2 state against the schema.
- * @param {string|undefined} environment A switch environment; undefined when the host names none.
+ * @param {string|null|undefined} environment A switch environment; null or undefined when unnamed.
  * @returns {boolean} True when states are checked.
  */
 export function ChecksState(environment)
 {
-    if (environment === undefined || config.validation.checked.includes(environment))
+    if (environment == null || config.validation.checked.includes(environment))
     {
         return true;
     }

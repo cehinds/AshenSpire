@@ -240,6 +240,10 @@ test(NAME.environments, () =>
         ChecksState(undefined),
         true,
     );
+    assert.equal(
+        ChecksState(cases.environments.unnamed),
+        true,
+    );
     assert.throws(
         () =>
         {

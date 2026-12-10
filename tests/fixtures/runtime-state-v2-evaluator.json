@@ -1,0 +1,213 @@
+{
+    "$note": "Cases for tests/runtime-state-v2-evaluator.test.mjs: the mechanics runtime on runtime.state v2. The armour command uses a v1 op on purpose, to give an invalid v2 result until MG-F1.2 maps ops to components.",
+    "testName": {
+        "readsComponents": "v2 values read entity components by ref, by variable and through $entity",
+        "aliases": "v1 field names read through the alias table the host passes",
+        "unresolved": "a missing component field or entity ref is an error",
+        "setCopies": "a set step writes the model by path copy and never mutates the input",
+        "checksInput": "dev and test check the given state; release and main skip the check",
+        "checksOutput": "dev and test check the returned state; release and main skip the check",
+        "linkedRefs": "an entity ref inside a component reads on from that entity",
+        "queryDetached": "a v2 query result shares no object with the given state",
+        "refusesUnknown": "an unknown runtime.state value or environment is refused at createRuntime",
+        "legacyDefault": "with no stateVersion the runtime keeps the v1 path"
+    },
+    "versions": {
+        "legacy": "v1",
+        "generic": "v2",
+        "unknown": "v3"
+    },
+    "environments": {
+        "checked": [
+            "local",
+            "dev",
+            "test"
+        ],
+        "skipped": [
+            "release",
+            "main"
+        ],
+        "unknown": "staging"
+    },
+    "slug": "probe",
+    "mechanic": {
+        "manifest": {
+            "id": "probe"
+        },
+        "model": {},
+        "interface": {
+            "mechanic": "probe",
+            "queries": {
+                "hp": {
+                    "value": "$entity.player.combat.hp"
+                },
+                "heldHp": {
+                    "value": "$who.combat.hp"
+                },
+                "namedHp": {
+                    "value": "$entity.who.combat.hp"
+                },
+                "aliasHp": {
+                    "value": "$entity.player.hp"
+                },
+                "tagged": {
+                    "value": {
+                        "hasTag": [
+                            "player",
+                            "player"
+                        ]
+                    }
+                },
+                "missing": {
+                    "value": "$entity.player.combat.missing"
+                },
+                "ghost": {
+                    "value": "$entity.ghost.combat.hp"
+                },
+                "combat": {
+                    "value": "$entity.player.combat"
+                },
+                "linkedHp": {
+                    "value": "$who.links.target.combat.hp"
+                },
+                "namedLinkedHp": {
+                    "value": "$entity.player.links.target.combat.hp"
+                }
+            }
+        },
+        "service": {
+            "mechanic": "probe",
+            "handlers": [
+                {
+                    "on": "command.remember",
+                    "do": [
+                        {
+                            "set": "last",
+                            "value": "$entity.player.combat.hp"
+                        },
+                        {
+                            "set": "nested.count",
+                            "value": 2
+                        }
+                    ]
+                },
+                {
+                    "on": "command.count",
+                    "do": [
+                        {
+                            "set": "nested.count",
+                            "value": 2
+                        }
+                    ]
+                },
+                {
+                    "on": "command.armour",
+                    "do": [
+                        {
+                            "op": "block",
+                            "target": "player",
+                            "amount": 2
+                        }
+                    ]
+                }
+            ]
+        },
+        "cases": []
+    },
+    "names": {
+        "hp": "probe.hp",
+        "heldHp": "probe.heldHp",
+        "namedHp": "probe.namedHp",
+        "aliasHp": "probe.aliasHp",
+        "tagged": "probe.tagged",
+        "missing": "probe.missing",
+        "ghost": "probe.ghost",
+        "remember": "probe.remember",
+        "count": "probe.count",
+        "combat": "probe.combat",
+        "linkedHp": "probe.linkedHp",
+        "namedLinkedHp": "probe.namedLinkedHp",
+        "armour": "probe.armour"
+    },
+    "holderParams": {
+        "who": "player"
+    },
+    "state": {
+        "version": 2,
+        "entities": {
+            "player": {
+                "tags": [
+                    "player"
+                ],
+                "components": {
+                    "combat": {
+                        "hp": 40,
+                        "maxHp": 40,
+                        "block": 0
+                    },
+                    "links": {
+                        "target": "enemy"
+                    }
+                }
+            },
+            "enemy": {
+                "tags": [
+                    "enemy"
+                ],
+                "components": {
+                    "combat": {
+                        "hp": 12
+                    }
+                }
+            }
+        },
+        "globals": {},
+        "scene": {
+            "id": "title",
+            "stack": []
+        },
+        "time": {
+            "tick": 0,
+            "dtMs": 16
+        },
+        "rng": {
+            "seed": 1,
+            "cursor": 0
+        },
+        "mechanics": {
+            "probe": {
+                "kept": true
+            }
+        }
+    },
+    "hp": 40,
+    "linkedHp": 12,
+    "aliases": {
+        "hp": "components.combat.hp"
+    },
+    "remembered": {
+        "kept": true,
+        "last": 40,
+        "nested": {
+            "count": 2
+        }
+    },
+    "invalidInput": {
+        "path": "entities.player.hp",
+        "value": 40
+    },
+    "v1State": {
+        "entities": {
+            "player": {
+                "hp": 40
+            }
+        }
+    },
+    "message": {
+        "unresolved": "Unresolved \\$entity",
+        "unknownEntity": "Unknown entity ref 'ghost'",
+        "invalidState": "Runtime state v2 is invalid",
+        "unknownVersion": "Unknown runtime.state value",
+        "unknownEnvironment": "Unknown runtime environment"
+    }
+}

@@ -19561,6 +19561,12 @@
         "addCard position random inserts at a seeded index; unknown positions are refused": true
       }
     },
+    "tests/runtime-state-v2-evaluator.test.mjs": {
+      "category": "run",
+      "$note": "The mechanics runtime on runtime.state v2: component reads, aliases, path-copy sets and the dev/test state check.",
+      "on": true,
+      "tests": {}
+    },
     "tests/runtime-state-v2.test.mjs": {
       "category": "run",
       "$note": "Runtime state v2: the schema, module component declarations, paths, defaults and the state hash.",

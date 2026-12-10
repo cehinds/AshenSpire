@@ -8,6 +8,13 @@ function pathKeys(path)
         : path.split(config.pathSeparator);
 }
 
+function isRecord(value)
+{
+    return value !== null
+        && typeof value === config.typeName.object
+        && !Array.isArray(value);
+}
+
 function copyContainer(container)
 {
     return Array.isArray(container)
@@ -51,6 +58,37 @@ export function WritePath(
     for (const key of keys.slice(0, -1))
     {
         cursor[key] = copyContainer(cursor[key]);
+        cursor = cursor[key];
+    }
+
+    cursor[keys.at(-1)] = value;
+
+    return nextState;
+}
+
+/**
+ * Returns a copy of state with one value set at a path of records; a step on the path that is
+ * missing, an array or a plain value becomes an empty record first.
+ * @param {object} state Runtime state (not mutated).
+ * @param {string|string[]} path Dotted path, or its keys.
+ * @param {*} value New value.
+ * @returns {object} New state; branches off the path stay the same objects.
+ */
+export function SetRecordPath(
+    state,
+    path,
+    value,
+)
+{
+    const keys = pathKeys(path);
+    const nextState = { ...state };
+    let cursor = nextState;
+
+    for (const key of keys.slice(0, -1))
+    {
+        cursor[key] = isRecord(cursor[key])
+            ? { ...cursor[key] }
+            : {};
         cursor = cursor[key];
     }
 
