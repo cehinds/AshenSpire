@@ -16256,6 +16256,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/mg-studio-switches.test.mjs": {
+      "category": "general",
+      "$note": "Studio's switches and engineAdapter.js, the one place Studio calls the engine.",
+      "on": true,
+      "tests": {}
+    },
     "tests/mg-switch-parity.test.mjs": {
       "category": "general",
       "$note": "switches and the parity runner: --switch, the env matrix, legacy values replay today's hashes.",

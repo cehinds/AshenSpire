@@ -216,5 +216,21 @@
     },
     "endKey": "Escape",
     "tipOffsetPx": 14
+  },
+  "switches": {
+    "$note": "The switches the Debug menu lists: the game's switch files (loaded at boot) and Studio's implementations block of appsettings. Keys and values are in engine/contracts/switches.schema.json.",
+    "implementationsSetting": "implementations",
+    "repoRootUrl": "../../../../../",
+    "$note_repoRootUrl": "Climbs from studio/workspace/settings/ to the folder that holds engine/ and games/.",
+    "pathSeparator": "/",
+    "scopes": {
+      "game": "game",
+      "studio": "studio"
+    },
+    "headKeys": {
+      "game": "workspaceDebug.switches.heads.game",
+      "studio": "workspaceDebug.switches.heads.studio"
+    },
+    "tipKey": "workspaceDebug.switches.tip"
   }
 }
