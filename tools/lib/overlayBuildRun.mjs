@@ -15,7 +15,8 @@ export function RunOverlayCompile(compile)
     try
     {
         const built = compile();
-        console.log(OverlayMessage(OverlayMessageKeys.contentBuilt, { count: built.results.length }));
+        const count = built.results.length;
+        console.log(OverlayMessage(OverlayMessageKeys.contentBuilt, { count }));
     }
     catch (error)
     {

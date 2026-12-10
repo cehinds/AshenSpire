@@ -100,7 +100,8 @@ function stepArguments(step, folders)
 
 function tailOf(text)
 {
-    return String(text || '').trimEnd().split(LINE_BREAK).slice(-build.tailLines).join(build.lineJoin);
+    const lines = String(text || '').trimEnd().split(LINE_BREAK);
+    return lines.slice(-build.tailLines).join(build.lineJoin);
 }
 
 /**

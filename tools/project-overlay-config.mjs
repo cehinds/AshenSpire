@@ -2,7 +2,8 @@
 // The registry is tools/score-studio/projects/overlay/overlay.json; this file holds no values.
 import { join } from 'node:path';
 import registry from './score-studio/projects/overlay/overlay.json' with { type: 'json' };
-import startOptions from './score-studio/projects/startOptions/startOptions.json' with { type: 'json' };
+import startOptions
+    from './score-studio/projects/startOptions/startOptions.json' with { type: 'json' };
 import { ProjectMaxBytes } from './score-studio/projects/projectFormat.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import {
