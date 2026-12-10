@@ -155,7 +155,7 @@ function insertAtTop(lines, receipts, today)
     }
     if (headingDate(lines[newest]) >= today)
     {
-        const first = lines[newest + 1] === ''
+        const first = lines[newest + 1].trim() === ''
             ? newest + 2
             : newest + 1;
         lines.splice(first, 0, ...receipts);

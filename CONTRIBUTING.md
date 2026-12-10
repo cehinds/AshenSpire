@@ -165,20 +165,24 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
    merge the base into your branch (or rebase, on a branch only you have
    pushed to), resolve every conflict yourself, and regenerate the derived
    files with the tooling, never by hand, in the order the CHANGELOG.md
-   header gives. The *receipt* is the PR's CHANGELOG.md entry, which names
-   the build it shipped in; the *box* is `buildordinal.json`, which the
-   build writes. Stamp the receipt with the box as it stands on your branch,
-   and do not commit `buildordinal.json`: another merge moves it, so a
-   matched stamp goes stale the moment a neighbour lands. After your merge,
-   the build-stamp workflow rebuilds `dev`, re-points your receipt to the
-   build it actually shipped in, and pushes that to `dev`. Commit the source,
-   the receipt and the generated changelog module, **never the built HTML**:
+   header gives. The *receipt* is the PR's own fragment,
+   `changelog.d/<N>.md`: one receipt line linking the PR, with no stamp
+   ([changelog.d/README.md](changelog.d/README.md)). The *box* is
+   `buildordinal.json`, which the build writes. Do not edit `CHANGELOG.md`,
+   `src/content/changelog.generated.js` or commit `buildordinal.json`: every
+   merge moves them, so an open PR that touches them conflicts each time a
+   neighbour lands. After your merge, the build-stamp workflow folds your
+   fragment into `CHANGELOG.md`, stamps it with the build it shipped in,
+   deletes the fragment and pushes that to `dev`. `receipts.yml` fails a PR
+   with no fragment, or with its receipt written into `CHANGELOG.md`. Commit
+   the source and the fragment, **never the built HTML**:
    it is ignored on `dev`, and CI builds it and publishes it as the
    `dev-standalone-<commit>` workflow artifact. The owner never resolves a
    conflict.
 
-   After each build stamp on `dev`, `pr-restamp.yml` does this for an open pull request
-   that conflicts: it merges `dev`, moves the receipt to the newest date group and
+   A PR with a fragment does not conflict when the stamp moves `dev`. For an older
+   PR whose receipt is still in CHANGELOG.md, after each build stamp on `dev`,
+   `pr-restamp.yml` does this when it conflicts: it merges `dev`, moves the receipt to the newest date group and
    re-stamps it to the box (`tools/pr-restamp.mjs`, owner, 2026-10-13). It resolves
    conflicts only in the three derived files, and it pushes only when the set of
    non-derived files the pull request changes against `dev` is the same set before and
@@ -294,9 +298,8 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
 Owner's rule, 2026-09-26. The built HTML (the root `AshenSpire.html`, and
 every HTML under `build/` and `dist/`, with the `packs/` and `objects/` the
 pack-shaped build writes beside it; docs/EXTERNAL-ASSETS-PLAN.md step 8e) is
-never committed: a pull request carries source, `buildordinal.json`, the
-regenerated `src/content/changelog.generated.js` and its CHANGELOG receipt,
-and regenerated source modules when their authoritative data changes. Built
+never committed: a pull request carries source, its receipt fragment
+`changelog.d/<N>.md`, and regenerated source modules when their authoritative data changes. Built
 HTML remains ignored. CI builds every pull request into `dev` and every
 push to `dev`, `test`, `release` and `main`, runs the gates that read a build,
 and uploads the result as the `<branch>-standalone-<commit>` workflow

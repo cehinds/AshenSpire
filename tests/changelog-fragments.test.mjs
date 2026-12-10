@@ -162,6 +162,19 @@ test('a fragment folds to the top of today\'s group with the box stamp', () =>
     assert.equal(folded.text, expected);
 });
 
+test('a fragment lands below the heading\'s blank line in a CRLF checkout', () =>
+{
+    const crlf = changelog(TODAY).replaceAll('\n', '\r\n');
+    const folded = FoldFragments(crlf, [fragment(FIRST_PULL)], {
+        stamp: STAMP,
+        today: TODAY,
+    });
+    const lines = folded.text.split('\n');
+    const heading = lines.findIndex((line) => line.startsWith(`## ${TODAY}`));
+    assert.equal(lines[heading + 1].trim(), '');
+    assert.equal(lines[heading + 2], receipt(FIRST_PULL, STAMP));
+});
+
 test('a fragment opens today\'s group when the newest group is older', () =>
 {
     const folded = FoldFragments(changelog(OLDER_DAY), [fragment(FIRST_PULL)], {
