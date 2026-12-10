@@ -1139,6 +1139,11 @@ body.studio-body .sys-formula-remove:focus-visible {
     display: inline-block;
 }
 
+/* An empty picker host takes no room, so the row menu ends at the head menu's edge */
+body.studio-body .sys-formula-tail > .sys-formula-picker:empty {
+    display: none;
+}
+
 /* The row menu sits at the row's right edge */
 body.studio-body .sys-formula-tail {
     position: relative;
