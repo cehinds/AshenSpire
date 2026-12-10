@@ -71,6 +71,38 @@ function resolveEntity(context, name)
     ));
 }
 
+function walkPath(
+    context,
+    start,
+    keys,
+)
+{
+    const entities = context.state.entities;
+    let cursor = start;
+
+    for (let index = 0; index < keys.length; index++)
+    {
+        if (cursor == null)
+        {
+            return undefined;
+        }
+
+        // As in v1, an entity ref met anywhere on the path reads the rest from that entity.
+        if (isEntityRef(context.state, cursor))
+        {
+            return readEntity(
+                context,
+                entities[cursor],
+                keys.slice(index),
+            );
+        }
+
+        cursor = cursor[keys[index]];
+    }
+
+    return cursor;
+}
+
 function readEntity(
     context,
     entity,
@@ -84,43 +116,26 @@ function readEntity(
         return undefined;
     }
 
-    if (Object.hasOwn(context.aliases, field))
-    {
-        const aliasKeys = context.aliases[field].split(config.pathSeparator);
+    const start = Object.hasOwn(context.aliases, field)
+        ? ReadPath(entity, context.aliases[field])
+        : entity.components[field];
 
-        return ReadPath(entity, aliasKeys.concat(rest));
-    }
-
-    return ReadPath(entity.components, keys);
+    return walkPath(
+        context,
+        start,
+        rest,
+    );
 }
 
 function readVariable(context, keys)
 {
-    const { state, vars } = context;
-    let cursor = vars[keys[0]];
+    const [name, ...rest] = keys;
 
-    for (let index = 1; index < keys.length; index++)
-    {
-        if (cursor == null)
-        {
-            return undefined;
-        }
-
-        if (isEntityRef(state, cursor))
-        {
-            const entity = state.entities[cursor];
-
-            return readEntity(
-                context,
-                entity,
-                keys.slice(index),
-            );
-        }
-
-        cursor = cursor[keys[index]];
-    }
-
-    return cursor;
+    return walkPath(
+        context,
+        context.vars[name],
+        rest,
+    );
 }
 
 function readValue(context, keys)

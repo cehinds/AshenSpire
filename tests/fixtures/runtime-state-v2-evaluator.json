@@ -7,6 +7,7 @@
         "setCopies": "a set step writes the model by path copy and never mutates the input",
         "checksInput": "dev and test check the given state; release and main skip the check",
         "checksOutput": "dev and test check the returned state; release and main skip the check",
+        "linkedRefs": "an entity ref inside a component reads on from that entity",
         "queryDetached": "a v2 query result shares no object with the given state",
         "refusesUnknown": "an unknown runtime.state value or environment is refused at createRuntime",
         "legacyDefault": "with no stateVersion the runtime keeps the v1 path"
@@ -65,6 +66,12 @@
                 },
                 "combat": {
                     "value": "$entity.player.combat"
+                },
+                "linkedHp": {
+                    "value": "$who.links.target.combat.hp"
+                },
+                "namedLinkedHp": {
+                    "value": "$entity.player.links.target.combat.hp"
                 }
             }
         },
@@ -118,6 +125,8 @@
         "remember": "probe.remember",
         "count": "probe.count",
         "combat": "probe.combat",
+        "linkedHp": "probe.linkedHp",
+        "namedLinkedHp": "probe.namedLinkedHp",
         "armour": "probe.armour"
     },
     "holderParams": {
@@ -135,6 +144,19 @@
                         "hp": 40,
                         "maxHp": 40,
                         "block": 0
+                    },
+                    "links": {
+                        "target": "enemy"
+                    }
+                }
+            },
+            "enemy": {
+                "tags": [
+                    "enemy"
+                ],
+                "components": {
+                    "combat": {
+                        "hp": 12
                     }
                 }
             }
@@ -159,6 +181,7 @@
         }
     },
     "hp": 40,
+    "linkedHp": 12,
     "aliases": {
         "hp": "components.combat.hp"
     },

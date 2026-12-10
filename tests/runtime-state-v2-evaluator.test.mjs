@@ -169,6 +169,20 @@ test(NAME.checksOutput, () =>
     });
 });
 
+test(NAME.linkedRefs, () =>
+{
+    const generic = runtime();
+
+    assert.equal(
+        generic.query(cases.state, QUERY.linkedHp, cases.holderParams),
+        cases.linkedHp,
+    );
+    assert.equal(
+        generic.query(cases.state, QUERY.namedLinkedHp),
+        cases.linkedHp,
+    );
+});
+
 test(NAME.queryDetached, () =>
 {
     const combat = runtime().query(
