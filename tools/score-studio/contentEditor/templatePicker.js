@@ -18,9 +18,11 @@ export class TemplatePicker
         host,
         ui,
         idPrefix,
+        keyParts = [],
         onCreate,
     })
     {
+        this.keyParts = keyParts;
         this.host = host;
         this.idPrefix = idPrefix;
         this.classes = ui.classes;
@@ -73,7 +75,8 @@ export class TemplatePicker
     Open()
     {
         const select = this.TemplateSelect();
-        const create = () => this.Create(select.value, input);
+        const partInputs = this.PartInputs();
+        const create = () => this.Create(select.value, input, partInputs);
         const cancel = () => this.Render(this.templates);
         const input = this.IdInput((event) =>
         {
@@ -92,6 +95,7 @@ export class TemplatePicker
         this.host.replaceChildren(El(DomTag.Div, { className: this.classes.newRow }, [
             El(DomTag.Label, { className: this.classes.templateLabel, text: pickerLabel }),
             select,
+            ...Object.values(partInputs),
             input,
             Button(createText, this.classes.primaryButton, create, createTitle),
             Button(cancelText, this.classes.button, cancel),
@@ -99,9 +103,24 @@ export class TemplatePicker
         input.focus();
     }
 
-    async Create(templateId, input)
+    // One input per extra part of a composite key, such as the class of a piece of armour.
+    PartInputs()
     {
-        const made = await this.onCreate(templateId, input.value);
+        const inputs = this.keyParts.map((part) =>
+        {
+            const input = TextInput('', () => {}, { className: this.classes.newId });
+            input.placeholder = part;
+            input.setAttribute(DomAttr.ariaLabel, part);
+            return [part, input];
+        });
+        return Object.fromEntries(inputs);
+    }
+
+    async Create(templateId, input, partInputs = {})
+    {
+        const values = Object.fromEntries(Object.entries(partInputs)
+            .map(([part, partInput]) => [part, partInput.value]));
+        const made = await this.onCreate(templateId, input.value, values);
         if (made)
         {
             this.Render(this.templates);

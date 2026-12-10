@@ -13,6 +13,7 @@ import {
 const ID_TOKEN = config.idToken;
 const SHAPES = config.shapes;
 const NO_FIELDS = [];
+const OBJECT_TYPE = 'object';
 
 function problem(key, tokens)
 {
@@ -135,6 +136,38 @@ function composedView(slots)
     );
 }
 
+/**
+ * The columns a home's row is found by. A text `match` is one column holding the home's key; an
+ * object `match` lists several columns, each a template over the record's fields.
+ */
+export function MatchFields(
+    match,
+    key,
+    context,
+)
+{
+    if (typeof match === OBJECT_TYPE)
+    {
+        return Object.fromEntries(Object.entries(match).map(([column, template]) => [
+            column,
+            FillTemplate(
+                template,
+                context,
+            ),
+        ]));
+    }
+    return { [match]: key };
+}
+
+/** True when the row holds every column of the match fields. */
+export function RowMatches(row, matchFields)
+{
+    return Object.entries(matchFields).every(([column, value]) => GetFieldValue(
+        row,
+        column,
+    ) === value);
+}
+
 /** One slot per home of a record { id, fields, matches, path }, each carrying its filled Key. */
 export function SlotsFor(
     join,
@@ -155,9 +188,15 @@ export function SlotsFor(
             context,
         );
         const isPrimary = homeId === join.primary;
+        const matchFields = MatchFields(
+            match,
+            key,
+            context,
+        );
         const opened = {
             ...home,
             match,
+            matchFields,
         };
         slots[homeId] = {
             ...OpenSlot({
@@ -166,7 +205,10 @@ export function SlotsFor(
                 home: opened,
                 matches: isPrimary
                     ? (row) => record.matches(row)
-                    : (row) => row?.[match] === key,
+                    : (row) => RowMatches(
+                        row,
+                        matchFields,
+                    ),
                 path: isPrimary
                     ? record.path
                     : undefined,
@@ -288,7 +330,7 @@ function primaryRecords(
 )
 {
     const primary = join.homes[join.primary];
-    const idTemplate = join.idTemplate ?? config.defaultIdTemplate;
+    const idTemplate = join.key ?? join.idTemplate ?? config.defaultIdTemplate;
     const idOf = (row) => FillTemplate(
         idTemplate,
         row,

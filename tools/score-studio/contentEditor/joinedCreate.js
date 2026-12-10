@@ -2,6 +2,7 @@
 // and name, written into every home at once. It only changes the open store; Save writes it.
 import config from './joinConfig.json' with { type: 'json' };
 import { FillTemplate } from '../../../engine/foundation/textTemplate.js';
+import { GetFieldValue } from './fieldPaths.js';
 import { HomeKeys } from './joinShapes.js';
 import { SlotsFor } from './joinedEntries.js';
 
@@ -9,6 +10,8 @@ const NO_PREFIX = '';
 const ID_FIELD = config.tokens.id;
 const NAME_FIELD = config.tokens.name;
 const TEXT_TYPE = 'string';
+const OBJECT_TYPE = 'object';
+const PART_SEPARATOR = '\u0000';
 
 function fillDeep(value, tokens)
 {
@@ -45,13 +48,25 @@ async function clashProblem(
 {
     for (const slot of Object.values(slots))
     {
+        // A home found by several columns holds the key when a row has all of them.
+        const columns = Object.keys(slot.Home.matchFields);
+        const composite = typeof slot.Home.match === OBJECT_TYPE;
+        const joined = (read) => columns.map(read).join(PART_SEPARATOR);
         const held = await HomeKeys(
             store,
             slot.Home,
+            composite
+                ? (row) => joined((column) => GetFieldValue(
+                    row,
+                    column,
+                ))
+                : undefined,
         );
         const problem = templates.NewIdProblem(
             id,
-            slot.Key,
+            composite
+                ? joined((column) => slot.Home.matchFields[column])
+                : slot.Key,
             held.filter(Boolean).map(String),
         );
         if (problem)
@@ -73,7 +88,7 @@ function newRecord(
         [ID_FIELD]: newId,
         ...primaryBlock,
     };
-    const idTemplate = join.idTemplate ?? config.defaultIdTemplate;
+    const idTemplate = join.key ?? join.idTemplate ?? config.defaultIdTemplate;
     const joinId = FillTemplate(
         idTemplate,
         fields,
@@ -108,6 +123,18 @@ export async function CreateJoined({
     const newId = typed
         ? `${section.idPrefix ?? NO_PREFIX}${typed}`
         : typed;
+    const missingPart = (join.keyParts ?? [])
+        .filter((part) => part !== ID_FIELD)
+        .find((part) => !String(values[part] ?? NO_PREFIX).trim());
+    if (missingPart)
+    {
+        return {
+            problem: FillTemplate(
+                config.problems.missingPart,
+                { part: missingPart },
+            ),
+        };
+    }
     const name = values[NAME_FIELD] ?? newId;
     const tokens = {
         ...values,

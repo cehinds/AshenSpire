@@ -9,6 +9,21 @@ const SHAPES = config.shapes;
 const SCALAR_KEYS = config.scalarKeys;
 const NO_ROWS = [];
 
+// A new row starts with the columns it is found by; a dotted column such as `source.id` nests.
+function MatchRow(home)
+{
+    const row = {};
+    for (const [column, value] of Object.entries(home.matchFields))
+    {
+        SetFieldValue(
+            row,
+            column,
+            value,
+        );
+    }
+    return row;
+}
+
 function removeFrom(items, item)
 {
     const index = items.indexOf(item);
@@ -85,7 +100,7 @@ function arrayRowSlot({
     const valueOf = () => home.valueAt
         ? GetFieldValue(row(), home.valueAt)
         : row();
-    const ensure = (initial = { [home.match]: key }) =>
+    const ensure = (initial = MatchRow(home)) =>
     {
         let found = row();
         if (!found)
@@ -115,9 +130,9 @@ function arrayRowSlot({
         ensure,
         remove,
         rowFor: (block) => home.valueAt
-            ? { [home.match]: key }
+            ? MatchRow(home)
             : {
-                [home.match]: key,
+                ...MatchRow(home),
                 ...block,
             },
     });
@@ -139,7 +154,7 @@ function csvRowSlot({
             ? CsvRecord(table(), found)
             : undefined;
     };
-    const ensure = (initial = { [home.match]: key }) =>
+    const ensure = (initial = MatchRow(home)) =>
     {
         if (!cells())
         {
@@ -164,7 +179,7 @@ function csvRowSlot({
         remove,
         rowFor: (block) => (
             {
-                [home.match]: key,
+                ...MatchRow(home),
                 ...block,
             }
         ),
@@ -327,7 +342,7 @@ function folderFileSlot({
     const find = () => store.files.get(path)?.loaded
         ? store.Root(path)
         : undefined;
-    const ensure = (initial = { [home.match]: key }) =>
+    const ensure = (initial = MatchRow(home)) =>
     {
         if (!find())
         {
@@ -343,7 +358,7 @@ function folderFileSlot({
             remove: undefined,
             rowFor: (block) => (
                 {
-                    [home.match]: key,
+                    ...MatchRow(home),
                     ...block,
                 }
             ),
@@ -385,7 +400,11 @@ function fileStem(path, extension)
 }
 
 /** The keys a home holds now, for a new id to be checked against; a folder home is listed. */
-export async function HomeKeys(store, home)
+export async function HomeKeys(
+    store,
+    home,
+    keyOfRow = (row) => row?.[home.match],
+)
 {
     if (home.shape === SHAPES.folderFile)
     {
@@ -397,11 +416,11 @@ export async function HomeKeys(store, home)
     if (home.shape === SHAPES.csvRow)
     {
         const table = store.Root(home.file);
-        return table.rows.map((cells) => CsvRecord(table, cells)[home.match]);
+        return table.rows.map((cells) => keyOfRow(CsvRecord(table, cells)));
     }
     if (home.shape === SHAPES.arrayRow)
     {
-        return (container ?? NO_ROWS).map((row) => row?.[home.match]);
+        return (container ?? NO_ROWS).map(keyOfRow);
     }
     return home.shape === SHAPES.listMember
         ? [...(container ?? NO_ROWS)]
