@@ -1,0 +1,196 @@
+{
+  "id": "classes",
+  "label": "Classes",
+  "$note": "One class lives in several files. Its character sheet (packs/core/characters) is built from these by the sheets tool, so it is not a home here. Core max HP comes from that sheet.",
+  "file": "{gameRoot}/content/classes.json",
+  "entries": [
+    {
+      "each": ""
+    }
+  ],
+  "keyField": "id",
+  "labelField": "class.name",
+  "templates": "classes",
+  "listValue": "{class.maxHp} HP",
+  "join": {
+    "primary": "class",
+    "homes": {
+      "class": {
+        "file": "{gameRoot}/content/classes.json",
+        "shape": "arrayRow",
+        "match": "id"
+      },
+      "unlock": {
+        "file": "{gameRoot}/packs/core/classUnlocks.json",
+        "shape": "listMember",
+        "at": "sequence",
+        "optional": true
+      },
+      "special": {
+        "file": "{gameRoot}/packs/core/starterDeck.json",
+        "shape": "mapValue",
+        "at": "classSpecials"
+      },
+      "deck": {
+        "file": "{gameRoot}/packs/core/starterDeck.json",
+        "shape": "mapValue",
+        "at": "classDecks"
+      },
+      "kit": {
+        "file": "{gameRoot}/content/startingKits.csv",
+        "shape": "csvRow",
+        "match": "id",
+        "key": "{id}Baseline"
+      },
+      "creation": {
+        "file": "{gameRoot}/content/characterCreation.json",
+        "shape": "mapEntry",
+        "at": "classes"
+      },
+      "outfit": {
+        "file": "{gameRoot}/content/outfits.csv",
+        "shape": "csvRow",
+        "match": {
+          "id": "default",
+          "classId": "{id}"
+        }
+      }
+    }
+  },
+  "optionSources": {
+    "weapons": {
+      "section": "weapons"
+    },
+    "relics": {
+      "section": "relics"
+    }
+  },
+  "fields": [
+    {
+      "path": "class.name",
+      "label": "Name",
+      "type": "text"
+    },
+    {
+      "path": "class.description",
+      "label": "Description",
+      "type": "text",
+      "multiline": true
+    },
+    {
+      "path": "class.maxHp",
+      "label": "Max HP",
+      "type": "number",
+      "min": 1,
+      "hint": "Shown for reference: the game reads max HP from the character sheet."
+    },
+    {
+      "path": "class.cardTint",
+      "label": "Card tint",
+      "type": "text"
+    },
+    {
+      "path": "class.glyph",
+      "label": "Glyph",
+      "type": "text"
+    },
+    {
+      "path": "class.startingFlaskAllocation",
+      "label": "Starting flasks",
+      "type": "map",
+      "valueType": "number",
+      "skipKeys": [
+        "$note"
+      ],
+      "hint": "Flasks carried at the start; they add up to the flask capacity."
+    },
+    {
+      "path": "class.startingRelic",
+      "label": "Starting relic",
+      "type": "select",
+      "from": {
+        "sourceRef": "relics"
+      }
+    },
+    {
+      "path": "class.kitRelic",
+      "label": "Kit relic",
+      "type": "select",
+      "from": {
+        "sourceRef": "relics"
+      }
+    },
+    {
+      "path": "class.startingSignatureCard",
+      "label": "Signature card",
+      "type": "text"
+    },
+    {
+      "path": "class.abilityCard",
+      "label": "Ability card",
+      "type": "text"
+    },
+    {
+      "path": "special.value",
+      "label": "Class special card",
+      "type": "text"
+    },
+    {
+      "path": "class.cardPool",
+      "label": "Card pool",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "kit.label",
+      "label": "Starting kit name",
+      "type": "text"
+    },
+    {
+      "path": "kit.rightHand",
+      "label": "Kit main hand",
+      "type": "select",
+      "from": {
+        "sourceRef": "weapons"
+      },
+      "omitEmpty": true
+    },
+    {
+      "path": "kit.leftHand",
+      "label": "Kit off hand",
+      "type": "select",
+      "from": {
+        "sourceRef": "weapons"
+      },
+      "omitEmpty": true
+    },
+    {
+      "path": "creation.armourIds",
+      "label": "Armour choices",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "creation.handIds",
+      "label": "Weapon choices",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "creation.relicIds",
+      "label": "Relic choices",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "outfit.name",
+      "label": "Starting armour",
+      "type": "text"
+    },
+    {
+      "path": "unlock.member",
+      "label": "Unlocks after the first run",
+      "type": "boolean"
+    }
+  ]
+}

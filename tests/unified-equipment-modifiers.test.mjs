@@ -260,7 +260,7 @@ test('Example 10 — Cloak reduces incoming damage from effects with spell tag b
     assert.equal(meleeIncoming, 5);
 });
 
-test('Score Studio contentEditor exposes Equipment & gear section with modifiers and triggers', () =>
+test('Score Studio contentEditor exposes Weapons section with modifiers and triggers', () =>
 {
     const sections = ResolveSections(EDITOR_CONFIG);
     const equipment = sections.find((s) => s.id === 'weapons');

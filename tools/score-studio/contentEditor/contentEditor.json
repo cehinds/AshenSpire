@@ -1166,66 +1166,7 @@
       "fileSuffix": "Cards.json"
     },
     {
-      "id": "relics",
-      "extends": "arrayFile",
-      "label": "Relics",
-      "templates": "relics",
-      "file": "games/ashenspire/content/relics.json",
-      "listValue": "{rarity}",
-      "listDetail": "{textTemplate}",
-      "fields": [
-        {
-          "path": "name",
-          "label": "Name",
-          "type": "text"
-        },
-        {
-          "path": "rarity",
-          "label": "Rarity",
-          "type": "select",
-          "options": [
-            "starter",
-            "common",
-            "uncommon",
-            "rare",
-            "boss"
-          ]
-        },
-        {
-          "path": "textTemplate",
-          "label": "Text",
-          "type": "text",
-          "multiline": true
-        },
-        {
-          "path": "flavor",
-          "label": "Flavor",
-          "type": "text",
-          "multiline": true
-        },
-        {
-          "path": "passives",
-          "label": "Passives",
-          "type": "json"
-        },
-        {
-          "path": "modifiers",
-          "label": "Modifiers",
-          "type": "modifiers",
-          "from": {
-            "section": "attributes"
-          },
-          "omitEmpty": true,
-          "hint": "Passive or conditional stat, pool, block, and damage modifiers."
-        },
-        {
-          "path": "eventTriggers",
-          "label": "Triggers",
-          "type": "triggers",
-          "omitEmpty": true,
-          "hint": "Combat event triggers using the same trigger & effect pickers as cards."
-        }
-      ]
+      "$include": "sections/relics.json"
     },
     {
       "$include": "sections/flasks.json"
@@ -2501,6 +2442,12 @@
     },
     {
       "$include": "sections/weapons.json"
+    },
+    {
+      "$include": "sections/armour.json"
+    },
+    {
+      "$include": "sections/classes.json"
     }
   ]
 }

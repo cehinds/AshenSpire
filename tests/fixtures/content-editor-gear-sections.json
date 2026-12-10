@@ -1,0 +1,35 @@
+{
+  "$note": "New armour and a new class made from the shipped templates over the real files, in memory.",
+  "armour": {
+    "sectionId": "armour",
+    "kindId": "armour",
+    "templateId": "heavyArmour",
+    "id": "qaPlate",
+    "values": {
+      "classId": "reaver"
+    },
+    "name": "Qa Plate",
+    "key": "reaver:qaPlate",
+    "groupHome": "heavy",
+    "flat": {
+      "slashing": 1,
+      "piercing": 1
+    },
+    "gearTags": [
+      "plate"
+    ],
+    "gearName": "Qa_Plate",
+    "gearId": "armor.qaPlate",
+    "sharedId": "default",
+    "sharedClassId": "qaOther"
+  },
+  "classes": {
+    "sectionId": "classes",
+    "kindId": "classes",
+    "templateId": "martialClass",
+    "id": "qaClass",
+    "name": "Qa Class",
+    "kitKey": "qaClassBaseline",
+    "maxHp": 90
+  }
+}

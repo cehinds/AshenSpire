@@ -321,6 +321,191 @@
         }
       }
     },
+    "classes": {
+      "$note": "New player classes. One class is written to every file that holds it; the sheet is built from them by the sheets tool.",
+      "keyField": "id",
+      "copyOnCreate": true,
+      "templates": {
+        "classBase": {
+          "$note": "A small class to change from: a sword and shield, five cards, one relic.",
+          "class": {
+            "id": "{id}",
+            "cardTint": "#8a8a8a",
+            "glyph": "historic-crossed-swords",
+            "name": "{name}",
+            "maxHp": 80,
+            "startingFlaskAllocation": {
+              "hp": 2,
+              "mana": 1
+            },
+            "startingRelic": "forsakenMedallion",
+            "kitRelic": "ashenGrip",
+            "startingSignatureCard": "gorefireSlash",
+            "abilityCard": "brace",
+            "eligibleStartingKitIds": [
+              "{id}Baseline"
+            ],
+            "cardPool": [
+              "crimsonCleave",
+              "shieldBash",
+              "quickstep",
+              "guardCounter",
+              "ironResolve"
+            ],
+            "description": ""
+          },
+          "unlock": {
+            "member": false
+          },
+          "special": {
+            "value": "core.reaverSpecial"
+          },
+          "deck": {
+            "value": [
+              {
+                "card": "core.strike",
+                "copies": 4
+              },
+              {
+                "card": "core.defend",
+                "copies": 4
+              },
+              {
+                "card": "core.reaverSpecial",
+                "copies": 1
+              }
+            ]
+          },
+          "kit": {
+            "id": "{id}Baseline",
+            "classId": "{id}",
+            "label": "{name} Kit",
+            "baseline": "true",
+            "rightHand": "straightSword",
+            "leftHand": "roundShield"
+          },
+          "creation": {
+            "startingAbility": {
+              "skillId": "combatManeuvers",
+              "count": 1,
+              "rank": 1
+            },
+            "armourIds": [
+              "default"
+            ],
+            "handIds": [
+              "straightSword",
+              "roundShield"
+            ],
+            "equipSlotIds": [],
+            "relicIds": [
+              "forsakenMedallion",
+              "goldenSprout"
+            ]
+          },
+          "outfit": {
+            "id": "default",
+            "classId": "{id}",
+            "name": "{name} Garb",
+            "plate": "6B6B6B",
+            "plateLt": "8C8C8C",
+            "leather": "4B3522",
+            "under": "332A1E",
+            "mods": "",
+            "unlock": "",
+            "blurb": "",
+            "poiseThreshold": "3",
+            "material": "metal"
+          }
+        },
+        "martialClass": {
+          "$note": "A frontline fighter: more HP, heavier starting plate.",
+          "extends": "classBase",
+          "class": {
+            "maxHp": 90,
+            "description": "Holds the line."
+          },
+          "outfit": {
+            "poiseThreshold": "5"
+          }
+        }
+      }
+    },
+    "armour": {
+      "$note": "New armour. One piece is written to every file that holds it. {classId} is the class that wears it, asked for beside the id.",
+      "keyField": "id",
+      "copyOnCreate": true,
+      "templates": {
+        "armourBase": {
+          "$note": "A medium piece to change from.",
+          "piece": {
+            "id": "{id}",
+            "classId": "{classId}",
+            "name": "{name}",
+            "plate": "6B6B6B",
+            "plateLt": "8C8C8C",
+            "leather": "4B3522",
+            "under": "332A1E",
+            "mods": "",
+            "unlock": "",
+            "blurb": "",
+            "poiseThreshold": "4",
+            "material": "metal"
+          },
+          "gear": {
+            "id": "armor.{id}",
+            "name": "{nameUnderscored}",
+            "slot": "armor",
+            "kind": "armor",
+            "rarity": "common",
+            "tags": [
+              "mail"
+            ],
+            "points": {},
+            "classes": [
+              "{classId}"
+            ],
+            "source": {
+              "file": "games/ashenspire/content/outfits.csv",
+              "id": "{id}"
+            },
+            "material": "metal"
+          },
+          "group": {
+            "value": "medium"
+          },
+          "typed": {
+            "armorClass": "medium",
+            "flat": {
+              "slashing": 1
+            }
+          }
+        },
+        "heavyArmour": {
+          "$note": "Plate: heavy group, flat reduction against cuts and stabs.",
+          "extends": "armourBase",
+          "piece": {
+            "poiseThreshold": "6"
+          },
+          "gear": {
+            "rarity": "uncommon",
+            "tags": [
+              "plate"
+            ]
+          },
+          "group": {
+            "value": "heavy"
+          },
+          "typed": {
+            "armorClass": "heavy",
+            "flat": {
+              "slashing": 1,
+              "piercing": 1
+            }
+          }
+        }
+      }
+    },
     "relics": {
       "$note": "Relics the player can find.",
       "files": [
