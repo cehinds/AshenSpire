@@ -93,6 +93,7 @@ import {
     ExtraDoFields,
     ExtraIfFields,
 } from './attributeTriggerFields.js';
+import { CreateAmountField } from './attributeAmountField.js';
 import { CreateRuleTextLine } from './attributeRuleTextLine.js';
 import ruleToolsConfig from './attributeRuleTools.json' with { type: 'json' };
 import { BindSectionHead } from './kit/components/sectionHead.js';
@@ -1285,6 +1286,7 @@ function renderTriggersBody(container, selected)
     triggerSchema = {
         ...triggerSchemaFor(selected),
         hideFooter: SYS_FLAGS.yes,
+        amountField: CreateAmountField(selected, () => attrState.attributes),
         emptyText: SystemsText('attributes.section.emptyRules'),
         ruleTools,
         ruleText: CreateRuleTextLine(selected),

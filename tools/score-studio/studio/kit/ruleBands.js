@@ -313,7 +313,28 @@ function shownDoFields(schema, action)
     {
         return shownArguments(effect.fields, action);
     }
-    return (schema.doFields || []).filter(field => !field.ops || field.ops.includes(action.op));
+    return (schema.doFields || [])
+        .filter(field => !field.ops || field.ops.includes(action.op))
+        .filter(field => !schema.amountField?.replaces.includes(field.key));
+}
+
+function amountEditors(ctx, action, index)
+{
+    const { doc, schema, edit } = ctx;
+    if (!schema.amountField || isVocabEffect(schema, action.op))
+    {
+        return [];
+    }
+    return [schema.amountField.build({
+        doc,
+        action,
+        commit: next => edit(change => (
+            {
+                ...change,
+                dos: WithItem(change.dos, index, next),
+            }
+        )),
+    })];
 }
 
 function isVocabEffect(schema, op)
@@ -367,7 +388,7 @@ function actionParts(ctx, action, index)
     picker.style.minWidth = rbConfig.sizes.doPickerWidth;
     picker.style.width = rbConfig.sizes.doPickerWidth;
     const fields = shownDoFields(schema, action).map(field => fieldPair(ctx, field, action, setField));
-    return [picker, ...fields];
+    return [picker, ...fields, ...amountEditors(ctx, action, index)];
 }
 
 function doBand(ctx)

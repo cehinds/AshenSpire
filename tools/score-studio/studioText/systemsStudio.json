@@ -223,6 +223,9 @@
       "weightTip": "{label}: {weight} per point"
     },
     "ruleBuilder": {
+      "amountFormula": "The amount as a formula",
+      "amountFormulaTip": "The amount as a formula over attributes, such as 2×AGI + 1. Type { for terms.",
+      "amountFormulaReadOnly": "This amount is a formula the box cannot write.",
       "doLabel": "DO",
       "addLabel": "+ Add Triggered Rule",
       "cardType": "Card Type",

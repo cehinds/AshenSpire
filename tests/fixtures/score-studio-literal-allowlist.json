@@ -101,6 +101,9 @@
     "tools/score-studio/studio/artTab.js": {
       "max": 110
     },
+    "tools/score-studio/studio/attributeAmountField.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeCalcControls.js": {
       "max": 0
     },

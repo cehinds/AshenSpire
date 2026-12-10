@@ -2120,7 +2120,10 @@ body.studio-body .rb-row > .pane-deck-picker {
 
 /* IF rows: the first field's right edge stays put as a sub-group shifts its rows right */
 body.studio-body .rb-band-if .rb-row > .pane-deck-picker:first-child {
-    flex: 0 0 calc(var(--rb-first-ratio) * 100% - (1 - var(--rb-first-ratio)) * var(--rb-shift, 0px));
+    flex: 0 0 calc(
+        var(--rb-first-ratio) * 100%
+        - (1 - var(--rb-first-ratio)) * var(--rb-shift, 0px)
+    );
 }
 
 
@@ -2272,5 +2275,55 @@ body.studio-body .rb-text-error {
 }
 
 body.studio-body .rb-text-error:empty {
+    display: none;
+}
+
+/* The amount formula of a DO row: the passive-stat formula box, resizable */
+body.studio-body .rb-amount {
+    display: inline-flex;
+    flex: 1 1 140px;
+    flex-direction: column;
+    min-width: 120px;
+}
+
+body.studio-body .rb-amount-field {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--rb-control-height);
+    max-height: 8lh;
+    padding: 0 8px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--fg, #e6ebf5);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.7rem;
+    line-height: calc(var(--rb-control-height) - 2px);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    field-sizing: content;
+    resize: vertical;
+}
+
+body.studio-body .rb-amount-field:focus {
+    border-color: var(--accent, #6ea8fe);
+    outline: none;
+}
+
+body.studio-body .rb-amount-field.is-invalid {
+    border-color: var(--danger, #e07a7a);
+}
+
+body.studio-body .rb-amount.is-readonly .rb-amount-field {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+body.studio-body .rb-amount-error {
+    color: var(--danger, #e07a7a);
+    font-size: 0.9em;
+}
+
+body.studio-body .rb-amount-error:empty {
     display: none;
 }
