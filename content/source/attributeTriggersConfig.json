@@ -12,12 +12,17 @@
   },
   "emptyString": "",
   "objectType": "object",
+  "stringType": "string",
   "rngStream": "misc",
   "combinators": {
     "$note": "Key names of the nesting words in a rule's `when` and `if`: all (every part holds), any (at least one holds), not (the part does not hold). A flat condition object is one leaf.",
     "all": "all",
     "any": "any",
     "not": "not"
+  },
+  "predicateKey": {
+    "$note": "The key that marks an if leaf as a shared predicate of the game's closed set (SPEC §3.6), such as { p: 'inStance', stance: 'attack' }. The rest of the leaf is that predicate's own arguments.",
+    "key": "p"
   },
   "limits": {
     "$note": "How many times a rule may fire. `counters` is the closed set of `per` values and the gate counter each one reads (turn: this turn, fight: this fight). `legacy` reads the older `limit` object: a key with no fixed `max` takes its value as the max.",

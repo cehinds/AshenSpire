@@ -10,6 +10,7 @@ import {
     RuleWhenNames,
     SplitCondition,
 } from '../model/triggerRuleForms.js';
+import { evalPredicate } from './triggers.js';
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 
 const {
@@ -17,6 +18,8 @@ const {
     flags: TRIG_FLAGS,
     emptyString: EMPTY_STR,
     objectType: OBJECT_TYPE,
+    stringType: STRING_TYPE,
+    predicateKey: { key: PREDICATE_KEY },
     formulas: TRIG_FORMULAS,
     percentScale: PERCENT_SCALE,
     rngStream: TRIGGER_RNG_STREAM,
@@ -194,6 +197,37 @@ function matchesLeaf(
     return YES;
 }
 
+function eventTargetOf(ctx, event)
+{
+    if (!event.targetId)
+    {
+        return null;
+    }
+    return (ctx.enemies || []).find(enemy => enemy.id === event.targetId) || null;
+}
+
+// A leaf naming a shared predicate reads the event like a relic's trigger does; any other
+// leaf is one of the attribute's own flat checks.
+function leafHolds(
+    leaf,
+    ctx,
+    owner,
+    attrValue,
+    event,
+    card,
+)
+{
+    if (typeof leaf[PREDICATE_KEY] === STRING_TYPE)
+    {
+        return evalPredicate(ctx, leaf, {
+            owner,
+            target: eventTargetOf(ctx, event),
+            event,
+        });
+    }
+    return matchesLeaf(leaf, ctx, owner, attrValue, event, card);
+}
+
 // An `if` node is a flat leaf object, or all / any / not around nodes; keys beside a nesting
 // word are a leaf too, and every part must hold.
 function matchesCondition(
@@ -231,7 +265,7 @@ function matchesCondition(
     }
     if (Object.keys(leaf).length > ZERO)
     {
-        checks.push(matchesLeaf(leaf, ctx, owner, attrValue, event, card));
+        checks.push(leafHolds(leaf, ctx, owner, attrValue, event, card));
     }
     return checks.every(Boolean);
 }
@@ -484,9 +518,7 @@ export function ScanAttributeTriggers(
                     {
                         continue;
                     }
-                    const eventTarget = event.targetId
-                        ? (ctx.enemies || []).find(enemy => enemy.id === event.targetId) || null
-                        : null;
+                    const eventTarget = eventTargetOf(ctx, event);
                     ctx.enqueue({
                         effect,
                         source: owner,
