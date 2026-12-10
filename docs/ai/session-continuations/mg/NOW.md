@@ -38,3 +38,9 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 
 ## MG-F0.4 (parallel session)
 - Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
+
+## MG-F0.2 (parallel session, 2026-12-10)
+- Done: comparison + ADR-001/002/003 in `docs/architecture/` (status: proposed); cutover report links ADR-001
+- `src/framework` frozen from 2026-12-10 (fixes only); new rules go to `engine/runtime` or a module
+- Questions for owner: accept ADR-001 (`engine/runtime` authority)? ADR-002 (JSON screens rendered)?
+  ADR-003 (fixed-step `tick`)? Fold the framework at M5 (F12.3), not M1?
