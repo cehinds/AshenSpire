@@ -3,6 +3,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { GameWriters, KeepsEditsInProject } from '../../projectWriteGuard.js';
 import { StudioText } from '../../../studioText.js';
 import {
     DomAttr,
@@ -252,7 +253,9 @@ function buildActionToolbar(character, isDirty)
         TextOf(hKeys.save),
         isDirty ? classes.primaryBtn : classes.cleanSaveBtn,
         () => handleSave(character),
-        TextOf(hKeys.saveTip),
+        TextOf(KeepsEditsInProject(GameWriters.characterSave)
+            ? hKeys.saveProjectTip
+            : hKeys.saveTip),
     );
     const revertBtn = ActionButton(
         TextOf(hKeys.revert),

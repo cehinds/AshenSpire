@@ -7,6 +7,7 @@
     "cleanBadge": "Saved",
     "save": "Save",
     "saveTip": "Save character edits to draft and source file",
+    "saveProjectTip": "Save character edits to the project",
     "savedToast": "Saved {name}.",
     "savedDraftToast": "Saved {name} to local Studio draft.",
     "revert": "Revert",

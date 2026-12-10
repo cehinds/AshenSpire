@@ -7,6 +7,7 @@
     "cleanBadge": "header.cleanBadge",
     "save": "header.save",
     "saveTip": "header.saveTip",
+    "saveProjectTip": "header.saveProjectTip",
     "savedToast": "header.savedToast",
     "savedDraftToast": "header.savedDraftToast",
     "revert": "header.revert",
