@@ -88,6 +88,216 @@
             "x-implemented": [
                 "builtin"
             ]
+        },
+        "runtime.ops.cards": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the cards module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.class-selection": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the class-selection module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.defenses": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the defenses module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.effects": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the effects module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.formation": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the formation module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.gear": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the gear module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.intent": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the intent module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.resources": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the resources module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.rest": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the rest module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.routes": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the routes module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.stagger": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the stagger module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.stances": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the stances module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.stats": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the stats module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
+        },
+        "runtime.ops.statuses": {
+            "type": "string",
+            "enum": [
+                "legacy",
+                "module"
+            ],
+            "default": "legacy",
+            "description": "Where the statuses module's ops are read: engine/runtime/ops.json, or the module's own ops file.",
+            "x-scope": "game",
+            "x-story": "MG-F2.2",
+            "x-implemented": [
+                "legacy",
+                "module"
+            ]
         }
     }
 }

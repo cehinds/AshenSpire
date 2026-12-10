@@ -102,6 +102,11 @@
             "type": "string",
             "minLength": 1,
             "description": "File whose properties.<name> is the JSON schema of each declared component and global; each property's default object fills new state."
+        },
+        "ops": {
+            "type": "string",
+            "minLength": 1,
+            "description": "File of the ops this module declares (engine/contracts/module-ops.schema.json); the switch runtime.ops.<id> reads them in place of engine/runtime/ops.json."
         }
     }
 }
