@@ -72,6 +72,29 @@
     "hp": "HP",
     "never": "Never"
   },
+  "valueConditions": [
+    "cardType",
+    "cardTag",
+    "school",
+    "hasStatus"
+  ],
+  "clauseFields": {
+    "$note": "The rule fields a sentence clause sets, named in the repeatedPart message.",
+    "when": "when",
+    "if": "if"
+  },
+  "comparisonFields": {
+    "$note": "The condition field a comparison sets: this attribute at least, at most, and HP at most.",
+    "atLeast": "minAttribute",
+    "atMost": "maxAttribute",
+    "hpPercent": "maxHpPct"
+  },
+  "tokenKinds": {
+    "$note": "What a piece of the sentence is while it is being read.",
+    "word": "word",
+    "brace": "brace",
+    "punct": "punct"
+  },
   "ops": {
     "$note": "A keyword for each op a rule can run. An op alias (gainBlock) reads as its op (block).",
     "block": "Gain Block",
@@ -183,6 +206,7 @@
     "badNumber": "'{text}' is not a number",
     "badAmount": "'{text}' is not an amount; write it like {2×MGT} or {3}",
     "missingArgument": "{text} needs a name after it",
+    "badLimitCount": "A limit is a whole number of 1 or more, not '{text}'",
     "badChance": "A chance is a percent from 0 to 100, not '{text}'",
     "repeatedPart": "This sentence already has {text}",
     "trailingText": "Nothing may follow the end of the sentence"
