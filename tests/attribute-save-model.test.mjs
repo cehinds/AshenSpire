@@ -38,6 +38,12 @@ for (const saveCase of fixture.saveCases)
     });
 }
 
+test(fixture.reorderCase.name, () =>
+{
+    const { attribute, draft, expected } = fixture.reorderCase;
+    assert.deepEqual(SingleAttributeSave(fixture.baseline, attribute, draft), expected);
+});
+
 test(fixture.exportCase.name, () =>
 {
     const document = AttributeExportDocument(fixture.exportCase.attribute, fixture.exportCase.rules);
