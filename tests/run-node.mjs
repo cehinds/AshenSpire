@@ -666,13 +666,18 @@ if (CORE) {
   }
   // Rules code may not read the clock, roll an unseeded random or touch storage
   // beyond tests/fixtures/rules-purity-baseline.json (tests/rules-purity.test.mjs).
-  try {
-    execFileSync(process.execPath, ['tools/rules-purity.mjs', '--check'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
-    console.log('PASS  rules code is within its purity baseline (rules-purity --check)');
-    zoomPassed++;
-  } catch (error) {
-    console.log(`FAIL  rules purity: ${error.stderr || error.stdout || error.message}`);
-    zoomExtra++;
+  {
+    const { CheckPurity } = await import('../tools/rules-purity.mjs');
+    const result = CheckPurity();
+    console.log(result.line);
+    if (result.ok)
+    {
+      zoomPassed++;
+    }
+    else
+    {
+      zoomExtra++;
+    }
   }
   // tests/registry.json switches must each name a real test; a lost switch would turn a test on.
   try {

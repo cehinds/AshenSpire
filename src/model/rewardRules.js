@@ -38,6 +38,8 @@ const {
     spoilKinds,
 } = rewardSettlementConfig;
 
+const FUNCTION_TYPE = 'function';
+
 /**
  * The rng to roll on: the given one when it can roll, else one seeded from the reward defaults.
  * @param {object} [rng] The caller's rng.
@@ -45,8 +47,8 @@ const {
  */
 function seededRng(rng)
 {
-    const canRoll = typeof rng?.float === 'function'
-        || typeof rng?.next === 'function';
+    const canRoll = typeof rng?.float === FUNCTION_TYPE
+        || typeof rng?.next === FUNCTION_TYPE;
     return canRoll
         ? rng
         : createRng(REWARD_DEFAULTS.seed);
@@ -54,7 +56,7 @@ function seededRng(rng)
 
 function safeFloat(rng, stream = DEFAULT_RNG_STREAM)
 {
-    return typeof rng.float === 'function'
+    return typeof rng.float === FUNCTION_TYPE
         ? rng.float(stream)
         : rng.next(stream);
 }

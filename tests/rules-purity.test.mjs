@@ -1,80 +1,63 @@
 // Rules purity: rules code may not read the clock, roll an unseeded random or touch storage.
-// Planted hits live in a temp tree; the real tree is checked against its baseline.
+// Planted hits live in a temp tree; values come from tests/fixtures/rules-purity-cases.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import cases from './fixtures/rules-purity-cases.json' with { type: 'json' };
 import {
+    BuildMatchers,
     CompareToBaseline,
     CountHits,
-    BuildMatchers,
     LoadBaseline,
     LoadConfig,
     MeasureHits,
     RegisterBaseline,
 } from '../tools/rules-purity.mjs';
 
-const TEMP_PREFIX = 'rules-purity-';
-const ZERO_FILE = 'core/rules.js';
-const BASELINE_FILE = 'legacy/rules.js';
-const ADAPTER_FILE = 'core/host/clock.js';
-const COMMENT_FILE = 'legacy/notes.js';
-const RANDOM_LINE = 'const roll = Math.random();\n';
-const CLOCK_LINE = 'const now = Date.now();\n';
-const STORAGE_LINE = 'localStorage.setItem(key, value);\n';
-const COMMENT_SOURCE = [
-    '// Headless: no localStorage, no Date.now().',
-    '/* Math.random is banned here. */',
-    "export const url = 'https://example.test//path';",
-    '',
-].join('\n');
-const PLANTED = {
-    [ZERO_FILE]: RANDOM_LINE,
-    [BASELINE_FILE]: `${RANDOM_LINE}${CLOCK_LINE}${CLOCK_LINE}`,
-    [ADAPTER_FILE]: `${CLOCK_LINE}${STORAGE_LINE}`,
-    [COMMENT_FILE]: COMMENT_SOURCE,
-};
-const RULE_PATH_SITES = [
-    'src/engine/attributeTriggers.js',
-    'src/model/rewardRules.js',
-    'src/model/state.js',
-];
-const RANDOM_KEY = 'mathRandom';
-const CLOCK_KEY = 'dateNow';
-const STORAGE_KEY = 'localStorage';
-const TWO_HITS = 2;
-const HIGH_BASELINE = 9;
+const FILES = cases.files;
+const KEYS = cases.keys;
+const ONE_HIT = 1;
+const EMPTY = 0;
+
+function plantedSource(lineNames)
+{
+    return lineNames.map((name) => cases.lines[name]).join(cases.emptyText);
+}
+
+function plantedFiles()
+{
+    const planted = Object.entries(cases.planted).map(([role, lineNames]) => [
+        FILES[role],
+        plantedSource(lineNames),
+    ]);
+    return [
+        ...planted,
+        [
+            FILES.comment,
+            cases.commentSource,
+        ],
+    ];
+}
 
 function plantedConfig()
 {
-    const real = LoadConfig();
     return {
-        ...real,
-        scopes: [
-            {
-                id: 'core',
-                roots: ['core'],
-                start: real.starts.zero,
-            },
-            {
-                id: 'legacy',
-                roots: ['legacy'],
-                start: real.starts.baseline,
-            },
-        ],
+        ...LoadConfig(),
+        scopes: cases.scopes,
         adapters: {
-            paths: ['core/host/**'],
+            paths: cases.adapterPaths,
         },
     };
 }
 
 function withPlantedTree(run)
 {
-    const root = mkdtempSync(join(tmpdir(), TEMP_PREFIX));
+    const root = mkdtempSync(join(tmpdir(), cases.tempPrefix));
     try
     {
-        for (const [path, source] of Object.entries(PLANTED))
+        for (const [path, source] of plantedFiles())
         {
             mkdirSync(dirname(join(root, path)), { recursive: true });
             writeFileSync(join(root, path), source);
@@ -90,7 +73,12 @@ function withPlantedTree(run)
     }
 }
 
-test("today's tree has no hit beyond its baseline, and engine/ has none at all", () =>
+function linesFor(grown, path)
+{
+    return grown.filter((line) => line.startsWith(path));
+}
+
+test(cases.name.realTree, () =>
 {
     const config = LoadConfig();
     const { grown } = CompareToBaseline(
@@ -101,57 +89,58 @@ test("today's tree has no hit beyond its baseline, and engine/ has none at all",
     assert.deepEqual(grown, []);
 });
 
-test('the three rule-path random sites roll on the seeded rng', () =>
+test(cases.name.ruleSites, () =>
 {
     const matchers = BuildMatchers(LoadConfig());
-    for (const path of RULE_PATH_SITES)
+    for (const path of cases.ruleSites)
     {
-        const hits = CountHits(readFileSync(path, 'utf8'), matchers);
+        const hits = CountHits(readFileSync(path, cases.encoding), matchers);
         assert.equal(
-            hits[RANDOM_KEY],
+            hits[KEYS.random],
             undefined,
-            `${path} still calls Math.random`,
+            path + cases.message.stillRandom,
         );
     }
 });
 
-test('each forbidden name is counted in code, never in a comment', () =>
+test(cases.name.countsCode, () =>
 {
     const matchers = BuildMatchers(LoadConfig());
-    assert.deepEqual(CountHits(`${RANDOM_LINE}${CLOCK_LINE}${STORAGE_LINE}`, matchers), {
-        [RANDOM_KEY]: 1,
-        [CLOCK_KEY]: 1,
-        [STORAGE_KEY]: 1,
+    const allLines = plantedSource(Object.keys(cases.lines));
+    assert.deepEqual(CountHits(allLines, matchers), {
+        [KEYS.random]: ONE_HIT,
+        [KEYS.clock]: ONE_HIT,
+        [KEYS.storage]: ONE_HIT,
     });
-    assert.deepEqual(CountHits(COMMENT_SOURCE, matchers), {});
+    assert.deepEqual(CountHits(cases.commentSource, matchers), {});
 });
 
-test('an adapter is not scanned and a comment-only file has no hit', () =>
+test(cases.name.adapterAndComment, () =>
 {
     withPlantedTree((root) =>
     {
         const measured = MeasureHits(plantedConfig(), root);
         assert.deepEqual(Object.keys(measured).sort(), [
-            ZERO_FILE,
-            BASELINE_FILE,
+            FILES.zero,
+            FILES.baseline,
         ]);
-        assert.equal(measured[BASELINE_FILE].counts[CLOCK_KEY], TWO_HITS);
+        assert.equal(measured[FILES.baseline].counts[KEYS.clock], cases.twoHits);
     });
 });
 
-test('a zero scope fails even when the baseline lists the file', () =>
+test(cases.name.zeroScope, () =>
 {
     withPlantedTree((root) =>
     {
         const config = plantedConfig();
         const baseline = {
             files: {
-                [ZERO_FILE]: {
-                    [RANDOM_KEY]: HIGH_BASELINE,
+                [FILES.zero]: {
+                    [KEYS.random]: cases.highBaseline,
                 },
-                [BASELINE_FILE]: {
-                    [RANDOM_KEY]: 1,
-                    [CLOCK_KEY]: TWO_HITS,
+                [FILES.baseline]: {
+                    [KEYS.random]: ONE_HIT,
+                    [KEYS.clock]: cases.twoHits,
                 },
             },
         };
@@ -160,12 +149,12 @@ test('a zero scope fails even when the baseline lists the file', () =>
             baseline,
             config,
         );
-        assert.equal(grown.length, 1);
-        assert.match(grown[0], new RegExp(ZERO_FILE));
+        assert.equal(grown.length, ONE_HIT);
+        assert.equal(linesFor(grown, FILES.zero).length, ONE_HIT);
     });
 });
 
-test('a baseline scope fails on growth and passes when hits drop', () =>
+test(cases.name.baselineScope, () =>
 {
     withPlantedTree((root) =>
     {
@@ -173,37 +162,35 @@ test('a baseline scope fails on growth and passes when hits drop', () =>
         const measured = MeasureHits(config, root);
         const tight = {
             files: {
-                [BASELINE_FILE]: {
-                    [CLOCK_KEY]: 1,
+                [FILES.baseline]: {
+                    [KEYS.clock]: ONE_HIT,
                 },
             },
         };
         const loose = {
             files: {
-                [BASELINE_FILE]: {
-                    [RANDOM_KEY]: HIGH_BASELINE,
-                    [CLOCK_KEY]: HIGH_BASELINE,
+                [FILES.baseline]: {
+                    [KEYS.random]: cases.highBaseline,
+                    [KEYS.clock]: cases.highBaseline,
                 },
             },
         };
-        const tightLines = CompareToBaseline(
+        const tightGrown = CompareToBaseline(
             measured,
             tight,
             config,
-        ).grown
-            .filter((line) => line.startsWith(BASELINE_FILE));
-        const looseLines = CompareToBaseline(
+        ).grown;
+        const looseGrown = CompareToBaseline(
             measured,
             loose,
             config,
-        ).grown
-            .filter((line) => line.startsWith(BASELINE_FILE));
-        assert.equal(tightLines.length, TWO_HITS);
-        assert.deepEqual(looseLines, []);
+        ).grown;
+        assert.equal(linesFor(tightGrown, FILES.baseline).length, cases.twoHits);
+        assert.equal(linesFor(looseGrown, FILES.baseline).length, EMPTY);
     });
 });
 
-test('register lowers, refuses a raise, drops a clean file and never records a zero scope', () =>
+test(cases.name.register, () =>
 {
     withPlantedTree((root) =>
     {
@@ -211,12 +198,12 @@ test('register lowers, refuses a raise, drops a clean file and never records a z
         const measured = MeasureHits(config, root);
         const previous = {
             files: {
-                [BASELINE_FILE]: {
-                    [RANDOM_KEY]: HIGH_BASELINE,
-                    [CLOCK_KEY]: 1,
+                [FILES.baseline]: {
+                    [KEYS.random]: cases.highBaseline,
+                    [KEYS.clock]: ONE_HIT,
                 },
-                [COMMENT_FILE]: {
-                    [STORAGE_KEY]: 1,
+                [FILES.comment]: {
+                    [KEYS.storage]: ONE_HIT,
                 },
             },
         };
@@ -227,19 +214,19 @@ test('register lowers, refuses a raise, drops a clean file and never records a z
             false,
         );
         assert.deepEqual(files, {
-            [BASELINE_FILE]: {
-                [RANDOM_KEY]: 1,
-                [CLOCK_KEY]: 1,
+            [FILES.baseline]: {
+                [KEYS.random]: ONE_HIT,
+                [KEYS.clock]: ONE_HIT,
             },
         });
-        assert.equal(refused.length, 1);
+        assert.equal(refused.length, ONE_HIT);
         const raised = RegisterBaseline(
             previous,
             measured,
             config,
             true,
         );
-        assert.equal(raised.files[BASELINE_FILE][CLOCK_KEY], TWO_HITS);
-        assert.equal(raised.files[ZERO_FILE], undefined);
+        assert.equal(raised.files[FILES.baseline][KEYS.clock], cases.twoHits);
+        assert.equal(raised.files[FILES.zero], undefined);
     });
 });
