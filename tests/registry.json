@@ -18996,6 +18996,24 @@
       "on": true,
       "tests": {}
     },
+    "tests/trigger-amount-formula.test.mjs": {
+      "category": "general",
+      "$note": "A DO amount reads and saves as one formula.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-templates.test.mjs": {
+      "category": "general",
+      "$note": "Rule templates: shipped list, ranking and usage counts.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-node-edit.test.mjs": {
+      "category": "general",
+      "$note": "One editor row as text and back through the node text model.",
+      "on": true,
+      "tests": {}
+    },
     "tests/rule-text-line.test.mjs": {
       "category": "general",
       "$note": "The rule text line: when the sentence may be edited, and how an edit merges into the rule.",
