@@ -705,6 +705,19 @@ export async function ShowContentSection(panel, sectionId, entryKey)
     return true;
 }
 
+/** Shows a section and opens its New row; false when the section is absent or has no templates. */
+export async function NewContentRecord(sectionId)
+{
+    const shown = await ShowContentSection(null, sectionId);
+    const section = openEditor?.sections.get(sectionId);
+    if (!shown || !section?.templates?.templates)
+    {
+        return false;
+    }
+    section.OpenNew();
+    return true;
+}
+
 /** Redraws a section from its files when it is the one shown, as after an edit made elsewhere. */
 export function RedrawContentSection(sectionId)
 {

@@ -179,6 +179,15 @@ export class ContentSection
         this.RenderForm();
     }
 
+    // Opens the New row at once, as a menu or gallery button does for this section.
+    OpenNew()
+    {
+        if (this.templates.templates)
+        {
+            this.templates.picker.Open();
+        }
+    }
+
     // Reloads the entries so a new one shows, then selects it by its list key.
     async ShowCreated(key)
     {

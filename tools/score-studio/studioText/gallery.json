@@ -178,6 +178,8 @@
     "equipment": "Equipment",
     "newLoadout": "+ New loadout",
     "newLoadoutTip": "Make an empty loadout. Drag gear onto it.",
+    "newGear": "+ New gear",
+    "newGearTip": "Make a new weapon in the Weapons rules; armour and relics are under File > New.",
     "newLoadoutName": "New loadout",
     "newDeck": "+ New deck",
     "newDeckTip": "Make a deck: blank, from selected cards, or a copy."
