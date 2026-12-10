@@ -3,12 +3,16 @@
   "testNames": {
     "forcedOffline": "a project's Game content editor uses the offline API even when the server answers",
     "serverControl": "the default project still gets the server API when it answers",
-    "guardFollowsProject": "game writes are allowed only for no project or the default one"
+    "guardFollowsProject": "game writes are allowed only for no project or the default one",
+    "sourceFilesRefused": "a non-default project's source-file save is refused and sends nothing to the server",
+    "sourceFilesDefault": "the default project's source-file save still reaches the server"
   },
   "probeStatus": 200,
   "probeBody": "[]",
   "filePath": "games/demo/content/example.json",
   "baseText": "{\n  \"keep\": 1\n}\n",
   "editedText": "{\n  \"keep\": 2\n}\n",
-  "readOnlyMethod": "GET"
+  "readOnlyMethod": "GET",
+  "sourceFileName": "example",
+  "savedBody": "{\"ok\":true}"
 }

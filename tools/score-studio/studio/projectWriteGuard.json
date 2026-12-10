@@ -1,0 +1,4 @@
+{
+  "$note": "The text key a non-default project's refused game write shows.",
+  "refusedTextKey": "projects.toast.gameWriteRefused"
+}
