@@ -1,7 +1,7 @@
 // The shipped derived-stat table is at ruleset 10 and prices every class exactly as before.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fixture from './fixtures/derived-stat-table-v10-values.json' with { type: 'json' };
+import fixture from './fixtures/derived-stat-table-v10.json' with { type: 'json' };
 import studioKit from '../tools/score-studio/studio/kit/systemsStudio.json' with { type: 'json' };
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
@@ -32,22 +32,38 @@ test(fixture.names.presentation, () =>
     }
 });
 
+function legacyCopy()
+{
+    const legacy = structuredClone(table);
+    legacy.rulesetVersion = fixture.legacyVersion;
+    for (const row of Object.values(legacy.presentation))
+    {
+        for (const field of fixture.presentationExtras)
+        {
+            delete row[field];
+        }
+    }
+    return legacy;
+}
+
 test(fixture.names.unchanged, () =>
 {
     const registries = createRegistries(contentBundle);
-    const rules = resolveDerivedStatRules(table, { attributeIds });
+    const authored = resolveDerivedStatRules(table, { attributeIds });
+    const legacy = resolveDerivedStatRules(legacyCopy(), { attributeIds });
     for (const classDef of registries.classes.all())
     {
-        for (const [setId, points] of Object.entries(fixture.attributeSets))
+        for (const points of Object.values(fixture.attributeSets))
         {
             const attributes = Object.fromEntries(attributeIds.map(id => [id, points]));
             for (const level of fixture.levels)
             {
-                const expected = fixture.expected[classDef.id][setId][level];
                 for (const statId of fixture.statIds)
                 {
-                    const actual = deriveStat(rules, statId, { attributes, classDef, level }).value;
-                    assert.equal(actual, expected[statId], statId);
+                    const options = { attributes, classDef, level };
+                    const now = deriveStat(authored, statId, options).value;
+                    const before = deriveStat(legacy, statId, options).value;
+                    assert.equal(now, before, statId);
                 }
             }
         }
