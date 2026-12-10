@@ -179,7 +179,7 @@ export function OpenGameRules()
         document.getElementById(CONTENT_PANEL_ID),
         workspaceFiles,
         layout,
-        KeepsEditsInProject(GameWriters.contentEditor),
+        () => KeepsEditsInProject(GameWriters.contentEditor),
     );
 }
 

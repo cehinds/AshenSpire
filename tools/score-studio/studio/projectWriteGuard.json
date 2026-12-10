@@ -12,6 +12,10 @@
       "$note": "Game content tab and its Save: the editor reads and writes the project's draft instead of the server.",
       "inProject": "snapshot"
     },
+    "serverContentApi": {
+      "$note": "Every write the Game content API makes to the server (any section, any file, and Ship), whichever part of Studio calls it.",
+      "inProject": "refuse"
+    },
     "characterSave": {
       "$note": "Character header Save: the draft is always saved; the source file is written only in the default project. Edits stay in the snapshot's character overrides.",
       "inProject": "snapshot"

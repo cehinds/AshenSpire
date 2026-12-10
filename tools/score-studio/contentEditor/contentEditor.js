@@ -631,7 +631,7 @@ export async function OpenContentEditor(
     panel,
     drafts = null,
     layout = null,
-    keepsEditsInProject = false,
+    keepsEditsInProject = () => false,
 )
 {
     if (panel.dataset[OPENED_FLAG])

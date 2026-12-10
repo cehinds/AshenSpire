@@ -2,6 +2,7 @@
 // projectWriteGuard.json says what each writer does in a project other than the default one.
 import { StudioUi } from './studioState.js';
 import { StudioText } from '../studioText.js';
+import { SetContentWriteGate } from '../contentEditor/contentApi.js';
 import guardConfig from './projectWriteGuard.json' with { type: 'json' };
 
 const { routes } = guardConfig;
@@ -57,3 +58,10 @@ export function RunGameWrite(
         ? onRefused(StudioText(guardConfig.refusedTextKey))
         : undefined;
 }
+
+// The one gate every Game content server write passes, so no caller can skip the registry.
+SetContentWriteGate(() => RunGameWrite(
+    GameWriters.serverContentApi,
+    () => null,
+    text => text,
+));

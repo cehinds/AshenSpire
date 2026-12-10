@@ -237,25 +237,41 @@ export class DraftedContentApi extends ContentApi
     }
 }
 
-/**
- * The server API when /__content/ answers, else the offline one over the workspace drafts.
- * `keepsEditsInProject` always picks the offline one, so a project's edits never reach the files.
- */
-export async function OpenContentApi(
+// Asks `keepsEditsInProject()` on every call, so a project opened after the editor still keeps
+// its edits in the workspace draft: every method goes to the offline API while it says yes.
+function routedByProject(
+    api,
+    offline,
+    keepsEditsInProject,
+)
+{
+    return new Proxy(
+        api,
+        {
+            get(target, property)
+            {
+                const chosen = keepsEditsInProject()
+                    ? offline
+                    : target;
+                const value = chosen[property];
+                return value instanceof Function
+                    ? value.bind(chosen)
+                    : value;
+            },
+        },
+    );
+}
+
+async function openApi(
     apiConfig,
     drafts,
     askConflict,
-    keepsEditsInProject = false,
 )
 {
     const server = new ContentApi(apiConfig);
     if (!drafts)
     {
         return server;
-    }
-    if (keepsEditsInProject)
-    {
-        return new OfflineContentApi(apiConfig, drafts);
     }
     try
     {
@@ -268,4 +284,30 @@ export async function OpenContentApi(
     {
         return new OfflineContentApi(apiConfig, drafts);
     }
+}
+
+/**
+ * The server API when /__content/ answers, else the offline one over the workspace drafts.
+ * `keepsEditsInProject` is a function; while it answers true every call uses the offline API,
+ * so a project's edits never reach the files.
+ */
+export async function OpenContentApi(
+    apiConfig,
+    drafts,
+    askConflict,
+    keepsEditsInProject = () => false,
+)
+{
+    const api = await openApi(
+        apiConfig,
+        drafts,
+        askConflict,
+    );
+    return drafts
+        ? routedByProject(
+            api,
+            new OfflineContentApi(apiConfig, drafts),
+            keepsEditsInProject,
+        )
+        : api;
 }

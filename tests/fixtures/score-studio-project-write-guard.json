@@ -1,12 +1,14 @@
 {
   "$note": "A non-default Studio project keeps edits in its snapshot and never writes game files.",
   "testNames": {
-    "forcedOffline": "a project's Game content editor uses the offline API even when the server answers",
-    "serverControl": "the default project still gets the server API when it answers",
+    "forcedOffline": "a project's Game content save lands in the draft and sends no write to the server",
+    "serverControl": "the default project's Game content save still reaches the server",
     "guardFollowsProject": "each registered writer writes in the default project and follows its registry route in a project",
     "sourceFilesRefused": "a non-default project's source-file save is refused and sends nothing to the server",
     "sourceFilesDefault": "the default project's source-file save still reaches the server",
-    "registryWalk": "every registry writer has a note, a known route, a fixture case and a call site"
+    "registryWalk": "every registry writer has a note, a known route, a fixture case and a call site",
+    "openedBeforeProject": "an editor opened before a project still keeps its saves in the draft",
+    "directApiRefused": "a direct Game content API save in a project is refused before any request"
   },
   "probeStatus": 200,
   "probeBody": "[]",
@@ -53,6 +55,11 @@
       "id": "characterSave",
       "keeps": true,
       "refuses": false
+    },
+    {
+      "id": "serverContentApi",
+      "keeps": false,
+      "refuses": true
     }
   ],
   "sourceFolder": "tools/score-studio",

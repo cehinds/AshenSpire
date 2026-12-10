@@ -9,10 +9,6 @@ import guardConfig from '../tools/score-studio/studio/projectWriteGuard.json' wi
 import cases from './fixtures/score-studio-project-write-guard.json' with { type: 'json' };
 import apiConfig from '../tools/score-studio/contentEditor/contentApi.json' with { type: 'json' };
 import {
-    ContentApi,
-} from '../tools/score-studio/contentEditor/contentApi.js';
-import {
-    OfflineContentApi,
     OpenContentApi,
 } from '../tools/score-studio/contentEditor/offlineContentApi.js';
 
@@ -59,8 +55,9 @@ async function withAnsweringServer(run)
     }
 }
 
-test(testNames.forcedOffline, async () =>
+async function saveThroughApi(keepsEditsInProject)
 {
+    const result = {};
     await withAnsweringServer(async (requests) =>
     {
         const stored = {};
@@ -68,31 +65,57 @@ test(testNames.forcedOffline, async () =>
             apiConfig,
             memoryDrafts(stored),
             undefined,
-            true,
+            keepsEditsInProject,
         );
-        assert.ok(api instanceof OfflineContentApi);
+        await api.SaveFile(
+            cases.filePath,
+            cases.editedText,
+            cases.baseText,
+        ).catch(() => null);
+        result.stored = stored;
+        result.writes = requests.filter(request => request.method !== cases.readOnlyMethod);
+    });
+    return result;
+}
+
+test(testNames.forcedOffline, async () =>
+{
+    const { stored, writes } = await saveThroughApi(() => true);
+    assert.equal(stored[cases.filePath], cases.editedText);
+    assert.deepEqual(writes, []);
+});
+
+test(testNames.serverControl, async () =>
+{
+    const { stored, writes } = await saveThroughApi(() => false);
+    assert.deepEqual(stored, {});
+    assert.ok(writes.length > 0);
+});
+
+test(testNames.openedBeforeProject, async () =>
+{
+    const state = { inProject: false };
+    const result = {};
+    await withAnsweringServer(async (requests) =>
+    {
+        const stored = {};
+        const api = await OpenContentApi(
+            apiConfig,
+            memoryDrafts(stored),
+            undefined,
+            () => state.inProject,
+        );
+        state.inProject = true;
         await api.SaveFile(
             cases.filePath,
             cases.editedText,
             cases.baseText,
         );
-        assert.equal(stored[cases.filePath], cases.editedText);
-        const writes = requests.filter(request => request.method !== cases.readOnlyMethod);
-        assert.deepEqual(writes, []);
+        result.stored = stored;
+        result.writes = requests.filter(request => request.method !== cases.readOnlyMethod);
     });
-});
-
-test(testNames.serverControl, async () =>
-{
-    await withAnsweringServer(async () =>
-    {
-        const api = await OpenContentApi(
-            apiConfig,
-            memoryDrafts({}),
-        );
-        assert.ok(api instanceof ContentApi);
-        assert.ok(!(api instanceof OfflineContentApi));
-    });
+    assert.equal(result.stored[cases.filePath], cases.editedText);
+    assert.deepEqual(result.writes, []);
 });
 
 test(testNames.guardFollowsProject, async () =>
@@ -223,5 +246,35 @@ test(testNames.registryWalk, () =>
         assert.ok(writer[cases.noteKey], id);
         assert.ok(routes.includes(writer.inProject), id);
         assert.ok(sources.includes(`${cases.usePrefix}${id}`), id);
+    }
+});
+
+test(testNames.directApiRefused, async () =>
+{
+    globalThis.localStorage ||= {
+        getItem: () => null,
+        setItem() {},
+        removeItem() {},
+    };
+    const { StudioUi } = await import('../tools/score-studio/studio/studioState.js');
+    await import('../tools/score-studio/studio/projectWriteGuard.js');
+    const { ContentApi } = await import('../tools/score-studio/contentEditor/contentApi.js');
+    const previous = StudioUi.projectSession;
+    StudioUi.projectSession = { IsDefault: () => false };
+    try
+    {
+        await withAnsweringServer(async (requests) =>
+        {
+            await assert.rejects(new ContentApi(apiConfig).SaveFile(
+                cases.filePath,
+                cases.editedText,
+                cases.baseText,
+            ));
+            assert.deepEqual(requests, []);
+        });
+    }
+    finally
+    {
+        StudioUi.projectSession = previous;
     }
 });

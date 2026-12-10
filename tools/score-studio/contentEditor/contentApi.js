@@ -9,6 +9,23 @@ const METHOD_POST = 'POST';
 const EMPTY_BODY = '{}';
 const SINCE_PARAMETER = 'since';
 
+let refusalOfWrites = () => null;
+
+/** Sets the check every server write runs first: it returns the refusal text, or null to allow. */
+export function SetContentWriteGate(refusalText)
+{
+    refusalOfWrites = refusalText;
+}
+
+function assertWritesAllowed()
+{
+    const refusal = refusalOfWrites();
+    if (refusal)
+    {
+        throw new Error(refusal);
+    }
+}
+
 export class ContentApi
 {
     constructor(apiConfig)
@@ -83,6 +100,7 @@ export class ContentApi
         create = false,
     )
     {
+        assertWritesAllowed();
         const body = create
             ? {
                 path,
@@ -121,6 +139,7 @@ export class ContentApi
     /** Starts a ship; resolves to the first ship status, or throws its plain refusal. */
     StartShip(title)
     {
+        assertWritesAllowed();
         return this.Request(this.routes.ship, {
             method: METHOD_POST,
             headers: JSON_HEADERS,
