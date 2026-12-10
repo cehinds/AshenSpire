@@ -99,6 +99,7 @@ import {
     WhenText,
 } from './triggerAmountPreview.js';
 import { CreateNodeEdit } from './attributeRuleNodeEdit.js';
+import { ActionFormulaVocab } from '../../../src/model/actionFormula.js';
 import ruleTemplateConfig from './triggerRuleTemplates.json' with { type: 'json' };
 import { CreateRuleTemplates } from './attributeRuleTemplates.js';
 import { CreateRuleTextLine } from './attributeRuleTextLine.js';
@@ -1328,15 +1329,11 @@ function renderTriggersBody(container, selected)
     triggerSchema = {
         ...triggerSchemaFor(selected),
         hideFooter: SYS_FLAGS.yes,
-        amountField: CreateAmountField(
-            selected,
-            () => attrState.attributes,
-            derivedStatTerms,
-        ),
-        nodeEdit: CreateNodeEdit(selected),
+        amountField: CreateAmountField(selected, () => attrState.attributes),
+        nodeEdit: CreateNodeEdit(selected, attrState.attributes),
         emptyText: SystemsText('attributes.section.emptyRules'),
         ruleTools,
-        ruleText: CreateRuleTextLine(selected, ruleTemplates),
+        ruleText: CreateRuleTextLine(selected, attrState.attributes, ruleTemplates),
     };
     triggerBuilder = RenderRuleBuilder({
         doc: document,
@@ -1356,20 +1353,6 @@ function statRuleIds()
 {
     const ruleIds = Object.keys(attrState.derivedStatRules?.rules || {});
     return [...new Set([...ATTR_DEFAULTS.derivedRowIds, ...ruleIds])];
-}
-
-// The derived stats an amount formula may name, labelled as the passive-stat table labels them.
-function derivedStatTerms()
-{
-    const shortLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
-    const labels = SystemsTextGroup(GOVERNS_UI.statLabelKey);
-    return statRuleIds().map(statId => (
-        {
-            id: statId,
-            label: shortLabels[statId] || statId,
-            name: labels[statId] || statId,
-        }
-    ));
 }
 
 function editFormulaRows(nextRows)
@@ -1508,7 +1491,9 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
                 const scaled = PreviewAmount(action, {
                     ownerValue: attrState.calcAttrs[attr.id] ?? SYS_NUMS.zero,
                     level: attrState.calcLevel,
+                    attributes: attrState.calcAttrs,
                     values: calcVariables(),
+                    vocab: ActionFormulaVocab(attrState.attributes),
                     defaultRounding: ATTR_DEFAULTS.defaultRounding,
                 });
                 const cardTypeHint = rule.if?.cardType

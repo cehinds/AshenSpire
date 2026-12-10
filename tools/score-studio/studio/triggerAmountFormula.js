@@ -1,12 +1,18 @@
 // The amount of an attribute action as one formula: read from the old scale and flat fields or
-// from the stored formula node, written as text, parsed from text, and saved as the engine's
-// linear formula node. context is { vocab, ownerId }; vocab is the passive-stat formula vocabulary.
+// from the stored formula, written as text, parsed from text, and saved as a stat-row formula (the
+// passive-stat row the engine prices). A linear node saved by an earlier build still reads.
+// context is { vocab, ownerId }; vocab is the action formula vocabulary.
 import config from './triggerAmountFormula.json' with { type: 'json' };
 import { ActionAmountParts } from '../../../src/model/triggerRuleForms.js';
 import {
+    ActionFormulaRow,
+    IsStatFormula,
+    NormalizeActionFormula,
+    ParseActionFormula,
+} from '../../../src/model/actionFormula.js';
+import {
     FormatStatFormula,
     FormulaTerms,
-    ParseStatFormula,
 } from './attributeFormulaRows.js';
 
 const {
@@ -28,15 +34,6 @@ function keyOfVariable(variable, context)
         [VARIABLES.level]: context.vocab.perLevelKey,
     };
     return keyByVariable[variable] ?? variable;
-}
-
-function variableOfKey(key, context)
-{
-    const variableByKey = {
-        [context.ownerId]: VARIABLES.owner,
-        [context.vocab.perLevelKey]: VARIABLES.level,
-    };
-    return variableByKey[key] ?? key;
 }
 
 function isVariable(term)
@@ -84,18 +81,30 @@ function rowFromOldFields(action, context)
     };
 }
 
-/** The action's amount as a stat-formula row, or null when its stored formula is not linear. */
+function rowFromFormula(formula, context)
+{
+    if (IsStatFormula(formula))
+    {
+        return ActionFormulaRow(formula, context.vocab);
+    }
+    return rowFromNode(formula, context);
+}
+
+/** The action's amount as a stat-formula row, or null when its stored formula cannot be read. */
 export function AmountRow(action, context)
 {
     const row = action[config.formulaKey]
-        ? rowFromNode(action[config.formulaKey], context)
+        ? rowFromFormula(action[config.formulaKey], context)
         : rowFromOldFields(action, context);
-    return row === null
-        ? null
-        : {
-            ...row,
-            [context.vocab.roundingKey]: action[config.roundingKey],
-        };
+    if (row === null)
+    {
+        return null;
+    }
+    const { roundingKey } = context.vocab;
+    return {
+        ...row,
+        [roundingKey]: row[roundingKey] ?? action[config.roundingKey],
+    };
 }
 
 function innerText(row, vocab)
@@ -150,38 +159,20 @@ export function FormatAmountFormula(action, context)
         : text;
 }
 
-/** Reads amount text; { ok: true, base, terms, rounding } or a failure with its error code. */
+/** Reads amount text; { ok: true, row } or a failure with its error code. */
 export function ParseAmountFormula(text, context)
 {
-    return ParseStatFormula(text, context.vocab);
-}
-
-function nodeOf(parsed, context)
-{
-    return {
-        [NODE.op]: NODE.linear,
-        [NODE.base]: parsed.base,
-        [NODE.terms]: Object.entries(parsed.terms)
-            .filter(([, weight]) => weight !== NONE)
-            .map(([key, weight]) => (
-                {
-                    [NODE.variable]: variableOfKey(key, context),
-                    [NODE.coefficient]: weight,
-                }
-            )),
-    };
+    return ParseActionFormula(text, context.vocab);
 }
 
 /** The action with the parsed amount saved as its formula; the old amount fields are dropped. */
 export function ActionWithFormula(action, parsed, context)
 {
     const kept = Object.fromEntries(Object.entries(action)
-        .filter(([key]) => !config.replacedKeys.includes(key)));
+        .filter(([key]) => !config.replacedKeys.includes(key))
+        .filter(([key]) => key !== config.roundingKey));
     return {
         ...kept,
-        [config.formulaKey]: nodeOf(parsed, context),
-        ...(parsed.rounding
-            ? { [config.roundingKey]: parsed.rounding }
-            : {}),
+        [config.formulaKey]: NormalizeActionFormula(parsed.row),
     };
 }

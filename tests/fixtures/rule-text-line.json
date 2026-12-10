@@ -43,12 +43,13 @@
   },
   "readOnlyCases": [
     {
-      "name": "a formula on an action gets a read-only line",
+      "name": "an engine formula spec on an action gets a read-only line",
       "patch": {
         "do": [
           {
             "op": "block",
             "formula": {
+              "op": "linear",
               "base": 1
             }
           }
@@ -97,6 +98,20 @@
     }
   },
   "harmlessCases": [
+    {
+      "name": "a stat-row formula on an action is written in the sentence",
+      "patch": {
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "agility": 2
+            }
+          }
+        ]
+      }
+    },
     {
       "name": "odds of 100",
       "patch": {

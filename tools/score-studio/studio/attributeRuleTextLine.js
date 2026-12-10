@@ -263,12 +263,12 @@ function parseFailure(text, vocab)
 }
 
 /**
- * The rule text line for an attribute: { build({ doc, rule, commit }) }. templates, when given,
+ * The rule text line for an attribute whose formulas may name any of attributes: { build({ doc, rule, commit }) }. templates, when given,
  * is { build({ doc, rule, vocab, commit, showError }) } and returns the template button.
  */
-export function CreateRuleTextLine(attribute, templates = null)
+export function CreateRuleTextLine(attribute, attributes, templates = null)
 {
-    const vocab = TriggerRuleVocab(attribute);
+    const vocab = TriggerRuleVocab(attribute, attributes);
     return {
         build: ({
             doc,

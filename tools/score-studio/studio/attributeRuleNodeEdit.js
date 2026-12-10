@@ -12,6 +12,7 @@ import {
     NodeText,
 } from './triggerRuleNodeEdit.js';
 import { WriteClauses } from './triggerRuleModel.js';
+import { IsStatFormula } from '../../../src/model/actionFormula.js';
 
 const EMPTY = '';
 
@@ -40,19 +41,24 @@ function suggestionsFor(vocab, band)
     };
 }
 
-// A do row with a stored formula has an amount the text cannot say, so it is not edited as text.
-function hasFormula(clauses, target)
+// A do row whose formula is an engine spec has an amount the text cannot say, so it is not
+// edited as text; a stat-row formula is written in the text.
+function hasUnwritableFormula(clauses, target)
 {
-    return target.band === editConfig.bands.dos
-        && clauses.dos[target.where]?.[editConfig.keys.formula] !== undefined;
+    if (target.band !== editConfig.bands.dos)
+    {
+        return false;
+    }
+    const formula = clauses.dos[target.where]?.[editConfig.keys.formula];
+    return formula !== undefined && !IsStatFormula(formula);
 }
 
-/** { canEdit, text, apply, suggest(band), sentence } for the attribute's rule text model. */
-export function CreateNodeEdit(attribute)
+/** For the attribute's rules, where a formula may name any of attributes: { canEdit, text, apply, suggest(band), sentence } for the attribute's rule text model. */
+export function CreateNodeEdit(attribute, attributes)
 {
-    const vocab = TriggerRuleVocab(attribute);
+    const vocab = TriggerRuleVocab(attribute, attributes);
     return {
-        canEdit: (clauses, target) => !hasFormula(clauses, target),
+        canEdit: (clauses, target) => !hasUnwritableFormula(clauses, target),
         text: (clauses, target) => NodeText(clauses, target, vocab),
         apply: (clauses, target, text) => ApplyNodeText(clauses, target, text, vocab),
         suggest: band => suggestionsFor(vocab, band),

@@ -172,7 +172,7 @@ export function CreateRuleTemplates(attributes, saveList)
         }),
         SaveAsTemplate: async (rule, attribute) =>
         {
-            const vocab = TriggerRuleVocab(attribute);
+            const vocab = TriggerRuleVocab(attribute, attributes());
             if (BlockingGaps(rule, vocab).length > NONE)
             {
                 Toast(templateText(config.words.savedFailed));

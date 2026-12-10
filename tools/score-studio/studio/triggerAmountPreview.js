@@ -7,6 +7,10 @@ import {
     ApplyRounding,
     EvaluateFormula,
 } from '../../../src/model/formulaEngine.js';
+import {
+    EvaluateActionFormula,
+    IsStatFormula,
+} from '../../../src/model/actionFormula.js';
 
 const { variables: VARIABLES } = config;
 const NONE = 0;
@@ -20,9 +24,35 @@ function oldFormAmount(action, ownerValue)
     return Math.floor(statTerm + (action.flat ?? NONE));
 }
 
+function formulaAmount(action, context)
+{
+    const formula = action[config.formulaKey];
+    if (IsStatFormula(formula))
+    {
+        const owner = {
+            level: context.level,
+            attributes: {
+                ...context.values,
+                ...context.attributes,
+            },
+        };
+        return ApplyRounding(
+            EvaluateActionFormula(formula, owner, context.vocab),
+            action[config.roundingKey],
+        );
+    }
+    const raw = EvaluateFormula(formula, {
+        ...context.values,
+        [VARIABLES.owner]: context.ownerValue,
+        [VARIABLES.level]: context.level,
+    });
+    return ApplyRounding(raw, action[config.roundingKey] || context.defaultRounding);
+}
+
 /**
- * The amount for one action. context is { ownerValue, level, values, defaultRounding }: values
- * maps every attribute id and derived stat id to its value in the calculator.
+ * The amount for one action. context is { ownerValue, level, attributes, values, vocab,
+ * defaultRounding }: attributes maps attribute ids to their values in the calculator, values the
+ * derived stats by their term id (hp, mana, stamina), and vocab is the action formula vocab.
  */
 export function PreviewAmount(action, context)
 {
@@ -30,12 +60,7 @@ export function PreviewAmount(action, context)
     {
         return oldFormAmount(action, context.ownerValue);
     }
-    const raw = EvaluateFormula(action[config.formulaKey], {
-        ...context.values,
-        [VARIABLES.owner]: context.ownerValue,
-        [VARIABLES.level]: context.level,
-    });
-    return ApplyRounding(raw, action[config.roundingKey] || context.defaultRounding);
+    return formulaAmount(action, context);
 }
 
 /** The events a rule's WHEN names, as one line. */
