@@ -262,9 +262,22 @@ function removeText(name, tokens)
 function referenceLine(reference)
 {
     return RenderNote(removeText(REMOVE.words.reference, {
-        [REMOVE.tokens.attributeId]: reference.attributeId,
+        [REMOVE.tokens.owner]: reference.owner,
         [REMOVE.tokens.path]: reference.path.join(REMOVE.pathSeparator),
     }));
+}
+
+function blockedLines(references)
+{
+    const shown = references.slice(NONE, REMOVE.referenceLimit);
+    const rest = references.length - shown.length;
+    return [
+        RenderNote(removeText(REMOVE.words.blocked)),
+        ...shown.map(referenceLine),
+        ...(rest > NONE
+            ? [RenderNote(removeText(REMOVE.words.more, { [REMOVE.tokens.rest]: rest }))]
+            : []),
+    ];
 }
 
 function removeBody(context)
@@ -273,12 +286,11 @@ function removeBody(context)
     return [
         RenderHeading(removeText(REMOVE.words.heading, { [REMOVE.tokens.label]: context.label })),
         RenderNote(removeText(REMOVE.words.note)),
-        RenderNote(removeText(REMOVE.words.weights, { [REMOVE.tokens.count]: context.weightCount })),
+        RenderNote(removeText(REMOVE.words.weights, {
+            [REMOVE.tokens.count]: context.weightCount,
+        })),
         ...(blocked
-            ? [
-                RenderNote(removeText(REMOVE.words.blocked)),
-                ...context.references.map(referenceLine),
-            ]
+            ? blockedLines(context.references)
             : []),
     ];
 }

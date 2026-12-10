@@ -438,9 +438,10 @@
       "note": "Its row and its name leave the table. Undo brings them back until you save.",
       "weights": "{count} attribute weights go with it.",
       "blocked": "Something still uses this stat. Change that first:",
-      "reference": "{attributeId}: {path}",
+      "reference": "{owner}: {path}",
       "cancel": "Cancel",
-      "confirm": "Remove"
+      "confirm": "Remove",
+      "more": "and {rest} more"
     },
     "transfer": {
       "$note": "Save As, Export, Load and Import for the attribute set. {name} is the set's name, {fileName} a file, {message} a reason.",

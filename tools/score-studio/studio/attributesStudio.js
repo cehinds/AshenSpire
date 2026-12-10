@@ -130,6 +130,8 @@ import {
     ShowAddStatDialog,
     ShowRemoveStatDialog,
 } from './attributeStatDialog.js';
+import { StatReferencesInContent } from './attributeStatReferences.js';
+import { contentBundle } from '../../../src/content/index.js';
 import {
     StatReferences,
     WithStatAdded,
@@ -982,6 +984,7 @@ async function saveToRepo()
     const problems = AttributeSaveProblems({
         derivedStatRules,
         attributes: attrState.attributes,
+        content: contentBundle,
     });
     if (problems.length > ZERO_COUNT)
     {
@@ -1606,16 +1609,36 @@ function weightCountOf(statId)
     return Object.keys(row).filter(key => attributeIds.has(key)).length;
 }
 
+// Everything that would dangle: the attributes' formulas and the game's `stat` and `statOf` uses.
+function statReferencesOf(statId)
+{
+    const withoutStat = WithStatRemoved({
+        table: attrState.derivedStatRules,
+        statId,
+    });
+    return [
+        ...StatReferences({
+            statId,
+            attributes: attrState.attributes,
+        }),
+        ...StatReferencesInContent({
+            statId,
+            bundle: {
+                ...contentBundle,
+                attributes: attrState.attributes,
+            },
+            table: withoutStat,
+        }),
+    ];
+}
+
 async function removeStat(statId)
 {
     const labels = StatLabels(attrState.derivedStatRules);
     const confirmed = await ShowRemoveStatDialog({
         label: labels[statId] || statId,
         weightCount: weightCountOf(statId),
-        references: StatReferences({
-            statId,
-            attributes: attrState.attributes,
-        }),
+        references: statReferencesOf(statId),
     });
     if (!confirmed)
     {

@@ -26,6 +26,7 @@ import {
     REPO_FOLDER_KEYS,
 } from '../src/model/pathRegistry.js';
 import { TemplateFile as templateConfig } from './score-studio/studio/triggerRuleTemplateFile.js';
+import { contentBundle } from '../src/content/index.js';
 import {
     AttributeSaveProblems,
     ProblemSummary,
@@ -284,6 +285,7 @@ function checkSaveProblems(rootDir, payload)
     const problems = AttributeSaveProblems({
         derivedStatRules: payload.derivedStatRules,
         attributes: payload.attributes ?? readJsonAt(rootDir, BUNDLE_PATHS.attributes),
+        content: contentBundle,
     });
     if (problems.length > PATH_NUMS.zero)
     {

@@ -1,5 +1,6 @@
 // The one document Save As, Export, Load and Import share: build it, read it back, name its file.
 import config from './attributeTransfer.json' with { type: 'json' };
+import { contentBundle } from '../../../src/content/index.js';
 import {
     AttributeSaveProblems,
     ProblemSummary,
@@ -82,7 +83,11 @@ export function ReadAttributesDocument(value)
     {
         return problem(config.problems.badShape, wrongKey);
     }
-    const problems = AttributeSaveProblems(value);
+    const problems = AttributeSaveProblems({
+        derivedStatRules: value.derivedStatRules,
+        attributes: value.attributes,
+        content: contentBundle,
+    });
     if (problems.length > NONE)
     {
         return problem(config.problems.invalid, ProblemSummary(problems));
