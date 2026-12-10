@@ -59,7 +59,7 @@
     ]
   },
   "payload": {
-    "$note": "Which snapshot fields the overlay reads, and which applier handles each group. An applier is named here and implemented once in tools/project-overlay-appliers.mjs.",
+    "$note": "Which snapshot fields the overlay reads, and which applier handles each group. An applier is named here and implemented once in tools/project-overlay-appliers.mjs. replaceKeys sets each target key of a file to the snapshot field, so the decks, loadouts and custom classes the content build compiles come from the project.",
     "value": [
       {
         "id": "gameFiles",
@@ -91,7 +91,24 @@
           "loadouts",
           "customClasses"
         ],
-        "applier": "deployLists"
+        "applier": "replaceKeys",
+        "targets": [
+          {
+            "field": "customDecks",
+            "file": "{gameRoot}/content/studioDecks.json",
+            "key": "customDecks"
+          },
+          {
+            "field": "customClasses",
+            "file": "{gameRoot}/content/studioDecks.json",
+            "key": "customClasses"
+          },
+          {
+            "field": "loadouts",
+            "file": "{gameRoot}/content/studioLoadouts.json",
+            "key": "loadouts"
+          }
+        ]
       }
     ]
   },
@@ -185,6 +202,17 @@
       "outRoot": "--out-root"
     },
     "projectField": "projectId",
+    "build": {
+      "$note": "How a build step runs: the node binary runs the tool from the repository root.",
+      "tailLines": 20,
+      "lineSplit": "\\r?\\n",
+      "lineJoin": "\n"
+    },
+    "draftSegments": {
+      "$note": "Path pieces a drafted file may not hold.",
+      "parent": "..",
+      "backslash": "\\"
+    },
     "payloadField": "payload",
     "activeField": "projectId",
     "http": {
@@ -219,6 +247,12 @@
     "defaultProject": "The default project is the game itself and has no overlay.",
     "badPayload": "The payload must be an object.",
     "bodyTooLarge": "The request body is too large.",
+    "draftBadPath": "A drafted file has an unusable path: {path}.",
+    "cardNotInFile": "Card {id} is outside the card file's id namespaces and was left out.",
+    "cardProblem": "The project's cards cannot be applied: {message}",
+    "keyFileMissing": "No file to set {key} in: {path}.",
+    "badProjectKey": "The overlay cannot be built for this project: {message}",
+    "stepFailed": "{tool} failed: {message}",
     "unknownApplier": "The overlay registry names an unknown applier: {applier}.",
     "outsideOverlay": "Refusing to write outside the overlay folder: {path}.",
     "flagNeedsValue": "{flag} needs a folder.",

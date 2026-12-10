@@ -109,6 +109,21 @@ function expandRemovals(removals, gameId)
     );
 }
 
+function expandPayloadRow(row, gameId)
+{
+    if (!row.targets)
+    {
+        return row;
+    }
+    return {
+        ...row,
+        targets: row.targets.map((target) => ({
+            ...target,
+            file: ExpandGameTokens(target.file, gameId),
+        })),
+    };
+}
+
 /**
  * The registry with its tokens expanded for a game.
  * @param {string} [gameId] The game's id; the default game when omitted.
@@ -126,7 +141,7 @@ export function OverlayConfig(gameId = GameIdFromArgs([]))
             ...root,
             prefix: ExpandGameTokens(root.prefix, gameId),
         })),
-        payload: registry.payload.value,
+        payload: registry.payload.value.map((row) => expandPayloadRow(row, gameId)),
         removals: expandRemovals(registry.removals, gameId),
         buildSteps: registry.buildSteps.value,
     };
@@ -158,6 +173,20 @@ export function OverlayFolders(root, projectId)
         old: `${base}${folders.oldSuffix}`,
         source: join(base, folders.source),
         out: join(base, folders.out),
+    };
+}
+
+/**
+ * The source and out folders inside a project's in-progress folder.
+ * @param {{ next: string }} folders From OverlayFolders.
+ * @returns {{ base: string, source: string, out: string }} Absolute.
+ */
+export function OverlayBuildFolders(folders)
+{
+    return {
+        base: folders.next,
+        source: join(folders.next, registry.folders.source),
+        out: join(folders.next, registry.folders.out),
     };
 }
 
