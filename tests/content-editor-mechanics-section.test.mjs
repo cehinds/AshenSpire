@@ -8,6 +8,10 @@ import cases from './fixtures/content-editor-mechanics-section.json' with { type
 import { ListContentFolder } from '../tools/content-editor-files.mjs';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
+import {
+    RegisterCreateHook,
+    RunCreateHooks,
+} from '../tools/score-studio/contentEditor/createHooks.js';
 import { LoadSelfTemplates } from '../tools/score-studio/contentEditor/entryTemplates.js';
 import { InferredFields } from '../tools/score-studio/contentEditor/inferFields.js';
 import { ListTemplateValues } from '../tools/score-studio/contentEditor/listValues.js';
@@ -178,4 +182,26 @@ test(cases.names.parent, async () =>
     const wording = (key) => ListTemplateValues(section.listValues, entryOf(store, key));
     assert.equal(wording(cases.parentWord.base).parent, cases.noParent);
     assert.equal(wording(cases.parentWord.variant).parent, cases.parentWord.parent);
+});
+
+test(cases.names.hooks, async () =>
+{
+    const ran = [];
+    RegisterCreateHook(cases.hooks.first, (context) => ran.push([cases.hooks.first, context.id]));
+    RegisterCreateHook(cases.hooks.second, (context) => ran.push([cases.hooks.second, context.id]));
+    await RunCreateHooks(
+        [cases.hooks.first, cases.hooks.unknown, cases.hooks.second],
+        cases.hooks.context,
+    );
+    assert.deepEqual(ran, [
+        [cases.hooks.first, cases.hooks.context.id],
+        [cases.hooks.second, cases.hooks.context.id],
+    ]);
+    await RunCreateHooks(undefined, cases.hooks.context);
+    assert.equal(ran.length, cases.hooks.ranCount);
+});
+
+test(cases.names.onCreate, () =>
+{
+    assert.deepEqual(section.onCreate, [cases.onCreate]);
 });

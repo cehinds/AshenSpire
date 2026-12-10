@@ -12,6 +12,7 @@
   ],
   "selfTemplates": true,
   "inferFields": true,
+  "onCreate": ["mechanicKeyword"],
   "listValues": ["templateParent"],
   "listValue": "{parent}",
   "fields": []

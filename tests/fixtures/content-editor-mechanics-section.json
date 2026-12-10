@@ -134,6 +134,18 @@
     "badIds": "a new id may not be empty, malformed or used by any file of the folder",
     "inherits": "a variant inherits from its base, and a base edit shows in every variant",
     "fields": "the settings drawn follow the stored values and leave out extends",
-    "parent": "the list shows what a variant extends and nothing for a base"
-  }
+    "parent": "the list shows what a variant extends and nothing for a base",
+    "hooks": "a section runs the hooks it names in order and skips a name nobody registered",
+    "onCreate": "the Mechanics section names the hook that makes a new mechanic a keyword"
+  },
+  "hooks": {
+    "first": "hookOne",
+    "second": "hookTwo",
+    "unknown": "nobodyRegistered",
+    "ranCount": 2,
+    "context": {
+      "id": "quickBurn"
+    }
+  },
+  "onCreate": "mechanicKeyword"
 }

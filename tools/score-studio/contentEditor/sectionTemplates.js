@@ -10,6 +10,7 @@ import { RenderInheritedField } from './inheritedField.js';
 import { InferredFields } from './inferFields.js';
 import { FieldWritePaths } from './fieldPaths.js';
 import { SetOverride } from './inheritedValue.js';
+import { RunCreateHooks } from './createHooks.js';
 import { CreateFromTemplate } from './newEntry.js';
 import { TemplateHeadLines } from './templateHead.js';
 import { TemplatePicker } from './templatePicker.js';
@@ -152,6 +153,13 @@ export class SectionTemplates
             this.setStatus(result.problem, true);
             return false;
         }
+        await RunCreateHooks(this.config.onCreate, {
+            id: result.id,
+            key: result.key,
+            templateId,
+            section: this.config,
+            store: this.store,
+        });
         await this.hooks.onCreated(result.key);
         this.setStatus(FillTemplate(this.ui.text.templates.created, { id: result.id }));
         return true;
