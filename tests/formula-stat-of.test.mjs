@@ -98,3 +98,14 @@ test(spec.names.ratingOnOldTable, () =>
     validateFormula(statOfNode(spec.ratingId), spec.formulaPath, { err, ids: found.ids });
     assert.deepEqual(problems, []);
 });
+
+test(spec.names.bundleAttribute, () =>
+{
+    const own = [{ id: spec.bundleAttributeId, order: 0 }];
+    const found = {};
+    idSetProblems({ ...contentBundle, attributes: own }, () => {}, found);
+    const problems = [];
+    const err = (path, message) => problems.push(message);
+    validateFormula(statOfNode(spec.bundleAttributeId), spec.formulaPath, { err, ids: found.ids });
+    assert.deepEqual(problems, []);
+});

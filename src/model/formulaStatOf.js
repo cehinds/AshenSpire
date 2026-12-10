@@ -39,7 +39,7 @@ function say(template, values)
 export function StatKeyIdsOf(bundle)
 {
     return new Set([
-        ...KnownAttributeIds(),
+        ...KnownAttributeIds(bundle),
         ...RATING_STAT_IDS,
         ...CustomRuleIdsOf(bundle?.derivedStatRules),
     ]);
