@@ -18473,6 +18473,12 @@
         "authored property associations reach each relic and resolve to conferring rules": true
       }
     },
+    "tests/relic-trigger-play-ordinals.test.mjs": {
+      "category": "rewards",
+      "$note": "Relic trigger gates read the play's ordinals from the cardPlayed event, which is emitted after",
+      "on": true,
+      "tests": {}
+    },
     "tests/replay-baselines-before-fight.test.mjs": {
       "category": "general",
       "$note": "A replay's baselines are installed before the fight is built, so a startup field such as",

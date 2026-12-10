@@ -4078,6 +4078,7 @@ function doPlayCard(
         targetId: target ? target.id : null,
         ordinalThisTurn: meta.ordinalThisTurn,
         ordinalThisCombat: meta.ordinalThisCombat,
+        attackOrdinal: meta.attackOrdinal,
         energySpent: cost,
         manaSpent: manaCost,
         staminaSpent: staminaCost,
