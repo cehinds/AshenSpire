@@ -143,6 +143,9 @@
     "tools/score-studio/studio/attributeMigrationSources.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeRefreshModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeSaveModel.js": {
       "max": 0
     },
