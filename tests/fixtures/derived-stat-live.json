@@ -26,5 +26,24 @@
   "conditionOf": "self",
   "conditionFunction": "stat",
   "restoreSeed": 5,
-  "derivedTable": "derivedStats"
+  "derivedTable": "derivedStats",
+  "feeds": {
+    "$note": "A custom Added Damage of 2 feeding outgoing damage.",
+    "names": {
+      "strikeBonus": "a custom stat feeding outgoing damage raises a Strike hit, and the card face equals the hit",
+      "ownerOnly": "enemies and a table without feeds take no fed modifier",
+      "disabledNoFeed": "a disabled feeding row feeds nothing"
+    },
+    "row": {
+      "base": 2,
+      "might": 0,
+      "perLevel": 0,
+      "feeds": {
+        "target": "calc.outgoingDamage",
+        "per": 1
+      }
+    },
+    "cardId": "core.strike",
+    "bonus": 2
+  }
 }
