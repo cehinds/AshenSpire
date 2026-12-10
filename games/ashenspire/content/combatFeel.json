@@ -45,6 +45,20 @@
     "enemyHeavy": 34,
     "playerHeavy": 26
   },
+  "sparks": {
+    "$note": "Small sparks that fly away from the attacker when a hit takes HP (the way the struck figure is pushed). count 0 = none; at most 8. spreadDeg is the total fan they spread over, lifeMs how long they last, distancePx how far they travel, sizePx how big each is. Off when Effects, Hit sparks, Reduced motion or Reduce flashes is on.",
+    "count": 0,
+    "spreadDeg": 60,
+    "lifeMs": 260,
+    "distancePx": 36,
+    "sizePx": 4,
+    "color": "#ffd27a"
+  },
+  "critNumber": {
+    "$note": "The damage number a hit on a broken target shows. color is its colour; scale multiplies how big it pops (1 = the normal pop).",
+    "color": "#ff4a4a",
+    "scale": 1
+  },
   "hitFxInternals": {
     "$note": "Engine names, not tuning: the CSS custom properties styles/combat.css reads, and the texts of the checks in src/content/hitFx.js. Change a name only together with the stylesheet.",
     "cssVars": {
@@ -56,14 +70,28 @@
       "knockbackEnemy": "--hit-knock-enemy",
       "knockbackPlayer": "--hit-knock-player",
       "knockbackEnemyHeavy": "--hit-knock-enemy-heavy",
-      "knockbackPlayerHeavy": "--hit-knock-player-heavy"
+      "knockbackPlayerHeavy": "--hit-knock-player-heavy",
+      "critColor": "--crit-color",
+      "critScale": "--crit-scale",
+      "sparkDx": "--spark-dx",
+      "sparkDy": "--spark-dy",
+      "sparkMs": "--spark-ms",
+      "sparkSize": "--spark-size",
+      "sparkColor": "--spark-color"
     },
     "squashClass": "hit-squash",
     "pxUnit": "px",
     "limits": {
       "scaleMin": 0.5,
       "scaleMax": 1.5,
-      "knockbackMaxPx": 120
+      "knockbackMaxPx": 120,
+      "sparkCountMax": 8,
+      "spreadMaxDeg": 180,
+      "lifeMaxMs": 2000,
+      "distanceMaxPx": 200,
+      "sizeMaxPx": 24,
+      "critScaleMin": 0.5,
+      "critScaleMax": 3
     },
     "issues": {
       "style": "hitFlash.style must be one of {names}",
@@ -75,8 +103,30 @@
       "squashY": "squash.scaleY must be a number from {min} to {max}",
       "squashOrigin": "squash.origin must be text like 50% 100%",
       "shakeMinShare": "shakeMinShare must be a share from 0 to 1",
-      "knockback": "knockbackPx.{key} must be a number from 0 to {max}"
-    }
+      "knockback": "knockbackPx.{key} must be a number from 0 to {max}",
+      "sparkCount": "sparks.count must be a whole number from 0 to {max}",
+      "sparkSpread": "sparks.spreadDeg must be a number from 0 to {max}",
+      "sparkLife": "sparks.lifeMs must be a number above 0 and up to {max}",
+      "sparkDistance": "sparks.distancePx must be a number from 0 to {max}",
+      "sparkSize": "sparks.sizePx must be a number above 0 and up to {max}",
+      "sparkColor": "sparks.color must be a colour like #ffd27a",
+      "critColor": "critNumber.color must be a colour like #ff4a4a",
+      "critScale": "critNumber.scale must be a number from {min} to {max}"
+    },
+    "sparkClass": "hit-spark",
+    "sparkTag": "div",
+    "enemySelector": ".enemy",
+    "msUnit": "ms",
+    "sparkOriginShare": 0.4,
+    "halfTurnDeg": 180,
+    "enemyDirection": 1,
+    "playerDirection": -1,
+    "colorPattern": "^#[0-9a-fA-F]{6}$",
+    "critClass": "crit",
+    "halfShare": 0.5,
+    "sparkSelector": ".hit-spark",
+    "fxKind": "sparks",
+    "reduceFlashesClass": "reduce-flashes"
   },
   "hitStop": {
     "minHp": 6,

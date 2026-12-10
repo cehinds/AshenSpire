@@ -6,8 +6,10 @@
 // tables and keeps the functions.
 import { combatFeel } from './generated/combatFeel.js';
 import { hitFxIssues, shakeAllowed } from './hitFx.js';
+import { sparkIssues } from './hitSparks.js';
 
 export * from './hitFx.js';
+export * from './hitSparks.js';
 
 export const BIG_HIT_SHARE = combatFeel.bigHitShare;
 export const HUGE_HIT_SHARE = combatFeel.hugeHitShare;
@@ -82,5 +84,6 @@ export function combatFeelIssues(steps = SHAKE_STEPS, row = HIT_STOP, hpSteps = 
   if (!Number.isFinite(row.hugeShare) || row.hugeShare <= 0 || row.hugeShare > 1) issues.push('HIT_STOP.hugeShare must be a share in (0, 1]');
   if (!Number.isFinite(row.hugeMs) || row.hugeMs < row.ms) issues.push('HIT_STOP.hugeMs must be a number ≥ HIT_STOP.ms');
   issues.push(...hitFxIssues());
+  issues.push(...sparkIssues());
   return issues;
 }

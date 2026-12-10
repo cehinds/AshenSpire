@@ -4,6 +4,7 @@
 import { combatFeel } from './generated/combatFeel.js';
 
 const { cssVars, issues: issueText, limits, squashClass, pxUnit } = combatFeel.hitFxInternals;
+const { critClass, colorPattern } = combatFeel.hitFxInternals;
 const PLACEHOLDER = /\{(\w+)\}/g;
 const MIN_EXCLUSIVE = 0;
 const MIN_INCLUSIVE = 0;
@@ -31,6 +32,27 @@ const { scaleX, scaleY, origin } = combatFeel.squash;
 export const SQUASH = Object.freeze({ scaleX, scaleY, origin });
 
 export const SQUASH_CLASS = squashClass;
+
+const { color: critColor, scale: critScale } = combatFeel.critNumber;
+
+export const CRIT_NUMBER = Object.freeze({ color: critColor, scale: critScale });
+
+/** critNumberCssVars(crit?) → the custom properties the crit number's CSS reads, as { name: value }. */
+export function critNumberCssVars(crit = CRIT_NUMBER)
+{
+  return {
+    [cssVars.critColor]: crit.color,
+    [cssVars.critScale]: String(crit.scale),
+  };
+}
+
+/** critPopBoost(element, crit?) → how much bigger than a normal number this floater pops (1 = same). */
+export function critPopBoost(element, crit = CRIT_NUMBER)
+{
+  return element.classList.contains(critClass)
+    ? crit.scale
+    : NO_SQUASH;
+}
 
 // A squash of 1 by 1 changes nothing, so the figure keeps its own transform origin.
 export function isSquashed(squash = SQUASH)
@@ -68,7 +90,7 @@ export function shakeAllowed(hpLost, targetMaxHp = 0, crit = false, minShare = S
   return hpLost / targetMaxHp >= minShare;
 }
 
-function fill(text, values)
+export function fill(text, values)
 {
   return text.replace(PLACEHOLDER, (match, key) => values[key]);
 }
@@ -118,6 +140,18 @@ function squashChecks(squash)
   ];
 }
 
+function critChecks(crit)
+{
+  const range = { min: limits.critScaleMin, max: limits.critScaleMax };
+  const scaleValid = Number.isFinite(crit.scale)
+    && crit.scale >= limits.critScaleMin
+    && crit.scale <= limits.critScaleMax;
+  return [
+    [new RegExp(colorPattern).test(crit.color), issueText.critColor],
+    [scaleValid, fill(issueText.critScale, range)],
+  ];
+}
+
 function knockbackChecks(knockback)
 {
   return Object.keys(KNOCKBACK_VARS).map((key) =>
@@ -130,12 +164,13 @@ function knockbackChecks(knockback)
   });
 }
 
-/** hitFxIssues(flash?, squash?, knockback?, shakeMinShare?) → problems with the hit-feel rows; [] is valid. */
+/** hitFxIssues(flash?, squash?, knockback?, shakeMinShare?, crit?) → problems with the hit-feel rows; [] is valid. */
 export function hitFxIssues(
   flash = HIT_FLASH,
   squash = SQUASH,
   knockback = KNOCKBACK_PX,
   shakeMinShare = SHAKE_MIN_SHARE,
+  crit = CRIT_NUMBER,
 )
 {
   const shareCheck = [
@@ -146,6 +181,7 @@ export function hitFxIssues(
     ...flashChecks(flash),
     ...squashChecks(squash),
     ...knockbackChecks(knockback),
+    ...critChecks(crit),
     shareCheck,
   ];
   return checks.filter(([valid]) => !valid).map(([, message]) => message);

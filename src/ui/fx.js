@@ -16,7 +16,8 @@ import { effectsOff, FxOff } from './performance.js';
 import { sfx } from './sfx.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
-import { hitShakePx, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_FLASH, hitFxCssVars, isSquashed, SQUASH_CLASS } from '../content/combatFeel.js';
+import { hitShakePx, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_FLASH, hitFxCssVars, isSquashed, SQUASH_CLASS, critNumberCssVars, critPopBoost } from '../content/combatFeel.js';
+import { spawnHitSparks, clearHitSparks } from './hitSparks.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './components/uiComponents.js';
@@ -382,6 +383,7 @@ export function combatReadoutLayer(layer, create = true) {
   // The pop peaks are config, written here so the keyframes (num-pop, callout-rise) and the edge clamp read one number.
   host.style.setProperty('--pop', String(FLOATER_STACK.floaterPopPeak));
   host.style.setProperty('--callout-pop', String(FLOATER_STACK.floaterCalloutPeak));
+  for (const [name, value] of Object.entries(critNumberCssVars())) host.style.setProperty(name, value);
   host.style.setProperty('--floater-shift-ms', `${FLOATER_STACK.floaterShiftMs}ms`);
   combat.appendChild(host);
   combatReadoutLayers.set(combat, host);
@@ -627,7 +629,7 @@ function showFloater(rec, item, entry) {
     const placed = start.top ?? start.bottom - height;
     // The box is measured at scale 1 but pops to its peak scale about its centre, so the margin is kept at the PEAK:
     // pad by the overhang half * (peak - 1) on each side (measured 18 px past the edge on a 360 px phone without it).
-    const peak = el.classList.contains('float-num') ? FLOATER_STACK.floaterPopPeak : FLOATER_STACK.floaterCalloutPeak;
+    const peak = el.classList.contains('float-num') ? FLOATER_STACK.floaterPopPeak * critPopBoost(el) : FLOATER_STACK.floaterCalloutPeak;
     const box = { left: centre - half, top: placed, width, height }, margin = FLOATER_STACK.floaterEdgeMarginPx;
     const at = { left: clampBox(box, view, { pad: margin + half * (peak - 1) }).left, top: clampBox(box, view, { pad: margin }).top };
     return () => {
@@ -1289,7 +1291,7 @@ export function playTimeline(events, ctx, done) {
     handle?.pauseForSkip();
     // Keep the screen busy through pointer release, so the same click cannot
     // activate a newly rendered card after it skipped this action.
-    clearHeldFigures(ctx.combatEl); clearCallouts(ctx.layer); clearCombatEffects(ctx.layer); ClearRecipientEffects(ctx.layer);
+    clearHeldFigures(ctx.combatEl); clearHitSparks(ctx.layer); clearCallouts(ctx.layer); clearCombatEffects(ctx.layer); ClearRecipientEffects(ctx.layer);
   };
   const release = () => {
     if (!isCurrent()) { handle?.cancel(); return; }
@@ -1461,7 +1463,7 @@ export function playTimeline(events, ctx, done) {
       const current = isCurrent();
       if (current) for (const beat of beats) cue(beat, false);
       const mount = ctx.combatEl ?? globalThis.document;
-      clearHeldFigures(ctx.combatEl); clearCallouts(ctx.layer); clearCombatEffects(ctx.layer); ClearRecipientEffects(ctx.layer);
+      clearHeldFigures(ctx.combatEl); clearHitSparks(ctx.layer); clearCallouts(ctx.layer); clearCombatEffects(ctx.layer); ClearRecipientEffects(ctx.layer);
       for (const sprite of mount?.querySelectorAll?.('.combatant .sprite') || []) stageFor(sprite)?.endReaction?.();
       if (current) ctx.onFlush?.();
     },
@@ -1827,6 +1829,7 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           // under shakeMinShare; a hit on a broken target always shakes.
           const maxHp = typeof ctx.maxHpFor === 'function' ? Number(ctx.maxHpFor(e.targetId)) || 0 : 0;
           shake(ctx.combatEl, hitShakePx(parts.residual, maxHp, Boolean(e.targetBroken)));
+          spawnHitSparks(ctx.layer, anchor, anchorLocalBox);
         },
         numbers: (ctx) => {
           if (sequential && !outcome) hitSounds();
