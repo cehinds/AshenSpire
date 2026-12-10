@@ -525,14 +525,15 @@
         {
           "id": "actions",
           "textName": "colActions",
-          "defaultPx": 14,
-          "minPx": 14,
+          "defaultPx": 24,
+          "minPx": 24,
           "maxPx": 160,
           "hideable": false
         }
       ],
       "columnsNote": "One entry per grid column of the formula list, in order: id, the word of its header (textNames), its default width, min and max in pixels, and whether the user may hide it. track and narrowTrack override the default width as a CSS track (wide pane, narrow pane); a width the user dragged wins over both. A fit column is as wide as its widest row; a fluid column shares the rest in proportion to its width, so the row has no empty gutter.",
       "spacerTrack": "minmax(0, 1fr)",
+      "menuColumn": "actions",
       "storageKey": "attributeFormulaColumns",
       "cssVars": {
         "columns": "--sys-formula-cols",

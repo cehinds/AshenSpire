@@ -456,26 +456,26 @@ function headHtml()
         columns: VIEW.columns,
         prefs: columnPrefs,
     });
+    // The head menu shares the row menus' column, so every ⋮ lines up.
     const cells = visible.map(column => SpanHtml({
         className: [CLS.cell, RESIZER.classes.cell].join(VIEW.classJoin),
         data: { [RESIZER.dataKeys.column]: column.id },
-        content: [
-            EscapeHtml(viewText(column.textName)),
-            SpanHtml({
-                className: RESIZER.classes.divider,
-                data: { [RESIZER.dataKeys.divider]: column.id },
-            }),
-        ],
+        content: column.id === VIEW.menuColumn
+            ? SpanHtml({
+                className: CLS.spacer,
+                content: menuButtonHtml(ACTIONS.headMenu),
+            })
+            : [
+                EscapeHtml(viewText(column.textName)),
+                SpanHtml({
+                    className: RESIZER.classes.divider,
+                    data: { [RESIZER.dataKeys.divider]: column.id },
+                }),
+            ],
     }));
     return DivHtml({
         className: [CLS.row, CLS.head].join(VIEW.classJoin),
-        content: [
-            ...cells,
-            SpanHtml({
-                className: CLS.spacer,
-                content: menuButtonHtml(ACTIONS.headMenu),
-            }),
-        ],
+        content: cells,
     });
 }
 
