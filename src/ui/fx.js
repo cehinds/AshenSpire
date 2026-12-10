@@ -16,7 +16,7 @@ import { effectsOff, FxOff } from './performance.js';
 import { sfx } from './sfx.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
-import { shakePxFor, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
+import { shakePxFor, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_FLASH, hitFxCssVars } from '../content/combatFeel.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './components/uiComponents.js';
@@ -914,6 +914,14 @@ const flashTimers = new WeakMap();
 // Fighter motion (lunge, hit recoil, stagger wobble) rides this same helper but is
 // governed by its own motion options in CSS, not by Effects.
 const MOTION_FLASH = new Set(['act-attack', 'act-move', 'hitflash', 'hit-heavy', 'wobble']);
+// The hit keyframes read these custom properties; the config is their one source.
+function applyHitFxVars(el)
+{
+  for (const [name, value] of Object.entries(hitFxCssVars()))
+  {
+    el.style.setProperty(name, value);
+  }
+}
 function flash(el, cls, ms = 300, pauseMs = 0) {
   if (!el) return;
   if (FxOff('flash') && !MOTION_FLASH.has(cls)) return; // relic proc / orb pulse flashes
@@ -927,6 +935,7 @@ function flash(el, cls, ms = 300, pauseMs = 0) {
     clearTimeout(timers.get('hit-heavy')?.id); timers.delete('hit-heavy');
     el.classList.remove('hit-heavy');
     el.style.setProperty('--hurt-duration', `${ms}ms`);
+    applyHitFxVars(el);
   }
   // The flush that restarts a running animation is only needed when the class is already on.
   if (el.classList.contains(cls)) {
@@ -1781,6 +1790,7 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
       const parts = guardHitFloatParts(e);
       const outcome = outcomeKindForEvent(e);
       const heavy = parts.residual >= 15;
+      const hitMs = heavy ? HIT_FLASH.heavyMs : HIT_FLASH.ms;
       const hitSounds = () => {
         if (parts.guard) sfx.play('block');
         if (parts.damage) playHitSound(e);
@@ -1803,14 +1813,14 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           // (hit-heavy) and kick the screen. A held hit (hit-stop) starts the
           // recoil held and runs it that much longer, so the whole recoil still plays.
           const held = hitStop;
-          flash(anchor, 'hitflash', heavy ? 380 : 220, held);
+          flash(anchor, 'hitflash', hitMs, held);
           // An animated figure recoils in its own art as well as in CSS, and holds
           // it as long as the flash it belongs to.
           if (ctx.figureAnimations !== false) {
-            playPoseOn(anchor, 'hit', heavy ? 380 : 220);
+            playPoseOn(anchor, 'hit', hitMs);
             if (held) stageFor(anchor)?.hold?.(held);
           }
-          if (heavy) flash(anchor, 'hit-heavy', 380 + held);
+          if (heavy) flash(anchor, 'hit-heavy', HIT_FLASH.heavyMs + held);
           hold(anchor, held, ctx.combatEl);
           // Every HP hit shakes, by the share of the target's max HP it cost (SPEC §7.4).
           shake(ctx.combatEl, shakePxFor(parts.residual, typeof ctx.maxHpFor === 'function' ? Number(ctx.maxHpFor(e.targetId)) || 0 : 0));

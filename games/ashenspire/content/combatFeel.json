@@ -15,6 +15,30 @@
     { "minHp": 10, "px": 3 },
     { "minHp": 15, "px": 4 }
   ],
+  "hitFlash": {
+    "$note": "The flash a struck figure shows. style picks the filter from filters (red tints the figure red, white paints a solid white silhouette). ms is how long the recoil and flash last, heavyMs the same for a heavy hit (15 HP or more). tintEnd is the share of that time the tint stays on (0.45 = the first 45%). Reduce flashes switches the whole flash off.",
+    "style": "red",
+    "ms": 220,
+    "heavyMs": 380,
+    "tintEnd": 0.45,
+    "filters": {
+      "red": "sepia(1) saturate(8) hue-rotate(315deg)",
+      "white": "brightness(0) invert(1)"
+    }
+  },
+  "hitFxInternals": {
+    "$note": "Engine names, not tuning: the CSS custom properties styles/combat.css reads, and the texts of the checks in src/content/hitFx.js. Change a name only together with the stylesheet.",
+    "cssVars": {
+      "tintFilter": "--hit-tint-filter",
+      "tintEnd": "--hit-tint-end"
+    },
+    "issues": {
+      "style": "hitFlash.style must be one of {names}",
+      "ms": "hitFlash.ms must be a number above 0",
+      "heavyMs": "hitFlash.heavyMs must be a number at least hitFlash.ms",
+      "tintEnd": "hitFlash.tintEnd must be a share above 0 and up to 1"
+    }
+  },
   "hitStop": {
     "minHp": 6,
     "ms": 60,

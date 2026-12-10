@@ -1,0 +1,17 @@
+{
+  "defaults": {
+    "hitFlash": {
+      "style": "red",
+      "ms": 220,
+      "heavyMs": 380,
+      "tintEnd": 0.45,
+      "redFilter": "sepia(1) saturate(8) hue-rotate(315deg)"
+    }
+  },
+  "badFlashes": [
+    { "label": "unknown style", "change": { "style": "green" }, "mention": "hitFlash.style" },
+    { "label": "zero ms", "change": { "ms": 0 }, "mention": "hitFlash.ms" },
+    { "label": "heavy shorter than normal", "change": { "heavyMs": 100 }, "mention": "heavyMs" },
+    { "label": "tint longer than the flash", "change": { "tintEnd": 1.5 }, "mention": "tintEnd" }
+  ]
+}

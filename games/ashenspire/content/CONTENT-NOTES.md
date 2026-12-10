@@ -585,6 +585,7 @@ File header (was the comment block at the top of src/content/combatFeel.js): how
 - **`bigHitShare`, `hugeHitShare`** — also size the damage number (ui/fx.js dmgClass: pct20, pct35) and fire the bigHit haptic. A hit this share of the target's max HP is a big hit (pct20, and the bigHit haptic); this share is a huge hit (pct35, and the long hit-stop).
 - **Numbers that must agree.** The third `shakeSteps` row's `minShare` was written as `BIG_HIT_SHARE`, the fourth's and `hitStop.hugeShare` as `HUGE_HIT_SHARE`. JSON cannot reference a value, so each is now written out twice; tests/content-authority.test.mjs fails if they drift apart.
 - The Screen shake setting and Reduced motion drop the shake (ui/fx.js shake).
+- **`hitFlash`** — the flash a struck figure shows (src/content/hitFx.js; ui/fx.js flash; styles/combat.css `hit-tint`). `style` picks a row of `filters` (`red` is the old red tint, `white` a solid white silhouette); `ms` and `heavyMs` are how long the recoil and flash last for a normal and a heavy (15 HP or more) hit; `tintEnd` is the share of that time the tint stays on (0.45 = 45%). Reduce flashes drops the whole flash, so it never shows white.
 
 ## Music (games/ashenspire/content/music.json)
 

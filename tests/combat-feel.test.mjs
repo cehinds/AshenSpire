@@ -111,7 +111,8 @@ test('fx shakes every HP hit by its HP and holds the figures on paced playback o
   assert.match(fx, /combatEl\.style\.setProperty\('--shake-px', `\$\{px\}px`\)/, 'the amplitude reaches the CSS');
   assert.match(fx, /document\.body\.classList\.contains\('no-shake'\) \|\| reducedMotionRequested\(\)\) return;/, 'the setting and reduced motion drop the shake');
   assert.match(fx, /actor\?\.hold\?\.\(holdMs\)/, 'a painted swing is held by its own sequence');
-  assert.match(fx, /flash\(anchor, 'hitflash', heavy \? 380 : 220, held\)/, 'the recoil keeps its authored duration and extends cleanup by the pause');
+  assert.match(fx, /flash\(anchor, 'hitflash', hitMs, held\)/, 'the recoil keeps its authored duration and extends cleanup by the pause');
+  assert.match(fx, /const hitMs = heavy \? HIT_FLASH\.heavyMs : HIT_FLASH\.ms;/, 'the duration is the configured hitFlash ms');
   assert.match(fx, /if \(now < shakeUntil && px < shakeNow\) return;/, 'a smaller hit does not cut a bigger shake short');
   // Instant has no paced timeline: playTimeline falls back to animateEvents,
   // which has no actor swing and no hit-stop.
@@ -129,7 +130,7 @@ test('rear reactions tint and knock back in the canvas, not through CSS filters'
   // A stagger keeps a visible, stepped (never interpolated) tint and no transform.
   assert.match(css, /\.player \.sprite\.wobble:not\(\.hitflash\) > \.alternative-card-stage:first-child,[^{]*\.player \.sprite\.hitflash > \.alternative-card-stage\[data-still\]:first-child[^{]*\{\s*animation-name: rear-stagger-flash;/, 'a still (Rendered) stage keeps a stepped CSS hit tint');
   const stagger = css.match(/@keyframes rear-stagger-flash \{[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(stagger, /0%, 44\.99% \{ filter: sepia\(1\)/);
+  assert.match(stagger, /0%, 44\.99% \{ filter: var\(--hit-tint-filter, sepia\(1\)/);
   assert.doesNotMatch(stagger, /transform/);
   // A click-skip ends every hit reaction, held by hit-stop or not.
   const fx = src('src/ui/fx.js');
@@ -141,7 +142,9 @@ test('enemy hits knock back 22px held through the peak and tint from impact', ()
   const enemy = css.match(/@keyframes hit-enemy \{[\s\S]*?\n\}/)?.[0] || '';
   assert.match(enemy, /translateX\(22px\)/);
   assert.match(enemy, /20%, 45% \{ transform: translateX\(22px\); \}/);
-  assert.match(enemy, /0%, 44\.99% \{ filter: sepia\(1\) saturate\(8\) hue-rotate\(315deg\); \}/, 'the tint starts at impact');
+  const tint = css.match(/@keyframes hit-tint \{[\s\S]*?\n\}/)?.[0] || '';
+  assert.match(tint, /0%, 100% \{ filter: var\(--hit-tint-filter, sepia\(1\) saturate\(8\) hue-rotate\(315deg\)\); \}/, 'the tint starts at impact');
+  assert.match(css, /\.enemy \.sprite\.hitflash > :first-child \{ animation-name: hit-enemy, hit-tint; \}/);
   assert.match(css, /@keyframes hit-enemy-heavy \{[\s\S]*?translateX\(34px\)/);
 });
 
