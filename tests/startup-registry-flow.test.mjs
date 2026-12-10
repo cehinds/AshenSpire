@@ -40,6 +40,9 @@ function boot(options = {}) {
   const raw = Object.freeze({ kind: 'raw', classes: [{ id: 'raw', glyph: 'raw' }] });
   Object.assign(context, {
     DEBUG_CHROME_READY: true,
+    FightSetupParamName: () => undefined, // main.js reads it before the boot prefix; no fight setup here
+    InitUiLayoutRuntime: () => {},
+    StudioDebugRequested: () => false,
     document: { getElementById: () => ({}) },
     location: { search: f.search || '' },
     window: { localStorage: storage }, navigator: { locks: null },
@@ -231,7 +234,7 @@ function restoreFlow(path, needsChoice = false) {
     BUILD_VERSION: 'fixture', settingsRows: () => [], SETTINGS_DEFAULTS: getPromotion(),
     promotionFor: getPromotion, promotionDebug: () => false,
     dropUndoOffer: record('undo'), applyDisplaySettings: record('display'), applyUiScale: record('scale'),
-    refreshHudQuickSettings: record('hud'), app: {},
+    refreshHudQuickSettings: record('hud'), app: {}, InitUiLayoutRuntime: () => {},
     resolveAskedGameProfile: () => 'core', readNewGameProfile: () => { events.push('profile'); return 'core'; },
     rebuildRegistries: value => { assert.equal(value, existing); events.push('registries'); },
     showTitle: args => { assert.deepEqual(args, { skipStartup: true }); events.push('title'); },
