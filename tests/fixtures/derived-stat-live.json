@@ -1,0 +1,30 @@
+{
+  "$note": "A custom derived stat in a fight: read by the stat condition, re-derived on an attribute change, kept by a mid-fight save.",
+  "names": {
+    "conditionRead": "a custom stat is read by the stat condition",
+    "liveChange": "a custom stat follows an attribute change mid-fight",
+    "saveRoundTrip": "a mid-fight save carries the custom stat and restores it",
+    "collisions": "a custom id equal to an id of any stat table is refused"
+  },
+  "classId": "reaver",
+  "seed": 5,
+  "customId": "addedDamage",
+  "customRow": {
+    "base": 0,
+    "might": 1,
+    "perLevel": 0
+  },
+  "customPresentation": {
+    "label": "Added Damage",
+    "order": 20,
+    "disclosure": "reveal",
+    "sense": "Extra damage on every hit."
+  },
+  "boostAttribute": "might",
+  "boostAmount": 3,
+  "tableVersion": 10,
+  "conditionOf": "self",
+  "conditionFunction": "stat",
+  "restoreSeed": 5,
+  "derivedTable": "derivedStats"
+}

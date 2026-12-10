@@ -21,6 +21,7 @@ import { handRow, scaledCards } from '../model/handRules.js';
 import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { configuredCombat, profileHandSize } from './gameProfileCombat.js';
 import { AttributeIdsOf, DefaultAttributeIds } from '../model/attributeIds.js';
+import { DerivedStatValues } from '../model/derivedStatValues.js';
 import { ApplyEntityModifiers, StatModifierTarget } from '../model/entityModifiers.js';
 
 export const LIVE_ATTRIBUTE_IDS = DefaultAttributeIds();
@@ -148,6 +149,10 @@ export function RecomputeLiveStats(ctx, entity) {
   const poolAttributes = base.poolAttributes ? liveAttributes(poolBase, boosts) : attributes;
   const poolDelta = id => rowValue(ctx, entity, id, poolAttributes) - rowValue(ctx, entity, id, poolBase);
   entity.attributes = attributes;
+  if (entity.derivedStats)
+  {
+    entity.derivedStats = DerivedStatValues(ctx, entity, attributes) || entity.derivedStats;
+  }
   if (entity === ctx.player && ctx.attributes) {
     ctx.attributes = { ...ctx.attributes, ...attributes };
   }

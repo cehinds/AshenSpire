@@ -1136,7 +1136,8 @@ export const ruleVocab = {
       ],
       "tables": [
         "attributes",
-        "ratings"
+        "ratings",
+        "derivedStats"
       ]
     },
     {

@@ -115,7 +115,8 @@
       ],
       "tables": [
         "attributes",
-        "ratings"
+        "ratings",
+        "derivedStats"
       ]
     },
     {
