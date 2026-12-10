@@ -1,5 +1,5 @@
 {
-    "session": 14,
+    "session": 15,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -916,10 +916,11 @@
         {
             "id": "MG-F13.2.1",
             "story": "MG-F13.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "9ae2f36d18e",
+            "evidence": "PR #3480 merged (0dbecf5f): tests/layering.test.mjs caps src files at 1,500 lines with a shrink-only overCap list; two model->engine inversions removed",
+            "kind": "task",
+            "doneSession": 15
         },
         {
             "id": "MG-F13.2.2",

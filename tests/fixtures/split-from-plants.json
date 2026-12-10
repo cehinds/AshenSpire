@@ -1,0 +1,88 @@
+{
+  "$note": "Planted split trees for the splitFrom rule (tools/lib/splitFrom.mjs) in tests/separation-guard.test.mjs and tests/score-studio-game-literals.test.mjs. `before` is one file; each case is the same code after a change, with how many files it must report over their baseline. {id} in a source is filled with the planted game id.",
+  "tempPrefix": "split-from-",
+  "splitFrom": {
+    "parts": {
+      "core/split/": "core/whole.js"
+    }
+  },
+  "literalRoots": ["core"],
+  "separation": {
+    "before": {
+      "core/whole.js": "import { a } from '../game/a.js';\nimport { b } from '../game/b.js';\nexport const id = '{id}';\n"
+    },
+    "cases": [
+      {
+        "name": "separation: a balanced split into parts passes",
+        "grown": 0,
+        "files": {
+          "core/whole.js": "import { a } from '../game/a.js';\nexport const id = '{id}';\n",
+          "core/split/part.js": "import { b } from '../../game/b.js';\n"
+        }
+      },
+      {
+        "name": "separation: parts importing one content module count it once",
+        "grown": 0,
+        "files": {
+          "core/whole.js": "import { a } from '../game/a.js';\nexport const id = '{id}';\n",
+          "core/split/one.js": "import { a } from '../../game/a.js';\nimport { b } from '../../game/b.js';\n",
+          "core/split/two.js": "import { b } from '../../game/b.js';\n"
+        }
+      },
+      {
+        "name": "separation: a part importing a new content module fails",
+        "grown": 1,
+        "files": {
+          "core/whole.js": "import { a } from '../game/a.js';\nexport const id = '{id}';\n",
+          "core/split/part.js": "import { b } from '../../game/b.js';\nimport { c } from '../../game/c.js';\n"
+        }
+      },
+      {
+        "name": "separation: a plain raise in the source still fails",
+        "grown": 1,
+        "files": {
+          "core/whole.js": "import { a } from '../game/a.js';\nimport { b } from '../game/b.js';\nexport const id = '{id}';\nexport const again = '{id}';\n"
+        }
+      },
+      {
+        "name": "separation: hits moved to a file outside the split still fail",
+        "grown": 1,
+        "files": {
+          "core/whole.js": "import { a } from '../game/a.js';\nexport const id = '{id}';\n",
+          "core/elsewhere.js": "import { b } from '../game/b.js';\n"
+        }
+      }
+    ]
+  },
+  "literals": {
+    "before": {
+      "core/whole.js": "const first = 'x';\nconst second = 'y';\n"
+    },
+    "cases": [
+      {
+        "name": "literals: a balanced split into parts passes",
+        "over": 0,
+        "files": {
+          "core/whole.js": "const first = 'x';\n",
+          "core/split/part.js": "const second = 'y';\n"
+        }
+      },
+      {
+        "name": "literals: a part that gains a literal fails",
+        "over": 1,
+        "files": {
+          "core/whole.js": "const first = 'x';\n",
+          "core/split/part.js": "const second = 'y';\nconst third = 'z';\n"
+        }
+      },
+      {
+        "name": "literals: literals moved to a file outside the split still fail",
+        "over": 1,
+        "files": {
+          "core/whole.js": "const first = 'x';\n",
+          "core/elsewhere.js": "const second = 'y';\n"
+        }
+      }
+    ]
+  }
+}
