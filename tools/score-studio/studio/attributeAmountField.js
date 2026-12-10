@@ -9,8 +9,10 @@ import {
     ParseAmountFormula,
 } from './triggerAmountFormula.js';
 import { SuggestFormulaTokens } from './attributeFormulaRows.js';
-import { FormulaErrorText } from './attributeFormulaView.js';
-import { ActionFormulaVocab } from '../../../src/model/actionFormula.js';
+import {
+    ActionFormulaProblems,
+    ActionFormulaVocab,
+} from '../../../src/model/actionFormula.js';
 import { AttachCaretSuggest } from './kit/components/formulaSuggest.js';
 import {
     DomAttr,
@@ -84,7 +86,7 @@ function bindField({
     {
         field.classList.toggle(CLS.invalid, Boolean(failure));
         error.textContent = failure
-            ? FormulaErrorText(failure)
+            ? ActionFormulaProblems(field.value, context.vocab).join(config.messageJoin)
             : EMPTY;
     };
     const check = () =>

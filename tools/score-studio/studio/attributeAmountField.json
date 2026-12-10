@@ -19,5 +19,6 @@
     "close": "}"
   },
   "liveCheckMs": 300,
+  "messageJoin": " ",
   "rows": 1
 }
