@@ -146,6 +146,9 @@
     "tools/score-studio/studio/attributeRefreshModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeRuleTextLine.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeRuleTools.js": {
       "max": 0
     },

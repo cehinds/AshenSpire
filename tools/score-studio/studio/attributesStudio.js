@@ -90,6 +90,7 @@ import {
     RuleImportError,
     ToastRule,
 } from './attributeRuleTools.js';
+import { CreateRuleTextLine } from './attributeRuleTextLine.js';
 import ruleToolsConfig from './attributeRuleTools.json' with { type: 'json' };
 import { BindSectionHead } from './kit/components/sectionHead.js';
 import saveModelConfig from './attributeSaveModel.json' with { type: 'json' };
@@ -1279,6 +1280,7 @@ function renderTriggersBody(container, selected)
         hideFooter: SYS_FLAGS.yes,
         emptyText: SystemsText('attributes.section.emptyRules'),
         ruleTools,
+        ruleText: CreateRuleTextLine(selected),
     };
     triggerBuilder = RenderRuleBuilder({
         doc: document,

@@ -124,6 +124,12 @@
         "exportRule": "Export rule as JSON",
         "importRule": "Import rule from JSON"
       },
+      "ruleText": {
+        "$note": "The rule sentence under a rule's name.",
+        "ariaLabel": "The rule as a sentence",
+        "readOnlyTip": "This rule has parts the sentence cannot write (a formula, odds of 100 or more, or extra fields), so it is edited in the bands.",
+        "suggestTip": "Type { to pick a keyword"
+      },
       "ruleToasts": {
         "$note": "Toasts of a rule's save, copy and import; {name} is the rule's name.",
         "saved": "Saved rule {name}.",

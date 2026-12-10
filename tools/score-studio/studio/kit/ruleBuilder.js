@@ -142,6 +142,14 @@ function buildRuleCard({
     {
         draft[index] = WriteClauses(draft[index], change(ReadClauses(draft[index])));
     });
+    const textLine = schema.ruleText?.build({
+        doc,
+        rule,
+        commit: next => mutate((draft) =>
+        {
+            draft[index] = next;
+        }),
+    });
     card.append(
         buildRuleHead({
             doc,
@@ -150,6 +158,7 @@ function buildRuleCard({
             mutate,
             schema,
         }),
+        ...(textLine ? [textLine] : []),
         ...BuildRuleBands({
             doc,
             rule,

@@ -1,0 +1,42 @@
+{
+  "$note": "Config for the one-line text of a triggered rule under its name (attributeRuleTextLine.js): style classes, the live check delay, and where its words live in studioText.",
+  "classes": {
+    "line": "rb-text",
+    "mirror": "rb-text-mirror",
+    "field": "rb-text-field",
+    "bad": "rb-text-bad",
+    "error": "rb-text-error",
+    "invalid": "is-invalid",
+    "readOnly": "is-readonly"
+  },
+  "liveCheckMs": 300,
+  "textPath": "attributes.section.ruleText",
+  "pathJoin": ".",
+  "words": {
+    "readOnlyTip": "readOnlyTip",
+    "ariaLabel": "ariaLabel",
+    "suggestTip": "suggestTip"
+  },
+  "rows": 1,
+  "dropped": {
+    "$note": "Parts of a rule the sentence cannot write: an action holding any of these keys, or odds at or above this percent.",
+    "actionKeys": [
+      "formula"
+    ],
+    "oddsAtLeast": 100
+  },
+  "ruleKeys": {
+    "when": "when",
+    "do": "do",
+    "odds": "odds",
+    "clauses": [
+      "when",
+      "if",
+      "limit",
+      "limits",
+      "odds",
+      "do"
+    ]
+  },
+  "minBadWidth": 1
+}

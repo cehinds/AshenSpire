@@ -1,0 +1,27 @@
+{
+  "$note": "Cases for the rule text line: which rules the sentence can edit in full, and how a parsed sentence merges into a rule.",
+  "attribute": { "id": "might", "label": "Might", "shortLabel": "MGT" },
+  "editable": {
+    "id": "r1",
+    "name": "Plain",
+    "enabled": true,
+    "when": "cardPlayed",
+    "if": { "all": [{ "cardType": "spell" }, { "cardTag": "fire" }] },
+    "limits": [{ "per": "turn", "max": 1 }],
+    "odds": [{ "pct": 50 }],
+    "do": [{ "op": "block", "target": "self", "scaleByAttribute": true, "scale": 1, "flat": 0 }]
+  },
+  "readOnlyCases": [
+    {
+      "name": "a formula on an action",
+      "patch": { "do": [{ "op": "block", "formula": { "base": 1 } }] }
+    },
+    { "name": "odds of 100", "patch": { "odds": [{ "pct": 100 }] } },
+    { "name": "an unknown field", "patch": { "colour": "red" } }
+  ],
+  "merge": {
+    "rule": { "id": "r1", "name": "Keep", "enabled": false, "text": "note", "when": "a", "limit": { "perTurn": 1 }, "odds": 40, "do": [] },
+    "parsed": { "when": "b", "do": [{ "op": "block" }] },
+    "expected": { "id": "r1", "name": "Keep", "enabled": false, "text": "note", "when": "b", "do": [{ "op": "block" }] }
+  }
+}

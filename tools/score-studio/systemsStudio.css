@@ -2180,3 +2180,62 @@ body.studio-body .rb-pair {
         flex-wrap: nowrap;
     }
 }
+
+/* The rule sentence: a textarea over a mirror that underlines the bad range */
+body.studio-body .rb-text {
+    position: relative;
+    margin: 0 0 2px;
+    font-size: var(--rb-font-size);
+    line-height: 1.5;
+}
+
+body.studio-body .rb-text-mirror,
+body.studio-body .rb-text-field {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 2px 6px;
+    border: 1px solid transparent;
+    font: inherit;
+    line-height: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+body.studio-body .rb-text-mirror {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    pointer-events: none;
+}
+
+body.studio-body .rb-text-bad {
+    text-decoration: underline wavy var(--danger, #e07a7a);
+}
+
+body.studio-body .rb-text-field {
+    position: relative;
+    display: block;
+    resize: none;
+    overflow: hidden;
+    field-sizing: content;
+    background: transparent;
+    color: var(--text, #d8dde6);
+    border-color: var(--line, #2a3140);
+    border-radius: 4px;
+}
+
+body.studio-body .rb-text.is-readonly .rb-text-field {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+body.studio-body .rb-text-error {
+    color: var(--danger, #e07a7a);
+    font-size: 0.9em;
+    padding: 0 6px;
+}
+
+body.studio-body .rb-text-error:empty {
+    display: none;
+}

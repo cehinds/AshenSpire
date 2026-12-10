@@ -49,7 +49,7 @@
     "step": 1,
     "chanceMin": 0,
     "chanceMax": 100,
-    "chanceDefault": 100,
+    "chanceDefault": 50,
     "limitMin": 0,
     "limitMax": 999,
     "actionFallback": 0
