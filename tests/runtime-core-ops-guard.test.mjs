@@ -43,15 +43,34 @@ function manifestPaths(folder)
     });
 }
 
-function moduleWords(manifest)
+// A record key may name a file beside module.json (module ops); its record is that file's.
+function recordOf(manifestPath, held, key)
 {
+    if (typeof held !== typeof key)
+    {
+        return held ?? {};
+    }
+
+    return readJson(join(
+        dirname(manifestPath),
+        held,
+    ))[key];
+}
+
+function moduleWords(manifestPath)
+{
+    const manifest = readJson(manifestPath);
     const listed = MODULES.listKeys.flatMap((key) =>
     {
         return manifest[key] ?? [];
     });
     const recorded = MODULES.recordKeys.flatMap((key) =>
     {
-        return Object.keys(manifest[key] ?? {});
+        return Object.keys(recordOf(
+            manifestPath,
+            manifest[key],
+            key,
+        ));
     });
 
     return [manifest[MODULES.idKey], ...listed, ...recorded];
@@ -65,7 +84,7 @@ function moduleVocabulary()
     });
     const words = manifests.flatMap((path) =>
     {
-        return moduleWords(readJson(path));
+        return moduleWords(path);
     });
 
     return new Set(words.map((word) =>
