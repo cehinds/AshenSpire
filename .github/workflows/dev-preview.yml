@@ -242,6 +242,11 @@ jobs:
       - name: No plant site has drifted beyond the recorded baseline
         run: node tools/plantsites.mjs --check
 
+      # Separation guard: Studio, engine/, src/engine and src/model may not gain a reference to
+      # the game package. A pure read; the guard refuses --allow-raise when CI is set.
+      - name: Studio and engine code gain no new reference to the game package
+        run: node tools/separation-guard.mjs --check
+
       - name: The shipped artifact is this source, and the number on it is ours
         run: node tools/buildversion.mjs --check
 
