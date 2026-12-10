@@ -1,7 +1,7 @@
 {
   "$note": "One cost field on the Content tab card form: editing it writes every paired cost key.",
   "fieldSet": "card",
-  "chargeRulesFile": "content/source/balanceCardCharge.json",
+  "chargeRulesFile": "games/ashenspire/content/balanceCardCharge.json",
   "editedPath": "staminaCost",
   "pairedPaths": [
     "staminaCost",

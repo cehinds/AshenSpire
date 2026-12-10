@@ -539,16 +539,16 @@
   ],
   "codeFiles": {
     "characters": "games/ashenspire/packs/core/characters.json",
-    "classes": "content/source/classes.json",
-    "derivedStats": "content/source/derivedStatRules.json",
+    "classes": "games/ashenspire/content/classes.json",
+    "derivedStats": "games/ashenspire/content/derivedStatRules.json",
     "equipmentAnimations": "content/config/ui/presentation/equipmentAnimations.json",
     "actionAnimations": "content/config/ui/presentation/actionAnimations.json",
     "selectedWeaponSequences": "src/model/selectedWeaponSequences.js",
-    "defeatedArt": "content/source/defeatedArt.json",
-    "paintedOutfits": "content/source/paintedOutfits.json",
-    "weapons": "content/source/weapons.csv",
-    "outfits": "content/source/outfits.csv",
-    "relics": "content/source/relics.json",
+    "defeatedArt": "games/ashenspire/content/defeatedArt.json",
+    "paintedOutfits": "games/ashenspire/content/paintedOutfits.json",
+    "weapons": "games/ashenspire/content/weapons.csv",
+    "outfits": "games/ashenspire/content/outfits.csv",
+    "relics": "games/ashenspire/content/relics.json",
     "enemyRelics": "games/ashenspire/packs/core/enemyRelics.json"
   },
   "assetPatterns": {

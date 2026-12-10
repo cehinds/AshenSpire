@@ -17,7 +17,7 @@ const checks = readFixtureFile(FAMILIES_FIXTURE);
 const UNFILLED_TOKEN = new RegExp(checks.unfilledToken);
 const ANY_TOKEN = new RegExp(checks.anyToken);
 
-export const SOURCE_DIR = fileURLToPath(new URL('../../content/source/', import.meta.url));
+export const SOURCE_DIR = fileURLToPath(new URL('../../games/ashenspire/content/', import.meta.url));
 export const CORE_FILE = checks.coreFile;
 
 const loaded = LoadFeatureCatalog(SOURCE_DIR);

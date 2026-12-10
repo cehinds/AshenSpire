@@ -1,4 +1,4 @@
-// The feature catalog (content/source/features/) builds clean, fills its tokens, works out
+// The feature catalog (games/ashenspire/content/features/) builds clean, fills its tokens, works out
 // switches from `requires`, and every feature's own `cases` hold.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ import {
 import { featureCatalog } from '../src/content/generated/featureCatalog.js';
 import { LookUpPath } from '../src/model/valuePath.js';
 
-const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
+const SOURCE_DIR = fileURLToPath(new URL('../games/ashenspire/content/', import.meta.url));
 const PROTECTION_FILE = join(SOURCE_DIR, 'mechanics', 'protection.json');
 const NOTE_KEY = '$note';
 const loaded = LoadFeatureCatalog(SOURCE_DIR);

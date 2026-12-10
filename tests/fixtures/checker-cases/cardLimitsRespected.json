@@ -3,7 +3,7 @@
     "name": "cardLimitsRespected passes cards inside the limit",
     "check": "cardLimitsRespected",
     "configs": {
-      "actionCosts": "content/source/actionCosts.json"
+      "actionCosts": "games/ashenspire/content/actionCosts.json"
     },
     "patches": {
       "actionCosts": {
@@ -22,7 +22,7 @@
     "name": "cardLimitsRespected reports a card over a planted effect limit",
     "check": "cardLimitsRespected",
     "configs": {
-      "actionCosts": "content/source/actionCosts.json"
+      "actionCosts": "games/ashenspire/content/actionCosts.json"
     },
     "patches": {
       "actionCosts": {

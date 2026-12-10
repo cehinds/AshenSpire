@@ -21,7 +21,7 @@
   ],
   "offline": {
     "$note": "The web Studio has no editor server: probeFolder is listed once to tell, and the messages are what its plain-fetch files say.",
-    "probeFolder": "content/source",
+    "probeFolder": "games/ashenspire/content",
     "messages": {
       "notPublished": "{path} is not on this site ({status}).",
       "notJson": "Not valid JSON, nothing saved: {error}",
@@ -33,12 +33,12 @@
   "hiddenPrefix": "_",
   "createFolders": [
     "games/ashenspire/packs/core/characters",
-    "content/source/features/defense",
-    "content/source/features/modifiers",
-    "content/source/features/damageOverTime",
-    "content/source/features/control",
-    "content/source/features/buildup",
-    "content/source/features/classBuffs"
+    "games/ashenspire/content/features/defense",
+    "games/ashenspire/content/features/modifiers",
+    "games/ashenspire/content/features/damageOverTime",
+    "games/ashenspire/content/features/control",
+    "games/ashenspire/content/features/buildup",
+    "games/ashenspire/content/features/classBuffs"
   ],
   "hash": {
     "node": "sha256",
@@ -109,30 +109,30 @@
   },
   "rebuild": {
     "$note": "After a save of a path matching pathPattern or one of rules, the server runs the named owner build steps and lists the generated files they changed.",
-    "pathPattern": "^content/source/balance[^/]*\\.json$",
+    "pathPattern": "^games/ashenspire/content/balance[^/]*\\.json$",
     "stepLabel": "Build content tables",
     "rules": [
       {
-        "pathPattern": "^content/source/(attributes|attributeRules|derivedStatRules|creationModes|spellTraditions|fixCoreMechanics)\\.json$",
+        "pathPattern": "^games/ashenspire/content/(attributes|attributeRules|derivedStatRules|creationModes|spellTraditions|fixCoreMechanics)\\.json$",
         "stepLabels": [
           "Build content tables",
           "Build game packs"
         ]
       },
       {
-        "pathPattern": "^content/source/(equipMods|equipmentRequirements|weapons|outfits)\\.csv$",
+        "pathPattern": "^games/ashenspire/content/(equipMods|equipmentRequirements|weapons|outfits)\\.csv$",
         "stepLabels": [
           "Build content tables"
         ]
       },
       {
-        "pathPattern": "^content/source/cardPoolTagTypeDefaults\\.json$",
+        "pathPattern": "^games/ashenspire/content/cardPoolTagTypeDefaults\\.json$",
         "stepLabels": [
           "Build content tables"
         ]
       },
       {
-        "pathPattern": "^content/source/(weald|marches|reach)Encounters\\.json$",
+        "pathPattern": "^games/ashenspire/content/(weald|marches|reach)Encounters\\.json$",
         "stepLabels": [
           "Build content tables"
         ]

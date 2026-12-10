@@ -40,7 +40,7 @@ test('a face counts the same drawbacks as its card', () =>
     });
 });
 
-const CARD_SOURCE_FOLDER = 'content/source/cards/';
+const CARD_SOURCE_FOLDER = 'games/ashenspire/content/cards/';
 
 function everyAuthoredCard()
 {

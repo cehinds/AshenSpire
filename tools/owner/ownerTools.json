@@ -30,7 +30,7 @@
     "stepKillSignal": "SIGKILL"
   },
   "editableRoots": [
-    "content/source/",
+    "games/ashenspire/content/",
     "content/config/",
     "games/ashenspire/",
     "tools/score-studio/studio/config/",

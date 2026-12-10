@@ -354,7 +354,7 @@ test('controlled multiplicative surcharge rules compound against positive score'
 });
 
 test('the shipped gate ladder agrees with its authored thresholds and cached catalog', () => {
-  const source = JSON.parse(readFileSync(new URL('../content/source/scoring.json', import.meta.url), 'utf8'));
+  const source = JSON.parse(readFileSync(new URL('../games/ashenspire/content/scoring.json', import.meta.url), 'utf8'));
   assert.deepEqual(shippedScoring.tierUnlocks, source.tierUnlocks);
   const cfg = source.tierUnlocks, catalog = CompileTierCatalog(shippedScoring);
   for (const [kind, minTier] of Object.entries(cfg.upgrades)) {

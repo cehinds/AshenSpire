@@ -2,7 +2,7 @@
 // tools/engine-export.mjs — the game's data as engine-ready JSON.
 //
 // Writes every content table the game reads (the composed content bundle, the
-// authored content/source files, the framework JSON, the compiled UI config)
+// authored games/ashenspire/content files, the framework JSON, the compiled UI config)
 // plus the art manifests, the Core profile system (profile.profiles, module.modules,
 // module.settings.<id>, hudLayout.*, baseCards.*; the manifest's gameLock carries the
 // hashes of games/ashenspire/game.lock.json and the lock is copied to lock/), in a shape Unity and Unreal Engine import without
@@ -41,6 +41,7 @@ import { tmpdir } from 'node:os';
 import { holdForCli } from './lib/build-lock.mjs';
 import { ReadComposedSource } from './lib/featureSources.mjs';
 import { createStepRunner, stopStepsOnSignal } from './lib/build-steps.mjs';
+import { GameContentDir } from './lib/gamePaths.mjs';
 
 export const FORMAT = 'ashenspire.engine-export/1';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -184,7 +185,7 @@ function shape(id, value, sink, depth = 0) {
 // ---------------------------------------------------------------------------
 
 // The CSV dialect of tools/content-build.mjs (kept in step with its
-// splitCsvLine/coerce/parseCsv; that tool is the authority on content/source).
+// splitCsvLine/coerce/parseCsv; that tool is the authority on games/ashenspire/content).
 function splitCsvLine(line) {
   const out = [];
   let cur = '';
@@ -409,7 +410,7 @@ async function collect() {
     if (key === 'version') continue;
     raw.push([`content.${key}`, contentBundle[key]]);
   }
-  const sourceDir = join(ROOT, 'content', 'source');
+  const sourceDir = GameContentDir(ROOT);
   for (const file of listDir(sourceDir, /\.(csv|json)$/)) {
     const text = readFileSync(join(sourceDir, file), 'utf8');
     const data = file.endsWith('.csv')

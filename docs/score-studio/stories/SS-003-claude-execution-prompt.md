@@ -35,8 +35,8 @@ SAVE MODEL (owner, 2026-11-22)
 SCOPE
 
 Save writes two fixed files through the local server's editor-write path:
-- content/source/studio/cards.json: edited and added cards as the draft keeps them (editedCards()), plus removedCoreIds().
-- content/source/studio/artLayers.json: state.artLayers and state.itemArtLayers.
+- games/ashenspire/content/studio/cards.json: edited and added cards as the draft keeps them (editedCards()), plus removedCoreIds().
+- games/ashenspire/content/studio/artLayers.json: state.artLayers and state.itemArtLayers.
 Never view state, Undo stacks, staged weights or generator settings. Never any other path.
 
 The Studio loads the saved config on start, after loadFromRepo and before the draft. One indicator shows Draft or Saved. Web mode downloads one ashenspire-studio-save.json instead. Add .studio-temp/ to .gitignore.
@@ -64,7 +64,7 @@ AC14 Actual local game unchanged; no content rebuild; an ordinary card renders a
 
 IMPLEMENTATION TASKS
 
-Follow T01 to T11 in the story. Do T02 first: prove content-build.mjs, build-game.mjs, engine-export.mjs and the --watch server ignore content/source/studio/. If any of them reads or rebuilds on it, stop and ask the owner before writing code.
+Follow T01 to T11 in the story. Do T02 first: prove content-build.mjs, build-game.mjs, engine-export.mjs and the --watch server ignore games/ashenspire/content/studio/. If any of them reads or rebuilds on it, stop and ask the owner before writing code.
 
 ENGINEERING CONSTRAINTS
 

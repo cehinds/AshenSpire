@@ -372,7 +372,7 @@
     "$note": "The open deck's header: Save, Test deck, class and active list.",
     "save": "Save",
     "saved": "Saved",
-    "saveTip": "Save the deck lists to content/source/studio/decks.json (File > Save)",
+    "saveTip": "Save the deck lists to games/ashenspire/content/studio/decks.json (File > Save)",
     "savedTip": "The deck lists match the saved file",
     "saving": "Saving…",
     "saveFailed": "Save failed: {message}",

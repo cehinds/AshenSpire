@@ -23,7 +23,7 @@ const EXPOSURE = contentBundle.balance.exposure;
 const SCEPTRE_KEY = 'armament:armament/boneSceptre';
 
 // The first shipped attack of this class whose damage school builds Arcane
-// Exposure on its own (content/source/cardExposure.csv), aimed at one enemy.
+// Exposure on its own (games/ashenspire/content/cardExposure.csv), aimed at one enemy.
 function exposureCard(registries, classId) {
   const card = registries.cards.all().find((c) => c.class === classId && c.type === 'attack'
     && c.exposureBuildupPerHit > 0 && ['arcane', 'magic'].includes(c.damageSchool)

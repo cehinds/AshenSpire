@@ -1,5 +1,5 @@
 {
-  "$comment": "Effect and penalty tags in settings.tags. cost spends pool points (negative refunds); modifier + amount map to the equipment vocabulary (content/source/equipMods.csv).",
+  "$comment": "Effect and penalty tags in settings.tags. cost spends pool points (negative refunds); modifier + amount map to the equipment vocabulary (games/ashenspire/content/equipMods.csv).",
   "stagger": {
     "group": "effect",
     "cost": 1,

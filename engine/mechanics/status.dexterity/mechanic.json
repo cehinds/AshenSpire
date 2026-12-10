@@ -24,5 +24,5 @@
     "symbol": "computeBlockGain"
   },
   "feature": "dexterity",
-  "source": "content/source/features/modifiers/dexterity.json"
+  "source": "games/ashenspire/content/features/modifiers/dexterity.json"
 }

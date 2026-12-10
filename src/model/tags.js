@@ -173,11 +173,11 @@ export function tagContentProblems(bundle, keywordIds = []) {
     const domain = (row && row.domain) || '?';
     const path = `tagFamilyDomains.${family}.${domain}`;
     if (!familyByName.has(family)) {
-      err(path, `unknown family '${family}' — add it to content/source/tagFamilies.csv (known: ${[...familyByName.keys()].join(', ')})`);
+      err(path, `unknown family '${family}' — add it to games/ashenspire/content/tagFamilies.csv (known: ${[...familyByName.keys()].join(', ')})`);
       continue;
     }
     if (!domainById.has(domain)) {
-      err(path, `unknown domain '${domain}' — add it as a root in content/source/nodes.csv (known: ${[...domainById.keys()].join(', ')})`);
+      err(path, `unknown domain '${domain}' — add it as a root in games/ashenspire/content/nodes.csv (known: ${[...domainById.keys()].join(', ')})`);
       continue;
     }
     const pairKey = `${family}${SEP}${domain}`;
@@ -253,7 +253,7 @@ export function tagContentProblems(bundle, keywordIds = []) {
     const path = `tagging.${where}`;
     const spec = familyByName.get(family);
     if (!spec) {
-      err(path, `unknown family '${family}' — add it to content/source/tagFamilies.csv (known: ${[...familyByName.keys()].join(', ')})`);
+      err(path, `unknown family '${family}' — add it to games/ashenspire/content/tagFamilies.csv (known: ${[...familyByName.keys()].join(', ')})`);
       continue;
     }
 
@@ -275,7 +275,7 @@ export function tagContentProblems(bundle, keywordIds = []) {
     const tag = byId.get(tagId);
     const domains = domainsByFamily.get(family) || [];
     if (!tag) {
-      err(path, `unknown tag '${tagId}' — register it in content/source/nodes.csv or fix the spelling`);
+      err(path, `unknown tag '${tagId}' — register it in games/ashenspire/content/nodes.csv or fix the spelling`);
     } else if (!domains.includes(tag.domain)) {
       const legal = [...byId.values()].filter((t) => domains.includes(t.domain)).map((t) => t.id);
       err(path, `tag '${tagId}' is a ${tag.domain} tag; ${family} carries ${domains.join('/')} tags only (legal: ${legal.join(', ')})`);
@@ -434,7 +434,7 @@ export function tagContentProblems(bundle, keywordIds = []) {
     if (!Array.isArray(collection)) continue; // shape is the owning validator's red
     for (const entry of collection) {
       if (!entry || entry.tags === undefined) continue;
-      err(`${spec.source}.${entry.id || '?'}.tags`, 'tags are authored in content/source/tagging.csv, not on the object — this field is a second home and would be overwritten; move it to a tagging row');
+      err(`${spec.source}.${entry.id || '?'}.tags`, 'tags are authored in games/ashenspire/content/tagging.csv, not on the object — this field is a second home and would be overwritten; move it to a tagging row');
     }
   }
 

@@ -18,7 +18,7 @@ unchanged.
 
 ## Tags
 
-All four are children of the `trait` root in `content/source/nodes.csv`, so they
+All four are children of the `trait` root in `games/ashenspire/content/nodes.csv`, so they
 render through the existing trait chip path.
 
 | Tag id | Chip | Meaning |

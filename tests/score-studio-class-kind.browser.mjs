@@ -4,7 +4,7 @@
 // Needs a running Studio: node tools/score-studio/launch.mjs --no-open --port 4261
 // STUDIO_URL=http://localhost:4261/tools/score-studio/ PLAYWRIGHT_MODULE=/path/to/playwright \
 //   CHROME=/path/to/chrome SHOTS=/path/to/folder node tests/score-studio-class-kind.browser.mjs
-// A Save writes content/source/studio/*.json in the served checkout; delete them afterwards.
+// A Save writes games/ashenspire/content/studio/*.json in the served checkout; delete them afterwards.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -112,7 +112,7 @@ await page.waitForFunction(
 );
 await shot('06-saved');
 const saved = await page.evaluate(
-  () => fetch('/content/source/studio/decks.json').then(response => response.json()),
+  () => fetch('/games/ashenspire/content/studio/decks.json').then(response => response.json()),
 );
 assert.ok(saved.classes.some(row => row.name === CLASS_NAME), 'the class is in the saved file');
 assert.ok(saved.decks.some(row => row.name === DECK_NAME && row.isActiveDeckList));

@@ -223,7 +223,7 @@ if (process.argv.includes('--selftest')) {
         // profile as well as the run, so a piece found in an earlier climb is
         // offered in this one. One word in a content table, which is the point.
         name: 'the shelf goes back to profile-wide (persistence: both)',
-        edits: [{ file: 'content/source/balanceEquipment.json',
+        edits: [{ file: 'games/ashenspire/content/balanceEquipment.json',
           find: '  "persistence": "perRun",',
           replace: '  "persistence": "both",' }],
         prep: [['node', 'tools/content-build.mjs']],
@@ -238,7 +238,7 @@ if (process.argv.includes('--selftest')) {
         // value of this closed set that makes the run's own pickups invisible —
         // a player collects a sword and the Armoury does not offer it.
         name: 'the shelf stops counting the run at all (persistence: unlocked)',
-        edits: [{ file: 'content/source/balanceEquipment.json',
+        edits: [{ file: 'games/ashenspire/content/balanceEquipment.json',
           find: '  "persistence": "perRun",',
           replace: '  "persistence": "unlocked",' }],
         prep: [['node', 'tools/content-build.mjs']],

@@ -18,7 +18,7 @@ import { HandleDeployRequest } from '../tools/studio-deploy-routes.mjs';
 import { DeployToFeatureBranch } from '../tools/studio-feature-deploy.mjs';
 
 const config = LoadDeployConfig();
-const OWNED_EDIT = 'content/source/balance.json';
+const OWNED_EDIT = 'games/ashenspire/content/balance.json';
 const OWNED_NEW = 'games/ashenspire/packs/core/extra.json';
 const UNOWNED_EDIT = 'docs/notes.md';
 const UNOWNED_NEW = 'scratch.txt';

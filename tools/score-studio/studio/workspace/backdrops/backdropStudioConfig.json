@@ -32,11 +32,11 @@
     "repeatY": false
   },
   "codeFiles": {
-    "overrides": "content/source/combatBackdropOverrides.json",
-    "rules": "content/source/backdropRules.json",
-    "locationPresentation": "content/source/locationPresentation.json",
+    "overrides": "games/ashenspire/content/combatBackdropOverrides.json",
+    "rules": "games/ashenspire/content/backdropRules.json",
+    "locationPresentation": "games/ashenspire/content/locationPresentation.json",
     "environments": "content/config/ui/presentation/environments.json",
-    "seats": "content/source/seats.json"
+    "seats": "games/ashenspire/content/seats.json"
   },
   "seats": [
     "",

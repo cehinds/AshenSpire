@@ -6,7 +6,6 @@
 // - Right Inspector: Pose Presets (Standing/Guard/Lunge/Squat/Leap/Defeated), Lock Idle Pixel
 //   Density, Group Pose Scale, Class Inheritance + Apply to Class Default, Frame Transform,
 //   Pre-Save Contract Check, Code links, and Live JSON.
-import classesData from '../../../../../content/source/classes.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import {
     DomAttr,
@@ -51,6 +50,7 @@ import {
     CachedSpriteBounds,
     CreateSpriteStudioCanvas,
 } from './spriteStudioStage.js';
+import { ClassRows } from './spriteGameContent.js';
 import { AnalyzeFrameAnomalies } from './spriteRigAnalysis.js';
 import { BuildSpriteTimeline } from './spriteStudioTimeline.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
@@ -423,7 +423,7 @@ function buildGalleryColumn(state)
     const clsSelect = El(DomTag.Select, classes.select);
     const clsOpts = [
         { value: strings.empty, label: textOf(gKeys.allClasses) },
-        ...(classesData ?? []).map((cls) => ({ value: cls.id, label: cls.name || cls.id })),
+        ...ClassRows().map((cls) => ({ value: cls.id, label: cls.name || cls.id })),
         { value: classFilterEnemy, label: textOf(gKeys.enemyClass) },
     ];
     for (const optItem of clsOpts)

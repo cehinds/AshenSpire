@@ -1,7 +1,7 @@
 {
   "id": "counterEvadedHits",
   "label": "Counter and Evade",
-  "file": "content/source/combatExpansionMatchups.json",
+  "file": "games/ashenspire/content/combatExpansionMatchups.json",
   "entries": [
     {
       "path": "counter",

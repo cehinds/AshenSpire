@@ -5,7 +5,7 @@
 // two screens say the same thing in two voices (the Armoury's "Storage full"
 // and the spoils door's "storage is full"); a reword is a code change in n
 // files, so it does not happen; and nothing can tell whether a string is even
-// reachable. content/source/uiStrings.csv is the table those sentences move
+// reachable. games/ashenspire/content/uiStrings.csv is the table those sentences move
 // to — authored in a spreadsheet like every other content table, compiled to
 // a data module by tools/content-build.mjs, and read from here.
 //

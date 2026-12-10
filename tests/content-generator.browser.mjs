@@ -131,7 +131,7 @@ function buildWorkflows(server, pageErrors)
                 {
                     const { state } = await import('/tools/score-studio/studio/studioState.js');
                     const tagsDoc = JSON.parse(
-                        state.gameContent['content/source/balanceCustomTags.json'] || '{"tags":[]}',
+                        state.gameContent['games/ashenspire/content/balanceCustomTags.json'] || '{"tags":[]}',
                     );
                     return {
                         classes: state.customClasses.length,
@@ -169,7 +169,7 @@ function buildWorkflows(server, pageErrors)
 
 const server = await StartIsolatedStudioServer(REPO_ROOT, [
     'games/ashenspire/packs/core',
-    'content/source',
+    'games/ashenspire/content',
 ]);
 const browser = await LaunchBrowser();
 try

@@ -24,5 +24,5 @@
     "symbol": "fireOwnerHooks"
   },
   "feature": "waxingMoon",
-  "source": "content/source/features/classBuffs/waxingMoon.json"
+  "source": "games/ashenspire/content/features/classBuffs/waxingMoon.json"
 }

@@ -1,6 +1,6 @@
 // A custom tag made in Score Studio becomes a node of the tag tree at build time, so the tag
 // validator and the tag stamping accept it like any other tag. The parent node and the chip it
-// wears are data in content/source/balanceCustomTags.json; nothing here names a game.
+// wears are data in games/ashenspire/content/balanceCustomTags.json; nothing here names a game.
 
 const EMPTY = '';
 

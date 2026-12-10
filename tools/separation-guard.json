@@ -1,5 +1,9 @@
 {
   "$note": "Rules for tools/separation-guard.mjs (tests/separation-guard.test.mjs). Studio code and engine core stay generic: they may not name the game. Today's hits are the shrink-only baseline in tests/fixtures/separation-baseline.json; refresh it with npm run separation:register after removing hits, never to add them.",
+  "pathAliases": {
+    "$note": "Read game paths as their old aliases (tools/lib/pathAliases.json) while those last, so moving a folder neither adds nor hides hits. Remove with the aliases.",
+    "readOldPaths": true
+  },
   "scopes": [
     {
       "$note": "Score Studio is a generic editor: no game kinds, class lists or storage keys named after the game.",
@@ -55,7 +59,7 @@
     "sources": [
       {
         "$note": "Class ids.",
-        "file": "content/source/classes.json",
+        "file": "games/ashenspire/content/classes.json",
         "idKey": "id"
       },
       {

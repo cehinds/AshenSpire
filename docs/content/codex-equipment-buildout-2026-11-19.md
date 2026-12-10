@@ -1,6 +1,6 @@
 # Codex equipment buildout, v28 icons (2026-11-19)
 
-Built from `docs/balance/equipment-list-2026-11-18.md` (type base plus one second bonus) using only the mod vocabulary in `content/source/equipMods.csv`. Peers supply profiles, ratings, range and material. Every new weapon, off-hand and armour is in the Core reward groups (`games/ashenspire/packs/core/rewards.json`) and, for hand items, the legacy drop pool (`dropWeight` 10/7/4 by rarity).
+Built from `docs/balance/equipment-list-2026-11-18.md` (type base plus one second bonus) using only the mod vocabulary in `games/ashenspire/content/equipMods.csv`. Peers supply profiles, ratings, range and material. Every new weapon, off-hand and armour is in the Core reward groups (`games/ashenspire/packs/core/rewards.json`) and, for hand items, the legacy drop pool (`dropWeight` 10/7/4 by rarity).
 
 Art: `inventoryArtKey` is the item id (v28 ships `icon_<id>.webp`, pending PR #2844); `artKey` is the closest existing weapon or outfit sprite.
 

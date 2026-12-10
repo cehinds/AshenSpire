@@ -1,7 +1,7 @@
 // src/model/combatPower.js — the combat-power scorer, shared by the game and the standalone card/item simulator.
 //
 // Pure and dependency-free (it is bundled into the simulator): no DOM, no engine, no content registry. The only import is the generated
-// scoring table (content/source/scoring.json). Every export takes an optional `scoring` override so the simulator can pass edited
+// scoring table (games/ashenspire/content/scoring.json). Every export takes an optional `scoring` override so the simulator can pass edited
 // weights; no weight lives in this file. The arithmetic (order of operations, rounding) mirrors the simulator it was ported from, so a
 // card or item scores the same number here and there.
 //

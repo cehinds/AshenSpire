@@ -1,6 +1,6 @@
 # Changing a feature's saved model
 
-A feature file (`content/source/features/<family>/<id>.json`) carries `modelVersion` (1 from
+A feature file (`games/ashenspire/content/features/<family>/<id>.json`) carries `modelVersion` (1 from
 `featureBase` in `templates.json`) and `migrations`, the steps old saves take to reach it.
 
 1. Change the model, then raise `modelVersion` by one.
@@ -40,7 +40,7 @@ A re-pin that fails, or whose run would not load again after a save, is dropped.
 The run then loads on its own pin and nothing is archived (`repinRefused`).
 
 Which rule copies a moved run takes is set in Score Studio, Game content, Saves.
-The file is `content/source/balanceSaveUpgrades.json`, read as `balance.saveUpgrades`.
+The file is `games/ashenspire/content/balanceSaveUpgrades.json`, read as `balance.saveUpgrades`.
 
 - `repinOldRuns` is the master switch; off, every run keeps the rules it was saved with.
 - `ruleGroups.<id>.onLoad` is `today` (rebuild from today's profile) or `keep` (the run's copy).

@@ -31,7 +31,7 @@
 // `node tools/config-build.mjs` (and, for ui/tokens.json, then
 // `node tools/tokens-css.mjs`), one under content/hud-layout/ (*.json) runs
 // `node tools/hud-layout-css.mjs`, one under content/framework/ (*.json) runs
-// `node tools/framework-data-build.mjs`, one under content/source/ runs
+// `node tools/framework-data-build.mjs`, one under games/ashenspire/content/ runs
 // `node tools/content-build.mjs`, and one under games/ or engine/modules/ runs
 // `node tools/game-config.mjs build` (last: it reads the other outputs), one
 // build at a time with the newest change winning; a failed build sends `event: error` (data: the last 20 lines of its
@@ -116,6 +116,7 @@ import {
   HandleDeployRequest,
   ServeLocalGenerated,
 } from './studio-deploy-routes.mjs';
+import { ResolvePathAlias } from './lib/gamePaths.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -244,7 +245,7 @@ function studioPayloadLimit(urlPath)
     : studioPayloadBytes;
 }
 
-// The Studio's own Save files live under content/source/ but are not game content:
+// The Studio's own Save files live under games/ashenspire/content/ but are not game content:
 // no build reads them, so a Save there owes no build and no page reload.
 export { StudioSaveDir };
 
@@ -263,7 +264,7 @@ export function buildToolFor(rel) {
   // not a descendant filename. That event still owes the tree's builder.
   const jsonTree = tree => rel === tree || (rel.startsWith(tree + '/') && rel.endsWith('.json'));
   if (jsonTree('content/config') || rel === 'content/config/ui') return 'config-build.mjs';
-  if (rel === 'content/source' || rel.startsWith('content/source/')) return 'content-build.mjs';
+  if (rel === 'games/ashenspire/content' || rel.startsWith('games/ashenspire/content/')) return 'content-build.mjs';
   // content/hud-layout/*.json → styles/hud-layout.generated.css (no flag = --write).
   if (jsonTree('content/hud-layout')) return 'hud-layout-css.mjs';
   // content/framework/*.json → src/framework/data/*.js (no flag = compile + report).
@@ -907,7 +908,7 @@ export function serve({
             const stem = rawName.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'custom';
             const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
             const fileName = `${stem}-${digest}.${ext}`;
-            const relDir = 'content/source/studio/custom-art';
+            const relDir = 'games/ashenspire/content/studio/custom-art';
             const outDir = resolve(rootResolved, relDir);
             await mkdir(outDir, { recursive: true });
             const outFile = join(outDir, fileName);
@@ -990,7 +991,10 @@ export function serve({
         }
         return;
       }
-      const rel = normalize(urlPath).replace(/^([/\\]|\.\.([/\\]|$))+/, '').split(sep).join('/');
+      // An old content path still serves the file at its new home for one release.
+      const rel = ResolvePathAlias(
+        normalize(urlPath).replace(/^([/\\]|\.\.([/\\]|$))+/, '').split(sep).join('/'),
+      );
       let filePath = rel ? join(rootResolved, rel) : rootResolved;
       if (!resolve(filePath).startsWith(rootResolved)) {
         res.writeHead(403);

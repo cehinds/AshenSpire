@@ -8,7 +8,7 @@
 //   failed    the boot load failed; Retry is offered
 //   retrying  a Retry is loading the indexes; the button is busy
 //   again     a Retry failed too; Retry is offered again
-// The words are rows of content/source/uiStrings.csv (`art.*`).
+// The words are rows of games/ashenspire/content/uiStrings.csv (`art.*`).
 
 import { behaviorModel } from './BehaviorModel.js';
 import { ComponentModel } from './ComponentModel.js';

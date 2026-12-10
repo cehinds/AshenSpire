@@ -420,7 +420,7 @@ if (process.argv.includes('--model-runtime-only')) {
 // ---- 2. Bjorn's defect: a dropped brace in a content file -------------------
 // Planted in two different files, because the original report was reproduced in
 // both statuses.js and balance.js and the gate must not be keyed to one.
-// The authored statuses are content/source/statuses.json now (content-build
+// The authored statuses are games/ashenspire/content/statuses.json now (content-build
 // compiles them to src/content/generated/statuses.js, a single-line literal), so
 // that leg plants in the generated module — the file the bundler inlines and the
 // big literal a real dropped brace would land in — and drops the first `},{`

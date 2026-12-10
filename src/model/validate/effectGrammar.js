@@ -1,6 +1,6 @@
 // src/model/validate/effectGrammar.js — the effect / trigger / predicate / formula grammar checks (SPEC §3.4–§3.6).
 // Split out of validate.js; validate.js re-exports the four exported validators, so importers are unchanged.
-// Validation rules, closed sets, and message templates live in content/source/effectGrammarConfig.json.
+// Validation rules, closed sets, and message templates live in games/ashenspire/content/effectGrammarConfig.json.
 
 import { ValidateStatOf } from './statOfFormula.js';
 import { gameProfileCatalog } from '../../content/generated/gameProfiles.js';

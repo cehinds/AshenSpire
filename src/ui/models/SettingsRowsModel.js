@@ -332,7 +332,7 @@ export const SETTINGS_ROWS = [
   // the List/Grid control — a preference standing in the middle of a decision
   // (review, 2026-09-11). It lives here with the other Gameplay preferences;
   // the screen reads it the way it reads every other display setting. OFF
-  // matches the shipped creation layout (content/source/characterCreation.json
+  // matches the shipped creation layout (games/ashenspire/content/characterCreation.json
   // `equipmentAutoAdvance`), which stays the screen's fallback when no
   // settings bag reaches it.
   { cat: 'Advanced', advancedGroup: 'Developer', key: 'creationAutoAdvance', def: false, label: t('settings.row.creationAutoAdvance'),

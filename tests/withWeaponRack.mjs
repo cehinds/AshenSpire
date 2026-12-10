@@ -1,6 +1,6 @@
 // Test fixture: a content bundle whose two hand slots carry three weapon sets,
 // with the four `slot` unlock rungs that opened sets 2 and 3.
-// The shipped game carries one set per hand (content/source/equipSlots.csv and
+// The shipped game carries one set per hand (games/ashenspire/content/equipSlots.csv and
 // unlocks.csv, 2026-11-01); the swap and ladder mechanisms are still data-driven
 // and still tested, so a test that swaps armaments or climbs the ladder builds
 // its registries from this bundle:  createRegistries(withWeaponRack(contentBundle))

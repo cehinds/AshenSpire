@@ -8,9 +8,9 @@ Engine code only implements generic methods, templates and hooks (CODE-STYLE.md,
 
 - **Status:** `[x]` done on `dev`, `[~]` in flight (owner and PR named), `[ ]` to do.
 - **Maps to** (the generic piece each item becomes, never a bespoke handler):
-  - `table`: a `content/source/balance<Name>.json` read as `balance.<name>`, plus a Studio section of fields in `tools/score-studio/contentEditor/contentEditor.json`.
-  - `feature:<template>`: a feature file under `content/source/features/<family>/` that `extends` the template, its rules built from `methods.json` methods (named after `:`).
-  - `text`: a `content/source/uiStrings.csv` row read through `t()`, edited in Studio Wording.
+  - `table`: a `games/ashenspire/content/balance<Name>.json` read as `balance.<name>`, plus a Studio section of fields in `tools/score-studio/contentEditor/contentEditor.json`.
+  - `feature:<template>`: a feature file under `games/ashenspire/content/features/<family>/` that `extends` the template, its rules built from `methods.json` methods (named after `:`).
+  - `text`: a `games/ashenspire/content/uiStrings.csv` row read through `t()`, edited in Studio Wording.
   - `vocab`: a closed list the schemas read from JSON (id sets, dropdown options).
   - `new method`: needs one generic method in the shared runner (tell feature-method-runner).
 - Line numbers point at the table's first line; they drift, so search by name.
@@ -226,8 +226,8 @@ Engine code only implements generic methods, templates and hooks (CODE-STYLE.md,
 
 These already live in JSON but Studio cannot edit them, so they still fail the Studio gate.
 
-- [ ] content/source/balance*.json: Rest, Shop, Smithing, CardUpgrades, Levels, LevelUp, Xp, Mana, Deck, Poise, Stagger, Core, Costs, Powers, Sigils, Equipment, ClassTree, ClassMastery, Skill, TagMechanics, Exposure, ArcaneExposure, Gauntlet, Endless, BossTiers, SeatTiers, Progression, ProgressionFeats, ProgressionRelics, Ui → `table` sections
-- [ ] content/source/combatFeel.json, mapActShape.json, mapShapeLimits.json, stances.json, statuses.json, fixCoreMechanics.json → `table` sections
+- [ ] games/ashenspire/content/balance*.json: Rest, Shop, Smithing, CardUpgrades, Levels, LevelUp, Xp, Mana, Deck, Poise, Stagger, Core, Costs, Powers, Sigils, Equipment, ClassTree, ClassMastery, Skill, TagMechanics, Exposure, ArcaneExposure, Gauntlet, Endless, BossTiers, SeatTiers, Progression, ProgressionFeats, ProgressionRelics, Ui → `table` sections
+- [ ] games/ashenspire/content/combatFeel.json, mapActShape.json, mapShapeLimits.json, stances.json, statuses.json, fixCoreMechanics.json → `table` sections
 
 ## Count
 

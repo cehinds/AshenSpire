@@ -234,7 +234,7 @@ test('preview equals committed for physical, magic and split hits, with Block an
   }
 });
 
-// A weapon's authored physicalDamageType (content/source/weapons.csv) rides on the carrier and types
+// A weapon's authored physicalDamageType (games/ashenspire/content/weapons.csv) rides on the carrier and types
 // every physical part, split or not. The shared card profile (bladeAttack) is slashing for all of them.
 const weaponStrike = (physicalDamageType) => ({ tags: ['camp:physical', 'damage:slashing'], skipRatingBonus: true,
   ...(physicalDamageType ? { physicalDamageType } : {}),

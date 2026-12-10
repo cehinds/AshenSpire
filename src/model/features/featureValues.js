@@ -1,5 +1,5 @@
 // The engine's read side of the feature catalog that content-build compiles from
-// content/source/features/: one accessor for every feature, no per-feature code.
+// games/ashenspire/content/features/: one accessor for every feature, no per-feature code.
 import { featureCatalog } from '../../content/generated/featureCatalog.js';
 import { LookUpPath } from '../valuePath.js';
 

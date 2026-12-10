@@ -4220,7 +4220,7 @@ function finishAbilityPlay(combat)
     // The destination is the framework's call; this engine moves the card.
     if (!combat.result)
     {
-        // Wither N (content/source/mechanics/useLimit.json): the copy's Nth play this fight exhausts it. Exhaust keeps precedence.
+        // Wither N (games/ashenspire/content/mechanics/useLimit.json): the copy's Nth play this fight exhausts it. Exhaust keeps precedence.
         const {
             keywords: lifecycleKeywords,
             destinations: lifecycleDestinations,

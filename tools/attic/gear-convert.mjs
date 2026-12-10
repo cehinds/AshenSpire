@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Re-runnable conversion: content/source/weapons.csv + outfits.csv -> games/ashenspire/packs/core/gear.json
+// Re-runnable conversion: games/ashenspire/content/weapons.csv + outfits.csv -> games/ashenspire/packs/core/gear.json
 // for the gear module (owner 2026-10-17). Each item gets a gear-type tag, effect tags from its old
 // mods, and only the points its old mods implied; the gear module's fill algorithm places the rest.
 //   node tools/attic/gear-convert.mjs [--dry]
@@ -74,15 +74,15 @@ function fit(item) {
 // Owner 2026-10-17: most commons give only AR/DR/Poise; a few carry one attribute.
 const COMMON_ATTRIBUTE = { ashStaff: { intelligence: 1 }, shortbow: { dexterity: 1 }, lantern: { wisdom: 1 }, 'armor.wayfarerPlate': { constitution: 1 }, 'armor.nightweave': { wisdom: 1 } };
 const existingGear = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/packs/core/gear.json'), 'utf8'));
-const authoredWeapons = csv('content/source/weapons.csv');
+const authoredWeapons = csv('games/ashenspire/content/weapons.csv');
 let gear = [];
 for (const w of authoredWeapons) {
   const { tags, points } = fromMods(w.mods);
   gear.push(fit({ id: w.id, name: nameOf(w.name), slot: w.kind === 'shield' ? 'leftHand' : 'rightHand', kind: w.kind,
-    rarity: w.rarity, tags: [WEAPON_TYPE[w.id] || 'sword', ...tags], points, source: { file: 'content/source/weapons.csv', id: w.id } }));
+    rarity: w.rarity, tags: [WEAPON_TYPE[w.id] || 'sword', ...tags], points, source: { file: 'games/ashenspire/content/weapons.csv', id: w.id } }));
 }
 const armour = new Map();
-for (const o of csv('content/source/outfits.csv')) {
+for (const o of csv('games/ashenspire/content/outfits.csv')) {
   const prev = armour.get(o.name);
   if (!prev) armour.set(o.name, { row: o, classes: [o.classId] });
   else { prev.classes.push(o.classId); if (!prev.row.mods && o.mods) prev.row = o; }
@@ -90,12 +90,12 @@ for (const o of csv('content/source/outfits.csv')) {
 for (const [name, { row, classes }] of armour) {
   const { tags, points } = fromMods(row.mods);
   gear.push(fit({ id: `armor.${camel(name)}`, name: nameOf(name), slot: 'armor', kind: 'armor', rarity: SHARED_ARMOR.has(name) ? 'common' : 'uncommon',
-    tags: [ARMOR_TYPE(name), ...tags], points, classes: [...new Set(classes)].sort(), source: { file: 'content/source/outfits.csv', id: row.id } }));
+    tags: [ARMOR_TYPE(name), ...tags], points, classes: [...new Set(classes)].sort(), source: { file: 'games/ashenspire/content/outfits.csv', id: row.id } }));
 }
 
 // Material (owner, 2026-10-31, SPEC 4.7 Lightning): metal conducts. The `material` column of weapons.csv and outfits.csv
 // is the one source; a gear row carries `material: 'metal'` when its source row says so.
-const materialOf = new Map([...authoredWeapons.map(w => [w.id, w.material]), ...csv('content/source/outfits.csv').map(o => [`armor.${camel(o.name)}`, o.material])]);
+const materialOf = new Map([...authoredWeapons.map(w => [w.id, w.material]), ...csv('games/ashenspire/content/outfits.csv').map(o => [`armor.${camel(o.name)}`, o.material])]);
 for (const item of gear) if (materialOf.get(item.id) === 'metal') item.material = 'metal';
 
 const ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
@@ -111,7 +111,7 @@ else for (const item of gear) {
   const previous = existingGear.find(row => row.id === item.id);
   if (previous?.grantedCards) item.grantedCards = structuredClone(previous.grantedCards);
 }
-gear = projectGearRangeMetadata(gear, authoredWeapons, csv('content/source/tagging.csv'), csv('content/source/nodes.csv'), settings);
+gear = projectGearRangeMetadata(gear, authoredWeapons, csv('games/ashenspire/content/tagging.csv'), csv('games/ashenspire/content/nodes.csv'), settings);
 for (const mode of ['merged']) {
   console.log(`\n== ${mode} ==`);
   for (const item of gear) {

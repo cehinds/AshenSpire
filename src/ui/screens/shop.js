@@ -13,7 +13,7 @@ import { relicText, cardPlainText } from '../components/card.js';
 import { beatArmer } from '../../framework/optionDecision.js';
 import { ModalHead, ModalFooter } from '../components/modalShell.js';
 import { button, statusText, el, railItem } from '../kit/index.js';
-// Every sentence this screen says is a row in content/source/uiStrings.csv.
+// Every sentence this screen says is a row in games/ashenspire/content/uiStrings.csv.
 import { t } from '../strings.js';
 import { renderEquipmentCard } from '../components/equipmentCard.js';
 import { renderCollectibleCard } from '../components/collectibleCard.js';

@@ -21,7 +21,7 @@ const folders = readdirSync(MECHANICS, { withFileTypes: true }).filter(d => d.is
 const manifests = Object.fromEntries(folders.map(slug => [slug, readJson(`${MECHANICS}${slug}/mechanic.json`)]));
 
 function nodeIds() {
-  const text = readSourceTextSync(`${ROOT}content/source/nodes.csv`).split('\n').filter(l => !l.startsWith('#')).join('\n');
+  const text = readSourceTextSync(`${ROOT}games/ashenspire/content/nodes.csv`).split('\n').filter(l => !l.startsWith('#')).join('\n');
   const ids = []; let cell = '', row = [], quoted = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];

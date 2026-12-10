@@ -1,6 +1,6 @@
 {
   "$note": "Initial defaults for studio/studioState.js (default sandbox class and enemy ids come from studio/contentIds.js).",
-  "defaultRepoPath": "content/source/scoring.json",
+  "defaultRepoPath": "games/ashenspire/content/scoring.json",
   "artLayersVersion": 1,
   "defaultCardArtLayer": {
     "id": "layer-1",

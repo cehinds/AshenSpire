@@ -1,7 +1,7 @@
 {
   "id": "cardLimits",
   "label": "Card limits",
-  "file": "content/source/actionCosts.json",
+  "file": "games/ashenspire/content/actionCosts.json",
   "entries": [
     {
       "path": "CARD_LIMITS",

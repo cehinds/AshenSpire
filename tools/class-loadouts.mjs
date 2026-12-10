@@ -25,8 +25,8 @@ if (process.argv.includes('--selftest')) {
     plants: [
       {
         name: 'the authored role copies stop summing to the starting deck size',
-        file: 'content/source/balanceEquipment.json',
-        // The numbers are authored in content/source/balanceEquipment.json (one
+        file: 'games/ashenspire/content/balanceEquipment.json',
+        // The numbers are authored in games/ashenspire/content/balanceEquipment.json (one
         // per line); the build recompiles them into the generated module.
         find: '"roleCopies": {\n    "attack": 4,',
         replace: '"roleCopies": {\n    "attack": 5,',
@@ -35,7 +35,7 @@ if (process.argv.includes('--selftest')) {
       },
       {
         name: 'a class loses its authored signature card',
-        file: 'content/source/classes.json',
+        file: 'games/ashenspire/content/classes.json',
         find: '"startingSignatureCard": "gorefireSlash",',
         replace: '"startingSignatureCard": "starstonePebble",',
         prep: [['node', 'tools/content-build.mjs']],

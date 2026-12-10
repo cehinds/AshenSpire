@@ -1596,7 +1596,7 @@ function maxEdgeSelftestPlants() {
     },
     {
       name: 'Text XL is authored with the same computed root font size as Text M',
-      file: 'content/source/balanceUi.json',
+      file: 'games/ashenspire/content/balanceUi.json',
       find: textSizeTable,
       replace: '"textSize": { "S": "56.25%", "M": "62.5%", "L": "68.75%", "XL": "62.5%" },',
       prep: [['node', 'tools/content-build.mjs']],

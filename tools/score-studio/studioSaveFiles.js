@@ -10,7 +10,7 @@ const formatVersionKey = 'formatVersion';
 const savedAtKey = 'savedAt';
 
 export const StudioSaveFormatVersion = 1;
-export const StudioSaveDir = 'content/source/studio';
+export const StudioSaveDir = 'games/ashenspire/content/studio';
 export const StudioSaveEndpoint = '/__studio/studio-save';
 export const StudioSaveMaxBytes = 4 * bytesPerMebibyte;
 export const StudioSaveDownloadName = 'ashenspire-studio-save.json';

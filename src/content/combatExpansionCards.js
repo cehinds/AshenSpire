@@ -1,10 +1,10 @@
 // src/content/combatExpansionCards.js — the spell projection (applyCombatExpansionCard).
 // The tables are JSON, compiled by content-build to src/content/generated/: the school/damage-type
-// row per card id (content/source/combatExpansionCardOverlay.json), the weapon spell profiles
+// row per card id (games/ashenspire/content/combatExpansionCardOverlay.json), the weapon spell profiles
 // (combatExpansionSpellProfiles.json), the colorless counters and cantrips added for the
-// expansion (content/source/cards/combatExpansionNewCards.json, a card pool), and the lists and
+// expansion (games/ashenspire/content/cards/combatExpansionNewCards.json, a card pool), and the lists and
 // numbers the projection reads (combatExpansionCardTables.json). The projection is real logic and
-// stays JS. The comments that lived here are in content/source/CONTENT-NOTES.md under
+// stays JS. The comments that lived here are in games/ashenspire/content/CONTENT-NOTES.md under
 // "## Combat expansion tables".
 import { applyCombatExpansionMartial } from './combatExpansionMartial.js';
 import { RANGES } from '../model/combatRanges.js';

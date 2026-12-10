@@ -1,6 +1,6 @@
 // tests/uistrings-no-shadow-literals.test.mjs — a migrated sentence has ONE home.
 //
-// #1489 moved about 200 rows of interface copy into content/source/uiStrings.csv.
+// #1489 moved about 200 rows of interface copy into games/ashenspire/content/uiStrings.csv.
 // Six Codex findings on it were the same defect: the control's first face read
 // t(id), and some other path (a refresh, a repaint, an aria-label, a tooltip
 // title, a model's default label) still wrote the old literal, so rewording the
@@ -61,8 +61,8 @@ function migratedIds() {
   // Rows a branch adds after #1489 are swept too while they are under review.
   // A checkout without origin/dev (a tarball, a shallow clone) keeps the frozen list.
   try {
-    const dev = csvIds(execFileSync('git', ['show', 'origin/dev:content/source/uiStrings.csv'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
-    for (const id of csvIds(readFileSync(join(ROOT, 'content/source/uiStrings.csv'), 'utf8'))) if (!dev.has(id)) ids.add(id);
+    const dev = csvIds(execFileSync('git', ['show', 'origin/dev:games/ashenspire/content/uiStrings.csv'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    for (const id of csvIds(readFileSync(join(ROOT, 'games/ashenspire/content/uiStrings.csv'), 'utf8'))) if (!dev.has(id)) ids.add(id);
   } catch { /* no origin/dev here */ }
   return ids;
 }

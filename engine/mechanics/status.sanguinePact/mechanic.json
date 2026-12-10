@@ -24,5 +24,5 @@
     "symbol": "scanTriggers"
   },
   "feature": "sanguinePact",
-  "source": "content/source/features/classBuffs/sanguinePact.json"
+  "source": "games/ashenspire/content/features/classBuffs/sanguinePact.json"
 }

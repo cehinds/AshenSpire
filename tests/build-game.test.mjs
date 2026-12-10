@@ -271,9 +271,9 @@ test('the artifact carries no atlas document: no map or map component references
 });
 
 test('atlas embedding refuses references outside authored content sources', () => {
-  for (const ref of ['engine/runtime/formulas.json', 'content/source/../../engine/runtime/formulas.json']) {
-    assert.throws(() => buildGame({ patch: ({ mapDocs }) => { Object.values(mapDocs)[0].atlas = { ref }; } }), /atlas ref .* must live under content\/source\//);
-    assert.throws(() => buildGame({ patch: ({ mapComponents }) => { Object.values(mapComponents)[0].placement = { atlas: ref }; } }), /atlas ref .* must live under content\/source\//);
+  for (const ref of ['engine/runtime/formulas.json', 'games/ashenspire/content/../../../engine/runtime/formulas.json']) {
+    assert.throws(() => buildGame({ patch: ({ mapDocs }) => { Object.values(mapDocs)[0].atlas = { ref }; } }), /atlas ref .* must live under games\/ashenspire\/content\//);
+    assert.throws(() => buildGame({ patch: ({ mapComponents }) => { Object.values(mapComponents)[0].placement = { atlas: ref }; } }), /atlas ref .* must live under games\/ashenspire\/content\//);
   }
 });
 

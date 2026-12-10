@@ -6,8 +6,6 @@
 // - Optional active Backdrop Studio scene preview, Reference Opponent silhouette & Contact Strike Guide.
 // - A/B Stock Compare overlay badge & offscreen Alpha-Bounds auto-grounding scanner.
 // - BuildSpriteLineupView: side-by-side pose lineup on one shared floor line with height ruler ticks.
-import { COMBAT_BODY_LANDMARKS } from '../../../../../src/content/combatBodyLandmarks.js';
-import { LAYERED_SCENES } from '../../../../../src/content/layeredEnvironments.js';
 import { StudioText } from '../../../studioText.js';
 import {
     DomEvent,
@@ -15,6 +13,10 @@ import {
     InputType,
 } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
+import {
+    BodyLandmarks,
+    LayeredScenes,
+} from './spriteGameContent.js';
 import { AnalyzeFrameAnomalies, MeasureImageAlphaBounds } from './spriteRigAnalysis.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
 import textKeys from './spriteStudioTextKeys.json' with { type: 'json' };
@@ -116,7 +118,7 @@ function drawGridAndFloor(ctx, layers)
 
 function drawBackdropPreview(ctx, onReady)
 {
-    const firstScene = Object.values(LAYERED_SCENES ?? {})[ZERO];
+    const firstScene = Object.values(LayeredScenes())[ZERO];
     const backdropLayer = firstScene?.layers?.find((layer) => Boolean(layer?.asset));
     if (!backdropLayer?.asset)
     {
@@ -199,7 +201,7 @@ function drawStrikeGuide(ctx, isContact)
 function drawLandmarkBox(ctx, rect, file)
 {
     const lm = file
-        ? COMBAT_BODY_LANDMARKS[file]
+        ? BodyLandmarks()[file]
         : null;
     if (!rect || !lm || !lm.height)
     {

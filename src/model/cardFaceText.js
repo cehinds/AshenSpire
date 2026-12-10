@@ -4,7 +4,7 @@
 // reads (cardSummaryContext in playingCard.js), so a number on the face comes
 // from the same preview the engine executes (SPEC §3.13) and never from a
 // second formula. Output objects, op phrasing rules, guard rules, and segment
-// pipelines are driven by content/source/cardFaceTextConfig.json.
+// pipelines are driven by games/ashenspire/content/cardFaceTextConfig.json.
 //
 // Returns null for a card with an effect it cannot phrase (the same cases as
 // combatCardSummary). The caller then keeps the authored text.
