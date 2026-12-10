@@ -53,6 +53,8 @@ const STATIC_MIGRATION_PATHS = GetPathGroup(PATH_GROUP_KEYS.migrationStaticFiles
 const DYNAMIC_FOLDERS = GetFolderGroup(PATH_GROUP_KEYS.migrationDynamicFolders);
 const REBUILD_STEPS = GetRebuildCommands(REBUILD_DOMAIN_KEYS.attributeMigration);
 const BUNDLE_PATHS = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeStudio);
+const FEATURE_SWITCH_PATHS = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeFeatureSwitches);
+const FEATURE_SWITCH_FIELD = PATH_CFG.featureSwitchField;
 const SAFE_BACKUP_ID_RE = new RegExp(
     PATH_PATTERNS.safeBackupId,
     PATH_TOKENS.regexGlobalFlag,
@@ -250,13 +252,62 @@ export function RestoreAttributeMigrationBackup(
     };
 }
 
+function readJsonAt(rootDir, relPath)
+{
+    return JSON.parse(readFileSync(resolve(rootDir, relPath), FILE_ENCODING));
+}
+
+function featureSwitchMessage(name, key)
+{
+    return PATH_MESSAGES[name].replace(PATH_MESSAGES.keyPlaceholder, key);
+}
+
+// The switches the Studio may write are the registry's list; anything else is refused whole.
+function checkFeatureSwitches(switches)
+{
+    for (const [featureId, value] of Object.entries(switches ?? {}))
+    {
+        if (!Object.hasOwn(FEATURE_SWITCH_PATHS, featureId))
+        {
+            throw new Error(featureSwitchMessage('unknownFeatureSwitch', featureId));
+        }
+        if (typeof value !== typeof PATH_FLAGS.yes)
+        {
+            throw new Error(featureSwitchMessage('badFeatureSwitch', featureId));
+        }
+    }
+}
+
+function readFeatureSwitches(rootDir)
+{
+    return Object.fromEntries(Object.entries(FEATURE_SWITCH_PATHS).map(([featureId, relPath]) => [
+        featureId,
+        readJsonAt(rootDir, relPath)[FEATURE_SWITCH_FIELD] === PATH_FLAGS.yes,
+    ]));
+}
+
+// Writes only the switch field, and only for a feature file whose switch actually changes.
+function featureSwitchWrites(rootDir, switches)
+{
+    return Object.entries(switches ?? {}).flatMap(([featureId, value]) =>
+    {
+        const relPath = FEATURE_SWITCH_PATHS[featureId];
+        const current = readJsonAt(rootDir, relPath);
+        return current[FEATURE_SWITCH_FIELD] === value
+            ? []
+            : [[relPath, {
+                ...current,
+                [FEATURE_SWITCH_FIELD]: value,
+            }]];
+    });
+}
+
 /** Read the full Attribute Studio configuration bundle from disk. */
 export function ReadAttributeStudioConfig(rootDir = ROOT_DEFAULT)
 {
-    const readJson = relPath => JSON.parse(
-        readFileSync(resolve(rootDir, relPath), FILE_ENCODING),
-    );
+    const readJson = relPath => readJsonAt(rootDir, relPath);
     return {
+        featureSwitches: readFeatureSwitches(rootDir),
         attributes: readJson(BUNDLE_PATHS.attributes),
         derivedStatRules: readJson(BUNDLE_PATHS.derivedStatRules),
         attributeRules: readJson(BUNDLE_PATHS.attributeRules),
@@ -274,6 +325,7 @@ export function SaveAttributeStudioConfig(
 )
 {
     const written = [];
+    checkFeatureSwitches(payload.featureSwitches);
     const writeJson = (relPath, data) =>
     {
         if (data === undefined)
@@ -307,6 +359,9 @@ export function SaveAttributeStudioConfig(
     {
         writeJson(BUNDLE_PATHS.charactersDefaults, payload.charactersDefaults);
     }
+    featureSwitchWrites(rootDir, payload.featureSwitches).forEach(
+        ([relPath, data]) => writeJson(relPath, data),
+    );
     const onlyTemplates = written.every(relPath => relPath === TEMPLATE_FILE);
     const rebuildReport = rebuild && !onlyTemplates
         ? RebuildAfterAttributeChange(rootDir)
