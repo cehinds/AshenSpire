@@ -83,6 +83,12 @@
     "applyStatus": "status",
     "changeAttribute": "attribute"
   },
+  "refusedOps": {
+    "$note": "Opcodes of the game's effect grammar an attribute rule may not run: the engine-internal one content must not author (SPEC §3.4). Run-level opcodes are not offered either, since a rule fires in combat.",
+    "ops": [
+      "completeCombatAction"
+    ]
+  },
   "listSeparator": ", ",
   "messages": {
     "expectedObject": "Expected an object, got {got}",

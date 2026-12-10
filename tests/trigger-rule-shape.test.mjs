@@ -8,6 +8,9 @@ import { SCHEMAS } from '../src/model/schemas.js';
 import { walkSchema } from '../src/model/validate/schemaWalk.js';
 
 const { labels } = shapeFixture;
+const ids = Object.fromEntries(
+    Object.entries(shapeFixture.ids).map(([registry, list]) => [registry, new Set(list)]),
+);
 
 function attributeErrors(triggeredRules)
 {
@@ -17,7 +20,8 @@ function attributeErrors(triggeredRules)
         triggeredRules,
     };
     walkSchema(attribute, SCHEMAS.attribute, labels.attributePath, {
-        ids: {},
+        ids,
+        nodeIds: new Set(shapeFixture.nodeIds),
         err: (path, message) => errors.push({
             path,
             message,
