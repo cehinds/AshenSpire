@@ -126,5 +126,26 @@
         }
       }
     ]
+  },
+  "repeatedTermCase": {
+    "title": "repeated variables in a linear node add up, as combat adds them",
+    "action": {
+      "op": "block",
+      "formula": {
+        "op": "linear",
+        "base": 0,
+        "terms": [
+          {
+            "var": "attrValue",
+            "coeff": 2
+          },
+          {
+            "var": "attrValue",
+            "coeff": 3
+          }
+        ]
+      }
+    },
+    "text": "5×MGT"
   }
 }

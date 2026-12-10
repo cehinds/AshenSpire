@@ -83,11 +83,20 @@ function rowFromNode(formula, context)
     }
     return {
         [context.vocab.baseKey]: base,
-        ...Object.fromEntries(terms.map(term => [
-            keyOfVariable(term[NODE.variable], context),
-            termWeight(term),
-        ])),
+        ...summedWeights(terms, context),
     };
+}
+
+// Combat adds every term, so repeated variables sum into one weight.
+function summedWeights(terms, context)
+{
+    const weights = {};
+    terms.forEach(term =>
+    {
+        const key = keyOfVariable(term[NODE.variable], context);
+        weights[key] = (weights[key] ?? NONE) + termWeight(term);
+    });
+    return weights;
 }
 
 function rowFromOldFields(action, context)

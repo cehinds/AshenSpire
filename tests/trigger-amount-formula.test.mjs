@@ -69,3 +69,9 @@ test(fixture.unreadableNodeCase.title, () =>
         assert.equal(FormatAmountFormula(action, context), null);
     });
 });
+
+test(fixture.repeatedTermCase.title, () =>
+{
+    const { action, text } = fixture.repeatedTermCase;
+    assert.equal(FormatAmountFormula(action, context), text);
+});
