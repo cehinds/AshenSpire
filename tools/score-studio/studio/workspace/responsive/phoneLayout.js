@@ -7,9 +7,10 @@ const DECLARATION_END = ';';
 const BLOCK_END = '}';
 const { chrome } = responsive;
 
-function paintChromeHeight(body)
+function paintChromeHeight(frame, body)
 {
-    const height = `${body.offsetTop}${chrome.unit}`;
+    const rowsAbove = frame.clientTop + body.offsetTop;
+    const height = `${rowsAbove}${chrome.unit}`;
     document.documentElement.style.setProperty(chrome.cssVar, height);
 }
 
@@ -22,8 +23,8 @@ function watchChromeHeight()
     {
         return;
     }
-    paintChromeHeight(body);
-    const observer = new ResizeObserver(() => paintChromeHeight(body));
+    paintChromeHeight(frame, body);
+    const observer = new ResizeObserver(() => paintChromeHeight(frame, body));
     observer.observe(frame);
 }
 
