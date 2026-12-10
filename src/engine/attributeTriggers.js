@@ -8,6 +8,7 @@ const {
     numbers: TRIG_NUMS,
     flags: TRIG_FLAGS,
     emptyString: EMPTY_STR,
+    objectType: OBJECT_TYPE,
     formulas: TRIG_FORMULAS,
     percentScale: PERCENT_SCALE,
     rngStream: TRIGGER_RNG_STREAM,
@@ -60,7 +61,7 @@ function eventMatchesName(when, eventType)
 // A `when` is one event name or { any: [names] }; events are instants, so there is no all.
 function eventMatchesWhen(when, eventType)
 {
-    if (when && typeof when === 'object')
+    if (when && typeof when === OBJECT_TYPE)
     {
         const names = when[COMBINATORS.any];
         return Array.isArray(names) && names.some(name => eventMatchesName(name, eventType));
@@ -120,7 +121,7 @@ function matchesCondition(
     card,
 )
 {
-    if (!condition || typeof condition !== 'object')
+    if (!condition || typeof condition !== OBJECT_TYPE)
     {
         return YES;
     }
@@ -219,7 +220,7 @@ function readTriggerGate(ctx, gateKey)
 
 function checkAndConsumeGate(ctx, gateKey, limit)
 {
-    if (!limit || typeof limit !== 'object')
+    if (!limit || typeof limit !== OBJECT_TYPE)
     {
         return YES;
     }
@@ -439,7 +440,7 @@ export function ScanAttributeTriggers(
                     : (rule.do ? [rule.do] : []);
                 for (const action of actionList)
                 {
-                    if (!action || typeof action !== 'object')
+                    if (!action || typeof action !== OBJECT_TYPE)
                     {
                         continue;
                     }
