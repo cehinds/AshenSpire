@@ -641,6 +641,13 @@ body.studio-body .pane-deck-list
     box-shadow: 0 8px 24px rgb(0 0 0 / .45);
 }
 body.studio-body .pane-deck-list[hidden] { display: none; }
+
+/* The browser's own clear button would sit beside the row's remove button; the field clears by typing */
+body.studio-body .pane-deck-search::-webkit-search-cancel-button
+{
+    display: none;
+    appearance: none;
+}
 body.studio-body .pane-deck-option
 {
     display: flex;
