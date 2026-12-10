@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
+- **Score Studio lists a card's HP cost among its effects** ([#3446](https://github.com/cehinds/AshenSpire/pull/3446), `0.7.5.720`). The Lose HP row shows its amount, its points and a Needs HP toggle, and stays in step with the HP cost field. Nothing in the game changes.
 - **Score Studio builds full trigger rules** ([#3444](https://github.com/cehinds/AshenSpire/pull/3444), `0.7.5.720`). Rules take several events, nested AND/OR conditions, limits, odds and effects, edit as text with templates, and drag to reorder. An action amount is a formula such as 2×AGI + 1 that the game prices like a passive stat.
 - **Score Studio edits tags, schools and flasks** ([#3443](https://github.com/cehinds/AshenSpire/pull/3443), `0.7.5.718`). Game rules gains Tags, Schools and Flasks sections, and a new school or tag shows in every list at once. Nothing in the game changes.
 - **Score Studio's editor fills a phone screen** ([#3442](https://github.com/cehinds/AshenSpire/pull/3442), `0.7.5.716`). On a narrow screen the open tab takes the whole screen and the docks stack below it, so none covers the editor. Nothing in the game changes.
