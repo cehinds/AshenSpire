@@ -118,6 +118,17 @@ test(testNames.openedBeforeProject, async () =>
     assert.deepEqual(result.writes, []);
 });
 
+function expectedAnswer(writer)
+{
+    if (writer.overlays)
+    {
+        return cases.overlayed;
+    }
+    return writer.refuses
+        ? cases.refused
+        : undefined;
+}
+
 test(testNames.guardFollowsProject, async () =>
 {
     globalThis.localStorage ||= {
@@ -140,10 +151,13 @@ test(testNames.guardFollowsProject, async () =>
             assert.equal(guard.WritesToGame(writer.id), false);
             assert.equal(guard.KeepsEditsInProject(writer.id), writer.keeps);
             assert.equal(
-                guard.RunGameWrite(writer.id, () => cases.ran, () => cases.refused),
-                writer.refuses
-                    ? cases.refused
-                    : undefined,
+                guard.RunGameWrite(
+                    writer.id,
+                    () => cases.ran,
+                    () => cases.refused,
+                    () => cases.overlayed,
+                ),
+                expectedAnswer(writer),
             );
         }
     }

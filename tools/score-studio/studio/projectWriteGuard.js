@@ -41,18 +41,24 @@ export function KeepsEditsInProject(writerId)
 
 /**
  * Runs `write` in the default project. Elsewhere it runs nothing: a refuse route calls
- * `onRefused(text)` and returns its answer, a skip or snapshot route returns undefined.
+ * `onRefused(text)` and returns its answer, an overlay route returns `onOverlay()`'s answer, a
+ * skip or snapshot route returns undefined.
  */
 export function RunGameWrite(
     writerId,
     write,
     onRefused = () => undefined,
+    onOverlay = () => undefined,
 )
 {
     const route = GameWriteRoute(writerId);
     if (route === WRITE_ROUTE)
     {
         return write();
+    }
+    if (route === routes.overlay)
+    {
+        return onOverlay();
     }
     return route === routes.refuse
         ? onRefused(StudioText(guardConfig.refusedTextKey))

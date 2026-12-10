@@ -8,6 +8,7 @@ import { SaveDraft } from './draft.js';
 import { Notify } from './kit/text.js';
 import { Toast } from './toast.js';
 import { GameWriters, RunGameWrite } from './projectWriteGuard.js';
+import { BuildProjectOverlayForPlay } from './projectOverlayRun.js';
 
 const KEEP_AUTO_NAMES_OFF = Object.freeze({ autoName: false });
 const {
@@ -86,6 +87,11 @@ export async function ExportGameContentForPlay()
         (text) =>
         {
             Toast(text);
+            return 0;
+        },
+        async () =>
+        {
+            await BuildProjectOverlayForPlay();
             return 0;
         },
     );

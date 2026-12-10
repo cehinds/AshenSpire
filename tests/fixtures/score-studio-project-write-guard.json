@@ -20,6 +20,7 @@
   "savedBody": "{\"ok\":true}",
   "ran": "ran",
   "refused": "refused",
+  "overlayed": "overlayed",
   "writers": [
     {
       "id": "studioFiles",
@@ -38,6 +39,12 @@
     },
     {
       "id": "playtestRebuild",
+      "keeps": false,
+      "refuses": false,
+      "overlays": true
+    },
+    {
+      "id": "featureBranchDeploy",
       "keeps": false,
       "refuses": true
     },
