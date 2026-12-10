@@ -35,17 +35,6 @@
         "4174"
       ],
       "port": 4174
-    },
-    {
-      "name": "score-studio-narrow",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "tools/score-studio/launch.mjs",
-        "--no-open",
-        "--port",
-        "4186"
-      ],
-      "port": 4186
     }
   ]
 }
