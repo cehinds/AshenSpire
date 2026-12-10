@@ -108,9 +108,14 @@ export async function CreateJoined({
     const newId = typed
         ? `${section.idPrefix ?? NO_PREFIX}${typed}`
         : typed;
+    const name = values[NAME_FIELD] ?? newId;
     const tokens = {
-        [NAME_FIELD]: newId,
         ...values,
+        [NAME_FIELD]: name,
+        [config.tokens.nameUnderscored]: name.replaceAll(
+            config.tokens.space,
+            config.tokens.underscore,
+        ),
         [ID_FIELD]: newId,
     };
     const blocks = fillDeep(

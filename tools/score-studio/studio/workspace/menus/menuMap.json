@@ -124,7 +124,7 @@
       { "action": "openPane", "arg": "F", "labelKey": "workspaceTopbar.menus.items.openDeployLists" },
       { "head": "workspaceTopbar.menus.heads.items" },
       { "action": "browseKind", "arg": "item", "labelKey": "workspaceTopbar.menus.items.browseEquipment" },
-      { "action": "rulesSection", "arg": "equipment", "labelKey": "workspaceTopbar.menus.items.equipmentRules" },
+      { "action": "rulesSection", "arg": "weapons", "labelKey": "workspaceTopbar.menus.items.equipmentRules" },
       { "head": "workspaceTopbar.menus.heads.classes" },
       { "action": "browseKind", "arg": "class", "labelKey": "workspaceTopbar.menus.items.browseClasses" },
       { "command": "menu-class-new", "icon": "+" },

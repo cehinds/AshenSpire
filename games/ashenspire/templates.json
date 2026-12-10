@@ -214,6 +214,113 @@
         }
       }
     },
+    "weapons": {
+      "$note": "New weapons. One weapon is written to every file that holds it: a block per home, copied on create. {id} and {name} are the typed id and name; {nameUnderscored} is the name with underscores for spaces, as gear names are written.",
+      "keyField": "id",
+      "copyOnCreate": true,
+      "templates": {
+        "weaponBase": {
+          "$note": "A one-handed sword to change from.",
+          "piece": {
+            "id": "{id}",
+            "name": "{name}",
+            "kind": "weapon",
+            "hand": "either",
+            "rarity": "common",
+            "geom": "sword",
+            "scale": "1.00",
+            "metal": "B8B0A0",
+            "accent": "C9A227",
+            "attackProfile": "bladeAttack",
+            "guardProfile": "weaponGuard",
+            "techniqueProfile": "weaponTechnique",
+            "blurb": "",
+            "dropWeight": "10",
+            "poiseThreshold": "5",
+            "weight": "5",
+            "weaponArtManaCost": "1",
+            "uniqueSkillStaminaCost": "0",
+            "physicalDamageType": "slashing",
+            "range": "melee",
+            "material": "metal"
+          },
+          "gear": {
+            "name": "{nameUnderscored}",
+            "slot": "rightHand",
+            "kind": "weapon",
+            "rarity": "common",
+            "tags": [
+              "sword"
+            ],
+            "points": {},
+            "source": {
+              "file": "games/ashenspire/content/weapons.csv",
+              "id": "{id}"
+            },
+            "material": "metal",
+            "range": "melee"
+          },
+          "package": {
+            "compatibility": "attack-v1",
+            "fillerAttackProfileId": "bladeAttack",
+            "handsRequired": 1,
+            "weaponArtDefaults": [
+              "guardCounter"
+            ],
+            "learnableArts": [
+              "rend",
+              "impale"
+            ],
+            "combatKit": {
+              "attackProfileId": "bladeAttack",
+              "guardProfileId": "weaponGuard",
+              "artCardId": "guardCounter"
+            }
+          },
+          "type": {
+            "value": "sword"
+          },
+          "typed": {
+            "traits": {
+              "conductive": true
+            }
+          }
+        },
+        "twoHander": {
+          "$note": "A greatsword: both hands, heavier, slower.",
+          "extends": "weaponBase",
+          "piece": {
+            "geom": "colossal",
+            "poiseThreshold": "8",
+            "weight": "8",
+            "rarity": "uncommon"
+          },
+          "gear": {
+            "rarity": "uncommon",
+            "tags": [
+              "greatsword",
+              "heavy"
+            ]
+          },
+          "package": {
+            "handsRequired": 2,
+            "weaponArtDefaults": [
+              "greatswordSunderingHew"
+            ],
+            "learnableArts": [
+              "executioner",
+              "poiseBreaker"
+            ],
+            "combatKit": {
+              "artCardId": "greatswordSunderingHew"
+            }
+          },
+          "type": {
+            "value": "greatsword"
+          }
+        }
+      }
+    },
     "relics": {
       "$note": "Relics the player can find.",
       "files": [

@@ -2500,7 +2500,7 @@
       "$include": "sections/classUnlocks.json"
     },
     {
-      "$include": "sections/equipment.json"
+      "$include": "sections/weapons.json"
     }
   ]
 }

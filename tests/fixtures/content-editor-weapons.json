@@ -1,0 +1,29 @@
+{
+  "$note": "New weapons made from the shipped templates over the real files, in memory.",
+  "sectionId": "weapons",
+  "kindId": "weapons",
+  "newWeapon": {
+    "templateId": "twoHander",
+    "id": "qaClaymore",
+    "name": "Qa Claymore"
+  },
+  "oneHander": {
+    "templateId": "weaponBase",
+    "id": "qaBlade",
+    "name": "Qa Blade"
+  },
+  "expected": {
+    "csvColumns": {
+      "id": "qaClaymore",
+      "name": "Qa Claymore",
+      "physicalDamageType": "slashing",
+      "range": "melee"
+    },
+    "gearName": "Qa_Claymore",
+    "handsRequired": 2,
+    "oneHandsRequired": 1,
+    "compatibility": "attack-v1",
+    "weaponType": "greatsword"
+  },
+  "clashId": "STRAIGHTSWORD"
+}

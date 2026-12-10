@@ -263,12 +263,12 @@ test('Example 10 — Cloak reduces incoming damage from effects with spell tag b
 test('Score Studio contentEditor exposes Equipment & gear section with modifiers and triggers', () =>
 {
     const sections = ResolveSections(EDITOR_CONFIG);
-    const equipment = sections.find((s) => s.id === 'equipment');
+    const equipment = sections.find((s) => s.id === 'weapons');
     const relics = sections.find((s) => s.id === 'relics');
-    assert.ok(equipment, 'equipment section exists');
-    assert.ok(equipment.file.endsWith('/packs/core/gear.json'));
-    assert.ok(equipment.fields.some((f) => f.path === 'modifiers'));
-    assert.ok(equipment.fields.some((f) => f.path === 'triggers'));
+    assert.ok(equipment, 'weapons section exists');
+    assert.ok(equipment.join.homes.gear.file.endsWith('/packs/core/gear.json'));
+    assert.ok(equipment.fields.some((f) => f.path === 'gear.modifiers'));
+    assert.ok(equipment.fields.some((f) => f.path === 'gear.triggers'));
     assert.ok(relics.fields.some((f) => f.path === 'modifiers'));
     assert.ok(relics.fields.some((f) => f.path === 'eventTriggers'));
 });
