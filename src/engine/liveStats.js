@@ -21,7 +21,9 @@ import { handRow, scaledCards } from '../model/handRules.js';
 import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { configuredCombat, profileHandSize } from './gameProfileCombat.js';
 import { AttributeIdsOf, DefaultAttributeIds } from '../model/attributeIds.js';
-import { ApplyEntityModifiers, StatModifierTarget } from '../model/entityModifiers.js';
+import { livePools } from '../content/generated/livePools.js';
+import { DerivedStatValues } from '../model/derivedStatValues.js';
+import { ApplyEntityModifiers, ApplyPoolModifiersToEntity, StatModifierTarget } from '../model/entityModifiers.js';
 
 export const LIVE_ATTRIBUTE_IDS = DefaultAttributeIds();
 const RATING_IDS = ['ar', 'dr', 'pr', 'ward', 'poise'];
@@ -85,6 +87,7 @@ function snapshot(ctx, entity) {
     attributeRow: attributeRow(entity) ? Object.fromEntries(RATING_IDS.map(id => [id, Number(attributeRow(entity)[id]) || 0])) : null,
     maxHp: entity.maxHp, maxStamina: entity.maxStamina, maxMana: entity.maxMana, energyMax: entity.energyMax,
     drawPerTurn: entity.drawPerTurn,
+    appliedPoolDeltas: { ...(entity._appliedPoolDeltas || {}) },
     persistentPoiseMax: Number.isFinite(entity.persistentPoise?.max) ? Math.max(0, entity.persistentPoise.max - (entity.persistentPoise.barrierBonus || 0)) : entity.persistentPoise?.max, persistentWardMax: entity.persistentWard?.max, poiseMeterMax: entity.poiseMeter?.max,
     ...(isPlayer ? { handMax: ctx.handMax, combatDrawPerTurn: ctx.drawPerTurn } : {}),
   };
@@ -142,12 +145,17 @@ export function RecomputeLiveStats(ctx, entity) {
   const live = entity.liveStats;
   if (!live) return;
   const { base, boosts } = live;
+  const heldBefore = heldPools(entity);
   const attributes = liveAttributes(base.attributes, boosts);
   const delta = id => rowValue(ctx, entity, id, attributes) - rowValue(ctx, entity, id, base.attributes);
   const poolBase = base.poolAttributes || base.attributes;
   const poolAttributes = base.poolAttributes ? liveAttributes(poolBase, boosts) : attributes;
   const poolDelta = id => rowValue(ctx, entity, id, poolAttributes) - rowValue(ctx, entity, id, poolBase);
   entity.attributes = attributes;
+  if (entity.derivedStats)
+  {
+    entity.derivedStats = DerivedStatValues(ctx, entity, attributes) || entity.derivedStats;
+  }
   if (entity === ctx.player && ctx.attributes) {
     ctx.attributes = { ...ctx.attributes, ...attributes };
   }
@@ -192,6 +200,51 @@ export function RecomputeLiveStats(ctx, entity) {
       const draw = Math.max(0, base.drawPerTurn + poolDelta('draw'));
       entity.drawPerTurn = draw;
       ctx.drawPerTurn = Number.isFinite(base.combatDrawPerTurn) ? Math.max(0, base.combatDrawPerTurn + poolDelta('draw')) : ctx.drawPerTurn;
+    }
+  }
+  refreshFedPools(ctx, entity, heldBefore);
+}
+
+// Held amounts that follow their pool's fed maximum (content/source/livePools.json).
+const FED_POOLS = livePools.fedPools;
+
+// The held amounts before a recompute resizes anything.
+function heldPools(entity)
+{
+  return Object.fromEntries(FED_POOLS.map(({ held }) => [held, entity[held]]));
+}
+
+// A custom stat that feeds a pool.* modifier changed with the attributes, so the pools follow it now.
+// The maxima were just reset from the fight-start base, which holds the deltas applied back then, so
+// the recorded deltas are rewound to those for the reapply; held amounts move by the real change.
+function refreshFedPools(ctx, entity, held)
+{
+  if (!entity.derivedStats)
+  {
+    return;
+  }
+  const check = ctx.evalPredicate
+    ? pred => ctx.evalPredicate(pred, { owner: entity })
+    : null;
+  const recorded = entity._appliedPoolDeltas;
+  const baseline = entity.liveStats?.base?.appliedPoolDeltas;
+  if (!recorded || !baseline)
+  {
+    ApplyPoolModifiersToEntity(ctx, entity, check);
+    return;
+  }
+  entity._appliedPoolDeltas = { ...recorded, ...baseline };
+  ApplyPoolModifiersToEntity(ctx, entity, check);
+  for (const { pool, held: field, max, floor, mirror } of FED_POOLS)
+  {
+    const gained = (entity._appliedPoolDeltas[pool] || 0) - (recorded[pool] || 0);
+    if (Number.isFinite(held[field]) && Number.isFinite(entity[max]))
+    {
+      entity[field] = Math.min(entity[max], Math.max(floor, held[field] + gained));
+    }
+    if (mirror && Number.isFinite(entity[field]))
+    {
+      entity[mirror] = entity[field];
     }
   }
 }

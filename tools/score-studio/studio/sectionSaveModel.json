@@ -1,5 +1,5 @@
 {
-  "$note": "Config for saving one section of the Attributes tab (sectionSaveModel.js): which part of the saved data each section owns.",
+  "$note": "Config for saving one section of the Attributes tab (sectionSaveModel.js): which part of the saved data each section owns. The formulas section owns the derived-stat table and the feature switches its On column flips.",
   "sections": {
     "list": "list",
     "formulas": "formulas",
@@ -8,6 +8,7 @@
   "fields": {
     "attributes": "attributes",
     "derivedStatRules": "derivedStatRules",
-    "triggeredRules": "triggeredRules"
+    "triggeredRules": "triggeredRules",
+    "featureSwitches": "featureSwitches"
   }
 }

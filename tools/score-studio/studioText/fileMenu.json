@@ -105,6 +105,11 @@
         "label": "Card naming config",
         "hover": "The card naming conventions and name sets."
       },
+      "attributes": {
+        "$note": "The attributes words.",
+        "label": "Attributes and derived stats",
+        "hover": "The attributes, stat formulas and trigger rules as one file."
+      },
       "catalog": {
         "$note": "The catalog words.",
         "label": "Subclass catalog",
@@ -172,6 +177,16 @@
         "$note": "The saveAs words.",
         "label": "Save as…",
         "hover": "Save the naming config under a new name."
+      },
+      "loadSet": {
+        "$note": "The loadSet words.",
+        "label": "Load…",
+        "hover": "Load a saved attribute set from the game's folder."
+      },
+      "saveAsSet": {
+        "$note": "The saveAsSet words.",
+        "label": "Save as…",
+        "hover": "Save the attribute set under a name in the game's folder."
       },
       "load": {
         "$note": "The load words.",

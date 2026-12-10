@@ -185,7 +185,13 @@
         "reset": "Reset section to saved",
         "copyJson": "Copy JSON",
         "resetInputs": "Reset inputs",
-        "copyReadout": "Copy readout"
+        "copyReadout": "Copy readout",
+        "addStat": "Add stat…",
+        "enableAll": "Enable all",
+        "disableAll": "Disable all",
+        "showDisabled": "Show disabled",
+        "copyInputsJson": "Copy inputs JSON",
+        "exportSectionJson": "Export section JSON"
       },
       "saveMenu": {
         "$note": "The entries of a section's Save split menu.",
@@ -274,34 +280,6 @@
       "colRound": "Round",
       "colMin": "Min",
       "colMax": "Max",
-      "rowLabels": {
-        "energy": "Energy",
-        "ar": "Damage Bonus (Physical / Attack)",
-        "pr": "Damage Bonus (Spell / Magic)",
-        "dr": "Block Bonus (Defense)",
-        "hp": "Max HP",
-        "mana": "Max MP",
-        "stamina": "Max SP / Turn",
-        "poise": "Poise",
-        "ward": "Ward",
-        "draw": "Draw / Turn",
-        "openingHand": "Opening Hand",
-        "handSize": "Max Hand Size"
-      },
-      "shortRowLabels": {
-        "energy": "Energy",
-        "ar": "Phys Dmg",
-        "pr": "Spell Dmg",
-        "dr": "Block",
-        "hp": "HP",
-        "mana": "MP",
-        "stamina": "SP",
-        "poise": "Poise",
-        "ward": "Ward",
-        "draw": "Draw",
-        "openingHand": "Opening",
-        "handSize": "Hand Size"
-      },
       "groups": {
         "combat": "Combat",
         "resources": "Resources",
@@ -356,7 +334,18 @@
         "menuCollapseAll": "Collapse all groups",
         "menuResetColumns": "Reset columns",
         "menuCollapseOthers": "Collapse others",
-        "menuExpandGroups": "Expand all"
+        "menuExpandGroups": "Expand all",
+        "colOn": "On",
+        "lockGlyph": "🔒",
+        "lockTip": "Always on: the game cannot run without it.",
+        "hiddenTip": "Legacy stat: it has no switch.",
+        "onTip": "On. Click to switch {label} off.",
+        "offTip": "Off. Click to switch {label} on.",
+        "coreNoteGlyph": "*",
+        "coreNoteTip": "Core combat deals and draws from the Cards module, so changes here do not reach a Core fight.",
+        "menuAddStat": "Add stat…",
+        "trashGlyph": "🗑",
+        "trashTip": "Remove this stat"
       }
     },
     "triggerEvents": {
@@ -393,7 +382,9 @@
     },
     "toasts": {
       "saved": "Saved attributes & derived rules ({count} files rebuilt).",
-      "saveFailed": "Attribute save failed: {message}"
+      "saveFailed": "Attribute save failed: {message}",
+      "saveInvalid": "Not saved. {detail}",
+      "saveRebuildFailed": "Saved {count} files, but the rebuild failed: {message}"
     },
     "codeView": {
       "errors": {
@@ -409,7 +400,99 @@
         "emptyList": "{path} needs at least one entry.",
         "notNumber": "{path} must be a number."
       }
-    }
+    },
+    "addStat": {
+      "heading": "Add stat",
+      "label": "Label",
+      "labelTip": "The stat's full name, shown on hover.",
+      "shortLabel": "Short",
+      "shortLabelTip": "The name shown in lists and chips.",
+      "id": "Id",
+      "idTip": "The stat's key in the table. Letters and digits, starting with a lowercase letter.",
+      "group": "Group",
+      "groupTip": "The list the stat sits in.",
+      "disclosure": "Shown",
+      "disclosureTip": "On the face, or only when the stat is opened.",
+      "disclosureOptions": {
+        "face": "On the face",
+        "reveal": "On reveal"
+      },
+      "feedTarget": "Feeds",
+      "feedTargetTip": "What the stat's value adds to in a fight.",
+      "feedNone": "Nothing (sheet only)",
+      "feedPer": "Per point",
+      "feedPerTip": "How much each point of the stat adds to the target.",
+      "note": "Note",
+      "noteTip": "The sentence players read when they open the stat.",
+      "cancel": "Cancel",
+      "create": "Add stat",
+      "problems": {
+        "missing": "Fill in every field.",
+        "badId": "The id starts with a lowercase letter and uses letters and digits only.",
+        "taken": "That id is already used by a stat or an attribute.",
+        "badPer": "Enter a number for the amount."
+      },
+      "feedTargetLabels": {
+        "pool_hp": "Max HP",
+        "pool_stamina": "Max stamina",
+        "pool_mana": "Max mana",
+        "pool_draw": "Cards drawn",
+        "calc_blockGained": "Block gained",
+        "calc_incomingDamage": "Damage taken",
+        "calc_outgoingDamage": "Damage dealt",
+        "calc_cardCost": "Card cost"
+      }
+    },
+    "removeStat": {
+      "heading": "Remove {label}?",
+      "note": "Its row and its name leave the table. Undo brings them back until you save.",
+      "weights": "{count} attribute weights go with it.",
+      "blocked": "Something still uses this stat. Change that first:",
+      "reference": "{owner}: {path}",
+      "cancel": "Cancel",
+      "confirm": "Remove",
+      "more": "and {rest} more"
+    },
+    "transfer": {
+      "$note": "Save As, Export, Load and Import for the attribute set. {name} is the set's name, {fileName} a file, {message} a reason.",
+      "saveAsHeading": "Save attributes as",
+      "exportHeading": "Export attributes",
+      "nameLabel": "Name",
+      "namePlaceholder": "My attributes",
+      "loadHeading": "Load attributes",
+      "loadNote": "Replaces the attributes, stats and rules on screen. Undo brings them back.",
+      "presetLabel": "Saved set",
+      "cancel": "Cancel",
+      "saveAs": "Save",
+      "export": "Export",
+      "load": "Load",
+      "savedAs": "Saved {name} to {fileName}.",
+      "saveFailed": "Could not save the set: {message}",
+      "exported": "Exported {fileName}.",
+      "loaded": "Loaded {name}. Save to keep it.",
+      "loadFailed": "Could not load the set: {message}",
+      "noPresets": "No saved sets yet. Use Save As first.",
+      "imported": "Imported {name}. Save to keep it.",
+      "importFailed": "Could not import: {message}",
+      "badJson": "That file is not JSON: {message}",
+      "problems": {
+        "$note": "What a refused file got wrong, keyed by problem code.",
+        "notDocument": "It is not an attribute file.",
+        "wrongSchema": "It is not an attribute file.",
+        "newerVersion": "It was made by a newer Studio ({detail}).",
+        "badShape": "It is missing {detail}.",
+        "invalid": "{detail}",
+        "badSwitch": "It has a switch the Studio does not write: {detail}."
+      },
+      "overwriteHeading": "Replace {name}?",
+      "overwriteNote": "A saved set with this name already exists. Saving replaces it.",
+      "replace": "Replace",
+      "skipped": "Skipped {count} saved sets that could not be read."
+    },
+    "menuSaveAs": "Save as…",
+    "menuExport": "Export…",
+    "menuLoad": "Load…",
+    "menuImport": "Import…"
   },
   "migrationWizard": {
     "title": "Retroactive Attribute Migration Wizard (N -> M)",
@@ -450,7 +533,8 @@
       "applied": "Migration applied ({files} files). Backup: {backupId}",
       "applyFailed": "Migration apply failed: {message}",
       "restored": "Restored {count} files from backup {backupId}.",
-      "restoreFailed": "Restore failed: {message}"
+      "restoreFailed": "Restore failed: {message}",
+      "rebuildFailed": "Files were written, but the rebuild failed: {message}"
     },
     "gripGlyph": "⠿",
     "gripTip": "Drag to reorder"

@@ -1,0 +1,90 @@
+{
+  "$note": "Cases for the Studio stat presentation helpers. The table is a small stand-in for derivedStatRules: rules plus a presentation block with order, group and labels.",
+  "names": {
+    "labels": "stat labels come from the presentation block, falling back to the id",
+    "order": "rule ids follow presentation order, then unpresented rules",
+    "groups": "each group lists the ids whose presentation names it",
+    "noNames": "the Studio config and text hold no stat id lists or label tables",
+    "shipped": "every shipped presentation group is a Studio group"
+  },
+  "table": {
+    "rules": {
+      "hp": {},
+      "ar": {},
+      "mystic": {},
+      "orphan": {}
+    },
+    "presentation": {
+      "mystic": {
+        "label": "Mystic Power",
+        "shortLabel": "Mys",
+        "order": 20,
+        "group": "combat"
+      },
+      "ar": {
+        "label": "Damage bonus",
+        "shortLabel": "Phys",
+        "order": 2,
+        "group": "combat"
+      },
+      "hp": {
+        "label": "HP",
+        "order": 1,
+        "group": "resources"
+      }
+    }
+  },
+  "groups": [
+    {
+      "id": "combat",
+      "open": true
+    },
+    {
+      "id": "resources",
+      "open": true
+    }
+  ],
+  "expected": {
+    "labels": {
+      "mystic": "Mystic Power",
+      "ar": "Damage bonus",
+      "hp": "HP"
+    },
+    "shortLabels": {
+      "mystic": "Mys",
+      "ar": "Phys",
+      "hp": "hp"
+    },
+    "ruleIds": [
+      "hp",
+      "ar",
+      "mystic",
+      "orphan"
+    ],
+    "groups": [
+      {
+        "id": "combat",
+        "ruleIds": [
+          "ar",
+          "mystic"
+        ]
+      },
+      {
+        "id": "resources",
+        "ruleIds": [
+          "hp"
+        ]
+      }
+    ]
+  },
+  "removedConfigKeys": [
+    "derivedRowIds",
+    "rowLabels",
+    "shortRowLabels",
+    "statLabelKey",
+    "shortLabelKey"
+  ],
+  "quote": "\"",
+  "noJoin": "",
+  "retiredGroupField": "ruleIds"
+}

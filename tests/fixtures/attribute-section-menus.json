@@ -1,0 +1,84 @@
+{
+  "$note": "The owner's item lists for each Attributes section's ⋮ menu, in order. presets stands for one entry per trigger preset.",
+  "menus": {
+    "list": [
+      "addAttribute",
+      "migrate",
+      "collapseRows",
+      "reset",
+      "copyJson",
+      "exportSectionJson"
+    ],
+    "formulas": [
+      "addStat",
+      "enableAll",
+      "showDisabled",
+      "expandAll",
+      "collapseAll",
+      "reset",
+      "copyJson",
+      "exportSectionJson"
+    ],
+    "triggers": [
+      "addRule",
+      "presets",
+      "enableAll",
+      "disableAll",
+      "reset",
+      "copyJson",
+      "exportSectionJson",
+      "expandAll",
+      "collapseAll"
+    ],
+    "calculator": [
+      "resetInputs",
+      "showDisabled",
+      "copyReadout",
+      "copyInputsJson",
+      "expandAll",
+      "collapseAll"
+    ]
+  },
+  "presets": [
+    "Heal",
+    "Guard"
+  ],
+  "textGroup": "attributes.section.menu",
+  "titles": {
+    "order": "each section's menu lists the owner's items in order",
+    "words": "every menu item has a text",
+    "checked": "Show disabled shows a tick while disabled stats are shown",
+    "actions": "each action item calls the page action for its section"
+  },
+  "contextRecorders": [
+    "addAttribute",
+    "migrate",
+    "collapseRows",
+    "addStat",
+    "addRule",
+    "setAllEnabled",
+    "toggleShowDisabled",
+    "setExpanded",
+    "resetInputs"
+  ],
+  "kitRecorders": [
+    "reset",
+    "copyJson",
+    "exportJson",
+    "copyReadout",
+    "copyInputsJson"
+  ],
+  "presetCall": "preset",
+  "presetWord": "presets",
+  "pathJoin": ".",
+  "callJoin": ":",
+  "triggersMenu": "triggers",
+  "formulasMenu": "formulas",
+  "expectedCalls": [
+    "setAllEnabled:triggers:true",
+    "setAllEnabled:triggers:false",
+    "setExpanded:triggers:false",
+    "addRule",
+    "exportJson"
+  ]
+}

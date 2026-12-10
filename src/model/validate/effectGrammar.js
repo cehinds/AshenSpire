@@ -2,6 +2,7 @@
 // Split out of validate.js; validate.js re-exports the four exported validators, so importers are unchanged.
 // Validation rules, closed sets, and message templates live in content/source/effectGrammarConfig.json.
 
+import { ValidateStatOf } from './statOfFormula.js';
 import { gameProfileCatalog } from '../../content/generated/gameProfiles.js';
 import { validateZoneEffect } from '../../engine/cardZones.js';
 import { validateAttack } from '../combatRules.js';
@@ -893,6 +894,10 @@ export function validateFormula(value, path, vctx)
     if (FORMULA_OF_REQUIRED_OPS.includes(value.f) && value.of === undefined)
     {
         err(`${path}.of`, msg('formulaRequiresOf', { op: value.f }));
+    }
+    if (value.f === FORMULA_OP_IDS.statOf)
+    {
+        ValidateStatOf(value, path, vctx);
     }
     if (value.f === FORMULA_OP_IDS.traitBonus)
     {

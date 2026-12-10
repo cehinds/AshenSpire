@@ -1,0 +1,8 @@
+{
+  "$note": "How a refused attribute save names its problems: how many it lists and how they join. Used by the Studio before it posts and by the save server before it writes.",
+  "summaryLimit": 3,
+  "pathSeparator": " ",
+  "problemSeparator": "; ",
+  "moreSuffix": " (+{count} more)",
+  "countToken": "{count}"
+}
