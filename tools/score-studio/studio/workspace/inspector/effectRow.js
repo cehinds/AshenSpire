@@ -207,34 +207,64 @@ function exhaustModeButton(card, row)
     return button;
 }
 
-function recurringToggleButton(card, row)
+// The on/off flags an effect row can toggle: the row field, the effect field, words and class.
+const FLAG_TOGGLES = Object.freeze({
+    recurring: {
+        field: effectFields.recurring,
+        on: effectWordIds.recurringOn,
+        off: effectWordIds.recurringOff,
+        tip: effectWordIds.recurringTip,
+        toggleClass: effects.classes.recurringToggle,
+        changed: effectWordIds.recurringChanged,
+    },
+    nonlethal: {
+        field: effectFields.nonlethal,
+        on: effectWordIds.nonlethalOn,
+        off: effectWordIds.nonlethalOff,
+        tip: effectWordIds.nonlethalTip,
+        toggleClass: effects.classes.nonlethalToggle,
+        changed: effectWordIds.recurringChanged,
+    },
+});
+
+function flagToggleButton(card, row, flag)
 {
-    const active = Boolean(row.recurring);
+    const active = Boolean(row[flag.field]);
     const label = active
-        ? effectsWords(effectWordIds.recurringOn)
-        : effectsWords(effectWordIds.recurringOff);
+        ? effectsWords(flag.on)
+        : effectsWords(flag.off);
     const nextLabel = active
-        ? effectsWords(effectWordIds.recurringOff)
-        : effectsWords(effectWordIds.recurringOn);
+        ? effectsWords(flag.off)
+        : effectsWords(flag.on);
     const button = El(
         DomTag.Button,
-        joinClasses(classes.ctl, classes.val, effects.classes.recurringToggle),
+        joinClasses(classes.ctl, classes.val, flag.toggleClass),
         label,
     );
     button.type = effects.buttonType;
-    button.title = effectsWords(effectWordIds.recurringTip);
+    button.title = effectsWords(flag.tip);
     button.setAttribute(DomAttr.ariaPressed, String(active));
     button.classList.toggle(triggersSection.onClass, active);
     button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
-        FeatureEdits.setField(card.id, row.index, effectFields.recurring, !active);
-        ToastWithUndo(effectsWords(effectWordIds.recurringChanged, {
+        FeatureEdits.setField(card.id, row.index, flag.field, !active);
+        ToastWithUndo(effectsWords(flag.changed, {
             name: row.name,
             value: nextLabel,
         }));
     });
     return button;
+}
+
+function recurringToggleButton(card, row)
+{
+    return flagToggleButton(card, row, FLAG_TOGGLES.recurring);
+}
+
+function nonlethalToggleButton(card, row)
+{
+    return flagToggleButton(card, row, FLAG_TOGGLES.nonlethal);
 }
 
 function durationToggleButton(card, row)
@@ -464,6 +494,10 @@ function extraInlineButtons(card, row, picker)
     {
         nodes.push(recurringToggleButton(card, row));
     }
+    if (row.nonlethal !== null)
+    {
+        nodes.push(nonlethalToggleButton(card, row));
+    }
     return nodes;
 }
 
@@ -594,6 +628,13 @@ function detailsOf(card, row, picker)
         box.append(detailField(
             label(effectFields.recurring),
             recurringToggleButton(card, row),
+        ));
+    }
+    if (row.nonlethal !== null)
+    {
+        box.append(detailField(
+            label(effectFields.nonlethal),
+            nonlethalToggleButton(card, row),
         ));
     }
     if (row.count)

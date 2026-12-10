@@ -278,6 +278,9 @@
     "recurringOff": "Once",
     "recurringTip": "Toggle whether this effect recurs at the start of every turn for the rest of combat.",
     "recurringChanged": "{name}: {value}.",
+    "nonlethalOn": "Needs HP",
+    "nonlethalOff": "Can kill",
+    "nonlethalTip": "Needs HP: the card cannot be played unless you have more HP than it costs. Can kill: it can drop you to 0.",
     "triggeredHead": "From triggers",
     "triggeredTip": "{preview} Click to jump to this trigger.",
     "details": {
@@ -292,6 +295,7 @@
       "points": "Points",
       "exhaust": "Exhaust",
       "recurring": "Recurring",
+      "nonlethal": "Lethal",
       "duration": "Duration",
       "trigger": "Trigger",
       "condition": "Condition"

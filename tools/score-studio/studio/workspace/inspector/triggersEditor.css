@@ -290,7 +290,8 @@
   color: #f2c94c;
 }
 
-.effect-recurring-toggle {
+.effect-recurring-toggle,
+.effect-nonlethal-toggle {
   font-size: 11px;
   padding: 0 7px;
   height: 22px;
@@ -302,12 +303,14 @@
   white-space: nowrap;
 }
 
-.effect-recurring-toggle:hover {
+.effect-recurring-toggle:hover,
+.effect-nonlethal-toggle:hover {
   color: var(--fg);
   border-color: var(--amber);
 }
 
-.effect-recurring-toggle.on {
+.effect-recurring-toggle.on,
+.effect-nonlethal-toggle.on {
   color: #f8de8b;
   background: rgba(201, 162, 39, 0.2);
   border-color: rgba(201, 162, 39, 0.7);
