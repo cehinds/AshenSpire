@@ -72,7 +72,8 @@ export function StatOfAmount(node, entity)
 
 function isDescribable(formula, words)
 {
-    const perIsValid = formula.per === undefined || (Number.isFinite(formula.per) && formula.per > 0);
+    const hasPer = formula.per !== undefined;
+    const perIsValid = !hasPer || (Number.isFinite(formula.per) && formula.per > 0);
     return Object.keys(formula).every(key => ALLOWED_FIELDS.includes(key))
         && typeof formula.key === 'string'
         && formula.key.length > 0

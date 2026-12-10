@@ -1,4 +1,5 @@
-// A Core fight whose derived-stat table carries one custom row (tests/fixtures/derived-stat-live.json).
+// A Core fight whose derived-stat table carries one custom row
+// (tests/fixtures/derived-stat-live.json).
 import { contentBundle } from '../../src/content/index.js';
 import { createRegistries } from '../../src/model/registries.js';
 import {

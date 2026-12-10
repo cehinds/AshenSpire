@@ -56,7 +56,8 @@ test(spec.names.eval, () =>
 
 test(spec.names.missing, () =>
 {
-    assert.equal(evaluate(statOfNode(spec.missingKey), evalCtx(spec.entity)), spec.expected.missing);
+    const missing = evaluate(statOfNode(spec.missingKey), evalCtx(spec.entity));
+    assert.equal(missing, spec.expected.missing);
     assert.equal(evaluate(statOfNode(spec.customId), evalCtx({})), spec.expected.missing);
 });
 
