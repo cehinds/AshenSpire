@@ -64,6 +64,25 @@ function scopedSchema(scope)
     };
 }
 
+// Own keys only: inherited names such as constructor or __proto__ are not switches.
+function requireKnownKeys(values, schemaOfScope)
+{
+    const unknown = Object.keys(values).find((key) =>
+    {
+        return !Object.hasOwn(schemaOfScope.properties, key);
+    });
+
+    if (unknown === undefined)
+    {
+        return;
+    }
+
+    throw new Error(fillMessage(
+        config.message.unknownKey,
+        { [config.messageTokens.key]: unknown },
+    ));
+}
+
 function filePath(
     pattern,
     gameId,
@@ -122,10 +141,15 @@ export function LegacySwitches(scope)
 export function ValidateSwitches(layer, scope)
 {
     const values = withoutNotes(layer);
+    const schemaOfScope = scopedSchema(scope);
 
+    requireKnownKeys(
+        values,
+        schemaOfScope,
+    );
     validateGameSchema(
         values,
-        scopedSchema(scope),
+        schemaOfScope,
     );
 
     return values;

@@ -95,6 +95,33 @@
                 }
             ],
             "error": "expected one of"
+        },
+        {
+            "name": "an inherited name (constructor) is not a switch",
+            "layers": [
+                {
+                    "constructor": "v1"
+                }
+            ],
+            "error": "unknown setting"
+        },
+        {
+            "name": "an inherited name (toString) is not a switch",
+            "layers": [
+                {
+                    "toString": "v1"
+                }
+            ],
+            "error": "unknown setting"
+        },
+        {
+            "name": "an inherited name (__proto__) is not a switch",
+            "layers": [
+                {
+                    "__proto__": "v1"
+                }
+            ],
+            "error": "unknown setting"
         }
     ],
     "loadCase": {
