@@ -5,7 +5,8 @@
     "serverControl": "the default project still gets the server API when it answers",
     "guardFollowsProject": "each registered writer writes in the default project and follows its registry route in a project",
     "sourceFilesRefused": "a non-default project's source-file save is refused and sends nothing to the server",
-    "sourceFilesDefault": "the default project's source-file save still reaches the server"
+    "sourceFilesDefault": "the default project's source-file save still reaches the server",
+    "registryWalk": "every registry writer has a note, a known route, a fixture case and a call site"
   },
   "probeStatus": 200,
   "probeBody": "[]",
@@ -47,6 +48,19 @@
       "id": "sourceFileSave",
       "keeps": false,
       "refuses": true
+    },
+    {
+      "id": "characterSave",
+      "keeps": true,
+      "refuses": false
     }
-  ]
+  ],
+  "sourceFolder": "tools/score-studio",
+  "sourceSuffix": ".js",
+  "skipFolder": "node_modules",
+  "usePrefix": "GameWriters.",
+  "encoding": "utf8",
+  "joiner": "\n",
+  "rootFromTests": "../",
+  "noteKey": "$note"
 }

@@ -16,6 +16,7 @@ import {
     UpdateRecord,
 } from '../kinds/kindRecords.js';
 import { SaveCharacterToDisk } from './characterPersistence.js';
+import { GameWriters, RunGameWrite } from '../../projectWriteGuard.js';
 import { CreateCustomCharacterRecord } from './characterFactory.js';
 
 export { CreateCustomCharacterRecord };
@@ -665,5 +666,9 @@ export async function SaveCharacterNow(id)
         };
     }
     WriteDraftNow({ autoName: ciFlags.no });
-    return SaveCharacterToDisk(hydrated);
+    // In a project the edit stays in the snapshot the draft write above just took.
+    return RunGameWrite(
+        GameWriters.characterSave,
+        () => SaveCharacterToDisk(hydrated),
+    ) ?? { savedToFile: ciFlags.no };
 }

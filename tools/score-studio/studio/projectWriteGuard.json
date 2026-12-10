@@ -12,6 +12,10 @@
       "$note": "Game content tab and its Save: the editor reads and writes the project's draft instead of the server.",
       "inProject": "snapshot"
     },
+    "characterSave": {
+      "$note": "Character header Save: the draft is always saved; the source file is written only in the default project. Edits stay in the snapshot's character overrides.",
+      "inProject": "snapshot"
+    },
     "studioFiles": {
       "$note": "Decks, loadouts, art layers, templates, weights and cards (Solution Explorer: Written by File > Save). They are snapshot fields, so a project keeps them there; only an explicit Export to the game files writes them.",
       "inProject": "skip"

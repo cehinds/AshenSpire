@@ -1,8 +1,11 @@
 // A non-default Studio project never writes the game's files: its Game content edits stay in the
 // workspace draft (the project snapshot) and the write guard answers no. Values are in the fixture.
 import test from 'node:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import navConfig from '../tools/score-studio/studio/workspace/config/nav.json' with { type: 'json' };
+import guardConfig from '../tools/score-studio/studio/projectWriteGuard.json' with { type: 'json' };
 import cases from './fixtures/score-studio-project-write-guard.json' with { type: 'json' };
 import apiConfig from '../tools/score-studio/contentEditor/contentApi.json' with { type: 'json' };
 import {
@@ -188,4 +191,37 @@ test(testNames.sourceFilesDefault, async () =>
 {
     const { requests } = await saveSourceAs(true);
     assert.equal(requests.length, 1);
+});
+
+function sourceTexts(folder)
+{
+    return readdirSync(
+        new URL(`${cases.rootFromTests}${folder}`, import.meta.url),
+        {
+            withFileTypes: true,
+            recursive: true,
+        },
+    )
+        .filter(entry => entry.isFile() && entry.name.endsWith(cases.sourceSuffix))
+        .map(entry => readFileSync(join(entry.parentPath, entry.name), cases.encoding));
+}
+
+test(testNames.registryWalk, () =>
+{
+    const routes = Object.entries(guardConfig.routes)
+        .filter(([key]) => key !== cases.noteKey)
+        .map(([, route]) => route);
+    const sources = sourceTexts(cases.sourceFolder).join(cases.joiner);
+    const registered = Object.keys(guardConfig.writers).sort();
+    assert.deepEqual(
+        registered,
+        cases.writers.map(writer => writer.id).sort(),
+    );
+    for (const id of registered)
+    {
+        const writer = guardConfig.writers[id];
+        assert.ok(writer[cases.noteKey], id);
+        assert.ok(routes.includes(writer.inProject), id);
+        assert.ok(sources.includes(`${cases.usePrefix}${id}`), id);
+    }
 });
