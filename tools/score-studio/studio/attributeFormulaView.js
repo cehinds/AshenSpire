@@ -45,7 +45,6 @@ import { AttachCaretSuggest } from './kit/components/formulaSuggest.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
     DomEvent,
-    DomTag,
     InputType,
     KeyName,
 } from './kit/dom.js';
@@ -63,6 +62,7 @@ import {
     MutedTextHtml,
     SelectHtml,
     SpanHtml,
+    TextareaHtml,
 } from './kit/components/index.js';
 import { EscapeHtml } from './studioCore.js';
 
@@ -366,6 +366,7 @@ function actionsHtml(statId, row)
     });
 }
 
+// The formula is always an editable box; it wraps, grows with its text, and its corner drags it.
 function pillHtml(statId, row, context)
 {
     return SpanHtml({
@@ -375,7 +376,14 @@ function pillHtml(statId, row, context)
             [DATA.stat]: statId,
             [DATA.action]: ACTIONS.edit,
         },
-        content: EscapeHtml(FormatStatFormula(row, context.vocab)),
+        content: [
+            TextareaHtml({
+                className: CLS.formulaInput,
+                rows: VIEW.formulaRows,
+                value: FormatStatFormula(row, context.vocab),
+            }),
+            SpanHtml({ className: CLS.error }),
+        ],
     });
 }
 
@@ -680,14 +688,6 @@ function formulaReplacement(statId, parsed, context)
     });
 }
 
-function createFormulaInput(text)
-{
-    const input = document.createElement(DomTag.Input);
-    input.type = InputType.text;
-    input.className = CLS.formulaInput;
-    input.value = text;
-    return input;
-}
 
 function suggestionTip(item, statId, context)
 {
@@ -725,12 +725,10 @@ function suggestionsFor(statId, context)
     };
 }
 
-function startFormulaEdit(slot, statId, context)
+function bindFormulaField(slot, statId, context)
 {
-    const input = createFormulaInput(slot.textContent);
-    const error = document.createElement(DomTag.Span);
-    error.className = CLS.error;
-    let finished = false;
+    const input = slot.querySelector(SELECTORS.formulaField);
+    const error = slot.querySelector(SELECTORS.formulaError);
     let checkTimer = null;
     const liveCheck = () =>
     {
@@ -747,10 +745,10 @@ function startFormulaEdit(slot, statId, context)
     };
     const restore = () =>
     {
-        finished = true;
         clearTimeout(checkTimer);
-        slot.classList.remove(CLS.editing);
-        slot.textContent = FormatStatFormula(currentRow(statId, context), context.vocab);
+        input.value = FormatStatFormula(currentRow(statId, context), context.vocab);
+        input.classList.remove(CLS.invalid);
+        error.textContent = context.vocab.syntax.empty;
     };
     const commit = keepOpenOnError =>
     {
@@ -764,7 +762,6 @@ function startFormulaEdit(slot, statId, context)
             ? formulaReplacement(statId, parsed, context)
             : null;
         const changed = next && JSON.stringify(next) !== JSON.stringify(currentRow(statId, context));
-        finished = true;
         if (changed)
         {
             context.onEdit({ [statId]: next });
@@ -772,8 +769,6 @@ function startFormulaEdit(slot, statId, context)
         }
         restore();
     };
-    slot.classList.add(CLS.editing);
-    slot.replaceChildren(input, error);
     AttachCaretSuggest({
         input,
         host: slot,
@@ -783,7 +778,7 @@ function startFormulaEdit(slot, statId, context)
     input.addEventListener(DomEvent.Input, scheduleCheck);
     input.addEventListener(DomEvent.KeyDown, event =>
     {
-        if (event.key === KeyName.Enter && !finished)
+        if (event.key === KeyName.Enter && !event.shiftKey)
         {
             event.preventDefault();
             commit(true);
@@ -791,30 +786,17 @@ function startFormulaEdit(slot, statId, context)
         if (event.key === KeyName.Escape)
         {
             restore();
+            input.blur();
         }
     });
-    input.addEventListener(DomEvent.Blur, () =>
-    {
-        if (!finished)
-        {
-            commit(false);
-        }
-    });
-    input.focus();
-    input.select();
+    input.addEventListener(DomEvent.Change, () => commit(false));
 }
 
 function bindPills(host, context)
 {
     host.querySelectorAll(SELECTORS.pill).forEach(slot =>
     {
-        slot.addEventListener(DomEvent.Click, () =>
-        {
-            if (!slot.classList.contains(CLS.editing))
-            {
-                startFormulaEdit(slot, slot.dataset[DATA.stat], context);
-            }
-        });
+        bindFormulaField(slot, slot.dataset[DATA.stat], context);
     });
 }
 

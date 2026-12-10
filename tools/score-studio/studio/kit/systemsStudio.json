@@ -396,6 +396,8 @@
         "add": "[data-action=add]",
         "pickerHost": ".sys-formula-picker",
         "pill": "[data-action=edit]",
+        "formulaField": ".sys-formula-text",
+        "formulaError": ".sys-formula-error",
         "copy": "[data-action=copy]",
         "swap": "[data-action=swap]",
         "terms": ".sys-formula-terms",
@@ -472,6 +474,7 @@
         "copy": "copy"
       },
       "liveCheckMs": 350,
+      "formulaRows": 1,
       "suggestKinds": {
         "attribute": "attribute",
         "level": "level",

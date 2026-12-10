@@ -1116,27 +1116,25 @@ body.studio-body .sys-formula-terms .sys-formula-btn.sys-formula-unit:focus-visi
 }
 
 /* Remove sits over the chip's corner on hover, so it takes no width */
-body.studio-body .sys-formula-remove {
-    position: absolute;
-    top: 0;
-    right: 0;
-    display: none;
+/* The remove x keeps its own slot at the chip's end, so it never covers the stat name */
+body.studio-body .sys-formula-chip .sys-formula-remove {
+    min-width: 0;
     height: 100%;
-    padding: 0 var(--sys-formula-pad, 4px);
-    border-color: transparent;
-    border-radius: 4px;
-    background: var(--panel-2, #1b2130);
+    padding: 0 var(--sys-term-gap, 2px);
+    border: 0;
+    background: transparent;
+    visibility: hidden;
 }
 
 @media (hover: none) {
-    body.studio-body .sys-formula-remove {
-        display: inline-block;
+    body.studio-body .sys-formula-chip .sys-formula-remove {
+        visibility: visible;
     }
 }
 
 body.studio-body .sys-formula-chip:hover .sys-formula-remove,
-body.studio-body .sys-formula-remove:focus-visible {
-    display: inline-block;
+body.studio-body .sys-formula-chip .sys-formula-remove:focus-visible {
+    visibility: visible;
 }
 
 /* An empty picker host takes no room, so the row menu ends at the head menu's edge */
@@ -1180,23 +1178,43 @@ body.studio-body .sys-formula-group .sys-stat-cards {
 }
 
 /* Formula text pill and its inline editor; the copy button shows on row hover only */
-/* Every pill fills the column up to the row menu; a long formula wraps instead of clipping */
+/* Every pill is an editable box filling the column up to the row menu; it wraps a long formula,
+   grows with its text, and its corner drags it taller */
 body.studio-body .sys-formula-pill {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+body.studio-body .sys-formula-pill > .sys-formula-text {
     box-sizing: border-box;
     display: block;
     width: 100%;
-    max-width: 100%;
     min-height: var(--sys-term-height);
-    overflow-wrap: anywhere;
+    max-height: 8lh;
     padding: 0 8px;
+    border: 1px solid transparent;
     border-radius: 4px;
-    line-height: var(--sys-term-height);
     background: rgba(255, 255, 255, 0.07);
     color: var(--muted, #9aa4b2);
     font-family: ui-monospace, Consolas, monospace;
     font-size: 0.7rem;
-    white-space: normal;
-    cursor: text;
+    line-height: calc(var(--sys-term-height) - 2px);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    field-sizing: content;
+    resize: vertical;
+}
+
+body.studio-body .sys-formula-pill > .sys-formula-text:focus {
+    border-color: var(--accent, #6ea8fe);
+    color: var(--fg, #e6ebf5);
+    outline: none;
+}
+
+body.studio-body .sys-formula-pill > .sys-formula-error:empty {
+    display: none;
 }
 
 body.studio-body .sys-formula-pill.is-editing {
