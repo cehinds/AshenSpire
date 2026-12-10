@@ -46,7 +46,6 @@
         "per": 1
       }
     },
-    "cardId": "core.strike",
     "bonus": 2,
     "poolRow": {
       "base": 0,
@@ -57,7 +56,17 @@
         "per": 1
       }
     },
-    "poolDamage": 5
+    "poolDamage": 5,
+    "cardPick": {
+      "type": "attack",
+      "op": "damage",
+      "target": "enemy",
+      "effectCount": 1,
+      "amountType": "number"
+    },
+    "boostTimes": 2
   },
-  "wiredId": "hp"
+  "wiredId": "hp",
+  "profileCore": "ashen.core@2.0.0",
+  "vocabKind": "values"
 }

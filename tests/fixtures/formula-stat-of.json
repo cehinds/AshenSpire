@@ -94,5 +94,22 @@
   "bundleAttributeId": "fixtureOwnAttribute",
   "baseCard": {
     "id": "fixtureCard"
-  }
+  },
+  "selfEntity": "self",
+  "opName": "statOf",
+  "attributeId": "might",
+  "describeNames": [
+    "plain",
+    "scaled",
+    "fractional"
+  ],
+  "describeBadNames": [
+    "badOf",
+    "badField"
+  ],
+  "keyField": "key",
+  "perField": "per",
+  "badPer": "x",
+  "pathJoin": ".",
+  "entityRatingId": "ward"
 }

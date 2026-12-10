@@ -60,7 +60,7 @@ test(spec.names.saveRoundTrip, () =>
 test(spec.names.collisions, () =>
 {
     const { player } = CustomStatFight(spec);
-    const tables = VocabEntry('values', spec.conditionFunction).tables;
+    const tables = VocabEntry(spec.vocabKind, spec.conditionFunction).tables;
     assert.ok(tables.includes(spec.derivedTable));
     const taken = tables
         .filter(name => name !== spec.derivedTable)

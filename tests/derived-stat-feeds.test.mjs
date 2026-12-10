@@ -11,10 +11,22 @@ import { CollectEntityModifiers } from '../src/model/entityModifiers.js';
 
 const feeds = spec.feeds;
 
+// A plain single-hit attack, found in the pack so no card id is named here.
+function plainAttackId(registries)
+{
+    const pick = feeds.cardPick;
+    const isPlain = card => card.type === pick.type
+        && card.effects?.length === pick.effectCount
+        && card.effects[0].op === pick.op
+        && card.effects[0].target === pick.target
+        && typeof card.effects[0].amount === pick.amountType;
+    return registries.cards.all().find(isPlain).id;
+}
+
 function hitOf(playedFight)
 {
     const { combat, enemy } = playedFight;
-    const played = play(combat, feeds.cardId, enemy.id);
+    const played = play(combat, plainAttackId(combat.registries), enemy.id);
     return {
         face: played.row.value,
         lost: played.lost[enemy.id],
@@ -74,6 +86,7 @@ test(feeds.names.poolRepeat, () =>
     const fought = CustomStatFight(spec, feeds.poolRow);
     const { combat, player } = fought;
     const start = player.maxHp;
+    const boosted = spec.boostAmount * feeds.boostTimes;
     player.hp = player.maxHp - feeds.poolDamage;
     ChangeAttribute(combat, player, spec.boostAttribute, spec.boostAmount);
     assert.equal(player.maxHp, start + spec.boostAmount);
@@ -83,11 +96,11 @@ test(feeds.names.poolRepeat, () =>
         snapshot: serializeCombatSnapshot(combat),
     });
     ChangeAttribute(restored, restored.player, spec.boostAttribute, spec.boostAmount);
-    assert.equal(restored.player.maxHp, start + spec.boostAmount * 2);
+    assert.equal(restored.player.maxHp, start + boosted);
     ChangeAttribute(combat, player, spec.boostAttribute, spec.boostAmount);
-    assert.equal(player.maxHp, start + spec.boostAmount * 2);
+    assert.equal(player.maxHp, start + boosted);
     assert.equal(player.hp, restored.player.hp);
-    assert.equal(player.hp, start - feeds.poolDamage + spec.boostAmount * 2);
+    assert.equal(player.hp, start - feeds.poolDamage + boosted);
     RestoreLiveStats(combat);
     assert.equal(player.maxHp, start);
     assert.equal(player.hp, start - feeds.poolDamage);

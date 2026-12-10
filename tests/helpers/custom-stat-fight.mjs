@@ -7,12 +7,13 @@ import {
     applyGameProfileToContent,
     bindGameProfileRegistries,
 } from '../../src/model/gameProfile.js';
+import profileSpec from '../fixtures/derived-stat-live.json' with { type: 'json' };
 import { POISE_ON_MODULES } from './poise-on.mjs';
 import { fight } from '../elementFixture.mjs';
 
 const PROFILE = resolveGameProfile({
     formatVersion: 1,
-    core: 'ashen.core@2.0.0',
+    core: profileSpec.profileCore,
     modules: POISE_ON_MODULES,
 });
 
