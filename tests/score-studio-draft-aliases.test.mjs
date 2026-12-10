@@ -74,14 +74,9 @@ test(testNames.untouched, async () =>
     assert.deepEqual(Object.keys(content), [cases.otherPath]);
 });
 
-test(testNames.offline, async () =>
+function stubFetch(files)
 {
-    const files = {
-        [cases.mapFile]: JSON.stringify(cases.map),
-        [cases.keyedPath.split(cases.keySeparator)[0]]: JSON.stringify(cases.moduleFile),
-    };
-    const realFetch = globalThis.fetch;
-    globalThis.fetch = async (url) =>
+    return async (url) =>
     {
         const text = files[Object.keys(files).find((file) => String(url).endsWith(file))];
         return {
@@ -91,9 +86,11 @@ test(testNames.offline, async () =>
             text: async () => text,
         };
     };
-    ResetSettingsMap();
-    const stored = {};
-    const drafts = {
+}
+
+function memoryDrafts(stored)
+{
+    return {
         Has: (path) => Object.hasOwn(stored, path),
         Read: (path) => stored[path],
         Write: (path, text) =>
@@ -101,9 +98,21 @@ test(testNames.offline, async () =>
             stored[path] = text;
         },
     };
+}
+
+test(testNames.offline, async () =>
+{
+    const files = {
+        [cases.mapFile]: JSON.stringify(cases.map),
+        [cases.keyedPath.split(cases.keySeparator)[0]]: JSON.stringify(cases.moduleFile),
+    };
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = stubFetch(files);
+    ResetSettingsMap();
+    const stored = {};
     try
     {
-        const api = new OfflineContentApi(apiConfig, drafts);
+        const api = new OfflineContentApi(apiConfig, memoryDrafts(stored));
         assert.equal(
             JSON.parse(await api.ReadFile(cases.oldPath))[cases.keepField],
             cases.keepValue,
