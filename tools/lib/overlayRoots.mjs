@@ -39,6 +39,16 @@ function flagValue(argv, flag)
     return resolve(value);
 }
 
+/**
+ * True for the flag names that point a tool at an overlay.
+ * @param {string} argument One command-line argument.
+ * @returns {boolean} Whether a tool's own argument loop should skip it and its value.
+ */
+export function IsOverlayFlag(argument)
+{
+    return argument === flags.sourceRoot || argument === flags.outRoot;
+}
+
 function repoRoots(repoRoot)
 {
     return {
