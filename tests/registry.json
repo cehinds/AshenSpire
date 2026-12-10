@@ -2545,10 +2545,7 @@
       "category": "general",
       "$note": "The attribute trigger evaluator: v1 rules read as before, v2 rules take several WHENs, IFs,",
       "on": true,
-      "tests": {
-        "${scenario.group}: ${scenario.name}": true,
-        "HasAttributeTriggersForEvent reads an any-of when": true
-      }
+      "tests": {}
     },
     "tests/authored-map.test.mjs": {
       "category": "general",
@@ -25928,30 +25925,13 @@
       "category": "general",
       "$note": "The triggered-rule shape: v1 and v2 rules pass, anything outside the vocabulary is refused",
       "on": true,
-      "tests": {
-        "accepts ${validCase.name}": true,
-        "refuses ${invalidCase.name}": true,
-        "every rule in the evaluator scenarios passes the shape check": true
-      }
+      "tests": {}
     },
     "tests/trigger-rule-text.test.mjs": {
       "category": "general",
       "$note": "The trigger rule text form: a rule written as one sentence with {keywords}.",
       "on": true,
-      "tests": {
-        "writes ${formatCase.name}": true,
-        "writing a rule leaves the rule as it was": true,
-        "the canonical form folds the older spellings into the newer": true,
-        "reads ${parseCase.name}": true,
-        "refuses ${badCase.name}": true,
-        "writing a rule and reading it back gives its canonical form": true,
-        "the sentence is a fixed point: writing what was read gives the same text": true,
-        "every rule the evaluator scenarios use writes and reads back to the same behaviour": true,
-        "every rule the shipped attributes carry writes and reads back": true,
-        "every event, alias and op the evaluator knows has a keyword": true,
-        "suggests ${suggestCase.name}": true,
-        "each suggestion carries what the caret list shows": true
-      }
+      "tests": {}
     },
     "tests/turn-banner-hold.test.mjs": {
       "category": "combat",

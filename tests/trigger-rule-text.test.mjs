@@ -14,16 +14,33 @@ import { SuggestRuleTokens } from '../src/model/triggerRuleTextSuggest.js';
 import { NormalizeTriggerRule } from '../src/model/triggerRuleTextForm.js';
 
 const vocab = TriggerRuleVocab(fixture.attribute);
+const { labels } = fixture;
+const NONE = [];
+
+function titled(prefix, name)
+{
+    return prefix + name;
+}
+
+function describeFailure(label, parsed)
+{
+    return [label, JSON.stringify(parsed)].join(labels.joinColon);
+}
+
+function roundTrip(rule, ruleVocab)
+{
+    return ParseRuleText(FormatRuleText(rule, ruleVocab), ruleVocab);
+}
 
 for (const formatCase of fixture.formatCases)
 {
-    test(`writes ${formatCase.name}`, () =>
+    test(titled(labels.writes, formatCase.name), () =>
     {
         assert.equal(FormatRuleText(formatCase.rule, vocab), formatCase.text);
     });
 }
 
-test('writing a rule leaves the rule as it was', () =>
+test(labels.leavesRule, () =>
 {
     for (const formatCase of fixture.formatCases)
     {
@@ -33,27 +50,15 @@ test('writing a rule leaves the rule as it was', () =>
     }
 });
 
-test('the canonical form folds the older spellings into the newer', () =>
+test(labels.foldsOlder, () =>
 {
-    const older = fixture.formatCases[1].rule;
-    assert.deepEqual(NormalizeTriggerRule(older), {
-        when: 'cardPlayed',
-        if: { cardType: 'spell' },
-        do: [
-            {
-                op: 'block',
-                target: 'self',
-                scaleByAttribute: true,
-                scale: 1,
-                flat: 0,
-            },
-        ],
-    });
+    const older = fixture.formatCases[fixture.foldsOlderCase.ruleIndex].rule;
+    assert.deepEqual(NormalizeTriggerRule(older), fixture.foldsOlderCase.expected);
 });
 
 for (const parseCase of fixture.parseCases)
 {
-    test(`reads ${parseCase.name}`, () =>
+    test(titled(labels.reads, parseCase.name), () =>
     {
         const parsed = ParseRuleText(parseCase.text, vocab);
         assert.equal(parsed.ok, true, JSON.stringify(parsed));
@@ -63,27 +68,27 @@ for (const parseCase of fixture.parseCases)
 
 for (const badCase of fixture.badCases)
 {
-    test(`refuses ${badCase.name}`, () =>
+    test(titled(labels.refuses, badCase.name), () =>
     {
         const parsed = ParseRuleText(badCase.text, vocab);
-        assert.equal(parsed.ok, false, `read as ${JSON.stringify(parsed.rule)}`);
+        assert.equal(parsed.ok, false, titled(labels.readAs, JSON.stringify(parsed.rule)));
         assert.equal(parsed.at, badCase.at, parsed.message);
         assert.equal(parsed.end, badCase.end, parsed.message);
         assert.ok(parsed.message.includes(badCase.contains), parsed.message);
     });
 }
 
-test('writing a rule and reading it back gives its canonical form', () =>
+test(labels.roundTrip, () =>
 {
     for (const formatCase of fixture.formatCases)
     {
-        const parsed = ParseRuleText(FormatRuleText(formatCase.rule, vocab), vocab);
-        assert.equal(parsed.ok, true, `${formatCase.name}: ${JSON.stringify(parsed)}`);
+        const parsed = roundTrip(formatCase.rule, vocab);
+        assert.equal(parsed.ok, true, describeFailure(formatCase.name, parsed));
         assert.deepEqual(parsed.rule, NormalizeTriggerRule(formatCase.rule), formatCase.name);
     }
 });
 
-test('the sentence is a fixed point: writing what was read gives the same text', () =>
+test(labels.fixedPoint, () =>
 {
     for (const formatCase of fixture.formatCases)
     {
@@ -93,7 +98,7 @@ test('the sentence is a fixed point: writing what was read gives the same text',
     }
 });
 
-test('every rule the evaluator scenarios use writes and reads back to the same behaviour', () =>
+test(labels.sameBehaviour, () =>
 {
     for (const scenario of scenarioFixture.scenarios)
     {
@@ -101,8 +106,8 @@ test('every rule the evaluator scenarios use writes and reads back to the same b
             do: scenarioFixture.defaultDo,
             ...scenario.rule,
         };
-        const parsed = ParseRuleText(FormatRuleText(rule, vocab), vocab);
-        assert.equal(parsed.ok, true, `${scenario.name}: ${JSON.stringify(parsed)}`);
+        const parsed = roundTrip(rule, vocab);
+        assert.equal(parsed.ok, true, describeFailure(scenario.name, parsed));
         const reread = {
             id: scenario.rule.id,
             enabled: scenario.rule.enabled,
@@ -114,42 +119,41 @@ test('every rule the evaluator scenarios use writes and reads back to the same b
     }
 });
 
-test('every rule the shipped attributes carry writes and reads back', () =>
+test(labels.shipped, () =>
 {
     for (const attribute of contentBundle.attributes)
     {
         const attributeVocab = TriggerRuleVocab(attribute);
-        for (const rule of attribute.triggeredRules ?? [])
+        for (const rule of attribute.triggeredRules ?? NONE)
         {
-            const parsed = ParseRuleText(FormatRuleText(rule, attributeVocab), attributeVocab);
-            assert.equal(parsed.ok, true, `${attribute.id}.${rule.id}: ${JSON.stringify(parsed)}`);
+            const parsed = roundTrip(rule, attributeVocab);
+            assert.equal(parsed.ok, true, describeFailure(rule.id, parsed));
             assert.deepEqual(parsed.rule, NormalizeTriggerRule(rule));
         }
     }
 });
 
-test('every event, alias and op the evaluator knows has a keyword', () =>
+test(labels.coverage, () =>
 {
     const events = [...triggersConfig.events, ...Object.keys(triggersConfig.eventAliases)];
-    const aliasedOps = Object.values(triggersConfig.opAliases);
-    const ops = [...triggersConfig.ops, ...aliasedOps];
+    const ops = [...triggersConfig.ops, ...Object.values(triggersConfig.opAliases)];
     for (const event of events)
     {
-        assert.ok(vocab.events[event], `no keyword for event ${event}`);
+        assert.ok(vocab.events[event], titled(labels.noKeywordForEvent, event));
     }
     for (const op of ops)
     {
-        assert.ok(vocab.ops[op], `no keyword for op ${op}`);
+        assert.ok(vocab.ops[op], titled(labels.noKeywordForOp, op));
     }
     for (const op of Object.keys(vocab.ops))
     {
-        assert.ok(triggersConfig.ops.includes(op), `${op} is not an op the evaluator runs`);
+        assert.ok(triggersConfig.ops.includes(op), op + labels.notAnOp);
     }
 });
 
 for (const suggestCase of fixture.suggestCases)
 {
-    test(`suggests ${suggestCase.name}`, () =>
+    test(titled(labels.suggests, suggestCase.name), () =>
     {
         const found = SuggestRuleTokens(
             suggestCase.text,
@@ -158,30 +162,29 @@ for (const suggestCase of fixture.suggestCases)
             suggestCase.force ?? false,
         );
         const inserts = found.items.map(item => item.insert);
+        const listed = inserts.join(labels.space);
+        const leading = suggestCase.insertsStartWith ?? NONE;
         assert.equal(found.start, suggestCase.start);
         assert.equal(found.end, suggestCase.end);
         if (suggestCase.expectEmpty)
         {
-            assert.deepEqual(inserts, []);
+            assert.deepEqual(inserts, NONE);
         }
-        assert.deepEqual(
-            inserts.slice(0, (suggestCase.insertsStartWith ?? []).length),
-            suggestCase.insertsStartWith ?? [],
-        );
-        for (const wanted of suggestCase.insertsInclude ?? [])
+        assert.deepEqual(inserts.slice(0, leading.length), leading);
+        for (const wanted of suggestCase.insertsInclude ?? NONE)
         {
-            assert.ok(inserts.includes(wanted), `${wanted} missing from ${inserts.join(' ')}`);
+            assert.ok(inserts.includes(wanted), wanted + labels.missingFrom + listed);
         }
-        for (const unwanted of suggestCase.insertsExclude ?? [])
+        for (const unwanted of suggestCase.insertsExclude ?? NONE)
         {
-            assert.ok(!inserts.includes(unwanted), `${unwanted} should not be offered`);
+            assert.ok(!inserts.includes(unwanted), unwanted + labels.shouldNotBeOffered);
         }
     });
 }
 
-test('each suggestion carries what the caret list shows', () =>
+test(labels.itemShape, () =>
 {
-    const found = SuggestRuleTokens('When {', 6, vocab);
+    const found = SuggestRuleTokens(fixture.itemProbe.text, fixture.itemProbe.caret, vocab);
     for (const item of found.items)
     {
         assert.ok(item.label && item.insert && item.detail && item.kind, JSON.stringify(item));

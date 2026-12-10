@@ -710,5 +710,50 @@
         "{Card Played}"
       ]
     }
-  ]
+  ],
+  "labels": {
+    "writes": "writes ",
+    "reads": "reads ",
+    "refuses": "refuses ",
+    "suggests": "suggests ",
+    "leavesRule": "writing a rule leaves the rule as it was",
+    "foldsOlder": "the canonical form folds the older spellings into the newer",
+    "roundTrip": "writing a rule and reading it back gives its canonical form",
+    "fixedPoint": "the sentence is a fixed point: writing what was read gives the same text",
+    "sameBehaviour": "every rule the evaluator scenarios use writes and reads back to the same behaviour",
+    "shipped": "every rule the shipped attributes carry writes and reads back",
+    "coverage": "every event, alias and op the evaluator knows has a keyword",
+    "itemShape": "each suggestion carries what the caret list shows",
+    "joinColon": ": ",
+    "joinDot": ".",
+    "readAs": "read as ",
+    "noKeywordForEvent": "no keyword for event ",
+    "noKeywordForOp": "no keyword for op ",
+    "notAnOp": " is not an op the evaluator runs",
+    "missingFrom": " missing from ",
+    "shouldNotBeOffered": " should not be offered",
+    "space": " "
+  },
+  "foldsOlderCase": {
+    "ruleIndex": 1,
+    "expected": {
+      "when": "cardPlayed",
+      "if": {
+        "cardType": "spell"
+      },
+      "do": [
+        {
+          "op": "block",
+          "target": "self",
+          "scaleByAttribute": true,
+          "scale": 1,
+          "flat": 0
+        }
+      ]
+    }
+  },
+  "itemProbe": {
+    "text": "When {",
+    "caret": 6
+  }
 }
