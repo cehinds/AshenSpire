@@ -14,6 +14,10 @@ import { BindControls } from './kit/controlBinder.js';
 import { StorageKeys } from './kit/storage.js';
 import { StudioSettings } from './kit/studioConfig.js';
 import { ListLoadouts } from '../loadoutStore.js';
+import {
+    RemovedRecordsField,
+    RemovedRecordsSnapshot,
+} from './removedRecords.js';
 import { DraftScope } from './draftScope.js';
 import { ClearDraftAsClean, ClearHandoffMarker } from '../projects/projectHandoff.js';
 
@@ -35,6 +39,7 @@ function draftRecord()
         customCards: EditedCards(),
         editedItems: EditedItems(),
         removedCardIds: RemovedCoreIds(),
+        [RemovedRecordsField]: RemovedRecordsSnapshot(),
         generatorSettings: state.generatorSettings,
         customClasses: state.customClasses,
         customDecks: state.customDecks,
