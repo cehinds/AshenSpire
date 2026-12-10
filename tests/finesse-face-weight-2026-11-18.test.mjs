@@ -2,11 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { ReadAuthoredSetting } from '../tools/lib/gameSettings.mjs';
 
-const READING = JSON.parse(readFileSync(
-    new URL('../games/ashenspire/content/balanceStanceReading.json', import.meta.url),
-    'utf8',
-));
+const READING = ReadAuthoredSetting('balanceStanceReading');
 const PHYSICAL_DAMAGE_CHANNEL = 'ar';
 const CHANNEL_PICK = new RegExp([
     String.raw`magicHit\s*\?\s*FACE_OWN_STANCE\.magicChannel`,

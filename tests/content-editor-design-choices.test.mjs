@@ -1,7 +1,8 @@
 // The Game content Design choices section loads its file, edits one value and saves only it.
 // Section, file and edits come from tests/fixtures/design-choices.json; saves go to a temp copy.
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { CopyRepoPath, ReadRepoText,  } from './helpers/keyed-repo.mjs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,15 +48,13 @@ function tempCopy()
 {
     const root = mkdtempSync(join(tmpdir(), IO.tempPrefix));
     tempRoots.push(root);
-    const target = join(root, FIXTURE.file);
-    mkdirSync(dirname(target), MAKE_PARENTS);
-    copyFileSync(join(REPO_ROOT, FIXTURE.file), target);
-    return root;
+    CopyRepoPath(REPO_ROOT, root, FIXTURE.file);
+        return root;
 }
 
 function readAt(root)
 {
-    return readFileSync(join(root, FIXTURE.file), IO.encoding);
+    return ReadRepoText(root, FIXTURE.file);
 }
 
 // A ContentApi stand-in that reads the temp copy and saves through the real content handler.

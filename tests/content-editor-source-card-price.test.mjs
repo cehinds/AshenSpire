@@ -3,6 +3,7 @@
 // composed game card pick a registry row by what it is, never by a real card's id.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { ReadRepoText } from './helpers/keyed-repo.mjs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { applyActionCosts } from '../src/model/actionCosts.js';
@@ -34,7 +35,7 @@ const PICKS = FIXTURE.registryPicks;
 
 function readRepoJson(path)
 {
-    return JSON.parse(readFileSync(join(REPO_ROOT, path), TEXT_ENCODING));
+    return JSON.parse(ReadRepoText(REPO_ROOT, path));
 }
 
 // The section's fields as the form resolves them: a chargedCost field gets the charged path.

@@ -68,5 +68,6 @@
     "expectedActiveTags": "expected active tags in catalog",
     "expectedActiveMechanics": "expected active mechanics in catalog",
     "expectedActiveCard": "expected at least one active player card in registries"
-  }
+  },
+  "rewardsSetting": "balanceRewards"
 }

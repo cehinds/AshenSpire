@@ -1,8 +1,8 @@
 {
   "$note": "Cases for tests/content-editor-rebuild.test.mjs: which saved paths rebuild, and a fake build that writes one generated file.",
   "rebuildPaths": [
-    "games/ashenspire/content/balanceExample.json",
-    "games/ashenspire/content/balanceOther.json"
+    "games/ashenspire/content/settings/example.json#balanceExample",
+    "games/ashenspire/content/settings/other.json#balanceOther"
   ],
   "otherPaths": [
     "games/ashenspire/content/statuses.json",

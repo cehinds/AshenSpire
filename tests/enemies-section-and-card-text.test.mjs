@@ -48,9 +48,10 @@ import {
     SyncReserveAndPhases,
 } from '../tools/score-studio/contentEditor/enemiesModel.js';
 import ACTIVE_CFG from '../tools/active-catalog.json' with { type: 'json' };
-import BALANCE_REWARDS from '../games/ashenspire/content/balanceRewards.json' with { type: 'json' };
+const BALANCE_REWARDS = ReadAuthoredSetting(FIX.rewardsSetting);
 import ENEMIES_CONFIG from '../tools/score-studio/contentEditor/enemiesSection.json' with { type: 'json' };
 import FIX from './fixtures/enemies-section-and-card-text.json' with { type: 'json' };
+import { ParseKeyedPath, ReadAuthoredSetting } from '../tools/lib/gameSettings.mjs';
 
 const {
     flags: FLAGS,
@@ -153,11 +154,12 @@ test(TITLES.activeCatalogDynamic, () =>
     try
     {
         const attrPath = join(sandbox, ACTIVE_CFG.sources.attributes);
-        const customTagsPath = join(sandbox, ACTIVE_CFG.sources.customTags);
+        const customTagsSource = ParseKeyedPath(ACTIVE_CFG.sources.customTags);
+        const customTagsPath = join(sandbox, customTagsSource.file);
         const nodesPath = join(sandbox, ACTIVE_CFG.sources.nodesCsv);
         const featuresPath = join(sandbox, ACTIVE_CFG.sources.featuresDir);
         cpSync(ACTIVE_CFG.sources.attributes, attrPath);
-        cpSync(ACTIVE_CFG.sources.customTags, customTagsPath);
+        cpSync(customTagsSource.file, customTagsPath);
         cpSync(ACTIVE_CFG.sources.nodesCsv, nodesPath);
         cpSync(ACTIVE_CFG.sources.featuresDir, featuresPath, { recursive: FLAGS.yes });
 
@@ -166,9 +168,9 @@ test(TITLES.activeCatalogDynamic, () =>
         writeFileSync(attrPath, JSON.stringify(attrs, null, STR.jsonIndent), STR.utf8);
 
         const tagToDisable = ActiveTagsFromCatalog(CATALOG)[NUMS.zero];
-        const customDoc = JSON.parse(readFileSync(customTagsPath, STR.utf8));
-        customDoc[ACTIVE_CFG.keys.disabledTags] = [tagToDisable];
-        writeFileSync(customTagsPath, JSON.stringify(customDoc, null, STR.jsonIndent), STR.utf8);
+        const moduleDoc = JSON.parse(readFileSync(customTagsPath, STR.utf8));
+        moduleDoc[customTagsSource.key][ACTIVE_CFG.keys.disabledTags] = [tagToDisable];
+        writeFileSync(customTagsPath, JSON.stringify(moduleDoc, null, STR.jsonIndent), STR.utf8);
 
         const updated = BuildActiveCatalog(sandbox);
         const updatedAttrs = ActiveAttributeIdsFromCatalog(updated);

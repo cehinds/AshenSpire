@@ -1,0 +1,7 @@
+{
+  "$note": "Settings for tests/helpers/keyed-repo.mjs: how a test reads or copies a repo path that may be a keyed setting.",
+  "encoding": "utf8",
+  "makeParents": {
+    "recursive": true
+  }
+}

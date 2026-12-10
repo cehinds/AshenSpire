@@ -639,7 +639,7 @@
       "criteria": {}
     },
     "contentFilesValid": {
-      "$note": "Every games/ashenspire/content JSON file (nested folders included) and Core pack JSON file parses, and every top-level number in a games/ashenspire/content/balance*.json file has its own $note entry. Numbers without one yet are listed in criteria.off.",
+      "$note": "Every games/ashenspire/content JSON file (nested folders included) and Core pack JSON file parses, and every top-level number of each table (one key) in a games/ashenspire/content/settings/*.json file has its own $note entry. Numbers without one yet are listed in criteria.off.",
       "check": "contentFilesValid",
       "category": "content",
       "lane": "core",
@@ -647,7 +647,7 @@
       "configs": {
         "content": "games/ashenspire/content/**/*.json",
         "packs": "games/ashenspire/packs/core/**/*.json",
-        "balance": "games/ashenspire/content/balance*.json"
+        "balance": "games/ashenspire/content/settings/*.json"
       },
       "criteria": {
         "parseConfigs": [
@@ -659,20 +659,20 @@
         ],
         "noteKey": "$note",
         "off": {
-          "note › games/ashenspire/content/balanceCosts.json › action": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceCosts.json › stamina": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceCosts.json › mana": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceLevelUp.json › pointsPerLevel": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceSeatTiers.json › 1": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceSeatTiers.json › 2": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceSeatTiers.json › 3": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceShop.json › cardStock": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceShop.json › relicStock": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceShop.json › flaskStock": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceShop.json › armamentStock": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceShop.json › weaponArtStock": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceUi.json › backdropActs": "No $note yet; add one to switch this check on.",
-          "note › games/ashenspire/content/balanceUi.json › parchmentActs": "No $note yet; add one to switch this check on."
+          "note › games/ashenspire/content/settings/cards.json#balanceCosts › action": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/cards.json#balanceCosts › stamina": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/cards.json#balanceCosts › mana": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/progression.json#balanceLevelUp › pointsPerLevel": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/enemies.json#balanceSeatTiers › 1": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/enemies.json#balanceSeatTiers › 2": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/enemies.json#balanceSeatTiers › 3": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/shops.json#balanceShop › cardStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/shops.json#balanceShop › relicStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/shops.json#balanceShop › flaskStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/shops.json#balanceShop › armamentStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/shops.json#balanceShop › weaponArtStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/advanced-ui.json#balanceUi › backdropActs": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/settings/advanced-ui.json#balanceUi › parchmentActs": "No $note yet; add one to switch this check on."
         }
       }
     },
@@ -735,7 +735,7 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "balanceUi": "games/ashenspire/content/balanceUi.json",
+        "balanceUi": "games/ashenspire/content/settings/advanced-ui.json#balanceUi",
         "actionPacing": "content/config/ui/presentation/actionPacing.json",
         "startupGate": "content/config/ui/presentation/startupGate.json",
         "cardComponent": "content/config/ui/components/card.json",
@@ -2745,6 +2745,18 @@
         "every shipped enemy has a finite intent DPS and self-heal": true
       },
       "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
+    },
+    "tests/balance-merge-equivalence.test.mjs": {
+      "category": "content",
+      "$note": "the 50 balance files merged into per-module",
+      "on": true,
+      "tests": {
+        "every merged settings value has the digest recorded before the merge": true,
+        "the merge holds exactly the recorded number of settings": true,
+        "every recorded setting is in the map exactly once": true,
+        "every module in the map has a settings file and a schema, and no old balance file is left": true,
+        "every settings file passes its schema": true
+      }
     },
     "tests/balance-runs-check.test.mjs": {
       "category": "content",
@@ -8541,6 +8553,20 @@
         "an inherited field shows the template value greyed and locked, Override unticked": true,
         "ticking Override copies the value in; unticking removes it again": true,
         "an own value shows Override ticked and the form head names the template": true
+      }
+    },
+    "tests/content-editor-keyed.test.mjs": {
+      "category": "content",
+      "$note": "the Game content API reads and saves one key of a module",
+      "on": true,
+      "tests": {
+        "reads one key of a settings file as its own JSON text": true,
+        "reads and saves through an old balance file path": true,
+        "saves one key and leaves the other keys as they were": true,
+        "refuses a save made from a changed value": true,
+        "refuses a value that breaks the module schema": true,
+        "refuses text that is not JSON": true,
+        "reports a key the file does not hold as not found": true
       }
     },
     "tests/content-editor-latest-load.test.mjs": {
@@ -14355,6 +14381,20 @@
       "reasons": {
         "saved Core2 context matches the two-pass load for a current pin and re-pins a historical one": "Temporarily off (owner, 2026-11-29)",
         "core class/hand/deck facts are source-owned and immutable per profile": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): core starter deck counts changed (herald 6, starseer 6); content change, not a test fix"
+      }
+    },
+    "tests/game-settings.test.mjs": {
+      "category": "tooling",
+      "$note": "the game settings helpers find, read and write one key of a",
+      "on": true,
+      "tests": {
+        "maps each stem to its module settings file": true,
+        "builds and splits keyed paths": true,
+        "resolves old balance paths to a file and key": true,
+        "leaves every other path alone": true,
+        "resolves keyed paths and old paths to one target": true,
+        "writes one key and leaves the others as they were": true,
+        "refuses a stem the map does not list": true
       }
     },
     "tests/gameover-cause.test.mjs": {
