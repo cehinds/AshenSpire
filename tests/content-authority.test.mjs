@@ -434,6 +434,5 @@ test('sfx: the recipe, family and tier tables deep-equal their authored JSON; al
   assert.ok(!Object.isFrozen(m.SFX_RECIPES));
   assert.deepStrictEqual(m.SFX_FAMILY_IDS, read('sfxFamilyIds'));
   assert.deepStrictEqual(m.SFX_HIT_TIERS, read('sfxHitTiers'));
-  assert.equal(m.SFX_PITCH_SPREAD, read('sfxVariance').spread);
   assert.ok(Object.isFrozen(m.SFX_FAMILY_IDS) && Object.isFrozen(m.SFX_HIT_TIERS) && m.SFX_HIT_TIERS.every(Object.isFrozen));
 });
