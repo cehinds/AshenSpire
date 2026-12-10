@@ -234,6 +234,25 @@ function overlayFileFor(folders, urlPath)
     return null;
 }
 
+function refererUnserved(req)
+{
+    const referer = req.headers[http.refererHeader];
+    if (!referer)
+    {
+        return false;
+    }
+    try
+    {
+        const refererPath = new URL(referer).pathname;
+        const unserved = OverlayRegistry.unservedReferers.value;
+        return unserved.some(prefix => refererPath.startsWith(prefix));
+    }
+    catch
+    {
+        return false;
+    }
+}
+
 function typeOf(file)
 {
     const extension = file.slice(file.lastIndexOf(OverlayWords.extensionDot)).toLowerCase();
@@ -253,7 +272,11 @@ export function ServeProjectOverlay(req, res, urlPath, context)
     const projectId = ActiveOverlayProject(context.root);
     const served = OverlayConfig().servedPrefixes.some((prefix) => urlPath.startsWith(prefix));
     const allowed = projectId && req.method === http.get && served;
-    if (!allowed || hasForbiddenSegment(urlPath) || !IsLocalEditorRequest(req, context.editorWrite))
+    if (!allowed || hasForbiddenSegment(urlPath) || refererUnserved(req))
+    {
+        return false;
+    }
+    if (!IsLocalEditorRequest(req, context.editorWrite))
     {
         return false;
     }

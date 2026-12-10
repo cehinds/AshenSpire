@@ -6,7 +6,8 @@
     "remote": "a request that is not from this computer is refused and not served",
     "origin": "a post from another origin is refused",
     "traversal": "a path that climbs out of the overlay is not served",
-    "failed": "a failed build leaves the active project as it was"
+    "failed": "a failed build leaves the active project as it was",
+    "studio": "a request from a Score Studio page gets the repository's file, not the overlay's"
   },
   "tempPrefix": "overlay-routes-",
   "encoding": "utf8",
@@ -37,10 +38,13 @@
     "contentType": "content-type",
     "json": "application/json",
     "cache": "cache-control",
-    "noStore": "no-store"
+    "noStore": "no-store",
+    "referer": "referer"
   },
   "buildError": "stub build failed",
   "body": {
     "payload": {}
-  }
+  },
+  "studioReferer": "http://localhost/tools/score-studio/index.html",
+  "gameReferer": "http://localhost/index.html"
 }

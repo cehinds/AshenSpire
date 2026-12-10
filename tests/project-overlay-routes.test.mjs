@@ -187,3 +187,16 @@ test(fixture.names.failed, withServer(failingBuild, async ({ base, root }) =>
     assert.equal(built.status, fixture.badStatus);
     assert.equal(ActiveOverlayProject(root), null);
 }));
+
+test(fixture.names.studio, withServer(stubBuild, async ({ base }) =>
+{
+    await postOverlay(base);
+    const fromStudio = await fetch(`${base}${fixture.modulePath}`, {
+        headers: { [fixture.headers.referer]: fixture.studioReferer },
+    });
+    assert.equal(fromStudio.status, fixture.fallthroughStatus);
+    const fromGame = await fetch(`${base}${fixture.modulePath}`, {
+        headers: { [fixture.headers.referer]: fixture.gameReferer },
+    });
+    assert.equal(fromGame.status, fixture.okStatus);
+}));
