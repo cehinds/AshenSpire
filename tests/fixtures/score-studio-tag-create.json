@@ -1,0 +1,135 @@
+{
+  "$note": "Cases for the picker's Create tag: what the dialog starts with, the Master tags entry it writes, what it refuses and what the picker offers. The root is the Master tags file's shape, with one entry that Create must leave alone.",
+  "root": {
+    "tags": [
+      {
+        "id": "custom:sweepSmash",
+        "name": "Sweep Smash",
+        "enabled": true,
+        "members": ["maneuver:sweep"],
+        "effects": [],
+        "triggers": []
+      }
+    ],
+    "disabledTags": ["school:fire"]
+  },
+  "initial": [
+    {
+      "typed": "martial",
+      "expect": {
+        "group": "",
+        "id": "martial"
+      }
+    },
+    {
+      "typed": "school:storm",
+      "expect": {
+        "group": "school:",
+        "id": "storm"
+      }
+    },
+    {
+      "typed": "  trait:quick ",
+      "expect": {
+        "group": "trait:",
+        "id": "quick"
+      }
+    }
+  ],
+  "entries": [
+    {
+      "values": {
+        "group": "",
+        "id": "martial",
+        "name": "",
+        "blurb": "",
+        "weight": "0"
+      },
+      "expect": {
+        "id": "martial",
+        "name": "martial",
+        "enabled": true,
+        "members": [],
+        "effects": []
+      }
+    },
+    {
+      "values": {
+        "group": "custom:",
+        "id": " war cry ",
+        "name": "War cry",
+        "blurb": "Shouts first.",
+        "weight": "2"
+      },
+      "expect": {
+        "id": "custom:warcry",
+        "name": "War cry",
+        "blurb": "Shouts first.",
+        "enabled": true,
+        "members": [],
+        "effects": []
+      }
+    }
+  ],
+  "problems": [
+    {
+      "values": {
+        "group": "",
+        "id": "   "
+      },
+      "existing": [],
+      "expect": "Enter a tag id."
+    },
+    {
+      "values": {
+        "group": "custom:",
+        "id": "sweepSmash"
+      },
+      "existing": ["custom:sweepSmash"],
+      "expect": "Another custom tag already uses \"custom:sweepSmash\"."
+    },
+    {
+      "values": {
+        "group": "",
+        "id": "martial"
+      },
+      "existing": ["custom:sweepSmash"],
+      "expect": ""
+    }
+  ],
+  "weights": [
+    {
+      "values": {
+        "weight": "2"
+      },
+      "expect": 2
+    },
+    {
+      "values": {
+        "weight": "x"
+      },
+      "expect": 0
+    }
+  ],
+  "offers": {
+    "candidates": ["martial-arts", "school:fire"],
+    "cases": [
+      {
+        "query": "martial",
+        "expect": "martial"
+      },
+      {
+        "query": "  martial-arts ",
+        "expect": ""
+      },
+      {
+        "query": "SCHOOL:FIRE",
+        "expect": ""
+      },
+      {
+        "query": "   ",
+        "expect": ""
+      }
+    ]
+  }
+}

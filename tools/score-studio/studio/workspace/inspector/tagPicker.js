@@ -11,6 +11,7 @@ import {
 import { El } from '../kit/el.js';
 import { FoldMenuHeads } from '../kit/fold.js';
 import { AnchorMenu, CloseMenu, OpenMenuAnchor, PlaceMenu } from '../kit/menu.js';
+import { CreateOffer } from './tagsViewModel.js';
 
 const { classes, attributes, selectors, tagsSection } = inspector;
 const TAGS_TEXT = 'workspaceInspector.tags';
@@ -49,6 +50,33 @@ function rowOf(candidate, pick)
     return item;
 }
 
+function createRowOf(creator, text, create)
+{
+    const item = El(DomTag.Div, classes.menuItem);
+    item.title = tagsWords(creator.tipKey);
+    item.dataset[tagsSection.createAttribute] = creator.id;
+    item.append(El(DomTag.Span, '', tagsWords(creator.textKey, { text })));
+    item.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        create(creator, text);
+    });
+    return item;
+}
+
+// A typed name no tag has yet can be created from the picker, one row per creator.
+function drawCreateRows(view)
+{
+    const text = CreateOffer(view.candidates, view.search.value);
+    if (!text)
+    {
+        return [];
+    }
+    const rows = view.creators.map((creator) => createRowOf(creator, text, view.create));
+    view.list.append(...rows);
+    return rows;
+}
+
 function familiesOf(open)
 {
     return [...new Set(open.map((candidate) => candidate.family))];
@@ -72,9 +100,10 @@ function drawList(view)
             .filter((candidate) => candidate.family === family)
             .forEach((candidate) => view.list.append(rowOf(candidate, view.pick)));
     });
-    if (!open.length)
+    const creates = drawCreateRows(view);
+    if (!open.length && !creates.length)
     {
-        view.list.append(El(DomTag.Div, classes.empty, tagsWords('noMatch')));
+        view.list.append(El(DomTag.Div, classes.empty, tagsWords(emptyKey(query))));
     }
     FoldMenuHeads(view.list, tagsSection.foldScope);
     if (query)
@@ -83,6 +112,13 @@ function drawList(view)
     }
     view.active = FIRST_ROW;
     highlight(view);
+}
+
+function emptyKey(query)
+{
+    return query
+        ? tagsSection.emptyKeys.searched
+        : tagsSection.emptyKeys.idle;
 }
 
 // A search shows what it found, whichever family the match sits under.
@@ -145,8 +181,18 @@ function onKey(view, event)
     }
 }
 
-/** Opens the picker under the anchor; picking a row calls onPick(value). */
-export function OpenTagPicker(anchor, candidates, onPick)
+/**
+ * Opens the picker under the anchor; picking a row calls onPick(value). creators are the rows a
+ * typed name no tag has can offer ({ id, textKey, tipKey }); choosing one calls onCreate(creator,
+ * text).
+ */
+export function OpenTagPicker(
+    anchor,
+    candidates,
+    onPick,
+    creators = [],
+    onCreate = null,
+)
 {
     if (OpenMenuAnchor() === anchor)
     {
@@ -162,6 +208,12 @@ export function OpenTagPicker(anchor, candidates, onPick)
         search,
         list: El(DomTag.Div, classes.tagList),
         active: FIRST_ROW,
+        creators,
+        create: (creator, text) =>
+        {
+            CloseMenu();
+            onCreate?.(creator, text);
+        },
         pick: (value) =>
         {
             CloseMenu();
