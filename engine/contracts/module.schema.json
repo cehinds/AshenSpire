@@ -1,0 +1,107 @@
+{
+    "$id": "ashen.module@1",
+    "title": "Module manifest",
+    "description": "engine/modules/<id>/module.json. A module declares the state it owns: components (data on entities) and globals (data on no entity), each shaped by its componentsSchema. The engine names no component (engine/contracts/runtime-state.schema.json).",
+    "type": "object",
+    "required": [
+        "manifestVersion",
+        "id",
+        "version",
+        "runtimeABI",
+        "implementation"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "manifestVersion": {
+            "const": 1
+        },
+        "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "runtimeABI": {
+            "type": "string",
+            "minLength": 1
+        },
+        "defaults": {
+            "type": "string",
+            "minLength": 1,
+            "description": "File of the module's setting defaults."
+        },
+        "settingsSchema": {
+            "type": "string",
+            "minLength": 1,
+            "description": "File of the module's settings schema."
+        },
+        "guide": {
+            "type": "string",
+            "minLength": 1
+        },
+        "implementation": {
+            "type": "object",
+            "required": [
+                "kind",
+                "portable"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "portable": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "configuredAdapter": {
+            "type": "boolean"
+        },
+        "legacySettingsAdapter": {
+            "type": "boolean"
+        },
+        "instances": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+                "type": "string",
+                "minLength": 1
+            }
+        },
+        "unsupportedConfiguredInstances": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+                "type": "string",
+                "minLength": 1
+            }
+        },
+        "components": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Component names this module puts on entities (entities.<id>.components.<name>).",
+            "items": {
+                "type": "string",
+                "pattern": "^[a-z][A-Za-z0-9]*$"
+            }
+        },
+        "globals": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Global names this module owns (globals.<name>).",
+            "items": {
+                "type": "string",
+                "pattern": "^[a-z][A-Za-z0-9]*$"
+            }
+        },
+        "componentsSchema": {
+            "type": "string",
+            "minLength": 1,
+            "description": "File whose properties.<name> is the JSON schema of each declared component and global; each property's default object fills new state."
+        }
+    }
+}

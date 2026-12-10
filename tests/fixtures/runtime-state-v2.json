@@ -1,0 +1,238 @@
+{
+    "$note": "Cases for tests/runtime-state-v2.test.mjs: the v2 state schema, module component declarations, paths, defaults, environments, draws and the state hash.",
+    "repoRootFromTests": [
+        ".."
+    ],
+    "modulesDir": "engine/modules",
+    "moduleManifest": "module.json",
+    "fileEncoding": "utf8",
+    "testName": {
+        "exampleValid": "the design example is a valid v2 state",
+        "invalidRejected": "states that break the schema are refused",
+        "modulesValid": "every shipped module.json matches the module schema",
+        "componentsDeclared": "a module declares components and globals; unknown manifest keys are refused",
+        "readMissing": "ReadPath reads a value and gives undefined past a missing step",
+        "writeCopies": "WritePath never mutates its input and keeps untouched branches",
+        "writeArray": "WritePath through an array index keeps the array an array",
+        "createFills": "CreateStateV2 fills missing fields and the components an entity has",
+        "createPure": "CreateStateV2 leaves its input unchanged",
+        "environments": "dev, test and local check states; release and main skip; unknown is refused",
+        "draws": "DrawRandom matches v1's seeded draws and only moves the cursor",
+        "hashOrder": "HashState ignores key order and changes with any value",
+        "hashParity": "the parity tool hashes with the engine's state hash"
+    },
+    "example": {
+        "version": 2,
+        "entities": {
+            "player": {
+                "tags": [
+                    "player"
+                ],
+                "components": {
+                    "combat": {
+                        "hp": 40,
+                        "maxHp": 40,
+                        "block": 0
+                    },
+                    "statuses": {
+                        "poison": 2
+                    }
+                }
+            }
+        },
+        "globals": {},
+        "scene": {
+            "id": "title",
+            "stack": []
+        },
+        "time": {
+            "tick": 0,
+            "dtMs": 16
+        },
+        "rng": {
+            "seed": 1,
+            "cursor": 0
+        },
+        "mechanics": {}
+    },
+    "invalid": [
+        {
+            "path": "version",
+            "value": 1
+        },
+        {
+            "path": "entities.player.hp",
+            "value": 40
+        },
+        {
+            "path": "rng.seed",
+            "value": -1
+        },
+        {
+            "path": "scene.stack",
+            "value": "title"
+        },
+        {
+            "path": "piles",
+            "value": {}
+        }
+    ],
+    "invalidMessage": "Runtime state v2 is invalid",
+    "declaringModule": {
+        "manifestVersion": 1,
+        "id": "zones",
+        "version": "1.0.0",
+        "runtimeABI": "ashen.runtime@1",
+        "implementation": {
+            "kind": "portable",
+            "portable": true
+        },
+        "components": [
+            "combat",
+            "statuses"
+        ],
+        "globals": [
+            "zones"
+        ],
+        "componentsSchema": "components.schema.json"
+    },
+    "unknownManifestKey": "fields",
+    "paths": {
+        "present": "entities.player.components.combat.hp",
+        "presentValue": 40,
+        "missing": "entities.ghost.components.combat.hp",
+        "written": "entities.player.components.combat.hp",
+        "writtenValue": 12,
+        "untouched": [
+            "globals",
+            "scene",
+            "entities.player.components.statuses"
+        ],
+        "arrayBase": "globals.zones.hand",
+        "arrayWrite": "globals.zones.hand.0",
+        "arrayValue": "fixtureCardC",
+        "arrayState": {
+            "globals": {
+                "zones": {
+                    "hand": [
+                        "fixtureCardA",
+                        "fixtureCardB"
+                    ]
+                }
+            }
+        }
+    },
+    "create": {
+        "partial": {
+            "entities": {
+                "player": {
+                    "components": {
+                        "combat": {
+                            "hp": 3
+                        }
+                    }
+                },
+                "door": {}
+            },
+            "rng": {
+                "seed": 7,
+                "cursor": 0
+            }
+        },
+        "componentDefaults": {
+            "combat": {
+                "hp": 0,
+                "maxHp": 0,
+                "block": 0
+            },
+            "zones": {
+                "draw": []
+            }
+        },
+        "expected": {
+            "version": 2,
+            "entities": {
+                "player": {
+                    "tags": [],
+                    "components": {
+                        "combat": {
+                            "hp": 3,
+                            "maxHp": 0,
+                            "block": 0
+                        }
+                    }
+                },
+                "door": {
+                    "tags": [],
+                    "components": {}
+                }
+            },
+            "globals": {},
+            "scene": {
+                "id": "start",
+                "stack": []
+            },
+            "time": {
+                "tick": 0,
+                "dtMs": 16
+            },
+            "rng": {
+                "seed": 7,
+                "cursor": 0
+            },
+            "mechanics": {}
+        }
+    },
+    "environments": {
+        "checked": [
+            "local",
+            "dev",
+            "test"
+        ],
+        "skipped": [
+            "release",
+            "main"
+        ],
+        "unknown": "staging",
+        "unknownMessage": "Unknown runtime environment"
+    },
+    "draws": {
+        "seed": 1,
+        "values": [
+            0.6270739405881613,
+            0.002735721180215478,
+            0.5274470399599522
+        ]
+    },
+    "hash": {
+        "first": {
+            "b": {
+                "z": 1,
+                "a": [
+                    3,
+                    {
+                        "y": 2,
+                        "x": "ash"
+                    }
+                ]
+            },
+            "a": null
+        },
+        "reordered": {
+            "a": null,
+            "b": {
+                "a": [
+                    3,
+                    {
+                        "x": "ash",
+                        "y": 2
+                    }
+                ],
+                "z": 1
+            }
+        },
+        "changedPath": "b.z",
+        "changedValue": 2,
+        "hexPattern": "^[0-9a-f]{64}$"
+    }
+}

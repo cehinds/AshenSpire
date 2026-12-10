@@ -19561,6 +19561,12 @@
         "addCard position random inserts at a seeded index; unknown positions are refused": true
       }
     },
+    "tests/runtime-state-v2.test.mjs": {
+      "category": "run",
+      "$note": "Runtime state v2: the schema, module component declarations, paths, defaults and the state hash.",
+      "on": true,
+      "tests": {}
+    },
     "tests/sandboxed-run-start.test.mjs": {
       "category": "features",
       "$note": "A SANDBOXED FRAME CAN START A RUN (owner, 2026-10-11: \"can't start game on",

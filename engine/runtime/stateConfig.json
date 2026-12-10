@@ -1,0 +1,91 @@
+{
+    "$note": "Runtime state v2 settings (engine/runtime/stateV2.js, statePaths.js, stateHash.js). The shape is engine/contracts/runtime-state.schema.json.",
+    "version": 2,
+    "$note_version": "The version field every v2 state carries.",
+    "pathSeparator": ".",
+    "notePrefix": "$",
+    "defaults": {
+        "$note": "Filled into any top-level field a partial v2 state leaves out.",
+        "entities": {},
+        "globals": {},
+        "scene": {
+            "id": "start",
+            "stack": []
+        },
+        "time": {
+            "tick": 0,
+            "dtMs": 16
+        },
+        "$note_time": "dtMs is the fixed step of ADR-003; tick counts steps taken.",
+        "rng": {
+            "seed": 1,
+            "cursor": 0
+        },
+        "$note_rng": "A missing seed reads as 1, as in v1.",
+        "mechanics": {}
+    },
+    "entityDefaults": {
+        "$note": "Filled into any entity that leaves a field out.",
+        "tags": [],
+        "components": {}
+    },
+    "rng": {
+        "$note": "mulberry32 over the seed's stream; draw n uses seed + n * increment, so v2 draws match v1's advancing seed.",
+        "increment": 1831565813,
+        "$note_increment": "0x6D2B79F5, the mulberry32 step.",
+        "uint32Range": 4294967296,
+        "$note_uint32Range": "2^32: divides a 32-bit draw into [0, 1).",
+        "shifts": [
+            15,
+            7,
+            14
+        ],
+        "$note_shifts": "The three xorshift distances of mulberry32, in order.",
+        "multiplier": 61,
+        "$note_multiplier": "The constant ORed into the second mulberry32 multiply."
+    },
+    "hash": {
+        "$note": "The state hash follows engine/contracts/game-profile.json: its canonicalEncoding and hashAlgorithm must be one listed here.",
+        "canonicalEncodings": [
+            "ashen.canonical-json@1"
+        ],
+        "hashAlgorithms": [
+            "sha256"
+        ],
+        "digestSeparator": ":",
+        "$note_digestSeparator": "gameDigest labels a digest as <algorithm>:<hex>; the state hash is the hex part."
+    },
+    "versions": {
+        "$note": "runtime.state switch values (engine/contracts/switches.schema.json) and the runtime path each takes.",
+        "legacy": "v1",
+        "generic": "v2"
+    },
+    "validation": {
+        "$note": "Environments (engine/core/switches/switchFiles.json) whose runtime checks every v2 state against the schema; the others skip it. A host that names no environment gets the check.",
+        "checked": [
+            "local",
+            "dev",
+            "test"
+        ],
+        "skipped": [
+            "release",
+            "main"
+        ]
+    },
+    "entityRoot": "entity",
+    "$note_entityRoot": "A value path $entity.<ref>.<component>.<field> reads an entity's component.",
+    "message": {
+        "unknownVersion": "Unknown runtime.state value {value}; expected {expected}.",
+        "unknownEnvironment": "Unknown runtime environment {value}; expected {expected}.",
+        "unknownCanonical": "game-profile.json canonicalEncoding {value} is not supported; expected {expected}.",
+        "unknownAlgorithm": "game-profile.json hashAlgorithm {value} is not supported; expected {expected}.",
+        "invalidState": "Runtime state v2 is invalid: {value}",
+        "unknownEntity": "Unknown entity ref '{value}'",
+        "unresolved": "Unresolved {value}"
+    },
+    "messageTokens": {
+        "value": "{value}",
+        "expected": "{expected}"
+    },
+    "listSeparator": ", "
+}

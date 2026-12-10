@@ -1,0 +1,140 @@
+{
+    "$id": "ashen.runtime-state@2",
+    "title": "Runtime state v2",
+    "description": "The generic runtime state behind the runtime.state switch value v2: entities with module-declared components, plus globals, scene, time, rng and mechanic models. The engine names no component; modules declare them in module.json (engine/contracts/module.schema.json). engine/runtime/SPEC.md section 1 is the prose.",
+    "type": "object",
+    "required": [
+        "version",
+        "entities",
+        "globals",
+        "scene",
+        "time",
+        "rng",
+        "mechanics"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "version": {
+            "const": 2,
+            "description": "State shape version; v1 states carry no version field."
+        },
+        "entities": {
+            "type": "object",
+            "description": "Entity id to entity. Ids are the entity refs used by values and ops.",
+            "additionalProperties": {
+                "type": "object",
+                "required": [
+                    "tags",
+                    "components"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                    "tags": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    },
+                    "components": {
+                        "type": "object",
+                        "description": "Component name to component data; a module.json components list declares each name.",
+                        "additionalProperties": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "globals": {
+            "type": "object",
+            "description": "Global name to data that belongs to no entity; a module.json globals list declares each name.",
+            "additionalProperties": {
+                "type": "object"
+            }
+        },
+        "scene": {
+            "type": "object",
+            "required": [
+                "id",
+                "stack"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "stack": {
+                    "type": "array",
+                    "description": "Scenes under the current one, oldest first.",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                }
+            }
+        },
+        "time": {
+            "type": "object",
+            "required": [
+                "tick",
+                "dtMs"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "tick": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "dtMs": {
+                    "type": "number",
+                    "minimum": 0
+                }
+            }
+        },
+        "rng": {
+            "type": "object",
+            "required": [
+                "seed",
+                "cursor"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "seed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                },
+                "cursor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Draws taken from the seed's stream; the seed itself never changes."
+                }
+            }
+        },
+        "mechanics": {
+            "type": "object",
+            "description": "Mechanic slug to that mechanic's own model state.",
+            "additionalProperties": {
+                "type": "object"
+            }
+        },
+        "bindingStateVersion": {
+            "const": 1,
+            "description": "Set by the runtime when module bindings are active (engine/runtime/bindings.mjs)."
+        },
+        "bindingState": {
+            "type": "object",
+            "description": "Binding id to that binding's model state.",
+            "additionalProperties": {
+                "type": "object"
+            }
+        },
+        "bindingGates": {
+            "type": "object",
+            "description": "Binding gate key to the token of the last run it allowed."
+        }
+    }
+}

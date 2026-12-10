@@ -1,34 +1,10 @@
 // tools/mg/parity.js - hash seeded headless runs so a test can replay them.
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import config from './parityConfig.json' with { type: 'json' };
 import { FillMessage } from './mgQueue.js';
 import { SimulateRunWithState } from '../coresim.mjs';
-
-function isPlainObject(value)
-{
-    return value !== null
-        && typeof value === config.typeName.object
-        && !Array.isArray(value);
-}
-
-function sortedCopy(value)
-{
-    return Object.fromEntries(
-        Object.keys(value).sort().map((key) =>
-        {
-            return [key, value[key]];
-        }),
-    );
-}
-
-function sortKeysReplacer(key, value)
-{
-    return isPlainObject(value)
-        ? sortedCopy(value)
-        : value;
-}
+import { CanonicalState, HashState as HashRuntimeState } from '../../engine/runtime/stateHash.js';
 
 function valueAtPath(source, path)
 {
@@ -53,19 +29,17 @@ function defaultInputs(parityConfig)
  */
 export function CanonicalJson(value)
 {
-    return JSON.stringify(value, sortKeysReplacer);
+    return CanonicalState(value);
 }
 
 /**
- * Hashes a run's final state over its canonical JSON.
+ * Hashes a run's final state with the engine's replay hash (engine/runtime/stateHash.js).
  * @param {*} state The final state record.
  * @returns {string} The digest.
  */
 export function HashState(state)
 {
-    return createHash(config.hashAlgorithm)
-        .update(CanonicalJson(state))
-        .digest(config.digestEncoding);
+    return HashRuntimeState(state);
 }
 
 /**
