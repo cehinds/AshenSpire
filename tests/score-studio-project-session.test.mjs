@@ -734,3 +734,23 @@ test('a project restored from the handoff that fails to apply opens as recovered
     assert.equal(result.recoveredFrom, 'handed');
     assert.equal(JSON.stringify(await first.session.store.Read('handed')), before);
 });
+
+test('Save on the default project hands its options to the game Save', async () =>
+{
+    const received = [];
+    const { session } = makeSession({
+        saveGame: async (options) =>
+        {
+            received.push(options);
+            return { result: 'unchanged' };
+        },
+    });
+    await session.Init();
+    const quiet = { quietWhenUnchanged: true };
+    await session.Save(quiet);
+    await session.Save();
+    assert.deepEqual(received, [
+        quiet,
+        {},
+    ]);
+});

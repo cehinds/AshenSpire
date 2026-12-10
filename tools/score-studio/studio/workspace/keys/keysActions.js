@@ -1,7 +1,6 @@
 // What each key action of config/keys.json does: action id to the Studio or workspace function.
 // An action returns false when it did nothing, so the key is left to the browser and the page.
 import keyTable from '../config/keys.json' with { type: 'json' };
-import { SaveShownContentEditor } from '../../../contentEditor/contentEditor.js';
 import { ApplyShownCodeEdits } from '../code/codeView.js';
 import { SaveStudioFiles } from '../../menuBuilder.js';
 import { SaveSelectedCardAs } from '../../paneActionHandlers.js';
@@ -48,11 +47,7 @@ const DONE = true;
 
 function save()
 {
-    const panel = document.getElementById(keyTable.contentPanelId);
-    if (!SaveShownContentEditor(panel))
-    {
-        SaveStudioFiles();
-    }
+    SaveStudioFiles();
 }
 
 function pinToolbar()

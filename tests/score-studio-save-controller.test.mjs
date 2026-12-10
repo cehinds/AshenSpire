@@ -15,6 +15,7 @@ import {
 } from '../tools/score-studio/studioSave.js';
 import {
   InitStudioSaveUi,
+  ToastsSaveOutcome,
 } from '../tools/score-studio/studioSaveUi.js';
 import {
   ListLoadouts,
@@ -1122,3 +1123,14 @@ test('Use saved keeps the held classes when the file has no classes key, and tak
   assert.deepEqual(ClassesForDraft({ decks: [], classes: [] }, held), []);
   assert.deepEqual(ClassesForDraft(undefined, held), held);
 });
+
+test('studio save: Unchanged stays quiet only when the caller says another save already spoke',
+  () =>
+  {
+    const unchanged = { result: StudioSaveResult.Unchanged };
+    const saved = { result: StudioSaveResult.Saved };
+    const quiet = { quietWhenUnchanged: true };
+    assert.equal(ToastsSaveOutcome(unchanged), true);
+    assert.equal(ToastsSaveOutcome(unchanged, quiet), false);
+    assert.equal(ToastsSaveOutcome(saved, quiet), true);
+  });
