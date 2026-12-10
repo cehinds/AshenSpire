@@ -1,0 +1,23 @@
+{
+  "titles": {
+    "atomic": "source preparation requests both variants and commits all aliases only at settle",
+    "failure": "one failed variant rolls back its whole set while an independent set commits",
+    "mutation": "pending source metadata is captured before loading without cloning decoded handles",
+    "stale": "a superseding refresh releases stale and late handles without changing current sources",
+    "lease": "only explicit playback leases postpone commits and protect replaced resources",
+    "dispose": "disposal releases pending loads but preserves a live playback lease until release",
+    "partial": "an incomplete original context never requests part of an atomic set",
+    "pending": "superseded and disposed complete pending banks release owned handles once",
+    "missingResource": "a resolved handle without a decoded resource cannot select candidate geometry",
+    "earlyFailure": "a failed set cannot hold independent sources behind an unresolved sibling load"
+  },
+  "revisions": { "first": "revision-first", "second": "revision-second" },
+  "mutatedPath": "fixture/mutated-after-refresh.webp",
+  "mutatedCoordinate": 999,
+  "decodeMarker": "opaque-decoded-raster",
+  "owner": "actual-playback",
+  "error": "required raster unavailable",
+  "variantsPerMember": 2,
+  "firstRequest": 0,
+  "secondRequest": 1
+}

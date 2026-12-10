@@ -56,6 +56,10 @@ The subsequent actual HIGH Sweep1.03 desktop-normal corner has qualified anatomy
 
 Current closed default wave has qualified native-body decisions for Sweep1.03 all4corners and pinned-brace Guard3corners, with247verified postdraws and exact held returns. Fourth Guard phone-slow is partial screenshots only, not a completed action/return. Actual HUD detachment blocks overall family/UI acceptance; encoded and post-fix geometry gates remain open. See `ROGUE-SWEEP103-GUARD-NATIVE7-CRITERIA.json`.
 
+Herald generic Counter has an independent four-corner native anatomy/source-return qualification from32verified postdraws, actual `core.counter` events and settled after-EndTurn return. Applied Counter selection is stock0.84/root[256,464] despite other unused actor groups. Exact retained files are COMMON Ready plus HIGH Counter, including phone; no LIGHT/HUD transfer is claimed. Encoded24-sample delivery is prepared only. This does not close GuardBroken, Reaver one-copy Counter4 or Herald mace-Smash. See `HERALD-GENERIC-COUNTER4-NATIVE-CRITERIA.json`.
+
+New Starseer opposite4 corners now have qualified native anatomy/bookend/currentHUD/bounded22/22source-mask-PTS decisions,169verified postdraws and12/22strict individual snapshots. Earlier qualified corners are reused only under documented identical body contracts and actual oldLIGHT/common tiers; no oldHUD or HIGHdesktop-normalSweep claim. Strike paints load/contact plus persistentOff return, not an invented recovery bitmap. See `STARSEER-OPPOSITE4-INDEPENDENT-CRITERIA.json`.
+
 ## Selection contract
 
 - `src/ui/assets.js:758` selects `createAlternativeCardStage` for each known class, every nonglyph combat sprite style. Rendered style and noncombat views are still stages. Portrait, sprite-disabled, unknown-class, and missing-family paths fall through to alternative idle art, class SVG/painted art, or an engraved glyph placeholder. Failure to load an individual frame retains ready pixels or an explicit placeholder; it does not automatically choose a different weapon package.
