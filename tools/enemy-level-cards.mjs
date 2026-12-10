@@ -37,8 +37,41 @@ const UNIQUE_KINDS = [
     { kind: 'debuff', word: 'Bitter' },
 ];
 
+const CONTENT = join(ROOT, 'games/ashenspire/content');
+const ATTRIBUTES_FILE = join(CONTENT, 'attributes.json');
+const SPELL_TRADITIONS_FILE = join(CONTENT, 'spellTraditions.json');
+// Attribute ids from attributes.json; loadAttributeLeanings fails loudly when a rename drops one.
+const PHYSICAL_ATTRIBUTE = 'might';
+const BLOCK_ATTRIBUTE = 'agility';
+const SPELL_TAG = 'camp:spell';
+const TRADITION_TAG_PREFIX = 'tradition:';
+const PHYSICAL_SCHOOL = 'physical';
+
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const PLAYER_CARDS_FILE = 'cards.json';
+
+/** The attribute each kind of card leans on, checked against the authored attribute list. */
+export function loadAttributeLeanings()
+{
+    const known = new Set(json(ATTRIBUTES_FILE).map(attribute => attribute.id));
+    const traditionRows = Object.entries(json(SPELL_TRADITIONS_FILE).traditions || {});
+    const leanings = {
+        physical: PHYSICAL_ATTRIBUTE,
+        block: BLOCK_ATTRIBUTE,
+        traditions: traditionRows.map(([tradition, row]) => [tradition, row.attribute]),
+    };
+    const used = [
+        leanings.physical,
+        leanings.block,
+        ...leanings.traditions.map(([, attribute]) => attribute),
+    ];
+    const unknown = used.filter(attribute => !known.has(attribute));
+    if (unknown.length)
+    {
+        throw new Error(`enemy-level-cards: unknown attribute ids ${unknown.join(', ')}`);
+    }
+    return leanings;
+}
 const display = name => String(name).replace(/_/g, ' ');
 const upperFirst = text => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -228,47 +261,45 @@ function finishMove(numbers, effects, weight)
     };
 }
 
-/** The attributes a player card leans on: physical damage Str, Block Dex, spells their traditions (SPEC §17 ratings). */
-export function cardAttributes(card)
+/**
+ * The attributes a player card leans on: physical damage and other non-spell effects the physical
+ * attribute, Block the block attribute, spells their traditions' attributes (SPEC §17 ratings).
+ */
+export function cardAttributes(card, leanings = loadAttributeLeanings())
 {
     const attributes = new Set();
     const tags = card.tags || [];
-    const spell = tags.includes('camp:spell');
+    const spell = tags.includes(SPELL_TAG);
     const traditions = () =>
     {
-        if (tags.includes('tradition:arcane'))
+        for (const [tradition, attribute] of leanings.traditions)
         {
-            attributes.add('intelligence');
-        }
-        if (tags.includes('tradition:divine'))
-        {
-            attributes.add('wisdom');
+            if (tags.includes(`${TRADITION_TAG_PREFIX}${tradition}`))
+            {
+                attributes.add(attribute);
+            }
         }
     };
     for (const effect of card.effects || [])
     {
-        if (effect.op === 'damage')
+        const physicalDamage = effect.op === 'damage'
+            && card.damageSchool === PHYSICAL_SCHOOL
+            && !spell;
+        if (physicalDamage)
         {
-            if (card.damageSchool === 'physical' && !spell)
-            {
-                attributes.add('strength');
-            }
-            else
-            {
-                traditions();
-            }
+            attributes.add(leanings.physical);
         }
         else if (effect.op === 'block')
         {
-            attributes.add('dexterity');
+            attributes.add(leanings.block);
         }
-        else if (spell)
+        else if (effect.op === 'damage' || spell)
         {
             traditions();
         }
         else
         {
-            attributes.add('strength');
+            attributes.add(leanings.physical);
         }
     }
     return attributes;
@@ -436,12 +467,18 @@ function bestFirst(entries)
 export function playerCardEligibility(sources = loadSources())
 {
     const statuses = enemyStatusSet(sources.sharedEnemies);
+    const leanings = loadAttributeLeanings();
     return sources.playerCards.map(card =>
     {
         const problem = playerCardProblem(card, statuses);
         return problem
             ? { card, problem }
-            : { card, problem: null, move: moveFromPlayerCard(card), attributes: cardAttributes(card) };
+            : {
+                card,
+                problem: null,
+                move: moveFromPlayerCard(card),
+                attributes: cardAttributes(card, leanings),
+            };
     });
 }
 

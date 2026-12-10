@@ -8,7 +8,11 @@ import { readFileSync } from 'node:fs';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { LEVEL_CARD_TOP, LevelCardMoves, LevelCardsFor } from '../src/model/enemyLevelCards.js';
-import { buildEnemyLevelCards, serialise } from '../tools/enemy-level-cards.mjs';
+import {
+    buildEnemyLevelCards,
+    loadAttributeLeanings,
+    serialise,
+} from '../tools/enemy-level-cards.mjs';
 
 const readJson = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const committedText = readFileSync(new URL('../games/ashenspire/packs/core/enemyLevelCards.json', import.meta.url), 'utf8');
@@ -67,6 +71,20 @@ test('the committed list is what the generator builds', () =>
 {
     assert.equal(committedText.replace(/\r\n/g, '\n'), serialise(buildEnemyLevelCards()),
         'run node tools/enemy-level-cards.mjs --write');
+});
+
+// An unknown attribute id gives every shared card a fit of 0 and silently empties the shared lists.
+test('enemy attribute priorities and card leanings use the authored attribute ids', () =>
+{
+    const known = new Set(readJson('games/ashenspire/content/attributes.json').map(row => row.id));
+    const enemyRows = readJson('games/ashenspire/packs/core/characters.json')
+        .filter(row => (row.tags || []).includes('character.enemy'));
+    for (const row of enemyRows)
+    {
+        const unknown = (row.attributePriority || []).filter(attribute => !known.has(attribute));
+        assert.deepEqual(unknown, [], `${row.id}: attributePriority`);
+    }
+    assert.doesNotThrow(() => loadAttributeLeanings());
 });
 
 test('no level card hits harder than 1.6x the enemy\'s strongest move in the shipped game', () =>
