@@ -11,6 +11,7 @@ import {
     ReadKeyText,
     WriteKeyText,
 } from '../score-studio/contentEditor/keyedPath.js';
+import { OldPathToKeyed } from '../score-studio/contentEditor/settingsAlias.js';
 import CONFIG from './gameSettings.json' with { type: 'json' };
 
 const REPO_ROOT = resolve(
@@ -104,24 +105,10 @@ export function KeyedPathFor(stem, root = REPO_ROOT)
 export function ResolveBalanceAlias(path, root = REPO_ROOT)
 {
     const normalized = String(path).replaceAll(win32.sep, posix.sep);
-    const folder = CONFIG.oldFolders.find((candidate) => normalized.startsWith(candidate));
-    if (folder === undefined)
-    {
-        return null;
-    }
-    const name = normalized.slice(folder.length);
-    if (name.includes(posix.sep) || !name.endsWith(CONFIG.settingsSuffix))
-    {
-        return null;
-    }
-    const stem = name.slice(0, -CONFIG.settingsSuffix.length);
-    const file = SettingsFileFor(stem, root);
-    return file === undefined
+    const keyed = OldPathToKeyed(normalized, ReadSettingsMap(root));
+    return keyed === null
         ? null
-        : {
-            file,
-            key: stem,
-        };
+        : ParseKeyedPath(keyed);
 }
 
 /**

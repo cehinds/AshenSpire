@@ -27,6 +27,10 @@ test(testNames.owner, () =>
     assert.equal(IsEditableContentPath(cases.plainEditablePath), true);
     for (const path of cases.outsidePaths)
     {
-        assert.equal(IsEditableContentPath(path), false, path);
+        assert.equal(
+            IsEditableContentPath(path),
+            false,
+            path,
+        );
     }
 });

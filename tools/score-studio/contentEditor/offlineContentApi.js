@@ -4,6 +4,7 @@
 import { ContentApi } from './contentApi.js';
 import { ConflictChoice } from './conflictDialog.js';
 import { ParseKeyedPath, ReadKeyText } from './keyedPath.js';
+import { KeyedPathOf, LoadSettingsMap } from './settingsAlias.js';
 
 const REPO_ROOT_FROM_HERE = '../../../';
 const JSON_SUFFIX = '.json';
@@ -29,8 +30,15 @@ export class OfflineContentApi extends ContentApi
         return [];
     }
 
-    async ReadFile(path)
+    // An old balance path means the keyed path its value lives at now.
+    async keyed(path)
     {
+        return KeyedPathOf(path, await LoadSettingsMap());
+    }
+
+    async ReadFile(oldPath)
+    {
+        const path = await this.keyed(oldPath);
         if (this.drafts.Has(path))
         {
             return this.drafts.Read(path);
@@ -51,11 +59,12 @@ export class OfflineContentApi extends ContentApi
     }
 
     async SaveFile(
-        path,
+        oldPath,
         text,
         baseText,
     )
     {
+        const path = await this.keyed(oldPath);
         if (ParseKeyedPath(path).file.endsWith(JSON_SUFFIX))
         {
             this.assertJson(text);

@@ -20464,6 +20464,18 @@
         "IsRepoFolder: ${testCase.name}": true
       }
     },
+    "tests/score-studio-draft-aliases.test.mjs": {
+      "category": "tooling",
+      "$note": "old-path Game rules drafts move to the keyed path",
+      "on": true,
+      "tests": {
+        "an old-path draft whose base equals today's value moves and takes today's key text as its base": true,
+        "an old-path draft whose base differs keeps its old base, so the save conflicts": true,
+        "a keyed draft already there stays and the old-path draft is left alone": true,
+        "paths that are not old balance paths are left alone": true,
+        "the offline Studio reads and saves an old balance path as its keyed path": true
+      }
+    },
     "tests/score-studio-editor-dock.test.mjs": {
       "category": "tooling",
       "$note": "",
