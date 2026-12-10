@@ -35,10 +35,8 @@ const HIT_TYPES = Object.freeze({
     id: 'id',
     import: 'import',
 });
-const CI_ENV_KEY = 'CI';
 const FAILED_EXIT = 1;
 const PASSED_EXIT = 0;
-const CI_RAISE_REFUSED = 'refused: --allow-raise is not allowed in CI; remove hits instead.';
 const JSON_INDENT = 2;
 const LINE_BREAK = '\n';
 const RELATIVE_PREFIX = '.';
@@ -302,10 +300,10 @@ export function RegisterBaseline(baseline, measured, allowRaise)
 }
 
 // Whether a register run may raise the baseline: never in CI, where it is refused outright.
-export function ResolveAllowRaise(argv, env)
+export function ResolveAllowRaise(argv, env, ci = LoadConfig().ci)
 {
     const asked = argv.includes(FLAGS.allowRaise);
-    const inCi = Boolean(env[CI_ENV_KEY]);
+    const inCi = Boolean(env[ci.envKey]);
     return {
         allowRaise: asked && !inCi,
         refused: asked && inCi,
@@ -345,10 +343,11 @@ function main()
     const raise = ResolveAllowRaise(
         process.argv,
         process.env,
+        config.ci,
     );
     if (raise.refused)
     {
-        console.error(CI_RAISE_REFUSED);
+        console.error(config.ci.raiseRefused);
         process.exit(FAILED_EXIT);
     }
     if (process.argv.includes(FLAGS.write))

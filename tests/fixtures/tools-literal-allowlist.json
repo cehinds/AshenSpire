@@ -4895,7 +4895,7 @@
       "max": 46
     },
     "tests/separation-guard.test.mjs": {
-      "max": 45
+      "max": 18
     },
     "tests/serve-watch.test.mjs": {
       "max": 534

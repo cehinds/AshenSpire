@@ -1,0 +1,64 @@
+{
+  "$note": "Planted tree for tests/separation-guard.test.mjs: a made-up game package, scopes and sources with known hits. {word}, {kind}, {id} and {named} in source lines are filled by the test.",
+  "tempPrefix": "separation-guard-",
+  "fakeId": "zzFakeWidgetId",
+  "namedId": "zzNamedClassId",
+  "kindName": "zzFakeKind",
+  "gameWordParts": ["ashen", "spire"],
+  "idKey": "id",
+  "highBaseline": 5,
+  "files": {
+    "package": "pkg/widgets.json",
+    "studio": "studio/panel.js",
+    "adapter": "studio/adapter.js",
+    "engine": "core/kernel.js",
+    "generated": "studio/generated/mirror.js",
+    "clean": "studio/clean.js",
+    "named": "core/named.js",
+    "rules": "rules/turn.js"
+  },
+  "$note_plant": "File key to source key: each file of the planted tree and the source written to it.",
+  "plant": {
+    "studio": "studio",
+    "adapter": "studio",
+    "engine": "engine",
+    "clean": "clean",
+    "named": "named",
+    "rules": "rules"
+  },
+  "generatedGlob": "studio/generated/**",
+  "sources": {
+    "studio": [
+      "const key = '{word}-panel';",
+      "const kind = data.{kind};",
+      "const card = '{id}';",
+      "import { power } from '../game/power.js';",
+      ""
+    ],
+    "engine": ["export const id = \"{id}\";", ""],
+    "clean": ["export const name = 'plain';", "import { a } from './a.js';", ""],
+    "named": ["export const cls = '{named}';", ""],
+    "rules": [
+      "import { cards } from '../game/cards.js';",
+      "import { rng } from '../rules/rng.js';",
+      "import { power } from '../data/power.js';",
+      ""
+    ]
+  },
+  "scopes": [
+    { "id": "studio", "roots": ["studio"], "extensions": [".js"], "skip": [] },
+    { "id": "engine", "roots": ["core"], "extensions": [".js"], "skip": [] },
+    { "id": "rules", "roots": ["rules"], "extensions": [".js"], "skip": [], "importRoots": ["game/", "data/"] }
+  ],
+  "importRoots": ["game/"],
+  "rulesImportHits": 2,
+  "real": {
+    "$note": "What the repo's own rules must hold.",
+    "scopeRoots": ["src/engine", "src/model"],
+    "classIdCount": 5
+  },
+  "allowRaise": {
+    "argv": ["--allow-raise"],
+    "ciEnv": { "CI": "true" }
+  }
+}
