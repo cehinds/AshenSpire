@@ -23,6 +23,24 @@ function isListIndex(key, list)
         && index < list.length;
 }
 
+function checkKey(
+    key,
+    keys,
+    op,
+)
+{
+    if (!SETTINGS.reservedKeys.includes(key))
+    {
+        return;
+    }
+
+    throw new Error(CoreMessage(MESSAGES.reservedKey, {
+        op,
+        path: PathText(keys),
+        value: key,
+    }));
+}
+
 function checkStep(
     container,
     key,
@@ -30,6 +48,12 @@ function checkStep(
     op,
 )
 {
+    checkKey(
+        key,
+        keys,
+        op,
+    );
+
     if (Array.isArray(container) && !isListIndex(key, container))
     {
         throw new Error(CoreMessage(MESSAGES.badArrayKey, {
@@ -46,6 +70,24 @@ function checkStep(
             path: PathText(keys),
         }));
     }
+}
+
+function checkParentRecord(
+    parent,
+    keys,
+    op,
+)
+{
+    if (isRecord(parent))
+    {
+        return;
+    }
+
+    throw new Error(CoreMessage(MESSAGES.notRecord, {
+        op,
+        path: PathText(keys),
+        value: JSON.stringify(parent),
+    }));
 }
 
 /**
@@ -138,19 +180,22 @@ export function DeleteAt(
     const parent = ReadPath(state, parentKeys);
     const field = keys.at(-1);
 
+    checkKey(
+        field,
+        keys,
+        op,
+    );
+
     if (parent === undefined || (isRecord(parent) && !Object.hasOwn(parent, field)))
     {
         return state;
     }
 
-    if (!isRecord(parent))
-    {
-        throw new Error(CoreMessage(MESSAGES.notRecord, {
-            op,
-            path: PathText(keys),
-            value: JSON.stringify(parent),
-        }));
-    }
+    checkParentRecord(
+        parent,
+        keys,
+        op,
+    );
 
     const kept = { ...parent };
 

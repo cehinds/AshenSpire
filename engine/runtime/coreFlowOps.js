@@ -1,6 +1,6 @@
 // Core flow ops: emit, random, schedule, cancel (engine/runtime/SPEC.md section 8.1).
 import catalog from './coreOps.json' with { type: 'json' };
-import { CoreMessage, WriteAt } from './coreOpState.js';
+import { CoreMessage, PathText, WriteAt } from './coreOpState.js';
 import { DrawRandom } from './stateV2.js';
 
 const MESSAGES = catalog.settings.messages;
@@ -34,11 +34,21 @@ function randomOp(
 
     const draw = DrawRandom(state);
     const span = params.max - params.min + 1;
+    const result = params.min + Math.floor(draw.value * span);
+
+    if (!Number.isFinite(result))
+    {
+        throw new Error(CoreMessage(MESSAGES.notFinite, {
+            op: api.op,
+            path: PathText(params.path),
+            value: result,
+        }));
+    }
 
     return WriteAt(
         draw.state,
         params.path,
-        params.min + Math.floor(draw.value * span),
+        result,
         api.op,
     );
 }

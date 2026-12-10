@@ -289,26 +289,29 @@
         {
             "id": "MG-F1.2.1",
             "story": "MG-F1.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "3422c8536e9",
+            "evidence": "node --test tests/runtime-v1-adapter.test.mjs 8/8 (56/56 portable cases on v2, round trip exact); mechanics-runtime 18/18 no case edits; parity+saves 35/35 before and after; npm test 168/0 before and after; PR #3472",
+            "kind": "task",
+            "doneSession": 13
         },
         {
             "id": "MG-F1.2.2",
             "story": "MG-F1.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "3422c8536e9",
+            "evidence": "node --test tests/runtime-v1-adapter.test.mjs 8/8 (56/56 portable cases on v2, round trip exact); mechanics-runtime 18/18 no case edits; parity+saves 35/35 before and after; npm test 168/0 before and after; PR #3472",
+            "kind": "task",
+            "doneSession": 13
         },
         {
             "id": "MG-F1.2.3",
             "story": "MG-F1.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "3422c8536e9",
+            "evidence": "node --test tests/runtime-v1-adapter.test.mjs 8/8 (56/56 portable cases on v2, round trip exact); mechanics-runtime 18/18 no case edits; parity+saves 35/35 before and after; npm test 168/0 before and after; PR #3472",
+            "kind": "task",
+            "doneSession": 13
         },
         {
             "id": "MG-F1.3.1",

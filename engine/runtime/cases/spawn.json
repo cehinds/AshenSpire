@@ -266,6 +266,17 @@
             "expect": {
                 "error": "parameter 'tags' must be stringList"
             }
+        },
+        {
+            "name": "refuses a reserved id",
+            "state": {},
+            "step": {
+                "op": "spawn",
+                "id": "__proto__"
+            },
+            "expect": {
+                "error": "uses the reserved key '__proto__'"
+            }
         }
     ]
 }

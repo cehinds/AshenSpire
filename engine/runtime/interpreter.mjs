@@ -65,11 +65,15 @@ export function partialMatch(actual, expected, path) {
   if (!isDeepStrictEqual(actual, expected)) throw new Error(`${path}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
 }
 
-/** runCases(mechanic, runtime) -> [{ name, ok, error }] */
-export function runCases(mechanic, runtime) {
+/**
+ * runCases(mechanic, runtime, adapter?) -> [{ name, ok, error }].
+ * With adapter { ToV2, ToV1 } each v1 case runs on v2 state and is checked as v1.
+ */
+export function runCases(mechanic, runtime, adapter = null) {
   return (mechanic.cases || []).map(testCase => {
     try {
-      const state = createState(testCase.given || {});
+      const given = createState(testCase.given || {});
+      const state = adapter ? adapter.ToV2(given) : given;
       const when = testCase.when || {};
       const then = testCase.then || {};
       const unknown = Object.keys(then).filter(k => !['entities', 'piles', 'mechanics', 'events', 'value', 'error'].includes(k));
@@ -100,8 +104,9 @@ export function runCases(mechanic, runtime) {
         return { name: testCase.name, ok: true };
       }
       run();
+      const finalState = adapter ? adapter.ToV1(result.state) : result.state;
       for (const section of ['entities', 'piles', 'mechanics']) {
-        if (then[section]) partialMatch(result.state[section], then[section], section);
+        if (then[section]) partialMatch(finalState[section], then[section], section);
       }
       if (then.events) {
         const names = result.events.map(e => e.name);

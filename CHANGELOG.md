@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **The engine gains a small set of generic rule steps** ([#3473](https://github.com/cehinds/AshenSpire/pull/3473), `0.7.5.752`). Eighteen steps such as set, add, move, spawn and change scene let later games write rules as data. Nothing in the game changes.
+- **The engine gains a small set of generic rule steps** ([#3473](https://github.com/cehinds/AshenSpire/pull/3473), `0.7.5.754`). Eighteen steps such as set, add, move, spawn and change scene let later games write rules as data. Nothing in the game changes.
+- **Old game state runs on the new engine state** ([#3472](https://github.com/cehinds/AshenSpire/pull/3472), `0.7.5.754`). Two modules now hold health, block, statuses and card piles as components, and every rule test passes on the new state through a converter. Nothing in the game changes.
 - **The engine reads the new game state through components** ([#3469](https://github.com/cehinds/AshenSpire/pull/3469), `0.7.5.752`). Mechanic rules can read entity components on the new state, which is checked in development builds. Nothing in the game changes.
 - **The engine gains a generic game-state shape** ([#3465](https://github.com/cehinds/AshenSpire/pull/3465), `0.7.5.750`). A new state of entities, components and scenes has a schema and a replay hash, and the parity runs now hash with it. Nothing in the game changes.
 - **Fifteen real saves prove old saves still load** ([#3468](https://github.com/cehinds/AshenSpire/pull/3468), `0.7.5.750`). Saves from the browser, the phone layout and the desktop app, with personal text removed. Nothing in the game changes.

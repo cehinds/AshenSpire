@@ -210,6 +210,19 @@
             "expect": {
                 "error": "min 6 is above max"
             }
+        },
+        {
+            "name": "refuses a range too wide for a finite result",
+            "state": {},
+            "step": {
+                "op": "random",
+                "path": "globals.board.roll",
+                "min": -1e+308,
+                "max": 1e+308
+            },
+            "expect": {
+                "error": "not a finite number"
+            }
         }
     ]
 }

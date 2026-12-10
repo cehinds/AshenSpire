@@ -11,6 +11,12 @@
         "$note_pathRoots": "A statePath must start at one of these; scene, rng and time change only through their own ops.",
         "entityRoot": "entities",
         "$note_entityRoot": "A statePath under this root must name an entity that exists.",
+        "reservedKeys": [
+            "__proto__",
+            "constructor",
+            "prototype"
+        ],
+        "$note_reservedKeys": "Keys no core op writes: JavaScript reads them as object machinery, so a write would be lost.",
         "minPathKeys": 2,
         "$note_minPathKeys": "A statePath names at least a root and one key, so no op replaces a whole root.",
         "pathType": "statePath",
@@ -36,6 +42,7 @@
             "missingParam": "op {op} needs '{param}'",
             "badParam": "op {op} parameter '{param}' must be {type}",
             "badPathKey": "op {op}: path key '{value}' must be a string or an integer",
+            "reservedKey": "op {op}: path {path} uses the reserved key '{value}'",
             "badPathRoot": "op {op}: path {path} must start at one of {value}",
             "shortPath": "op {op}: path {path} names a whole root",
             "unknownEntity": "op {op}: unknown entity '{value}'",

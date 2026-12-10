@@ -409,6 +409,24 @@
             "expect": {
                 "error": "'01', which is not an index of the list"
             }
+        },
+        {
+            "name": "refuses a reserved key",
+            "state": {
+                "globals": {
+                    "board": {
+                        "score": 1
+                    }
+                }
+            },
+            "step": {
+                "op": "set",
+                "path": "globals.board.__proto__.score",
+                "value": 2
+            },
+            "expect": {
+                "error": "uses the reserved key '__proto__'"
+            }
         }
     ]
 }

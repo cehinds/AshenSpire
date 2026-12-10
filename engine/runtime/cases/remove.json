@@ -312,6 +312,23 @@
             "expect": {
                 "error": "index 3 is outside the list"
             }
+        },
+        {
+            "name": "refuses to delete a reserved key",
+            "state": {
+                "globals": {
+                    "board": {
+                        "score": 1
+                    }
+                }
+            },
+            "step": {
+                "op": "remove",
+                "path": "globals.board.constructor"
+            },
+            "expect": {
+                "error": "uses the reserved key 'constructor'"
+            }
         }
     ]
 }
