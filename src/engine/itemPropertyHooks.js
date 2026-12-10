@@ -1,9 +1,10 @@
 // What a fight does with the item properties stamped on the player (`entity.itemProps`, built by
-// model/itemProperties.js ItemPropertySummary at fight creation). Headless and import-free: each helper takes the
+// model/itemProperties.js ItemPropertySummary at fight creation). Headless: each helper takes the
 // combat or entity and queues ordinary effect ops or returns a number, so the seams in combat.js, statuses.js,
 // gameProfileCombat.js, stanceRules.js, combatStatusControl.js and proposalStatusRules.js stay one line each.
 
-const propsOf = (entity) => (entity && entity.kind !== 'enemy' ? entity.itemProps || null : null);
+import { PropsOf as propsOf, ItemHandBonus } from '../model/itemHandBonus.js';
+export { ItemHandBonus };
 
 const queue = (ctx, entity, effect, card = null) => ctx.enqueue({ effect: { target: 'self', ...effect }, source: entity, owner: entity, target: entity, ...(card ? { card } : {}), meta: { itemProperty: true } });
 
@@ -64,9 +65,6 @@ export function ItemStatusStacks(target, statusId, stacks) {
 export function ItemStanceRating(entity, maneuver, ratingId) {
   return propsOf(entity)?.stanceRating?.[maneuver]?.[ratingId] || 0;
 }
-
-/** Extra hand size. */
-export const ItemHandBonus = (ctx) => propsOf(ctx?.player)?.handSize || 0;
 
 /** Extra Poise a hit removes: the player's Poise damage percent of what the hit took, never past what the pool has left. */
 export function ItemPoiseExtra(source, poiseTaken, room) {
