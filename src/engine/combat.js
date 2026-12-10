@@ -1,19 +1,9 @@
 import { OwnCardRank } from '../model/cardRank.js';
 import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
 // The weapon-Poise preview reads the same defence identity as the receipt (a tag under the triangle).
-import {
-    QueueGearTurnGrants,
-    QueueGearCardPlayed,
-    GearFirstTurnSp,
-    RefreshGearItemProps,
-} from './gearHooks.js';
+import { QueueGearCardPlayed, RefreshGearItemProps } from './gearHooks.js';
 import { CORE2_ACTION_RULES_VERSION } from '../model/core2ActionPolicy.js';
-import {
-    InitBandRows,
-    GrantRetreatCard,
-    BandsActive,
-    BandsPlayerTurnEnd,
-} from './bandRows.js';
+import { InitBandRows, BandsActive } from './bandRows.js';
 import {
     initializeCombatRange,
     assertRangeCardEnabled,
@@ -22,31 +12,22 @@ import {
     rangeCardSourceSnapshots,
 } from './combatEngagement.js';
 import { ownGameProfile } from '../model/ownedGameProfile.js';
-import { PHYSICAL_CHANNEL, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { gameProfileEnemyRatings, GameProfileEnemyLevelMoves } from '../model/gameProfileEnemy.js';
 import { snapshotEnemyKnowledgeRules } from '../model/enemyKnowledgeRules.js';
-import { decayAtTurnStart } from './statuses.js';
-import { ElementTurnStart, ElementTurnEnd } from './elementIdentity.js';
 import { startingWeaknesses } from './weaknesses.js';
 import { seedElementStatuses } from './elementLightning.js';
 import { fixCoreEnabled, snapshotFixCoreRules } from '../model/fixCoreMechanics.js';
 import { ApplyPoolModifiersToEntity } from '../model/entityModifiers.js';
 import { initializeFormationOccupancy } from '../model/formationOccupancy.js';
-import {
-    proposalCardPlan,
-    applyProposalPlan,
-    proposalTurn,
-    proposalRetained,
-} from './proposalStatusRuntime.js';
-import { QueueItemTurnStart, QueueItemSkillPlayed, ItemRetainIds } from './itemPropertyHooks.js';
+import { proposalCardPlan, applyProposalPlan } from './proposalStatusRuntime.js';
+import { QueueItemSkillPlayed } from './itemPropertyHooks.js';
 import {
     selectCardVariant,
     PlayConditionEnemies,
     PlayConditionMet,
     ChoiceModeCard,
-    Withered,
 } from './cardBehavior.js';
-import { chooseZoneCards, hasCardChoice, returnHiddenCards } from './cardZones.js';
+import { chooseZoneCards, hasCardChoice } from './cardZones.js';
 import {
     configuredCombat,
     configuredModule,
@@ -55,7 +36,6 @@ import {
     profileFallbackDamage,
     freezeProfile,
 } from './gameProfileCombat.js';
-import { decayStanceRoundStart } from './combatMatchups.js';
 import {
     combatMatchups,
     combatIntent,
@@ -89,17 +69,11 @@ import {
     enqueueCounterWard,
     wieldedArmament,
 } from './combatCardTactics.js';
-import {
-    ExpireCombatCounterAtTurnStart,
-    startTacticalTurn,
-    prepareCombatEvade,
-} from './combatMatchups.js';
-import { NeutralExtraDraw } from './stanceBenefits.js';
+import { prepareCombatEvade } from './combatMatchups.js';
 import { initializeCombatKnowledge, predictEnemyIntent } from './enemyKnowledge.js';
-import { passiveMax, deepFreeze } from '../model/registries.js';
+import { deepFreeze } from '../model/registries.js';
 import { formationMovePlan } from '../model/formationMovement.js';
 import { cardTargetPlan, assertCardTarget } from '../model/cardTargets.js';
-import { reconcileWardBlock } from '../model/blockPresentation.js';
 // src/engine/combat.js — action queue + turn loop (generic interpreter)
 // (SPEC §3.9, §4.1–§4.3, §4.6)
 //
@@ -117,21 +91,10 @@ import { reconcileWardBlock } from '../model/blockPresentation.js';
 
 import * as A from './actions.js';
 import * as DebugActions from './debugActions.js';
-import { CardChargeRules, StaminaCostOf } from '../model/chargedCost.js';
 import * as R from './abilityRiders.js';
-import {
-    turnDrawCount,
-    endTurnCardFate,
-    validateDiscardChoice,
-    applyDiscardChoice,
-    returnUnplayedCards,
-} from './handRules.js';
 import { handRow, scaledCards } from '../model/handRules.js';
 import { FALLBACK_HAND_MAX } from '../model/statRows.js';
-import { clearMeterGuards } from './combatRatings.js';
 import {
-    ChangeAttribute,
-    ClearTurnAttributeBoosts,
     LiveEquipmentPoolMaximum,
     RecomputeLiveStats,
     RestoreLiveStats,
@@ -141,25 +104,16 @@ import { persistentWardMaximum, persistentPoiseMaximum } from '../model/combatRa
 import * as F from './combatRules.js';
 import * as Causes from './causeTracking.js';
 import * as Reactions from './combatReactions.js';
-import * as Rounds from './combatRoundsAdapter.js';
-import { clearEnemyReactionRolls } from './enemyReactions.js';
 import {
     emitEvent,
-    fireOwnerHooks,
     findEntity,
-    hasEventTriggers,
     evalPredicate,
 } from './triggers.js';
 import { attachSkillXp } from './skillXp.js';
 import { configuredSkillProgression } from '../model/gameProfileProgression.js';
 import { gameModule } from '../model/gameProfile.js';
-import * as S from '../framework/statusSemantics.js';
-import { resolveCard, passiveSum, passiveMult } from '../model/registries.js';
-import {
-    FluxAfterPlay,
-    ClearFlux,
-    FluxScale,
-} from './elementFlux.js';
+import { resolveCard, passiveSum } from '../model/registries.js';
+import { FluxScale } from './elementFlux.js';
 import { cardKind } from '../model/tree.js';
 import {
     createPlayerCombatEntity,
@@ -188,7 +142,6 @@ import { stampDeck, reconcileGrantedCardsInCombat } from '../framework/deckCompo
 import { limitEnemyIds } from '../model/combatLimits.js';
 import { DerivedStatValues } from '../model/derivedStatValues.js';
 import { cardChoice, assertCardChoice, CardModeEffects } from '../model/cardChoices.js';
-import { chargeFlaskId } from '../model/gracerefill.js';
 import {
     syncConfiguredEnemyProperties,
     syncLoadoutProperties,
@@ -210,7 +163,7 @@ import {
     RevalidateEnemyPlans as revalidateEnemyPlans,
     PreviewIntent as previewIntent,
 } from './combat/combatIntents.js';
-import { TrimEnemyPlanDuringTurn as trimEnemyPlanDuringTurn, EnemyPhase as enemyPhase } from './combat/combatEnemyTurn.js';
+import { TrimEnemyPlanDuringTurn as trimEnemyPlanDuringTurn } from './combat/combatEnemyTurn.js';
 import {
     IsVariableCard as isVariableCard,
     NeedsEnemyTarget as needsEnemyTarget,
@@ -218,11 +171,25 @@ import {
     PlayCosts as playCosts,
     CardPlayCosts as cardPlayCosts,
     ActionCardCarrier as actionCardCarrier,
-    ManeuverOf as maneuverOf,
     PreparingPreview as preparingPreview,
 } from './combat/combatCosts.js';
 import { debugActionHooks, ForceEnemyMove } from './combat/combatDebug.js';
 import { PreviewCard as previewCard, PreviewCardHit as previewCardHit } from './combat/combatPreview.js';
+import {
+    CardNeedsEnemyTargetNow as cardNeedsEnemyTargetNow,
+    CardChoicePlan as cardChoicePlan,
+    CardTimelineViewFor as cardTimelineViewFor,
+} from './combat/combatCardPlan.js';
+import {
+    StartPlayerTurn as startPlayerTurn,
+    FinishAbilityPlay as finishAbilityPlay,
+    DoEndTurn as doEndTurn,
+    ResumeEnemyTurn as resumeEnemyTurn,
+    DoUseFlask as doUseFlask,
+} from './combat/combatTurn.js';
+export { cardNeedsEnemyTargetNow };
+export { cardChoicePlan };
+export { cardTimelineViewFor };
 export { previewCard };
 export { previewCardHit };
 export { ForceEnemyMove };
@@ -232,21 +199,6 @@ export { trimEnemyPlanDuringTurn };
 export { previewIntent };
 export { WaitingOnChoice };
 export { SettleQueue };
-
-const ETHEREAL_KEYWORD = 'ethereal';
-
-// A Retain property weighs a card by its Stamina and Mana price.
-// Ethereal cards are never kept.
-function retainWorth(combat, card)
-{
-    const def = resolveCombatCard(combat, card);
-    if ((def.keywords || []).includes(ETHEREAL_KEYWORD))
-    {
-        return null;
-    }
-    const stamina = Number(StaminaCostOf(def, CardChargeRules(combat.registries))) || 0;
-    return stamina + (Number(def.manaCost) || 0);
-}
 
 // ---------------------------------------------------------------------------
 // createCombat
@@ -881,300 +833,6 @@ export function createCombat({
     }
     afterOpeningTurn?.(combat);
     return combat;
-}
-
-// ---------------------------------------------------------------------------
-// Turn loop (SPEC §4.1 — order contractual)
-// ---------------------------------------------------------------------------
-
-function startPlayerTurn(combat)
-{
-    combat.turn += 1;
-    returnHiddenCards(combat);
-    if (!fixCoreEnabled(combat))
-    {
-        decayStanceRoundStart(combat);
-    }
-    clearEnemyReactionRolls(combat);
-    // A `thisTurn` boost gained during the enemy phase (a Reaction) ends with that turn, so it is gone before the player acts.
-    S.ClearTurnBoosts(combat, combat.player);
-    combat.phase = 'player';
-    const p = combat.player;
-    ElementTurnStart(combat, p); // element identity (W25): Burn explosion, Chill, Freeze and Shock, read before the statuses decay
-    decayAtTurnStart(combat, p);
-    R.beginAbilityTurn(p);
-    delete p.combatRetainedCards;
-    delete p.combatRetainAllowances;
-    p.counters.cardsPlayedThisTurn = 0;
-    if (combat.gameProfile?.modules?.gear?.typeEffectsVersion === 1)
-    {
-        p.counters.spellsPlayedThisTurn = 0;
-    }
-    const eqcfg = combat.registries.balance.equipment || {};
-    combat.swapsLeft = eqcfg.swapCostKind === 'allowance' ? eqcfg.swapAllowancePerTurn || 0 : 0;
-
-    // (2) Lose all block — unless modified (generic 'retainBlock' modifier;
-    // a 'blockCap' modifier clamps what is kept).
-    if (!S.getFlag(combat, p, 'retainBlock'))
-    {
-        p.block = Math.min(
-            p.block,
-            Math.max(
-                proposalRetained(combat, p),
-                passiveMax(
-                    combat.registries,
-                    p.relicIds,
-                    'retainBlockUpTo',
-                    propertyMountsOf(combat, p),
-                ),
-            ),
-        );
-    }
-    else
-    {
-        const cap = S.getCap(combat, p, 'blockCap');
-        if (cap != null)
-        {
-            p.block = Math.min(p.block, cap);
-        }
-    }
-    reconcileWardBlock(p);
-    if (p.earthBlock)
-    {
-        p.earthBlock = Math.min(p.earthBlock, p.block);
-    }
-    // Poise and Ward guards (gainPoise / gainWard) expire with Block; no
-    // retainBlock-style modifier keeps them.
-    clearMeterGuards(p);
-    ExpireCombatCounterAtTurnStart(combat, p);
-    if (combat.combatExpansionVersion === 2)
-    {
-        const protection = startTacticalTurn(combat, p);
-        if (protection.block)
-        {
-            A.gainBlock(combat, p, protection.block, {
-                skipRatingBonus: true,
-                logSource: 'defendStance',
-            });
-        }
-        if (protection.barrier)
-        {
-            A.gainBarrier(combat, p, protection.barrier, {
-                skipRatingBonus: true,
-                logSource: 'defendStance',
-            });
-        }
-        Blight.beginAshenBlightCycle(combat, p, String(p.combatOwnerCycle));
-    }
-    QueueItemTurnStart(combat, p); // W25 step 6: Block and a Poise guard from the player's item properties
-    QueueGearTurnGrants(combat, p, 'start'); // owner, 2026-11-18: gear grants at the start of your turn
-
-    // Set energy to base (relics that add energy hook playerTurnStart) — less
-    // what a Stagger took (plan phase 8): the loss is owed to the next turn only.
-    p.energy = Math.max(0, p.energyMax - (p.pendingActionLoss || 0));
-    if (combat.turn === 1)
-    {
-        p.energy = Math.max(0, p.energy + GearFirstTurnSp(p)); // Encumbered: -1 SP on your first turn
-    }
-    if (configuredCombat(combat))
-    {
-        combat.gameProfileCommands = 0;
-        const resources = configuredModule(combat, 'resources');
-        if (!resources?.include?.includes('sp'))
-        {
-            p.energy = 0;
-        }
-        if (resources?.manaPerTurn)
-        {
-            p.mana = Math.min(p.maxMana, p.mana + resources.manaPerTurn);
-        }
-    }
-    combat.equipmentPoolDeficits.stamina = p.energyMax - p.energy;
-    p.pendingActionLoss = 0;
-
-    // Draw.
-    // Owner, 2026-11-14 (Wave 2.5): a player holding no stance draws one extra card (stanceBenefits.js). It sits above the hand cap for this turn;
-    // turnDrawCount sets the cap again at the next turn start.
-    const baseDraw = Math.max(
-        1,
-        turnDrawCount(combat)
-            - (combat.combatExpansionVersion === 2 && combat.turn === 1
-                ? (Blight.ashenBlightBonuses(p).openingHandPenalty || 0)
-                : 0),
-    );
-    const restDraw = NeutralExtraDraw(combat, p, combat.turn);
-    if (restDraw > 0)
-    {
-        combat.handMax += restDraw;
-    }
-    GrantRetreatCard(combat); // rows (W25-BANDS): a retreat weapon puts a free Retreat card in hand first, so it holds a hand slot and the draw fills the rest
-    A.drawCards(combat, baseDraw + restDraw);
-
-    // playerTurnStart triggers + owner-relative status/stance hooks.
-    combat.emit('playerTurnStart', { turn: combat.turn });
-    const { targets: lifecycleTargets } = effectLifecycleConfig;
-    for (const recurring of p.recurringBuffs || [])
-    {
-        for (const eff of recurring.effects || [])
-        {
-            const needsEnemy = eff.target
-                && eff.target !== lifecycleTargets.self
-                && eff.target !== lifecycleTargets.owner;
-            const fallbackEnemy = (combat.enemies || []).find((enemy) => enemy.alive);
-            const resolvedTarget = needsEnemy
-                ? (fallbackEnemy || p)
-                : p;
-            combat.enqueue({
-                effect: eff,
-                source: p,
-                owner: p,
-                target: resolvedTarget,
-                meta: { recurring: true, cardId: recurring.cardId },
-            });
-        }
-    }
-    proposalTurn(combat, p, 'start');
-    fireOwnerHooks(combat, p, 'ownerTurnStart');
-    drainQueue(combat);
-    if (combat.combatExpansionVersion === 2 && !combat.result)
-    {
-        Control.recoverStatusesAtOwnerStart(combat, p, { cycle: p.combatOwnerCycle });
-        Control.sleepRestoration(combat, p);
-        p.energy = Math.max(0, p.energy - Control.consumeControlActionLoss(combat, p));
-    }
-}
-
-function endPlayerTurn(combat, discardIds = [])
-{
-    const p = combat.player;
-    const preserveLockedHand = Control.controlRestrictions(combat, p).locked;
-
-    // (4) playerTurnEnd triggers first…
-    combat.emit('playerTurnEnd', { turn: combat.turn });
-    BandsPlayerTurnEnd(combat); // rows (W25-BANDS): one turn end of the Advance is spent
-    proposalTurn(combat, p, 'end');
-    fireOwnerHooks(combat, p, 'ownerTurnEnd');
-    QueueGearTurnGrants(combat, p, 'end'); // owner, 2026-11-18: gear grants at the end of your turn
-    drainQueue(combat);
-    ElementTurnEnd(combat, p); // element identity (W25): Necrotic build-up
-    if (combat.result)
-    {
-        return;
-    }
-
-    // …then each card still in hand fires its authored `onTurnEndInHand` effect
-    // list (e.g. Guilt: lose 1 HP, SPEC §5.2). Content owns the numbers; the
-    // engine only walks the hand, before the hand is discarded.
-    let inHandFired = false;
-    for (const card of [...combat.piles.hand])
-    {
-        const hook = resolveCombatCard(combat, card).onTurnEndInHand;
-        if (!Array.isArray(hook) || !hook.length)
-        {
-            continue;
-        }
-        for (const eff of hook)
-        {
-            combat.enqueue({
-                effect: eff,
-                source: p,
-                owner: p,
-                target: p,
-                meta: {
-                    cardInstanceId: card.instanceId,
-                    cardId: card.cardId,
-                    trigger: 'turnEndInHand',
-                },
-            });
-        }
-        inHandFired = true;
-    }
-    if (inHandFired)
-    {
-        drainQueue(combat);
-        if (combat.result)
-        {
-            return;
-        }
-    }
-
-    S.ClearTurnBoosts(combat, p);
-    ClearTurnAttributeBoosts(combat, p);
-    ClearFlux(combat, p); // elemental flux ends with the player's turn (W25-F)
-    // …then player status decay (perTurnEnd statuses −1 stack at owner's turn end)…
-    S.decayAtTurnEnd(combat, p);
-
-    // Stamina refills at turn start.
-    p.counters.staminaSpentThisTurn = 0;
-
-    // …then refresh ordinary cards, keeping Retain; Ethereal cards exhaust. The
-    // fate of each card is the framework's call (src/framework/lifecycle.js);
-    // this engine only moves the card and emits the receipt.
-    // W25 step 6: a Retain property keeps its dearest cards (never Ethereal ones) through the discard.
-    const kept = ItemRetainIds(combat, p, (card) => retainWorth(combat, card));
-    if (kept.length)
-    {
-        p.combatRetainedCards = [...(p.combatRetainedCards || []), ...kept];
-    }
-    applyDiscardChoice(combat, discardIds);
-    if (Reactions.usesReactions(combat))
-    {
-        combat.reactionHandCleanup = { preserveLockedHand };
-        if (combat.combatExpansionVersion === 2)
-        {
-            Control.endControlTurn(combat, p, combat.controlRecoveryChoice);
-        }
-        return;
-    }
-    finishPlayerHand(combat, preserveLockedHand);
-}
-
-function finishPlayerHand(combat, preserveLockedHand = false)
-{
-    const p = combat.player;
-    const keep = [];
-    const toDiscard = [];
-    const toExhaust = [];
-    for (const card of combat.piles.hand)
-    {
-        if (preserveLockedHand && combat.combatExpansionVersion === 2)
-        {
-            keep.push(card);
-            continue;
-        }
-        const fate = endTurnCardFate(combat, card);
-        if (fate === 'keep')
-        {
-            keep.push(card);
-        }
-        else if (fate === 'exhaust')
-        {
-            toExhaust.push(card);
-        }
-        else
-        {
-            toDiscard.push(card);
-        }
-    }
-    if (combat.combatExpansionVersion === 2 && !combat.reactionHandCleanup)
-    {
-        Control.endControlTurn(combat, p, combat.controlRecoveryChoice);
-    }
-    combat.piles.hand = keep;
-    for (const card of toExhaust)
-    {
-        combat.piles.exhaust.push(card);
-        combat.emit('cardExhausted', {
-            cardInstanceId: card.instanceId,
-            cardId: card.cardId,
-            reason: 'ethereal',
-        });
-    }
-    returnUnplayedCards(combat, toDiscard);
-
-    // Unspent energy is lost.
-    p.energy = 0;
-    drainQueue(combat);
 }
 
 // ---------------------------------------------------------------------------
@@ -1896,86 +1554,6 @@ function doChangeEquipment(combat, { slotId, setIndex, pieceId = null })
     }
 }
 
-/** Read only whether temporary buildup turns this card into an enemy aim.
- * Ordinary source cards need no full numeric preview. Uncertain preparing
- * work keeps the exact detached preview, including its validation/errors.
- */
-export function cardNeedsEnemyTargetNow(combat, cardInstanceId)
-{
-    const inst = combat.piles.hand.find(card => card.instanceId === cardInstanceId);
-    if (!inst)
-    {
-        throw new Error(`Card '${cardInstanceId}' is not in hand`);
-    }
-    const def = resolveCombatCard(combat, inst);
-    // Unlike the pricing optimization, this reader also runs inside the real
-    // card transaction. Avoiding a nested preview never bypasses that outer
-    // transaction or the actual cardPreparing event and its paid effects.
-    if (
-        !combat.result && combat.player?.alive && combat.player.hp > 0
-        && combat.enemies?.some(enemy => enemy.alive && enemy.hp > 0)
-        && combat._emitEvent === emitEvent && Array.isArray(combat.queue)
-        && combat.queue.length === 0
-        && !hasCardChoice(combat) && !combat._abilityAction && !combat._emitDepth
-        && !hasEventTriggers(combat, 'cardPreparing', { cardTags: def.cardTags || def.tags || [] })
-    )
-    {
-        const enemyAvailable = combat.enemies.some(enemy => enemy.alive);
-        const charges = R.matchingAbilityCharges(
-            combat.player,
-            { ...def, type: cardKind(def), authoredTags: def.cardTags || def.tags },
-            { enemyAvailable },
-        );
-        const effects = R.abilityChargedEffects(def.effects || [], charges, enemyAvailable, combat);
-        return needsEnemyTarget({ ...def, effects });
-    }
-    return previewCard(combat, cardInstanceId).needsTarget;
-}
-
-/**
- * cardChoicePlan(combat, cardInstanceId) → the pending choice playing this
- * card offers ({ kind, options }), or null. The play intent answers it with
- * `choice` (model/cardChoices.js; SPEC §5.2 Warrior's Vow).
- */
-export function cardChoicePlan(combat, cardInstanceId)
-{
-    const inst = combat.piles.hand.find((c) => c.instanceId === cardInstanceId);
-    if (!inst)
-    {
-        throw new Error(`Card '${cardInstanceId}' is not in hand`);
-    }
-    const plan = cardChoice(
-        combat.registries,
-        resolveCombatCard(combat, inst),
-        combat.player.classId,
-        combat.player.stanceId,
-    );
-    if (plan?.kind !== 'mode')
-    {
-        return plan;
-    }
-    return {
-        ...plan,
-        options: plan.options.map(option =>
-        {
-            const preview = previewCard(combat, cardInstanceId, undefined, undefined, {
-                choice: option.id,
-            });
-            const costs = {
-                energy: preview.cost,
-                stamina: preview.staminaCost || 0,
-                mana: preview.manaCost || 0,
-            };
-            return {
-                ...option,
-                costs,
-                affordable: combat.player.energy >= costs.energy
-                    && combat.player.stamina >= costs.stamina && combat.player.mana >= costs.mana,
-            };
-        }),
-    };
-}
-
 function doPlayCard(
     combat,
     { cardInstanceId, targetId, choice, upcastTier, upcastRanks, rangeRoute },
@@ -2423,236 +2001,6 @@ function doPlayCard(
 }
 
 LinkCardPlay(doPlayCard);
-
-// ---------------------------------------------------------------------------
-// The stance view of a hand card (the target outline on the combat screen)
-// ---------------------------------------------------------------------------
-
-// The timeline's view of a card: an attack aims at its foe; a defensive card is for its owner.
-function roundTimelineView(def, inst, cardInstanceId, target, aimsAtFoe, sp)
-{
-    const isAttack = cardKind(def) === 'attack' && Boolean(target);
-    const kind = Rounds.playerKind({
-        isAttack,
-        effects: def.effects ?? [],
-        maneuver: maneuverOf(def),
-    });
-    const tlTarget = kind === 'attack' || aimsAtFoe ? (target ? target.id : 'self') : 'self';
-    const tags = Array.isArray(def.cardTags ?? def.tags) ? [...(def.cardTags ?? def.tags)] : [];
-    return {
-        id: inst.cardId,
-        instanceId: cardInstanceId,
-        kind,
-        stance: Rounds.stanceFor(kind, tags),
-        target: tlTarget,
-        sp,
-        tags,
-    };
-}
-
-// The timeline view of a hand card aimed at targetId (null when the card is not in hand). Pays and queues nothing.
-export function cardTimelineViewFor(combat, instanceId, targetId = null)
-{
-    const p = combat.player;
-    const inst = combat.piles.hand.find((c) => c.instanceId === instanceId);
-    if (!inst)
-    {
-        return null;
-    }
-    const def = resolveCombatCard(combat, inst);
-    const players = [{ id: p.id, alive: p.alive, connected: true }];
-    const targetPlan = cardTargetPlan(def, p.id, combat.enemies, players, { solo: true });
-    const chargedEnemyTarget = targetPlan.mode === 'friendly'
-        && cardNeedsEnemyTargetNow(combat, instanceId);
-    const target = targetId == null ? null : findEntity(combat, targetId);
-    return roundTimelineView(
-        def,
-        inst,
-        instanceId,
-        target && target.alive ? target : null,
-        needsEnemyTarget(def) || chargedEnemyTarget,
-        0,
-    );
-}
-
-function finishAbilityPlay(combat)
-{
-    const play = R.abilityResolved(combat);
-    if (!play)
-    {
-        return;
-    }
-    const physicalAttribute = PrimaryChannelAttribute(PHYSICAL_CHANNEL, combat.registries);
-    for (const amount of play.gearStrengthGrants || [])
-    {
-        ChangeAttribute(combat, combat.player, physicalAttribute, amount, { thisTurn: true });
-    }
-    const inst = play.instance;
-    const def = resolveCombatCard(combat, inst);
-    FluxAfterPlay(combat, combat.player, play.ref, def); // the cast's element becomes the flux once its own effects have resolved (W25-F)
-
-    // Expanded Powers carry Exhaust; legacy Powers without it leave play.
-    // The destination is the framework's call; this engine moves the card.
-    if (!combat.result)
-    {
-        // Wither N (games/ashenspire/content/mechanics/useLimit.json): the copy's Nth play this fight exhausts it. Exhaust keeps precedence.
-        const {
-            keywords: lifecycleKeywords,
-            destinations: lifecycleDestinations,
-            cardTypes: lifecycleCardTypes,
-        } = effectLifecycleConfig;
-        const exhausts = def.keywords?.includes(lifecycleKeywords.exhaust)
-            || play.exhaustSelf === true;
-        const withered = !exhausts && Withered(combat.player, inst, def, combat);
-        const destination = configuredCombat(combat)
-            ? (exhausts || withered
-                ? lifecycleDestinations.exhaust
-                : def.type === lifecycleCardTypes.power
-                ? lifecycleDestinations.removed
-                : lifecycleDestinations.discard)
-            : (play.exhaustSelf === true
-                ? lifecycleDestinations.exhaust
-                : combat.registries.framework.afterPlayDestination(def, { withered }));
-        if (destination === 'EXHAUST_PILE')
-        {
-            combat.piles.exhaust.push(inst);
-            combat.emit('cardExhausted', {
-                cardInstanceId: inst.instanceId,
-                cardId: inst.cardId,
-                reason: withered ? 'withered' : 'played',
-            });
-        }
-        else if (destination === 'HAND')
-        {
-            combat.piles.hand.push(inst); // Recall After Use (no shipped card carries it yet)
-        }
-        else if (destination !== 'REMOVED_FROM_PLAY')
-        {
-            combat.piles.discard.push(inst);
-        }
-        drainQueue(combat);
-    }
-}
-
-function doEndTurn(combat, discardIds = [])
-{
-    if (combat.phase !== 'player')
-    {
-        throw new Error('Not the player turn');
-    }
-    validateDiscardChoice(combat, discardIds);
-    endPlayerTurn(combat, discardIds);
-    if (combat.result)
-    {
-        return;
-    }
-    enemyPhase(combat);
-    if (Reactions.reactionPaused(combat))
-    {
-        return;
-    }
-    if (combat.result)
-    {
-        return;
-    }
-    finishReactionPhase(combat);
-}
-
-function resumeEnemyTurn(combat)
-{
-    if (hasCardChoice(combat) || combat.reactionResume)
-    {
-        return;
-    }
-    if (!combat.reactionCursor)
-    {
-        drainQueue(combat);
-        finishAbilityPlay(combat);
-        return;
-    }
-    enemyPhase(combat);
-    if (combat.result || Reactions.reactionPaused(combat))
-    {
-        return;
-    }
-    finishReactionPhase(combat);
-}
-
-function finishReactionPhase(combat)
-{
-    if (combat.reactionHandCleanup)
-    {
-        finishPlayerHand(combat, combat.reactionHandCleanup.preserveLockedHand);
-        delete combat.reactionHandCleanup;
-        if (combat.result)
-        {
-            return;
-        }
-    }
-    rollIntents(combat); // (6) new intents rolled, then back to (2)
-    startPlayerTurn(combat);
-}
-
-function doUseFlask(combat, { slot, chargeKind, targetId })
-{
-    if (combat.phase !== 'player')
-    {
-        throw new Error('Flasks can only be used on the player turn');
-    }
-    const p = combat.player;
-    const chargeId = chargeFlaskId(combat.registries, chargeKind);
-    const currentKey = chargeKind && `${chargeKind}Current`;
-    if (chargeId && (!p.flaskCharges || p.flaskCharges[currentKey] <= 0))
-    {
-        throw new Error(`No ${chargeKind} flask charges`);
-    }
-    const flask = chargeId ? { flaskId: chargeId } : p.flasks[slot];
-    if (!flask)
-    {
-        throw new Error(`No flask in slot ${slot}`);
-    }
-    const def = combat.registries.flasks.get(flask.flaskId);
-    let target = null;
-    if (targetId != null)
-    {
-        target = findEntity(combat, targetId);
-        if (!target || !target.alive)
-        {
-            throw new Error(`Invalid target '${targetId}'`);
-        }
-    }
-    else if (def.targeted)
-    {
-        target = combat.enemies.find((e) => e.alive) || null;
-    }
-    if (chargeId)
-    {
-        p.flaskCharges[currentKey] -= 1;
-    }
-    else
-    {
-        p.flasks.splice(slot, 1);
-    }
-    combat.emit('flaskUsed', { flaskId: flask.flaskId, slot, targetId: target ? target.id : null });
-    // Cracked Tear-style passives scale flask amounts (rounded up, SPEC §5.4).
-    const amountMult = passiveMult(
-        combat.registries,
-        p.relicIds,
-        'flaskPowerMult',
-        propertyMountsOf(combat, p),
-    );
-    for (const eff of def.effects || [])
-    {
-        combat.enqueue({
-            effect: eff,
-            source: p,
-            owner: p,
-            target,
-            meta: amountMult !== 1 ? { amountMult } : {},
-        });
-    }
-    drainQueue(combat);
-}
 
 // ---------------------------------------------------------------------------
 // Previews — the SAME math the engine executes (SPEC §3.13, §4.2)
