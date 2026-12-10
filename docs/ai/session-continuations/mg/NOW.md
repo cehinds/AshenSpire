@@ -21,15 +21,12 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 
 ## MG-F0.2 (2026-12-10)
 - ADR-001/002/003 accepted (main session, 2026-12-10); `src/framework` frozen, fixes only; fold at M5 (F12.3)
-
 ## MG-F0.1 (parallel session, 2026-12-10)
 - F0.1.2-.5 done: guard scans `src/engine` + `src/model`; PR step; baseline 502 files
 - F0.1.1 done (#3457): Studio reads content via `games/active.json` + `gameSource.js`; story done
 - Next: move the other Studio folders onto the seam (kit, playDebug, backdrops, ...)
-
 ## MG-F0.3 (parallel session, 2026-12-10)
 - Done (#3453): rules-purity lint gates npm test; 3 rule-path randoms seeded; parity unchanged
-
 ## MG-F0.5 (parallel session, 2026-12-10)
 - Done: F0.5.1+F0.5.4 (#3454) switches schema, `LoadSwitches`, parity `--switch`/`--env-matrix`; F0.5.2+F0.5.3 (#3458) Studio `engineAdapter.js`, `implementations` block, Debug switch list
 
@@ -38,3 +35,6 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 
 ## MG-F1.1 (parallel session, 2026-12-10)
 - Done: F1.1.1+.4 (#3465) v2 schema, module `components`, `stateHash.js` (parity hashes via it); F1.1.2+.3 (#3469) `$entity.<ref>.<component>.<field>`, dev/test check, SPEC §1-3. `runtime.state` stays v1; MG-F1.2 maps v1 fields
+
+## MG-F6.1 (parallel session, 2026-12-10)
+- Done (#3477): `game.json` entry + 13 scenes, `engine/core/scenes` scene.go/push/pop, parity vs main.js; `runtime.flow` stays main until F6.2 boots from scenes
