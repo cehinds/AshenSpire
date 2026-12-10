@@ -568,7 +568,11 @@ class SearchableDropdown
         if (next)
         {
             this.renderList();
-            this.releaseFloat = FloatList(this.list, this.combo);
+            this.releaseFloat = FloatList(
+                this.list,
+                this.combo,
+                () => this.setOpen(false),
+            );
             this.releaseOutside = this.watchOutsidePress();
             return;
         }
