@@ -1108,6 +1108,17 @@ export const ruleVocab = {
           "enemy": "on the enemy",
           "player": "on the player"
         },
+        "nameSeparator": " ",
+        "bounds": [
+          {
+            "field": "min",
+            "words": "minimum"
+          },
+          {
+            "field": "max",
+            "words": "maximum"
+          }
+        ],
         "plain": "{name} {location}",
         "scaled": "{per} per {name} {location}",
         "minimum": " (minimum {limit})",
