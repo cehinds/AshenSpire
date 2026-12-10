@@ -47,5 +47,6 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 - F0.1.2-.5: guard scans `src/engine` + `src/model` (`importRoots`), names the 5 class ids,
   runs as a PR step in `dev-preview.yml`, refuses `--allow-raise` under `CI`; real-tree test back on
 - Baseline recorded once (502 files): the new scopes plus Studio files that gained hits while off
-- F0.1.1: Studio reads game content through `games/active.json` + `gameSource.js`; sprites first
+- F0.1.1: Studio reads game content through `games/active.json` + `gameSource.js`;
+  Sprite Studio is on it (studio scope 621 -> 611 hits). Story MG-F0.1 is complete
 - Next: move the other Studio folders onto the seam (kit, playDebug, backdrops, inspector, ...)
