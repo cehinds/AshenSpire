@@ -14,8 +14,12 @@ import { statRow } from './statRows.js';
 import { fixCoreEnabled, fixCoreWardDisabled, FixCoreHitRollOff, FixCorePerceptionRollOff } from './fixCoreMechanics.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
 import { SpellRowValue, SpellTraditionsActive } from './spellTraditions.js';
-import { effectiveEvasion, precisionStatMix } from '../engine/stanceHit.js';
-import { configuredCombat, profileHandSize } from '../engine/gameProfileCombat.js';
+import {
+    EffectiveEvasion as effectiveEvasion,
+    PrecisionStatMix as precisionStatMix,
+} from './hitStatSums.js';
+import { ConfiguredCombat as configuredCombat } from './profileModule.js';
+import { ProfileHandSize as profileHandSize } from './profileHandSize.js';
 import { effectiveAshenBlightAttributes } from './ashenBlight.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
 import { ItemPropertySummary } from './itemProperties.js';
