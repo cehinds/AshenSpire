@@ -9,6 +9,7 @@ import {
     JoinKeyedPath,
     ParseKeyedPath,
     ReadKeyText,
+    ValueText,
     WriteKeyText,
 } from '../score-studio/contentEditor/keyedPath.js';
 import { OldPathToKeyed } from '../score-studio/contentEditor/settingsAlias.js';
@@ -416,5 +417,39 @@ export function WriteKeyedFileText(
         file,
         written,
         CONFIG.encoding,
+    );
+}
+
+/**
+ * The parsed JSON of a repo path, plain or keyed; null when the file or the key is missing.
+ * @param {string} root
+ * @param {string} path
+ * @returns {unknown}
+ */
+export function ReadRepoJson(root, path)
+{
+    const text = ReadKeyedFileText(root, path);
+    return text === null
+        ? null
+        : JSON.parse(text);
+}
+
+/**
+ * Writes a document to a repo path, plain or keyed; a keyed path replaces that key only.
+ * @param {string} root
+ * @param {string} path
+ * @param {unknown} doc
+ * @returns {void}
+ */
+export function WriteRepoJson(
+    root,
+    path,
+    doc,
+)
+{
+    WriteKeyedFileText(
+        root,
+        path,
+        ValueText(doc),
     );
 }

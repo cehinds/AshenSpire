@@ -25628,6 +25628,15 @@
       "on": true,
       "tests": {}
     },
+    "tests/studio-save-keyed.test.mjs": {
+      "category": "tooling",
+      "$note": "a Studio save through a keyed registry path writes that key only",
+      "on": true,
+      "tests": {
+        "the rewards save updates its key, keeps the other keys and creates no stray file": true,
+        "the progression save updates its key, keeps the other keys and creates no stray file": true
+      }
+    },
     "tests/studio-score-parts-split.test.mjs": {
       "category": "general",
       "$note": "The Score Breakdown lists every contribution once: an all-enemies card's multiplier is its own",

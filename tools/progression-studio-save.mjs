@@ -1,11 +1,7 @@
 // tools/progression-studio-save.mjs — local repo read/write helpers for Enemy Progression & CR.
-import {
-    existsSync,
-    readFileSync,
-    writeFileSync,
-} from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { ReadRepoJson, WriteRepoJson } from './lib/gameSettings.mjs';
 import {
     GetPathConfig,
     GetPathGroup,
@@ -30,37 +26,20 @@ const PROG_PATHS = Object.freeze({
 });
 const REBUILD_STEPS = GetRebuildCommands(REBUILD_DOMAIN_KEYS.progression);
 
-function readJson(rootDir, relPath)
-{
-    const full = resolve(rootDir, relPath);
-    return existsSync(full)
-        ? JSON.parse(readFileSync(full, FILE_ENCODING))
-        : null;
-}
-
-function writeJson(rootDir, relPath, doc)
-{
-    writeFileSync(
-        resolve(rootDir, relPath),
-        `${JSON.stringify(doc, null, PATH_NUMS.jsonIndent)}\n`,
-        FILE_ENCODING,
-    );
-}
-
 export function ReadProgressionStudioConfig(rootDir)
 {
     const encounters = [];
     for (const rel of PROG_PATHS.encounterFiles)
     {
-        const rows = readJson(rootDir, rel);
+        const rows = ReadRepoJson(rootDir, rel);
         if (Array.isArray(rows))
         {
             encounters.push(...rows);
         }
     }
     return {
-        balanceLevels: readJson(rootDir, PROG_PATHS.balanceLevels) || {},
-        charactersDefaults: readJson(rootDir, PROG_PATHS.charactersDefaults) || {},
+        balanceLevels: ReadRepoJson(rootDir, PROG_PATHS.balanceLevels) || {},
+        charactersDefaults: ReadRepoJson(rootDir, PROG_PATHS.charactersDefaults) || {},
         encounters,
     };
 }
@@ -74,12 +53,12 @@ export function SaveProgressionStudioConfig(
     const written = [];
     if (payload.balanceLevels)
     {
-        writeJson(rootDir, PROG_PATHS.balanceLevels, payload.balanceLevels);
+        WriteRepoJson(rootDir, PROG_PATHS.balanceLevels, payload.balanceLevels);
         written.push(PROG_PATHS.balanceLevels);
     }
     if (payload.charactersDefaults)
     {
-        writeJson(rootDir, PROG_PATHS.charactersDefaults, payload.charactersDefaults);
+        WriteRepoJson(rootDir, PROG_PATHS.charactersDefaults, payload.charactersDefaults);
         written.push(PROG_PATHS.charactersDefaults);
     }
     const rebuilt = [];

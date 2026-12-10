@@ -1,11 +1,7 @@
 // tools/rewards-studio-save.mjs — local repo read/write helpers for Visual Rewards Designer.
-import {
-    existsSync,
-    readFileSync,
-    writeFileSync,
-} from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { ReadRepoJson, WriteRepoJson } from './lib/gameSettings.mjs';
 import {
     GetPathConfig,
     GetRebuildCommands,
@@ -28,29 +24,12 @@ const REWARD_PATHS = Object.freeze({
 });
 const REBUILD_STEPS = GetRebuildCommands(REBUILD_DOMAIN_KEYS.rewards);
 
-function readJson(rootDir, relPath)
-{
-    const full = resolve(rootDir, relPath);
-    return existsSync(full)
-        ? JSON.parse(readFileSync(full, FILE_ENCODING))
-        : null;
-}
-
-function writeJson(rootDir, relPath, doc)
-{
-    writeFileSync(
-        resolve(rootDir, relPath),
-        `${JSON.stringify(doc, null, PATH_NUMS.jsonIndent)}\n`,
-        FILE_ENCODING,
-    );
-}
-
 export function ReadRewardsStudioConfig(rootDir)
 {
     return {
-        balanceRewards: readJson(rootDir, REWARD_PATHS.balanceRewards) || {},
-        coreRewards: readJson(rootDir, REWARD_PATHS.coreRewards) || {},
-        moduleRewards: readJson(rootDir, REWARD_PATHS.moduleRewards) || {},
+        balanceRewards: ReadRepoJson(rootDir, REWARD_PATHS.balanceRewards) || {},
+        coreRewards: ReadRepoJson(rootDir, REWARD_PATHS.coreRewards) || {},
+        moduleRewards: ReadRepoJson(rootDir, REWARD_PATHS.moduleRewards) || {},
     };
 }
 
@@ -63,17 +42,17 @@ export function SaveRewardsStudioConfig(
     const written = [];
     if (payload.balanceRewards)
     {
-        writeJson(rootDir, REWARD_PATHS.balanceRewards, payload.balanceRewards);
+        WriteRepoJson(rootDir, REWARD_PATHS.balanceRewards, payload.balanceRewards);
         written.push(REWARD_PATHS.balanceRewards);
     }
     if (payload.coreRewards)
     {
-        writeJson(rootDir, REWARD_PATHS.coreRewards, payload.coreRewards);
+        WriteRepoJson(rootDir, REWARD_PATHS.coreRewards, payload.coreRewards);
         written.push(REWARD_PATHS.coreRewards);
     }
     if (payload.moduleRewards)
     {
-        writeJson(rootDir, REWARD_PATHS.moduleRewards, payload.moduleRewards);
+        WriteRepoJson(rootDir, REWARD_PATHS.moduleRewards, payload.moduleRewards);
         written.push(REWARD_PATHS.moduleRewards);
     }
     const rebuilt = [];

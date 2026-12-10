@@ -1,0 +1,20 @@
+{
+  "$note": "The rewards and progression studio saves write a keyed registry path as one key and make no stray file.",
+  "testNames": {
+    "rewards": "the rewards save updates its key, keeps the other keys and creates no stray file",
+    "progression": "the progression save updates its key, keeps the other keys and creates no stray file"
+  },
+  "tempPrefix": "studio-save-keyed-",
+  "encoding": "utf8",
+  "marker": {
+    "studioSaveMarker": 7
+  },
+  "rewardsKey": "balanceRewards",
+  "levelsKey": "balanceLevels",
+  "straySuffix": "json#",
+  "readFields": {
+    "rewards": "balanceRewards",
+    "progression": "balanceLevels"
+  },
+  "repoRootFromTests": ".."
+}
