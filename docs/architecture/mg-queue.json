@@ -420,26 +420,29 @@
         {
             "id": "MG-F4.1.1",
             "story": "MG-F4.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "7d31665cb13",
+            "evidence": "node --test engine/modules/grid/*.test.mjs 53/53; mg-parity 14/14 unchanged; PR #3476",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F4.1.2",
             "story": "MG-F4.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "7d31665cb13",
+            "evidence": "node --test engine/modules/grid/*.test.mjs 53/53; mg-parity 14/14 unchanged; PR #3476",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F4.1.3",
             "story": "MG-F4.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "7d31665cb13",
+            "evidence": "node --test engine/modules/grid/*.test.mjs 53/53; mg-parity 14/14 unchanged; PR #3476",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F4.2.1",
