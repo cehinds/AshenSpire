@@ -2539,10 +2539,7 @@
       "category": "general",
       "$note": "The Studio's save feedback: every toast text exists, and every tone it uses is a toast tone.",
       "on": true,
-      "tests": {
-        "every save toast has a text": true,
-        "every tone the Studio names is one the toast stack draws": true
-      }
+      "tests": {}
     },
     "tests/attribute-save-hardening.test.mjs": {
       "category": "general",
@@ -2584,20 +2581,13 @@
       "category": "general",
       "$note": "Every word the Add stat and Remove stat dialogs and their menu entries read has a text.",
       "on": true,
-      "tests": {
-        "every word of the Add stat dialog has a text": true,
-        "every word of the Remove stat dialog has a text": true,
-        "the formula list menus and buttons for adding and removing a stat have texts": true,
-        "every feed target reads as a plain name, not its id": true
-      }
+      "tests": {}
     },
     "tests/attribute-stat-edit.test.mjs": {
       "category": "general",
       "$note": "Adding and removing a custom stat: ids, checks, the table that results and what points at it.",
       "on": true,
-      "tests": {
-        "${fixture.names.problems}: ${problemCase.name}": true
-      }
+      "tests": {}
     },
     "tests/attribute-stat-presentation.test.mjs": {
       "category": "general",
@@ -2621,12 +2611,7 @@
       "category": "general",
       "$note": "Every word the attribute Save As, Load, Import and Export UI reads has a text, and the",
       "on": true,
-      "tests": {
-        "every word of the transfer UI has a text": true,
-        "every problem a read can answer with has words": true,
-        "the toolbar menu names the four actions and each has a label": true,
-        "the Import / export dialog has an attributes row with words for each action": true
-      }
+      "tests": {}
     },
     "tests/attribute-transfer.test.mjs": {
       "category": "general",

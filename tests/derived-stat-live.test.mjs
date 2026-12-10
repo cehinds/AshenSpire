@@ -11,7 +11,7 @@ import {
 } from '../src/engine/combatSnapshot.js';
 import { combatSnapshotProblems } from '../src/model/combatSnapshot.js';
 import { createRng } from '../src/engine/rng.js';
-import { VocabEntry } from '../src/model/ruleVocab.js';
+import { VOCAB_KINDS, VocabEntry } from '../src/model/ruleVocab.js';
 import { DERIVED_STAT_IDS } from '../src/model/derivedStats.js';
 import { CustomRowProblems } from '../src/model/derivedStatCustomRows.js';
 import { contentBundle } from '../src/content/index.js';
@@ -60,7 +60,7 @@ test(spec.names.saveRoundTrip, () =>
 test(spec.names.collisions, () =>
 {
     const { player } = CustomStatFight(spec);
-    const tables = VocabEntry(spec.vocabKind, spec.conditionFunction).tables;
+    const tables = VocabEntry(VOCAB_KINDS.values, spec.conditionFunction).tables;
     assert.ok(tables.includes(spec.derivedTable));
     const taken = tables
         .filter(name => name !== spec.derivedTable)

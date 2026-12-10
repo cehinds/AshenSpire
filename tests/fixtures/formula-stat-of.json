@@ -95,21 +95,20 @@
   "baseCard": {
     "id": "fixtureCard"
   },
-  "selfEntity": "self",
-  "opName": "statOf",
-  "attributeId": "might",
-  "describeNames": [
+  "formulaOp": "statOf",
+  "selfRef": "self",
+  "attributeKey": "might",
+  "ratingKey": "ward",
+  "describeCases": [
     "plain",
     "scaled",
     "fractional"
   ],
-  "describeBadNames": [
+  "keyPath": "fixture.amount.key",
+  "perPath": "fixture.amount.per",
+  "badPer": "x",
+  "undescribableCases": [
     "badOf",
     "badField"
-  ],
-  "keyField": "key",
-  "perField": "per",
-  "badPer": "x",
-  "pathJoin": ".",
-  "entityRatingId": "ward"
+  ]
 }

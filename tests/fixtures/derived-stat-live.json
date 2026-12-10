@@ -35,7 +35,8 @@
       "ownerOnly": "enemies and a table without feeds take no fed modifier",
       "disabledNoFeed": "a disabled feeding row feeds nothing",
       "poolLive": "a pool.hp feed raises max HP at once on a mid-fight attribute change, as after a reload",
-      "poolRepeat": "repeated boosts, a save between them and the fight-end restore keep a fed pool exact"
+      "poolRepeat": "repeated boosts, a save between them and the fight-end restore keep a fed pool exact",
+      "poolPersist": "a pool feed applies once per fight: the run keeps the un-fed maximum between fights"
     },
     "row": {
       "base": 2,
@@ -57,16 +58,17 @@
       }
     },
     "poolDamage": 5,
+    "fights": 3,
+    "enemyId": "wanderingSoldier",
+    "boostRounds": 2,
     "cardPick": {
       "type": "attack",
       "op": "damage",
       "target": "enemy",
       "effectCount": 1,
       "amountType": "number"
-    },
-    "boostTimes": 2
+    }
   },
   "wiredId": "hp",
-  "profileCore": "ashen.core@2.0.0",
-  "vocabKind": "values"
+  "coreId": "ashen.core@2.0.0"
 }

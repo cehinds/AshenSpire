@@ -40,6 +40,7 @@ import { emptyEnemyKnowledge, mergeEnemyKnowledge } from '../model/enemyKnowledg
 import { limitEnemyIds } from '../model/combatLimits.js';
 import { reconcileCombatKnowledge } from './enemyKnowledge.js';
 import { RestoreLiveStats } from './liveStats.js';
+import { FeedPoolDeltas } from '../model/derivedStatFeeds.js';
 import { effectiveAshenBlightAttributes } from '../model/ashenBlight.js';
 import { ResolveRuntimeProgressionScale } from '../model/enemyCR.js';
 
@@ -260,12 +261,14 @@ export function runCombatEnd(run, combat) {
   RestoreLiveStats(combat); // a fight that ended another way still hands the run its fight-start maxima (idempotent)
   if(combat.proposalRewards && !combat.proposalRewards.settled) {run.cinders=(run.cinders || 0)+Math.max(0,combat.proposalRewards.cinders || 0);combat.proposalRewards.settled=true;}
   reconcileCombatKnowledge(run, combat);
+  // A custom stat's pool feed lasts one fight: the run keeps the maxima without it.
+  const fed = FeedPoolDeltas(combat, combat.player);
   // Headless callers can finish without taking a combat checkpoint. Persist
   // Core's current equipment grants here too, without copying live piles.
   if (run.gameProfile?.foundation?.mode === 'configured' && gameModule(run, 'cards')?.mode === 'configured') {
     run.loadout = structuredClone(combat.loadout);
-    run.drawPerTurn = combat.player.drawPerTurn;
-    run.energyMax = combat.player.energyMax;
+    run.drawPerTurn = combat.player.drawPerTurn - fed.draw;
+    run.energyMax = combat.player.energyMax - fed.stamina;
     reconcileGrantedCards(combat.registries, run);
   }
   if (combat.combatExpansionVersion === 2) {
@@ -275,10 +278,12 @@ export function runCombatEnd(run, combat) {
   run.flasks = combat.player.flasks; // drunk flasks stay drunk
   run.flaskCharges = combat.player.flaskCharges ? { ...combat.player.flaskCharges } : run.flaskCharges;
   for (const field of ['hp', 'mana', 'stamina']) {
-    run[field] = field === 'stamina' ? Math.min(combat.player.stamina, combat.player.maxStamina) : combat.player[field];
-    if (field === 'mana') run.mana = manaAtCombatEnd({ currentMana: combat.player.mana, maxMana: combat.player.maxMana });
     const maxField = `max${field[0].toUpperCase()}${field.slice(1)}`;
-    run[maxField] = combat.player[maxField];
+    const unfedMax = combat.player[maxField] - fed[field];
+    const held = (amount) => (fed[field] ? Math.min(amount, unfedMax) : amount);
+    run[field] = field === 'stamina' ? Math.min(combat.player.stamina, unfedMax) : held(combat.player[field]);
+    if (field === 'mana') run.mana = manaAtCombatEnd({ currentMana: held(combat.player.mana), maxMana: unfedMax });
+    run[maxField] = unfedMax;
   }
   if (combat.equipmentChanged && run.loadout) {
     const mods = runMods(combat.registries, run.loadout, run.class, run);

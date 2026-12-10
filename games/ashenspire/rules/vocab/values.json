@@ -1,5 +1,5 @@
 {
-  "$note": "Every number source a rule can use. scope: formula (a formula op in an amount) or condition (a value a compare reads). handler: the engine handler that reads it. fields: the parameters it accepts besides f. of: the entity refs it accepts. required: the fields a rule must give, checked for every use. tables: the entity tables a stat key is looked up in, in order (tablesOf: take them from the named entry). describe: the words a formula face uses.",
+  "$note": "Every number source a rule can use. scope: formula (a formula op in an amount) or condition (a value a compare reads). handler: the engine handler that reads it. fields: the parameters it accepts besides f. of: the entity refs it accepts. required: the fields a rule must give, checked for every use. tables: the entity tables a stat key is looked up in, in order (tablesOf: take them from the named entry). describe: the words a formula face uses (bounds: the clamp fields and their words; nameSeparator: put between the words of a camelCase id).",
   "entries": [
     {
       "id": "add",
@@ -87,6 +87,17 @@
           "enemy": "on the enemy",
           "player": "on the player"
         },
+        "nameSeparator": " ",
+        "bounds": [
+          {
+            "field": "min",
+            "words": "minimum"
+          },
+          {
+            "field": "max",
+            "words": "maximum"
+          }
+        ],
         "plain": "{name} {location}",
         "scaled": "{per} per {name} {location}",
         "minimum": " (minimum {limit})",
