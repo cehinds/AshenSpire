@@ -8462,6 +8462,12 @@
         "a single load is shown": true
       }
     },
+    "tests/content-editor-list-editors.test.mjs": {
+      "category": "content",
+      "$note": "The Tags, Schools and Flasks sections of Game rules: an unchanged save keeps every byte, edits",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-map-parity.test.mjs": {
       "category": "content",
       "$note": "Every map field in contentEditor.json without the newer map options draws as it did before them.",
