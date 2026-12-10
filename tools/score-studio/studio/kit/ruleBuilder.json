@@ -30,14 +30,18 @@
     "bandAdd": "rb-band-add",
     "toggle": "rb-toggle",
     "subgroup": "rb-subgroup",
-    "prefixSpacer": "rb-prefix",
-    "iconButton": "s-btn s-btn-sm sys-icon-btn"
+    "iconButton": "s-btn s-btn-sm sys-icon-btn",
+    "pair": "rb-pair",
+    "rowDo": "rb-row-do"
   },
   "sizes": {
     "numberWidth": "68px",
     "textWidth": "110px",
     "pickerMinWidth": "155px",
-    "titleFlex": "1"
+    "titleFlex": "1",
+    "doPickerWidth": "120px",
+    "doSelectWidth": "84px",
+    "doNumberWidth": "48px"
   },
   "defaults": {
     "zero": 0,
@@ -103,5 +107,9 @@
   "actionKeys": {
     "op": "op"
   },
-  "classJoin": " "
+  "classJoin": " ",
+  "cssVars": {
+    "depth": "--rb-depth"
+  },
+  "firstRow": 0
 }

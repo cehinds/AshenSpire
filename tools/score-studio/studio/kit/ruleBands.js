@@ -50,9 +50,9 @@ function iconButton(doc, glyph, title, className)
     return button;
 }
 
-function rowElement(doc, parts, onRemove)
+function rowElement(doc, parts, onRemove, extraClass = '')
 {
-    const row = MakeElement(doc, DomTag.Div, classes.row);
+    const row = MakeElement(doc, DomTag.Div, joinClasses(classes.row, extraClass).trim());
     row.append(...parts);
     if (onRemove)
     {
@@ -254,6 +254,42 @@ function oddsBand(ctx)
     });
 }
 
+function sizedEditor(editor, field)
+{
+    const widthBy = {
+        [rbConfig.fieldTypes.select]: rbConfig.sizes.doSelectWidth,
+        [rbConfig.fieldTypes.number]: rbConfig.sizes.doNumberWidth,
+    };
+    const width = widthBy[field.type];
+    if (width)
+    {
+        editor.style.width = width;
+    }
+    return editor;
+}
+
+function fieldPair(ctx, field, action, setField)
+{
+    const { doc } = ctx;
+    const isSelect = field.type === rbConfig.fieldTypes.select;
+    const editor = sizedEditor(MakeFieldEditor({
+        doc,
+        field,
+        value: action[field.key],
+        onChange: value => setField(
+            field.key,
+            value ?? field.defaultValue ?? defaults.actionFallback,
+        ),
+    }), field);
+    const pair = MakeElement(doc, DomTag.Span, classes.pair);
+    if (!isSelect)
+    {
+        pair.append(labelled(doc, field.label));
+    }
+    pair.append(editor);
+    return pair;
+}
+
 function actionParts(ctx, action, index)
 {
     const { doc, schema, edit } = ctx;
@@ -266,26 +302,17 @@ function actionParts(ctx, action, index)
             }),
         }
     ));
-    const parts = [MakeSearchPicker(
+    const picker = MakeSearchPicker(
         doc,
         schema.doOptions,
         action.op || schema.doOptions[FIRST]?.id || '',
         labels.actionPlaceholder,
         picked => setField(rbConfig.actionKeys.op, picked),
-    )];
-    for (const field of schema.doFields || [])
-    {
-        parts.push(labelled(doc, field.label), MakeFieldEditor({
-            doc,
-            field,
-            value: action[field.key],
-            onChange: value => setField(
-                field.key,
-                value ?? field.defaultValue ?? defaults.actionFallback,
-            ),
-        }));
-    }
-    return parts;
+    );
+    picker.style.minWidth = rbConfig.sizes.doPickerWidth;
+    picker.style.width = rbConfig.sizes.doPickerWidth;
+    const fields = (schema.doFields || []).map(field => fieldPair(ctx, field, action, setField));
+    return [picker, ...fields];
 }
 
 function doBand(ctx)
@@ -303,6 +330,7 @@ function doBand(ctx)
                 }
             ))
             : null,
+        classes.rowDo,
     ));
     return bandElement({
         doc,
@@ -390,11 +418,11 @@ function groupMenuButton(ctx, path)
     return button;
 }
 
-function prefixOf(ctx, group, groupPath, index)
+function prefixOf(ctx, group, groupPath, index, depth)
 {
     if (index === FIRST)
     {
-        return MakeElement(ctx.doc, DomTag.Span, classes.prefixSpacer);
+        return null;
     }
     const toggle = MakeElement(
         ctx.doc,
@@ -404,6 +432,7 @@ function prefixOf(ctx, group, groupPath, index)
     );
     toggle.type = InputType.button;
     toggle.title = labels.toggleTip;
+    toggle.style.setProperty(rbConfig.cssVars.depth, String(depth));
     toggle.addEventListener(
         DomEvent.Click,
         () => editTree(ctx, tree => TreeToggle(tree, groupPath)),
@@ -413,12 +442,18 @@ function prefixOf(ctx, group, groupPath, index)
 
 function leafRow(ctx, child, path, prefix)
 {
+    const isFirstRoot = path.length === defaults.one && path[FIRST] === FIRST;
+    const canGroup = child.kind === LEAF_KIND && !isFirstRoot;
     const row = rowElement(
         ctx.doc,
-        [prefix, ...leafParts(ctx, child, path)],
+        [...leafParts(ctx, child, path)],
         () => editTree(ctx, tree => TreeRemove(tree, path)),
     );
-    if (child.kind === LEAF_KIND)
+    if (prefix)
+    {
+        row.append(prefix);
+    }
+    if (canGroup)
     {
         row.append(groupMenuButton(ctx, path));
     }
@@ -427,10 +462,11 @@ function leafRow(ctx, child, path, prefix)
 
 function ifRows(ctx, group, path)
 {
+    const depth = path.length;
     return group.children.map((child, index) =>
     {
         const childPath = [...path, index];
-        const prefix = prefixOf(ctx, group, path, index);
+        const prefix = prefixOf(ctx, group, path, index, depth);
         if (child.kind !== GROUP_KIND)
         {
             return leafRow(ctx, child, childPath, prefix);
@@ -438,7 +474,11 @@ function ifRows(ctx, group, path)
         const box = MakeElement(ctx.doc, DomTag.Div, classes.subgroup);
         const nested = MakeElement(ctx.doc, DomTag.Div, classes.rows);
         nested.append(...ifRows(ctx, child, childPath));
-        box.append(prefix, nested);
+        box.append(nested);
+        if (prefix)
+        {
+            box.append(prefix);
+        }
         return box;
     });
 }
