@@ -758,6 +758,9 @@
     "tools/score-studio/studio/kit/text.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/topLayer.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/tileActions.js": {
       "max": 0
     },

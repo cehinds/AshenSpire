@@ -1,6 +1,10 @@
 // Reusable JSON-configurable floating hover tooltip for Score Studio modals and dropdowns.
 import defaultConfig from './hoverTooltip.json' with { type: 'json' };
 import {
+    LowerFromTopLayer,
+    RaiseToTopLayer,
+} from './topLayer.js';
+import {
     DomEvent,
     DomTag,
 } from './dom.js';
@@ -175,10 +179,12 @@ class HoverTooltip
         {
             this.node.hidden = true;
             this.node.replaceChildren();
+            LowerFromTopLayer(this.node);
             return;
         }
         this.node.replaceChildren(...this.buildChildren(content, parts));
         this.node.hidden = false;
+        RaiseToTopLayer(this.node);
         this.positionAt(anchor);
     }
 

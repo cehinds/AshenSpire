@@ -13,6 +13,7 @@ import { FloatList } from './floatingList.js';
 
 const { chipOverflowSeparator: CHIP_OVERFLOW_SEPARATOR } = defaultConfig.dom;
 const NO_ACTIVE_INDEX = -1;
+const OUTSIDE_PRESS_OPTIONS = { capture: true };
 const NEXT_STEP = 1;
 const PREVIOUS_STEP = -1;
 
@@ -562,13 +563,29 @@ class SearchableDropdown
         );
         this.releaseFloat?.();
         this.releaseFloat = null;
+        this.releaseOutside?.();
+        this.releaseOutside = null;
         if (next)
         {
             this.renderList();
-            this.releaseFloat = FloatList(this.list, this.combo);
+            this.releaseFloat = FloatList(
+                this.list,
+                this.combo,
+                () => this.setOpen(false),
+            );
+            this.releaseOutside = this.watchOutsidePress();
             return;
         }
         this.tooltip.hide();
+    }
+
+    // An open list closes on any press outside its picker, whoever placed it on the page.
+    watchOutsidePress()
+    {
+        const doc = this.picker.ownerDocument;
+        const onPress = event => this.closeIfOutside(event.target);
+        doc.addEventListener(DomEvent.PointerDown, onPress, OUTSIDE_PRESS_OPTIONS);
+        return () => doc.removeEventListener(DomEvent.PointerDown, onPress, OUTSIDE_PRESS_OPTIONS);
     }
 
     toggleAll(enabledMatches, checked)
