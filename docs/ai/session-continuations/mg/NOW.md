@@ -40,6 +40,4 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 - Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
 
 ## MG-F0.3 (parallel session, 2026-12-10)
-- Story complete: `tools/rules-purity.mjs` + `tools/rules-purity.json`; `--check` gates `npm test`;
-  three rule-path `Math.random` sites removed (#3453). Parity hashes unchanged.
-- Shrink-only list: tests/fixtures/rules-purity-baseline.json (2 files, 7 `Date.now` in save code)
+- Done (#3453): rules-purity lint gates npm test; 3 rule-path randoms seeded; parity unchanged
