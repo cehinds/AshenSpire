@@ -3,16 +3,10 @@ import { compileBindings, evaluateModifiers, evaluateCondition } from './binding
 import { evaluate, evaluateRaw } from '../../src/model/formulas.js';
 import { StateRuntime } from './stateRuntime.js';
 import stateConfig from './stateConfig.json' with { type: 'json' };
+import { CoreOpRunner } from './coreOpRunner.js';
 export const MAX_DEPTH = 32;
 const PILES = ['draw', 'hand', 'discard', 'exhaust'];
 const COMPARATORS = ['<', '<=', '==', '!=', '>=', '>'];
-// Values in this language are JSON trees. Object key ordering is not semantic.
-const isDeepStrictEqual = (a, b) => {
-  if (Object.is(a, b)) return true;
-  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-  const keys = Object.keys(a);
-  return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && isDeepStrictEqual(a[k], b[k]));
-};
 
 // ---------------------------------------------------------------------------
 // State
@@ -76,6 +70,13 @@ export function createRuntime(options = {}) {
   const { mechanics, ops, bindings, attachments, moduleParameters, enabledMechanics } = options;
   // runtime.state switch: null keeps the v1 path below; v2 starts, reads, sets and checks through it.
   const stateShape = StateRuntime(options);
+  // Op steps ops.json does not list run as core ops (SPEC section 8.1).
+  const coreOps = CoreOpRunner({
+    resolveValue: value,
+    dispatch: dispatchEvent,
+    generic: stateShape !== null,
+    componentDefaults: options.componentDefaults ?? {},
+  });
   const activeBindings = bindings ?? (attachments ? compileBindings({ mechanics, attachments, moduleParameters, enabledMechanics }) : null);
   if (!(mechanics instanceof Map)) throw new Error('createRuntime needs mechanics as a Map of slug to mechanic');
   if (!ops?.ops) throw new Error('createRuntime needs the compiled op catalog');
@@ -297,7 +298,14 @@ export function createRuntime(options = {}) {
 
   function runOp(rt, scope, step) {
     const def = ops.ops[step.op];
-    if (!def) throw new Error(`Unknown op '${step.op}'`);
+    if (!def)
+    {
+      return coreOps.Run(
+        rt,
+        scope,
+        step,
+      );
+    }
     if (def.reference !== 'portable') throw new Error(`legacy op ${step.op} is not portable`);
     for (const key of Object.keys(step)) if (key !== 'op' && !Object.hasOwn(def.params || {}, key)) throw new Error(`op ${step.op} unknown parameter '${key}'`);
     for (const [name, param] of Object.entries(def.params || {})) {

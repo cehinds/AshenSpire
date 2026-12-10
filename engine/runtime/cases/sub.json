@@ -1,0 +1,200 @@
+{
+    "$note": "Takes a number from the number at a path. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "sub",
+    "cases": [
+        {
+            "name": "takes from a component field",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "sub",
+                "path": "entities.hero.components.stats.hp",
+                "amount": 4
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "stats": {
+                                    "hp": 6
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "reads a missing number as 0",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "sub",
+                "path": "globals.board.debt",
+                "amount": 3
+            },
+            "expect": {
+                "state": {
+                    "globals": {
+                        "board": {
+                            "debt": -3
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "goes below zero",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "sub",
+                "path": "globals.board.score",
+                "amount": 8
+            },
+            "expect": {
+                "state": {
+                    "globals": {
+                        "board": {
+                            "score": -3
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "refuses an amount that is not a number",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "sub",
+                "path": "entities.hero.components.stats.hp",
+                "amount": "lots"
+            },
+            "expect": {
+                "error": "parameter 'amount' must be value"
+            }
+        }
+    ]
+}

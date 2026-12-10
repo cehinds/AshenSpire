@@ -209,7 +209,8 @@ Rules that matter to a port:
 ## 8. Ops
 
 `ops.json` lists every op and its params. `reference: "portable"` ops are implemented below; any
-other op raises `legacy op <name> is not portable`. An op not in the catalog raises `Unknown op '<name>'`.
+other op raises `legacy op <name> is not portable`. An op in neither `ops.json` nor `coreOps.json`
+(8.1) raises `Unknown op '<name>'`.
 A runtime must refuse to start if a portable op has no implementation.
 A step that omits a param `ops.json` marks `required` raises `op <name> needs '<param>'`. Params a portable
 op does not list in this section (e.g. `oncePerCombat`, `damageSchool`) are accepted and ignored by the
@@ -247,6 +248,49 @@ Pile ops (no `target`):
 | `discard` amount (default 1), random | move up to `amount` cards from `hand` to the end of `discard`: the first card, or with `random` the card at index `floor(r * hand.length)` |
 | `exhaust` amount (default 1), random | same, into `exhaust` |
 | `addCard` card, count (default 1, min 1), pile (default `discard`), position (`top`, `bottom` or `random`, default `bottom`) | insert `count` copies of the card id at the front (`top`), the end (`bottom`), or, for `random`, each copy at index `floor(r * (length + 1))` with `r` drawn per copy (section 9). Unknown pile: error `Unknown pile`; any other position: error. |
+
+### 8.1 Core ops
+
+`coreOps.json` declares the core op set: generic ops that name no game (`coreOps.js` implements them,
+`coreOpRunner.js` checks and resolves their params). Each is `portable: true` and has at least 3 cases in
+`cases/<op>.json`, which `coreOpCases.mjs` runs (`tests/runtime-core-ops.test.mjs`).
+
+- An op step whose name `ops.json` does not list runs as a core op; a legacy op of the same name wins.
+  Not in either catalog: error `Unknown op '<name>'`. `tests/runtime-core-ops-guard.test.mjs` keeps the
+  names apart and free of game words (separation guard lists, module ids, components, globals and ops).
+- Core ops run only on `v2`; with `v1` they raise `core op <name> needs runtime.state v2`.
+- Unknown params, missing required params and params of the wrong type raise as in section 8. Param
+  types: `statePath`, `value` (finite number), `integer`, `string`, `stringList`, `object`, `any`.
+  Values are evaluated (section 4) and copied, so a written value never shares objects with state.
+- A `statePath` is a dotted string. A key starting with `$` is replaced by that variable's value, which
+  must be a string or an integer. It starts at `entities`, `globals` or `mechanics` and names at least
+  one more key. Under `entities` the entity must exist.
+- A write copies only the objects on the path (section 1.1) and creates missing records. A list on the path
+  takes only an existing index written canonically (`1`, not `01`); a number, string, boolean or null on the path
+  is an error. No write or delete may use the key `__proto__`, `constructor` or `prototype` (spawn ids included).
+- A missing number reads as 0, a missing list as `[]`; a null field is not missing. A number result,
+  `random`'s included, must be finite.
+
+| Op | Effect |
+| --- | --- |
+| `set` path, value | write value at path |
+| `add` / `sub` path, amount | number at path plus / minus amount |
+| `mul` path, factor | number at path times factor |
+| `clamp` path, min, max | number at path held to `[min, max]`; needs a bound; `min > max` is an error |
+| `push` path, value | append value to the list |
+| `insert` path, value, index | insert before index, `0 <= index <= length` |
+| `remove` path, index or value | index: remove that member (`0 <= index < length`); value: the first deeply equal member, none is no change; neither: delete the record field at path (missing: no change) |
+| `move` from, to, index or value, count (default 1), at | up to count times: take the member at index (default 0) or the first equal to value from `from`; stop when there is none; insert it in `to` at `at` (default the end). `from` and `to` may be the same list. |
+| `spawn` id, tags, components | add entity id (an existing id is an error); its components are filled from the runtime's `componentDefaults` |
+| `destroy` id | remove entity id (unknown: error) |
+| `emit` event, payload (default `{}`) | raise the event, as the `emit` step |
+| `random` path, min, max | write `min + floor(r * (max - min + 1))` at path, `r` the next draw (section 9); `min > max` is an error |
+| `setScene` scene | `scene.id = scene` |
+| `pushScene` scene | push `scene.id` on `scene.stack`; `scene.id = scene` |
+| `popScene` | `scene.id` = top of the stack, removed from it; an empty stack is an error |
+| `schedule` id, delay, payload / `cancel` id | reserved for the MG-F3.1 timer queue: both raise `op <name> needs the MG-F3.1 timer queue` |
+
+Mechanics built by `tools/build-game.mjs` still list only `ops.json` ops; modules declare core-op steps in MG-F2.2.
 
 ## 9. Determinism
 

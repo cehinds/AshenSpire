@@ -1,0 +1,196 @@
+{
+    "$note": "Returns to the scene under the current one. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "popScene",
+    "cases": [
+        {
+            "name": "returns to the scene below",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                },
+                "scene": {
+                    "id": "battle",
+                    "stack": [
+                        "title"
+                    ]
+                }
+            },
+            "step": {
+                "op": "popScene"
+            },
+            "expect": {
+                "state": {
+                    "scene": {
+                        "id": "title",
+                        "stack": []
+                    }
+                }
+            }
+        },
+        {
+            "name": "pops only the top",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                },
+                "scene": {
+                    "id": "pause",
+                    "stack": [
+                        "title",
+                        "battle"
+                    ]
+                }
+            },
+            "step": {
+                "op": "popScene"
+            },
+            "expect": {
+                "state": {
+                    "scene": {
+                        "id": "battle",
+                        "stack": [
+                            "title"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "name": "refuses an empty stack",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "popScene"
+            },
+            "expect": {
+                "error": "op popScene: the scene stack is empty"
+            }
+        },
+        {
+            "name": "refuses an unknown parameter",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "popScene",
+                "scene": "x"
+            },
+            "expect": {
+                "error": "op popScene unknown parameter 'scene'"
+            }
+        }
+    ]
+}

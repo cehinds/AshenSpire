@@ -1,0 +1,198 @@
+{
+    "$note": "Removes an entity. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "destroy",
+    "cases": [
+        {
+            "name": "removes an entity",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "destroy",
+                "id": "hero"
+            },
+            "expect": {
+                "missing": [
+                    "entities.hero"
+                ]
+            }
+        },
+        {
+            "name": "keeps the other entities",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    },
+                    "slime": {
+                        "tags": [
+                            "foe"
+                        ],
+                        "components": {}
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "destroy",
+                "id": "slime"
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "tags": [
+                                "unit"
+                            ]
+                        }
+                    }
+                },
+                "missing": [
+                    "entities.slime"
+                ]
+            }
+        },
+        {
+            "name": "takes its id from a variable",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "destroy",
+                "id": "$who"
+            },
+            "with": {
+                "who": "hero"
+            },
+            "expect": {
+                "missing": [
+                    "entities.hero"
+                ]
+            }
+        },
+        {
+            "name": "refuses an unknown entity",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "destroy",
+                "id": "ghost"
+            },
+            "expect": {
+                "error": "unknown entity 'ghost'"
+            }
+        }
+    ]
+}

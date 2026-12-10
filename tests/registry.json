@@ -19561,6 +19561,18 @@
         "addCard position random inserts at a seeded index; unknown positions are refused": true
       }
     },
+    "tests/runtime-core-ops-guard.test.mjs": {
+      "category": "run",
+      "$note": "Core op names name no game: separation guard lists, module vocabularies and legacy ops.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/runtime-core-ops.test.mjs": {
+      "category": "run",
+      "$note": "The core op set: every op portable, with its engine/runtime/cases passing on runtime.state v2.",
+      "on": true,
+      "tests": {}
+    },
     "tests/runtime-state-v2-evaluator.test.mjs": {
       "category": "run",
       "$note": "The mechanics runtime on runtime.state v2: component reads, aliases, path-copy sets and the dev/test state check.",

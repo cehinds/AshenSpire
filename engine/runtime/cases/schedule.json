@@ -1,0 +1,134 @@
+{
+    "$note": "Raises timer.<id> after a delay (waits for MG-F3.1). Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "schedule",
+    "cases": [
+        {
+            "name": "waits for the timer queue",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "schedule",
+                "id": "fuse",
+                "delay": 3
+            },
+            "expect": {
+                "error": "op schedule needs the MG-F3.1 timer queue"
+            }
+        },
+        {
+            "name": "needs a delay",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "schedule",
+                "id": "fuse"
+            },
+            "expect": {
+                "error": "op schedule needs 'delay'"
+            }
+        },
+        {
+            "name": "refuses a delay that is not an integer",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "schedule",
+                "id": "fuse",
+                "delay": 1.5
+            },
+            "expect": {
+                "error": "parameter 'delay' must be integer"
+            }
+        }
+    ]
+}
