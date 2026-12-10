@@ -76,6 +76,7 @@ import {
     SystemsSyncBadgeHtml,
 } from './kit/systemsChrome.js';
 import { CreateSystemsStore } from './kit/systemsStore.js';
+import { WithCurrentDerivedRuleset } from './derivedRulesetStamp.js';
 import {
     SystemsFocusButtonHtml,
     ToggleSystemsFocus,
@@ -188,11 +189,19 @@ function snapshotAttrData()
     });
 }
 
+// A draft saved under an older derived-stat ruleset reads as the current one.
+function restoreAttrData(targetState, data)
+{
+    const current = WithCurrentDerivedRuleset(data, ATTR_DEFAULTS.derivedRulesetVersion);
+    return Object.assign(targetState, current);
+}
+
 const attrStore = CreateSystemsStore({
     draftKey: ATTR_PANEL.draftKey,
     panelId: ATTR_PANEL.panelId,
     state: attrState,
     snapshot: snapshotAttrData,
+    restore: restoreAttrData,
     isValidDraft: payload => (
         Array.isArray(payload?.attributes)
         && payload.attributes.length > SYS_NUMS.zero

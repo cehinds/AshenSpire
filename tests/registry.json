@@ -10830,6 +10830,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/derived-stat-table-v10.test.mjs": {
+      "category": "general",
+      "$note": "The shipped derived-stat table is at ruleset 10 and prices every class exactly as before.",
+      "on": true,
+      "tests": {}
+    },
     "tests/derived-tables.test.mjs": {
       "category": "general",
       "$note": "Derived tables (owner 2026-10-17) must match the resolved Core profile.",

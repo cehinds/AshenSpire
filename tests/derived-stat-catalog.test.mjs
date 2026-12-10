@@ -23,10 +23,26 @@ function valueOf(patch)
     return patch.valueFrom ? structuredClone(customCases[patch.valueFrom]) : patch.value;
 }
 
+// The shipped table carries ruleset-10 presentation fields; a ruleset-9 copy must not.
+function dropPresentationExtras(table)
+{
+    for (const row of Object.values(table.presentation))
+    {
+        for (const field of customCases.shippedPresentationExtras)
+        {
+            delete row[field];
+        }
+    }
+}
+
 function patchedTable(patches, rulesetVersion)
 {
     const table = structuredClone(shippedTable);
     table.rulesetVersion = rulesetVersion;
+    if (rulesetVersion === customCases.legacyVersion)
+    {
+        dropPresentationExtras(table);
+    }
     for (const patch of patches)
     {
         const parent = patch.path.slice(0, -1).reduce((node, key) => node[key], table);

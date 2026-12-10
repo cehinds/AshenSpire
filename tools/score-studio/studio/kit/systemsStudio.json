@@ -241,7 +241,7 @@
       "handSize"
     ],
     "defaultSwatchColor": "#d9b25f",
-    "derivedRulesetVersion": 9,
+    "derivedRulesetVersion": 10,
     "defaultRuleMode": "lean",
     "ruleMaxCount": 99,
     "ruleMinFlat": -99,

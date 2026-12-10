@@ -1,0 +1,284 @@
+{
+  "$note": "Derived stat values per class, attribute set and level, captured under the ruleset-9 table before it moved to ruleset 10.",
+  "names": {
+    "unchanged": "the maxima, draw and hand size are unchanged by the ruleset-10 table",
+    "version": "the shipped table and the Studio editor write ruleset 10",
+    "presentation": "every presentation row carries a short label and a group",
+    "stamp": "a draft saved under an older ruleset is re-stamped to the current one"
+  },
+  "shippedVersion": 10,
+  "groups": [
+    "combat",
+    "resources",
+    "hand"
+  ],
+  "attributeSets": {
+    "low": 3,
+    "high": 12
+  },
+  "statIds": [
+    "hp",
+    "mana",
+    "stamina",
+    "draw",
+    "openingHand",
+    "handSize"
+  ],
+  "levels": [
+    1,
+    5,
+    10
+  ],
+  "stampCases": [
+    {
+      "name": "an older draft",
+      "data": {
+        "attributes": [],
+        "derivedStatRules": {
+          "rulesetVersion": 9,
+          "rules": {}
+        }
+      },
+      "current": 10,
+      "expectedVersion": 10
+    },
+    {
+      "name": "a current draft",
+      "data": {
+        "attributes": [],
+        "derivedStatRules": {
+          "rulesetVersion": 10,
+          "rules": {}
+        }
+      },
+      "current": 10,
+      "expectedVersion": 10
+    },
+    {
+      "name": "a draft with no table",
+      "data": {
+        "attributes": []
+      },
+      "current": 10,
+      "expectedVersion": null
+    }
+  ],
+  "expected": {
+    "reaver": {
+      "low": {
+        "1": {
+          "hp": 65,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        },
+        "5": {
+          "hp": 85,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        },
+        "10": {
+          "hp": 110,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        }
+      },
+      "high": {
+        "1": {
+          "hp": 155,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        },
+        "5": {
+          "hp": 175,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        },
+        "10": {
+          "hp": 200,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        }
+      }
+    },
+    "starseer": {
+      "low": {
+        "1": {
+          "hp": 65,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        },
+        "5": {
+          "hp": 85,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        },
+        "10": {
+          "hp": 110,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        }
+      },
+      "high": {
+        "1": {
+          "hp": 155,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        },
+        "5": {
+          "hp": 175,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        },
+        "10": {
+          "hp": 200,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        }
+      }
+    },
+    "rogue": {
+      "low": {
+        "1": {
+          "hp": 65,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        },
+        "5": {
+          "hp": 85,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        },
+        "10": {
+          "hp": 110,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        }
+      },
+      "high": {
+        "1": {
+          "hp": 155,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        },
+        "5": {
+          "hp": 175,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        },
+        "10": {
+          "hp": 200,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        }
+      }
+    },
+    "herald": {
+      "low": {
+        "1": {
+          "hp": 65,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        },
+        "5": {
+          "hp": 85,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        },
+        "10": {
+          "hp": 110,
+          "mana": 4,
+          "stamina": 6,
+          "draw": 6,
+          "openingHand": 6,
+          "handSize": 5
+        }
+      },
+      "high": {
+        "1": {
+          "hp": 155,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        },
+        "5": {
+          "hp": 175,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        },
+        "10": {
+          "hp": 200,
+          "mana": 13,
+          "stamina": 15,
+          "draw": 10,
+          "openingHand": 10,
+          "handSize": 13
+        }
+      }
+    }
+  }
+}

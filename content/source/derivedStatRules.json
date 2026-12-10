@@ -1,5 +1,5 @@
 {
-  "rulesetVersion": 9,
+  "rulesetVersion": 10,
   "defaults": {
     "perLevel": 0
   },
@@ -108,79 +108,103 @@
   "presentation": {
     "hp": {
       "label": "HP",
+      "shortLabel": "HP",
       "order": 1,
+      "group": "resources",
       "disclosure": "face",
       "sense": "Your maximum health. Damage reduces your current Health Points; at zero, you are defeated."
     },
     "mana": {
       "label": "Mana",
+      "shortLabel": "MP",
       "order": 2,
+      "group": "resources",
       "disclosure": "face",
       "sense": "Your maximum Mana. Cards with Mana costs spend your current Mana Points."
     },
     "stamina": {
       "label": "Stamina / turn",
       "faceLabel": "Stamina",
+      "shortLabel": "SP",
       "order": 3,
+      "group": "resources",
       "disclosure": "face",
       "sense": "Pays card and combat costs. Refills at the start of every turn."
     },
     "energy": {
       "label": "Stamina / turn (legacy)",
       "faceLabel": "Stamina",
+      "shortLabel": "Energy",
       "order": 4,
+      "group": "resources",
       "disclosure": "reveal",
       "sense": "How much you can do in one turn."
     },
     "draw": {
       "label": "Draw / turn",
       "faceLabel": "Draw",
+      "shortLabel": "Draw",
       "order": 5,
+      "group": "hand",
       "disclosure": "face",
       "sense": "How many cards you draw at the start of each turn."
     },
     "poise": {
       "label": "Poise",
+      "shortLabel": "Poise",
       "order": 6,
+      "group": "resources",
       "disclosure": "reveal",
       "sense": "How much blows you can take before your footing breaks."
     },
     "openingHand": {
       "label": "Opening hand",
+      "shortLabel": "Opening",
       "order": 7,
+      "group": "hand",
       "disclosure": "reveal",
       "sense": "How many cards you hold when a fight begins."
     },
     "handSize": {
       "label": "Hand size",
+      "shortLabel": "Hand Size",
       "order": 8,
+      "group": "hand",
       "disclosure": "reveal",
       "sense": "The most cards you can hold at once."
     },
     "ward": {
       "label": "Ward",
+      "shortLabel": "Ward",
       "order": 9,
+      "group": "resources",
       "disclosure": "reveal",
       "sense": "How well you shrug off magic and disruption."
     },
     "ar": {
       "label": "Damage bonus",
       "faceLabel": "Damage",
+      "shortLabel": "Phys Dmg",
       "order": 10,
+      "group": "combat",
       "disclosure": "reveal",
       "sense": "Bonus damage added to attacks from your attributes."
     },
     "dr": {
       "label": "Block bonus",
       "faceLabel": "Block",
+      "shortLabel": "Block",
       "order": 11,
+      "group": "combat",
       "disclosure": "reveal",
       "sense": "Bonus Block added to guard cards from your attributes."
     },
     "pr": {
       "label": "Magic bonus",
       "faceLabel": "Magic",
+      "shortLabel": "Spell Dmg",
       "order": 12,
+      "group": "combat",
       "disclosure": "reveal",
       "sense": "Bonus magic power added to spells from your attributes."
     }
