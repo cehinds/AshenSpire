@@ -1,6 +1,6 @@
 // The properties the player's gear and relics hold, folded into one small object the fight and the deck editor read
 // (W25 step 6). Pure and headless: it reads the run's loadout and relics and the data pool
-// (content/source/itemProperties.json); the engine only reads the result, stamped onto the player as `itemProps`.
+// (games/ashenspire/content/itemProperties.json); the engine only reads the result, stamped onto the player as `itemProps`.
 //
 // Summary shape (every key absent when nothing sets it, so a run without properties yields {}):
 //   handSize, retain, startBlock, poiseGuard, firstSkillDraw, stanceDraw, stanceStamina   whole numbers, summed

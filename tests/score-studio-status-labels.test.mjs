@@ -2,7 +2,7 @@
 // content (statuses.json, keywords.json, features/defense/barrier.json), with zero copies.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import barrierFeature from '../content/source/features/defense/barrier.json' with { type: 'json' };
+import barrierFeature from '../games/ashenspire/content/features/defense/barrier.json' with { type: 'json' };
 import {
     BarrierPoisePerStack,
     FeatureValue,

@@ -359,7 +359,7 @@ test('a player relic is checked against the player relics, not the enemy relics'
     const [enemyRelic] = JSON.parse(readFileSync(join(dir, 'enemyRelics.json'), 'utf8'));
     edit(dir, id, sheet => { sheet.relics = [{ slot: 'relic1', ref: `relic:${enemyRelic.id}` }]; });
     assert.match(plan(dir).problems.join('\n'), new RegExp(`relics\\[0\\]: unknown relic id "${enemyRelic.id}"`));
-    const [playerRelic] = JSON.parse(readFileSync(new URL('../content/source/relics.json', import.meta.url)));
+    const [playerRelic] = JSON.parse(readFileSync(new URL('../games/ashenspire/content/relics.json', import.meta.url)));
     edit(dir, id, sheet => { sheet.relics = [{ slot: 'relic1', ref: `relic:${playerRelic.id}` }]; });
     assert.deepEqual(plan(dir).problems, []);
   }

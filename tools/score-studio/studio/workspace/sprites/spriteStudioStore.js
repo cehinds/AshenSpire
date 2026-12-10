@@ -1,5 +1,5 @@
 // Live state, undo/redo history, class-level inheritance, dirty/diff/validation tracking, disk
-// persistence (content/source/spriteRigOverrides.json), Split Beside Playtest, and instant live
+// persistence (games/ashenspire/content/spriteRigOverrides.json), Split Beside Playtest, and instant live
 // Playtest hot-patch bridge for Score Studio's Sprite & Animation Studio V2.
 import playDebugConfig from '../../playDebug/playDebug.json' with { type: 'json' };
 import { UpdateSandboxScenario } from '../../playDebug/playSandboxScenarioModel.js';
@@ -429,7 +429,7 @@ export function SplitSpriteStudioBesidePlaytest()
     PushSpriteRigLive();
 }
 
-/** Saves `content/source/spriteRigOverrides.json` via PUT /__content/file. */
+/** Saves `games/ashenspire/content/spriteRigOverrides.json` via PUT /__content/file. */
 export async function SaveSpriteRigToDisk()
 {
     SyncSpriteRigSession();

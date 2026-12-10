@@ -1,4 +1,4 @@
-# content/source/equipSlots.csv — what you can wear and when you can change it.
+# games/ashenspire/content/equipSlots.csv — what you can wear and when you can change it.
 #
 # Slots are data so the layout is not welded into the UI: add a row, get a
 # slot. `sets` is how many switchable loadouts that slot carries (hands carry

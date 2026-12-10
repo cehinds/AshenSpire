@@ -1,4 +1,4 @@
-# content/source/nodeTerms.csv — the player-facing words a node has, if any
+# games/ashenspire/content/nodeTerms.csv — the player-facing words a node has, if any
 #
 # Split from nodes.csv because most nodes have none: a term row only where the
 # node reaches the player. playerTermId/tooltipTermId are ids into

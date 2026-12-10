@@ -76,7 +76,7 @@ if (process.argv.includes('--selftest')) {
       },
       {
         name: 'the authored poiseThreshold column disappears from the source spreadsheet',
-        file: 'content/source/weapons.csv',
+        file: 'games/ashenspire/content/weapons.csv',
         find: 'poiseThreshold',
         replace: 'plantedColumn',
         expectRed: /FAIL\s+source spreadsheets author one poiseThreshold column/,
@@ -157,7 +157,7 @@ function csvHeader(file) {
 console.log('player-poise-threshold — inert equipment receipt contract\n');
 
 check('source spreadsheets author one poiseThreshold column for armaments and armour', () => {
-  for (const file of ['content/source/weapons.csv', 'content/source/outfits.csv']) {
+  for (const file of ['games/ashenspire/content/weapons.csv', 'games/ashenspire/content/outfits.csv']) {
     assert(csvHeader(file).split(',').includes('poiseThreshold'), `${file} has no poiseThreshold column`);
   }
 });

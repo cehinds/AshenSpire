@@ -71,7 +71,7 @@
     "sourceLine": "- Edit `{file}` (or Score Studio, Game content, Mechanics). This folder is generated."
   },
   "statusNames": {
-    "$note": "Where rules find the name of a status that has no feature file: the status rows file under content/source and the keys of a row's id and name.",
+    "$note": "Where rules find the name of a status that has no feature file: the status rows file under games/ashenspire/content and the keys of a row's id and name.",
     "file": "statuses.json",
     "idKey": "id",
     "nameKey": "name"
@@ -104,7 +104,7 @@
     }
   },
   "pipelines": {
-    "file": "content/source/mechanics/protection.json",
+    "file": "games/ashenspire/content/mechanics/protection.json",
     "hint": "The order a hit meets each damage stage. Each stage is a method from methods.json."
   },
   "migrations": {

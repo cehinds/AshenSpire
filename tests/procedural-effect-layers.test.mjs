@@ -8,7 +8,7 @@ import { proceduralCardArt } from '../src/ui/proceduralCardArt.js';
 import { cardArtLayersHtml } from '../src/ui/cardArtLayers.js';
 import { reviewedCardArtCatalog as reviewed } from '../src/content/reviewedCardArt.generated.js';
 
-const FX_TAGS = readFileSync(new URL('../content/source/nodes.csv', import.meta.url), 'utf8').split(/\r?\n/)
+const FX_TAGS = readFileSync(new URL('../games/ashenspire/content/nodes.csv', import.meta.url), 'utf8').split(/\r?\n/)
   .filter(line => line.startsWith('fx:')).map(line => line.split(',')[0]);
 // heal and cleanse were already art identities: they select approved utility objects (effect:heal, effect:cleanse).
 const UTILITY_FX = new Set(['fx:heal', 'fx:cleanse']);

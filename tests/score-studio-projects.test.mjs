@@ -359,7 +359,7 @@ test('the endpoint takes a project over 1 MiB, up to the project cap', async () 
     });
 });
 
-test('projects live outside content/source, in a git-ignored folder', () =>
+test('projects live outside games/ashenspire/content, in a git-ignored folder', () =>
 {
     assert.equal(ProjectDirectory.startsWith('content/'), false);
     const ignored = readFileSync(new URL('../.gitignore', import.meta.url), 'utf8');

@@ -132,7 +132,7 @@ export function SimulateMapNodeBackdrop(sim, table)
     };
 }
 
-/** Serializes the Backdrop Studio state cleanly for content/source/combatBackdropOverrides.json. */
+/** Serializes the Backdrop Studio state cleanly for games/ashenspire/content/combatBackdropOverrides.json. */
 export function SerializeBackdropOverrides(scenesMap, rulesList)
 {
     const cleanScenes = {};

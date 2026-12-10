@@ -1,4 +1,4 @@
-# content/source/outfits.csv — armour sets (Ashen Spire)
+# games/ashenspire/content/outfits.csv — armour sets (Ashen Spire)
 #
 # An armour set IS an outfit: the same class geometry repainted, plus what it
 # grants. Kept as one table rather than two systems, because "outfit" and

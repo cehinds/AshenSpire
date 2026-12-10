@@ -10,7 +10,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "straightSword"
     },
     "material": "metal",
@@ -29,7 +29,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "greatsword"
     },
     "material": "metal",
@@ -48,7 +48,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "dagger"
     },
     "material": "metal",
@@ -66,7 +66,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "shortbow"
     },
     "range": "reach"
@@ -83,7 +83,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "katana"
     },
     "material": "metal",
@@ -103,7 +103,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "halberd"
     },
     "material": "metal",
@@ -121,7 +121,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "warhammer"
     },
     "material": "metal",
@@ -140,7 +140,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "twinblade"
     },
     "material": "metal",
@@ -158,7 +158,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "battleaxe"
     },
     "material": "metal",
@@ -175,7 +175,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "buckler"
     },
     "material": "metal",
@@ -192,7 +192,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "kiteShield"
     },
     "material": "metal",
@@ -211,7 +211,7 @@
       "constitution": 1
     },
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "towerShield"
     },
     "material": "metal",
@@ -228,7 +228,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "roundShield"
     },
     "material": "metal",
@@ -245,7 +245,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "spikedShield"
     },
     "material": "metal",
@@ -263,7 +263,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "lantern"
     },
     "material": "metal",
@@ -281,7 +281,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "torch"
     },
     "range": "melee"
@@ -298,7 +298,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "parryDagger"
     },
     "material": "metal",
@@ -315,7 +315,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "ashStaff"
     },
     "range": "reach"
@@ -332,7 +332,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "starstoneStaff"
     },
     "material": "metal",
@@ -351,7 +351,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "boneSceptre"
     },
     "range": "reach"
@@ -370,7 +370,7 @@
       "mind": 1
     },
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "emberlightSceptre"
     },
     "range": "reach"
@@ -389,7 +389,7 @@
       "mind": 1
     },
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "goldboughBranch"
     },
     "range": "reach"
@@ -406,7 +406,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "blightRod"
     },
     "material": "metal",
@@ -426,7 +426,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "gorefireBrand"
     },
     "material": "metal",
@@ -447,7 +447,7 @@
       "mind": 1
     },
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "wyrmhornStaff"
     },
     "range": "reach"
@@ -464,7 +464,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "frostSpear"
     },
     "material": "metal",
@@ -483,7 +483,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "cinderAxe"
     },
     "material": "metal",
@@ -503,7 +503,7 @@
       "mind": 1
     },
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "duskChime"
     },
     "material": "metal",
@@ -526,7 +526,7 @@
       "starseer"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "wayfarerPlate"
     },
     "material": "metal"
@@ -545,7 +545,7 @@
       "reaver"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "vigil"
     },
     "material": "metal"
@@ -564,7 +564,7 @@
       "reaver"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "oathsworn"
     },
     "material": "metal"
@@ -584,7 +584,7 @@
       "reaver"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "warden"
     },
     "material": "metal"
@@ -606,7 +606,7 @@
       "starseer"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "nightweave"
     }
   },
@@ -624,7 +624,7 @@
       "starseer"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "eclipse"
     }
   },
@@ -644,7 +644,7 @@
       "starseer"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "starlit"
     }
   },
@@ -663,7 +663,7 @@
       "starseer"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "astral"
     }
   },
@@ -684,7 +684,7 @@
       "starseer"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "riteVestments"
     }
   },
@@ -703,7 +703,7 @@
       "herald"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "ossuary"
     }
   },
@@ -722,7 +722,7 @@
       "herald"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "emberhabit"
     }
   },
@@ -740,7 +740,7 @@
       "herald"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "pilgrim"
     }
   },
@@ -762,7 +762,7 @@
       "starseer"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "gutterLeathers"
     }
   },
@@ -780,7 +780,7 @@
       "rogue"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "nightveil"
     }
   },
@@ -800,7 +800,7 @@
       "rogue"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "duelist"
     }
   },
@@ -818,7 +818,7 @@
       "rogue"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "shadow"
     }
   },
@@ -837,7 +837,7 @@
       "reaver"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "bastion"
     },
     "material": "metal"
@@ -858,7 +858,7 @@
       "starseer"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "rimeweave"
     }
   },
@@ -878,7 +878,7 @@
       "rogue"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "waywatcher"
     }
   },
@@ -895,7 +895,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "kris"
     },
     "material": "metal",
@@ -913,7 +913,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "stiletto"
     },
     "material": "metal",
@@ -930,7 +930,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "broadsword"
     },
     "material": "metal",
@@ -948,7 +948,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "flamberge"
     },
     "material": "metal",
@@ -965,7 +965,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "rapier"
     },
     "material": "metal",
@@ -982,7 +982,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "estoc"
     },
     "material": "metal",
@@ -999,7 +999,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "duelistsFoil"
     },
     "material": "metal",
@@ -1018,7 +1018,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "ashenClaymore"
     },
     "material": "metal",
@@ -1037,7 +1037,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "zweihander"
     },
     "material": "metal",
@@ -1054,7 +1054,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "pike"
     },
     "material": "metal",
@@ -1071,7 +1071,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "scythe"
     },
     "material": "metal",
@@ -1088,7 +1088,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "reapersCrescent"
     },
     "material": "metal",
@@ -1106,7 +1106,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "mace"
     },
     "material": "metal",
@@ -1125,7 +1125,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "morningStar"
     },
     "material": "metal",
@@ -1143,7 +1143,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "flail"
     },
     "material": "metal",
@@ -1161,7 +1161,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "maul"
     },
     "material": "metal",
@@ -1179,7 +1179,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "thunderMallet"
     },
     "material": "metal",
@@ -1197,7 +1197,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "beardedAxe"
     },
     "material": "metal",
@@ -1215,7 +1215,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "moonlitKatana"
     },
     "material": "metal",
@@ -1235,7 +1235,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "moonGlaives"
     },
     "material": "metal",
@@ -1253,7 +1253,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "longbow"
     },
     "range": "reach"
@@ -1270,7 +1270,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "huntersRecurve"
     },
     "range": "reach"
@@ -1287,7 +1287,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "handCrossbow"
     },
     "range": "reach"
@@ -1304,7 +1304,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "arbalest"
     },
     "range": "reach"
@@ -1320,7 +1320,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "leatherWhip"
     },
     "material": "metal",
@@ -1338,7 +1338,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "thornWhip"
     },
     "material": "metal",
@@ -1355,7 +1355,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "ironKnuckles"
     },
     "material": "metal",
@@ -1373,7 +1373,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "beastClaws"
     },
     "material": "metal",
@@ -1391,7 +1391,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "stormSceptre"
     },
     "range": "reach"
@@ -1405,7 +1405,7 @@
     "tags": [],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "grimoire"
     },
     "material": "metal",
@@ -1420,7 +1420,7 @@
     "tags": [],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "prayerBook"
     },
     "material": "metal",
@@ -1437,7 +1437,7 @@
     ],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "sunTalisman"
     },
     "range": "melee"
@@ -1451,7 +1451,7 @@
     "tags": [],
     "points": {},
     "source": {
-      "file": "content/source/weapons.csv",
+      "file": "games/ashenspire/content/weapons.csv",
       "id": "boneTalisman"
     },
     "range": "melee"
@@ -1470,7 +1470,7 @@
       "reaver"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "cinderforgedPlate"
     },
     "material": "metal"
@@ -1489,7 +1489,7 @@
       "reaver"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "wyrmscaleMail"
     },
     "material": "metal"
@@ -1508,7 +1508,7 @@
       "herald"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "ringmailHauberk"
     },
     "material": "metal"
@@ -1527,7 +1527,7 @@
       "rogue"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "huntersHide"
     }
   },
@@ -1548,7 +1548,7 @@
       "start.turnWard=+1"
     ],
     "source": {
-      "file": "content/source/outfits.csv",
+      "file": "games/ashenspire/content/outfits.csv",
       "id": "sagesRobe"
     }
   }

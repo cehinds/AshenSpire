@@ -1,7 +1,7 @@
 // Smith receipts for a configured Core profile (Core 2: gear.armorBudget).
 //
 // Core cards never go through resolveCard's tier rows, so the legacy
-// content/source/itemUpgradeChanges.csv deltas (attack +3, guard +3...) are not what
+// games/ashenspire/content/itemUpgradeChanges.csv deltas (attack +3, guard +3...) are not what
 // an upgrade does there. What it does: a weapon adds weaponARPerTier AR; armor and
 // shields add armorBudget.perRank stat-budget points. Every number below is read from
 // that same pipeline (the gear resolver, the rating receipt, and the live combat card

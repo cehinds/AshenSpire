@@ -31,7 +31,7 @@ const startLegacy = (classId) => createRunState({ registries: legacyReg, classId
 const readJson = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const starterSource = readJson('games/ashenspire/packs/core/starterDeck.json');
 const charactersSource = readJson('games/ashenspire/packs/core/characters.json');
-const packagesSource = readJson('content/source/weaponCardPackages.json');
+const packagesSource = readJson('games/ashenspire/content/weaponCardPackages.json');
 const recipeCounts = rows => rows.reduce((out, row) => (out[row.card] = (out[row.card] || 0) + row.copies, out), {});
 const DECKS = Object.fromEntries(Object.entries(starterSource.classDecks).map(([classId, rows]) => {
   const expected = recipeCounts(rows);
@@ -351,8 +351,8 @@ test('sweep: every Core class deck row and a legacy deck badge Basic iff the Bas
 import { cardCombatPower, itemCombatPower } from '../src/content/generated/combatPower.js';
 // Owner ruling 2026-11-21: starting decks are Unranked basics plus at most one uncommon
 // specialty and one rare weapon art at the authored rank, inside the authored budget;
-// starting armour is Unranked. Every limit below is read from content/source/scoring.json.
-const starterRules = readJson('content/source/scoring.json').starter;
+// starting armour is Unranked. Every limit below is read from games/ashenspire/content/scoring.json.
+const starterRules = readJson('games/ashenspire/content/scoring.json').starter;
 for (const classId of Object.keys(DECKS)) {
   test(`Core ${classId} starter scoring covers the current recipe and grants`, () => {
     for (const id of Object.keys(DECKS[classId])) {

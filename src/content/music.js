@@ -2,7 +2,7 @@
 //
 // The synth engine (src/ui/audio.js) knows how to PLAY a bed; what the beds
 // are is content. Adding a mood or a new screen's music is a data edit in
-// content/source/music.json, with no change to the engine — same rule the cards
+// games/ashenspire/content/music.json, with no change to the engine — same rule the cards
 // and enemies follow. content-build compiles it to src/content/generated/music.js.
 //
 // THE SILENCE WORD: a context that should be deliberately quiet is spelled
@@ -24,8 +24,8 @@ import { MUSIC_SILENCE_WORD } from '../model/schemas.js';
 import { music } from './generated/music.js';
 
 // THE SHIPPED SCORE. The repo's music/ folder (music/manifest.json, filled from
-// music/PROMPTS.md); the folder name is authored in content/source/music.json
-// (shippedMusicFolder) and what it does is in content/source/CONTENT-NOTES.md,
+// music/PROMPTS.md); the folder name is authored in games/ashenspire/content/music.json
+// (shippedMusicFolder) and what it does is in games/ashenspire/content/CONTENT-NOTES.md,
 // "Music".
 export const SHIPPED_MUSIC_FOLDER = music.shippedMusicFolder;
 
@@ -37,7 +37,7 @@ export const MUSIC_MANIFEST = {
 // Minor / phrygian-ish scales (semitone offsets from the root) per mood.
 export const SCALES = music.scales;
 
-// Music beds per context (authored in content/source/music.json, `beds`).
+// Music beds per context (authored in games/ashenspire/content/music.json, `beds`).
 // `quiet` is not in the JSON: the silence word's one home is MUSIC_SILENCE_WORD
 // (model/schemas.js), so it is spelled here, first, and the authored beds follow.
 export const BEDS = {

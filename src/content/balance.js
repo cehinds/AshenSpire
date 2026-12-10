@@ -3,11 +3,11 @@
 // Code never embeds a balance number; a balance change is a one-file diff.
 //
 // THE NUMBERS ARE JSON. Each top-level key of `balance` is
-// content/source/balance<Key>.json (the small scalars share balanceCore.json);
+// games/ashenspire/content/balance<Key>.json (the small scalars share balanceCore.json);
 // tools/content-build.mjs compiles them to ./generated/balance<Key>.js, and this
 // module reassembles `balance` from those parts in the original key order. The
 // comments that sat beside the numbers, and how a `[NOTE]` is written, are in
-// content/source/CONTENT-NOTES.md under "Balance". A `"$note"` key in a JSON file
+// games/ashenspire/content/CONTENT-NOTES.md under "Balance". A `"$note"` key in a JSON file
 // is the NOTE symbol below (src/content/noteKeys.js withNotes turns it back).
 //
 // WHAT STAYS HERE is code, not data: the parts that come from other modules
@@ -82,7 +82,7 @@ export const NOTE = Symbol.for('ashenspire.balance.note');
 export const balanceWords = Object.freeze({
   newRun: 'Applies to a new run.',
   // What a relic's or a talent's variable NAMES — one vocabulary, because the
-  // nodes that read these rows (content/source/nodeEffects.json) share it.
+  // nodes that read these rows (games/ashenspire/content/nodeEffects.json) share it.
   effects: Object.freeze({
     block: 'how much Block it grants',
     draw: 'how many cards it draws',

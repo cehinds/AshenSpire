@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { OpenFileStore } from '../tools/score-studio/contentEditor/openFileStore.js';
 
-const PATH = 'content/source/balanceExample.json';
+const PATH = 'games/ashenspire/content/balanceExample.json';
 const INDENT = 2;
 const REBUILD_ERROR = 'Saved, but the generated files were not rebuilt: build failed';
 

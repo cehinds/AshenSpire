@@ -69,7 +69,7 @@ export function KeywordDisplayName(keywordId)
     return registeredName(registries.keywords, keywordId) || Capitalise(String(keywordId));
 }
 
-/** Reads a numeric value authored in content/source/features/<family>/<featureId>.json. */
+/** Reads a numeric value authored in games/ashenspire/content/features/<family>/<featureId>.json. */
 export function FeatureValue(featureId, valueName)
 {
     const values = featureEntry(featureId)?.values;

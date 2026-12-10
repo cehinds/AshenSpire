@@ -17,7 +17,7 @@ import {
 } from '../tools/lib/runtimeHistory.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const SOURCE_DIR = `${ROOT}content/source`;
+const SOURCE_DIR = `${ROOT}games/ashenspire/content`;
 const LOCK_PATH = 'games/ashenspire/game.lock.json';
 const OLD_RUNTIME = `sha256:${'a'.repeat(64)}`;
 const NEW_RUNTIME = `sha256:${'b'.repeat(64)}`;

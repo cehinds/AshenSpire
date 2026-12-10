@@ -70,7 +70,7 @@
       "weight": 0.75,
       "per": 1,
       "basis": "flat Block removed before damage",
-      "projection": "guardInteraction -> blockBreak (content/source/mechanics/guardInteraction.json); does not hit Ward or unblocked HP",
+      "projection": "guardInteraction -> blockBreak (games/ashenspire/content/mechanics/guardInteraction.json); does not hit Ward or unblocked HP",
       "why": "Conditional anti-Block removal; worth less than raw HP damage."
     },
     "heal": {
@@ -381,11 +381,11 @@
       "multiplier": -0.5
     },
     "wither": {
-      "why": "Exhausts after N plays this fight (content/source/mechanics/useLimit.json); scaled by 1/N so Wither 3 discounts one-third of Exhaust.",
+      "why": "Exhausts after N plays this fight (games/ashenspire/content/mechanics/useLimit.json); scaled by 1/N so Wither 3 discounts one-third of Exhaust.",
       "multiplier": -0.5
     },
     "costGrowth": {
-      "why": "Rising cost per play (content/source/mechanics/costGrowth.json); toggle surchargeEnabled in Score Studio to price rising-cost drawbacks.",
+      "why": "Rising cost per play (games/ashenspire/content/mechanics/costGrowth.json); toggle surchargeEnabled in Score Studio to price rising-cost drawbacks.",
       "flat": -1,
       "surchargeEnabled": false
     },

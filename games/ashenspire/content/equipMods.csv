@@ -1,4 +1,4 @@
-# content/source/equipMods.csv — the modifier VOCABULARY for equipment.
+# games/ashenspire/content/equipMods.csv — the modifier VOCABULARY for equipment.
 #
 # Equipment carries no code. It carries strings like "strike.damage=+4", and
 # this table is the only place that says what may appear after the dot and

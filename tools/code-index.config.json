@@ -144,7 +144,7 @@
       "index": "status",
       "role": "definition",
       "codeRole": "handler",
-      "folder": "content/source/features",
+      "folder": "games/ashenspire/content/features",
       "keyField": "statusId",
       "idField": "id",
       "codeField": "legacyCode"

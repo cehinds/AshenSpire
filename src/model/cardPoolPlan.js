@@ -1,6 +1,6 @@
 // Pure, headless, JSON-driven card pool planner: converts pool priorities into deterministic
 // GenerateCard targets and generated pools. Reads vocabularies and constants from
-// content/source/cardGeneratorConfig.json (compiled to src/content/generated/cardGeneratorConfig.js).
+// games/ashenspire/content/cardGeneratorConfig.json (compiled to src/content/generated/cardGeneratorConfig.js).
 import { cardGeneratorConfig as defaultConfig } from '../content/generated/cardGeneratorConfig.js';
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
 import {

@@ -37,7 +37,7 @@ Write each fix here as you go, one line each. Tick it when it works in the brows
 | Styles and colours | `styles/` (colours in `styles/base.css` `:root`) | UI: Lint styles |
 | Font sizes, layers, motion | `content/config/ui/tokens.json` | UI: Rebuild style tokens CSS |
 | HUD placement | `content/hud-layout/` | UI: Rebuild HUD layout CSS |
-| On-screen text | `content/source/uiStrings.csv` | Compile authored content |
+| On-screen text | `games/ashenspire/content/uiStrings.csv` | Compile authored content |
 | Named icons | see [MANUAL-EDITING.md](MANUAL-EDITING.md) | Check named icon vocabulary |
 
 More rows: [CODE-MAP.md](CODE-MAP.md#i-want-to--go-to--then-run).

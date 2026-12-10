@@ -855,7 +855,7 @@ export function schoolResistanceMultiplier(ctx, target, school) {
 
 /** persistentWardMaximum(ctx, entity) → the Ward pool a combatant starts a fight with. */
 export function persistentWardMaximum(ctx, entity) {
-  if (!CombatRatingsEnabled(ctx) || fixCoreWardDisabled(ctx)) return 0; // data toggle: content/source/fixCoreMechanics.json ward.enabled or combatRatings.enabled
+  if (!CombatRatingsEnabled(ctx) || fixCoreWardDisabled(ctx)) return 0; // data toggle: games/ashenspire/content/fixCoreMechanics.json ward.enabled or combatRatings.enabled
   const share = ctx?.ratingsRules?.resistance?.wardPool;
   return Math.max(0, Math.floor(ratingValue(ctx, entity, 'ward') * (Number.isFinite(share) ? share : combatRatingDefaults.resistance.wardPool)));
 }

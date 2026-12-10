@@ -1,4 +1,4 @@
-# content/source/equipmentGrants.csv — cards a piece carries with it (Ashen Spire)
+# games/ashenspire/content/equipmentGrants.csv — cards a piece carries with it (Ashen Spire)
 #
 # The payload half of the `bound` tag. A piece that carries cards into the
 # starting deck declares TWO things, and the validator holds them together:

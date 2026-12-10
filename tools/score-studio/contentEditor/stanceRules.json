@@ -5,7 +5,7 @@
   "fieldsFile": "engine/modules/stances/fields.json",
   "files": {
     "defaults": "engine/modules/stances/defaults.json",
-    "bonuses": "content/source/fixCoreMechanics.json"
+    "bonuses": "games/ashenspire/content/fixCoreMechanics.json"
   },
   "paths": {
     "settings": [

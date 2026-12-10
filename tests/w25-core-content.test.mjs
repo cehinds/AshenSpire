@@ -42,7 +42,7 @@ test('current card effects and base/upgrade prices follow JSON under every resou
 });
 
 test('current Ward routing and spell cost/flux rules reach runtime from JSON', () => {
-  const sourceDir = fileURLToPath(new URL('../content/source/', import.meta.url));
+  const sourceDir = fileURLToPath(new URL('../games/ashenspire/content/', import.meta.url));
   const source = ReadComposedSource(sourceDir, 'fixCoreMechanics.json');
   for (const key of ['ward', 'spellCosts', 'elementFlux']) assert.deepEqual(fixCoreMechanics[key], source[key], key);
 });

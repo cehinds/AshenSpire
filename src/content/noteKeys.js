@@ -1,7 +1,7 @@
 // src/content/noteKeys.js — lets authored JSON carry the `[NOTE]` blocks.
 //
 // A `[NOTE]` is a Symbol-keyed property (src/content/balance.js exports it as
-// NOTE), and JSON cannot hold a Symbol key. A content/source file writes the
+// NOTE), and JSON cannot hold a Symbol key. A games/ashenspire/content file writes the
 // note under the string key "$note" instead, with the same value shape the
 // symbol holds today; tools/content-build.mjs wraps such a file's export in
 // `withNotes(...)`, which turns every "$note" key back into the symbol.

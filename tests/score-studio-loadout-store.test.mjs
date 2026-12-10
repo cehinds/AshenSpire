@@ -159,7 +159,7 @@ test('the local editing server still reads the shipped source file', async () =>
     };
   };
   await LoadShippedLoadouts(sourceFetch, { fromSource: true, bundled });
-  assert.deepEqual(requested, ['/content/source/studioLoadouts.json']);
+  assert.deepEqual(requested, ['/games/ashenspire/content/studioLoadouts.json']);
   assert.deepEqual(ListLoadouts().map((row) => row.id), ['loadout_source']);
 });
 

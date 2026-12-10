@@ -11,121 +11,121 @@
       "anchors": []
     },
     {
-      "path": "content/source/armouryUi.json",
+      "path": "games/ashenspire/content/armouryUi.json",
       "lineCount": 83,
       "sha256": "9CA6CD8EE79BA611AEE043ECB002A0ED7FE9F03A6B89F5FBEFC720DFBF090380",
       "anchors": []
     },
     {
-      "path": "content/source/basicCardProfiles.csv",
+      "path": "games/ashenspire/content/basicCardProfiles.csv",
       "lineCount": 20,
       "sha256": "64B3DB7FEA9DB1365405F96EB350FAD5DD668611B291DAF49866C5635B35F54D",
       "anchors": []
     },
     {
-      "path": "content/source/cardEquipmentExceptions.csv",
+      "path": "games/ashenspire/content/cardEquipmentExceptions.csv",
       "lineCount": 5,
       "sha256": "1066114B4A42B6445F851C60B0DF5FA49C4C4961240A80BF2C05BBB77A4308E6",
       "anchors": []
     },
     {
-      "path": "content/source/cardExposure.csv",
+      "path": "games/ashenspire/content/cardExposure.csv",
       "lineCount": 81,
       "sha256": "C85DE68C80408D2065C6B4D719E239DCD02E7B52169F15C5B8E6F908D41B15C6",
       "anchors": []
     },
     {
-      "path": "content/source/characterCreation.json",
+      "path": "games/ashenspire/content/characterCreation.json",
       "lineCount": 73,
       "sha256": "DA863A2A1F91DE7453D74F843CFFCE3570D58656ED955703BADBB8F13FC8323B",
       "anchors": []
     },
     {
-      "path": "content/source/equipmentGrants.csv",
+      "path": "games/ashenspire/content/equipmentGrants.csv",
       "lineCount": 33,
       "sha256": "1E59EFDEDA3B6E661F8742641A8737C0FC2469CE001459997ABFBF243E02791F",
       "anchors": []
     },
     {
-      "path": "content/source/equipmentRequirements.csv",
+      "path": "games/ashenspire/content/equipmentRequirements.csv",
       "lineCount": 7,
       "sha256": "C3E159F566937323362E9DE235D2BD6CBD5108D76A2A4C414290AF0522831197",
       "anchors": []
     },
     {
-      "path": "content/source/equipMods.csv",
+      "path": "games/ashenspire/content/equipMods.csv",
       "lineCount": 52,
       "sha256": "7CEF01CAFC050CFE3E2ECD91E7051C6EF581408B9C4F8FB4C8F1FD9A358A1F1B",
       "anchors": []
     },
     {
-      "path": "content/source/equipSlots.csv",
+      "path": "games/ashenspire/content/equipSlots.csv",
       "lineCount": 27,
       "sha256": "E28D7A52C9B09DC948CAC5E255F723C28973B3C2B67CFF6119BBACBC984D956B",
       "anchors": []
     },
     {
-      "path": "content/source/equipTargets.csv",
+      "path": "games/ashenspire/content/equipTargets.csv",
       "lineCount": 14,
       "sha256": "9A326099C2BF3491A44916694F7C47840D2F6F25C2B18E3F469F3E37B8A92491",
       "anchors": []
     },
     {
-      "path": "content/source/itemUpgradeChanges.csv",
+      "path": "games/ashenspire/content/itemUpgradeChanges.csv",
       "lineCount": 143,
       "sha256": "C5BE3D6311032622AD7B52B26A5BC652E7A57CF4140CF5E9590178CEDBC7E8FC",
       "anchors": []
     },
     {
-      "path": "content/source/outfits.csv",
+      "path": "games/ashenspire/content/outfits.csv",
       "lineCount": 27,
       "sha256": "370506B6E406BD25C0C8CFC32EEDA903E70EFE7D4AED1E55F25CF0ED72105396",
       "anchors": []
     },
     {
-      "path": "content/source/startingKits.csv",
+      "path": "games/ashenspire/content/startingKits.csv",
       "lineCount": 11,
       "sha256": "C9049AAC8E0F7C90A80EBACF335CA612497CE1DFA047EDBD257A96D2FD85F297",
       "anchors": []
     },
     {
-      "path": "content/source/tagDomains.csv",
+      "path": "games/ashenspire/content/tagDomains.csv",
       "lineCount": 24,
       "sha256": "6028D90CFA3528F1481AEF332D8A1765C2CFC17974875EE5017A87F0AD83A7EC",
       "anchors": []
     },
     {
-      "path": "content/source/tagFamilies.csv",
+      "path": "games/ashenspire/content/tagFamilies.csv",
       "lineCount": 36,
       "sha256": "DCF8B7F235A2E2128089DC520B3A74A4110233A74F4F25D31EC1ADA80FCA1F2B",
       "anchors": []
     },
     {
-      "path": "content/source/tagFamilyDomains.csv",
+      "path": "games/ashenspire/content/tagFamilyDomains.csv",
       "lineCount": 39,
       "sha256": "C9DAAB589A72AC50C5EF9F7A17701AA5158DF6C668C957310F2A6F26D00479F8",
       "anchors": []
     },
     {
-      "path": "content/source/tagging.csv",
+      "path": "games/ashenspire/content/tagging.csv",
       "lineCount": 321,
       "sha256": "900B14B94958DB24E62A1AAD9157BE56F3801121551B8648238BECFE86E12816",
       "anchors": []
     },
     {
-      "path": "content/source/tags.csv",
+      "path": "games/ashenspire/content/tags.csv",
       "lineCount": 59,
       "sha256": "7450E26873FF94E746390E78798A3492A081B4CFB733FF9033A4116221475A0F",
       "anchors": []
     },
     {
-      "path": "content/source/unlocks.csv",
+      "path": "games/ashenspire/content/unlocks.csv",
       "lineCount": 32,
       "sha256": "864B774C844B89E05488723B2AE1F74CDD73BDA15062DAA4F690979A591635B4",
       "anchors": []
     },
     {
-      "path": "content/source/weapons.csv",
+      "path": "games/ashenspire/content/weapons.csv",
       "lineCount": 53,
       "sha256": "FD065AEA0CD8CAFFEFFC0F65BE3AE6C14E91B51626A33D24868AD318F5A8EFD2",
       "anchors": []

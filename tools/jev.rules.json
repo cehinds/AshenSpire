@@ -81,7 +81,7 @@
       "deterministic": false,
       "action": "model",
       "command": "",
-      "note": "A string literal shadows a uiStrings.csv entry. Replace the literal with the string key, or add the key to content/source/uiStrings.csv."
+      "note": "A string literal shadows a uiStrings.csv entry. Replace the literal with the string key, or add the key to games/ashenspire/content/uiStrings.csv."
     },
     {
       "id": "mechanics-generate-drift",

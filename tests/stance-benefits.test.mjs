@@ -370,7 +370,7 @@ test('the stance tooltip and the stance help state each benefit in the same word
   const expected = { attack: /\+20% damage/, smash: /\+50% Poise damage/, sweep: /No extra benefit.*full damage/, counter: /\+25% Block gained\.?$/, defend: /\+50% Block.*25% less Poise/, casting: /\+25% damage/ };
   for (const [maneuver, pattern] of Object.entries(expected)) assert.match(StanceBenefitTip(maneuver).body, pattern, maneuver);
   assert.match(StanceBenefitTip('prepare').body, /draw 1 extra card/, 'the resting glyph names the no-stance draw');
-  const nodes = readFileSync(new URL('../content/source/nodes.csv', import.meta.url), 'utf8');
+  const nodes = readFileSync(new URL('../games/ashenspire/content/nodes.csv', import.meta.url), 'utf8');
   for (const id of ['attack', 'defend', 'counter', 'sweep', 'smash', 'casting']) assert.match(nodes.split('\n').find(row => row.startsWith(`maneuver:${id},`)), /Stance benefit:/, `${id} help names its benefit`);
 });
 

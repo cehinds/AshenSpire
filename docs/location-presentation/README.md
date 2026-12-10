@@ -1,6 +1,6 @@
 # Location presentation content
 
-Edit `content/source/locationPresentation.json`, then run `node tools/content-build.mjs`. Stable IDs connect these tables to existing world nodes, regions and environment scenes. Tables can be imported/exported separately as CSV without encoding lists in cells.
+Edit `games/ashenspire/content/locationPresentation.json`, then run `node tools/content-build.mjs`. Stable IDs connect these tables to existing world nodes, regions and environment scenes. Tables can be imported/exported separately as CSV without encoding lists in cells.
 
 - settings, times, weather: one row per vocabulary ID.
 - profiles: profileId primary key; regionId and settingId foreign keys. A region/setting pair identifies one profile.

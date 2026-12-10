@@ -1,7 +1,7 @@
 // Live state, undo/redo history, Solo layer isolation, A/B stock compare, dirty/diff/validation
-// tracking, Split Beside Playtest, disk persistence (content/source/combatBackdropOverrides.json),
+// tracking, Split Beside Playtest, disk persistence (games/ashenspire/content/combatBackdropOverrides.json),
 // and instant live Playtest hot-patch bridge for Score Studio's Combat Backdrop Studio V2.
-import stockOverrides from '../../../../../content/source/combatBackdropOverrides.json' with { type: 'json' };
+import stockOverrides from '../../../../../games/ashenspire/content/combatBackdropOverrides.json' with { type: 'json' };
 import protocol from '../../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import { ValidateBackdropOverrides } from '../../../../../src/model/combatBackdropOverrides.js';
 import playDebugConfig from '../../playDebug/playDebug.json' with { type: 'json' };
@@ -308,7 +308,7 @@ export function SplitBackdropStudioBesidePlaytest()
     PushBackdropLive();
 }
 
-/** Saves `content/source/combatBackdropOverrides.json` via PUT /__content/file. */
+/** Saves `games/ashenspire/content/combatBackdropOverrides.json` via PUT /__content/file. */
 export async function SaveBackdropOverridesToDisk()
 {
     SyncBackdropSession();

@@ -29,7 +29,7 @@ As a designer, I want to save a card's mechanics as a named template and start n
 
 OWNER DECISIONS
 
-1. Stored in committed content/source/studio/templates.json via the SS-003 Save path, not browser storage.
+1. Stored in committed games/ashenspire/content/studio/templates.json via the SS-003 Save path, not browser storage.
 2. A template keeps mechanics only: type, target, school, costs, effects, tags, rarity and art layers. It drops the ID, the name and Studio-only _ flags. A card made from it gets a fresh ID and a generated name.
 3. Copy, not linked: later template edits never change existing cards.
 4. Created from the card ⋮ menu "Save as template…" with a name prompt, checked by cardJsonProblem, normalizeStudioCard and a scoring dry run, the same as the JSON dialog. A taken name asks "Replace template <name>?"; only Replace overwrites it (same ID), Cancel stores nothing.

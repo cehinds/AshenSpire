@@ -29,7 +29,7 @@
 | Component models and behavior records | `src/ui/models/` | 139 |
 | DOM components and observer adapters | `src/ui/components/` | 176 |
 | Code-side content adapters | `src/content/` | 346 |
-| Authoritative JSON/CSV content | `content/source/` | 257 |
+| Authoritative JSON/CSV content | `games/ashenspire/content/` | 257 |
 | Transport | `src/net/` | 0 |
 | Tests | `tests/` | 2514 |
 | Architecture/tooling | `tools/` | 2572 |
@@ -40,7 +40,7 @@
 - Shared presentation projection: `src/ui/viewModels/RunHudViewModel.js`.
 - Immutable presentation records: `src/ui/models/ComponentModel.js` and `BehaviorModel.js`.
 - Headless simulation boundary: `src/engine/` imports model/content, not UI/screens.
-- Authoritative content inputs: 230 JSON file(s) and 25 CSV file(s) under `content/source/`.
+- Authoritative content inputs: 230 JSON file(s) and 25 CSV file(s) under `games/ashenspire/content/`.
 
 ## Automated boundary checks
 

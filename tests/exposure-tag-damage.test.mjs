@@ -1,5 +1,5 @@
 // Frost-Exposed / Unraveled (SPEC §4.4, #61) raise only the damage of hits
-// whose card carries a matching tag. The tag comes from content/source/
+// whose card carries a matching tag. The tag comes from games/ashenspire/content/
 // tagging.csv alone, the exposure row declares `taggedVulnerability`, and the
 // generic damage resolver reads it: no per-status engine code. These checks
 // play SHIPPED cards on the SHIPPED registry (not the legacy fixture bundle),

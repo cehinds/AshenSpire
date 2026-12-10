@@ -21,7 +21,7 @@ import { resolveSwapCostRule, swapCostFor } from '../../src/model/loadout.js';
 // THE DOOR, and it is why `doorplant` grew `edits` + `prep` today. This defect
 // only FIRES on content nobody has authored yet, so a plant of the code alone
 // is green for a reason unrelated to coverage, and a plant of the CSV alone
-// never reaches the runtime (content/source -> content-build -> generated
+// never reaches the runtime (games/ashenspire/content -> content-build -> generated
 // module is a TWO-STAGE door). Each plant below therefore carries the talisman
 // row AND the defect, and runs the real compile in between.
 if (process.argv.includes('--selftest')) {
@@ -32,7 +32,7 @@ if (process.argv.includes('--selftest')) {
   // are authored") and the act Law 0 exists to make free.
   const TALISMAN = 'wardingCharm,Warding Charm,talisman,,uncommon,dagger,1.00,C0B8A6,C9A227,charm,,,,'
     + 'self.swapCost=+2,,"A planted probe talisman — corpus only, never shipped.",0,,0';
-  const csvRow = { file: 'content/source/weapons.csv', append: TALISMAN };
+  const csvRow = { file: 'games/ashenspire/content/weapons.csv', append: TALISMAN };
   const REBUILD = [['node', 'tools/content-build.mjs']];
   process.exit(await doorSelftest({
     tool: 'attic/equipment-surface-receipts.mjs',

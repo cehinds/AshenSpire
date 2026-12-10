@@ -394,7 +394,7 @@ function sanitizeRigEntry(rig)
     };
 }
 
-/** Serializes the active override map cleanly for content/source/spriteRigOverrides.json. */
+/** Serializes the active override map cleanly for games/ashenspire/content/spriteRigOverrides.json. */
 export function SerializeSpriteRigTable(actorsMap, classesMap = {})
 {
     const cleanClasses = {};

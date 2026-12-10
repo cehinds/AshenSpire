@@ -21,7 +21,7 @@ import { LoadFeatureCatalog } from '../tools/lib/featureSources.mjs';
 const CASES = JSON.parse(
     readFileSync(new URL('./fixtures/feature-runner-cases.json', import.meta.url)),
 );
-const SOURCE_PATH = fileURLToPath(new URL('../content/source/', import.meta.url));
+const SOURCE_PATH = fileURLToPath(new URL('../games/ashenspire/content/', import.meta.url));
 const STATUSES_FILE = 'statuses.json';
 const RUNNER_PART = featureCatalog.parent.runner.part;
 const END_TURN = Object.freeze({

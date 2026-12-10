@@ -97,7 +97,7 @@ export function loadPack(pack = DEFAULT_PACK) {
     cards: json(join(pack, 'enemyCards.json')),
     gear: json(join(pack, 'gear.json')),
     relics: json(tablePath(sideTables.enemy.relics, pack)),
-    sharedEnemies: [1, 2, 3].flatMap(act => json(join(ROOT, 'content/source/act' + act + 'Enemies.json'))),
+    sharedEnemies: [1, 2, 3].flatMap(act => json(join(ROOT, 'games/ashenspire/content/act' + act + 'Enemies.json'))),
   };
 }
 

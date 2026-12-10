@@ -1,4 +1,4 @@
-# content/source/nodeVariables.csv — the variables a conferring node exposes
+# games/ashenspire/content/nodeVariables.csv — the variables a conferring node exposes
 #
 # A NODE CARRIES NO NUMBERS. Its effects (nodeEffects.json) name variables, and
 # this table declares them: one row per (node, variable), with the role the

@@ -24,5 +24,5 @@
     "symbol": "ElementReceiptStages"
   },
   "feature": "fireVulnerable",
-  "source": "content/source/features/modifiers/fireVulnerable.json"
+  "source": "games/ashenspire/content/features/modifiers/fireVulnerable.json"
 }

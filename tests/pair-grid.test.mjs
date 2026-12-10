@@ -6,7 +6,7 @@ import { mergeGameSettings, validateGameSchema } from '../engine/kernel/gameConf
 import DEFAULTS from '../engine/modules/stances/defaults.json' with { type: 'json' };
 import FIELDS from '../engine/modules/stances/fields.json' with { type: 'json' };
 import SCHEMA from '../engine/modules/stances/settings.schema.json' with { type: 'json' };
-import STATUSES from '../content/source/statuses.json' with { type: 'json' };
+import STATUSES from '../games/ashenspire/content/statuses.json' with { type: 'json' };
 import { StanceListEngineKeys } from '../src/model/stanceList.js';
 import {
     ApplyMatchupCell,

@@ -14578,7 +14578,7 @@ export async function runTests({
         // The Armoury is authored in TWO trees on purpose, and this is the rule
         // between them. content/config/ui/presentation/armouryLayout.json holds the
         // DEFAULTS and the validator's limits — they belong to the engine and apply
-        // to any content bundle. content/source/armouryUi.json holds what THIS
+        // to any content bundle. games/ashenspire/content/armouryUi.json holds what THIS
         // bundle authors, and the assert above keeps it complete rather than sparse,
         // so a bundle reads as the whole contract instead of a patch over defaults.
         //

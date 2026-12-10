@@ -33,7 +33,7 @@ never exceeds four visual identities.
 In Score Studio, open **Game content → Card art by tag** and select a status
 treatment to edit its back, focal and front cutouts. Each layer has its own
 scale, offset, rotation, opacity, blend mode and lighting filter.
-`content/source/balanceCardArt.json` stores the recipes under `statusTreatments`.
+`games/ashenspire/content/balanceCardArt.json` stores the recipes under `statusTreatments`.
 A focal cutout in the recipe takes precedence over the object in `statusSymbols`.
 A status with only an object assignment still paints that single cutout.
 
@@ -132,7 +132,7 @@ Rank variants share their approved base artwork.
 
 ### Effect layers (`fx:` tags)
 
-Every presentation `fx:` tag (`content/source/nodes.csv`) other than `fx:heal` and
+Every presentation `fx:` tag (`games/ashenspire/content/nodes.csv`) other than `fx:heal` and
 `fx:cleanse`, which select utility objects, has one effect layer in the library's
 `effectLayers` table: an already-approved PNG (a status mark, a symbol or an effect
 cutout), placed in one shared upper-right slot, screened at 0.42 opacity. The exporter
