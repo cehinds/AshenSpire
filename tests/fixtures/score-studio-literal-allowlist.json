@@ -2539,6 +2539,9 @@
     },
     "tools/score-studio/studio/workspaceTabs.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/triggerRuleNodeEdit.js": {
+      "max": 0
     }
   }
 }
