@@ -3,7 +3,7 @@
 // "Combat feel"); this file freezes them, turns them into CSS custom properties and checks them.
 import { combatFeel } from './generated/combatFeel.js';
 
-const { cssVars, issues: issueText, limits, squashClass, pxUnit } = combatFeel.hitFxInternals;
+const { cssVars, issues: issueText, limits, squashClass, pxUnit, percentScale } = combatFeel.hitFxInternals;
 const PLACEHOLDER = /\{(\w+)\}/g;
 const MIN_EXCLUSIVE = 0;
 const MIN_INCLUSIVE = 0;
@@ -149,4 +149,45 @@ export function hitFxIssues(
     shareCheck,
   ];
   return checks.filter(([valid]) => !valid).map(([, message]) => message);
+}
+
+const PERCENT = /(-?[\d.]+)%/g;
+
+// The squash pivot as fractions of the figure box, from the origin text ("50% 100%").
+function originFractions(origin)
+{
+  const [across, down] = [...origin.matchAll(PERCENT)].map((match) => Number(match[1]) / percentScale);
+  return { across, down };
+}
+
+/**
+ * hitSquashBox(box, weight, squash?) → the box { left, top, width, height } squashed toward the
+ * pivot. weight is 0..1 (0 = untouched, 1 = the full squash); 1 by 1 leaves the box as it was.
+ */
+export function hitSquashBox(box, weight, squash = SQUASH)
+{
+  const scaleX = 1 + (squash.scaleX - 1) * weight;
+  const scaleY = 1 + (squash.scaleY - 1) * weight;
+  const { across, down } = originFractions(squash.origin);
+  const width = box.width * scaleX;
+  const height = box.height * scaleY;
+  return {
+    left: box.left + (box.width - width) * across,
+    top: box.top + (box.height - height) * down,
+    width,
+    height,
+  };
+}
+
+/** hitRecoilDistance(heavy, knockback?) → the canvas knock-back in px, negative = away from enemies. */
+export function hitRecoilDistance(heavy, knockback = KNOCKBACK_PX)
+{
+  const distance = heavy ? knockback.playerHeavy : knockback.player;
+  return 0 - distance;
+}
+
+/** hitTintActive(progress, flash?) → whether the tint is still on at this 0..1 point of the reaction. */
+export function hitTintActive(progress, flash = HIT_FLASH)
+{
+  return progress < flash.tintEnd;
 }

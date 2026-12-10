@@ -97,14 +97,15 @@ export const HIT_RECOIL_PEAK = .3;
 
 /**
  * Horizontal knock-back (px, negative = left, away from enemies) for a 0..1
- * hit reaction: ease-out to HIT_RECOIL_PX at 30%, ease-out back to 0 at 100%.
+ * hit reaction: ease-out to `distance` (default HIT_RECOIL_PX) at 30%, ease-out back to 0 at 100%.
+ * hitRecoilX(progress, 1) is the 0..1 weight the squash follows.
  */
-export function hitRecoilX(progress) {
+export function hitRecoilX(progress, distance = HIT_RECOIL_PX) {
   if (!(progress > 0) || progress >= 1) return 0;
   if (progress <= HIT_RECOIL_PEAK) {
     const s = progress / HIT_RECOIL_PEAK;
-    return HIT_RECOIL_PX * (1 - (1 - s) ** 2);
+    return distance * (1 - (1 - s) ** 2);
   }
   const s = (progress - HIT_RECOIL_PEAK) / (1 - HIT_RECOIL_PEAK);
-  return HIT_RECOIL_PX * (1 - s) ** 2;
+  return distance * (1 - s) ** 2;
 }

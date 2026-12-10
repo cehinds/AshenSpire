@@ -6,7 +6,7 @@ import { alternativeArtUrl } from './alternativeArt.js';
 import { auraFilter } from './combatAura.js';
 import { createAlternativeAuraRenderer } from './alternativeAuraRenderer.js';
 import { reducedMotionRequested } from './motion.js';
-import { hitFlashMaskColor } from '../content/hitFx.js';
+import { HIT_FLASH, hitFlashMaskColor, hitRecoilDistance, hitSquashBox, hitTintActive } from '../content/hitFx.js';
 import { liteRendering, FxOff, motionOff } from './performance.js';
 import { DEFEATED_ART } from '../content/defeatedArt.js';
 import {
@@ -114,7 +114,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   if (DEFEATED_ART[classId]?.file) load(assetUrl(DEFEATED_ART[classId].file)).ready.then(image => { if (!disposed) { down=image; paint(); } }).catch(()=>{});
   // A hit reaction (red tint + knock-back) has its own clock: flashElapsed ms of
   // flashMs, advanced only outside hold-stop. flashAt is non-null while it runs.
-  let pose='ready', rest='idle', stance=null, playing=null, elapsed=0, last=0, request=null, holdUntil=0, flashAt=null, flashMs=220, flashElapsed=0, disposed=false;
+  let pose='ready', rest='idle', stance=null, playing=null, elapsed=0, last=0, request=null, holdUntil=0, flashAt=null, flashMs=220, flashHeavy=false, flashElapsed=0, disposed=false;
   // A selected target reaction shares the RAF, but starts its own finite clock.
   // It overlays the body without replacing the action or last confirmed stance.
   let resources=[], reactionTimer=null, currentArt=null, bodyReaction=null, paintedLite=null;
@@ -178,7 +178,8 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     if (!source) return;
     const frame=images.has(pose)?frames[pose]:frames.ready;
     const place=clipping?hurtPlacement:{dx:0,dy:0,scale:1};
-    const bodyX=x+(reacting?hitRecoilX(flashElapsed/flashMs):0);
+    const reactionProgress=flashElapsed/flashMs;
+    const bodyX=x+(reacting?hitRecoilX(reactionProgress,hitRecoilDistance(flashHeavy)):0);
     const offset=!clipping&&frame?.drawOffset ? frame.drawOffset : [128,0];
     const dimensions=!clipping&&frame?.drawOffset ? frame.size : [512,512];
     const authored = { left:leftPadding+offset[0]+bodyX+place.dx+(rig?.anchorX||0), top:16+topPadding+offset[1]+place.dy+(rig?.anchorY||0),
@@ -199,7 +200,9 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     const normalized = !landmarks ? authored
       : heldRegistration && !bodyReaction ? bodyPlacement(authored, landmarks, bodyHeight, 480+topPadding, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale)
         : readyBody ? bodyResize(authored, landmarks, bodyHeight, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale) : authored;
-    const {left,top,width,height} = normalized;
+    // The squash is motion: Reduced motion never reaches here (reacting is false), like the CSS rule.
+    const drawn = reacting ? hitSquashBox(normalized, hitRecoilX(reactionProgress, 1)) : normalized;
+    const {left,top,width,height} = drawn;
     const body = normalized.body || (landmarks ? {
       headY: top + landmarks.headY * height / landmarks.height,
       feetY: top + landmarks.feetY * height / landmarks.height, source:'authored',
@@ -214,7 +217,8 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       if(overlay){ctx.drawImage(overlay,128+leftPadding+x,16+topPadding,512,512);if(el.dataset.effect!==effect)el.dataset.effect=effect;}
     }
     // Reduce flashes suppresses the tint (SPEC §7.4); its colour follows hitFlash.style; the knock-back stays.
-    const flash=flashAt===null||FxOff('flash')||document.body.classList.contains('reduce-flashes')?0:hitFlashOpacity('hurt',flashElapsed,{reduced,duration:flashMs});
+    const tintOff=flashAt===null||FxOff('flash')||document.body.classList.contains('reduce-flashes')||!hitTintActive(reactionProgress);
+    const flash=tintOff?0:hitFlashOpacity('hurt',flashElapsed,{reduced,duration:flashMs});
     if (flash) {
       if(mask.width!==dimensions[0])mask.width=dimensions[0];
       if(mask.height!==dimensions[1])mask.height=dimensions[1];
@@ -254,7 +258,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   function endReaction() { if(flashAt===null&&!bodyReaction)return false;flashAt=null;bodyReaction=null;flashElapsed=0;holdUntil=0;if(!playing)pose=restPose();paint();return true; }
   function settleStage({reaction=false}={}) { if(reaction){flashAt=null;bodyReaction=null;flashElapsed=0;holdUntil=0;} settle(); }
   // Instant drops pacing and hit-stop but keeps fixed-duration effects, so the hurt clip still plays.
-  function hit(ms=220) { if (reducedMotionRequested() || still || motionOff('hit')) return false;flashAt=performance.now();flashMs=Math.max(HURT_CLIP_MIN_MS,ms>0?ms:220);flashElapsed=0;wake();return true; }
+  function hit(ms=220) { if (reducedMotionRequested() || still || motionOff('hit')) return false;flashAt=performance.now();flashMs=Math.max(HURT_CLIP_MIN_MS,ms>0?ms:220);flashHeavy=ms>=HIT_FLASH.heavyMs;flashElapsed=0;wake();return true; }
   const ready=preload();
   // Registered before the return below, so dispose can always remove it.
   const onVisualRefresh = () => { if (!disposed) paint(performance.now(), true); };

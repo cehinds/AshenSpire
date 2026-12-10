@@ -194,7 +194,11 @@
     "gated": "a gated hit is silent, and a hit over the gate keeps its step",
     "css": "every hit keyframe carries the squash, and Reduced motion turns it off",
     "mask": "the player's canvas tint follows hitFlash.style and keeps Reduce flashes",
-    "maskBad": "hitFxIssues names a style with no canvas tint colour"
+    "maskBad": "hitFxIssues names a style with no canvas tint colour",
+    "recoil": "the canvas recoil follows knockbackPx.player and playerHeavy, and zero means no recoil",
+    "squashBox": "the canvas squash leaves a 1 by 1 box alone and squashes toward the origin otherwise",
+    "stageUses": "the stage draws the recoil and squash from the config",
+    "tint": "the canvas tint honours hitFlash.tintEnd like the CSS tint"
   },
   "paths": {
     "css": "../styles/combat.css",
@@ -229,8 +233,59 @@
   },
   "maskPatterns": {
     "color": "maskCtx\\.fillStyle=hitFlashMaskColor\\(\\);",
-    "reduce": "reduce-flashes'\\)\\?0:hitFlashOpacity",
+    "reduce": "reduce-flashes'\\)\\|\\|!hitTintActive",
     "unknownStyle": "green",
     "badMention": "hitFlash.maskColors"
+  },
+  "canvas": {
+    "box": {
+      "left": 10,
+      "top": 20,
+      "width": 100,
+      "height": 200
+    },
+    "fullWeight": 1,
+    "noWeight": 0,
+    "peak": 0.3,
+    "flat": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "origin": "50% 100%"
+    },
+    "squash": {
+      "scaleX": 1.5,
+      "scaleY": 0.5,
+      "origin": "50% 100%"
+    },
+    "expectedBox": {
+      "left": -15,
+      "top": 120,
+      "width": 150,
+      "height": 100
+    },
+    "zeroKnock": {
+      "enemy": 0,
+      "player": 0,
+      "enemyHeavy": 0,
+      "playerHeavy": 0
+    }
+  },
+  "canvasPatterns": {
+    "recoil": "hitRecoilX\\(reactionProgress,hitRecoilDistance\\(flashHeavy\\)\\)",
+    "squash": "hitSquashBox\\(normalized, hitRecoilX\\(reactionProgress, 1\\)\\)",
+    "reduced": "reacting \\? hitSquashBox",
+    "tint": "!hitTintActive\\(reactionProgress\\)"
+  },
+  "tint": {
+    "before": 0.2,
+    "after": 0.9,
+    "flash": {
+      "style": "red",
+      "ms": 220,
+      "heavyMs": 380,
+      "tintEnd": 0.5,
+      "filters": {},
+      "maskColors": {}
+    }
   }
 }

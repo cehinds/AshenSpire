@@ -59,6 +59,7 @@
       "knockbackPlayerHeavy": "--hit-knock-player-heavy"
     },
     "squashClass": "hit-squash",
+    "percentScale": 100,
     "pxUnit": "px",
     "limits": {
       "scaleMin": 0.5,

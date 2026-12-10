@@ -10,11 +10,15 @@ import {
   SHAKE_MIN_SHARE,
   SQUASH,
   hitFlashMaskColor,
+  hitRecoilDistance,
+  hitSquashBox,
+  hitTintActive,
   hitFxCssVars,
   hitFxIssues,
   isSquashed,
   shakeAllowed,
 } from '../src/content/hitFx.js';
+import { hitRecoilX } from '../src/model/alternativeCardAnimation.js';
 import { combatFeelIssues, hitShakePx, shakePxFor } from '../src/content/combatFeel.js';
 import cases from './fixtures/combat-feel-hitfx.json' with { type: 'json' };
 import authored from '../games/ashenspire/content/combatFeel.json' with { type: 'json' };
@@ -128,4 +132,34 @@ test(titles.mask, () => {
 test(titles.maskBad, () => {
   const flash = { ...HIT_FLASH, maskColors: {} };
   assert.ok(mentions(hitFxIssues(flash), cases.maskPatterns.badMention));
+});
+
+test(titles.recoil, () => {
+  const { peak } = cases.canvas;
+  assert.equal(hitRecoilDistance(false), -KNOCKBACK_PX.player);
+  assert.equal(hitRecoilDistance(true), -KNOCKBACK_PX.playerHeavy);
+  assert.equal(hitRecoilX(peak, hitRecoilDistance(false)), -KNOCKBACK_PX.player);
+  const none = cases.canvas.zeroKnock;
+  assert.equal(hitRecoilX(peak, hitRecoilDistance(false, none)), 0);
+  assert.equal(hitRecoilX(peak, hitRecoilDistance(true, none)), 0);
+});
+
+test(titles.squashBox, () => {
+  const { box, flat, squash, expectedBox, fullWeight, noWeight } = cases.canvas;
+  assert.deepEqual(hitSquashBox(box, fullWeight, flat), box);
+  assert.deepEqual(hitSquashBox(box, noWeight, squash), box);
+  assert.deepEqual(hitSquashBox(box, fullWeight, squash), expectedBox);
+});
+
+test(titles.stageUses, () => {
+  const stage = read(cases.paths.stage);
+  for (const pattern of Object.values(cases.canvasPatterns)) assert.match(stage, new RegExp(pattern));
+});
+
+test(titles.tint, () => {
+  const { before, after, flash } = cases.tint;
+  assert.equal(hitTintActive(before, flash), true);
+  assert.equal(hitTintActive(flash.tintEnd, flash), false);
+  assert.equal(hitTintActive(after, flash), false);
+  assert.equal(hitTintActive(HIT_FLASH.tintEnd - Number.EPSILON), true);
 });
