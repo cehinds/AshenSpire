@@ -49,7 +49,8 @@ export function GameContentDir(root, gameId = CONFIG.defaultGame)
 }
 
 /**
- * A repo-relative path with an old prefix swapped for its new home; other paths come back as they are.
+ * A repo-relative path with an old prefix swapped for its new home; other paths come back as
+ * they are.
  * @param {string} relativePath
  * @returns {string}
  */
@@ -138,10 +139,11 @@ function withoutTrailingSlash(path)
 export function TextAtOldPaths(text)
 {
     return CONFIG.aliases.reduce(
-        (current, alias) => current.replaceAll(
-            withoutTrailingSlash(alias.to),
-            withoutTrailingSlash(alias.from),
-        ),
+        (current, alias) =>
+            current.replaceAll(
+                withoutTrailingSlash(alias.to),
+                withoutTrailingSlash(alias.from),
+            ),
         text,
     );
 }

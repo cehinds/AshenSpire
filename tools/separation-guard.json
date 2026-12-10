@@ -87,7 +87,7 @@
   "forbiddenImports": {
     "$note": "A relative import that lands under one of these folders breaks the split unless the importing file is an allowed adapter (a path, or a folder ending in /**).",
     "roots": ["src/", "games/"],
-    "allowedAdapters": ["games/ashenspire/studio/adapter.js"]
+    "allowedAdapters": ["games/ashenspire/studio/adapter.js", "tools/score-studio/engineAdapter.js"]
   },
   "exclude": {
     "$note": "Generated outputs (globs: `**` any depth, `*` within a folder) that no scope scans: they mirror authored files, so the source is where a reference is fixed.",

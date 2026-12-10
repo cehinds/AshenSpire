@@ -39,34 +39,38 @@
         {
             "id": "MG-F0.5.1",
             "story": "MG-F0.5",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "3ecadfdbcb5",
+            "evidence": "switches schema + LoadSwitches; tests/mg-switches.test.mjs 14/14; PR #3454",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.5.2",
             "story": "MG-F0.5",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "c75f0129bdb",
+            "evidence": "Studio implementations block + Debug switch list; sandbox QA 18/18; PR #3458",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.5.3",
             "story": "MG-F0.5",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "384ec9811ef",
+            "evidence": "engineAdapter.js routes Studio engine calls by runtime.state; tests/mg-studio-switches.test.mjs; PR #3458",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.5.4",
             "story": "MG-F0.5",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "3ecadfdbcb5",
+            "evidence": "recordParity --switch/--env-matrix, CI core step; tests/mg-switch-parity.test.mjs 7/7; PR #3454",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.6.1",

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // tools/mg/recordParity.mjs - record or check the parity runs: [--write | --check]
+// [--switch key=value ...] compares the legacy and switched paths; --env-matrix does it per env.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,13 @@ import config from './parityConfig.json' with { type: 'json' };
 import { FillMessage } from './mgQueue.js';
 import { loadProfile } from '../coresim.mjs';
 import { FixturePath, ParityRuns, ReadClassIds, RecordRun } from './parity.js';
+import {
+    CompareSwitchPaths,
+    DifferingAssignments,
+    ParseSwitchArgs,
+    SwitchesByEnvironment,
+} from './switchParity.js';
+import { SwitchKeys } from '../../engine/core/switches/switches.js';
 
 const ROOT = resolve(
     dirname(fileURLToPath(import.meta.url)),
@@ -97,9 +105,121 @@ function writeAll(recordedRuns, classIds)
     });
 }
 
-function run()
+function printSwitchVerdict(runCount)
+{
+    console.log(FillMessage(config.message.switchesMatch, {
+        [config.token.count]: String(runCount),
+    }));
+}
+
+function switchLabel(overrides)
+{
+    return Object.entries(overrides).map(([key, value]) =>
+    {
+        return `${key}${config.switches.assignment}${value}`;
+    }).join(config.switches.labelSeparator);
+}
+
+function comparisonText(
+    template,
+    comparison,
+    label,
+)
+{
+    return FillMessage(template, {
+        [config.token.classId]: comparison.classId,
+        [config.token.seed]: String(comparison.seed),
+        [config.token.key]: label,
+        [config.token.legacyHash]: comparison.legacyHash,
+        [config.token.hash]: comparison.switchedHash,
+    });
+}
+
+function switchMismatches(
+    context,
+    runs,
+    overrides,
+)
+{
+    const label = switchLabel(overrides);
+    const comparisons = CompareSwitchPaths(
+        context,
+        runs,
+        overrides,
+    );
+    comparisons.forEach((comparison) =>
+    {
+        console.log(comparisonText(
+            config.message.switchLine,
+            comparison,
+            label,
+        ));
+    });
+    return comparisons.filter((comparison) =>
+    {
+        return !comparison.match;
+    }).map((comparison) =>
+    {
+        return comparisonText(
+            config.message.switchMismatch,
+            comparison,
+            label,
+        );
+    });
+}
+
+function compareAssignments(assignments)
+{
+    const context = loadProfile();
+    const runs = ParityRuns(config, ReadClassIds(ROOT));
+    const mismatches = assignments.flatMap((overrides) =>
+    {
+        return switchMismatches(
+            context,
+            runs,
+            overrides,
+        );
+    });
+    mismatches.forEach((line) =>
+    {
+        console.log(line);
+    });
+    if (mismatches.length > 0)
+    {
+        process.exitCode = config.exitCode.failure;
+        return;
+    }
+    printSwitchVerdict(runs.length * assignments.length);
+}
+
+async function compareEnvironmentMatrix()
+{
+    const assignments = DifferingAssignments(await SwitchesByEnvironment(ROOT));
+    if (assignments.length === 0)
+    {
+        console.log(config.message.noDifferingSwitch);
+        console.log(FillMessage(config.message.switchKeysChecked, {
+            [config.token.count]: String(SwitchKeys(config.switches.scope).length),
+        }));
+        return;
+    }
+    compareAssignments(assignments);
+}
+
+async function run()
 {
     const flags = process.argv.slice(config.argvOffset);
+    if (flags.includes(config.flag.envMatrix))
+    {
+        await compareEnvironmentMatrix();
+        return;
+    }
+    const overrides = ParseSwitchArgs(flags);
+    if (Object.keys(overrides).length > 0)
+    {
+        compareAssignments([overrides]);
+        return;
+    }
     const classIds = ReadClassIds(ROOT);
     const context = loadProfile();
     const recordedRuns = ParityRuns(config, classIds).map((parityRun) =>
@@ -120,4 +240,4 @@ function run()
     }
 }
 
-run();
+await run();

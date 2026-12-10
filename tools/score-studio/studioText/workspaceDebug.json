@@ -128,5 +128,13 @@
       "reloaded": "The labels file changed on disk, so it was reloaded and your change kept on top of it. Undo starts again from here.",
       "failed": "Kept in this browser only: {error}"
     }
+  },
+  "switches": {
+    "$note": "The Debug menu's switch list: one head per scope, one row per switch with its value on the right. {note}, {legacy} and {story} fill the tip.",
+    "heads": {
+      "game": "Game switches",
+      "studio": "Studio switches"
+    },
+    "tip": "{note} Legacy: {legacy}. Story: {story}."
   }
 }

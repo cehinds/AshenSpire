@@ -5,13 +5,17 @@ import topbar from '../config/topbar.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { AppSetting } from '../settings/appSettings.js';
+import { ActiveSwitchRows } from '../settings/studioSwitches.js';
 import {
     FlipToggle,
     IsToggleOn,
 } from './debugState.js';
 import { ShowLabelsPane } from './labels/labelsPane.js';
 
-const { menu } = debug;
+const {
+    menu,
+    switches: switchConfig,
+} = debug;
 const { glyphs } = topbar;
 const TEXT_ROOT = 'workspaceDebug.toggles';
 const ACTION_ROOT = 'workspaceDebug.actions';
@@ -53,13 +57,38 @@ function actionRow(action)
     };
 }
 
-/** The Debug menu's rows: the toggles, then the actions. */
+// A switch row only reads: its value sits on the right and the hover tells what it does.
+function switchRow(entry)
+{
+    return {
+        label: entry.key,
+        hint: entry.value,
+        stateTip: StudioText(switchConfig.tipKey, {
+            note: entry.note,
+            legacy: entry.legacy,
+            story: entry.story,
+        }),
+    };
+}
+
+function switchRows()
+{
+    const rows = ActiveSwitchRows();
+    return Object.entries(switchConfig.headKeys).flatMap(([scope, headKey]) => [
+        { head: StudioText(headKey) },
+        ...rows.filter((entry) => entry.scope === scope).map(switchRow),
+    ]);
+}
+
+/** The Debug menu's rows: the toggles, the actions, then every active switch and its value. */
 export function DebugRows()
 {
     return [
         ...debug.toggles.map(toggleRow),
         SEPARATOR,
         ...debug.actions.map(actionRow),
+        SEPARATOR,
+        ...switchRows(),
     ];
 }
 
