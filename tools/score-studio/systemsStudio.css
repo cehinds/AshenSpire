@@ -1286,13 +1286,15 @@ body.studio-body .sys-formula-pill > .sys-formula-text {
     font-family: ui-monospace, Consolas, monospace;
     font-size: 0.7rem;
     line-height: calc(var(--sys-term-height) - 2px);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
     field-sizing: content;
-    resize: vertical;
+    resize: none;
 }
 
 body.studio-body .sys-formula-pill > .sys-formula-text:focus {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     border-color: var(--accent, #6ea8fe);
     color: var(--fg, #e6ebf5);
     outline: none;

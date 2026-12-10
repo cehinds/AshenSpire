@@ -455,15 +455,15 @@
           "id": "stat",
           "textName": "colStat",
           "defaultPx": 84,
-          "minPx": 48,
+          "minPx": 40,
           "maxPx": 180,
           "hideable": false
         },
         {
           "id": "on",
           "textName": "colOn",
-          "defaultPx": 34,
-          "minPx": 28,
+          "defaultPx": 24,
+          "minPx": 18,
           "maxPx": 64,
           "hideable": true
         },
@@ -471,7 +471,7 @@
           "id": "base",
           "textName": "colBase",
           "defaultPx": 64,
-          "minPx": 40,
+          "minPx": 36,
           "maxPx": 120,
           "hideable": true
         },
@@ -490,7 +490,7 @@
           "id": "round",
           "textName": "colRound",
           "defaultPx": 72,
-          "minPx": 56,
+          "minPx": 48,
           "maxPx": 140,
           "hideable": true
         },
@@ -498,7 +498,7 @@
           "id": "formula",
           "textName": "colFormula",
           "defaultPx": 190,
-          "minPx": 60,
+          "minPx": 50,
           "maxPx": 480,
           "hideable": true,
           "fluid": true
@@ -512,6 +512,7 @@
           "hideable": false
         }
       ],
+      "tipJoin": "\n",
       "columnsNote": "One entry per grid column of the formula list, in order: id, the word of its header (textNames), its default width, min and max in pixels, and whether the user may hide it. track and narrowTrack override the default width as a CSS track (wide pane, narrow pane); a width the user dragged wins over both. A fit column is as wide as its widest row; a fluid column shares the rest in proportion to its width, so the row has no empty gutter.",
       "spacerTrack": "minmax(0, 1fr)",
       "menuColumn": "actions",

@@ -25,8 +25,11 @@
       "noteTip": "noteTip",
       "cancel": "cancel",
       "create": "create",
-      "problems": "problems"
-    }
+      "problems": "problems",
+      "feedTargetLabels": "feedTargetLabels"
+    },
+    "targetDot": ".",
+    "targetKeyDot": "_"
   },
   "remove": {
     "path": "attributes.removeStat",

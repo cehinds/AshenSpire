@@ -409,12 +409,14 @@ function actionsHtml(statId, row)
     });
 }
 
-// The formula is always an editable box; it wraps, grows with its text, and its corner drags it.
+// The formula is always an editable box: one clipped line at rest, the whole text on hover, and
+// wrapped while it is being edited.
 function pillHtml(statId, row, context)
 {
+    const formula = FormatStatFormula(row, context.vocab);
     return SpanHtml({
         className: CLS.pill,
-        title: viewText(TEXT_NAMES.formulaTip),
+        title: [formula, viewText(TEXT_NAMES.formulaTip)].join(VIEW.tipJoin),
         data: {
             [DATA.stat]: statId,
             [DATA.action]: ACTIONS.edit,
@@ -423,7 +425,7 @@ function pillHtml(statId, row, context)
             TextareaHtml({
                 className: CLS.formulaInput,
                 rows: VIEW.formulaRows,
-                value: FormatStatFormula(row, context.vocab),
+                value: formula,
             }),
             SpanHtml({ className: CLS.error }),
         ],
