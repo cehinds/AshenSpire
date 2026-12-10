@@ -14,28 +14,32 @@
       "change": {
         "style": "green"
       },
-      "mention": "hitFlash.style"
+      "mention": "hitFlash.style",
+      "title": "hitFxIssues names a bad hit flash: unknown style"
     },
     {
       "label": "zero ms",
       "change": {
         "ms": 0
       },
-      "mention": "hitFlash.ms"
+      "mention": "hitFlash.ms",
+      "title": "hitFxIssues names a bad hit flash: zero ms"
     },
     {
       "label": "heavy shorter than normal",
       "change": {
         "heavyMs": 100
       },
-      "mention": "heavyMs"
+      "mention": "heavyMs",
+      "title": "hitFxIssues names a bad hit flash: heavy shorter than normal"
     },
     {
       "label": "tint longer than the flash",
       "change": {
         "tintEnd": 1.5
       },
-      "mention": "tintEnd"
+      "mention": "tintEnd",
+      "title": "hitFxIssues names a bad hit flash: tint longer than the flash"
     }
   ],
   "badSquashes": [
@@ -44,21 +48,24 @@
       "change": {
         "scaleX": 2
       },
-      "mention": "squash.scaleX"
+      "mention": "squash.scaleX",
+      "title": "hitFxIssues names a bad squash: too wide"
     },
     {
       "label": "too flat",
       "change": {
         "scaleY": 0.2
       },
-      "mention": "squash.scaleY"
+      "mention": "squash.scaleY",
+      "title": "hitFxIssues names a bad squash: too flat"
     },
     {
       "label": "no origin",
       "change": {
         "origin": ""
       },
-      "mention": "squash.origin"
+      "mention": "squash.origin",
+      "title": "hitFxIssues names a bad squash: no origin"
     }
   ],
   "squash": {
@@ -76,21 +83,24 @@
       "change": {
         "enemy": -1
       },
-      "mention": "knockbackPx.enemy"
+      "mention": "knockbackPx.enemy",
+      "title": "hitFxIssues names a bad knock-back: negative"
     },
     {
       "label": "huge",
       "change": {
         "playerHeavy": 900
       },
-      "mention": "knockbackPx.playerHeavy"
+      "mention": "knockbackPx.playerHeavy",
+      "title": "hitFxIssues names a bad knock-back: huge"
     },
     {
       "label": "not a number",
       "change": {
         "player": null
       },
-      "mention": "knockbackPx.player"
+      "mention": "knockbackPx.player",
+      "title": "hitFxIssues names a bad knock-back: not a number"
     }
   ],
   "knockbackVars": {
@@ -106,7 +116,8 @@
       "hpLost": 1,
       "maxHp": 100,
       "crit": false,
-      "shakes": true
+      "shakes": true,
+      "title": "shake gate: gate off: a 1% hit shakes"
     },
     {
       "label": "under the share: no shake",
@@ -114,7 +125,8 @@
       "hpLost": 19,
       "maxHp": 100,
       "crit": false,
-      "shakes": false
+      "shakes": false,
+      "title": "shake gate: under the share: no shake"
     },
     {
       "label": "at the share: shakes",
@@ -122,7 +134,8 @@
       "hpLost": 20,
       "maxHp": 100,
       "crit": false,
-      "shakes": true
+      "shakes": true,
+      "title": "shake gate: at the share: shakes"
     },
     {
       "label": "a crit under the share still shakes",
@@ -130,7 +143,8 @@
       "hpLost": 2,
       "maxHp": 100,
       "crit": true,
-      "shakes": true
+      "shakes": true,
+      "title": "shake gate: a crit under the share still shakes"
     },
     {
       "label": "unknown max HP falls back to shaking",
@@ -138,7 +152,8 @@
       "hpLost": 2,
       "maxHp": 0,
       "crit": false,
-      "shakes": true
+      "shakes": true,
+      "title": "shake gate: unknown max HP falls back to shaking"
     },
     {
       "label": "a hit that cost no HP never shakes",
@@ -146,21 +161,67 @@
       "hpLost": 0,
       "maxHp": 100,
       "crit": true,
-      "shakes": false
+      "shakes": false,
+      "title": "shake gate: a hit that cost no HP never shakes"
     }
   ],
   "badShares": [
     {
       "label": "negative",
-      "value": -0.1
+      "value": -0.1,
+      "title": "hitFxIssues names a bad shakeMinShare: negative",
+      "mention": "shakeMinShare"
     },
     {
       "label": "over one",
-      "value": 1.5
+      "value": 1.5,
+      "title": "hitFxIssues names a bad shakeMinShare: over one",
+      "mention": "shakeMinShare"
     },
     {
       "label": "not a number",
-      "value": null
+      "value": null,
+      "title": "hitFxIssues names a bad shakeMinShare: not a number",
+      "mention": "shakeMinShare"
     }
-  ]
+  ],
+  "titles": {
+    "flash": "the hit flash is the authored row, valid, and combatFeelIssues includes it",
+    "filters": "the red style is today's filter, and the white style swaps only the filter",
+    "squash": "the shipped squash is the authored row, and a squash writes its scales and origin as custom properties",
+    "knockback": "the shipped knock-back is the old fixed distances, written as px custom properties",
+    "gate": "the shipped shake gate is the authored share, and a gate of 0 shakes every HP hit",
+    "gated": "a gated hit is silent, and a hit over the gate keeps its step",
+    "css": "every hit keyframe carries the squash, and Reduced motion turns it off"
+  },
+  "paths": {
+    "css": "../styles/combat.css"
+  },
+  "encoding": "utf8",
+  "joiner": " | ",
+  "styles": {
+    "red": "red",
+    "white": "white"
+  },
+  "flashVarNames": {
+    "filter": "--hit-tint-filter",
+    "end": "--hit-tint-end"
+  },
+  "gateSample": {
+    "hpLost": 1,
+    "maxHp": 100,
+    "crit": false,
+    "minShare": 0,
+    "unknownMax": {
+      "hpLost": 7,
+      "maxHp": 0
+    }
+  },
+  "cssPatterns": {
+    "squash": "scale\\(var\\(--hit-squash-x, 1\\), var\\(--hit-squash-y, 1\\)\\)",
+    "reduced": "\\.reduced-motion \\.sprite\\.hitflash > :first-child \\{ --hit-squash-x: 1; --hit-squash-y: 1; \\}",
+    "frames": "@keyframes hit[\\w-]*(?<!tint) \\{[\\s\\S]*?\\n\\}|@keyframes hit[\\w-]*-notint \\{[^\\n]*\\}",
+    "minFrames": 5,
+    "globalFlag": "g"
+  }
 }

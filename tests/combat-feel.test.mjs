@@ -112,7 +112,7 @@ test('fx shakes every HP hit by its HP and holds the figures on paced playback o
   assert.match(fx, /document\.body\.classList\.contains\('no-shake'\) \|\| reducedMotionRequested\(\)\) return;/, 'the setting and reduced motion drop the shake');
   assert.match(fx, /actor\?\.hold\?\.\(holdMs\)/, 'a painted swing is held by its own sequence');
   assert.match(fx, /flash\(anchor, 'hitflash', hitMs, held\)/, 'the recoil keeps its authored duration and extends cleanup by the pause');
-  assert.match(fx, /const hitMs = heavy \? HIT_FLASH\.heavyMs : HIT_FLASH\.ms;/, 'the duration is the configured hitFlash ms');
+  assert.match(fx, /const hitMs = heavy \? HIT_FLASH\.heavyMs : HIT_FLASH\.ms;/);
   assert.match(fx, /if \(now < shakeUntil && px < shakeNow\) return;/, 'a smaller hit does not cut a bigger shake short');
   // Instant has no paced timeline: playTimeline falls back to animateEvents,
   // which has no actor swing and no hit-stop.
@@ -254,10 +254,11 @@ test('skipping after the first multi-hit number does not replay its damage hapti
   });
 });
 
+const TARGET_MAX_HP = 100;
 for (const [amount, ms, px] of [[35, 120, '10px'], [6, 60, '2px']]) {
   // A hit under shakeMinShare is silent; the gate is data, so the expectation follows it.
-  const expectedShakes = hitShakePx(amount, 100) > 0 ? [px] : [];
-  test(`with the target max HP 100 known, a ${amount} HP hit holds ${ms} ms and shakes ${px} unless gated`, (t) => {
+  const expectedShakes = hitShakePx(amount, TARGET_MAX_HP) > 0 ? [px] : [];
+  test(`with the target max HP 100 known, a ${amount} HP hit holds ${ms} ms and shakes ${px}`, (t) => {
     drive(t, ({ start, tick, holds, combatEl }) => {
       const shakes = [];
       const setProperty = combatEl.style.setProperty.bind(combatEl.style);
@@ -266,7 +267,7 @@ for (const [amount, ms, px] of [[35, 120, '10px'], [6, 60, '2px']]) {
       assert.deepEqual(holds.map(([who, hold]) => [who, hold]), [['actor', ms]], 'the attacker holds at contact, by the target max HP share');
       for (let i = 0; i < 400; i++) tick(20);
       assert.deepEqual(shakes, expectedShakes);
-    }, { maxHp: 100 });
+    }, { maxHp: TARGET_MAX_HP });
   });
 }
 

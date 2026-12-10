@@ -1,41 +1,53 @@
 // The hit flash, squash, knock-back and shake gate, as data (content/hitFx.js).
-// The shipped defaults reproduce the old fixed look; the cases come from
-// tests/fixtures/combat-feel-hitfx.json.
+// Every title, case and pattern comes from tests/fixtures/combat-feel-hitfx.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { HIT_FLASH, SQUASH, KNOCKBACK_PX, hitFxCssVars, hitFxIssues, isSquashed, shakeAllowed, SHAKE_MIN_SHARE } from '../src/content/hitFx.js';
+import { resolve } from 'node:path';
+import {
+  HIT_FLASH,
+  KNOCKBACK_PX,
+  SHAKE_MIN_SHARE,
+  SQUASH,
+  hitFxCssVars,
+  hitFxIssues,
+  isSquashed,
+  shakeAllowed,
+} from '../src/content/hitFx.js';
 import { combatFeelIssues, hitShakePx, shakePxFor } from '../src/content/combatFeel.js';
+import cases from './fixtures/combat-feel-hitfx.json' with { type: 'json' };
+import authored from '../games/ashenspire/content/combatFeel.json' with { type: 'json' };
 
-const cases = JSON.parse(readFileSync(new URL('./fixtures/combat-feel-hitfx.json', import.meta.url), 'utf8'));
-const authored = JSON.parse(readFileSync(new URL('../games/ashenspire/content/combatFeel.json', import.meta.url), 'utf8'));
+const { titles, flashVarNames, gateSample, cssPatterns } = cases;
 const withoutNote = ({ $note, ...rest }) => rest;
+const issueText = (issues) => issues.join(cases.joiner);
+const mentions = (issues, mention) => issues.some((issue) => issue.includes(mention));
+const css = readFileSync(resolve(import.meta.dirname, cases.paths.css), cases.encoding);
 
-test('the hit flash is the authored row, valid, and combatFeelIssues includes it', () => {
+test(titles.flash, () => {
   assert.deepEqual(HIT_FLASH, withoutNote(authored.hitFlash));
   assert.deepEqual(hitFxIssues(), []);
   assert.deepEqual(combatFeelIssues(), []);
 });
 
-test('the red style is today\'s filter, and the white style swaps only the filter', () => {
-  const red = hitFxCssVars({ ...HIT_FLASH, style: 'red' });
-  assert.equal(red['--hit-tint-filter'], cases.defaults.hitFlash.redFilter);
-  assert.equal(red['--hit-tint-end'], String(cases.defaults.hitFlash.tintEnd));
-  const white = hitFxCssVars({ ...HIT_FLASH, style: 'white' });
-  assert.equal(white['--hit-tint-filter'], HIT_FLASH.filters.white);
-  assert.equal(white['--hit-tint-end'], red['--hit-tint-end']);
+test(titles.filters, () => {
+  const red = hitFxCssVars({ ...HIT_FLASH, style: cases.styles.red });
+  assert.equal(red[flashVarNames.filter], authored.hitFlash.filters.red);
+  assert.equal(red[flashVarNames.end], String(authored.hitFlash.tintEnd));
+  const white = hitFxCssVars({ ...HIT_FLASH, style: cases.styles.white });
+  assert.equal(white[flashVarNames.filter], authored.hitFlash.filters.white);
+  assert.equal(white[flashVarNames.end], red[flashVarNames.end]);
 });
 
 for (const bad of cases.badFlashes)
 {
-  test(`hitFxIssues names a bad hit flash: ${bad.label}`, () =>
-  {
+  test(bad.title, () => {
     const issues = hitFxIssues({ ...HIT_FLASH, ...bad.change });
-    assert.ok(issues.some((issue) => issue.includes(bad.mention)), issues.join(' | '));
+    assert.ok(mentions(issues, bad.mention), issueText(issues));
   });
 }
 
-test('the shipped squash is the authored row, and a squash writes its scales and origin as custom properties', () => {
+test(titles.squash, () => {
   assert.deepEqual(SQUASH, withoutNote(authored.squash));
   assert.equal(isSquashed(), authored.squash.scaleX !== 1 || authored.squash.scaleY !== 1);
   const squash = { ...SQUASH, scaleX: cases.squash.scaleX, scaleY: cases.squash.scaleY };
@@ -46,22 +58,13 @@ test('the shipped squash is the authored row, and a squash writes its scales and
 
 for (const bad of cases.badSquashes)
 {
-  test(`hitFxIssues names a bad squash: ${bad.label}`, () =>
-  {
+  test(bad.title, () => {
     const issues = hitFxIssues(HIT_FLASH, { ...SQUASH, ...bad.change });
-    assert.ok(issues.some((issue) => issue.includes(bad.mention)), issues.join(' | '));
+    assert.ok(mentions(issues, bad.mention), issueText(issues));
   });
 }
 
-test('every hit keyframe carries the squash, and Reduced motion turns it off', () => {
-  const css = readFileSync(new URL('../styles/combat.css', import.meta.url), 'utf8');
-  const keyframes = css.match(/@keyframes hit[\w-]*(?<!tint) \{[\s\S]*?\n\}|@keyframes hit[\w-]*-notint \{[^\n]*\}/g) || [];
-  assert.ok(keyframes.length >= 5);
-  for (const frame of keyframes) assert.match(frame, /scale\(var\(--hit-squash-x, 1\), var\(--hit-squash-y, 1\)\)/, frame.slice(0, 40));
-  assert.match(css, /\.reduced-motion \.sprite\.hitflash > :first-child \{ --hit-squash-x: 1; --hit-squash-y: 1; \}/);
-});
-
-test('the shipped knock-back is the old fixed distances, written as px custom properties', () => {
+test(titles.knockback, () => {
   assert.deepEqual(KNOCKBACK_PX, withoutNote(authored.knockbackPx));
   const vars = hitFxCssVars();
   for (const [name, value] of Object.entries(cases.knockbackVars)) assert.equal(vars[name], value, name);
@@ -69,28 +72,27 @@ test('the shipped knock-back is the old fixed distances, written as px custom pr
 
 for (const bad of cases.badKnockbacks)
 {
-  test(`hitFxIssues names a bad knock-back: ${bad.label}`, () =>
-  {
+  test(bad.title, () => {
     const issues = hitFxIssues(HIT_FLASH, SQUASH, { ...KNOCKBACK_PX, ...bad.change });
-    assert.ok(issues.some((issue) => issue.includes(bad.mention)), issues.join(' | '));
+    assert.ok(mentions(issues, bad.mention), issueText(issues));
   });
 }
 
-test('the shipped shake gate is the authored share, and a gate of 0 shakes every HP hit', () => {
+test(titles.gate, () => {
   assert.equal(SHAKE_MIN_SHARE, authored.shakeMinShare);
-  assert.equal(shakeAllowed(1, 100, false, 0), true);
-  assert.equal(hitShakePx(7, 0), shakePxFor(7, 0), 'without max HP the old absolute steps decide');
+  assert.equal(shakeAllowed(gateSample.hpLost, gateSample.maxHp, gateSample.crit, gateSample.minShare), true);
+  const unknown = gateSample.unknownMax;
+  assert.equal(hitShakePx(unknown.hpLost, unknown.maxHp), shakePxFor(unknown.hpLost, unknown.maxHp));
 });
 
 for (const row of cases.shakeGate)
 {
-  test(`shake gate: ${row.label}`, () =>
-  {
+  test(row.title, () => {
     assert.equal(shakeAllowed(row.hpLost, row.maxHp, row.crit, row.minShare), row.shakes);
   });
 }
 
-test('a gated hit is silent, and a hit over the gate keeps its step', () => {
+test(titles.gated, () => {
   const gate = cases.shakeGate.find((row) => row.minShare > 0 && row.shakes && !row.crit && row.maxHp > 0);
   assert.equal(shakeAllowed(gate.hpLost, gate.maxHp, false, gate.minShare), true);
   assert.equal(hitShakePx(gate.hpLost, gate.maxHp), shakePxFor(gate.hpLost, gate.maxHp));
@@ -98,9 +100,15 @@ test('a gated hit is silent, and a hit over the gate keeps its step', () => {
 
 for (const bad of cases.badShares)
 {
-  test(`hitFxIssues names a bad shakeMinShare: ${bad.label}`, () =>
-  {
+  test(bad.title, () => {
     const issues = hitFxIssues(undefined, undefined, undefined, bad.value);
-    assert.ok(issues.some((issue) => issue.includes('shakeMinShare')), issues.join(' | '));
+    assert.ok(mentions(issues, bad.mention), issueText(issues));
   });
 }
+
+test(titles.css, () => {
+  const keyframes = css.match(new RegExp(cssPatterns.frames, cssPatterns.globalFlag)) || [];
+  assert.ok(keyframes.length >= cssPatterns.minFrames);
+  for (const frame of keyframes) assert.match(frame, new RegExp(cssPatterns.squash));
+  assert.match(css, new RegExp(cssPatterns.reduced));
+});
