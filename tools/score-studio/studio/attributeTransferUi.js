@@ -5,6 +5,7 @@ import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
 import {
     AttributesDocument,
     AttributesFileName,
+    AttributesSlug,
     ReadAttributesDocument,
 } from './attributeTransfer.js';
 import { SystemsText } from './kit/systemsText.js';
@@ -111,6 +112,22 @@ function download(document, fileName)
     setTimeout(() => URL.revokeObjectURL(link.href), FILE.revokeDelayMs);
 }
 
+async function confirmReplace(name)
+{
+    const { value } = await ShowDialog(RenderDialog([
+        RenderHeading(text(WORDS.overwriteHeading, { [TOKENS.name]: name })),
+        RenderNote(text(WORDS.overwriteNote)),
+        buttons(WORDS.replace),
+    ]));
+    return value === DialogValues.create;
+}
+
+async function isNameTaken(name)
+{
+    const { presets } = await readReply(await fetch(ENDPOINT));
+    return presets.some(preset => preset.slug === AttributesSlug(name));
+}
+
 /** Saves the live set under a name in the game's attribute set folder. */
 export async function SaveAttributesAs(context)
 {
@@ -121,12 +138,18 @@ export async function SaveAttributesAs(context)
     }
     try
     {
+        const replacing = await isNameTaken(name);
+        if (replacing && !await confirmReplace(name))
+        {
+            return;
+        }
         const reply = await readReply(await fetch(ENDPOINT, {
             method: HTTP.methodPost,
             headers: JSON_HEADERS,
             body: JSON.stringify({
                 name,
                 document: AttributesDocument(context.read()),
+                overwrite: replacing,
             }),
         }));
         const [writtenPath] = reply.written;
@@ -195,7 +218,11 @@ export async function LoadAttributes(context)
 {
     try
     {
-        const { presets } = await readReply(await fetch(ENDPOINT));
+        const { presets, skipped } = await readReply(await fetch(ENDPOINT));
+        if (skipped.length > NONE)
+        {
+            say(WORDS.skipped, { [TOKENS.count]: skipped.length });
+        }
         if (presets.length === NONE)
         {
             say(WORDS.noPresets);

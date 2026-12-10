@@ -471,8 +471,13 @@
         "wrongSchema": "It is not an attribute file.",
         "newerVersion": "It was made by a newer Studio ({detail}).",
         "badShape": "It is missing {detail}.",
-        "invalid": "{detail}"
-      }
+        "invalid": "{detail}",
+        "badSwitch": "It has a switch the Studio does not write: {detail}."
+      },
+      "overwriteHeading": "Replace {name}?",
+      "overwriteNote": "A saved set with this name already exists. Saving replaces it.",
+      "replace": "Replace",
+      "skipped": "Skipped {count} saved sets that could not be read."
     },
     "menuSaveAs": "Save as…",
     "menuExport": "Export…",

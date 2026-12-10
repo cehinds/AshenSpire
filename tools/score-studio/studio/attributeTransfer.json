@@ -21,8 +21,10 @@
     "wrongSchema": "wrongSchema",
     "newerVersion": "newerVersion",
     "badShape": "badShape",
-    "invalid": "invalid"
+    "invalid": "invalid",
+    "badSwitch": "badSwitch"
   },
   "regexFlags": "g",
-  "empty": ""
+  "empty": "",
+  "booleanType": "boolean"
 }

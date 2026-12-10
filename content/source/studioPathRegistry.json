@@ -51,6 +51,7 @@
     "rebuildFailed": "Saved, but the rebuild failed at {key}: {detail}",
     "badPreset": "That attribute set cannot be used ({key}): {detail}",
     "presetNotFound": "Attribute set '{key}' not found",
+    "presetExists": "An attribute set named '{key}' is already saved",
     "keyPlaceholder": "{key}",
     "detailPlaceholder": "{detail}"
   },

@@ -2,11 +2,16 @@
 import config from './attributeTransfer.json' with { type: 'json' };
 import { contentBundle } from '../../../src/content/index.js';
 import {
+    GetPathBundleMap,
+    PATH_BUNDLE_KEYS,
+} from '../../../src/model/pathRegistry.js';
+import {
     AttributeSaveProblems,
     ProblemSummary,
 } from './attributeSaveProblems.js';
 
 const NONE = 0;
+const ALLOWED_SWITCHES = Object.keys(GetPathBundleMap(PATH_BUNDLE_KEYS.attributeFeatureSwitches));
 const slugPattern = new RegExp(config.slugPattern, config.regexFlags);
 const edgeDashPattern = new RegExp(config.edgeDashPattern, config.regexFlags);
 const KEYS = [...config.listKeys, ...config.objectKeys];
@@ -56,6 +61,14 @@ export function AttributesDocument(state)
     return document;
 }
 
+// The switches the Studio may write are the registry's list, as the save server holds them to.
+function badSwitchOf(switches)
+{
+    return Object.entries(switches).find(([featureId, isOn]) => (
+        !ALLOWED_SWITCHES.includes(featureId) || typeof isOn !== config.booleanType
+    ))?.[NONE];
+}
+
 function shapeProblem(value)
 {
     const wrongList = config.listKeys.find(key => !Array.isArray(value[key]));
@@ -82,6 +95,11 @@ export function ReadAttributesDocument(value)
     if (wrongKey)
     {
         return problem(config.problems.badShape, wrongKey);
+    }
+    const badSwitch = badSwitchOf(value.featureSwitches);
+    if (badSwitch !== undefined)
+    {
+        return problem(config.problems.badSwitch, badSwitch);
     }
     const problems = AttributeSaveProblems({
         derivedStatRules: value.derivedStatRules,
