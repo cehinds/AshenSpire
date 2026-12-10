@@ -16,7 +16,7 @@ import { effectsOff, FxOff } from './performance.js';
 import { sfx } from './sfx.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
-import { shakePxFor, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_FLASH, hitFxCssVars } from '../content/combatFeel.js';
+import { shakePxFor, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_FLASH, hitFxCssVars, isSquashed, SQUASH_CLASS } from '../content/combatFeel.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './components/uiComponents.js';
@@ -921,6 +921,7 @@ function applyHitFxVars(el)
   {
     el.style.setProperty(name, value);
   }
+  el.classList.toggle(SQUASH_CLASS, isSquashed());
 }
 function flash(el, cls, ms = 300, pauseMs = 0) {
   if (!el) return;

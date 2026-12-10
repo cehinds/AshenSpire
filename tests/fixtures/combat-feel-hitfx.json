@@ -9,9 +9,65 @@
     }
   },
   "badFlashes": [
-    { "label": "unknown style", "change": { "style": "green" }, "mention": "hitFlash.style" },
-    { "label": "zero ms", "change": { "ms": 0 }, "mention": "hitFlash.ms" },
-    { "label": "heavy shorter than normal", "change": { "heavyMs": 100 }, "mention": "heavyMs" },
-    { "label": "tint longer than the flash", "change": { "tintEnd": 1.5 }, "mention": "tintEnd" }
-  ]
+    {
+      "label": "unknown style",
+      "change": {
+        "style": "green"
+      },
+      "mention": "hitFlash.style"
+    },
+    {
+      "label": "zero ms",
+      "change": {
+        "ms": 0
+      },
+      "mention": "hitFlash.ms"
+    },
+    {
+      "label": "heavy shorter than normal",
+      "change": {
+        "heavyMs": 100
+      },
+      "mention": "heavyMs"
+    },
+    {
+      "label": "tint longer than the flash",
+      "change": {
+        "tintEnd": 1.5
+      },
+      "mention": "tintEnd"
+    }
+  ],
+  "badSquashes": [
+    {
+      "label": "too wide",
+      "change": {
+        "scaleX": 2
+      },
+      "mention": "squash.scaleX"
+    },
+    {
+      "label": "too flat",
+      "change": {
+        "scaleY": 0.2
+      },
+      "mention": "squash.scaleY"
+    },
+    {
+      "label": "no origin",
+      "change": {
+        "origin": ""
+      },
+      "mention": "squash.origin"
+    }
+  ],
+  "squash": {
+    "vars": {
+      "--hit-squash-x": "1.12",
+      "--hit-squash-y": "0.88",
+      "--hit-squash-origin": "50% 100%"
+    },
+    "scaleX": 1.12,
+    "scaleY": 0.88
+  }
 }

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { HIT_FLASH, hitFxCssVars, hitFxIssues } from '../src/content/hitFx.js';
+import { HIT_FLASH, SQUASH, hitFxCssVars, hitFxIssues, isSquashed } from '../src/content/hitFx.js';
 import { combatFeelIssues } from '../src/content/combatFeel.js';
 
 const cases = JSON.parse(readFileSync(new URL('./fixtures/combat-feel-hitfx.json', import.meta.url), 'utf8'));
@@ -34,3 +34,29 @@ for (const bad of cases.badFlashes)
     assert.ok(issues.some((issue) => issue.includes(bad.mention)), issues.join(' | '));
   });
 }
+
+test('the shipped squash is none, and a squash writes its scales and origin as custom properties', () => {
+  assert.deepEqual(SQUASH, withoutNote(authored.squash));
+  assert.equal(isSquashed(), false);
+  const squash = { ...SQUASH, scaleX: cases.squash.scaleX, scaleY: cases.squash.scaleY };
+  assert.equal(isSquashed(squash), true);
+  const vars = hitFxCssVars(HIT_FLASH, squash);
+  for (const [name, value] of Object.entries(cases.squash.vars)) assert.equal(vars[name], value, name);
+});
+
+for (const bad of cases.badSquashes)
+{
+  test(`hitFxIssues names a bad squash: ${bad.label}`, () =>
+  {
+    const issues = hitFxIssues(HIT_FLASH, { ...SQUASH, ...bad.change });
+    assert.ok(issues.some((issue) => issue.includes(bad.mention)), issues.join(' | '));
+  });
+}
+
+test('every hit keyframe carries the squash, and Reduced motion turns it off', () => {
+  const css = readFileSync(new URL('../styles/combat.css', import.meta.url), 'utf8');
+  const keyframes = css.match(/@keyframes hit[\w-]*(?<!tint) \{[\s\S]*?\n\}|@keyframes hit[\w-]*-notint \{[^\n]*\}/g) || [];
+  assert.ok(keyframes.length >= 5);
+  for (const frame of keyframes) assert.match(frame, /scale\(var\(--hit-squash-x, 1\), var\(--hit-squash-y, 1\)\)/, frame.slice(0, 40));
+  assert.match(css, /\.reduced-motion \.sprite\.hitflash > :first-child \{ --hit-squash-x: 1; --hit-squash-y: 1; \}/);
+});

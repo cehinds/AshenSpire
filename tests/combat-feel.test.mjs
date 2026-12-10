@@ -141,7 +141,7 @@ test('enemy hits knock back 22px held through the peak and tint from impact', ()
   const css = src('styles/combat.css');
   const enemy = css.match(/@keyframes hit-enemy \{[\s\S]*?\n\}/)?.[0] || '';
   assert.match(enemy, /translateX\(22px\)/);
-  assert.match(enemy, /20%, 45% \{ transform: translateX\(22px\); \}/);
+  assert.match(enemy, /20%, 45% \{ transform: translateX\(22px\) scale\(/);
   const tint = css.match(/@keyframes hit-tint \{[\s\S]*?\n\}/)?.[0] || '';
   assert.match(tint, /0%, 100% \{ filter: var\(--hit-tint-filter, sepia\(1\) saturate\(8\) hue-rotate\(315deg\)\); \}/, 'the tint starts at impact');
   assert.match(css, /\.enemy \.sprite\.hitflash > :first-child \{ animation-name: hit-enemy, hit-tint; \}/);

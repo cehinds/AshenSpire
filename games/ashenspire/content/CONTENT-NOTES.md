@@ -586,6 +586,7 @@ File header (was the comment block at the top of src/content/combatFeel.js): how
 - **Numbers that must agree.** The third `shakeSteps` row's `minShare` was written as `BIG_HIT_SHARE`, the fourth's and `hitStop.hugeShare` as `HUGE_HIT_SHARE`. JSON cannot reference a value, so each is now written out twice; tests/content-authority.test.mjs fails if they drift apart.
 - The Screen shake setting and Reduced motion drop the shake (ui/fx.js shake).
 - **`hitFlash`** — the flash a struck figure shows (src/content/hitFx.js; ui/fx.js flash; styles/combat.css `hit-tint`). `style` picks a row of `filters` (`red` is the old red tint, `white` a solid white silhouette); `ms` and `heavyMs` are how long the recoil and flash last for a normal and a heavy (15 HP or more) hit; `tintEnd` is the share of that time the tint stays on (0.45 = 45%). Reduce flashes drops the whole flash, so it never shows white.
+- **`squash`** — a struck figure scales to `scaleX` by `scaleY` at impact and springs back within the flash (1 and 1 = none, today's look), pivoting on `origin`. Reduced motion keeps the recoil and drops the squash. `hitFxInternals` holds engine names (CSS custom properties, check texts, scale limits), not tuning.
 
 ## Music (games/ashenspire/content/music.json)
 

@@ -26,17 +26,34 @@
       "white": "brightness(0) invert(1)"
     }
   },
+  "squash": {
+    "$note": "How a struck figure squashes at the moment of impact and springs back within the flash. scaleX and scaleY are the size at impact (1 and 1 = no squash; 1.12 wide and 0.88 tall reads as a squash). origin is the point the figure squashes toward (50% 100% keeps its feet down). Reduced motion turns it off.",
+    "scaleX": 1,
+    "scaleY": 1,
+    "origin": "50% 100%"
+  },
   "hitFxInternals": {
     "$note": "Engine names, not tuning: the CSS custom properties styles/combat.css reads, and the texts of the checks in src/content/hitFx.js. Change a name only together with the stylesheet.",
     "cssVars": {
       "tintFilter": "--hit-tint-filter",
-      "tintEnd": "--hit-tint-end"
+      "tintEnd": "--hit-tint-end",
+      "squashX": "--hit-squash-x",
+      "squashY": "--hit-squash-y",
+      "squashOrigin": "--hit-squash-origin"
+    },
+    "squashClass": "hit-squash",
+    "limits": {
+      "scaleMin": 0.5,
+      "scaleMax": 1.5
     },
     "issues": {
       "style": "hitFlash.style must be one of {names}",
       "ms": "hitFlash.ms must be a number above 0",
       "heavyMs": "hitFlash.heavyMs must be a number at least hitFlash.ms",
-      "tintEnd": "hitFlash.tintEnd must be a share above 0 and up to 1"
+      "tintEnd": "hitFlash.tintEnd must be a share above 0 and up to 1",
+      "squashX": "squash.scaleX must be a number from {min} to {max}",
+      "squashY": "squash.scaleY must be a number from {min} to {max}",
+      "squashOrigin": "squash.origin must be text like 50% 100%"
     }
   },
   "hitStop": {
