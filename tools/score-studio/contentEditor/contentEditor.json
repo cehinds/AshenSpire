@@ -1723,6 +1723,54 @@
       ]
     },
     {
+      "id": "hitSounds",
+      "extends": "arrayFile",
+      "label": "Hit sounds",
+      "file": "games/ashenspire/content/sfxHitTiers.json",
+      "keyField": "tier",
+      "labelField": "tier",
+      "listValue": "from {min} HP",
+      "fixedEntries": true,
+      "fields": [
+        {
+          "path": "tier",
+          "label": "Tier",
+          "type": "text",
+          "readOnly": true,
+          "hint": "The hit sound this tier plays (hit_light, hit_medium, hit_heavy)."
+        },
+        {
+          "path": "min",
+          "label": "From HP",
+          "type": "number",
+          "hint": "A hit that takes at least this much HP plays this tier. The highest tier reached wins."
+        }
+      ]
+    },
+    {
+      "id": "hitSoundPitch",
+      "label": "Hit sound pitch",
+      "file": "games/ashenspire/content/sfxVariance.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Pitch"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "spread",
+          "label": "Pitch spread",
+          "type": "number",
+          "hint": "How much each sound's pitch wanders. 0.04 = plus or minus 4%."
+        }
+      ]
+    },
+    {
       "id": "recoveryRules",
       "label": "Recovery",
       "file": "games/ashenspire/content/settings/rest.json#balanceRecovery",

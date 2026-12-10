@@ -75,6 +75,24 @@
       "written": "\"shakeMaxPx\": 12"
     },
     {
+      "section": "hitSounds",
+      "search": "medium",
+      "entry": "medium",
+      "field": "From HP",
+      "value": 7,
+      "file": "games/ashenspire/content/sfxHitTiers.json",
+      "written": "\"min\": 7"
+    },
+    {
+      "section": "hitSoundPitch",
+      "search": "Pitch",
+      "entry": "Pitch",
+      "field": "Pitch spread",
+      "value": 0.05,
+      "file": "games/ashenspire/content/sfxVariance.json",
+      "written": "\"spread\": 0.05"
+    },
+    {
       "section": "wording",
       "search": "title.save.eyebrow",
       "entry": "save.eyebrow",
