@@ -1,0 +1,1179 @@
+{
+  "$note": "The progression module's settings. Each key is one table the build turns into src/content/generated/<key>.js.",
+  "balanceClassLevelBonus": {
+    "fromLevel": 3,
+    "amount": 1,
+    "attributeByClass": {
+      "reaver": "might",
+      "rogue": "agility",
+      "starseer": "mind",
+      "herald": "mind"
+    },
+    "$note": {
+      "fromLevel": "First character level that grants the class bonus in a run without saved level rewards. Every odd level after it grants one too.",
+      "amount": "Points added to the class's attribute at each class bonus level."
+    }
+  },
+  "balanceClassMastery": {
+    "xp": {
+      "base": 50,
+      "growth": 1.25,
+      "roundTo": 5,
+      "maxLevel": 20
+    },
+    "pay": {
+      "perWin": 10,
+      "perElite": 25,
+      "perBoss": 50,
+      "perQuest": 10
+    },
+    "cycle": [
+      "cards",
+      "armament",
+      "cards",
+      "relic",
+      "cards",
+      "feat",
+      "cards",
+      "weapon"
+    ],
+    "corePoolShare": 0.6,
+    "$note": {
+      "xp.base": "Lifetime class mastery XP needed for the first claimed level.",
+      "xp.growth": "Exponential increase per mastery level; 1.25 brings twenty levels to about 17,000 XP.",
+      "xp.roundTo": "Round each mastery level cost to this many XP.",
+      "xp.maxLevel": "Highest class mastery level. XP earned beyond it stays on the profile.",
+      "pay.perWin": "Mastery XP for an ordinary fight won.",
+      "pay.perElite": "Mastery XP for an elite fight won, replacing the ordinary award.",
+      "pay.perBoss": "Mastery XP for a boss fight won, replacing the ordinary award.",
+      "pay.perQuest": "Mastery XP for a completed quest.",
+      "corePoolShare": "Minimum share of each class card pool available before any mastery unlock."
+    }
+  },
+  "balanceClassTree": {
+    "ironFooting": {
+      "block": 1
+    },
+    "bloodTempo": {
+      "draw": 1
+    },
+    "ashenReserve": {
+      "restoreStamina": 1
+    },
+    "grimHarvest": {
+      "heal": 3
+    },
+    "warlord": {
+      "strength": 2
+    },
+    "bulwarkKing": {
+      "block": 1
+    },
+    "attunedMind": {
+      "draw": 1
+    },
+    "starlitFocus": {
+      "starstoneCharge": 1
+    },
+    "lodestarCap": {
+      "restoreMana": 1
+    },
+    "arcaneDraw": {
+      "draw": 2
+    },
+    "conduit": {
+      "restoreStamina": 1
+    },
+    "reservoir": {
+      "restoreMana": 1
+    },
+    "warmth": {
+      "block": 2
+    },
+    "vigil": {
+      "heal": 1
+    },
+    "sealOfPlenty": {
+      "restoreMana": 1
+    },
+    "wakingRot": {
+      "crimsonBlight": 1
+    },
+    "martyr": {
+      "block": 2
+    },
+    "saint": {
+      "heal": 5
+    },
+    "quickHands": {
+      "prepared": 1
+    },
+    "secondWind": {
+      "draw": 1
+    },
+    "honedEdge": {
+      "bleed": 1
+    },
+    "poisonedPouch": {
+      "venom": 1
+    },
+    "assassin": {
+      "prepared": 1,
+      "draw": 1
+    },
+    "shadow": {
+      "block": 1
+    },
+    "partingBlow": {
+      "damage": 1
+    },
+    "ironRebuke": {
+      "damage": 1
+    },
+    "cinderGrip": {
+      "bleed": 2
+    },
+    "mendingGrip": {
+      "heal": 2
+    },
+    "spentStars": {
+      "restoreMana": 1
+    },
+    "fallingStar": {
+      "damage": 1
+    },
+    "lodestarPull": {
+      "vulnerable": 1
+    },
+    "shardHunger": {
+      "restoreMana": 1
+    },
+    "burningGrace": {
+      "damage": 1
+    },
+    "dazzlingLight": {
+      "weak": 1
+    },
+    "anointedBlade": {
+      "strength": 1
+    },
+    "unsealedScroll": {
+      "draw": 2
+    },
+    "lowProfile": {
+      "block": 1
+    },
+    "feint": {
+      "poiseDamage": 4
+    },
+    "spareWhetstone": {
+      "gainEnergy": 1
+    },
+    "whettedGuard": {
+      "block": 1
+    },
+    "$note": {
+      "{node}.{variable}": "{talent}, {talentPlace}: {effect}.{blurbSuffix}"
+    }
+  },
+  "balanceLevelUp": {
+    "pointsPerLevel": 1,
+    "attributePointEveryLevels": 4,
+    "rankUpPerLevel": 1,
+    "characterLevelRewards": {
+      "version": 1,
+      "classPrimary": {
+        "firstLevel": 2,
+        "every": 4,
+        "amount": 1,
+        "$note": {
+          "firstLevel": "First level that grants the class primary attribute in a new Core run.",
+          "every": "Levels between successive automatic class primary bonuses.",
+          "amount": "Attribute points added automatically to the class primary at each milestone."
+        }
+      },
+      "classPrimaryAttribute": {
+        "reaver": "might",
+        "rogue": "agility",
+        "starseer": "mind",
+        "herald": "mind"
+      },
+      "freeAttribute": {
+        "firstLevel": 4,
+        "every": 8,
+        "amount": 1,
+        "$note": {
+          "firstLevel": "First level that grants a point the player can assign.",
+          "every": "Levels between successive assignable attribute point rewards.",
+          "amount": "Points available to assign when an eligible level is reached."
+        }
+      },
+      "cardRankUpsPerLevel": 1,
+      "$note": {
+        "version": {
+          "text": "Identifies the supported level-reward save format written at run creation."
+        },
+        "cardRankUpsPerLevel": "Card rank-up credits earned with each character level in a new Core run."
+      }
+    },
+    "maxLevels": 20,
+    "pointsPerLevelMin": 1,
+    "pointsPerLevelMax": 20,
+    "offerStatPoints": true,
+    "offerBonusCard": false,
+    "$note": {
+      "attributePointEveryLevels": "Levels between assignable attribute rewards for runs without the new level reward snapshot.",
+      "rankUpPerLevel": "Card rank-up credits for each character level in runs without the new level reward snapshot.",
+      "offerStatPoints": "A level up offers stat points on the character sheet. Was the Level Up stat points setting.",
+      "offerBonusCard": "A level up also offers a bonus card. Was the Level Up bonus card setting.",
+      "maxLevels": "The highest character level (SPEC §13.4o: 20, about 100,000 XP); XP past it stays banked.",
+      "pointsPerLevelMin": {
+        "text": "The lowest value Level-up value accepts, and nothing reads it from here: that row takes its bounds from the authored table, so an override changes no control.",
+        "inert": true
+      },
+      "pointsPerLevelMax": {
+        "text": "The highest value Level-up value accepts, and nothing reads it from here: that row takes its bounds from the authored table, so an override changes no control.",
+        "inert": true
+      }
+    }
+  },
+  "balanceLevels": {
+    "mode": "floorStep",
+    "playerStartingLevel": 1,
+    "enemyScaling": {
+      "hp": {
+        "perLevel": 2,
+        "rounding": "round",
+        "min": 1,
+        "max": 9999
+      },
+      "damage": {
+        "perLevel": 0.5,
+        "rounding": "round",
+        "min": 0,
+        "max": 999
+      },
+      "block": {
+        "perLevel": 0.5,
+        "rounding": "round",
+        "min": 0,
+        "max": 999
+      },
+      "poise": {
+        "perLevel": 1,
+        "rounding": "round",
+        "min": 0,
+        "max": 999
+      },
+      "$note": {
+        "{statId}.perLevel": "How much {stat} an enemy gains per enemy level in unified Enemy Progression & CR scaling.",
+        "{statId}.min": "The lowest {stat} that enemy progression scaling may produce.",
+        "{statId}.max": "The highest {stat} that enemy progression scaling may produce."
+      }
+    },
+    "crFormula": {
+      "hpWeight": 0.45,
+      "poiseWeight": 2,
+      "attributeWeight": 3,
+      "damageWeight": 3.5,
+      "blockWeight": 2,
+      "statusWeight": 4,
+      "deckCpWeight": 0.35,
+      "traitWeight": 8,
+      "$note": {
+        "hpWeight": "CR contribution per point of effective enemy HP.",
+        "poiseWeight": "CR contribution per point of enemy Poise.",
+        "attributeWeight": "CR contribution per total enemy attribute point.",
+        "damageWeight": "CR contribution per weighted average move damage.",
+        "blockWeight": "CR contribution per weighted average move block.",
+        "statusWeight": "CR contribution per weighted average status stack applied.",
+        "deckCpWeight": "CR contribution per point of enemy deck and gear CP.",
+        "traitWeight": "CR contribution per special trait, relic, or boss phase."
+      }
+    },
+    "crBudgets": {
+      "act1": {
+        "normal": {
+          "min": 25,
+          "target": 40,
+          "max": 58,
+          "minEnemies": 1,
+          "maxEnemies": 3,
+          "perFloorSlope": 4
+        },
+        "elite": {
+          "min": 55,
+          "target": 75,
+          "max": 98,
+          "minEnemies": 1,
+          "maxEnemies": 2,
+          "perFloorSlope": 6
+        },
+        "boss": {
+          "min": 95,
+          "target": 125,
+          "max": 165,
+          "minEnemies": 1,
+          "maxEnemies": 2,
+          "perFloorSlope": 0
+        }
+      },
+      "act2": {
+        "normal": {
+          "min": 55,
+          "target": 78,
+          "max": 105,
+          "minEnemies": 1,
+          "maxEnemies": 3,
+          "perFloorSlope": 6
+        },
+        "elite": {
+          "min": 95,
+          "target": 125,
+          "max": 160,
+          "minEnemies": 1,
+          "maxEnemies": 3,
+          "perFloorSlope": 8
+        },
+        "boss": {
+          "min": 150,
+          "target": 195,
+          "max": 250,
+          "minEnemies": 1,
+          "maxEnemies": 2,
+          "perFloorSlope": 0
+        }
+      },
+      "act3": {
+        "normal": {
+          "min": 85,
+          "target": 118,
+          "max": 155,
+          "minEnemies": 1,
+          "maxEnemies": 3,
+          "perFloorSlope": 8
+        },
+        "elite": {
+          "min": 135,
+          "target": 175,
+          "max": 225,
+          "minEnemies": 1,
+          "maxEnemies": 3,
+          "perFloorSlope": 10
+        },
+        "boss": {
+          "min": 210,
+          "target": 270,
+          "max": 350,
+          "minEnemies": 1,
+          "maxEnemies": 2,
+          "perFloorSlope": 0
+        }
+      }
+    },
+    "actSeats": {
+      "1": "weald",
+      "2": "marches",
+      "3": "reach"
+    },
+    "autoAdjust": {
+      "minHpMult": 0.65,
+      "maxHpMult": 1.6,
+      "minDamageMult": 0.75,
+      "maxDamageMult": 1.45,
+      "damageRatioScale": 0.65,
+      "levelUpRatio": 1.25,
+      "levelDownRatio": 0.75,
+      "minLevel": 1,
+      "maxLevel": 12,
+      "allowCompositionChange": false,
+      "compositionStrategy": "lightest",
+      "$note": {
+        "minHpMult": "Lowest HP multiplier auto-adjust may apply to an encounter.",
+        "maxHpMult": "Highest HP multiplier auto-adjust may apply to an encounter.",
+        "minDamageMult": "Lowest damage multiplier auto-adjust may apply to an encounter.",
+        "maxDamageMult": "Highest damage multiplier auto-adjust may apply to an encounter.",
+        "damageRatioScale": "How strongly damage multiplier tracks the CR target ratio relative to HP.",
+        "levelUpRatio": "Target-to-base CR ratio above which auto-adjust raises enemy level by one.",
+        "levelDownRatio": "Target-to-base CR ratio below which auto-adjust lowers enemy level by one.",
+        "minLevel": "Minimum enemy level clamp for auto-adjusted encounters.",
+        "maxLevel": "Maximum enemy level clamp for auto-adjusted encounters."
+      }
+    },
+    "calibration": {
+      "defaultClassId": "reaver",
+      "defaultPool": "normal",
+      "fightsPerPoint": 2,
+      "maxTurns": 18,
+      "playLimitPerTurn": 10,
+      "reactionGuardLimit": 6,
+      "reactionsEnabled": false,
+      "seedPointStride": 101,
+      "seedFightStride": 17,
+      "healthyWinRatePct": 60,
+      "$note": {
+        "fightsPerPoint": "Number of headless combats simulated per floor point during CR curve calibration.",
+        "maxTurns": "Turn limit before a calibration combat stops to avoid infinite stalls.",
+        "playLimitPerTurn": "Maximum card plays per turn in a headless calibration combat.",
+        "reactionGuardLimit": "Maximum reaction prompts dismissed in one end-turn cycle during calibration.",
+        "reactionsEnabled": "Whether interactive reaction prompts start enabled during headless CR calibration.",
+        "seedPointStride": "Deterministic RNG seed offset between floor points in CR calibration.",
+        "seedFightStride": "Deterministic RNG seed offset between fights at the same floor point.",
+        "healthyWinRatePct": "Minimum empirical win rate percentage marked healthy on the CR difficulty curve."
+      }
+    },
+    "overrides": {},
+    "lockedEncounters": {},
+    "encounterAdjustments": {},
+    "$note": {
+      "playerStartingLevel": "The starting character level of a new run."
+    }
+  },
+  "balanceProgression": {
+    "version": 1,
+    "cadence": {
+      "cards": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ],
+      "feat": [
+        1,
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "armory": [
+        3,
+        6,
+        9,
+        12,
+        15,
+        18
+      ],
+      "relic": [
+        5,
+        8,
+        11,
+        14,
+        17,
+        20
+      ],
+      "attribute": [
+        5,
+        10,
+        15,
+        20
+      ]
+    },
+    "skillBonusXp": 25,
+    "ability": {
+      "base": 100,
+      "growthPerLevel": 50,
+      "maxLevel": 10,
+      "ranksAt": [
+        1,
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "xp": {
+        "magical": 2,
+        "spell": 3,
+        "manaSpell": 1,
+        "technique": 2,
+        "maneuver": 5
+      },
+      "draftSize": 3,
+      "intelligenceChance": 0.05,
+      "bonusRankDepth": 3
+    },
+    "classSkills": {
+      "reaver": [
+        "combatManeuvers",
+        "item:blade",
+        "item:shield",
+        "armour:heavy"
+      ],
+      "starseer": [
+        "item:magic-focus",
+        "item:blade",
+        "armour:light",
+        "armour:medium"
+      ],
+      "rogue": [
+        "combatManeuvers",
+        "item:blade",
+        "dualWield",
+        "armour:light"
+      ],
+      "herald": [
+        "item:magic-focus",
+        "item:blade",
+        "item:shield",
+        "armour:medium"
+      ]
+    },
+    "classAttributes": {
+      "reaver": [
+        "might",
+        "constitution",
+        "agility"
+      ],
+      "starseer": [
+        "mind",
+        "agility"
+      ],
+      "rogue": [
+        "agility",
+        "might",
+        "mind"
+      ],
+      "herald": [
+        "mind",
+        "constitution"
+      ]
+    },
+    "lessons": {
+      "item:magic-focus": [
+        "cometFragment",
+        "crystalBarrier",
+        "scholarsInsight",
+        "ashenMote",
+        "emberVigil",
+        "readTheAsh",
+        "cinderSigil",
+        "starstoneArc",
+        "blightTouch",
+        "penance"
+      ],
+      "combatManeuvers": [
+        "crimsonCleave",
+        "shieldBash",
+        "quickstep",
+        "guardCounter",
+        "riposte",
+        "rend",
+        "quickCut",
+        "backstep",
+        "stomp",
+        "lowBlow"
+      ]
+    },
+    "respec": {
+      "enabled": true,
+      "cost": null
+    },
+    "$note": {
+      "version": "The progression contract version saved for new characters, preserving the rules chosen at creation.",
+      "cadence.cards.0": "The class level for cards reward number 1; every earned milestone keeps its own saved grant.",
+      "cadence.cards.1": "The class level for cards reward number 2; every earned milestone keeps its own saved grant.",
+      "cadence.cards.2": "The class level for cards reward number 3; every earned milestone keeps its own saved grant.",
+      "cadence.cards.3": "The class level for cards reward number 4; every earned milestone keeps its own saved grant.",
+      "cadence.cards.4": "The class level for cards reward number 5; every earned milestone keeps its own saved grant.",
+      "cadence.cards.5": "The class level for cards reward number 6; every earned milestone keeps its own saved grant.",
+      "cadence.cards.6": "The class level for cards reward number 7; every earned milestone keeps its own saved grant.",
+      "cadence.cards.7": "The class level for cards reward number 8; every earned milestone keeps its own saved grant.",
+      "cadence.cards.8": "The class level for cards reward number 9; every earned milestone keeps its own saved grant.",
+      "cadence.cards.9": "The class level for cards reward number 10; every earned milestone keeps its own saved grant.",
+      "cadence.feat.0": "The class level for feat reward number 1; every earned milestone keeps its own saved grant.",
+      "cadence.feat.1": "The class level for feat reward number 2; every earned milestone keeps its own saved grant.",
+      "cadence.feat.2": "The class level for feat reward number 3; every earned milestone keeps its own saved grant.",
+      "cadence.feat.3": "The class level for feat reward number 4; every earned milestone keeps its own saved grant.",
+      "cadence.feat.4": "The class level for feat reward number 5; every earned milestone keeps its own saved grant.",
+      "cadence.feat.5": "The class level for feat reward number 6; every earned milestone keeps its own saved grant.",
+      "cadence.armory.0": "The class level for armory reward number 1; every earned milestone keeps its own saved grant.",
+      "cadence.armory.1": "The class level for armory reward number 2; every earned milestone keeps its own saved grant.",
+      "cadence.armory.2": "The class level for armory reward number 3; every earned milestone keeps its own saved grant.",
+      "cadence.armory.3": "The class level for armory reward number 4; every earned milestone keeps its own saved grant.",
+      "cadence.armory.4": "The class level for armory reward number 5; every earned milestone keeps its own saved grant.",
+      "cadence.armory.5": "The class level for armory reward number 6; every earned milestone keeps its own saved grant.",
+      "cadence.relic.0": "The class level for relic reward number 1; every earned milestone keeps its own saved grant.",
+      "cadence.relic.1": "The class level for relic reward number 2; every earned milestone keeps its own saved grant.",
+      "cadence.relic.2": "The class level for relic reward number 3; every earned milestone keeps its own saved grant.",
+      "cadence.relic.3": "The class level for relic reward number 4; every earned milestone keeps its own saved grant.",
+      "cadence.relic.4": "The class level for relic reward number 5; every earned milestone keeps its own saved grant.",
+      "cadence.relic.5": "The class level for relic reward number 6; every earned milestone keeps its own saved grant.",
+      "cadence.attribute.0": "The class level for attribute reward number 1; every earned milestone keeps its own saved grant.",
+      "cadence.attribute.1": "The class level for attribute reward number 2; every earned milestone keeps its own saved grant.",
+      "cadence.attribute.2": "The class level for attribute reward number 3; every earned milestone keeps its own saved grant.",
+      "cadence.attribute.3": "The class level for attribute reward number 4; every earned milestone keeps its own saved grant.",
+      "skillBonusXp": "XP banked in each of the four class-related skills when a new class level is claimed; respec cannot replay this award.",
+      "ability.base": "XP required to advance an ability skill from its first activated level.",
+      "ability.growthPerLevel": "Additional XP required for each successive Spellcraft or Combat Maneuvers skill level.",
+      "ability.maxLevel": "The highest available Spellcraft or Combat Maneuvers skill level.",
+      "ability.ranksAt.0": "The ability skill level that makes rank 0 card profiles available in normal offers.",
+      "ability.ranksAt.1": "The ability skill level that makes rank 1 card profiles available in normal offers.",
+      "ability.ranksAt.2": "The ability skill level that makes rank 2 card profiles available in normal offers.",
+      "ability.ranksAt.3": "The ability skill level that makes rank 3 card profiles available in normal offers.",
+      "ability.ranksAt.4": "The ability skill level that makes rank 4 card profiles available in normal offers.",
+      "ability.ranksAt.5": "The ability skill level that makes rank 5 card profiles available in normal offers.",
+      "ability.xp.magical": "Spellcraft XP awarded once when a card resolves a magical effect.",
+      "ability.xp.spell": "Additional Spellcraft XP awarded once for playing a Spell, including a Cantrip.",
+      "ability.xp.manaSpell": "Additional Spellcraft XP per printed Mana point on a Spell; discounts do not reduce this award.",
+      "ability.xp.technique": "Combat Maneuvers XP awarded once for a physical Technique with no printed Mana cost.",
+      "ability.xp.maneuver": "Combat Maneuvers XP awarded once for a physical maneuver with a printed Mana cost.",
+      "ability.draftSize": "Distinct card families shown at the normal available rank in each saved ability offer.",
+      "ability.intelligenceChance": "Chance per Intelligence point for a fourth, higher-rank card option, capped at certainty.",
+      "ability.bonusRankDepth": "Maximum number of ranks above the normal offer for the Intelligence bonus option, capped at rank five.",
+      "respec.enabled": "Allows a class respec preview and atomic exchange of eligible choices through the current class level."
+    }
+  },
+  "balanceProgressionFeats": {
+    "coal-on-steel": {
+      "bleed": 1,
+      "$note": {
+        "bleed": "Coal On Steel: Bleed buildup applied by the first qualifying Blade hit."
+      }
+    },
+    "brace-and-bite": {
+      "damage": 1,
+      "$note": {
+        "damage": "Brace And Bite: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "red-footwork": {
+      "draw": 1,
+      "$note": {
+        "draw": "Red Footwork: Cards drawn by the qualifying play."
+      }
+    },
+    "anvil-discipline": {
+      "break": 2,
+      "$note": {
+        "break": "Anvil Discipline: Additional Break damage on the first qualifying attack."
+      }
+    },
+    "forge-momentum": {
+      "damage": 1,
+      "$note": {
+        "damage": "Forge Momentum: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "paid-in-blood": {
+      "damage": 1,
+      "$note": {
+        "damage": "Paid In Blood: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "last-rampart": {
+      "block": 1,
+      "hpPct": 50,
+      "$note": {
+        "block": "Last Rampart: Additional Block granted by the qualifying play or event.",
+        "hpPct": "Last Rampart: HP percentage at or below which the qualifying effect becomes available."
+      }
+    },
+    "war-cadence": {
+      "block": 1,
+      "$note": {
+        "block": "War Cadence: Additional Block granted by the qualifying play or event."
+      }
+    },
+    "broad-sentence": {
+      "damage": 1,
+      "$note": {
+        "damage": "Broad Sentence: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "ember-sovereign": {
+      "damage": 1,
+      "$note": {
+        "damage": "Ember Sovereign: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "nightglass-scholar": {
+      "damage": 1,
+      "$note": {
+        "damage": "Nightglass Scholar: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "smoke-dancer": {
+      "damage": 1,
+      "$note": {
+        "damage": "Smoke Dancer: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "dread-of-the-hammer": {
+      "damage": 1,
+      "$note": {
+        "damage": "Dread Of The Hammer: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "scarred-oath": {
+      "block": 1,
+      "$note": {
+        "block": "Scarred Oath: Additional Block granted by the qualifying play or event."
+      }
+    },
+    "harvest-the-wound": {
+      "heal": 3,
+      "$note": {
+        "heal": "Harvest The Wound: HP restored by the qualifying play or credited kill."
+      }
+    },
+    "sepulchral-promise": {
+      "heal": 3,
+      "$note": {
+        "heal": "Sepulchral Promise: HP restored by the qualifying play or credited kill."
+      }
+    },
+    "orbit-keeper": {
+      "damage": 1,
+      "$note": {
+        "damage": "Orbit Keeper: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "moonward-scholar": {
+      "block": 1,
+      "manaSpent": 2,
+      "$note": {
+        "block": "Moonward Scholar: Additional Block granted by the qualifying play or event.",
+        "manaSpent": "Moonward Scholar: Mana that must already have been spent this turn before the qualifying spell."
+      }
+    },
+    "comet-reader": {
+      "vulnerable": 1,
+      "$note": {
+        "vulnerable": "Comet Reader: Vulnerable stacks applied after the qualifying attack."
+      }
+    },
+    "weight-of-the-void": {
+      "weak": 1,
+      "$note": {
+        "weak": "Weight Of The Void: Weak stacks applied after the qualifying attack."
+      }
+    },
+    "crooked-measure": {
+      "weak": 1,
+      "$note": {
+        "weak": "Crooked Measure: Weak stacks applied after the qualifying attack."
+      }
+    },
+    "mirror-of-rime": {
+      "buildup": 2,
+      "$note": {
+        "buildup": "Mirror Of Rime: Additional status buildup on the first matching application."
+      }
+    },
+    "constellation-keeper": {
+      "damage": 1,
+      "$note": {
+        "damage": "Constellation Keeper: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "patient-wellspring": {
+      "block": 1,
+      "$note": {
+        "block": "Patient Wellspring: Additional Block granted by the qualifying play or event."
+      }
+    },
+    "eclipse-hunter": {
+      "damage": 1,
+      "$note": {
+        "damage": "Eclipse Hunter: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "firmament-keeper": {
+      "block": 1,
+      "$note": {
+        "block": "Firmament Keeper: Additional Block granted by the qualifying play or event."
+      }
+    },
+    "celestial-refrain": {
+      "block": 1,
+      "$note": {
+        "block": "Celestial Refrain: Additional Block granted by the qualifying play or event."
+      }
+    },
+    "memory-of-winter": {
+      "retainBlockUpTo": 4,
+      "$note": {
+        "retainBlockUpTo": "Memory Of Winter: Maximum Block retained at turn start; the highest allowance wins."
+      }
+    },
+    "threefold-sky": {
+      "draw": 1,
+      "$note": {
+        "draw": "Threefold Sky: Cards drawn by the qualifying play."
+      }
+    },
+    "first-knife": {
+      "damage": 1,
+      "$note": {
+        "damage": "First Knife: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "pocket-method": {
+      "block": 1,
+      "$note": {
+        "block": "Pocket Method: Additional Block granted by the qualifying play or event."
+      }
+    },
+    "open-flank": {
+      "damage": 1,
+      "$note": {
+        "damage": "Open Flank: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "hidden-palm": {
+      "block": 1,
+      "$note": {
+        "block": "Hidden Palm: Additional Block granted by the qualifying play or event."
+      }
+    },
+    "tighten-the-wire": {
+      "damage": 1,
+      "$note": {
+        "damage": "Tighten The Wire: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "carrion-measure": {
+      "damage": 1,
+      "hpPct": 50,
+      "$note": {
+        "damage": "Carrion Measure: Additional damage on the first qualifying direct effect, including each hit and target.",
+        "hpPct": "Carrion Measure: HP percentage at or below which the qualifying effect becomes available."
+      }
+    },
+    "two-quiet-knives": {
+      "damage": 1,
+      "$note": {
+        "damage": "Two Quiet Knives: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "trapdoor-smile": {
+      "damage": 1,
+      "$note": {
+        "damage": "Trapdoor Smile: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "clean-exit": {
+      "restoreStamina": 1,
+      "$note": {
+        "restoreStamina": "Clean Exit: Stamina restored by the qualifying Guard play."
+      }
+    },
+    "razor-ledger": {
+      "damage": 1,
+      "$note": {
+        "damage": "Razor Ledger: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "ashen-mercy": {
+      "heal": 2,
+      "$note": {
+        "heal": "Ashen Mercy: HP restored by the qualifying play or credited kill."
+      }
+    },
+    "censer-keeper": {
+      "block": 1,
+      "$note": {
+        "block": "Censer Keeper: Additional Block granted by the qualifying play or event."
+      }
+    },
+    "sower-of-blight": {
+      "buildup": 2,
+      "$note": {
+        "buildup": "Sower Of Blight: Additional status buildup on the first matching application."
+      }
+    },
+    "funeral-watch": {
+      "block": 1,
+      "hpPct": 50,
+      "$note": {
+        "block": "Funeral Watch: Additional Block granted by the qualifying play or event.",
+        "hpPct": "Funeral Watch: HP percentage at or below which the qualifying effect becomes available."
+      }
+    },
+    "ember-almoner": {
+      "regen": 1,
+      "$note": {
+        "regen": "Ember Almoner: Regen stacks granted after the qualifying HP offering."
+      }
+    },
+    "choir-of-bone": {
+      "restoreStamina": 1,
+      "$note": {
+        "restoreStamina": "Choir Of Bone: Stamina restored by the qualifying Guard play."
+      }
+    },
+    "requiem-reader": {
+      "damage": 1,
+      "$note": {
+        "damage": "Requiem Reader: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "pilgrim-of-scars": {
+      "heal": 3,
+      "hpPct": 50,
+      "$note": {
+        "heal": "Pilgrim Of Scars: HP restored by the qualifying play or credited kill.",
+        "hpPct": "Pilgrim Of Scars: HP percentage at or below which the qualifying effect becomes available."
+      }
+    },
+    "crowned-offering": {
+      "damage": 1,
+      "$note": {
+        "damage": "Crowned Offering: Additional damage on the first qualifying direct effect, including each hit and target."
+      }
+    },
+    "dawn-cantor": {
+      "block": 1,
+      "$note": {
+        "block": "Dawn Cantor: Additional Block granted by the qualifying play or event."
+      }
+    },
+    "bearer-of-burdens": {
+      "restoreMana": 1,
+      "$note": {
+        "restoreMana": "Bearer Of Burdens: Mana restored by a new enemy-applied negative status."
+      }
+    }
+  },
+  "balanceProgressionRelics": {
+    "progression-emberjaw-token": {
+      "bleed": 2
+    },
+    "progression-cracked-war-anvil": {
+      "poiseDamage": 1
+    },
+    "progression-cinderbound-crown": {
+      "heal": 4
+    },
+    "progression-moonwell-lens": {
+      "block": 2
+    },
+    "progression-nightglass-rosary": {
+      "restoreMana": 1
+    },
+    "progression-fragment-of-the-third-sky": {
+      "block": 2
+    },
+    "progression-whisperglass-die": {
+      "chargeDamage": 5
+    },
+    "progression-purse-of-borrowed-shadows": {
+      "block": 2
+    },
+    "progression-ember-alms-bowl": {
+      "block": 2
+    },
+    "progression-ossuary-prayer-wheel": {
+      "restoreMana": 1
+    },
+    "$note": {
+      "{id}.{effect}": "The {effect} amount conferred by the progression relic {id}."
+    }
+  },
+  "balanceSkill": {
+    "xp": {
+      "base": 100,
+      "linear": false,
+      "multScaler": 1.3,
+      "growth": 1.995,
+      "roundTo": 5,
+      "maxLevel": 10,
+      "perHit": 5,
+      "perWinEquipped": 5,
+      "killMult": 1.5,
+      "impactPerXp": 5,
+      "evadeXp": 5,
+      "buildupPerXp": 5,
+      "$note": {
+        "base": "Weapon, armour, focus and dual-wield tracks: XP for the first step and the base used for later increases.",
+        "linear": "Use base + skill level × base × scaler. Off: use base × exponential growth^skill level.",
+        "multScaler": "Linear XP increase per step as a multiple of the base. At base 100 and scaler 1.3: 100, 230, 360 XP.",
+        "growth": "Exponential growth per step, used only when the linear curve is off.",
+        "roundTo": "Those tracks: every step cost is rounded to a multiple of this.",
+        "maxLevel": "The highest level those tracks reach (SPEC §13.4o: 10, about 100,000 XP); XP past it stays banked.",
+        "perHit": "Skill XP for a hit or block a track's card lands on a live target.",
+        "perWinEquipped": "Skill XP each equipped track earns for a won fight.",
+        "killMult": "Multiplies that win award for the one track that landed the killing blow.",
+        "impactPerXp": "Impact a heavy-armoured wearer must absorb per point of armour skill XP. Medium armour earns half as fast; light earns none this way.",
+        "evadeXp": "Armour skill XP for evading a hit in light armour. Medium armour earns half.",
+        "buildupPerXp": "Arcane Exposure buildup a caster must deal per point of focus skill XP."
+      }
+    },
+    "class": {
+      "xp": {
+        "base": 400,
+        "linear": false,
+        "multScaler": 1.3,
+        "growth": 1.224,
+        "roundTo": 5,
+        "maxLevel": 20,
+        "perWin": 5,
+        "bossKill": 10,
+        "perQuest": 5
+      },
+      "tierAt": [
+        1,
+        3,
+        5
+      ],
+      "$note": {
+        "xp.base": "The class track: what its first level step costs.",
+        "xp.linear": "Use base + class skill level × base × scaler. Off: use exponential growth.",
+        "xp.multScaler": "Linear increase per class skill step as a multiple of the base. Default 1.3.",
+        "xp.growth": "Exponential class-step growth, used only when the linear curve is off.",
+        "xp.roundTo": "The class track: every step cost is rounded to a multiple of this.",
+        "xp.maxLevel": "The highest class level (SPEC §13.4o: 20, about 100,000 XP); XP past it stays banked.",
+        "xp.perWin": "Class XP for a won fight.",
+        "xp.bossKill": "Class XP for killing an act boss, on top of the win.",
+        "xp.perQuest": "Class XP for a completed quest.",
+        "tierAt.{i}": "The class level at which tier {ordinal} of the class tree opens."
+      }
+    },
+    "rarityUnlock": {
+      "common": 1,
+      "uncommon": 4,
+      "rare": 7,
+      "$note": {
+        "{rarity}": "The skill-track level at which {rarity} cards start appearing in that track's drafts."
+      }
+    },
+    "draftSize": 3,
+    "draftsPerCombat": 1,
+    "rankMax": 10,
+    "rankUpBonusScale": 2,
+    "flatEvery": 5,
+    "attributeEvery": 4,
+    "featEvery": 2,
+    "linkedAttributes": {
+      "item:blade": [
+        "might",
+        "agility"
+      ],
+      "item:shield": [
+        "might",
+        "agility",
+        "constitution",
+        "mind"
+      ],
+      "item:magic-focus": [
+        "agility",
+        "constitution",
+        "mind"
+      ]
+    },
+    "favoredXpMult": 1.25,
+    "$note": {
+      "draftSize": "How many cards a skill draft lays out for you to take one of.",
+      "draftsPerCombat": "The most drafts one track may hand out at a single reward door. The rest queue for later doors.",
+      "featEvery": "Every this many levels of a skill with its own feats lets you take one.",
+      "attributeEvery": "Every this many levels of a skill with linked attributes lets you raise one of them by 1.",
+      "flatEvery": "Every this many levels of a weapon, focus or dual-wield skill adds 1 to the main number of every card of that skill.",
+      "rankUpBonusScale": "A rank-up also offers 2-3 bonus options rolled like a blacksmith upgrade (damage, Block, Poise, cost, a tag); this multiplies their amounts (2 = double, rounded, never past the upgrade guards). 1 = same as a blacksmith upgrade.",
+      "rankMax": "A card's highest rank. Each rank past 1 adds 1 to its main number; a skill draft offers ranks up to the skill's level.",
+      "favoredXpMult": "Multiplies skill XP in the weapon groups your class card leans toward."
+    }
+  },
+  "balanceXp": {
+    "combatWin": 25,
+    "kill": {
+      "normal": 10,
+      "elite": 10,
+      "boss": 10,
+      "$note": {
+        "{kind}": "Base character XP for killing an enemy out of the roster {pool} draws from. Multiply by the enemy-level factor and that enemy's level."
+      }
+    },
+    "killLevelMultiplier": 0.2,
+    "combatPowerMultiplier": 0.2,
+    "tierMultiplier": {
+      "normal": 1,
+      "elite": 3,
+      "boss": 1.5,
+      "$note": {
+        "{kind}": "Multiplier on the whole fight's character XP (win plus kills) when {pool} is fought. Owner 2026-11-18: an elite pays triple, a boss one and a half times, on top of the fightCurve (pace tuned with tools/level-pace-sim.mjs)."
+      }
+    },
+    "fightCurve": {
+      "scale": 2.7,
+      "floorExponent": 1.8,
+      "actExponent": 1.5,
+      "$note": {
+        "scale": "Overall size of the curve: a fight pays scale × (floor / the act's boss floor)^floorExponent × act^actExponent (owner 2026-11-18; measure with tools/level-pace-sim.mjs). Multiplies the whole fight's XP (win plus kills) before the tier multiplier.",
+        "floorExponent": "Polynomial power on (floor / the act's boss floor). Floor 1 pays almost nothing; the boss floor pays the full share.",
+        "actExponent": "Polynomial power on the act number: act 2 pays 2^1.5 and act 3 pays 3^1.5 times act 1 at the same floor share."
+      }
+    },
+    "quest": 125,
+    "$note": {
+      "combatWin": "Base XP multiplied by the total combat power of defeated enemies and the combat-power multiplier after a win.",
+      "combatPowerMultiplier": "Multiplier on defeated-enemy combat power for a win. Combat power adds level, health, poise, attack, and a small equipment bonus.",
+      "killLevelMultiplier": "Multiply each kill's base XP and enemy level by this factor. At 0.2, two level-5 kills give 20 XP before combat-power XP.",
+      "quest": "Character XP for a completed quest."
+    }
+  },
+  "balanceSaveUpgrades": {
+    "repinOldRuns": true,
+    "ruleGroups": {
+      "rangePolicy": {
+        "label": "Range and movement",
+        "hint": "Bands, advance and retreat costs a fight reads.",
+        "onLoad": "today"
+      },
+      "reactionRules": {
+        "label": "Reactions",
+        "hint": "Counter, parry and chained reaction rules.",
+        "onLoad": "today"
+      },
+      "combatExpansionRules": {
+        "label": "Combat matchups",
+        "hint": "Stance matchups and their damage multipliers.",
+        "onLoad": "today"
+      },
+      "derivedStats": {
+        "label": "Derived stats",
+        "hint": "How attributes turn into HP, stamina and other stats.",
+        "onLoad": "today"
+      },
+      "equipmentProfiles": {
+        "label": "Equipment profiles",
+        "hint": "Weapon and armour scaling rows.",
+        "onLoad": "today"
+      },
+      "progression": {
+        "label": "Class progression",
+        "hint": "Class level cadence. Today's rules apply only if the run's earned milestones still fit, else the run keeps its own.",
+        "onLoad": "keep"
+      },
+      "levelRewards": {
+        "label": "Level rewards",
+        "hint": "Points each character level grants. Today's rules apply only if the run's earned rewards still fit, else the run keeps its own.",
+        "onLoad": "keep"
+      }
+    },
+    "choices": {
+      "today": "Today's rules",
+      "keep": "Run's own rules"
+    },
+    "problemWords": {
+      "switchNotBoolean": "Update old runs must be on or off.",
+      "groupMissing": "Add the rule group {name}.",
+      "groupUnknown": "{name} is not a rule group the game knows.",
+      "onLoadUnknown": "{name}: pick one of {choices}, not {value}.",
+      "choiceMissing": "Add words for the {name} choice.",
+      "choiceUnknown": "{name} is not a choice the game knows."
+    },
+    "$note": {
+      "repinOldRuns": "On: a saved run with no fight in progress moves onto today's game profile when it loads. Off: every run keeps the rules it was saved with.",
+      "ruleGroups.{group}.{field}": "For each group of rule copies a run carries: its Studio label and hint, and onLoad, which says whether a moved run takes today's copy (today) or keeps the one it was saved with (keep).",
+      "choices.{choice}": "The words the Studio shows for each onLoad choice.",
+      "problemWords.{problem}": "What the Studio and the content check say about each mistake in this file."
+    }
+  }
+}

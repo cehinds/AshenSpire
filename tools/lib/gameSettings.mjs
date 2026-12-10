@@ -1,8 +1,9 @@
 // Finds, reads and writes the game settings the build merged from the old balance files.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { validateGameSchema } from '../../engine/kernel/gameConfig.js';
 import {
     JoinKeyedPath,
     ParseKeyedPath,
@@ -18,6 +19,17 @@ const REPO_ROOT = resolve(
 );
 
 export { JoinKeyedPath, ParseKeyedPath };
+
+/** The folder under a game's content folder that holds the module settings files. */
+export const SETTINGS_SUBFOLDER = CONFIG.contentSubfolder;
+
+function fillMessage(template, values)
+{
+    return Object.entries(values).reduce(
+        (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
+        template,
+    );
+}
 
 function readText(root, file)
 {
@@ -126,7 +138,7 @@ function requireFile(stem, root)
     const file = SettingsFileFor(stem, root);
     if (file === undefined)
     {
-        throw new Error(CONFIG.messages.unknownStem.replace(CONFIG.stemToken, stem));
+        throw new Error(fillMessage(CONFIG.messages.unknownStem, { stem }));
     }
     return file;
 }
@@ -174,4 +186,116 @@ export function WriteSettingsValue(
         CONFIG.encoding,
     );
     return file;
+}
+
+function sourceLabel(module)
+{
+    return posix.join(CONFIG.contentSubfolder, `${module}${CONFIG.settingsSuffix}`);
+}
+
+function parseModuleFile(text, file)
+{
+    try
+    {
+        return JSON.parse(text);
+    }
+    catch (error)
+    {
+        throw new Error(fillMessage(CONFIG.messages.badJson, {
+            file,
+            error: error.message,
+        }));
+    }
+}
+
+function checkAgainstSchema(
+    root,
+    map,
+    module,
+    value,
+)
+{
+    const schemaPath = posix.join(map.schemaFolder, `${module}${CONFIG.schemaSuffix}`);
+    try
+    {
+        validateGameSchema(
+            value,
+            JSON.parse(readText(root, schemaPath)),
+            module,
+        );
+    }
+    catch (error)
+    {
+        throw new Error(fillMessage(CONFIG.messages.badSchema, {
+            file: sourceLabel(module),
+            error: error.message,
+        }));
+    }
+}
+
+function rejectStrayFiles(folder, map)
+{
+    const listed = Object.keys(map.modules).map((module) => `${module}${CONFIG.settingsSuffix}`);
+    const stray = readdirSync(folder).find((name) => !listed.includes(name));
+    if (stray !== undefined)
+    {
+        throw new Error(fillMessage(CONFIG.messages.strayFile, { file: sourceLabel(stray) }));
+    }
+}
+
+function readModuleSources(
+    root,
+    srcDir,
+    map,
+    module,
+)
+{
+    const label = sourceLabel(module);
+    const path = join(
+        srcDir,
+        CONFIG.contentSubfolder,
+        `${module}${CONFIG.settingsSuffix}`,
+    );
+    if (!existsSync(path))
+    {
+        throw new Error(fillMessage(CONFIG.messages.missingModule, { file: label }));
+    }
+    const value = parseModuleFile(readFileSync(path, CONFIG.encoding), label);
+    checkAgainstSchema(
+        root,
+        map,
+        module,
+        value,
+    );
+    return map.modules[module].map((key) => ({
+        name: key,
+        file: JoinKeyedPath(label, key),
+        data: value[key],
+    }));
+}
+
+/**
+ * Every setting the build reads from the module settings files under a game's content folder, in
+ * map order, each checked against its module schema; [] when the folder has no settings folder.
+ * @param {string} root
+ * @param {string} srcDir The game's content folder.
+ * @returns {{ name: string, file: string, data: unknown }[]}
+ */
+export function ReadSettingsSources(root, srcDir)
+{
+    const folder = join(srcDir, CONFIG.contentSubfolder);
+    if (!existsSync(folder))
+    {
+        return [];
+    }
+    const map = ReadSettingsMap(root);
+    rejectStrayFiles(folder, map);
+    return Object.keys(map.modules).flatMap((module) =>
+        readModuleSources(
+            root,
+            srcDir,
+            map,
+            module,
+        )
+    );
 }

@@ -2,7 +2,6 @@
   "$note": "Where each game setting lives: the map names the module settings file that holds every old balance file's value. Old balance file paths resolve to a settings file and key for one release.",
   "mapPath": "games/ashenspire/settingsMap.json",
   "settingsSuffix": ".json",
-  "stemToken": "{stem}",
   "encoding": "utf8",
   "oldFolders": [
     "games/ashenspire/content/",
@@ -10,6 +9,12 @@
   ],
   "messages": {
     "$note": "Plain texts for a setting that cannot be found.",
-    "unknownStem": "{stem} is not a setting in the settings map"
-  }
+    "unknownStem": "{stem} is not a setting in the settings map",
+    "badJson": "{file}: {error}",
+    "missingModule": "{file}: the settings map lists this module but the file is missing",
+    "strayFile": "{file}: not in the settings map, so the build would never read it",
+    "badSchema": "{file}: {error}"
+  },
+  "contentSubfolder": "settings",
+  "schemaSuffix": ".schema.json"
 }

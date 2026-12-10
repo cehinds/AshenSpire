@@ -53,5 +53,19 @@
     "balanceTagMechanics": "ad37f23524c792dce207047312e872e325153ba74343f3a5ccc126f9652c5145",
     "balanceUi": "c38ba9dbd8f622088a81dd03bd03e061c556c1168cd59b1ca78e240b69ea9297",
     "balanceXp": "d7c6e94a1e37a73c05e1f92c54ec3b8bc455b6ccb30b88f93c3555bab05637cc"
-  }
+  },
+  "testNames": {
+    "digests": "every merged settings value has the digest recorded before the merge",
+    "count": "the merge holds exactly the recorded number of settings",
+    "once": "every recorded setting is in the map exactly once",
+    "files": "every module in the map has a settings file and a schema, and no old balance file is left",
+    "schemas": "every settings file passes its schema"
+  },
+  "oldFolder": "games/ashenspire/content",
+  "oldPrefix": "balance",
+  "encoding": "utf8",
+  "pathSeparator": "/",
+  "settingsFolder": "settings",
+  "moduleSuffix": ".json",
+  "schemaSuffix": ".schema.json"
 }

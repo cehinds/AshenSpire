@@ -7,6 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import CFG from './active-catalog.json' with { type: 'json' };
+import { ParseKeyedPath } from './lib/gameSettings.mjs';
 
 const {
     csv: CSV,
@@ -32,14 +33,19 @@ function readText(root, relPath)
     return readFileSync(full, STR.utf8).replace(CR_RE, STR.newline);
 }
 
+// A keyed path (file.json#key) reads one setting out of a module settings file.
 function readJson(root, relPath)
 {
-    const raw = readText(root, relPath);
+    const { file, key } = ParseKeyedPath(relPath);
+    const raw = readText(root, file);
     if (!raw)
     {
         return null;
     }
-    return JSON.parse(raw);
+    const doc = JSON.parse(raw);
+    return key === undefined
+        ? doc
+        : doc[key];
 }
 
 function splitCsvLine(line)
