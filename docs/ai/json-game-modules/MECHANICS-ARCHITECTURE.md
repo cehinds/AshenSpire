@@ -175,10 +175,11 @@ authority); components and screens reference them, never copy them.
 
 ### Commands and asset aliases
 
-`engine/ui/commands.json` (`ashen.commands@1`, schema `engine/contracts/commands.schema.json`)
-lists every command id an `events` map may name: `{ "kind": "app" | "mechanic", "handler": ..., "description": ... }`.
-An `app` handler is `src/path.js#symbol[.callback]` (the code that handles it today, or `unresolved`);
-a `mechanic` handler is an existing `<mechanic>.<command>` from `engine/mechanics/*/interface.json`.
+`engine/ui/commands.json` (`ashen.commands@2`, schema `engine/contracts/commands.v2.schema.json`)
+lists every command id an `events` map may name: `{ scope, handler, description, params, result, undo, agentSafe, examples }`.
+A handler is `src/path.js#symbol[.callback]` (the code that handles it today, or `unresolved`),
+or an existing `<mechanic>.<command>` from `engine/mechanics/*/interface.json`.
+A v1 registry (`ashen.commands@1`) still loads through `engine/commands/upgrade.js`; the bus is `engine/commands/bus.mjs`.
 `games/<game>/assets/aliases.json` (`ashen.asset-aliases@1`) maps each semantic slot a component or screen
 names in `assets` (`card.frame`, `icon.attack`) to a catalog id, or to `null` for a placeholder on purpose
 (catalog ids come from file paths, so a slot name never equals one). `missing.json` keeps only ids that
