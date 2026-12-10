@@ -1,0 +1,37 @@
+{
+    "$note": "The grid module's op and query names, where its global lives, and its error text (engine/modules/grid/guide.md).",
+    "statePath": [
+        "globals",
+        "grid"
+    ],
+    "$note_statePath": "Where GridModule ops and queries read and write the grid in runtime state v2.",
+    "opNames": {
+        "place": "grid.place",
+        "clearCell": "grid.clearCell",
+        "clearRows": "grid.clearRows",
+        "shiftDown": "grid.shiftDown"
+    },
+    "queryNames": {
+        "collides": "grid.collides",
+        "fullRows": "grid.fullRows",
+        "at": "grid.at",
+        "count": "grid.count"
+    },
+    "outsideValue": null,
+    "$note_outsideValue": "What grid.at returns for a cell outside the grid.",
+    "tokens": {
+        "x": "{x}",
+        "y": "{y}",
+        "row": "{row}",
+        "width": "{width}",
+        "height": "{height}",
+        "value": "{value}"
+    },
+    "messages": {
+        "outside": "grid: cell ({x}, {y}) is outside the {width}x{height} grid",
+        "badRow": "grid: row {row} is not a row of a grid {height} high",
+        "badSize": "grid: width and height must be integers of at least 1, got {width}x{height}",
+        "badShape": "grid: a shape needs cells or a non-empty rotations list",
+        "badCount": "grid: shiftDown rows must be an integer of at least 0, got {value}"
+    }
+}

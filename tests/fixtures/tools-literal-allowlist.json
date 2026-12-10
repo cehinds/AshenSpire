@@ -3335,7 +3335,7 @@
       "max": 89
     },
     "tests/layering.test.mjs": {
-      "max": 189
+      "max": 183
     },
     "tests/layout-metrics.test.mjs": {
       "max": 69
@@ -6608,7 +6608,7 @@
       "max": 12
     },
     "tools/lib/mechanics-readers.mjs": {
-      "max": 163
+      "max": 135
     },
     "tools/lib/openrouter.mjs": {
       "max": 20

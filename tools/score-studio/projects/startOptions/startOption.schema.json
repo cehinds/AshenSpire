@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$note": "The shape of one start option file, checked by startOptions.js. Only id and snapshot are required; label, hint, order and default have defaults. The names allowed in snapshot.clear are the keys of clears in startOptions.json.",
+  "type": "object",
+  "required": [
+    "id",
+    "snapshot"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"
+    },
+    "label": {
+      "type": "string"
+    },
+    "hint": {
+      "type": "string"
+    },
+    "labelKey": {
+      "type": "string"
+    },
+    "hintKey": {
+      "type": "string"
+    },
+    "order": {
+      "type": "number"
+    },
+    "default": {
+      "type": "boolean"
+    },
+    "snapshot": {
+      "type": "object",
+      "required": [
+        "base"
+      ],
+      "properties": {
+        "base": {
+          "type": "string"
+        },
+        "clear": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "snapshot": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

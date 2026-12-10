@@ -12,7 +12,7 @@
 
 import { balance } from '../content/balance.js';
 import { MUSIC_MANIFEST, SCALES, BEDS, MUSIC_TRACK_FALLBACK } from '../content/music.js';
-import { SFX_MANIFEST, resolveRecipe } from '../content/sfx.js';
+import { SFX_MANIFEST, SFX_PITCH_SPREAD, resolveRecipe } from '../content/sfx.js';
 import { MUSIC_SILENCE_WORD } from '../model/schemas.js';
 import { assetUrl } from './assetmap.js';
 
@@ -22,11 +22,11 @@ export const AUDIO_DEFAULTS = balance.ui.audio;
 
 // Pitch variance for synthesized tones: every cue is multiplied by
 // 1 + (rng() * 2 * spread - spread), drawn once per cue and shared by its
-// tone layers, so the same cue never sounds twice the same (+/-4 %) and its
+// tone layers, so the same cue never sounds twice the same (spread: sfxVariance.json) and its
 // intervals never drift against themselves. `rng` is a hook so a test can pin
 // the factor; noise bursts are unaffected. The hold-confirmation phrase is
 // exempt: its notes sit exactly where the score puts them (see isPhrase).
-export const sfxVariance = { spread: 0.04, rng: Math.random };
+export const sfxVariance = { spread: SFX_PITCH_SPREAD, rng: Math.random };
 const pitchFactor = () => 1 + (sfxVariance.rng() * 2 * sfxVariance.spread - sfxVariance.spread);
 
 // The hold-confirmation phrase (holdTick ×3 then holdCommit, see
