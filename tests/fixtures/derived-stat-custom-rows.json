@@ -146,6 +146,19 @@
           "value": "Maximum health."
         }
       ]
+    },
+    {
+      "name": "Mana switched off at its shipped base",
+      "patches": [
+        {
+          "path": [
+            "rules",
+            "mana",
+            "enabled"
+          ],
+          "value": false
+        }
+      ]
     }
   ],
   "refusedCases": [
@@ -408,6 +421,44 @@
       ],
       "path": "presentation.hp.shortLabel",
       "msg": "non-empty string"
+    },
+    {
+      "name": "Mana switched off with a base under the floor",
+      "patches": [
+        {
+          "path": [
+            "rules",
+            "mana",
+            "enabled"
+          ],
+          "value": false
+        },
+        {
+          "path": [
+            "rules",
+            "mana",
+            "base"
+          ],
+          "value": 0
+        }
+      ],
+      "path": "rules.mana.base",
+      "msg": "at least"
+    },
+    {
+      "name": "Mana capped under the floor",
+      "patches": [
+        {
+          "path": [
+            "rules",
+            "mana",
+            "max"
+          ],
+          "value": 0
+        }
+      ],
+      "path": "rules.mana.max",
+      "msg": "at least"
     }
   ],
   "snapshotCases": {

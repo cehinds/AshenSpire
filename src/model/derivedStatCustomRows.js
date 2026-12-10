@@ -147,6 +147,33 @@ function feedsProblems(out, feeds, path)
     }
 }
 
+function floorProblems(out, id, row, path)
+{
+    const floor = catalog.floors[id];
+
+    if (floor === undefined)
+    {
+        return;
+    }
+
+    const values = {
+        path,
+        id,
+        floor,
+    };
+    const isHeldAtBase = row.enabled === false;
+
+    if (isHeldAtBase && !(row.base >= floor))
+    {
+        addProblem(out, PROBLEMS.floorBase, values);
+    }
+
+    if (Number.isFinite(row.max) && row.max < floor)
+    {
+        addProblem(out, PROBLEMS.floorMax, values);
+    }
+}
+
 function switchProblems(out, id, row, path)
 {
     const wired = WIRED[id];
@@ -206,6 +233,7 @@ export function CustomRowProblems(table, attributeIds = [])
         if (isPlainObject(row))
         {
             switchProblems(out, id, row, path);
+            floorProblems(out, id, row, path);
         }
     }
 
