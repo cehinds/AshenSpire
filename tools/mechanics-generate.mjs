@@ -32,7 +32,8 @@ import { PlanFeatureFolders, IsFeatureManifest } from './lib/featureMechanicFold
 import { normalizeLfText, sameLfCanonicalText } from './working-tree-text.mjs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CANONICAL_MECHANIC_DELEGATES, createMechanicReader } from './lib/mechanics-readers.mjs';
+import { CANONICAL_MECHANIC_DELEGATES, SPLIT_OWNER_SETTINGS, createMechanicReader } from './lib/mechanics-readers.mjs';
+import { SplitOwner } from './lib/splitOwners.mjs';
 import { ModuleFolders } from './lib/gamePaths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -85,6 +86,16 @@ const sources = ['src/engine', 'src/model'].flatMap(listJs).filter(file => !NOT_
 // each implementation at its validated wrapper's source position, so extraction
 // cannot let a later same-file reader or an earlier model file steal ownership.
 const findReader = createMechanicReader(sources, CANONICAL_MECHANIC_DELEGATES);
+// A reader that only moved into a split part keeps the committed owner when splitOwners.keep is on.
+const splitOwnerSettings = {
+  keep: SPLIT_OWNER_SETTINGS.keep,
+  splitFrom: JSON.parse(read(SPLIT_OWNER_SETTINGS.splitFromConfig)).splitFrom,
+};
+const committedOwner = slug => {
+  const path = join(OUT, slug, 'mechanic.json');
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')).legacy : undefined;
+};
+const ownerFor = (tag, found) => SplitOwner(found, committedOwner(slugOf(tag)), splitOwnerSettings);
 const esc = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const quotedPatterns = name => [new RegExp(`['"\`]${esc(name)}['"\`]`)];
 
@@ -135,13 +146,13 @@ function describe(entry) {
   let portability, legacy;
   if (status) {
     portability = 'legacy';
-    const reader = findReader([...quotedPatterns(status.id), new RegExp(`\\bstatuses\\??\\.${esc(status.id)}\\b`)]);
+    const reader = ownerFor(tag, findReader([...quotedPatterns(status.id), new RegExp(`\\bstatuses\\??\\.${esc(status.id)}\\b`)]));
     legacy = reader || { file: 'src/content/statuses.js', source: authoredStatusIds.has(status.id) ? 'games/ashenspire/content/statuses.json' : 'src/content/combatStatusRules.js' };
   } else if (family === 'classification' || family === 'fx' || /visual identity|presentation only/i.test(node.blurb)) {
     portability = 'data';
   } else {
     const bare = tag.split(/[:.]/).pop();
-    const reader = findReader(quotedPatterns(tag)) || (BARE_FALLBACK_SKIP.has(family) ? null : findReader(quotedPatterns(bare)));
+    const reader = ownerFor(tag, findReader(quotedPatterns(tag)) || (BARE_FALLBACK_SKIP.has(family) ? null : findReader(quotedPatterns(bare))));
     if (reader) { portability = 'legacy'; legacy = reader; } else portability = 'data';
   }
 
