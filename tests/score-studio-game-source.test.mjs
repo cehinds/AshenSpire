@@ -8,23 +8,24 @@ import {
     LoadGameContent,
     RegisterGameContent,
 } from '../tools/score-studio/studio/gameSource.js';
+import cases from './fixtures/game-source-cases.json' with { type: 'json' };
 
-const DESCRIPTOR_PATH = 'fixture/active.json';
-const MAP_PATH = 'fixture/contentMap.json';
-const DATA_PATH = 'fixture/rows.json';
-const MODULE_PATH = 'fixture/rules.js';
-const BROKEN_PATH = 'fixture/missing.json';
-const SETTINGS = { gameDescriptor: DESCRIPTOR_PATH };
-const ROWS = [{ id: 'row-one' }];
-const RULES = { limit: 3 };
+const PATHS = cases.paths;
+const KINDS = cases.kinds;
+const SETTINGS = { [cases.settingsKey]: PATHS.descriptor };
+
+function buildFiles(kinds)
+{
+    return {
+        [PATHS.descriptor]: { [cases.contentMapField]: PATHS.map },
+        [PATHS.map]: { [cases.kindsField]: kinds },
+        [PATHS.data]: cases.rows,
+    };
+}
 
 function buildReaders(kinds)
 {
-    const files = {
-        [DESCRIPTOR_PATH]: { studioContent: MAP_PATH },
-        [MAP_PATH]: { kinds },
-        [DATA_PATH]: ROWS,
-    };
+    const files = buildFiles(kinds);
     const importedPaths = [];
 
     return {
@@ -33,7 +34,7 @@ function buildReaders(kinds)
         {
             if (!(path in files))
             {
-                throw new Error(`no file ${path}`);
+                throw new Error(cases.errors.missingFile);
             }
 
             return files[path];
@@ -42,16 +43,34 @@ function buildReaders(kinds)
         {
             importedPaths.push(path);
 
-            return { namedRules: RULES };
+            return { [cases.exportName]: cases.rules };
         },
     };
 }
 
-test('LoadGameContent fetches JSON kinds and takes the named export of module kinds', async () =>
+async function loadQuietly(options)
+{
+    const originalWarn = console.warn;
+    const warnings = [];
+    console.warn = (message) => warnings.push(message);
+
+    try
+    {
+        await LoadGameContent(options);
+    }
+    finally
+    {
+        console.warn = originalWarn;
+    }
+
+    return warnings;
+}
+
+test(cases.name.loadsKinds, async () =>
 {
     const readers = buildReaders({
-        fixtureRows: DATA_PATH,
-        fixtureRules: `${MODULE_PATH}#namedRules`,
+        [KINDS.rows]: PATHS.data,
+        [KINDS.rules]: cases.moduleSpec,
     });
 
     await LoadGameContent({
@@ -60,48 +79,38 @@ test('LoadGameContent fetches JSON kinds and takes the named export of module ki
     });
 
     assert.deepEqual(
-        GameContent('fixtureRows'),
-        ROWS,
+        GameContent(KINDS.rows),
+        cases.rows,
     );
     assert.equal(
-        GameContent('fixtureRules'),
-        RULES,
+        GameContent(KINDS.rules),
+        cases.rules,
     );
     assert.deepEqual(
         readers.importedPaths,
-        [MODULE_PATH],
+        [PATHS.module],
     );
 });
 
-test('LoadGameContent skips a kind that fails and still loads the others', async () =>
+test(cases.name.skipsBroken, async () =>
 {
     const readers = buildReaders({
-        fixtureBroken: BROKEN_PATH,
-        fixtureGood: DATA_PATH,
+        [KINDS.broken]: PATHS.broken,
+        [KINDS.good]: PATHS.data,
     });
-    const originalWarn = console.warn;
-    const warnings = [];
-    console.warn = (message) => warnings.push(message);
 
-    try
-    {
-        await LoadGameContent({
-            ...readers,
-            settings: SETTINGS,
-        });
-    }
-    finally
-    {
-        console.warn = originalWarn;
-    }
+    const warnings = await loadQuietly({
+        ...readers,
+        settings: SETTINGS,
+    });
 
     assert.equal(
-        GameContent('fixtureBroken'),
+        GameContent(KINDS.broken),
         undefined,
     );
     assert.deepEqual(
-        GameContent('fixtureGood'),
-        ROWS,
+        GameContent(KINDS.good),
+        cases.rows,
     );
     assert.equal(
         warnings.length,
@@ -109,41 +118,32 @@ test('LoadGameContent skips a kind that fails and still loads the others', async
     );
 });
 
-test('LoadGameContent does not throw when the game descriptor cannot be read', async () =>
+test(cases.name.survivesNoDescriptor, async () =>
 {
-    const originalWarn = console.warn;
-    console.warn = () => undefined;
-
-    try
-    {
-        await LoadGameContent({
-            fetchJson: async () =>
-            {
-                throw new Error('offline');
-            },
-            importModule: async () => ({}),
-            settings: SETTINGS,
-        });
-    }
-    finally
-    {
-        console.warn = originalWarn;
-    }
+    await loadQuietly({
+        fetchJson: async () =>
+        {
+            throw new Error(cases.errors.offline);
+        },
+        importModule: async () => ({}),
+        settings: SETTINGS,
+    });
 
     assert.equal(
-        GameContent('neverLoaded'),
+        GameContent(KINDS.neverLoaded),
         undefined,
     );
 });
 
-test('GameContent returns what RegisterGameContent was given', () =>
+test(cases.name.registers, () =>
 {
-    const registered = { id: 'registered-value' };
-
-    RegisterGameContent('fixtureRegistered', registered);
+    RegisterGameContent(
+        KINDS.registered,
+        cases.registered,
+    );
 
     assert.equal(
-        GameContent('fixtureRegistered'),
-        registered,
+        GameContent(KINDS.registered),
+        cases.registered,
     );
 });

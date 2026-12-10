@@ -11,7 +11,9 @@
   "dataExtension": ".json",
   "$note_dataExtension": "A path ending in this is fetched; any other path is imported as a module.",
   "messages": {
-    "descriptorFailed": "Game content: could not read the game descriptor",
-    "kindFailed": "Game content: could not load"
+    "$note": "Console lines; {path}, {status}, {kind} and {error} are filled in.",
+    "fetchFailed": "{path}: {status}",
+    "descriptorFailed": "Game content: could not read the game descriptor: {error}",
+    "kindFailed": "Game content: could not load {kind}: {error}"
   }
 }

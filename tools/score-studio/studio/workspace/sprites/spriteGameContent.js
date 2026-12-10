@@ -115,7 +115,7 @@ export function ValidateRigTable(table)
 {
     const validator = GameContent(contentKinds.rigValidator);
 
-    return typeof validator === 'function'
+    return validator instanceof Function
         ? validator(table)
         : [];
 }

@@ -1,5 +1,6 @@
 // The one seam between Score Studio and the game it edits: Studio asks for content by kind, and
 // the game's own content map says where each kind lives. Nothing here names a game.
+import { FillTemplate } from '../../../engine/foundation/textTemplate.js';
 import { AppSetting } from './workspace/settings/appSettings.js';
 import config from './gameSource.json' with { type: 'json' };
 
@@ -24,7 +25,13 @@ async function fetchRepoJson(path)
     const response = await fetch(repoUrl(path));
     if (!response.ok)
     {
-        throw new Error(`${path}: ${response.status}`);
+        throw new Error(FillTemplate(
+            messages.fetchFailed,
+            {
+                path,
+                status: response.status,
+            },
+        ));
     }
 
     return response.json();
@@ -66,7 +73,13 @@ async function loadOneKind(kind, spec, readers)
     }
     catch (error)
     {
-        console.warn(`${messages.kindFailed} ${kind}: ${error.message}`);
+        console.warn(FillTemplate(
+            messages.kindFailed,
+            {
+                kind,
+                error: error.message,
+            },
+        ));
     }
 }
 
@@ -81,7 +94,10 @@ async function readContentMap(readers, settings)
     }
     catch (error)
     {
-        console.warn(`${messages.descriptorFailed}: ${error.message}`);
+        console.warn(FillTemplate(
+            messages.descriptorFailed,
+            { error: error.message },
+        ));
 
         return {};
     }

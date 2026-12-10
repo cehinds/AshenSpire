@@ -1703,7 +1703,7 @@
     "src/model/tags.js": {
       "max": 168
     },
-    "src/model/textTemplate.js": {
+    "engine/foundation/textTemplate.js": {
       "max": 2
     },
     "src/model/tierUnlocks.js": {
@@ -1832,7 +1832,7 @@
     "src/model/validate/uiHolds.js": {
       "max": 71
     },
-    "src/model/valuePath.js": {
+    "engine/foundation/valuePath.js": {
       "max": 2
     },
     "src/model/vendorStockRange.js": {
