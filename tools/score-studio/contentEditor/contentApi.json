@@ -126,6 +126,12 @@
         ]
       },
       {
+        "pathPattern": "^games/ashenspire/content/(combatFeel|sfxHitTiers|sfxVariance)\\.json$",
+        "stepLabels": [
+          "Build content tables"
+        ]
+      },
+      {
         "pathPattern": "^games/ashenspire/content/cardPoolTagTypeDefaults\\.json$",
         "stepLabels": [
           "Build content tables"
