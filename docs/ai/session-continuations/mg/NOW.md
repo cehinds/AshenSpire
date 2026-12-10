@@ -29,7 +29,8 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 
 ## MG-F0.1 (parallel session, 2026-12-10)
 - F0.1.2-.5 done: guard scans `src/engine` + `src/model`; PR step; baseline 502 files
-- F0.1.1: Studio reads content via `games/active.json` + `gameSource.js`; move other folders next
+- F0.1.1 done (#3457): Studio reads content via `games/active.json` + `gameSource.js`; story done
+- Next: move the other Studio folders onto the seam (kit, playDebug, backdrops, ...)
 
 ## MG-F0.3 (parallel session, 2026-12-10)
 - Done (#3453): rules-purity lint gates npm test; 3 rule-path randoms seeded; parity unchanged

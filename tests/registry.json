@@ -20711,6 +20711,17 @@
         "effect and stance palettes choose seeded subsets while blank count keeps the current number": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): four-stat rename fallout: card names and subclass signatures no longer match the seeded expectations"
       }
     },
+    "tests/score-studio-game-source.test.mjs": {
+      "category": "tooling",
+      "$note": "Studio reads the game's content only through the game seam: JSON kinds, module exports, and skipped failures.",
+      "on": true,
+      "tests": {
+        "LoadGameContent fetches JSON kinds and takes the named export of module kinds": true,
+        "LoadGameContent skips a kind that fails and still loads the others": true,
+        "LoadGameContent does not throw when the game descriptor cannot be read": true,
+        "GameContent returns what RegisterGameContent was given": true
+      }
+    },
     "tests/score-studio-gallery-all-sync.test.mjs": {
       "category": "tooling",
       "$note": "",

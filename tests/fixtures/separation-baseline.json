@@ -1479,18 +1479,6 @@
     "tools/score-studio/studio/workspace/kit/styleLink.js": {
       "import": 1
     },
-    "tools/score-studio/studio/workspace/sprites/spriteCatalogModel.js": {
-      "import": 5
-    },
-    "tools/score-studio/studio/workspace/sprites/spriteStudioConfig.json": {
-      "id": 1
-    },
-    "tools/score-studio/studio/workspace/sprites/spriteStudioStage.js": {
-      "import": 2
-    },
-    "tools/score-studio/studio/workspace/sprites/spriteStudioStore.js": {
-      "import": 2
-    },
     "tools/score-studio/studioBundleUi.js": {
       "word": 1
     },
