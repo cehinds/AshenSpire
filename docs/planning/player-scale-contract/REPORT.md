@@ -1,0 +1,89 @@
+# Player scale correction — second pass in progress
+
+**Paused at the owner's request; WIP checkpoint prepared for origin.** [Exact pause state and resume point](PAUSED.md) supersedes queued/checkpoint descriptions below. No source25/25b captures or final acceptance occurred before the pause.
+
+**Task incomplete. The owner rejected the first calibration: “they are still growing.”** The second pass is correcting individual raster densities and source proportions. Structural passes are not anatomical acceptance.
+
+Latest review and playback entry point: [second-pass review](C:/Users/const/.codex/visualizations/2026/12/10/01a25dbd-f0dc-7380-8fca-09bec0058e77/player-scale/second-pass-review.html). The current source/default/publication distinction and unresolved gates are recorded in [SECOND-PASS.md](SECOND-PASS.md); the earlier checkpoint tables below remain historical experiments.
+
+## Checkouts and authority
+
+Game: `C:/Users/const/.codex/worktrees/player-scale-contract/AshenSpire`, branch `codex/player-scale-contract`, base `7f7b0f3155c85d5534b567a51fb4f466357f3319`. Live GitHub dev and fetched origin/dev agreed at task start. The supplied checkout remains independently on `codex/ci-balance-audit-current` at `440494eed5ff17e0c170ce17a582363826636209`; its untracked `TODO-CI-CD.md` is preserved.
+
+Untouched baseline: `C:/Users/const/.codex/worktrees/player-scale-baseline/AshenSpire`, detached at the same base. Art: `C:/Users/const/.codex/worktrees/player-reaction-art/AI-Art`, branch `codex/player-reaction-art`, base `8456c98b4a14356c274d10be24a06dc1d58626ad`. Live ashenspire and v31 agreed at start. No commit, push, merge, release, publication, pin advancement or pre-existing worktree cleanup has occurred.
+
+The game still pins `ashenspire-hd-assets-v31`. Immutable common/light cache is read through untracked junctions. The high pack is absent; the server substitutes light twins and captures record the actual native dimensions and hashes. Fixtures use isolated browser contexts and memory-only shot state. User saves, progression and existing Studio session remain untouched.
+
+## Implemented mechanism
+
+- Shared `PlacePlayerFrame` separates native raster/padding, authored logical geometry, uniform calibration, world root, travel/lift, Studio adjustments, battlefield scale and screen placement. It never infers anatomical size from posed height or opaque bounds. Enemy legacy normalization stays separate.
+- Calibration follows raster identity; named held/action/bookend aliases inherit the same placement unless explicit movement or overrides apply.
+- Class/actor/group/frame files, scales, offsets, locks and timing are resolved consistently. Prepared/active sequence snapshots prevent late asset loading from replacing the chosen action or clock.
+- Reach translates the stable-sized figure and reports impossible envelopes. It does not unpredictably shrink ready anatomy. HUD placement uses the calibrated root, highest annotated head reach and actual rack dimensions while preserving intentional beside placement.
+- Friendly canvas clones copy pixels and refresh after painting; listener cleanup and registered-stage lookup are covered. Physical target polygons follow fitted/root/rig translations once while logical formation cells stay unchanged.
+- Studio geometry refresh now synchronously updates battlefield and target HUD before paint. Actual dedicated live/reset captures have zero detached-marker samples.
+- Default hit feedback preserves the current calibrated pose with existing recoil/red feedback. Explicit loaded Studio hit clips retain priority; legacy HURT registrations remain dormant and inventoried. Reaver held Casting uses its already-pinned spell-release drawing.
+
+Owning paths/sources: [INVENTORY.md](INVENTORY.md). Measurements and uncertainties: [CALIBRATION.md](CALIBRATION.md). Criteria written before implementation: [ACCEPTANCE.md](ACCEPTANCE.md). Source review: [CODE-REVIEW.md](CODE-REVIEW.md). Exact checks/reproduction: [VALIDATION.md](VALIDATION.md).
+
+## Why another pass was necessary
+
+The 56 first normal takes passed real-card dispatch, expected selected phases, held return, source stability and page-error checks. The owner still saw growth. A separate transform audit found exactly constant outer canvas scaling within all 56 takes, so battlefield resize does not explain the residual growth.
+
+The earlier calibration transferred a Guard seed across pilot frames with different physical raster densities. It also mixed some interior feature cross-sections with full outlines. Those measurements are retained but explicitly superseded for full-component conclusions. The second pass freezes one ready reference per class and inspects each selected phase, with invisible/rotated features excluded rather than averaged into a false answer.
+
+For the original Reaver opening at0.84, frozen full-piece ratios are helmet1.05/0.97, lower-leg armor1.45/1.35, boot1.52/1.54 (width/height versus ready). Uniform shrink makes its helmet too small. The source-corrected trial at0.79 gives helmet0.99/0.89, lower-leg1.28/0.96 and boot1.01/1.03; transverse leg bulk remains a visual-review question. These are projected painted components, not recovered3D anatomy.
+
+## Current experiments, not accepted defaults
+
+| Family | Current stock-path diagnostic | Additional source trial |
+|---|---|---|
+| Reaver shared opening/held Smash |0.68; head/leg tradeoff | corrected opening at0.79 |
+| Reaver Strike2/3 | earlier0.84 still source-conflicted | separately measured source redraws, preserving distinct windups |
+| Reaver Strike4/5/6 |0.64/0.60/0.63 | shared Evade aliases receive those same values |
+| Reaver Counter / SW09 |0.64 /0.56 | full normal/slow review open |
+| Rogue Smash held/takeoff/air/impact |1.23/1.29/1.23/1.12 | new held1.18 and impact0.84 actual trials |
+| Starseer Smash held/takeoff/air/impact |0.90/0.84/0.88/0.88 | per-phase trial; foreshortened limbs remain uncertain |
+| Herald Smash held/takeoff/air/impact |0.88/1.00/0.98/0.91 | new held0.90; impact redraw still source-conflicted |
+
+Reaver held Offensive, Defend and SM03 are also being remeasured. Values/status in content and exact per-take receipts are authoritative; this is a working checkpoint table.
+
+New sources are versioned under the separate art checkout's `art/player-proportions-critical-pass/`, with prompts, references, hashes, attribution and alternatives. Unique lossless runtime IDs are under `assets-display/alternative/player-proportion-candidates/`. Non-square masters are transparently padded without resampling/cropping/body-bound fitting. Authoring preview selects them through isolated live Studio groups and `--asset-root`; normal default selection and art pin remain unchanged. Existing source files are preserved.
+
+The earlier eight hurt/defeated candidates remain under `art/player-scale-reactions-2026-12-09/`, unapproved and unselected. Proper actual death8 now confirms all four default prone drawings grow/change outfit at both viewports. `postpaint-defeated-default-source-v2/ready-defeated-fixed-canvas-390x844.png` records the actual ready/dead pixels at one scale. Replacement defeated sources are now required and are being freshly measured against the frozen ready references. Earlier failed End Turn attempts used an invalid fixture profile digest and are preserved as invalid death evidence; the valid8 use the untouched default profile and real enemy HP0/combatEnd plus actual defeated pixels.
+
+## Actual evidence and capture correction
+
+External evidence root: `C:/Users/const/.codex/visualizations/2026/12/10/01a25dbd-f0dc-7380-8fca-09bec0058e77/player-scale/`.
+
+| Evidence | Meaning |
+|---|---|
+| `baseline-fixed-source/` |16 actual baseline Strike/Sweep takes, all four classes and both required viewports |
+| `final-normal/` |56 source-stable first-pass normal takes; rejected for anatomy |
+| `critical-uniform-v2/`, `critical-smash-v3/` | tighter scalar experiments, not acceptance |
+| `native-atomic-geometry-only/` | root-inside129/129 desktop and119/119 phone, including immediate live/reset |
+| `sandbox-atomic-critical/` | required sandbox56 PASS /0 FAIL, unchanged guards |
+| `postpaint-*/body-postpaint-review-index.html` | actual production-canvas PNGs and WebM, immediately after real paint events |
+
+CDP screencasting delivered about8–15fps during short actions despite about60Hz rAF. Earlier nearest-transition JPEG sheets could show a neighboring pose under a label. Even timestamp-inside filtering was insufficient for raster identity. Those files are preserved with warnings; missing intervals are explicit. Source measurements remain independent of JPEG labels.
+
+The driver now captures the registered production canvas after its actual final draw/composition event, recording the same postpaint receipt, lossless pixels and canvas video. This is real-card gameplay, not seeking or reconstructed source animation. Every sheet uses one full-canvas display scale without fitting individual bodies. Fullviewport/HUD CDP evidence is separate and retains its cadence limitations.
+
+Each take records actual viewport/DPR, browser/Node, source-run build stamp, Git base and dirty source hashes before/after, art pin, selected image hashes/native sizes, effective settings/overrides, timing and transforms. Source-server builds are recorded as `UNBUMPED`; the earlier standalone build ordinal is not their identity.
+
+## Coverage and outstanding gates
+
+| Class | Inventory | First normal7-action matrix | Second-pass focus | Final acceptance |
+|---|---|---|---|---|
+| Reaver | complete selectable/default/profile/fallback inventory | desktop+phone structurally passed | every Strike phase, Sweep, held poses, Counter, Evade aliases, Smash | open |
+| Rogue | same | same | Smash source proportions and per-phase placement | open |
+| Starseer | same | same | Smash density, ambiguous cloth/limb projections | open |
+| Herald | same | same | Smash proportions and held/impact transitions | open |
+
+Required second-pass normal/slow playback, repeated/different starting stances, reactions/defeat/neutral returns, visual cancellation, reduced motion, unprofiled fallback, calibrated new-source HUD/targeting/Studio refresh/reset, final build and final source review remain open. Real model counter interruption with queued visual reaction is distinguished from actual renderer cancellation. Optional Poise is enabled only in an isolated copied fixture profile and its effective state is recorded.
+
+Core167 and subsequent focused25 checks passed at their recorded checkpoints. Sandbox now passes56 unchanged guards; these do not approve anatomy. The same engine test failure is reproduced in changed and untouched baseline trees: `combat-contact-sequence.test.mjs`,17 passed/1 failed, line411 expected15/actual20. No unrelated engine fix or full-CI-green claim is made.
+
+## Publication boundary
+
+Local source correction can be reviewed through authoring overlay without releasing anything. Ordinary builds consume verified pinned packs. Any final default using new IDs needs a verified art release and atomic game pin update; those external publication actions require explicit owner authority and have not occurred. Local correction and required gameplay verification continue before an approval request.

@@ -1,3 +1,4 @@
+import { playerPlacementRules } from '../content/generated/playerPlacementRules.js';
 import { DEFAULT_COMBAT_WEAPONS } from './combatWeaponPresentation.js';
 import { classSmashSequence } from './classSmashAnimations.js';
 import { classSmashAnimations } from '../content/classSmashAnimations.js';
@@ -52,6 +53,9 @@ export function alternativeCardAnimationFamily(classId, { weaponProfile = null, 
     ...(family.frames['smash-load'] ? { smash: family.frames['smash-load'] } : {}),
     ...(classSmash ? {smash:classSmash.frames.held} : {}),
     ...(pilotFrames ? { sweep: pilotFrames.sweep, counter: pilotFrames.counter, smash: pilotFrames.smash, evade: pilotFrames.evade, ...(pilotFrames.defend?{defend:pilotFrames.defend,defensive:pilotFrames.defend}:{}) } : {}) };
+  for(const [stance,pose] of Object.entries(playerPlacementRules.heldPoseSelections?.[classId]||{})){
+    if(family.frames[pose])heldFrames[stance]=family.frames[pose];
+  }
   family.sequences.evade = pilotFrames
     ? { ...selectedWeaponSequence('evade'), action: 'evade' }
     : { ...base.sequences.defend, action: 'evade', fallbackAction: 'defend' };

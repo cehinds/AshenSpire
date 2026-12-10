@@ -1,0 +1,300 @@
+{
+  "request": "Fix inconsistent player character scale across combat stances and animation\nframes in AshenSpire. Treat this as a shared rendering and asset-calibration\nproblem across all four classes, with Reaver Sweep and Strike as the first\nacceptance cases.\n\nComplete the implementation and verification. A diagnosis, a Sweep-only patch,\nor a few improved still images does not complete this task.\n\nRead repository guidance first. Preserve existing edits, untracked files,\narchives, and worktrees. Resolve the exact repositories and current revisions\nbefore working. Use an isolated worktree where appropriate. Do not push, merge,\nrelease, or publish without my explicit authorization.\n\nEVIDENCE AND STARTING HYPOTHESES\n\nRead:\nC:\\Users\\const\\.codex\\visualizations\\2026\\12\\10\\01a25db0-223c-70f1-953a-a04b04ed5066\\combat-scale-diagnostic.md\n\nThe associated folder contains desktop/phone Sweep playback, Strike/Guard\ncomparisons, and annotated source images. These are historical evidence:\nverify the current owning code, selected assets, art pin, and runtime settings.\n\nPrevious findings to verify:\n- Reaver visibly enlarges during actual Sweep and Strike card playback.\n- Phone Sweep extends past the left viewport edge.\n- The fixed desktop health bar overlaps the enlarged action art.\n- Some landmarked frames are resized to ready head-to-feet height, while\n  unlandmarked frames retain authored placement.\n- Similar mixed policies exist in other classes’ Smash, Sweep, and Counter\n  families. Those code differences do not prove anatomical growth.\n- Live Studio overrides can change the effective presentation.\n\nDo not adopt the earlier 0.60 multiplier or any reported percentage as a fix.\n\n1. ESTABLISH THE COMPLETE SCOPE\n\nInventory every player frame and sequence that the current game can select\nfor Reaver, Rogue, Starseer, and Herald, including:\n- ready and held stances;\n- attack, Guard, Sweep, Smash, Counter, Evade, and casting where applicable;\n- hit reactions, interrupted actions, defeated poses, and return bookends;\n- weapon/profile substitutions, fallbacks, and Studio overrides.\n\nRecord the selected runtime paths. Distinguish active/default art from unused\nlegacy assets. Inspect every selected family, then prioritize actual defects\nby severity. Do not declare a family correct merely because it has landmarks.\n\nUse deterministic local test scenarios to reach classes and actions unavailable\nin a fresh profile. Keep fixtures separate from production behavior and preserve\nthe user’s saves, progression, and existing Studio session.\n\n2. IMPLEMENT A CONSISTENT PLACEMENT CONTRACT\n\nSeparate these quantities explicitly:\n- native raster dimensions and transparent padding;\n- authored logical dimensions and offsets;\n- calibrated anatomical scale;\n- supporting-foot/root anchor;\n- intentional action movement and airborne lift;\n- battlefield and viewport scaling;\n- final screen coordinates.\n\nPreserve a character’s apparent physical size while allowing crouches, bends,\nrotation, perspective, foreshortening, jumps, and intentional travel.\n\nCalibrate coherent pose families using several comparable features: helmet/head,\nshoulders, torso, and visible limb segments. Record landmark confidence and\nexclude misleading comparisons caused by occlusion or foreshortening.\n\nDo not use equal canvas size, opaque bounds, weapon/cape reach, or equal posed\nhead-to-foot height as proof of consistent anatomy. Do not normalize every\ncrouched frame back to standing height.\n\nUse a shared placement mechanism with explicit family/frame calibration where\nneeded. Identical rasters used as held poses and action bookends must receive\nidentical placement unless intentional movement explicitly changes it.\n\nIf source drawings cannot be reconciled by uniform scaling and anchoring,\nidentify and correct the source-art problem through the repository’s art\nworkflow. Avoid nonuniform stretching or compensating for one defect with\nanother. Do not change unrelated art.\n\n3. INTEGRATE STUDIO AND COMBAT GEOMETRY\n\nTrace and verify effective class, actor, group, and frame overrides, including\nscale, offsets, pixel-scale locks, selected files, and timings.\n\nEnsure their intended effects apply consistently to landmarked and unlandmarked\nplayer frames. Verify committed defaults, live overlays, refresh, reset, and\nfallback behavior.\n\nCheck the relationship between the painted body and targeting hit areas,\nselection outlines, and overhead UI. Preserve deliberate stable HUD behavior\nwhile preventing overlap, misleading targeting, or detachment caused by\nincorrect geometry. A health bar need not chase every moving limb.\n\nEnsure viewport fitting accommodates intended action reach without shrinking\nthe standing character unpredictably or clipping essential body parts on phone.\n\n4. VERIFY THROUGH REAL GAMEPLAY\n\nWrite measurable acceptance criteria before implementation, then execute them\nagainst the actual game.\n\nFor every corrected family, play the real card and capture:\nready → held → windup → contact → recovery → held/neutral return.\n\nInclude repeated actions, stance changes, interruptions, hit reactions, and\nreturns from different starting stances. Use normal and slow playback.\n\nTest at least 1280×800 desktop and 390×844 phone, plus relevant reduced-motion\nand Studio-overlay cases. Record actual viewport size, device-pixel ratio,\nbuild revision, art pin, settings, image hashes, and effective transforms.\n\nStatic previews and frame seeking may support measurements, but do not replace\nactual card playback. Capture enough temporal detail to reveal brief pops.\n\nAcceptance requires:\n- no unexplained anatomical size jump between adjacent poses;\n- supporting-foot/root continuity except for documented intentional movement;\n- consistent placement for identical bookend images;\n- no essential body clipping at the tested viewport edges;\n- usable targeting and correctly positioned outlines and overhead UI;\n- verified representative playback for all four classes;\n- documented anatomical tolerances justified by measurement uncertainty,\n  with perspective-ambiguous cases receiving explicit visual review.\n\nAdd focused regression tests for the placement contract, native-resolution\nconversion, bookend consistency, anchors, and override behavior. Avoid tests\nthat merely reproduce implementation formulas or require equal posed heights.\nRun relevant existing checks and the repository’s required visual QA workflow.\n\n5. DELIVER REVIEWABLE RESULTS\n\nProvide:\n- the implemented changes and their rationale;\n- a per-class/action matrix showing inspected, corrected, verified, and open cases;\n- annotated before/after source and actual-game comparisons;\n- measurements separating draw-scale changes from projected anatomical changes;\n- desktop and phone playback evidence, including final return;\n- test results and exact reproduction instructions;\n- remaining uncertainties and any blocked work.\n\nKeep detailed evidence in a report and give me a concise outcome summary.\nDo not mark the task complete while required class coverage or actual-game\nacceptance remains unverified. If blocked, state the precise blocker and what\nis needed to resolve it.",
+  "$note": "Structural browser guards and actual-card reachability only. Anatomical consistency, support-root continuity, essential body visibility, temporal pops, source identity and targeting outlines require the detailed playback receipts and independent visual review; this sandbox result alone is not full acceptance.",
+  "success": "All four classes resolve a real Sweep, return to their persistent held stance, retain usable target wrappers and overhead meters at desktop and phone sizes, and produce no browser errors.",
+  "failure": "A class cannot resolve the real card, art is missing, a target wrapper or HUD leaves the viewport, the stable HUD overlaps the standing target wrapper, or a browser error occurs.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "reaver-actual-sweep-return",
+      "url": "?shot=combat&fightSetup=%7B%22player%22%3A%7B%22class%22%3A%22reaver%22%2C%22maxHp%22%3A1000%2C%22hp%22%3A1000%2C%22maxStamina%22%3A20%2C%22energy%22%3A20%2C%22deck%22%3A%5B%7B%22card%22%3A%22core.sweep%22%2C%22count%22%3A4%7D%5D%2C%22startingHand%22%3A%5B%22core.sweep%22%2C%22core.sweep%22%5D%7D%2C%22enemies%22%3A%5B%7B%22enemy%22%3A%22wanderingSoldier%22%2C%22count%22%3A1%2C%22hp%22%3A1000%2C%22maxHp%22%3A1000%7D%5D%2C%22seed%22%3A%7B%22mode%22%3A%22fixed%22%2C%22value%22%3A%2242%22%7D%7D&shotSettings=%7B%22autoCombat%22%3Afalse%2C%22combatSpeed%22%3A1%2C%22animSpeed%22%3A%22normal%22%7D",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".hand .card:first-child"
+        },
+        {
+          "wait": {
+            "ms": 350
+          }
+        },
+        {
+          "click": ".combatant.enemy .sprite"
+        },
+        {
+          "wait": {
+            "ms": 7500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "reaver player stage is loaded",
+          "selector": ".combatant.player [data-animation-set=\"class-cards-reaver\"] canvas"
+        },
+        {
+          "kind": "count",
+          "label": "The played Sweep left one real hand card",
+          "selector": ".hand .card",
+          "eq": 1
+        },
+        {
+          "kind": "within",
+          "label": "Standing target wrapper stays within combat viewport",
+          "selector": ".combatant.player .sprite",
+          "container": ".combat"
+        },
+        {
+          "kind": "within",
+          "label": "Player overhead meters stay within combat viewport",
+          "selector": ".combatant.player .target-hud-overhead-meters",
+          "container": ".combat"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "Stable player meters do not overlap the standing target wrapper",
+          "a": ".combatant.player .sprite",
+          "b": ".combatant.player .target-hud-overhead-meters"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors during real card resolution",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Player artwork failed to load",
+          "selector": ".combatant.player [data-art-error]"
+        }
+      ]
+    },
+    {
+      "name": "rogue-actual-sweep-return",
+      "url": "?shot=combat&fightSetup=%7B%22player%22%3A%7B%22class%22%3A%22rogue%22%2C%22maxHp%22%3A1000%2C%22hp%22%3A1000%2C%22maxStamina%22%3A20%2C%22energy%22%3A20%2C%22deck%22%3A%5B%7B%22card%22%3A%22core.sweep%22%2C%22count%22%3A4%7D%5D%2C%22startingHand%22%3A%5B%22core.sweep%22%2C%22core.sweep%22%5D%7D%2C%22enemies%22%3A%5B%7B%22enemy%22%3A%22wanderingSoldier%22%2C%22count%22%3A1%2C%22hp%22%3A1000%2C%22maxHp%22%3A1000%7D%5D%2C%22seed%22%3A%7B%22mode%22%3A%22fixed%22%2C%22value%22%3A%2242%22%7D%7D&shotSettings=%7B%22autoCombat%22%3Afalse%2C%22combatSpeed%22%3A1%2C%22animSpeed%22%3A%22normal%22%7D",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".hand .card:first-child"
+        },
+        {
+          "wait": {
+            "ms": 350
+          }
+        },
+        {
+          "click": ".combatant.enemy .sprite"
+        },
+        {
+          "wait": {
+            "ms": 7500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "rogue player stage is loaded",
+          "selector": ".combatant.player [data-animation-set=\"class-cards-rogue\"] canvas"
+        },
+        {
+          "kind": "count",
+          "label": "The played Sweep left one real hand card",
+          "selector": ".hand .card",
+          "eq": 1
+        },
+        {
+          "kind": "within",
+          "label": "Standing target wrapper stays within combat viewport",
+          "selector": ".combatant.player .sprite",
+          "container": ".combat"
+        },
+        {
+          "kind": "within",
+          "label": "Player overhead meters stay within combat viewport",
+          "selector": ".combatant.player .target-hud-overhead-meters",
+          "container": ".combat"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "Stable player meters do not overlap the standing target wrapper",
+          "a": ".combatant.player .sprite",
+          "b": ".combatant.player .target-hud-overhead-meters"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors during real card resolution",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Player artwork failed to load",
+          "selector": ".combatant.player [data-art-error]"
+        }
+      ]
+    },
+    {
+      "name": "starseer-actual-sweep-return",
+      "url": "?shot=combat&fightSetup=%7B%22player%22%3A%7B%22class%22%3A%22starseer%22%2C%22maxHp%22%3A1000%2C%22hp%22%3A1000%2C%22maxStamina%22%3A20%2C%22energy%22%3A20%2C%22deck%22%3A%5B%7B%22card%22%3A%22core.sweep%22%2C%22count%22%3A4%7D%5D%2C%22startingHand%22%3A%5B%22core.sweep%22%2C%22core.sweep%22%5D%7D%2C%22enemies%22%3A%5B%7B%22enemy%22%3A%22wanderingSoldier%22%2C%22count%22%3A1%2C%22hp%22%3A1000%2C%22maxHp%22%3A1000%7D%5D%2C%22seed%22%3A%7B%22mode%22%3A%22fixed%22%2C%22value%22%3A%2242%22%7D%7D&shotSettings=%7B%22autoCombat%22%3Afalse%2C%22combatSpeed%22%3A1%2C%22animSpeed%22%3A%22normal%22%7D",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".hand .card:first-child"
+        },
+        {
+          "wait": {
+            "ms": 350
+          }
+        },
+        {
+          "click": ".combatant.enemy .sprite"
+        },
+        {
+          "wait": {
+            "ms": 7500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "starseer player stage is loaded",
+          "selector": ".combatant.player [data-animation-set=\"class-cards-starseer\"] canvas"
+        },
+        {
+          "kind": "count",
+          "label": "The played Sweep left one real hand card",
+          "selector": ".hand .card",
+          "eq": 1
+        },
+        {
+          "kind": "within",
+          "label": "Standing target wrapper stays within combat viewport",
+          "selector": ".combatant.player .sprite",
+          "container": ".combat"
+        },
+        {
+          "kind": "within",
+          "label": "Player overhead meters stay within combat viewport",
+          "selector": ".combatant.player .target-hud-overhead-meters",
+          "container": ".combat"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "Stable player meters do not overlap the standing target wrapper",
+          "a": ".combatant.player .sprite",
+          "b": ".combatant.player .target-hud-overhead-meters"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors during real card resolution",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Player artwork failed to load",
+          "selector": ".combatant.player [data-art-error]"
+        }
+      ]
+    },
+    {
+      "name": "herald-actual-sweep-return",
+      "url": "?shot=combat&fightSetup=%7B%22player%22%3A%7B%22class%22%3A%22herald%22%2C%22maxHp%22%3A1000%2C%22hp%22%3A1000%2C%22maxStamina%22%3A20%2C%22energy%22%3A20%2C%22deck%22%3A%5B%7B%22card%22%3A%22core.sweep%22%2C%22count%22%3A4%7D%5D%2C%22startingHand%22%3A%5B%22core.sweep%22%2C%22core.sweep%22%5D%7D%2C%22enemies%22%3A%5B%7B%22enemy%22%3A%22wanderingSoldier%22%2C%22count%22%3A1%2C%22hp%22%3A1000%2C%22maxHp%22%3A1000%7D%5D%2C%22seed%22%3A%7B%22mode%22%3A%22fixed%22%2C%22value%22%3A%2242%22%7D%7D&shotSettings=%7B%22autoCombat%22%3Afalse%2C%22combatSpeed%22%3A1%2C%22animSpeed%22%3A%22normal%22%7D",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".hand .card:first-child"
+        },
+        {
+          "wait": {
+            "ms": 350
+          }
+        },
+        {
+          "click": ".combatant.enemy .sprite"
+        },
+        {
+          "wait": {
+            "ms": 7500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "herald player stage is loaded",
+          "selector": ".combatant.player [data-animation-set=\"class-cards-herald\"] canvas"
+        },
+        {
+          "kind": "count",
+          "label": "The played Sweep left one real hand card",
+          "selector": ".hand .card",
+          "eq": 1
+        },
+        {
+          "kind": "within",
+          "label": "Standing target wrapper stays within combat viewport",
+          "selector": ".combatant.player .sprite",
+          "container": ".combat"
+        },
+        {
+          "kind": "within",
+          "label": "Player overhead meters stay within combat viewport",
+          "selector": ".combatant.player .target-hud-overhead-meters",
+          "container": ".combat"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "Stable player meters do not overlap the standing target wrapper",
+          "a": ".combatant.player .sprite",
+          "b": ".combatant.player .target-hud-overhead-meters"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors during real card resolution",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Player artwork failed to load",
+          "selector": ".combatant.player [data-art-error]"
+        }
+      ]
+    }
+  ]
+}

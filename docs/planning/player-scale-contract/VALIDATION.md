@@ -1,0 +1,86 @@
+# Validation ledger
+
+Anatomical acceptance is **open**. The owner rejected the first calibration because characters still grew. The structural checks below do not override that rejection.
+
+Latest scoped result: [SECOND-PASS.md](SECOND-PASS.md). Earlier entries below are checkpoint results, not final acceptance.
+
+Evidence root: `C:/Users/const/.codex/visualizations/2026/12/10/01a25dbd-f0dc-7380-8fca-09bec0058e77/player-scale/`.
+
+## Source and geometry checks
+
+- `node tests/run-node.mjs --no-selftests --no-discovered`: 167 passed, 0 failed after the atomic geometry correction; `atomic-geometry-core.log`.
+- Placement/stage/friendly-canvas/body/selected-stance tests: 28 passed in `atomic-geometry-focused28.log`. Latest diagnostic calibration also passed the 11 placement/stage tests. These verify placement behavior, not chosen anatomical values.
+- Additional battlefield/target geometry tests: 25 passed; `atomic-geometry-extra.log`. Extracted-closure mocks were updated to import the real placement rules and supply event cleanup dependencies.
+- `node tools/plantsites.mjs --check`: passed, 311 sites; `atomic-geometry-plantsites.log`. Existing drift/unreadable entries remain reported.
+- `node tools/style-lint.mjs --check`: passed; `atomic-geometry-style.log`.
+- `node tools/content-build.mjs --check`: passed before the diagnostic calibration changes; each diagnostic source edit was regenerated with `node tools/content-build.mjs`.
+- `git diff --check`: clean at the source-ready checkpoint, apart from Git's line-ending notices.
+
+## Required sandbox workflow
+
+Run from the isolated game checkout:
+
+```powershell
+$env:NODE_PATH = 'C:\repos\AshenSpire-worktrees\score-studio-audit-7de44c\node_modules'
+$env:CHROME = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+node tools/qa-sandbox.mjs docs/planning/player-scale-contract/acceptance.json --out '<evidence-root>/sandbox-atomic-critical'
+```
+
+Result: **56 passed, 0 failed**. The original specification was retained, including its target-wrapper/HUD no-overlap check. The earlier `sandbox/` run's 7 failures are preserved. No user's existing browser process was killed. This pass checks all four real Sweep routes at both required viewports and stable return layout; it is not a full anatomy or temporal-pop test.
+
+## Actual-card recording
+
+```powershell
+$env:PLAYWRIGHT_MODULE = 'C:\repos\AshenSpire-worktrees\score-studio-audit-7de44c\node_modules\playwright-core\index.mjs'
+$env:CHROME = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+node tools/player-scale-playback.mjs --classes reaver,rogue,starseer,herald --actions strike,sweep,guard,smash,counter,evade,cast --modes normal --capture-ms 5000 --jobs 2 --out '<evidence-root>/final-normal'
+```
+
+`final-normal/summary.json`: 56 real-card takes, all source-stable, dispatch/expected phases/held return successful, no page errors. **This is the owner-rejected first calibration**, retained as diagnostic evidence. Its fixed-camera strips and exact transition/frame index are linked in `final-normal/visual-review-index.html` and `transition-manifest.json`. Partial `final-slow/` output is preserved but is not final acceptance.
+
+`critical-uniform-v2/`: eight source-stable diagnostic takes for Reaver Strike, Sweep, Smash and Counter at both viewports. The shared Strike opening/held Smash uses 0.68, Counter uses 0.64, SW09 uses 0.56. These are unaccepted experiments. The opening trades reduced leg bulk for a smaller head, so successful card playback does not establish a fix.
+
+`native-atomic-geometry-only/`: two source-stable actual Guard/Studio refresh cases. Root-inside-polygon is 129/129 desktop and 119/119 phone, including immediate live anchor changes and reset. Logical formation cell remains unchanged. This closes the earlier measured 38–41 ms marker lag; it does not approve anatomy.
+
+Every take records actual viewport/DPR, browser, source hashes before/after, actual source-run build stamp, art pin, decoded native dimensions, selected image SHA-256, effective settings/overrides, clocks and draw transforms. Source-server playback uses its recorded `UNBUMPED` stamp; a standalone build ordinal must not be substituted for that identity.
+
+## Existing engine failure
+
+`node --test tests/combat-contact-sequence.test.mjs` reports 17 passed and 1 failed in both the changed tree and the untouched same-base worktree. The failure at line 411 expects 15 but receives 20 for a hit cut by defensive stance. Logs: `contact-sequence-current.log` and `contact-sequence-baseline.log`. This is a reproduced baseline engine failure; no unrelated engine fix or full-CI-green claim is made here.
+
+## Remaining gates
+
+The second anatomy/source correction pass, its full normal/slow matrix, repeated actions, reactions/defeat, reduced motion, fallback and Studio acceptance, final build, final source review, and completed per-class/action verdict remain open. New source drawings require measured authoring preview. Their publication and an art-pin advance are separate actions requiring explicit owner authority.
+
+## Independent source-metadata checkpoint
+
+After the nine unused authoring calibrations and authored-frame reach helper, the main session independently ran the eight-file focused command (33 passed) and `node --test tests/player-authored-frame.test.mjs tests/player-geometry-atomic.test.mjs tests/battlefield-selection-geometry.test.mjs` (5 passed). The first command comprises player-frame-placement, player-frame-stage, friendly-target-canvas, combat-body-model, alternative-card-stage, selected-weapon-stances, selected-weapon-sequences and player-hud-fixed-right. These 38 tests validate source geometry/behavior, not the anatomical acceptance of draft drawings.
+
+Proper actual default defeat8 is recorded in `postpaint-defeated-default-source-v2/death-evidence-report.json`: stable source, real pointer End Turn, enemy damage, HP0/combatEnd victoryfalse, actual defeated postpaint PNG, no browser console warnings. All four defaults visibly fail source scale/identity review. An original generic coverage predicate incorrectly included a null pose after normal scene unmount; the separate report qualifies this without editing raw captures. Earlier failed death attempts and stale-hash Poise fixture proofs are superseded, not valid death/neutral acceptance.
+
+## Latest21-source checkpoint
+
+180 calibration entries include21 unused authoring candidates. JSON SHA-256 `09314ba8c97203fe6c92bd733e74c19ce8042c232176023c19209311b204a551`; generated module `ef7c7a736839745ac5e841082714f72d5dc20bca21a3b8e707663485235d65fd`; stage `c1ca3a833ca77bdd79ff40baa70cbb068aa7ddb36912a4222c74917cdd9dda0c`. The prior178 entries/top-level metadata were preserved. This adds only the two V4 greatsword TO/Air authoring paths; no source defaults or pin change.
+
+- Core command above:167 passed,0 failed, literal ratchet4643, exit0. Log `two-weapon-strip-core.log`.
+- Worker focused command:54 passed. Content compilation/check, plantsites311, style and scoped diff check passed. Logs `two-weapon-strip-{focused,content-build,content-check,plantsites,style}.log`. Existing plantsites5 known drift/35 unreadable and style3 count reductions remain reported; no baseline was rewritten.
+- Main independently reran12 focused files:58 passed,0 failed. Log `second-pass-main-focused-after.log`. Files: alternative-composition, player-frame-placement, player-frame-stage, friendly-target-canvas, combat-body-model, alternative-card-stage, selected-weapon-stances, selected-weapon-sequences, player-hud-fixed-right, player-authored-frame, player-geometry-atomic, battlefield-selection-geometry. The preceding expanded run was57 passed/1 failed because the old composition assertion required the clipped idle presentation anchor. Its log is preserved. Updated assertions require action-edge containment plus unchanged body size, ground and immutable domain cell.
+- Custom Counter preparation: `counter-prepare-regression-before.log` fails on the second expected file; `counter-prepare-composition-after.log` passes all21 selected tests after the narrow explicit-custom priority fix. The existing fixture verifies90/180/90ms custom frame timing under Evade.
+- Main independently verified two V4 full exports against exact raw fixed-cell RGBA plus transparent padding, their hashes and both256-square variants. `main-reaver-v4-export-verification.json`. Technical export correctness is separate from anatomy acceptance.
+- Art `CREDITS.md` initially had CRLF-only trailing whitespace in our appended section. Only the appended section was converted toLF; its scoped diff check now passes. Existing attribution text/prefix is preserved.
+
+## Actual body/video evidence after source correction
+
+`calibrated-source-reaver-v2-strips/`:8 source-stable normal/slow Strike/Smash takes at both sizes,68 actual postpaint PNGs independently hash-verified. All8 full videos were indexed/decoded independently:68 interior frames match the expected phase, all actual PTS fall inside phase intervals; normal5.912–6.289s and slow15.886–16.331s. Min opaque-mask IoU.992683 and max premultiplied RGBa RMS4.044 describe lossy delivery only. These takes use the first shared Smash strip; the later V4 weapon correction requires its own trial.
+
+`calibrated-source-rogue-herald-v1/`:8 source-stable normal/slow Smash takes,64 postpaint PNG hashes independently verified. Normal/slow phase geometry and pixels match within viewport; held/start/return pixels match. Independent body review leaves local limb mass questions and known weapon defects open.
+
+`calibrated-source-defeated-v1/`:8 source-stable real Strike→pointer End Turn→enemy HP0/combatEnd(false) takes. Actual defeated postpaint source paths are explicitly asserted. All4 replacements retain Ready identity and apply their calibrated draw scale once. Independent per-class component/support review is recorded in `INDEPENDENT-DEFEATED-REVIEW.md`; no prone-height fit or final source acceptance is inferred.
+
+Earlier36 native `captureStream` clips truncated after about1.48s despite a complete PNG timeline. Their galleries are marked TRUNCATED/SUPERSEDED and originals/backups are preserved. The replacement recorder mirrors the currently registered production canvas at native dimensions after paint/RAF. Its phase RGBA copy checks pass; the initial pre-existing Ready snapshot may differ by1 RGB LSB from premultiplication with identical alpha. Use independently verified new recordings and postpaint PNGs; do not borrow a canary's delivery proof as anatomical evidence for another bundle.
+
+The finite current follow-up is Starseer Smash4, real generic Counter returns16, Reaver full-defense2/Evade-success2/Sweep4 and a bounded V4 weapon trial. It is not the complete final matrix. Configured Core2 Guard-break coverage is blocked by the pre-existing receipt contract described in [CONDITIONAL-REACTION-COVERAGE.md](CONDITIONAL-REACTION-COVERAGE.md).
+
+## Repository state at the second-pass review
+
+Read-only checkpoint at2026-12-10 05:39:16UTC: isolated game local HEAD remains `7f7b0f3155c85d5534b567a51fb4f466357f3319`; fetched `origin/dev` and live GitHub `dev` both resolve to `15bbe0de7329e76fbb064cf14da2a77c0f43995d` (build718). The26 changed upstream paths concern Studio lists/phone layout, generated templates/changelog, registry and build metadata; none of this task's owning renderer paths changed in that comparison. No rebase/merge was performed. Art local HEAD, fetched `origin/ashenspire` and live GitHub `ashenspire` agree at `8456c98b4a14356c274d10be24a06dc1d58626ad`. Receipt: `repository-second-pass-checkpoint.json`. Local dirty changes and unpublished art are not live GitHub state.

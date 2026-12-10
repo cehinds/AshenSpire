@@ -1,0 +1,280 @@
+{
+  "strings": {
+    "title": "player custom clips use selected files, timings and offsets, then reset to stock",
+    "canvas": "canvas",
+    "missing": "missing",
+    "deferred": "deferred",
+    "attack": "attack",
+    "firstFile": "fixture/a.webp",
+    "contactFile": "fixture/b.webp",
+    "reaver": "reaver",
+    "attackClip": "attackClip",
+    "stock": "stock",
+    "missingFile": "fixture/missing.webp",
+    "unavailable": "unavailable",
+    "offensive": "offensive",
+    "deferredFile": "fixture/deferred.webp",
+    "clockUnchanged": "resource completion cannot restart the clock",
+    "sourceSnapshotUnchanged": "a loading override cannot replace a stock clip mid-action",
+    "hit": "hit",
+    "smash": "smash",
+    "pilotProfile": "reaver-greatsword-pilot",
+    "heldSmashFile": "assets-display/alternative/reaver-greatsword-pilot-smash.webp",
+    "reservationFile": "fixture/reservation-deferred.webp",
+    "defeated": "defeated",
+    "stockDefeatedFile": "assets/defeated-poses/reaver.webp"
+  },
+  "numbers": {
+    "rgbaChannels": 4,
+    "initialTimeMs": 1000,
+    "nativeRasterSide": 256,
+    "rigAnchorX": 8,
+    "rigAnchorY": -3,
+    "groupPoseScale": 0.8,
+    "windupMs": 90,
+    "frameOffsetX": 7,
+    "frameOffsetY": 5,
+    "contactMs": 180,
+    "contactScale": 1.5,
+    "clipDurationMs": 270,
+    "expectedOffsetX": 15,
+    "expectedOffsetY": 2,
+    "contactSampleMs": 100,
+    "expectedContactScale": 1.2,
+    "numericTolerance": 1e-12,
+    "recoverySampleMs": 200,
+    "unavailableDurationMs": 999,
+    "heldScale": 0.75,
+    "heldOffsetX": 11,
+    "heldOffsetY": 9,
+    "returnSampleMs": 300,
+    "deferredSampleMs": 30
+  },
+  "classes": [
+    "reaver",
+    "rogue",
+    "starseer",
+    "herald"
+  ],
+  "heldSmashRig": {
+    "classes": {
+      "reaver": {
+        "groups": {
+          "heldSmash": {
+            "triggers": [
+              "smash"
+            ],
+            "poseScale": 0.5,
+            "frames": [
+              {
+                "file": "assets-display/alternative/reaver-greatsword-pilot-smash.webp",
+                "offsetX": 8,
+                "offsetY": -3
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actors": {}
+  },
+  "deadCases": [
+    {
+      "file": "fixture/custom-dead.webp",
+      "deferred": false,
+      "missing": false
+    },
+    {
+      "file": "fixture/custom-dead-deferred.webp",
+      "deferred": true,
+      "missing": false
+    },
+    {
+      "file": "fixture/custom-dead-missing.webp",
+      "deferred": false,
+      "missing": true
+    }
+  ],
+  "raster": {
+    "fullFile": "assets-display/alternative/player-proportion-candidates/reaver-held-offensive-proportion-v2.webp",
+    "liteFile": "assets-display/alternative/player-proportion-candidates/reaver-held-offensive-proportion-v2-256.webp",
+    "otherFullFile": "assets-display/alternative/player-proportion-candidates/reaver-strike-opening-proportion-v2.webp",
+    "missingLiteFile": "assets-display/alternative/player-proportion-candidates/reaver-strike-opening-proportion-v2-256.webp",
+    "fullFiles": [
+      "assets-display/alternative/player-proportion-candidates/reaver-held-offensive-proportion-v2.webp",
+      "assets-display/alternative/player-proportion-candidates/reaver-strike-opening-proportion-v2.webp"
+    ],
+    "fullNativeSide": 1254,
+    "liteNativeSide": 256,
+    "fullSha256": "7834ab0ae1fb629c6b64fbf3eb0e9c8acb6006333f548d5a8d50cdd21f63d0a6",
+    "liteSha256": "36423f59a27c8ff2b05ddc889ec477f2c17ee631318201540752d6b4c1f4756e",
+    "otherFullSha256": "f039d7b88dc3b81c4a98971f1790301609cd9db7cc56069b963515aea3f43d96",
+    "layoutAttribute": "data-layout",
+    "wide": "wide",
+    "narrow": "narrow",
+    "eventHostTag": "div",
+    "rig": {
+      "classes": {
+        "reaver": {
+          "groups": {
+            "off": {
+              "triggers": [
+                "offensive"
+              ],
+              "frames": [
+                {
+                  "file": "assets-display/alternative/player-proportion-candidates/reaver-held-offensive-proportion-v2.webp"
+                }
+              ]
+            },
+            "rasterAttack": {
+              "triggers": [
+                "attack"
+              ],
+              "frames": [
+                {
+                  "file": "assets-display/alternative/player-proportion-candidates/reaver-held-offensive-proportion-v2.webp",
+                  "durationMs": 270
+                }
+              ]
+            }
+          }
+        }
+      },
+      "actors": {}
+    },
+    "fallbackRig": {
+      "classes": {
+        "reaver": {
+          "groups": {
+            "off": {
+              "triggers": [
+                "offensive"
+              ],
+              "frames": [
+                {
+                  "file": "assets-display/alternative/player-proportion-candidates/reaver-strike-opening-proportion-v2.webp"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "actors": {}
+    },
+    "addEventListener": "addEventListener",
+    "removeEventListener": "removeEventListener",
+    "dispatchEvent": "dispatchEvent"
+  },
+  "counterPrepare": {
+    "stance": "evade",
+    "action": "counterPrepare",
+    "timing": {
+      "totalMs": 360,
+      "impactMs": 90
+    },
+    "rig": {
+      "classes": {
+        "reaver": {
+          "groups": {
+            "customPreparation": {
+              "triggers": [
+                "counterPrepare"
+              ],
+              "frames": [
+                {
+                  "file": "fixture/a.webp",
+                  "durationMs": 90
+                },
+                {
+                  "file": "fixture/b.webp",
+                  "durationMs": 180,
+                  "isContact": true
+                },
+                {
+                  "file": "fixture/prepare-return.webp",
+                  "durationMs": 90
+                }
+              ]
+            }
+          }
+        }
+      },
+      "actors": {}
+    },
+    "samples": [
+      {
+        "advanceMs": 0,
+        "path": "fixture/a.webp",
+        "frameIndex": 0,
+        "durationMs": 90
+      },
+      {
+        "advanceMs": 100,
+        "path": "fixture/b.webp",
+        "frameIndex": 1,
+        "durationMs": 180
+      },
+      {
+        "advanceMs": 200,
+        "path": "fixture/prepare-return.webp",
+        "frameIndex": 2,
+        "durationMs": 90
+      }
+    ]
+  },
+  "signature": {
+    "initialPaints": 0,
+    "paintIncrement": 1,
+    "durationMs": 270,
+    "changedFrameSampleMs": 100,
+    "identicalFrameSampleMs": 90,
+    "firstDraw": {
+      "left": 128,
+      "top": 16,
+      "width": 512,
+      "height": 512
+    },
+    "changedDraw": {
+      "left": 273,
+      "top": 237,
+      "width": 256,
+      "height": 256
+    },
+    "rig": {
+      "classes": {
+        "reaver": {
+          "groups": {
+            "customPreparation": {
+              "triggers": [
+                "counterPrepare"
+              ],
+              "frames": [
+                {
+                  "file": "fixture/a.webp",
+                  "durationMs": 90
+                },
+                {
+                  "file": "fixture/a.webp",
+                  "durationMs": 90,
+                  "scale": 0.5,
+                  "offsetX": 17,
+                  "offsetY": -11,
+                  "isContact": true
+                },
+                {
+                  "file": "fixture/a.webp",
+                  "durationMs": 90,
+                  "scale": 0.5,
+                  "offsetX": 17,
+                  "offsetY": -11
+                }
+              ]
+            }
+          }
+        }
+      },
+      "actors": {}
+    }
+  }
+}

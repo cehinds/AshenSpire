@@ -273,6 +273,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
   }
   const tintIds = () => targetHudTintIds({ entries: entries.values(), shown, eligible, focused, hover, focusWithin });
   function scheduleGeometry() { if (!disposed && raf === null) raf = requestAnimationFrame(geometry); }
+  function battlefieldGeometryChanged() { if (raf !== null) cancelAnimationFrame(raf); geometry(); }
   // Owner (2026-11-06): "keep enemy mini HUDs above them in a fixed position; keep the player HUD anchored to the right and
   // fixed". Each panel is placed once per layout pass (field.dataset.layoutEpoch, or a real viewport change) from its own
   // figure alone: an enemy's centred on its mini rack, bottom at the rack's top, as wide as its cell; the player's right of
@@ -443,7 +444,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
   field.addEventListener('focusin', focus);
   field.addEventListener('focusout', focusOut);
   field.addEventListener('formationlayoutchange', scheduleGeometry);
-  field.addEventListener('battlefieldgeometrychange', scheduleGeometry);
+  field.addEventListener('battlefieldgeometrychange', battlefieldGeometryChanged);
   const resized = () => { gate(); paint(); scheduleGeometry(); };
   window.addEventListener('resize', resized);
   const observer = new MutationObserver(mutations => {
@@ -465,7 +466,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
       for (const node of layer.querySelectorAll('.target-hud-detail')) clearTimeout(node.ashenRemove);
       combat.removeEventListener('pointermove', pointer); combat.removeEventListener('pointerleave', pointer);
       field.removeEventListener('focusin', focus); field.removeEventListener('focusout', focusOut);
-      field.removeEventListener('battlefieldgeometrychange', scheduleGeometry);
+      field.removeEventListener('battlefieldgeometrychange', battlefieldGeometryChanged);
       field.removeEventListener('formationlayoutchange', scheduleGeometry); window.removeEventListener('resize', resized);
       observer.disconnect(); resize.disconnect(); clearPanels(); layer.remove(); cells.remove(); delete combat.dataset.targetHud;
     },

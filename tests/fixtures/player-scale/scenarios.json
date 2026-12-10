@@ -1,0 +1,733 @@
+{
+  "seed": "42",
+  "classes": [
+    "reaver",
+    "rogue",
+    "starseer",
+    "herald"
+  ],
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "modes": [
+    {
+      "id": "normal",
+      "settings": {
+        "autoCombat": false,
+        "combatSpeed": 1,
+        "animSpeed": "normal"
+      }
+    },
+    {
+      "id": "slow",
+      "settings": {
+        "autoCombat": false,
+        "combatSpeed": 0.5,
+        "animSpeed": "slow"
+      },
+      "captureMs": 15000
+    },
+    {
+      "id": "reduced",
+      "reducedMotion": "reduce",
+      "settings": {
+        "autoCombat": false,
+        "reducedMotion": true,
+        "combatSpeed": 1,
+        "animSpeed": "normal"
+      }
+    },
+    {
+      "id": "overlay",
+      "settings": {
+        "autoCombat": false,
+        "combatSpeed": 1,
+        "animSpeed": "normal"
+      }
+    },
+    {
+      "id": "full",
+      "settings": {
+        "autoCombat": false,
+        "combatSpeed": 1,
+        "animSpeed": "normal",
+        "effects": true,
+        "fxShadows": "on"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "strike",
+      "card": "core.strike",
+      "target": "enemy"
+    },
+    {
+      "id": "sweep",
+      "card": "core.sweep",
+      "target": "enemy"
+    },
+    {
+      "id": "guard",
+      "card": "core.defend",
+      "target": "self"
+    },
+    {
+      "id": "smash",
+      "card": "core.smash",
+      "target": "enemy"
+    },
+    {
+      "id": "counter",
+      "card": "core.counter",
+      "target": "self"
+    },
+    {
+      "id": "evade",
+      "card": "core.evade",
+      "target": "self"
+    },
+    {
+      "id": "cast",
+      "card": "core.cantrip",
+      "target": "enemy"
+    }
+  ],
+  "expectedPhases": {
+    "strike": {
+      "reaver": [
+        "pilot-attack-1",
+        "pilot-attack-2",
+        "pilot-attack-3",
+        "pilot-attack-4",
+        "pilot-attack-5",
+        "pilot-attack-6"
+      ],
+      "default": [
+        "attack-load",
+        "attack-contact"
+      ]
+    },
+    "sweep": {
+      "reaver": [
+        "pilot-sweep-windup",
+        "pilot-sweep-contact",
+        "pilot-sweep-finish"
+      ],
+      "default": [
+        "{class}.sweep.stance",
+        "{class}.sweep.contact",
+        "{class}.sweep.recovery"
+      ]
+    },
+    "smash": {
+      "reaver": [
+        "pilot-smash-takeoff",
+        "pilot-smash-airborne",
+        "pilot-smash-impact"
+      ],
+      "default": [
+        "class-smash-takeoff",
+        "class-smash-airborne",
+        "class-smash-impact"
+      ]
+    },
+    "guard": {
+      "default": [
+        "guard-rise",
+        "guard-brace",
+        "guard-return"
+      ]
+    },
+    "evade": {
+      "reaver": [
+        "pilot-evade-1",
+        "pilot-evade-2",
+        "pilot-evade-3"
+      ],
+      "default": [
+        "guard-rise",
+        "guard-brace",
+        "guard-return"
+      ]
+    },
+    "cast": {
+      "default": [
+        "spell-return",
+        "spell-load",
+        "spell-release"
+      ]
+    },
+    "counter": {
+      "reaver": [
+        "pilot-counter"
+      ],
+      "default": [
+        "{class}.counter.stance"
+      ]
+    }
+  },
+  "enemy": "wanderingSoldier",
+  "enemyHp": 1000,
+  "playerHp": 1000,
+  "energy": 20,
+  "mana": 20,
+  "overlay": {
+    "classCombatScale": 1.04,
+    "classAnchorX": 3,
+    "classAnchorY": -2,
+    "actorCombatScale": 1.02,
+    "actorAnchorX": 5,
+    "actorAnchorY": -3,
+    "groupPoseScale": 0.98,
+    "frameScale": 1.01,
+    "frameOffsetX": 2,
+    "frameOffsetY": -1
+  },
+  "reactionFixture": {
+    "moveId": "slash",
+    "damage": 2,
+    "hits": 1,
+    "combatProfile": {
+      "camp": "physical",
+      "maneuver": "attack",
+      "damageType": "slashing",
+      "range": "melee",
+      "targeting": "single"
+    }
+  },
+  "captureMs": 7500,
+  "sourceFiles": [
+    "src/ui/alternativeCardStage.js",
+    "src/ui/models/CombatBodyModel.js",
+    "src/ui/models/PlayerFramePlacement.js",
+    "src/content/playerFrameCalibration.js",
+    "src/model/spriteRigOverrides.js",
+    "src/ui/components/combatSpriteGeometry.js",
+    "content/source/playerFrameCalibration.json",
+    "src/content/generated/playerFrameCalibration.js",
+    "content/source/playerPlacementRules.json",
+    "src/content/generated/playerPlacementRules.js",
+    "src/content/alternativeCardAnimations.js",
+    "src/content/alternativeSelectedStances.js",
+    "src/content/playerCounterSweepSprites.js",
+    "src/content/playerAttackSprites.js",
+    "src/content/classSmashAnimations.js",
+    "src/content/playerHurtFrames.js",
+    "src/content/defeatedArt.js",
+    "content/source/spriteRigOverrides.json",
+    "src/content/generated/spriteRigOverrides.js",
+    "src/ui/components/battlefieldStage.js",
+    "src/ui/models/AlternativeFormationModel.js",
+    "src/ui/models/SettingsRowsModel.js",
+    "src/ui/displaySettings.js",
+    "src/ui/animationPace.js",
+    "src/ui/alternativeArt.js",
+    "src/model/cardAnimationFamily.js",
+    "src/model/selectedWeaponSequences.js",
+    "src/model/combatWeaponPresentation.js",
+    "art-release.json",
+    "art-manifest.json",
+    "content/source/spriteRigRules.json",
+    "src/content/generated/spriteRigRules.js",
+    "src/ui/components/friendlyTargets.js",
+    "src/ui/components/combatTargetHud.js",
+    "src/content/wireframeUi.js",
+    "src/config/generated/ui.js",
+    "content/config/ui/components/combatTargetHud.json",
+    "content/config/ui/components/hud.json",
+    "src/buildversion.js",
+    "buildordinal.json",
+    "src/ui/services/PoseAnimator.js",
+    "styles/combat-mini-hud.css",
+    "styles/combat.css"
+  ],
+  "settleMs": 600,
+  "playwrightFallback": "C:/repos/AshenSpire-worktrees/score-studio-audit-7de44c/node_modules/playwright-core/index.mjs",
+  "chromeFallback": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "codeValues": {
+    "qaPlayerScaleOut": "qa-player-scale-out",
+    "reaver": "reaver",
+    "strikeSweep": "strike,sweep",
+    "normal": "normal",
+    "http127001": "http://127.0.0.1:",
+    "git": "git",
+    "revParse": "rev-parse",
+    "utf8": "utf8",
+    "artReleaseJson": "art-release.json",
+    "targetClick": "target-click",
+    "endTurnClick": "end-turn-click",
+    "cardPlayed": "cardPlayed",
+    "reduced": "reduced",
+    "overlay": "overlay",
+    "motionIntentionallySuppressed": "motion intentionally suppressed",
+    "customStudioSequenceReportsImagePaths": "custom Studio sequence reports image paths as poses",
+    "ready": "ready",
+    "poiseBroken": "poiseBroken",
+    "player": "player",
+    "entityDefeated": "entityDefeated",
+    "playerDied": "playerDied",
+    "sha256": "sha256",
+    "hex": "hex",
+    "returnPng": "return.png",
+    "msStance": "ms \u00b7 stance=",
+    "neutral": "neutral",
+    "figcaption": "\"><figcaption>",
+    "figcaptionFigure": "</figcaption></figure>",
+    "contactSheetHtml": "contact-sheet.html",
+    "doctypeHtmlMetaCharsetUtf8": "<!doctype html><meta charset=\"utf-8\">",
+    "title": "<title>",
+    "h1Main": "</h1><main>",
+    "contactSheetPng": "contact-sheet.png",
+    "divFigcaption": "</div><figcaption>",
+    "contactSheetDetailHtml": "contact-sheet-detail.html",
+    "left": "left:",
+    "pxTop": "px;top:",
+    "contactSheetDetailPng": "contact-sheet-detail.png",
+    "combatantPlayerSprite": ".combatant.player .sprite",
+    "combatantPlayerTargetHudOverheadMeters": ".combatant.player .target-hud-overhead-meters",
+    "combatantPlayerTargetFrame": ".combatant.player .target-frame",
+    "attack": "attack",
+    "physical": "physical",
+    "counter": "counter",
+    "melee": "melee",
+    "defend": "defend",
+    "spell": "spell",
+    "counterPrepare": "counterPrepare",
+    "offensive": "offensive",
+    "defensive": "defensive",
+    "casting": "casting",
+    "origin": "origin",
+    "assetsDisplay": "/assets-display/",
+    "assets": "assets",
+    "assetsDisplay2": "assets-display/",
+    "neutral2": "-neutral",
+    "defeated": "-defeated",
+    "interrupted": "-interrupted",
+    "enemyTurn": "-enemy-turn",
+    "x": "x",
+    "noPreference": "no-preference",
+    "pageerror": "pageerror",
+    "fixed": "fixed",
+    "combat": "combat",
+    "studioDebug": "studioDebug",
+    "shotMaxPoise": "shotMaxPoise",
+    "endTurn2": ".end-turn",
+    "pageScreencastFrame": "Page.screencastFrame",
+    "frame": "frame-",
+    "jpg": ".jpg",
+    "base64": "base64",
+    "pageScreencastFrameAck": "Page.screencastFrameAck",
+    "pageStartScreencast": "Page.startScreencast",
+    "jpeg": "jpeg",
+    "readyPng": "ready.png",
+    "handCardDataInstanceId": ".hand .card[data-instance-id=\"",
+    "held": "held-",
+    "png": ".png",
+    "enemy": "enemy",
+    "combatantEnemy": ".combatant.enemy .sprite",
+    "combatantPlayer": ".combatant.player .sprite",
+    "actionReturn": "action-return-",
+    "overlayResetPng": "overlay-reset.png",
+    "pageStopScreencast": "Page.stopScreencast",
+    "receiptsJson": "receipts.json",
+    "poses": " poses=",
+    "frames": " frames=",
+    "errors": " errors=",
+    "failurePng": "failure.png",
+    "failureJson": "failure.json",
+    "summaryJson": "summary.json",
+    "listSeparator": ",",
+    "enabledQueryValue": "1",
+    "loopbackHost": "127.0.0.1",
+    "captionSeparator": " \u00b7 ",
+    "htmlAttributeClose": "\">",
+    "caseSeparator": "-",
+    "queryPrefix": "/?",
+    "frameNumberPadding": "0",
+    "cardSelectorEnd": "\"]",
+    "logSeparator": " ",
+    "errorSeparator": ": ",
+    "cropWidthMultiplier": 2.5,
+    "millisecondsPerSecond": 1000,
+    "sheetViewportWidth": 1280,
+    "sheetViewportHeight": 900,
+    "detailPanelWidth": 400,
+    "counterDamage": 6,
+    "counterPoiseDamage": 3,
+    "overlayFrameDurationMs": 120,
+    "minimumDeckCopies": 4,
+    "loadTimeoutMs": 90000,
+    "frameNumberDigits": 5,
+    "screenshotQuality": 85,
+    "heldPreviewDelayMs": 350,
+    "outputFlag": "--out",
+    "rootFlag": "--root",
+    "baselineFlag": "--baseline",
+    "classesFlag": "--classes",
+    "actionsFlag": "--actions",
+    "modesFlag": "--modes",
+    "repeatFlag": "--repeat",
+    "endTurnFlag": "--end-turn",
+    "neutralCaseFlag": "--neutral-case",
+    "defeatedCaseFlag": "--defeated-case",
+    "interruptCaseFlag": "--interrupt-case",
+    "startWithFlag": "--start-with",
+    "renderSheetsFlag": "--render-sheets",
+    "capturedLabel": "CAPTURED",
+    "unresolvedLabel": "UNRESOLVED",
+    "failedLabel": "FAILED ",
+    "headRef": "HEAD",
+    "chromeNoSandboxFlag": "--no-sandbox",
+    "classPlaceholder": "{class}",
+    "startingStancePrefix": "-from-",
+    "htmlMainClose": "</main>",
+    "htmlMainOpen": "<main>",
+    "cssRuleEnd": "px}",
+    "cssDeclarationEnd": "px;",
+    "fullSheetGridStyle": "main{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}figure{margin:0}img{width:100%}",
+    "detailSheetGridStyle": "main{display:grid;grid-template-columns:repeat(3,400px);gap:10px}figure{margin:0}",
+    "sheetBodyStyle": "</title><style>body{background:#16191e;color:#eee;font:15px sans-serif}",
+    "fullPanelImageOpen": "<figure><img src=\"",
+    "detailPanelImageOpen": "<figure><div class=\"crop\"><img src=\"",
+    "detailCropHeightStyle": ".crop{position:relative;overflow:hidden;width:400px;height:",
+    "detailImageWidthStyle": ".crop img{position:absolute;max-width:none;width:",
+    "sheetHeadingOpen": "figcaption{padding:8px}</style><h1>",
+    "detailHeadingClose": ": fixed player-area crop</h1>",
+    "argumentOffset": 2,
+    "cropVerticalPaddingDivisor": 2,
+    "cropHeightMultiplier": 2,
+    "minimumHandCopies": 2,
+    "jsonIndent": 2,
+    "defaultRepeats": 1,
+    "phaseMidpointFraction": 0.5,
+    "missingPhaseFigureOpen": "<figure><div class=\"unobserved\">UNOBSERVED: no CDP JPEG inside this phase interval</div><figcaption>",
+    "unobservedPhaseCaption": "UNOBSERVED CDP phase: "
+  },
+  "flags": {
+    "assetRoot": "--asset-root",
+    "reactionArtPreview": "--reaction-art-preview",
+    "captureMs": "--capture-ms",
+    "jobs": "--jobs",
+    "skipCase": "--skip-case",
+    "unprofiledCase": "--unprofiled-case",
+    "outlineRefreshCase": "--outline-refresh-case",
+    "pixelLock": "--pixel-lock",
+    "openingArtPreview": "--opening-art-preview",
+    "canvasVideo": "--canvas-video",
+    "sourceArtPreview": "--source-art-preview",
+    "compactCapture": "--compact-capture",
+    "reactionCase": "--reaction-case",
+    "canonicalCounterCase": "--canonical-counter-case",
+    "sameFileGeometryCase": "--same-file-geometry-case"
+  },
+  "geometry": {
+    "halfDivisor": 2,
+    "canvasContext": "2d",
+    "alphaChannel": 3,
+    "channels": 4,
+    "alphaFloor": 1,
+    "alignmentToleranceScreenPx": 1
+  },
+  "selectors": {
+    "combatant": ".combatant",
+    "outline": ".aim-silho",
+    "targetCard": ".combatant-card",
+    "canvas": "canvas",
+    "skipSurface": ".field",
+    "meterTracks": ".combatant.player .target-hud-overhead-meters .m-track",
+    "actualStage": ":scope > .pose-stage, :scope > .class-sprite.animated, :scope > .enemy-pose-stage",
+    "nativeCellShapes": ".target-hud-cells polygon, .target-hud-cells path",
+    "combat": ".combat"
+  },
+  "jobs": 1,
+  "emulateTouch": true,
+  "phoneMaxWidth": 599,
+  "buildOrdinalFile": "buildordinal.json",
+  "events": {
+    "combatEnd": "combatEnd",
+    "counterTriggered": "combatCounterTriggered",
+    "playerStaggered": "playerStaggered",
+    "console": "console",
+    "error": "error",
+    "cardResolved": "cardResolved",
+    "playerTurnEnd": "playerTurnEnd"
+  },
+  "poses": {
+    "defeated": "defeated"
+  },
+  "actionIds": {
+    "counter": "counter",
+    "attack": "attack",
+    "hit": "hit",
+    "defeat": "defeat",
+    "guard": "guard"
+  },
+  "markers": {
+    "skip": "playback-skip",
+    "cardTap": "card-tap",
+    "refreshBegin": "outline-live-refresh",
+    "refreshReset": "outline-reset"
+  },
+  "suffixes": {
+    "skipped": "-skipped",
+    "unprofiled": "-unprofiled",
+    "outlineRefresh": "-outline-refresh",
+    "pixelLock": "-pixel-lock"
+  },
+  "skipPoint": {
+    "x": 20,
+    "y": 20
+  },
+  "preview": {
+    "exportsFile": "exports.json",
+    "changedSourceError": "Reaction source hash differs from the independently annotated source; review annotations before previewing.",
+    "scaleOverrides": {
+      "reaver": {
+        "hurt": 1
+      }
+    },
+    "centerFraction": 0.5,
+    "durationMs": 320,
+    "triggers": {
+      "hurt": [
+        "hit",
+        "hurt"
+      ],
+      "defeated": [
+        "defeated"
+      ]
+    },
+    "status": "unapproved-authoring-only-no-release-pin-change"
+  },
+  "consoleIgnorePatterns": [
+    "navigator\\.vibrate"
+  ],
+  "attributes": {
+    "points": "points",
+    "path": "d",
+    "fill": "fill"
+  },
+  "unprofiled": {
+    "right": "straightSword",
+    "left": null,
+    "note": "Isolated production armament preview composer and Studio painted-equipment API; card fixtures remain the same real core cards. Combat resources/ratings stay posed, so this verifies art selection and playback, not equipment balance."
+  },
+  "expectedUnprofiledPhases": {
+    "strike": {
+      "default": [
+        "attack-load",
+        "attack-contact"
+      ]
+    },
+    "sweep": {
+      "default": [
+        "{class}.sweep.stance",
+        "{class}.sweep.contact",
+        "{class}.sweep.recovery"
+      ]
+    },
+    "smash": {
+      "default": [
+        "smash-load",
+        "smash-contact",
+        "smash-return"
+      ]
+    }
+  },
+  "files": {
+    "refreshedOutline": "outline-refreshed.png",
+    "resetOutline": "outline-reset.png",
+    "frameSelections": "contact-sheet-frame-selections.json"
+  },
+  "reasons": {
+    "intentionalSkip": "Real pointer input intentionally interrupts an in-progress authored action; complete phase coverage is verified in separate uninterrupted captures.",
+    "counterInterruption": "A real enemy Counter breaks player Poise during card resolution; final stance and phase coverage reflect that production interruption.",
+    "queuedCombatReaction": "Event ordering proves the model Counter/Stagger during card resolution. The production FX event queue may finish the authored action before presenting its hit reaction; this is not visual cancellation evidence. Real UI skip covers in-progress visual cancellation separately.",
+    "openingSourcePreview": "Actual production family sequence files and relative frame weights preserved; only the annotated shared source path is replaced through a live Studio override. Candidate-only authoring preview, no anatomical acceptance."
+  },
+  "counterModes": {
+    "cast": "spell",
+    "default": "melee"
+  },
+  "reactionConfiguration": {
+    "modules": {
+      "stagger": {
+        "poise": true
+      }
+    },
+    "counterCarrier": {
+      "moveId": "slash",
+      "combatProfile": {
+        "camp": "physical",
+        "maneuver": "counter",
+        "damageType": "slashing",
+        "range": "melee",
+        "targeting": "single"
+      }
+    },
+    "counterPayload": {
+      "hp": 6,
+      "poise": 3,
+      "ward": 0
+    },
+    "note": "Isolated QA profile explicitly enables shipped optional Poise mechanic. Player keeps the rating-derived maximum with one remaining Poise. Enemy counter is armed through production setCombatStance/armCombatCounter; actual cards resolve the return before cardResolved. No player saves are used."
+  },
+  "openingPreview": {
+    "exportsFile": "exports.json",
+    "suffix": "-opening-source-preview",
+    "status": "unapproved-authoring-only-no-release-pin-change",
+    "changedSourceError": "Opening preview annotation/export/source SHA mismatch.",
+    "invalidAnnotationError": "Opening preview requires finite measured rootLogical[2] and positive uniform scale.",
+    "invalidClassError": "Source preview supports only its annotated class and authored Strike or Smash.",
+    "classId": "reaver",
+    "actions": [
+      "strike",
+      "smash"
+    ],
+    "groupTriggers": [
+      "attack",
+      "smash"
+    ],
+    "groupIds": {
+      "attack": "openingPreviewAttack",
+      "smash": "openingPreviewSmash"
+    },
+    "centerFraction": 0.5,
+    "coordinateCount": 2,
+    "pack": "common",
+    "assetRootRequiredError": "Opening preview requires explicit --asset-root authoring checkout.",
+    "sourcePreviewSuffix": "-source-proportion-preview",
+    "calibratedPlacement": "calibrated-file-only",
+    "offsetPlacement": "annotation-offset-preview",
+    "actionGroupPrefix": "sourceCandidateAction-",
+    "restGroupPrefix": "sourceCandidateRest-",
+    "calibrationTolerance": 1e-06,
+    "calibrationMismatchError": "Authoring source path calibration scale/root/head/export SHA does not match measured annotation.",
+    "actionTriggers": {
+      "strike": "attack",
+      "guard": "defend",
+      "cast": "spell",
+      "counter": "counterPrepare"
+    },
+    "actionStances": {
+      "strike": "offensive",
+      "guard": "defensive",
+      "cast": "casting"
+    },
+    "triggerStances": {
+      "attack": "offensive",
+      "defend": "defensive",
+      "spell": "casting",
+      "counterPrepare": "counter"
+    },
+    "reactionTriggers": [
+      "fully-defended",
+      "guard-break"
+    ],
+    "timingToleranceMs": 1
+  },
+  "canvasRecording": {
+    "fps": 60,
+    "mimeType": "video/webm;codecs=vp8",
+    "videoBitsPerSecond": 4000000,
+    "chunkMs": 1000,
+    "pngMimeType": "image/png",
+    "dataUrlSeparator": ",",
+    "videoFile": "body-canvas.webm",
+    "framePrefix": "body-phase-",
+    "notRecording": "inactive",
+    "note": "Each postdraw PNG is read from the current registered player production canvas. Video uses an identity pixel mirror (drawImage source,0,0; no scaling) refreshed after postdraw and every real rAF, with explicit requestFrame. RGBA equality is checked at phase snapshots, canvas identities/dimensions are recorded, and stage absence clears the mirror to transparent. Fullviewport CDP is separate.",
+    "postPaintKind": "production-stage-painted-event",
+    "initialKind": "initial-already-drawn-canvas",
+    "streamFrameRate": 0,
+    "mirrorMethod": "identity-copy-current-registered-production-canvas",
+    "sourceChangedKind": "registered-production-canvas-changed",
+    "sourceAbsentKind": "registered-player-stage-absent",
+    "sourceDisposedKind": "registered-player-stage-disposed",
+    "copyCompositeOperation": "copy",
+    "initialColorDifferenceLimit": 1,
+    "colorReadbackQualification": "Identity-copy readback may differ by at most one RGB LSB with identical alpha; source production PNGs remain preserved. This does not establish byte equality after lossy VP8 encoding."
+  },
+  "endTurnControl": {
+    "commitWaitMs": 1800,
+    "key": "e",
+    "fallbackMarker": "end-turn-key-fallback",
+    "failedError": "Real End Turn pointer and keyboard inputs did not produce playerTurnEnd.",
+    "eventTypes": [
+      "pointerdown",
+      "pointerup",
+      "click",
+      "keydown",
+      "keyup"
+    ],
+    "diagnosticReceiptTail": 4
+  },
+  "consoleUiRejectionPatterns": [
+    "dispatch rejected:",
+    "Malformed combat snapshot"
+  ],
+  "defaultDefeatedPaths": {
+    "reaver": "assets/defeated-poses/reaver.webp",
+    "rogue": "assets/defeated-poses/rogue.webp",
+    "starseer": "assets/defeated-poses/starseer.webp",
+    "herald": "assets/defeated-poses/herald.webp"
+  },
+  "captureMethods": {
+    "compact": "Actual fullviewport Ready/held/final PNGs, production postpaint phase PNGs, full identity-mirror video and receipts; optional CDP screencast omitted."
+  },
+  "conditionalReactions": {
+    "guard": {
+      "eventType": "damageDealt",
+      "action": "fully-defended"
+    },
+    "evade": {
+      "eventType": "attackMissed",
+      "action": "evade"
+    }
+  },
+  "conditionalEvadeReason": "evaded",
+  "canonicalCounterCards": {
+    "reaver": {
+      "card": "guardCounter",
+      "returnAction": "counter-guard",
+      "singleCopy": true,
+      "afterTurnCaptureMs": {
+        "normal": 8000,
+        "slow": 25000
+      }
+    }
+  },
+  "sameFileGeometry": {
+    "file": "assets-display/alternative/card-reaver-ready.webp",
+    "tolerance": 1e-06,
+    "frames": [
+      {
+        "scale": 0.9,
+        "offsetX": 0,
+        "offsetY": 0,
+        "durationMs": 400
+      },
+      {
+        "scale": 1.1,
+        "offsetX": 12,
+        "offsetY": -8,
+        "durationMs": 400
+      },
+      {
+        "scale": 0.9,
+        "offsetX": 0,
+        "offsetY": 0,
+        "durationMs": 400
+      }
+    ],
+    "contactIndex": 1
+  }
+}

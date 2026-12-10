@@ -23,6 +23,7 @@ const ONE = defaults.combatScale;
 
 let liveOverlay = null;
 let revision = ZERO;
+let allowSessionOverlay = true;
 
 function dispatchVisualRefresh()
 {
@@ -85,7 +86,7 @@ function activeSource()
     {
         return liveOverlay;
     }
-    const session = readSessionOverlay();
+    const session = allowSessionOverlay ? readSessionOverlay() : null;
     if (session && typeof session === types.object)
     {
         liveOverlay = session;
@@ -98,7 +99,9 @@ function normalizeFrame(frame)
 {
     return {
         file: String(frame?.file || strings.empty),
-        durationMs: clampFrameMs(frame?.durationMs, defaults.durationMs),
+        durationMs: frame?.durationMs === undefined
+            ? undefined
+            : clampFrameMs(frame.durationMs, defaults.durationMs),
         weight: clampNumber(frame?.weight, bounds.minPoseScale, bounds.maxCombatScale, defaults.weight),
         scale: clampPoseScale(frame?.scale),
         offsetX: clampAnchor(frame?.offsetX),
@@ -115,7 +118,7 @@ function normalizeGroup(groupId, group, sourceKind)
         : (preset ? preset.poseScale : defaults.poseScale);
     const lockIdlePixelScale = group?.lockIdlePixelScale !== undefined
         ? Boolean(group.lockIdlePixelScale)
-        : (preset ? Boolean(preset.lockIdlePixelScale) : defaults.lockIdlePixelScale);
+        : (preset ? Boolean(preset.lockIdlePixelScale) : undefined);
     return {
         groupId,
         label: group?.label || groupId,
@@ -139,6 +142,7 @@ export function SpriteRigRevision()
 /** Installs an in-memory live Studio rig override table (from postMessage or tests). */
 export function SetLiveSpriteRigOverrides(nextOverrides)
 {
+    allowSessionOverlay = false;
     liveOverlay = nextOverrides && typeof nextOverrides === types.object
         ? structuredClone(nextOverrides)
         : null;
@@ -149,6 +153,7 @@ export function SetLiveSpriteRigOverrides(nextOverrides)
 /** Clears any live in-memory Studio rig override, falling back to committed JSON. */
 export function ResetLiveSpriteRigOverrides()
 {
+    allowSessionOverlay = false;
     liveOverlay = null;
     revision += ONE;
     dispatchVisualRefresh();
@@ -241,7 +246,9 @@ export function GetActorTriggerOverride(actorId, triggerKey, classId = strings.e
         return null;
     }
     const actorKeys = new Set(rig.actorGroupKeys ?? []);
-    for (const [groupId, group] of Object.entries(rig.groups))
+    const entries = Object.entries(rig.groups).sort(([left], [right]) =>
+        Number(actorKeys.has(right)) - Number(actorKeys.has(left)));
+    for (const [groupId, group] of entries)
     {
         if (!group || !Array.isArray(group.triggers) || !Array.isArray(group.frames) || !group.frames.length)
         {

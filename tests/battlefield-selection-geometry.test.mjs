@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { playerPlacementRules as placementRules } from '../src/content/generated/playerPlacementRules.js';
+import { SPRITE_VISUAL_REFRESH_EVENT } from '../src/model/spriteRigOverrides.js';
 
 test('rebuilding detailed HUD racks preserves reserved artwork headroom', () => {
   const source = readFileSync(new URL('../src/ui/components/battlefieldStage.js', import.meta.url), 'utf8');
@@ -43,7 +45,7 @@ test('a detailed HUD rack rebuild cannot temporarily position a legacy leading h
   const frame = { dataset: {}, querySelector: selector => selector === '.sprite' ? sprite : selector === '.combatant-leading' ? leading : null };
   const field = { querySelectorAll: () => [frame], closest: () => combat };
   const place = runInNewContext(source.slice(start, end) + '\ncenterTargetOverheads', {
-    field, fieldSizeKey: null, invalidateSpriteRects() {}, uiZoom: () => 1, readHitBadges: () => null,
+    field, placementRules, fieldSizeKey: null, invalidateSpriteRects() {}, uiZoom: () => 1, readHitBadges: () => null,
     uiConfig: { presentation: { combatFormationModel: { positioning: { perspectiveGrid: {} } } } },
     separateRackedIntents() {}, currentSpriteArtBounds: () => ({}), schedule() {}, scheduleArt() {},
     targetOverheadPlacement: () => ({ dx: 25, dy: -60 }),
@@ -78,7 +80,9 @@ test('glyph-only detailed selection coalesces overhead placement; inspection and
   Object.assign(scope, { releaseBackdrop: noop, releaseLayeredEnvironment: noop, frameRequest: 0, trackingRequest: 0, rackRequest: 0, rackObserver: observer,
     resizeObserver: observer, backdropObserver: observer, backdropRequest: 0, scheduleBackdrop: noop, layoutObserver: observer, poseObserver: observer, bandRowObserver: observer, reducedMedia: null, reducedSettingObserver: observer,
     reconcileReducedMotion: noop, window: { removeEventListener: noop }, document: {}, fontsLoaded: noop,
-    detachObserver: observer, releaseActiveStage: null });
+    detachObserver: observer, releaseActiveStage: null, placementRules, SPRITE_VISUAL_REFRESH_EVENT,
+    onPlayerGeometry: noop, onVisualRefresh: noop });
+  field.removeEventListener = noop;
   combatHost.removeEventListener = noop;
   const release = runInNewContext(source.slice(start, end) + source.slice(releaseStart, releaseEnd) + '\n({selectionChanged,release})', { ...scope });
   field.isConnected = true; release.selectionChanged(glyph); assert.equal(frames.size, 1);

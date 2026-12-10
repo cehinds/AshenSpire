@@ -4,7 +4,6 @@ import { rewardDom } from './helpers/dom.mjs';
 import { createAlternativeCardStage } from '../src/ui/alternativeCardStage.js';
 import { setAnimSpeed } from '../src/ui/fx.js';
 import { resolveCombatAnimation } from '../src/model/combatAnimation.js';
-import { playerHurtFrames } from '../src/content/playerHurtFrames.js';
 
 test('class stage owns travel, hit flashing, interruption, pause and disposal', async () => {
   const dom=rewardDom(), raf=new Map(), paints=[], contexts=[], readbacks=[];
@@ -79,7 +78,7 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     stage.setStance('offensive');assert.equal(paints.length,unchangedPaints,'same stance neither repaints nor interrupts an active swing');
     stage.setStance('casting');assert.equal(stage.pose,'attack-contact','receipt selection must not interrupt the action');
     step(145);assert.equal(stage.pose,'stance-casting');
-    assert.match(paints.at(-1).args[0].url,/stances\/reaver\/casting\.webp$/);
+    assert.match(paints.at(-1).args[0].url,/card-reaver-spell-release\.webp$/);
     const finishedActionPaints=paints.length;
     stage.setRestPose('idle');
     assert.equal(paints.length,finishedActionPaints,'finished action already painted its held rest');
@@ -138,6 +137,7 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     stage.play('smash');step(60);stage.setRestPose('defend');
     assert.equal(stage.pose,'guard-brace','a rest change cancels the prior action');
     step(300);assert.equal(stage.pose,'guard-brace');
+    const guardedImage=stage.currentArt.image;
     const guardedBody = { ...stage.currentArt.body };
     const guardedDraw = { left:stage.currentArt.left, width:stage.currentArt.width, height:stage.currentArt.height };
     stage.play('hit');step(50);
@@ -145,11 +145,11 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     step(200);assert.equal(raf.size,1,'the default reaction (280 ms minimum) is still running');
     step(31);assert.equal(raf.size,0,'hit reaction terminates after its duration');
     // Knock-back: the painted hurt body moves left mid-reaction from its registered origin and rests afterwards.
-    const hurtX=128+playerHurtFrames.reaver.dx;
+    const hurtX=guardedDraw.left;
     stage.play('hit',220);step(66);
     const reactionBody={...stage.currentArt};stage.setStance(null);
     assert.equal(stage.currentArt.left,reactionBody.left,'same stance preserves the in-progress reaction position');
-    assert.match(stage.currentArt.image.url,/greatsword-outfits\/reaver\/HURT\.webp$/,'the clip paints the registered hurt pose');
+    assert.equal(stage.currentArt.image,guardedImage,'hit feedback preserves the calibrated outfit');
     assert.ok(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1]<hurtX-10,'the body is knocked left at the 30% peak');
     assert.ok(stage.currentArt.left<hurtX-10,'HUD ink source follows the knock-back');
     step(220);assert.equal(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1],guardedDraw.left,'the knock-back returns to the normalized guarded rest');
@@ -157,15 +157,15 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     assert.deepEqual(stage.currentArt.body,guardedBody,'the reaction restores the same semantic head and supporting feet');
     // Hit-stop: a held reaction freezes at impact with its tint showing.
     stage.play('hit',380);assert.equal(stage.hold(100),true,'a running reaction accepts a hold');
-    paints.length=0;step(50);assert.equal(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1],hurtX,'a held hit freezes the knock-back at impact');
+    paints.length=0;step(50);assert.equal(stage.currentArt.left,hurtX,'a held hit freezes the knock-back at impact');
     assert.ok(!paints.some(p=>p.fill==='#ff2424'),'hit-stop freezes on untinted frame 1');
-    step(50);step(100);assert.ok(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1]<hurtX,'the knock-back resumes once the hold ends');
+    step(50);step(100);assert.ok(stage.currentArt.left<hurtX,'the knock-back resumes once the hold ends');
     step(280);assert.equal(raf.size,0,'the held reaction ends after its own 380 ms of motion');
     // Hurt clip: seven 40 ms frames of the hurt pose, red on frames 2, 4 and 6 only.
     const clipFrames=(label,tinted=true)=>{
       for(let i=0;i<7;i++){
         stage.play('hit');paints.length=0;step(20+40*i);
-        assert.match(stage.currentArt.image.url,/HURT\.webp$/,label+' frame '+(i+1)+' paints the hurt pose');
+        assert.equal(stage.currentArt.image,guardedImage,label+' frame '+(i+1)+' preserves the outfit');
         assert.equal(paints.some(p=>p.fill==='#ff2424'),tinted&&[1,3,5].includes(i),label+' frame '+(i+1)+' red mask');
         step(300-(20+40*i));
       }

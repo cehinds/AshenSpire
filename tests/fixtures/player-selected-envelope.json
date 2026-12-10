@@ -1,0 +1,914 @@
+{
+  "tolerance": 0.000001,
+  "rows": [
+    {
+      "stance": "offensive",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          57,
+          34
+        ],
+        [
+          199.5,
+          232
+        ]
+      ]
+    },
+    {
+      "stance": "defensive",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          160,
+          116
+        ],
+        [
+          561,
+          464
+        ]
+      ]
+    },
+    {
+      "stance": "casting",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          66.5,
+          98
+        ],
+        [
+          163.5,
+          231.5
+        ]
+      ]
+    },
+    {
+      "stance": "counter",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          180,
+          112
+        ],
+        [
+          618,
+          465
+        ]
+      ]
+    },
+    {
+      "stance": "sweep",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "sourcePoints": [
+        [
+          69,
+          389
+        ],
+        [
+          679,
+          759
+        ]
+      ]
+    },
+    {
+      "stance": "smash",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "sourcePoints": [
+        [
+          47,
+          94
+        ],
+        [
+          465,
+          465
+        ]
+      ]
+    },
+    {
+      "stance": "evade",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          180,
+          234
+        ],
+        [
+          582,
+          464
+        ]
+      ]
+    },
+    {
+      "stance": "defend",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          160,
+          116
+        ],
+        [
+          561,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "ready",
+      "travel": [
+        0,
+        -3
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          70.5,
+          101.5
+        ],
+        [
+          189.5,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-attack-1",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "sourcePoints": [
+        [
+          47,
+          94
+        ],
+        [
+          465,
+          465
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-attack-2",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          120,
+          153
+        ],
+        [
+          502,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-attack-3",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "sourcePoints": [
+        [
+          88,
+          43
+        ],
+        [
+          424,
+          463
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-attack-4",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          145,
+          156
+        ],
+        [
+          577,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-attack-5",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          180,
+          234
+        ],
+        [
+          582,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-attack-6",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          140,
+          149
+        ],
+        [
+          534,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-smash-takeoff",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        768
+      ],
+      "sourcePoints": [
+        [
+          211,
+          174
+        ],
+        [
+          557,
+          658
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-smash-airborne",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        768
+      ],
+      "sourcePoints": [
+        [
+          208,
+          111
+        ],
+        [
+          561,
+          581
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-smash-impact",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        768
+      ],
+      "sourcePoints": [
+        [
+          94,
+          388
+        ],
+        [
+          673,
+          702
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-sweep-windup",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "sourcePoints": [
+        [
+          183,
+          374
+        ],
+        [
+          969,
+          743
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-sweep-contact",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "sourcePoints": [
+        [
+          178,
+          397
+        ],
+        [
+          895,
+          741
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-sweep-finish",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "sourcePoints": [
+        [
+          198,
+          421
+        ],
+        [
+          847,
+          746
+        ]
+      ]
+    },
+    {
+      "pose": "reaver.counter.stance",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          81,
+          65.5
+        ],
+        [
+          175.5,
+          232
+        ]
+      ]
+    },
+    {
+      "pose": "reaver.counter.contact",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          65.5,
+          107.5
+        ],
+        [
+          191,
+          232
+        ]
+      ]
+    },
+    {
+      "pose": "reaver.counter.recovery",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          85,
+          100.5
+        ],
+        [
+          171.5,
+          232
+        ]
+      ]
+    },
+    {
+      "pose": "guard-rise",
+      "travel": [
+        0,
+        -3,
+        -6
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          61,
+          94
+        ],
+        [
+          172.5,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "guard-brace",
+      "travel": [
+        0,
+        -6,
+        -3
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          59.5,
+          86.5
+        ],
+        [
+          172.5,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "guard-return",
+      "travel": [
+        0,
+        -3
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          62.5,
+          102
+        ],
+        [
+          208.5,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "spell-return",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          68,
+          102
+        ],
+        [
+          163,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "spell-load",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          67,
+          102.5
+        ],
+        [
+          162.5,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "spell-release",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          66.5,
+          98
+        ],
+        [
+          163.5,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "ranged-load",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          64,
+          101.5
+        ],
+        [
+          177.5,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "ranged-aim",
+      "travel": [
+        0,
+        -4
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          64.5,
+          102.5
+        ],
+        [
+          182.5,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "ranged-release",
+      "travel": [
+        0,
+        -4,
+        -2
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          64.5,
+          101.5
+        ],
+        [
+          183,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "magic-return",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          62,
+          102.5
+        ],
+        [
+          166,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "magic-load",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          60.5,
+          102
+        ],
+        [
+          165,
+          231
+        ]
+      ]
+    },
+    {
+      "pose": "magic-release",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        256,
+        256
+      ],
+      "sourcePoints": [
+        [
+          63,
+          103
+        ],
+        [
+          176.5,
+          231.5
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-counter",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          180,
+          112
+        ],
+        [
+          618,
+          465
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-defend",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          160,
+          116
+        ],
+        [
+          561,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-impact-v",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          152,
+          101
+        ],
+        [
+          495,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-impact-g",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          180,
+          91
+        ],
+        [
+          552,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-impact-h",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          192,
+          120
+        ],
+        [
+          583,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-smash",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "sourcePoints": [
+        [
+          47,
+          94
+        ],
+        [
+          465,
+          465
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-evade-1",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          135,
+          42
+        ],
+        [
+          538,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-evade-2",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          143,
+          185
+        ],
+        [
+          565,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "pilot-evade-3",
+      "travel": [
+        0
+      ],
+      "nativeSize": [
+        768,
+        512
+      ],
+      "sourcePoints": [
+        [
+          140,
+          149
+        ],
+        [
+          534,
+          464
+        ]
+      ]
+    }
+  ]
+}

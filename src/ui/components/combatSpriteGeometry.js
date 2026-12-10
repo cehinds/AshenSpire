@@ -6,6 +6,7 @@ import { measure, invalidateMeasures } from '../frameMeasure.js';
 import { imageBounds } from '../artBounds.js';
 // Painted enemy art shares a floor at 364/384 of its canvas height. The light
 // tier resizes that canvas to 120px; pixel 364 is not a floor in that image.
+const PAINTED_STAGE_SELECTOR = '.painted-stage';
 const paintedGround = img => img.naturalHeight * (364 / 384);
 // W4c close-up (models/PortraitCropModel.js): the visible art's box inside
 // `host`, in the host's local px before any transform, read from the same
@@ -20,7 +21,7 @@ export function visibleArtBox(host, refresh) {
   const zoom = hostRect.width / width || 1;
   // A painted player stage reports its idle body as ratios of the stage, whose
   // bottom edge is the frames' floor line (paintedOutfits.createPaintedStage).
-  const stage = host.querySelector('.painted-stage');
+  const stage = host.querySelector(PAINTED_STAGE_SELECTOR);
   if (stage && !host.querySelector('.rendered-stage')) {
     const box = stage.getBoundingClientRect();
     const stageLeft = (box.left - hostRect.left) / zoom, stageTop = (box.top - hostRect.top) / zoom;
@@ -68,7 +69,7 @@ export function combatSpriteGeometry(sprite, refresh) {
     return { boxHeight, visibleHeight: Math.max(1, boxHeight * bodyRatio), visibleWidth: Math.max(1, bodied.offsetWidth || boxWidth), footOffset: 0 };
   }
   const stage = host.matches?.('.painted-stage') && host.dataset.maximumWidthRatio
-    ? host : host.querySelector('.painted-stage');
+    ? host : host.querySelector(PAINTED_STAGE_SELECTOR);
   if (stage && !host.querySelector('.rendered-stage')) {
     const maximumWidthRatio = Number(stage.dataset.maximumWidthRatio || 0);
     // A directly mounted pilot previously used its box geometry. Keep those
@@ -115,7 +116,8 @@ function layoutKey(sprite, frame, frameBox) {
     sprite.offsetWidth, sprite.offsetHeight, Math.round(frameBox.width), Math.round(frameBox.height), frame.dataset.formationCell, ids.join(','),
     // In formation the frame fills its cell (dy is always 0), so the fit places the figure with the stack's top and the
     // sprite's zoom; offsetWidth/Height ignore that zoom. A refit that changes either is a real layout change.
-    frame.querySelector?.('.combatant-stack')?.style?.top ?? '', sprite.style?.zoom ?? ''].join('|');
+    frame.querySelector?.('.combatant-stack')?.style?.top ?? '', sprite.style?.zoom ?? '',
+    sprite.querySelector?.(PAINTED_STAGE_SELECTOR)?.dataset.geometryRevision ?? ''].join('|');
 }
 // A figure mid-action or mid-recoil: act-* lunges, the hitflash/hit-heavy/wobble recoil (up to 22px of translateX), a stage
 // reporting busy, or a stage with no busy getter whose element still has a finite animation running.

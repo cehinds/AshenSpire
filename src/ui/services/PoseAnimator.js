@@ -186,6 +186,7 @@ export function createPoseStage(classId, tint, id = `${classId}_${tint}`) {
 // down from the anchor, and up as well for a caller that hands over the stage
 // element itself.
 const STAGE_KEY = '__poseStage';
+const STAGE_SELECTOR = '.class-sprite.animated, .pose-stage, .enemy-pose-stage';
 
 /** Remember the stage drawn inside an element. */
 export function registerStage(hostEl, stage) {
@@ -196,7 +197,9 @@ export function registerStage(hostEl, stage) {
 export function stageFor(anchorEl) {
   if (!anchorEl) return null;
   if (anchorEl[STAGE_KEY]) return anchorEl[STAGE_KEY];
-  const below = anchorEl.querySelector?.('.class-sprite.animated, .pose-stage, .enemy-pose-stage');
+  const candidates=anchorEl.querySelectorAll?.(STAGE_SELECTOR);
+  const below=candidates?[...candidates].find(element=>element[STAGE_KEY])
+    :anchorEl.querySelector?.(STAGE_SELECTOR);
   if (below?.[STAGE_KEY]) return below[STAGE_KEY];
   for (let el = anchorEl.parentElement; el; el = el.parentElement) {
     if (el[STAGE_KEY]) return el[STAGE_KEY];
