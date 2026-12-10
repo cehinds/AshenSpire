@@ -296,5 +296,16 @@
       "path": "rule.do[0].amount",
       "contains": "Unknown field 'amount'"
     }
-  ]
+  ],
+  "labels": {
+    "attributePath": "attribute",
+    "rulePath": "rule",
+    "attributeRuleRoot": "attribute.triggeredRules[0]",
+    "accepts": "accepts ",
+    "refuses": "refuses ",
+    "noError": "no error at ",
+    "lacks": " lacks ",
+    "scenarioRules": "every rule in the evaluator scenarios passes the shape check",
+    "quote": "\""
+  }
 }

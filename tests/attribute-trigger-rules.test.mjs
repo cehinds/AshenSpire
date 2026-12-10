@@ -6,34 +6,41 @@ import fixture from './fixtures/attribute-trigger-rules.json' with { type: 'json
 import { HasAttributeTriggersForEvent } from '../src/engine/attributeTriggers.js';
 import { RunTriggerScenario } from './helpers/attribute-trigger-harness.mjs';
 
+const { labels } = fixture;
+
+function stepLabel(index, suffix)
+{
+    return [labels.step, index, suffix].join(fixture.emptyText);
+}
+
 for (const scenario of fixture.scenarios)
 {
-    test(`${scenario.group}: ${scenario.name}`, () =>
+    test([scenario.group, scenario.name].join(labels.titleJoin), () =>
     {
         const results = RunTriggerScenario(fixture, scenario);
         results.forEach((result, index) =>
         {
             const step = scenario.steps[index];
-            assert.deepEqual(result.effects, step.effects, `step ${index} effects`);
+            assert.deepEqual(result.effects, step.effects, stepLabel(index, labels.effects));
             if (step.rollsUsed !== undefined)
             {
-                assert.equal(result.rollsUsed, step.rollsUsed, `step ${index} rolls`);
+                assert.equal(result.rollsUsed, step.rollsUsed, stepLabel(index, labels.rolls));
             }
         });
     });
 }
 
-test('HasAttributeTriggersForEvent reads an any-of when', () =>
+test(labels.whenProbe, () =>
 {
     const registries = {
         attributes: [
             {
                 id: fixture.attributeId,
                 order: 1,
-                triggeredRules: [{ when: { any: ['cardPlayed', 'turnStart'] } }],
+                triggeredRules: [fixture.whenProbe.rule],
             },
         ],
     };
-    assert.equal(HasAttributeTriggersForEvent({ registries }, 'playerTurnStart'), true);
-    assert.equal(HasAttributeTriggersForEvent({ registries }, 'enemyDied'), false);
+    assert.equal(HasAttributeTriggersForEvent({ registries }, fixture.whenProbe.heard), true);
+    assert.equal(HasAttributeTriggersForEvent({ registries }, fixture.whenProbe.unheard), false);
 });

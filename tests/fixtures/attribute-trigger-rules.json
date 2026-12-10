@@ -1136,5 +1136,25 @@
         }
       ]
     }
-  ]
+  ],
+  "labels": {
+    "titleJoin": ": ",
+    "step": "step ",
+    "effects": " effects",
+    "rolls": " rolls",
+    "whenProbe": "an any-of when is read by HasAttributeTriggersForEvent"
+  },
+  "whenProbe": {
+    "rule": {
+      "when": {
+        "any": [
+          "cardPlayed",
+          "turnStart"
+        ]
+      }
+    },
+    "heard": "playerTurnStart",
+    "unheard": "enemyDied"
+  },
+  "emptyText": ""
 }

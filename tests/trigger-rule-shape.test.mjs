@@ -7,7 +7,7 @@ import scenarioFixture from './fixtures/attribute-trigger-rules.json' with { typ
 import { SCHEMAS } from '../src/model/schemas.js';
 import { walkSchema } from '../src/model/validate/schemaWalk.js';
 
-const RULE_PATH = 'rule';
+const { labels } = shapeFixture;
 
 function attributeErrors(triggeredRules)
 {
@@ -16,7 +16,7 @@ function attributeErrors(triggeredRules)
         ...shapeFixture.attribute,
         triggeredRules,
     };
-    walkSchema(attribute, SCHEMAS.attribute, 'attribute', {
+    walkSchema(attribute, SCHEMAS.attribute, labels.attributePath, {
         ids: {},
         err: (path, message) => errors.push({
             path,
@@ -31,14 +31,19 @@ function ruleErrors(rule)
     return attributeErrors([rule]).map(error => (
         {
             ...error,
-            path: error.path.replace('attribute.triggeredRules[0]', RULE_PATH),
+            path: error.path.replace(labels.attributeRuleRoot, labels.rulePath),
         }
     ));
 }
 
+function titled(prefix, name)
+{
+    return prefix + name;
+}
+
 for (const validCase of shapeFixture.valid)
 {
-    test(`accepts ${validCase.name}`, () =>
+    test(titled(labels.accepts, validCase.name), () =>
     {
         assert.deepEqual(ruleErrors(validCase.rule), []);
     });
@@ -46,19 +51,17 @@ for (const validCase of shapeFixture.valid)
 
 for (const invalidCase of shapeFixture.invalid)
 {
-    test(`refuses ${invalidCase.name}`, () =>
+    test(titled(labels.refuses, invalidCase.name), () =>
     {
         const errors = ruleErrors(invalidCase.rule);
         const found = errors.find(error => error.path === invalidCase.path);
-        assert.ok(found, `no error at ${invalidCase.path}: ${JSON.stringify(errors)}`);
-        assert.ok(
-            found.message.includes(invalidCase.contains),
-            `"${found.message}" lacks "${invalidCase.contains}"`,
-        );
+        assert.ok(found, titled(labels.noError, invalidCase.path) + JSON.stringify(errors));
+        const lacksFragment = found.message + labels.lacks + invalidCase.contains;
+        assert.ok(found.message.includes(invalidCase.contains), lacksFragment);
     });
 }
 
-test('every rule in the evaluator scenarios passes the shape check', () =>
+test(labels.scenarioRules, () =>
 {
     const rules = scenarioFixture.scenarios
         .filter(scenario => !scenario.refusedByShapeCheck)
