@@ -634,6 +634,13 @@
       "contains": "no closing"
     },
     {
+      "name": "an amount with a second coefficient",
+      "text": "When {Card Played}: {Gain Block} {2×3×MGT}",
+      "at": 33,
+      "end": 42,
+      "contains": "not an amount"
+    },
+    {
       "name": "an amount that is not one",
       "text": "When {Card Played}: {Gain Block} {2xFOO}",
       "at": 33,

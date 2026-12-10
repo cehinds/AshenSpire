@@ -160,7 +160,10 @@ function termOf(token, body, vocab)
     const names = parts.filter(part => isAttributeName(part, vocab));
     const numbers = parts.filter(part => NUMBER_TEXT.test(part));
     const isNumber = parts.length === NUMS.one && numbers.length === NUMS.one;
-    const isNameTerm = names.length === NUMS.one && numbers.length + names.length === parts.length;
+    // One coefficient at most: a second factor would be read and silently dropped.
+    const isNameTerm = names.length === NUMS.one
+        && numbers.length <= NUMS.one
+        && numbers.length + names.length === parts.length;
     if (!isNumber && !isNameTerm)
     {
         throw TextFailure.at(token, MESSAGES.badAmount, body);
