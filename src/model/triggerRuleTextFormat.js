@@ -12,6 +12,7 @@ import {
 import { FormatShared, SHARED_KINDS } from './triggerRuleTextShared.js';
 import { EVENT_KEYWORDS as EVENTS } from './triggerRuleKeywords.js';
 import { NormalizeTriggerRule } from './triggerRuleTextForm.js';
+import { FormatActionFormula, IsStatFormula } from './actionFormula.js';
 
 const {
     combinators: COMBINATORS,
@@ -199,6 +200,10 @@ function signedPieces(pieces)
 
 function amountText(action, vocab)
 {
+    if (IsStatFormula(action.formula))
+    {
+        return FormatActionFormula(action.formula, vocab.formula);
+    }
     const showFlat = action.flat !== NUMS.zero || !action.scaleByAttribute;
     const flatPiece = {
         value: action.flat,

@@ -5,6 +5,18 @@
     "label": "Might",
     "shortLabel": "MGT"
   },
+  "attributes": [
+    {
+      "id": "might",
+      "label": "Might",
+      "shortLabel": "MGT"
+    },
+    {
+      "id": "agility",
+      "label": "Agility",
+      "shortLabel": "AGI"
+    }
+  ],
   "formatCases": [
     {
       "name": "every clause at once, with two whens and a nested if",
@@ -327,6 +339,57 @@
         ]
       },
       "text": "When {Card Played}, if {Check Has Status of=target status=bleed atLeast=2}: {Effect Gain Barrier 3}."
+    },
+    {
+      "name": "a formula amount writes in the passive-stat grammar",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "formula": {
+              "base": 1,
+              "agility": 2
+            }
+          }
+        ]
+      },
+      "text": "When {Card Played}: {Gain Block} {floor(1 + 2×AGI)} to {Self}."
+    },
+    {
+      "name": "a formula amount with a level term, a derived stat and a rounding",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "formula": {
+              "might": 1,
+              "perLevel": 1,
+              "hp": 0.1,
+              "rounding": "ceil"
+            }
+          }
+        ]
+      },
+      "text": "When {Card Played}: {Gain Block} {ceil(1×MGT + 0.1×HP + 1×Lvl)} to {Self}."
+    },
+    {
+      "name": "an amount of this attribute alone still writes the short form",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "scaleByAttribute": true,
+            "scale": 1,
+            "flat": 0
+          }
+        ]
+      },
+      "text": "When {Card Played}: {Gain Block} {1×MGT} to {Self}."
     }
   ],
   "parseCases": [
@@ -473,6 +536,41 @@
           {
             "op": "gainBarrier",
             "amount": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "a formula amount without its rounding word",
+      "text": "When {Card Played}: {Gain Block} {2×AGI + 1} to {Self}",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "formula": {
+              "base": 1,
+              "agility": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a formula amount with Lvl and a derived stat",
+      "text": "When {Card Played}: {Gain Block} {1×MGT + level + 0.5×hp} to {Self}",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "formula": {
+              "might": 1,
+              "perLevel": 1,
+              "hp": 0.5
+            }
           }
         ]
       }
@@ -632,6 +730,20 @@
       "at": 20,
       "end": 50,
       "contains": "is needed here"
+    },
+    {
+      "name": "a formula term that names nothing",
+      "text": "When {Card Played}: {Gain Block} {2×AGI + 1×ZZZ} to {Self}",
+      "at": 44,
+      "end": 47,
+      "contains": "'ZZZ' is not an attribute"
+    },
+    {
+      "name": "a formula term that is not a term",
+      "text": "When {Card Played}: {Gain Block} {2×AGI + 3×4×5} to {Self}",
+      "at": 42,
+      "end": 47,
+      "contains": "is not a term"
     }
   ],
   "suggestCases": [
@@ -1136,6 +1248,23 @@
           "harmless": false
         }
       ]
+    },
+    {
+      "name": "a stat-row formula on a do is written, not a gap",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "formula": {
+              "base": 1,
+              "agility": 2
+            }
+          }
+        ]
+      },
+      "gaps": []
     }
   ]
 }

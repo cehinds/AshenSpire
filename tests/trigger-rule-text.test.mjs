@@ -17,7 +17,7 @@ import { ParseRuleText } from '../src/model/triggerRuleTextParse.js';
 import { SuggestRuleTokens } from '../src/model/triggerRuleTextSuggest.js';
 import { NormalizeTriggerRule } from '../src/model/triggerRuleTextForm.js';
 
-const vocab = TriggerRuleVocab(fixture.attribute);
+const vocab = TriggerRuleVocab(fixture.attribute, fixture.attributes);
 const { labels } = fixture;
 const NONE = [];
 

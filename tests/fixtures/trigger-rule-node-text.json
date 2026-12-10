@@ -134,6 +134,19 @@
         "pct": 50
       },
       "text": "{50%}"
+    },
+    {
+      "name": "a do with a formula amount",
+      "kind": "do",
+      "node": {
+        "op": "block",
+        "target": "self",
+        "formula": {
+          "base": 1,
+          "agility": 2
+        }
+      },
+      "text": "{Gain Block} {floor(1 + 2×AGI)} to {Self}"
     }
   ],
   "parse": [
@@ -295,6 +308,14 @@
       "at": 0,
       "end": 7,
       "contains": "is not a part of a rule"
+    },
+    {
+      "name": "a do with a bad formula term",
+      "kind": "do",
+      "text": "{Gain Block} {2×AGI + 1×ZZZ} to {Self}",
+      "at": 24,
+      "end": 27,
+      "contains": "'ZZZ' is not an attribute"
     }
   ],
   "suggest": [

@@ -3,6 +3,7 @@
 // config.
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 import { triggerRuleText as TEXT } from '../content/generated/triggerRuleText.js';
+import { ParseActionFormula } from './actionFormula.js';
 import { TextFailure } from './triggerRuleTextTokens.js';
 
 const { numbers: NUMS } = attributeTriggersConfig;
@@ -197,4 +198,38 @@ export function ParseAmount(token, vocab)
         scale,
         flat,
     };
+}
+
+function formulaFailure(token, parsed, vocab)
+{
+    const detail = parsed.detail ?? token.text;
+    const offset = Math.max(token.text.indexOf(detail), NUMS.zero);
+    const message = parsed.errorCode === vocab.formula.errorCodes.unknownVar
+        ? MESSAGES.unknownFormulaName
+        : MESSAGES.badFormulaTerm;
+    return TextFailure.within(token, offset, detail.length, message, detail);
+}
+
+/**
+ * An amount: the old { scaleByAttribute, scale, flat } form when this attribute alone makes it,
+ * else { formula } in the passive-stat grammar over every attribute, Lvl and the derived stats.
+ */
+export function ParseActionAmount(token, vocab)
+{
+    try
+    {
+        return ParseAmount(token, vocab);
+    }
+    catch (oldFailure)
+    {
+        const parsed = ParseActionFormula(token.text, vocab.formula);
+        if (parsed.ok)
+        {
+            return { formula: parsed.row };
+        }
+        const isWholeToken = parsed.detail === undefined || parsed.detail === token.text;
+        throw isWholeToken
+            ? oldFailure
+            : formulaFailure(token, parsed, vocab);
+    }
 }

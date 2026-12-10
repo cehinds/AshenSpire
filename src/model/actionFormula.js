@@ -102,6 +102,33 @@ export function FormatActionFormula(row, vocab)
     return FormatStatFormula(ActionFormulaRow(row, vocab) ?? {}, vocab);
 }
 
+/** The formula as the text form keeps it: no zero weights, no default rounding. */
+export function NormalizeActionFormula(formula)
+{
+    if (typeof formula === TYPES.text)
+    {
+        return formula;
+    }
+    const keepsEntry = ([key, value]) => (
+        key === KEYS.rounding
+            ? Boolean(value) && value !== DEFAULT_ROUNDING
+            : Number.isFinite(value) && value !== EMPTY_VALUE
+    );
+    return Object.fromEntries(Object.entries(formula).filter(keepsEntry));
+}
+
+/** { ok: true, row } for text such as "floor(1 + 2×AGI)", else the parser's failure. */
+export function ParseActionFormula(text, vocab)
+{
+    const parsed = ParseStatFormula(text, vocab);
+    return parsed.ok
+        ? {
+            ok: true,
+            row: ActionFormulaRow(text, vocab),
+        }
+        : parsed;
+}
+
 export { FormulaOf };
 
 function derivedValues(owner)

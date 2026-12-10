@@ -47,6 +47,13 @@ export class TextFailure extends Error
         return new TextFailure(token.at, token.end, fill(template, { text }));
     }
 
+    /** A failure on `length` characters of the token's text, from `offset`, inside its braces. */
+    static within(token, offset, length, template, text)
+    {
+        const start = token.at + SYNTAX.braceOpen.length + offset;
+        return new TextFailure(start, start + length, fill(template, { text }));
+    }
+
     static unexpected(token, expected)
     {
         return new TextFailure(
