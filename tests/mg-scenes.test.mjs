@@ -1,11 +1,11 @@
-// engine/core/scenes/scenes.test.mjs - scene commands and graph checks; every case is data in
-// scenes.cases.json.
+// tests/mg-scenes.test.mjs - scene commands and graph checks (engine/core/scenes).
+// Every case is data in tests/fixtures/mg-scenes.json.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import cases from './scenes.cases.json' with { type: 'json' };
-import { SceneCommands } from './sceneCommands.js';
-import { SceneGraphErrors } from './sceneGraph.js';
+import cases from './fixtures/mg-scenes.json' with { type: 'json' };
+import { SceneCommands } from '../engine/core/scenes/sceneCommands.js';
+import { SceneGraphErrors } from '../engine/core/scenes/sceneGraph.js';
 
 function caseName(template, name)
 {

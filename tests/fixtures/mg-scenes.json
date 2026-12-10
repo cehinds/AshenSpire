@@ -1,5 +1,5 @@
 {
-    "$note": "Cases for engine/core/scenes/scenes.test.mjs. A run case starts from startState, takes each step (start, or a command with params) and checks the scene, the stack and the log the test dispatch writes; an error case expects that message part.",
+    "$note": "Cases for tests/mg-scenes.test.mjs (engine/core/scenes). A run case starts from startState, takes each step (start, or a command with params) and checks the scene, the stack and the log the test dispatch writes; an error case expects that message part.",
     "testName": {
         "run": "scene run: {name}",
         "graph": "scene graph: {name}",
