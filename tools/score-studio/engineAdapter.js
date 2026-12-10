@@ -17,6 +17,11 @@ import {
 import { SwitchValue } from './studio/workspace/settings/studioSwitches.js';
 
 export {
+    uiIconGlyph,
+    uiIconText,
+} from '../../src/content/uiIcons.js';
+
+export {
     ATTRIBUTE_TRIGGER_EVENTS,
     ATTRIBUTE_TRIGGER_OPS,
 } from '../../src/engine/attributeTriggers.js';

@@ -1,19 +1,59 @@
-// One answer to "may this edit write the game's own files?": only the default project may.
+// One answer to "may this edit write the game's own files?": the registry in
+// projectWriteGuard.json says what each writer does in a project other than the default one.
 import { StudioUi } from './studioState.js';
 import { StudioText } from '../studioText.js';
 import guardConfig from './projectWriteGuard.json' with { type: 'json' };
 
-const REFUSED_TEXT_KEY = guardConfig.refusedTextKey;
+const { routes } = guardConfig;
+const WRITE_ROUTE = Symbol();
 
-/** True when no project is open yet or the open one is the default (the game itself). */
-export function GameWritesAllowed()
+/** The registry's writer ids by name, so a call site never writes the id as a literal. */
+export const GameWriters = Object.freeze(
+    Object.fromEntries(Object.keys(guardConfig.writers).map(id => [id, id])),
+);
+
+function writesAllowed()
 {
     const session = StudioUi.projectSession;
     return !session || session.IsDefault();
 }
 
-/** The words that say a non-default project keeps its edits in the project. */
-export function GameWriteRefusedText()
+/** What a writer does now: WRITE_ROUTE in the default project, else its registry route. */
+export function GameWriteRoute(writerId)
 {
-    return StudioText(REFUSED_TEXT_KEY);
+    return writesAllowed()
+        ? WRITE_ROUTE
+        : guardConfig.writers[writerId].inProject;
+}
+
+/** True when the writer writes the game's files now (the default project is open). */
+export function WritesToGame(writerId)
+{
+    return GameWriteRoute(writerId) === WRITE_ROUTE;
+}
+
+/** True when the writer keeps its edits in the project snapshot instead of the game files. */
+export function KeepsEditsInProject(writerId)
+{
+    return GameWriteRoute(writerId) === routes.snapshot;
+}
+
+/**
+ * Runs `write` in the default project. Elsewhere it runs nothing: a refuse route calls
+ * `onRefused(text)` and returns its answer, a skip or snapshot route returns undefined.
+ */
+export function RunGameWrite(
+    writerId,
+    write,
+    onRefused = () => undefined,
+)
+{
+    const route = GameWriteRoute(writerId);
+    if (route === WRITE_ROUTE)
+    {
+        return write();
+    }
+    return route === routes.refuse
+        ? onRefused(StudioText(guardConfig.refusedTextKey))
+        : undefined;
 }

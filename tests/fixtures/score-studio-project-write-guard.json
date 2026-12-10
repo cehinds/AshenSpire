@@ -3,7 +3,7 @@
   "testNames": {
     "forcedOffline": "a project's Game content editor uses the offline API even when the server answers",
     "serverControl": "the default project still gets the server API when it answers",
-    "guardFollowsProject": "game writes are allowed only for no project or the default one",
+    "guardFollowsProject": "each registered writer writes in the default project and follows its registry route in a project",
     "sourceFilesRefused": "a non-default project's source-file save is refused and sends nothing to the server",
     "sourceFilesDefault": "the default project's source-file save still reaches the server"
   },
@@ -14,5 +14,34 @@
   "editedText": "{\n  \"keep\": 2\n}\n",
   "readOnlyMethod": "GET",
   "sourceFileName": "example",
-  "savedBody": "{\"ok\":true}"
+  "savedBody": "{\"ok\":true}",
+  "ran": "ran",
+  "refused": "refused",
+  "writers": [
+    {
+      "id": "contentEditor",
+      "keeps": true,
+      "refuses": false
+    },
+    {
+      "id": "fileSaveSideFiles",
+      "keeps": false,
+      "refuses": false
+    },
+    {
+      "id": "playtestRebuild",
+      "keeps": false,
+      "refuses": true
+    },
+    {
+      "id": "attributesSave",
+      "keeps": false,
+      "refuses": true
+    },
+    {
+      "id": "sourceFileSave",
+      "keeps": false,
+      "refuses": true
+    }
+  ]
 }

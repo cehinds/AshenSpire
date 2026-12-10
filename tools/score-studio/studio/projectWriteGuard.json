@@ -1,4 +1,32 @@
 {
-  "$note": "The text key a non-default project's refused game write shows.",
-  "refusedTextKey": "projects.toast.gameWriteRefused"
+  "$note": "Every place that writes the game's own files, and what it does when a project other than the default one is open. Add a writer here and call RunGameWrite(id) at it; no call site decides on its own.",
+  "refusedTextKey": "projects.toast.gameWriteRefused",
+  "routes": {
+    "$note": "What a writer does in a non-default project. snapshot: its edits already live in the project snapshot, so the file write is not made. refuse: nothing is written and the refused text shows. skip: nothing is written, silently.",
+    "snapshot": "snapshot",
+    "refuse": "refuse",
+    "skip": "skip"
+  },
+  "writers": {
+    "contentEditor": {
+      "$note": "Game content tab and its Save: the editor reads and writes the project's draft instead of the server.",
+      "inProject": "snapshot"
+    },
+    "fileSaveSideFiles": {
+      "$note": "File > Save also writes card icon rails and overlay rules to the game; a project saves only its snapshot.",
+      "inProject": "skip"
+    },
+    "playtestRebuild": {
+      "$note": "Playtest Rebuild then reload and Keep live changes write drafted Game content to the game first.",
+      "inProject": "refuse"
+    },
+    "attributesSave": {
+      "$note": "Attributes tab Save posts the attribute config to the server.",
+      "inProject": "refuse"
+    },
+    "sourceFileSave": {
+      "$note": "Any source file saved through the server: Code view, characters (their edits stay in the snapshot), sprites and backdrops.",
+      "inProject": "refuse"
+    }
+  }
 }

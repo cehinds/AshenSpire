@@ -100,18 +100,26 @@ test(testNames.guardFollowsProject, async () =>
         removeItem() {},
     };
     const { StudioUi } = await import('../tools/score-studio/studio/studioState.js');
-    const { GameWritesAllowed } = await import(
-        '../tools/score-studio/studio/projectWriteGuard.js'
-    );
+    const guard = await import('../tools/score-studio/studio/projectWriteGuard.js');
     const previous = StudioUi.projectSession;
     try
     {
-        StudioUi.projectSession = null;
-        assert.equal(GameWritesAllowed(), true);
-        StudioUi.projectSession = { IsDefault: () => true };
-        assert.equal(GameWritesAllowed(), true);
-        StudioUi.projectSession = { IsDefault: () => false };
-        assert.equal(GameWritesAllowed(), false);
+        for (const writer of cases.writers)
+        {
+            StudioUi.projectSession = null;
+            assert.equal(guard.RunGameWrite(writer.id, () => cases.ran), cases.ran);
+            StudioUi.projectSession = { IsDefault: () => true };
+            assert.equal(guard.WritesToGame(writer.id), true);
+            StudioUi.projectSession = { IsDefault: () => false };
+            assert.equal(guard.WritesToGame(writer.id), false);
+            assert.equal(guard.KeepsEditsInProject(writer.id), writer.keeps);
+            assert.equal(
+                guard.RunGameWrite(writer.id, () => cases.ran, () => cases.refused),
+                writer.refuses
+                    ? cases.refused
+                    : undefined,
+            );
+        }
     }
     finally
     {

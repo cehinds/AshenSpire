@@ -20,7 +20,7 @@ import {
     registries,
 } from './studioCore.js';
 import { Toast } from './toast.js';
-import { GameWritesAllowed, GameWriteRefusedText } from './projectWriteGuard.js';
+import { GameWriters, RunGameWrite, WritesToGame } from './projectWriteGuard.js';
 import { attributeRules } from '../../../src/content/generated/attributeRules.js';
 import {
     MigrationSourceItems,
@@ -359,7 +359,7 @@ async function loadFromServer()
             throw new Error(`HTTP ${response.status}`);
         }
         const data = await response.json();
-        attrState.writable = data.writable !== SYS_FLAGS.no && GameWritesAllowed();
+        attrState.writable = data.writable !== SYS_FLAGS.no && WritesToGame(GameWriters.attributesSave);
         attrState.attributes = Clone(data.attributes || []);
         attrState.derivedStatRules = Clone(
             data.derivedStatRules || {
@@ -476,12 +476,20 @@ function syncCoreStatsAndDefaults()
     }
 }
 
-async function postAttributeConfig(body)
+function postAttributeConfig(body)
 {
-    if (!GameWritesAllowed())
-    {
-        throw new Error(GameWriteRefusedText());
-    }
+    return RunGameWrite(
+        GameWriters.attributesSave,
+        () => sendAttributeConfig(body),
+        (text) =>
+        {
+            throw new Error(text);
+        },
+    );
+}
+
+async function sendAttributeConfig(body)
+{
     const response = await fetch(SYS_ENDPOINTS.attributesConfig, {
         method: SYS_HTTP.methodPost,
         headers: JSON_HEADERS,

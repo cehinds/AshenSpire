@@ -10,7 +10,7 @@ import {
     KeyName,
 } from '../../kit/dom.js';
 import { registries } from '../../studioCore.js';
-import { uiIconGlyph, uiIconText } from '../../../../../src/content/uiIcons.js';
+import { uiIconGlyph, uiIconText } from '../../../engineAdapter.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { PatchCharacter } from './characterModel.js';
