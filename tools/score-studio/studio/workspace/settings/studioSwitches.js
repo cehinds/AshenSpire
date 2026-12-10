@@ -29,14 +29,18 @@ function gameId()
     return GameRootOf(editorConfig).split(switchConfig.pathSeparator).at(-1);
 }
 
+function repoUrl(path)
+{
+    return new URL(`${switchConfig.repoRootUrl}${path}`, import.meta.url);
+}
+
 // A file that is not there adds nothing; a file that is there but broken stops the load.
 async function fetchRepoJson(path)
 {
-    const url = new URL(`${switchConfig.repoRootUrl}${path}`, import.meta.url);
     let response = null;
     try
     {
-        response = await fetch(url);
+        response = await fetch(repoUrl(path));
     }
     catch
     {
