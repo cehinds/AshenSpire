@@ -1,0 +1,123 @@
+{
+    "$id": "ashen.game@1",
+    "title": "Game file",
+    "description": "games/<id>/game.json: the rules profile (core, modules) and the flow (entry, scenes). input, settings, assets, saves and engine are optional until their stories land.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "formatVersion",
+        "core",
+        "modules"
+    ],
+    "properties": {
+        "formatVersion": {
+            "const": 1,
+            "description": "The game file format."
+        },
+        "core": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The exact core bundle pin, id@version."
+        },
+        "engine": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The engine versions this game runs on, as a semver range."
+        },
+        "modules": {
+            "type": "object",
+            "description": "Module id to false, true or a settings object (engine/kernel/gameConfig.js resolves it)."
+        },
+        "entry": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The scene the game starts in; a key of scenes."
+        },
+        "scenes": {
+            "type": "object",
+            "description": "Scene id to scene. A transition is the command scene.go { transition } (engine/core/scenes).",
+            "additionalProperties": {
+                "$ref": "#/$defs/scene"
+            }
+        },
+        "input": {
+            "type": "object",
+            "description": "Input maps: action id to bindings (MG-F7)."
+        },
+        "settings": {
+            "type": "object",
+            "description": "Game-wide settings the engine reads, such as the fixed-step tick length (MG-F3.1)."
+        },
+        "assets": {
+            "type": "object",
+            "description": "Asset catalog references (engine/contracts/asset-catalog.schema.json)."
+        },
+        "saves": {
+            "type": "object",
+            "description": "Save slots, format version and migrations (MG-F9)."
+        }
+    },
+    "$defs": {
+        "scene": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "view",
+                "transitions"
+            ],
+            "properties": {
+                "view": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The screen that draws this scene: games/<id>/ui/screens/<view>.json."
+                },
+                "modules": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "uniqueItems": true,
+                    "description": "The modules this scene runs."
+                },
+                "onEnter": {
+                    "$ref": "#/$defs/commandList"
+                },
+                "onExit": {
+                    "$ref": "#/$defs/commandList"
+                },
+                "transitions": {
+                    "type": "object",
+                    "description": "Transition name to the scene id it goes to.",
+                    "additionalProperties": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "$note": {
+                    "type": "string"
+                }
+            }
+        },
+        "commandList": {
+            "type": "array",
+            "description": "Commands run in order.",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "command"
+                ],
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "with": {
+                        "type": "object"
+                    }
+                }
+            }
+        }
+    }
+}

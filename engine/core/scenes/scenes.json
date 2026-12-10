@@ -1,0 +1,73 @@
+{
+    "$note": "Scene flow settings (engine/core/scenes). A game's scenes live in games/<id>/game.json under entry and scenes; engine/contracts/game.schema.json describes them.",
+    "commands": {
+        "$note": "Command name to the scene step it runs. go and push follow a named transition of the current scene; pop returns to the scene under it.",
+        "scene.go": "go",
+        "scene.push": "push",
+        "scene.pop": "pop"
+    },
+    "steps": {
+        "$note": "Each step: the core op it applies to state.scene (engine/runtime/coreOps.json), where it goes (transition: the named transition of the current scene, entry: the game's entry, op: wherever the op leads), and which command lists run. start enters the entry scene.",
+        "start": {
+            "op": "setScene",
+            "to": "entry",
+            "runsExit": false,
+            "runsEnter": true
+        },
+        "go": {
+            "op": "setScene",
+            "to": "transition",
+            "runsExit": true,
+            "runsEnter": true
+        },
+        "push": {
+            "op": "pushScene",
+            "to": "transition",
+            "runsExit": false,
+            "runsEnter": true
+        },
+        "pop": {
+            "op": "popScene",
+            "to": "op",
+            "runsExit": true,
+            "runsEnter": false
+        }
+    },
+    "startStep": "start",
+    "commandLists": {
+        "$note": "The command lists a scene may hold: enter runs after the scene becomes current, exit before it stops being current.",
+        "enter": "onEnter",
+        "exit": "onExit"
+    },
+    "notePrefix": "$",
+    "transitionParam": "transition",
+    "sceneParam": "scene",
+    "typeName": {
+        "string": "string",
+        "object": "object"
+    },
+    "tokens": {
+        "scene": "{scene}",
+        "transition": "{transition}",
+        "target": "{target}",
+        "command": "{command}",
+        "list": "{list}"
+    },
+    "messages": {
+        "noScenes": "game.json: scenes must be an object of scene id to scene",
+        "noEntry": "game.json: entry {scene} is not a scene",
+        "unknownScene": "Unknown scene {scene}",
+        "noView": "scene {scene}: view must be a non-empty string",
+        "noTransitions": "scene {scene}: transitions must be an object",
+        "badTarget": "scene {scene}: transition {transition} goes to unknown scene {target}",
+        "badCommandList": "scene {scene}: {list} must be a list of { command, with }",
+        "unknownTransition": "scene {scene}: unknown transition {transition}",
+        "unknownCommand": "Unknown command {command}: it is not a scene command and no host dispatch was given"
+    },
+    "targets": {
+        "$note": "Where a step's target comes from.",
+        "transition": "transition",
+        "entry": "entry",
+        "op": "op"
+    }
+}

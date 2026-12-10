@@ -1,0 +1,337 @@
+{
+    "$note": "Cases for engine/core/scenes/scenes.test.mjs. A run case starts from startState, takes each step (start, or a command with params) and checks the scene, the stack and the log the test dispatch writes; an error case expects that message part.",
+    "testName": {
+        "run": "scene run: {name}",
+        "graph": "scene graph: {name}",
+        "pure": "scene commands never change the state they are given"
+    },
+    "nameToken": "{name}",
+    "logCommand": "test.log",
+    "logField": "log",
+    "entryParam": "entry",
+    "startStep": "start",
+    "startState": {
+        "scene": {
+            "id": "boot",
+            "stack": []
+        },
+        "log": []
+    },
+    "game": {
+        "entry": "title",
+        "scenes": {
+            "title": {
+                "view": "title",
+                "onEnter": [
+                    {
+                        "command": "test.log",
+                        "with": {
+                            "entry": "enter title"
+                        }
+                    }
+                ],
+                "onExit": [
+                    {
+                        "command": "test.log",
+                        "with": {
+                            "entry": "exit title"
+                        }
+                    }
+                ],
+                "transitions": {
+                    "newGame": "map"
+                }
+            },
+            "map": {
+                "view": "map",
+                "modules": [
+                    "routes"
+                ],
+                "onEnter": [
+                    {
+                        "command": "test.log",
+                        "with": {
+                            "entry": "enter map"
+                        }
+                    }
+                ],
+                "transitions": {
+                    "fight": "combat",
+                    "deck": "deck",
+                    "chain": "chain"
+                }
+            },
+            "combat": {
+                "view": "combat",
+                "onExit": [
+                    {
+                        "command": "test.log",
+                        "with": {
+                            "entry": "exit combat"
+                        }
+                    }
+                ],
+                "transitions": {
+                    "won": "map"
+                }
+            },
+            "deck": {
+                "view": "deck",
+                "onEnter": [
+                    {
+                        "command": "test.log",
+                        "with": {
+                            "entry": "enter deck"
+                        }
+                    }
+                ],
+                "onExit": [
+                    {
+                        "command": "test.log",
+                        "with": {
+                            "entry": "exit deck"
+                        }
+                    }
+                ],
+                "transitions": {}
+            },
+            "chain": {
+                "view": "chain",
+                "onEnter": [
+                    {
+                        "command": "scene.go",
+                        "with": {
+                            "transition": "back"
+                        }
+                    }
+                ],
+                "transitions": {
+                    "back": "combat"
+                }
+            }
+        }
+    },
+    "runCases": [
+        {
+            "name": "start enters the entry scene and runs its onEnter",
+            "steps": [
+                {
+                    "command": "start"
+                }
+            ],
+            "scene": {
+                "id": "title",
+                "stack": []
+            },
+            "log": [
+                "enter title"
+            ]
+        },
+        {
+            "name": "go runs onExit, moves, then runs onEnter",
+            "steps": [
+                {
+                    "command": "start"
+                },
+                {
+                    "command": "scene.go",
+                    "with": {
+                        "transition": "newGame"
+                    }
+                }
+            ],
+            "scene": {
+                "id": "map",
+                "stack": []
+            },
+            "log": [
+                "enter title",
+                "exit title",
+                "enter map"
+            ]
+        },
+        {
+            "name": "push keeps the scene under it without its onExit, pop returns to it",
+            "steps": [
+                {
+                    "command": "start"
+                },
+                {
+                    "command": "scene.go",
+                    "with": {
+                        "transition": "newGame"
+                    }
+                },
+                {
+                    "command": "scene.push",
+                    "with": {
+                        "transition": "deck"
+                    }
+                },
+                {
+                    "command": "scene.pop"
+                }
+            ],
+            "scene": {
+                "id": "map",
+                "stack": []
+            },
+            "log": [
+                "enter title",
+                "exit title",
+                "enter map",
+                "enter deck",
+                "exit deck"
+            ]
+        },
+        {
+            "name": "a pushed scene leaves its opener on the stack",
+            "steps": [
+                {
+                    "command": "start"
+                },
+                {
+                    "command": "scene.go",
+                    "with": {
+                        "transition": "newGame"
+                    }
+                },
+                {
+                    "command": "scene.push",
+                    "with": {
+                        "transition": "deck"
+                    }
+                }
+            ],
+            "scene": {
+                "id": "deck",
+                "stack": [
+                    "map"
+                ]
+            },
+            "log": [
+                "enter title",
+                "exit title",
+                "enter map",
+                "enter deck"
+            ]
+        },
+        {
+            "name": "onEnter may itself run a transition",
+            "steps": [
+                {
+                    "command": "start"
+                },
+                {
+                    "command": "scene.go",
+                    "with": {
+                        "transition": "newGame"
+                    }
+                },
+                {
+                    "command": "scene.go",
+                    "with": {
+                        "transition": "chain"
+                    }
+                }
+            ],
+            "scene": {
+                "id": "combat",
+                "stack": []
+            },
+            "log": [
+                "enter title",
+                "exit title",
+                "enter map"
+            ]
+        },
+        {
+            "name": "an unknown transition is an error",
+            "steps": [
+                {
+                    "command": "start"
+                },
+                {
+                    "command": "scene.go",
+                    "with": {
+                        "transition": "fight"
+                    }
+                }
+            ],
+            "error": "scene title: unknown transition fight"
+        },
+        {
+            "name": "popping an empty stack is an error",
+            "steps": [
+                {
+                    "command": "start"
+                },
+                {
+                    "command": "scene.pop"
+                }
+            ],
+            "error": "the scene stack is empty"
+        },
+        {
+            "name": "a non-scene command needs a host dispatch",
+            "withoutDispatch": true,
+            "steps": [
+                {
+                    "command": "start"
+                }
+            ],
+            "error": "Unknown command test.log"
+        }
+    ],
+    "graphCases": [
+        {
+            "name": "the case game is sound",
+            "useCaseGame": true,
+            "errors": []
+        },
+        {
+            "name": "a missing scenes object",
+            "game": {
+                "entry": "title"
+            },
+            "errors": [
+                "game.json: scenes must be an object of scene id to scene"
+            ]
+        },
+        {
+            "name": "entry, view, target and command list are checked",
+            "game": {
+                "entry": "nowhere",
+                "scenes": {
+                    "$note": "notes are not scenes",
+                    "title": {
+                        "view": "title",
+                        "onEnter": [
+                            {
+                                "with": {}
+                            }
+                        ],
+                        "transitions": {
+                            "$note": "notes are not transitions",
+                            "go": "lost"
+                        }
+                    },
+                    "blank": {
+                        "view": "",
+                        "transitions": {}
+                    },
+                    "loose": {
+                        "view": "loose"
+                    }
+                }
+            },
+            "errors": [
+                "game.json: entry nowhere is not a scene",
+                "scene title: transition go goes to unknown scene lost",
+                "scene title: onEnter must be a list of { command, with }",
+                "scene blank: view must be a non-empty string",
+                "scene loose: transitions must be an object"
+            ]
+        }
+    ]
+}
