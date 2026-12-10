@@ -23,14 +23,14 @@ function squeeze(text)
 }
 
 /** The key of the map whose keyword is the text, without regard to case; undefined if none. */
-export function keyOfKeyword(keywords, text)
+export function KeyOfKeyword(keywords, text)
 {
     const wanted = squeeze(text);
     return Object.keys(keywords).find(key => squeeze(keywords[key]) === wanted);
 }
 
 /** { rest } when the text is the keyword, or the keyword and a value after it; else null. */
-export function keywordMatch(keyword, text)
+export function KeywordMatch(keyword, text)
 {
     const lowered = text.toLowerCase();
     const wanted = keyword.toLowerCase();
@@ -45,7 +45,7 @@ export function keywordMatch(keyword, text)
 }
 
 /** A plain number written in the text, with an optional leading minus. */
-export function parseNumber(token, text)
+export function ParseNumber(token, text)
 {
     const trimmed = text.trim();
     const isNegative = trimmed.startsWith(SYNTAX.minus);
@@ -97,7 +97,7 @@ function comparisonOf(token, vocab, found, isAtLeast)
             throw TextFailure.at(token, MESSAGES.unknownCondition);
         }
         const percentText = valueText.slice(NUMS.zero, -SYNTAX.percent.length);
-        return { [COMPARISON_FIELDS.hpPercent]: parseNumber(token, percentText) };
+        return { [COMPARISON_FIELDS.hpPercent]: ParseNumber(token, percentText) };
     }
     if (!isAttributeName(name, vocab))
     {
@@ -106,11 +106,11 @@ function comparisonOf(token, vocab, found, isAtLeast)
     const field = isAtLeast
         ? COMPARISON_FIELDS.atLeast
         : COMPARISON_FIELDS.atMost;
-    return { [field]: parseNumber(token, valueText) };
+    return { [field]: ParseNumber(token, valueText) };
 }
 
 /** { minAttribute } or { maxAttribute } or { maxHpPct } for "MGT ≥ 3" style text; else null. */
-export function parseComparison(token, vocab)
+export function ParseComparison(token, vocab)
 {
     const atLeast = firstSign(token.text, SYNTAX.atLeastSigns);
     const atMost = firstSign(token.text, SYNTAX.atMostSigns);
@@ -173,7 +173,7 @@ function termOf(token, body, vocab)
 }
 
 /** { scaleByAttribute, scale, flat } for an amount such as "3", "2×MGT" or "-1 + 2×MGT". */
-export function parseAmount(token, vocab)
+export function ParseAmount(token, vocab)
 {
     let flat = NUMS.zero;
     let scale = NUMS.zero;

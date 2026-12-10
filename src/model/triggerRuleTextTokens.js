@@ -123,7 +123,7 @@ function readToken(text, start)
 }
 
 /** The sentence as tokens { kind, text, at, end }; throws a TextFailure on a stray character. */
-export function tokenize(text)
+export function Tokenize(text)
 {
     const tokens = [];
     let index = 0;

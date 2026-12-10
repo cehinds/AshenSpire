@@ -277,7 +277,7 @@ const STRUCTURE_CHECKS = {
 };
 
 /** Reports every way a triggered rule breaks the shape through vctx.err(path, message). */
-export function validateTriggerRule(rule, path, vctx)
+export function ValidateTriggerRule(rule, path, vctx)
 {
     const { err } = vctx;
     if (!checkObject(rule, path, err))

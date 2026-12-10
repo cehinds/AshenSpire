@@ -4,13 +4,13 @@
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 import { triggerRuleText as TEXT } from '../content/generated/triggerRuleText.js';
 import { NormalizeTriggerRule, JoinConditionNodes } from './triggerRuleTextForm.js';
-import { TokenReader, TextFailure, tokenize } from './triggerRuleTextTokens.js';
+import { TokenReader, TextFailure, Tokenize } from './triggerRuleTextTokens.js';
 import {
-    keyOfKeyword,
-    keywordMatch,
-    parseAmount,
-    parseComparison,
-    parseNumber,
+    KeyOfKeyword,
+    KeywordMatch,
+    ParseAmount,
+    ParseComparison,
+    ParseNumber,
 } from './triggerRuleTextTerms.js';
 
 const {
@@ -50,7 +50,7 @@ function expectBrace(reader, expectedMessage)
 function parseEvent(reader)
 {
     const token = expectBrace(reader, TEXT.messages.expectedEvent);
-    const name = keyOfKeyword(EVENTS, token.text);
+    const name = KeyOfKeyword(EVENTS, token.text);
     if (name === undefined)
     {
         throw TextFailure.at(token, TEXT.messages.unknownEvent);
@@ -73,12 +73,12 @@ function parseWhen(reader)
 
 function parseValueCondition(token)
 {
-    const field = VALUE_CONDITIONS.find(candidate => keywordMatch(CONDITIONS[candidate], token.text));
+    const field = VALUE_CONDITIONS.find(candidate => KeywordMatch(CONDITIONS[candidate], token.text));
     if (field === undefined)
     {
         return null;
     }
-    const value = keywordMatch(CONDITIONS[field], token.text).rest;
+    const value = KeywordMatch(CONDITIONS[field], token.text).rest;
     if (value === SYNTAX.empty)
     {
         throw TextFailure.at(token, TEXT.messages.missingArgument, CONDITIONS[field]);
@@ -92,12 +92,12 @@ function parseLeaf(token, vocab)
     {
         return { [COMBINATORS.any]: [] };
     }
-    const cardType = keyOfKeyword(CARD_TYPES, token.text);
+    const cardType = KeyOfKeyword(CARD_TYPES, token.text);
     if (cardType !== undefined)
     {
         return { cardType };
     }
-    return parseComparison(token, vocab)
+    return ParseComparison(token, vocab)
         ?? parseValueCondition(token)
         ?? failUnknownCondition(token);
 }
@@ -162,7 +162,7 @@ function parseOr(reader, vocab)
 
 function parseOdds(token, rule)
 {
-    const pct = parseNumber(token, token.text.slice(NUMS.zero, -NUMS.one));
+    const pct = ParseNumber(token, token.text.slice(NUMS.zero, -NUMS.one));
     if (pct < NUMS.zero || pct > PERCENT_SCALE)
     {
         throw TextFailure.at(token, TEXT.messages.badChance);
@@ -173,13 +173,13 @@ function parseOdds(token, rule)
 function parseLimit(token, rule)
 {
     const [maxText, perWord, limitWord = SYNTAX.empty] = token.text.split(SYNTAX.space);
-    const per = keyOfKeyword(LIMIT_WORDS, limitWord)
+    const per = KeyOfKeyword(LIMIT_WORDS, limitWord)
         ?? LIMIT_WORD_ALIASES[limitWord.toLowerCase()];
     if (perWord?.toLowerCase() !== WORDS.per || per === undefined)
     {
         throw TextFailure.at(token, TEXT.messages.unknownLimit);
     }
-    const max = parseNumber(token, maxText);
+    const max = ParseNumber(token, maxText);
     if (!Number.isInteger(max) || max < NUMS.one)
     {
         throw TextFailure.at(token, TEXT.messages.badLimitCount, maxText);
@@ -257,14 +257,14 @@ function parseHead(reader, vocab, rule)
 function parseOp(token)
 {
     const [op] = Object.entries(OPS)
-        .filter(([, keyword]) => keywordMatch(keyword, token.text))
+        .filter(([, keyword]) => KeywordMatch(keyword, token.text))
         .sort(([, first], [, second]) => second.length - first.length)
         .map(([name]) => name);
     if (op === undefined)
     {
         throw TextFailure.at(token, TEXT.messages.unknownOp);
     }
-    const rest = keywordMatch(OPS[op], token.text).rest;
+    const rest = KeywordMatch(OPS[op], token.text).rest;
     const argumentField = OP_ARGUMENTS[op];
     if (argumentField && rest === SYNTAX.empty)
     {
@@ -284,7 +284,7 @@ function parseOp(token)
 
 function parseOption(token, action)
 {
-    const rounding = keyOfKeyword(ROUNDINGS, token.text);
+    const rounding = KeyOfKeyword(ROUNDINGS, token.text);
     if (rounding !== undefined)
     {
         action.rounding = rounding;
@@ -303,7 +303,7 @@ function parseAction(reader, vocab)
 {
     const action = parseOp(expectBrace(reader, TEXT.messages.expectedAction));
     const amountToken = expectBrace(reader, TEXT.messages.badAmount);
-    Object.assign(action, parseAmount(amountToken, vocab));
+    Object.assign(action, ParseAmount(amountToken, vocab));
     while (reader.peek()?.kind === KINDS.brace)
     {
         parseOption(reader.next(), action);
@@ -312,7 +312,7 @@ function parseAction(reader, vocab)
     {
         reader.next();
         const targetToken = expectBrace(reader, TEXT.messages.unknownTarget);
-        const target = keyOfKeyword(TARGETS, targetToken.text);
+        const target = KeyOfKeyword(TARGETS, targetToken.text);
         if (target === undefined)
         {
             throw TextFailure.at(targetToken, TEXT.messages.unknownTarget);
@@ -362,7 +362,7 @@ export function ParseRuleText(text, vocab)
 {
     try
     {
-        const rule = parseSentence(tokenize(text), vocab);
+        const rule = parseSentence(Tokenize(text), vocab);
         return {
             ok: true,
             rule: NormalizeTriggerRule(rule),
