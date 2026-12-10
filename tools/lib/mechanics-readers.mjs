@@ -17,6 +17,9 @@ export const CANONICAL_MECHANIC_DELEGATES = [
     StanceBenefitRules: 'StanceBenefitRules', HeldStance: 'HeldStance', AttackDamageMultiplier: 'AttackDamageMultiplier',
     HitRange: 'HitRange', StanceWeaknessMultiplier: 'StanceWeaknessMultiplier',
   } },
+  { file: 'src/engine/counterReturn.js', implementation: 'src/model/combatAttributes.js', namespace: 'CombatAttributes', symbols: {
+    CounterBaseEvasion: 'CounterBaseEvasion',
+  } },
 ];
 
 const esc = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

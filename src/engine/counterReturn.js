@@ -6,15 +6,20 @@ import {
     Finite as finite,
     AttributesOf,
     TimelineAttrs,
-    CounterBaseEvasion,
     LevelOf,
 } from '../model/combatAttributes.js';
+import * as CombatAttributes from '../model/combatAttributes.js';
 export { AttributesOf };
 export { TimelineAttrs };
-export { CounterBaseEvasion };
 export { LevelOf };
 
 const COUNTER_EXPANSION_VERSION = 2;
+
+// Shield's mechanic reader stays here (tools/lib/mechanics-readers.mjs delegates).
+export function CounterBaseEvasion(combat, entity)
+{
+    return CombatAttributes.CounterBaseEvasion(combat, entity);
+}
 
 function counterReturnActive(combat, carrier)
 {

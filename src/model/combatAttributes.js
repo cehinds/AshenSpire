@@ -192,8 +192,13 @@ function TimelineAttrs(attributes)
     ]));
 }
 
-/** Base Evasion excludes a prepared Evade/card bonus. Explicit evasion is a full override. */
-function CounterBaseEvasion(combat, entity)
+/**
+ * Base Evasion excludes a prepared Evade/card bonus. Explicit evasion is a full override.
+ * @param {object} combat The fight.
+ * @param {object} entity The fighter.
+ * @returns {number} The base Evasion rating.
+ */
+export function CounterBaseEvasion(combat, entity)
 {
     const preset = presetEvasion(combat, entity);
     if (preset !== null)
@@ -240,5 +245,4 @@ function LevelOf(combat, entity)
 export const Finite = finite;
 export { AttributesOf };
 export { TimelineAttrs };
-export { CounterBaseEvasion };
 export { LevelOf };
