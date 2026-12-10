@@ -1,7 +1,7 @@
 // The fixed-step clock behind runtime.time tick (ADR-003; engine/runtime/SPEC.md section 3).
 import config from './timeConfig.json' with { type: 'json' };
 import { CoreMessage } from './coreOpState.js';
-import { TakeDueTimers } from './timerQueue.js';
+import { TakeNextDueTimer } from './timerQueue.js';
 
 const MODES = config.modes;
 const KEYS = config.handlerKeys;
@@ -81,17 +81,18 @@ function withTime(state, time)
 
 function fireDueTimers(hooks, rt)
 {
-    const taken = TakeDueTimers(rt.state);
+    let taken = TakeNextDueTimer(rt.state);
 
-    rt.state = taken.state;
-    taken.due.forEach((timer) =>
+    while (taken.timer !== null)
     {
+        rt.state = taken.state;
         hooks.dispatch(
             rt,
-            KEYS.timerPrefix + timer.id,
-            structuredClone(timer.payload),
+            KEYS.timerPrefix + taken.timer.id,
+            structuredClone(taken.timer.payload),
         );
-    });
+        taken = TakeNextDueTimer(rt.state);
+    }
 }
 
 function advanceOneStep(hooks, rt)

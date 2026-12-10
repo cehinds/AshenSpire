@@ -37,8 +37,8 @@ The contract is `engine/contracts/runtime-state.schema.json`; `engine/runtime/st
 - `scene.id` is the current scene; `scene.stack` holds the scenes under it, oldest first.
 - `time.tick` counts fixed steps of `time.dtMs` milliseconds (ADR-003).
 - `timers` is the timer queue of the `schedule` and `cancel` ops (section 8.1): `[{ id, atTick, payload }]`, sorted by
-  `atTick`, then by `id` in code-unit order. It is absent until a timer is scheduled, so a state with no timers hashes
-  as before.
+  `atTick`, then by `id` in code-unit order. It is absent while no timer waits (an emptied queue drops it), so a state with no
+  timers hashes as before.
 - `rng.seed` is a 32-bit unsigned integer that never changes; `rng.cursor` counts draws taken (section 9).
 - `mechanics.<slug>` is the mechanic's own model state, as in v1.
 - `allEnemies` is the list of entities, in key order, whose `tags` contain `enemy`.
@@ -119,9 +119,9 @@ A mechanic's slug is its `id`. Public names are `slug.name`. A slug may contain 
   objects with the given state.
 
 - `tick(state, steps)` advances the game by `steps` fixed steps (ADR-003). Each step adds 1 to `time.tick`, runs every
-  handler `on: "tick"` with the variable `tick` (the new step number), then takes every timer due at or before that
-  step out of the queue and, in queue order, runs the handlers `on: "timer.<id>"` with the timer's payload as the
-  variables. A timer waits at least 1 step, so none fires on the step that scheduled it.
+  handler `on: "tick"` with the variable `tick` (the new step number), then, while the first timer in the queue is due at or
+  before that step, takes it out and runs the handlers `on: "timer.<id>"` with its payload as the variables. One at a
+  time, so a timer cancelled or replaced by an earlier one on the same step does not fire. A timer waits at least 1 step, so none fires on the step that scheduled it.
   `tick` sets `time.dtMs` to the runtime's `dtMs` before the first step.
 
 Each of `command`, `emit` and `tick` returns `{ state, events }`. `events` is the ordered list of

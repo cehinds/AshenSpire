@@ -70,6 +70,31 @@
             }
         },
         {
+            "name": "the last cancel drops the queue field",
+            "state": {
+                "time": {
+                    "tick": 4,
+                    "dtMs": 16
+                },
+                "timers": [
+                    {
+                        "id": "a",
+                        "atTick": 5,
+                        "payload": {}
+                    }
+                ]
+            },
+            "step": {
+                "op": "cancel",
+                "id": "a"
+            },
+            "expect": {
+                "missing": [
+                    "timers"
+                ]
+            }
+        },
+        {
             "name": "no queue is no change",
             "state": {
                 "time": {

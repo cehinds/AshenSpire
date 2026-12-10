@@ -28,10 +28,18 @@ function timersOf(state)
 
 function withTimers(state, timers)
 {
-    return {
-        ...state,
-        [FIELD]: timers,
-    };
+    if (timers.length > 0)
+    {
+        return {
+            ...state,
+            [FIELD]: timers,
+        };
+    }
+
+    // An emptied queue leaves no field, so it hashes as a state that never had one.
+    const { [FIELD]: dropped, ...rest } = state;
+
+    return rest;
 }
 
 /**
@@ -79,34 +87,25 @@ export function CancelTimer(state, id)
 }
 
 /**
- * Takes every timer due at or before the state's current step out of the queue.
+ * Takes the first timer due at or before the state's current step out of the queue.
+ * Taking one at a time lets a fired timer's handlers cancel or replace a later one.
  * @param {object} state Runtime state v2 (not mutated).
- * @returns {{state: object, due: object[]}} The state without them, and them in firing order.
+ * @returns {{state: object, timer: object|null}} The state without it, and it (null when none).
  */
-export function TakeDueTimers(state)
+export function TakeNextDueTimer(state)
 {
-    const timers = timersOf(state);
-    const now = state.time.tick;
-    const due = timers.filter((queued) =>
-    {
-        return queued.atTick <= now;
-    });
+    const [first, ...waiting] = [...timersOf(state)].sort(compareTimers);
 
-    if (due.length === 0)
+    if (first === undefined || first.atTick > state.time.tick)
     {
         return {
             state,
-            due,
+            timer: null,
         };
     }
 
-    const waiting = timers.filter((queued) =>
-    {
-        return queued.atTick > now;
-    });
-
     return {
         state: withTimers(state, waiting),
-        due: due.sort(compareTimers),
+        timer: first,
     };
 }
