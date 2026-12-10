@@ -2321,8 +2321,8 @@ body.studio-body .rb-amount-field {
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.07);
     color: var(--fg, #e6ebf5);
-    font-family: ui-monospace, Consolas, monospace;
-    font-size: 0.7rem;
+    font-family: inherit;
+    font-size: var(--rb-font-size);
     line-height: calc(var(--rb-control-height) - 2px);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -2460,8 +2460,8 @@ body.studio-body .rb-row-text-field {
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.07);
     color: var(--fg, #e6ebf5);
-    font-family: ui-monospace, Consolas, monospace;
-    font-size: 0.8em;
+    font-family: inherit;
+    font-size: var(--rb-font-size);
     line-height: calc(var(--rb-control-height) - 2px);
     field-sizing: content;
     resize: vertical;
@@ -2483,4 +2483,11 @@ body.studio-body .rb-row-text-error:empty {
 body.studio-body .rb-text-field.is-previewing {
     border-color: var(--accent, #6ea8fe);
     font-style: italic;
+}
+
+/* The rule card's suggestion list and placeholders use the card's control font */
+body.studio-body .rb-card .sys-suggest-item,
+body.studio-body .rb-card .rb-amount-field::placeholder,
+body.studio-body .rb-card .rb-row-text-field::placeholder {
+    font-size: var(--rb-font-size);
 }
