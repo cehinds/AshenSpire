@@ -39,5 +39,9 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 ## MG-F0.4 (parallel session)
 - Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
 
+## MG-F0.2 (2026-12-10)
+- ADR-001/002/003 + comparison in `docs/architecture/` (proposed); `src/framework` frozen, fixes only
+- Owner: accept ADR-001, ADR-002, ADR-003? Fold the framework at M5 (F12.3), not M1?
+
 ## MG-F0.3 (parallel session, 2026-12-10)
 - Done (#3453): rules-purity lint gates npm test; 3 rule-path randoms seeded; parity unchanged
