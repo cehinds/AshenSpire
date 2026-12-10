@@ -1,28 +1,18 @@
 // The tag picker's Create tag: the dialog's start, the Master tags entry it writes, what it
-// refuses and what the picker offers. The cases live in the JSON fixture.
+// refuses and what the picker offers. The cases and every name live in the JSON fixture.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import cases from './fixtures/score-studio-tag-create.json' with { type: 'json' };
+import words from '../tools/score-studio/studioText/workspaceInspector.json'
+    with { type: 'json' };
 
-function readJson(path)
-{
-    return JSON.parse(readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8'));
-}
-
-const cases = readJson('./fixtures/score-studio-tag-create.json');
-const words = readJson('../tools/score-studio/studioText/workspaceInspector.json');
 const store = new Map();
 globalThis.localStorage ??= {
     getItem: (key) => store.get(key) ?? null,
     setItem: (key, value) => store.set(key, String(value)),
     removeItem: (key) => store.delete(key),
 };
-globalThis.location ??= {
-    pathname: '/',
-    search: '',
-    href: 'http://localhost/',
-};
+globalThis.location ??= cases.location;
 // cardEdit.js first: the Studio modules import each other in a ring that starts there.
 await import('../tools/score-studio/studio/cardEdit.js');
 const model = await import(
@@ -50,7 +40,7 @@ function fakeStore()
     };
 }
 
-test('the dialog starts with the category the typed text carries', () =>
+test(cases.names.initial, () =>
 {
     for (const row of cases.initial)
     {
@@ -60,7 +50,7 @@ test('the dialog starts with the category the typed text carries', () =>
     }
 });
 
-test('the values make a Master tags entry with empty optional keys left out', () =>
+test(cases.names.entries, () =>
 {
     for (const row of cases.entries)
     {
@@ -68,7 +58,7 @@ test('the values make a Master tags entry with empty optional keys left out', ()
     }
 });
 
-test('an empty or used id is refused in the Master tags words', () =>
+test(cases.names.problems, () =>
 {
     for (const row of cases.problems)
     {
@@ -76,7 +66,7 @@ test('an empty or used id is refused in the Master tags words', () =>
     }
 });
 
-test('the weight typed is a number, else the default', () =>
+test(cases.names.weights, () =>
 {
     for (const row of cases.weights)
     {
@@ -84,7 +74,7 @@ test('the weight typed is a number, else the default', () =>
     }
 });
 
-test('adding writes one entry to the Master tags file and keeps the others', async () =>
+test(cases.names.adding, async () =>
 {
     const holder = fakeStore();
     const before = structuredClone(cases.root);
@@ -96,7 +86,7 @@ test('adding writes one entry to the Master tags file and keeps the others', asy
     assert.deepEqual(root.disabledTags, before.disabledTags);
 });
 
-test('the picker offers Create for a typed name no tag has', () =>
+test(cases.names.offers, () =>
 {
     const candidates = cases.offers.candidates.map((id) => ({ id }));
     for (const row of cases.offers.cases)
@@ -105,9 +95,10 @@ test('the picker offers Create for a typed name no tag has', () =>
     }
 });
 
-test('no-match words do not claim the card holds every match', () =>
+test(cases.names.words, () =>
 {
-    assert.doesNotMatch(words.tags.noMatch, /already on the card/);
-    assert.match(words.tags.allOnCard, /already on the card/);
-    assert.match(words.tags.createTag, /\{text\}/);
+    const cardWords = new RegExp(cases.cardWords);
+    assert.doesNotMatch(words.tags.noMatch, cardWords);
+    assert.match(words.tags.allOnCard, cardWords);
+    assert.match(words.tags.createTag, new RegExp(cases.tokenPattern));
 });

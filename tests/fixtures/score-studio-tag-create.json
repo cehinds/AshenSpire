@@ -1,5 +1,21 @@
 {
   "$note": "Cases for the picker's Create tag: what the dialog starts with, the Master tags entry it writes, what it refuses and what the picker offers. The root is the Master tags file's shape, with one entry that Create must leave alone.",
+  "names": {
+    "initial": "the dialog starts with the category the typed text carries",
+    "entries": "the values make a Master tags entry with empty optional keys left out",
+    "problems": "an empty or used id is refused in the Master tags words",
+    "weights": "the weight typed is a number, else the default",
+    "adding": "adding writes one entry to the Master tags file and keeps the others",
+    "offers": "the picker offers Create for a typed name no tag has",
+    "words": "no-match words do not claim the card holds every match"
+  },
+  "location": {
+    "pathname": "/",
+    "search": "",
+    "href": "http://localhost/"
+  },
+  "cardWords": "already on the card",
+  "tokenPattern": "\\{text\\}",
   "root": {
     "tags": [
       {
