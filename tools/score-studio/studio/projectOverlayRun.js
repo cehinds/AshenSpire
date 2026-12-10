@@ -1,5 +1,5 @@
-// Builds the open project's overlay and reports a failure; the Run target, Playtest Rebuild and
-// Keep live changes all go through it, so a project never plays on the game's own rules by accident.
+// Builds the open project's overlay and reports a failure. The Run target, Playtest Rebuild and
+// Keep live changes all go through it, so a project never plays on the game's rules by accident.
 import overlayRegistry from '../projects/overlay/overlay.json' with { type: 'json' };
 import {
     DeleteProjectOverlay,
