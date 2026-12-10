@@ -65,6 +65,7 @@ import {
     TextareaHtml,
 } from './kit/components/index.js';
 import { EscapeHtml } from './studioCore.js';
+import { actionFormula as ACTION_FORMULA } from '../../../src/content/generated/actionFormula.js';
 
 const ATTRIBUTE_DEFAULTS = systemsConfig.attributeDefaults;
 const VIEW = ATTRIBUTE_DEFAULTS.formulaView;
@@ -909,9 +910,9 @@ function formulaVocab(attributes, termKeys)
         defaultRounding: ATTRIBUTE_DEFAULTS.defaultRounding,
         termKeys,
         roundWords: ATTRIBUTE_DEFAULTS.roundingModes,
-        errorCodes: VIEW.errorCodes,
+        errorCodes: ACTION_FORMULA.errorCodes,
         syntax: {
-            ...VIEW.syntax,
+            ...ACTION_FORMULA.syntax,
             levelLabel: viewText(TEXT_NAMES.perLevelUnit),
         },
     };

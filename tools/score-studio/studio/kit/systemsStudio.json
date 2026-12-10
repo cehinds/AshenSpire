@@ -277,7 +277,7 @@
       "#e07a5f"
     ],
     "formulaView": {
-      "$note": "The Passive Stat formula list and the stat readout share these groups. A group lists stat ids (keys of derivedStatRules.rules) and starts open or closed; a stat no group lists goes to the other group, which shows only when it has rows. keepAtZero names terms that stay as a zero instead of being dropped. rangeKeys are shown as a hover-only note. Classes style the rows (systemsStudio.css). syntax is the formula text grammar: multiplySigns are read as one sign, levelWords name the per-level term, errorCodes name the inline error texts. The popped-out editor window is not built.",
+      "$note": "The Passive Stat formula list and the stat readout share these groups. A group lists stat ids (keys of derivedStatRules.rules) and starts open or closed; a stat no group lists goes to the other group, which shows only when it has rows. keepAtZero names terms that stay as a zero instead of being dropped. rangeKeys are shown as a hover-only note. Classes style the rows (systemsStudio.css). The formula text grammar (syntax, errorCodes) lives in content/source/actionFormula.json. The popped-out editor window is not built.",
       "groups": [
         {
           "id": "combat",
@@ -444,28 +444,6 @@
         "colRound": "colRound",
         "colFormula": "colFormula",
         "colActions": "colActions"
-      },
-      "errorCodes": {
-        "empty": "empty",
-        "garbage": "garbage",
-        "unknownVar": "unknownVar"
-      },
-      "syntax": {
-        "empty": "",
-        "plus": "+",
-        "minus": "-",
-        "joinPlus": " + ",
-        "joinMinus": " - ",
-        "multiplySigns": [
-          "×",
-          "*"
-        ],
-        "levelWords": [
-          "lvl",
-          "level"
-        ],
-        "wrapOpen": "(",
-        "wrapClose": ")"
       },
       "copyTextKey": "attributes.formulas.view.copyTarget",
       "pickerKinds": {

@@ -8,7 +8,7 @@ import {
     ParseStatFormula,
     SuggestFormulaTokens,
     ReplaceFormula,
-} from '../../tools/score-studio/studio/attributeFormulaRows.js';
+} from './statFormulaText.js';
 import { statRowValue } from './derivedStats.js';
 
 const {
