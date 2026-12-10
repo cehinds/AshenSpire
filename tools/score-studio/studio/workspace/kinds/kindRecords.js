@@ -3,6 +3,7 @@
 import { state } from '../../studioState.js';
 import { KindOf } from './kindRegistry.js';
 import { FieldTypes } from './fieldText.js';
+import { IsRemovedInProject } from '../../removedRecords.js';
 
 export { FieldText, FieldTypes } from './fieldText.js';
 
@@ -56,8 +57,8 @@ export function CustomRecordsOf(kindId)
         : ownList(kindId);
 }
 
-/** The kind's built-in records, read-only: each carries builtin: true. */
-export function BuiltinRecordsOf(kindId)
+/** Every built-in record the game gives the kind, including ones a project dropped. */
+export function GameBuiltinRecordsOf(kindId)
 {
     const provider = builtins.get(sourceOf(kindId).builtin);
     return (provider?.() ?? NO_RECORDS).map(row => (
@@ -66,6 +67,14 @@ export function BuiltinRecordsOf(kindId)
             builtin: true,
         }
     ));
+}
+
+/** The kind's built-in records, read-only: each carries builtin: true; a project's dropped ones go. */
+export function BuiltinRecordsOf(kindId)
+{
+    const { idField } = sourceOf(kindId);
+    return GameBuiltinRecordsOf(kindId)
+        .filter(row => !IsRemovedInProject(kindId, row[idField]));
 }
 
 /** Every record of the kind: the built-in ones, then the kind's own. */

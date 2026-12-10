@@ -98,13 +98,14 @@ export function RenderNameField({
     label,
     placeholder,
     value = '',
+    required = true,
 })
 {
     const input = Render({
         tag: DomTag.Input,
         type: InputType.text,
         name,
-        required: true,
+        required,
         maxLength: kitTable.nameMaxLength,
         placeholder,
         autocomplete: kitTable.autocomplete,
@@ -198,6 +199,7 @@ export function RenderRadioChoice({
     label,
     checked = false,
     disabledReason = '',
+    hint = '',
 })
 {
     const radio = Render({
@@ -219,7 +221,7 @@ export function RenderRadioChoice({
         radio,
         words,
     ]);
-    choice.title = disabledReason;
+    choice.title = disabledReason || hint;
     return choice;
 }
 
