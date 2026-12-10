@@ -251,6 +251,41 @@
   grid-column: 5;
 }
 
+/* In a narrow pane the settings take a full second line, so the stepper never overlaps the totals */
+@container (max-width: 340px) {
+  .effect-row.is-unified-effect {
+    grid-template-columns:
+      minmax(0, 1fr)
+      var(--effect-mult-width)
+      var(--effect-points-width)
+      var(--effect-remove-width);
+  }
+
+  .effect-row.is-unified-effect > .ctl.val:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  .effect-row .effect-main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .effect-row .effect-mult {
+    grid-column: 2;
+  }
+
+  .effect-row.is-unified-effect > .pts {
+    grid-column: 3;
+  }
+
+  .effect-row.is-unified-effect > .x {
+    grid-column: 4;
+  }
+}
+
 .effect-row .effect-attr-pick {
   color: #f2c94c;
 }
