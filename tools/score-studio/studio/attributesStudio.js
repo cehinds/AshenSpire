@@ -80,6 +80,17 @@ import {
     SectionResetData,
     SectionSaveData,
 } from './sectionSaveModel.js';
+import {
+    IsRuleDirty,
+    ReadRuleImport,
+    RuleSaveData,
+} from './ruleSaveModel.js';
+import {
+    CreateRuleTools,
+    RuleImportError,
+    ToastRule,
+} from './attributeRuleTools.js';
+import ruleToolsConfig from './attributeRuleTools.json' with { type: 'json' };
 import { BindSectionHead } from './kit/components/sectionHead.js';
 import saveModelConfig from './attributeSaveModel.json' with { type: 'json' };
 import {
@@ -553,6 +564,16 @@ async function postSection(id)
         section: id,
         attributeId: attrState.selectedId,
     });
+    await postSavedData(data, (count) =>
+    {
+        flashSection(id);
+        ToastSectionSaved(id, count);
+    });
+}
+
+// What was sent becomes the saved copy; `after` runs the feedback for the part that was saved.
+async function postSavedData(data, after)
+{
     try
     {
         const result = await postAttributeConfig({
@@ -563,8 +584,7 @@ async function postSection(id)
             },
         });
         attrState.baseline = data;
-        flashSection(id);
-        ToastSectionSaved(id, result.written?.length || ZERO_COUNT);
+        after(result.written?.length || ZERO_COUNT);
         RefreshAttributes(refreshConfig.bundles.saved);
     }
     catch (error)
@@ -572,6 +592,91 @@ async function postSection(id)
         toastSaveFailed(error);
     }
 }
+
+let savedRuleId = null;
+let savedRuleTimer = null;
+
+function selectedRules()
+{
+    const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
+    return selected?.triggeredRules ?? [];
+}
+
+function ruleFlags(ruleId)
+{
+    const rule = selectedRules().find(entry => entry.id === ruleId);
+    return {
+        isDirty: Boolean(rule) && IsRuleDirty({
+            saved: attrState.baseline,
+            rule,
+            attributeId: attrState.selectedId,
+        }),
+        isSaved: savedRuleId === ruleId,
+        isSaving: pendingSaves > ZERO_COUNT,
+    };
+}
+
+async function postRule(rule)
+{
+    const saved = attrState.baseline;
+    if (!saved)
+    {
+        return;
+    }
+    const data = RuleSaveData({
+        saved,
+        rule: Clone(rule),
+        attributeId: attrState.selectedId,
+    });
+    await postSavedData(data, () =>
+    {
+        savedRuleId = rule.id;
+        clearTimeout(savedRuleTimer);
+        savedRuleTimer = setTimeout(() =>
+        {
+            savedRuleId = null;
+            RefreshAttributes(refreshConfig.bundles.ruleMarks);
+        }, saveModelConfig.savedFlashMs);
+        ToastRule(ruleToolsConfig.toastNames.saved, { [ruleToolsConfig.tokens.name]: rule.name });
+    });
+}
+
+function importRule(rule, fileText)
+{
+    const read = ReadRuleImport(fileText);
+    const problem = read.code
+        ? RuleImportError(read.code)
+        : ApplySectionJson(
+            codeContext,
+            SECTION_IDS.triggers,
+            selectedRules().map(entry => (
+                entry.id === rule.id
+                    ? read.rule
+                    : entry
+            )),
+        );
+    const names = ruleToolsConfig.toastNames;
+    const tokens = ruleToolsConfig.tokens;
+    if (problem)
+    {
+        ToastRule(names.importFailed, { [tokens.message]: problem });
+        return;
+    }
+    ToastRule(names.imported, { [tokens.name]: read.rule.name });
+}
+
+async function copyRuleJson(rule)
+{
+    await navigator.clipboard.writeText(JSON.stringify(rule, null, saveModelConfig.file.indent));
+    ToastRule(ruleToolsConfig.toastNames.copied);
+}
+
+const ruleTools = CreateRuleTools({
+    flags: ruleFlags,
+    saveRule: rule => queueSave(() => postRule(rule)),
+    copyJson: copyRuleJson,
+    importRule,
+});
 
 function saveSection(id)
 {
@@ -928,6 +1033,7 @@ const sectionRefreshers = {
     [refreshConfig.scopes.editor]: root => renderEditorPane(root.querySelector(PANES.editor)),
     [refreshConfig.scopes.formulas]: root => refreshEditorBody(root, PANES.formulasBody),
     [refreshConfig.scopes.triggers]: root => refreshEditorBody(root, PANES.triggersBody),
+    [refreshConfig.scopes.ruleMarks]: root => ruleTools.updateMarks(root),
     [refreshConfig.scopes.calculator]: root => renderCalculatorPane(root.querySelector(PANES.calculator)),
     [refreshConfig.scopes.code]: root => MountAttributeCode(root, codeContext),
     [refreshConfig.scopes.heads]: refreshHeads,
@@ -1172,6 +1278,7 @@ function renderTriggersBody(container, selected)
         ...triggerSchemaFor(selected),
         hideFooter: SYS_FLAGS.yes,
         emptyText: SystemsText('attributes.section.emptyRules'),
+        ruleTools,
     };
     triggerBuilder = RenderRuleBuilder({
         doc: document,
