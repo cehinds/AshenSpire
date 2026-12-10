@@ -245,6 +245,28 @@
             "expect": {
                 "error": "op add needs 'amount'"
             }
+        },
+        {
+            "name": "refuses a null field",
+            "state": {
+                "globals": {
+                    "board": {
+                        "score": null,
+                        "cells": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            },
+            "step": {
+                "op": "add",
+                "path": "globals.board.score",
+                "amount": 1
+            },
+            "expect": {
+                "error": "holds null, not a number"
+            }
         }
     ]
 }

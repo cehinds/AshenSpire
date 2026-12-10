@@ -211,6 +211,28 @@
             "expect": {
                 "error": "not a list"
             }
+        },
+        {
+            "name": "refuses a null field",
+            "state": {
+                "globals": {
+                    "board": {
+                        "score": null,
+                        "cells": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            },
+            "step": {
+                "op": "push",
+                "path": "globals.board.score",
+                "value": 1
+            },
+            "expect": {
+                "error": "holds null, not a list"
+            }
         }
     ]
 }

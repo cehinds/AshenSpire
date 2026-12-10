@@ -12,7 +12,10 @@ function readList(
     op,
 )
 {
-    const current = ReadAt(state, keys) ?? [];
+    const found = ReadAt(state, keys);
+    const current = found === undefined
+        ? []
+        : found;
 
     if (Array.isArray(current))
     {

@@ -10,7 +10,10 @@ function readNumber(
     op,
 )
 {
-    const current = ReadAt(state, keys) ?? 0;
+    const found = ReadAt(state, keys);
+    const current = found === undefined
+        ? 0
+        : found;
 
     if (Number.isFinite(current))
     {

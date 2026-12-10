@@ -17,7 +17,7 @@ function isListIndex(key, list)
 {
     const index = Number(key);
 
-    return String(key).length > 0
+    return String(index) === String(key)
         && Number.isInteger(index)
         && index >= 0
         && index < list.length;
