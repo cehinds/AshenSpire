@@ -59,10 +59,7 @@ const cardsName = StudioSaveFileNames.Cards;
 const artLayersName = StudioSaveFileNames.ArtLayers;
 const templatesName = StudioSaveFileNames.Templates;
 const savedPairFiles = Object.freeze(['artLayers.json']);
-const repoTopFolders = Object.freeze([
-  'content',
-  'games',
-]);
+const repoTopFolders = Object.freeze(['games']);
 const cardArtLayers = Object.freeze({
   version: 1,
   layers: [
@@ -589,7 +586,7 @@ test('studio save: a symbolic link on the save path is refused', async (context)
       const linkRefusal = /symbolic-link|outside the repository/;
       assert.throws(() => ReadStudioSave(root), linkRefusal);
       assert.throws(() => saveAt(root, saveBody(staleRevision)), linkRefusal);
-      assert.deepEqual(readdirSync(outside), [repoTopFolders[1]]);
+      assert.deepEqual(readdirSync(outside), repoTopFolders);
     });
   });
 });
@@ -717,7 +714,7 @@ test('studio save endpoint: paths, .. segments, extra keys, oversize bodies and 
       false,
       'no request wrote a file',
     );
-    assert.deepEqual(readdirSync(root), [repoTopFolders[1]]);
+    assert.deepEqual(readdirSync(root), repoTopFolders);
   });
 });
 

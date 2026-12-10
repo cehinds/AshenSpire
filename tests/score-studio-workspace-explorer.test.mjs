@@ -119,13 +119,14 @@ test('the tree nests folders by their path and keeps files in their folder', () 
     const tree = BuildTree(ExplorerFiles(fixtureSource()));
     assert.deepEqual(
         Object.keys(tree.folders).sort(),
-        ['cards', 'content', 'decks', 'equipment', 'games', 'loadouts'],
+        ['cards', 'decks', 'equipment', 'games', 'loadouts'],
     );
-    const studio = tree.folders.content.folders.source.folders.studio;
+    const studio = tree.folders.games.folders.ashenspire.folders.content.folders.studio;
     assert.equal(studio.key, 'games/ashenspire/content/studio');
     assert.deepEqual(studio.files.map((file) => file.name), ['decks.json']);
     assert.deepEqual(FolderKeysOf(SAVE_DECKS_PATH), [
-        'content',
+        'games',
+        'games/ashenspire',
         'games/ashenspire/content',
         'games/ashenspire/content/studio',
     ]);
