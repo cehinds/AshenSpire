@@ -9,6 +9,7 @@ import {
     KeyName,
 } from './dom.js';
 import { CreateHoverTooltip } from './hoverTooltip.js';
+import { FloatList } from './floatingList.js';
 
 const { chipOverflowSeparator: CHIP_OVERFLOW_SEPARATOR } = defaultConfig.dom;
 const NO_ACTIVE_INDEX = -1;
@@ -559,9 +560,12 @@ class SearchableDropdown
                 ? aria.flagOn
                 : aria.flagOff,
         );
+        this.releaseFloat?.();
+        this.releaseFloat = null;
         if (next)
         {
             this.renderList();
+            this.releaseFloat = FloatList(this.list, this.combo);
             return;
         }
         this.tooltip.hide();
