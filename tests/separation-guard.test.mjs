@@ -17,63 +17,53 @@ import {
     LoadConfig,
     MeasureHits,
     RegisterBaseline,
+    ResolveAllowRaise,
 } from '../tools/separation-guard.mjs';
+import plants from './fixtures/separation-guard-plants.json' with { type: 'json' };
 
-const TEMP_PREFIX = 'separation-guard-';
-const FAKE_ID = 'zzFakeWidgetId';
-const FAKE_PACKAGE_FILE = 'pkg/widgets.json';
-const STUDIO_FILE = 'studio/panel.js';
-const ADAPTER_FILE = 'studio/adapter.js';
-const ENGINE_FILE = 'core/kernel.js';
-const GENERATED_FILE = 'studio/generated/mirror.js';
-const GENERATED_GLOB = 'studio/generated/**';
-const CLEAN_FILE = 'studio/clean.js';
-const GAME_WORD = ['ashen', 'spire'].join('');
-const KIND_NAME = 'zzFakeKind';
-const PLANTED_STUDIO = [
-    `const key = '${GAME_WORD}-panel';`,
-    `const kind = data.${KIND_NAME};`,
-    `const card = '${FAKE_ID}';`,
-    'import { power } from \'../game/power.js\';',
-    '',
-].join('\n');
-const PLANTED_ENGINE = `export const id = "${FAKE_ID}";\n`;
-const HIGH_BASELINE = 5;
-const CLEAN_SOURCE = 'export const name = \'plain\';\nimport { a } from \'./a.js\';\n';
+const LINE_BREAK = '\n';
+const TOKEN = /\{(\w+)\}/g;
+const FILES = plants.files;
+const GAME_WORD = plants.gameWordParts.join('');
+const TOKENS = {
+    word: GAME_WORD,
+    kind: plants.kindName,
+    id: plants.fakeId,
+    named: plants.namedId,
+};
+const ENGINE_FILE = FILES.engine;
+const STUDIO_FILE = FILES.studio;
+const CLEAN_FILE = FILES.clean;
+const HIGH_BASELINE = plants.highBaseline;
+
+function sourceOf(sourceKey)
+{
+    return plants.sources[sourceKey]
+        .join(LINE_BREAK)
+        .replace(TOKEN, (match, key) => TOKENS[key]);
+}
 
 function plantedConfig()
 {
     const real = LoadConfig();
     return {
         ...real,
-        scopes: [
-            {
-                id: 'studio',
-                roots: ['studio'],
-                extensions: ['.js'],
-                skip: [],
-            },
-            {
-                id: 'engine',
-                roots: ['core'],
-                extensions: ['.js'],
-                skip: [],
-            },
-        ],
-        forbiddenKinds: { names: [KIND_NAME] },
+        scopes: plants.scopes,
+        forbiddenKinds: { names: [plants.kindName] },
         forbiddenIds: {
             minLength: real.forbiddenIds.minLength,
             ignore: [],
+            names: [plants.namedId],
             sources: [
                 {
-                    file: FAKE_PACKAGE_FILE,
-                    idKey: 'id',
+                    file: FILES.package,
+                    idKey: plants.idKey,
                 },
             ],
         },
         forbiddenImports: {
-            roots: ['game/'],
-            allowedAdapters: [ADAPTER_FILE],
+            roots: plants.importRoots,
+            allowedAdapters: [FILES.adapter],
         },
     };
 }
@@ -86,14 +76,14 @@ function writeAt(root, path, text)
 
 function withPlantedTree(run)
 {
-    const root = mkdtempSync(join(tmpdir(), TEMP_PREFIX));
+    const root = mkdtempSync(join(tmpdir(), plants.tempPrefix));
     try
     {
-        writeAt(root, FAKE_PACKAGE_FILE, JSON.stringify([{ id: FAKE_ID }]));
-        writeAt(root, STUDIO_FILE, PLANTED_STUDIO);
-        writeAt(root, ADAPTER_FILE, PLANTED_STUDIO);
-        writeAt(root, ENGINE_FILE, PLANTED_ENGINE);
-        writeAt(root, CLEAN_FILE, CLEAN_SOURCE);
+        writeAt(root, FILES.package, JSON.stringify([{ [plants.idKey]: plants.fakeId }]));
+        for (const [fileKey, sourceKey] of Object.entries(plants.plant))
+        {
+            writeAt(root, FILES[fileKey], sourceOf(sourceKey));
+        }
         run(root);
     }
     finally
@@ -145,7 +135,7 @@ test('an allowed adapter may import the game, a clean file has no hit', () =>
     withPlantedTree((root) =>
     {
         const measured = MeasureHits(plantedConfig(), root);
-        assert.equal(measured[ADAPTER_FILE].import, undefined);
+        assert.equal(measured[FILES.adapter].import, undefined);
         assert.equal(measured[CLEAN_FILE], undefined);
     });
 });
@@ -178,7 +168,7 @@ test('deleting an id from the game package, a content-only change, does not fail
     withPlantedTree((root) =>
     {
         const before = MeasureHits(plantedConfig(), root);
-        writeAt(root, FAKE_PACKAGE_FILE, JSON.stringify([]));
+        writeAt(root, FILES.package, JSON.stringify([]));
         const after = MeasureHits(plantedConfig(), root);
         assert.equal(after[ENGINE_FILE], undefined);
         assert.deepEqual(CompareToBaseline(after, { files: before }), { grown: [] });
@@ -228,14 +218,58 @@ test('a generated file that names the game is ignored when its path is excluded'
 {
     withPlantedTree((root) =>
     {
-        writeAt(root, GENERATED_FILE, PLANTED_STUDIO);
+        writeAt(root, FILES.generated, sourceOf(plants.plant.studio));
         const config = {
             ...plantedConfig(),
-            exclude: { paths: [GENERATED_GLOB] },
+            exclude: { paths: [plants.generatedGlob] },
         };
         const measured = MeasureHits(config, root);
-        assert.equal(measured[GENERATED_FILE], undefined);
+        assert.equal(measured[FILES.generated], undefined);
         assert.ok(measured[STUDIO_FILE]);
-        assert.ok(MeasureHits(plantedConfig(), root)[GENERATED_FILE]);
+        assert.ok(MeasureHits(plantedConfig(), root)[FILES.generated]);
+    });
+});
+
+test('an id listed by name in the rules is counted like a game-package id', () =>
+{
+    withPlantedTree((root) =>
+    {
+        const measured = MeasureHits(plantedConfig(), root);
+        assert.deepEqual(measured[FILES.named], { id: 1 });
+        assert.ok(CollectIds(plantedConfig(), root).includes(plants.namedId));
+    });
+});
+
+test('a scope with its own import roots counts only imports into those roots', () =>
+{
+    withPlantedTree((root) =>
+    {
+        const measured = MeasureHits(plantedConfig(), root);
+        assert.deepEqual(measured[FILES.rules], { import: plants.rulesImportHits });
+    });
+});
+
+test('the real rules name the five class ids and scan the src engine and model', () =>
+{
+    const config = LoadConfig();
+    const scopeRoots = config.scopes.flatMap((scope) => scope.roots);
+    plants.real.scopeRoots.forEach((scopeRoot) => assert.ok(scopeRoots.includes(scopeRoot)));
+    assert.equal(config.forbiddenIds.names.length, plants.real.classIdCount);
+});
+
+test('allow-raise is refused in CI and honoured on a desk', () =>
+{
+    const argv = plants.allowRaise.argv;
+    assert.deepEqual(ResolveAllowRaise(argv, plants.allowRaise.ciEnv), {
+        allowRaise: false,
+        refused: true,
+    });
+    assert.deepEqual(ResolveAllowRaise(argv, {}), {
+        allowRaise: true,
+        refused: false,
+    });
+    assert.deepEqual(ResolveAllowRaise([], plants.allowRaise.ciEnv), {
+        allowRaise: false,
+        refused: false,
     });
 });

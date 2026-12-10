@@ -151,34 +151,38 @@
         {
             "id": "MG-F0.1.2",
             "story": "MG-F0.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "dfd0ea87986",
+            "evidence": "node tools/separation-guard.mjs --check PASS (502 files); node --test tests/separation-guard.test.mjs 15/15; npm test 167/0",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.1.3",
             "story": "MG-F0.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "dfd0ea87986",
+            "evidence": "node tools/separation-guard.mjs --check PASS (502 files); node --test tests/separation-guard.test.mjs 15/15; npm test 167/0",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.1.4",
             "story": "MG-F0.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "dfd0ea87986",
+            "evidence": "node tools/separation-guard.mjs --check PASS (502 files); node --test tests/separation-guard.test.mjs 15/15; npm test 167/0",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.1.5",
             "story": "MG-F0.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "dfd0ea87986",
+            "evidence": "node tools/separation-guard.mjs --check PASS (502 files); node --test tests/separation-guard.test.mjs 15/15; npm test 167/0",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.2.1",
