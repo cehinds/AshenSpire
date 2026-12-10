@@ -21516,6 +21516,17 @@
         "the Score Studio module manifest names distinct files that exist": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): studio modules activeTags, attributeMigrationSources, cardComponentRows, dynamicChoices are not in studioModules.json"
       }
     },
+    "tests/score-studio-source-keyed.test.mjs": {
+      "category": "tooling",
+      "$note": "Open in Code on a keyed path loads and saves the key as its own JSON document",
+      "on": true,
+      "tests": {
+        "a keyed path loads as the key's value, not the whole module file": true,
+        "a keyed path under the content roots is editable and a plain path is unchanged": true,
+        "a keyed path whose key is missing does not load": true,
+        "a keyed source saves through the content file route with its own path": true
+      }
+    },
     "tests/score-studio-sprite-studio.test.mjs": {
       "category": "tooling",
       "$note": "Unit tests for Phase 1: spriteRigOverrides runtime model, weighted frame durations, combat",
