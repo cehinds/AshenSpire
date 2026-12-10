@@ -1,0 +1,35 @@
+{
+  "$note": "Cases for tests/studio-effects-hp-cost-row.test.mjs: the Effects list shows the HP cost (loseHp) as a row, and the HP cost rows price the HP cost part once.",
+  "cardsFile": "games/ashenspire/packs/core/cards.json",
+  "hpCostOp": "loseHp",
+  "hpCostPart": "HP cost",
+  "tolerance": 1e-9,
+  "reportedCard": {
+    "id": "fixture.bloodStrike",
+    "name": "Blood Strike",
+    "type": "attack",
+    "rarity": "common",
+    "cost": 1,
+    "effects": [
+      { "op": "damage", "target": "enemy", "amount": 5 },
+      { "op": "loseHp", "target": "self", "amount": 2, "nonlethal": true }
+    ]
+  },
+  "reportedRows": [
+    { "index": 0, "op": "damage", "target": "enemy", "nonlethal": null },
+    { "index": 1, "op": "loseHp", "target": "self", "count": 2, "nonlethal": true }
+  ],
+  "twoCostsCard": {
+    "id": "fixture.twoCosts",
+    "name": "Two Costs",
+    "type": "attack",
+    "rarity": "common",
+    "cost": 1,
+    "effects": [
+      { "op": "loseHp", "target": "self", "amount": 3 },
+      { "op": "damage", "target": "enemy", "amount": 6 },
+      { "op": "loseHp", "target": "self", "amount": 1 }
+    ]
+  },
+  "twoCostsShares": [0.75, 0.25]
+}

@@ -575,14 +575,50 @@ function costChipOf(row, parts)
     };
 }
 
-// The chip and sign of the HP cost, which the Effects list shows on the loseHp row.
-export function HpCostScore(def, scored)
+function amountOf(effect)
+{
+    return Number.isFinite(effect.amount)
+        ? effect.amount
+        : 0;
+}
+
+function hpCostShare(partTotal, amount, amounts)
+{
+    const amountSum = amounts.reduce((sum, each) => sum + each, 0);
+    return amountSum
+        ? partTotal * amount / amountSum
+        : partTotal / amounts.length;
+}
+
+// One score per loseHp effect, in card order, for the Effects list: each prices its share of
+// the HP cost part by amount, so the rows add up to the card total.
+export function HpCostScores(def, scored)
 {
     const hpRow = costScoreRows(def).find((row) => row.id === CostChipId.hp);
-    return {
-        sign: hpRow.sign,
-        chip: costChipOf(hpRow, scored.parts || {}),
-    };
+    const partTotal = (scored.parts || {})[hpRow.part] || 0;
+    const amounts = (def.effects || [])
+        .filter((effect) => effect.op === EffectOp.loseHp)
+        .map(amountOf);
+    return amounts.map((amount) =>
+    {
+        const total = hpCostShare(partTotal, amount, amounts);
+        const row = {
+            ...hpRow,
+            count: amount,
+        };
+        return {
+            sign: hpRow.sign,
+            chip: {
+                count: amount,
+                total,
+                title: scoreChipTitle(
+                    row,
+                    [row],
+                    total,
+                ),
+            },
+        };
+    });
 }
 
 // Score chips beside the SP, MP and HP cost inputs in Card Basics.

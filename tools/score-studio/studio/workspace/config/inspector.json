@@ -360,8 +360,10 @@
     "color": "var(--amber)"
   },
   "effects": {
-    "$note": "The Effects section. statusOp rows count stacks, every other op counts its amount; loseHp is the HP cost, also edited in Card basics. The words for names come from the Studio keys named here.",
+    "$note": "The Effects section. statusOp rows count stacks, every other op counts its amount; loseHp is the HP cost, also edited in Card basics; nonlethalOps get a Needs HP toggle; dropWhenFalse fields are removed, not stored as false. The words for names come from the Studio keys named here.",
     "hpCostOp": "loseHp",
+    "nonlethalOps": ["loseHp"],
+    "dropWhenFalse": ["thisTurn", "random", "self", "recurring", "nonlethal"],
     "statusOp": "applyStatus",
     "stacksField": "stacks",
     "amountField": "amount",
@@ -385,6 +387,7 @@
       "alwaysVisible": "always-visible",
       "durationToggle": "effect-duration-toggle",
       "recurringToggle": "effect-recurring-toggle",
+      "nonlethalToggle": "effect-nonlethal-toggle",
       "exhaustModePick": "effect-exhaust-mode",
       "attrPick": "effect-attr-pick",
       "unifiedRow": "is-unified-effect",
@@ -442,6 +445,9 @@
       "recurringOff": "recurringOff",
       "recurringTip": "recurringTip",
       "recurringChanged": "recurringChanged",
+      "nonlethalOn": "nonlethalOn",
+      "nonlethalOff": "nonlethalOff",
+      "nonlethalTip": "nonlethalTip",
       "triggeredHead": "triggeredHead",
       "triggeredTip": "triggeredTip"
     },
@@ -455,6 +461,7 @@
       "random": "random",
       "self": "self",
       "recurring": "recurring",
+      "nonlethal": "nonlethal",
       "thisTurn": "thisTurn",
       "count": "count",
       "bands": "bands",

@@ -239,7 +239,7 @@ test('Studio pickers, view-models, and trigger edits support exhaust self, recur
         scoreOf: () => ({ parts: {}, face: {} }),
         rowsOf: () => [],
         chipsOf: () => [],
-        hpCostOf: () => ({}),
+        hpCostOf: () => [],
         faceAmountOf: (def, index) => def.effects[index]?.amount,
         formatScore: (value) => `${value}`,
         statusWeightOf: () => 0,

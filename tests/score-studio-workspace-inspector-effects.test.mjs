@@ -34,6 +34,7 @@ const fixtureChips = [
 ];
 
 const hpCostChip = { count: 2, total: -6, title: '3 per 1 x 2 = -6' };
+const zeroChip = { count: 1, total: 0, title: '0' };
 
 function deps(changes = {})
 {
@@ -43,7 +44,9 @@ function deps(changes = {})
       .filter(effect => effect.op !== 'loseHp')
       .map(() => ({ sign: 1 })),
     chipsOf: () => fixtureChips,
-    hpCostOf: () => ({ sign: 1, chip: hpCostChip }),
+    hpCostOf: def => def.effects
+      .filter(effect => effect.op === 'loseHp')
+      .map((effect, position) => ({ sign: 1, chip: position === 0 ? hpCostChip : zeroChip })),
     faceAmountOf: () => undefined,
     formatScore: value => (value > 0 ? `+${value}` : String(value)),
     statusWeightOf: status => STATUS_WEIGHTS[status],
