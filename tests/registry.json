@@ -19625,6 +19625,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/runtime-module-ops.test.mjs": {
+      "category": "run",
+      "$note": "Module-declared ops: every ops.json op owned and declared by one module, the runtime.ops switches, and the legacy-op ratchet.",
+      "on": true,
+      "tests": {}
+    },
     "tests/runtime-tick.test.mjs": {
       "category": "run",
       "$note": "The fixed-step clock: tick, tick and timer handlers, the timer queue and the 10,000-step state hash.",

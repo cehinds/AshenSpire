@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **The engine can run real-time games in fixed steps** ([#3479](https://github.com/cehinds/AshenSpire/pull/3479), `0.7.5.758`). Rules can now wait for timers and react on every step, and turn games keep their turn settings in a new turns module. Nothing in the game changes.
+- **The engine can run real-time games in fixed steps** ([#3479](https://github.com/cehinds/AshenSpire/pull/3479), `0.7.5.760`). Rules can now wait for timers and react on every step, and turn games keep their turn settings in a new turns module. Nothing in the game changes.
+- **Each rule step now belongs to the module that owns it** ([#3478](https://github.com/cehinds/AshenSpire/pull/3478), `0.7.5.760`). The 49 rule steps such as draw, block and add cinders are declared by their modules, and a switch per module picks the old list or the module's own. Nothing in the game changes.
 - **Balance settings live in one file per module** ([#3471](https://github.com/cehinds/AshenSpire/pull/3471), `0.7.5.758`). The 50 balance files merged into 15 module settings files checked by a schema, with every value unchanged, and Score Studio edits each part as before. Old balance paths still work for one release. Nothing in the game changes.
 - **The engine gains a small set of generic rule steps** ([#3473](https://github.com/cehinds/AshenSpire/pull/3473), `0.7.5.756`). Eighteen steps such as set, add, move, spawn and change scene let later games write rules as data. Nothing in the game changes.
 - **Old game state runs on the new engine state** ([#3472](https://github.com/cehinds/AshenSpire/pull/3472), `0.7.5.754`). Two modules now hold health, block, statuses and card piles as components, and every rule test passes on the new state through a converter. Nothing in the game changes.
