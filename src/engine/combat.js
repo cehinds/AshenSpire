@@ -268,6 +268,7 @@ import {
 // Deck restamping goes through the framework's adopted composition door.
 import { stampDeck, reconcileGrantedCardsInCombat } from '../framework/deckComposition.js';
 import { limitEnemyIds } from '../model/combatLimits.js';
+import { DerivedStatValues } from '../model/derivedStatValues.js';
 import { cardChoice, assertCardChoice, CardModeEffects } from '../model/cardChoices.js';
 import { chargeFlaskId } from '../model/gracerefill.js';
 import {
@@ -742,6 +743,11 @@ export function createCombat({
             ...(player.ratings || {}),
         };
         combat.player.attributes = { ...(player.attributes || {}) };
+        const derivedStats = DerivedStatValues(combat, combat.player, combat.player.attributes);
+        if (derivedStats)
+        {
+            combat.player.derivedStats = derivedStats;
+        }
         combat.player.ratingSources = structuredClone(
             player.ratingSources || combat.player.ratingSources || [],
         );

@@ -2918,6 +2918,12 @@
         "current rewards can draw the expanded authored pool and preserve old balanced definitions": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
+    "tests/base-card-stat-of.test.mjs": {
+      "category": "general",
+      "$note": "The base-card validator knows the stat keys a statOf formula may name.",
+      "on": true,
+      "tests": {}
+    },
     "tests/base-status-integration.test.mjs": {
       "category": "general",
       "$note": "",
@@ -10895,6 +10901,18 @@
       "on": true,
       "tests": {}
     },
+    "tests/derived-stat-feeds.test.mjs": {
+      "category": "general",
+      "$note": "A custom derived stat feeds a modifier target; only the player's fight takes it.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-live.test.mjs": {
+      "category": "general",
+      "$note": "A custom derived stat on the fight's entity: read by conditions, live, and saved mid-fight.",
+      "on": true,
+      "tests": {}
+    },
     "tests/derived-stat-table-v10.test.mjs": {
       "category": "general",
       "$note": "The shipped derived-stat table is at ruleset 10 and prices every class exactly as before.",
@@ -13886,6 +13904,12 @@
         "unprovided layouts remain independent and returned drafts cannot mutate the presets": true,
         "a stored formationGroups value is ignored": true
       }
+    },
+    "tests/formula-stat-of.test.mjs": {
+      "category": "general",
+      "$note": "The statOf formula op: evaluation, card-face words, and the content door's reference check.",
+      "on": true,
+      "tests": {}
     },
     "tests/formula-trait-bonus.test.mjs": {
       "category": "general",
