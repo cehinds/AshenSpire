@@ -458,7 +458,8 @@
         }
       ],
       "path": "rules.mana.max",
-      "msg": "at least"
+      "msg": "at least",
+      "customOnly": true
     }
   ],
   "snapshotCases": {

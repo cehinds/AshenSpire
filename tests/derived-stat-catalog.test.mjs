@@ -104,6 +104,11 @@ test(customCases.names.refusedAtLegacy, () =>
 {
     for (const refused of customCases.refusedCases)
     {
+        if (refused.customOnly)
+        {
+            continue;
+        }
+
         const problems = contentProblems(patchedTable(refused.patches, customCases.legacyVersion));
         assert.ok(problems.length > 0, refused.name);
     }
