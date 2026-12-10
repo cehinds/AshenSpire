@@ -9,7 +9,6 @@ import { recordCollectedCards } from '../model/collectedCards.js';
 import * as Engagement from './combatEngagement.js';
 import { SwapEnemyRows, PullEnemy } from './bandRows.js';
 import { resolveAttackHit } from './stanceHit.js';
-import { evadeStackGain } from './stanceHit.js';
 import { stanceEffectiveness, stanceOf } from '../model/stanceRules.js';
 import { FightMagicShare, ForceRules } from '../model/elementIdentityRules.js';
 import {
@@ -29,7 +28,6 @@ import {
 } from '../model/fixCoreMechanics.js';
 import { BreakCombatant } from './brokenRule.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
-import { weaponDamageBasis } from './cardBehavior.js';
 import { MANEUVERS, trimCombatStances } from './concurrentStances.js';
 import { HoldsManeuver, COUNTER_MANEUVER } from '../model/stanceTriangle.js';
 import { proposalHitPlan, proposalAfterHit, proposalTargetPlan, applyProposalPlan, proposalThreshold, proposalHealingPlan } from './proposalStatusRuntime.js';
@@ -92,7 +90,6 @@ import { allocateInteger, taggedBonusFloor } from '../model/combatRules.js';
 import { COMBAT_OPCODES, RUN_OPCODES, relicInRewardPool } from '../model/schemas.js';
 import { AssertVocabHandlers, VOCAB_KINDS, VocabEntries } from '../model/ruleVocab.js';
 import { FALLBACK_HAND_MAX } from '../model/statRows.js';
-import { evaluate, evaluateRaw, isFormula } from '../model/formulas.js';
 import * as statuses from '../framework/statusSemantics.js';
 import * as Triggers from './triggers.js';
 import { playerWeightClass } from '../model/combatWeight.js';
@@ -113,7 +110,6 @@ import { ratingValue, isMagicalAttack, ratingDamageMultiplier, schoolResistanceM
 import { swapRunClass } from '../model/classSwap.js';
 import { applyGraceRefill } from './encounters.js';
 import { orderedReturn } from '../model/deckRules.js';
-import { reviveTokenFor, reviveHp, adjustCount } from '../model/consumables.js';
 import { reconcileWardBlock, wardBlockReceipt } from '../model/blockPresentation.js';
 import { spellDefenseSplit } from '../model/spellDefense.js';
 import { allowAbilityOnce, grantAbilityCharge, recordAbilityOffering, requestAbilityDiscard } from './abilityRiders.js';
@@ -129,6 +125,23 @@ import { syncWardMaximum, syncPoiseMaximum } from './combatPools.js';
 export { syncWardMaximum, syncPoiseMaximum };
 import * as Blight from './ashenBlight.js';
 import { dealElementalHit } from './elementLightning.js';
+import {
+    LivingEnemies as livingEnemies,
+    ResolveTargets as resolveTargets,
+    FormulaCtxFor as formulaCtxFor,
+    EvalNum as evalNum,
+    EvalRaw as evalRaw,
+} from './actions/actionTargets.js';
+import {
+    SeatOf as seatOf,
+    ApplyLoseHp as applyLoseHp,
+    ApplyHeal as applyHeal,
+    AfterHpChange as afterHpChange,
+} from './actions/actionHp.js';
+export { applyLoseHp };
+export { applyHeal };
+export { resolveTargets };
+export { formulaCtxFor };
 
 const WARD_DEPLETED_REASON = 'depleted';
 
@@ -1470,71 +1483,6 @@ function gainBlockAmount(ctx, entity, amount, card = null, wardProvenance = fals
   return amt;
 }
 
-// Every player entity is id 'player', so in co-op an hpLost receipt names the
-// seat it cost, as damageDealt does; readers (triggers, haptics) cannot tell an
-// ally from the owner by targetId alone. Solo stamps nothing.
-function seatOf(ctx, target) {
-  return ctx.playerIdForEntity && target.kind === 'player' ? { targetPlayerId: ctx.playerIdForEntity(target) } : {};
-}
-
-/** loseHp — direct HP loss: ignores ALL attack modifiers AND block (SPEC §4.2). */
-export function applyLoseHp(ctx, target, amount, cause = 'effect', death = {}) {
-  if (!target || !target.alive) return 0;
-  const n = Math.max(0, Math.floor(amount));
-  if (n === 0) return 0;
-  target.hp -= n;
-  ctx.emit('hpLost', { ...seatOf(ctx, target), targetId: target.id, amount: n, cause });
-  afterHpChange(ctx, target, death);
-  return n;
-}
-
-export function applyHeal(ctx, target, amount) {
-  if (!target || !target.alive) return 0;
-  const n = Math.max(0, Math.floor(amount));
-  const gained = Math.min(n, target.maxHp - target.hp);
-  target.hp += gained;
-  const playerId = target.kind === 'player' && typeof ctx.playerIdForEntity === 'function'
-    ? ctx.playerIdForEntity(target)
-    : null;
-  ctx.emit('healed', {
-    targetId: target.id,
-    // `playerId` for the readers that always had it; `targetPlayerId` so
-    // eventTargetIsOwner resolves the HEALED seat in co-op, as it does for a
-    // hit — an ally's heal is the ally's, not the active seat's.
-    ...(playerId ? { playerId, targetPlayerId: playerId } : {}),
-    amount: gained,
-    requested: n,
-  });
-  afterHpChange(ctx, target);
-  return gained;
-}
-
-function afterHpChange(ctx, target, death = {}) {
-  if(target.hp>0) proposalThreshold(ctx,target);
-  // THE DEATH-PREVENTION HOOK (SPEC §14.3): the player about to drop to 0 HP
-  // spends one revive token from the fight's copy of the counts and rises at
-  // hpPct of max. The copy rides the combat snapshot, so a fight saved after a
-  // revive and reloaded still has the token spent; the run's owner settles it
-  // back at combat end. Solo only: a co-op seat carries no consumables.
-  if (target.hp <= 0 && target.alive && target.kind === 'player' && target === ctx.player && ctx.consumables) {
-    const token = reviveTokenFor(ctx.registries, ctx.consumables);
-    if (token) {
-      adjustCount(ctx.consumables, token.id, -1);
-      target.hp = reviveHp(target.maxHp, token.hpPct);
-      ctx.emit('reviveSpent', { targetId: target.id, consumableId: token.id, hp: target.hp, left: ctx.consumables[token.id] || 0 });
-    }
-  }
-  if (target.hp <= 0 && target.alive) {
-    target.hp = 0;
-    target.alive = false;
-    if (target.kind === 'enemy') {
-      ctx.emit('enemyDied', { targetId: target.id, enemyId: target.enemyId, ...death });
-    }
-    // Player death is finalized by combat.js's end-of-combat check.
-  }
-  Triggers.checkPhases(ctx);
-}
-
 /**
  * dealPoiseDamage(ctx, enemy, amount) — feed the engine-level poise meter
  * (SPEC §3.7, §4.4). On fill: the enemy's next turn is skipped, any committed
@@ -1773,125 +1721,6 @@ export function reshuffleDiscardIntoDraw(ctx) {
   ctx.piles.discard.length = 0;
   ctx.piles.draw = ctx.rng.shuffle('shuffle', ctx.piles.draw);
   ctx.emit('deckShuffled', { size: ctx.piles.draw.length });
-}
-
-// ---------------------------------------------------------------------------
-// Target + amount resolution
-// ---------------------------------------------------------------------------
-
-function livingEnemies(ctx) {
-  return (ctx.enemies || []).filter((e) => e.alive);
-}
-
-/**
- * resolveTargets(ctx, action, targetSpec) → entity array for one application.
- * Closed target set (SPEC §3.4): self | enemy | allEnemies | randomEnemy | otherEnemy |
- * player | owner. An omitted target falls back to the action's contextual
- * target, then its source.
- */
-export function resolveTargets(ctx, action, targetSpec) {
-  const committedRangeTargets=RangeLineage.rangeTargetsFor(ctx,action);
-  if(committedRangeTargets)return committedRangeTargets;
-  const group = action.meta?.expansionGroup;
-  const generic = !['damage', 'applyStatus', 'buildup'].includes(action.effect?.op);
-  const refs = group?.begun && generic ? action.meta?.expansionTargets?.[action.meta?.expansionExecutionRepeat || 0] : null;
-  const targets = refs ? refs.map(ref => Expanded.expansionEntity(ctx, ref)).filter(entity => Expanded.expansionTargetPresent(ctx, entity))
-    : resolveRawTargets(ctx, action, targetSpec);
-  const eligible=targets.filter(entity => !group?.targets?.[ctx.playerIdForEntity?.(entity) || entity.id]?.receipt?.avoided);
-  return targetSpec==='allEnemies' && action.card?.targetLimit !== undefined ? eligible.slice(0,Math.max(0,evalNum(ctx,action,action.card.targetLimit,eligible.length))) : eligible;
-}
-
-function resolveRawTargets(ctx, action, targetSpec) {
-  switch (targetSpec) {
-    case undefined:
-    case null:
-      return [action.target || action.source].filter(Boolean);
-    case 'self':
-      return [action.source].filter(Boolean);
-    case 'owner':
-      return [action.owner || action.source].filter(Boolean);
-    case 'player':
-      return [ctx.player].filter(Boolean);
-    case 'enemy': {
-      if (action.target && action.target.kind === 'enemy' && action.target.alive) return [action.target];
-      if (action.source && action.source.kind === 'enemy') return [ctx.player].filter(Boolean);
-      const living = livingEnemies(ctx);
-      return living.length ? [living[0]] : [];
-    }
-    case 'allEnemies':
-      return livingEnemies(ctx);
-    case 'otherEnemies': {
-      // Every living enemy but the one the firing event names (and the
-      // action's own target): a break's ripple reaches the others.
-      const named = action.meta && action.meta.event ? action.meta.event.targetId : null;
-      return livingEnemies(ctx).filter((e) => e !== action.target && e.id !== named);
-    }
-    case 'otherEnemy': {
-      // One living enemy other than the action's target (the upgrade's second target at half damage); none when the target fights alone.
-      const other = livingEnemies(ctx).find((e) => e !== action.target);
-      return other ? [other] : [];
-    }
-    case 'randomEnemy': {
-      const living = livingEnemies(ctx);
-      return living.length ? [ctx.rng.pick('misc', living)] : [];
-    }
-    // Owner 2026-11-17: there are no ally mechanics yet, so in a solo fight an ally effect reaches no one (it used to fall back to the
-    // player). A saved deck that still holds an ally card plays it safely: its ally part does nothing, its own parts still apply.
-    case 'allAllies':
-      return ctx.players ? [...ctx.players.values()].filter(p=>p.connected && p.entity.alive).map(p=>p.entity) : [];
-    case 'ally': {
-      // Co-op: the explicitly aimed living teammate. Solo, or no teammate picked: no one (owner, 2026-11-17).
-      const t = action.target;
-      if (t && t.kind === 'player' && t !== action.source && t.alive) return [t];
-      return [];
-    }
-    default:
-      throw new Error(`Unknown effect target '${targetSpec}'`);
-  }
-}
-
-/** Formula evaluation context for an action (SPEC §3.5). */
-export function formulaCtxFor(ctx, action, primaryTarget) {
-  const meta = action.meta || {};
-  return {
-    entities: {
-      self: action.source || null,
-      owner: action.owner || action.source || null,
-      target: primaryTarget || action.target || null,
-      enemy: primaryTarget || action.target || null,
-      player: ctx.player || null,
-      allEnemies: livingEnemies(ctx),
-    },
-    weaponDamage:weaponDamageBasis(ctx,action.source),cardId: action.card?.cardId, metricsBefore:meta.abilityBefore, manaSpent:meta.manaSpent || 0, staminaSpent:meta.staminaSpent || 0,
-    evadeStackGain: evadeStackGain(ctx, action.source, action.card),
-    energySpent: meta.energySpent != null ? meta.energySpent : 0,
-    cardsPlayedThisTurn: ctx.player ? ctx.player.counters.cardsPlayedThisTurn : 0,
-  };
-}
-
-function evalNum(ctx, action, value, dflt, target) {
-  if (value === undefined) return dflt;
-  let v;
-  if (typeof value === 'number') v = Math.floor(value);
-  else if (isFormula(value)) v = evaluate(value, formulaCtxFor(ctx, action, target));
-  else throw new Error(`Expected number or formula, got ${JSON.stringify(value)}`);
-  // Generic amount scaling (e.g. flaskPowerMult): rounded up per SPEC §5.4.
-  const mult = action.meta && action.meta.amountMult;
-  if (typeof mult === 'number' && mult !== 1) v = Math.ceil(v * mult);
-  return v;
-}
-
-// The unfloored amount, for the one caller that multiplies before flooring
-// (the heal under ctx.healMult). The generic amount scaling applies as above.
-function evalRaw(ctx, action, value, dflt, target) {
-  if (value === undefined) return dflt;
-  let v;
-  if (typeof value === 'number') v = value;
-  else if (isFormula(value)) v = evaluateRaw(value, formulaCtxFor(ctx, action, target));
-  else throw new Error(`Expected number or formula, got ${JSON.stringify(value)}`);
-  const mult = action.meta && action.meta.amountMult;
-  if (typeof mult === 'number' && mult !== 1) v = Math.ceil(v * mult);
-  return v;
 }
 
 // ---------------------------------------------------------------------------
