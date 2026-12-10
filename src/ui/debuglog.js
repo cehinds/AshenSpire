@@ -20,9 +20,13 @@
 // module stays one.
 import { t } from './strings.js';
 import { consoleRecorder } from './consoleLog.js';
-import traceConfig from './debuglog.json' with { type: 'json' };
 
 export const MAX_ENTRIES = 300;
+// A leaf the bundler inlines cannot import config, so the trace bounds live beside MAX_ENTRIES.
+// The console caps any one entry at 8192 characters, so whole frames never grow unbounded.
+export const TRACE_FRAMES = 20;
+const FRAME_SEPARATOR = ' | ';
+const STACK_LINE_BREAK = '\n';
 const entries = [];
 
 /** Append one entry: dlog('dispatch', 'playCard strike_3 -> e1', {events: 12}) */
@@ -260,9 +264,9 @@ export function isBenignPageNotice(message) {
 function traceOf(stack) {
   if (!stack) return '';
   return String(stack)
-    .split(traceConfig.lineBreak)
-    .slice(0, traceConfig.traceFrames)
-    .join(traceConfig.frameSeparator);
+    .split(STACK_LINE_BREAK)
+    .slice(0, TRACE_FRAMES)
+    .join(FRAME_SEPARATOR);
 }
 
 if (typeof window !== 'undefined') {

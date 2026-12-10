@@ -1,6 +1,0 @@
-{
-  "$note": "How much of an error's stack the command log and console keep: the first traceFrames lines of the stack, joined by frameSeparator. The console itself caps any one entry at 8192 characters.",
-  "traceFrames": 20,
-  "frameSeparator": " | ",
-  "lineBreak": "\n"
-}
