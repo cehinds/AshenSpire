@@ -17,6 +17,12 @@
       -1
     ],
     "countEmptyStrings": false,
+    "splitFrom": {
+      "$note": "A file split into parts keeps one max (tools/lib/splitFrom.mjs). Each part, a file or a folder ending in /, is summed into the source file it came from, so moving code between the parts never raises a count and a new literal in any part still fails.",
+      "parts": {
+        "src/engine/combat/": "src/engine/combat.js"
+      }
+    },
     "unlistedMax": 0,
     "exclude": [
       "src/content/generated/**",
@@ -69,7 +75,7 @@
       "max": 265
     },
     "engine/runtime/evaluator.mjs": {
-      "max": 176
+      "max": 174
     },
     "engine/runtime/interpreter.mjs": {
       "max": 44
@@ -364,9 +370,6 @@
     },
     "src/engine/combatCardTactics.js": {
       "max": 160
-    },
-    "src/engine/combatCardTraitMath.js": {
-      "max": 1
     },
     "src/engine/combatCounterPreview.js": {
       "max": 9

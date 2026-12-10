@@ -10,5 +10,6 @@
     "portable": false
   },
   "guide": "guide.md",
+  "ops": "ops.json",
   "configuredAdapter": true
 }

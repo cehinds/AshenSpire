@@ -20,6 +20,8 @@ import {
     ResolveAllowRaise,
 } from '../tools/separation-guard.mjs';
 import plants from './fixtures/separation-guard-plants.json' with { type: 'json' };
+import split from './fixtures/split-from-plants.json' with { type: 'json' };
+import { WithPlantedFiles } from './helpers/planted-files.mjs';
 
 const LINE_BREAK = '\n';
 const TOKEN = /\{(\w+)\}/g;
@@ -36,11 +38,19 @@ const STUDIO_FILE = FILES.studio;
 const CLEAN_FILE = FILES.clean;
 const HIGH_BASELINE = plants.highBaseline;
 
+function fillTokens(text)
+{
+    return text.replace(TOKEN, (match, key) => TOKENS[key]);
+}
+
 function sourceOf(sourceKey)
 {
-    return plants.sources[sourceKey]
-        .join(LINE_BREAK)
-        .replace(TOKEN, (match, key) => TOKENS[key]);
+    return fillTokens(plants.sources[sourceKey].join(LINE_BREAK));
+}
+
+function packageText()
+{
+    return JSON.stringify([{ [plants.idKey]: plants.fakeId }]);
 }
 
 function plantedConfig()
@@ -79,7 +89,7 @@ function withPlantedTree(run)
     const root = mkdtempSync(join(tmpdir(), plants.tempPrefix));
     try
     {
-        writeAt(root, FILES.package, JSON.stringify([{ [plants.idKey]: plants.fakeId }]));
+        writeAt(root, FILES.package, packageText());
         for (const [fileKey, sourceKey] of Object.entries(plants.plant))
         {
             writeAt(root, FILES[fileKey], sourceOf(sourceKey));
@@ -273,3 +283,28 @@ test('allow-raise is refused in CI and honoured on a desk', () =>
         refused: false,
     });
 });
+
+function measureSplitTree(sources)
+{
+    const filled = Object.entries(sources).map(([path, text]) => [path, fillTokens(text)]);
+    const files = {
+        [FILES.package]: packageText(),
+        ...Object.fromEntries(filled),
+    };
+    const config = {
+        ...plantedConfig(),
+        splitFrom: split.splitFrom,
+    };
+    return WithPlantedFiles(split.tempPrefix, files, (root) => MeasureHits(config, root));
+}
+
+// Each case changes the planted file and says how many files then pass the baseline.
+const SPLIT_BASELINE = { files: measureSplitTree(split.separation.before) };
+for (const plantCase of split.separation.cases)
+{
+    test(plantCase.name, () =>
+    {
+        const { grown } = CompareToBaseline(measureSplitTree(plantCase.files), SPLIT_BASELINE);
+        assert.equal(grown.length, plantCase.grown);
+    });
+}

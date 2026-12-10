@@ -10,7 +10,7 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Ratchet: mg-done ran the shrink-only writes after merging `origin/dev` (see the PR)
 
 ## Next
-- Slices: F0.4 complete (#3468); F1.1 complete (#3465, #3469); F1.2 complete (#3472, 3 slices): v1 ops run on v2 via `adapters/v1Paths.json`, game stays v1; F2.1 complete (#3473: `engine/runtime/coreOps.json`, v2 only, `schedule`/`cancel` wait for F3.1); MG-MAINT-15 next
+- Slices: F0.4 complete (#3468); F1.1 complete (#3465, #3469); F1.2 complete (#3472, 3 slices): v1 ops run on v2 via `adapters/v1Paths.json`, game stays v1; F2.1 complete (#3473: `engine/runtime/coreOps.json`, v2 only, `schedule`/`cancel` wait for F3.1); F2.2 complete (#3478, #3482: ops in their modules behind `runtime.ops.<module>`, dev on `module`, 6 ops as core-op steps on v2, legacy cap 32); F13.2 in progress: .1 done (#3480: 1,500-line cap, shrink-only `overCap`), `splitFrom` keeps one ratchet entry per split file, combat.js and actions.js splits next; MG-MAINT-15 next
 
 ## Open
 - Debt: tool self-tests 45 (link check: 348 broken imports) and 52 (closed-set recall 6/7) red
@@ -37,4 +37,4 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Done: F1.1.1+.4 (#3465) v2 schema, module `components`, `stateHash.js` (parity hashes via it); F1.1.2+.3 (#3469) `$entity.<ref>.<component>.<field>`, dev/test check, SPEC §1-3. `runtime.state` stays v1; MG-F1.2 maps v1 fields
 
 ## MG-F4.1 (parallel session, 2026-12-10)
-- Done (#3476): `engine/modules/grid` (grid global, cell component, 4 ops, 4 queries, 48 cases); not wired into the runtime until F2.2
+- Done (#3476): `engine/modules/grid` (grid global, cell component, 4 ops, 4 queries, 48 cases); its ops are not yet in a module `ops` file (F2.2 format), a follow-up
