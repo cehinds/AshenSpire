@@ -1,0 +1,204 @@
+{
+    "$note": "Multiplies the number at a path. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "mul",
+    "cases": [
+        {
+            "name": "multiplies a component field",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "mul",
+                "path": "entities.hero.components.stats.speed",
+                "factor": 3
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "stats": {
+                                    "speed": 6
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "takes a fractional factor",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "mul",
+                "path": "entities.hero.components.stats.hp",
+                "factor": 0.5
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "stats": {
+                                    "hp": 5
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "reads a missing number as 0",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "mul",
+                "path": "globals.board.combo",
+                "factor": 4
+            },
+            "expect": {
+                "state": {
+                    "globals": {
+                        "board": {
+                            "combo": 0
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "refuses a result that is not finite",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "mul",
+                "path": "entities.hero.components.stats.hp",
+                "factor": 1e+308
+            },
+            "expect": {
+                "error": "not a finite number"
+            }
+        }
+    ]
+}

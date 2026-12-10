@@ -1,0 +1,363 @@
+{
+    "$note": "Moves list members from one list to another. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "move",
+    "cases": [
+        {
+            "name": "moves the first member to the end of another list",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "move",
+                "from": "entities.hero.components.bag.items",
+                "to": "globals.board.hand"
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "bag": {
+                                    "items": [
+                                        "b",
+                                        "c"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "globals": {
+                        "board": {
+                            "hand": [
+                                "a"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "moves a count, each to the front",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "move",
+                "from": "entities.hero.components.bag.items",
+                "to": "globals.board.hand",
+                "count": 2,
+                "at": 0
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "bag": {
+                                    "items": [
+                                        "c"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "globals": {
+                        "board": {
+                            "hand": [
+                                "b",
+                                "a"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "moves the first equal value",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "move",
+                "from": "entities.hero.components.bag.items",
+                "to": "globals.board.hand",
+                "value": "c"
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "bag": {
+                                    "items": [
+                                        "a",
+                                        "b"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "globals": {
+                        "board": {
+                            "hand": [
+                                "c"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "stops when the list runs out",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "move",
+                "from": "entities.hero.components.bag.items",
+                "to": "globals.board.hand",
+                "count": 5
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "bag": {
+                                    "items": []
+                                }
+                            }
+                        }
+                    },
+                    "globals": {
+                        "board": {
+                            "hand": [
+                                "a",
+                                "b",
+                                "c"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "moves within one list",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "move",
+                "from": "entities.hero.components.bag.items",
+                "to": "entities.hero.components.bag.items"
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "bag": {
+                                    "items": [
+                                        "b",
+                                        "c",
+                                        "a"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "refuses index and value together",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "move",
+                "from": "entities.hero.components.bag.items",
+                "to": "entities.hero.components.bag.items",
+                "index": 0,
+                "value": "a"
+            },
+            "expect": {
+                "error": "takes index or value, not both"
+            }
+        }
+    ]
+}

@@ -1,0 +1,250 @@
+{
+    "$note": "Adds a number to the number at a path. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "add",
+    "cases": [
+        {
+            "name": "adds to a component field",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "add",
+                "path": "entities.hero.components.stats.hp",
+                "amount": 3
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "stats": {
+                                    "hp": 13
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "reads a missing number as 0",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "add",
+                "path": "globals.board.bonus",
+                "amount": 4
+            },
+            "expect": {
+                "state": {
+                    "globals": {
+                        "board": {
+                            "bonus": 4,
+                            "score": 5
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "takes the amount from a variable",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "add",
+                "path": "entities.hero.components.stats.hp",
+                "amount": "$change"
+            },
+            "with": {
+                "change": -2
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "stats": {
+                                    "hp": 8
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "refuses a path that holds a list",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "add",
+                "path": "entities.hero.components.bag.items",
+                "amount": 1
+            },
+            "expect": {
+                "error": "not a number"
+            }
+        },
+        {
+            "name": "needs an amount",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "add",
+                "path": "entities.hero.components.stats.hp"
+            },
+            "expect": {
+                "error": "op add needs 'amount'"
+            }
+        }
+    ]
+}

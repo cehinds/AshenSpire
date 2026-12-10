@@ -1,0 +1,200 @@
+{
+    "$note": "Raises an event. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "emit",
+    "cases": [
+        {
+            "name": "raises an event a listener hears",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "emit",
+                "event": "core-case.ping",
+                "payload": {
+                    "n": 7
+                }
+            },
+            "handlers": [
+                {
+                    "on": "event.core-case.ping",
+                    "do": [
+                        {
+                            "op": "set",
+                            "path": "globals.board.last",
+                            "value": "$n"
+                        }
+                    ]
+                }
+            ],
+            "expect": {
+                "state": {
+                    "globals": {
+                        "board": {
+                            "last": 7
+                        }
+                    }
+                },
+                "events": [
+                    "core-case.ping"
+                ]
+            }
+        },
+        {
+            "name": "raises an event with no payload",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "emit",
+                "event": "core-case.tick"
+            },
+            "expect": {
+                "events": [
+                    "core-case.tick"
+                ]
+            }
+        },
+        {
+            "name": "refuses a payload that is not a record",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "emit",
+                "event": "core-case.ping",
+                "payload": 3
+            },
+            "expect": {
+                "error": "parameter 'payload' must be object"
+            }
+        },
+        {
+            "name": "needs an event",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "emit"
+            },
+            "expect": {
+                "error": "op emit needs 'event'"
+            }
+        }
+    ]
+}
