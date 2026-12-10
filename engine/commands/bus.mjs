@@ -27,6 +27,24 @@ function idMessage(template, commandId)
     );
 }
 
+// Host objects (a live combat, a function) cannot be hashed; such calls are not replayable.
+function paramsHash(bus, params)
+{
+    if (!bus.hashesParams)
+    {
+        return config.unhashedParams;
+    }
+
+    try
+    {
+        return HashState(params ?? {});
+    }
+    catch
+    {
+        return config.unhashedParams;
+    }
+}
+
 function recordEvent(
     bus,
     commandId,
@@ -36,11 +54,19 @@ function recordEvent(
 {
     bus.log.push({
         id: commandId,
-        paramsHash: HashState(params ?? {}),
+        paramsHash: paramsHash(
+            bus,
+            params,
+        ),
         ok,
         at: bus.sequence,
     });
     bus.sequence += 1;
+
+    if (bus.logLimit > 0 && bus.log.length > bus.logLimit)
+    {
+        bus.log.shift();
+    }
 }
 
 function checkConfirmation(definition, options)
@@ -295,7 +321,7 @@ function stepForward(bus, record)
 
 /**
  * Makes a bus from a command registry and the handlers its entries name.
- * @param {object} options The registry (v1 or v2), handlers, initial state and mode.
+ * @param {object} options registry (v1 or v2), handlers, state, mode, hashParams and logLimit.
  * @returns {object} The bus; Dispatch, Undo and Redo change it in place.
  */
 export function CreateBus(options)
@@ -310,6 +336,8 @@ export function CreateBus(options)
         redoStack: [],
         log: [],
         sequence: config.firstSequence,
+        hashesParams: options.hashParams ?? true,
+        logLimit: options.logLimit ?? config.unlimitedLog,
     };
 
     if (!options.registry)
@@ -357,7 +385,7 @@ export function Register(
         throw new Error(idMessage(MESSAGES.duplicateCommand, commandId));
     }
 
-    if (typeof bus.handlers[entry.handler] !== 'function')
+    if (typeof bus.handlers[entry.handler] !== config.jsTypes.function)
     {
         throw new Error(CommandMessage(
             MESSAGES.unknownHandler,

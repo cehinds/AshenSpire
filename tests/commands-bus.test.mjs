@@ -3,7 +3,11 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import fixture from './fixtures/commands-bus.json' with { type: 'json' };
+import commandsConfig from '../engine/commands/commandsConfig.json' with { type: 'json' };
 import { CreateBus, Dispatch, EventLog, Redo, Undo } from '../engine/commands/bus.mjs';
 import { LoadCommandRegistry } from '../engine/commands/upgrade.js';
 import { SchemaErrors, ResolveRefs } from '../engine/commands/schemaCheck.js';
@@ -18,6 +22,10 @@ const [
     BROKEN_ID,
 ] = Object.keys(COMMANDS);
 const COUNT = CALLS.count;
+const ROOT = join(
+    dirname(fileURLToPath(import.meta.url)),
+    fixture.repoRootFromTests,
+);
 
 function countOf(state)
 {
@@ -66,14 +74,28 @@ const HANDLERS = {
     },
 };
 
-function makeBus(mode = fixture.modes.test)
+function makeBus(mode = fixture.modes.test, extra = {})
 {
     return CreateBus({
         registry: fixture.registry,
         handlers: HANDLERS,
         state: fixture.initialState,
         mode,
+        ...extra,
     });
+}
+
+function examplesPass(registry)
+{
+    for (const entry of Object.values(registry.commands))
+    {
+        const schema = ResolveRefs(entry.params, registry.defs ?? {});
+
+        for (const example of entry.examples)
+        {
+            assert.deepEqual(SchemaErrors(schema, example.params), []);
+        }
+    }
 }
 
 test(NAME.unknownId, () =>
@@ -283,13 +305,67 @@ test(NAME.unchangedInput, () =>
 
 test(NAME.examples, () =>
 {
-    for (const entry of Object.values(COMMANDS))
-    {
-        const schema = ResolveRefs(entry.params, fixture.registry.defs);
+    examplesPass(fixture.registry);
+});
 
-        for (const example of entry.examples)
-        {
-            assert.deepEqual(SchemaErrors(schema, example.params), []);
-        }
+test(NAME.unhashed, () =>
+{
+    const hostParams = { amount: HANDLERS[COMMANDS[ADD_ID].handler] };
+    const hashing = makeBus();
+    const unhashing = makeBus(
+        fixture.modes.test,
+        { hashParams: false },
+    );
+
+    Dispatch(
+        hashing,
+        READ_ID,
+        hostParams,
+    );
+    Dispatch(
+        unhashing,
+        ADD_ID,
+        CALLS.add,
+    );
+    assert.equal(EventLog(hashing)[0].paramsHash, commandsConfig.unhashedParams);
+    assert.equal(EventLog(unhashing)[0].paramsHash, commandsConfig.unhashedParams);
+});
+
+test(NAME.logLimit, () =>
+{
+    const settings = fixture.logLimit;
+    const bus = makeBus(
+        fixture.modes.test,
+        { logLimit: settings.limit },
+    );
+
+    for (let call = 0; call < settings.calls; call += 1)
+    {
+        Dispatch(
+            bus,
+            READ_ID,
+            {},
+        );
+    }
+
+    const log = EventLog(bus);
+
+    assert.equal(log.length, settings.limit);
+    assert.equal(log[0].at, settings.firstKeptAt);
+});
+
+test(NAME.shipped, () =>
+{
+    for (const path of fixture.shippedRegistries)
+    {
+        const registry = JSON.parse(readFileSync(join(ROOT, path), fixture.fileEncoding));
+        const loaded = LoadCommandRegistry(registry);
+
+        assert.equal(
+            registry.format,
+            loaded.format,
+            path,
+        );
+        examplesPass(loaded);
     }
 });

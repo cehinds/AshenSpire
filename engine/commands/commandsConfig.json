@@ -44,12 +44,22 @@
     "firstSequence": 1,
     "$note_firstSequence": "The event log's at value for the first call; each call adds one.",
     "messageSeparator": "; ",
+    "unhashedParams": "unhashed",
+    "$note_unhashedParams": "The event log's paramsHash when params hold host objects that are not JSON, or the bus was made with hashParams false.",
+    "unlimitedLog": 0,
+    "$note_unlimitedLog": "A logLimit of this keeps every event; a positive limit drops the oldest.",
     "outcomeStateKey": "state",
     "$note_outcomeStateKey": "A handler returns { result, state, inverse }; the bus keeps state only when the outcome holds this key.",
     "events": {
         "$note": "Event log ids for a snapshot undo or redo, which run no command.",
         "undo": "bus.undo",
         "redo": "bus.redo"
+    },
+    "jsTypes": {
+        "$note": "typeof names the bus checks: a handler is a function, a schema an object, a reference a string.",
+        "function": "function",
+        "object": "object",
+        "string": "string"
     },
     "tokens": {
         "id": "{id}",

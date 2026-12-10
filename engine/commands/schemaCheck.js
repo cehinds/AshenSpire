@@ -8,7 +8,7 @@ const TOKENS = config.tokens;
 function isRecord(value)
 {
     return value !== null
-        && typeof value === 'object'
+        && typeof value === config.jsTypes.object
         && !Array.isArray(value);
 }
 
@@ -16,7 +16,7 @@ function refName(schema)
 {
     const reference = schema[config.refKey];
 
-    if (typeof reference !== 'string' || !reference.startsWith(config.refPrefix))
+    if (typeof reference !== config.jsTypes.string || !reference.startsWith(config.refPrefix))
     {
         return null;
     }

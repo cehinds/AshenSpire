@@ -13,7 +13,21 @@
         "upgradeV1": "a v1 registry loads through the upgrader with the v2 defaults",
         "v2Schema": "a v2 registry is checked against ashen.commands@2",
         "unchangedInput": "loading and upgrading leave the caller's registry unchanged",
-        "examples": "every example in the fixture registry passes its params schema"
+        "examples": "every example in the fixture registry passes its params schema",
+        "unhashed": "params that are not JSON, or a bus made with hashParams false, log the unhashed mark",
+        "logLimit": "a bus with a log limit keeps only the newest calls, their at still counting up",
+        "shipped": "every shipped command registry loads as v2 and its examples pass their params"
+    },
+    "shippedRegistries": [
+        "engine/ui/commands.json",
+        "tools/score-studio/engineCommands.json"
+    ],
+    "repoRootFromTests": "..",
+    "fileEncoding": "utf8",
+    "logLimit": {
+        "limit": 2,
+        "calls": 3,
+        "firstKeptAt": 2
     },
     "initialState": {
         "count": 0
