@@ -1722,6 +1722,39 @@
       ],
       "refusedByShapeCheck": true,
       "notWritableAsText": true
+    },
+    {
+      "group": "if",
+      "name": "a shared predicate on the target reads a player target",
+      "rule": {
+        "id": "r1",
+        "when": "hpLost",
+        "if": {
+          "p": "hpBelowPct",
+          "of": "target",
+          "pct": 50
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "hpLost",
+            "targetId": "hero"
+          },
+          "hp": 20,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "hpLost",
+            "targetId": "hero"
+          },
+          "hp": 80,
+          "effects": []
+        }
+      ]
     }
   ],
   "labels": {

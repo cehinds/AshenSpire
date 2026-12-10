@@ -203,15 +203,6 @@ function matchesLeaf(
     return YES;
 }
 
-function eventTargetOf(ctx, event)
-{
-    if (!event.targetId)
-    {
-        return null;
-    }
-    return (ctx.enemies || []).find(enemy => enemy.id === event.targetId) || null;
-}
-
 // A leaf naming a shared predicate reads the event like a relic's trigger does; any other
 // leaf is one of the attribute's own flat checks.
 function leafHolds(
@@ -227,7 +218,7 @@ function leafHolds(
     {
         return Triggers.evalPredicate(ctx, leaf, {
             owner,
-            target: eventTargetOf(ctx, event),
+            target: Triggers.resolveEventEntity(ctx, event),
             event,
         });
     }
@@ -554,7 +545,7 @@ export function ScanAttributeTriggers(
                     {
                         continue;
                     }
-                    const eventTarget = eventTargetOf(ctx, event);
+                    const eventTarget = Triggers.resolveEventEntity(ctx, event);
                     ctx.enqueue({
                         effect,
                         source: owner,
