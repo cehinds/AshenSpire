@@ -1,5 +1,5 @@
 {
-  "$note": "Config for the shared column resizer (columnResizer.js): a grid header whose cell edges drag to size a column, double-click to reset. Data names mark the header cells and their dividers; guideHeightVar is the CSS variable holding the drag line's height; thresholdPx is how far a press moves before it is a drag. shrinkTrack is the CSS track of a pixel-width column, letting it shrink to minPx when the pane is narrow.",
+  "$note": "Config for the shared column resizer (columnResizer.js): a grid header whose cell edges drag to size a column, double-click to reset. Data names mark the header cells and their dividers; guideHeightVar is the CSS variable holding the drag line's height; thresholdPx is how far a press moves before it is a drag. shrinkTrack is the CSS track of a pixel-width column, letting it shrink to minPx when the pane is narrow. A fluid column's width is a share (fractionUnit) of the spare width, so fluid columns fill the row and no spacer is added. A fit column takes the width its page measures into the CSS variable fitVar (fitTrack), down to minPx, and defaultPx until it is measured.",
   "classes": {
     "cell": "sys-col-head",
     "divider": "sys-col-resizer",
@@ -23,6 +23,11 @@
     "max": "{max}"
   },
   "pixelUnit": "px",
+  "fractionUnit": "fr",
+  "fitTrack": "minmax({min}, var({var}, {max}))",
+  "fitTokens": {
+    "var": "{var}"
+  },
   "emptyPrefs": {
     "widths": {},
     "hidden": []

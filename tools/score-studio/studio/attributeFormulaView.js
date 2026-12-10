@@ -271,9 +271,15 @@ function chipHtml(statId, term, context)
                 className: CLS.op,
                 content: EscapeHtml(viewText(opName)),
             }),
-            SpanHtml({
+            ButtonHtml({
                 className: CLS.unit,
-                content: EscapeHtml(termLabel(term.key, context)),
+                variant: VIEW.buttonVariant,
+                label: termLabel(term.key, context),
+                title: viewText(TEXT_NAMES.swapTip, { label: termLabel(term.key, context) }),
+                data: {
+                    ...target,
+                    [DATA.action]: ACTIONS.swap,
+                },
             }),
             ButtonHtml({
                 className: CLS.remove,
@@ -527,7 +533,8 @@ function openPicker({
         config,
         onSelectionChange,
     });
-    const host = button.parentElement.querySelector(SELECTORS.pickerHost);
+    const scope = button.closest(SELECTORS.terms) ?? button.parentElement;
+    const host = scope.querySelector(SELECTORS.pickerHost);
     host.append(picker.node, picker.chips);
     button.hidden = true;
     activePicker = {
@@ -562,6 +569,48 @@ function openAddPicker(button, statId, context)
         texts: SystemsTextGroup(VIEW.addTermTextKey),
         context,
         onSelectionChange: ([key]) => context.addTerm(statId, key),
+    });
+}
+
+// Moves the term's weight to the stat picked, so MGT becomes AGI without retyping the weight.
+function openSwapPicker(button, statId, context)
+{
+    const row = currentRow(statId, context);
+    const fromKey = button.dataset[DATA.key];
+    const items = UnusedTermKeys({
+        row,
+        termKeys: context.termKeys,
+    }).map(key => (
+        {
+            id: key,
+            label: termLabel(key, context),
+        }
+    ));
+    openPicker({
+        button,
+        statId,
+        kind: PICKER_KINDS.swap,
+        items,
+        texts: SystemsTextGroup(VIEW.addTermTextKey),
+        context,
+        onSelectionChange: ([toKey]) =>
+        {
+            const weight = FormulaOf(row, context.vocab).terms[fromKey] ?? 0;
+            const cleared = SetFormulaTerm({
+                row,
+                key: fromKey,
+                weight: 0,
+                keepAtZero: VIEW.keepAtZero,
+            });
+            context.onEdit({
+                [statId]: SetFormulaTerm({
+                    row: cleared,
+                    key: toKey,
+                    weight,
+                    keepAtZero: VIEW.keepAtZero,
+                }),
+            });
+        },
     });
 }
 
@@ -769,6 +818,40 @@ function bindPills(host, context)
     });
 }
 
+// Every chip takes the widest weight and label, so chips share one width and their parts line up.
+function equalizeTermChips(host)
+{
+    Object.entries(SELECTORS.chipParts).forEach(([cssVar, selector]) =>
+    {
+        host.style.removeProperty(cssVar);
+        const widths = [...host.querySelectorAll(selector)]
+            .map(part => part.getBoundingClientRect().width);
+        const widest = Math.ceil(Math.max(0, ...widths));
+        if (widest > 0)
+        {
+            host.style.setProperty(cssVar, widest + RESIZER.pixelUnit);
+        }
+    });
+}
+
+// The Terms column is as wide as the longest row of chips, so no row wraps and none has a gutter.
+function fitTermsColumn(host)
+{
+    const column = VIEW.columns.find(entry => entry.fitVar);
+    const needed = [...host.querySelectorAll(SELECTORS.terms)].map(cell =>
+    {
+        const parts = [...cell.querySelectorAll(SELECTORS.termParts)];
+        const gap = parseFloat(getComputedStyle(cell).columnGap) || 0;
+        const widths = parts.map(part => part.getBoundingClientRect().width);
+        return widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, parts.length - 1);
+    });
+    const widest = Math.ceil(Math.max(0, ...needed));
+    if (column && widest > 0)
+    {
+        host.style.setProperty(column.fitVar, widest + RESIZER.pixelUnit);
+    }
+}
+
 function bindRowEvents(host, context)
 {
     host.querySelectorAll(SELECTORS.control).forEach(control =>
@@ -796,6 +879,7 @@ function bindRowEvents(host, context)
     });
     const pickerOpeners = [
         [SELECTORS.add, openAddPicker],
+        [SELECTORS.swap, openSwapPicker],
         [SELECTORS.copy, openCopyPicker],
     ];
     pickerOpeners.forEach(([selector, open]) =>
@@ -1050,5 +1134,7 @@ export function RenderFormulaGroups({
     bindOrderDrag(host);
     bindHeadMenu(host);
     bindRowEvents(host, context);
+    equalizeTermChips(host);
+    fitTermsColumn(host);
     applyPendingFocus(host);
 }

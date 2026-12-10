@@ -36,6 +36,18 @@ for (const templateCase of fixture.templateCases)
     });
 }
 
+for (const fluidCase of fixture.fluidCases)
+{
+    test(fluidCase.name, () =>
+    {
+        assert.equal(ColumnTemplate({
+            columns: fixture.fluidColumns,
+            prefs: fluidCase.prefs,
+            spacerTrack: fixture.spacerTrack,
+        }), fluidCase.expected);
+    });
+}
+
 for (const prefsCase of fixture.prefsCases)
 {
     test(prefsCase.name, () =>

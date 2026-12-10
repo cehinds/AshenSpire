@@ -1,5 +1,5 @@
 {
-  "$note": "Cases for the column resizer's pure helpers: width clamping, the grid template, and the next prefs.",
+  "$note": "Cases for the column resizer's pure helpers: width clamping, the grid template, and the next prefs. fluidColumns and fluidCases cover columns that share the spare width.",
   "columns": [
     {
       "id": "stat",
@@ -179,5 +179,73 @@
   ],
   "actions": {
     "width": "width"
-  }
+  },
+  "fluidColumns": [
+    {
+      "id": "stat",
+      "defaultPx": 80,
+      "minPx": 40,
+      "maxPx": 160,
+      "hideable": false
+    },
+    {
+      "id": "terms",
+      "defaultPx": 300,
+      "minPx": 100,
+      "maxPx": 900,
+      "hideable": true,
+      "fluid": true
+    },
+    {
+      "id": "names",
+      "defaultPx": 120,
+      "minPx": 60,
+      "maxPx": 400,
+      "hideable": true,
+      "fit": true,
+      "fitVar": "--names-fit"
+    }
+  ],
+  "fluidCases": [
+    {
+      "name": "a fluid column takes a share of the spare width and drops the spacer",
+      "prefs": {
+        "widths": {},
+        "hidden": []
+      },
+      "expected": "minmax(40px, 80px) minmax(100px, 300fr) minmax(60px, var(--names-fit, 120px))"
+    },
+    {
+      "name": "a stored width sets a fluid column's share",
+      "prefs": {
+        "widths": {
+          "terms": 120
+        },
+        "hidden": []
+      },
+      "expected": "minmax(40px, 80px) minmax(100px, 120fr) minmax(60px, var(--names-fit, 120px))"
+    },
+    {
+      "name": "with the fluid column hidden the spacer returns",
+      "prefs": {
+        "widths": {},
+        "hidden": [
+          "terms"
+        ]
+      },
+      "expected": "minmax(40px, 80px) minmax(60px, var(--names-fit, 120px)) minmax(0, 1fr)"
+    },
+    {
+      "name": "a fit column ignores a stored width",
+      "prefs": {
+        "widths": {
+          "names": 90
+        },
+        "hidden": [
+          "terms"
+        ]
+      },
+      "expected": "minmax(40px, 80px) minmax(60px, var(--names-fit, 120px)) minmax(0, 1fr)"
+    }
+  ]
 }

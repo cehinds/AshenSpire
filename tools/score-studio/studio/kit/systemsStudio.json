@@ -377,6 +377,7 @@
         "remove": "remove",
         "add": "add",
         "edit": "edit",
+        "swap": "swap",
         "copy": "copy",
         "groupMenu": "group-menu",
         "headMenu": "head-menu"
@@ -396,6 +397,15 @@
         "pickerHost": ".sys-formula-picker",
         "pill": "[data-action=edit]",
         "copy": "[data-action=copy]",
+        "swap": "[data-action=swap]",
+        "terms": ".sys-formula-terms",
+        "chip": ".sys-formula-chip",
+        "termParts": ".sys-formula-chip, .sys-formula-add",
+        "chipParts": {
+          "--sys-term-input-width": ".sys-formula-chip input",
+          "--sys-term-op-width": ".sys-formula-chip .sys-formula-op",
+          "--sys-term-unit-width": ".sys-formula-chip .sys-formula-unit"
+        },
         "groupMenu": "[data-action=group-menu]",
         "headMenu": "[data-action=head-menu]",
         "head": ".sys-formula-head"
@@ -420,6 +430,7 @@
         "formulaTip": "formulaTip",
         "copyGlyph": "copyGlyph",
         "copyTip": "copyTip",
+        "swapTip": "swapTip",
         "errors": "errors",
         "suggestAttributeTip": "suggestAttributeTip",
         "suggestLevelTip": "suggestLevelTip",
@@ -456,6 +467,7 @@
       "copyTextKey": "attributes.formulas.view.copyTarget",
       "pickerKinds": {
         "add": "add",
+        "swap": "swap",
         "copy": "copy"
       },
       "liveCheckMs": 350,
@@ -488,8 +500,8 @@
           "minPx": 100,
           "maxPx": 900,
           "hideable": true,
-          "track": "minmax(150px, 420px)",
-          "narrowTrack": "minmax(120px, 1fr)"
+          "fit": true,
+          "fitVar": "--sys-formula-terms-fit"
         },
         {
           "id": "round",
@@ -506,7 +518,7 @@
           "minPx": 60,
           "maxPx": 480,
           "hideable": true,
-          "narrowTrack": "max-content"
+          "fluid": true
         },
         {
           "id": "actions",
@@ -517,7 +529,7 @@
           "hideable": false
         }
       ],
-      "columnsNote": "One entry per grid column of the formula list, in order: id, the word of its header (textNames), its default width, min and max in pixels, and whether the user may hide it. track and narrowTrack override the default width as a CSS track (wide pane, narrow pane); a width the user dragged wins over both.",
+      "columnsNote": "One entry per grid column of the formula list, in order: id, the word of its header (textNames), its default width, min and max in pixels, and whether the user may hide it. track and narrowTrack override the default width as a CSS track (wide pane, narrow pane); a width the user dragged wins over both. A fit column is as wide as its widest row; a fluid column shares the rest in proportion to its width, so the row has no empty gutter.",
       "spacerTrack": "minmax(0, 1fr)",
       "storageKey": "attributeFormulaColumns",
       "cssVars": {

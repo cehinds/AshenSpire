@@ -892,6 +892,7 @@ body.studio-body .sys-formula-group {
     container-type: inline-size;
 }
 
+/* A category reads as a heading over its stats: tinted, small caps, the only rule line */
 body.studio-body .sys-formula-group > summary {
     display: flex;
     align-items: center;
@@ -900,10 +901,19 @@ body.studio-body .sys-formula-group > summary {
     min-height: var(--sys-formula-row-height);
     padding: var(--sys-formula-pad, 4px);
     border-bottom: 1px solid var(--line, #2a3140);
-    font-size: 0.8rem;
+    border-radius: 4px 4px 0 0;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--accent, #8fb4ff);
+    font-size: 0.72rem;
     font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     cursor: pointer;
     user-select: none;
+}
+
+body.studio-body .sys-formula-group .sys-formula-row {
+    border-bottom: 0;
 }
 
 body.studio-body .sys-formula-count {
@@ -913,6 +923,7 @@ body.studio-body .sys-formula-count {
 
 body.studio-body .sys-formula-host {
     --sys-formula-row-height: 24px;
+    --sys-term-height: calc(var(--sys-formula-row-height) - 2 * var(--sys-formula-pad, 4px));
     container-type: inline-size;
 }
 
@@ -1016,7 +1027,7 @@ body.studio-body .sys-formula-row select {
 }
 
 body.studio-body .sys-formula-row input[type="number"] {
-    box-sizing: content-box;
+    box-sizing: border-box;
     min-width: var(--sys-formula-number-min);
     max-width: var(--sys-formula-number-max);
     field-sizing: content;
@@ -1030,55 +1041,44 @@ body.studio-body .sys-formula-row input[type="number"]::-webkit-outer-spin-butto
     appearance: none;
 }
 
+/* A term chip is only as wide as its text, [[1] × MGT]; chips wrap like words, "+" follows the last */
 body.studio-body .sys-formula-terms {
-    --sys-term-weight-width: 44px;
-    --sys-term-op-width: 12px;
-    --sys-term-unit-width: 32px;
-    --sys-term-remove-width: 16px;
-    --sys-term-gap: 3px;
-    --sys-term-chip-width: calc(
-        var(--sys-term-weight-width) + var(--sys-term-op-width) + var(--sys-term-unit-width)
-        + var(--sys-term-remove-width) + 3 * var(--sys-term-gap) + 2 * var(--sys-formula-pad, 4px)
-    );
-    display: grid;
+    --sys-term-gap: 2px;
+    --sys-term-input-min: 2ch;
+    display: flex;
     flex: 1 1 var(--sys-formula-terms-min);
-    grid-template-columns: repeat(auto-fill, var(--sys-term-chip-width));
+    flex-wrap: wrap;
     align-items: center;
-    gap: 2px 6px;
+    justify-content: flex-start;
+    gap: var(--sys-term-gap) var(--sys-attr-gap, 4px);
     min-width: 0;
 }
 
 body.studio-body .sys-formula-chip {
+    position: relative;
     box-sizing: border-box;
-    display: grid;
-    grid-template-columns:
-        var(--sys-term-weight-width) var(--sys-term-op-width)
-        var(--sys-term-unit-width) var(--sys-term-remove-width);
+    display: inline-flex;
+    flex: none;
     align-items: center;
     gap: var(--sys-term-gap);
-    width: var(--sys-term-chip-width);
-    height: var(--sys-formula-row-height, 24px);
-    padding: var(--sys-formula-pad, 4px);
+    height: var(--sys-term-height);
+    padding: 0 var(--sys-formula-pad, 4px);
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.05);
+    white-space: nowrap;
 }
 
 body.studio-body .sys-formula-chip input[type="number"] {
     box-sizing: border-box;
-    width: var(--sys-term-weight-width);
-    min-width: 0;
+    width: var(--sys-term-input-width, auto);
+    min-width: var(--sys-term-input-min);
     max-width: none;
     height: 100%;
-    padding: 0 2px;
-    field-sizing: fixed;
-    text-align: right;
-}
-
-body.studio-body .sys-formula-chip .sys-formula-op,
-body.studio-body .sys-formula-chip .sys-formula-unit {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    padding: 0 var(--sys-term-gap);
+    border: 0;
+    background: transparent;
+    field-sizing: content;
+    text-align: left;
 }
 
 body.studio-body .sys-formula-btn {
@@ -1092,23 +1092,51 @@ body.studio-body .sys-formula-btn {
     cursor: pointer;
 }
 
-body.studio-body .sys-formula-remove {
-    width: var(--sys-term-remove-width);
+body.studio-body .sys-formula-chip .sys-formula-op {
+    min-width: var(--sys-term-op-width, auto);
+    text-align: center;
+}
+
+/* The stat name opens a searchable list to switch the term to another stat */
+body.studio-body .sys-formula-terms .sys-formula-btn.sys-formula-unit {
+    box-sizing: border-box;
+    min-width: var(--sys-term-unit-width, auto);
     height: 100%;
     padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    opacity: 1;
+}
+
+body.studio-body .sys-formula-terms .sys-formula-btn.sys-formula-unit:hover,
+body.studio-body .sys-formula-terms .sys-formula-btn.sys-formula-unit:focus-visible {
+    text-decoration: underline dotted;
+}
+
+/* Remove sits over the chip's corner on hover, so it takes no width */
+body.studio-body .sys-formula-remove {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: none;
+    height: 100%;
+    padding: 0 var(--sys-formula-pad, 4px);
     border-color: transparent;
-    visibility: hidden;
+    border-radius: 4px;
+    background: var(--panel-2, #1b2130);
 }
 
 @media (hover: none) {
     body.studio-body .sys-formula-remove {
-        visibility: visible;
+        display: inline-block;
     }
 }
 
 body.studio-body .sys-formula-chip:hover .sys-formula-remove,
 body.studio-body .sys-formula-remove:focus-visible {
-    visibility: visible;
+    display: inline-block;
 }
 
 body.studio-body .sys-formula-tail {
@@ -1145,12 +1173,17 @@ body.studio-body .sys-formula-group .sys-stat-cards {
 }
 
 /* Formula text pill and its inline editor; the copy button shows on row hover only */
+/* The pill fills its column at the height of a term chip */
 body.studio-body .sys-formula-pill {
     box-sizing: border-box;
+    display: block;
+    width: 100%;
     max-width: 100%;
+    height: var(--sys-term-height);
     overflow: hidden;
     padding: 0 8px;
-    border-radius: 9px;
+    border-radius: 4px;
+    line-height: var(--sys-term-height);
     background: rgba(255, 255, 255, 0.07);
     color: var(--muted, #9aa4b2);
     font-family: ui-monospace, Consolas, monospace;
@@ -1336,7 +1369,7 @@ body.studio-body .sys-stepper-btn {
 }
 
 body.studio-body .sys-stepper-input {
-    box-sizing: content-box;
+    box-sizing: border-box;
     min-width: 2ch;
     max-width: 6ch;
     padding: 1px 3px;
