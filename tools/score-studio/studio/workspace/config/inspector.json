@@ -388,6 +388,8 @@
       "exhaustModePick": "effect-exhaust-mode",
       "attrPick": "effect-attr-pick",
       "unifiedRow": "is-unified-effect",
+      "unifiedMain": "effect-main",
+      "unifiedMultiplier": "effect-mult",
       "triggeredGroup": "effects-triggered-group",
       "triggeredHead": "effects-triggered-head",
       "triggeredRow": "line-row effect-row effect-triggered-row",
