@@ -4,7 +4,8 @@
     "from": "a query string names a namespace only when its id is valid",
     "apart": "a namespaced storage keeps its keys apart from the stock game's and from other projects'",
     "backed": "a namespaced storage knows the browser storage under it",
-    "search": "a page boots with the stock storage unless its address names a namespace"
+    "search": "a page boots with the stock storage unless its address names a namespace",
+    "registry": "the Studio registry names the same query parameter the game reads"
   },
   "searches": {
     "named": "?saveNamespace=blank-project",

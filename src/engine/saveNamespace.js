@@ -20,6 +20,7 @@ function keyPrefix(namespace)
 {
     return [
         namespaceConfig.prefix,
+        namespaceConfig.separator,
         namespace,
         namespaceConfig.separator,
     ].join('');

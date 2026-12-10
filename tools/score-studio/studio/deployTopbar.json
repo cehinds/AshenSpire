@@ -42,7 +42,7 @@
   },
   "storageKeys": {
     "target": "ashenspire:scoreStudioRunTarget:v1",
-    "projectTarget": "ashenspire:scoreStudioProjectRunTarget:v1",
+    "projectTarget": "scoreStudio:projectRunTarget:v1",
     "flags": "ashenspire:scoreStudioFeatureFlags:v1"
   },
   "defaultTarget": "localOverlay",

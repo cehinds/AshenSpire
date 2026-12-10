@@ -1,6 +1,6 @@
 // Builds the open project's overlay and reports a failure; the Run target, Playtest Rebuild and
 // Keep live changes all go through it, so a project never plays on the game's own rules by accident.
-import { SaveNamespaceParam } from '../../../src/engine/saveNamespace.js';
+import overlayRegistry from '../projects/overlay/overlay.json' with { type: 'json' };
 import {
     DeleteProjectOverlay,
     GetProjectOverlay,
@@ -18,7 +18,7 @@ import { StudioUi } from './studioState.js';
 let activeProjectId = null;
 
 SetPlayExtraQuery(() => (activeProjectId
-    ? { [SaveNamespaceParam]: activeProjectId }
+    ? { [overlayRegistry.words.saveNamespaceParam]: activeProjectId }
     : {}));
 
 /** Learns which project's overlay the server plays now, for the game's address. */

@@ -3,9 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fixture from './fixtures/save-namespace.json' with { type: 'json' };
+import overlayRegistry from '../tools/score-studio/projects/overlay/overlay.json' with { type: 'json' };
 import { createMemoryStorage } from '../src/engine/save.js';
 import {
     CreateNamespacedStorage,
+    SaveNamespaceParam,
     IsStorageBackedBy,
     SaveNamespaceFrom,
     StorageForSearch,
@@ -55,4 +57,9 @@ test(fixture.names.search, () =>
     const project = StorageForSearch(backing, fixture.searches.named);
     assert.notEqual(project, backing);
     assert.equal(IsStorageBackedBy(project, backing), true);
+});
+
+test(fixture.names.registry, () =>
+{
+    assert.equal(overlayRegistry.words.saveNamespaceParam, SaveNamespaceParam);
 });
