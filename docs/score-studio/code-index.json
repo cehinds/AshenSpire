@@ -251,7 +251,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatEquipment.js",
           "symbol": "doSwapArmament",
           "anchor": {
             "mode": "call",
@@ -325,7 +325,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatPlay.js",
           "symbol": "doPlayCard",
           "anchor": {
             "mode": "call",
@@ -613,7 +613,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatEnemyTurn.js",
           "symbol": "enemyTurnStart",
           "anchor": {
             "mode": "call",
@@ -728,7 +728,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatPlay.js",
           "symbol": "doPlayCard",
           "anchor": {
             "mode": "call",
@@ -955,7 +955,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatTurn.js",
           "symbol": "finishAbilityPlay",
           "anchor": {
             "mode": "call",
@@ -969,7 +969,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatTurn.js",
           "symbol": "finishPlayerHand",
           "anchor": {
             "mode": "call",
@@ -1018,6 +1018,48 @@
           "anchor": {
             "mode": "call",
             "name": "applyMove",
+            "key": "cardModified",
+            "via": [
+              "emit",
+              "emitEvent"
+            ]
+          }
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat/combatDebug.js",
+          "symbol": "DuplicateInstance",
+          "anchor": {
+            "mode": "call",
+            "name": "DuplicateInstance",
+            "key": "cardModified",
+            "via": [
+              "emit",
+              "emitEvent"
+            ]
+          }
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat/combatDebug.js",
+          "symbol": "RestoreInstance",
+          "anchor": {
+            "mode": "call",
+            "name": "RestoreInstance",
+            "key": "cardModified",
+            "via": [
+              "emit",
+              "emitEvent"
+            ]
+          }
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat/combatDebug.js",
+          "symbol": "UpgradeInstance",
+          "anchor": {
+            "mode": "call",
+            "name": "UpgradeInstance",
             "key": "cardModified",
             "via": [
               "emit",
@@ -1101,7 +1143,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatPlay.js",
           "symbol": "doPlayCard",
           "anchor": {
             "mode": "call",
@@ -1171,11 +1213,11 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
-          "symbol": "doPlayCard",
+          "file": "src/engine/combat/combatCosts.js",
+          "symbol": "emitPreparing",
           "anchor": {
             "mode": "call",
-            "name": "doPlayCard",
+            "name": "emitPreparing",
             "key": "cardPreparing",
             "via": [
               "emit",
@@ -1185,11 +1227,11 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
-          "symbol": "emitPreparing",
+          "file": "src/engine/combat/combatPlay.js",
+          "symbol": "doPlayCard",
           "anchor": {
             "mode": "call",
-            "name": "emitPreparing",
+            "name": "doPlayCard",
             "key": "cardPreparing",
             "via": [
               "emit",
@@ -1550,7 +1592,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatQueue.js",
           "symbol": "finishCombat",
           "anchor": {
             "mode": "call",
@@ -2933,7 +2975,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatQueue.js",
           "symbol": "consumeEnemyIntent",
           "anchor": {
             "mode": "call",
@@ -2977,7 +3019,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatEnemyTurn.js",
           "symbol": "executeMovePayload",
           "anchor": {
             "mode": "call",
@@ -3163,7 +3205,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatEnemyTurn.js",
           "symbol": "enemyPhase",
           "anchor": {
             "mode": "call",
@@ -3207,7 +3249,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatEnemyTurn.js",
           "symbol": "enemyTurnStart",
           "anchor": {
             "mode": "call",
@@ -3221,7 +3263,7 @@
         },
         {
           "role": "listener",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatEnemyTurn.js",
           "symbol": "trimEnemyPlanDuringTurn",
           "anchor": {
             "mode": "compare",
@@ -3309,10 +3351,10 @@
         {
           "role": "emitter",
           "file": "src/engine/combat.js",
-          "symbol": "dispatch",
+          "symbol": "dispatchIntent",
           "anchor": {
             "mode": "call",
-            "name": "dispatch",
+            "name": "dispatchIntent",
             "key": "energySpent",
             "via": [
               "emit",
@@ -3322,7 +3364,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatPlay.js",
           "symbol": "doPlayCard",
           "anchor": {
             "mode": "call",
@@ -3396,7 +3438,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatTurn.js",
           "symbol": "doUseFlask",
           "anchor": {
             "mode": "call",
@@ -3916,7 +3958,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatPlay.js",
           "symbol": "doPlayCard",
           "anchor": {
             "mode": "call",
@@ -4338,7 +4380,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatTurn.js",
           "symbol": "endPlayerTurn",
           "anchor": {
             "mode": "call",
@@ -4382,7 +4424,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatTurn.js",
           "symbol": "startPlayerTurn",
           "anchor": {
             "mode": "call",
@@ -4895,7 +4937,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/combat.js",
+          "file": "src/engine/combat/combatPlay.js",
           "symbol": "doPlayCard",
           "anchor": {
             "mode": "call",
@@ -5589,6 +5631,12 @@
         {
           "role": "definition",
           "file": "games/ashenspire/studio/kinds/card.json"
+        }
+      ],
+      "character": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/studio/kinds/character.json"
         }
       ],
       "class": [
