@@ -25,7 +25,7 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
 
 ## MG-F0.2 (2026-12-10)
-- ADR-001/002/003 accepted (owner, 2026-12-10); `src/framework` frozen, fixes only; fold at M5 (F12.3)
+- ADR-001/002/003 accepted (main session, 2026-12-10); `src/framework` frozen, fixes only; fold at M5 (F12.3)
 
 ## MG-F0.1 (parallel session, 2026-12-10)
 - F0.1.2-.5 done: guard scans `src/engine` + `src/model`; PR step; baseline 502 files
