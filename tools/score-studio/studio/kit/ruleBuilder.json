@@ -110,7 +110,8 @@
   "kinds": {
     "leaf": "leaf",
     "group": "group",
-    "raw": "raw"
+    "raw": "raw",
+    "pred": "pred"
   },
   "actionKeys": {
     "op": "op"

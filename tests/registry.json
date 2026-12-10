@@ -18994,9 +18994,7 @@
       "category": "general",
       "$note": "The per-rule save helpers, run from JSON cases.",
       "on": true,
-      "tests": {
-        "with no saved copy nothing is dirty": true
-      }
+      "tests": {}
     },
     "tests/rule-text-line.test.mjs": {
       "category": "general",

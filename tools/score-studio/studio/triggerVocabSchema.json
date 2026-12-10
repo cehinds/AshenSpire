@@ -1,0 +1,27 @@
+{
+  "$note": "How the closed trigger vocabulary (src/model/triggerVocabulary.js) becomes rule builder lists: which argument types map to which field types, the id prefix of an IF predicate row, and which option sources read a Studio list.",
+  "fieldTypes": {
+    "number": "number",
+    "integer": "number",
+    "boolean": "boolean",
+    "text": "text",
+    "enum": "select",
+    "ref": "select"
+  },
+  "predicatePrefix": "p:",
+  "camelSplitPattern": "([a-z0-9])([A-Z])",
+  "camelSplitJoin": "$1 $2",
+  "wordSeparator": " ",
+  "sourceChoices": {
+    "statuses": "status",
+    "tags": "tag",
+    "schools": "school",
+    "attributes": "attribute"
+  },
+  "bundleLabelKey": "name",
+  "defaultNumber": 1,
+  "keys": {
+    "op": "op",
+    "predicate": "p"
+  }
+}

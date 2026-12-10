@@ -12,7 +12,6 @@ import {
     NormalizeMigrationPlan,
 } from '../../../src/model/attributeMigration.js';
 import {
-    ATTRIBUTE_TRIGGER_EVENTS,
     ATTRIBUTE_TRIGGER_OPS,
 } from '../../../src/engine/attributeTriggers.js';
 import {
@@ -121,6 +120,7 @@ import {
 } from './kit/sectionFold.js';
 import { DomEvent } from './kit/dom.js';
 import { RenderRuleBuilder } from './kit/ruleBuilder.js';
+import { VocabSchema } from './triggerVocabSchema.js';
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
 import {
     SystemsText,
@@ -199,11 +199,6 @@ const EDITOR_FORM = ATTR_DEFAULTS.editorForm;
 const CODE_IDS = ATTR_DEFAULTS.codeSectionIds;
 const CALC_CONTROLS = ATTR_DEFAULTS.calcControls;
 const STEPPER_CONFIG = stepperConfig;
-
-const TRIGGER_EVENT_OPTIONS = ATTRIBUTE_TRIGGER_EVENTS.map(id => ({
-    id,
-    label: SystemsText(`attributes.triggerEvents.${id}`),
-}));
 
 const TRIGGER_OP_OPTIONS = ATTRIBUTE_TRIGGER_OPS.map(id => ({
     id,
@@ -1126,8 +1121,7 @@ function triggerFieldContext(selected)
 function triggerSchemaFor(selected)
 {
     return {
-        whenOptions: TRIGGER_EVENT_OPTIONS,
-        doOptions: TRIGGER_OP_OPTIONS,
+        ...VocabSchema(() => attrState.attributes, TRIGGER_OP_OPTIONS),
         doLabel: SystemsText('attributes.ruleBuilder.doLabel'),
         addLabel: SystemsText('attributes.ruleBuilder.addLabel'),
         ifFields: [

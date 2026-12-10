@@ -33,7 +33,8 @@ function tagChoices()
     ));
 }
 
-function choiceLists(attributes)
+/** The Studio-fed choice lists by name: school, status, tag and attribute. */
+export function StudioChoiceLists(attributes)
 {
     return {
         [config.choices.school]: () => SCHOOLS.map(id => choice(id, Capitalise(id))),
@@ -61,7 +62,7 @@ function numberBounds(spec, bounds)
 
 function fieldOf(spec, context)
 {
-    const lists = choiceLists(context.attributes);
+    const lists = StudioChoiceLists(context.attributes);
     return {
         key: spec.key,
         label: labelOf(spec, { short: context.shortLabel }),

@@ -3,6 +3,8 @@
 // it. IF rows nest in AND/OR groups. Every change goes out through edit(change), where change
 // takes the rule's clause lists and returns the new ones.
 import rbConfig from './ruleBuilder.json' with { type: 'json' };
+import vocabConfig from '../triggerVocabSchema.json' with { type: 'json' };
+import { RequiredDefaults } from '../triggerVocabSchema.js';
 import { OpenSaveSplitMenu } from './components/saveSplitButton.js';
 import {
     MakeElement,
@@ -40,6 +42,8 @@ const {
 const FIRST = 0;
 const GROUP_KIND = rbConfig.kinds.group;
 const LEAF_KIND = rbConfig.kinds.leaf;
+const PRED_KIND = rbConfig.kinds.pred;
+const vocab = vocabConfig;
 
 function joinClasses(...names)
 {
@@ -302,6 +306,40 @@ function fieldPair(ctx, field, action, setField)
     return pair;
 }
 
+function shownDoFields(schema, action)
+{
+    const effect = (schema.effects || []).find(entry => entry.id === action.op);
+    if (isVocabEffect(schema, action.op))
+    {
+        return shownArguments(effect.fields, action);
+    }
+    return (schema.doFields || []).filter(field => !field.ops || field.ops.includes(action.op));
+}
+
+function isVocabEffect(schema, op)
+{
+    const isListed = (schema.effects || []).some(entry => entry.id === op);
+    return isListed && !(schema.attributeOpIds || []).includes(op);
+}
+
+function actionWithOp(schema, action, op)
+{
+    const effect = (schema.effects || []).find(entry => entry.id === op);
+    if (isVocabEffect(schema, op))
+    {
+        return {
+            [rbConfig.actionKeys.op]: op,
+            ...RequiredDefaults(effect.fields),
+        };
+    }
+    return isVocabEffect(schema, action.op)
+        ? { [rbConfig.actionKeys.op]: op }
+        : {
+            ...action,
+            [rbConfig.actionKeys.op]: op,
+        };
+}
+
 function actionParts(ctx, action, index)
 {
     const { doc, schema, edit } = ctx;
@@ -319,12 +357,16 @@ function actionParts(ctx, action, index)
         schema.doOptions,
         action.op || schema.doOptions[FIRST]?.id || '',
         labels.actionPlaceholder,
-        picked => setField(rbConfig.actionKeys.op, picked),
+        picked => edit(change => (
+            {
+                ...change,
+                dos: WithItem(change.dos, index, actionWithOp(schema, action, picked)),
+            }
+        )),
     );
     picker.style.minWidth = rbConfig.sizes.doPickerWidth;
     picker.style.width = rbConfig.sizes.doPickerWidth;
-    const shown = (schema.doFields || []).filter(field => !field.ops || field.ops.includes(action.op));
-    const fields = shown.map(field => fieldPair(ctx, field, action, setField));
+    const fields = shownDoFields(schema, action).map(field => fieldPair(ctx, field, action, setField));
     return [picker, ...fields];
 }
 
@@ -387,24 +429,93 @@ function editTree(ctx, change)
     ));
 }
 
+function conditionItems(schema)
+{
+    const fieldItems = (schema.ifFields || []).map(entry => (
+        {
+            id: entry.key,
+            label: entry.label,
+        }
+    ));
+    const predicateItems = (schema.predicates || []).map(predicate => (
+        {
+            id: vocab.predicatePrefix + predicate.id,
+            label: predicate.label,
+        }
+    ));
+    return [...fieldItems, ...predicateItems];
+}
+
+function pickedCondition(schema, key)
+{
+    if (!key.startsWith(vocab.predicatePrefix))
+    {
+        return defaultLeaf(schema.ifFields || [], key);
+    }
+    const id = key.slice(vocab.predicatePrefix.length);
+    const predicate = (schema.predicates || []).find(entry => entry.id === id);
+    return {
+        kind: PRED_KIND,
+        value: {
+            [vocab.keys.predicate]: id,
+            ...RequiredDefaults(predicate?.fields ?? []),
+        },
+    };
+}
+
+// Required arguments always show; an optional one shows once the rule has set it.
+function shownArguments(fields, values)
+{
+    return fields.filter(field => field.required || values[field.key] !== undefined);
+}
+
+function withArgument(values, key, value)
+{
+    const next = { ...values };
+    if (value === undefined)
+    {
+        delete next[key];
+        return next;
+    }
+    next[key] = value;
+    return next;
+}
+
+function predicateEditors(ctx, leaf, path)
+{
+    const predicate = (ctx.schema.predicates || [])
+        .find(entry => entry.id === leaf.value[vocab.keys.predicate]);
+    return shownArguments(predicate?.fields ?? [], leaf.value).map(field => fieldPair(
+        ctx,
+        field,
+        leaf.value,
+        (key, value) => editTree(ctx, tree => TreeReplace(tree, path, {
+            ...leaf,
+            value: withArgument(leaf.value, key, value),
+        })),
+    ));
+}
+
 function leafParts(ctx, leaf, path)
 {
     const { doc, schema } = ctx;
     const fields = schema.ifFields || [];
     const field = fields.find(entry => entry.key === leaf.field);
+    const isPred = leaf.kind === PRED_KIND;
     const picker = MakeChoicePicker({
         doc,
-        items: fields.map(entry => (
-            {
-                id: entry.key,
-                label: entry.label,
-            }
-        )),
-        value: leaf.field,
+        items: conditionItems(schema),
+        value: isPred
+            ? vocab.predicatePrefix + leaf.value[vocab.keys.predicate]
+            : leaf.field,
         label: labels.ifField,
         width: rbConfig.sizes.ifFieldWidth,
-        onPick: key => editTree(ctx, tree => TreeReplace(tree, path, defaultLeaf(fields, key))),
+        onPick: key => editTree(ctx, tree => TreeReplace(tree, path, pickedCondition(schema, key))),
     });
+    if (isPred)
+    {
+        return [picker, ...predicateEditors(ctx, leaf, path)];
+    }
     const value = field
         ? MakeFieldEditor({
             doc,
