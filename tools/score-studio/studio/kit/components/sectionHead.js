@@ -13,22 +13,38 @@ const DATA = config.dataKeys;
 const ACTIONS = config.actions;
 const SELECTORS = config.selectors;
 
+function markTexts({ flags, text })
+{
+    return {
+        mark: flags.isDirty
+            ? text.dirtyMark
+            : '',
+        saved: flags.isSaved
+            ? text.savedFlash
+            : '',
+    };
+}
+
+// The mark and the Saved flash are always drawn, empty when not shown, so a refresh only sets text.
 function titleHtml({ title, flags, text })
 {
+    const marks = markTexts({
+        flags,
+        text,
+    });
     return [
-        EscapeHtml(title),
-        flags.isDirty
-            ? SpanHtml({
-                className: CLASSES.mark,
-                content: EscapeHtml(text.dirtyMark),
-            })
-            : '',
-        flags.isSaved
-            ? SpanHtml({
-                className: CLASSES.saved,
-                content: EscapeHtml(text.savedFlash),
-            })
-            : '',
+        SpanHtml({
+            className: CLASSES.title,
+            content: EscapeHtml(title),
+        }),
+        SpanHtml({
+            className: CLASSES.mark,
+            content: EscapeHtml(marks.mark),
+        }),
+        SpanHtml({
+            className: CLASSES.saved,
+            content: EscapeHtml(marks.saved),
+        }),
     ].join('');
 }
 
@@ -96,6 +112,34 @@ export function SectionHeadHtml({
         }),
         data: { [DATA.headId]: id },
     });
+}
+
+function setText(element, text)
+{
+    if (element && element.textContent !== text)
+    {
+        element.textContent = text;
+    }
+}
+
+/**
+ * Brings a head already on the page up to date in place: the title, the dirty mark, the Saved
+ * flash and whether Save can be pressed. No node is replaced, so nothing needs binding again.
+ */
+export function UpdateSectionHead(head, { title, flags, text })
+{
+    const marks = markTexts({
+        flags,
+        text,
+    });
+    setText(head.querySelector(SELECTORS.title), title);
+    setText(head.querySelector(SELECTORS.mark), marks.mark);
+    setText(head.querySelector(SELECTORS.saved), marks.saved);
+    const save = head.querySelector(SELECTORS.save);
+    if (save)
+    {
+        save.disabled = !flags.isDirty || flags.isSaving;
+    }
 }
 
 /**

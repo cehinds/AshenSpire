@@ -5,7 +5,10 @@ import config from './attributeSectionUi.json' with { type: 'json' };
 import saveConfig from './attributeSaveModel.json' with { type: 'json' };
 import { SystemsText } from './kit/systemsText.js';
 import { Toast } from './toast.js';
-import { SectionHeadHtml } from './kit/components/sectionHead.js';
+import {
+    SectionHeadHtml,
+    UpdateSectionHead,
+} from './kit/components/sectionHead.js';
 import { DownloadJson, PickTextFile } from './attributeSaveUi.js';
 import { DivHtml } from './kit/components/pane.js';
 
@@ -235,4 +238,17 @@ export function SectionBlockHtml({
 export function SectionBlockOf(root, id)
 {
     return root.querySelector(config.idSelectorPrefix + config.containerIdPrefix + id);
+}
+
+/** Brings a head already on the page up to date in place. */
+export function UpdateHead(headElement, { title, flags })
+{
+    UpdateSectionHead(headElement, {
+        title,
+        flags,
+        text: {
+            dirtyMark: head(WORDS.dirtyMark),
+            savedFlash: head(WORDS.savedFlash),
+        },
+    });
 }
