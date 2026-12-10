@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import spec from './fixtures/derived-stat-live.json' with { type: 'json' };
 import { CustomStatFight } from './helpers/custom-stat-fight.mjs';
 import { play } from './elementFixture.mjs';
-import { ChangeAttribute } from '../src/engine/liveStats.js';
+import { ChangeAttribute, RestoreLiveStats } from '../src/engine/liveStats.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import { createRng } from '../src/engine/rng.js';
 import { CollectEntityModifiers } from '../src/model/entityModifiers.js';
@@ -67,4 +67,28 @@ test(feeds.names.poolLive, () =>
         snapshot: serializeCombatSnapshot(fed.combat),
     });
     assert.equal(restored.player.maxHp, fed.player.maxHp);
+});
+
+test(feeds.names.poolRepeat, () =>
+{
+    const fought = CustomStatFight(spec, feeds.poolRow);
+    const { combat, player } = fought;
+    const start = player.maxHp;
+    player.hp = player.maxHp - feeds.poolDamage;
+    ChangeAttribute(combat, player, spec.boostAttribute, spec.boostAmount);
+    assert.equal(player.maxHp, start + spec.boostAmount);
+    const restored = restoreCombatSnapshot({
+        registries: combat.registries,
+        rng: createRng(spec.restoreSeed),
+        snapshot: serializeCombatSnapshot(combat),
+    });
+    ChangeAttribute(restored, restored.player, spec.boostAttribute, spec.boostAmount);
+    assert.equal(restored.player.maxHp, start + spec.boostAmount * 2);
+    ChangeAttribute(combat, player, spec.boostAttribute, spec.boostAmount);
+    assert.equal(player.maxHp, start + spec.boostAmount * 2);
+    assert.equal(player.hp, restored.player.hp);
+    assert.equal(player.hp, start - feeds.poolDamage + spec.boostAmount * 2);
+    RestoreLiveStats(combat);
+    assert.equal(player.maxHp, start);
+    assert.equal(player.hp, start - feeds.poolDamage);
 });

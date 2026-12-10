@@ -34,7 +34,8 @@
       "strikeBonus": "a custom stat feeding outgoing damage raises a Strike hit, and the card face equals the hit",
       "ownerOnly": "enemies and a table without feeds take no fed modifier",
       "disabledNoFeed": "a disabled feeding row feeds nothing",
-      "poolLive": "a pool.hp feed raises max HP at once on a mid-fight attribute change, as after a reload"
+      "poolLive": "a pool.hp feed raises max HP at once on a mid-fight attribute change, as after a reload",
+      "poolRepeat": "repeated boosts, a save between them and the fight-end restore keep a fed pool exact"
     },
     "row": {
       "base": 2,
@@ -55,7 +56,8 @@
         "target": "pool.hp",
         "per": 1
       }
-    }
+    },
+    "poolDamage": 5
   },
   "wiredId": "hp"
 }
