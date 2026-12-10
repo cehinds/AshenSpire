@@ -10,6 +10,7 @@
     "addAndRemove": "adding a grant starts with a blank card condition and removing the last one clears the key"
   },
   "location": { "search": "" },
+  "dot": ".",
   "sectionsWithField": ["relics", "equipment", "playerClasses"],
   "fieldType": "reactionGrants",
   "fieldPath": "reactionGrants",

@@ -44,7 +44,7 @@ async function withControl(value, run)
     }
 }
 
-const byClass = (control, className) => control.querySelectorAll(`.${className}`);
+const byClass = (control, className) => control.querySelectorAll(FIXTURE.dot + className);
 const lastIf = (changes) => changes.at(-1)[0].if;
 const labelsOf = (nodes) => nodes.map((node) => node.textContent);
 

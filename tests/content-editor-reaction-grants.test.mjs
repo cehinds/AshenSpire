@@ -43,7 +43,7 @@ async function withControl(value, run)
     }
 }
 
-const byClass = (control, className) => control.querySelectorAll(`.${className}`);
+const byClass = (control, className) => control.querySelectorAll(FIXTURE.dot + className);
 
 test(titles.sections, () =>
 {
