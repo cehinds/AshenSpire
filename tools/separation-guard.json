@@ -7,6 +7,7 @@
   "splitFrom": {
     "$note": "A file split into parts keeps one baseline entry (tools/lib/splitFrom.mjs). Each part, a file or a folder ending in /, counts as the source file it came from: hits are summed and each content module counts once across the parts. Moving code between the parts never raises a count; a new hit in any part still fails.",
     "parts": {
+      "src/engine/actions/": "src/engine/actions.js",
       "src/engine/combat/": "src/engine/combat.js"
     }
   },
