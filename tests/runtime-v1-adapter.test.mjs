@@ -188,3 +188,22 @@ test(NAME.unmapped, () =>
         },
     );
 });
+
+test(NAME.valuePathDefaults, () =>
+{
+    const runtime = probeRuntime(Adapter.V1RuntimeOptions(DEFAULTS));
+    const stateV2 = Adapter.ToV2(cases.emptyEntityState);
+
+    assert.equal(
+        runtime.query(
+            stateV2,
+            cases.commands.targetHp,
+            cases.targetParams,
+        ),
+        cases.emptyHp,
+    );
+    assert.equal(
+        runtime.query(stateV2, cases.commands.playerHp),
+        cases.emptyHp,
+    );
+});

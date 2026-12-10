@@ -8,7 +8,8 @@
         "randomParity": "seeded pile ops draw the same cards on v1 and on v2",
         "fillsDefaults": "ops on v2 fill a missing component or zone from the module defaults",
         "inputUntouched": "a v2 command never writes into the state it is given",
-        "unmapped": "a v1 op on a v2 runtime with no aliases fails loudly"
+        "unmapped": "a v1 op on a v2 runtime with no aliases fails loudly",
+        "valuePathDefaults": "a value path to an aliased field missing from the state reads its module default"
     },
     "portability": "portable",
     "combatComponent": "combat",
@@ -37,7 +38,15 @@
         },
         "model": {},
         "interface": {
-            "mechanic": "probe"
+            "mechanic": "probe",
+            "queries": {
+                "targetHp": {
+                    "value": "$target.hp"
+                },
+                "playerHp": {
+                    "value": "$entity.player.hp"
+                }
+            }
         },
         "service": {
             "mechanic": "probe",
@@ -94,7 +103,9 @@
     },
     "commands": {
         "shuffle": "probe.shuffle",
-        "guard": "probe.guard"
+        "guard": "probe.guard",
+        "targetHp": "probe.targetHp",
+        "playerHp": "probe.playerHp"
     },
     "randomState": {
         "entities": {
@@ -165,5 +176,14 @@
             "exhaust": []
         }
     },
-    "unmappedMessage": "not extensible"
+    "unmappedMessage": "not extensible",
+    "emptyEntityState": {
+        "entities": {
+            "player": {}
+        }
+    },
+    "targetParams": {
+        "target": "player"
+    },
+    "emptyHp": 0
 }

@@ -123,8 +123,9 @@ function readEntity(
         return undefined;
     }
 
+    // An aliased field missing from the entity reads its module default, as the ops see it.
     const start = Object.hasOwn(context.aliases, field)
-        ? ReadPath(entity, context.aliases[field])
+        ? ReadPath(entity, context.aliases[field]) ?? context.fallbacks[field]
         : entity.components[field];
 
     return walkPath(
@@ -203,7 +204,20 @@ function startState(state, componentDefaults)
     return started;
 }
 
-function readPathHandler(aliases)
+function aliasFallbacks(stateAliases, fieldAliases)
+{
+    const aliased = fieldAliases.entity.filter((alias) =>
+    {
+        return Object.hasOwn(stateAliases, alias.field);
+    });
+
+    return Object.fromEntries(aliased.map((alias) =>
+    {
+        return [alias.field, alias.fallback];
+    }));
+}
+
+function readPathHandler(aliases, fallbacks)
 {
     return (
         state,
@@ -216,6 +230,7 @@ function readPathHandler(aliases)
             state,
             vars,
             aliases,
+            fallbacks,
         };
 
         return requireResolved(readValue(context, keys), ref);
@@ -257,6 +272,7 @@ function createV2(options)
     const componentDefaults = options.componentDefaults ?? {};
     const check = stateChecker(options.environment);
     const aliases = FieldAliases(options);
+    const stateAliases = options.stateAliases ?? {};
 
     return {
         StartState: (state) =>
@@ -266,7 +282,10 @@ function createV2(options)
         FinishState: check,
         DetachValue: structuredClone,
         ReadsPath: readsPath,
-        ReadPath: readPathHandler(options.stateAliases ?? {}),
+        ReadPath: readPathHandler(
+            stateAliases,
+            aliasFallbacks(stateAliases, aliases),
+        ),
         SetModel: setModel,
         OpState: (run) =>
         {
