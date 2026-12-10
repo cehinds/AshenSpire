@@ -2,10 +2,11 @@
 // are saved-runtime metadata: a code-only extraction must not rename a mechanic.
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DELEGATES_URL = new URL('./mechanics-delegates.json', import.meta.url);
+const DELEGATES_PATH = fileURLToPath(new URL('./mechanics-delegates.json', import.meta.url));
 
-export const CANONICAL_MECHANIC_DELEGATES = JSON.parse(readFileSync(DELEGATES_URL, 'utf8')).delegates;
+export const CANONICAL_MECHANIC_DELEGATES = JSON.parse(readFileSync(DELEGATES_PATH, 'utf8')).delegates;
 
 const esc = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
