@@ -8,6 +8,7 @@ import {
     EVENT_KEYWORDS as EVENTS,
     PREDICATE_KEYWORDS,
 } from './triggerRuleKeywords.js';
+import { SuggestActionFormula } from './actionFormula.js';
 
 const { numbers: NUMS } = attributeTriggersConfig;
 const {
@@ -189,6 +190,58 @@ function candidatesOf(before, vocab, nodeKind)
         : candidatesFor(before, vocab);
 }
 
+// The text of the action the caret is in, when it is one: after the colon or a semicolon.
+function actionSegmentOf(before, nodeKind)
+{
+    if (nodeKind)
+    {
+        return nodeKind === NODE_KINDS.do
+            ? before
+            : null;
+    }
+    const separatorIndex = Array.from(before)
+        .findLastIndex(char => SEPARATORS.includes(char));
+    const separator = before[separatorIndex];
+    const inActions = separator === SYNTAX.actionStart || separator === SYNTAX.actionSeparator;
+    return inActions
+        ? before.slice(separatorIndex + NUMS.one)
+        : null;
+}
+
+function isAmountSlot(before, nodeKind)
+{
+    const segment = actionSegmentOf(before, nodeKind);
+    return segment !== null
+        && lastWordOf(segment) !== WORDS.to
+        && countBraces(segment) === NUMS.one;
+}
+
+function formulaTermEntry(item)
+{
+    return {
+        kind: item.kind,
+        key: item.key,
+        label: item.label,
+        insert: item.insert,
+        detail: item.name ?? SYNTAX.empty,
+        matches: [item.label],
+    };
+}
+
+// Inside an amount's braces the caret word is a formula term, replaced on its own.
+function formulaSuggestion(text, caret, openIndex, vocab)
+{
+    const innerStart = openIndex + SYNTAX.braceOpen.length;
+    const inner = text.slice(innerStart, caret);
+    const found = SuggestActionFormula(inner, inner.length, vocab.formula, true);
+    return {
+        word: found.word,
+        start: innerStart + found.start,
+        end: innerStart + found.end,
+        items: found.items.map(formulaTermEntry),
+    };
+}
+
 function matchRank(entry, typed)
 {
     const index = entry.label.toLowerCase().indexOf(typed);
@@ -267,6 +320,13 @@ export function SuggestRuleTokens(
             end: caret,
         };
     const before = text.slice(NUMS.zero, range.start);
+    const typesFormula = insideBrace
+        && word.trim() !== SYNTAX.empty
+        && isAmountSlot(before, nodeKind);
+    if (typesFormula)
+    {
+        return formulaSuggestion(text, caret, openIndex, vocab);
+    }
     return {
         word,
         ...range,

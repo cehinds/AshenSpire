@@ -935,6 +935,30 @@
       "insertsInclude": [
         "{Effect Apply Status "
       ]
+    },
+    {
+      "name": "inside an amount being typed, the formula terms",
+      "text": "When {Card Played}: {Gain Block} {2×AG",
+      "caret": 38,
+      "start": 36,
+      "end": 38,
+      "insertsInclude": [
+        "AGI"
+      ]
+    },
+    {
+      "name": "inside an amount after a plus, every term with the level and derived stats",
+      "text": "When {Card Played}: {Gain Block} {2×AGI + ",
+      "caret": 42,
+      "start": 42,
+      "end": 42,
+      "force": true,
+      "insertsInclude": [
+        "AGI",
+        "MGT",
+        "Lvl",
+        "HP"
+      ]
     }
   ],
   "labels": {

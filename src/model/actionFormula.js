@@ -6,6 +6,7 @@ import {
     FormulaOf,
     FormulaTermKeys,
     ParseStatFormula,
+    SuggestFormulaTokens,
     ReplaceFormula,
 } from '../../tools/score-studio/studio/attributeFormulaRows.js';
 import { statRowValue } from './derivedStats.js';
@@ -127,6 +128,12 @@ export function ParseActionFormula(text, vocab)
             row: ActionFormulaRow(text, vocab),
         }
         : parsed;
+}
+
+/** The formula terms and rounding words that fit at the caret: { word, start, end, items }. */
+export function SuggestActionFormula(text, caret, vocab, force = false)
+{
+    return SuggestFormulaTokens(text, caret, vocab, force);
 }
 
 export { FormulaOf };
