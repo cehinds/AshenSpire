@@ -156,6 +156,11 @@
           "ignore": [
             "Failed to load resource"
           ]
+        },
+        {
+          "kind": "noBrokenImages",
+          "label": "no broken image in the battle (skipped where the art is not fetched)",
+          "requiresPath": "assets"
         }
       ],
       "failure": [
