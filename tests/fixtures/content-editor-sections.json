@@ -75,6 +75,42 @@
       "written": "\"shakeMaxPx\": 12"
     },
     {
+      "section": "combatFeel",
+      "search": "Combat feel",
+      "entry": "Combat feel",
+      "field": "Hit flash style",
+      "value": "white",
+      "file": "games/ashenspire/content/combatFeel.json",
+      "written": "\"style\": \"white\""
+    },
+    {
+      "section": "combatFeel",
+      "search": "Combat feel",
+      "entry": "Combat feel",
+      "field": "Squash width",
+      "value": 1.12,
+      "file": "games/ashenspire/content/combatFeel.json",
+      "written": "\"scaleX\": 1.12"
+    },
+    {
+      "section": "combatFeel",
+      "search": "Combat feel",
+      "entry": "Combat feel",
+      "field": "Shake from share",
+      "value": 0.2,
+      "file": "games/ashenspire/content/combatFeel.json",
+      "written": "\"shakeMinShare\": 0.2"
+    },
+    {
+      "section": "combatFeel",
+      "search": "Combat feel",
+      "entry": "Combat feel",
+      "field": "Enemy push back",
+      "value": 30,
+      "file": "games/ashenspire/content/combatFeel.json",
+      "written": "\"enemy\": 30"
+    },
+    {
       "section": "hitSounds",
       "search": "medium",
       "entry": "medium",
