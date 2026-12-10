@@ -78,6 +78,11 @@
     "per",
     "max"
   ],
+  "requiredActionFields": {
+    "$note": "The field an op cannot run without; the engine skips the action when it is missing.",
+    "applyStatus": "status",
+    "changeAttribute": "attribute"
+  },
   "listSeparator": ", ",
   "messages": {
     "expectedObject": "Expected an object, got {got}",

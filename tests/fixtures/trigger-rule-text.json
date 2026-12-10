@@ -262,6 +262,23 @@
       "text": "When {Combat Start}."
     },
     {
+      "name": "a tag with a closing brace and a backslash in it",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "cardTag": "a}b\\c"
+        },
+        "do": [
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "text": "When {Card Played}, if {Tag a\\}b\\\\c}: {Draw Cards} {1}."
+    },
+    {
       "name": "a rule with nothing is the empty string",
       "rule": {},
       "text": ""

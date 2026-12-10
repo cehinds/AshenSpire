@@ -6,6 +6,7 @@
     "space": " ",
     "braceOpen": "{",
     "braceClose": "}",
+    "escape": "\\",
     "groupOpen": "(",
     "groupClose": ")",
     "clauseSeparator": ",",

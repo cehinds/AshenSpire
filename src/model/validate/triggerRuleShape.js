@@ -16,6 +16,7 @@ const {
     legacyLimitFields: LEGACY_LIMIT_FIELDS,
     limitFields: LIMIT_FIELDS,
     requiredLimitFields: REQUIRED_LIMIT_FIELDS,
+    requiredActionFields: REQUIRED_ACTION_FIELDS,
     oddsFields: ODDS_FIELDS,
     listSeparator: LIST_SEPARATOR,
     messages: MESSAGES,
@@ -277,6 +278,11 @@ function validateAction(action, path, err)
             op: action.op,
             allowed: listOf(OP_NAMES),
         }));
+    }
+    const needed = REQUIRED_ACTION_FIELDS[action.op];
+    if (needed && !action[needed])
+    {
+        err(fieldPath(path, needed), msg(MESSAGES.missingField, { field: needed }));
     }
 }
 

@@ -370,6 +370,32 @@
       },
       "path": "rule.do[0].formula",
       "contains": "must be a object, number, string"
+    },
+    {
+      "name": "applyStatus with no status",
+      "rule": {
+        "do": [
+          {
+            "op": "applyStatus",
+            "flat": 1
+          }
+        ]
+      },
+      "path": "rule.do[0].status",
+      "contains": "Missing 'status'"
+    },
+    {
+      "name": "changeAttribute with no attribute",
+      "rule": {
+        "do": [
+          {
+            "op": "changeAttribute",
+            "flat": 1
+          }
+        ]
+      },
+      "path": "rule.do[0].attribute",
+      "contains": "Missing 'attribute'"
     }
   ],
   "labels": {
