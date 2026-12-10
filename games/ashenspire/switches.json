@@ -1,0 +1,11 @@
+{
+    "$note": "AshenSpire's implementation switches for every environment. switches.<environment>.json (local, dev, test, release, main) holds only what that environment changes; keys and values are in engine/contracts/switches.schema.json. Deleting this file gives the legacy values.",
+    "runtime.state": "v1",
+    "$note_runtime.state": "v1 is today's runtime state; v2 (entities and components) arrives with MG-F1.1.",
+    "runtime.time": "turns",
+    "$note_runtime.time": "turns is today's turn flow; tick is the fixed-step clock of MG-F3.1.",
+    "runtime.flow": "main",
+    "$note_runtime.flow": "main is today's main.js flow; scenes is the data flow of MG-F6.1.",
+    "commands.contract": "v1",
+    "$note_commands.contract": "v1 is today's ashen.commands@1 registry; v2 is MG-F8.1."
+}

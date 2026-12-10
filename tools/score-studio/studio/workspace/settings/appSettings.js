@@ -1,7 +1,10 @@
 // The one place environment behaviour comes from: appsettings.json, with the environment's own
 // file merged over it. Everything else asks AppSetting(path).
 import debug from '../config/debug.json' with { type: 'json' };
+import { MergeSettings } from '../../../../../engine/core/settings/merge.js';
 import { CurrentEnvironment } from '../debug/environment.js';
+
+export { MergeSettings };
 
 const { settingsFiles } = debug;
 const PATH_SEPARATOR = '.';
@@ -11,21 +14,6 @@ let settings = {};
 function isObject(value)
 {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-/** The override laid over the base: objects merge key by key, anything else (arrays too) replaces. */
-export function MergeSettings(base, override)
-{
-    if (!isObject(base) || !isObject(override))
-    {
-        return override ?? base;
-    }
-    const merged = { ...base };
-    Object.entries(override).forEach(([key, value]) =>
-    {
-        merged[key] = MergeSettings(base[key], value);
-    });
-    return merged;
 }
 
 /** The value at a dotted path of a settings object, or the fallback. */

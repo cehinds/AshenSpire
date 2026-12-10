@@ -1,0 +1,172 @@
+{
+    "$note": "Cases for tests/mg-switches.test.mjs: the switch loader (engine/core/switches/switches.js) and its schema.",
+    "gameId": "ashenspire",
+    "scopes": {
+        "game": "game",
+        "studio": "studio"
+    },
+    "badScope": "host",
+    "badEnvironment": "staging",
+    "noteKey": "$note",
+    "repoRootFromTests": [
+        ".."
+    ],
+    "fileEncoding": "utf8",
+    "layerCases": [
+        {
+            "name": "no files give the legacy values",
+            "layers": [],
+            "expect": {
+                "runtime.state": "v1",
+                "runtime.time": "turns"
+            }
+        },
+        {
+            "name": "the environment file wins over the base file",
+            "layers": [
+                {
+                    "runtime.state": "v1",
+                    "runtime.flow": "scenes"
+                },
+                {
+                    "runtime.state": "v2"
+                }
+            ],
+            "expect": {
+                "runtime.state": "v2",
+                "runtime.flow": "scenes",
+                "runtime.time": "turns"
+            }
+        },
+        {
+            "name": "notes are dropped from the result",
+            "layers": [
+                {
+                    "$note": "a note",
+                    "$note_runtime.state": "a key note",
+                    "runtime.state": "v2"
+                }
+            ],
+            "expect": {
+                "runtime.state": "v2"
+            },
+            "absent": [
+                "$note",
+                "$note_runtime.state"
+            ]
+        }
+    ],
+    "rejectCases": [
+        {
+            "name": "an unknown key fails at load",
+            "layers": [
+                {
+                    "runtime.nothing": "v1"
+                }
+            ],
+            "error": "unknown setting"
+        },
+        {
+            "name": "a value outside the key's list fails at load",
+            "layers": [
+                {
+                    "runtime.state": "v3"
+                }
+            ],
+            "error": "expected one of"
+        },
+        {
+            "name": "a Studio key in a game file fails at load",
+            "layers": [
+                {
+                    "panels.cards": "plugin"
+                }
+            ],
+            "error": "unknown setting"
+        },
+        {
+            "name": "a bad value in the environment file fails even when the base is fine",
+            "layers": [
+                {
+                    "runtime.state": "v1"
+                },
+                {
+                    "runtime.time": "hourly"
+                }
+            ],
+            "error": "expected one of"
+        }
+    ],
+    "loadCase": {
+        "environment": "dev",
+        "files": {
+            "games/ashenspire/switches.json": {
+                "runtime.state": "v1",
+                "commands.contract": "v2"
+            },
+            "games/ashenspire/switches.dev.json": {
+                "runtime.state": "v2"
+            }
+        },
+        "expect": {
+            "runtime.state": "v2",
+            "commands.contract": "v2",
+            "runtime.flow": "main"
+        }
+    },
+    "testName": {
+        "everyKeyDescribed": "every switch key has a scope, a story, a note and a legacy value among its values",
+        "layerCase": "resolve: {name}",
+        "rejectCase": "reject: {name}",
+        "frozen": "resolved switches are frozen",
+        "loadReadsBoth": "LoadSwitches lays the environment file over the base file",
+        "shippedLoad": "AshenSpire's shipped switch files load in every environment and set every key",
+        "badEnvironment": "an unknown environment fails",
+        "badScope": "an unknown scope fails",
+        "studioMerge": "Studio appsettings and switches share one merge",
+        "parityArgs": "--switch arguments parse into overrides, the last one winning",
+        "parityBadArgs": "a --switch without key=value fails",
+        "differing": "only switches whose value differs between environments enter the matrix, once per value",
+        "legacyReplay": "{name} at its legacy value replays a parity run to its recorded hash"
+    },
+    "nameToken": "{name}",
+    "parityArgs": {
+        "flags": [
+            "--switch",
+            "runtime.state=v2",
+            "--check",
+            "--switch",
+            "runtime.time=tick",
+            "--switch",
+            "runtime.state=v1"
+        ],
+        "expect": {
+            "runtime.state": "v1",
+            "runtime.time": "tick"
+        },
+        "badFlags": [
+            "--switch",
+            "runtime.state"
+        ]
+    },
+    "differingCase": {
+        "byEnvironment": {
+            "dev": {
+                "runtime.state": "v2",
+                "runtime.time": "turns"
+            },
+            "main": {
+                "runtime.state": "v1",
+                "runtime.time": "turns"
+            }
+        },
+        "expect": [
+            {
+                "runtime.state": "v2"
+            },
+            {
+                "runtime.state": "v1"
+            }
+        ]
+    }
+}
