@@ -10,7 +10,7 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Ratchet: mg-done ran the shrink-only writes after merging `origin/dev` (see the PR)
 
 ## Next
-- Slices: F0.4 complete (#3468); F1.1 complete (#3465, #3469); F1.2 complete (#3472, 3 slices): v1 ops run on v2 via `adapters/v1Paths.json`, game stays v1; F2.1 complete (#3473: `engine/runtime/coreOps.json`, v2 only, `schedule`/`cancel` wait for F3.1); F2.2 complete (#3478, #3482: ops in their modules behind `runtime.ops.<module>`, dev on `module`, 6 ops as core-op steps on v2, legacy cap 32); MG-MAINT-15 next
+- Slices: F0.4 complete (#3468); F1.1 complete (#3465, #3469); F1.2 complete (#3472, 3 slices): v1 ops run on v2 via `adapters/v1Paths.json`, game stays v1; F2.1 complete (#3473: `engine/runtime/coreOps.json`, v2 only, `schedule`/`cancel` wait for F3.1); F2.2 complete (#3478, #3482: ops in their modules behind `runtime.ops.<module>`, dev on `module`, 6 ops as core-op steps on v2, legacy cap 32); F13.2 in progress: .1 done (#3480: 1,500-line cap, shrink-only `overCap`), `splitFrom` keeps one ratchet entry per split file, combat.js and actions.js splits next; MG-MAINT-15 next
 
 ## Open
 - Debt: tool self-tests 45 (link check: 348 broken imports) and 52 (closed-set recall 6/7) red
@@ -21,15 +21,12 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 
 ## MG-F0.2 (2026-12-10)
 - ADR-001/002/003 accepted (main session, 2026-12-10); `src/framework` frozen, fixes only; fold at M5 (F12.3)
-
 ## MG-F0.1 (parallel session, 2026-12-10)
 - F0.1.2-.5 done: guard scans `src/engine` + `src/model`; PR step; baseline 502 files
 - F0.1.1 done (#3457): Studio reads content via `games/active.json` + `gameSource.js`; story done
 - Next: move the other Studio folders onto the seam (kit, playDebug, backdrops, ...)
-
 ## MG-F0.3 (parallel session, 2026-12-10)
 - Done (#3453): rules-purity lint gates npm test; 3 rule-path randoms seeded; parity unchanged
-
 ## MG-F0.5 (parallel session, 2026-12-10)
 - Done: F0.5.1+F0.5.4 (#3454) switches schema, `LoadSwitches`, parity `--switch`/`--env-matrix`; F0.5.2+F0.5.3 (#3458) Studio `engineAdapter.js`, `implementations` block, Debug switch list
 
@@ -38,3 +35,6 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 
 ## MG-F1.1 (parallel session, 2026-12-10)
 - Done: F1.1.1+.4 (#3465) v2 schema, module `components`, `stateHash.js` (parity hashes via it); F1.1.2+.3 (#3469) `$entity.<ref>.<component>.<field>`, dev/test check, SPEC §1-3. `runtime.state` stays v1; MG-F1.2 maps v1 fields
+
+## MG-F6.1 (parallel session, 2026-12-10)
+- Done (#3477): `game.json` entry + 13 scenes, `engine/core/scenes` scene.go/push/pop, parity vs main.js; `runtime.flow` stays main until F6.2 boots from scenes

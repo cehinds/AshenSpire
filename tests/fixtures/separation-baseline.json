@@ -124,7 +124,7 @@
       "import": 1
     },
     "src/model/actionCosts.js": {
-      "import": 2
+      "import": 1
     },
     "src/model/actionFormula.js": {
       "import": 1
@@ -748,7 +748,7 @@
       "import": 2
     },
     "tools/score-studio/contentEditor/fieldPaths.js": {
-      "import": 2
+      "import": 1
     },
     "tools/score-studio/contentEditor/fieldSets/statusSymbols.json": {
       "word": 1

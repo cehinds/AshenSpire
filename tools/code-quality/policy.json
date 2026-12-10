@@ -4,6 +4,7 @@
     "src/engine/saveTransfer.js",
     "src/engine/savedRunContext.js",
     "src/engine/spellCosts.js",
+    "src/model/counterstrike.js",
     "src/model/enemyProjection.js",
     "src/model/spellCostRules.js",
     "src/services/entryCheckpoint.js",
@@ -29,6 +30,7 @@
     "src/ui/viewModels/RunHudViewModel.js"
   ],
   "styleEnrolled": [
+    "src/model/counterstrike.js",
     "tools/code-quality/style.mjs",
     "tools/code-quality/style-fix.mjs",
     "tools/code-quality/style-api.mjs",
@@ -43,6 +45,8 @@
     "tools/score-studio/contentEditor/jsonText.js",
     "tools/score-studio/contentEditor/keyedPath.js",
     "tools/lib/gameSettings.mjs",
+    "tools/lib/splitFrom.mjs",
+    "tests/helpers/planted-files.mjs",
     "tests/score-studio-source-keyed-resave.test.mjs",
     "tests/score-studio-source-keyed.test.mjs",
     "tests/studio-save-keyed.test.mjs",
@@ -119,6 +123,8 @@
     "tools/mg/parity.js",
     "tools/mg/recordParity.mjs",
     "tests/mg-parity.test.mjs",
+    "tests/mg-scene-parity.test.mjs",
+    "tests/mg-scenes.test.mjs",
     "tests/mg-tools.test.mjs",
     "tools/mechanics-readme-counts.mjs",
     "tools/mechanics/readmeCounts.js",

@@ -1,6 +1,6 @@
 // src/model/rewardRules.js — headless composable Reward Rules (`WHEN -> IF -> FREQUENCY / ODDS -> GIVE`),
 // Named Loot Tables, Per-Enemy Drop Overrides, Effective Drop-Rate Calculator, and 100-Fight Simulator.
-import { createRng } from '../engine/rng.js';
+import { createRng } from './rng.js';
 import { CHARGE_FLASK_KINDS } from './gracerefill.js';
 import { EvaluateFormula } from './formulaEngine.js';
 import { rewardSettlementConfig } from '../content/generated/rewardSettlementConfig.js';

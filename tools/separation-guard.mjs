@@ -22,6 +22,7 @@ import {
 import { fileURLToPath } from 'node:url';
 import { IsExcluded, RatchetMax } from './ratchet-max.mjs';
 import { TextAtOldPaths } from './lib/gamePaths.mjs';
+import { SplitSourceOf } from './lib/splitFrom.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_FILE = 'tools/separation-guard.json';
@@ -159,27 +160,38 @@ function importTargets(text, path)
         .map((specifier) => posix.join(posix.dirname(path), specifier));
 }
 
-function countImports(text, path, imports)
+function importHitTargets(text, path, imports)
 {
     if (isAllowedAdapter(path, imports.allowedAdapters))
     {
-        return 0;
+        return [];
     }
     return importTargets(text, path)
-        .filter((target) => imports.roots.some((folder) => target.startsWith(folder)))
-        .length;
+        .filter((target) => imports.roots.some((folder) => target.startsWith(folder)));
 }
 
-// Hits per type for one file's text; types with no hit are left out.
-export function CountHits(text, path, matchers, imports)
+function textCounts(text, matchers)
 {
-    const counts = {
+    return {
         [HIT_TYPES.word]: countMatches(text, matchers.words),
         [HIT_TYPES.kind]: countMatches(text, matchers.kinds),
         [HIT_TYPES.id]: countMatches(text, [matchers.ids]),
-        [HIT_TYPES.import]: countImports(text, path, imports),
     };
+}
+
+function withoutZeros(counts)
+{
     return Object.fromEntries(Object.entries(counts).filter(([, count]) => count > 0));
+}
+
+// Hits per type for one file's text; types with no hit are left out. Each module counts once.
+export function CountHits(text, path, matchers, imports)
+{
+    const targets = new Set(importHitTargets(text, path, imports));
+    return withoutZeros({
+        ...textCounts(text, matchers),
+        [HIT_TYPES.import]: targets.size,
+    });
 }
 
 // A scope inside the game tree names its own import roots; the others use the shared ones.
@@ -204,11 +216,40 @@ function readText(path, root, pathAliases)
         : text;
 }
 
+function addFileHits(group, file)
+{
+    const counts = textCounts(file.text, file.matchers);
+    const previous = group ?? {
+        counts: {},
+        targets: [],
+    };
+    for (const [type, found] of Object.entries(previous.counts))
+    {
+        counts[type] += found;
+    }
+    return {
+        counts,
+        targets: [
+            ...previous.targets,
+            ...importHitTargets(file.text, file.path, file.imports),
+        ],
+    };
+}
+
+function groupHits(group)
+{
+    return withoutZeros({
+        ...group.counts,
+        [HIT_TYPES.import]: new Set(group.targets).size,
+    });
+}
+
 // Hits for every file in every scope, keyed by repo-relative path; clean files are left out.
+// A split file's parts (config splitFrom) count as their source: hits summed, modules once.
 export function MeasureHits(config, root = ROOT)
 {
     const matchers = BuildMatchers(config, root);
-    const measured = {};
+    const groups = {};
     for (const scope of config.scopes)
     {
         const imports = scopeImports(
@@ -217,15 +258,19 @@ export function MeasureHits(config, root = ROOT)
         );
         for (const path of scopeFiles(scope, root, config.exclude?.paths))
         {
-            const text = readText(path, root, config.pathAliases);
-            const counts = CountHits(text, path, matchers, imports);
-            if (Object.keys(counts).length)
-            {
-                measured[path] = counts;
-            }
+            const source = SplitSourceOf(path, config.splitFrom);
+            groups[source] = addFileHits(groups[source], {
+                text: readText(path, root, config.pathAliases),
+                path,
+                matchers,
+                imports,
+            });
         }
     }
-    return measured;
+    const measured = Object.entries(groups)
+        .map(([source, group]) => [source, groupHits(group)])
+        .filter(([, counts]) => Object.keys(counts).length);
+    return Object.fromEntries(measured);
 }
 
 function describe(path, type, found, allowed)

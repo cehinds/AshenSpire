@@ -1,5 +1,5 @@
 {
-    "session": 14,
+    "session": 15,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -492,26 +492,29 @@
         {
             "id": "MG-F6.1.1",
             "story": "MG-F6.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "590b0a34d37",
+            "evidence": "#3477: game.schema.json; engine/core/scenes scene.go/push/pop (tests/mg-scenes 12/12); game.json entry+13 scenes; tests/mg-scene-parity 8/8 vs main.js",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F6.1.2",
             "story": "MG-F6.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "590b0a34d37",
+            "evidence": "#3477: game.schema.json; engine/core/scenes scene.go/push/pop (tests/mg-scenes 12/12); game.json entry+13 scenes; tests/mg-scene-parity 8/8 vs main.js",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F6.1.3",
             "story": "MG-F6.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "590b0a34d37",
+            "evidence": "#3477: game.schema.json; engine/core/scenes scene.go/push/pop (tests/mg-scenes 12/12); game.json entry+13 scenes; tests/mg-scene-parity 8/8 vs main.js",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F6.2.1",
@@ -916,10 +919,11 @@
         {
             "id": "MG-F13.2.1",
             "story": "MG-F13.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "9ae2f36d18e",
+            "evidence": "PR #3480 merged (0dbecf5f): tests/layering.test.mjs caps src files at 1,500 lines with a shrink-only overCap list; two model->engine inversions removed",
+            "kind": "task",
+            "doneSession": 15
         },
         {
             "id": "MG-F13.2.2",

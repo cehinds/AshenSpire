@@ -12,6 +12,7 @@
   },
   "fields": {
     "name": "name",
+    "hint": "hint",
     "template": "template"
   },
   "dataKey": "projectId",
