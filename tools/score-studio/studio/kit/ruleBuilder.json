@@ -1,9 +1,10 @@
 {
-  "$note": "Configuration for the shared composable WHEN -> IF -> LIMIT/ODDS -> DO rule builder (ruleBuilder.js).",
+  "$note": "Configuration for the shared composable WHEN -> IF -> LIMIT -> ODDS -> DO rule builder (ruleBuilder.js, ruleBands.js, ruleFields.js): each clause is a band of rows with a + to add one.",
   "fieldTypes": {
     "select": "select",
     "number": "number",
-    "boolean": "boolean"
+    "boolean": "boolean",
+    "tag": "tag"
   },
   "classes": {
     "list": "rb-list",
@@ -19,13 +20,39 @@
     "pillDo": "rb-pill is-do",
     "btn": "s-btn s-btn-sm",
     "btnPrimary": "s-btn s-btn-sm s-btn-primary",
-    "footer": "sys-toolbar-group"
+    "footer": "sys-toolbar-group",
+    "tools": "rb-tools",
+    "pillOdds": "rb-pill is-odds",
+    "bandIf": "rb-band-if",
+    "band": "rb-band",
+    "rows": "rb-rows",
+    "row": "rb-row",
+    "rowRemove": "rb-row-remove",
+    "rowMenu": "rb-row-menu",
+    "bandAdd": "rb-band-add",
+    "toggle": "rb-toggle",
+    "iconButton": "s-btn s-btn-sm sys-icon-btn",
+    "pair": "rb-pair",
+    "rowDo": "rb-row-do",
+    "nested": "rb-nested",
+    "bandHead": "rb-band-head",
+    "rowGrip": "rb-grip",
+    "ruleGrip": "rb-rule-grip",
+    "rowText": "rb-row-text",
+    "textField": "rb-row-text-field",
+    "textError": "rb-row-text-error",
+    "invalid": "is-invalid"
   },
   "sizes": {
     "numberWidth": "68px",
     "textWidth": "110px",
     "pickerMinWidth": "155px",
-    "titleFlex": "1"
+    "titleFlex": "1",
+    "doPickerWidth": "120px",
+    "doSelectWidth": "84px",
+    "doNumberWidth": "48px",
+    "choiceWidth": "130px",
+    "ifFieldWidth": "110px"
   },
   "defaults": {
     "zero": 0,
@@ -33,7 +60,7 @@
     "step": 1,
     "chanceMin": 0,
     "chanceMax": 100,
-    "chanceDefault": 100,
+    "chanceDefault": 50,
     "limitMin": 0,
     "limitMax": 999,
     "actionFallback": 0
@@ -52,17 +79,80 @@
     "remove": "Remove",
     "when": "WHEN",
     "if": "IF",
-    "limit": "LIMIT / ODDS",
+    "limit": "LIMIT",
     "do": "DO",
-    "any": "Any",
+    "any": "OR",
     "inf": "Inf",
     "chance": "Chance %",
     "chanceAria": "Chance percent",
     "triggerPlaceholder": "Trigger event...",
     "actionPlaceholder": "Action...",
-    "addRule": "+ Add Rule"
+    "addRule": "+ Add Rule",
+    "odds": "ODDS",
+    "addGlyph": "+",
+    "removeGlyph": "×",
+    "moreGlyph": "⋮",
+    "all": "AND",
+    "group": "Group with next",
+    "indent": "Indent",
+    "outdent": "Outdent",
+    "addSub": "Add sub-condition",
+    "percent": "%",
+    "limitMax": "Most uses",
+    "ifField": "Condition",
+    "removeRow": "Remove this row",
+    "moreTip": "More",
+    "toggleTip": "Switch between AND and OR",
+    "addWhen": "Add an event",
+    "addIf": "Add a condition",
+    "addLimit": "Add a limit",
+    "addOdds": "Add a chance",
+    "addDo": "Add an action",
+    "newMark": "(new)",
+    "dragRow": "Drag to move. Alt+Up and Alt+Down move it; Tab and Shift+Tab indent a condition.",
+    "dragRule": "Drag to reorder this rule",
+    "addArgument": "+ argument",
+    "addArgumentTip": "Add an optional argument",
+    "editAsText": "Edit as text",
+    "editAsTextAria": "This part of the rule as text. Enter applies, Esc puts it back."
+  },
+  "ruleIdAttribute": "data-rule-id",
+  "attributes": {
+    "band": "data-band",
+    "path": "data-path"
+  },
+  "pathJoin": ",",
+  "events": {
+    "preview": "rb-preview"
+  },
+  "textRows": 1,
+  "bandKeys": {
+    "when": "whens",
+    "if": "tree",
+    "limit": "limits",
+    "odds": "odds",
+    "do": "dos"
   },
   "selectors": {
-    "card": ".rb-card"
+    "card": ".rb-card",
+    "list": ".rb-list",
+    "rows": ".rb-rows",
+    "row": ".rb-row",
+    "rowGrip": ".rb-grip",
+    "ruleGrip": ".rb-rule-grip"
+  },
+  "kinds": {
+    "leaf": "leaf",
+    "group": "group",
+    "raw": "raw",
+    "pred": "pred"
+  },
+  "actionKeys": {
+    "op": "op"
+  },
+  "classJoin": " ",
+  "firstRow": 0,
+  "cssVars": {
+    "depth": "--rb-depth"
   }
 }

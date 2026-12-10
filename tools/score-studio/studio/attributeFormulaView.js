@@ -664,6 +664,12 @@ function nextControlRow(control, context)
     });
 }
 
+/** The inline error text of a failed formula parse. */
+export function FormulaErrorText(failure)
+{
+    return errorText(failure);
+}
+
 function errorText(failure)
 {
     const path = [
@@ -910,6 +916,16 @@ function formulaVocab(attributes, termKeys)
             levelLabel: viewText(TEXT_NAMES.perLevelUnit),
         },
     };
+}
+
+/** The formula vocabulary (attributes, syntax, error codes) the stat formula text reads. */
+export function FormulaVocabFor(attributes)
+{
+    const termKeys = FormulaTermKeys({
+        attributeIds: attributes.map(attribute => attribute.id),
+        perLevelKey: KEYS.perLevel,
+    });
+    return formulaVocab(attributes, termKeys);
 }
 
 function copiedRows(sourceId, targetIds, context)

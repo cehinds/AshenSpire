@@ -114,6 +114,58 @@
       "addAttributeTip": "Add attribute",
       "addRuleTip": "Add triggered rule",
       "emptyRules": "No triggered rules yet",
+      "ruleSaveTip": "Save only this rule",
+      "ruleMenu": {
+        "$note": "The extra entry of a triggered rule's ⋮ menu; Copy and Remove come from the rule builder.",
+        "copyJson": "Copy JSON",
+        "saveTemplate": "Save as template"
+      },
+      "ruleSaveMenu": {
+        "$note": "The entries of a triggered rule's Save menu.",
+        "exportRule": "Export rule as JSON",
+        "importRule": "Import rule from JSON"
+      },
+      "ruleText": {
+        "$note": "The rule sentence under a rule's name.",
+        "ariaLabel": "The rule as a sentence",
+        "readOnlyTip": "The sentence cannot say everything in this rule ({reasons}), so it is edited in the bands.",
+        "gaps": {
+          "$note": "Why a part of a rule is missing from its sentence, by the engine's reason word.",
+          "formula": "a formula on an action",
+          "unknownField": "an extra field",
+          "unknownEvent": "an unknown event",
+          "unknownOp": "an unknown action",
+          "unknownTarget": "an unknown target",
+          "unknownRounding": "an unknown rounding",
+          "unusableCondition": "a condition it cannot write",
+          "unusableLimit": "a limit it cannot write",
+          "sureOdds": "odds of 100 or more",
+          "missingArgument": "an action missing its name"
+        },
+        "suggestTip": "Type { to pick a keyword"
+      },
+      "ruleTemplates": {
+        "$note": "The template button beside a rule's sentence; {count} is how often a template was used, {name} the rule saved as a template, {message} why saving the list failed.",
+        "button": "Start from a template",
+        "usedBadge": "used {count}×",
+        "saved": "Saved {name} as a template.",
+        "savedFailed": "This rule cannot be written as a sentence, so it cannot be a template.",
+        "writeFailed": "Could not save the template list: {message}",
+        "searchPlaceholder": "Search templates",
+        "emptyText": "No matching template"
+      },
+      "ruleToasts": {
+        "$note": "Toasts of a rule's save, copy and import; {name} is the rule's name.",
+        "saved": "Saved rule {name}.",
+        "copied": "Copied rule JSON.",
+        "imported": "Imported rule {name}.",
+        "importFailed": "Import failed: {message}"
+      },
+      "ruleErrors": {
+        "$note": "Why an imported rule file was refused.",
+        "badJson": "The file is not valid JSON.",
+        "notObject": "The file must hold one rule object."
+      },
       "names": {
         "$note": "What each section is called in toasts.",
         "list": "Attributes",
@@ -182,6 +234,9 @@
       "weightTip": "{label}: {weight} per point"
     },
     "ruleBuilder": {
+      "amountFormula": "The amount as a formula",
+      "amountFormulaTip": "The amount as a formula over attributes, such as 2×AGI + 1. Type { for terms.",
+      "amountFormulaReadOnly": "This amount is a formula the box cannot write.",
       "doLabel": "DO",
       "addLabel": "+ Add Triggered Rule",
       "cardType": "Card Type",
@@ -191,7 +246,13 @@
       "cardTypePower": "Power",
       "minStat": "Min {short}",
       "cardTag": "Card Tag",
-      "cardTagPlaceholder": "e.g. fire",
+      "tagCount": "{count} cards",
+      "school": "School",
+      "hasStatus": "Has status",
+      "maxStat": "Max {short}",
+      "maxHpPct": "Max HP %",
+      "status": "Status",
+      "attribute": "Attribute",
       "perTurn": "/Turn",
       "perCombat": "/Fight",
       "target": "Target",

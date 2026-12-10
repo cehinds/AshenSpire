@@ -12,7 +12,6 @@ import {
     NormalizeMigrationPlan,
 } from '../../../src/model/attributeMigration.js';
 import {
-    ATTRIBUTE_TRIGGER_EVENTS,
     ATTRIBUTE_TRIGGER_OPS,
 } from '../../../src/engine/attributeTriggers.js';
 import {
@@ -80,6 +79,31 @@ import {
     SectionResetData,
     SectionSaveData,
 } from './sectionSaveModel.js';
+import {
+    IsRuleDirty,
+    ReadRuleImport,
+    RuleSaveData,
+} from './ruleSaveModel.js';
+import {
+    CreateRuleTools,
+    RuleImportError,
+    ToastRule,
+} from './attributeRuleTools.js';
+import {
+    ExtraDoFields,
+    ExtraIfFields,
+} from './attributeTriggerFields.js';
+import { CreateAmountField } from './attributeAmountField.js';
+import {
+    PreviewAmount,
+    WhenText,
+} from './triggerAmountPreview.js';
+import { CreateNodeEdit } from './attributeRuleNodeEdit.js';
+import { ActionFormulaVocab } from '../../../src/model/actionFormula.js';
+import ruleTemplateConfig from './triggerRuleTemplates.json' with { type: 'json' };
+import { CreateRuleTemplates } from './attributeRuleTemplates.js';
+import { CreateRuleTextLine } from './attributeRuleTextLine.js';
+import ruleToolsConfig from './attributeRuleTools.json' with { type: 'json' };
 import { BindSectionHead } from './kit/components/sectionHead.js';
 import saveModelConfig from './attributeSaveModel.json' with { type: 'json' };
 import {
@@ -105,6 +129,7 @@ import {
 } from './kit/sectionFold.js';
 import { DomEvent } from './kit/dom.js';
 import { RenderRuleBuilder } from './kit/ruleBuilder.js';
+import { VocabSchema } from './triggerVocabSchema.js';
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
 import {
     SystemsText,
@@ -183,11 +208,6 @@ const EDITOR_FORM = ATTR_DEFAULTS.editorForm;
 const CODE_IDS = ATTR_DEFAULTS.codeSectionIds;
 const CALC_CONTROLS = ATTR_DEFAULTS.calcControls;
 const STEPPER_CONFIG = stepperConfig;
-
-const TRIGGER_EVENT_OPTIONS = ATTRIBUTE_TRIGGER_EVENTS.map(id => ({
-    id,
-    label: SystemsText(`attributes.triggerEvents.${id}`),
-}));
 
 const TRIGGER_OP_OPTIONS = ATTRIBUTE_TRIGGER_OPS.map(id => ({
     id,
@@ -553,6 +573,16 @@ async function postSection(id)
         section: id,
         attributeId: attrState.selectedId,
     });
+    await postSavedData(data, (count) =>
+    {
+        flashSection(id);
+        ToastSectionSaved(id, count);
+    });
+}
+
+// What was sent becomes the saved copy; `after` runs the feedback for the part that was saved.
+async function postSavedData(data, after)
+{
     try
     {
         const result = await postAttributeConfig({
@@ -563,8 +593,7 @@ async function postSection(id)
             },
         });
         attrState.baseline = data;
-        flashSection(id);
-        ToastSectionSaved(id, result.written?.length || ZERO_COUNT);
+        after(result.written?.length || ZERO_COUNT);
         RefreshAttributes(refreshConfig.bundles.saved);
     }
     catch (error)
@@ -572,6 +601,126 @@ async function postSection(id)
         toastSaveFailed(error);
     }
 }
+
+let savedRuleId = null;
+let savedRuleTimer = null;
+
+function selectedRules()
+{
+    const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
+    return selected?.triggeredRules ?? [];
+}
+
+function ruleFlags(ruleId)
+{
+    const rule = selectedRules().find(entry => entry.id === ruleId);
+    return {
+        isDirty: Boolean(rule) && IsRuleDirty({
+            saved: attrState.baseline,
+            rule,
+            attributeId: attrState.selectedId,
+        }),
+        isSaved: savedRuleId === ruleId,
+        isSaving: pendingSaves > ZERO_COUNT,
+    };
+}
+
+async function postRule(rule)
+{
+    const saved = attrState.baseline;
+    if (!saved)
+    {
+        return;
+    }
+    const data = RuleSaveData({
+        saved,
+        rule: Clone(rule),
+        attributeId: attrState.selectedId,
+    });
+    await postSavedData(data, () =>
+    {
+        savedRuleId = rule.id;
+        clearTimeout(savedRuleTimer);
+        savedRuleTimer = setTimeout(() =>
+        {
+            savedRuleId = null;
+            RefreshAttributes(refreshConfig.bundles.ruleMarks);
+        }, saveModelConfig.savedFlashMs);
+        ToastRule(ruleToolsConfig.toastNames.saved, { [ruleToolsConfig.tokens.name]: rule.name });
+    });
+}
+
+function importRule(rule, fileText)
+{
+    const read = ReadRuleImport(fileText);
+    const problem = read.code
+        ? RuleImportError(read.code)
+        : ApplySectionJson(
+            codeContext,
+            SECTION_IDS.triggers,
+            selectedRules().map(entry => (
+                entry.id === rule.id
+                    ? read.rule
+                    : entry
+            )),
+        );
+    const names = ruleToolsConfig.toastNames;
+    const tokens = ruleToolsConfig.tokens;
+    if (problem)
+    {
+        ToastRule(names.importFailed, { [tokens.message]: problem });
+        return;
+    }
+    ToastRule(names.imported, { [tokens.name]: read.rule.name });
+}
+
+async function copyRuleJson(rule)
+{
+    await navigator.clipboard.writeText(JSON.stringify(rule, null, saveModelConfig.file.indent));
+    ToastRule(ruleToolsConfig.toastNames.copied);
+}
+
+// Saves the template list through the attributes save queue; a failure reaches the caller.
+function saveTemplateList(list)
+{
+    let failure = null;
+    const task = async () =>
+    {
+        try
+        {
+            await postAttributeConfig({
+                [ruleTemplateConfig.payloadKey]: {
+                    ...ruleTemplateConfig,
+                    [ruleTemplateConfig.listKey]: list,
+                },
+            });
+        }
+        catch (error)
+        {
+            failure = error;
+        }
+    };
+    return queueSave(task).then(() =>
+    {
+        if (failure)
+        {
+            throw failure;
+        }
+    });
+}
+
+const ruleTemplates = CreateRuleTemplates(() => attrState.attributes, saveTemplateList);
+
+const ruleTools = CreateRuleTools({
+    flags: ruleFlags,
+    saveRule: rule => queueSave(() => postRule(rule)),
+    copyJson: copyRuleJson,
+    importRule,
+    saveTemplate: rule => ruleTemplates.SaveAsTemplate(
+        rule,
+        attrState.attributes.find(attr => attr.id === attrState.selectedId),
+    ),
+});
 
 function saveSection(id)
 {
@@ -600,6 +749,10 @@ function resetSection(id)
     RefreshAttributes();
 }
 
+const triggerBounds = {
+    attributeMax: ATTR_DEFAULTS.ruleMaxCount,
+    percent: SYS_NUMS.percentScale,
+};
 let triggerSchema = null;
 let triggerBuilder = null;
 
@@ -928,6 +1081,7 @@ const sectionRefreshers = {
     [refreshConfig.scopes.editor]: root => renderEditorPane(root.querySelector(PANES.editor)),
     [refreshConfig.scopes.formulas]: root => refreshEditorBody(root, PANES.formulasBody),
     [refreshConfig.scopes.triggers]: root => refreshEditorBody(root, PANES.triggersBody),
+    [refreshConfig.scopes.ruleMarks]: root => ruleTools.updateMarks(root),
     [refreshConfig.scopes.calculator]: root => renderCalculatorPane(root.querySelector(PANES.calculator)),
     [refreshConfig.scopes.code]: root => MountAttributeCode(root, codeContext),
     [refreshConfig.scopes.heads]: refreshHeads,
@@ -999,11 +1153,19 @@ function mountGovernsPicker(host, attribute)
     host.addEventListener(DomEvent.PointerDown, closeGovernsPickerOutside);
 }
 
+function triggerFieldContext(selected)
+{
+    return {
+        shortLabel: selected.shortLabel,
+        attributes: () => attrState.attributes,
+        bounds: triggerBounds,
+    };
+}
+
 function triggerSchemaFor(selected)
 {
     return {
-        whenOptions: TRIGGER_EVENT_OPTIONS,
-        doOptions: TRIGGER_OP_OPTIONS,
+        ...VocabSchema(() => attrState.attributes, TRIGGER_OP_OPTIONS),
         doLabel: SystemsText('attributes.ruleBuilder.doLabel'),
         addLabel: SystemsText('attributes.ruleBuilder.addLabel'),
         ifFields: [
@@ -1031,12 +1193,7 @@ function triggerSchemaFor(selected)
                 min: SYS_NUMS.zero,
                 max: ATTR_DEFAULTS.ruleMaxCount,
             },
-            {
-                key: 'cardTag',
-                label: SystemsText('attributes.ruleBuilder.cardTag'),
-                type: 'text',
-                placeholder: SystemsText('attributes.ruleBuilder.cardTagPlaceholder'),
-            },
+            ...ExtraIfFields(triggerFieldContext(selected)),
         ],
         limitFields: [
             {
@@ -1053,6 +1210,7 @@ function triggerSchemaFor(selected)
             },
         ],
         doFields: [
+            ...ExtraDoFields(triggerFieldContext(selected)),
             {
                 key: 'target',
                 label: SystemsText('attributes.ruleBuilder.target'),
@@ -1171,7 +1329,11 @@ function renderTriggersBody(container, selected)
     triggerSchema = {
         ...triggerSchemaFor(selected),
         hideFooter: SYS_FLAGS.yes,
+        amountField: CreateAmountField(selected, () => attrState.attributes),
+        nodeEdit: CreateNodeEdit(selected, attrState.attributes),
         emptyText: SystemsText('attributes.section.emptyRules'),
+        ruleTools,
+        ruleText: CreateRuleTextLine(selected, attrState.attributes, ruleTemplates),
     };
     triggerBuilder = RenderRuleBuilder({
         doc: document,
@@ -1286,6 +1448,28 @@ const calcEditHandlers = CreateCalcEditHandlers({
     apply: editFormulaRows,
 });
 
+// Every attribute and derived stat at the calculator's values, by id, for a stored formula.
+function calcVariables()
+{
+    const derived = statRuleIds().map(statId =>
+    {
+        const row = resolvedRuleRow(attrState.derivedStatRules, statId, attrState.calcClass);
+        const receipt = row
+            ? statRowValue(row, {
+                attributes: attrState.calcAttrs,
+                level: attrState.calcLevel,
+                statId,
+                lenientAttributes: SYS_FLAGS.yes,
+            })
+            : null;
+        return [statId, receipt?.value ?? SYS_NUMS.zero];
+    });
+    return {
+        ...attrState.calcAttrs,
+        ...Object.fromEntries(derived),
+    };
+}
+
 // With keepControls the control lines stay in place, so a slider being dragged is not replaced.
 function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
 {
@@ -1304,11 +1488,14 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
                 const action = Array.isArray(rule.do)
                     ? (rule.do[SYS_NUMS.zero] || {})
                     : (rule.do || {});
-                const statVal = attrState.calcAttrs[attr.id] ?? SYS_NUMS.zero;
-                const statTerm = action.scaleByAttribute !== SYS_FLAGS.no
-                    ? statVal * (action.scale ?? SYS_NUMS.one)
-                    : SYS_NUMS.zero;
-                const scaled = Math.floor(statTerm + (action.flat ?? SYS_NUMS.zero));
+                const scaled = PreviewAmount(action, {
+                    ownerValue: attrState.calcAttrs[attr.id] ?? SYS_NUMS.zero,
+                    level: attrState.calcLevel,
+                    attributes: attrState.calcAttrs,
+                    values: calcVariables(),
+                    vocab: ActionFormulaVocab(attrState.attributes),
+                    defaultRounding: ATTR_DEFAULTS.defaultRounding,
+                });
                 const cardTypeHint = rule.if?.cardType
                     ? ` (${EscapeHtml(rule.if.cardType)})`
                     : SYS_TOKENS.empty;
@@ -1316,7 +1503,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
                     content: [
                         StrongHtml({ text: attr.label }),
                         ': When ',
-                        CodeInlineHtml(rule.when),
+                        CodeInlineHtml(WhenText(rule.when)),
                         cardTypeHint,
                         ' -> ',
                         CodeInlineHtml(action.op),

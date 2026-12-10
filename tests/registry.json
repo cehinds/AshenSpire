@@ -18996,6 +18996,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/rule-text-line.test.mjs": {
+      "category": "general",
+      "$note": "The rule text line: when the sentence may be edited, and how an edit merges into the rule.",
+      "on": true,
+      "tests": {}
+    },
     "tests/rule-vocab-behaviour.test.mjs": {
       "category": "general",
       "$note": "Seeded Reaver fights play to the same event log before and after the trigger",
@@ -25505,6 +25511,12 @@
         "Dynamic Systems Studio text keys resolve cleanly with zero hardcoded Toasts": true
       }
     },
+    "tests/tag-list-model.test.mjs": {
+      "category": "general",
+      "$note": "The Card Tag list: tags only, once each, with a count.",
+      "on": true,
+      "tests": {}
+    },
     "tests/tag-triggers-engine.test.mjs": {
       "category": "general",
       "$note": "",
@@ -25927,6 +25939,30 @@
         "triangle: every triangle stance is a valid concurrent row in a saved fight": true
       }
     },
+    "tests/trigger-amount-formula.test.mjs": {
+      "category": "general",
+      "$note": "The DO row amount as one formula: the old scale and flat fields read as text, text saves as a",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-amount-preview.test.mjs": {
+      "category": "general",
+      "$note": "The calculator's amount for an attribute action: a stored formula runs through the shared",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-model.test.mjs": {
+      "category": "general",
+      "$note": "The triggered rule clause model, run from JSON cases.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-node-edit.test.mjs": {
+      "category": "general",
+      "$note": "A row of the rule editor edited as text: the row's text, and the rows after the text is read",
+      "on": true,
+      "tests": {}
+    },
     "tests/trigger-rule-node-text.test.mjs": {
       "category": "general",
       "$note": "One part of a rule written and read on its own (FormatRuleNode, ParseRuleNode), for Studio's",
@@ -25936,6 +25972,18 @@
     "tests/trigger-rule-shape.test.mjs": {
       "category": "general",
       "$note": "The triggered-rule shape: v1 and v2 rules pass, anything outside the vocabulary is refused",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-templates-save.test.mjs": {
+      "category": "general",
+      "$note": "The template list saves through the attributes config save: the list lands in its own file,",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-templates.test.mjs": {
+      "category": "general",
+      "$note": "The rule template list: shipped templates parse, and the list is ordered by most recent use,",
       "on": true,
       "tests": {}
     },

@@ -1,0 +1,67 @@
+{
+  "$note": "Cases for tests/trigger-rule-node-edit.test.mjs: one editor row typed as text and read back. A target is { band, where }; rowPaths lists the IF rows left as dotted paths.",
+  "pathJoin": ".",
+  "groupKind": "group",
+  "attribute": { "id": "might", "label": "Might", "shortLabel": "MGT" },
+  "rule": {
+    "id": "r",
+    "when": "cardPlayed",
+    "if": { "cardType": "spell" },
+    "do": [{ "op": "block", "scaleByAttribute": false, "flat": 3 }]
+  },
+  "growCase": {
+    "title": "a leaf row types into two levels of rows and back",
+    "rule": {
+      "id": "r",
+      "when": "cardPlayed",
+      "if": { "all": [{ "cardType": "attack" }, { "cardType": "spell" }] },
+      "do": [{ "op": "block", "scaleByAttribute": false, "flat": 3 }]
+    },
+    "leaf": { "band": "tree", "where": [1] },
+    "leafText": "{Spell}",
+    "typed": "{Spell} or ({Tag ember} and {Spell})",
+    "grownPaths": ["0", "1.0", "1.1", "1.2"],
+    "parent": { "band": "tree", "where": [1, 0] },
+    "parentText": "{Spell} or {Tag ember} and {Spell}",
+    "backPaths": ["0", "1"]
+  },
+  "scopeCase": {
+    "title": "a row that starts a group edits the whole group",
+    "pairs": [
+      { "path": [1, 0, 0], "scope": [1] },
+      { "path": [0], "scope": [0] },
+      { "path": [2, 1], "scope": [2, 1] }
+    ]
+  },
+  "failCase": {
+    "title": "text that does not read changes nothing",
+    "target": { "band": "tree", "where": [0] },
+    "text": "{Nonsense}"
+  },
+  "bandCase": {
+    "title": "a do row, a when row and an odds row are edited the same way",
+    "rule": {
+      "id": "r",
+      "when": "cardPlayed",
+      "if": { "cardType": "spell" },
+      "do": [{ "op": "block", "scaleByAttribute": false, "flat": 3 }],
+      "odds": [{ "pct": 50 }]
+    },
+    "do": {
+      "target": { "band": "dos", "where": 0 },
+      "text": "{Gain Block} {3} to {Self}",
+      "typed": "{Gain Block} {5} to {Self}",
+      "flat": 5
+    },
+    "when": {
+      "target": { "band": "whens", "where": 0 },
+      "typed": "{Card Played} or {Player Turn Start}",
+      "count": 2
+    },
+    "odds": {
+      "target": { "band": "odds", "where": 0 },
+      "typed": "{25%}",
+      "result": [25]
+    }
+  }
+}
