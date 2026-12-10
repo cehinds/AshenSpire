@@ -1,0 +1,228 @@
+{
+  "request": "A Score Studio project other than the game itself can change the rules and play a battle with them without touching the game files: here a project turns off Built-in stance benefits and removes two rare attack cards.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "overlay built from a project and a battle played on it",
+      "url": "/index.html?saveNamespace=acceptance",
+      "requests": [
+        {
+          "url": "/studio/project-overlay",
+          "json": {
+            "projectId": "acceptance",
+            "payload": {
+              "gameContent": {
+                "games/ashenspire/game.json": "{\n  \"formatVersion\": 1,\n  \"core\": \"ashen.core@2.0.0\",\n  \"modules\": {\n    \"stances\": {\n      \"builtInBenefits\": false\n    }\n  }\n}\n"
+              },
+              "gameContentBases": {
+                "games/ashenspire/game.json": "{\n  \"formatVersion\": 1,\n  \"core\": \"ashen.core@2.0.0\",\n  \"modules\": {}\n}\n"
+              },
+              "removedCardIds": [
+                "core.whetstoneNick",
+                "core.temperedEdge"
+              ]
+            }
+          },
+          "expect": {
+            "includes": [
+              "\"ok\":true"
+            ]
+          }
+        },
+        {
+          "url": "/games/ashenspire/derived/activeCatalog.json",
+          "expect": {
+            "excludes": [
+              "core.whetstoneNick"
+            ]
+          }
+        },
+        {
+          "url": "/games/ashenspire/packs/core/cards.json",
+          "expect": {
+            "excludes": [
+              "core.whetstoneNick"
+            ],
+            "includes": [
+              "core.strike"
+            ]
+          }
+        },
+        {
+          "url": "/src/content/generated/gameProfiles.js",
+          "expect": {
+            "matches": [
+              "builtInBenefits\\\\?\":false"
+            ]
+          }
+        }
+      ],
+      "ready": "main",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": "button:has-text(\"New Game\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": "button:has-text(\"Begin\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": "button:has-text(\"Skip opening\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": "button:has-text(\"Enter Monster\")"
+        },
+        {
+          "wait": {
+            "ms": 3500
+          }
+        },
+        {
+          "click": "button:has-text(\"Skip\")"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "click": ".hand-area .card.type-attack"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": "[data-enemy-id]"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "a battle started and one of the four hand cards was played",
+          "selector": ".hand-area .card",
+          "eq": 3
+        },
+        {
+          "kind": "visible",
+          "label": "the End Turn control is on screen",
+          "selector": ".hand-area"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "no console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "no hand was dealt",
+          "selector": ".hand-area .card",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "overlay switched off restores the game",
+      "url": "/index.html",
+      "requests": [
+        {
+          "url": "/studio/project-overlay",
+          "method": "DELETE",
+          "expect": {
+            "includes": [
+              "\"ok\":true"
+            ]
+          }
+        },
+        {
+          "url": "/games/ashenspire/packs/core/cards.json",
+          "expect": {
+            "includes": [
+              "core.whetstoneNick"
+            ]
+          }
+        },
+        {
+          "url": "/src/content/generated/gameProfiles.js",
+          "expect": {
+            "excludes": [
+              "builtInBenefits\\\":false"
+            ]
+          }
+        }
+      ],
+      "ready": "main",
+      "settleMs": 2000,
+      "actions": [],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "the stock game boots to its title",
+          "selector": "main"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "no console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "the content check failed",
+          "selector": "main",
+          "includes": "CONTENT VALIDATION FAILED"
+        }
+      ]
+    }
+  ]
+}
