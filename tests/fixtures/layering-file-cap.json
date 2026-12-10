@@ -8,7 +8,6 @@
     "overCap": [
         "src/content/generated/ruleVocab.js",
         "src/engine/actions.js",
-        "src/engine/combat.js",
         "src/engine/gameProfileCombat.js",
         "src/engine/save.js",
         "src/main.js",
