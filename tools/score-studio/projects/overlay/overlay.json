@@ -60,6 +60,23 @@
         "allowCreate": false
       },
       {
+        "$note": "Pack files the joined gear, class and character sections write; the first matching entry wins, so these sit before the general packs entry. Files under content/ are already creatable.",
+        "prefix": "{gameRoot}/packs/core/characters/",
+        "allowCreate": true
+      },
+      {
+        "prefix": "{gameRoot}/packs/core/gear.json",
+        "allowCreate": true
+      },
+      {
+        "prefix": "{gameRoot}/packs/core/starterDeck.json",
+        "allowCreate": true
+      },
+      {
+        "prefix": "{gameRoot}/packs/core/classUnlocks.json",
+        "allowCreate": true
+      },
+      {
         "prefix": "{gameRoot}/packs/",
         "allowCreate": false
       },
