@@ -232,6 +232,7 @@
       "cardTypePower": "Power",
       "minStat": "Min {short}",
       "cardTag": "Card Tag",
+      "tagCount": "{count} cards",
       "school": "School",
       "hasStatus": "Has status",
       "maxStat": "Max {short}",

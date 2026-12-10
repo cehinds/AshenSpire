@@ -65,5 +65,6 @@
         "changeAttribute"
       ]
     }
-  ]
+  ],
+  "countName": "tagCount"
 }

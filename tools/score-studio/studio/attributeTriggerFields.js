@@ -4,18 +4,33 @@
 import config from './attributeTriggerFields.json' with { type: 'json' };
 import { SCHOOLS } from '../../../src/model/cardGenerator.js';
 import { ActiveStatusChoices } from './activeTags.js';
-import { TagChoices } from './workspace/inspector/triggerTagChoices.js';
+import { ActiveCustomTags } from '../../../src/model/customTags.js';
+import { TagCounts } from './tagListModel.js';
+import { state } from './studioState.js';
 import { Capitalise } from './studioCore.js';
 import { SystemsText } from './kit/systemsText.js';
 
 const ZERO = 0;
 
-function choice(id, label)
+function choice(id, label, meta)
 {
     return {
         id,
         label,
+        meta,
     };
+}
+
+function tagChoices()
+{
+    return TagCounts(state.cards, ActiveCustomTags().tags).map(entry => choice(
+        entry.id,
+        entry.id,
+        SystemsText(
+            [config.textPath, config.countName].join(config.pathJoin),
+            { count: entry.count },
+        ),
+    ));
 }
 
 function choiceLists(attributes)
@@ -24,7 +39,7 @@ function choiceLists(attributes)
         [config.choices.school]: () => SCHOOLS.map(id => choice(id, Capitalise(id))),
         [config.choices.status]: () => ActiveStatusChoices()
             .map(status => choice(status.id, status.label)),
-        [config.choices.tag]: () => TagChoices().map(entry => choice(entry.value, entry.label)),
+        [config.choices.tag]: tagChoices,
         [config.choices.attribute]: () => attributes().map(attr => choice(attr.id, attr.label)),
     };
 }
