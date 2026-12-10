@@ -25,6 +25,7 @@ const {
     specialEvents: SPECIAL_EVENTS,
     triggerKind: TRIGGER_KIND,
     combinators: COMBINATORS,
+    limits: LIMITS,
 } = attributeTriggersConfig;
 
 const { zero: ZERO, one: ONE, unsetTurn: UNSET_TURN } = TRIG_NUMS;
@@ -260,9 +261,51 @@ function readTriggerGate(ctx, gateKey)
     return ctx.triggerState[gateKey];
 }
 
-function checkAndConsumeGate(ctx, gateKey, limit)
+function isLimitEntry(entry)
+{
+    return Boolean(entry)
+        && Object.hasOwn(LIMITS.counters, entry.per)
+        && Number.isInteger(entry.max)
+        && entry.max > ZERO;
+}
+
+function legacyLimitEntries(limit)
 {
     if (!limit || typeof limit !== OBJECT_TYPE)
+    {
+        return [];
+    }
+    return LIMITS.legacy
+        .map(spec =>
+        {
+            const value = limit[spec.key];
+            const max = spec.max ?? value;
+            const applies = spec.max === undefined
+                ? Number.isInteger(value)
+                : Boolean(value);
+            return applies
+                ? {
+                    per: spec.per,
+                    max,
+                }
+                : null;
+        })
+        .filter(isLimitEntry);
+}
+
+// The rule's limits as { per, max } entries: the older `limit` object and the `limits` list.
+function limitEntries(rule)
+{
+    const listed = Array.isArray(rule.limits)
+        ? rule.limits.filter(isLimitEntry)
+        : [];
+    return [...legacyLimitEntries(rule.limit), ...listed];
+}
+
+// Every entry must have room; the counters move only when all of them do.
+function checkAndConsumeGate(ctx, gateKey, entries)
+{
+    if (entries.length === ZERO)
     {
         return YES;
     }
@@ -275,21 +318,8 @@ function checkAndConsumeGate(ctx, gateKey, limit)
         state.turn = currentTurn;
         state.turnFires = ZERO;
     }
-    if (limit.once && state.fires >= ONE)
-    {
-        return NO;
-    }
-    const perCombatReached = Number.isInteger(limit.perCombat)
-        && limit.perCombat > ZERO
-        && state.fires >= limit.perCombat;
-    if (perCombatReached)
-    {
-        return NO;
-    }
-    const perTurnReached = Number.isInteger(limit.perTurn)
-        && limit.perTurn > ZERO
-        && state.turnFires >= limit.perTurn;
-    if (perTurnReached)
+    const hasRoom = entries.every(entry => state[LIMITS.counters[entry.per]] < entry.max);
+    if (!hasRoom)
     {
         return NO;
     }
@@ -298,10 +328,24 @@ function checkAndConsumeGate(ctx, gateKey, limit)
     return YES;
 }
 
-function passesOdds(ctx, odds)
+// The rule's odds as percentages: a number, { chancePct }, or a list of numbers or { pct }.
+function oddsChances(odds)
 {
-    const chance = odds?.chancePct;
-    if (!Number.isFinite(chance) || chance >= PERCENT_SCALE)
+    const listed = Array.isArray(odds)
+        ? odds
+        : [odds];
+    return listed
+        .map(entry => (
+            entry && typeof entry === OBJECT_TYPE
+                ? (entry.pct ?? entry.chancePct)
+                : entry
+        ))
+        .filter(Number.isFinite);
+}
+
+function rollPasses(ctx, chance)
+{
+    if (chance >= PERCENT_SCALE)
     {
         return YES;
     }
@@ -313,6 +357,12 @@ function passesOdds(ctx, odds)
         ? ctx.rng.float(TRIGGER_RNG_STREAM)
         : Math.random();
     return sample * PERCENT_SCALE < chance;
+}
+
+// Every roll must pass, in order; the first miss stops the rolling.
+function passesOdds(ctx, odds)
+{
+    return oddsChances(odds).every(chance => rollPasses(ctx, chance));
 }
 
 function resolveAmount(action, attrValue)
@@ -473,7 +523,7 @@ export function ScanAttributeTriggers(
                 }
                 const ownerKey = owner.id || SOURCE_KINDS.player;
                 const gateKey = `attr:${ownerKey}:${attrDef.id}:${rule.id || index}`;
-                if (!checkAndConsumeGate(ctx, gateKey, rule.limit))
+                if (!checkAndConsumeGate(ctx, gateKey, limitEntries(rule)))
                 {
                     return;
                 }

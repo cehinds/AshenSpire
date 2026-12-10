@@ -626,6 +626,514 @@
           "effects": []
         }
       ]
+    },
+    {
+      "group": "limits",
+      "name": "a turn limit and a fight limit both bind",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limits": [
+          {
+            "per": "turn",
+            "max": 1
+          },
+          {
+            "per": "fight",
+            "max": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 3,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "limits",
+      "name": "a refused limit leaves the other counters alone",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limits": [
+          {
+            "per": "fight",
+            "max": 2
+          },
+          {
+            "per": "turn",
+            "max": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 3,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "limits",
+      "name": "a turn limit above one allows that many per turn",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limits": [
+          {
+            "per": "turn",
+            "max": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "limits",
+      "name": "the older limit object and a limits list both bind",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limit": {
+          "perTurn": 2
+        },
+        "limits": [
+          {
+            "per": "fight",
+            "max": 3
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 3,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "limits",
+      "name": "an unknown per or a bad max is ignored at run time",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limits": [
+          {
+            "per": "era",
+            "max": 1
+          },
+          {
+            "per": "turn",
+            "max": 0
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "odds",
+      "name": "two rolls must both pass, in order",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": [
+          {
+            "pct": 50
+          },
+          {
+            "pct": 80
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25,
+            0.5
+          ],
+          "effects": [
+            "draw"
+          ],
+          "rollsUsed": 2
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.75,
+            0.1
+          ],
+          "effects": [],
+          "rollsUsed": 1
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25,
+            0.9
+          ],
+          "effects": [],
+          "rollsUsed": 2
+        }
+      ]
+    },
+    {
+      "group": "odds",
+      "name": "a sure entry costs no roll beside a chance entry",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": [
+          {
+            "pct": 100
+          },
+          {
+            "pct": 50
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25
+          ],
+          "effects": [
+            "draw"
+          ],
+          "rollsUsed": 1
+        }
+      ]
+    },
+    {
+      "group": "odds",
+      "name": "a bare number is one entry",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": 50
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25
+          ],
+          "effects": [
+            "draw"
+          ],
+          "rollsUsed": 1
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.75
+          ],
+          "effects": [],
+          "rollsUsed": 1
+        }
+      ]
+    },
+    {
+      "group": "odds",
+      "name": "a failed roll does not spend a limit",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": [
+          {
+            "pct": 50
+          }
+        ],
+        "limits": [
+          {
+            "per": "fight",
+            "max": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.75
+          ],
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25
+          ],
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25
+          ],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "do",
+      "name": "several dos run in order",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "flat": 3,
+            "scaleByAttribute": false
+          },
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block",
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "do",
+      "name": "the same dos listed the other way run the other way",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          },
+          {
+            "op": "block",
+            "flat": 3,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw",
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "do",
+      "name": "a do with nothing to give is skipped and the rest still run",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "flat": 0,
+            "scaleByAttribute": false
+          },
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
     }
   ]
 }
