@@ -52,6 +52,7 @@ import {
 import handlerConfig from '../studio/tileActionHandlers.json' with { type: 'json' };
 import { GameBuiltinRecordsOf } from '../studio/workspace/kinds/kindRecords.js';
 import { BuildStartSnapshot } from './projectStartSnapshot.js';
+import { StartOptionUi } from './startOptionUi.js';
 import { LoadStartOptions } from './startOptions/startOptions.js';
 import { ProjectSession } from './projectSession.js';
 import { ProjectUi } from './projectUi.js';
@@ -266,6 +267,16 @@ export async function InitProjects()
         isLocalServer,
         computeChanges: computeProjectGameChanges,
         startOptions: () => startOptions,
+        startOptionUi: new StartOptionUi({
+            fetchJson: FetchStudioJson,
+            snapshot: DraftSnapshot,
+            notify: message => StudioUi.projectUi.Notify(message),
+            toast: Toast,
+            setOptions: options =>
+            {
+                startOptions = options;
+            },
+        }),
     });
     StudioUi.projectUi.paintNow();
     if (opened.recoveredFrom)

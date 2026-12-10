@@ -13,7 +13,9 @@
     "exportProject": "Export project",
     "exportToGame": "Export to game…",
     "saveProject": "Save project (Ctrl+S)",
-    "saveProjectAs": "Save project as…"
+    "saveProjectAs": "Save project as…",
+    "saveStartOption": "Save as start option…",
+    "loadStartOption": "Load start option…"
   },
   "label": {
     "$note": "The project name in the title bar and its hover.",
@@ -33,6 +35,7 @@
     "templateEmpty": "Empty (no cards, no decks)",
     "templateGame": "Game content (every card as shipped)",
     "create": "Create",
+    "loadStartOption": "Load start option…",
     "cancel": "Cancel",
     "templateBlank": "Blank project",
     "hintGame": "Every card, item and character as the game ships.",

@@ -98,13 +98,14 @@ export function RenderNameField({
     label,
     placeholder,
     value = '',
+    required = true,
 })
 {
     const input = Render({
         tag: DomTag.Input,
         type: InputType.text,
         name,
-        required: true,
+        required,
         maxLength: kitTable.nameMaxLength,
         placeholder,
         autocomplete: kitTable.autocomplete,

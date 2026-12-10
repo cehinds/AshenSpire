@@ -65,13 +65,14 @@ function renderStartOption(option, checkedOption)
     });
 }
 
-function renderTemplates(options)
+function renderTemplates(options, checkedId = '')
 {
     const legend = Render({
         tag: DomTag.Legend,
         textContent: text('newDialog.templateLegend'),
     });
-    const checkedOption = DefaultStartOption(options);
+    const checkedOption = options.find(option => option.id === checkedId)
+        ?? DefaultStartOption(options);
     return Render({
         tag: DomTag.FieldSet,
         className: DialogClasses.templates,
@@ -101,12 +102,25 @@ function renderSaveAsDialog(initialName)
     ]);
 }
 
-function renderNewDialog(options)
+function renderLoadOptionButton(onLoad)
+{
+    const button = RenderButton({
+        label: text('newDialog.loadStartOption'),
+        value: '',
+        validates: false,
+    });
+    button.type = InputType.button;
+    button.addEventListener(DomEvent.Click, onLoad);
+    return button;
+}
+
+function renderNewDialog(options, onLoad)
 {
     return RenderDialog([
         RenderHeading(text('newDialog.heading')),
         renderNameField(),
         renderTemplates(options),
+        renderLoadOptionButton(onLoad),
         RenderActions([
             RenderButton({
                 label: text('newDialog.cancel'),
@@ -283,6 +297,7 @@ export class ProjectUi
     #isLocalServer;
     #computeChanges;
     #startOptions;
+    #startOptionUi;
     #refreshTimer = null;
 
     constructor({
@@ -291,6 +306,7 @@ export class ProjectUi
         isLocalServer,
         computeChanges = null,
         startOptions,
+        startOptionUi,
     })
     {
         this.#session = session;
@@ -298,6 +314,7 @@ export class ProjectUi
         this.#isLocalServer = isLocalServer;
         this.#computeChanges = computeChanges;
         this.#startOptions = startOptions;
+        this.#startOptionUi = startOptionUi;
         document.getElementById(ids.fileMenuButton)?.addEventListener(
             DomEvent.Click,
             () => this.RefreshRecentMenu(),
@@ -319,7 +336,11 @@ export class ProjectUi
 
     async OpenNew()
     {
-        const { value, formData } = await ShowDialog(renderNewDialog(this.#startOptions()));
+        const dialog = renderNewDialog(
+            this.#startOptions(),
+            () => this.#loadIntoNewDialog(dialog),
+        );
+        const { value, formData } = await ShowDialog(dialog);
         if (value !== DialogValues.create)
         {
             return;
@@ -465,6 +486,28 @@ export class ProjectUi
             }
         });
         return button;
+    }
+
+    // A start option loaded here appears in the list and is chosen, so Create uses it.
+    async #loadIntoNewDialog(dialog)
+    {
+        const loadedId = await this.#startOptionUi.OpenLoad();
+        if (!loadedId)
+        {
+            return;
+        }
+        dialog.querySelector(`.${DialogClasses.templates}`)
+            .replaceWith(renderTemplates(this.#startOptions(), loadedId));
+    }
+
+    OpenSaveStartOption()
+    {
+        return this.#startOptionUi.OpenSave();
+    }
+
+    async OpenLoadStartOption()
+    {
+        await this.#startOptionUi.OpenLoad();
     }
 
     async OpenLoad()

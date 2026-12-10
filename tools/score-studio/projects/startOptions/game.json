@@ -1,8 +1,8 @@
 {
   "$note": "Start from the game as it ships: the workspace as it is now, nothing cleared.",
   "id": "game",
-  "labelKey": "newDialog.templateGame",
-  "hintKey": "newDialog.hintGame",
+  "labelKey": "projects.newDialog.templateGame",
+  "hintKey": "projects.newDialog.hintGame",
   "order": 1,
   "default": true,
   "snapshot": {

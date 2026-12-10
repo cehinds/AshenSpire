@@ -63,6 +63,8 @@ test('the shipped options load in order with the game checked by default', async
     const { options, errors } = await LoadStartOptions(readJson);
     assert.deepEqual(errors, []);
     assert.deepEqual(options.map(option => option.id), ['game', 'empty', 'blank']);
+    assert.ok(options.every(option => option.label && !option.label.startsWith('projects.')));
+    assert.ok(options.every(option => option.hint && !option.hint.startsWith('projects.')));
     assert.deepEqual(options.filter(option => option.default).map(option => option.id), ['game']);
 });
 

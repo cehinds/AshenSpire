@@ -9,7 +9,7 @@ import { StudioText } from '../../studioText.js';
 const TEXT_ROOT = 'projects.startOption';
 const SNAPSHOT_MARKER = 'scoring';
 const RECIPE_MARKER = 'base';
-const SNAPSHOT_BASE = 'snapshot';
+const SNAPSHOT_BASE = parent.snapshotBase;
 const NON_ID = /[^a-z0-9]+/g;
 const EDGE_DASH = /^-+|-+$/g;
 const ID_LENGTH = 44;

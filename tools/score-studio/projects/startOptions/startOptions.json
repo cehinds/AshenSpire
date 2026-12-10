@@ -67,5 +67,6 @@
     "label": "Start options",
     "fileNote": "A start option made in Score Studio. See README.md in this folder.",
     "maxBytes": 16777216
-  }
+  },
+  "snapshotBase": "snapshot"
 }
