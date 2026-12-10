@@ -875,7 +875,8 @@
             "draw"
           ]
         }
-      ]
+      ],
+      "refusedByShapeCheck": true
     },
     {
       "group": "odds",

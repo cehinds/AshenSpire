@@ -1,0 +1,84 @@
+{
+  "$note": "What a triggered rule may hold (src/model/validate/triggerRuleShape.js). Each field maps to its value type; `structure` marks a field with its own check. Events, ops, nesting words and per values come from attributeTriggersConfig.",
+  "kindName": "triggerRule",
+  "structureWord": "structure",
+  "path": {
+    "$note": "How a path to a part of a rule is written in an error.",
+    "field": ".",
+    "indexOpen": "[",
+    "indexClose": "]"
+  },
+  "fieldNames": {
+    "$note": "Fields an error path names on its own.",
+    "limitPer": "per",
+    "limitMax": "max",
+    "actionOp": "op"
+  },
+  "types": {
+    "string": "string",
+    "number": "number",
+    "boolean": "boolean",
+    "object": "object"
+  },
+  "ruleFields": {
+    "id": "string",
+    "name": "string",
+    "enabled": "boolean",
+    "text": "string",
+    "when": "structure",
+    "if": "structure",
+    "limit": "structure",
+    "limits": "structure",
+    "odds": "structure",
+    "do": "structure"
+  },
+  "conditionFields": {
+    "minAttribute": "number",
+    "maxAttribute": "number",
+    "maxHpPct": "number",
+    "cardType": "string",
+    "cardTag": "string",
+    "school": "string",
+    "hasStatus": "string"
+  },
+  "actionFields": {
+    "op": "string",
+    "target": "string",
+    "scaleByAttribute": "boolean",
+    "scale": "number",
+    "flat": "number",
+    "formula": "object",
+    "rounding": "string",
+    "status": "string",
+    "attribute": "string",
+    "thisTurn": "boolean"
+  },
+  "legacyLimitFields": {
+    "once": "boolean",
+    "perCombat": "number",
+    "perTurn": "number"
+  },
+  "limitFields": {
+    "per": "string",
+    "max": "number"
+  },
+  "oddsFields": {
+    "pct": "number",
+    "chancePct": "number"
+  },
+  "listSeparator": ", ",
+  "messages": {
+    "expectedObject": "Expected an object, got {got}",
+    "expectedList": "Expected a list, got {got}",
+    "unknownField": "Unknown field '{field}' (allowed: {allowed})",
+    "wrongType": "'{field}' must be a {type}, got {got}",
+    "whenShape": "'when' must be an event name or an any-of list of event names, got {got}",
+    "unknownEvent": "Unknown event '{event}' (allowed: {allowed})",
+    "unknownOp": "Unknown op '{op}' (allowed: {allowed})",
+    "missingOp": "A do needs an op",
+    "unknownPer": "Unknown limit period '{per}' (allowed: {allowed})",
+    "badMax": "'max' must be a whole number above zero, got {got}",
+    "badPct": "A chance must be a number from 0 to 100, got {got}",
+    "badOdds": "Odds must be a number, a chance, or a list of them, got {got}"
+  }
+}

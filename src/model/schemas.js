@@ -11,6 +11,7 @@
 //   { k: 'union', anyOf: [nodes] }
 //   { k: 'ref', reg: 'cards' | ... }          // id cross-reference (dangling check)
 //   { k: 'effects' } | { k: 'triggers' } | { k: 'predicate' } | { k: 'formulaOrNum' }
+//   { k: 'triggerRule' }                      // an attribute's triggered rule, v1 or v2
 //
 // The engine contains no entity-specific code (design law §3.1(2)); these
 // closed sets are the entire vocabulary content may use.
@@ -42,6 +43,7 @@ import { RESOURCE_WEIGHTS, HUD_SURFACES } from './resources.js';
 // so the schema and the screen cannot drift into two homes — same reasoning as
 // the bar vocabulary above. disclosure.js imports nothing — no cycle.
 import { DISCLOSURE_TIERS } from './disclosure.js';
+import { triggerRuleShapeConfig } from '../content/generated/triggerRuleShapeConfig.js';
 
 // The actions a rule can run, from the actions vocabulary: combat ones, then run-level ones.
 export const COMBAT_OPCODES = Object.freeze(VocabIdsWhere(VOCAB_KINDS.actions, 'scope', 'combat'));
@@ -381,6 +383,7 @@ const bool = { k: 'bool' };
 const any = { k: 'any' };
 const effects = { k: 'effects' };
 const triggersNode = { k: 'triggers' };
+const triggerRule = { k: triggerRuleShapeConfig.kindName };
 const en = (...values) => ({ k: 'enum', values });
 const arr = (of, len) => (len != null ? { k: 'arr', of, len } : { k: 'arr', of });
 const mapOf = (of) => ({ k: 'map', of });
@@ -576,7 +579,7 @@ export const SCHEMAS = Object.freeze({
     icon: opt(str),
     color: opt(str),
     startingValue: opt(num),
-    triggeredRules: opt(arr(any)),
+    triggeredRules: opt(arr(triggerRule)),
   }),
   creationMode: obj({
     id: str,

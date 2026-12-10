@@ -1,0 +1,300 @@
+{
+  "$note": "Rules the triggered-rule shape check accepts, and rules it refuses with the path and a fragment of the message (src/model/validate/triggerRuleShape.js).",
+  "attribute": {
+    "id": "might",
+    "label": "Might",
+    "shortLabel": "MGT",
+    "order": 1,
+    "disclosure": "face",
+    "sense": "Raw strength."
+  },
+  "valid": [
+    {
+      "name": "a rule with only an id and a name",
+      "rule": {
+        "id": "r1",
+        "name": "Hit"
+      }
+    },
+    {
+      "name": "a v1 rule as Studio writes it",
+      "rule": {
+        "id": "r1",
+        "name": "Arcane Ward",
+        "enabled": true,
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell"
+        },
+        "limit": {},
+        "odds": {
+          "chancePct": 100
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "scaleByAttribute": true,
+            "scale": 1,
+            "flat": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "a v2 rule with every list",
+      "rule": {
+        "id": "r1",
+        "when": {
+          "any": [
+            "cardPlayed",
+            "turnStart"
+          ]
+        },
+        "if": {
+          "all": [
+            {
+              "cardType": "spell"
+            },
+            {
+              "any": [
+                {
+                  "minAttribute": 3
+                },
+                {
+                  "not": {
+                    "cardTag": "fire"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "limits": [
+          {
+            "per": "turn",
+            "max": 1
+          },
+          {
+            "per": "fight",
+            "max": 3
+          }
+        ],
+        "odds": [
+          {
+            "pct": 50
+          },
+          {
+            "pct": 80
+          }
+        ],
+        "do": [
+          {
+            "op": "gainBlock",
+            "flat": 2
+          },
+          {
+            "op": "draw",
+            "flat": 1
+          }
+        ],
+        "text": "When a spell is played, gain block."
+      }
+    },
+    {
+      "name": "a bare number is odds, and one do object is a list of one",
+      "rule": {
+        "id": "r1",
+        "odds": 50,
+        "do": {
+          "op": "heal",
+          "flat": 1
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a rule that is not an object",
+      "rule": "cardPlayed",
+      "path": "rule",
+      "contains": "Expected an object"
+    },
+    {
+      "name": "an unknown rule field",
+      "rule": {
+        "id": "r1",
+        "whenever": "cardPlayed"
+      },
+      "path": "rule.whenever",
+      "contains": "Unknown field 'whenever'"
+    },
+    {
+      "name": "an unknown event",
+      "rule": {
+        "when": "cardDrawn"
+      },
+      "path": "rule.when",
+      "contains": "Unknown event 'cardDrawn'"
+    },
+    {
+      "name": "an unknown event inside an any-of",
+      "rule": {
+        "when": {
+          "any": [
+            "cardPlayed",
+            "cardDrawn"
+          ]
+        }
+      },
+      "path": "rule.when.any[1]",
+      "contains": "Unknown event 'cardDrawn'"
+    },
+    {
+      "name": "an all-of when is not a thing",
+      "rule": {
+        "when": {
+          "all": [
+            "cardPlayed"
+          ]
+        }
+      },
+      "path": "rule.when",
+      "contains": "any-of"
+    },
+    {
+      "name": "an unknown condition key deep in a nest",
+      "rule": {
+        "if": {
+          "all": [
+            {
+              "any": [
+                {
+                  "cardColour": "red"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "path": "rule.if.all[0].any[0].cardColour",
+      "contains": "Unknown field 'cardColour'"
+    },
+    {
+      "name": "a nesting word that does not hold a list",
+      "rule": {
+        "if": {
+          "any": {
+            "cardType": "spell"
+          }
+        }
+      },
+      "path": "rule.if.any",
+      "contains": "Expected a list"
+    },
+    {
+      "name": "a condition value of the wrong type",
+      "rule": {
+        "if": {
+          "minAttribute": "3"
+        }
+      },
+      "path": "rule.if.minAttribute",
+      "contains": "must be a number"
+    },
+    {
+      "name": "an unknown limit period",
+      "rule": {
+        "limits": [
+          {
+            "per": "era",
+            "max": 1
+          }
+        ]
+      },
+      "path": "rule.limits[0].per",
+      "contains": "Unknown limit period 'era'"
+    },
+    {
+      "name": "a limit max below one",
+      "rule": {
+        "limits": [
+          {
+            "per": "turn",
+            "max": 0
+          }
+        ]
+      },
+      "path": "rule.limits[0].max",
+      "contains": "whole number above zero"
+    },
+    {
+      "name": "a limits field that is not a list",
+      "rule": {
+        "limits": {
+          "per": "turn",
+          "max": 1
+        }
+      },
+      "path": "rule.limits",
+      "contains": "Expected a list"
+    },
+    {
+      "name": "an odds above one hundred",
+      "rule": {
+        "odds": [
+          {
+            "pct": 150
+          }
+        ]
+      },
+      "path": "rule.odds[0]",
+      "contains": "from 0 to 100"
+    },
+    {
+      "name": "odds that are text",
+      "rule": {
+        "odds": "half"
+      },
+      "path": "rule.odds",
+      "contains": "Odds must be"
+    },
+    {
+      "name": "an unknown op",
+      "rule": {
+        "do": [
+          {
+            "op": "explode"
+          }
+        ]
+      },
+      "path": "rule.do[0].op",
+      "contains": "Unknown op 'explode'"
+    },
+    {
+      "name": "a do with no op",
+      "rule": {
+        "do": [
+          {
+            "flat": 1
+          }
+        ]
+      },
+      "path": "rule.do[0]",
+      "contains": "needs an op"
+    },
+    {
+      "name": "an unknown do field",
+      "rule": {
+        "do": [
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ]
+      },
+      "path": "rule.do[0].amount",
+      "contains": "Unknown field 'amount'"
+    }
+  ]
+}
