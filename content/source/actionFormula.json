@@ -1,5 +1,5 @@
 {
-  "$note": "How a trigger action's formula amount is read: the passive-stat formula grammar (Studio attributeFormulaRows.js) over the owner's attributes, level and derived stats. Same names and rounding as the passive stat rows.",
+  "$note": "How a formula amount is read: the passive-stat formula grammar (src/model/statFormulaText.js) over the owner's attributes, level and derived stats. The syntax and errorCodes here are the one copy; Studio's formula pill and the trigger rule text both read them. multiplySigns are read as one sign, levelWords name the per-level term.",
   "keys": {
     "base": "base",
     "perLevel": "perLevel",
@@ -28,6 +28,11 @@
       "label": "MANA",
       "name": "Max Mana",
       "ownerField": "maxMana"
+    },
+    "energy": {
+      "label": "ENG",
+      "name": "Max Energy",
+      "ownerField": "energyMax"
     }
   },
   "syntax": {
