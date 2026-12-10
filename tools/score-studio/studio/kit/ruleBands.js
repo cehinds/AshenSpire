@@ -6,6 +6,7 @@ import rbConfig from './ruleBuilder.json' with { type: 'json' };
 import vocabConfig from '../triggerVocabSchema.json' with { type: 'json' };
 import { RequiredDefaults } from '../triggerVocabSchema.js';
 import { OpenSaveSplitMenu } from './components/saveSplitButton.js';
+import { MakeDragGrip } from './dragList.js';
 import {
     MakeElement,
     MakeFieldEditor,
@@ -61,7 +62,7 @@ function iconButton(doc, glyph, title, className)
 function rowElement(doc, parts, onRemove, extraClass = '')
 {
     const row = MakeElement(doc, DomTag.Div, joinClasses(classes.row, extraClass).trim());
-    row.append(...parts);
+    row.append(MakeDragGrip(doc, labels.dragRow, classes.rowGrip), ...parts);
     if (onRemove)
     {
         const remove = iconButton(doc, labels.removeGlyph, labels.removeRow, classes.rowRemove);
@@ -79,6 +80,7 @@ function bandElement({
     rows,
     addTip,
     onAdd,
+    bandKey,
 })
 {
     const band = MakeElement(
@@ -87,10 +89,13 @@ function bandElement({
         joinClasses(classes.clauseRow, classes.band, extraClass).trim(),
     );
     const list = MakeElement(doc, DomTag.Div, classes.rows);
+    list.setAttribute(rbConfig.attributes.band, bandKey);
     list.append(...rows);
     const add = iconButton(doc, labels.addGlyph, addTip, classes.bandAdd);
     add.addEventListener(DomEvent.Click, onAdd);
-    band.append(MakeElement(doc, DomTag.Span, pillClass, label), list, add);
+    const head = MakeElement(doc, DomTag.Div, classes.bandHead);
+    head.append(MakeElement(doc, DomTag.Span, pillClass, label), add);
+    band.append(head, list);
     return band;
 }
 
@@ -135,6 +140,7 @@ function whenBand(ctx)
     return bandElement({
         doc,
         pillClass: classes.pillWhen,
+        bandKey: rbConfig.bandKeys.when,
         label: labels.when,
         rows,
         addTip: labels.addWhen,
@@ -205,6 +211,7 @@ function limitBand(ctx)
     return bandElement({
         doc,
         pillClass: classes.pillLimit,
+        bandKey: rbConfig.bandKeys.limit,
         label: labels.limit,
         rows,
         addTip: labels.addLimit,
@@ -256,6 +263,7 @@ function oddsBand(ctx)
     return bandElement({
         doc,
         pillClass: classes.pillOdds,
+        bandKey: rbConfig.bandKeys.odds,
         label: labels.odds,
         rows,
         addTip: labels.addOdds,
@@ -411,6 +419,7 @@ function doBand(ctx)
     return bandElement({
         doc,
         pillClass: classes.pillDo,
+        bandKey: rbConfig.bandKeys.do,
         label: schema.doLabel || labels.do,
         rows,
         addTip: labels.addDo,
@@ -643,12 +652,13 @@ function leafRow(ctx, child, path, link)
     const depth = path.length - defaults.one;
     row.style.setProperty(rbConfig.cssVars.depth, String(depth));
     row.classList.toggle(classes.nested, depth > FIRST);
+    row.setAttribute(rbConfig.attributes.path, path.join(rbConfig.pathJoin));
     const prefix = prefixOf(ctx, link);
     if (prefix)
     {
         row.append(prefix);
-        row.append(groupMenuButton(ctx, path, child.kind === LEAF_KIND));
     }
+    row.append(groupMenuButton(ctx, path, child.kind === LEAF_KIND));
     return row;
 }
 
@@ -677,6 +687,7 @@ function ifBand(ctx)
     return bandElement({
         doc,
         pillClass: classes.pillIf,
+        bandKey: rbConfig.bandKeys.if,
         extraClass: classes.bandIf,
         label: labels.if,
         rows: ifRows(ctx, clauses.tree, [], null),

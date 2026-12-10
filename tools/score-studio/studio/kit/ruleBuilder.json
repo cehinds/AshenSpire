@@ -34,7 +34,10 @@
     "iconButton": "s-btn s-btn-sm sys-icon-btn",
     "pair": "rb-pair",
     "rowDo": "rb-row-do",
-    "nested": "rb-nested"
+    "nested": "rb-nested",
+    "bandHead": "rb-band-head",
+    "rowGrip": "rb-grip",
+    "ruleGrip": "rb-rule-grip"
   },
   "sizes": {
     "numberWidth": "68px",
@@ -101,11 +104,30 @@
     "addLimit": "Add a limit",
     "addOdds": "Add a chance",
     "addDo": "Add an action",
-    "newMark": "(new)"
+    "newMark": "(new)",
+    "dragRow": "Drag to move. Alt+Up and Alt+Down move it; Tab and Shift+Tab indent a condition.",
+    "dragRule": "Drag to reorder this rule"
   },
   "ruleIdAttribute": "data-rule-id",
+  "attributes": {
+    "band": "data-band",
+    "path": "data-path"
+  },
+  "pathJoin": ",",
+  "bandKeys": {
+    "when": "whens",
+    "if": "tree",
+    "limit": "limits",
+    "odds": "odds",
+    "do": "dos"
+  },
   "selectors": {
-    "card": ".rb-card"
+    "card": ".rb-card",
+    "list": ".rb-list",
+    "rows": ".rb-rows",
+    "row": ".rb-row",
+    "rowGrip": ".rb-grip",
+    "ruleGrip": ".rb-rule-grip"
   },
   "kinds": {
     "leaf": "leaf",

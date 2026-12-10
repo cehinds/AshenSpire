@@ -2089,10 +2089,18 @@ body.studio-body .rb-band {
     padding: var(--rb-band-pad-y) var(--rb-gap);
 }
 
-body.studio-body .rb-band > .rb-pill {
-    align-self: start;
+body.studio-body .rb-band-head {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+body.studio-body .rb-band-head > .rb-pill {
+    flex: 1 1 auto;
     box-sizing: border-box;
-    width: 100%;
+    width: auto;
+    min-width: 0;
     height: var(--rb-control-height);
     text-align: center;
 }
@@ -2119,7 +2127,7 @@ body.studio-body .rb-row > .pane-deck-picker {
 }
 
 /* IF rows: the first field's right edge stays put as a sub-group shifts its rows right */
-body.studio-body .rb-band-if .rb-row > .pane-deck-picker:first-child {
+body.studio-body .rb-band-if .rb-row > .rb-grip + .pane-deck-picker {
     flex: 0 0 calc(
         var(--rb-first-ratio) * 100%
         - (1 - var(--rb-first-ratio)) * var(--rb-shift, 0px)
@@ -2127,7 +2135,6 @@ body.studio-body .rb-band-if .rb-row > .pane-deck-picker:first-child {
 }
 
 
-body.studio-body .rb-card .rb-band-add,
 body.studio-body .rb-card .rb-row-remove,
 body.studio-body .rb-card .rb-row-menu {
     position: absolute;
@@ -2140,8 +2147,12 @@ body.studio-body .rb-card .rb-row-menu {
 }
 
 body.studio-body .rb-card .rb-band-add {
-    top: var(--rb-band-pad-y);
-    right: var(--rb-gap);
+    flex: none;
+    box-sizing: border-box;
+    min-width: var(--rb-tool-slot);
+    width: var(--rb-tool-slot);
+    height: var(--rb-control-height);
+    padding: 0;
 }
 
 body.studio-body .rb-card .rb-row-menu {
@@ -2184,7 +2195,8 @@ body.studio-body .rb-card .rb-toggle:focus-visible {
     border-color: var(--accent, #6b8afd);
 }
 
-/* A nested row is the whole row shifted right by its depth; its guide lines sit in the tag column */
+/* A nested row is the whole row shifted right by its depth; its guide lines sit in the tag
+   column */
 body.studio-body .rb-band-if .rb-row {
     --rb-shift: calc(var(--rb-depth, 0) * var(--rb-indent));
     margin-left: var(--rb-shift);
@@ -2326,4 +2338,47 @@ body.studio-body .rb-amount-error {
 
 body.studio-body .rb-amount-error:empty {
     display: none;
+}
+
+/* Grips: the drag handle at the start of a row, and of a rule's head */
+body.studio-body .rb-grip,
+body.studio-body .rb-rule-grip {
+    flex: 0 0 10px;
+    width: 10px;
+    color: var(--muted, #98a2b3);
+    font-size: 0.9em;
+    line-height: var(--rb-control-height);
+    text-align: center;
+    cursor: grab;
+    opacity: 0.35;
+    user-select: none;
+}
+
+body.studio-body .rb-row:hover > .rb-grip,
+body.studio-body .rb-card-head:hover > .rb-rule-grip,
+body.studio-body .rb-grip:focus-visible,
+body.studio-body .rb-rule-grip:focus-visible {
+    opacity: 1;
+    outline: none;
+    color: var(--accent, #6ea8fe);
+}
+
+body.studio-body .rb-card .is-dragging {
+    opacity: 0.45;
+}
+
+/* Drop marks: a line above or below the row at the depth the drop lands, a box for a nest */
+body.studio-body .rb-card .rb-row.drop-before { box-shadow: 0 -3px 0 -1px var(--accent, #6ea8fe); }
+body.studio-body .rb-card .rb-row.drop-after { box-shadow: 0 3px 0 -1px var(--accent, #6ea8fe); }
+body.studio-body .rb-card .rb-rows.drop-after { box-shadow: 0 3px 0 -1px var(--accent, #6ea8fe); }
+body.studio-body .rb-list > .rb-card.drop-before { box-shadow: 0 -3px 0 var(--accent, #6ea8fe); }
+body.studio-body .rb-list > .rb-card.drop-after { box-shadow: 0 3px 0 var(--accent, #6ea8fe); }
+
+body.studio-body .rb-card .rb-row.drop-onto::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 var(--rb-indent);
+    border: 2px dashed var(--accent, #6ea8fe);
+    border-radius: 4px;
+    pointer-events: none;
 }
