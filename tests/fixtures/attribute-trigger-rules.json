@@ -1809,6 +1809,84 @@
           "effects": []
         }
       ]
+    },
+    {
+      "group": "formula",
+      "name": "an action rounding applies to each term before they add",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "agility": 1,
+              "perLevel": 0.5
+            },
+            "rounding": "ceil"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "attributes": {
+            "agility": 1
+          },
+          "ownerFields": {
+            "level": 3
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 2,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "an action rounding of floor overrides a formula ceil",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1.5,
+              "rounding": "ceil"
+            },
+            "rounding": "floor"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
     }
   ],
   "labels": {

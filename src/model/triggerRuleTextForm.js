@@ -12,7 +12,7 @@ import {
     RuleWhenNames,
     SplitCondition,
 } from './triggerRuleForms.js';
-import { IsStatFormula, NormalizeActionFormula } from './actionFormula.js';
+import { FoldsActionRounding, IsStatFormula, NormalizeActionFormula } from './actionFormula.js';
 
 const {
     combinators: COMBINATORS,
@@ -158,8 +158,11 @@ export function NormalizeAction(action)
         flat,
     } = ActionAmountParts(action);
     const scales = scaleByAttribute && scale !== NUMS.zero;
+    const keepsRounding = Boolean(action.rounding)
+        && action.rounding !== DEFAULT_ROUNDING
+        && !FoldsActionRounding(action.formula);
     const amount = IsStatFormula(action.formula)
-        ? { formula: NormalizeActionFormula(action.formula) }
+        ? { formula: NormalizeActionFormula(action.formula, action.rounding) }
         : {
             scaleByAttribute: scales,
             ...(scales
@@ -176,7 +179,7 @@ export function NormalizeAction(action)
             ? {}
             : { target: action.target || DEFAULT_TARGET }),
         ...amount,
-        ...(action.rounding && action.rounding !== DEFAULT_ROUNDING
+        ...(keepsRounding
             ? { rounding: action.rounding }
             : {}),
         ...(action.thisTurn === true

@@ -42,6 +42,12 @@ export function IsStatFormula(formula)
         && !(ENGINE_SPEC_KEY in formula);
 }
 
+/** True when the action's rounding lives in its formula row, so the action carries none. */
+export function FoldsActionRounding(formula)
+{
+    return IsStatFormula(formula) && typeof formula !== TYPES.text;
+}
+
 function derivedTerms()
 {
     return Object.entries(DERIVED_STATS)
@@ -83,21 +89,34 @@ export function ActionFormulaVocab(attributes)
     };
 }
 
-/** The stat row a formula (text or row) means, or null when text does not parse. */
-export function ActionFormulaRow(formula, vocab)
+function foldRounding(row, rounding)
+{
+    return rounding
+        ? {
+            ...row,
+            [KEYS.rounding]: rounding,
+        }
+        : row;
+}
+
+/**
+ * The stat row a formula (text or row) means, or null when text does not parse. An action-level
+ * rounding is folded into the row and wins: the row is the one rounding authority.
+ */
+export function ActionFormulaRow(formula, vocab, rounding = null)
 {
     if (typeof formula !== TYPES.text)
     {
-        return formula;
+        return foldRounding(formula, rounding);
     }
     const parsed = ParseStatFormula(formula, vocab);
     return parsed.ok
-        ? ReplaceFormula({
+        ? foldRounding(ReplaceFormula({
             row: {},
             formula: parsed,
             vocab,
             keepAtZero: [],
-        })
+        }), rounding)
         : null;
 }
 
@@ -107,8 +126,8 @@ export function FormatActionFormula(row, vocab)
     return FormatStatFormula(ActionFormulaRow(row, vocab) ?? {}, vocab);
 }
 
-/** The formula as the text form keeps it: no zero weights, no default rounding. */
-export function NormalizeActionFormula(formula)
+/** The formula as the text form keeps it: action rounding folded in, no zero weights. */
+export function NormalizeActionFormula(formula, rounding = null)
 {
     if (typeof formula === TYPES.text)
     {
@@ -119,7 +138,9 @@ export function NormalizeActionFormula(formula)
             ? Boolean(value) && value !== DEFAULT_ROUNDING
             : Number.isFinite(value) && value !== EMPTY_VALUE
     );
-    return Object.fromEntries(Object.entries(formula).filter(keepsEntry));
+    return Object.fromEntries(
+        Object.entries(foldRounding(formula, rounding)).filter(keepsEntry),
+    );
 }
 
 /** { ok: true, row } for text such as "floor(1 + 2×AGI)", else the parser's failure. */
@@ -169,7 +190,7 @@ function fill(template, text)
 /** The formula's value for the owner: every attribute, the level and the derived stats. */
 export function EvaluateActionFormula(formula, owner, vocab, rounding = null)
 {
-    const row = ActionFormulaRow(formula, vocab);
+    const row = ActionFormulaRow(formula, vocab, rounding);
     if (!row)
     {
         warnOnce(String(formula));
@@ -193,7 +214,7 @@ export function EvaluateActionFormula(formula, owner, vocab, rounding = null)
             statId: KEYS.base,
             lenientAttributes: true,
         });
-        const mode = rounding || row[KEYS.rounding] || DEFAULT_ROUNDING;
+        const mode = row[KEYS.rounding] || DEFAULT_ROUNDING;
         return ApplyRounding(value, mode);
     }
     catch (failure)

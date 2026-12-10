@@ -390,6 +390,41 @@
         ]
       },
       "text": "When {Card Played}: {Gain Block} {1×MGT} to {Self}."
+    },
+    {
+      "name": "an action rounding is folded into the formula and wins",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "formula": {
+              "base": 1.5,
+              "rounding": "ceil"
+            },
+            "rounding": "floor"
+          }
+        ]
+      },
+      "text": "When {Card Played}: {Gain Block} {floor(1.5)} to {Self}."
+    },
+    {
+      "name": "an action rounding of ceil is written in the formula",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "formula": {
+              "base": 1.5
+            },
+            "rounding": "ceil"
+          }
+        ]
+      },
+      "text": "When {Card Played}: {Gain Block} {ceil(1.5)} to {Self}."
     }
   ],
   "parseCases": [
