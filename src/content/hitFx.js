@@ -8,13 +8,15 @@ const PLACEHOLDER = /\{(\w+)\}/g;
 const MIN_EXCLUSIVE = 0;
 const MIN_INCLUSIVE = 0;
 const NO_SQUASH = 1;
+const MIN_HEAVY_HP = 1;
 
-const { style, ms, heavyMs, tintEnd, filters, maskColors } = combatFeel.hitFlash;
+const { style, ms, heavyMs, heavyMinHp, tintEnd, filters, maskColors } = combatFeel.hitFlash;
 
 export const HIT_FLASH = Object.freeze({
   style,
   ms,
   heavyMs,
+  heavyMinHp,
   tintEnd,
   filters: Object.freeze({ ...filters }),
   maskColors: Object.freeze({ ...maskColors }),
@@ -104,6 +106,7 @@ function flashChecks(flash)
     [styleNames.every((name) => Boolean(flash.maskColors?.[name])), issueText.maskColor],
     [Number.isFinite(flash.ms) && flash.ms > MIN_EXCLUSIVE, issueText.ms],
     [Number.isFinite(flash.heavyMs) && flash.heavyMs >= flash.ms, issueText.heavyMs],
+    [Number.isInteger(flash.heavyMinHp) && flash.heavyMinHp >= MIN_HEAVY_HP, issueText.heavyMinHp],
     [isShare(flash.tintEnd), issueText.tintEnd],
   ];
 }
@@ -190,4 +193,10 @@ export function hitRecoilDistance(heavy, knockback = KNOCKBACK_PX)
 export function hitTintActive(progress, flash = HIT_FLASH)
 {
   return progress < flash.tintEnd;
+}
+
+/** isHeavyHit(hpLost, flash?) → whether a hit that cost this much HP recoils and flashes as heavy. */
+export function isHeavyHit(hpLost, flash = HIT_FLASH)
+{
+  return hpLost >= flash.heavyMinHp;
 }

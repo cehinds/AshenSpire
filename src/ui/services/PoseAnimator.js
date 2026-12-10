@@ -209,7 +209,7 @@ export function stageFor(anchorEl) {
  * carries. A figure drawn in any other style has no stage, and this does
  * nothing, so callers need no capability check of their own.
  */
-export function playPoseOn(anchorEl, pose, ms) {
+export function playPoseOn(anchorEl, pose, ms, options) {
   const stage = stageFor(anchorEl);
-  return stage ? stage.play(pose, ms) : false;
+  return stage ? stage.play(pose, ms, undefined, options) : false;
 }

@@ -1725,6 +1725,12 @@
           "hint": "The same for a heavy hit (15 HP or more), in milliseconds."
         },
         {
+          "path": "hitFlash.heavyMinHp",
+          "label": "Heavy hit from HP",
+          "type": "number",
+          "hint": "A hit that costs this much HP or more flashes and recoils as heavy."
+        },
+        {
           "path": "hitFlash.tintEnd",
           "label": "Hit flash tint share",
           "type": "number",
