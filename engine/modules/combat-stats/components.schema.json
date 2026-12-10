@@ -1,0 +1,56 @@
+{
+    "$note": "The card-fighter pools and statuses each fighting entity carries (engine/runtime/SPEC.md section 1). A cap field (poiseMax, spMax, mpMax) left out means no cap, so it has no default.",
+    "type": "object",
+    "properties": {
+        "combat": {
+            "type": "object",
+            "description": "Pools: hp and its cap, block, poise, stamina (sp) and mana (mp).",
+            "additionalProperties": false,
+            "properties": {
+                "hp": {
+                    "type": "number"
+                },
+                "maxHp": {
+                    "type": "number"
+                },
+                "block": {
+                    "type": "number"
+                },
+                "poise": {
+                    "type": "number"
+                },
+                "poiseMax": {
+                    "type": "number"
+                },
+                "sp": {
+                    "type": "number"
+                },
+                "spMax": {
+                    "type": "number"
+                },
+                "mp": {
+                    "type": "number"
+                },
+                "mpMax": {
+                    "type": "number"
+                }
+            },
+            "default": {
+                "hp": 0,
+                "maxHp": 0,
+                "block": 0,
+                "poise": 0,
+                "sp": 0,
+                "mp": 0
+            }
+        },
+        "statuses": {
+            "type": "object",
+            "description": "Status id to integer stacks; a status at 0 or below is removed.",
+            "additionalProperties": {
+                "type": "integer"
+            },
+            "default": {}
+        }
+    }
+}
