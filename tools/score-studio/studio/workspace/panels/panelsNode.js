@@ -36,7 +36,6 @@ const {
     classes,
     dataKeys,
     selectors,
-    glyphs,
     ids } = render;
 const FIXED_HEIGHT = new Set(PaneConfig.fixedHeight);
 const SCROLL_AS_ONE = new Set(PaneConfig.scrollAsOneStacks);
@@ -119,7 +118,8 @@ function nodeHeadParts(panels, id)
 {
     const lead = El(DomTag.Span, classes.group);
     const title = El(DomTag.Span, classes.nodeTitle, TitleOf(panels, id));
-    lead.append(El(DomTag.Span, classes.grip, glyphs.grip), title);
+    // The whole head drags the pane, so it carries no separate grip glyph
+    lead.append(title);
     if (id === render.propsId || !showsTitle(panels, id))
     {
         title.hidden = true;
