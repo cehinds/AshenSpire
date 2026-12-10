@@ -1,0 +1,24 @@
+{
+  "$note": "The amount formula field of an attribute action (attributeAmountField.js): the classes that style it (systemsStudio.css), the live check delay, the brace that opens a term list, and where its words live in studioText.",
+  "classes": {
+    "wrap": "rb-amount",
+    "field": "rb-amount-field",
+    "error": "rb-amount-error",
+    "invalid": "is-invalid",
+    "readOnly": "is-readonly"
+  },
+  "textPath": "attributes.ruleBuilder",
+  "pathJoin": ".",
+  "words": {
+    "ariaLabel": "amountFormula",
+    "tip": "amountFormulaTip",
+    "readOnlyTip": "amountFormulaReadOnly"
+  },
+  "braces": {
+    "open": "{",
+    "close": "}"
+  },
+  "liveCheckMs": 300,
+  "messageJoin": " ",
+  "rows": 1
+}

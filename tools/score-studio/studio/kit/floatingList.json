@@ -1,0 +1,13 @@
+{
+  "$note": "A dropdown list that floats over every panel: fixed to its anchor, flipped above it when there is no room below, and stacked just under the tooltip.",
+  "gapPx": 4,
+  "edgeMarginPx": 8,
+  "pixelUnit": "px",
+  "fixedPosition": "fixed",
+  "autoValue": "auto",
+  "zIndex": "var(--z-dropdown, 2147483646)",
+  "events": {
+    "scroll": "scroll",
+    "resize": "resize"
+  }
+}

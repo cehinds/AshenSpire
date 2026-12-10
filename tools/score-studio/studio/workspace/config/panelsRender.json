@@ -26,6 +26,7 @@
     "$note": "Every class the mockup's dock markup uses.",
     "node": "node",
     "nodeHead": "node-head",
+    "bareHead": "is-bare-head",
     "nodeTitle": "node-title",
     "nodeBody": "node-body",
     "group": "group",

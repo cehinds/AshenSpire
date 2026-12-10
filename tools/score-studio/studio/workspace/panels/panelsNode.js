@@ -14,11 +14,13 @@ import {
 import { FillPaneBody } from './panelsContent.js';
 import { OpenDockMenu } from './panelsDockMenu.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
+import { InWell } from './panelsModelWell.js';
 import { PanePin } from './panelsPins.js';
 import {
     AncestorsOf,
     DockZoneOf,
     FlexOf,
+    GroupOf,
     HiddenEntryOf,
     IsSplit,
     IsTabGroup,
@@ -28,12 +30,12 @@ import {
 import { CardSections, KindOfSection, PaneConfig } from './panelsShared.js';
 import { GetPanels } from './panelsStore.js';
 import { DocTabs } from './panelsTabs.js';
+import { ShowsPaneTitle } from './panelsTitleRule.js';
 
 const {
     classes,
     dataKeys,
     selectors,
-    glyphs,
     ids } = render;
 const FIXED_HEIGHT = new Set(PaneConfig.fixedHeight);
 const SCROLL_AS_ONE = new Set(PaneConfig.scrollAsOneStacks);
@@ -92,12 +94,33 @@ export function BindPaneTitle(title, id)
     });
 }
 
+// A pane in a tab group or the document well has a tab labelled with its title.
+function showsTitle(panels, id)
+{
+    const hasTab = GroupOf(panels, id) !== undefined || InWell(panels, id);
+    return ShowsPaneTitle({
+        title: TitleOf(panels, id),
+        tabLabel: hasTab
+            ? TitleOf(panels, id)
+            : null,
+    });
+}
+
+// A well pane's tab already names, drags and folds it; a head with nothing else to show hides.
+function isBareHead(panels, id, custom)
+{
+    return InWell(panels, id)
+        && !showsTitle(panels, id)
+        && custom.childElementCount === 0;
+}
+
 function nodeHeadParts(panels, id)
 {
     const lead = El(DomTag.Span, classes.group);
     const title = El(DomTag.Span, classes.nodeTitle, TitleOf(panels, id));
-    lead.append(El(DomTag.Span, classes.grip, glyphs.grip), title);
-    if (id === render.propsId)
+    // The whole head drags the pane, so it carries no separate grip glyph
+    lead.append(title);
+    if (id === render.propsId || !showsTitle(panels, id))
     {
         title.hidden = true;
     }
@@ -115,6 +138,7 @@ function renderNodeHead(panels, id)
     head.title = tip('nodeHead');
     const { lead, custom } = nodeHeadParts(panels, id);
     head.append(lead, custom);
+    head.classList.toggle(classes.bareHead, isBareHead(panels, id, custom));
     head.addEventListener(DomEvent.Click, (event) =>
     {
         if (event.target.closest(selectors.headControls))

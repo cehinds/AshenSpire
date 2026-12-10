@@ -63,6 +63,7 @@
       "newTitle": "Make a new entry from a template",
       "pickerLabel": "Template",
       "idPlaceholder": "New id",
+      "prefixedIdPlaceholder": "New id after {prefix}",
       "create": "Create",
       "createTitle": "Add the entry. Save writes it to the file.",
       "cancel": "Cancel",

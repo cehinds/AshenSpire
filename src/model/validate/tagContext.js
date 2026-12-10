@@ -51,7 +51,15 @@ export function tagContextProblems(b, err, ctx) {
   // may name are exactly the ones the ledger can hold.
   const skillIds = new Set(skillTracks(b).map((t) => t.id));
   const warn = (path, msg) => ctx.warnings?.push({ path, msg });
-  const vctx = { ids, err, warn, tagIds, nodeIds, skillIds };
+  const vctx = {
+    ids,
+    err,
+    warn,
+    tagIds,
+    nodeIds,
+    skillIds,
+    attributeDefs: Array.isArray(b.attributes) ? b.attributes : undefined,
+  };
   ValidateConditionMacros(vctx, validatePredicate);
 
   // Equipment profiles are nested tables, but receive the same strict central

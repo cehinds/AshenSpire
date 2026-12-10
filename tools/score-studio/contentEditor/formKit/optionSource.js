@@ -96,6 +96,7 @@ function sectionFileSource(source, sections)
         return null;
     }
     const group = (section.entries || []).find((candidate) => candidate.each !== undefined);
+    // A group's own `whereIn`, such as the school rows of the tag tree, narrows the list too.
     return {
         file: section.file,
         path: group?.each || '',
@@ -103,7 +104,7 @@ function sectionFileSource(source, sections)
         prefix: source.prefix,
         suffix: source.suffix,
         whereSet: source.whereSet,
-        whereIn: source.whereIn,
+        whereIn: source.whereIn ?? group?.whereIn,
         filledFrom: source.filledFrom,
     };
 }

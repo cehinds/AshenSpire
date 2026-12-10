@@ -1,0 +1,13 @@
+{
+  "$note": "Config for saving one section of the Attributes tab (sectionSaveModel.js): which part of the saved data each section owns.",
+  "sections": {
+    "list": "list",
+    "formulas": "formulas",
+    "triggers": "triggers"
+  },
+  "fields": {
+    "attributes": "attributes",
+    "derivedStatRules": "derivedStatRules",
+    "triggeredRules": "triggeredRules"
+  }
+}

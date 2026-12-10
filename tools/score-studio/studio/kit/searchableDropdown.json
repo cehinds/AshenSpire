@@ -6,7 +6,8 @@
     "showChips": false,
     "maxVisibleChips": 5,
     "allowDisabledHover": true,
-    "closeOnSelect": true
+    "closeOnSelect": true,
+    "allowCreate": false
   },
   "tooltip": {
     "$note": "Overrides passed to studio/kit/hoverTooltip.js (see hoverTooltip.json for all defaults).",
@@ -42,9 +43,11 @@
     "optionName": "pane-deck-option-name",
     "optionMeta": "pane-deck-option-meta",
     "badge": "pane-deck-badge",
+    "swatch": "pane-deck-swatch",
     "check": "pane-deck-check",
     "chips": "pane-deck-chips",
     "chip": "pane-deck-chip",
+    "chipDetail": "pane-deck-chip-detail studio-muted",
     "chipRemove": "pane-deck-chip-remove",
     "overflow": "pane-deck-overflow studio-muted",
     "detail": "pane-deck-detail",

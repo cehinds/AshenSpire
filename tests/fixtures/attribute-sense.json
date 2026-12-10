@@ -1,0 +1,67 @@
+{
+  "$note": "Cases for the Auto sense text and the saved sense an attribute can be restored to.",
+  "statLabels": {
+    "hp": "Max HP",
+    "ar": "Damage Bonus",
+    "mana": "Max MP"
+  },
+  "rules": {
+    "hp": {
+      "might": 10,
+      "base": 5
+    },
+    "ar": {
+      "might": -1
+    },
+    "mana": {
+      "focus": 3
+    }
+  },
+  "autoCases": [
+    {
+      "name": "one entry per governed stat, signed, joined",
+      "attributeId": "might",
+      "expected": "+10 Max HP per point, -1 Damage Bonus per point"
+    },
+    {
+      "name": "a stat without a label uses its id",
+      "attributeId": "focus",
+      "statLabelsOverride": {},
+      "expected": "+3 mana per point"
+    },
+    {
+      "name": "an attribute that governs nothing gets the default sense",
+      "attributeId": "zeal",
+      "expected": "Dynamic attribute zeal."
+    }
+  ],
+  "baseline": {
+    "attributes": [
+      {
+        "id": "might",
+        "sense": "Saved sense."
+      },
+      {
+        "id": "focus"
+      }
+    ]
+  },
+  "savedCases": [
+    {
+      "name": "a saved sense is restored",
+      "attributeId": "might",
+      "expected": "Saved sense."
+    },
+    {
+      "name": "a saved attribute without a sense restores empty",
+      "attributeId": "focus",
+      "expected": ""
+    },
+    {
+      "name": "an attribute never saved has nothing to restore",
+      "attributeId": "zeal",
+      "expected": null
+    }
+  ],
+  "noBaselineName": "with no baseline there is nothing to restore"
+}

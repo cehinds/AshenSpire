@@ -27,10 +27,11 @@ function messageFor(code, id, messages)
 export class EntryTemplates
 {
     // `kind` is one `kinds` entry of the templates file; `messages` its plain problem texts.
+    // A kind's own `idPattern` wins, as tag ids hold a colon ("school:frost").
     constructor(kind, messages, idPattern)
     {
         this.kind = kind;
-        this.idPattern = new RegExp(idPattern);
+        this.idPattern = new RegExp(kind.idPattern ?? idPattern);
         this.keyField = kind.keyField;
         this.messages = messages;
         this.resolver = new ExtendsResolver(kind.templates);

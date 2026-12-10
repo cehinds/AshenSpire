@@ -5,6 +5,28 @@ import responsive from '../config/responsive.json' with { type: 'json' };
 const RULE_SEPARATOR = '\n';
 const DECLARATION_END = ';';
 const BLOCK_END = '}';
+const { chrome } = responsive;
+
+function paintChromeHeight(frame, body)
+{
+    const rowsAbove = frame.clientTop + body.offsetTop;
+    const height = `${rowsAbove}${chrome.unit}`;
+    document.documentElement.style.setProperty(chrome.cssVar, height);
+}
+
+// The rows above the docks wrap with the width, so their height is measured, not configured.
+function watchChromeHeight()
+{
+    const frame = document.querySelector(chrome.frameSelector);
+    const body = document.querySelector(chrome.bodySelector);
+    if (!frame || !body)
+    {
+        return;
+    }
+    paintChromeHeight(frame, body);
+    const observer = new ResizeObserver(() => paintChromeHeight(frame, body));
+    observer.observe(frame);
+}
 
 function declarationBlock(declarations)
 {
@@ -43,4 +65,5 @@ export function InstallPhoneLayout()
     style.id = responsive.styleId;
     style.textContent = PhoneLayoutCss();
     document.head.append(style);
+    watchChromeHeight();
 }

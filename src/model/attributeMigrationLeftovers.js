@@ -34,7 +34,13 @@ function joinLabel(...parts)
 
 function mapIdList(ids, lookup, helpers)
 {
-    const mapped = ids.map(id => helpers.mapAttributeId(id, lookup) ?? id);
+    const mapped = ids.flatMap(id =>
+    {
+        const targets = helpers.mapAttributeIds(id, lookup);
+        return targets.length
+            ? targets
+            : [id];
+    });
     return [...new Set(mapped)];
 }
 

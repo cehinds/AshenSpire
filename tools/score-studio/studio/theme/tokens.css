@@ -33,4 +33,7 @@
   --z-popover: 70;
   --z-menu: 80;
   --z-dialog: 100;
+  /* Dropdown lists sit over everything but the tooltip, which is the top layer. */
+  --z-dropdown: 2147483646;
+  --z-tooltip: 2147483647;
 }

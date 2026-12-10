@@ -1,0 +1,9 @@
+{
+  "$note": "Test titles for tests/studio-engine-agreement.test.mjs.",
+  "labels": {
+    "readsBack": "reads and writes back with the same fires and amounts: ",
+    "pricesLike": "the calculator prices a single do like the engine: ",
+    "validShape": "a valid shape reads and writes back to the same rule: "
+  },
+  "singleDo": 1
+}

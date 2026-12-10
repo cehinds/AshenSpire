@@ -21,6 +21,8 @@ import {
     SystemsHistoryButtonsHtml,
     SystemsOptionHtml,
     SystemsSubtabsHtml,
+    BindSystemsMenu,
+    SystemsMenuButtonHtml,
     SystemsSyncBadgeHtml,
 } from './kit/systemsChrome.js';
 import { CreateSystemsStore } from './kit/systemsStore.js';
@@ -1560,16 +1562,12 @@ export async function RenderRewardsStudio()
                 items: [
                     historyHtml,
                     ButtonHtml({
-                        id: 'rew-revert',
-                        label: SystemsText('common.revert'),
-                        disabled: !rewardState.dirty,
-                    }),
-                    ButtonHtml({
                         id: 'rew-save',
                         label: SystemsText('common.saveRebuild'),
                         variant: BTN_VARIANTS.primary,
                         disabled: !rewardState.writable,
                     }),
+                    SystemsMenuButtonHtml('rew-menu'),
                 ],
             }),
         ],
@@ -1602,7 +1600,13 @@ export async function RenderRewardsStudio()
     }
     root.querySelector('#rew-undo').addEventListener('click', () => rewardStore.undo());
     root.querySelector('#rew-redo').addEventListener('click', () => rewardStore.redo());
-    root.querySelector('#rew-revert').addEventListener('click', () => rewardStore.revert());
+    BindSystemsMenu(root, 'rew-menu', () => [
+        {
+            label: SystemsText('common.revert'),
+            disabled: !rewardState.dirty,
+            run: () => rewardStore.revert(),
+        },
+    ]);
     root.querySelector('#rew-save').addEventListener('click', async () =>
     {
         await saveRewardsConfig();

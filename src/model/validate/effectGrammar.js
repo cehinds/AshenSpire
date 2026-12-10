@@ -463,22 +463,34 @@ export function validateEffects(effects, path, vctx)
     effects.forEach((eff, i) => validateSingleEffect(eff, `${path}[${i}]`, vctx));
 }
 
+function refuseChoiceEffect(effect, path, vctx)
+{
+    const rule = RefusedChoiceEffect(effect);
+    if (rule)
+    {
+        vctx.err(
+            path,
+            msg('triggerChoiceRefused', {
+                op: rule.op,
+                field: rule.field,
+            }),
+        );
+    }
+}
+
 function refuseChoiceEffects(effects, path, vctx)
 {
     (Array.isArray(effects) ? effects : []).forEach((effect, index) =>
     {
-        const rule = RefusedChoiceEffect(effect);
-        if (rule)
-        {
-            vctx.err(
-                `${path}[${index}]`,
-                msg('triggerChoiceRefused', {
-                    op: rule.op,
-                    field: rule.field,
-                }),
-            );
-        }
+        refuseChoiceEffect(effect, `${path}[${index}]`, vctx);
     });
+}
+
+/** One effect of a trigger's `do`: the effect grammar, and no effect that asks the player. */
+export function ValidateTriggerEffect(effect, path, vctx)
+{
+    validateSingleEffect(effect, path, vctx);
+    refuseChoiceEffect(effect, path, vctx);
 }
 
 function applyTriggerFieldRules(trig, p, err)

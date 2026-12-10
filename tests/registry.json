@@ -2457,9 +2457,39 @@
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
+    "tests/attribute-code-checks.test.mjs": {
+      "category": "general",
+      "$note": "What Apply checks in the code views of the Attributes tab, and the JSON text round trip.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-formula-order.test.mjs": {
+      "category": "general",
+      "$note": "The saved order of formula groups and stats applies to the configured groups and survives moves.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-formula-rows.test.mjs": {
+      "category": "general",
+      "$note": "The formula rows: terms read from a rule row, term edits, and grouping of stat ids.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-governed-stats.test.mjs": {
+      "category": "general",
+      "$note": "The Governs field reads and writes which stat rows carry an attribute's weight.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-heir.test.mjs": {
       "category": "general",
       "$note": "A retired attribute id resolves to the heir its authored migration names; a live id to itself.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-list-model.test.mjs": {
+      "category": "general",
+      "$note": "The Attributes list's pure rules: copy ids, copies, moves and copied weights.",
       "on": true,
       "tests": {}
     },
@@ -2475,9 +2505,45 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-migration-split.test.mjs": {
+      "category": "general",
+      "$note": "A migration mapping may name several targets: a record copies its value to each, an id list",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-point-preview.test.mjs": {
       "category": "general",
       "$note": "The preview prices one more attribute point exactly as the live rules and the allocation do.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-refresh-model.test.mjs": {
+      "category": "general",
+      "$note": "Which parts of the Attributes tab a change redraws, run from JSON cases.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-save-model.test.mjs": {
+      "category": "general",
+      "$note": "The per-attribute save helpers: dirty compare, the single-attribute payload, export, import.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-sense.test.mjs": {
+      "category": "general",
+      "$note": "The Auto sense text lists the governed stats with their weights; Undo restores the saved one.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-split-heir.test.mjs": {
+      "category": "general",
+      "$note": "A split migration moves a save's retired seats to its first target, so no points appear.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-trigger-rules.test.mjs": {
+      "category": "general",
+      "$note": "The attribute trigger evaluator: v1 rules read as before, v2 rules take several WHENs, IFs,",
       "on": true,
       "tests": {}
     },
@@ -3441,6 +3507,12 @@
       "tests": {
         "classic model entry ${entry} validates content and matches every native starting deck": true
       }
+    },
+    "tests/calc-edit-model.test.mjs": {
+      "category": "general",
+      "$note": "The calculator's inline edit helpers, run from JSON cases.",
+      "on": true,
+      "tests": {}
     },
     "tests/candidate-state-shared-profile.test.mjs": {
       "category": "rewards",
@@ -5543,6 +5615,18 @@
         "the site carries at most MAX_BRANCH_PREVIEWS previews, newest build first": true,
         "a capped collection drops the older previews from the manifest and the disk": true
       }
+    },
+    "tests/color-field.test.mjs": {
+      "category": "general",
+      "$note": "The color field's pure helpers: reading a typed color, filtering names, the box text.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/column-resizer.test.mjs": {
+      "category": "general",
+      "$note": "The column resizer's pure helpers: clamping, the grid template and the next prefs.",
+      "on": true,
+      "tests": {}
     },
     "tests/combat-action-identity.test.mjs": {
       "category": "combat",
@@ -8383,6 +8467,12 @@
         "an older section load that finishes last is dropped": true,
         "a single load is shown": true
       }
+    },
+    "tests/content-editor-list-editors.test.mjs": {
+      "category": "content",
+      "$note": "The Tags, Schools and Flasks sections of Game rules: an unchanged save keeps every byte, edits",
+      "on": true,
+      "tests": {}
     },
     "tests/content-editor-map-parity.test.mjs": {
       "category": "content",
@@ -15612,6 +15702,12 @@
         "tool packages declare their optional dependency exports without installing them": true
       }
     },
+    "tests/list-order.test.mjs": {
+      "category": "general",
+      "$note": "Moving one entry within an ordered list.",
+      "on": true,
+      "tests": {}
+    },
     "tests/literal-asset-references.test.mjs": {
       "category": "features",
       "$note": "",
@@ -16398,6 +16494,12 @@
         "item upgrade options and stance properties name the attribute": true
       }
     },
+    "tests/number-stepper.test.mjs": {
+      "category": "general",
+      "$note": "The number stepper's pure helpers: clamping to a range and stepping one way or the other.",
+      "on": true,
+      "tests": {}
+    },
     "tests/oath-rule.test.mjs": {
       "category": "general",
       "$note": "Oath (design elements-and-tag-mechanics §4.1, owner decision 11: PER FIGHT):",
@@ -16772,6 +16874,12 @@
     "tests/pair-grid.test.mjs": {
       "category": "general",
       "$note": "Pair grid and its stance matchup adapter. Cases come from tests/fixtures/pair-grid-cases.json",
+      "on": true,
+      "tests": {}
+    },
+    "tests/panel-title-rule.test.mjs": {
+      "category": "general",
+      "$note": "The pane head's title rule: hidden only when the tab label says the same thing.",
       "on": true,
       "tests": {}
     },
@@ -18887,6 +18995,24 @@
         "each invalid floorTypes entry fails at resolve time with its message": true,
         "the map build refuses a bad floorTypes that skipped the resolver": true
       }
+    },
+    "tests/rule-bands-raw-action.test.mjs": {
+      "category": "general",
+      "$note": "The rule editor shows a raw effect's own fields, not the amount formula editor. Cases live in",
+      "on": true,
+      "tests": {}
+    },
+    "tests/rule-save-model.test.mjs": {
+      "category": "general",
+      "$note": "The per-rule save helpers, run from JSON cases.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/rule-text-line.test.mjs": {
+      "category": "general",
+      "$note": "The rule text line: when the sentence may be edited, and how an edit merges into the rule.",
+      "on": true,
+      "tests": {}
     },
     "tests/rule-vocab-behaviour.test.mjs": {
       "category": "general",
@@ -22684,6 +22810,18 @@
         "the End Turn beat is card-only: a control-recovery action does not count as a playable card": true
       }
     },
+    "tests/section-fold.test.mjs": {
+      "category": "general",
+      "$note": "The section fold helpers: flipping one fold without touching the others, and the glyph.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/section-save-model.test.mjs": {
+      "category": "general",
+      "$note": "The section save helpers: dirty compare, what each section saves and what a reset restores.",
+      "on": true,
+      "tests": {}
+    },
     "tests/seed-driven-schedule-and-perf.test.mjs": {
       "category": "run",
       "$note": "",
@@ -24894,6 +25032,12 @@
         "Keep mine asks again when the file changes once more, and Cancel then keeps the draft": true
       }
     },
+    "tests/studio-engine-agreement.test.mjs": {
+      "category": "general",
+      "$note": "Whatever the Studio reads, writes or previews must agree with the engine. For every rule in the",
+      "on": true,
+      "tests": {}
+    },
     "tests/studio-exhaust-recurring-trigger.test.mjs": {
       "category": "general",
       "$note": "",
@@ -25219,6 +25363,12 @@
         "the start wait is replaced once the fight shows": true
       }
     },
+    "tests/studio-rule-roundtrip.test.mjs": {
+      "category": "general",
+      "$note": "A rule the Studio reads and writes back fires exactly as before. Cases live in",
+      "on": true,
+      "tests": {}
+    },
     "tests/studio-score-parts-split.test.mjs": {
       "category": "general",
       "$note": "The Score Breakdown lists every contribution once: an all-enemies card's multiplier is its own",
@@ -25291,6 +25441,12 @@
         "Auto on rewrites custom upgrade text, and Undo brings back the text and the custom mode": true,
         "typing custom text then Undo back to the effects text reads as Auto again": true
       }
+    },
+    "tests/studio-vocab-pickable.test.mjs": {
+      "category": "general",
+      "$note": "Every predicate and effect the rule builder offers can be filled in: each required argument has",
+      "on": true,
+      "tests": {}
     },
     "tests/studio-x-cost-save.test.mjs": {
       "category": "general",
@@ -25384,6 +25540,12 @@
       "tests": {
         "Dynamic Systems Studio text keys resolve cleanly with zero hardcoded Toasts": true
       }
+    },
+    "tests/tag-list-model.test.mjs": {
+      "category": "general",
+      "$note": "The Card Tag list: tags only, once each, with a count.",
+      "on": true,
+      "tests": {}
     },
     "tests/tag-triggers-engine.test.mjs": {
       "category": "general",
@@ -25806,6 +25968,66 @@
       "tests": {
         "triangle: every triangle stance is a valid concurrent row in a saved fight": true
       }
+    },
+    "tests/trigger-amount-formula.test.mjs": {
+      "category": "general",
+      "$note": "The DO row amount as one formula: the old scale and flat fields read as text, text saves as a",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-amount-preview.test.mjs": {
+      "category": "general",
+      "$note": "The calculator's amount for an attribute action: a stored formula runs through the shared",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-model.test.mjs": {
+      "category": "general",
+      "$note": "The triggered rule clause model, run from JSON cases.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-node-edit.test.mjs": {
+      "category": "general",
+      "$note": "A row of the rule editor edited as text: the row's text, and the rows after the text is read",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-node-text.test.mjs": {
+      "category": "general",
+      "$note": "One part of a rule written and read on its own (FormatRuleNode, ParseRuleNode), for Studio's",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-shape.test.mjs": {
+      "category": "general",
+      "$note": "The triggered-rule shape: v1 and v2 rules pass, anything outside the vocabulary is refused",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-templates-save.test.mjs": {
+      "category": "general",
+      "$note": "The template list saves through the attributes config save: the list lands in its own file,",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-templates.test.mjs": {
+      "category": "general",
+      "$note": "The rule template list: shipped templates parse, and the list is ordered by most recent use,",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-rule-text.test.mjs": {
+      "category": "general",
+      "$note": "The trigger rule text form: a rule written as one sentence with {keywords}.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-vocabulary.test.mjs": {
+      "category": "general",
+      "$note": "The published closed trigger vocabulary: every list a trigger editor shows comes from data.",
+      "on": true,
+      "tests": {}
     },
     "tests/turn-banner-hold.test.mjs": {
       "category": "combat",

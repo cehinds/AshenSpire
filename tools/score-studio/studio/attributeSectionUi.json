@@ -1,0 +1,71 @@
+{
+  "$note": "Config for the Attributes tab's section heads (attributeSectionUi.js): where their words live, the file name of each section's JSON, and the selectors their menus read.",
+  "textPath": "attributes.section",
+  "pathJoin": ".",
+  "groups": {
+    "names": "names",
+    "menu": "menu",
+    "saveMenu": "saveMenu",
+    "toasts": "toasts"
+  },
+  "sections": {
+    "list": "list",
+    "formulas": "formulas",
+    "triggers": "triggers",
+    "calculator": "calculator"
+  },
+  "containerIdPrefix": "attr-section-",
+  "idSelectorPrefix": "#",
+  "sectionClass": "sys-section",
+  "fileSuffix": ".section.json",
+  "exportSuffix": ".section.export.json",
+  "exportKind": "ashenspire.section",
+  "exportFields": {
+    "kind": "kind",
+    "section": "section",
+    "value": "value"
+  },
+  "readoutSelector": ".sys-stat-card",
+  "readoutJoin": "\n",
+  "addTips": {
+    "list": "addAttributeTip",
+    "triggers": "addRuleTip"
+  },
+  "presetJoin": " ",
+  "words": {
+    "dirtyMark": "dirtyMark",
+    "savedFlash": "savedFlash",
+    "saveLabel": "saveLabel",
+    "saveMenuGlyph": "saveMenuGlyph",
+    "saveTip": "saveTip",
+    "saveMenuTip": "saveMenuTip",
+    "addGlyph": "addGlyph",
+    "menuGlyph": "menuGlyph",
+    "menuTip": "menuTip",
+    "saved": "saved",
+    "copied": "copied",
+    "importFailed": "importFailed",
+    "imported": "imported",
+    "reset": "reset",
+    "copyJson": "copyJson",
+    "addAttribute": "addAttribute",
+    "migrate": "migrate",
+    "collapseRows": "collapseRows",
+    "expandAll": "expandAll",
+    "collapseAll": "collapseAll",
+    "addRule": "addRule",
+    "resetInputs": "resetInputs",
+    "copyReadout": "copyReadout",
+    "saveAsJson": "saveAsJson",
+    "exportSection": "exportSection",
+    "importFile": "importFile",
+    "load": "load",
+    "loadNone": "loadNone",
+    "addPreset": "addPreset"
+  },
+  "tokens": {
+    "name": "name",
+    "message": "message",
+    "count": "count"
+  }
+}

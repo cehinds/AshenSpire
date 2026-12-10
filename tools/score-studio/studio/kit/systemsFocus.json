@@ -9,13 +9,13 @@
     "no": false
   },
   "classes": {
-    "button": "s-btn s-btn-sm sys-focus-btn",
+    "button": "s-btn s-btn-sm sys-icon-btn sys-focus-btn",
     "activeSuffix": " is-active"
   },
   "labels": {
-    "focus": "Focus",
-    "restore": "Restore",
-    "focusTip": "Fold Explorer and Output docks to expand this pane",
-    "restoreTip": "Restore Explorer and Output docks"
+    "focus": "⛶",
+    "restore": "⛶",
+    "focusTip": "Focus: fold the Explorer and Output docks so this pane gets the room. Click again to bring them back.",
+    "restoreTip": "Focused: click to bring the Explorer and Output docks back."
   }
 }

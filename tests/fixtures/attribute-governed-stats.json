@@ -1,0 +1,75 @@
+{
+  "$note": "Rules maps are derivedStatRules.rules; each case sets the stats an attribute governs.",
+  "defaultWeight": 1,
+  "rules": {
+    "energy": { "base": 3, "perLevel": 0.1, "might": 0.1, "agility": 0.25 },
+    "hp": { "base": 10, "might": 2, "byClass": { "reaver": { "might": 4 } } },
+    "draw": { "base": 5, "mind": 0.5 },
+    "ward": { "base": 0, "byClass": { "reaver": { "agility": 1 } } }
+  },
+  "chipTokens": { "label": "{label}", "weight": "{weight}" },
+  "chipTipTemplate": "{label}: {weight} per point",
+  "chipCases": [
+    {
+      "name": "a governed stat shows its short label, weight and long hover title",
+      "attributeId": "might",
+      "item": { "id": "energy", "label": "Energy Long" },
+      "shortLabels": { "energy": "En" },
+      "expected": { "label": "En", "detail": "0.1", "title": "Energy Long: 0.1 per point" }
+    },
+    {
+      "name": "a stat without a short label falls back to its long label",
+      "attributeId": "might",
+      "item": { "id": "hp", "label": "Max HP" },
+      "shortLabels": {},
+      "expected": { "label": "Max HP", "detail": "2", "title": "Max HP: 2 per point" }
+    },
+    {
+      "name": "a stat with no weight shows no detail",
+      "attributeId": "luck",
+      "item": { "id": "hp", "label": "Max HP" },
+      "shortLabels": { "hp": "HP" },
+      "expected": { "label": "HP", "detail": "", "title": "Max HP" }
+    }
+  ],
+  "readCases": [
+    { "name": "might drives energy and hp", "attributeId": "might", "expected": ["energy", "hp"] },
+    { "name": "agility drives energy only", "attributeId": "agility", "expected": ["energy"] },
+    { "name": "an attribute no stat uses drives nothing", "attributeId": "luck", "expected": [] }
+  ],
+  "setCases": [
+    {
+      "name": "adding a stat gives it the default weight and keeps every other row",
+      "attributeId": "mind",
+      "statIds": ["draw", "hp"],
+      "expected": {
+        "energy": { "base": 3, "perLevel": 0.1, "might": 0.1, "agility": 0.25 },
+        "hp": { "base": 10, "might": 2, "byClass": { "reaver": { "might": 4 } }, "mind": 1 },
+        "draw": { "base": 5, "mind": 0.5 },
+        "ward": { "base": 0, "byClass": { "reaver": { "agility": 1 } } }
+      }
+    },
+    {
+      "name": "removing a stat drops only that weight and leaves byClass alone",
+      "attributeId": "might",
+      "statIds": ["energy"],
+      "expected": {
+        "energy": { "base": 3, "perLevel": 0.1, "might": 0.1, "agility": 0.25 },
+        "hp": { "base": 10, "byClass": { "reaver": { "might": 4 } } },
+        "draw": { "base": 5, "mind": 0.5 },
+        "ward": { "base": 0, "byClass": { "reaver": { "agility": 1 } } }
+      }
+    },
+    {
+      "name": "an empty pick removes the attribute everywhere",
+      "attributeId": "agility",
+      "statIds": [],
+      "expected": {
+        "energy": { "base": 3, "perLevel": 0.1, "might": 0.1 },
+        "hp": { "base": 10, "might": 2, "byClass": { "reaver": { "might": 4 } } },
+        "draw": { "base": 5, "mind": 0.5 },
+        "ward": { "base": 0, "byClass": { "reaver": { "agility": 1 } } }
+      }
+    }
+  ]
+}

@@ -30,6 +30,9 @@ export function StatCardHtml({
     const attrs = CommonAttrsHtml({
         id,
         className: ClassNames(CLS.statCard, className),
+        title: formula !== null && formula !== undefined
+            ? String(formula)
+            : null,
         style,
     });
     const valueBlock = valueHtml !== null && valueHtml !== undefined

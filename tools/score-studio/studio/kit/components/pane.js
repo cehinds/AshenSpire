@@ -25,12 +25,14 @@ export function PaneHeadHtml({
     className = null,
     style = null,
     id = null,
+    data = null,
 } = {})
 {
     const attrs = CommonAttrsHtml({
         id,
         className: ClassNames(CLS.paneHead, className),
         style,
+        data,
     });
     return RenderPartial(PARTIALS.paneHead, {
         attrs,
@@ -161,11 +163,12 @@ export function DetailsHtml({
     summary = TOKENS.empty,
     content = TOKENS.empty,
     className = null,
+    data = null,
     open = false,
 } = {})
 {
     return RenderPartial(PARTIALS.details, {
-        attrs: CommonAttrsHtml({ className }),
+        attrs: CommonAttrsHtml({ className, data }),
         open: BoolAttrHtml(ATTRS.open, open),
         summary: JoinHtml(summary),
         content: JoinHtml(content),
