@@ -5,6 +5,7 @@ import { AttributeTriggerEvents } from '../model/attributeTriggerEvents.js';
 import { ApplyRounding, EvaluateFormula } from '../model/formulaEngine.js';
 import {
     ActionAmountParts,
+    IsRawEffectAction,
     RuleLimitEntries,
     RuleOddsChances,
     RuleWhenNames,
@@ -415,6 +416,16 @@ function buildEffect(action, amount)
     return null;
 }
 
+// A raw effect object of the game's grammar goes to the queue as written.
+function effectOfAction(action, attrValue)
+{
+    if (IsRawEffectAction(action))
+    {
+        return { ...action };
+    }
+    return buildEffect(action, resolveAmount(action, attrValue));
+}
+
 /** Returns true if any active attribute has an enabled triggered rule listening for `eventType`. */
 export function HasAttributeTriggersForEvent(ctx, eventType)
 {
@@ -512,8 +523,7 @@ export function ScanAttributeTriggers(
                     {
                         continue;
                     }
-                    const amount = resolveAmount(action, attrValue);
-                    const effect = buildEffect(action, amount);
+                    const effect = effectOfAction(action, attrValue);
                     if (!effect)
                     {
                         continue;

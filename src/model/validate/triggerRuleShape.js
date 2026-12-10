@@ -4,7 +4,7 @@
 import { attributeTriggersConfig } from '../../content/generated/attributeTriggersConfig.js';
 import { triggerRuleShapeConfig } from '../../content/generated/triggerRuleShapeConfig.js';
 import { AttributeTriggerEvents } from '../attributeTriggerEvents.js';
-import { COMBAT_OPCODES } from '../schemas.js';
+import { IsRawEffectAction, RULE_ACTION_OPS } from '../triggerRuleForms.js';
 import { ValidateTriggerEffect, validatePredicate } from './effectGrammar.js';
 import { describe, isPlainObject } from './shared.js';
 import { FieldPath as fieldPath, IndexPath as indexPath } from '../triggerRulePaths.js';
@@ -20,16 +20,12 @@ const {
     limitFields: LIMIT_FIELDS,
     requiredLimitFields: REQUIRED_LIMIT_FIELDS,
     requiredActionFields: REQUIRED_ACTION_FIELDS,
-    refusedOps: { ops: REFUSED_OPS },
     oddsFields: ODDS_FIELDS,
     listSeparator: LIST_SEPARATOR,
     messages: MESSAGES,
 } = triggerRuleShapeConfig;
 const {
-    events: EVENTS,
     eventAliases: EVENT_ALIASES,
-    ops: OPS,
-    opAliases: OP_ALIASES,
     combinators: COMBINATORS,
     predicateKey: { key: PREDICATE_KEY },
     limits: LIMITS,
@@ -38,9 +34,7 @@ const {
 } = attributeTriggersConfig;
 
 const EVENT_NAMES = [...AttributeTriggerEvents(), ...Object.keys(EVENT_ALIASES)];
-const LEGACY_OP_NAMES = [...OPS, ...Object.keys(OP_ALIASES)];
-const EFFECT_OPS = COMBAT_OPCODES.filter(op => !REFUSED_OPS.includes(op));
-const OP_NAMES = [...new Set([...LEGACY_OP_NAMES, ...EFFECT_OPS])];
+const OP_NAMES = RULE_ACTION_OPS;
 const PER_NAMES = Object.keys(LIMITS.counters);
 
 function msg(template, tokens = {})
@@ -266,16 +260,6 @@ function validateOdds(odds, path, err)
     odds.forEach((entry, index) => validateOddsEntry(entry, indexPath(path, index), err));
 }
 
-// An action is a raw effect of the game's grammar unless it is an old amount-form action: one
-// of the attribute ops using only the amount-form fields.
-function isRawEffect(action)
-{
-    const isEffectOp = EFFECT_OPS.includes(action.op);
-    const isLegacyOp = LEGACY_OP_NAMES.includes(action.op);
-    const hasEffectField = Object.keys(action).some(field => !Object.hasOwn(ACTION_FIELDS, field));
-    return isEffectOp && (!isLegacyOp || hasEffectField);
-}
-
 function validateLegacyAction(action, path, err)
 {
     checkFields(action, ACTION_FIELDS, path, err);
@@ -303,7 +287,7 @@ function validateAction(action, path, vctx)
     {
         return;
     }
-    if (isRawEffect(action))
+    if (IsRawEffectAction(action))
     {
         ValidateTriggerEffect(action, path, vctx);
         return;
