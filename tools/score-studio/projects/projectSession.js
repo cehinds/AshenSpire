@@ -180,7 +180,7 @@ export class ProjectSession
     /** Writes the workspace to the game's files, whichever project is open. */
     ExportToGame()
     {
-        return this.#deps.saveGame();
+        return this.#deps.saveGame({ explicit: true });
     }
 
     /** Downloads the workspace as a project file, saved or not. */

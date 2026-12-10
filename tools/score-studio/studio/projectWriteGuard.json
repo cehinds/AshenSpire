@@ -12,6 +12,10 @@
       "$note": "Game content tab and its Save: the editor reads and writes the project's draft instead of the server.",
       "inProject": "snapshot"
     },
+    "studioFiles": {
+      "$note": "Decks, loadouts, art layers, templates, weights and cards (Solution Explorer: Written by File > Save). They are snapshot fields, so a project keeps them there; only an explicit Export to the game files writes them.",
+      "inProject": "skip"
+    },
     "fileSaveSideFiles": {
       "$note": "File > Save also writes card icon rails and overlay rules to the game; a project saves only its snapshot.",
       "inProject": "skip"

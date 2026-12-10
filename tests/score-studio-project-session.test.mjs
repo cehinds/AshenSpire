@@ -47,6 +47,7 @@ function makeSession(overrides = {})
         reloads: 0,
         toasts: [],
         savedGame: 0,
+        saveOptions: [],
         frozen: 0,
         events: [],
     };
@@ -82,9 +83,10 @@ function makeSession(overrides = {})
         draftRestored: () => true,
         handoffApplied: () => false,
         commitFocusedField: () => calls.events.push('commit'),
-        saveGame: async () =>
+        saveGame: async (options) =>
         {
             calls.savedGame += 1;
+            calls.saveOptions.push(options);
             return { result: 'saved' };
         },
         revision: () => 'rev',
@@ -175,6 +177,7 @@ test('Save in a project other than the default never writes the game files', asy
     assert.equal(outcome.result, 'saved');
     assert.equal(reopened.calls.savedGame, 0);
     await reopened.session.ExportToGame();
+    assert.deepEqual(reopened.calls.saveOptions.at(-1), { explicit: true });
     assert.equal(reopened.calls.savedGame, 1);
 });
 

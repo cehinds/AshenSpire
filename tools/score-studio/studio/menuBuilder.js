@@ -486,8 +486,23 @@ function lazyWebAdapter(pageVersion)
     };
 }
 
-/** Writes the game's Studio files. When the Save lands, the templates it sent become saved. */
-export function SaveGameFiles()
+/**
+ * Writes the game's Studio files (decks, loadouts, art layers, templates, weights, cards). A
+ * project other than the default one writes them only for an explicit export to the game.
+ */
+export function SaveGameFiles(options = {})
+{
+    if (options.explicit)
+    {
+        return writeGameFiles();
+    }
+    return RunGameWrite(
+        GameWriters.studioFiles,
+        writeGameFiles,
+    );
+}
+
+function writeGameFiles()
 {
     const sentTemplates = StudioUi.cardTemplatesUi?.workingCopy();
     const saving = StudioUi.studioSaveUi?.save();

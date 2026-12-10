@@ -19,6 +19,11 @@
   "refused": "refused",
   "writers": [
     {
+      "id": "studioFiles",
+      "keeps": false,
+      "refuses": false
+    },
+    {
       "id": "contentEditor",
       "keeps": true,
       "refuses": false
