@@ -2,6 +2,13 @@
 // (`WHEN` -> `IF` -> `LIMIT / ODDS` -> `DO`). Headless, deterministic, enqueues standard opcodes.
 import { ActiveAttributes } from '../model/attributeCatalog.js';
 import { ApplyRounding, EvaluateFormula } from '../model/formulaEngine.js';
+import {
+    ActionAmountParts,
+    RuleLimitEntries,
+    RuleOddsChances,
+    RuleWhenNames,
+    SplitCondition,
+} from '../model/triggerRuleForms.js';
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 
 const {
@@ -24,7 +31,6 @@ const {
     sourceKinds: SOURCE_KINDS,
     specialEvents: SPECIAL_EVENTS,
     triggerKind: TRIGGER_KIND,
-    combinators: COMBINATORS,
     limits: LIMITS,
 } = attributeTriggersConfig;
 
@@ -62,12 +68,7 @@ function eventMatchesName(when, eventType)
 // A `when` is one event name or { any: [names] }; events are instants, so there is no all.
 function eventMatchesWhen(when, eventType)
 {
-    if (when && typeof when === OBJECT_TYPE)
-    {
-        const names = when[COMBINATORS.any];
-        return Array.isArray(names) && names.some(name => eventMatchesName(name, eventType));
-    }
-    return eventMatchesName(when, eventType);
+    return RuleWhenNames(when).some(name => eventMatchesName(name, eventType));
 }
 
 function normalizeCardType(card, event)
@@ -210,11 +211,11 @@ function matchesCondition(
         return YES;
     }
     const {
-        [COMBINATORS.all]: allParts,
-        [COMBINATORS.any]: anyParts,
-        [COMBINATORS.not]: notPart,
-        ...leaf
-    } = condition;
+        allParts,
+        anyParts,
+        notPart,
+        leaf,
+    } = SplitCondition(condition);
     const holds = part => matchesCondition(part, ctx, owner, attrValue, event, card);
     const checks = [];
     if (Array.isArray(allParts))
@@ -261,47 +262,6 @@ function readTriggerGate(ctx, gateKey)
     return ctx.triggerState[gateKey];
 }
 
-function isLimitEntry(entry)
-{
-    return Boolean(entry)
-        && Object.hasOwn(LIMITS.counters, entry.per)
-        && Number.isInteger(entry.max)
-        && entry.max > ZERO;
-}
-
-function legacyLimitEntries(limit)
-{
-    if (!limit || typeof limit !== OBJECT_TYPE)
-    {
-        return [];
-    }
-    return LIMITS.legacy
-        .map(spec =>
-        {
-            const value = limit[spec.key];
-            const max = spec.max ?? value;
-            const applies = spec.max === undefined
-                ? Number.isInteger(value)
-                : Boolean(value);
-            return applies
-                ? {
-                    per: spec.per,
-                    max,
-                }
-                : null;
-        })
-        .filter(isLimitEntry);
-}
-
-// The rule's limits as { per, max } entries: the older `limit` object and the `limits` list.
-function limitEntries(rule)
-{
-    const listed = Array.isArray(rule.limits)
-        ? rule.limits.filter(isLimitEntry)
-        : [];
-    return [...legacyLimitEntries(rule.limit), ...listed];
-}
-
 // Every entry must have room; the counters move only when all of them do.
 function checkAndConsumeGate(ctx, gateKey, entries)
 {
@@ -328,21 +288,6 @@ function checkAndConsumeGate(ctx, gateKey, entries)
     return YES;
 }
 
-// The rule's odds as percentages: a number, { chancePct }, or a list of numbers or { pct }.
-function oddsChances(odds)
-{
-    const listed = Array.isArray(odds)
-        ? odds
-        : [odds];
-    return listed
-        .map(entry => (
-            entry && typeof entry === OBJECT_TYPE
-                ? (entry.pct ?? entry.chancePct)
-                : entry
-        ))
-        .filter(Number.isFinite);
-}
-
 function rollPasses(ctx, chance)
 {
     if (chance >= PERCENT_SCALE)
@@ -362,18 +307,16 @@ function rollPasses(ctx, chance)
 // Every roll must pass, in order; the first miss stops the rolling.
 function passesOdds(ctx, odds)
 {
-    return oddsChances(odds).every(chance => rollPasses(ctx, chance));
+    return RuleOddsChances(odds).every(chance => rollPasses(ctx, chance));
 }
 
 function resolveAmount(action, attrValue)
 {
-    const scaleByAttribute = action.scaleByAttribute !== NO;
-    const scale = Number.isFinite(action.scale)
-        ? action.scale
-        : (scaleByAttribute ? ONE : ZERO);
-    const flat = Number.isFinite(action.flat)
-        ? action.flat
-        : ZERO;
+    const {
+        scaleByAttribute,
+        scale,
+        flat,
+    } = ActionAmountParts(action);
     const formulaSpec = action.formula || TRIG_FORMULAS.defaultAmount;
     const raw = EvaluateFormula(formulaSpec, {
         attrValue,
@@ -523,7 +466,7 @@ export function ScanAttributeTriggers(
                 }
                 const ownerKey = owner.id || SOURCE_KINDS.player;
                 const gateKey = `attr:${ownerKey}:${attrDef.id}:${rule.id || index}`;
-                if (!checkAndConsumeGate(ctx, gateKey, limitEntries(rule)))
+                if (!checkAndConsumeGate(ctx, gateKey, RuleLimitEntries(rule)))
                 {
                     return;
                 }
