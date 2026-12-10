@@ -2548,6 +2548,9 @@
     },
     "tools/score-studio/studio/kit/ruleNodeText.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/triggerAmountPreview.js": {
+      "max": 0
     }
   }
 }

@@ -94,6 +94,10 @@ import {
     ExtraIfFields,
 } from './attributeTriggerFields.js';
 import { CreateAmountField } from './attributeAmountField.js';
+import {
+    PreviewAmount,
+    WhenText,
+} from './triggerAmountPreview.js';
 import { CreateNodeEdit } from './attributeRuleNodeEdit.js';
 import { CreateRuleTemplates } from './attributeRuleTemplates.js';
 import { CreateRuleTextLine } from './attributeRuleTextLine.js';
@@ -1431,6 +1435,28 @@ const calcEditHandlers = CreateCalcEditHandlers({
     apply: editFormulaRows,
 });
 
+// Every attribute and derived stat at the calculator's values, by id, for a stored formula.
+function calcVariables()
+{
+    const derived = statRuleIds().map(statId =>
+    {
+        const row = resolvedRuleRow(attrState.derivedStatRules, statId, attrState.calcClass);
+        const receipt = row
+            ? statRowValue(row, {
+                attributes: attrState.calcAttrs,
+                level: attrState.calcLevel,
+                statId,
+                lenientAttributes: SYS_FLAGS.yes,
+            })
+            : null;
+        return [statId, receipt?.value ?? SYS_NUMS.zero];
+    });
+    return {
+        ...attrState.calcAttrs,
+        ...Object.fromEntries(derived),
+    };
+}
+
 // With keepControls the control lines stay in place, so a slider being dragged is not replaced.
 function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
 {
@@ -1449,11 +1475,12 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
                 const action = Array.isArray(rule.do)
                     ? (rule.do[SYS_NUMS.zero] || {})
                     : (rule.do || {});
-                const statVal = attrState.calcAttrs[attr.id] ?? SYS_NUMS.zero;
-                const statTerm = action.scaleByAttribute !== SYS_FLAGS.no
-                    ? statVal * (action.scale ?? SYS_NUMS.one)
-                    : SYS_NUMS.zero;
-                const scaled = Math.floor(statTerm + (action.flat ?? SYS_NUMS.zero));
+                const scaled = PreviewAmount(action, {
+                    ownerValue: attrState.calcAttrs[attr.id] ?? SYS_NUMS.zero,
+                    level: attrState.calcLevel,
+                    values: calcVariables(),
+                    defaultRounding: ATTR_DEFAULTS.defaultRounding,
+                });
                 const cardTypeHint = rule.if?.cardType
                     ? ` (${EscapeHtml(rule.if.cardType)})`
                     : SYS_TOKENS.empty;
@@ -1461,7 +1488,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
                     content: [
                         StrongHtml({ text: attr.label }),
                         ': When ',
-                        CodeInlineHtml(rule.when),
+                        CodeInlineHtml(WhenText(rule.when)),
                         cardTypeHint,
                         ' -> ',
                         CodeInlineHtml(action.op),

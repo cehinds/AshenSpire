@@ -24,7 +24,7 @@
     "select": ["list", "triggers", "heads"],
     "closeEditor": ["list"],
     "addTrigger": ["list", "code", "heads"],
-    "triggerEdit": ["list", "triggers", "code", "heads"],
+    "triggerEdit": ["list", "triggers", "calculator", "code", "heads"],
     "formulaEdit": ["formulas", "calculator", "code", "heads"],
     "saved": ["list", "ruleMarks", "heads"],
     "heads": ["heads"],

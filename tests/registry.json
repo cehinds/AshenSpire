@@ -19008,6 +19008,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/trigger-amount-preview.test.mjs": {
+      "category": "general",
+      "$note": "The calculator amount of an attribute action: a stored formula or the old scale and flat.",
+      "on": true,
+      "tests": {}
+    },
     "tests/trigger-rule-node-edit.test.mjs": {
       "category": "general",
       "$note": "One editor row as text and back through the node text model.",
