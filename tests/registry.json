@@ -10895,6 +10895,18 @@
       "on": true,
       "tests": {}
     },
+    "tests/derived-stat-feeds.test.mjs": {
+      "category": "general",
+      "$note": "A custom derived stat feeds a modifier target; only the player's fight takes it.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-live.test.mjs": {
+      "category": "general",
+      "$note": "A custom derived stat on the fight's entity: read by conditions, live, and saved mid-fight.",
+      "on": true,
+      "tests": {}
+    },
     "tests/derived-stat-table-v10.test.mjs": {
       "category": "general",
       "$note": "The shipped derived-stat table is at ruleset 10 and prices every class exactly as before.",
