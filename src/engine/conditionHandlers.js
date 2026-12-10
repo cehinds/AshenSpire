@@ -34,6 +34,7 @@ const DEFAULT_AT_LEAST = 1;
 const MANA_RESOURCE = 'mana';
 const MANA_SPENT_FIELD = 'manaSpent';
 const STAMINA_SPENT_FIELD = 'staminaSpent';
+const FIRST_ORDINAL = 1;
 
 /**
  * The context every condition handler sees. A trigger's own gate carries the firing event and its
@@ -309,22 +310,37 @@ function hpBelowPct(ctx, pred, pctx)
     return entity != null && entity.hp <= (entity.maxHp * pred.pct) / PERCENT;
 }
 
+// A card's own effect carries its play's ordinals in meta; a trigger reacting to the play finds
+// them on the cardPlayed event, emitted after the counters move. Null outside a card play.
+function playRecord(pctx)
+{
+    if (pctx.meta?.ordinalThisTurn != null)
+    {
+        return pctx.meta;
+    }
+    if (pctx.event?.ordinalThisTurn != null)
+    {
+        return pctx.event;
+    }
+    return null;
+}
+
 function firstCardThisTurn(ctx, pred, pctx)
 {
-    const meta = pctx.meta || {};
-    if (meta.ordinalThisTurn != null)
+    const record = playRecord(pctx);
+    if (record)
     {
-        return meta.ordinalThisTurn === 1;
+        return record.ordinalThisTurn === FIRST_ORDINAL;
     }
     return ctx.player.counters.cardsPlayedThisTurn === 0;
 }
 
 function firstAttackThisCombat(ctx, pred, pctx)
 {
-    const meta = pctx.meta || {};
-    if (meta.attackOrdinal != null)
+    const record = playRecord(pctx);
+    if (record)
     {
-        return meta.attackOrdinal === 1;
+        return record.attackOrdinal === FIRST_ORDINAL;
     }
     return ctx.player.counters.attacksPlayedThisCombat === 0;
 }
@@ -414,9 +430,9 @@ function eventStatusIs(ctx, pred, pctx)
 
 function everyNthCardThisCombat(ctx, pred, pctx)
 {
-    const meta = pctx.meta || {};
-    const ordinal = meta.ordinalThisCombat != null
-        ? meta.ordinalThisCombat
+    const record = playRecord(pctx);
+    const ordinal = record
+        ? record.ordinalThisCombat
         : ctx.player.counters.cardsPlayedThisCombat;
     return ordinal > 0 && ordinal % pred.n === 0;
 }
