@@ -134,7 +134,7 @@ function revertHtml(isDirty)
         : '';
 }
 
-function saveSplitHtml(isDirty)
+function saveSplitHtml(isDirty, isSaving)
 {
     return SaveSplitButtonHtml({
         label: listText(NAMES.saveLabel),
@@ -143,7 +143,7 @@ function saveSplitHtml(isDirty)
         menuTip: listText(NAMES.saveMenuTip),
         mainData: { [DATA.action]: ACTIONS.save },
         menuData: { [DATA.action]: ACTIONS.saveMenu },
-        mainDisabled: !isDirty,
+        mainDisabled: !isDirty || isSaving,
         className: isDirty
             ? SAVE_CLASSES.dirty
             : null,
@@ -176,7 +176,7 @@ function rowHtml(attribute, flags)
                 content: [
                     ruleBadgeHtml(attribute),
                     revertHtml(isDirty),
-                    saveSplitHtml(isDirty),
+                    saveSplitHtml(isDirty, flags.isSaving),
                     iconButtonHtml(ACTIONS.edit, NAMES.editGlyph, NAMES.editTip),
                     iconButtonHtml(ACTIONS.menu, NAMES.menuGlyph, NAMES.menuTip),
                 ],
@@ -193,6 +193,7 @@ export function AttributeItemHtml({
     editorHtml,
     isDirty = false,
     isSaved = false,
+    isSaving = false,
 })
 {
     return DivHtml({
@@ -204,6 +205,7 @@ export function AttributeItemHtml({
                 isOpen,
                 isDirty,
                 isSaved,
+                isSaving,
             }),
             isOpen
                 ? editorHtml

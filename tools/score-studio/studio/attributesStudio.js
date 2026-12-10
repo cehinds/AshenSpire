@@ -408,8 +408,31 @@ function flashSaved(id)
     }, saveModelConfig.savedFlashMs);
 }
 
+let saveChain = Promise.resolve();
+let pendingSaves = ZERO_COUNT;
+
+// Saves run one after another, each from the saved copy the one before left.
+function queueSave(task)
+{
+    pendingSaves += SYS_NUMS.one;
+    saveChain = saveChain
+        .then(task)
+        .finally(() =>
+        {
+            pendingSaves -= SYS_NUMS.one;
+            RenderAttributesStudio();
+        });
+    RenderAttributesStudio();
+    return saveChain;
+}
+
+function saveOneAttribute(id)
+{
+    return queueSave(() => postOneAttribute(id));
+}
+
 // Only this attribute's entry changes in the saved copy; every other draft stays a draft.
-async function saveOneAttribute(id)
+async function postOneAttribute(id)
 {
     const attribute = attrState.attributes.find(entry => entry.id === id);
     const saved = attrState.baseline;
@@ -417,7 +440,11 @@ async function saveOneAttribute(id)
     {
         return;
     }
-    const attributes = SingleAttributeSave(saved.attributes, Clone(attribute), attrState.attributes);
+    const attributes = SingleAttributeSave(
+        saved.attributes,
+        Clone(attribute),
+        attrState.attributes,
+    );
     try
     {
         const data = await postAttributeConfig({
@@ -581,6 +608,7 @@ function renderListPane(host)
                 isOpen: attribute.id === attrState.openId,
                 isDirty: attrState.baseline !== null && dirtyIds.has(attribute.id),
                 isSaved: attribute.id === savedFlashId,
+                isSaving: pendingSaves > ZERO_COUNT,
                 editorHtml: attribute.id === attrState.openId
                     ? EditorFormHtml(attribute)
                     : '',
