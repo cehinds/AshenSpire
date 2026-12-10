@@ -1,0 +1,45 @@
+{
+  "$note": "Cases for the settings defaults in games/ashenspire/content/settings/advanced-ui.json#balanceUi (effects block), their Studio section and the readers.",
+  "io": {
+    "encoding": "utf8",
+    "lineBreak": "\n",
+    "tempPrefix": "settings-defaults-"
+  },
+  "studio": {
+    "testNames": {
+      "entries": "the Settings defaults section lists the Effects block of the UI defaults file",
+      "saves": "editing the Effects default saves only that value"
+    },
+    "sectionId": "settingsDefaults",
+    "file": "games/ashenspire/content/settings/advanced-ui.json#balanceUi",
+    "blockPath": [
+      "effects"
+    ],
+    "entryCount": 1,
+    "changedLineCount": 1,
+    "messages": {
+      "sameLineCount": "no line added or removed",
+      "oneLineChanged": "one line changed",
+      "othersUnchanged": "every other value is unchanged"
+    },
+    "edits": [
+      {
+        "path": "default",
+        "flip": true
+      }
+    ]
+  },
+  "readers": {
+    "testNames": {
+      "unsaved": "a profile that never chose reads the authored Effects default",
+      "explicit": "a saved Effects choice wins over the authored default",
+      "migration": "a saved Full quality still reads as Effects on and migrates"
+    },
+    "savedChoices": [
+      true,
+      false
+    ],
+    "retiredKey": "performanceMode",
+    "retiredFullValue": "full"
+  }
+}
