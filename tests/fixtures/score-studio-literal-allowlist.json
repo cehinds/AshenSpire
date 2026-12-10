@@ -740,6 +740,9 @@
     "tools/score-studio/studio/kit/ruleBandDrag.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/ruleActionKind.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/ruleBands.js": {
       "max": 0
     },
