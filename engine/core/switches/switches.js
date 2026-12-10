@@ -24,10 +24,21 @@ function isNote(key)
     return key.startsWith(config.notePrefix);
 }
 
+// Only a missing file (undefined) adds nothing; false, 42, [] or null in a file is an error.
 function withoutNotes(layer)
 {
+    if (layer === undefined)
+    {
+        return {};
+    }
+
+    validateGameSchema(
+        layer,
+        { type: schema.type },
+    );
+
     return Object.fromEntries(
-        Object.entries(layer ?? {}).filter(([key]) =>
+        Object.entries(layer).filter(([key]) =>
         {
             return !isNote(key);
         }),
