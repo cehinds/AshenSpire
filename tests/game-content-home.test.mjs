@@ -73,5 +73,9 @@ test(EXPECTED.testNames.oldPathText, () =>
 test(EXPECTED.testNames.history, () =>
 {
     const stale = trackedFilesNaming(EXPECTED.oldPathPattern).filter((file) => !isHistory(file));
-    assert.deepEqual(stale, [], EXPECTED.staleMessage);
+    assert.deepEqual(
+        stale,
+        [],
+        EXPECTED.staleMessage,
+    );
 });

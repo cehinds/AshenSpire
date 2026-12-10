@@ -48,7 +48,8 @@ export function GameContentDir(root, gameId = CONFIG.defaultGame)
 }
 
 /**
- * A repo-relative path with an old prefix swapped for its new home; other paths come back as they are.
+ * A repo-relative path with an old prefix swapped for its new home; other paths come back as
+ * they are.
  * @param {string} relativePath
  * @returns {string}
  */
