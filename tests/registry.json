@@ -2556,6 +2556,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-save-reply.test.mjs": {
+      "category": "general",
+      "$note": "How the Studio reads the save server's answer when the rebuild after a write fails.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-section-menus.test.mjs": {
       "category": "general",
       "$note": "The Attributes section menus: items, order, words, the Show disabled tick and what each calls.",
@@ -2581,7 +2587,8 @@
       "tests": {
         "every word of the Add stat dialog has a text": true,
         "every word of the Remove stat dialog has a text": true,
-        "the formula list menus and buttons for adding and removing a stat have texts": true
+        "the formula list menus and buttons for adding and removing a stat have texts": true,
+        "every feed target reads as a plain name, not its id": true
       }
     },
     "tests/attribute-stat-edit.test.mjs": {
@@ -2595,6 +2602,12 @@
     "tests/attribute-stat-presentation.test.mjs": {
       "category": "general",
       "$note": "The Studio reads stat labels, order and groups from the table's presentation block.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-stat-references.test.mjs": {
+      "category": "general",
+      "$note": "What names a stat across the game's content, and the save check built on it.",
       "on": true,
       "tests": {}
     },
@@ -10968,6 +10981,12 @@
       "tests": {
         "a stock build deploys no starting deck for any class": true
       }
+    },
+    "tests/derived-stat-calculator-disabled.test.mjs": {
+      "category": "general",
+      "$note": "The Studio calculator reads authored rows; a switched-off row must read at its base there too.",
+      "on": true,
+      "tests": {}
     },
     "tests/derived-stat-catalog.test.mjs": {
       "category": "general",
@@ -21881,7 +21900,7 @@
       "on": true,
       "tests": {
         "a status effect is a row with its name, stacks, target and points": true,
-        "the HP cost is Card basics, so it has no row and the others keep their index": true,
+        "the HP cost is a row too, and the others keep their index and score": true,
         "another op counts its amount, as the face prints it": true,
         "a formula count has no number to edit; an effect without a count has none": true,
         "an effect with no target keeps none; a row sharing its score says so": true,
@@ -25153,6 +25172,12 @@
         "a cancelled conflict keeps the open file changed instead of rereading it clean": true,
         "Keep mine asks again when the file changes once more, and Cancel then keeps the draft": true
       }
+    },
+    "tests/studio-effects-hp-cost-row.test.mjs": {
+      "category": "general",
+      "$note": "The Effects list shows every effect, the HP cost included, and its rows price the HP cost",
+      "on": true,
+      "tests": {}
     },
     "tests/studio-engine-agreement.test.mjs": {
       "category": "general",
