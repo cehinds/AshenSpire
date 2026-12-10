@@ -16,10 +16,10 @@
     { "minHp": 10, "px": 3 },
     { "minHp": 15, "px": 4 }
   ],
-  "shakeMinShare": 0,
+  "shakeMinShare": 0.2,
   "hitFlash": {
     "$note": "The flash a struck figure shows. style picks the filter from filters (red tints the figure red, white paints a solid white silhouette). ms is how long the recoil and flash last, heavyMs the same for a heavy hit (15 HP or more). tintEnd is the share of that time the tint stays on (0.45 = the first 45%). Reduce flashes switches the whole flash off.",
-    "style": "red",
+    "style": "white",
     "ms": 220,
     "heavyMs": 380,
     "tintEnd": 0.45,
@@ -30,8 +30,8 @@
   },
   "squash": {
     "$note": "How a struck figure squashes at the moment of impact and springs back within the flash. scaleX and scaleY are the size at impact (1 and 1 = no squash; 1.12 wide and 0.88 tall reads as a squash). origin is the point the figure squashes toward (50% 100% keeps its feet down). Reduced motion turns it off.",
-    "scaleX": 1,
-    "scaleY": 1,
+    "scaleX": 1.12,
+    "scaleY": 0.88,
     "origin": "50% 100%"
   },
   "knockbackPx": {

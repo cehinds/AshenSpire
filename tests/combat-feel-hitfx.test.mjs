@@ -35,9 +35,9 @@ for (const bad of cases.badFlashes)
   });
 }
 
-test('the shipped squash is none, and a squash writes its scales and origin as custom properties', () => {
+test('the shipped squash is the authored row, and a squash writes its scales and origin as custom properties', () => {
   assert.deepEqual(SQUASH, withoutNote(authored.squash));
-  assert.equal(isSquashed(), false);
+  assert.equal(isSquashed(), authored.squash.scaleX !== 1 || authored.squash.scaleY !== 1);
   const squash = { ...SQUASH, scaleX: cases.squash.scaleX, scaleY: cases.squash.scaleY };
   assert.equal(isSquashed(squash), true);
   const vars = hitFxCssVars(HIT_FLASH, squash);
@@ -76,10 +76,10 @@ for (const bad of cases.badKnockbacks)
   });
 }
 
-test('the shipped shake gate is open (0), so every HP hit shakes as before', () => {
+test('the shipped shake gate is the authored share, and a gate of 0 shakes every HP hit', () => {
   assert.equal(SHAKE_MIN_SHARE, authored.shakeMinShare);
-  assert.equal(hitShakePx(1, 100), shakePxFor(1, 100));
-  assert.equal(hitShakePx(7, 0), shakePxFor(7, 0));
+  assert.equal(shakeAllowed(1, 100, false, 0), true);
+  assert.equal(hitShakePx(7, 0), shakePxFor(7, 0), 'without max HP the old absolute steps decide');
 });
 
 for (const row of cases.shakeGate)

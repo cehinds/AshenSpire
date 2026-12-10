@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SHAKE_STEPS, SHAKE_STEPS_HP, SHAKE_MAX_PX, SHAKE_FLOOR_PX, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_STOP, shakePxFor, hitStopMsFor, combatFeelIssues } from '../src/content/combatFeel.js';
+import { SHAKE_STEPS, SHAKE_STEPS_HP, SHAKE_MAX_PX, SHAKE_FLOOR_PX, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_STOP, shakePxFor, hitStopMsFor, combatFeelIssues, hitShakePx } from '../src/content/combatFeel.js';
 import { BIG_HIT_SHARE as fxBigHitShare, HUGE_HIT_SHARE as fxHugeHitShare, ANIM_SPEEDS, playTimeline, setAnimSpeed, dmgClass, guardHitFloatParts } from '../src/ui/fx.js';
 import { registerStage } from '../src/ui/services/PoseAnimator.js';
 import { playReaverAttack, REAVER_ATTACK } from '../src/ui/reaverAttack.js';
@@ -255,7 +255,9 @@ test('skipping after the first multi-hit number does not replay its damage hapti
 });
 
 for (const [amount, ms, px] of [[35, 120, '10px'], [6, 60, '2px']]) {
-  test(`with the target max HP 100 known, a ${amount} HP hit holds ${ms} ms and shakes ${px}`, (t) => {
+  // A hit under shakeMinShare is silent; the gate is data, so the expectation follows it.
+  const expectedShakes = hitShakePx(amount, 100) > 0 ? [px] : [];
+  test(`with the target max HP 100 known, a ${amount} HP hit holds ${ms} ms and shakes ${px} unless gated`, (t) => {
     drive(t, ({ start, tick, holds, combatEl }) => {
       const shakes = [];
       const setProperty = combatEl.style.setProperty.bind(combatEl.style);
@@ -263,7 +265,7 @@ for (const [amount, ms, px] of [[35, 120, '10px'], [6, 60, '2px']]) {
       start([amount]); tick(actionPacing().intentMs + actionPacing().wordMs + 100);
       assert.deepEqual(holds.map(([who, hold]) => [who, hold]), [['actor', ms]], 'the attacker holds at contact, by the target max HP share');
       for (let i = 0; i < 400; i++) tick(20);
-      assert.deepEqual(shakes, [px]);
+      assert.deepEqual(shakes, expectedShakes);
     }, { maxHp: 100 });
   });
 }
