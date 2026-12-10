@@ -433,14 +433,14 @@
         "badPer": "Enter a number for the amount."
       },
       "feedTargetLabels": {
-        "pool.hp": "Max HP",
-        "pool.stamina": "Max stamina",
-        "pool.mana": "Max mana",
-        "pool.draw": "Cards drawn",
-        "calc.blockGained": "Block gained",
-        "calc.incomingDamage": "Damage taken",
-        "calc.outgoingDamage": "Damage dealt",
-        "calc.cardCost": "Card cost"
+        "pool_hp": "Max HP",
+        "pool_stamina": "Max stamina",
+        "pool_mana": "Max mana",
+        "pool_draw": "Cards drawn",
+        "calc_blockGained": "Block gained",
+        "calc_incomingDamage": "Damage taken",
+        "calc_outgoingDamage": "Damage dealt",
+        "calc_cardCost": "Card cost"
       }
     },
     "removeStat": {

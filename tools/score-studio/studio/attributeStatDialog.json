@@ -27,7 +27,9 @@
       "create": "create",
       "problems": "problems",
       "feedTargetLabels": "feedTargetLabels"
-    }
+    },
+    "targetDot": ".",
+    "targetKeyDot": "_"
   },
   "remove": {
     "path": "attributes.removeStat",

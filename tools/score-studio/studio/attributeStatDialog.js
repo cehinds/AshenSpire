@@ -68,6 +68,12 @@ function disclosureOptions()
     ));
 }
 
+// A text key cannot hold the id's dot, so the label sits under the id with the dot swapped.
+function targetKey(target)
+{
+    return target.replace(ADD.targetDot, ADD.targetKeyDot);
+}
+
 function feedOptions()
 {
     return [
@@ -79,7 +85,7 @@ function feedOptions()
             {
                 value: target,
                 label: SystemsText(
-                    [ADD.path, ADD.words.feedTargetLabels, target].join(config.pathJoin),
+                    [ADD.path, ADD.words.feedTargetLabels, targetKey(target)].join(config.pathJoin),
                 ),
             }
         )),

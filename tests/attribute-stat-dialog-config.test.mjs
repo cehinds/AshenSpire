@@ -70,8 +70,8 @@ test('every feed target reads as a plain name, not its id', () =>
     const paths = derivedStatCatalog.feedTargets.map(target => [
         dialogConfig.add.path,
         dialogConfig.add.words.feedTargetLabels,
-        target,
+        target.replace(dialogConfig.add.targetDot, dialogConfig.add.targetKeyDot),
     ].join(dialogConfig.pathJoin));
     assert.deepEqual(missing(paths), []);
-    paths.forEach(path => assert.ok(!SystemsText(path).includes('.')));
+    paths.forEach(path => assert.ok(!/[.]\w/.test(SystemsText(path))));
 });
