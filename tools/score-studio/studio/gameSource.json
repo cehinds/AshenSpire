@@ -1,0 +1,17 @@
+{
+  "$note": "How Score Studio finds the content of the game it edits (gameSource.js). The game's own files name what Studio reads; Studio names none.",
+  "settingsKey": "gameDescriptor",
+  "$note_settingsKey": "The app setting holding the path of the descriptor that names the active game.",
+  "contentMapField": "studioContent",
+  "$note_contentMapField": "The descriptor field holding the path of the game's content map.",
+  "kindsField": "kinds",
+  "$note_kindsField": "The content map field listing each kind and where its content lives.",
+  "exportSeparator": "#",
+  "$note_exportSeparator": "In a .js path, what follows it names the export to take.",
+  "dataExtension": ".json",
+  "$note_dataExtension": "A path ending in this is fetched; any other path is imported as a module.",
+  "messages": {
+    "descriptorFailed": "Game content: could not read the game descriptor",
+    "kindFailed": "Game content: could not load"
+  }
+}

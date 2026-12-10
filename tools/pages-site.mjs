@@ -1463,6 +1463,7 @@ export const SCORE_STUDIO_TREES = [
   'content/source/paintedOutfits.json',
   'content/source/spriteRigOverrides.json',
   'content/source/statuses.json',
+  'games/active.json',
   'games/ashenspire',
   'tools/deploy-lists.json',
 ];
