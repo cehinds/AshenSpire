@@ -4,6 +4,7 @@ import { evaluate, evaluateRaw } from '../../src/model/formulas.js';
 import { StateRuntime } from './stateRuntime.js';
 import stateConfig from './stateConfig.json' with { type: 'json' };
 import { CoreOpRunner } from './coreOpRunner.js';
+import { Clock } from './clock.js';
 import opConfig from './opCatalog.json' with { type: 'json' };
 export const MAX_DEPTH = 32;
 const PILES = ['draw', 'hand', 'discard', 'exhaust'];
@@ -79,6 +80,16 @@ export function createRuntime(options = {}) {
     generic: stateShape !== null,
     componentDefaults: options.componentDefaults ?? {},
   });
+  // runtime.time switch: tick runs fixed steps on v2; turns games never call it (ADR-003).
+  const clock = Clock(
+    options,
+    {
+      start,
+      finish: finishState,
+      dispatch: dispatchHook,
+      generic: stateShape !== null,
+    },
+  );
   const activeBindings = bindings ?? (attachments ? compileBindings({ mechanics, attachments, moduleParameters, enabledMechanics }) : null);
   if (!(mechanics instanceof Map)) throw new Error('createRuntime needs mechanics as a Map of slug to mechanic');
   if (!ops?.ops) throw new Error('createRuntime needs the compiled op catalog');
@@ -89,7 +100,8 @@ export function createRuntime(options = {}) {
   // ----- name resolution -----
   function splitName(full, what) {
     // Slugs may contain dots, so take the longest known slug prefix.
-    for (let i = full.lastIndexOf('.'); i > 0; i = full.lastIndexOf('.', i - 1)) {
+    const separator = stateConfig.pathSeparator;
+    for (let i = full.lastIndexOf(separator); i > 0; i = full.lastIndexOf(separator, i - 1)) {
       const slug = full.slice(0, i);
       if (mechanics.has(slug)) return { slug, name: full.slice(i + 1) };
     }
@@ -218,6 +230,21 @@ export function createRuntime(options = {}) {
 
   // ----- events -----
   function dispatchEvent(rt, name, payload) {
+    dispatchTo(rt, name, `event.${name}`, payload);
+  }
+
+  // The clock's tick and timer.<id> handlers listen by their own key, with no event. prefix.
+  function dispatchHook(rt, key, payload)
+  {
+    dispatchTo(
+      rt,
+      key,
+      key,
+      payload,
+    );
+  }
+
+  function dispatchTo(rt, name, on, payload) {
     rt.events.push({ name, payload });
     const targets = activeBindings === null
       ? [...mechanics].map(([slug, mechanic]) => ({ slug, mechanic }))
@@ -226,7 +253,7 @@ export function createRuntime(options = {}) {
         .map(binding => ({ slug: binding.mechanicId, mechanic: mechanics.get(binding.mechanicId), binding }));
     for (const { slug, mechanic, binding } of targets) {
       for (const handler of mechanic.service.handlers || []) {
-        if (handler.on === `event.${name}`) runHandler(rt, slug, handler, { ...payload }, binding);
+        if (handler.on === on) runHandler(rt, slug, handler, { ...payload }, binding);
       }
     }
   }
@@ -406,6 +433,7 @@ export function createRuntime(options = {}) {
 
   return {
     calculate(options) { return evaluateModifiers({ ...options, bindings: activeBindings ?? [] }); },
+    tick: clock.Tick,
     command(state, full, params = {}) {
       const rt = start(state);
       invokeCommand(rt, full, structuredClone(params)); // host values are snapshotted at the boundary
