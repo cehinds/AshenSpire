@@ -401,6 +401,7 @@
         "terms": ".sys-formula-terms",
         "chip": ".sys-formula-chip",
         "termParts": ".sys-formula-chip, .sys-formula-add",
+        "addTerm": ".sys-formula-add",
         "chipParts": {
           "--sys-term-input-width": ".sys-formula-chip input",
           "--sys-term-op-width": ".sys-formula-chip .sys-formula-op",
@@ -497,11 +498,12 @@
           "id": "terms",
           "textName": "colTerms",
           "defaultPx": 300,
-          "minPx": 100,
+          "minPx": 48,
           "maxPx": 900,
           "hideable": true,
           "fit": true,
-          "fitVar": "--sys-formula-terms-fit"
+          "fitVar": "--sys-formula-terms-fit",
+          "fitMinVar": "--sys-formula-terms-fit-min"
         },
         {
           "id": "round",

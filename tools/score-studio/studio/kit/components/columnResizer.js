@@ -54,10 +54,15 @@ function trackOf(column, prefs, narrow)
     const stored = prefs.widths[column.id];
     if (column.fit)
     {
-        return config.fitTrack
-            .replace(config.shrinkTokens.min, column.minPx + UNIT)
+        const widest = config.fitMaxTrack
             .replace(config.fitTokens.var, column.fitVar)
             .replace(config.shrinkTokens.max, column.defaultPx + UNIT);
+        return config.fitTrack
+            .replace(config.fitTokens.minVar, column.fitMinVar)
+            .replace(config.shrinkTokens.min, column.minPx + UNIT)
+            .replace(config.shrinkTokens.max, stored === undefined
+                ? widest
+                : stored + UNIT);
     }
     if (column.fluid)
     {
