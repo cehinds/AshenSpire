@@ -19002,12 +19002,7 @@
       "category": "general",
       "$note": "The rule text line: when the sentence may be edited, and how an edit merges into the rule.",
       "on": true,
-      "tests": {
-        "a plain rule is editable as text": true,
-        "read-only: ${readOnly.name}": true,
-        "still editable: ${harmless.name}": true,
-        "a parsed sentence keeps id, name, enabled and text and replaces every clause": true
-      }
+      "tests": {}
     },
     "tests/rule-vocab-behaviour.test.mjs": {
       "category": "general",
@@ -25944,12 +25939,7 @@
       "category": "general",
       "$note": "The triggered rule clause model, run from JSON cases.",
       "on": true,
-      "tests": {
-        "an old rule reads as one row per clause": true,
-        "an old rule is written in the new shape": true,
-        "a new rule round-trips: ${ruleCase.name}": true,
-        "an old limit: ${limitCase.name}": true
-      }
+      "tests": {}
     },
     "tests/trigger-rule-shape.test.mjs": {
       "category": "general",

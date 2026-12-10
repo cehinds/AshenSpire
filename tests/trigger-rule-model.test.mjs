@@ -5,6 +5,7 @@ import fixture from './fixtures/trigger-rule-model.json' with { type: 'json' };
 import {
     ReadClauses,
     ReadOdds,
+    ReadTree,
     ReadDos,
     TreeAdd,
     TreeGroup,
@@ -18,12 +19,12 @@ import {
     WriteWhens,
 } from '../tools/score-studio/studio/triggerRuleModel.js';
 
-test('an old rule reads as one row per clause', () =>
+test(fixture.titles.oldReads, () =>
 {
     assert.deepEqual(ReadClauses(fixture.legacyRule), fixture.legacyClauses);
 });
 
-test('an old rule is written in the new shape', () =>
+test(fixture.titles.oldWritten, () =>
 {
     const clauses = ReadClauses(fixture.legacyRule);
     assert.deepEqual(WriteClauses(fixture.legacyRule, clauses), fixture.legacyWritten);
@@ -31,7 +32,7 @@ test('an old rule is written in the new shape', () =>
 
 for (const ruleCase of fixture.newRules)
 {
-    test(`a new rule round-trips: ${ruleCase.name}`, () =>
+    test([fixture.titles.newRound, ruleCase.name].join(fixture.titles.join), () =>
     {
         const clauses = ReadClauses(ruleCase.rule);
         assert.deepEqual(WriteClauses(ruleCase.rule, clauses), ruleCase.rule);
@@ -39,23 +40,31 @@ for (const ruleCase of fixture.newRules)
 }
 
 const treeOps = {
-    add: (tree, step) => TreeAdd(tree, step.path, step.node),
-    remove: (tree, step) => TreeRemove(tree, step.path),
-    toggle: (tree, step) => TreeToggle(tree, step.path),
-    group: (tree, step) => TreeGroup(tree, step.path),
-    replace: (tree, step) => TreeReplace(tree, step.path, step.node),
-    groupThenRemove: (tree, step) => TreeRemove(
-        TreeGroup(tree, step.path),
-        [...step.path, 0],
-    ),
+    add: (tree, step) => TreeAdd(tree, step.args.path, step.args.node),
+    remove: (tree, step) => TreeRemove(tree, step.args.path),
+    toggle: (tree, step) => TreeToggle(tree, step.args.path, step.args.index),
+    group: (tree, step) => TreeGroup(tree, step.args.path),
+    replace: (tree, step) => TreeReplace(tree, step.args.path, step.args.node),
 };
 
-for (const treeCase of fixture.treeCases)
+for (const trip of fixture.treeRoundTrips)
 {
-    test(treeCase.name, () =>
+    test([fixture.titles.treeRound, trip.name].join(fixture.titles.join), () =>
     {
-        const next = treeOps[treeCase.op](fixture.treeStart, treeCase);
-        assert.deepEqual(WriteTree(next), treeCase.expectedWritten);
+        const tree = ReadTree(trip.stored);
+        const groups = tree.children.filter(child => child.kind === fixture.treeKinds.group);
+        assert.deepEqual(WriteTree(tree), trip.expectedWritten);
+        assert.deepEqual(tree.joiners, trip.joiners);
+        assert.equal(groups.length, trip.groups);
+    });
+}
+
+for (const edit of fixture.treeEdits)
+{
+    test([fixture.titles.treeEdit, edit.name].join(fixture.titles.join), () =>
+    {
+        const next = treeOps[edit.op](ReadTree(edit.stored), edit);
+        assert.deepEqual(WriteTree(next), edit.expected);
     });
 }
 
@@ -63,7 +72,7 @@ for (const listCase of fixture.listCases)
 {
     test(listCase.name, () =>
     {
-        const next = listCase.op === 'with'
+        const next = listCase.op === fixture.listOps.with
             ? WithItem(listCase.list, listCase.index, listCase.item)
             : WithoutItem(listCase.list, listCase.index);
         assert.deepEqual(next, listCase.expected);
@@ -96,12 +105,12 @@ for (const doCase of fixture.legacyDoCases)
 
 for (const limitCase of fixture.legacyLimitCases)
 {
-    test(`an old limit: ${limitCase.name}`, () =>
+    test([fixture.titles.oldLimit, limitCase.name].join(fixture.titles.join), () =>
     {
         const clauses = ReadClauses(limitCase.rule);
         assert.deepEqual(clauses.limits, limitCase.expectedLimits);
         const written = WriteClauses(limitCase.rule, clauses);
-        assert.equal('limit' in written, false);
+        assert.equal(fixture.legacyLimitKey in written, false);
         assert.deepEqual(ReadClauses(written).limits, limitCase.expectedLimits);
     });
 }

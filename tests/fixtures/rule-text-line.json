@@ -107,5 +107,12 @@
         ]
       }
     }
-  ]
+  ],
+  "titles": {
+    "plain": "a plain rule is editable as text",
+    "readOnly": "read-only",
+    "harmless": "still editable",
+    "merge": "a parsed sentence keeps id, name, enabled and text and replaces every clause",
+    "join": ": "
+  }
 }

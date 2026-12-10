@@ -37,32 +37,6 @@ export function MakeElement(
     return node;
 }
 
-/** A select of { id, label } options. */
-export function MakeSelect(
-    doc,
-    options,
-    value,
-    onChange,
-    ariaLabel,
-)
-{
-    const select = MakeElement(doc, DomTag.Select, classes.inlineInput);
-    if (ariaLabel)
-    {
-        select.setAttribute(DomAttr.ariaLabel, ariaLabel);
-    }
-    for (const option of options)
-    {
-        const optNode = doc.createElement(DomTag.Option);
-        optNode.value = option.id;
-        optNode.textContent = option.label;
-        optNode.selected = option.id === value;
-        select.append(optNode);
-    }
-    select.addEventListener(DomEvent.Change, () => onChange(select.value));
-    return select;
-}
-
 /** A number input; onChange gets the number, or undefined when it is emptied. */
 export function MakeNumber(
     doc,
@@ -112,35 +86,103 @@ export function MakeNumber(
     return input;
 }
 
-/** A searchable single-pick dropdown. */
+/** A searchable single-pick dropdown; create lets the author type an item that is not listed. */
 export function MakeSearchPicker(
     doc,
     items,
     selectedId,
     placeholder,
     onPick,
+    create = null,
 )
 {
     const dropdown = CreateSearchableDropdown({
         doc,
         items,
         initialIds: selectedId ? [selectedId] : [],
-        texts: { searchPlaceholder: placeholder },
+        texts: {
+            searchPlaceholder: placeholder,
+            formatCreate: create?.format,
+        },
         config: {
             behavior: {
                 multiSelect: flags.no,
                 showChips: flags.no,
                 showSelectAll: flags.no,
+                allowCreate: Boolean(create),
             },
         },
+        createItem: create?.item ?? null,
         onSelectionChange: ids =>
         {
-            const picked = ids[defaults.zero] || '';
+            const picked = ids[ids.length - defaults.one] || '';
             onPick(picked);
         },
     });
     dropdown.node.style.minWidth = sizes.pickerMinWidth;
     return dropdown.node;
+}
+
+function withSelected(items, value)
+{
+    const isMissing = value && !items.some(item => item.id === value);
+    return isMissing
+        ? [...items, {
+            id: value,
+            label: value,
+        }]
+        : items;
+}
+
+/** The items a choice field offers: its list, or what its function reads now. */
+export function FieldChoices(field)
+{
+    return Array.isArray(field.options)
+        ? field.options
+        : field.options?.() ?? [];
+}
+
+/** A searchable pick from items, at a fixed width. */
+export function MakeChoicePicker({
+    doc,
+    items,
+    value,
+    label,
+    width,
+    onPick,
+})
+{
+    const picker = MakeSearchPicker(doc, withSelected(items, value), value, label, onPick);
+    picker.style.minWidth = width;
+    picker.style.width = width;
+    return picker;
+}
+
+function makeChoice(doc, field, value, onChange)
+{
+    const listed = FieldChoices(field);
+    const create = field.allowCreate
+        ? {
+            item: text => (
+                {
+                    id: text,
+                    label: text,
+                }
+            ),
+            format: name => [name, rbConfig.labels.newMark].join(rbConfig.classJoin),
+        }
+        : null;
+    const picker = MakeSearchPicker(
+        doc,
+        withSelected(listed, value ?? field.defaultValue ?? ''),
+        value ?? field.defaultValue ?? '',
+        field.label,
+        picked => onChange(picked || undefined),
+        create,
+    );
+    picker.style.minWidth = field.width ?? sizes.choiceWidth;
+    picker.style.width = field.width ?? sizes.choiceWidth;
+    return picker;
 }
 
 function makeCheckbox(doc, checked, onChange)
@@ -178,9 +220,9 @@ export function MakeFieldEditor({
     {
         return makeCheckbox(doc, value ?? field.defaultValue ?? flags.no, onChange);
     }
-    if (field.type === fieldTypes.select)
+    if (field.type === fieldTypes.select || field.type === fieldTypes.tag)
     {
-        return MakeSelect(doc, field.options || [], value ?? field.defaultValue ?? '', onChange, field.label);
+        return makeChoice(doc, field, value, onChange);
     }
     if (field.type === fieldTypes.number)
     {

@@ -29,7 +29,9 @@
     ],
     "tree": {
       "kind": "group",
-      "op": "all",
+      "joiners": [
+        "all"
+      ],
       "children": [
         {
           "kind": "leaf",
@@ -205,125 +207,6 @@
       }
     }
   ],
-  "treeStart": {
-    "kind": "group",
-    "op": "all",
-    "children": [
-      {
-        "kind": "leaf",
-        "field": "cardType",
-        "value": "spell"
-      },
-      {
-        "kind": "leaf",
-        "field": "cardTag",
-        "value": "fire"
-      }
-    ]
-  },
-  "treeCases": [
-    {
-      "name": "adding appends a leaf at the root",
-      "op": "add",
-      "path": [],
-      "node": {
-        "kind": "leaf",
-        "field": "minAttribute",
-        "value": 2
-      },
-      "expectedWritten": {
-        "all": [
-          {
-            "cardType": "spell"
-          },
-          {
-            "cardTag": "fire"
-          },
-          {
-            "minAttribute": 2
-          }
-        ]
-      }
-    },
-    {
-      "name": "removing leaves one bare leaf",
-      "op": "remove",
-      "path": [
-        0
-      ],
-      "expectedWritten": {
-        "cardTag": "fire"
-      }
-    },
-    {
-      "name": "toggling switches the root to any",
-      "op": "toggle",
-      "path": [],
-      "expectedWritten": {
-        "any": [
-          {
-            "cardType": "spell"
-          },
-          {
-            "cardTag": "fire"
-          }
-        ]
-      }
-    },
-    {
-      "name": "grouping wraps a row in a group of the other combinator",
-      "op": "group",
-      "path": [
-        1
-      ],
-      "expectedWritten": {
-        "all": [
-          {
-            "cardType": "spell"
-          },
-          {
-            "any": [
-              {
-                "cardTag": "fire"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "name": "removing the only row of a group removes the group",
-      "op": "groupThenRemove",
-      "path": [
-        1
-      ],
-      "expectedWritten": {
-        "cardType": "spell"
-      }
-    },
-    {
-      "name": "replacing a leaf changes only that row",
-      "op": "replace",
-      "path": [
-        0
-      ],
-      "node": {
-        "kind": "leaf",
-        "field": "cardType",
-        "value": "attack"
-      },
-      "expectedWritten": {
-        "all": [
-          {
-            "cardType": "attack"
-          },
-          {
-            "cardTag": "fire"
-          }
-        ]
-      }
-    }
-  ],
   "listCases": [
     {
       "name": "a list with an item replaced",
@@ -473,5 +356,783 @@
         }
       ]
     }
-  ]
+  ],
+  "treeKinds": {
+    "group": "group"
+  },
+  "treeStartStored": {
+    "all": [
+      {
+        "cardType": "spell"
+      },
+      {
+        "cardTag": "fire"
+      }
+    ]
+  },
+  "treeRoundTrips": [
+    {
+      "name": "a and b and c",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      },
+      "joiners": [
+        "all",
+        "all"
+      ],
+      "groups": 0,
+      "expectedWritten": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a and b or c",
+      "stored": {
+        "any": [
+          {
+            "all": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "cardTag": "fire"
+              }
+            ]
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      },
+      "joiners": [
+        "all",
+        "any"
+      ],
+      "groups": 0,
+      "expectedWritten": {
+        "any": [
+          {
+            "all": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "cardTag": "fire"
+              }
+            ]
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a or b and c",
+      "stored": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "all": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          }
+        ]
+      },
+      "joiners": [
+        "any",
+        "all"
+      ],
+      "groups": 0,
+      "expectedWritten": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "all": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a or b or c",
+      "stored": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      },
+      "joiners": [
+        "any",
+        "any"
+      ],
+      "groups": 0,
+      "expectedWritten": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "four rows: a and b or c and d",
+      "stored": {
+        "any": [
+          {
+            "all": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "cardTag": "fire"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "school": "fire"
+              },
+              {
+                "hasStatus": "burn"
+              }
+            ]
+          }
+        ]
+      },
+      "joiners": [
+        "all",
+        "any",
+        "all"
+      ],
+      "groups": 0,
+      "expectedWritten": {
+        "any": [
+          {
+            "all": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "cardTag": "fire"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "school": "fire"
+              },
+              {
+                "hasStatus": "burn"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "four rows: a or b and c or d",
+      "stored": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "all": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          },
+          {
+            "hasStatus": "burn"
+          }
+        ]
+      },
+      "joiners": [
+        "any",
+        "all",
+        "any"
+      ],
+      "groups": 0,
+      "expectedWritten": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "all": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          },
+          {
+            "hasStatus": "burn"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an or inside an and stays a group",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          }
+        ]
+      },
+      "joiners": [
+        "all"
+      ],
+      "groups": 1,
+      "expectedWritten": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a not stays one row",
+      "stored": {
+        "all": [
+          {
+            "not": {
+              "cardTag": "fire"
+            }
+          },
+          {
+            "cardType": "spell"
+          }
+        ]
+      },
+      "joiners": [
+        "all"
+      ],
+      "groups": 0,
+      "expectedWritten": {
+        "all": [
+          {
+            "not": {
+              "cardTag": "fire"
+            }
+          },
+          {
+            "cardType": "spell"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an any inside an any flattens",
+      "stored": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          }
+        ]
+      },
+      "joiners": [
+        "any",
+        "any"
+      ],
+      "groups": 0,
+      "expectedWritten": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an all inside an all flattens",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "all": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          }
+        ]
+      },
+      "joiners": [
+        "all",
+        "all"
+      ],
+      "groups": 0,
+      "expectedWritten": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a group of one member reads as that member",
+      "stored": {
+        "all": [
+          {
+            "any": [
+              {
+                "cardType": "spell"
+              }
+            ]
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      },
+      "joiners": [
+        "all"
+      ],
+      "groups": 0,
+      "expectedWritten": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an all of one member is the bare member",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          }
+        ]
+      },
+      "joiners": [],
+      "groups": 0,
+      "expectedWritten": {
+        "cardType": "spell"
+      }
+    }
+  ],
+  "treeEdits": [
+    {
+      "name": "toggling the middle joiner changes only that joiner",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      },
+      "op": "toggle",
+      "args": {
+        "path": [],
+        "index": 1
+      },
+      "expected": {
+        "any": [
+          {
+            "all": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "cardTag": "fire"
+              }
+            ]
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "toggling the first joiner of an or-sequence",
+      "stored": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      },
+      "op": "toggle",
+      "args": {
+        "path": [],
+        "index": 0
+      },
+      "expected": {
+        "any": [
+          {
+            "all": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "cardTag": "fire"
+              }
+            ]
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "adding a row joins it as the last one was",
+      "stored": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      },
+      "op": "add",
+      "args": {
+        "path": [],
+        "node": {
+          "kind": "leaf",
+          "field": "minAttribute",
+          "value": 2
+        }
+      },
+      "expected": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "minAttribute": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "removing a row of a group that leaves one member collapses the group",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          }
+        ]
+      },
+      "op": "remove",
+      "args": {
+        "path": [
+          1,
+          1
+        ]
+      },
+      "expected": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "removing the first row drops its joiner",
+      "stored": {
+        "any": [
+          {
+            "all": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "cardTag": "fire"
+              }
+            ]
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      },
+      "op": "remove",
+      "args": {
+        "path": [
+          0
+        ]
+      },
+      "expected": {
+        "any": [
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "grouping two rows whose precedence differs makes a group",
+      "stored": {
+        "any": [
+          {
+            "all": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "cardTag": "fire"
+              }
+            ]
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      },
+      "op": "group",
+      "args": {
+        "path": [
+          1
+        ]
+      },
+      "expected": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "grouping rows a sequence can say leaves no group",
+      "stored": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      },
+      "op": "group",
+      "args": {
+        "path": [
+          1
+        ]
+      },
+      "expected": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "replacing a row changes only that row",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      },
+      "op": "replace",
+      "args": {
+        "path": [
+          0
+        ],
+        "node": {
+          "kind": "leaf",
+          "field": "cardType",
+          "value": "attack"
+        }
+      },
+      "expected": {
+        "all": [
+          {
+            "cardType": "attack"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
+    }
+  ],
+  "titles": {
+    "oldReads": "an old rule reads as one row per clause",
+    "oldWritten": "an old rule is written in the new shape",
+    "newRound": "a new rule round-trips",
+    "treeRound": "the if tree round-trips",
+    "treeEdit": "the if tree edit",
+    "oldLimit": "an old limit",
+    "join": ": "
+  },
+  "listOps": {
+    "with": "with"
+  },
+  "legacyLimitKey": "limit"
 }

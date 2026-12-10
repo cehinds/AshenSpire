@@ -2089,7 +2089,10 @@ body.studio-body .rb-band {
 
 body.studio-body .rb-band > .rb-pill {
     align-self: start;
+    box-sizing: border-box;
+    width: 100%;
     height: var(--rb-control-height);
+    text-align: center;
 }
 
 body.studio-body .rb-rows {
@@ -2153,9 +2156,20 @@ body.studio-body .rb-card .rb-toggle {
     min-width: 0;
     height: var(--rb-control-height);
     padding: 0;
+    border: 1px solid var(--line, #2a3140);
+    background: transparent;
+    color: var(--muted, #98a2b3);
     font-size: var(--rb-font-size);
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+body.studio-body .rb-card .rb-toggle:hover,
+body.studio-body .rb-card .rb-toggle:focus-visible {
+    background: var(--surface-hover, #1c2230);
+    color: var(--text, #d8dde6);
+    border-color: var(--accent, #6b8afd);
 }
 
 body.studio-body .rb-subgroup {

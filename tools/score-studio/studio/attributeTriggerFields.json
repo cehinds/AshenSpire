@@ -1,0 +1,69 @@
+{
+  "$note": "The rule builder fields beyond the basics (attributeTriggerFields.js): each IF and DO value that comes from a finite set is a searchable list, numbers stay number boxes. textName is the studioText name under attributes.ruleBuilder; ops limits a DO field to those actions; choices names where the list comes from.",
+  "textPath": "attributes.ruleBuilder",
+  "pathJoin": ".",
+  "types": {
+    "number": "number",
+    "select": "select",
+    "tag": "tag"
+  },
+  "choices": {
+    "school": "school",
+    "status": "status",
+    "tag": "tag",
+    "attribute": "attribute"
+  },
+  "ifFields": [
+    {
+      "key": "maxAttribute",
+      "textName": "maxStat",
+      "type": "number",
+      "scale": "attributeMax"
+    },
+    {
+      "key": "maxHpPct",
+      "textName": "maxHpPct",
+      "type": "number",
+      "scale": "percent"
+    },
+    {
+      "key": "school",
+      "textName": "school",
+      "type": "select",
+      "choices": "school"
+    },
+    {
+      "key": "hasStatus",
+      "textName": "hasStatus",
+      "type": "select",
+      "choices": "status"
+    },
+    {
+      "key": "cardTag",
+      "textName": "cardTag",
+      "type": "tag",
+      "choices": "tag",
+      "allowCreate": true
+    }
+  ],
+  "doFields": [
+    {
+      "key": "status",
+      "textName": "status",
+      "type": "select",
+      "choices": "status",
+      "ops": [
+        "applyStatus"
+      ]
+    },
+    {
+      "key": "attribute",
+      "textName": "attribute",
+      "type": "select",
+      "choices": "attribute",
+      "ops": [
+        "changeAttribute"
+      ]
+    }
+  ]
+}

@@ -7,9 +7,10 @@ import { OpenSaveSplitMenu } from './components/saveSplitButton.js';
 import {
     MakeElement,
     MakeFieldEditor,
+    FieldChoices,
+    MakeChoicePicker,
     MakeNumber,
     MakeSearchPicker,
-    MakeSelect,
 } from './ruleFields.js';
 import {
     LimitPers,
@@ -157,16 +158,17 @@ function limitBand(ctx)
     const rows = clauses.limits.map((limit, index) => rowElement(
         doc,
         [
-            MakeSelect(
+            MakeChoicePicker({
                 doc,
-                options,
-                limit.per,
-                per => setLimit(index, {
+                items: options,
+                value: limit.per,
+                label: labels.limit,
+                width: rbConfig.sizes.doSelectWidth,
+                onPick: per => setLimit(index, {
                     ...limit,
                     per,
                 }),
-                labels.limit,
-            ),
+            }),
             MakeNumber(
                 doc,
                 limit.max,
@@ -258,12 +260,14 @@ function sizedEditor(editor, field)
 {
     const widthBy = {
         [rbConfig.fieldTypes.select]: rbConfig.sizes.doSelectWidth,
+        [rbConfig.fieldTypes.tag]: rbConfig.sizes.doSelectWidth,
         [rbConfig.fieldTypes.number]: rbConfig.sizes.doNumberWidth,
     };
     const width = widthBy[field.type];
     if (width)
     {
         editor.style.width = width;
+        editor.style.minWidth = width;
     }
     return editor;
 }
@@ -271,7 +275,7 @@ function sizedEditor(editor, field)
 function fieldPair(ctx, field, action, setField)
 {
     const { doc } = ctx;
-    const isSelect = field.type === rbConfig.fieldTypes.select;
+    const isSelect = [rbConfig.fieldTypes.select, rbConfig.fieldTypes.tag].includes(field.type);
     const editor = sizedEditor(MakeFieldEditor({
         doc,
         field,
@@ -311,7 +315,8 @@ function actionParts(ctx, action, index)
     );
     picker.style.minWidth = rbConfig.sizes.doPickerWidth;
     picker.style.width = rbConfig.sizes.doPickerWidth;
-    const fields = (schema.doFields || []).map(field => fieldPair(ctx, field, action, setField));
+    const shown = (schema.doFields || []).filter(field => !field.ops || field.ops.includes(action.op));
+    const fields = shown.map(field => fieldPair(ctx, field, action, setField));
     return [picker, ...fields];
 }
 
@@ -350,8 +355,11 @@ function doBand(ctx)
 function defaultLeaf(fields, key)
 {
     const field = fields.find(entry => entry.key === key);
-    const first = field?.options?.[FIRST]?.id;
-    const value = field?.type === rbConfig.fieldTypes.select
+    const first = field
+        ? FieldChoices(field)[FIRST]?.id
+        : undefined;
+    const isChoice = [rbConfig.fieldTypes.select, rbConfig.fieldTypes.tag].includes(field?.type);
+    const value = isChoice
         ? first
         : field?.defaultValue ?? field?.min ?? '';
     return {
@@ -376,18 +384,19 @@ function leafParts(ctx, leaf, path)
     const { doc, schema } = ctx;
     const fields = schema.ifFields || [];
     const field = fields.find(entry => entry.key === leaf.field);
-    const picker = MakeSelect(
+    const picker = MakeChoicePicker({
         doc,
-        fields.map(entry => (
+        items: fields.map(entry => (
             {
                 id: entry.key,
                 label: entry.label,
             }
         )),
-        leaf.field,
-        key => editTree(ctx, tree => TreeReplace(tree, path, defaultLeaf(fields, key))),
-        labels.ifField,
-    );
+        value: leaf.field,
+        label: labels.ifField,
+        width: rbConfig.sizes.ifFieldWidth,
+        onPick: key => editTree(ctx, tree => TreeReplace(tree, path, defaultLeaf(fields, key))),
+    });
     const value = field
         ? MakeFieldEditor({
             doc,
@@ -428,14 +437,14 @@ function prefixOf(ctx, group, groupPath, index, depth)
         ctx.doc,
         DomTag.Button,
         joinClasses(classes.iconButton, classes.toggle),
-        labels[group.op],
+        labels[group.joiners[index - defaults.one]],
     );
     toggle.type = InputType.button;
     toggle.title = labels.toggleTip;
     toggle.style.setProperty(rbConfig.cssVars.depth, String(depth));
     toggle.addEventListener(
         DomEvent.Click,
-        () => editTree(ctx, tree => TreeToggle(tree, groupPath)),
+        () => editTree(ctx, tree => TreeToggle(tree, groupPath, index - defaults.one)),
     );
     return toggle;
 }

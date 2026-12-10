@@ -10,14 +10,14 @@ import {
 
 const vocab = TriggerRuleVocab(fixture.attribute);
 
-test('a plain rule is editable as text', () =>
+test(fixture.titles.plain, () =>
 {
     assert.equal(IsTextEditable(fixture.editable, vocab), true);
 });
 
 for (const readOnly of fixture.readOnlyCases)
 {
-    test(`read-only: ${readOnly.name}`, () =>
+    test([fixture.titles.readOnly, readOnly.name].join(fixture.titles.join), () =>
     {
         const rule = {
             ...fixture.editable,
@@ -29,7 +29,7 @@ for (const readOnly of fixture.readOnlyCases)
 
 for (const harmless of fixture.harmlessCases)
 {
-    test(`still editable: ${harmless.name}`, () =>
+    test([fixture.titles.harmless, harmless.name].join(fixture.titles.join), () =>
     {
         const rule = {
             ...fixture.editable,
@@ -39,7 +39,7 @@ for (const harmless of fixture.harmlessCases)
     });
 }
 
-test('a parsed sentence keeps id, name, enabled and text and replaces every clause', () =>
+test(fixture.titles.merge, () =>
 {
     const merged = MergeParsedRule(fixture.merge.rule, fixture.merge.parsed);
     assert.deepEqual(merged, fixture.merge.expected);

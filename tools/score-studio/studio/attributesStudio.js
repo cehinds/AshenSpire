@@ -90,6 +90,10 @@ import {
     RuleImportError,
     ToastRule,
 } from './attributeRuleTools.js';
+import {
+    ExtraDoFields,
+    ExtraIfFields,
+} from './attributeTriggerFields.js';
 import { CreateRuleTextLine } from './attributeRuleTextLine.js';
 import ruleToolsConfig from './attributeRuleTools.json' with { type: 'json' };
 import { BindSectionHead } from './kit/components/sectionHead.js';
@@ -706,6 +710,10 @@ function resetSection(id)
     RefreshAttributes();
 }
 
+const triggerBounds = {
+    attributeMax: ATTR_DEFAULTS.ruleMaxCount,
+    percent: SYS_NUMS.percentScale,
+};
 let triggerSchema = null;
 let triggerBuilder = null;
 
@@ -1106,6 +1114,15 @@ function mountGovernsPicker(host, attribute)
     host.addEventListener(DomEvent.PointerDown, closeGovernsPickerOutside);
 }
 
+function triggerFieldContext(selected)
+{
+    return {
+        shortLabel: selected.shortLabel,
+        attributes: () => attrState.attributes,
+        bounds: triggerBounds,
+    };
+}
+
 function triggerSchemaFor(selected)
 {
     return {
@@ -1138,12 +1155,7 @@ function triggerSchemaFor(selected)
                 min: SYS_NUMS.zero,
                 max: ATTR_DEFAULTS.ruleMaxCount,
             },
-            {
-                key: 'cardTag',
-                label: SystemsText('attributes.ruleBuilder.cardTag'),
-                type: 'text',
-                placeholder: SystemsText('attributes.ruleBuilder.cardTagPlaceholder'),
-            },
+            ...ExtraIfFields(triggerFieldContext(selected)),
         ],
         limitFields: [
             {
@@ -1160,6 +1172,7 @@ function triggerSchemaFor(selected)
             },
         ],
         doFields: [
+            ...ExtraDoFields(triggerFieldContext(selected)),
             {
                 key: 'target',
                 label: SystemsText('attributes.ruleBuilder.target'),

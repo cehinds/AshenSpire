@@ -3,7 +3,8 @@
   "fieldTypes": {
     "select": "select",
     "number": "number",
-    "boolean": "boolean"
+    "boolean": "boolean",
+    "tag": "tag"
   },
   "classes": {
     "list": "rb-list",
@@ -41,7 +42,9 @@
     "titleFlex": "1",
     "doPickerWidth": "120px",
     "doSelectWidth": "84px",
-    "doNumberWidth": "48px"
+    "doNumberWidth": "48px",
+    "choiceWidth": "130px",
+    "ifFieldWidth": "110px"
   },
   "defaults": {
     "zero": 0,
@@ -93,7 +96,8 @@
     "addIf": "Add a condition",
     "addLimit": "Add a limit",
     "addOdds": "Add a chance",
-    "addDo": "Add an action"
+    "addDo": "Add an action",
+    "newMark": "(new)"
   },
   "ruleIdAttribute": "data-rule-id",
   "selectors": {

@@ -1,5 +1,5 @@
 {
-  "$note": "Config for the triggered rule's clause model (triggerRuleModel.js): the rule fields it reads and writes, the combinator names (all and any, as in the rule schema), and the type names it checks. Old rules still read; every edit writes the new shape.",
+  "$note": "Config for the triggered rule's clause model (triggerRuleModel.js): the rule fields it reads and writes, the combinator names (all and any, as in the rule schema), and the type names it checks. Old rules still read; every edit writes the new shape. precedence lists the joiners from the one that binds tightest.",
   "fields": {
     "when": "when",
     "if": "if",
@@ -33,6 +33,13 @@
   "types": {
     "string": "string",
     "number": "number",
-    "object": "object"
-  }
+    "object": "object",
+    "boolean": "boolean"
+  },
+  "precedence": [
+    "all",
+    "any"
+  ],
+  "defaultJoiner": "all",
+  "minGroupMembers": 2
 }
