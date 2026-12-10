@@ -1,12 +1,12 @@
 {
-  "$note": "Cases for the color field's pure helpers: reading a typed color, filtering the named list, and the text the box shows.",
+  "$note": "Cases for the color field's pure helpers: reading a typed color, filtering the named list, and the text the box shows. Expected colors are written as colorHex and colorName.",
   "normalizeCases": [
-    { "name": "six digits with a hash", "text": "#C0442A", "expected": { "hex": "#c0442a", "name": null } },
-    { "name": "six digits without a hash", "text": "c0442a", "expected": { "hex": "#c0442a", "name": null } },
-    { "name": "three digits expand", "text": "#f00", "expected": { "hex": "#ff0000", "name": "red" } },
-    { "name": "three digits without a hash", "text": "0f0", "expected": { "hex": "#00ff00", "name": "lime" } },
-    { "name": "a name in any case", "text": "  RoyalBlue ", "expected": { "hex": "#4169e1", "name": "royalblue" } },
-    { "name": "a hex that has a name", "text": "#000000", "expected": { "hex": "#000000", "name": "black" } },
+    { "name": "six digits with a hash", "text": "#C0442A", "expected": { "colorHex": "#c0442a", "colorName": null } },
+    { "name": "six digits without a hash", "text": "c0442a", "expected": { "colorHex": "#c0442a", "colorName": null } },
+    { "name": "three digits expand", "text": "#f00", "expected": { "colorHex": "#ff0000", "colorName": "red" } },
+    { "name": "three digits without a hash", "text": "0f0", "expected": { "colorHex": "#00ff00", "colorName": "lime" } },
+    { "name": "a name in any case", "text": "  RoyalBlue ", "expected": { "colorHex": "#4169e1", "colorName": "royalblue" } },
+    { "name": "a hex that has a name", "text": "#000000", "expected": { "colorHex": "#000000", "colorName": "black" } },
     { "name": "unknown word is invalid", "text": "bluish", "expected": null },
     { "name": "wrong length is invalid", "text": "#ff00", "expected": null },
     { "name": "bad digit is invalid", "text": "#gg0000", "expected": null },
@@ -21,8 +21,8 @@
   ],
   "itemCountCase": { "name": "an empty query lists them all", "query": "", "minimum": 40 },
   "displayCases": [
-    { "name": "a named color shows name and hex", "hex": "#ff0000", "expected": "red (#ff0000)" },
-    { "name": "an unnamed color shows its hex", "hex": "#c0442a", "expected": "#c0442a" },
-    { "name": "an invalid value shows nothing", "hex": "nope", "expected": "" }
+    { "name": "a named color shows name and hex", "colorHex": "#ff0000", "expected": "red (#ff0000)" },
+    { "name": "an unnamed color shows its hex", "colorHex": "#c0442a", "expected": "#c0442a" },
+    { "name": "an invalid value shows nothing", "colorHex": "nope", "expected": "" }
   ]
 }

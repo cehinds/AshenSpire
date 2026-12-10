@@ -47,11 +47,11 @@ for (const importCase of fixture.importCases)
     });
 }
 
-test('with no saved copy nothing is dirty', () =>
+test(fixture.noSavedCopyCase.name, () =>
 {
     assert.equal(IsRuleDirty({
         saved: null,
-        rule: { id: 'a' },
-        attributeId: 'might',
+        rule: fixture.noSavedCopyCase.rule,
+        attributeId: fixture.noSavedCopyCase.attributeId,
     }), false);
 });
