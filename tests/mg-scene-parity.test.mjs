@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cases from './fixtures/mg-scene-parity.json' with { type: 'json' };
 import gameSchema from '../engine/contracts/game.schema.json' with { type: 'json' };
-import sceneConfig from '../engine/core/scenes/scenes.json' with { type: 'json' };
+import profileContract from '../engine/contracts/game-profile.json' with { type: 'json' };
 import { SceneCommands } from '../engine/core/scenes/sceneCommands.js';
 import { SceneGraphErrors } from '../engine/core/scenes/sceneGraph.js';
 import { resolveGameAuthor, validateGameSchema } from '../engine/kernel/gameConfig.js';
@@ -175,7 +175,7 @@ function withoutFlow(game)
 {
     const rules = { ...game };
 
-    sceneConfig.flowKeys.forEach((key) =>
+    profileContract.flowKeys.forEach((key) =>
     {
         delete rules[key];
     });

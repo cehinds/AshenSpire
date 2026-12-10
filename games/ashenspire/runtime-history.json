@@ -278,7 +278,7 @@
     { "hash": "sha256:3e6c64552e140f56bd4fd2071c49901ff44f5606a920d184e4b9f46530caa5d7", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:c095cd0c0b251e0062515484dfc48cb0a3cf34335e981b06ae28ca7e756f02d3", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:4e1be09bf865e76088d4883330ffc606d1d024e42d77a1aff9fca46ea4cc7fc8", "note": "Added by the game-config build when the runtime hash moved." },
-    { "hash": "sha256:3ea104c1ffcd0b8389334b5e52a457630c7ebbd4b3e1baaf5a01e54ded4f103b", "note": "Added by the game-config build when the runtime hash moved." }
+    { "hash": "sha256:751e7eb0b784447838106dda2d324dfb569fcbcb58cdf828fc0b80b58404316c", "note": "Added by the game-config build when the runtime hash moved." }
   ],
   "featureModels": {
     "afterimage": { "modelVersion": 1, "modelHash": "sha256:3618da77a07b95d852e4adcb4ff614390df34ec6ab60d36cb0890ee6c836f643" },

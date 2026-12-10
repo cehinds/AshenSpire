@@ -1,6 +1,5 @@
 import { rewardGroupProblems } from './rewardPolicy.js';
 import { RouteFloorTypeProblems } from './routeFloorTypes.js';
-import sceneConfig from '../core/scenes/scenes.json' with { type: 'json' };
 // Pure, host-neutral configuration resolution. No runtime code is evaluated.
 export class GameConfigError extends Error {
   constructor(path, message) { super(`${path}: ${message}`); this.name = 'GameConfigError'; this.path = path; }
@@ -907,7 +906,8 @@ export function resolveGameAuthor(author, catalog) {
   const source = dataClone(author);
   if (!record(source)) fail('$', 'expected author object');
   // The flow (entry, scenes) belongs to engine/core/scenes, not the rules profile or its hash.
-  for (const key of sceneConfig.flowKeys) delete source[key];
+  const flowKeys = catalog.contracts?.flowKeys ?? [];
+  for (const key of flowKeys) delete source[key];
   for (const key of Object.keys(source)) if (!['formatVersion','core','modules'].includes(key)) fail(`$/${key}`, 'unknown author property');
   if (source.formatVersion !== 1) fail('$/formatVersion', 'expected 1');
   if (!record(source.modules)) fail('$/modules', 'expected module map');
