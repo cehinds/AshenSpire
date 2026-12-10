@@ -3,7 +3,7 @@
     "name": "textKeysResolve passes a source file whose keys all have rows",
     "check": "textKeysResolve",
     "configs": {
-      "uiStrings": "content/source/uiStrings.csv"
+      "uiStrings": "games/ashenspire/content/uiStrings.csv"
     },
     "criteria": {
       "folders": [
@@ -26,7 +26,7 @@
     "name": "textKeysResolve reports a planted key with no row",
     "check": "textKeysResolve",
     "configs": {
-      "uiStrings": "content/source/uiStrings.csv"
+      "uiStrings": "games/ashenspire/content/uiStrings.csv"
     },
     "criteria": {
       "folders": [

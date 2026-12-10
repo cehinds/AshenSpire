@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { ReadComposedJson } from './lib/featureSources.mjs';
 import { uiIconId } from '../src/content/uiIcons.js';
-// Re-runnable conversion: legacy weighted `moves` enemies (content/source/act1-3Enemies.json, via the src/content/enemies/act*.js re-exports) -> enemies-module
+// Re-runnable conversion: legacy weighted `moves` enemies (games/ashenspire/content/act1-3Enemies.json, via the src/content/enemies/act*.js re-exports) -> enemies-module
 // pack JSON (games/ashenspire/packs/core/characters.json enemy rows, enemyCards.json, enemyRelics.json). Owner 2026-10-17,
 // docs/plans/enemy-decks.md. Enemies follow the player's rules: player-shaped cards with owner-relative
 // targets (`enemy` = the opponent, `self` = the owner), the player's gear (gear.json, lootable), attribute
@@ -13,6 +13,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { enemyPools, enemyItemBonuses, resolveGearItem, mergeGameSettings, resolveEnemyAttributes, enemyAttributeOutcomes, characterRule, characterSettings } from '../engine/kernel/gameConfig.js';
 import { authorEnemyRange, enemyAdvanceCard, enemyRetreatCard } from './lib/core-range-content.mjs';
+import { ModuleFolder } from './lib/gamePaths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PACK = 'games/ashenspire/packs/core';
@@ -21,8 +22,8 @@ const json = path => JSON.parse(readFileSync(resolve(ROOT, path), 'utf8'));
 // Every module the Core bundle selects, defaults merged with bundle settings, viewed as one settings object.
 // The bundle holds feature placeholders (Poise's switch), so it is read composed.
 const bundleModules = () => { const b = ReadComposedJson(ROOT, 'games/ashenspire/bundles/core/bundle.json');
-  return Object.fromEntries(Object.entries(b.modules).filter(([id]) => existsSync(resolve(ROOT, 'engine/modules', id, 'defaults.json')))
-    .map(([id, entry]) => [id, mergeGameSettings(JSON.parse(readFileSync(resolve(ROOT, 'engine/modules', id, 'defaults.json'), 'utf8')), entry.settings || {})])); };
+  return Object.fromEntries(Object.entries(b.modules).filter(([id]) => ModuleFolder(ROOT, id) && existsSync(resolve(ROOT, ModuleFolder(ROOT, id), 'defaults.json')))
+    .map(([id, entry]) => [id, mergeGameSettings(JSON.parse(readFileSync(resolve(ROOT, ModuleFolder(ROOT, id), 'defaults.json'), 'utf8')), entry.settings || {})])); };
 // One algorithm for players and enemies, every feature from its own module.
 const settings = characterSettings(bundleModules());
 const bundle = json('games/ashenspire/bundles/core/bundle.json');

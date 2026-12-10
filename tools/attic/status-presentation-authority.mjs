@@ -38,7 +38,7 @@ if (process.argv.includes('--selftest')) {
       },
       {
         name: 'an unknown display token is accepted by the boot schema',
-        file: 'content/source/statuses.json',
+        file: 'games/ashenspire/content/statuses.json',
         find: '"valueToken": "percent"',
         replace: '"valueToken": "percentage"',
         prep: [['node', 'tools/content-build.mjs']],

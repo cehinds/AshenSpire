@@ -10,7 +10,7 @@
     "player": { "class": "reaver", "deckId": "deck_a" },
     "enemies": [{ "enemy": "stitchedHound", "count": 2 }],
     "seed": { "mode": "fixed", "value": "ABC" },
-    "encounter": { "file": "content/source/marchesEncounters.json", "pool": "normal" }
+    "encounter": { "file": "games/ashenspire/content/marchesEncounters.json", "pool": "normal" }
   },
   "ownDeckSetup": {
     "id": "two",

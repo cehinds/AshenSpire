@@ -1,5 +1,5 @@
 // tests/weapon-range.test.mjs — every armament states a default range
-// (content/source/weapons.csv, column `range`): melee | reach | ranged.
+// (games/ashenspire/content/weapons.csv, column `range`): melee | reach | ranged.
 //
 // Wave 1 of the ranges feature only adds the data and the helper. The table
 // below is the owner's (2026-10-12): swords, axes, hammers, daggers, fists and

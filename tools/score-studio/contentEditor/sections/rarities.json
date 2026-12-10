@@ -1,7 +1,7 @@
 {
   "id": "rarities",
   "label": "Rarity rules",
-  "file": "content/source/balanceRarities.json",
+  "file": "games/ashenspire/content/balanceRarities.json",
   "code": [
     {
       "file": "src/model/schemas.js",

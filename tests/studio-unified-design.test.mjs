@@ -1,11 +1,11 @@
 // System tests for the unified Design Studio — 100% driven by real game JSON
-// (games/ashenspire/packs/core/cards.json, content/source/itemArtLayers.json,
+// (games/ashenspire/packs/core/cards.json, games/ashenspire/content/itemArtLayers.json,
 // studioRegistries equipment, and balanceCardIconRail.json) with zero hardcoded
 // fake cards, items, or mechanic literals.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import coreCards from '../games/ashenspire/packs/core/cards.json' with { type: 'json' };
-import itemArtLayersData from '../content/source/itemArtLayers.json' with { type: 'json' };
+import itemArtLayersData from '../games/ashenspire/content/itemArtLayers.json' with { type: 'json' };
 import designCfg from '../tools/score-studio/studio/workspace/config/designStudio.json' with { type: 'json' };
 import inspectorCfg from '../tools/score-studio/studio/workspace/config/inspector.json' with { type: 'json' };
 import studioStateCfg from '../tools/score-studio/studio/studioState.json' with { type: 'json' };

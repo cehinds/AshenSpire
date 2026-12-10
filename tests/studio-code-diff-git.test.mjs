@@ -60,7 +60,7 @@ test('ExplorerRows marks ancestor folders hasChanged and lists tracked source fi
             { id: 'c2', name: 'Card Two', changed: true },
         ],
         sourceFiles: [
-            { path: 'content/source/attributes.json', changed: true },
+            { path: 'games/ashenspire/content/attributes.json', changed: true },
         ],
     });
     const { rows } = ExplorerRows(files, {

@@ -3,7 +3,7 @@
 // A blacksmith visit is a stock of kind `blacksmith` (engine/shopKinds.js buildBlacksmithStock, laid out by
 // model/blacksmithStock.js): two stocked shelves, `armaments` and `weaponArts`, and services that keep no stock.
 // Each service here is the shape every purchase in this game has: a PLAN is inert and names its refusal in one
-// sentence (content/source/uiStrings.csv); a COMMIT re-plans, refuses a quote whose revision or price no longer
+// sentence (games/ashenspire/content/uiStrings.csv); a COMMIT re-plans, refuses a quote whose revision or price no longer
 // matches (`stock.tradeRevision`), mutates, and bumps the revision, so one quote commits once.
 //
 //   upgrade      smithingPlan / commitItemUpgrade: one equipment tier, for stones and the tier's cinder price

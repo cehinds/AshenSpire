@@ -36,7 +36,7 @@
         "tool": "config-build.mjs"
       },
       {
-        "prefix": "content/source/",
+        "prefix": "games/ashenspire/content/",
         "tool": "content-build.mjs"
       },
       {
@@ -138,7 +138,7 @@
   },
   "discover": [
     {
-      "root": "content/source",
+      "root": "games/ashenspire/content",
       "extensions": [
         ".json",
         ".csv"
@@ -422,7 +422,7 @@
     },
     {
       "id": "uiDefaults",
-      "match": "content/source/balanceUi.json",
+      "match": "games/ashenspire/content/balanceUi.json",
       "area": "Settings & menus",
       "studio": "None",
       "where": "read by Studio tools only",
@@ -452,7 +452,7 @@
     },
     {
       "id": "designChoices",
-      "match": "content/source/balanceDesignChoices.json",
+      "match": "games/ashenspire/content/balanceDesignChoices.json",
       "area": "Settings & menus",
       "studio": "Full",
       "where": "Game content > Design choices",
@@ -462,7 +462,7 @@
     },
     {
       "id": "saveUpgrades",
-      "match": "content/source/balanceSaveUpgrades.json",
+      "match": "games/ashenspire/content/balanceSaveUpgrades.json",
       "area": "Settings & menus",
       "studio": "Full",
       "where": "Game content > Saves",
@@ -508,7 +508,7 @@
     },
     {
       "id": "stancesModule",
-      "match": "engine/modules/stances/defaults.json",
+      "match": "games/ashenspire/modules/stances/defaults.json",
       "area": "Game modules",
       "studio": "Partial",
       "where": "Game content > Stance rules shows these as defaults",
@@ -556,7 +556,7 @@
       "match": [
         "engine/modules/*/module.json",
         "engine/modules/*/settings.schema.json",
-        "engine/modules/stances/fields.json"
+        "games/ashenspire/modules/stances/fields.json"
       ],
       "area": "Engine contracts and catalogues",
       "studio": "Internal",
@@ -639,8 +639,8 @@
     {
       "id": "hudBars",
       "match": [
-        "content/source/balanceHudBars.json",
-        "content/source/balanceStaminaOrb.json"
+        "games/ashenspire/content/balanceHudBars.json",
+        "games/ashenspire/content/balanceStaminaOrb.json"
       ],
       "area": "UI look",
       "studio": "Full",
@@ -677,9 +677,9 @@
         "content/config/ui/presentation/footerLayout.json",
         "content/config/ui/presentation/armouryLayout.json",
         "content/config/ui/presentation/mapPresentation.json",
-        "content/source/combatFeel.json",
-        "content/source/effectScales.json",
-        "content/source/armouryUi.json"
+        "games/ashenspire/content/combatFeel.json",
+        "games/ashenspire/content/effectScales.json",
+        "games/ashenspire/content/armouryUi.json"
       ],
       "area": "UI look",
       "studio": "None",
@@ -729,7 +729,7 @@
     },
     {
       "id": "cardsSource",
-      "match": "content/source/cards/*.json",
+      "match": "games/ashenspire/content/cards/*.json",
       "area": "Cards",
       "studio": "Full",
       "where": "Game content > Cards: <file>; Cards tab holds edits to these back",
@@ -779,13 +779,13 @@
     {
       "id": "cardRulesFull",
       "match": [
-        "content/source/balanceCardTypes.json",
-        "content/source/balanceRarities.json",
-        "content/source/balanceCustomTags.json",
-        "content/source/balanceCardCharge.json",
-        "content/source/scoring.json",
-        "content/source/balanceCardIconRail.json",
-        "content/source/balanceCardArt.json"
+        "games/ashenspire/content/balanceCardTypes.json",
+        "games/ashenspire/content/balanceRarities.json",
+        "games/ashenspire/content/balanceCustomTags.json",
+        "games/ashenspire/content/balanceCardCharge.json",
+        "games/ashenspire/content/scoring.json",
+        "games/ashenspire/content/balanceCardIconRail.json",
+        "games/ashenspire/content/balanceCardArt.json"
       ],
       "area": "Cards",
       "studio": "Full",
@@ -796,7 +796,7 @@
     },
     {
       "id": "cardLimits",
-      "match": "content/source/actionCosts.json",
+      "match": "games/ashenspire/content/actionCosts.json",
       "area": "Cards",
       "studio": "Partial",
       "where": "Game content > Card limits (CARD_LIMITS only)",
@@ -807,7 +807,7 @@
     },
     {
       "id": "tagConflicts",
-      "match": "content/source/balanceTagMechanics.json",
+      "match": "games/ashenspire/content/balanceTagMechanics.json",
       "area": "Cards",
       "studio": "Partial",
       "where": "Game content > Tag conflicts (identityConflicts only)",
@@ -819,10 +819,10 @@
     {
       "id": "tagTree",
       "match": [
-        "content/source/nodes.csv",
-        "content/source/familyNodes.csv",
-        "content/source/tagging.csv",
-        "content/source/cardExposure.csv"
+        "games/ashenspire/content/nodes.csv",
+        "games/ashenspire/content/familyNodes.csv",
+        "games/ashenspire/content/tagging.csv",
+        "games/ashenspire/content/cardExposure.csv"
       ],
       "area": "Cards",
       "studio": "Partial",
@@ -835,13 +835,13 @@
     {
       "id": "tagTreeNone",
       "match": [
-        "content/source/nodeTerms.csv",
-        "content/source/nodeVariables.csv",
-        "content/source/nodeRelations.csv",
-        "content/source/variableBindings.csv",
-        "content/source/tagFamilies.csv",
-        "content/source/basicCardProfiles.csv",
-        "content/source/cardEquipmentExceptions.csv"
+        "games/ashenspire/content/nodeTerms.csv",
+        "games/ashenspire/content/nodeVariables.csv",
+        "games/ashenspire/content/nodeRelations.csv",
+        "games/ashenspire/content/variableBindings.csv",
+        "games/ashenspire/content/tagFamilies.csv",
+        "games/ashenspire/content/basicCardProfiles.csv",
+        "games/ashenspire/content/cardEquipmentExceptions.csv"
       ],
       "area": "Cards",
       "studio": "None",
@@ -854,11 +854,11 @@
     {
       "id": "cardBalanceNone",
       "match": [
-        "content/source/balanceCardUpgrades.json",
-        "content/source/balanceCosts.json",
-        "content/source/cardManaPolicy.json",
-        "content/source/balanceIllustratedCard.json",
-        "content/source/balanceBlockBreakFace.json"
+        "games/ashenspire/content/balanceCardUpgrades.json",
+        "games/ashenspire/content/balanceCosts.json",
+        "games/ashenspire/content/cardManaPolicy.json",
+        "games/ashenspire/content/balanceIllustratedCard.json",
+        "games/ashenspire/content/balanceBlockBreakFace.json"
       ],
       "area": "Cards",
       "studio": "None",
@@ -871,11 +871,11 @@
     {
       "id": "cardExpansion",
       "match": [
-        "content/source/combatExpansionCardOverlay.json",
-        "content/source/combatExpansionCardTables.json",
-        "content/source/combatExpansionMartialOverlay.json",
-        "content/source/combatExpansionMartialTables.json",
-        "content/source/combatExpansionSpellProfiles.json"
+        "games/ashenspire/content/combatExpansionCardOverlay.json",
+        "games/ashenspire/content/combatExpansionCardTables.json",
+        "games/ashenspire/content/combatExpansionMartialOverlay.json",
+        "games/ashenspire/content/combatExpansionMartialTables.json",
+        "games/ashenspire/content/combatExpansionSpellProfiles.json"
       ],
       "area": "Cards",
       "studio": "None",
@@ -887,7 +887,7 @@
     },
     {
       "id": "statuses",
-      "match": "content/source/statuses.json",
+      "match": "games/ashenspire/content/statuses.json",
       "area": "Combat rules & mechanics",
       "studio": "Partial",
       "where": "Game content > Statuses (name, tooltip, feature link) and Mechanics sections",
@@ -898,7 +898,7 @@
     },
     {
       "id": "keywords",
-      "match": "content/source/keywords.json",
+      "match": "games/ashenspire/content/keywords.json",
       "area": "Combat rules & mechanics",
       "studio": "Full",
       "where": "Game content > Keywords",
@@ -908,7 +908,7 @@
     },
     {
       "id": "features",
-      "match": "content/source/features/*/*.json",
+      "match": "games/ashenspire/content/features/*/*.json",
       "area": "Combat rules & mechanics",
       "studio": "Full",
       "where": "Game content > Mechanics: <family> (values, parts, rules, saves)",
@@ -919,8 +919,8 @@
     {
       "id": "featureCatalogue",
       "match": [
-        "content/source/features/features.json",
-        "content/source/features/templates.json"
+        "games/ashenspire/content/features/features.json",
+        "games/ashenspire/content/features/templates.json"
       ],
       "area": "Combat rules & mechanics",
       "studio": "None",
@@ -932,7 +932,7 @@
     },
     {
       "id": "featureMethods",
-      "match": "content/source/features/methods.json",
+      "match": "games/ashenspire/content/features/methods.json",
       "area": "Engine contracts and catalogues",
       "studio": "Internal",
       "where": "method vocabulary the Mechanics rules pick from",
@@ -942,7 +942,7 @@
     },
     {
       "id": "featureReconcilerNone",
-      "match": "content/source/featureReconciler.json",
+      "match": "games/ashenspire/content/featureReconciler.json",
       "area": "Combat rules & mechanics",
       "studio": "None",
       "where": "no section",
@@ -954,9 +954,9 @@
     {
       "id": "combatRulesFull",
       "match": [
-        "content/source/balanceCombatRules.json",
-        "content/source/balanceHandRules.json",
-        "content/source/balanceRecovery.json"
+        "games/ashenspire/content/balanceCombatRules.json",
+        "games/ashenspire/content/balanceHandRules.json",
+        "games/ashenspire/content/balanceRecovery.json"
       ],
       "area": "Combat rules & mechanics",
       "studio": "Full",
@@ -968,9 +968,9 @@
     {
       "id": "combatRulesPartial",
       "match": [
-        "content/source/combatExpansionMatchups.json",
-        "content/source/fixCoreMechanics.json",
-        "content/source/mechanics/guardInteraction.json"
+        "games/ashenspire/content/combatExpansionMatchups.json",
+        "games/ashenspire/content/fixCoreMechanics.json",
+        "games/ashenspire/content/mechanics/guardInteraction.json"
       ],
       "area": "Combat rules & mechanics",
       "studio": "Partial",
@@ -983,15 +983,15 @@
     {
       "id": "combatRulesNone",
       "match": [
-        "content/source/combatMatchups.json",
-        "content/source/balanceStanceDefense.json",
-        "content/source/balanceStanceReading.json",
-        "content/source/stances.json",
-        "content/source/spellTraditions.json",
-        "content/source/mechanics/costGrowth.json",
-        "content/source/mechanics/protection.json",
-        "content/source/mechanics/useLimit.json",
-        "content/source/nodeEffects.json"
+        "games/ashenspire/content/combatMatchups.json",
+        "games/ashenspire/content/balanceStanceDefense.json",
+        "games/ashenspire/content/balanceStanceReading.json",
+        "games/ashenspire/content/stances.json",
+        "games/ashenspire/content/spellTraditions.json",
+        "games/ashenspire/content/mechanics/costGrowth.json",
+        "games/ashenspire/content/mechanics/protection.json",
+        "games/ashenspire/content/mechanics/useLimit.json",
+        "games/ashenspire/content/nodeEffects.json"
       ],
       "area": "Combat rules & mechanics",
       "studio": "None",
@@ -1004,13 +1004,13 @@
     {
       "id": "combatBalanceNone",
       "match": [
-        "content/source/balanceCore.json",
-        "content/source/balanceArcaneExposure.json",
-        "content/source/balanceExposure.json",
-        "content/source/balancePoise.json",
-        "content/source/balanceStagger.json",
-        "content/source/balanceCounterReturn.json",
-        "content/source/balanceMana.json"
+        "games/ashenspire/content/balanceCore.json",
+        "games/ashenspire/content/balanceArcaneExposure.json",
+        "games/ashenspire/content/balanceExposure.json",
+        "games/ashenspire/content/balancePoise.json",
+        "games/ashenspire/content/balanceStagger.json",
+        "games/ashenspire/content/balanceCounterReturn.json",
+        "games/ashenspire/content/balanceMana.json"
       ],
       "area": "Combat rules & mechanics",
       "studio": "None",
@@ -1061,8 +1061,8 @@
       "match": [
         "games/ashenspire/packs/core/starterDeck.json",
         "games/ashenspire/packs/core/cardPools.json",
-        "content/source/studioDecks.json",
-        "content/source/studioLoadouts.json"
+        "games/ashenspire/content/studioDecks.json",
+        "games/ashenspire/content/studioLoadouts.json"
       ],
       "area": "Decks",
       "studio": "Full",
@@ -1073,7 +1073,7 @@
     },
     {
       "id": "deploy",
-      "match": "content/source/studioDeploy.json",
+      "match": "games/ashenspire/content/studioDeploy.json",
       "area": "Decks",
       "studio": "Partial",
       "where": "Deploy pane reads it",
@@ -1085,9 +1085,9 @@
     {
       "id": "decksNone",
       "match": [
-        "content/source/balanceDeck.json",
-        "content/source/startingKits.csv",
-        "content/source/weaponCardPackages.json"
+        "games/ashenspire/content/balanceDeck.json",
+        "games/ashenspire/content/startingKits.csv",
+        "games/ashenspire/content/weaponCardPackages.json"
       ],
       "area": "Decks",
       "studio": "None",
@@ -1147,7 +1147,7 @@
     },
     {
       "id": "enemyMoves",
-      "match": "content/source/act*Enemies.json",
+      "match": "games/ashenspire/content/act*Enemies.json",
       "area": "Enemies",
       "studio": "None",
       "where": "no section",
@@ -1194,23 +1194,23 @@
     {
       "id": "enemyIntent",
       "match": [
-        "content/source/combatIntent.json",
+        "games/ashenspire/content/combatIntent.json",
         "src/content/enemyKnowledge.js#tuning"
       ],
       "area": "Enemies",
       "studio": "None",
       "where": "no section; part hard-coded in JS",
       "gap": "Hidden-intent odds and every intent-read and perception number have no form; enemyKnowledge.js keeps them in JS.",
-      "surface": "Move enemyKnowledge numbers to content/source/balanceEnemyKnowledge.json; section Enemy intent over both.",
+      "surface": "Move enemyKnowledge numbers to games/ashenspire/content/balanceEnemyKnowledge.json; section Enemy intent over both.",
       "size": "M",
       "task": "E5"
     },
     {
       "id": "enemyArt",
       "match": [
-        "content/source/enemyStateArt.json",
-        "content/source/enemyBodyLandmarks.json",
-        "content/source/defeatedArt.json",
+        "games/ashenspire/content/enemyStateArt.json",
+        "games/ashenspire/content/enemyBodyLandmarks.json",
+        "games/ashenspire/content/defeatedArt.json",
         "src/content/enemyExpansion.js#sizes",
         "src/content/enemyArt.js#art",
         "src/content/enemyStanceSprites.js#sprites"
@@ -1225,7 +1225,7 @@
     },
     {
       "id": "encounters",
-      "match": "content/source/*Encounters.json",
+      "match": "games/ashenspire/content/*Encounters.json",
       "area": "Encounters & battlefield",
       "studio": "None",
       "where": "no section",
@@ -1237,10 +1237,10 @@
     {
       "id": "seats",
       "match": [
-        "content/source/seats.json",
-        "content/source/balanceSeatTiers.json",
-        "content/source/balanceBossTiers.json",
-        "content/source/legacyActBosses.json"
+        "games/ashenspire/content/seats.json",
+        "games/ashenspire/content/balanceSeatTiers.json",
+        "games/ashenspire/content/balanceBossTiers.json",
+        "games/ashenspire/content/legacyActBosses.json"
       ],
       "area": "Encounters & battlefield",
       "studio": "None",
@@ -1274,7 +1274,7 @@
         "content/config/ui/presentation/combatFormationModel.json",
         "content/config/ui/presentation/environments.json",
         "content/config/ui/presentation/combatPoseStates.json",
-        "content/source/locationPresentation.json"
+        "games/ashenspire/content/locationPresentation.json"
       ],
       "area": "Encounters & battlefield",
       "studio": "None",
@@ -1294,7 +1294,7 @@
       "studio": "None",
       "where": "hard-coded in JS",
       "gap": "The no-repeat window (2 encounters) and the boss pick by seat are JS rules.",
-      "surface": "Move to content/source/balanceEncounters.json; Balance files section.",
+      "surface": "Move to games/ashenspire/content/balanceEncounters.json; Balance files section.",
       "size": "S",
       "task": "B5"
     },
@@ -1312,8 +1312,8 @@
     {
       "id": "mapShape",
       "match": [
-        "content/source/mapActShape.json",
-        "content/source/mapShapeLimits.json",
+        "games/ashenspire/content/mapActShape.json",
+        "games/ashenspire/content/mapShapeLimits.json",
         "src/content/mapconfig.js#mapConfigs",
         "games/ashenspire/maps/*.json"
       ],
@@ -1354,13 +1354,13 @@
       "id": "restsShopsNone",
       "match": [
         "games/ashenspire/packs/core/rests.json",
-        "content/source/shops.json",
-        "content/source/balanceRewards.json",
-        "content/source/balanceShop.json",
-        "content/source/balanceRest.json",
-        "content/source/balanceSmithing.json",
-        "content/source/balanceGauntlet.json",
-        "content/source/balanceEndless.json"
+        "games/ashenspire/content/shops.json",
+        "games/ashenspire/content/balanceRewards.json",
+        "games/ashenspire/content/balanceShop.json",
+        "games/ashenspire/content/balanceRest.json",
+        "games/ashenspire/content/balanceSmithing.json",
+        "games/ashenspire/content/balanceGauntlet.json",
+        "games/ashenspire/content/balanceEndless.json"
       ],
       "area": "Map & progression",
       "studio": "None",
@@ -1373,11 +1373,11 @@
     {
       "id": "textNone",
       "match": [
-        "content/source/speakers.csv",
-        "content/source/eventSpeakers.json",
-        "content/source/combatExpansionLore.json",
-        "content/source/progressionCardLore.json",
-        "content/source/preventionTooltips.json",
+        "games/ashenspire/content/speakers.csv",
+        "games/ashenspire/content/eventSpeakers.json",
+        "games/ashenspire/content/combatExpansionLore.json",
+        "games/ashenspire/content/progressionCardLore.json",
+        "games/ashenspire/content/preventionTooltips.json",
         "content/framework/terms.json"
       ],
       "area": "Text",
@@ -1391,17 +1391,17 @@
     {
       "id": "progression",
       "match": [
-        "content/source/progression*.json",
-        "content/source/balanceProgression*.json",
-        "content/source/balanceXp.json",
-        "content/source/balanceLevels.json",
-        "content/source/balanceLevelUp.json",
-        "content/source/balanceSkill.json",
-        "content/source/balanceClassMastery.json",
-        "content/source/balanceClassTree.json",
-        "content/source/classTree.csv",
-        "content/source/classMastery.csv",
-        "content/source/unlocks.csv",
+        "games/ashenspire/content/progression*.json",
+        "games/ashenspire/content/balanceProgression*.json",
+        "games/ashenspire/content/balanceXp.json",
+        "games/ashenspire/content/balanceLevels.json",
+        "games/ashenspire/content/balanceLevelUp.json",
+        "games/ashenspire/content/balanceSkill.json",
+        "games/ashenspire/content/balanceClassMastery.json",
+        "games/ashenspire/content/balanceClassTree.json",
+        "games/ashenspire/content/classTree.csv",
+        "games/ashenspire/content/classMastery.csv",
+        "games/ashenspire/content/unlocks.csv",
         "games/ashenspire/packs/core/classUnlocks.json"
       ],
       "area": "Map & progression",
@@ -1415,11 +1415,11 @@
     {
       "id": "events",
       "match": [
-        "content/source/events.json",
-        "content/source/eventChoiceHistoryRequirements.json",
-        "content/source/eventChoiceIds.json",
-        "content/source/eventHistoryRequirements.json",
-        "content/source/questChains.json"
+        "games/ashenspire/content/events.json",
+        "games/ashenspire/content/eventChoiceHistoryRequirements.json",
+        "games/ashenspire/content/eventChoiceIds.json",
+        "games/ashenspire/content/eventHistoryRequirements.json",
+        "games/ashenspire/content/questChains.json"
       ],
       "area": "Map & progression",
       "studio": "None",
@@ -1442,7 +1442,7 @@
     },
     {
       "id": "classesPartial",
-      "match": "content/source/classes.json",
+      "match": "games/ashenspire/content/classes.json",
       "area": "Classes & characters",
       "studio": "Partial",
       "where": "Cards toolbar > Subclass lists dialog",
@@ -1453,7 +1453,7 @@
     },
     {
       "id": "classLevelBonus",
-      "match": "content/source/balanceClassLevelBonus.json",
+      "match": "games/ashenspire/content/balanceClassLevelBonus.json",
       "area": "Classes & characters",
       "studio": "Full",
       "where": "Game content > Class level bonus",
@@ -1463,7 +1463,7 @@
     },
     {
       "id": "attributesFull",
-      "match": "content/source/attributes.json",
+      "match": "games/ashenspire/content/attributes.json",
       "area": "Classes & characters",
       "studio": "Full",
       "where": "Game rules > Attributes",
@@ -1473,7 +1473,7 @@
     },
     {
       "id": "derivedStatRulesPartial",
-      "match": "content/source/derivedStatRules.json",
+      "match": "games/ashenspire/content/derivedStatRules.json",
       "area": "Classes & characters",
       "studio": "Partial",
       "where": "Game rules > Stat formulas",
@@ -1484,7 +1484,7 @@
     },
     {
       "id": "entityModifiersNone",
-      "match": "content/source/entityModifiers.json",
+      "match": "games/ashenspire/content/entityModifiers.json",
       "area": "Classes & characters",
       "studio": "None",
       "where": "no section",
@@ -1496,8 +1496,8 @@
     {
       "id": "statRuleVocab",
       "match": [
-        "content/source/combatScaling.json",
-        "content/source/simpleCombatFlags.json"
+        "games/ashenspire/content/combatScaling.json",
+        "games/ashenspire/content/simpleCombatFlags.json"
       ],
       "area": "Engine contracts and catalogues",
       "studio": "Internal",
@@ -1511,12 +1511,12 @@
       "match": [
         "games/ashenspire/packs/core/characters.json",
         "games/ashenspire/packs/core/stats.json",
-        "content/source/characterCreation.json",
-        "content/source/creationModes.json",
-        "content/source/attributeRules.json",
-        "content/source/companions.json",
-        "content/source/classSkillFeats.json",
-        "content/source/skillFeats.json"
+        "games/ashenspire/content/characterCreation.json",
+        "games/ashenspire/content/creationModes.json",
+        "games/ashenspire/content/attributeRules.json",
+        "games/ashenspire/content/companions.json",
+        "games/ashenspire/content/classSkillFeats.json",
+        "games/ashenspire/content/skillFeats.json"
       ],
       "area": "Classes & characters",
       "studio": "None",
@@ -1529,9 +1529,9 @@
     {
       "id": "outfits",
       "match": [
-        "content/source/outfits.csv",
-        "content/source/paintedOutfits.json",
-        "content/source/sharedOutfitArt.json",
+        "games/ashenspire/content/outfits.csv",
+        "games/ashenspire/content/paintedOutfits.json",
+        "games/ashenspire/content/sharedOutfitArt.json",
         "content/config/ui/presentation/paintedOutfits.json"
       ],
       "area": "Classes & characters",
@@ -1544,7 +1544,7 @@
     },
     {
       "id": "relics",
-      "match": "content/source/relics.json",
+      "match": "games/ashenspire/content/relics.json",
       "area": "Items & equipment",
       "studio": "Partial",
       "where": "Game content > Relics (name, rarity, text, flavor, passives); Items tab shows them",
@@ -1555,7 +1555,7 @@
     },
     {
       "id": "itemArtLayers",
-      "match": "content/source/itemArtLayers.json",
+      "match": "games/ashenspire/content/itemArtLayers.json",
       "area": "Items & equipment",
       "studio": "Full",
       "where": "Art and layers (item art Save)",
@@ -1566,9 +1566,9 @@
     {
       "id": "equipmentTables",
       "match": [
-        "content/source/weapons.csv",
-        "content/source/equip*.csv",
-        "content/source/itemUpgradeChanges.csv",
+        "games/ashenspire/content/weapons.csv",
+        "games/ashenspire/content/equip*.csv",
+        "games/ashenspire/content/itemUpgradeChanges.csv",
         "games/ashenspire/packs/core/gear.json"
       ],
       "area": "Items & equipment",
@@ -1582,16 +1582,16 @@
     {
       "id": "itemsNone",
       "match": [
-        "content/source/flasks.json",
-        "content/source/consumableBooks.json",
-        "content/source/consumableTokens.json",
-        "content/source/sigils.json",
-        "content/source/itemProperties.json",
-        "content/source/equipmentTypes.json",
-        "content/source/combatExpansionEquipment.json",
-        "content/source/balanceEquipment.json",
-        "content/source/balancePowers.json",
-        "content/source/balanceSigils.json"
+        "games/ashenspire/content/flasks.json",
+        "games/ashenspire/content/consumableBooks.json",
+        "games/ashenspire/content/consumableTokens.json",
+        "games/ashenspire/content/sigils.json",
+        "games/ashenspire/content/itemProperties.json",
+        "games/ashenspire/content/equipmentTypes.json",
+        "games/ashenspire/content/combatExpansionEquipment.json",
+        "games/ashenspire/content/balanceEquipment.json",
+        "games/ashenspire/content/balancePowers.json",
+        "games/ashenspire/content/balanceSigils.json"
       ],
       "area": "Items & equipment",
       "studio": "None",
@@ -1604,8 +1604,8 @@
     {
       "id": "audioConfig",
       "match": [
-        "content/source/music.json",
-        "content/source/sfx*.json"
+        "games/ashenspire/content/music.json",
+        "games/ashenspire/content/sfx*.json"
       ],
       "area": "Audio",
       "studio": "None",
@@ -1626,7 +1626,7 @@
       "studio": "None",
       "where": "hard-coded in JS",
       "gap": "Master gain, voices, fades, synth envelopes, which music plays per screen (about 9 calls) and which sound per event (about 37 calls) are JS.",
-      "surface": "Move to content/source/audioRouting.json (screen to bed, event to recipe, mixer numbers); edit in the Audio pane.",
+      "surface": "Move to games/ashenspire/content/audioRouting.json (screen to bed, event to recipe, mixer numbers); edit in the Audio pane.",
       "size": "M",
       "task": "A2"
     },
@@ -1643,7 +1643,7 @@
     },
     {
       "id": "wording",
-      "match": "content/source/uiStrings.csv",
+      "match": "games/ashenspire/content/uiStrings.csv",
       "area": "Text",
       "studio": "Full",
       "where": "Game content > Wording",

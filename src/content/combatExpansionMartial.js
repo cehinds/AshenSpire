@@ -1,10 +1,10 @@
 // src/content/combatExpansionMartial.js — the Martial projection (applyCombatExpansionMartial).
 // The tables are JSON: the per-card role rows (combatExpansionMartialOverlay) are authored in
-// content/source/combatExpansionMartialOverlay.json, and the lists and numbers the projection
+// games/ashenspire/content/combatExpansionMartialOverlay.json, and the lists and numbers the projection
 // reads (area, ranged, evades, poise replies, upcast, status) in
-// content/source/combatExpansionMartialTables.json; content-build compiles both to
+// games/ashenspire/content/combatExpansionMartialTables.json; content-build compiles both to
 // src/content/generated/. The projection itself is real logic and stays JS. The comments that
-// lived here are in content/source/CONTENT-NOTES.md under "## Combat expansion tables".
+// lived here are in games/ashenspire/content/CONTENT-NOTES.md under "## Combat expansion tables".
 import { objectTagIds } from './tags.js';
 import { combatExpansionMartialOverlay } from './generated/combatExpansionMartialOverlay.js';
 import { combatExpansionMartialTables } from './generated/combatExpansionMartialTables.js';

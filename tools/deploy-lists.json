@@ -5,7 +5,7 @@
       "id": "deck",
       "sourceKey": "decks",
       "itemField": "cardIds",
-      "promotedPath": "content/source/studioDecks.json",
+      "promotedPath": "games/ashenspire/content/studioDecks.json",
       "promotedCollection": "customDecks",
       "recordFields": [],
       "recordDefaults": {
@@ -19,7 +19,7 @@
       "id": "loadout",
       "sourceKey": "loadouts",
       "itemField": "itemKeys",
-      "promotedPath": "content/source/studioLoadouts.json",
+      "promotedPath": "games/ashenspire/content/studioLoadouts.json",
       "promotedCollection": "loadouts",
       "recordFields": [
         "kind",
@@ -75,7 +75,7 @@
     "stackAll": "orderedStack"
   },
   "defaultMergeStrategy": "lastWins",
-  "stockDeployPath": "content/source/studioDeploy.json",
+  "stockDeployPath": "games/ashenspire/content/studioDeploy.json",
   "stockDeployNote": "The stock deployment document owns the target key, starting target and core card prefix.",
   "localDeployPath": ".studio-local/deploy.json",
   "localGeneratedDir": ".studio-local/generated",
@@ -94,8 +94,8 @@
       "part": "deployed"
     }
   ],
-  "promotedDecksPath": "content/source/studioDecks.json",
-  "promotedLoadoutsPath": "content/source/studioLoadouts.json",
+  "promotedDecksPath": "games/ashenspire/content/studioDecks.json",
+  "promotedLoadoutsPath": "games/ashenspire/content/studioLoadouts.json",
   "manifestSchema": "ashenspire.studio.deploy.v1",
   "loadoutsSchema": "ashenspire.studio.loadouts.v1",
   "loadoutsName": "Score Studio Loadouts",

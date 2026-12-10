@@ -33,7 +33,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const creation = JSON.parse(readFileSync(resolve(ROOT, 'content/source/characterCreation.json'), 'utf8'));
+const creation = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/characterCreation.json'), 'utf8'));
 const REG = createRegistries(contentBundle);
 const BASE_ARG = (process.argv.find((a) => a.startsWith('--capacity-base=')) || '').slice('--capacity-base='.length);
 const capacityBase = BASE_ARG ? Number(BASE_ARG) : mechanics.weight.capacityBase;

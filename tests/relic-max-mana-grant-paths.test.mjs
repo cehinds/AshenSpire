@@ -30,10 +30,10 @@ const fresh = () => {
 const nextCombatMaxMana = run => createRunCombat({ registries, run, rng: createRng(31), enemyIds: [registries.enemies.ids()[0]] }).player.maxMana;
 
 test('current relic Mana properties follow the authored relic and property tables', () => {
-  const read = name => JSON.parse(readFileSync(new URL('../content/source/' + name + '.json', import.meta.url), 'utf8'));
+  const read = name => JSON.parse(readFileSync(new URL('../games/ashenspire/content/' + name + '.json', import.meta.url), 'utf8'));
   const properties = read('itemProperties').properties;
   const run = fresh();
-  for (const row of ReadResolvedContent('content/source/relics.json')) {
+  for (const row of ReadResolvedContent('games/ashenspire/content/relics.json')) {
     const expected = (row.properties || []).reduce((sum, id) => sum + (properties.find(property => property.id === id)?.stats?.mp || 0), 0);
     assert.equal(ItemStatBonus(run, 'relic/' + row.id).mp || 0, expected, row.id);
   }

@@ -15,7 +15,7 @@
 // says where the load is: "Loading art…"
 // while the indexes load, "Loading art · 12 of 19" while the set warms, nothing
 // once it is done, and a sentence when the load failed (the title then offers
-// Retry). The words are rows of content/source/uiStrings.csv. The line is a
+// Retry). The words are rows of games/ashenspire/content/uiStrings.csv. The line is a
 // polite live region kept aria-busy while it counts, so a screen reader hears
 // the outcome rather than every tick; with Reduced motion it does not pulse.
 //

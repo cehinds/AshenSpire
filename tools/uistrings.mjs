@@ -6,7 +6,7 @@
 // scattered: literals in 64 files under src/ui, hundreds of them distinct, with
 // the same thing said two ways in two screens ("storage is full" beside
 // "Storage full") and no way to reword the game without a code change. The
-// answer is content/source/uiStrings.csv (the table) plus src/ui/strings.js
+// answer is games/ashenspire/content/uiStrings.csv (the table) plus src/ui/strings.js
 // (the lookup). The answer is not a weekend: migrating every screen at once is
 // one enormous diff over surfaces only a browser can check.
 //
@@ -200,7 +200,7 @@ export function diff(baseline, now) {
 function report(now, baseline) {
   const rows = Object.entries(now.files).sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
   console.log(`uistrings: ${now.sites} copy site(s) still in code across ${rows.length} file(s); ${now.distinct} distinct string(s).`);
-  if (baseline?.migrated?.length) console.log(`  migrated to content/source/uiStrings.csv: ${baseline.migrated.join(', ')}`);
+  if (baseline?.migrated?.length) console.log(`  migrated to games/ashenspire/content/uiStrings.csv: ${baseline.migrated.join(', ')}`);
   for (const [file, n] of rows.slice(0, 15)) console.log(`  ${String(n).padStart(4)}  ${file}`);
   if (rows.length > 15) console.log(`  … and ${rows.length - 15} more file(s); the baseline holds them all.`);
 }
@@ -281,7 +281,7 @@ if (argv.includes('--selftest')) {
     console.log('');
     for (const row of rows) console.log(`  ${row.verdict}  ${row.file}: baseline ${row.was}, tree ${row.is}`);
     console.log(`\nuistrings: RED — ${rows.length} file(s) differ from the baseline.`);
-    console.log('  A file that GREW put a sentence in code that belongs in content/source/uiStrings.csv.');
+    console.log('  A file that GREW put a sentence in code that belongs in games/ashenspire/content/uiStrings.csv.');
     console.log('  A file that SHRANK did the right thing and owes `node tools/uistrings.mjs --write-baseline` in the same commit.');
     if (rows.some((row) => row.verdict === 'NOT A REPO KEY')) console.log("  A NOT A REPO KEY row is a path in a platform's own spelling; keys are repo-relative with '/' separators.");
     process.exit(1);

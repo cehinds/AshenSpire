@@ -67,7 +67,7 @@ const STACK_POOL_ACCESS = Object.freeze({
  * meter onFill (SPEC §3.7). Emits statusApplied (and meterFilled on fill).
  */
 export function applyStatus(ctx, target, statusId, stacks = 1, source = null, options = {}) {
-  // A status whose feature file is switched off (content/source/features/) is never applied.
+  // A status whose feature file is switched off (games/ashenspire/content/features/) is never applied.
   if (SWITCHED_OFF_STATUSES.has(statusId))
   {
     return;
@@ -637,7 +637,7 @@ export function decayAtTurnStart(ctx, entity) {
       // Gone entirely at the start of its owner's turn, like Block (Stone Skin).
       removeStatus(ctx, entity, id, { reason: 'ownerTurnStart' });
     } else if (losesStacksAtTurnStart(id, def)) {
-      // A feature status loses what its own loseStacks rule says (content/source/features/).
+      // A feature status loses what its own loseStacks rule says (games/ashenspire/content/features/).
       const loss = TURN_START_LOSSES.get(id) ?? amount;
       loseTurnStartStacks(
         ctx,

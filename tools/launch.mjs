@@ -123,13 +123,13 @@ if (tokensCss.code !== 0) {
   process.exit(tokensCss.code || 1);
 }
 
-// 0. Compile authored content (content/source/*.csv|json → src/content/generated).
+// 0. Compile authored content (games/ashenspire/content/*.csv|json → src/content/generated).
 // Runs first so a spreadsheet edit is picked up by the very next launch without
 // anyone remembering a separate command.
 console.log('launch: compiling authored content…');
 const content = await steps.run(resolve(ROOT, 'tools/content-build.mjs'));
 if (content.code !== 0) {
-  console.error('launch: content build failed — fix content/source and retry.');
+  console.error('launch: content build failed — fix games/ashenspire/content and retry.');
   process.exit(content.code || 1);
 }
 

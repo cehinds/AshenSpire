@@ -2,7 +2,7 @@
 
 This is the implementation contract for the Character, Inventory, Hybrid, and
 Armaments presentations. Visual references inform the work; tunable layout
-authority lives in `content/source/armouryUi.json`.
+authority lives in `games/ashenspire/content/armouryUi.json`.
 
 ## View contract
 

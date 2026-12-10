@@ -173,12 +173,12 @@ async function run()
             await page.screenshot({ path: process.env.SS_SHOT, fullPage: false });
         }
 
-        // 7. Save JSON -> verify PUT /__content/file targets content/source/spriteRigOverrides.json
+        // 7. Save JSON -> verify PUT /__content/file targets games/ashenspire/content/spriteRigOverrides.json
         await page.locator('.ss-toolbar button', { hasText: 'Save JSON' }).click();
         await page.waitForTimeout(250);
         assert.ok(
-            saveCalls.some((c) => c?.path === 'content/source/spriteRigOverrides.json' && typeof c?.text === 'string'),
-            'Save JSON should write content/source/spriteRigOverrides.json',
+            saveCalls.some((c) => c?.path === 'games/ashenspire/content/spriteRigOverrides.json' && typeof c?.text === 'string'),
+            'Save JSON should write games/ashenspire/content/spriteRigOverrides.json',
         );
 
         // 8. Click View JSON -> Code pane opens cleanly

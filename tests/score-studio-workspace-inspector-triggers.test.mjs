@@ -162,7 +162,7 @@ test('triggered effects can be swapped, added, duplicated, reordered, and config
     const prevGameContent = state.gameContent;
     state.gameContent = {
         ...(prevGameContent || {}),
-        'content/source/attributes.json': [
+        'games/ashenspire/content/attributes.json': [
             { id: 'might', label: 'Might', shortLabel: 'MGT', order: 1 },
             { id: 'mind', label: 'Mind', shortLabel: 'MND', order: 2 },
         ],

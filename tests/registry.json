@@ -568,7 +568,7 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "actionCosts": "content/source/actionCosts.json"
+        "actionCosts": "games/ashenspire/content/actionCosts.json"
       },
       "criteria": {}
     },
@@ -579,7 +579,7 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "legacyCards": "content/source/cards/*.json",
+        "legacyCards": "games/ashenspire/content/cards/*.json",
         "coreCards": "games/ashenspire/packs/core/cards.json",
         "enemyCards": "games/ashenspire/packs/core/enemyCards.json",
         "enemyLevelCards": "games/ashenspire/packs/core/enemyLevelCards.json",
@@ -639,15 +639,15 @@
       "criteria": {}
     },
     "contentFilesValid": {
-      "$note": "Every content/source JSON file (nested folders included) and Core pack JSON file parses, and every top-level number in a content/source/balance*.json file has its own $note entry. Numbers without one yet are listed in criteria.off.",
+      "$note": "Every games/ashenspire/content JSON file (nested folders included) and Core pack JSON file parses, and every top-level number in a games/ashenspire/content/balance*.json file has its own $note entry. Numbers without one yet are listed in criteria.off.",
       "check": "contentFilesValid",
       "category": "content",
       "lane": "core",
       "on": true,
       "configs": {
-        "content": "content/source/**/*.json",
+        "content": "games/ashenspire/content/**/*.json",
         "packs": "games/ashenspire/packs/core/**/*.json",
-        "balance": "content/source/balance*.json"
+        "balance": "games/ashenspire/content/balance*.json"
       },
       "criteria": {
         "parseConfigs": [
@@ -659,20 +659,20 @@
         ],
         "noteKey": "$note",
         "off": {
-          "note › content/source/balanceCosts.json › action": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceCosts.json › stamina": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceCosts.json › mana": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceLevelUp.json › pointsPerLevel": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceSeatTiers.json › 1": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceSeatTiers.json › 2": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceSeatTiers.json › 3": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › cardStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › relicStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › flaskStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › armamentStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › weaponArtStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceUi.json › backdropActs": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceUi.json › parchmentActs": "No $note yet; add one to switch this check on."
+          "note › games/ashenspire/content/balanceCosts.json › action": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceCosts.json › stamina": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceCosts.json › mana": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceLevelUp.json › pointsPerLevel": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceSeatTiers.json › 1": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceSeatTiers.json › 2": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceSeatTiers.json › 3": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceShop.json › cardStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceShop.json › relicStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceShop.json › flaskStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceShop.json › armamentStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceShop.json › weaponArtStock": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceUi.json › backdropActs": "No $note yet; add one to switch this check on.",
+          "note › games/ashenspire/content/balanceUi.json › parchmentActs": "No $note yet; add one to switch this check on."
         }
       }
     },
@@ -705,15 +705,15 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "statuses": "content/source/statuses.json",
-        "fixCore": "content/source/fixCoreMechanics.json",
+        "statuses": "games/ashenspire/content/statuses.json",
+        "fixCore": "games/ashenspire/content/fixCoreMechanics.json",
         "game": "games/ashenspire/game.json"
       },
       "criteria": {
         "classId": "reaver",
         "seed": 7,
         "stackLimit": 100,
-        "featureSourceDir": "content/source",
+        "featureSourceDir": "games/ashenspire/content",
         "holders": [
           {
             "enemyId": "ashRevenant",
@@ -735,13 +735,13 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "balanceUi": "content/source/balanceUi.json",
+        "balanceUi": "games/ashenspire/content/balanceUi.json",
         "actionPacing": "content/config/ui/presentation/actionPacing.json",
         "startupGate": "content/config/ui/presentation/startupGate.json",
         "cardComponent": "content/config/ui/components/card.json",
         "tooltipHelp": "content/config/ui/presentation/tooltipHelp.json",
-        "fixCoreMechanics": "content/source/fixCoreMechanics.json",
-        "characterCreation": "content/source/characterCreation.json"
+        "fixCoreMechanics": "games/ashenspire/content/fixCoreMechanics.json",
+        "characterCreation": "games/ashenspire/content/characterCreation.json"
       },
       "criteria": {
         "settings": {
@@ -956,7 +956,7 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "uiStrings": "content/source/uiStrings.csv"
+        "uiStrings": "games/ashenspire/content/uiStrings.csv"
       },
       "criteria": {
         "folders": [
@@ -1095,7 +1095,7 @@
       "configs": {
         "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
         "characters": "games/ashenspire/packs/core/characters.json",
-        "weaponPackages": "content/source/weaponCardPackages.json",
+        "weaponPackages": "games/ashenspire/content/weaponCardPackages.json",
         "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
         "game": "games/ashenspire/game.json"
       },
@@ -1133,7 +1133,7 @@
       "on": true,
       "configs": {
         "routes": "games/ashenspire/packs/core/routes.json",
-        "seats": "content/source/seats.json"
+        "seats": "games/ashenspire/content/seats.json"
       },
       "criteria": {
         "profile": "core",
@@ -8341,27 +8341,27 @@
         "${kind}: src/content/${kind}.js is a shim with no object literal": true,
         "statuses: the export is the authored JSON rows followed by expansionStatuses": true,
         "statuses: src/content/statuses.js is a shim with no row literal": true,
-        "events: the export deep-equals content/source/events.json": true,
-        "events: ${table} deep-equals content/source/${table}.json": true,
+        "events: the export deep-equals games/ashenspire/content/events.json": true,
+        "events: ${table} deep-equals games/ashenspire/content/${table}.json": true,
         "events: the frozen exports are frozen at the depth they always were": true,
         "events: every event has one history id per choice": true,
         "events: src/content/events.js is a shim with no event literal": true,
-        "cards: ${exportName} deep-equals content/source/cards/${exportName}.json": true,
+        "cards: ${exportName} deep-equals games/ashenspire/content/cards/${exportName}.json": true,
         "cards: src/content/cards/${file}.js is a shim with no card literal": true,
         "cards: the pools keep the freeze depth they had (unfrozen, top level and rows)": true,
         "cards: the shim for a builder pool (coop) still authors its cards in JS": true,
-        "enemies: ${exportName} deep-equals content/source/${exportName}.json": true,
+        "enemies: ${exportName} deep-equals games/ashenspire/content/${exportName}.json": true,
         "enemies: src/content/enemies/${act}.js is a shim with no enemy literal": true,
         "enemies: the three acts still compose the 65-enemy roster": true,
-        "classes: the export deep-equals content/source/classes.json": true,
+        "classes: the export deep-equals games/ashenspire/content/classes.json": true,
         "classes: src/content/classes.js is a shim; LOCKED_CLASSES stays an empty JS export": true,
-        "expansion tables: ${name} deep-equals content/source/${name}.json": true,
+        "expansion tables: ${name} deep-equals games/ashenspire/content/${name}.json": true,
         "expansion tables: ${moduleName}.js imports ${name} from generated/ and authors no row": true,
-        "expansion cards: combatExpansionNewCards deep-equals content/source/cards/combatExpansionNewCards.json": true,
+        "expansion cards: combatExpansionNewCards deep-equals games/ashenspire/content/cards/combatExpansionNewCards.json": true,
         "progression: ${file}.js re-exports its JSON source and authors no row": true,
         "progression: feats, unlocks, lessons and cards keep their derivations in JS over generated rows": true,
         "the generated modules are current (content-build --check exits 0)": true,
-        "stats tables: ${name} deep-equals content/source/${name}.json": true,
+        "stats tables: ${name} deep-equals games/ashenspire/content/${name}.json": true,
         "stats tables: actionCosts.json holds one key per data export, and each export deep-equals it": true,
         "stats tables: the shims import the generated modules and author no data": true,
         "stats tables: equipment.js still stays JS (normalisers over generated tables, no rows of its own)": true,
@@ -8840,7 +8840,7 @@
     },
     "tests/content-editor-source-cards.test.mjs": {
       "category": "content",
-      "$note": "Every content/source/cards file has a Content tab section, and a card edit saves only that card.",
+      "$note": "Every games/ashenspire/content/cards file has a Content tab section, and a card edit saves only that card.",
       "on": true,
       "tests": {
         "every card pool file has a card section the owner may save and the game rebuilds": true,
@@ -12735,7 +12735,7 @@
     },
     "tests/feature-catalog.test.mjs": {
       "category": "features",
-      "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
+      "$note": "The feature catalog (games/ashenspire/content/features/) builds clean, fills its tokens, works out",
       "on": true,
       "tests": {
         "the shipped features build with nothing that stops the build": true,
@@ -12756,7 +12756,7 @@
     },
     "tests/feature-class-buffs.test.mjs": {
       "category": "general",
-      "$note": "Class-buff statuses live in content/source/features/classBuffs/.",
+      "$note": "Class-buff statuses live in games/ashenspire/content/features/classBuffs/.",
       "on": true,
       "tests": {
         "the family holds exactly the class-buff members": false,
@@ -12776,7 +12776,7 @@
     },
     "tests/feature-control.test.mjs": {
       "category": "general",
-      "$note": "Control statuses live in content/source/features/control/.",
+      "$note": "Control statuses live in games/ashenspire/content/features/control/.",
       "on": true,
       "tests": {
         "the family holds exactly the control members": true,
@@ -12802,7 +12802,7 @@
     },
     "tests/feature-damage-over-time.test.mjs": {
       "category": "general",
-      "$note": "Damage-over-time statuses live in content/source/features/damageOverTime/.",
+      "$note": "Damage-over-time statuses live in games/ashenspire/content/features/damageOverTime/.",
       "on": true,
       "tests": {
         "the family holds exactly the damage-over-time members": true,
@@ -12827,7 +12827,7 @@
     },
     "tests/feature-modifiers.test.mjs": {
       "category": "general",
-      "$note": "The modifier statuses live in content/source/features/modifiers/.",
+      "$note": "The modifier statuses live in games/ashenspire/content/features/modifiers/.",
       "on": true,
       "tests": {
         "every modifier feature fills its status row with no token left": true,
@@ -14189,6 +14189,18 @@
       "on": true,
       "tests": {
         "historical runs default on without a profile or without the historical optional animation key": true
+      }
+    },
+    "tests/game-content-home.test.mjs": {
+      "category": "run",
+      "$note": "The game's content lives in one folder; old paths resolve through the alias map only.",
+      "on": true,
+      "tests": {
+        "a tool runs for the default game unless the game flag names another": true,
+        "each game keeps its content in its own folder": true,
+        "an old content path resolves to the new home; other paths are untouched": true,
+        "the separation guard reads a moved path as its old alias": true,
+        "only history files still name the old content folder": true
       }
     },
     "tests/game-profile-cli.test.mjs": {
@@ -19549,6 +19561,18 @@
         "addCard position random inserts at a seeded index; unknown positions are refused": true
       }
     },
+    "tests/runtime-state-v2-evaluator.test.mjs": {
+      "category": "run",
+      "$note": "The mechanics runtime on runtime.state v2: component reads, aliases, path-copy sets and the dev/test state check.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/runtime-state-v2.test.mjs": {
+      "category": "run",
+      "$note": "Runtime state v2: the schema, module component declarations, paths, defaults and the state hash.",
+      "on": true,
+      "tests": {}
+    },
     "tests/sandboxed-run-start.test.mjs": {
       "category": "features",
       "$note": "A SANDBOXED FRAME CAN START A RUN (owner, 2026-10-11: \"can't start game on",
@@ -20054,8 +20078,8 @@
         "the floor file holds a number for every floor key": true
       },
       "reasons": {
-        "the real coverage check passes: rules cover every source, above the floor": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): content/source configs added without matching rules in docs/score-studio/coverage-rules.json",
-        "a stale coverage.json fails only the local fresh check": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): content/source configs added without matching rules in docs/score-studio/coverage-rules.json"
+        "the real coverage check passes: rules cover every source, above the floor": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): games/ashenspire/content configs added without matching rules in docs/score-studio/coverage-rules.json",
+        "a stale coverage.json fails only the local fresh check": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): games/ashenspire/content configs added without matching rules in docs/score-studio/coverage-rules.json"
       }
     },
     "tests/score-studio-deck-catalog.test.mjs": {
@@ -21265,7 +21289,7 @@
         "the endpoint refuses writes without --editor-write and reports it read-only": true,
         "with --editor-write the file backend saves, lists and reads a project": true,
         "the endpoint takes a project over 1 MiB, up to the project cap": true,
-        "projects live outside content/source, in a git-ignored folder": true,
+        "projects live outside games/ashenspire/content, in a git-ignored folder": true,
         "a project whose scoring would not restore is refused at import": true
       }
     },
@@ -21507,7 +21531,7 @@
       "$note": "The Studio's own Save: fixed files, schema, revision and all-or-nothing writes.",
       "on": true,
       "tests": {
-        "studio save: cards go to the game card file; the rest sit in content/source/studio/ or the loadouts deploy file": true,
+        "studio save: cards go to the game card file; the rest sit in games/ashenspire/content/studio/ or the loadouts deploy file": true,
         "studio save: a first save merges the card into the game card file, rebuilds,  + …": true,
         "studio save: a save with no data change keeps every byte, savedAt included": true,
         "studio save: a stale revision is refused with 409 and the files keep their bytes": true,
@@ -23092,11 +23116,11 @@
         "a change to ui/tokens.json (or a replaced content/config) owes config-build and then tokens-css": true,
         "--watch: a changed file arrives as a reload event within 2 s (${label})": true,
         "--watch: a directory deleted and recreated is watched on its new inode (${label})": true,
-        "--watch: replacing content/source rebuilds before reload and watches the replacement": true,
+        "--watch: replacing games/ashenspire/content rebuilds before reload and watches the replacement": true,
         "--watch: a failed build sends the stderr tail as an error event and no reload": true,
         "--watch: an edit saved while a build runs is not dropped (error, then reload)": true,
-        "Score Studio Save files under content/source/studio/ owe no build": true,
-        "--watch: a Studio Save under content/source/studio/ runs no build and sends no reload": true,
+        "Score Studio Save files under games/ashenspire/content/studio/ owe no build": true,
+        "--watch: a Studio Save under games/ashenspire/content/studio/ runs no build and sends no reload": true,
         "--watch: a content/hud-layout change runs hud-layout-css, reloads, and ignores its generated CSS": true,
         "--watch: a content/framework change runs framework-data-build, reloads once, ignores its src/framework/data output": true,
         "--watch: a games/ change runs `game-config build`, reloads once, ignores game.lock.json and generated output": true,

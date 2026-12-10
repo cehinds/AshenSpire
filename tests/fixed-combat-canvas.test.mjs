@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { EffectiveViewPreset, configureDisplaySettings } from '../src/ui/displaySettings.js';
 
-const ui = JSON.parse(readFileSync(new URL('../content/source/balanceUi.json', import.meta.url), 'utf8'));
+const ui = JSON.parse(readFileSync(new URL('../games/ashenspire/content/balanceUi.json', import.meta.url), 'utf8'));
 configureDisplaySettings({ ui: ui.ui || ui });
 
 test('a manual View preset wins, in or out of combat', () =>

@@ -7,7 +7,7 @@ import { WithBoxArt } from './studio/boxArt/boxArtModel.js';
 import { KindOf } from './studio/workspace/kinds/kindRegistry.js';
 
 export const STUDIO_BUNDLE_SCHEMA = 'ashenspire.studio.bundle.v1';
-export const DEFAULT_CUSTOM_DECKS_PATH = 'content/source/studioDecks.json';
+export const DEFAULT_CUSTOM_DECKS_PATH = 'games/ashenspire/content/studioDecks.json';
 
 const SLUG_FALLBACK = 'custom';
 const CLASS_SLUG_FALLBACK = 'class';

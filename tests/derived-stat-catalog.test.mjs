@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import idSets from './fixtures/derived-stat-id-sets.json' with { type: 'json' };
 import customCases from './fixtures/derived-stat-custom-rows.json' with { type: 'json' };
-import shippedTable from '../content/source/derivedStatRules.json' with { type: 'json' };
+import shippedTable from '../games/ashenspire/content/derivedStatRules.json' with { type: 'json' };
 import {
     DERIVED_STAT_IDS,
     DERIVED_STAT_RULESET_VERSIONS,

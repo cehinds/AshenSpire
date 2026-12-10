@@ -1,5 +1,5 @@
 // src/content/progression/lessons.js — the recipe table is authored in
-// content/source/progressionLessonRecipes.json; content-build compiles it to
+// games/ashenspire/content/progressionLessonRecipes.json; content-build compiles it to
 // src/content/generated/progressionLessonRecipes.js. Edit the JSON, not the table here.
 // Explicit shared lesson and cost-retune recipes. Existing school/status
 // identity is preserved from the authored family; no class pool is broadened.

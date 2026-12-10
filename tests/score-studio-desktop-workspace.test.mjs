@@ -213,7 +213,7 @@ const UNSAFE_PATHS = [
 test('IsSafePath rejects backslashes, absolute paths, empty segments and ..', () =>
 {
     UNSAFE_PATHS.forEach((unsafe) => assert.equal(Workspace.IsSafePath(unsafe), false, unsafe));
-    assert.equal(Workspace.IsSafePath('content/source/a.json'), true);
+    assert.equal(Workspace.IsSafePath('games/ashenspire/content/a.json'), true);
 });
 
 function TreeOf(dir, relativeDir = '')
@@ -488,7 +488,7 @@ for (const testCase of COPY_CASES)
     });
 }
 
-const NEW_FILE = 'content/source/studio/cards.json';
+const NEW_FILE = 'games/ashenspire/content/studio/cards.json';
 const NEW_FILE_CASES = [
     { name: 'new file the repo lacks is copied', repo: MISSING, out: 'copied' },
     { name: 'new file the repo holds identically is copied', repo: 'new', out: 'copied' },
@@ -537,7 +537,7 @@ test('ChangedFiles skips ignored prefixes and missing files', () =>
     assert.deepEqual(Workspace.ChangedFiles(workspaceDir, base, IGNORE), []);
 });
 
-const MARKERS = ['tools/serve.mjs', 'content/source'];
+const MARKERS = ['tools/serve.mjs', 'games/ashenspire/content'];
 const REPO_CASES = [
     { name: 'every marker present', make: MARKERS, expected: true },
     { name: 'one marker missing', make: [MARKERS[0]], expected: false },

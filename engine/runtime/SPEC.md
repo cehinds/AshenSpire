@@ -9,6 +9,58 @@ passes and `tests/runtime-interpreter.test.mjs` scenarios hold.
 ## 1. State
 
 All state is plain JSON. A call takes a state and returns a new one; the input is never changed.
+The `runtime.state` switch (`engine/contracts/switches.schema.json`) picks the shape: `createRuntime({ stateVersion })`
+takes `v1` (the default) or `v2`. Any other value is an error `Unknown runtime.state value`.
+
+### 1.1 v2: entities with components (target)
+
+The contract is `engine/contracts/runtime-state.schema.json`; `engine/runtime/stateV2.js` builds and checks it.
+
+```json
+{
+  "version": 2,
+  "entities": { "<ref>": { "tags": ["player"], "components": { "<component>": { "<field>": 0 } } } },
+  "globals": { "<global>": {} },
+  "scene": { "id": "title", "stack": [] },
+  "time": { "tick": 0, "dtMs": 16 },
+  "rng": { "seed": 1, "cursor": 0 },
+  "mechanics": { "<slug>": {} }
+}
+```
+
+- The engine names no component or global. A module declares them in its `module.json`: `components` (names put on
+  entities), `globals` (names put on no entity), and `componentsSchema` (a file whose `properties.<name>` shapes each one,
+  with its `default`). The contract is `engine/contracts/module.schema.json`.
+- Missing top-level fields take the defaults in `engine/runtime/stateConfig.json`. A missing entity `tags` reads as `[]`
+  and `components` as `{}`. A component an entity has is filled field by field from that component's defaults; a component
+  it lacks is not added.
+- `scene.id` is the current scene; `scene.stack` holds the scenes under it, oldest first.
+- `time.tick` counts fixed steps of `time.dtMs` milliseconds (ADR-003).
+- `rng.seed` is a 32-bit unsigned integer that never changes; `rng.cursor` counts draws taken (section 9).
+- `mechanics.<slug>` is the mechanic's own model state, as in v1.
+- `allEnemies` is the list of entities, in key order, whose `tags` contain `enemy`.
+- The runtime may add `bindingStateVersion`, `bindingState` and `bindingGates` when module bindings are active.
+
+**Checking.** With `v2`, every `command`, `emit` and `query` checks the state it is given, and `command` and `emit` check the
+state they return, against the schema. The host passes its switch environment: `createRuntime({ environment })`.
+`local`, `dev`, `test`, or no environment (`null` or absent), check; `release` and `main` skip the check. Any other environment is
+an error. A skipped check trusts the host: a state the check would refuse (v1 fields such as `piles` or entity `statuses`
+in a v2 state) is unsupported, and ops may then write into the caller's objects.
+A failed check is an error `Runtime state v2 is invalid: <path>: <reason>`.
+
+**Paths.** `engine/runtime/statePaths.js` reads (`ReadPath`) and writes (`WritePath`) a dotted path such as
+`entities.player.components.combat.hp`. A write copies only the objects and arrays on the path; every other branch stays the
+same object, and an array on the path stays an array.
+
+**Hash.** `engine/runtime/stateHash.js` `HashState(state)` is the hex digest of the state's canonical JSON (sorted keys, no
+whitespace, `$comment` keys dropped), with the encoding and algorithm named by `engine/contracts/game-profile.json`
+(`ashen.canonical-json@1`, `sha256`). Replays and the parity suite compare states by this hash. Key order never changes it. Only JSON data hashes: `undefined`,
+`NaN`, `Infinity` and the keys `__proto__`, `constructor` and `prototype` are refused.
+
+Portable ops (section 8) and formulas (section 7) still read the v1 fields. MG-F1.2 maps v1 fields to module components;
+until then a v2 state runs mechanics that use values, conditions on tags, `set`, `emit` and `call`.
+
+### 1.2 v1: fixed fields (legacy, removed after MG-F12)
 
 ```json
 {
@@ -28,6 +80,7 @@ All state is plain JSON. A call takes a state and returns a new one; the input i
 - Piles hold card ids (strings).
 - `mechanics.<slug>` is the mechanic's own model state. Only that mechanic writes it (`set`).
 - `allEnemies` is the list of entities, in key order, whose `tags` contain `enemy`.
+- v1 states are not checked against a schema.
 
 ## 2. Names
 
@@ -36,6 +89,7 @@ A mechanic's slug is its `id`. Public names are `slug.name`. A slug may contain 
 
 - Command: `slug.command`. Event: `slug.event`. Query: `slug.query`.
 - Runtime events (raised by ops): `runtime.poiseBroken`, `runtime.staggered`. Payload `{ "target": ref }`.
+- With `v2`, the value root `$entity` is reserved (section 4): a variable named `entity` cannot be read by path.
 
 ## 3. Entry points
 
@@ -43,10 +97,14 @@ A mechanic's slug is its `id`. Public names are `slug.name`. A slug may contain 
   No such handler: error `Unknown command`.
 - `emit(state, "slug.event", payload)` raises the event (see 6).
 - `query(state, "slug.query", params)` evaluates `interface.queries.<query>.value` as a value (section 4)
-  with `params` as the variables. It does not change state. No query: error `Unknown query`.
+  with `params` as the variables. It does not change state. No query: error `Unknown query`. The result never shares
+  objects with the given state.
 
 Each of `command` and `emit` returns `{ state, events }`. `events` is the ordered list of
 `{ name, payload }` raised during the call.
+
+Every entry point first fills the given state's defaults: v1 with `createState` (section 1.2), v2 with `CreateStateV2`
+(section 1.1). With `v2` the filled state is checked on the way in and the result on the way out (section 1.1, *Checking*).
 
 ## 4. Values
 
@@ -57,6 +115,7 @@ mechanic's state.
 | --- | --- |
 | number, boolean, null | itself |
 | `"$name"` | variable `name`; `"$name.a.b"` reads a field path. If the value so far is an entity ref, the next key reads that entity's field. `"$state.a.b"` reads the current mechanic's state. Unresolved: error `Unresolved $name`. |
+| `"$entity.ref.c.f"` | v2 only: field `f` of component `c` on entity `ref` (`entities.<ref>.components.c.f`). `ref` is an entity key, else a variable holding one: unknown, error `Unknown entity ref '<ref>'`. If the first key after `ref` is in the host's alias table (`createRuntime({ stateAliases })`, field name to a path inside the entity, filled by MG-F1.2), the read follows the alias. With v2, `"$name.a.b"` that reaches an entity ref reads the rest the same way. Unresolved: error `Unresolved $entity.ref.c.f`. |
 | `"$model.a.b"` | the calling mechanic's model: its own state `state.mechanics[slug]` merged over the defaults of its `model.schema.json` (`properties.<key>.default`, recursing into object `properties`). State wins, key by key, at every depth. Unresolved: error `Unresolved $model.a.b`. |
 | other string | itself (entity ref, status id, card id) |
 | `{ "f": op, ... }` | formula, section 7, evaluated to an integer |
@@ -99,7 +158,7 @@ Steps (the first key found decides the kind, in this order):
 | `{ "forEach": ref, "as": name, "do": [steps] }` | for each ref in the list (`allEnemies`, a ref, a `$var` holding a ref or an array, or an array of those), run `do` with variable `name` bound to it |
 | `{ "emit": "slug.event", "with": {...} }` | raise the event with the evaluated payload |
 | `{ "call": "slug.command", "with": {...} }` | run that command with the evaluated params, now |
-| `{ "set": "a.b", "value": v }` | write the evaluated value at the path in this mechanic's state, creating objects on the way |
+| `{ "set": "a.b", "value": v }` | write the evaluated value at the path in this mechanic's state, creating objects on the way (v2: by copying only the records on the path) |
 | anything else | error `Unknown step` |
 
 **Raising an event** appends `{ name, payload }` to `events`, then, for every loaded mechanic in load
@@ -191,6 +250,9 @@ r = ((t xor (t >> 14)) as uint32) / 4294967296
 
   (`>>` is unsigned shift, `imul` is 32-bit integer multiply, `+` after `imul` wraps at 32 bits.)
   `discard` and `exhaust` with `random`, and `addCard` with `position: random`, use it.
+- v2 keeps `rng.seed` fixed and counts draws in `rng.cursor`. Draw `n` (cursor `n - 1` before it) uses
+  `seed + n * 0x6D2B79F5 mod 2^32` as the advanced seed above, so v1 and v2 give the same draws from the same seed
+  (`engine/runtime/stateV2.js` `DrawRandom`).
 - The same state, command and params always give the same result and events.
 
 ## 10. Cases

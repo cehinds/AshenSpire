@@ -216,7 +216,7 @@ belong behind a dynamic `import()` under `shotState`.
 `defeatedArt.js`, `enemyStateArt.js` name generators under `art/` that left the repo;
 `paintedOutfits.js` (2,451) and 15 others are tool output beside hand code;
 `enemyBodyLandmarks.js` (1,636) is reviewed data with no source. Put the manifests in
-`content/source/*.json` (or the art release manifest) and compile them, which also lets them
+`games/ashenspire/content/*.json` (or the art release manifest) and compile them, which also lets them
 load lazily instead of parsing on boot.
 
 **M8. `src/ui/models/` mixes three kinds of file.** Only 18 of 120 use `componentModel()`;
@@ -274,7 +274,7 @@ documented number collision (99-106) and the root-import block copied three time
   resolves the drop target at most once per frame.
 - `engine/kernel/gameConfig.js` is pure, acyclic, rejects reserved keys and hashes
   canonical JSON.
-- Content pipeline `content/source/` → `generated/` with "do not edit" headers; the
+- Content pipeline `games/ashenspire/content/` → `generated/` with "do not edit" headers; the
   style-lint ratchet; `framework-gate.mjs`.
 - Test runner: automatic discovery, reasons required for every skip, stale skips fail,
   shard timeouts print output, `tools/browser.mjs` tracks leaks.
@@ -320,7 +320,7 @@ and name the PR beside it, the way CLEANUP-PLAN.md does.
 - [x] Remove the `engine/runtime/bindings.mjs` back-edge into `src/model` (H2) — [#2676](https://github.com/cehinds/AshenSpire/pull/2676)
 - [ ] Move content projections (`combatExpansionCards.js`, `traitProjection.js`, `equipment.js` functions) into `src/model` (M6)
 - [x] Load `combatTest.js`/`combatBuilds.js` and `armamentKitPreview.js` by dynamic `import()` under `shotState` only (M6) — #2710, #2724
-- [x] Compile `sharedOutfitArt`, `paintedOutfits`, `defeatedArt`, `enemyStateArt`, `enemyBodyLandmarks` from `content/source` into `generated/` (M7) — #2677
+- [x] Compile `sharedOutfitArt`, `paintedOutfits`, `defeatedArt`, `enemyStateArt`, `enemyBodyLandmarks` from `games/ashenspire/content` into `generated/` (M7) — #2677
 
 ### 3. Deletions
 

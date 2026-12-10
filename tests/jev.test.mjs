@@ -266,11 +266,11 @@ test('classifyConflicts: generated files, changelog, everything else', () => {
   const r = classifyConflicts([
     'src/content/generated/cards.js', 'games/ashenspire/build.summary.json', 'games/ashenspire/game.lock.json',
     'src/content/changelog.generated.js', 'src/framework/data/terms.js', 'CHANGELOG.md',
-    'src/model/combat.js', 'src/framework/data/sub/x.js', 'content/source/cards/a.json',
+    'src/model/combat.js', 'src/framework/data/sub/x.js', 'games/ashenspire/content/cards/a.json',
   ]);
   assert.deepEqual(r.generated, ['src/content/generated/cards.js', 'games/ashenspire/build.summary.json', 'games/ashenspire/game.lock.json', 'src/content/changelog.generated.js', 'src/framework/data/terms.js']);
   assert.deepEqual(r.changelog, ['CHANGELOG.md']);
-  assert.deepEqual(r.other, ['src/model/combat.js', 'src/framework/data/sub/x.js', 'content/source/cards/a.json']);
+  assert.deepEqual(r.other, ['src/model/combat.js', 'src/framework/data/sub/x.js', 'games/ashenspire/content/cards/a.json']);
   assert.deepEqual(classifyConflicts([]), { generated: [], changelog: [], other: [] });
 });
 

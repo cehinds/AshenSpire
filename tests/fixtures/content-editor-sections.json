@@ -3,7 +3,7 @@
   "studioPath": "tools/score-studio/",
   "tempPrefix": "content-editor-sections-",
   "copyPaths": [
-    "content/source",
+    "games/ashenspire/content",
     "games/ashenspire",
     "engine/modules/characters/defaults.json",
     "tests/registry.json",
@@ -34,7 +34,7 @@
       "entry": "Retreat",
       "field": "Name",
       "value": "Held Back",
-      "file": "content/source/statuses.json",
+      "file": "games/ashenspire/content/statuses.json",
       "written": "\"name\": \"Held Back\""
     },
     {
@@ -43,7 +43,7 @@
       "entry": "Innate",
       "field": "Tooltip",
       "value": "Starts each fight in your hand.",
-      "file": "content/source/keywords.json",
+      "file": "games/ashenspire/content/keywords.json",
       "written": "\"tooltip\": \"Starts each fight in your hand.\""
     },
     {
@@ -71,7 +71,7 @@
       "entry": "save.eyebrow",
       "field": "Short",
       "value": "Your ascent",
-      "file": "content/source/uiStrings.csv",
+      "file": "games/ashenspire/content/uiStrings.csv",
       "written": "title.save.eyebrow,,Your ascent,"
     }
   ],

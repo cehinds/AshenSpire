@@ -2,7 +2,7 @@
   "$note": "Every base tag: one row of the tag tree in nodes.csv. A new tag lands after the last row; schools also have their own list.",
   "id": "tags",
   "label": "Tags",
-  "file": "content/source/nodes.csv",
+  "file": "games/ashenspire/content/nodes.csv",
   "templates": "tags",
   "code": [
     {
@@ -31,7 +31,7 @@
       "label": "Parent",
       "type": "select",
       "from": {
-        "file": "content/source/nodes.csv"
+        "file": "games/ashenspire/content/nodes.csv"
       },
       "allowEmpty": true,
       "hint": "The tag this one sits under. Blank makes it a root, which needs a domain only if the framework reads it."

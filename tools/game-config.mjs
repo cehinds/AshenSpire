@@ -27,6 +27,7 @@ import {
   RuntimeHistoryProblems,
 } from './lib/runtimeHistory.mjs';
 import { WriteIfChanged } from './lib/writeIfChanged.mjs';
+import { ModuleFolders } from './lib/gamePaths.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATED = 'src/content/generated/gameProfiles.js';
 const LOCK = 'games/ashenspire/game.lock.json';
@@ -47,8 +48,8 @@ function readJson(path)
     : data;
 }
 const json = path => { try { return readJson(path); } catch(error) { throw new Error(`${path}: ${error.message}`); } };
-// A content/source JSON file is hashed as the engine reads it, its feature placeholders filled.
-const COMPOSED_SOURCE_PREFIX = 'content/source/';
+// A games/ashenspire/content JSON file is hashed as the engine reads it, its feature placeholders filled.
+const COMPOSED_SOURCE_PREFIX = 'games/ashenspire/content/';
 const NUMBER_TYPE = 'number';
 const FIXED_COST_RULE = 'fixed';
 function artifactJson(path, text, root)
@@ -89,8 +90,8 @@ function ruleVocabRuntimePaths(root)
   return [RULE_VOCAB_CONFIG_PATH, config.generatedModule, ...vocabularyFiles];
 }
 const MECHANIC_RUNTIME_SOURCES = Object.freeze([
-  'content/source/fixCoreMechanics.json',
-  'content/source/spellTraditions.json',
+  'games/ashenspire/content/fixCoreMechanics.json',
+  'games/ashenspire/content/spellTraditions.json',
   'engine/runtime/bindings.mjs',
   'src/model/formulas.js',
   'src/model/formulaHandlers.js',
@@ -100,9 +101,9 @@ const MECHANIC_RUNTIME_SOURCES = Object.freeze([
   'src/model/retreatRuleFaces.js',
   'src/model/spellTraditions.js',
   'src/model/spellPoolPolicy.js',
-  'content/source/spellTraditions.json',
+  'games/ashenspire/content/spellTraditions.json',
 ]);
-export const MECHANIC_RUNTIME_PATH = 'engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + content/source/features/**/*.json';
+export const MECHANIC_RUNTIME_PATH = 'engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + games/ashenspire/content/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + games/ashenspire/content/features/**/*.json';
 
 // Cases and guides are authoring/test evidence, not executable rules. Hash the
 // registered definitions explicitly so a JSON-only tuning or attachment-policy
@@ -216,8 +217,8 @@ export function loadGameProfileCatalog() {
   const contracts = json('engine/contracts/game-profile.json'), foundation = json('engine/foundation/foundation.json');
   const catalog = {contracts,foundation,modules:{},bundles:{},packs:{},runtimeArtifacts:[]};
   for(const path of ['engine/kernel/kernel.json','engine/kernel/gameConfig.js','engine/contracts/game-profile.json','engine/foundation/foundation.json']) catalog.runtimeArtifacts.push(artifact(path,'ashen.runtime','1.0.0'));
-  for(const id of readdirSync(resolve(ROOT,'engine/modules')).sort()) {
-    const path=`engine/modules/${id}/module.json`; if(!existsSync(resolve(ROOT,path))) continue;
+  for(const { id, path: folder } of ModuleFolders(ROOT)) {
+    const path=`${folder}/module.json`;
     const manifest=json(path); if(manifest.id!==id || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error(`${path}: invalid module identity/version`);
     const defaultsPath=referenced(path,manifest.defaults), schemaPath=referenced(path,manifest.settingsSchema);
     catalog.modules[id]={manifest,defaults:json(defaultsPath),schema:json(schemaPath),artifacts:[path,defaultsPath,schemaPath].map(file=>artifact(file,id,manifest.version))};

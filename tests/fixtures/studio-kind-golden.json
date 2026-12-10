@@ -273,7 +273,7 @@
   ],
   "explorerFiles": [
     {
-      "path": "content/source/studio/decks.json",
+      "path": "games/ashenspire/content/studio/decks.json",
       "name": "decks.json",
       "label": "",
       "kind": "save",

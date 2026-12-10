@@ -46,10 +46,10 @@ import {
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
 
-export const DEFAULT_SCORING_PATH = 'content/source/scoring.json';
-export const DEFAULT_ART_LAYERS_PATH = 'content/source/cardArtLayers.json';
-export const DEFAULT_ITEM_ART_LAYERS_PATH = 'content/source/itemArtLayers.json';
-export const DEFAULT_CUSTOM_DECKS_PATH = 'content/source/studioDecks.json';
+export const DEFAULT_SCORING_PATH = 'games/ashenspire/content/scoring.json';
+export const DEFAULT_ART_LAYERS_PATH = 'games/ashenspire/content/cardArtLayers.json';
+export const DEFAULT_ITEM_ART_LAYERS_PATH = 'games/ashenspire/content/itemArtLayers.json';
+export const DEFAULT_CUSTOM_DECKS_PATH = 'games/ashenspire/content/studioDecks.json';
 
 const subclassExportLabel = 'Subclass export';
 const parentSegment = '..';
@@ -287,7 +287,7 @@ export function saveStudioDecks(rootDir, { path: relPath, bundle } = {})
     };
 }
 
-export const SUBCLASS_CATALOG_PATH = 'content/source/subclassCatalog.json';
+export const SUBCLASS_CATALOG_PATH = 'games/ashenspire/content/subclassCatalog.json';
 const SUBCLASS_CLASSES = ['reaver', 'rogue', 'starseer', 'herald'];
 const SUBCLASS_BUILD_STEPS = [
     'tools/content-build.mjs',
@@ -439,9 +439,9 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
     {
         throw new Error(`Invalid subclass catalog: ${initialErrors.slice(0, 12).join('; ')}`);
     }
-    const nodes = csvRows(read('content/source/nodes.csv'));
+    const nodes = csvRows(read('games/ashenspire/content/nodes.csv'));
     const nodeById = new Map(nodes.map(node => [node.id, node]));
-    const familyNodes = csvRows(read('content/source/familyNodes.csv'));
+    const familyNodes = csvRows(read('games/ashenspire/content/familyNodes.csv'));
     const allowedTags = family =>
     {
         const roots = new Set(
@@ -463,13 +463,13 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
             }).map(node => node.id),
         );
     };
-    const sourcePaths = readdirSync(pathOf('content/source/cards')).filter(name =>
+    const sourcePaths = readdirSync(pathOf('games/ashenspire/content/cards')).filter(name =>
         name.endsWith('.json')
-    ).map(name => `content/source/cards/${name}`);
+    ).map(name => `games/ashenspire/content/cards/${name}`);
     const sourceCards = new Map(sourcePaths.map(path => [path, json(path)]));
     const corePath = 'games/ashenspire/packs/core/cards.json';
     const coreCards = json(corePath);
-    const classesPath = 'content/source/classes.json', classes = json(classesPath);
+    const classesPath = 'games/ashenspire/content/classes.json', classes = json(classesPath);
     // Checks see the cards as the game does; the write below keeps the authored rows.
     const resolvedCore = ResolveContentEntries(corePath, coreCards, root);
     const allCards = [...sourceCards.values()].flat().concat(resolvedCore);
@@ -479,7 +479,7 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
         scripts: new Set(),
         ...Object.fromEntries(
             ['statuses', 'stances', 'keywords'].map(
-                kind => [kind, new Set(json(`content/source/${kind}.json`).map(row => row.id))],
+                kind => [kind, new Set(json(`games/ashenspire/content/${kind}.json`).map(row => row.id))],
             ),
         ),
     };
@@ -562,7 +562,7 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
     // Base content keeps card tags in tagging.csv and damage carriers in cardExposure.csv.
     for (const classId of SUBCLASS_CLASSES)
     {
-        const path = `content/source/cards/${classId}Cards.json`, old = sourceCards.get(path);
+        const path = `games/ashenspire/content/cards/${classId}Cards.json`, old = sourceCards.get(path);
         if (!Array.isArray(old))
         {
             throw new Error(`Missing canonical ${classId} card source`);
@@ -588,12 +588,12 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
         writes.set(path, [...lines, ...additions].join(eol) + eol);
     };
     keepCsv(
-        'content/source/tagging.csv',
+        'games/ashenspire/content/tagging.csv',
         cells => !(cells[0] === 'card' && incoming.has(cells[2])),
         catalog.cards.flatMap(card => card.tags.map(tag => `card,,${card.id},${tag}`)),
     );
     keepCsv(
-        'content/source/cardExposure.csv',
+        'games/ashenspire/content/cardExposure.csv',
         cells => !incoming.has(cells[0]),
         catalog.cards.filter(card => card.effects.some(effect => effect.op === 'damage')).map(
             card =>

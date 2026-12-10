@@ -15,7 +15,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 
 const sourceReceipt = () => ({
-  balance: read('content/source/balanceUi.json'),
+  balance: read('games/ashenspire/content/balanceUi.json'),
   main: read('src/main.js'),
   input: read('src/ui/input.js'),
   combat: read('src/ui/screens/combat.js'),

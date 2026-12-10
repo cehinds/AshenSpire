@@ -6,23 +6,18 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Slice: MG-MAINT-10 — no feature work; feature slices may use `mg-done` again
 - Legacy paths: none deleted; no `release` cut since the epic began (last 2026-11-20)
 - Cleanup: 2 clean merged worktrees removed by hand (`mg-clean --apply` would take Codex's too)
-- Full suite (`npm run test:all`): 42/6794 discovered red; 40 environmental (art packs unfetched,
-  Linux bash path); fixed 2: stale build.summary.json, editor-config test read a CSV as JSON
+- Full suite (`npm run test:all`): 42/6794 discovered red; 40 environmental (art packs unfetched, Linux bash path); fixed 2: stale build.summary.json, editor-config test read a CSV as JSON
 - Ratchet: mg-done ran the shrink-only writes after merging `origin/dev` (see the PR)
 
 ## Next
-- Slices: start-here order F0.4, F0.1, F0.3, F0.5, F0.2, F1.1; MG-MAINT-15 next maintenance
+- Slices: F0.4 complete (#3468); F1.1 complete (#3465, #3469), F2.1 unblocked; MG-MAINT-15 next
 
 ## Open
-- Owner: export ≥10 saves (desktop, mobile, app); tests/fixtures/saves/real/README.md
 - Debt: tool self-tests 45 (link check: 348 broken imports) and 52 (closed-set recall 6/7) red
 - Rules: tools/, tests/ hold 0 literals (mgConfig.json); JSDoc on exports only; untracked not mine: none
 
 ## MG-F0.6 — complete (#3417, #3421, #3424)
 - Shrink-only lists: style-rules.json exemptFiles (41), policy.json autoEnroll.exceptFiles (10)
-
-## MG-F0.4 (parallel session)
-- Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
 
 ## MG-F0.2 (2026-12-10)
 - ADR-001/002/003 accepted (main session, 2026-12-10); `src/framework` frozen, fixes only; fold at M5 (F12.3)
@@ -36,5 +31,10 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Done (#3453): rules-purity lint gates npm test; 3 rule-path randoms seeded; parity unchanged
 
 ## MG-F0.5 (parallel session, 2026-12-10)
-- Done: F0.5.1+F0.5.4 (#3454) switches schema, `LoadSwitches`, parity `--switch`/`--env-matrix`;
-  F0.5.2+F0.5.3 (#3458) Studio `engineAdapter.js`, `implementations` block, Debug switch list
+- Done: F0.5.1+F0.5.4 (#3454) switches schema, `LoadSwitches`, parity `--switch`/`--env-matrix`; F0.5.2+F0.5.3 (#3458) Studio `engineAdapter.js`, `implementations` block, Debug switch list
+
+## MG-F13.1 (parallel session, 2026-12-10)
+- F13.1.1 (#3456) content in `games/ashenspire/content/`; F13.1.3 modules in `games/ashenspire/modules/` (`tools/lib/gamePaths.mjs`; old paths alias for one release). Next: F13.1.2 balance merge
+
+## MG-F1.1 (parallel session, 2026-12-10)
+- Done: F1.1.1+.4 (#3465) v2 schema, module `components`, `stateHash.js` (parity hashes via it); F1.1.2+.3 (#3469) `$entity.<ref>.<component>.<field>`, dev/test check, SPEC §1-3. `runtime.state` stays v1; MG-F1.2 maps v1 fields

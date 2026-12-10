@@ -192,7 +192,7 @@ test('the gallery rows of the four kinds equal the rows built before the kinds w
 test('the explorer files of the four kinds equal the files listed before the kinds were data', () =>
 {
     const files = ExplorerFiles({
-        saveFiles: [{ name: 'decks', path: 'content/source/studio/decks.json' }],
+        saveFiles: [{ name: 'decks', path: 'games/ashenspire/content/studio/decks.json' }],
         cards: [{ id: 'bolt', name: 'Astral Bolt', changed: true }],
         items: [{ key: 'weapon:sword', name: 'Vigil Blade', changed: false }],
         decks: golden.records.decks,

@@ -14,7 +14,7 @@ import {
 import { EDITOR_CONFIG, ExpandedSections } from './helpers/content-editor-config.mjs';
 
 const TEXT_ENCODING = 'utf8';
-const FILES_IN = 'content/source/cards/';
+const FILES_IN = 'games/ashenspire/content/cards/';
 const OBJECTS_TYPE = 'objects';
 const FIXTURE = JSON.parse(readFileSync(
     new URL('./fixtures/content-editor-source-card-fields.json', import.meta.url),

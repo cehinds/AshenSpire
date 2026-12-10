@@ -20,7 +20,7 @@
         "value": "42"
       },
       "encounter": {
-        "file": "content/source/marchesEncounters.json",
+        "file": "games/ashenspire/content/marchesEncounters.json",
         "pool": "normal",
         "seat": "marches",
         "weight": 20,

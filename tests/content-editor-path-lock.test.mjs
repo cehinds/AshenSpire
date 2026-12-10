@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { WithPathLock } from '../tools/content-editor-path-lock.mjs';
 
 const PATH = 'games/ashenspire/packs/core/routes.json';
-const OTHER_PATH = 'content/source/relics.json';
+const OTHER_PATH = 'games/ashenspire/content/relics.json';
 
 function gate()
 {

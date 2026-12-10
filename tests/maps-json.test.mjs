@@ -15,7 +15,7 @@ const files = loadMapFiles();
 
 function sandbox() {
   const dir = mkdtempSync(join(tmpdir(), 'maps-json-'));
-  for (const rel of ['engine/contracts', 'engine/maps', 'games/ashenspire/maps', 'src/content/mapconfig.js', 'src/content/generated/mapActShape.js', 'src/content/generated/mapShapeLimits.js', 'src/content/generated/legacyActBosses.js', 'src/engine/mapgen.js', 'content/source/mapActShape.json']) {
+  for (const rel of ['engine/contracts', 'engine/maps', 'games/ashenspire/maps', 'src/content/mapconfig.js', 'src/content/generated/mapActShape.js', 'src/content/generated/mapShapeLimits.js', 'src/content/generated/legacyActBosses.js', 'src/engine/mapgen.js', 'games/ashenspire/content/mapActShape.json']) {
     mkdirSync(dirname(join(dir, rel)), { recursive: true });
     cpSync(join(ROOT, rel), join(dir, rel), { recursive: true });
   }
@@ -66,7 +66,7 @@ test('a weight naming a missing component, or a dangling atlas ref, fails the ch
   try {
     const file = join(dir, 'games/ashenspire/maps/act1.json');
     const m = JSON.parse(readFileSync(file, 'utf8'));
-    m.generator.weights.ghost = 1; m.atlas = { ref: 'content/source/noSuchAtlas.json' };
+    m.generator.weights.ghost = 1; m.atlas = { ref: 'games/ashenspire/content/noSuchAtlas.json' };
     writeFileSync(file, JSON.stringify(m));
     const { problems } = await validateMaps({ root: dir });
     assert.ok(problems.some(p => /ghost/.test(p)));

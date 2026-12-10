@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mergeGameSettings, validateGameSchema } from '../engine/kernel/gameConfig.js';
-import DEFAULTS from '../engine/modules/stances/defaults.json' with { type: 'json' };
-import FIELDS from '../engine/modules/stances/fields.json' with { type: 'json' };
-import SCHEMA from '../engine/modules/stances/settings.schema.json' with { type: 'json' };
-import STATUSES from '../content/source/statuses.json' with { type: 'json' };
+import DEFAULTS from '../games/ashenspire/modules/stances/defaults.json' with { type: 'json' };
+import FIELDS from '../games/ashenspire/modules/stances/fields.json' with { type: 'json' };
+import SCHEMA from '../games/ashenspire/modules/stances/settings.schema.json' with { type: 'json' };
+import STATUSES from '../games/ashenspire/content/statuses.json' with { type: 'json' };
 import { StanceListEngineKeys } from '../src/model/stanceList.js';
 import {
     ApplyMatchupCell,

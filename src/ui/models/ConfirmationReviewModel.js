@@ -11,7 +11,7 @@
 // No generic eyebrow and no generic "review this change" line: the eyebrow is
 // a concrete consequence tag or nothing, and every review here names its
 // target and its exact cost or change. The words live in
-// content/source/uiStrings.csv like every other sentence.
+// games/ashenspire/content/uiStrings.csv like every other sentence.
 
 import { t } from '../strings.js';
 

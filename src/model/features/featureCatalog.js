@@ -1,4 +1,4 @@
-// Builds the feature catalog from the JSON under content/source/features/: templates merged by
+// Builds the feature catalog from the JSON under games/ashenspire/content/features/: templates merged by
 // `extends`, {values.x} and {derived.x} tokens filled, switches and `requires` worked out.
 import { FillTemplate } from '../textTemplate.js';
 import { LookUpPath } from '../valuePath.js';

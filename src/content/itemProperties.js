@@ -1,5 +1,5 @@
 // src/content/itemProperties.js — the Blacksmith's item-upgrade numbers and the property pool, as data
-// (content/source/itemProperties.json, generated into ./generated/itemProperties.js). The model code in
+// (games/ashenspire/content/itemProperties.json, generated into ./generated/itemProperties.js). The model code in
 // src/model/smithUpgrade.js and src/model/itemProperties.js only interprets these rows; it invents no number.
 import { itemProperties as source } from './generated/itemProperties.js';
 

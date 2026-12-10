@@ -274,7 +274,7 @@ const COUNTER_TAG_KEYS = [
   'tagCounterCamps',
 ];
 const authoredCounter = JSON.parse(readFileSync(
-  new URL('../content/source/fixCoreMechanics.json', import.meta.url),
+  new URL('../games/ashenspire/content/fixCoreMechanics.json', import.meta.url),
   'utf8',
 )).counter;
 

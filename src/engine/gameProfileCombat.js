@@ -102,7 +102,7 @@ const BLOCK_STAGE_LABEL = 'Block';
 const MITIGATION_STAGE_KIND = 'mitigation';
 const STAMINA_POOL = 'sp';
 
-// A pierce hit: the card tag `pierce` or `damage:piercing`, or a piercing damage type (content/source/tagging.csv, combatRules.js).
+// A pierce hit: the card tag `pierce` or `damage:piercing`, or a piercing damage type (games/ashenspire/content/tagging.csv, combatRules.js).
 // It lets floor(blockBypassFraction x that hit's damage) past Block (fixCoreMechanics.json pierce; owner, 2026-10-26: "pierce should be
 // about floor(.2 * damage)"), per hit, after stance and Smash bonuses and before Block; Block soaks the rest. Precision is a hit-roll status in Core, so it is not a pierce tag here.
 export function isPierceHit(profile, carrier)
@@ -780,7 +780,7 @@ function selectProtectionPipelineId(flags)
     return null;
 }
 
-// A stage that a switched-off feature runs (content/source/features/) is skipped.
+// A stage that a switched-off feature runs (games/ashenspire/content/features/) is skipped.
 const SWITCHED_OFF_STAGES = SwitchedOffDamageStages();
 
 const PROTECTION_STAGE_HANDLERS = Object.freeze({
@@ -1238,7 +1238,7 @@ function profileDamageReceiptCore(
     const defense = stanceMitigation(ctx, attacking, defending);
     // Owner, 2026-10-19: a Smash that beats the target's stance (Defend or Prepared) deals the configured multiplier of its normal damage in place of the
     // generic advantage multiplier, plus a share of the target's Block (below), and costs Poise by a share of the total instead of the 25% absorption.
-    // Controlled via content/source/mechanics/guardInteraction.json (`smashVsDefensive.mode`: "multiplier" | "flatBreak" | "both").
+    // Controlled via games/ashenspire/content/mechanics/guardInteraction.json (`smashVsDefensive.mode`: "multiplier" | "flatBreak" | "both").
     // The triangle's winner takes only winnerMultiplier: no Smash guard rule, no weakness max.
     const triangle = TriangleRules(ctx);
     const smashGuard = !triangle && modern && advantage && attacking === 'smash';
@@ -1448,7 +1448,7 @@ function profileDamageReceiptCore(
         magicPoise = 0,
         blockSpent = null,
         wardHpAbsorbed = 0;
-    // Mitigation pipeline configured by content/source/mechanics/protection.json.
+    // Mitigation pipeline configured by games/ashenspire/content/mechanics/protection.json.
     const wardHpMode = modern && FixCoreStackPoolOn(ctx, WARD_STATUS_ID);
     const wardHpPool = wardHpMode
         ? FixCoreStackPoolPoints(

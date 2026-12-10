@@ -18,7 +18,7 @@
     },
     {
       "label": "Card",
-      "folder": "content/source/cards",
+      "folder": "games/ashenspire/content/cards",
       "each": "",
       "keyField": "id",
       "nameField": "name"
@@ -32,73 +32,73 @@
     },
     {
       "label": "Studio card",
-      "file": "content/source/studioDecks.json",
+      "file": "games/ashenspire/content/studioDecks.json",
       "each": "cards",
       "keyField": "id",
       "nameField": "name"
     },
     {
       "label": "Studio item",
-      "file": "content/source/studioDecks.json",
+      "file": "games/ashenspire/content/studioDecks.json",
       "each": "items",
       "keyField": "key",
       "nameField": "name"
     },
     {
       "label": "Studio deck",
-      "file": "content/source/studioDecks.json",
+      "file": "games/ashenspire/content/studioDecks.json",
       "each": "customDecks",
       "keyField": "id",
       "nameField": "name"
     },
     {
       "label": "Weapon package",
-      "file": "content/source/weaponCardPackages.json",
+      "file": "games/ashenspire/content/weaponCardPackages.json",
       "each": "",
       "keyField": "weaponId",
       "nameField": "weaponId"
     },
     {
       "label": "Class",
-      "file": "content/source/classes.json",
+      "file": "games/ashenspire/content/classes.json",
       "each": "",
       "keyField": "id",
       "nameField": "name"
     },
     {
       "label": "Lesson",
-      "file": "content/source/progressionLessonRecipes.json",
+      "file": "games/ashenspire/content/progressionLessonRecipes.json",
       "each": "",
       "keyField": "id"
     },
     {
       "label": "Unlock",
-      "file": "content/source/progressionUnlockRows.json",
+      "file": "games/ashenspire/content/progressionUnlockRows.json",
       "each": ""
     },
     {
       "label": "Card overlay",
-      "file": "content/source/combatExpansionCardOverlay.json",
+      "file": "games/ashenspire/content/combatExpansionCardOverlay.json",
       "each": ""
     },
     {
       "label": "Martial overlay",
-      "file": "content/source/combatExpansionMartialOverlay.json",
+      "file": "games/ashenspire/content/combatExpansionMartialOverlay.json",
       "each": ""
     },
     {
       "label": "Card table",
-      "file": "content/source/combatExpansionCardTables.json",
+      "file": "games/ashenspire/content/combatExpansionCardTables.json",
       "each": ""
     },
     {
       "label": "Martial table",
-      "file": "content/source/combatExpansionMartialTables.json",
+      "file": "games/ashenspire/content/combatExpansionMartialTables.json",
       "each": ""
     },
     {
       "label": "Card lore",
-      "file": "content/source/combatExpansionLore.json",
+      "file": "games/ashenspire/content/combatExpansionLore.json",
       "each": ""
     },
     {
@@ -108,19 +108,19 @@
     },
     {
       "label": "Event",
-      "file": "content/source/events.json",
+      "file": "games/ashenspire/content/events.json",
       "each": "",
       "keyField": "id",
       "nameField": "name"
     },
     {
       "label": "Map node effect",
-      "file": "content/source/nodeEffects.json",
+      "file": "games/ashenspire/content/nodeEffects.json",
       "each": ""
     },
     {
       "label": "Stance",
-      "file": "content/source/stances.json",
+      "file": "games/ashenspire/content/stances.json",
       "each": "",
       "keyField": "id",
       "nameField": "name"
@@ -128,17 +128,17 @@
     {
       "label": "Rules",
       "name": "Core mechanics",
-      "file": "content/source/fixCoreMechanics.json"
+      "file": "games/ashenspire/content/fixCoreMechanics.json"
     },
     {
       "label": "Rules",
       "name": "Progression",
-      "file": "content/source/balanceProgression.json"
+      "file": "games/ashenspire/content/balanceProgression.json"
     },
     {
       "label": "Rules",
       "name": "Class tree",
-      "file": "content/source/balanceClassTree.json"
+      "file": "games/ashenspire/content/balanceClassTree.json"
     },
     {
       "label": "Rules",
@@ -201,14 +201,14 @@
     },
     {
       "label": "Relic",
-      "file": "content/source/relics.json",
+      "file": "games/ashenspire/content/relics.json",
       "each": "",
       "keyField": "id",
       "nameField": "name"
     },
     {
       "label": "Status",
-      "file": "content/source/statuses.json",
+      "file": "games/ashenspire/content/statuses.json",
       "each": "",
       "keyField": "id",
       "nameField": "name"

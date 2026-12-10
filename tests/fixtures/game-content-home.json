@@ -1,0 +1,44 @@
+{
+  "$note": "Expected answers for the game content home (MG-F13.1): where content lives and which old paths may still name it.",
+  "repoRoot": "..",
+  "git": {
+    "command": "git",
+    "directoryFlag": "-C",
+    "listFilesContaining": [
+      "grep",
+      "-lF"
+    ],
+    "encoding": "utf8",
+    "lineBreak": "\n"
+  },
+  "staleMessage": "Only history files may name content/source/; use games/ashenspire/content/ instead.",
+  "defaultGame": "ashenspire",
+  "defaultContentPath": "games/ashenspire/content",
+  "otherGame": "demo",
+  "otherContentPath": "games/demo/content",
+  "gameFlag": "--game",
+  "oldPath": "content/source/cards/armamentCards.json",
+  "newPath": "games/ashenspire/content/cards/armamentCards.json",
+  "unaliasedPath": "src/content/balance.js",
+  "retiredFolder": "content/source",
+  "oldPathPattern": "content/source",
+  "historyFiles": [
+    "CHANGELOG.md",
+    "src/content/changelog.generated.js",
+    "docs/spec-history/",
+    "docs/architecture/epic-mg.json",
+    "docs/architecture/EPIC-MG-multi-game-engine.md",
+    "docs/architecture/multi-game-engine-review.md",
+    "docs/ai/mg-prompts/",
+    "games/ashenspire/runtime-history.json",
+    "tools/lib/pathAliases.json",
+    "tests/fixtures/game-content-home.json"
+  ],
+  "testNames": {
+    "gameFlag": "a tool runs for the default game unless the game flag names another",
+    "ownFolder": "each game keeps its content in its own folder",
+    "alias": "an old content path resolves to the new home; other paths are untouched",
+    "history": "only history files still name the old content folder",
+    "oldPathText": "the separation guard reads a moved path as its old alias"
+  }
+}

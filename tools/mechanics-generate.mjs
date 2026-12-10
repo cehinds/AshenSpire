@@ -2,8 +2,8 @@
 // tools/mechanics-generate.mjs — one mechanic folder per behaviour tag and per status.
 //
 // Contract: docs/ai/json-game-modules/MECHANICS-ARCHITECTURE.md. Reads the tag tree
-// (content/source/nodes.csv), the node variables and bindings, and the status
-// definitions (authored rows in content/source/statuses.json, expansion rows derived in
+// (games/ashenspire/content/nodes.csv), the node variables and bindings, and the status
+// definitions (authored rows in games/ashenspire/content/statuses.json, expansion rows derived in
 // src/content/combatStatusRules.js, joined by the src/content/statuses.js shim), and writes
 // engine/mechanics/<slug>/. A status's legacy.file is always its JavaScript home (the shim, or
 // the reader that runs it); legacy.source names the authored data file or the derived rules
@@ -15,7 +15,7 @@
 // Rules: a folder whose mechanic.json says "authored": true is never touched;
 // service.json and cases.json are never overwritten once present; everything
 // else is regenerated from the sources, so a re-run changes nothing.
-// A feature folder (content/source/features/) is rewritten whole every run, cases and service
+// A feature folder (games/ashenspire/content/features/) is rewritten whole every run, cases and service
 // included, and deleted when its feature is removed.
 
 import {
@@ -33,6 +33,7 @@ import { normalizeLfText, sameLfCanonicalText } from './working-tree-text.mjs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CANONICAL_MECHANIC_DELEGATES, createMechanicReader } from './lib/mechanics-readers.mjs';
+import { ModuleFolders } from './lib/gamePaths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = join(ROOT, 'engine/mechanics');
@@ -92,16 +93,16 @@ const titleCase = text => text.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[
 const slugOf = tag => tag.replace(/:/g, '_');
 
 // ---- sources -----------------------------------------------------------------
-const nodes = parseCsv('content/source/nodes.csv');
-const variables = parseCsv('content/source/nodeVariables.csv');
-const bindings = parseCsv('content/source/variableBindings.csv').filter(row => row.scope === 'default');
+const nodes = parseCsv('games/ashenspire/content/nodes.csv');
+const variables = parseCsv('games/ashenspire/content/nodeVariables.csv');
+const bindings = parseCsv('games/ashenspire/content/variableBindings.csv').filter(row => row.scope === 'default');
 const { statuses } = await import(pathToFileURL(join(ROOT, 'src/content/statuses.js')));
-const authoredStatusIds = new Set(JSON.parse(read('content/source/statuses.json')).map(row => row.id));
+const authoredStatusIds = new Set(JSON.parse(read('games/ashenspire/content/statuses.json')).map(row => row.id));
 const { balance } = await import(pathToFileURL(join(ROOT, 'src/content/balance.js')));
 const balanceAt = path => path.split('.').reduce((v, k) => (v == null ? v : v[k]), balance);
 
-const moduleTexts = readdirSync(join(ROOT, 'engine/modules')).sort().filter(id => existsSync(join(ROOT, 'engine/modules', id, 'module.json'))).map(id => ({
-  id, text: ['guide.md', 'defaults.json', 'module.json'].map(f => existsSync(join(ROOT, 'engine/modules', id, f)) ? read(`engine/modules/${id}/${f}`) : '').join('\n'),
+const moduleTexts = ModuleFolders(ROOT).map(({ id, path: folder }) => ({
+  id, text: ['guide.md', 'defaults.json', 'module.json'].map(f => existsSync(join(ROOT, folder, f)) ? read(`${folder}/${f}`) : '').join('\n'),
 }));
 function modulesFor(tag, statusId) {
   const loose = new RegExp(`(?<![A-Za-z0-9_:.-])${esc(tag)}(?![A-Za-z0-9_:-]|\\.[A-Za-z0-9])`);
@@ -135,7 +136,7 @@ function describe(entry) {
   if (status) {
     portability = 'legacy';
     const reader = findReader([...quotedPatterns(status.id), new RegExp(`\\bstatuses\\??\\.${esc(status.id)}\\b`)]);
-    legacy = reader || { file: 'src/content/statuses.js', source: authoredStatusIds.has(status.id) ? 'content/source/statuses.json' : 'src/content/combatStatusRules.js' };
+    legacy = reader || { file: 'src/content/statuses.js', source: authoredStatusIds.has(status.id) ? 'games/ashenspire/content/statuses.json' : 'src/content/combatStatusRules.js' };
   } else if (family === 'classification' || family === 'fx' || /visual identity|presentation only/i.test(node.blurb)) {
     portability = 'data';
   } else {
@@ -178,9 +179,9 @@ function describe(entry) {
 // ---- plan the writes ---------------------------------------------------------
 const writes = new Map(); // absolute path -> content
 const seen = new Map();
-// A feature file (content/source/features/) owns its folder outright: every file is regenerated
+// A feature file (games/ashenspire/content/features/) owns its folder outright: every file is regenerated
 // from it, and a folder whose feature is gone is deleted.
-const featureFolders = PlanFeatureFolders(LoadFeatureCatalog(join(ROOT, 'content/source')));
+const featureFolders = PlanFeatureFolders(LoadFeatureCatalog(join(ROOT, 'games/ashenspire/content')));
 const featureSlugs = new Set(featureFolders.map(folder => folder.slug));
 for (const folder of featureFolders) {
   seen.set(folder.slug, `feature:${folder.featureId}`);

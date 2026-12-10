@@ -1,5 +1,5 @@
 {
-    "session": 10,
+    "session": 12,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -31,10 +31,11 @@
         {
             "id": "MG-F0.4.4",
             "story": "MG-F0.4",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "7ad234b192c",
+            "evidence": "15 real saves (desktop 8, mobile 3, app 4) in tests/fixtures/saves/real; mg-anonymize-save 21/21 (#3468)",
+            "kind": "task",
+            "doneSession": 11
         },
         {
             "id": "MG-F0.5.1",
@@ -252,39 +253,43 @@
         {
             "id": "MG-F1.1.1",
             "story": "MG-F1.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "d2c53bec922",
+            "evidence": "runtime-state-v2 13/13, runtime-state-v2-evaluator 9/9, mg-parity hashes unchanged, npm test 168/168 (#3465, #3469)",
+            "kind": "task",
+            "doneSession": 12
         },
         {
             "id": "MG-F1.1.2",
             "story": "MG-F1.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "d2c53bec922",
+            "evidence": "runtime-state-v2 13/13, runtime-state-v2-evaluator 9/9, mg-parity hashes unchanged, npm test 168/168 (#3465, #3469)",
+            "kind": "task",
+            "doneSession": 12
         },
         {
             "id": "MG-F1.1.3",
             "story": "MG-F1.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "d2c53bec922",
+            "evidence": "runtime-state-v2 13/13, runtime-state-v2-evaluator 9/9, mg-parity hashes unchanged, npm test 168/168 (#3465, #3469)",
+            "kind": "task",
+            "doneSession": 12
         },
         {
             "id": "MG-F1.1.4",
             "story": "MG-F1.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "d2c53bec922",
+            "evidence": "runtime-state-v2 13/13, runtime-state-v2-evaluator 9/9, mg-parity hashes unchanged, npm test 168/168 (#3465, #3469)",
+            "kind": "task",
+            "doneSession": 12
         },
         {
             "id": "MG-F1.2.1",
             "story": "MG-F1.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -292,7 +297,7 @@
         {
             "id": "MG-F1.2.2",
             "story": "MG-F1.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -300,7 +305,7 @@
         {
             "id": "MG-F1.2.3",
             "story": "MG-F1.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -317,7 +322,7 @@
         {
             "id": "MG-F2.1.1",
             "story": "MG-F2.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -325,7 +330,7 @@
         {
             "id": "MG-F2.1.2",
             "story": "MG-F2.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -333,7 +338,7 @@
         {
             "id": "MG-F2.1.3",
             "story": "MG-F2.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -853,7 +858,7 @@
         {
             "id": "MG-F12.3.1",
             "story": "MG-F12.3",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -861,7 +866,7 @@
         {
             "id": "MG-F12.3.2",
             "story": "MG-F12.3",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -869,7 +874,7 @@
         {
             "id": "MG-F12.3.3",
             "story": "MG-F12.3",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -877,15 +882,15 @@
         {
             "id": "MG-F13.1.1",
             "story": "MG-F13.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "ab00930ced7",
+            "evidence": "npm test 46 pass/121 skip/0 fail before and after; mg-parity 14/14 before and after; game-content-home.test 4/4 (marked by hand: mg-done refuses NOW.md over 40 lines)",
             "kind": "task"
         },
         {
             "id": "MG-F13.1.2",
             "story": "MG-F13.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -893,15 +898,15 @@
         {
             "id": "MG-F13.1.3",
             "story": "MG-F13.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "c235e7802e8",
+            "evidence": "npm test 47 pass/121 skip/0 fail before and after; mg-parity 14/14; separation guard PASS with no baseline raise (marked by hand: mg-done refuses NOW.md over 40 lines)",
             "kind": "task"
         },
         {
             "id": "MG-F13.2.1",
             "story": "MG-F13.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -909,7 +914,7 @@
         {
             "id": "MG-F13.2.2",
             "story": "MG-F13.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -917,7 +922,7 @@
         {
             "id": "MG-F13.2.3",
             "story": "MG-F13.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -925,7 +930,7 @@
         {
             "id": "MG-F13.2.4",
             "story": "MG-F13.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"

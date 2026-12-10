@@ -26,7 +26,7 @@ const BOSS_POOL = REG.relics.all().filter((r) => r.rarity === 'boss' && relicInR
 const rarityOf = (id) => REG.relics.get(id).rarity;
 
 test('current boss choice count follows JSON and offers no more than its eligible pool', () => {
-  const source = JSON.parse(readFileSync(new URL('../content/source/balanceRewards.json', import.meta.url), 'utf8'));
+  const source = JSON.parse(readFileSync(new URL('../games/ashenspire/content/balanceRewards.json', import.meta.url), 'utf8'));
   assert.equal(CURRENT.balance.rewards.bossRelicChoices, source.bossRelicChoices);
   const eligible = CURRENT.relics.all().filter(row => row.rarity === 'boss' && relicInRewardPool(row));
   const picks = rollRelicChoices(CURRENT, createRng(7), [], { rarities: ['boss'], count: source.bossRelicChoices });

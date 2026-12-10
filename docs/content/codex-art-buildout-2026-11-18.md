@@ -5,7 +5,7 @@ Owner task (2026-11-18): give every new Codex enemy and weapon asset real, playa
 ## Method
 
 - Diffed the asset ids in `art-manifest.json` from the v26-era pin (0004281, 2026-10-31) against `origin/dev` (v27, 8f9c834). The only new ids are `assets/recipient-effects/v5/*`. Those are combat VFX that are already wired, so they are out of scope.
-- Matched every card-art id (`reviewed-library.json`, `reviewed-assets.json`, `extended-manifest.json`, `layered-runtime.json`), every equipment icon and `weapon_*` sprite, and every enemy pose and atlas id against the content registry: the enemy packs, `cards.json`, `enemyCards.json`, gear, and `content/source/weapons.csv`/`outfits.csv`.
+- Matched every card-art id (`reviewed-library.json`, `reviewed-assets.json`, `extended-manifest.json`, `layered-runtime.json`), every equipment icon and `weapon_*` sprite, and every enemy pose and atlas id against the content registry: the enemy packs, `cards.json`, `enemyCards.json`, gear, and `games/ashenspire/content/weapons.csv`/`outfits.csv`.
 - Read the Codex enemy catalog, `asset-data/enemy-concepts/manifest.json`. It is in open PR #2842 (`chore/ConceptEnemyArtIntegration`) and is not on `dev` yet.
 
 ## Findings

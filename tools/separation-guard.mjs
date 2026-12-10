@@ -21,6 +21,7 @@ import {
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { IsExcluded, RatchetMax } from './ratchet-max.mjs';
+import { TextAtOldPaths } from './lib/gamePaths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_FILE = 'tools/separation-guard.json';
@@ -194,6 +195,15 @@ function scopeImports(scope, imports)
     };
 }
 
+// Files are read at their old paths while the path aliases last, so a move adds no hits.
+function readText(path, root, pathAliases)
+{
+    const text = readFileSync(resolve(root, path), 'utf8');
+    return pathAliases?.readOldPaths
+        ? TextAtOldPaths(text)
+        : text;
+}
+
 // Hits for every file in every scope, keyed by repo-relative path; clean files are left out.
 export function MeasureHits(config, root = ROOT)
 {
@@ -207,7 +217,7 @@ export function MeasureHits(config, root = ROOT)
         );
         for (const path of scopeFiles(scope, root, config.exclude?.paths))
         {
-            const text = readFileSync(resolve(root, path), 'utf8');
+            const text = readText(path, root, config.pathAliases);
             const counts = CountHits(text, path, matchers, imports);
             if (Object.keys(counts).length)
             {

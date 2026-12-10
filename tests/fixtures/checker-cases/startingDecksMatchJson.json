@@ -5,7 +5,7 @@
     "configs": {
       "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
       "characters": "games/ashenspire/packs/core/characters.json",
-      "weaponPackages": "content/source/weaponCardPackages.json",
+      "weaponPackages": "games/ashenspire/content/weaponCardPackages.json",
       "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
       "game": "games/ashenspire/game.json"
     },
@@ -20,7 +20,7 @@
     "configs": {
       "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
       "characters": "games/ashenspire/packs/core/characters.json",
-      "weaponPackages": "content/source/weaponCardPackages.json",
+      "weaponPackages": "games/ashenspire/content/weaponCardPackages.json",
       "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
       "game": "games/ashenspire/game.json"
     },

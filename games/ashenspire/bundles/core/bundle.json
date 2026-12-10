@@ -249,7 +249,7 @@
       "settings": {}
     },
     "stagger": {
-      "$note": "Poise's on/off switch is enabled in content/source/features/defense/poise.json.",
+      "$note": "Poise's on/off switch is enabled in games/ashenspire/content/features/defense/poise.json.",
       "version": "1.0.0",
       "settings": { "$feature": "poise", "part": "profileSwitch" }
     },

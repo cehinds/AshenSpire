@@ -85,7 +85,7 @@ test('a PUT with create true goes through the create path', async () =>
 test('create refuses folders that are not one-file-per-entry and hidden names', async () =>
 {
     const refusedPaths = [
-        `content/source/stray${CONTENT_API.listExtension}`,
+        `games/ashenspire/content/stray${CONTENT_API.listExtension}`,
         `${ENEMY_FOLDER}/_hidden${CONTENT_API.listExtension}`,
     ];
     for (const path of refusedPaths)

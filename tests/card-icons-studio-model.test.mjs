@@ -27,7 +27,7 @@ const fixture = JSON.parse(readFileSync(
   'utf8',
 ));
 const fileText = readFileSync(
-  new URL('../content/source/balanceCardIconRail.json', import.meta.url),
+  new URL('../games/ashenspire/content/balanceCardIconRail.json', import.meta.url),
   'utf8',
 );
 const railDocument = ParseDocument(fileText);

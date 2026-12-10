@@ -44,7 +44,7 @@ function checkCountFilters(operand, path, vctx)
     }
     if (operand[TAG_FILTER_FIELD] !== undefined && !vctx.nodeIds?.has(operand[TAG_FILTER_FIELD]))
     {
-        err(`${path}.tag`, `Unknown tag '${operand.tag}' (not a node in content/source/nodes.csv)`);
+        err(`${path}.tag`, `Unknown tag '${operand.tag}' (not a node in games/ashenspire/content/nodes.csv)`);
     }
     if (operand.type !== undefined && !CARD_TYPES.includes(operand.type))
     {
@@ -151,7 +151,7 @@ function validateTagOn(pred, path, vctx)
     {
         vctx.err(
             `${path}.tag`,
-            `Unknown tag '${pred.tag}' - not a node in content/source/nodes.csv`,
+            `Unknown tag '${pred.tag}' - not a node in games/ashenspire/content/nodes.csv`,
         );
     }
 }

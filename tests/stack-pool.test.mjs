@@ -16,7 +16,7 @@ import {
 } from '../src/engine/stackPool.js';
 import { getStacks } from '../src/engine/statuses.js';
 
-const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
+const SOURCE_DIR = fileURLToPath(new URL('../games/ashenspire/content/', import.meta.url));
 const POOLED_FEATURE_ID = 'barrier';
 const POOLED_STATUS_ID = 'barrier';
 const POOL_FIELD = 'testPool';
