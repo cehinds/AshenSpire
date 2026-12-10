@@ -9,7 +9,7 @@ const MIN_EXCLUSIVE = 0;
 const MIN_INCLUSIVE = 0;
 const NO_SQUASH = 1;
 
-const { style, ms, heavyMs, tintEnd, filters } = combatFeel.hitFlash;
+const { style, ms, heavyMs, tintEnd, filters, maskColors } = combatFeel.hitFlash;
 
 export const HIT_FLASH = Object.freeze({
   style,
@@ -17,7 +17,14 @@ export const HIT_FLASH = Object.freeze({
   heavyMs,
   tintEnd,
   filters: Object.freeze({ ...filters }),
+  maskColors: Object.freeze({ ...maskColors }),
 });
+
+/** hitFlashMaskColor(flash?) → the colour the player figure's canvas tint is painted in. */
+export function hitFlashMaskColor(flash = HIT_FLASH)
+{
+  return flash.maskColors[flash.style];
+}
 
 const { scaleX, scaleY, origin } = combatFeel.squash;
 
@@ -94,6 +101,7 @@ function flashChecks(flash)
   const styleNames = Object.keys(flash.filters ?? {});
   return [
     [styleNames.includes(flash.style), fill(issueText.style, { names: styleNames.join() })],
+    [styleNames.every((name) => Boolean(flash.maskColors?.[name])), issueText.maskColor],
     [Number.isFinite(flash.ms) && flash.ms > MIN_EXCLUSIVE, issueText.ms],
     [Number.isFinite(flash.heavyMs) && flash.heavyMs >= flash.ms, issueText.heavyMs],
     [isShare(flash.tintEnd), issueText.tintEnd],

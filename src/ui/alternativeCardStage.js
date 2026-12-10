@@ -6,6 +6,7 @@ import { alternativeArtUrl } from './alternativeArt.js';
 import { auraFilter } from './combatAura.js';
 import { createAlternativeAuraRenderer } from './alternativeAuraRenderer.js';
 import { reducedMotionRequested } from './motion.js';
+import { hitFlashMaskColor } from '../content/hitFx.js';
 import { liteRendering, FxOff, motionOff } from './performance.js';
 import { DEFEATED_ART } from '../content/defeatedArt.js';
 import {
@@ -212,14 +213,14 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       const overlay=images.get(effect);
       if(overlay){ctx.drawImage(overlay,128+leftPadding+x,16+topPadding,512,512);if(el.dataset.effect!==effect)el.dataset.effect=effect;}
     }
-    // Reduce flashes suppresses the red tint (SPEC §7.4); the knock-back stays.
+    // Reduce flashes suppresses the tint (SPEC §7.4); its colour follows hitFlash.style; the knock-back stays.
     const flash=flashAt===null||FxOff('flash')||document.body.classList.contains('reduce-flashes')?0:hitFlashOpacity('hurt',flashElapsed,{reduced,duration:flashMs});
     if (flash) {
       if(mask.width!==dimensions[0])mask.width=dimensions[0];
       if(mask.height!==dimensions[1])mask.height=dimensions[1];
       maskCtx.clearRect(0,0,mask.width,mask.height);maskCtx.globalCompositeOperation='source-over';
       maskCtx.drawImage(source,0,0,mask.width,mask.height);maskCtx.globalCompositeOperation='source-in';
-      maskCtx.fillStyle='#ff2424';maskCtx.fillRect(0,0,mask.width,mask.height);
+      maskCtx.fillStyle=hitFlashMaskColor();maskCtx.fillRect(0,0,mask.width,mask.height);
       ctx.save();ctx.globalAlpha=flash;ctx.drawImage(mask,left,top,width,height);ctx.restore();
     }
   }

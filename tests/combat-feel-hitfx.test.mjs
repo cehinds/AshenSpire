@@ -9,6 +9,7 @@ import {
   KNOCKBACK_PX,
   SHAKE_MIN_SHARE,
   SQUASH,
+  hitFlashMaskColor,
   hitFxCssVars,
   hitFxIssues,
   isSquashed,
@@ -22,7 +23,8 @@ const { titles, flashVarNames, gateSample, cssPatterns } = cases;
 const withoutNote = ({ $note, ...rest }) => rest;
 const issueText = (issues) => issues.join(cases.joiner);
 const mentions = (issues, mention) => issues.some((issue) => issue.includes(mention));
-const css = readFileSync(resolve(import.meta.dirname, cases.paths.css), cases.encoding);
+const read = (path) => readFileSync(resolve(import.meta.dirname, path), cases.encoding);
+const css = read(cases.paths.css);
 
 test(titles.flash, () => {
   assert.deepEqual(HIT_FLASH, withoutNote(authored.hitFlash));
@@ -111,4 +113,19 @@ test(titles.css, () => {
   assert.ok(keyframes.length >= cssPatterns.minFrames);
   for (const frame of keyframes) assert.match(frame, new RegExp(cssPatterns.squash));
   assert.match(css, new RegExp(cssPatterns.reduced));
+});
+
+test(titles.mask, () => {
+  for (const style of Object.keys(HIT_FLASH.filters))
+  {
+    assert.equal(hitFlashMaskColor({ ...HIT_FLASH, style }), authored.hitFlash.maskColors[style]);
+  }
+  const stage = read(cases.paths.stage);
+  assert.match(stage, new RegExp(cases.maskPatterns.color));
+  assert.match(stage, new RegExp(cases.maskPatterns.reduce));
+});
+
+test(titles.maskBad, () => {
+  const flash = { ...HIT_FLASH, maskColors: {} };
+  assert.ok(mentions(hitFxIssues(flash), authored.hitFxInternals.issues.maskColor.slice(0, 16)));
 });

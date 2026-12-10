@@ -192,10 +192,13 @@
     "knockback": "the shipped knock-back is the old fixed distances, written as px custom properties",
     "gate": "the shipped shake gate is the authored share, and a gate of 0 shakes every HP hit",
     "gated": "a gated hit is silent, and a hit over the gate keeps its step",
-    "css": "every hit keyframe carries the squash, and Reduced motion turns it off"
+    "css": "every hit keyframe carries the squash, and Reduced motion turns it off",
+    "mask": "the player's canvas tint follows hitFlash.style and keeps Reduce flashes",
+    "maskBad": "hitFxIssues names a style with no canvas tint colour"
   },
   "paths": {
-    "css": "../styles/combat.css"
+    "css": "../styles/combat.css",
+    "stage": "../src/ui/alternativeCardStage.js"
   },
   "encoding": "utf8",
   "joiner": " | ",
@@ -223,5 +226,10 @@
     "frames": "@keyframes hit[\\w-]*(?<!tint) \\{[\\s\\S]*?\\n\\}|@keyframes hit[\\w-]*-notint \\{[^\\n]*\\}",
     "minFrames": 5,
     "globalFlag": "g"
+  },
+  "maskPatterns": {
+    "color": "maskCtx\\.fillStyle=hitFlashMaskColor\\(\\);",
+    "reduce": "reduce-flashes'\\)\\?0:hitFlashOpacity",
+    "unknownStyle": "green"
   }
 }
