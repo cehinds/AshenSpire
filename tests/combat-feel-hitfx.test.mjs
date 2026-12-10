@@ -4,8 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { HIT_FLASH, SQUASH, KNOCKBACK_PX, hitFxCssVars, hitFxIssues, isSquashed } from '../src/content/hitFx.js';
-import { combatFeelIssues } from '../src/content/combatFeel.js';
+import { HIT_FLASH, SQUASH, KNOCKBACK_PX, hitFxCssVars, hitFxIssues, isSquashed, shakeAllowed, SHAKE_MIN_SHARE } from '../src/content/hitFx.js';
+import { combatFeelIssues, hitShakePx, shakePxFor } from '../src/content/combatFeel.js';
 
 const cases = JSON.parse(readFileSync(new URL('./fixtures/combat-feel-hitfx.json', import.meta.url), 'utf8'));
 const authored = JSON.parse(readFileSync(new URL('../games/ashenspire/content/combatFeel.json', import.meta.url), 'utf8'));
@@ -73,5 +73,34 @@ for (const bad of cases.badKnockbacks)
   {
     const issues = hitFxIssues(HIT_FLASH, SQUASH, { ...KNOCKBACK_PX, ...bad.change });
     assert.ok(issues.some((issue) => issue.includes(bad.mention)), issues.join(' | '));
+  });
+}
+
+test('the shipped shake gate is open (0), so every HP hit shakes as before', () => {
+  assert.equal(SHAKE_MIN_SHARE, authored.shakeMinShare);
+  assert.equal(hitShakePx(1, 100), shakePxFor(1, 100));
+  assert.equal(hitShakePx(7, 0), shakePxFor(7, 0));
+});
+
+for (const row of cases.shakeGate)
+{
+  test(`shake gate: ${row.label}`, () =>
+  {
+    assert.equal(shakeAllowed(row.hpLost, row.maxHp, row.crit, row.minShare), row.shakes);
+  });
+}
+
+test('a gated hit is silent, and a hit over the gate keeps its step', () => {
+  const gate = cases.shakeGate.find((row) => row.minShare > 0 && row.shakes && !row.crit && row.maxHp > 0);
+  assert.equal(shakeAllowed(gate.hpLost, gate.maxHp, false, gate.minShare), true);
+  assert.equal(hitShakePx(gate.hpLost, gate.maxHp), shakePxFor(gate.hpLost, gate.maxHp));
+});
+
+for (const bad of cases.badShares)
+{
+  test(`hitFxIssues names a bad shakeMinShare: ${bad.label}`, () =>
+  {
+    const issues = hitFxIssues(undefined, undefined, undefined, bad.value);
+    assert.ok(issues.some((issue) => issue.includes('shakeMinShare')), issues.join(' | '));
   });
 }

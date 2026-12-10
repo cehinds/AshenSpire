@@ -5,7 +5,7 @@
 // src/content/generated/combatFeel.js. Edit the JSON; this file freezes the
 // tables and keeps the functions.
 import { combatFeel } from './generated/combatFeel.js';
-import { hitFxIssues } from './hitFx.js';
+import { hitFxIssues, shakeAllowed } from './hitFx.js';
 
 export * from './hitFx.js';
 
@@ -36,6 +36,14 @@ export function shakePxFor(hpLost, targetMaxHp = 0, steps = SHAKE_STEPS, hpSteps
     for (const step of hpSteps) if (hpLost >= step.minHp) px = Math.max(px, step.px);
   }
   return Math.min(SHAKE_MAX_PX, px);
+}
+
+/** hitShakePx(hpLost, targetMaxHp?, crit?) → shakePxFor, or 0 when the hit is under shakeMinShare. */
+export function hitShakePx(hpLost, targetMaxHp = 0, crit = false)
+{
+  return shakeAllowed(hpLost, targetMaxHp, crit)
+    ? shakePxFor(hpLost, targetMaxHp)
+    : 0;
 }
 
 /**

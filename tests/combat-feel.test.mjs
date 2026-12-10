@@ -106,7 +106,7 @@ test('a malformed table is refused, naming its row', () => {
 
 test('fx shakes every HP hit by its HP and holds the figures on paced playback only', () => {
   const fx = src('src/ui/fx.js');
-  assert.match(fx, /shake\(ctx\.combatEl, shakePxFor\(parts\.residual, [^\n]*maxHpFor/, 'the damage visual shakes by the residual HP as a share of the target max HP');
+  assert.match(fx, /maxHp = typeof ctx\.maxHpFor[^\n]*\n\s*shake\(ctx\.combatEl, hitShakePx\(parts\.residual, maxHp, Boolean\(e\.targetBroken\)\)\);/, 'the damage visual shakes by the residual HP as a share of the target max HP');
   assert.match(fx, /hitStopMsFor\(guardHitFloatParts\(event\)\.residual \|\| 0, [^\n]*maxHpFor/, 'the hit-stop reads the target max HP too');
   assert.match(fx, /combatEl\.style\.setProperty\('--shake-px', `\$\{px\}px`\)/, 'the amplitude reaches the CSS');
   assert.match(fx, /document\.body\.classList\.contains\('no-shake'\) \|\| reducedMotionRequested\(\)\) return;/, 'the setting and reduced motion drop the shake');

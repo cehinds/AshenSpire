@@ -98,5 +98,69 @@
     "--hit-knock-player": "13px",
     "--hit-knock-enemy-heavy": "34px",
     "--hit-knock-player-heavy": "26px"
-  }
+  },
+  "shakeGate": [
+    {
+      "label": "gate off: a 1% hit shakes",
+      "minShare": 0,
+      "hpLost": 1,
+      "maxHp": 100,
+      "crit": false,
+      "shakes": true
+    },
+    {
+      "label": "under the share: no shake",
+      "minShare": 0.2,
+      "hpLost": 19,
+      "maxHp": 100,
+      "crit": false,
+      "shakes": false
+    },
+    {
+      "label": "at the share: shakes",
+      "minShare": 0.2,
+      "hpLost": 20,
+      "maxHp": 100,
+      "crit": false,
+      "shakes": true
+    },
+    {
+      "label": "a crit under the share still shakes",
+      "minShare": 0.2,
+      "hpLost": 2,
+      "maxHp": 100,
+      "crit": true,
+      "shakes": true
+    },
+    {
+      "label": "unknown max HP falls back to shaking",
+      "minShare": 0.2,
+      "hpLost": 2,
+      "maxHp": 0,
+      "crit": false,
+      "shakes": true
+    },
+    {
+      "label": "a hit that cost no HP never shakes",
+      "minShare": 0,
+      "hpLost": 0,
+      "maxHp": 100,
+      "crit": true,
+      "shakes": false
+    }
+  ],
+  "badShares": [
+    {
+      "label": "negative",
+      "value": -0.1
+    },
+    {
+      "label": "over one",
+      "value": 1.5
+    },
+    {
+      "label": "not a number",
+      "value": null
+    }
+  ]
 }

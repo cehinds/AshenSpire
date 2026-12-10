@@ -16,7 +16,7 @@ import { effectsOff, FxOff } from './performance.js';
 import { sfx } from './sfx.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
-import { shakePxFor, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_FLASH, hitFxCssVars, isSquashed, SQUASH_CLASS } from '../content/combatFeel.js';
+import { hitShakePx, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_FLASH, hitFxCssVars, isSquashed, SQUASH_CLASS } from '../content/combatFeel.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './components/uiComponents.js';
@@ -1823,8 +1823,10 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           }
           if (heavy) flash(anchor, 'hit-heavy', HIT_FLASH.heavyMs + held);
           hold(anchor, held, ctx.combatEl);
-          // Every HP hit shakes, by the share of the target's max HP it cost (SPEC §7.4).
-          shake(ctx.combatEl, shakePxFor(parts.residual, typeof ctx.maxHpFor === 'function' ? Number(ctx.maxHpFor(e.targetId)) || 0 : 0));
+          // An HP hit shakes by the share of the target's max HP it cost (SPEC §7.4), unless it is
+          // under shakeMinShare; a hit on a broken target always shakes.
+          const maxHp = typeof ctx.maxHpFor === 'function' ? Number(ctx.maxHpFor(e.targetId)) || 0 : 0;
+          shake(ctx.combatEl, hitShakePx(parts.residual, maxHp, Boolean(e.targetBroken)));
         },
         numbers: (ctx) => {
           if (sequential && !outcome) hitSounds();

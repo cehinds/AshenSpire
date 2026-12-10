@@ -587,6 +587,7 @@ File header (was the comment block at the top of src/content/combatFeel.js): how
 - The Screen shake setting and Reduced motion drop the shake (ui/fx.js shake).
 - **`hitFlash`** — the flash a struck figure shows (src/content/hitFx.js; ui/fx.js flash; styles/combat.css `hit-tint`). `style` picks a row of `filters` (`red` is the old red tint, `white` a solid white silhouette); `ms` and `heavyMs` are how long the recoil and flash last for a normal and a heavy (15 HP or more) hit; `tintEnd` is the share of that time the tint stays on (0.45 = 45%). Reduce flashes drops the whole flash, so it never shows white.
 - **`squash`** — a struck figure scales to `scaleX` by `scaleY` at impact and springs back within the flash (1 and 1 = none, today's look), pivoting on `origin`. Reduced motion keeps the recoil and drops the squash.
+- **`shakeMinShare`** — the least share of the target's max HP a hit must cost to shake the screen (src/content/hitFx.js shakeAllowed, combatFeel.js hitShakePx). 0, the default, shakes on every HP hit as before; 0.2 keeps the shake for big hits. A hit on a broken target (a crit) always shakes, and a hit whose target max HP is unknown shakes too.
 - **`knockbackPx`** — how far a struck figure is pushed, in pixels: `enemy` (right) and `player` (left), and the `enemyHeavy` and `playerHeavy` rows for a heavy hit (15 HP or more). The defaults are the old fixed 22, 13, 34 and 26. `hitFxInternals` holds engine names (CSS custom properties, check texts, scale limits), not tuning.
 
 ## Music (games/ashenspire/content/music.json)

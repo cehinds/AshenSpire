@@ -42,6 +42,25 @@ export const KNOCKBACK_PX = Object.freeze(
   Object.fromEntries(Object.keys(KNOCKBACK_VARS).map((key) => [key, combatFeel.knockbackPx[key]])),
 );
 
+export const SHAKE_MIN_SHARE = combatFeel.shakeMinShare;
+
+/**
+ * shakeAllowed(hpLost, targetMaxHp?, crit?, minShare?) → whether a hit shakes the screen at all.
+ * A hit on a broken target (crit) always shakes; so does any hit while the max HP is unknown.
+ */
+export function shakeAllowed(hpLost, targetMaxHp = 0, crit = false, minShare = SHAKE_MIN_SHARE)
+{
+  if (!(hpLost > 0))
+  {
+    return false;
+  }
+  if (crit || minShare <= MIN_INCLUSIVE || !(targetMaxHp > 0))
+  {
+    return true;
+  }
+  return hpLost / targetMaxHp >= minShare;
+}
+
 function fill(text, values)
 {
   return text.replace(PLACEHOLDER, (match, key) => values[key]);
@@ -103,9 +122,23 @@ function knockbackChecks(knockback)
   });
 }
 
-/** hitFxIssues(flash?, squash?, knockback?) → problems with the hit-feel rows; [] is valid. */
-export function hitFxIssues(flash = HIT_FLASH, squash = SQUASH, knockback = KNOCKBACK_PX)
+/** hitFxIssues(flash?, squash?, knockback?, shakeMinShare?) → problems with the hit-feel rows; [] is valid. */
+export function hitFxIssues(
+  flash = HIT_FLASH,
+  squash = SQUASH,
+  knockback = KNOCKBACK_PX,
+  shakeMinShare = SHAKE_MIN_SHARE,
+)
 {
-  const checks = [...flashChecks(flash), ...squashChecks(squash), ...knockbackChecks(knockback)];
+  const shareCheck = [
+    Number.isFinite(shakeMinShare) && shakeMinShare >= MIN_INCLUSIVE && shakeMinShare <= 1,
+    issueText.shakeMinShare,
+  ];
+  const checks = [
+    ...flashChecks(flash),
+    ...squashChecks(squash),
+    ...knockbackChecks(knockback),
+    shareCheck,
+  ];
   return checks.filter(([valid]) => !valid).map(([, message]) => message);
 }

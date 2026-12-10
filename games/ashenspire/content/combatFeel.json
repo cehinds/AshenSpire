@@ -1,4 +1,5 @@
 {
+  "$note": "How hard a hit feels. shakeMinShare is the least share of the target's max HP a hit must take to shake the screen (0 = every hit shakes; 0.2 = only big hits and hits on a broken target, which always shake).",
   "bigHitShare": 0.2,
   "hugeHitShare": 0.35,
   "shakeMaxPx": 10,
@@ -15,6 +16,7 @@
     { "minHp": 10, "px": 3 },
     { "minHp": 15, "px": 4 }
   ],
+  "shakeMinShare": 0,
   "hitFlash": {
     "$note": "The flash a struck figure shows. style picks the filter from filters (red tints the figure red, white paints a solid white silhouette). ms is how long the recoil and flash last, heavyMs the same for a heavy hit (15 HP or more). tintEnd is the share of that time the tint stays on (0.45 = the first 45%). Reduce flashes switches the whole flash off.",
     "style": "red",
@@ -67,6 +69,7 @@
       "squashX": "squash.scaleX must be a number from {min} to {max}",
       "squashY": "squash.scaleY must be a number from {min} to {max}",
       "squashOrigin": "squash.origin must be text like 50% 100%",
+      "shakeMinShare": "shakeMinShare must be a share from 0 to 1",
       "knockback": "knockbackPx.{key} must be a number from 0 to {max}"
     }
   },
