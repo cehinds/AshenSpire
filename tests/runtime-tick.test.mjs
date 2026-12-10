@@ -4,6 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import fixture from './fixtures/runtime-tick.json' with { type: 'json' };
 import { validateGameSchema } from '../engine/kernel/gameConfig.js';
 import { createRuntime } from '../engine/runtime/interpreter.mjs';
@@ -13,7 +15,7 @@ import { ReadPath } from '../engine/runtime/statePaths.js';
 const NAME = fixture.testName;
 const RUN = fixture.determinism;
 const ERRORS = fixture.errors;
-const REPO_ROOT = new URL(fixture.repoRootFromTests, import.meta.url);
+const REPO_ROOT = fileURLToPath(new URL(fixture.repoRootFromTests, import.meta.url));
 
 function probeRuntime(settings, probe = fixture)
 {
@@ -144,7 +146,7 @@ test(NAME.sameStepCancel, () =>
 test(NAME.serviceContract, () =>
 {
     const schema = JSON.parse(readFileSync(
-        new URL(fixture.serviceSchemaPath, REPO_ROOT),
+        join(REPO_ROOT, fixture.serviceSchemaPath),
         fixture.fileEncoding,
     ));
 
@@ -250,7 +252,7 @@ test(NAME.noClock, () =>
 {
     fixture.noClock.files.forEach((file) =>
     {
-        const source = readFileSync(new URL(file, REPO_ROOT), fixture.fileEncoding);
+        const source = readFileSync(join(REPO_ROOT, file), fixture.fileEncoding);
 
         fixture.noClock.words.forEach((word) =>
         {

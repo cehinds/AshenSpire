@@ -4,17 +4,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import fixture from './fixtures/turns-module.json' with { type: 'json' };
 import switchFiles from '../engine/core/switches/switchFiles.json' with { type: 'json' };
 import { LoadSwitches } from '../engine/core/switches/switches.js';
 import { validateGameSchema } from '../engine/kernel/gameConfig.js';
 
 const NAME = fixture.testName;
-const REPO_ROOT = new URL(fixture.repoRootFromTests, import.meta.url);
+const REPO_ROOT = fileURLToPath(new URL(fixture.repoRootFromTests, import.meta.url));
 
 function readJson(path)
 {
-    const text = readFileSync(new URL(path, REPO_ROOT), fixture.fileEncoding);
+    const text = readFileSync(join(REPO_ROOT, path), fixture.fileEncoding);
 
     return JSON.parse(text);
 }
