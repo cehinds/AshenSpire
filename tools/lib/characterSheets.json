@@ -1,5 +1,12 @@
 {
   "$note": "Which data files the character sheet check reads its ids from, per side. A path starts at the repo root; {pack} is the pack folder being checked. shape says how ids are held: list (rows with an id), cards (an object with a cards list) or keys (the object's keys).",
+  "playerRowKeys": {
+    "$note": "Keys a player sheet may carry beside its fixed ones and hands to its characters.json row unchanged: the class card's own modifiers and triggers, read by the class carrier.",
+    "keys": [
+      "modifiers",
+      "triggers"
+    ]
+  },
   "enemy": {
     "relics": { "file": "{pack}/enemyRelics.json", "shape": "list" }
   },
