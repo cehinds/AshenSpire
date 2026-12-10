@@ -15,6 +15,8 @@
     "nestedRows": "a nested group is another row with its own indented children",
     "modelEdits": "a nested leaf edit leaves every other node as loaded",
     "wrap": "the model wraps a leaf into a group and unwraps a group to its matching child",
+    "wrapLeaf": "a lone condition offers + that wraps it in the default group with a new child",
+    "incomplete": "a blank value is a placeholder chip and flags its row incomplete",
     "contexts": "a context offers only its own kinds and keeps an unlisted kind a row already has"
   },
   "classes": {
@@ -24,6 +26,8 @@
     "remove": "x",
     "addLink": "add-link",
     "legacyBar": "ce-add",
+    "incomplete": "is-incomplete",
+    "placeholder": "is-placeholder",
     "condition": "if"
   },
   "legacyControls": "select",
@@ -47,6 +51,13 @@
           { "p": "cardTagIs", "tag": "tagB" }
         ]
       }
+    }
+  ],
+  "blankTag": [
+    {
+      "target": "calc.outgoingDamage",
+      "delta": 1,
+      "if": { "p": "cardTagIs", "tag": "" }
     }
   ],
   "single": [

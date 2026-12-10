@@ -8,3 +8,6 @@
 .condition-row:hover .x, .condition-row:focus-within .x { opacity: 1; }
 .condition-children { display: grid; gap: 4px; padding-left: 16px; min-width: 0; }
 .condition-row .inline-stepper { margin-left: auto; }
+.condition-row .is-placeholder { color: var(--muted); font-style: italic; }
+.condition-row.is-incomplete { outline: 1px dashed var(--muted); outline-offset: -1px; }
+.condition-row:hover > .add-link { opacity: 1; }

@@ -73,6 +73,7 @@ function paramChip(node, param, nodeProps)
         shown: param.placeholder,
         tip: text.paramTip,
         placeholder: text.searchValue,
+        blankClass: classes.placeholder,
         onPick: (picked) => nodeProps.onChange(SetParam(node, param.key, picked)),
     });
     chip.classList.add(classes.param);
@@ -96,16 +97,43 @@ function withRemove(line, nodeProps)
     return line;
 }
 
+function flagIncomplete(line, node)
+{
+    const missing = ParamsOf(node).some((param) => !node[param.key]);
+    if (!missing)
+    {
+        return;
+    }
+    line.classList.add(classes.incomplete);
+    line.title = text.incompleteTip;
+}
+
+// A root leaf offers "+": it wraps the leaf in the default group with one more child.
+function wrapLink(node, nodeProps)
+{
+    return AddLink(
+        text.addChild,
+        text.wrapTip,
+        () => nodeProps.onChange(AddChild(
+            ChangeKind(node, registry.defaultGroup, nodeProps.contextId),
+            nodeProps.contextId,
+        )),
+    );
+}
+
 function leafRow(node, nodeProps)
 {
-    return withRemove(
-        lineOf(
-            kindChip(node, nodeProps),
-            ...ParamsOf(node).map((param) => paramChip(node, param, nodeProps)),
-            El(DomTag.Span, GROW_CLASS),
-        ),
-        nodeProps,
+    const line = lineOf(
+        kindChip(node, nodeProps),
+        ...ParamsOf(node).map((param) => paramChip(node, param, nodeProps)),
+        El(DomTag.Span, GROW_CLASS),
     );
+    flagIncomplete(line, node);
+    if (nodeProps.canWrap)
+    {
+        line.append(wrapLink(node, nodeProps));
+    }
+    return withRemove(line, nodeProps);
 }
 
 function childProps(group, index, nodeProps)
@@ -143,8 +171,8 @@ function groupNodes(group, nodeProps)
 
 /**
  * The rows of one condition node: [row] for a leaf, [row, indented children] for a group.
- * nodeProps: { contextId, onChange(next | undefined), onRemove?, extras? }; extras are nodes
- * the root row shows before its ×.
+ * nodeProps: { contextId, onChange(next | undefined), onRemove?, extras?, canWrap? }; extras are
+ * nodes the root row shows before its ×; canWrap adds a + that wraps a root leaf in a group.
  */
 export function ConditionNodes(node, nodeProps)
 {

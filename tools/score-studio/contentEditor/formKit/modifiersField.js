@@ -149,6 +149,7 @@ function conditionRows(parts, mod, redraw)
     const children = El(DomTag.Div, classes.children);
     children.append(...parts.conditionTree.ConditionNodes(mod.if, {
         contextId: config.conditionContext,
+        canWrap: true,
         onChange: (next) =>
         {
             setCondition(mod, next);
@@ -185,10 +186,7 @@ export class ModifiersFieldRenderer extends FieldRenderer
                 text.addTip,
                 () =>
                 {
-                    rows.push({
-                        target: targets[0]?.value || config.defaultTarget,
-                        delta: config.defaultDelta,
-                    });
+                    rows.push(structuredClone(config.newModifier));
                     redraw();
                 },
             );

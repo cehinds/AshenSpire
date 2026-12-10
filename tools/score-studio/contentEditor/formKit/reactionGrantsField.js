@@ -85,6 +85,7 @@ function cardRows(parts, grant, field, handlers)
 {
     return parts.conditionTree.ConditionNodes(grant[field.cardsKey], {
         contextId: config.cardsContext,
+        canWrap: true,
         extras: grantLinks(parts, grant, field, handlers.redraw),
         onChange: (next) =>
         {
@@ -103,6 +104,7 @@ function stateRows(parts, grant, field, redraw)
     }
     return [indented(parts.conditionTree.ConditionNodes(grant[field.conditionKey], {
         contextId: config.stateContext,
+        canWrap: true,
         onChange: (next) =>
         {
             setOrDrop(grant, field.conditionKey, next);

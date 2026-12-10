@@ -124,6 +124,29 @@ test(titles.wrap, async () =>
     assert.equal(ReplaceChild(wrapped, 0, undefined), undefined);
 });
 
+test(titles.wrapLeaf, async () =>
+{
+    await withControl(FIXTURE.single, ({ control, changes }) =>
+    {
+        byClass(byClass(control, classes.children)[0], classes.addLink)[0].click();
+        const only = FIXTURE.single[0].if;
+        assert.deepEqual(lastIf(changes), { p: FIXTURE.groupKind, preds: [only, BlankLeaf(only.p)] });
+    });
+});
+
+test(titles.incomplete, async () =>
+{
+    await withControl(FIXTURE.blankTag, ({ control }) =>
+    {
+        assert.equal(byClass(control, classes.incomplete).length, 1);
+        assert.equal(byClass(control, classes.placeholder).length, 1);
+    });
+    await withControl(FIXTURE.single, ({ control }) =>
+    {
+        assert.equal(byClass(control, classes.incomplete).length, 0);
+    });
+});
+
 test(titles.contexts, async () =>
 {
     const cards = KindChoices(FIXTURE.cardsContext, FIXTURE.noKind).map((choice) => choice.value);
