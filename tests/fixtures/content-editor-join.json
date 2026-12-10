@@ -4,7 +4,9 @@
     "pieces.csv": "# pieces\nid,classId,name,range,weight\nalpha,red,Alpha,melee,5\nbeta,red,Beta,reach,7\nalpha,blue,Alpha Blue,melee,4\n",
     "gear.json": "[\n  {\n    \"id\": \"red:alpha\",\n    \"tags\": [\n      \"one\"\n    ],\n    \"range\": \"melee\"\n  }\n]\n",
     "typed.json": "{\n  \"armour\": {\n    \"red:alpha\": {\n      \"armorClass\": \"heavy\"\n    }\n  }\n}\n",
-    "groups.json": "{\n  \"items\": {\n    \"alpha\": \"heavy\"\n  }\n}\n"
+    "groups.json": "{\n  \"items\": {\n    \"alpha\": \"heavy\"\n  }\n}\n",
+    "sheets/red_alpha.json": "{\n  \"id\": \"red_alpha\",\n  \"hp\": 9\n}\n",
+    "unlocks.json": "{\n  \"initial\": [\n    \"red_alpha\"\n  ]\n}\n"
   },
   "section": {
     "id": "pieces",
@@ -13,52 +15,175 @@
       "primary": "piece",
       "idTemplate": "{classId}:{id}",
       "homes": {
-        "piece": { "file": "pieces.csv", "shape": "csvRow", "match": "id" },
-        "gear": { "file": "gear.json", "shape": "arrayRow", "optional": true },
-        "typed": { "file": "typed.json", "shape": "mapEntry", "at": "armour" },
-        "group": { "file": "groups.json", "shape": "mapValue", "at": "items", "key": "{id}" }
+        "piece": {
+          "file": "pieces.csv",
+          "shape": "csvRow",
+          "match": "id"
+        },
+        "gear": {
+          "file": "gear.json",
+          "shape": "arrayRow",
+          "optional": true
+        },
+        "typed": {
+          "file": "typed.json",
+          "shape": "mapEntry",
+          "at": "armour"
+        },
+        "group": {
+          "file": "groups.json",
+          "shape": "mapValue",
+          "at": "items",
+          "key": "{id}"
+        },
+        "sheet": {
+          "folder": "sheets",
+          "shape": "folderFile",
+          "key": "{classId}_{id}"
+        },
+        "starter": {
+          "file": "unlocks.json",
+          "shape": "listMember",
+          "at": "initial",
+          "key": "{classId}_{id}",
+          "optional": true
+        }
       }
     },
     "fields": [
-      { "path": "piece.name", "type": "text" },
-      { "path": "piece.range", "type": "text", "mirror": [ "gear.range" ] },
-      { "path": "gear.tags", "type": "list" },
-      { "path": "typed.armorClass", "type": "text" },
-      { "path": "group.value", "type": "text" }
+      {
+        "path": "piece.name",
+        "type": "text"
+      },
+      {
+        "path": "piece.range",
+        "type": "text",
+        "mirror": [
+          "gear.range"
+        ]
+      },
+      {
+        "path": "gear.tags",
+        "type": "list"
+      },
+      {
+        "path": "typed.armorClass",
+        "type": "text"
+      },
+      {
+        "path": "group.value",
+        "type": "text"
+      },
+      {
+        "path": "sheet.hp",
+        "type": "number"
+      },
+      {
+        "path": "starter.member",
+        "type": "boolean"
+      }
     ]
   },
-  "ids": [ "red:alpha", "red:beta", "blue:alpha" ],
+  "ids": [
+    "red:alpha",
+    "red:beta",
+    "blue:alpha"
+  ],
   "reads": {
     "red:alpha": {
       "piece.name": "Alpha",
-      "gear.tags": [ "one" ],
+      "gear.tags": [
+        "one"
+      ],
       "typed.armorClass": "heavy",
-      "group.value": "heavy"
+      "group.value": "heavy",
+      "sheet.hp": 9,
+      "starter.member": true
     },
     "red:beta": {
       "piece.name": "Beta",
       "gear.tags": null,
       "typed.armorClass": null,
-      "group.value": null
+      "group.value": null,
+      "sheet.hp": null,
+      "starter.member": false
     }
   },
   "edit": {
     "id": "red:alpha",
     "field": "piece.range",
     "value": "reach",
-    "changedFiles": [ "pieces.csv", "gear.json" ],
+    "changedFiles": [
+      "pieces.csv",
+      "gear.json"
+    ],
     "csvAfter": "# pieces\nid,classId,name,range,weight\nalpha,red,Alpha,reach,5\nbeta,red,Beta,reach,7\nalpha,blue,Alpha Blue,melee,4\n"
   },
   "lazyEdit": {
     "id": "red:beta",
     "path": "typed.armorClass",
     "value": "light",
-    "typedAfter": { "armour": { "red:alpha": { "armorClass": "heavy" }, "red:beta": { "armorClass": "light" } } }
+    "typedAfter": {
+      "armour": {
+        "red:alpha": {
+          "armorClass": "heavy"
+        },
+        "red:beta": {
+          "armorClass": "light"
+        }
+      }
+    }
   },
   "scalarEdit": {
     "id": "red:beta",
     "path": "group.value",
     "value": "medium",
-    "groupsAfter": { "items": { "alpha": "heavy", "beta": "medium" } }
+    "groupsAfter": {
+      "items": {
+        "alpha": "heavy",
+        "beta": "medium"
+      }
+    }
+  },
+  "missing": {
+    "red:alpha": [],
+    "red:beta": [
+      "typed",
+      "group",
+      "sheet"
+    ]
+  },
+  "folderEdit": {
+    "id": "red:alpha",
+    "path": "sheet.hp",
+    "value": 12,
+    "file": "sheets/red_alpha.json",
+    "after": {
+      "id": "red_alpha",
+      "hp": 12
+    }
+  },
+  "folderCreate": {
+    "id": "red:beta",
+    "path": "sheet.hp",
+    "value": 5,
+    "file": "sheets/red_beta.json",
+    "after": {
+      "id": "red_beta",
+      "hp": 5
+    }
+  },
+  "memberEdit": {
+    "path": "starter.member",
+    "off": {
+      "id": "red:alpha",
+      "after": []
+    },
+    "on": {
+      "id": "red:beta",
+      "after": [
+        "red_beta"
+      ]
+    }
   }
 }

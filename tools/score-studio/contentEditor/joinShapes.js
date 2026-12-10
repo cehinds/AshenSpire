@@ -182,6 +182,7 @@ function mapEntrySlot({ store, home, key })
 function scalarSlot({
     home,
     scalarKey,
+    alwaysKeyed = false,
     exists,
     read,
     write,
@@ -209,7 +210,7 @@ function scalarSlot({
             erase();
             changed();
         },
-        Keys: () => exists()
+        Keys: () => exists() || alwaysKeyed
             ? [scalarKey]
             : [],
         Ensure: () => undefined,
@@ -263,6 +264,7 @@ function listMemberSlot({ store, home, key })
         home,
         store,
         scalarKey: SCALAR_KEYS.listMember,
+        alwaysKeyed: true,
         exists: () => list().includes(key),
         read: () => list().includes(key),
         write: (member) =>
@@ -282,12 +284,18 @@ function listMemberSlot({ store, home, key })
 
 function folderFilePath(home, key)
 {
-    return `${home.folder}${config.folderSeparator}${key}${home.extension ?? config.fileExtension}`;
+    const extension = home.extension ?? config.fileExtension;
+    return `${home.folder}${config.folderSeparator}${key}${extension}`;
 }
 
-function folderFileSlot({ store, home, key })
+// A listed file keeps its own path, so a file named unlike its id is still found.
+function folderFileSlot({
+    store,
+    home,
+    key,
+    path = folderFilePath(home, key),
+})
 {
-    const path = folderFilePath(home, key);
     const find = () => store.files.get(path)?.loaded
         ? store.Root(path)
         : undefined;
@@ -359,6 +367,16 @@ export function PrimaryRecords(
             {
                 id: idOf(row),
                 fields: row,
+            }
+        ));
+    }
+    if (home.shape === SHAPES.folderFile)
+    {
+        return (home.paths ?? NO_ROWS).map((path) => (
+            {
+                id: idOf(store.Root(path)),
+                fields: store.Root(path),
+                path,
             }
         ));
     }

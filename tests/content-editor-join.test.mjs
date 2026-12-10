@@ -15,6 +15,9 @@ function memoryApi(files)
 {
     return {
         ReadFile: async (path) => files[path],
+        ListFolder: async (folder) => Object.keys(files)
+            .filter((path) => path.startsWith(`${folder}/`))
+            .map((path) => path.slice(folder.length + 1)),
         SaveFile: async (path, text) =>
         {
             files[path] = text;
@@ -104,6 +107,79 @@ test('an id-to-word home reads and writes as one value', async () =>
     entry.ChangedFiles().forEach((file) => store.MarkChanged(file));
     await store.SaveAll();
     assert.deepEqual(JSON.parse(files['groups.json']), groupsAfter);
+});
+
+test('a record lists the homes it has no data in, never counting an optional one', async () =>
+{
+    const { byKey } = await open();
+    for (const [id, expected] of Object.entries(fixture.missing))
+    {
+        assert.deepEqual(byKey(id).MissingHomes(), expected, id);
+    }
+});
+
+async function editAndSave(
+    opened,
+    id,
+    path,
+    value,
+)
+{
+    const entry = opened.byKey(id);
+    SetFieldWithMirrors(
+        entry.Read(),
+        fieldOf(path),
+        value,
+    );
+    entry.ChangedFiles().forEach((changed) => opened.store.MarkChanged(changed));
+    await opened.store.SaveAll();
+}
+
+test('a folder home is the record\'s own file, edited in place', async () =>
+{
+    const opened = await open();
+    const { id, path, value, file, after } = fixture.folderEdit;
+    await editAndSave(
+        opened,
+        id,
+        path,
+        value,
+    );
+    assert.deepEqual(JSON.parse(opened.files[file]), after);
+    assert.equal(opened.files['pieces.csv'], fixture.files['pieces.csv']);
+});
+
+test('the first edit of a missing folder home creates its file, named by the key', async () =>
+{
+    const opened = await open();
+    const { id, path, value, file, after } = fixture.folderCreate;
+    await editAndSave(
+        opened,
+        id,
+        path,
+        value,
+    );
+    assert.deepEqual(JSON.parse(opened.files[file]), after);
+});
+
+test('a list home reads as a flag; the flag adds or removes the key', async () =>
+{
+    const opened = await open();
+    const { off, on } = fixture.memberEdit;
+    await editAndSave(
+        opened,
+        off.id,
+        fixture.memberEdit.path,
+        false,
+    );
+    assert.deepEqual(JSON.parse(opened.files['unlocks.json']).initial, off.after);
+    await editAndSave(
+        opened,
+        on.id,
+        fixture.memberEdit.path,
+        true,
+    );
+    assert.deepEqual(JSON.parse(opened.files['unlocks.json']).initial, on.after);
 });
 
 test('removing a record takes its row and keys out of every home', async () =>

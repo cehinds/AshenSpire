@@ -164,6 +164,9 @@ function slotsFor(
             matches: isPrimary
                 ? (row) => record.matches(row)
                 : (row) => row?.[match] === key,
+            path: isPrimary
+                ? record.path
+                : undefined,
         });
     }
     return slots;
@@ -183,7 +186,9 @@ function joinedEntry(
     );
     const view = composedView(slots);
     const slotList = Object.values(slots);
-    const files = () => slotList.map((slot) => slot.file);
+    // A folder home with no file yet has nothing open to mark.
+    const files = () => [...new Set(slotList.map((slot) => slot.file))]
+        .filter((file) => store.files.get(file)?.loaded);
     return {
         hasId: true,
         key: record.id,
@@ -215,15 +220,88 @@ function joinedEntry(
                 .forEach((slot) => slot.Remove());
         },
         ChangedFiles: files,
+        // The homes a record should have but has no data in yet; an optional home never counts.
+        MissingHomes: () => Object.entries(section.join.homes)
+            .filter(([homeId, home]) => !home.optional && !slots[homeId].Exists())
+            .map(([homeId]) => homeId),
     };
 }
 
-async function loadHomeFiles(join, store)
+
+function isFolderHome(home)
+{
+    return home.shape === SHAPES.folderFile;
+}
+
+// Row, map and list homes are one file each; a folder home lists its files, the primary's in full.
+async function loadHomes(join, store)
 {
     const files = Object.values(join.homes)
-        .filter((home) => home.shape !== SHAPES.folderFile)
+        .filter((home) => !isFolderHome(home))
         .map((home) => home.file);
     await Promise.all([...new Set(files)].map((file) => store.Load(file)));
+    const listed = {};
+    for (const [homeId, home] of Object.entries(join.homes))
+    {
+        if (isFolderHome(home))
+        {
+            listed[homeId] = new Set(await store.FolderFiles(
+                home.folder,
+                home.filter,
+            ));
+        }
+    }
+    const primary = join.homes[join.primary];
+    if (isFolderHome(primary))
+    {
+        await Promise.all([...listed[join.primary]].map((path) => store.Load(path)));
+    }
+    return listed;
+}
+
+// A secondary folder home's file is read only for the records that have one.
+async function loadFolderFiles(
+    entries,
+    join,
+    listed,
+    store,
+)
+{
+    const paths = entries.flatMap((entry) => Object.entries(entry.slots)
+        .filter(([homeId, slot]) => homeId !== join.primary && slot.Path)
+        .filter(([homeId, slot]) => listed[homeId].has(slot.Path))
+        .map(([, slot]) => slot.Path)
+    );
+    await Promise.all(paths.map((path) => store.Load(path)));
+}
+
+function primaryRecords(
+    join,
+    store,
+    listed,
+)
+{
+    const primary = join.homes[join.primary];
+    const idTemplate = join.idTemplate ?? config.defaultIdTemplate;
+    const idOf = (row) => FillTemplate(
+        idTemplate,
+        row,
+    );
+    const records = PrimaryRecords(
+        store,
+        {
+            ...primary,
+            match: primary.match ?? config.defaultMatch,
+            paths: [...(listed[join.primary] ?? NO_FIELDS)],
+        },
+        idOf,
+    );
+    return records.map((record) => (
+        {
+            ...record,
+            matches: (row) => idOf(row) === record.id,
+        }
+    ));
 }
 
 /** Every record of a joined section as an entry, in the primary home's order. */
@@ -231,34 +309,26 @@ export async function JoinedEntries(section, fieldSets, store)
 {
     CheckJoin(section);
     const { join } = section;
-    await loadHomeFiles(
+    const listed = await loadHomes(
         join,
         store,
     );
-    const primary = join.homes[join.primary];
-    const idTemplate = join.idTemplate ?? config.defaultIdTemplate;
     const fields = joinFields(section.fields);
-    const records = PrimaryRecords(
+    const entries = primaryRecords(
+        join,
         store,
-        {
-            ...primary,
-            match: primary.match ?? config.defaultMatch,
-        },
-        (row) => FillTemplate(
-            idTemplate,
-            row,
-        ),
-    );
-    return records.map((record) => joinedEntry(
+        listed,
+    ).map((record) => joinedEntry(
         section,
         store,
-        {
-            ...record,
-            matches: (row) => FillTemplate(
-                idTemplate,
-                row,
-            ) === record.id,
-        },
+        record,
         fields,
     ));
+    await loadFolderFiles(
+        entries,
+        join,
+        listed,
+        store,
+    );
+    return entries;
 }
