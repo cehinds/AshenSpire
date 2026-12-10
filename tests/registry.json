@@ -2918,6 +2918,12 @@
         "current rewards can draw the expanded authored pool and preserve old balanced definitions": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
+    "tests/base-card-stat-of.test.mjs": {
+      "category": "general",
+      "$note": "The base-card validator knows the stat keys a statOf formula may name.",
+      "on": true,
+      "tests": {}
+    },
     "tests/base-status-integration.test.mjs": {
       "category": "general",
       "$note": "",

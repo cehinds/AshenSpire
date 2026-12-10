@@ -7,7 +7,8 @@
     "refused": "the content door refuses a statOf naming an id the live table lacks",
     "accepted": "the content door accepts a statOf naming a custom row of the live table",
     "ratingOnOldTable": "the content door accepts a rating id on a ruleset-8 table",
-    "bundleAttribute": "the content door accepts an attribute the bundle itself defines"
+    "bundleAttribute": "the content door accepts an attribute the bundle itself defines",
+    "baseCards": "the base-card validator accepts a rating key and refuses an unknown one"
   },
   "customId": "addedDamage",
   "missingKey": "noSuchStat",
@@ -90,5 +91,8 @@
   "formulaPath": "fixture.amount",
   "ratingId": "ar",
   "oldTableVersion": 8,
-  "bundleAttributeId": "fixtureOwnAttribute"
+  "bundleAttributeId": "fixtureOwnAttribute",
+  "baseCard": {
+    "id": "fixtureCard"
+  }
 }

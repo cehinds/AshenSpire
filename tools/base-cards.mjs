@@ -7,6 +7,8 @@ import { validateEffects, validateFormula, validatePredicate } from '../src/mode
 import { statuses } from '../src/content/statuses.js';
 import { stances } from '../src/content/stances.js';
 import { TAGS } from '../src/content/tags.js';
+import { derivedStatRules } from '../src/content/generated/derivedStatRules.js';
+import { StatKeyIdsOf } from '../src/model/formulaStatOf.js';
 import { fileURLToPath } from 'node:url';
 import { holdForCli } from './lib/build-lock.mjs';
 export const BASE_CARD_PACK = 'games/ashenspire/packs/base-cards';
@@ -50,7 +52,7 @@ export function loadBaseCardPack(root = ROOT) {
 export function validateBaseCardEffects({ rows, statusSource }) {
   const errors = [], context = {
     err: (path, message) => errors.push(`${path}: ${message}`),
-    ids: { cards:new Set(rows.map(row => row.definition.id)), statuses:new Set([...statuses, ...statusSource.statuses].map(row => row.id)), stances:new Set(stances.map(row => row.id)), scripts:new Set() },
+    ids: { cards:new Set(rows.map(row => row.definition.id)), statuses:new Set([...statuses, ...statusSource.statuses].map(row => row.id)), stances:new Set(stances.map(row => row.id)), scripts:new Set(), statKeys:StatKeyIdsOf({ derivedStatRules }) },
     tagIds:new Set(TAGS.map(row => row.id)), nodeIds:new Set(TAGS.map(row => row.id)),
   };
   for (const { definition: card } of rows) {
