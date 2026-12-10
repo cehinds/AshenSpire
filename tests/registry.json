@@ -19637,6 +19637,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/runtime-module-ops.test.mjs": {
+      "category": "run",
+      "$note": "Module-declared ops: every ops.json op owned and declared by one module, the runtime.ops switches, and the legacy-op ratchet.",
+      "on": true,
+      "tests": {}
+    },
     "tests/runtime-state-v2-evaluator.test.mjs": {
       "category": "run",
       "$note": "The mechanics runtime on runtime.state v2: component reads, aliases, path-copy sets and the dev/test state check.",

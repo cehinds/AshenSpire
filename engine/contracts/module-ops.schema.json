@@ -1,0 +1,108 @@
+{
+    "$id": "ashen.module-ops@1",
+    "title": "Module ops",
+    "description": "engine/modules/<id>/ops.json (or a game module's): the ops a module declares, in the engine/runtime/ops.json shape. Each op has a params schema and either portable engine code, core-op steps (engine/runtime/coreOps.json) run on runtime.state v2, or a legacy binding naming the file and symbol that runs it. The switch runtime.ops.<module> loads them (engine/runtime/opCatalog.js).",
+    "type": "object",
+    "required": [
+        "format",
+        "ops"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$note": {
+            "type": "string"
+        },
+        "format": {
+            "const": "ashen.ops@1"
+        },
+        "ops": {
+            "type": "object",
+            "description": "Op name to definition. Names are kept from engine/runtime/ops.json for save and content compatibility.",
+            "additionalProperties": {
+                "type": "object",
+                "required": [
+                    "params",
+                    "description",
+                    "reference"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                    "params": {
+                        "type": "object",
+                        "description": "Param name to its schema.",
+                        "additionalProperties": {
+                            "type": "object",
+                            "required": [
+                                "type",
+                                "required"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                                "type": {
+                                    "enum": [
+                                        "entityRef",
+                                        "string",
+                                        "boolean",
+                                        "value",
+                                        "object",
+                                        "integer",
+                                        "number",
+                                        "cardRef"
+                                    ]
+                                },
+                                "required": {
+                                    "type": "boolean"
+                                },
+                                "contentRequiredUnless": {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                "description": {
+                                    "type": "string",
+                                    "minLength": 1
+                                }
+                            }
+                        }
+                    },
+                    "description": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "reference": {
+                        "enum": [
+                            "portable",
+                            "legacy"
+                        ],
+                        "description": "portable: the engine runs it; legacy: only the host adapter named in legacy runs it."
+                    },
+                    "legacy": {
+                        "type": "object",
+                        "required": [
+                            "file",
+                            "symbol"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "file": {
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "symbol": {
+                                "type": "string",
+                                "minLength": 1
+                            }
+                        }
+                    },
+                    "steps": {
+                        "type": "array",
+                        "minItems": 1,
+                        "description": "The op written in core-op steps; runs in place of the engine code on runtime.state v2.",
+                        "items": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
