@@ -18,6 +18,7 @@ import { RegisterStudioRecordSources } from './studioRecordSources.js';
 import { SyncAllViews } from './views.js';
 import {
     OpenContentEditor,
+    NewContentRecord,
     ShowContentSection,
 } from '../contentEditor/contentEditor.js';
 
@@ -188,4 +189,11 @@ export async function ShowGameRulesSection(sectionId, entryKey)
 {
     await OpenGameRules();
     return ShowContentSection(null, sectionId, entryKey);
+}
+
+/** Opens Game rules at a section and its New row, for a gallery or menu button. */
+export async function NewFromSection(sectionId)
+{
+    await OpenGameRules();
+    return NewContentRecord(sectionId);
 }

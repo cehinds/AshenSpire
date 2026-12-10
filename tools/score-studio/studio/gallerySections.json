@@ -42,7 +42,10 @@
       "id": "equipment",
       "tileKind": "item",
       "content": "items",
-      "titleKey": "gallery.sections.equipment"
+      "titleKey": "gallery.sections.equipment",
+      "newLabelKey": "gallery.sections.newGear",
+      "newTipKey": "gallery.sections.newGearTip",
+      "newAction": "newGear"
     }
   ],
   "preview": {
@@ -52,6 +55,8 @@
     "artClass": "item-tile-art"
   },
   "itemSearchId": "item-filter-search",
+  "newGearSection": "weapons",
+  "newClassSection": "classes",
   "newLoadoutNameKey": "gallery.sections.newLoadoutName",
   "deckFileUi": "deckFileUi",
   "deckFileMethod": "OpenNew",

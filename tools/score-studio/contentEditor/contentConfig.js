@@ -18,21 +18,32 @@ export function GameRootOf(editorConfig)
         : '';
 }
 
+// A path field holding the token is filled at any depth, so a join block's homes follow the game.
+function expandPathValue(value, gameRoot)
+{
+    if (Array.isArray(value))
+    {
+        return value.map((item) => expandPathValue(item, gameRoot));
+    }
+    if (value === null || typeof value !== 'object')
+    {
+        return value;
+    }
+    const expanded = {};
+    for (const [key, item] of Object.entries(value))
+    {
+        expanded[key] = PATH_FIELDS.includes(key) && typeof item === 'string'
+            ? item.replaceAll(GAME_ROOT_TOKEN, gameRoot)
+            : expandPathValue(item, gameRoot);
+    }
+    return expanded;
+}
+
 function expandGameRoot(section, gameRoot)
 {
-    if (!gameRoot)
-    {
-        return section;
-    }
-    const next = { ...section };
-    for (const field of PATH_FIELDS)
-    {
-        if (next[field]?.includes?.(GAME_ROOT_TOKEN))
-        {
-            next[field] = next[field].replace(GAME_ROOT_TOKEN, gameRoot);
-        }
-    }
-    return next;
+    return gameRoot
+        ? expandPathValue(section, gameRoot)
+        : section;
 }
 
 async function fetchJson(fileName)

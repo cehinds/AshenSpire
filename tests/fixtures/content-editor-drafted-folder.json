@@ -1,0 +1,23 @@
+{
+  "$note": "Drafted paths in and out of one folder, and a listing that already holds one of them.",
+  "folder": "games/x/characters",
+  "draftedPaths": [
+    "games/x/characters/newClass.json",
+    "games/x/characters/old.json",
+    "games/x/characters/deeper/other.json",
+    "games/x/elsewhere/new.json"
+  ],
+  "drafted": [
+    "newClass.json",
+    "old.json"
+  ],
+  "listed": [
+    "old.json",
+    "kept.json"
+  ],
+  "merged": [
+    "old.json",
+    "kept.json",
+    "newClass.json"
+  ]
+}

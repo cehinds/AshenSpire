@@ -89,6 +89,8 @@ function sectionFileSource(source, sections)
             whereSet: source.whereSet,
             whereIn: source.whereIn,
             filledFrom: source.filledFrom,
+            labelField: source.labelField,
+            dropPrefix: source.dropPrefix,
         };
     }
     if (!section?.file)
@@ -106,6 +108,8 @@ function sectionFileSource(source, sections)
         whereSet: source.whereSet,
         whereIn: source.whereIn ?? group?.whereIn,
         filledFrom: source.filledFrom,
+        labelField: source.labelField,
+        dropPrefix: source.dropPrefix,
     };
 }
 
@@ -194,6 +198,15 @@ function listOptions(container, key)
         : [];
 }
 
+// `dropPrefix` takes a leading text off each option, as "damage:" leaves "slashing".
+function withoutLeading(option, source)
+{
+    const text = String(option);
+    return source.dropPrefix && text.startsWith(source.dropPrefix)
+        ? text.slice(source.dropPrefix.length)
+        : text;
+}
+
 // `prefix` and `suffix` wrap each option, as "{values." and "}" make a {values.x} token.
 function withAffixes(options, source)
 {
@@ -201,7 +214,7 @@ function withAffixes(options, source)
     const end = source.suffix || '';
     return options
         .filter((option) => option !== undefined && option !== null)
-        .map((option) => `${start}${option}${end}`);
+        .map((option) => `${start}${withoutLeading(option, source)}${end}`);
 }
 
 // The items a file source lists, after its `whereSet` and `whereIn` filters.

@@ -26742,7 +26742,7 @@
         "Example 5 & 6 — Shield (+1 block in guard stance) and Hammer (+1 might in smash stance)": true,
         "Example 8 & 9 — Grimoire #1 (+1 draw: 4 -> 5) and Grimoire #2 (end of turn retain choose max 1 spell, stacking)": true,
         "Example 10 — Cloak reduces incoming damage from effects with spell tag by 1": true,
-        "Score Studio contentEditor exposes Equipment & gear section with modifiers and triggers": true,
+        "Score Studio contentEditor exposes Weapons section with modifiers and triggers": true,
         "Review hardening: real hand instances, Ethereal exclusion, co-op playerKey, mul/set ops, and floor-clamp idempotence": true
       }
     },

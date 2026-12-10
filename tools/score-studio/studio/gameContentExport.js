@@ -32,6 +32,19 @@ async function serverApi()
     }
 }
 
+// A drafted file the game does not have yet reads as no base, and is created on save.
+async function readBase(api, path)
+{
+    try
+    {
+        return await api.ReadFile(path);
+    }
+    catch
+    {
+        return undefined;
+    }
+}
+
 async function writeThroughServer(api, paths)
 {
     try
@@ -39,11 +52,12 @@ async function writeThroughServer(api, paths)
         for (const path of paths)
         {
             // Checked against the text the draft was taken from, so a changed file conflicts.
-            const base = state.gameContentBases[path] ?? await api.ReadFile(path);
+            const base = state.gameContentBases[path] ?? await readBase(api, path);
             await api.SaveFile(
                 path,
                 state.gameContent[path],
-                base,
+                base ?? '',
+                base === undefined,
             );
             delete state.gameContent[path];
             delete state.gameContentBases[path];

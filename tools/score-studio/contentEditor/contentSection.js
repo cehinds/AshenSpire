@@ -179,6 +179,15 @@ export class ContentSection
         this.RenderForm();
     }
 
+    // Opens the New row at once, as a menu or gallery button does for this section.
+    OpenNew()
+    {
+        if (this.templates.templates)
+        {
+            this.templates.picker.Open();
+        }
+    }
+
     // Reloads the entries so a new one shows, then selects it by its list key.
     async ShowCreated(key)
     {
@@ -359,7 +368,8 @@ export class ContentSection
         }
         SetFieldWithMirrors(entry.Read(), field, value);
         const redraw = ApplyPriceRules(field, entry.Read(), value, sectionPricing(this));
-        this.store.MarkChanged(entry.file);
+        // A joined record lives in several files; each one it reaches is marked changed.
+        (entry.ChangedFiles?.() ?? [entry.file]).forEach((file) => this.store.MarkChanged(file));
         if (!redraw)
         {
             this.AfterChange();

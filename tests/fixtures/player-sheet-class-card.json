@@ -1,0 +1,32 @@
+{
+  "$note": "A player sheet that gives its class card a passive modifier and an event trigger.",
+  "classId": "reaver",
+  "modifiers": [
+    {
+      "stat": "maxHp",
+      "amount": 3
+    }
+  ],
+  "triggers": [
+    {
+      "event": "combatStart",
+      "effects": [
+        {
+          "type": "block",
+          "amount": 2
+        }
+      ]
+    }
+  ],
+  "notAList": {
+    "modifiers": "oops"
+  },
+  "registries": {
+    "classes": {
+      "def": {
+        "id": "reaver",
+        "tags": []
+      }
+    }
+  }
+}

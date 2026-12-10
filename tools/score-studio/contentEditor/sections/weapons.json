@@ -1,0 +1,259 @@
+{
+  "id": "weapons",
+  "label": "Weapons",
+  "$note": "One weapon lives in several files; `join` names each home. The piece row is the authority: a field that lists `mirror` also writes the same value into the other home.",
+  "file": "{gameRoot}/content/weapons.csv",
+  "entries": [
+    {
+      "each": ""
+    }
+  ],
+  "keyField": "id",
+  "labelField": "piece.name",
+  "templates": "weapons",
+  "listValue": "{piece.kind} · {piece.rarity}",
+  "join": {
+    "primary": "piece",
+    "homes": {
+      "piece": {
+        "file": "{gameRoot}/content/weapons.csv",
+        "shape": "csvRow",
+        "match": "id"
+      },
+      "gear": {
+        "file": "{gameRoot}/packs/core/gear.json",
+        "shape": "arrayRow",
+        "match": "id"
+      },
+      "package": {
+        "file": "{gameRoot}/content/weaponCardPackages.json",
+        "shape": "arrayRow",
+        "match": "weaponId",
+        "valueAt": "package"
+      },
+      "type": {
+        "file": "{gameRoot}/content/equipmentTypes.json",
+        "shape": "mapValue",
+        "at": "items"
+      },
+      "typed": {
+        "file": "{gameRoot}/content/combatExpansionEquipment.json",
+        "shape": "mapEntry",
+        "at": "armaments",
+        "optional": true
+      }
+    }
+  },
+  "optionSources": {
+    "rarities": {
+      "file": "engine/modules/gear/defaults.json",
+      "path": "rarities"
+    },
+    "damageTypes": {
+      "file": "{gameRoot}/content/nodes.csv",
+      "key": "id",
+      "whereIn": {
+        "parentId": [
+          "damageType"
+        ]
+      },
+      "dropPrefix": "damage:",
+      "labelField": "label"
+    },
+    "slots": {
+      "file": "{gameRoot}/content/equipSlots.csv",
+      "key": "id",
+      "labelField": "label"
+    },
+    "weaponTypes": {
+      "file": "{gameRoot}/content/equipmentTypes.json",
+      "path": "weaponTypes"
+    },
+    "attackProfiles": {
+      "file": "{gameRoot}/content/weapons.csv",
+      "key": "attackProfile"
+    },
+    "guardProfiles": {
+      "file": "{gameRoot}/content/weapons.csv",
+      "key": "guardProfile"
+    },
+    "techniqueProfiles": {
+      "file": "{gameRoot}/content/weapons.csv",
+      "key": "techniqueProfile"
+    }
+  },
+  "fields": [
+    {
+      "path": "piece.name",
+      "label": "Name",
+      "type": "text",
+      "hint": "The name shown on the weapon."
+    },
+    {
+      "path": "piece.kind",
+      "label": "Kind",
+      "type": "select",
+      "options": [
+        "weapon",
+        "shield",
+        "staff"
+      ],
+      "hint": "Weapons and staves fill a hand; a shield guards.",
+      "mirror": [
+        "gear.kind"
+      ]
+    },
+    {
+      "path": "piece.rarity",
+      "label": "Rarity",
+      "type": "select",
+      "from": {
+        "sourceRef": "rarities"
+      },
+      "mirror": [
+        "gear.rarity"
+      ]
+    },
+    {
+      "path": "type.value",
+      "label": "Weapon type",
+      "type": "select",
+      "from": {
+        "sourceRef": "weaponTypes"
+      },
+      "omitEmpty": true,
+      "hint": "The type gives the base effect every weapon of it carries."
+    },
+    {
+      "path": "piece.physicalDamageType",
+      "label": "Damage type",
+      "type": "select",
+      "from": {
+        "sourceRef": "damageTypes"
+      },
+      "hint": "What this weapon's physical hits deal."
+    },
+    {
+      "path": "piece.range",
+      "label": "Range",
+      "type": "select",
+      "options": [
+        "melee",
+        "reach",
+        "ranged"
+      ],
+      "mirror": [
+        "gear.range"
+      ]
+    },
+    {
+      "path": "package.handsRequired",
+      "label": "Hands",
+      "type": "number",
+      "min": 1,
+      "max": 2,
+      "hint": "2 makes it two-handed: it fills both hands."
+    },
+    {
+      "path": "piece.attackProfile",
+      "label": "Attack profile",
+      "type": "text",
+      "suggest": {
+        "sourceRef": "attackProfiles"
+      },
+      "hint": "The attack card this weapon plays.",
+      "mirror": [
+        "package.fillerAttackProfileId"
+      ]
+    },
+    {
+      "path": "piece.guardProfile",
+      "label": "Guard profile",
+      "type": "text",
+      "suggest": {
+        "sourceRef": "guardProfiles"
+      }
+    },
+    {
+      "path": "piece.techniqueProfile",
+      "label": "Technique profile",
+      "type": "text",
+      "suggest": {
+        "sourceRef": "techniqueProfiles"
+      }
+    },
+    {
+      "path": "piece.material",
+      "label": "Material",
+      "type": "text",
+      "mirror": [
+        "gear.material"
+      ]
+    },
+    {
+      "path": "piece.weight",
+      "label": "Weight",
+      "type": "number",
+      "min": 0
+    },
+    {
+      "path": "piece.poiseThreshold",
+      "label": "Poise threshold",
+      "type": "number",
+      "min": 0
+    },
+    {
+      "path": "piece.mods",
+      "label": "Signature mod",
+      "type": "text",
+      "hint": "One mod string, such as self.statMgt=+1."
+    },
+    {
+      "path": "piece.blurb",
+      "label": "Description",
+      "type": "text",
+      "multiline": true
+    },
+    {
+      "path": "gear.slot",
+      "label": "Slot",
+      "type": "select",
+      "from": {
+        "sourceRef": "slots"
+      }
+    },
+    {
+      "path": "gear.tags",
+      "label": "Tags",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "gear.modifiers",
+      "label": "Modifiers",
+      "type": "modifiers",
+      "from": {
+        "section": "attributes"
+      },
+      "omitEmpty": true,
+      "hint": "Passive or conditional stat, pool, block, and damage modifiers."
+    },
+    {
+      "path": "gear.reactionGrants",
+      "label": "Reaction grants",
+      "type": "reactionGrants",
+      "cardsKey": "cards",
+      "conditionKey": "if",
+      "noteKey": "$note",
+      "omitEmpty": true,
+      "hint": "Hand cards that may be played as a reaction while this is held, and the state they need."
+    },
+    {
+      "path": "gear.triggers",
+      "label": "Event triggers",
+      "type": "triggers",
+      "omitEmpty": true,
+      "hint": "Combat event triggers using the same trigger & effect pickers as cards."
+    }
+  ]
+}

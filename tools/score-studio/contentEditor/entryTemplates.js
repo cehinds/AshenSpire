@@ -103,6 +103,13 @@ export class EntryTemplates
         return null;
     }
 
+    // A joined kind's template resolved to its blocks, one per home, notes dropped.
+    Blocks(templateId, key)
+    {
+        const named = { [EXTENDS_KEY]: templateId };
+        return this.resolver.Resolve(named, key).value;
+    }
+
     // The authored shape of a new entry: its id and the template it extends, nothing else.
     // A kind with copyOnCreate starts from a full copy of the template instead.
     NewEntry(id, templateId)

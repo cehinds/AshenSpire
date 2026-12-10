@@ -1,6 +1,11 @@
 // A player character's sheet: the same shape idea as an enemy sheet (typed references, derived
 // block), with the player's own fields. Pure functions; character-sheets.mjs passes the helpers.
 
+import sideTables from './characterSheets.json' with { type: 'json' };
+
+// Keys the sheet carries into its row as they are, listed in characterSheets.json.
+const PASS_KEYS = Object.freeze(sideTables.playerRowKeys.keys);
+
 export const PLAYER_SHEET_KEYS = Object.freeze([
   'id',
   'order',
@@ -14,6 +19,7 @@ export const PLAYER_SHEET_KEYS = Object.freeze([
   'presentation',
   'player',
   'keyOrder',
+  ...PASS_KEYS,
 ]);
 export const PLAYER_STATS_KEYS = Object.freeze([
   'attributes',
@@ -81,6 +87,13 @@ export function SheetFromRow(row, { ref, display, order })
     player: row.player,
     keyOrder: { row: Object.keys(row) },
   };
+  for (const key of PASS_KEYS)
+  {
+    if (row[key] !== undefined)
+    {
+      sheet[key] = row[key];
+    }
+  }
   return sheet;
 }
 
@@ -120,6 +133,13 @@ export function ToRow(sheet, { bare, rowName, inOrder })
   if (attributes !== undefined)
   {
     row.attributes = attributes;
+  }
+  for (const key of PASS_KEYS)
+  {
+    if (sheet[key] !== undefined)
+    {
+      row[key] = sheet[key];
+    }
   }
   return inOrder(row, sheet.keyOrder?.row);
 }
@@ -178,6 +198,9 @@ export function Problems(sheet, file, { unknownKeys, checkRef, catalog })
   }
   const missing = REQUIRED_KEYS.filter(key => sheet[key] === undefined);
   problems.push(...missing.map(key => `${where}: missing field "${key}"`));
+  problems.push(...PASS_KEYS
+    .filter(key => sheet[key] !== undefined && !Array.isArray(sheet[key]))
+    .map(key => `${where}: "${key}" must be a list`));
   if (problems.length)
   {
     return problems;

@@ -11,7 +11,7 @@
   },
   "location": { "search": "" },
   "dot": ".",
-  "sectionsWithField": ["relics", "equipment", "playerClasses"],
+  "sectionsWithField": ["relics", "weapons", "armour", "playerClasses"],
   "fieldType": "reactionGrants",
   "fieldPath": "reactionGrants",
   "classes": {

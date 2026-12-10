@@ -6,8 +6,11 @@ import { RenderInheritedField } from './inheritedField.js';
 import { FieldWritePaths } from './fieldPaths.js';
 import { SetOverride } from './inheritedValue.js';
 import { CreateFromTemplate } from './newEntry.js';
+import { CreateJoined } from './joinedCreate.js';
 import { TemplateHeadLines } from './templateHead.js';
 import { TemplatePicker } from './templatePicker.js';
+
+const ID_PART = 'id';
 
 export class SectionTemplates
 {
@@ -36,7 +39,8 @@ export class SectionTemplates
             host,
             ui,
             idPrefix: config.idPrefix,
-            onCreate: (templateId, id) => this.Create(templateId, id),
+            keyParts: (config.join?.keyParts ?? []).filter((part) => part !== ID_PART),
+            onCreate: (templateId, id, values) => this.Create(templateId, id, values),
         });
     }
 
@@ -110,15 +114,20 @@ export class SectionTemplates
         this.hooks.onOverridden();
     }
 
-    async Create(templateId, id)
+    // A joined section writes the template's block into every home; others add one entry.
+    async Create(templateId, id, values = {})
     {
-        const result = CreateFromTemplate({
+        const create = this.config.join
+            ? CreateJoined
+            : CreateFromTemplate;
+        const result = await create({
             section: this.config,
             store: this.store,
             templates: this.templates,
             entries: this.hooks.entriesOf(),
             templateId,
             id,
+            values,
             extension: this.templateSource.extension,
         });
         if (result.problem)

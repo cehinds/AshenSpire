@@ -2,6 +2,7 @@
 import names from './domNames.json' with { type: 'json' };
 import { GetFieldValue, SetFieldValue } from './fieldPaths.js';
 import { IsCsvPath } from './fileCodecs.js';
+import { JoinedEntries } from './joinedEntries.js';
 import {
     CsvGroupRows,
     CsvRecord,
@@ -336,6 +337,10 @@ async function folderEntries(section, fieldSets, store)
 // Every entry of a section, in file or folder order.
 export async function LoadEntries(section, fieldSets, store)
 {
+    if (section.join)
+    {
+        return JoinedEntries(section, fieldSets, store);
+    }
     return section.folder
         ? folderEntries(section, fieldSets, store)
         : fileEntries(section, fieldSets, store);

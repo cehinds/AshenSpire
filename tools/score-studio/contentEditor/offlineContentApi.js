@@ -3,6 +3,7 @@
 // Same methods as ContentApi, so the sections cannot tell the two apart.
 import { ContentApi } from './contentApi.js';
 import { ConflictChoice } from './conflictDialog.js';
+import { WithDraftedNames } from './draftedFolder.js';
 import { ParseKeyedPath, ReadKeyText } from './keyedPath.js';
 import { KeyedPathOf, LoadSettingsMap } from './settingsAlias.js';
 
@@ -93,10 +94,16 @@ export class OfflineContentApi extends ContentApi
         );
     }
 
-    // A folder cannot be listed over plain fetch; its section shows no files.
-    async ListFolder()
+    // A folder cannot be listed over plain fetch, but a running editor server can list it; the
+    // files drafted in the workspace are added either way.
+    async ListFolder(folder)
     {
-        return [];
+        const listed = await super.ListFolder(folder).catch(() => []);
+        return WithDraftedNames(
+            listed,
+            this.drafts,
+            folder,
+        );
     }
 
     async WhereUsed()
@@ -155,6 +162,15 @@ export class DraftedContentApi extends ContentApi
         return this.drafts.Has(path)
             ? this.drafts.Read(path)
             : super.ReadFile(path);
+    }
+
+    async ListFolder(folder)
+    {
+        return WithDraftedNames(
+            await super.ListFolder(folder),
+            this.drafts,
+            folder,
+        );
     }
 
     async SaveFile(

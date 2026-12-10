@@ -10,6 +10,7 @@ import {
     KeyName,
 } from '../../kit/dom.js';
 import { registries } from '../../studioCore.js';
+import { GalleryClasses } from '../../galleryClasses.js';
 import { uiIconGlyph, uiIconText } from '../../../engineAdapter.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -187,9 +188,9 @@ function buildClassPicker(character)
             id: strings.empty,
             label: TextOf(idKeys.noClass),
         },
-        ...(registries.classes?.all?.() ?? []).map((cls) => ({
+        ...GalleryClasses().map((cls) => ({
             id: cls.id,
-            label: cls.name || cls.id,
+            label: cls.name,
             badge: classBadgeText(cls.glyph),
         })),
     ];

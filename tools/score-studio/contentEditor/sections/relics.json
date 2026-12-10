@@ -1,47 +1,45 @@
 {
-  "id": "equipment",
+  "id": "relics",
   "extends": "arrayFile",
-  "label": "Equipment & gear",
-  "file": "{gameRoot}/packs/core/gear.json",
-  "listValue": "{kind} · {rarity}",
+  "label": "Relics",
+  "templates": "relics",
+  "file": "games/ashenspire/content/relics.json",
+  "listValue": "{rarity}",
+  "listDetail": "{textTemplate}",
   "fields": [
     {
       "path": "name",
       "label": "Name",
-      "type": "text",
-      "hint": "Equipment name."
-    },
-    {
-      "path": "kind",
-      "label": "Kind",
-      "type": "select",
-      "options": [
-        "weapon",
-        "armor",
-        "shield",
-        "staff"
-      ]
-    },
-    {
-      "path": "slot",
-      "label": "Slot",
-      "type": "select",
-      "options": [
-        "rightHand",
-        "leftHand",
-        "armor"
-      ]
+      "type": "text"
     },
     {
       "path": "rarity",
       "label": "Rarity",
       "type": "select",
       "options": [
+        "starter",
         "common",
         "uncommon",
         "rare",
-        "legendary"
+        "boss"
       ]
+    },
+    {
+      "path": "textTemplate",
+      "label": "Text",
+      "type": "text",
+      "multiline": true
+    },
+    {
+      "path": "flavor",
+      "label": "Flavor",
+      "type": "text",
+      "multiline": true
+    },
+    {
+      "path": "passives",
+      "label": "Passives",
+      "type": "json"
     },
     {
       "path": "modifiers",
@@ -57,17 +55,12 @@
       "$include": "fieldSets/reactionGrants.json"
     },
     {
-      "path": "triggers",
-      "label": "Event triggers",
+      "path": "eventTriggers",
+      "label": "Triggers",
       "type": "triggers",
       "omitEmpty": true,
       "hint": "Combat event triggers using the same trigger & effect pickers as cards."
-    },
-    {
-      "path": "tags",
-      "label": "Tags",
-      "type": "list",
-      "itemType": "text"
     }
-  ]
+  ],
+  "$note": "The relics the player can find. Reaction grants and modifiers sit beside the other relic fields."
 }
