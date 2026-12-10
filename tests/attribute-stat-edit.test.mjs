@@ -30,7 +30,7 @@ test(fixture.names.idLength, () =>
 
 for (const problemCase of fixture.problemCases)
 {
-    test(`${fixture.names.problems}: ${problemCase.name}`, () =>
+    test([fixture.names.problems, problemCase.name].join(fixture.nameJoin), () =>
     {
         const problems = NewStatProblems({
             fields: {
@@ -56,14 +56,14 @@ test(fixture.names.add, () =>
         base: 0,
         perLevel: 0,
         feeds: {
-            target: 'calc.outgoingDamage',
+            target: fixture.fields.good.feedTarget,
             per: 1,
         },
     });
-    assert.equal(next.presentation.addedDamage.order, 10);
-    assert.equal(next.presentation.addedDamage.group, 'combat');
+    assert.equal(next.presentation.addedDamage.order, fixture.expectedOrder);
+    assert.equal(next.presentation.addedDamage.group, fixture.fields.good.group);
     assert.equal(next.presentation.addedDamage.sense, fixture.fields.good.note);
-    assert.deepEqual(Object.keys(next.rules), [...Object.keys(table.rules), 'addedDamage']);
+    assert.deepEqual(Object.keys(next.rules), [...Object.keys(table.rules), fixture.fields.good.id]);
 });
 
 test(fixture.names.addNoFeed, () =>
@@ -72,7 +72,7 @@ test(fixture.names.addNoFeed, () =>
         table,
         fields: fixture.fields.noFeed,
     });
-    assert.equal(Object.hasOwn(next.rules.mystic, 'feeds'), false);
+    assert.equal(Object.hasOwn(next.rules[fixture.fields.noFeed.id], fixture.feedsField), false);
 });
 
 test(fixture.names.validRow, () =>
@@ -92,7 +92,7 @@ test(fixture.names.remove, () =>
     });
     const removed = WithStatRemoved({
         table: added,
-        statId: 'addedDamage',
+        statId: fixture.fields.good.id,
     });
     assert.deepEqual(removed, table);
 });

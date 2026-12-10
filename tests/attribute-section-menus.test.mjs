@@ -6,28 +6,23 @@ import menuConfig from '../tools/score-studio/studio/attributeSectionUi.json' wi
 import { SectionMenuEntries } from '../tools/score-studio/studio/attributeSectionMenus.js';
 import { SystemsText } from '../tools/score-studio/studio/kit/systemsText.js';
 
-const PRESET_WORD = 'presets';
+function recorders(names, calls, record)
+{
+    return Object.fromEntries(names.map(name => [name, record(name)]));
+}
 
 function stubContext(calls, showsDisabled = false)
 {
     const record = name => (...args) => calls.push([name, ...args]);
     return {
-        addAttribute: record('addAttribute'),
-        migrate: record('migrate'),
-        collapseRows: record('collapseRows'),
-        addStat: record('addStat'),
-        addRule: record('addRule'),
+        ...recorders(fixture.contextRecorders, calls, record),
         presets: () => fixture.presets.map(label => (
             {
                 label,
-                add: record('preset', label),
+                add: record(fixture.presetCall),
             }
         )),
-        setAllEnabled: record('setAllEnabled'),
         showsDisabled: () => showsDisabled,
-        toggleShowDisabled: record('toggleShowDisabled'),
-        setExpanded: record('setExpanded'),
-        resetInputs: record('resetInputs'),
     };
 }
 
@@ -43,11 +38,7 @@ function stubKit(calls)
             }
         ),
         text: word => word,
-        reset: record('reset'),
-        copyJson: record('copyJson'),
-        exportJson: record('exportJson'),
-        copyReadout: record('copyReadout'),
-        copyInputsJson: record('copyInputsJson'),
+        ...recorders(fixture.kitRecorders, calls, record),
     };
 }
 
@@ -65,7 +56,7 @@ test(fixture.titles.order, () =>
     for (const [id, words] of Object.entries(fixture.menus))
     {
         const expected = words.flatMap(word => (
-            word === PRESET_WORD
+            word === fixture.presetWord
                 ? fixture.presets
                 : [word]
         ));
@@ -78,18 +69,21 @@ test(fixture.titles.order, () =>
 test(fixture.titles.words, () =>
 {
     const words = [...new Set(Object.values(fixture.menus).flat())].filter(
-        word => word !== PRESET_WORD,
+        word => word !== fixture.presetWord,
     );
     const missing = words
-        .map(word => [fixture.textGroup, word].join('.'))
+        .map(word => [fixture.textGroup, word]
+        .join(fixture.pathJoin))
         .filter(path => SystemsText(path) === path);
     assert.deepEqual(missing, []);
-    assert.ok(SystemsText([fixture.textGroup, menuConfig.words.addPreset].join('.')));
+    assert.ok(
+        SystemsText([fixture.textGroup, menuConfig.words.addPreset].join(fixture.pathJoin)),
+    );
 });
 
 test(fixture.titles.checked, () =>
 {
-    const find = shown => entriesOf('formulas', [], shown).find(
+    const find = shown => entriesOf(fixture.formulasMenu, [], shown).find(
         entry => entry.word === menuConfig.words.showDisabled,
     );
     assert.equal(find(true).hint, menuConfig.checkedHint);
@@ -99,11 +93,7 @@ test(fixture.titles.checked, () =>
 test(fixture.titles.actions, () =>
 {
     const calls = [];
-    entriesOf('triggers', calls).forEach(entry => entry.onPick?.());
-    const names = calls.map(call => call.join(':'));
-    assert.ok(names.includes('setAllEnabled:triggers:true'));
-    assert.ok(names.includes('setAllEnabled:triggers:false'));
-    assert.ok(names.includes('setExpanded:triggers:false'));
-    assert.ok(names.includes('addRule'));
-    assert.ok(names.includes('exportJson'));
+    entriesOf(fixture.triggersMenu, calls).forEach(entry => entry.onPick?.());
+    const names = calls.map(call => call.join(fixture.callJoin));
+    fixture.expectedCalls.forEach(name => assert.ok(names.includes(name), name));
 });

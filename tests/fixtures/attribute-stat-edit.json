@@ -235,5 +235,8 @@
       "label": "Superlongsinglewordhere",
       "short": "Superlongs"
     }
-  ]
+  ],
+  "nameJoin": ": ",
+  "expectedOrder": 10,
+  "feedsField": "feeds"
 }

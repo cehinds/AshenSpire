@@ -1,6 +1,7 @@
 // Every word the Add stat and Remove stat dialogs and their menu entries read has a text.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fixture from './fixtures/attribute-stat-dialog-config.json' with { type: 'json' };
 import dialogConfig from
     '../tools/score-studio/studio/attributeStatDialog.json' with { type: 'json' };
 import studioKit from '../tools/score-studio/studio/kit/systemsStudio.json' with { type: 'json' };
@@ -20,14 +21,14 @@ function wordPaths(area)
     return Object.values(area.words).map(word => [area.path, word].join(dialogConfig.pathJoin));
 }
 
-test('every word of the Add stat dialog has a text', () =>
+test(fixture.names.add, () =>
 {
     const optionPaths = DISCLOSURE_TIERS.map(tier => [
         dialogConfig.add.path,
         dialogConfig.add.words.disclosureOptions,
         tier,
     ].join(dialogConfig.pathJoin));
-    const problemPaths = ['missing', 'badId', 'taken', 'badPer'].map(problem => [
+    const problemPaths = fixture.problems.map(problem => [
         dialogConfig.add.path,
         dialogConfig.add.words.problems,
         problem,
@@ -44,12 +45,12 @@ test('every word of the Add stat dialog has a text', () =>
     assert.deepEqual(missing(paths), []);
 });
 
-test('every word of the Remove stat dialog has a text', () =>
+test(fixture.names.remove, () =>
 {
     assert.deepEqual(missing(wordPaths(dialogConfig.remove)), []);
 });
 
-test('the formula list menus and buttons for adding and removing a stat have texts', () =>
+test(fixture.names.menus, () =>
 {
     const names = [
         VIEW.menuText.addStat,
@@ -65,7 +66,7 @@ test('the formula list menus and buttons for adding and removing a stat have tex
     assert.deepEqual(missing(paths), []);
 });
 
-test('every feed target reads as a plain name, not its id', () =>
+test(fixture.names.feeds, () =>
 {
     const paths = derivedStatCatalog.feedTargets.map(target => [
         dialogConfig.add.path,

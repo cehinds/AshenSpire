@@ -2,6 +2,7 @@
 // Import / export dialog's attributes row points at methods the page provides.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fixture from './fixtures/attribute-transfer-ui-config.json' with { type: 'json' };
 import uiConfig from '../tools/score-studio/studio/attributeTransferUi.json' with { type: 'json' };
 import transferConfig from
     '../tools/score-studio/studio/attributeTransfer.json' with { type: 'json' };
@@ -9,15 +10,12 @@ import exportTable from '../tools/score-studio/importExportUi.json' with { type:
 import { SystemsText } from '../tools/score-studio/studio/kit/systemsText.js';
 import { StudioText } from '../tools/score-studio/studioText.js';
 
-const ROW_ID = 'attributes';
-const METHODS = ['SaveAs', 'Load', 'Import', 'Export'];
-
 function wordPath(word)
 {
     return [uiConfig.textPath, word].join(uiConfig.pathJoin);
 }
 
-test('every word of the transfer UI has a text', () =>
+test(fixture.names.words, () =>
 {
     const leafWords = Object.values(uiConfig.words).filter(
         word => word !== uiConfig.words.problems,
@@ -27,7 +25,7 @@ test('every word of the transfer UI has a text', () =>
     assert.deepEqual(missing, []);
 });
 
-test('every problem a read can answer with has words', () =>
+test(fixture.names.problems, () =>
 {
     const problemPaths = Object.values(transferConfig.problems).map(problem => (
         [wordPath(uiConfig.words.problems), problem].join(uiConfig.pathJoin)
@@ -36,23 +34,27 @@ test('every problem a read can answer with has words', () =>
     assert.deepEqual(missing, []);
 });
 
-test('the toolbar menu names the four actions and each has a label', () =>
+test(fixture.names.menu, () =>
 {
-    assert.deepEqual(uiConfig.menu.map(item => item.action).sort(), [...METHODS].sort());
+    assert.deepEqual(uiConfig.menu.map(item => item.action).sort(), [...fixture.methods].sort());
     const missing = uiConfig.menu.map(item => item.text).filter(path => (
         SystemsText(path) === path
     ));
     assert.deepEqual(missing, []);
 });
 
-test('the Import / export dialog has an attributes row with words for each action', () =>
+test(fixture.names.dialog, () =>
 {
-    const row = exportTable.rows.find(candidate => candidate.id === ROW_ID);
+    const row = exportTable.rows.find(candidate => candidate.id === fixture.rowId);
     assert.ok(row);
-    assert.deepEqual(row.actions.map(action => action.studioUi.method).sort(), [...METHODS].sort());
-    const rowPath = `${exportTable.textBase}.rows.${ROW_ID}.label`;
+    assert.deepEqual(row.actions.map(action => action.studioUi.method).sort(), [...fixture.methods].sort());
+    const rowPath = fixture.rowTextPath
+        .replace(fixture.tokens.base, exportTable.textBase)
+        .replace(fixture.tokens.row, fixture.rowId);
     const actionPaths = row.actions.map(action => (
-        `${exportTable.textBase}.actions.${action.textKey}.label`
+        fixture.actionTextPath
+            .replace(fixture.tokens.base, exportTable.textBase)
+            .replace(fixture.tokens.key, action.textKey)
     ));
     const missing = [rowPath, ...actionPaths].filter(path => StudioText(path) === path);
     assert.deepEqual(missing, []);

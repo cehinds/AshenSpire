@@ -105,5 +105,11 @@
     "overwrite": "saving over a set with the same name needs overwrite"
   },
   "corruptFile": "broken.json",
-  "corruptText": "{ not json"
+  "corruptText": "{ not json",
+  "titleToken": "{title}",
+  "valueField": "value",
+  "invalidProblem": "invalid",
+  "rulesWord": "rules",
+  "pathJoin": ".",
+  "otherSchema": "other"
 }

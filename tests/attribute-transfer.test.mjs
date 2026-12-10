@@ -95,9 +95,9 @@ test(fixture.titles.roundTrip, () =>
 
 for (const refusal of fixture.refusals)
 {
-    test(fixture.titles.refuses.replace('{title}', refusal.title), () =>
+    test(fixture.titles.refuses.replace(fixture.titleToken, refusal.title), () =>
     {
-        const value = 'value' in refusal
+        const value = Object.hasOwn(refusal, fixture.valueField)
             ? refusal.value
             : {
                 ...freshDocument(),
@@ -113,8 +113,8 @@ test(fixture.titles.invalid, () =>
     const { id, field, value } = fixture.badRule;
     document.derivedStatRules.rules[id][field] = value;
     const read = ReadAttributesDocument(document);
-    assert.equal(read.problem, 'invalid');
-    assert.ok(read.detail.includes(`rules.${id}.${field}`));
+    assert.equal(read.problem, fixture.invalidProblem);
+    assert.ok(read.detail.includes([fixture.rulesWord, id, field].join(fixture.pathJoin)));
 });
 
 test(fixture.titles.presets, () =>
@@ -147,7 +147,7 @@ test(fixture.titles.unsafeSave, () =>
     withRoot(root =>
     {
         const document = freshDocument();
-        document.schema = 'other';
+        document.schema = fixture.otherSchema;
         assert.throws(() => SaveAttributePreset(root, {
             name: fixture.presetName,
             document,
