@@ -12,6 +12,17 @@
         "legacy": "ops.json",
         "owners": "opOwners.json"
     },
+    "reference": {
+        "$note": "Op reference values: portable ops have engine code; legacy ops run only in the host adapter their legacy binding names.",
+        "portable": "portable",
+        "legacy": "legacy"
+    },
+    "steps": {
+        "$note": "An op written in core-op steps (SPEC.md section 8.2): on runtime.state v2 the evaluator runs key in place of its engine code. Params bind as variables of their own names, missing ones from defaultsKey, and targetsVar holds the op's target entities.",
+        "key": "steps",
+        "defaultsKey": "stepDefaults",
+        "targetsVar": "targets"
+    },
     "manifestKey": "ops",
     "$note_manifestKey": "The module.json key that names the module's ops file.",
     "manifestFile": "module.json",

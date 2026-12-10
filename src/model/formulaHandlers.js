@@ -7,7 +7,7 @@
 //
 // Headless: no document/window/localStorage/timers.
 
-import { counterstrikeAmount } from '../engine/combatCardTraitMath.js';
+import { CounterstrikeAmount } from './counterstrike.js';
 import { StatOfAmount } from './formulaStatOf.js';
 
 const PERCENT = 100;
@@ -211,7 +211,7 @@ function cardsPlayedThisTurn(node, ctx)
 // then a + max(floor(a x pct), 1) for a > 0.
 function traitBonus(node, ctx, evaluator)
 {
-    return counterstrikeAmount(evaluator.evaluate(node.base, ctx), numField(node, 'pct'));
+    return CounterstrikeAmount(evaluator.evaluate(node.base, ctx), numField(node, 'pct'));
 }
 
 // A stat the entity does not carry reads 0 (an old run, an enemy, a stat since removed).

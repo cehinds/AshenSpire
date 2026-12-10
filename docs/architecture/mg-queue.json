@@ -1,5 +1,5 @@
 {
-    "session": 14,
+    "session": 15,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -352,34 +352,38 @@
         {
             "id": "MG-F2.2.1",
             "story": "MG-F2.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "59ff075c30c",
+            "evidence": "PR #3478 + #3482: node --test tests/runtime-module-ops.test.mjs (14 pass), mg-parity + mg-anonymize-save green, catalog == ops.json at module",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F2.2.2",
             "story": "MG-F2.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "59ff075c30c",
+            "evidence": "PR #3478 + #3482: node --test tests/runtime-module-ops.test.mjs (14 pass), mg-parity + mg-anonymize-save green, catalog == ops.json at module",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F2.2.3",
             "story": "MG-F2.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "59ff075c30c",
+            "evidence": "PR #3478 + #3482: node --test tests/runtime-module-ops.test.mjs (14 pass), mg-parity + mg-anonymize-save green, catalog == ops.json at module",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F2.2.4",
             "story": "MG-F2.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "59ff075c30c",
+            "evidence": "PR #3478 + #3482: node --test tests/runtime-module-ops.test.mjs (14 pass), mg-parity + mg-anonymize-save green, catalog == ops.json at module",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F3.1.1",
@@ -915,10 +919,11 @@
         {
             "id": "MG-F13.2.1",
             "story": "MG-F13.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "9ae2f36d18e",
+            "evidence": "PR #3480 merged (0dbecf5f): tests/layering.test.mjs caps src files at 1,500 lines with a shrink-only overCap list; two model->engine inversions removed",
+            "kind": "task",
+            "doneSession": 15
         },
         {
             "id": "MG-F13.2.2",
