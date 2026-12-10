@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
+- **Studio saves keep the shared enemy level cards** ([#3486](https://github.com/cehinds/AshenSpire/pull/3486), `0.7.5.764`). Saving a card in Score Studio no longer wipes the player cards that enemies borrow as they level. Nothing in the game changes.
 - **Source files now have a size cap** ([#3480](https://github.com/cehinds/AshenSpire/pull/3480), `0.7.5.764`). A check fails any new source file over 1,500 lines, and two model files stopped reaching up into the engine. Nothing in the game changes.
 - **Six rule steps are written as data** ([#3482](https://github.com/cehinds/AshenSpire/pull/3482), `0.7.5.762`). Block, gain poise, apply status, draw, heal and stagger can now run from generic steps in their modules on the new engine state, with the same results as their code. Nothing in the game changes.
 - **Each rule step now belongs to the module that owns it** ([#3478](https://github.com/cehinds/AshenSpire/pull/3478), `0.7.5.760`). The 49 rule steps such as draw, block and add cinders are declared by their modules, and a switch per module picks the old list or the module's own. Nothing in the game changes.
