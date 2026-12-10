@@ -1010,18 +1010,48 @@
       }
     },
     {
-      "name": "grouping two rows whose precedence differs makes a group",
+      "name": "replacing a row changes only that row",
       "stored": {
-        "any": [
+        "all": [
           {
-            "all": [
-              {
-                "cardType": "spell"
-              },
-              {
-                "cardTag": "fire"
-              }
-            ]
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      },
+      "op": "replace",
+      "args": {
+        "path": [
+          0
+        ],
+        "node": {
+          "kind": "leaf",
+          "field": "cardType",
+          "value": "attack"
+        }
+      },
+      "expected": {
+        "all": [
+          {
+            "cardType": "attack"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "group with next wraps a row and the next in the other joiner",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
           },
           {
             "school": "fire"
@@ -1053,7 +1083,7 @@
       }
     },
     {
-      "name": "grouping rows a sequence can say leaves no group",
+      "name": "group with next in an or-sequence leaves no group",
       "stored": {
         "any": [
           {
@@ -1079,16 +1109,20 @@
             "cardType": "spell"
           },
           {
-            "cardTag": "fire"
-          },
-          {
-            "school": "fire"
+            "all": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
           }
         ]
       }
     },
     {
-      "name": "replacing a row changes only that row",
+      "name": "group with next on the last row changes nothing",
       "stored": {
         "all": [
           {
@@ -1099,21 +1133,471 @@
           }
         ]
       },
-      "op": "replace",
+      "op": "group",
+      "args": {
+        "path": [
+          1
+        ]
+      },
+      "expected": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "indent nests a row under the one above",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      },
+      "op": "indent",
+      "args": {
+        "path": [
+          1
+        ]
+      },
+      "expected": {
+        "all": [
+          {
+            "any": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "cardTag": "fire"
+              }
+            ]
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "indent of the first row changes nothing",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      },
+      "op": "indent",
+      "args": {
+        "path": [
+          0
+        ]
+      },
+      "expected": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "indent joins the group above",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          },
+          {
+            "hasStatus": "burn"
+          }
+        ]
+      },
+      "op": "indent",
+      "args": {
+        "path": [
+          2
+        ]
+      },
+      "expected": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              },
+              {
+                "hasStatus": "burn"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "outdent moves a row out of its group",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          },
+          {
+            "hasStatus": "burn"
+          }
+        ]
+      },
+      "op": "outdent",
+      "args": {
+        "path": [
+          1,
+          1
+        ]
+      },
+      "expected": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          },
+          {
+            "hasStatus": "burn"
+          }
+        ]
+      }
+    },
+    {
+      "name": "outdent of a top row changes nothing",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      },
+      "op": "outdent",
+      "args": {
+        "path": [
+          1
+        ]
+      },
+      "expected": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "add sub-condition nests a new row under this one",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      },
+      "op": "addSub",
       "args": {
         "path": [
           0
         ],
         "node": {
           "kind": "leaf",
-          "field": "cardType",
-          "value": "attack"
+          "field": "minAttribute",
+          "value": 2
         }
       },
       "expected": {
         "all": [
           {
-            "cardType": "attack"
+            "any": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "minAttribute": 2
+              }
+            ]
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "move reorders a row within its list",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      },
+      "op": "move",
+      "args": {
+        "fromPath": [
+          2
+        ],
+        "toGroupPath": [],
+        "toIndex": 0
+      },
+      "expected": {
+        "all": [
+          {
+            "school": "fire"
+          },
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "move drops a row into a sub-group",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          },
+          {
+            "hasStatus": "burn"
+          }
+        ]
+      },
+      "op": "move",
+      "args": {
+        "fromPath": [
+          2
+        ],
+        "toGroupPath": [
+          1
+        ],
+        "toIndex": 1
+      },
+      "expected": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "hasStatus": "burn"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "move drops a row out of a sub-group",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          },
+          {
+            "hasStatus": "burn"
+          }
+        ]
+      },
+      "op": "move",
+      "args": {
+        "fromPath": [
+          1,
+          0
+        ],
+        "toGroupPath": [],
+        "toIndex": 0
+      },
+      "expected": {
+        "all": [
+          {
+            "cardTag": "fire"
+          },
+          {
+            "cardType": "spell"
+          },
+          {
+            "school": "fire"
+          },
+          {
+            "hasStatus": "burn"
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge nests a dragged row under another",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "fire"
+          },
+          {
+            "school": "fire"
+          }
+        ]
+      },
+      "op": "merge",
+      "args": {
+        "fromPath": [
+          2
+        ],
+        "ontoPath": [
+          0
+        ]
+      },
+      "expected": {
+        "all": [
+          {
+            "any": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          },
+          {
+            "cardTag": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a group left with one row collapses",
+      "stored": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "school": "fire"
+              }
+            ]
+          }
+        ]
+      },
+      "op": "move",
+      "args": {
+        "fromPath": [
+          1,
+          1
+        ],
+        "toGroupPath": [],
+        "toIndex": 0
+      },
+      "expected": {
+        "all": [
+          {
+            "school": "fire"
+          },
+          {
+            "cardType": "spell"
           },
           {
             "cardTag": "fire"

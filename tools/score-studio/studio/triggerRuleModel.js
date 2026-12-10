@@ -20,7 +20,12 @@ export const LimitPers = Object.freeze(Object.keys(LIMITS.counters).map(id => (
 export {
     ReadTree,
     TreeAdd,
+    TreeAddSub,
     TreeGroup,
+    TreeIndent,
+    TreeMerge,
+    TreeMove,
+    TreeOutdent,
     TreeRemove,
     TreeReplace,
     TreeToggle,

@@ -8,6 +8,11 @@ import {
     ReadTree,
     ReadDos,
     TreeAdd,
+    TreeAddSub,
+    TreeIndent,
+    TreeMerge,
+    TreeMove,
+    TreeOutdent,
     TreeGroup,
     TreeRemove,
     TreeReplace,
@@ -45,6 +50,16 @@ const treeOps = {
     toggle: (tree, step) => TreeToggle(tree, step.args.path, step.args.index),
     group: (tree, step) => TreeGroup(tree, step.args.path),
     replace: (tree, step) => TreeReplace(tree, step.args.path, step.args.node),
+    indent: (tree, step) => TreeIndent(tree, step.args.path),
+    outdent: (tree, step) => TreeOutdent(tree, step.args.path),
+    addSub: (tree, step) => TreeAddSub(tree, step.args.path, step.args.node),
+    move: (tree, step) => TreeMove(
+        tree,
+        step.args.fromPath,
+        step.args.toGroupPath,
+        step.args.toIndex,
+    ),
+    merge: (tree, step) => TreeMerge(tree, step.args.fromPath, step.args.ontoPath),
 };
 
 for (const trip of fixture.treeRoundTrips)

@@ -300,31 +300,197 @@ export function TreeToggle(tree, groupPath, joinerIndex)
     return tidy(next);
 }
 
-/** The tree with the node at path and its neighbour wrapped in one sub-group. */
+function neighbourJoiner(group, index)
+{
+    return group.joiners[index] ?? group.joiners[index - ONE] ?? config.defaultJoiner;
+}
+
+function groupOfTwo(first, second, joiner)
+{
+    return {
+        kind: KINDS.group,
+        children: [first, second],
+        joiners: [joiner],
+    };
+}
+
+/** The tree with the node at path and the next one wrapped in a sub-group of the other joiner. */
 export function TreeGroup(tree, path)
 {
     const index = path[path.length - ONE];
     const next = updateAt(tree, path.slice(FIRST, -ONE), group =>
     {
-        if (group.children.length < config.minGroupMembers)
+        if (index >= group.children.length - ONE)
         {
             return group;
         }
-        const low = Math.min(index, group.children.length - config.minGroupMembers);
-        const wrapped = {
-            kind: KINDS.group,
-            children: group.children.slice(low, low + config.minGroupMembers),
-            joiners: [group.joiners[low]],
-        };
+        const wrapped = groupOfTwo(
+            group.children[index],
+            group.children[index + ONE],
+            config.opposite[group.joiners[index]],
+        );
         return {
             ...group,
             children: [
-                ...group.children.slice(FIRST, low),
+                ...group.children.slice(FIRST, index),
                 wrapped,
-                ...group.children.slice(low + config.minGroupMembers),
+                ...group.children.slice(index + config.minGroupMembers),
             ],
-            joiners: group.joiners.filter((joiner, position) => position !== low),
+            joiners: group.joiners.filter((joiner, position) => position !== index),
         };
     });
     return tidy(next);
+}
+
+function isEmptyGroup(node)
+{
+    return node.kind === KINDS.group && node.children.length === NONE;
+}
+
+function pruned(group)
+{
+    const children = [];
+    const joiners = [];
+    group.children.forEach((child, index) =>
+    {
+        const kept = child.kind === KINDS.group
+            ? pruned(child)
+            : child;
+        if (isEmptyGroup(kept))
+        {
+            return;
+        }
+        if (children.length > NONE)
+        {
+            joiners.push(group.joiners[index - ONE] ?? config.defaultJoiner);
+        }
+        children.push(kept);
+    });
+    return {
+        ...group,
+        children,
+        joiners,
+    };
+}
+
+function nodeAt(tree, path)
+{
+    return path.reduce((group, index) => group.children[index], tree);
+}
+
+function detach(tree, path)
+{
+    const index = path[path.length - ONE];
+    const next = updateAt(tree, path.slice(FIRST, -ONE), group => (
+        {
+            ...group,
+            children: group.children.filter((child, position) => position !== index),
+            joiners: group.joiners.filter(
+                (joiner, position) => position !== Math.max(index - ONE, NONE),
+            ),
+        }
+    ));
+    return pruned(next);
+}
+
+// A path into the tree after the node at fromPath has left it.
+function shifted(path, fromPath)
+{
+    const depth = fromPath.length - ONE;
+    const sharesParent = path.length > depth
+        && fromPath.slice(FIRST, depth).every((step, position) => path[position] === step);
+    return sharesParent && path[depth] > fromPath[depth]
+        ? path.map((step, position) => (
+            position === depth
+                ? step - ONE
+                : step
+        ))
+        : path;
+}
+
+function insertAt(tree, groupPath, index, node)
+{
+    return updateAt(tree, groupPath, group => (
+        {
+            ...group,
+            children: [
+                ...group.children.slice(FIRST, index),
+                node,
+                ...group.children.slice(index),
+            ],
+            joiners: [
+                ...group.joiners.slice(FIRST, Math.max(index - ONE, NONE)),
+                ...(group.children.length > NONE ? [neighbourJoiner(group, Math.max(index - ONE, NONE))] : []),
+                ...group.joiners.slice(Math.max(index - ONE, NONE)),
+            ],
+        }
+    ));
+}
+
+/** The tree with the node at fromPath moved to toIndex of the group at toGroupPath. */
+export function TreeMove(tree, fromPath, toGroupPath, toIndex)
+{
+    const node = nodeAt(tree, fromPath);
+    const without = detach(tree, fromPath);
+    return tidy(insertAt(without, shifted(toGroupPath, fromPath), toIndex, node));
+}
+
+function nestUnder(tree, ontoPath, node)
+{
+    const index = ontoPath[ontoPath.length - ONE];
+    return updateAt(tree, ontoPath.slice(FIRST, -ONE), group => (
+        {
+            ...group,
+            children: group.children.map((child, position) => (
+                position === index
+                    ? groupOfTwo(child, node, config.opposite[neighbourJoiner(group, index)])
+                    : child
+            )),
+        }
+    ));
+}
+
+/** The tree with the node at fromPath nested under the condition at ontoPath, as a sub-group. */
+export function TreeMerge(tree, fromPath, ontoPath)
+{
+    const node = nodeAt(tree, fromPath);
+    const without = detach(tree, fromPath);
+    return tidy(nestUnder(without, shifted(ontoPath, fromPath), node));
+}
+
+/** The tree with a new condition nested under the one at path. */
+export function TreeAddSub(tree, path, node)
+{
+    return tidy(nestUnder(tree, path, node));
+}
+
+/** The tree with the node at path made a sub-condition of the one above it. */
+export function TreeIndent(tree, path)
+{
+    const index = path[path.length - ONE];
+    if (index === NONE)
+    {
+        return tree;
+    }
+    const abovePath = [...path.slice(FIRST, -ONE), index - ONE];
+    const above = nodeAt(tree, abovePath);
+    return above.kind === KINDS.group
+        ? TreeMove(tree, path, abovePath, above.children.length)
+        : TreeMerge(tree, path, abovePath);
+}
+
+/** The tree with the node at path moved out of its group, to just after it. */
+export function TreeOutdent(tree, path)
+{
+    if (path.length < config.minGroupMembers)
+    {
+        return tree;
+    }
+    const groupPath = path.slice(FIRST, -ONE);
+    return TreeMove(
+        tree,
+        path,
+        groupPath.slice(FIRST, -ONE),
+        groupPath[groupPath.length - ONE] + ONE,
+    );
 }
