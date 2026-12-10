@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { motionFlags, effectsOff, motionOff, resolveMotionIdle, resolveCombatPacing, migrateEffectsSetting, effectsEnabled, FxFlags, FxOff } from '../src/ui/performance.js';
 import { preloadPoses, clearPosePreloads } from '../src/ui/services/posePreloads.js';
+import { balance } from '../src/content/balance.js';
 import { runtimeAsset } from '../tools/assetmime.mjs';
 
 test('Effects decides quality (off is lite everywhere, on is full); pacing is independent of it', () => {
-  assert.equal(effectsEnabled({}, true), false);
-  assert.equal(effectsEnabled({}, false), false, 'default is off on every device');
+  assert.equal(effectsEnabled({}, true), balance.ui.effects.default);
+  assert.equal(effectsEnabled({}, false), balance.ui.effects.default, 'the authored default holds on every device');
   assert.equal(effectsEnabled({ effects: true }, true), true);
   assert.equal(effectsEnabled({ effects: false }, false), false);
   assert.equal(effectsEnabled({ performanceMode: 'full' }, true), true, 'a saved explicit Full still reads as on');
