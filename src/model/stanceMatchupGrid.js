@@ -2,7 +2,7 @@
 // and the triangle.outcomes "winner>loser" maps, so Studio's grid and the stance rules picker
 // edit the same data. Leaf: imports the stance list, the triangle's own key names and the
 // module's matchup cell defaults.
-import stanceDefaults from '../../engine/modules/stances/defaults.json' with { type: 'json' };
+import stanceDefaults from '../../games/ashenspire/modules/stances/defaults.json' with { type: 'json' };
 import {
   StanceListEngineKeys,
   StanceListFromRules,

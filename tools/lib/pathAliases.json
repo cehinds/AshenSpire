@@ -6,11 +6,69 @@
   "missingGameText": "--game needs a game id",
   "gamePlaceholder": "{game}",
   "gameContentPath": "games/{game}/content",
+  "moduleRoots": {
+    "$note": "Where modules live: engine modules run any game; game modules hold one game's rules. A module id lives in one root only.",
+    "engine": "engine/modules",
+    "game": "games/{game}/modules"
+  },
+  "moduleManifest": "module.json",
+  "duplicateModuleText": "{module}: a module id is in more than one module root",
+  "modulePlaceholder": "{module}",
   "aliases": [
     {
       "$note": "The content home before MG-F13.1; resolves to the AshenSpire content folder.",
       "from": "content/source/",
       "to": "games/ashenspire/content/"
+    },
+    {
+      "$note": "A game module that left engine/modules in MG-F13.1.",
+      "from": "engine/modules/attribute-variance/",
+      "to": "games/ashenspire/modules/attribute-variance/"
+    },
+    {
+      "$note": "A game module that left engine/modules in MG-F13.1.",
+      "from": "engine/modules/card-pools/",
+      "to": "games/ashenspire/modules/card-pools/"
+    },
+    {
+      "$note": "A game module that left engine/modules in MG-F13.1.",
+      "from": "engine/modules/deck-training/",
+      "to": "games/ashenspire/modules/deck-training/"
+    },
+    {
+      "$note": "A game module that left engine/modules in MG-F13.1.",
+      "from": "engine/modules/enemy-relics/",
+      "to": "games/ashenspire/modules/enemy-relics/"
+    },
+    {
+      "$note": "A game module that left engine/modules in MG-F13.1.",
+      "from": "engine/modules/enemy-visibility/",
+      "to": "games/ashenspire/modules/enemy-visibility/"
+    },
+    {
+      "$note": "A game module that left engine/modules in MG-F13.1.",
+      "from": "engine/modules/heal-rules/",
+      "to": "games/ashenspire/modules/heal-rules/"
+    },
+    {
+      "$note": "A game module that left engine/modules in MG-F13.1.",
+      "from": "engine/modules/posture/",
+      "to": "games/ashenspire/modules/posture/"
+    },
+    {
+      "$note": "A game module that left engine/modules in MG-F13.1.",
+      "from": "engine/modules/reward-ranks/",
+      "to": "games/ashenspire/modules/reward-ranks/"
+    },
+    {
+      "$note": "A game module that left engine/modules in MG-F13.1.",
+      "from": "engine/modules/stagger/",
+      "to": "games/ashenspire/modules/stagger/"
+    },
+    {
+      "$note": "A game module that left engine/modules in MG-F13.1.",
+      "from": "engine/modules/stances/",
+      "to": "games/ashenspire/modules/stances/"
     }
   ]
 }

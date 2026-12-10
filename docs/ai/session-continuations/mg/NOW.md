@@ -40,5 +40,5 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
   F0.5.2+F0.5.3 (#3458) Studio `engineAdapter.js`, `implementations` block, Debug switch list
 
 ## MG-F13.1 (parallel session, 2026-12-10)
-- F13.1.1 (#3456): content lives in `games/ashenspire/content/`; tools use `tools/lib/gamePaths.mjs`;
-  the old folder resolves through `tools/lib/pathAliases.json` for one release. Next: F13.1.3, F13.1.2
+- F13.1.1 (#3456) content in `games/ashenspire/content/`; F13.1.3 modules in `games/ashenspire/modules/`
+  (`tools/lib/gamePaths.mjs`; old paths alias for one release). Next: F13.1.2 balance merge

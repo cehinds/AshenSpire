@@ -20,7 +20,7 @@ import { mergeGameSettings } from '../engine/kernel/gameConfig.js';
 const HERE = import.meta.url;
 const readJson = path => JSON.parse(readFileSync(fileURLToPath(new URL(path, HERE)), 'utf8'));
 const cases = readJson('./fixtures/stance-list-cases.json');
-const defaults = readJson('../engine/modules/stances/defaults.json');
+const defaults = readJson('../games/ashenspire/modules/stances/defaults.json');
 const bundle = readJson('../games/ashenspire/bundles/core/bundle.json');
 const ENGINE_KEYS = [
   'include',

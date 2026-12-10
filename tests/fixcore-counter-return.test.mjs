@@ -793,7 +793,7 @@ test('Core: a spell Counter face with no revealed attack describes a return with
   assert.doesNotMatch(text, /(?<!Gain )\b\d+ Poise(?! and)|\d Ward damage/, text);
 });
 
-// A Core profile may override the stances module (engine/modules/stances/guide.md): omit prepared or counter.
+// A Core profile may override the stances module (games/ashenspire/modules/stances/guide.md): omit prepared or counter.
 function overrideLive(include) {
   const stances = { ...MANEUVERS_ON_MODULES.stances, include };
   const modules = { ...POISE_ON_MODULES, stances };

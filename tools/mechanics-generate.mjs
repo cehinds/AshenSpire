@@ -33,6 +33,7 @@ import { normalizeLfText, sameLfCanonicalText } from './working-tree-text.mjs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CANONICAL_MECHANIC_DELEGATES, createMechanicReader } from './lib/mechanics-readers.mjs';
+import { ModuleFolders } from './lib/gamePaths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = join(ROOT, 'engine/mechanics');
@@ -100,8 +101,8 @@ const authoredStatusIds = new Set(JSON.parse(read('games/ashenspire/content/stat
 const { balance } = await import(pathToFileURL(join(ROOT, 'src/content/balance.js')));
 const balanceAt = path => path.split('.').reduce((v, k) => (v == null ? v : v[k]), balance);
 
-const moduleTexts = readdirSync(join(ROOT, 'engine/modules')).sort().filter(id => existsSync(join(ROOT, 'engine/modules', id, 'module.json'))).map(id => ({
-  id, text: ['guide.md', 'defaults.json', 'module.json'].map(f => existsSync(join(ROOT, 'engine/modules', id, f)) ? read(`engine/modules/${id}/${f}`) : '').join('\n'),
+const moduleTexts = ModuleFolders(ROOT).map(({ id, path: folder }) => ({
+  id, text: ['guide.md', 'defaults.json', 'module.json'].map(f => existsSync(join(ROOT, folder, f)) ? read(`${folder}/${f}`) : '').join('\n'),
 }));
 function modulesFor(tag, statusId) {
   const loose = new RegExp(`(?<![A-Za-z0-9_:.-])${esc(tag)}(?![A-Za-z0-9_:-]|\\.[A-Za-z0-9])`);
