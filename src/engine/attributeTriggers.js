@@ -346,9 +346,13 @@ function rollPasses(ctx, chance)
     {
         return NO;
     }
-    const sample = typeof ctx?.rng?.float === 'function'
-        ? ctx.rng.float(TRIGGER_RNG_STREAM)
-        : Math.random();
+    // A partial chance rolls only on the run's seeded rng, so replays match; without one it misses.
+    const canRoll = typeof ctx?.rng?.float === 'function';
+    if (!canRoll)
+    {
+        return NO;
+    }
+    const sample = ctx.rng.float(TRIGGER_RNG_STREAM);
     return sample * PERCENT_SCALE < chance;
 }
 

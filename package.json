@@ -20,6 +20,7 @@
     "ws:labels": "node tools/workspace-dev/ws-labels.mjs",
     "ws:register": "node tools/workspace-dev/ws-register.mjs",
     "separation:register": "node tools/separation-guard.mjs --write",
+    "rules-purity:register": "node tools/rules-purity.mjs --write",
     "literals:register-game": "node tools/score-studio-literal-baseline.mjs --allowlist tests/fixtures/game-literal-allowlist.json --write",
     "literals:register-tools": "node tools/score-studio-literal-baseline.mjs --allowlist tests/fixtures/tools-literal-allowlist.json --write",
     "ws:merge": "node tools/workspace-dev/ws-merge.mjs",

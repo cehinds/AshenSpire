@@ -6,6 +6,7 @@
 //   node tools/separation-guard.mjs --check   exit 1 when a file has more hits than its baseline
 //   node tools/separation-guard.mjs --write   lower the baseline to today's hits; a raise or a
 //                                             new file is refused unless --allow-raise
+//   --allow-raise is refused when the CI environment variable is set: CI may only lower.
 import {
     existsSync,
     readFileSync,
@@ -34,6 +35,8 @@ const HIT_TYPES = Object.freeze({
     id: 'id',
     import: 'import',
 });
+const FAILED_EXIT = 1;
+const PASSED_EXIT = 0;
 const JSON_INDENT = 2;
 const LINE_BREAK = '\n';
 const RELATIVE_PREFIX = '.';
@@ -92,13 +95,16 @@ function idsFromSource(source, root)
     return records.map((record) => record[source.idKey]).filter(Boolean);
 }
 
-// Ids come from the game package now, so a renamed card is still caught.
+// Ids come from the game package now, so a renamed card is still caught; names lists ids no
+// package file holds, such as an armour id that shares a class name.
 export function CollectIds(config, root = ROOT)
 {
     const { minLength, ignore, sources } = config.forbiddenIds;
+    const named = config.forbiddenIds.names ?? [];
     const ids = sources
         .filter((source) => existsSync(resolve(root, source.file)))
-        .flatMap((source) => idsFromSource(source, root));
+        .flatMap((source) => idsFromSource(source, root))
+        .concat(named);
     return [...new Set(ids)]
         .filter((id) => id.length >= minLength && !ignore.includes(id))
         .sort();
@@ -175,6 +181,19 @@ export function CountHits(text, path, matchers, imports)
     return Object.fromEntries(Object.entries(counts).filter(([, count]) => count > 0));
 }
 
+// A scope inside the game tree names its own import roots; the others use the shared ones.
+function scopeImports(scope, imports)
+{
+    if (!scope.importRoots)
+    {
+        return imports;
+    }
+    return {
+        ...imports,
+        roots: scope.importRoots,
+    };
+}
+
 // Hits for every file in every scope, keyed by repo-relative path; clean files are left out.
 export function MeasureHits(config, root = ROOT)
 {
@@ -182,10 +201,14 @@ export function MeasureHits(config, root = ROOT)
     const measured = {};
     for (const scope of config.scopes)
     {
+        const imports = scopeImports(
+            scope,
+            config.forbiddenImports,
+        );
         for (const path of scopeFiles(scope, root, config.exclude?.paths))
         {
             const text = readFileSync(resolve(root, path), 'utf8');
-            const counts = CountHits(text, path, matchers, config.forbiddenImports);
+            const counts = CountHits(text, path, matchers, imports);
             if (Object.keys(counts).length)
             {
                 measured[path] = counts;
@@ -276,6 +299,17 @@ export function RegisterBaseline(baseline, measured, allowRaise)
     };
 }
 
+// Whether a register run may raise the baseline: never in CI, where it is refused outright.
+export function ResolveAllowRaise(argv, env, ci = LoadConfig().ci)
+{
+    const asked = argv.includes(FLAGS.allowRaise);
+    const inCi = Boolean(env[ci.envKey]);
+    return {
+        allowRaise: asked && !inCi,
+        refused: asked && inCi,
+    };
+}
+
 export function LoadConfig(root = ROOT)
 {
     return readJson(CONFIG_FILE, root);
@@ -306,9 +340,19 @@ function main()
 {
     const config = LoadConfig();
     const measured = MeasureHits(config);
+    const raise = ResolveAllowRaise(
+        process.argv,
+        process.env,
+        config.ci,
+    );
+    if (raise.refused)
+    {
+        console.error(config.ci.raiseRefused);
+        process.exit(FAILED_EXIT);
+    }
     if (process.argv.includes(FLAGS.write))
     {
-        writeBaseline(config, measured, process.argv.includes(FLAGS.allowRaise));
+        writeBaseline(config, measured, raise.allowRaise);
         return;
     }
     const { grown } = CompareToBaseline(measured, LoadBaseline(config));
@@ -316,8 +360,8 @@ function main()
     console.log(`separation-guard: ${Object.keys(measured).length} files with hits`);
     const failed = process.argv.includes(FLAGS.check) && grown.length;
     process.exit(failed
-        ? 1
-        : 0);
+        ? FAILED_EXIT
+        : PASSED_EXIT);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
