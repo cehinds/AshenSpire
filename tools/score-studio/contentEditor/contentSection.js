@@ -359,7 +359,8 @@ export class ContentSection
         }
         SetFieldWithMirrors(entry.Read(), field, value);
         const redraw = ApplyPriceRules(field, entry.Read(), value, sectionPricing(this));
-        this.store.MarkChanged(entry.file);
+        // A joined record lives in several files; each one it reaches is marked changed.
+        (entry.ChangedFiles?.() ?? [entry.file]).forEach((file) => this.store.MarkChanged(file));
         if (!redraw)
         {
             this.AfterChange();

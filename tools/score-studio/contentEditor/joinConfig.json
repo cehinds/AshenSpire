@@ -1,0 +1,26 @@
+{
+  "$note": "Names the join reader uses (joinShapes.js, joinedEntries.js): the closed set of storage shapes, the id token and the defaults a home leaves out.",
+  "idToken": "joinId",
+  "defaultKeyTemplate": "{joinId}",
+  "defaultMatch": "id",
+  "defaultAt": "",
+  "defaultIdTemplate": "{id}",
+  "shapes": {
+    "arrayRow": "arrayRow",
+    "csvRow": "csvRow",
+    "mapEntry": "mapEntry",
+    "mapValue": "mapValue",
+    "folderFile": "folderFile",
+    "listMember": "listMember"
+  },
+  "scalarKeys": {
+    "mapValue": "value",
+    "listMember": "member"
+  },
+  "folderSeparator": "/",
+  "fileExtension": ".json",
+  "problems": {
+    "unknownShape": "Join home \"{home}\" names the unknown shape \"{shape}\".",
+    "unknownPrimary": "Join section \"{section}\" names the missing primary home \"{home}\"."
+  }
+}

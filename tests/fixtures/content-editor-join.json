@@ -1,0 +1,64 @@
+{
+  "$note": "A small joined record over four sample files: a CSV table, a JSON list, a keyed map and an id-to-word map. Words and ids here are made up for the test.",
+  "files": {
+    "pieces.csv": "# pieces\nid,classId,name,range,weight\nalpha,red,Alpha,melee,5\nbeta,red,Beta,reach,7\nalpha,blue,Alpha Blue,melee,4\n",
+    "gear.json": "[\n  {\n    \"id\": \"red:alpha\",\n    \"tags\": [\n      \"one\"\n    ],\n    \"range\": \"melee\"\n  }\n]\n",
+    "typed.json": "{\n  \"armour\": {\n    \"red:alpha\": {\n      \"armorClass\": \"heavy\"\n    }\n  }\n}\n",
+    "groups.json": "{\n  \"items\": {\n    \"alpha\": \"heavy\"\n  }\n}\n"
+  },
+  "section": {
+    "id": "pieces",
+    "labelField": "piece.name",
+    "join": {
+      "primary": "piece",
+      "idTemplate": "{classId}:{id}",
+      "homes": {
+        "piece": { "file": "pieces.csv", "shape": "csvRow", "match": "id" },
+        "gear": { "file": "gear.json", "shape": "arrayRow", "optional": true },
+        "typed": { "file": "typed.json", "shape": "mapEntry", "at": "armour" },
+        "group": { "file": "groups.json", "shape": "mapValue", "at": "items", "key": "{id}" }
+      }
+    },
+    "fields": [
+      { "path": "piece.name", "type": "text" },
+      { "path": "piece.range", "type": "text", "mirror": [ "gear.range" ] },
+      { "path": "gear.tags", "type": "list" },
+      { "path": "typed.armorClass", "type": "text" },
+      { "path": "group.value", "type": "text" }
+    ]
+  },
+  "ids": [ "red:alpha", "red:beta", "blue:alpha" ],
+  "reads": {
+    "red:alpha": {
+      "piece.name": "Alpha",
+      "gear.tags": [ "one" ],
+      "typed.armorClass": "heavy",
+      "group.value": "heavy"
+    },
+    "red:beta": {
+      "piece.name": "Beta",
+      "gear.tags": null,
+      "typed.armorClass": null,
+      "group.value": null
+    }
+  },
+  "edit": {
+    "id": "red:alpha",
+    "field": "piece.range",
+    "value": "reach",
+    "changedFiles": [ "pieces.csv", "gear.json" ],
+    "csvAfter": "# pieces\nid,classId,name,range,weight\nalpha,red,Alpha,reach,5\nbeta,red,Beta,reach,7\nalpha,blue,Alpha Blue,melee,4\n"
+  },
+  "lazyEdit": {
+    "id": "red:beta",
+    "path": "typed.armorClass",
+    "value": "light",
+    "typedAfter": { "armour": { "red:alpha": { "armorClass": "heavy" }, "red:beta": { "armorClass": "light" } } }
+  },
+  "scalarEdit": {
+    "id": "red:beta",
+    "path": "group.value",
+    "value": "medium",
+    "groupsAfter": { "items": { "alpha": "heavy", "beta": "medium" } }
+  }
+}
