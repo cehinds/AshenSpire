@@ -1214,6 +1214,9 @@
     "tools/score-studio/studio/triggerRuleModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/triggerRuleTemplateModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/triggerRuleTree.js": {
       "max": 0
     },

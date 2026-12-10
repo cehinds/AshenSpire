@@ -18,6 +18,8 @@
     "galleryZoomItems": "scoreStudioGalleryZoom:items:v1",
     "attributeFormulaColumns": "scoreStudioAttributeFormulaColumns:v2",
     "attributeFormulaOrder": "scoreStudioAttributeFormulaOrder:v1",
-    "sectionFolds": "scoreStudioSectionFolds:v1"
+    "sectionFolds": "scoreStudioSectionFolds:v1",
+    "ruleTemplateUsage": "scoreStudioRuleTemplateUsage:v1",
+    "ruleTemplatesUser": "scoreStudioRuleTemplatesUser:v1"
   }
 }
