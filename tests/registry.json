@@ -19649,6 +19649,18 @@
       "on": true,
       "tests": {}
     },
+    "tests/runtime-tick.test.mjs": {
+      "category": "run",
+      "$note": "The fixed-step clock: tick, tick and timer handlers, the timer queue and the 10,000-step state hash.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/turns-module.test.mjs": {
+      "category": "run",
+      "$note": "The turns module: its settings, their match with the foundation turn policy, and AshenSpire on runtime.time turns.",
+      "on": true,
+      "tests": {}
+    },
     "tests/runtime-state-v2-evaluator.test.mjs": {
       "category": "run",
       "$note": "The mechanics runtime on runtime.state v2: component reads, aliases, path-copy sets and the dev/test state check.",
