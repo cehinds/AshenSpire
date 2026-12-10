@@ -1,8 +1,5 @@
 // src/model/cardZoneRules.js — the card zones and the check a zone move must pass.
 
-
-// Validated card-zone operations. Choices pause the ordinary paid-action queue;
-// they never invoke a second interpreter or let the UI mutate combat piles.
 const CARD_ZONES = Object.freeze(['draw', 'hand', 'discard', 'exhaust']);
 function validateZoneEffect(effect) {
   if (!effect || typeof effect!=='object' || !['moveCards','modifyCards'].includes(effect.op)) throw new Error('Unknown card-zone opcode');

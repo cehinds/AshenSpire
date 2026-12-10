@@ -70,9 +70,6 @@ const KNOWN_INVERSIONS = [
   // H2: framework statusSemantics imports src/engine statuses; move the status data below the framework
   'src/framework/statusSemantics.js -> src/engine/combatStatusControl.js',
   'src/framework/statusSemantics.js -> src/engine/statuses.js',
-  // H1: d20Chance/rng/stance/cardZones/enemyBurdens/elementRules/combatCardTraitMath move to src/model
-  'src/model/attributePointPreview.js -> src/engine/gameProfileCombat.js',
-  'src/model/attributePointPreview.js -> src/engine/stanceHit.js',
 ];
 
 function walk(dir, out = []) {

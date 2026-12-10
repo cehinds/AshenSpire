@@ -8,6 +8,11 @@
     "$note": "A file split into parts keeps one baseline entry (tools/lib/splitFrom.mjs). Each part, a file or a folder ending in /, counts as the source file it came from: hits are summed and each content module counts once across the parts. Moving code between the parts never raises a count; a new hit in any part still fails.",
     "parts": {
       "src/model/cardZoneRules.js": "src/engine/cardZones.js",
+      "src/model/combatAttributes.js": "src/engine/counterReturn.js",
+      "src/model/combatRoundRules.js": "src/engine/combatRounds/resolver.js",
+      "src/model/hitStatSums.js": "src/engine/stanceHit.js",
+      "src/model/itemHandBonus.js": "src/engine/itemPropertyHooks.js",
+      "src/model/profileHandSize.js": "src/engine/gameProfileCombat.js",
       "src/model/elementAffinity.js": "src/engine/elementRules.js",
       "src/model/enemyBurdenRules.js": "src/engine/enemyBurdens.js",
       "src/engine/combat/": "src/engine/combat.js"

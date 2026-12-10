@@ -1,3 +1,5 @@
+// Validated card-zone operations. Choices pause the ordinary paid-action queue;
+// they never invoke a second interpreter or let the UI mutate combat piles.
 import { CARD_ZONES, ValidateZoneEffect as validateZoneEffect } from '../model/cardZoneRules.js';
 export { CARD_ZONES };
 export { validateZoneEffect };
