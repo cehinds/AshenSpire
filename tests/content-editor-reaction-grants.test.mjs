@@ -19,7 +19,7 @@ const sectionById = (id) => SECTIONS.find((section) => section.id === id);
 async function withControl(value, run)
 {
     globalThis.localStorage ??= MemoryStorage();
-    globalThis.location ??= { search: '' };
+    globalThis.location ??= FIXTURE.location;
     const restore = installDom();
     document.addEventListener ??= () => undefined;
     try

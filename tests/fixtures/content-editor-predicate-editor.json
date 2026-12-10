@@ -1,5 +1,6 @@
 {
   "$note": "Cases for tests/content-editor-predicate-editor.test.mjs: nested all/any conditions round-trip through the Studio's dense condition rows. Ids here are neutral stand-ins, not game content.",
+  "location": { "search": "" },
   "field": {
     "path": "modifiers",
     "label": "Modifiers",

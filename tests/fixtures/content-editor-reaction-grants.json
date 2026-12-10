@@ -9,6 +9,7 @@
     "removeCard": "removing a card child keeps the group and the rest of the grant",
     "addAndRemove": "adding a grant starts with a blank card condition and removing the last one clears the key"
   },
+  "location": { "search": "" },
   "sectionsWithField": ["relics", "equipment", "playerClasses"],
   "fieldType": "reactionGrants",
   "fieldPath": "reactionGrants",
