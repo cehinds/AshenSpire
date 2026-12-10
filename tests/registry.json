@@ -19281,6 +19281,20 @@
         "the shipped choosing forms are refused from the registry, not from balance": true
       }
     },
+    "tests/rules-purity.test.mjs": {
+      "category": "general",
+      "$note": "Rules purity: rules code may not read the clock, roll an unseeded random or touch storage.",
+      "on": true,
+      "tests": {
+        "today's tree has no hit beyond its baseline, and engine/ has none at all": true,
+        "the three rule-path random sites roll on the seeded rng": true,
+        "each forbidden name is counted in code, never in a comment": true,
+        "an adapter is not scanned and a comment-only file has no hit": true,
+        "a zero scope fails even when the baseline lists the file": true,
+        "a baseline scope fails on growth and passes when hits drop": true,
+        "register lowers, refuses a raise, drops a clean file and never records a zero scope": true
+      }
+    },
     "tests/run-change-receipt.test.mjs": {
       "category": "run",
       "$note": "The what-changed receipt model: one row per kind, on real Core registries.",

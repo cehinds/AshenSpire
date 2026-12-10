@@ -38,17 +38,25 @@ const {
     spoilKinds,
 } = rewardSettlementConfig;
 
+/**
+ * The rng to roll on: the given one when it can roll, else one seeded from the reward defaults.
+ * @param {object} [rng] The caller's rng.
+ * @returns {object} An rng with `float` or `next`.
+ */
+function seededRng(rng)
+{
+    const canRoll = typeof rng?.float === 'function'
+        || typeof rng?.next === 'function';
+    return canRoll
+        ? rng
+        : createRng(REWARD_DEFAULTS.seed);
+}
+
 function safeFloat(rng, stream = DEFAULT_RNG_STREAM)
 {
-    if (typeof rng?.float === 'function')
-    {
-        return rng.float(stream);
-    }
-    if (typeof rng?.next === 'function')
-    {
-        return rng.next(stream);
-    }
-    return Math.random();
+    return typeof rng.float === 'function'
+        ? rng.float(stream)
+        : rng.next(stream);
 }
 
 function safeIntRange(
@@ -266,13 +274,14 @@ function weightedPick(
 export function RollLootTable(
     table,
     {
-        rng,
+        rng: suppliedRng,
         context,
         rewardsConfig,
         choices = REWARD_NUMS.one,
     },
 )
 {
+    const rng = seededRng(suppliedRng);
     if (!table || !Array.isArray(table.entries) || table.entries.length === REWARD_NUMS.zero)
     {
         return [];
@@ -433,11 +442,12 @@ export function EvaluateRewardRules({
     rewardsConfig,
     event = EVENT_IDS.combatWon,
     context = {},
-    rng = createRng(REWARD_DEFAULTS.seed),
+    rng: suppliedRng,
     state = {},
     includeBaseRewards = REWARD_FLAGS.no,
 })
 {
+    const rng = seededRng(suppliedRng);
     const spoils = {
         cinders: REWARD_NUMS.zero,
         flasks: REWARD_NUMS.zero,
