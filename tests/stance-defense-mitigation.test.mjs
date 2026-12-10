@@ -18,8 +18,8 @@ import { withoutStanceBenefitDefaults } from './legacyHitRules.mjs';
 import { projectCombatIntent } from '../src/ui/models/CombatIntentProjectionModel.js';
 import { StanceModuleFactors, WithFixCoreFactors } from './helpers/mech-c.mjs';
 const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const defaults = json('../engine/modules/stances/defaults.json');
-const schema = json('../engine/modules/stances/settings.schema.json');
+const defaults = json('../games/ashenspire/modules/stances/defaults.json');
+const schema = json('../games/ashenspire/modules/stances/settings.schema.json');
 const carrier = maneuver => ({ combatProfile: { camp: 'physical', maneuver, range: 'melee' } });
 function context(mode = 'core') {
   const gameProfile = structuredClone(resolveGameProfile(mode));

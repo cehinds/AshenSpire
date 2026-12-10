@@ -31,7 +31,7 @@ That object is only meaningful when the module is supported by the selected bund
 
 ## Settings and inheritance
 
-Settings live in `engine/modules/stances/settings.schema.json`; shipped defaults are in `defaults.json`. Every listed setting is required after resolution unless the schema marks it otherwise.
+Settings live in `games/ashenspire/modules/stances/settings.schema.json`; shipped defaults are in `defaults.json`. Every listed setting is required after resolution unless the schema marks it otherwise.
 - `/mode` (type enum; default `"configured"`; allowed "legacy", "configured"): Validated setting; no configured gameplay behavior is promised unless listed in Runtime scope above.
 - `/include` (type array; default `["attack","smash","defend","counter","sweep","prepared"]`): Unique supported maneuver IDs.
 - `/matchups` (type object; default `{"attack":["smash","prepared"],"counter":["smash","attack"],"smash":["defend","prepared"],"sweep":["counter","smash"],"prepared":["defend","counter"]}`): Directed edges: key is attacker, array lists the stances it beats.

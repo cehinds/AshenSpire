@@ -2,9 +2,9 @@
   "$note": "Stance rules section config: file paths, preset metadata, editor tokens, words, and CSS classes.",
   "stylesheet": "stanceRules.css",
   "eventName": "studio-stances-changed",
-  "fieldsFile": "engine/modules/stances/fields.json",
+  "fieldsFile": "games/ashenspire/modules/stances/fields.json",
   "files": {
-    "defaults": "engine/modules/stances/defaults.json",
+    "defaults": "games/ashenspire/modules/stances/defaults.json",
     "bonuses": "games/ashenspire/content/fixCoreMechanics.json"
   },
   "paths": {

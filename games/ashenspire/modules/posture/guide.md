@@ -23,7 +23,7 @@ The safe explicit setting is `false`. Setting this module to `true` or supplying
 
 ## Settings and inheritance
 
-Settings live in `engine/modules/posture/settings.schema.json`; shipped defaults are in `defaults.json`. Every listed setting is required after resolution unless the schema marks it otherwise.
+Settings live in `games/ashenspire/modules/posture/settings.schema.json`; shipped defaults are in `defaults.json`. Every listed setting is required after resolution unless the schema marks it otherwise.
 - `/mode` (type enum; default `"configured"`; allowed "legacy", "configured"): Validated setting; no configured gameplay behavior is promised unless listed in Runtime scope above.
 - `/enabled` (type boolean; default `true`): Validated setting; no configured gameplay behavior is promised unless listed in Runtime scope above.
 
