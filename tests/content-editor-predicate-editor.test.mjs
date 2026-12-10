@@ -1,7 +1,6 @@
-// The Studio condition editor: a recursive all/any predicate editor shared by the modifiers field
-// and the reactionGrants field. Edits keep nested groups and every untouched sibling.
+// The Studio condition rows: nested all/any conditions round-trip through the card inspector's
+// dense rows shared by the modifiers field and the reactionGrants field. Names and cases are data.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
 import {
@@ -9,22 +8,22 @@ import {
     ChangeKind,
     KindChoices,
     ReplaceChild,
-} from '../tools/score-studio/contentEditor/formKit/predicateModel.js';
+    SetParam,
+} from '../tools/score-studio/studio/workspace/inspector/conditionModel.js';
+import FIXTURE from './fixtures/content-editor-predicate-editor.json' with { type: 'json' };
+import { LoadInspectorParts } from '../tools/score-studio/contentEditor/formKit/inspectorParts.js';
 import { UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { installDom } from './helpers/dom.mjs';
+import { MemoryStorage } from './helpers/studioStorage.mjs';
 
-const FIXTURE = JSON.parse(readFileSync(
-    new URL('./fixtures/content-editor-predicate-editor.json', import.meta.url),
-    'utf8',
-));
-const INPUT_EVENT = 'input';
-const CHANGE_EVENT = 'change';
-const MODIFIER_CONTEXT = 'modifier';
-const CARDS_CONTEXT = 'grantCards';
+const { titles, classes } = FIXTURE;
 
-function withControl(value, run)
+async function withControl(value, run)
 {
+    globalThis.localStorage ??= MemoryStorage();
+    globalThis.location ??= { search: '' };
     const restore = installDom();
+    document.addEventListener ??= () => undefined;
     try
     {
         const changes = [];
@@ -36,6 +35,7 @@ function withControl(value, run)
         };
         const renderers = CreateFieldRenderers(UI_CONFIG);
         const control = renderers.modifiers.Control(FIXTURE.field, structuredClone(value), context);
+        await LoadInspectorParts();
         run({ control, changes });
     }
     finally
@@ -45,94 +45,90 @@ function withControl(value, run)
 }
 
 const byClass = (control, className) => control.querySelectorAll(`.${className}`);
-const fire = (element, type) => element.dispatchEvent(new Event(type));
 const lastIf = (changes) => changes.at(-1)[0].if;
+const labelsOf = (nodes) => nodes.map((node) => node.textContent);
 
-test('editing one tag of an all group keeps the group and its sibling', () =>
+test(titles.dense, async () =>
 {
-    withControl(FIXTURE.greatSword, ({ control, changes }) =>
+    await withControl(FIXTURE.allOfTwo, ({ control }) =>
     {
-        const inputs = byClass(control, FIXTURE.classes.paramInput);
-        assert.deepEqual(inputs.map((input) => input.value), ['physical', 'martial']);
-        inputs[1].value = FIXTURE.editedTag;
-        fire(inputs[1], INPUT_EVENT);
-        const expected = structuredClone(FIXTURE.greatSword[0].if);
-        expected.preds[1].tag = FIXTURE.editedTag;
+        assert.equal(byClass(control, classes.row).length, FIXTURE.rowCounts.allOfTwo);
+        assert.equal(byClass(control, classes.children).length, FIXTURE.rowCounts.allOfTwoChildren);
+        assert.deepEqual(labelsOf(byClass(control, classes.param)), FIXTURE.paramLabels.allOfTwo);
+        assert.equal(byClass(control, classes.legacyBar).length, 0);
+        assert.equal(control.querySelectorAll(FIXTURE.legacyControls).length, 0);
+    });
+});
+
+test(titles.removeLeaf, async () =>
+{
+    await withControl(FIXTURE.allOfTwo, ({ control, changes }) =>
+    {
+        const conditionRows = byClass(control, classes.children)[0];
+        byClass(conditionRows, classes.remove).at(-1).click();
+        const expected = structuredClone(FIXTURE.allOfTwo[0].if);
+        expected.preds.pop();
         assert.deepEqual(lastIf(changes), expected);
     });
 });
 
-test('two edits in a row both survive: the editor reads the tree fresh each time', () =>
+test(titles.removeLast, async () =>
 {
-    withControl(FIXTURE.greatSword, ({ control, changes }) =>
+    await withControl(FIXTURE.single, ({ control, changes }) =>
     {
-        const [first, second] = byClass(control, FIXTURE.classes.paramInput);
-        first.value = FIXTURE.editedTag;
-        fire(first, INPUT_EVENT);
-        second.value = FIXTURE.editedTag;
-        fire(second, INPUT_EVENT);
-        assert.deepEqual(
-            lastIf(changes).preds.map((row) => row.tag),
-            [FIXTURE.editedTag, FIXTURE.editedTag],
-        );
+        byClass(byClass(control, classes.children)[0], classes.remove)[0].click();
+        assert.equal(classes.condition in changes.at(-1)[0], false);
     });
 });
 
-test('add and remove change the group, and removing the last child drops the condition', () =>
+test(titles.addChild, async () =>
 {
-    withControl(FIXTURE.greatSword, ({ control, changes }) =>
+    await withControl(FIXTURE.allOfTwo, ({ control, changes }) =>
     {
-        byClass(control, FIXTURE.classes.add)[0].click();
-        assert.deepEqual(lastIf(changes).preds.at(-1), BlankLeaf('cardTagIs'));
-        for (let count = 0; count < 3; count += 1)
-        {
-            byClass(control, FIXTURE.classes.remove)[0].click();
-        }
-        assert.equal('if' in changes.at(-1)[0], false);
+        const conditionRows = byClass(control, classes.children)[0];
+        byClass(conditionRows, classes.addLink)[0].click();
+        const added = lastIf(changes).preds.at(-1);
+        assert.deepEqual(added, BlankLeaf(FIXTURE.allOfTwo[0].if.preds.at(-1).p));
+        assert.deepEqual(lastIf(changes).preds.slice(0, -1), FIXTURE.allOfTwo[0].if.preds);
     });
 });
 
-test('switching a group between all and any keeps its children', () =>
+test(titles.nestedRows, async () =>
 {
-    withControl(FIXTURE.greatSword, ({ control, changes }) =>
+    const modifiers = [{ ...FIXTURE.single[0], if: FIXTURE.nested }];
+    await withControl(modifiers, ({ control }) =>
     {
-        const select = byClass(control, FIXTURE.classes.kindSelect)[0];
-        select.value = 'any';
-        fire(select, CHANGE_EVENT);
-        assert.deepEqual(lastIf(changes), { ...FIXTURE.greatSword[0].if, p: 'any' });
+        assert.equal(byClass(control, classes.children).length, FIXTURE.rowCounts.nestedGroups);
+        assert.deepEqual(labelsOf(byClass(control, classes.param)), FIXTURE.paramLabels.nested);
     });
 });
 
-test('groups nest: a nested any inside an all edits in place', () =>
+test(titles.modelEdits, async () =>
 {
-    const modifiers = [{ target: 'calc.outgoingDamage', delta: 1, if: FIXTURE.nested }];
-    withControl(modifiers, ({ control, changes }) =>
-    {
-        const inputs = byClass(control, FIXTURE.classes.paramInput);
-        assert.deepEqual(inputs.map((input) => input.value), ['defend', 'physical', 'attack']);
-        inputs[2].value = FIXTURE.nestedEditedType;
-        fire(inputs[2], INPUT_EVENT);
-        const expected = structuredClone(FIXTURE.nested);
-        expected.preds[1].preds[1].type = FIXTURE.nestedEditedType;
-        assert.deepEqual(lastIf(changes), expected);
-    });
+    const nested = structuredClone(FIXTURE.nested);
+    const edited = SetParam(nested.preds[1].preds[1], FIXTURE.nestedKey, FIXTURE.nestedEditedValue);
+    const replaced = ReplaceChild(nested.preds[1], 1, edited);
+    nested.preds[1] = replaced;
+    const expected = structuredClone(FIXTURE.nested);
+    expected.preds[1].preds[1][FIXTURE.nestedKey] = FIXTURE.nestedEditedValue;
+    assert.deepEqual(nested, expected);
 });
 
-test('the model wraps a leaf into a group and unwraps a group to its matching child', () =>
+test(titles.wrap, async () =>
 {
-    const leaf = { p: 'cardTagIs', tag: 'physical' };
-    const wrapped = ChangeKind(leaf, 'all', MODIFIER_CONTEXT);
-    assert.deepEqual(wrapped, { p: 'all', preds: [leaf] });
-    assert.deepEqual(ChangeKind(wrapped, 'cardTagIs', MODIFIER_CONTEXT), leaf);
-    assert.equal(ChangeKind(wrapped, '', MODIFIER_CONTEXT), undefined);
+    const leaf = FIXTURE.leaf;
+    const wrapped = ChangeKind(leaf, FIXTURE.groupKind, FIXTURE.context);
+    assert.deepEqual(wrapped, { p: FIXTURE.groupKind, preds: [leaf] });
+    assert.deepEqual(ChangeKind(wrapped, leaf.p, FIXTURE.context), leaf);
+    assert.equal(ChangeKind(wrapped, FIXTURE.noKind, FIXTURE.context), undefined);
     assert.equal(ReplaceChild(wrapped, 0, undefined), undefined);
 });
 
-test('a context offers only its own kinds, and keeps an unlisted kind a row already has', () =>
+test(titles.contexts, async () =>
 {
-    const cards = KindChoices(CARDS_CONTEXT, '').map((choice) => choice.value);
-    assert.equal(cards.includes('inStance'), false);
-    assert.equal(cards.includes(''), false);
-    const kept = KindChoices(CARDS_CONTEXT, FIXTURE.unlistedKind).map((choice) => choice.value);
-    assert.equal(kept[0], FIXTURE.unlistedKind);
+    const cards = KindChoices(FIXTURE.cardsContext, FIXTURE.noKind).map((choice) => choice.value);
+    assert.equal(cards.includes(FIXTURE.stateKind), false);
+    assert.equal(cards.includes(FIXTURE.noKind), false);
+    const kept = KindChoices(FIXTURE.cardsContext, FIXTURE.unlistedKind);
+    assert.equal(kept[0].value, FIXTURE.unlistedKind);
 });

@@ -1,0 +1,154 @@
+// A condition tree as dense inspector rows: a leaf is one line (kind chip, value chips, × on
+// hover), a group is one line whose ALL/ANY is a small picker chip, with its children indented
+// under it. Shared by every field that edits an all/any predicate; what each field offers comes
+// from conditionRegistry.json.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { CombatStanceChoices } from '../../dynamicChoices.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
+import { El } from '../kit/el.js';
+import { ChoiceChip } from './choiceChip.js';
+import {
+    AddChild,
+    ChangeKind,
+    ChildrenOf,
+    GroupOf,
+    KindChoices,
+    ParamsOf,
+    ReplaceChild,
+    SetParam,
+} from './conditionModel.js';
+import registry from './conditionRegistry.json' with { type: 'json' };
+import { AddLink } from './inspectorUi.js';
+import { TagChoices } from './triggerTagChoices.js';
+
+const { classes: inspectorClasses, triggersSection } = inspector;
+const { text, classes } = registry;
+const CARD_TYPE_TEXT = [triggersSection.textPath, triggersSection.subPaths.cardTypes];
+const PATH_SEPARATOR = triggersSection.pathSeparator;
+const GROW_CLASS = inspectorClasses.grow;
+const REMOVE_CLASS = inspectorClasses.remove;
+
+const CHOICE_SOURCES = Object.freeze({
+    stances: () => CombatStanceChoices(),
+    tags: () => TagChoices(),
+    cardTypes: () => triggersSection.cardTypes.map((type) => (
+        {
+            value: type,
+            label: StudioText([...CARD_TYPE_TEXT, type].join(PATH_SEPARATOR)),
+        }
+    )),
+});
+
+function removeButton(onRemove)
+{
+    const remove = El(DomTag.Button, REMOVE_CLASS, text.remove);
+    remove.title = text.removeTip;
+    remove.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        onRemove();
+    });
+    return remove;
+}
+
+function kindChip(node, nodeProps)
+{
+    return ChoiceChip({
+        choices: KindChoices(nodeProps.contextId, node?.p),
+        current: node?.p || '',
+        shown: '',
+        tip: text.kindTip,
+        placeholder: text.searchKind,
+        withCaret: true,
+        onPick: (picked) => nodeProps.onChange(ChangeKind(node, picked, nodeProps.contextId)),
+    });
+}
+
+function paramChip(node, param, nodeProps)
+{
+    const chip = ChoiceChip({
+        choices: CHOICE_SOURCES[param.choices](),
+        current: node[param.key] || '',
+        shown: param.placeholder,
+        tip: text.paramTip,
+        placeholder: text.searchValue,
+        onPick: (picked) => nodeProps.onChange(SetParam(node, param.key, picked)),
+    });
+    chip.classList.add(classes.param);
+    return chip;
+}
+
+function lineOf(...parts)
+{
+    const line = El(DomTag.Div, classes.row);
+    line.append(...parts);
+    return line;
+}
+
+function withRemove(line, nodeProps)
+{
+    line.append(...(nodeProps.extras || []));
+    if (nodeProps.onRemove)
+    {
+        line.append(removeButton(nodeProps.onRemove));
+    }
+    return line;
+}
+
+function leafRow(node, nodeProps)
+{
+    return withRemove(
+        lineOf(
+            kindChip(node, nodeProps),
+            ...ParamsOf(node).map((param) => paramChip(node, param, nodeProps)),
+            El(DomTag.Span, GROW_CLASS),
+        ),
+        nodeProps,
+    );
+}
+
+function childProps(group, index, nodeProps)
+{
+    return {
+        contextId: nodeProps.contextId,
+        onChange: (child) => nodeProps.onChange(ReplaceChild(group, index, child)),
+        onRemove: () => nodeProps.onChange(ReplaceChild(group, index, undefined)),
+    };
+}
+
+function groupNodes(group, nodeProps)
+{
+    const addChild = AddLink(
+        text.addChild,
+        text.addChildTip,
+        () => nodeProps.onChange(AddChild(group, nodeProps.contextId)),
+    );
+    const line = withRemove(
+        lineOf(
+            kindChip(group, nodeProps),
+            El(DomTag.Span, GROW_CLASS),
+            addChild,
+        ),
+        nodeProps,
+    );
+    line.classList.add(classes.group);
+    const children = El(DomTag.Div, classes.children);
+    ChildrenOf(group).forEach((child, index) =>
+    {
+        children.append(...ConditionNodes(child, childProps(group, index, nodeProps)));
+    });
+    return [line, children];
+}
+
+/**
+ * The rows of one condition node: [row] for a leaf, [row, indented children] for a group.
+ * nodeProps: { contextId, onChange(next | undefined), onRemove?, extras? }; extras are nodes
+ * the root row shows before its ×.
+ */
+export function ConditionNodes(node, nodeProps)
+{
+    return GroupOf(node)
+        ? groupNodes(node, nodeProps)
+        : [leafRow(node, nodeProps)];
+}

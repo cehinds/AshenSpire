@@ -1,7 +1,7 @@
 // Pure edits of a predicate tree ({ p, ...params } leaves and all/any groups) for the condition
 // editor. Every function returns a new tree and leaves its input alone, so nested groups
 // round-trip through load, edit and save untouched.
-import registry from './predicateEditor.json' with { type: 'json' };
+import registry from './conditionRegistry.json' with { type: 'json' };
 
 const NONE = '';
 const NO_PARAMS = [];
