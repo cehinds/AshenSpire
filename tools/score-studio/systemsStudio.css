@@ -1855,3 +1855,57 @@ body.studio-body .sys-attr-editor .pane-deck-chip-detail {
 body.studio-body .sys-attr-sense {
     align-items: center;
 }
+
+/* One row per section head: [▾ Title * | Saved] then </> Save ▾ + ⋮ at the right edge */
+body.studio-body .sys-section-head {
+    --sys-section-head-height: 24px;
+    --sys-section-pad: 4px;
+    box-sizing: border-box;
+    flex-wrap: nowrap;
+    min-height: var(--sys-section-head-height);
+    padding: var(--sys-section-pad);
+}
+
+body.studio-body .sys-section-head h3 {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+body.studio-body .sys-section-tools {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+}
+
+body.studio-body .sys-section-tools button {
+    height: var(--sys-section-head-height);
+    padding: 0 var(--sys-section-pad);
+}
+
+body.studio-body .sys-section-tools .sys-save-split {
+    display: inline-flex;
+    align-items: center;
+}
+
+body.studio-body .sys-section-mark {
+    color: var(--muted, #9aa4b2);
+    font-weight: 400;
+}
+
+body.studio-body .sys-section-saved {
+    color: var(--ok, #5cb85c);
+    font-size: 0.7rem;
+    font-weight: 400;
+}
+
+body.studio-body .sys-section-body {
+    min-width: 0;
+}

@@ -635,6 +635,9 @@
     "tools/score-studio/studio/kit/sectionFoldModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/components/sectionHead.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/components/saveSplitButton.js": {
       "max": 0
     },
