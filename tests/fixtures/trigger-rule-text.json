@@ -553,7 +553,7 @@
         "{Combat Start}"
       ],
       "insertsInclude": [
-        "{Turn Start}"
+        "{Block Gained}"
       ]
     },
     {
@@ -662,9 +662,9 @@
     {
       "name": "after an amount, the options",
       "text": "When {Card Played}: {Gain Block} {1} {",
-      "caret": 37,
-      "start": 36,
-      "end": 37,
+      "caret": 38,
+      "start": 37,
+      "end": 38,
       "insertsInclude": [
         "{Round Up}",
         "{This Turn}"

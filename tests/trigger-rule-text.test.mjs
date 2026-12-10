@@ -10,6 +10,7 @@ import { RunTriggerScenario } from './helpers/attribute-trigger-harness.mjs';
 import { TriggerRuleVocab } from '../src/model/triggerRuleVocab.js';
 import { FormatRuleText } from '../src/model/triggerRuleTextFormat.js';
 import { ParseRuleText } from '../src/model/triggerRuleTextParse.js';
+import { SuggestRuleTokens } from '../src/model/triggerRuleTextSuggest.js';
 import { NormalizeTriggerRule } from '../src/model/triggerRuleTextForm.js';
 
 const vocab = TriggerRuleVocab(fixture.attribute);
@@ -143,5 +144,46 @@ test('every event, alias and op the evaluator knows has a keyword', () =>
     for (const op of Object.keys(vocab.ops))
     {
         assert.ok(triggersConfig.ops.includes(op), `${op} is not an op the evaluator runs`);
+    }
+});
+
+for (const suggestCase of fixture.suggestCases)
+{
+    test(`suggests ${suggestCase.name}`, () =>
+    {
+        const found = SuggestRuleTokens(
+            suggestCase.text,
+            suggestCase.caret,
+            vocab,
+            suggestCase.force ?? false,
+        );
+        const inserts = found.items.map(item => item.insert);
+        assert.equal(found.start, suggestCase.start);
+        assert.equal(found.end, suggestCase.end);
+        if (suggestCase.expectEmpty)
+        {
+            assert.deepEqual(inserts, []);
+        }
+        assert.deepEqual(
+            inserts.slice(0, (suggestCase.insertsStartWith ?? []).length),
+            suggestCase.insertsStartWith ?? [],
+        );
+        for (const wanted of suggestCase.insertsInclude ?? [])
+        {
+            assert.ok(inserts.includes(wanted), `${wanted} missing from ${inserts.join(' ')}`);
+        }
+        for (const unwanted of suggestCase.insertsExclude ?? [])
+        {
+            assert.ok(!inserts.includes(unwanted), `${unwanted} should not be offered`);
+        }
+    });
+}
+
+test('each suggestion carries what the caret list shows', () =>
+{
+    const found = SuggestRuleTokens('When {', 6, vocab);
+    for (const item of found.items)
+    {
+        assert.ok(item.label && item.insert && item.detail && item.kind, JSON.stringify(item));
     }
 });
