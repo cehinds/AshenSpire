@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fixture from './fixtures/attribute-trigger-rules.json' with { type: 'json' };
+import text from './fixtures/studio-engine-agreement.json' with { type: 'json' };
 import { ActionFormulaVocab } from '../src/model/actionFormula.js';
 import shapeFixture from './fixtures/trigger-rule-shape.json' with { type: 'json' };
 import { NormalizeTriggerRule } from '../src/model/triggerRuleTextForm.js';
@@ -43,7 +44,7 @@ function amountOf(effect)
 
 for (const scenario of fixture.scenarios)
 {
-    test('reads and writes back with the same fires and amounts: ' + scenario.name, () =>
+    test(text.labels.readsBack + scenario.name, () =>
     {
         const rule = withDefaultDo(scenario.rule);
         const written = WriteClauses(rule, ReadClauses(rule));
@@ -52,11 +53,11 @@ for (const scenario of fixture.scenarios)
         assert.deepEqual(after, before);
     });
 
-    test('the calculator prices a single do like the engine: ' + scenario.name, () =>
+    test(text.labels.pricesLike + scenario.name, () =>
     {
         const rule = withDefaultDo(scenario.rule);
         const actions = [rule.do].flat();
-        if (actions.length !== 1)
+        if (actions.length !== text.singleDo)
         {
             return;
         }
@@ -76,7 +77,7 @@ for (const scenario of fixture.scenarios)
 
 for (const valid of shapeFixture.valid)
 {
-    test('a valid shape reads and writes back to the same rule: ' + valid.name, () =>
+    test(text.labels.validShape + valid.name, () =>
     {
         const rule = withDefaultDo(valid.rule);
         const written = WriteClauses(rule, ReadClauses(rule));

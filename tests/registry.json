@@ -25036,11 +25036,7 @@
       "category": "general",
       "$note": "Whatever the Studio reads, writes or previews must agree with the engine. For every rule in the",
       "on": true,
-      "tests": {
-        "reads and writes back with the same fires and amounts:  + …": true,
-        "the calculator prices a single do like the engine:  + …": true,
-        "a valid shape reads and writes back to the same rule:  + …": true
-      }
+      "tests": {}
     },
     "tests/studio-exhaust-recurring-trigger.test.mjs": {
       "category": "general",
