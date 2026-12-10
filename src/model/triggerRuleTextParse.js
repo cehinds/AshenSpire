@@ -35,6 +35,7 @@ const {
     flags: FLAGS,
     partNames: PART_NAMES,
     clauseFields: CLAUSE_FIELDS,
+    nodeKinds: NODE_KINDS,
     tokenKinds: KINDS,
 } = TEXT;
 
@@ -378,6 +379,88 @@ export function ParseRuleText(text, vocab)
         return {
             ok: true,
             rule: NormalizeTriggerRule(rule),
+        };
+    }
+    catch (failure)
+    {
+        if (!(failure instanceof TextFailure))
+        {
+            throw failure;
+        }
+        return failure.result();
+    }
+}
+
+// Each reader takes the token reader and returns the part as the full parser builds it.
+const NODE_READERS = {
+    [NODE_KINDS.when]: (reader, vocab, rule) =>
+    {
+        rule.when = parseWhen(reader);
+        return rule.when;
+    },
+    [NODE_KINDS.if]: (reader, vocab, rule) =>
+    {
+        rule.if = parseOr(reader, vocab);
+        return rule.if;
+    },
+    [NODE_KINDS.do]: (reader, vocab, rule) =>
+    {
+        rule.do = [parseAction(reader, vocab)];
+        return rule.do;
+    },
+    [NODE_KINDS.limit]: (reader, vocab, rule) =>
+    {
+        parseLimit(expectBrace(reader, TEXT.messages.unknownLimit), rule);
+        return rule.limits;
+    },
+    [NODE_KINDS.odds]: (reader, vocab, rule) =>
+    {
+        parseOdds(expectBrace(reader, TEXT.messages.badChance), rule);
+        return rule.odds;
+    },
+};
+
+const NODE_FIELDS = {
+    [NODE_KINDS.when]: node => node.when,
+    [NODE_KINDS.if]: node => node.if,
+    [NODE_KINDS.do]: node => node.do?.[NUMS.zero],
+    [NODE_KINDS.limit]: node => node.limits?.[NUMS.zero],
+    [NODE_KINDS.odds]: node => node.odds?.[NUMS.zero],
+};
+
+function parseNodeText(text, kind, vocab)
+{
+    const reader = new TokenReader(Tokenize(text));
+    const rule = {};
+    NODE_READERS[kind](reader, vocab, rule);
+    if (!reader.atEnd())
+    {
+        throw TextFailure.at(reader.peek(), TEXT.messages.trailingText);
+    }
+    return NODE_FIELDS[kind](NormalizeTriggerRule(rule));
+}
+
+/**
+ * Reads one part of a rule written with no lead word (see FormatRuleNode) into the node the full
+ * parser would build for it. Returns { ok: true, node }, or { ok: false, at, end, message } with
+ * offsets into `text`. An if of one member is that member; AND binds tighter than OR.
+ */
+export function ParseRuleNode(text, kind, vocab)
+{
+    if (!Object.hasOwn(NODE_READERS, kind))
+    {
+        const whole = {
+            at: NUMS.zero,
+            end: text.length,
+            text: kind,
+        };
+        return TextFailure.at(whole, TEXT.messages.unknownNodeKind).result();
+    }
+    try
+    {
+        return {
+            ok: true,
+            node: parseNodeText(text, kind, vocab),
         };
     }
     catch (failure)

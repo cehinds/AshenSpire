@@ -3,7 +3,12 @@
 // {Self}." Writes the canonical form, so ParseRuleText reads it back as that form.
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 import { triggerRuleText as TEXT } from '../content/generated/triggerRuleText.js';
-import { IsRawEffectAction, RuleWhenNames } from './triggerRuleForms.js';
+import {
+    IsRawEffectAction,
+    RuleLimitEntries,
+    RuleOddsChances,
+    RuleWhenNames,
+} from './triggerRuleForms.js';
 import { FormatShared, SHARED_KINDS } from './triggerRuleTextShared.js';
 import { EVENT_KEYWORDS as EVENTS } from './triggerRuleKeywords.js';
 import { NormalizeTriggerRule } from './triggerRuleTextForm.js';
@@ -24,6 +29,7 @@ const {
     limitWords: LIMIT_WORDS,
     roundings: ROUNDINGS,
     flags: FLAGS,
+    nodeKinds: NODE_KINDS,
 } = TEXT;
 
 const [AT_LEAST_SIGN] = SYNTAX.atLeastSigns;
@@ -81,8 +87,7 @@ function optionalItems(isPresent, items)
 
 function whenText(when)
 {
-    const keywords = RuleWhenNames(when).map(name => brace(EVENTS[name] ?? name));
-    return joinWords(WORDS.when, keywords.join(OR_JOIN));
+    return RuleWhenNames(when).map(name => brace(EVENTS[name] ?? name)).join(OR_JOIN);
 }
 
 function comparisonOf(sign)
@@ -237,14 +242,18 @@ function actionText(action, vocab)
     return joinWords(opText(action), brace(amountText(action, vocab)), ...options);
 }
 
+function leadClause(word, clause, write)
+{
+    return clause
+        ? [joinWords(word, write(clause))]
+        : [];
+}
+
 function headText(clauses, vocab)
 {
-    const condition = clauses.if
-        ? joinWords(WORDS.if, conditionText(clauses.if, vocab))
-        : SYNTAX.empty;
     return [
-        ...optionalItems(clauses.when, [whenText(clauses.when)]),
-        ...optionalItems(clauses.if, [condition]),
+        ...leadClause(WORDS.when, clauses.when, whenText),
+        ...leadClause(WORDS.if, clauses.if, node => conditionText(node, vocab)),
         ...(clauses.limits ?? []).map(limitText),
         ...(clauses.odds ?? []).map(oddsText),
     ].join(CLAUSE_JOIN);
@@ -264,4 +273,34 @@ export function FormatRuleText(rule, vocab)
         ? SYNTAX.empty
         : ACTION_HEAD + actions.join(ACTION_JOIN);
     return head + tail + SYNTAX.sentenceEnd;
+}
+
+const NODE_WRITERS = {
+    [NODE_KINDS.when]: node => whenText(NormalizeTriggerRule({ when: node }).when),
+    [NODE_KINDS.if]: (node, vocab) => conditionText(NormalizeTriggerRule({ if: node }).if, vocab),
+    [NODE_KINDS.do]: (node, vocab) => actionText(NormalizeTriggerRule({ do: [node] }).do[0], vocab),
+    [NODE_KINDS.limit]: node => limitText(RuleLimitEntries({ limits: [node] })[0]),
+    [NODE_KINDS.odds]: node => oddsText({ pct: RuleOddsChances(node)[0] }),
+};
+
+/**
+ * One part of a rule and its whole subtree as text, with no lead word: a when entry or an
+ * any-of list, an if node (joiners and parentheses), a do entry, a limit or an odds entry.
+ * `kind` is one of the node kinds in config. A node that asks nothing is the empty string.
+ */
+export function FormatRuleNode(node, kind, vocab)
+{
+    const write = NODE_WRITERS[kind];
+    if (!write)
+    {
+        return SYNTAX.empty;
+    }
+    try
+    {
+        return write(node, vocab) ?? SYNTAX.empty;
+    }
+    catch
+    {
+        return SYNTAX.empty;
+    }
 }
