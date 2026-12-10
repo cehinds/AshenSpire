@@ -60,7 +60,9 @@
     },
     "poolDamage": 5,
     "fights": 3,
-    "enemyId": "wanderingSoldier"
+    "enemyId": "wanderingSoldier",
+    "boostRounds": 2
   },
-  "wiredId": "hp"
+  "wiredId": "hp",
+  "coreId": "ashen.core@2.0.0"
 }

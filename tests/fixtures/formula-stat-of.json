@@ -94,5 +94,21 @@
   "bundleAttributeId": "fixtureOwnAttribute",
   "baseCard": {
     "id": "fixtureCard"
-  }
+  },
+  "formulaOp": "statOf",
+  "selfRef": "self",
+  "attributeKey": "might",
+  "ratingKey": "ward",
+  "describeCases": [
+    "plain",
+    "scaled",
+    "fractional"
+  ],
+  "keyPath": "fixture.amount.key",
+  "perPath": "fixture.amount.per",
+  "badPer": "x",
+  "undescribableCases": [
+    "badOf",
+    "badField"
+  ]
 }

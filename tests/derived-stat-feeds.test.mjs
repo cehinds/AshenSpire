@@ -85,11 +85,11 @@ test(feeds.names.poolRepeat, () =>
         snapshot: serializeCombatSnapshot(combat),
     });
     ChangeAttribute(restored, restored.player, spec.boostAttribute, spec.boostAmount);
-    assert.equal(restored.player.maxHp, start + spec.boostAmount * 2);
+    assert.equal(restored.player.maxHp, start + spec.boostAmount * feeds.boostRounds);
     ChangeAttribute(combat, player, spec.boostAttribute, spec.boostAmount);
-    assert.equal(player.maxHp, start + spec.boostAmount * 2);
+    assert.equal(player.maxHp, start + spec.boostAmount * feeds.boostRounds);
     assert.equal(player.hp, restored.player.hp);
-    assert.equal(player.hp, start - feeds.poolDamage + spec.boostAmount * 2);
+    assert.equal(player.hp, start - feeds.poolDamage + spec.boostAmount * feeds.boostRounds);
     RestoreLiveStats(combat);
     assert.equal(player.maxHp, start);
     assert.equal(player.hp, start - feeds.poolDamage);
