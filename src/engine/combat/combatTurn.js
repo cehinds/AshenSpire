@@ -1,4 +1,4 @@
-// src/engine/combat/combatTurn.js — the player's turn: start, end, the reaction phase and the flask.
+// src/engine/combat/combatTurn.js — the player's turn: start, end, reaction phase and flask.
 
 import { effectLifecycleConfig } from '../../content/generated/effectLifecycleConfig.js';
 import { QueueGearTurnGrants, GearFirstTurnSp } from '../gearHooks.js';

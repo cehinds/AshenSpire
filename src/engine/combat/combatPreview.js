@@ -1,4 +1,4 @@
-// src/engine/combat/combatPreview.js — what a card would do if played now, for the card face and target hints.
+// src/engine/combat/combatPreview.js — what a card would do if played now, for faces and hints.
 
 import { RowBenefitStance } from '../../model/stanceTriangle.js';
 import { GearRuleTriggered } from '../../model/gearEffects.js';

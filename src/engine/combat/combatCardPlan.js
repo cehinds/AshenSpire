@@ -1,4 +1,4 @@
-// src/engine/combat/combatCardPlan.js — what a card needs before it is played: a target, choices, its timeline.
+// src/engine/combat/combatCardPlan.js — what a card needs before play: target, choices, timeline.
 
 import { hasCardChoice } from '../cardZones.js';
 import { resolveCombatCard } from '../combatExpansion.js';
