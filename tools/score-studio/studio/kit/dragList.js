@@ -14,11 +14,11 @@ const FIRST = 0;
 const NONE = 0;
 const STEP = 1;
 
-/** A new grip element; label is its accessible name. */
-export function MakeDragGrip(doc, label)
+/** A new grip element; label is its accessible name, gripClass the class the list wires it by. */
+export function MakeDragGrip(doc, label, gripClass = CLS.grip)
 {
     const grip = doc.createElement(config.grip.tag);
-    grip.className = CLS.grip;
+    grip.className = [CLS.grip, gripClass].join(config.classJoin);
     grip.tabIndex = config.grip.tabIndex;
     grip.draggable = true;
     grip.setAttribute(DomAttr.role, config.grip.role);
@@ -47,7 +47,9 @@ function slotOf(list, item, after, itemSelector)
 /**
  * Wires drag and drop for every list under root. Options: listSelector, itemSelector, onMove,
  * accepts({ fromList, toList, fromItem, onto }), allowOnto(fromItem, overItem) for the right-half
- * nest drop, onIndent(grip, outdent) for Tab and Shift+Tab on a grip.
+ * nest drop, onIndent(grip, outdent) for Tab and Shift+Tab on a grip (return true when it acted,
+ * so Tab keeps its normal job otherwise). gripClass names the grips this list wires, so lists
+ * nested in each other keep their own. onMove also gets after (the drop lands below overItem).
  */
 export function WireDragList({
     root,
@@ -57,9 +59,11 @@ export function WireDragList({
     accepts = () => true,
     allowOnto = () => false,
     onIndent = null,
+    gripClass = CLS.grip,
 })
 {
     let current = null;
+    const gripOf = event => event.target.closest?.(`.${gripClass}`);
 
     const targetFor = event =>
     {
@@ -123,7 +127,7 @@ export function WireDragList({
 
     root.addEventListener(DomEvent.DragStart, event =>
     {
-        const grip = event.target.closest?.(`.${CLS.grip}`);
+        const grip = gripOf(event);
         const item = grip?.closest(itemSelector);
         if (!item || !root.contains(item))
         {
@@ -143,7 +147,11 @@ export function WireDragList({
 
     root.addEventListener(DomEvent.DragOver, event =>
     {
-        const target = current && resolved(event);
+        if (!current)
+        {
+            return;
+        }
+        const target = resolved(event);
         clearMarks(root);
         if (!target)
         {
@@ -161,7 +169,11 @@ export function WireDragList({
 
     root.addEventListener(DomEvent.Drop, event =>
     {
-        const target = current && resolved(event);
+        if (!current)
+        {
+            return;
+        }
+        const target = resolved(event);
         clearMarks(root);
         if (!target)
         {
@@ -174,6 +186,7 @@ export function WireDragList({
             toList: target.list,
             toIndex: finalIndex(target),
             onto: target.onto,
+            after: target.after,
             overItem: target.over,
         };
         const isNoop = !move.onto && move.toList === move.fromList
@@ -194,7 +207,7 @@ export function WireDragList({
 
     root.addEventListener(DomEvent.KeyDown, event =>
     {
-        const grip = event.target.closest?.(`.${CLS.grip}`);
+        const grip = gripOf(event);
         const item = grip?.closest(itemSelector);
         if (!item)
         {
@@ -202,8 +215,10 @@ export function WireDragList({
         }
         if (event.key === config.moveKeys.indent && onIndent)
         {
-            event.preventDefault();
-            onIndent(grip, event.shiftKey);
+            if (onIndent(grip, event.shiftKey))
+            {
+                event.preventDefault();
+            }
             return;
         }
         const direction = event.altKey
@@ -231,6 +246,7 @@ export function WireDragList({
             toList: list,
             toIndex,
             onto: false,
+            after: direction > NONE,
             overItem: items[toIndex],
         });
     });
