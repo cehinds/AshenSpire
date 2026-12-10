@@ -57,6 +57,13 @@
     "turnEnd": "Turn End",
     "damageTaken": "Damage Taken"
   },
+  "eventWords": {
+    "$note": "How an event with no keyword above is written: its id split where a capital follows a lower-case letter, each word capitalised.",
+    "breakPattern": "([a-z0-9])([A-Z])",
+    "breakFlags": "g",
+    "breakReplacement": "$1 $2",
+    "separator": " "
+  },
   "cardTypes": {
     "$note": "Card types that read as a bare keyword in an if.",
     "spell": "Spell",

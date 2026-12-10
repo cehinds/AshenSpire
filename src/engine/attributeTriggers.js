@@ -1,6 +1,7 @@
 // src/engine/attributeTriggers.js — runtime evaluator for attribute-attached triggered rules
 // (`WHEN` -> `IF` -> `LIMIT / ODDS` -> `DO`). Headless, deterministic, enqueues standard opcodes.
 import { ActiveAttributes } from '../model/attributeCatalog.js';
+import { AttributeTriggerEvents } from '../model/attributeTriggerEvents.js';
 import { ApplyRounding, EvaluateFormula } from '../model/formulaEngine.js';
 import {
     ActionAmountParts,
@@ -43,9 +44,7 @@ function liveAttrValue(entity, id)
     return Number.isFinite(value) ? value : ZERO;
 }
 
-export const ATTRIBUTE_TRIGGER_EVENTS = Object.freeze([
-    ...attributeTriggersConfig.events,
-]);
+export const ATTRIBUTE_TRIGGER_EVENTS = Object.freeze(AttributeTriggerEvents());
 
 export const ATTRIBUTE_TRIGGER_OPS = Object.freeze([
     ...attributeTriggersConfig.ops,

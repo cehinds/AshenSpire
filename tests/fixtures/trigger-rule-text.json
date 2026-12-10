@@ -896,7 +896,7 @@
         "when": {
           "any": [
             "cardPlayed",
-            "cardDrawn"
+            "neverHappens"
           ]
         },
         "do": [

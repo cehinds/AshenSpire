@@ -3,6 +3,7 @@
 // lists, several dos). Field sets, messages and closed sets live in config.
 import { attributeTriggersConfig } from '../../content/generated/attributeTriggersConfig.js';
 import { triggerRuleShapeConfig } from '../../content/generated/triggerRuleShapeConfig.js';
+import { AttributeTriggerEvents } from '../attributeTriggerEvents.js';
 import { describe, isPlainObject } from './shared.js';
 import { FieldPath as fieldPath, IndexPath as indexPath } from '../triggerRulePaths.js';
 
@@ -32,7 +33,7 @@ const {
     numbers: NUMS,
 } = attributeTriggersConfig;
 
-const EVENT_NAMES = [...EVENTS, ...Object.keys(EVENT_ALIASES)];
+const EVENT_NAMES = [...AttributeTriggerEvents(), ...Object.keys(EVENT_ALIASES)];
 const OP_NAMES = [...OPS, ...Object.keys(OP_ALIASES)];
 const PER_NAMES = Object.keys(LIMITS.counters);
 

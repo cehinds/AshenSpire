@@ -41,17 +41,15 @@
       }
     ]
   },
-  "events": [
-    "cardPlayed",
-    "playerTurnStart",
-    "playerTurnEnd",
-    "damageDealt",
-    "hpLost",
-    "blockGained",
-    "enemyDied",
-    "combatStart",
-    "statusApplied"
-  ],
+  "eventSelection": {
+    "$note": "Which of the game's trigger events (the rule vocabulary) a rule may wait for: those whose source is listed here, less any carrying a refused flag. Phase events (hpBelowPct) belong to enemy phases and run-level events fire outside combat, so neither reaches an attribute.",
+    "sources": [
+      "bus"
+    ],
+    "refusedFlags": [
+      "runLevel"
+    ]
+  },
   "ops": [
     "block",
     "damage",

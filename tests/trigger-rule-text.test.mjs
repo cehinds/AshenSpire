@@ -8,6 +8,7 @@ import { contentBundle } from '../src/content/index.js';
 import {
     attributeTriggersConfig as triggersConfig,
 } from '../src/content/generated/attributeTriggersConfig.js';
+import { ATTRIBUTE_TRIGGER_EVENTS } from '../src/engine/attributeTriggers.js';
 import { RunTriggerScenario } from './helpers/attribute-trigger-harness.mjs';
 import { TriggerRuleVocab } from '../src/model/triggerRuleVocab.js';
 import { FormatRuleText } from '../src/model/triggerRuleTextFormat.js';
@@ -138,7 +139,7 @@ test(labels.shipped, () =>
 
 test(labels.coverage, () =>
 {
-    const events = [...triggersConfig.events, ...Object.keys(triggersConfig.eventAliases)];
+    const events = [...ATTRIBUTE_TRIGGER_EVENTS, ...Object.keys(triggersConfig.eventAliases)];
     const ops = [...triggersConfig.ops, ...Object.values(triggersConfig.opAliases)];
     for (const event of events)
     {

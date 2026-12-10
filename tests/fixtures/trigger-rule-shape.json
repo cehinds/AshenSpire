@@ -150,10 +150,10 @@
     {
       "name": "an unknown event",
       "rule": {
-        "when": "cardDrawn"
+        "when": "neverHappens"
       },
       "path": "rule.when",
-      "contains": "Unknown event 'cardDrawn'"
+      "contains": "Unknown event 'neverHappens'"
     },
     {
       "name": "an unknown event inside an any-of",
@@ -161,12 +161,12 @@
         "when": {
           "any": [
             "cardPlayed",
-            "cardDrawn"
+            "neverHappens"
           ]
         }
       },
       "path": "rule.when.any[1]",
-      "contains": "Unknown event 'cardDrawn'"
+      "contains": "Unknown event 'neverHappens'"
     },
     {
       "name": "an all-of when is not a thing",
