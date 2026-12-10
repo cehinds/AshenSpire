@@ -292,6 +292,21 @@ Pile ops (no `target`):
 
 Mechanics built by `tools/build-game.mjs` still list only `ops.json` ops; modules declare core-op steps in MG-F2.2.
 
+### 8.2 Module ops
+
+Each op of `ops.json` has an owner module (`opOwners.json`). A module's `module.json` names its ops
+file with `"ops": "ops.json"`; that file has the `ops.json` shape (`engine/contracts/module-ops.schema.json`):
+per op its params, description, `reference` and `legacy` binding (the file and symbol that run it).
+
+- The game switch `runtime.ops.<module>` picks where that module's ops are read: `legacy` (the default)
+  from `ops.json`, `module` from the module's file. `opCatalog.js` builds the catalog; `loadOps` with
+  `switches` reads it, without them it returns `ops.json`. Names never change, so saves and content keep working.
+- With `module`, only modules the game's profile declares and does not switch off (`false`) load their
+  ops; an off module's ops are not in the catalog. A module may add ops `ops.json` does not list.
+- An op with no owner, an op a module declares that another module owns, or an owned op missing from a
+  module switched to `module` is an error. With every switch at `module` the catalog equals `ops.json`
+  (`tests/runtime-module-ops.test.mjs`); the count of `legacy` ops there only goes down.
+
 ## 9. Determinism
 
 - No clock, no host randomness, no map iteration order that is not specified: iterate entities and
