@@ -3,6 +3,7 @@ import { El, Option } from '../dom.js';
 import { FieldRenderer } from '../fieldRenderer.js';
 import { DomTag, InputType } from '../../studio/kit/dom.js';
 import config from './modifiersField.json' with { type: 'json' };
+import { PredicateEditor } from './predicateEditor.js';
 
 function buildTargetChoices(field, context)
 {
@@ -36,32 +37,14 @@ function makeSelect(choices, current, className, onChange)
     return select;
 }
 
-function conditionKindOf(mod)
+function setCondition(mod, condition)
 {
-    return mod?.if?.p || '';
-}
-
-function conditionArgOf(mod)
-{
-    const kind = conditionKindOf(mod);
-    const field = config.conditionFields[kind];
-    return field ? String(mod.if[field] || '') : '';
-}
-
-function setCondition(mod, kind, value)
-{
-    if (!kind)
+    if (condition)
     {
-        delete mod.if;
+        mod.if = condition;
         return;
     }
-    const field = config.conditionFields[kind];
-    const base = mod.if && mod.if.p === kind ? { ...mod.if } : { p: kind };
-    if (field)
-    {
-        base[field] = value;
-    }
-    mod.if = base;
+    delete mod.if;
 }
 
 function readDelta(mod)
@@ -89,36 +72,17 @@ function writeDelta(mod, raw)
 
 function buildConditionControls(classes, mod, emit)
 {
-    const kind = conditionKindOf(mod);
-    const argInput = El(DomTag.Input, {
-        className: `${classes.control} ${config.classes.condValue}`,
-        attributes: {
-            type: InputType.text,
-            placeholder: config.text.conditionPlaceholder,
-        },
-        on: {
-            input: () =>
-            {
-                setCondition(mod, condSel.value, argInput.value.trim());
-                emit();
-            },
-        },
-    });
-    argInput.value = conditionArgOf(mod);
-    argInput.hidden = !kind || !config.conditionFields[kind];
-    const condSel = makeSelect(
-        config.conditions,
-        kind,
-        `${classes.control} ${config.classes.cond}`,
-        (val) =>
+    const editor = PredicateEditor({
+        value: mod.if,
+        contextId: config.conditionContext,
+        controlClass: classes.control,
+        onChange: (next) =>
         {
-            const hasField = Boolean(val && config.conditionFields[val]);
-            argInput.hidden = !hasField;
-            setCondition(mod, val, argInput.value.trim());
+            setCondition(mod, next);
             emit();
         },
-    );
-    return [condSel, argInput];
+    });
+    return [editor];
 }
 
 function buildModifierInputs(classes, targets, mod, emit)

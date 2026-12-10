@@ -815,8 +815,12 @@ body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .
 body.studio-body .ce-row > .ce-control.ce-mod-target { flex: 1 1 160px; min-width: 130px; }
 body.studio-body .ce-row > .ce-control.ce-mod-op { flex: 0 0 54px; }
 body.studio-body .ce-row > input[type="number"].ce-control.ce-mod-delta { flex: 0 0 70px; }
-body.studio-body .ce-row > .ce-control.ce-mod-cond { flex: 1 1 130px; min-width: 110px; }
-body.studio-body .ce-row > .ce-control.ce-mod-cond-value { flex: 0 1 110px; min-width: 80px; }
+body.studio-body .ce-row > .ce-pred { flex: 1 1 220px; min-width: 130px; }
+body.studio-body .ce-pred { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+body.studio-body .ce-pred-children { display: flex; flex-direction: column; flex-basis: 100%; gap: 4px; padding-left: 10px; border-left: 2px solid var(--st-border); }
+body.studio-body .ce-pred-children > .ce-pred-add { align-self: flex-start; }
+body.studio-body .ce-control.ce-mod-cond { flex: 1 1 130px; min-width: 110px; }
+body.studio-body .ce-control.ce-mod-cond-value { flex: 0 1 110px; min-width: 80px; }
 body.studio-body .ce-triggers-field { display: flex; flex-direction: column; gap: 4px; width: 100%; }
 body.studio-body .ce-triggers-field .add-link { opacity: 1; pointer-events: auto; }
 body.studio-body .ce-entry-key {

@@ -1,0 +1,44 @@
+{
+  "$note": "Cases for tests/content-editor-predicate-editor.test.mjs: nested all/any conditions round-trip through the Studio condition editor.",
+  "field": {
+    "path": "modifiers",
+    "label": "Modifiers",
+    "type": "modifiers",
+    "omitEmpty": true
+  },
+  "classes": {
+    "paramInput": "ce-mod-cond-value",
+    "kindSelect": "ce-mod-cond",
+    "add": "ce-pred-add",
+    "remove": "ce-pred-remove"
+  },
+  "greatSword": [
+    {
+      "target": "calc.outgoingDamage",
+      "delta": 1,
+      "if": {
+        "p": "all",
+        "preds": [
+          { "p": "cardTagIs", "tag": "physical" },
+          { "p": "cardTagIs", "tag": "martial" }
+        ]
+      }
+    }
+  ],
+  "editedTag": "sword",
+  "nested": {
+    "p": "all",
+    "preds": [
+      { "p": "inStance", "stance": "defend" },
+      {
+        "p": "any",
+        "preds": [
+          { "p": "cardTagIs", "tag": "physical" },
+          { "p": "cardTypeIs", "type": "attack" }
+        ]
+      }
+    ]
+  },
+  "nestedEditedType": "skill",
+  "unlistedKind": "hasStatus"
+}

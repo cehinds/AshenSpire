@@ -1,0 +1,78 @@
+{
+  "$note": "The one registry of the condition editor (formKit/predicateEditor.js): which predicates it offers, their parameters and words, the all/any groups, and which predicates each field context offers. To offer another predicate, add a row to predicates and its id to a context's kinds; no code changes.",
+  "predicates": [
+    {
+      "id": "inStance",
+      "label": "While in stance",
+      "params": [
+        {
+          "key": "stance",
+          "placeholder": "stance id"
+        }
+      ]
+    },
+    {
+      "id": "cardTagIs",
+      "label": "When card/effect has tag",
+      "params": [
+        {
+          "key": "tag",
+          "placeholder": "tag id"
+        }
+      ]
+    },
+    {
+      "id": "cardTypeIs",
+      "label": "When card is type",
+      "params": [
+        {
+          "key": "type",
+          "placeholder": "card type"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "all",
+      "label": "All of",
+      "childrenKey": "preds"
+    },
+    {
+      "id": "any",
+      "label": "Any of",
+      "childrenKey": "preds"
+    }
+  ],
+  "contexts": {
+    "modifier": {
+      "noneLabel": "Always (passive)",
+      "kinds": ["inStance", "cardTagIs", "cardTypeIs"],
+      "groups": ["all", "any"]
+    },
+    "grantCards": {
+      "noneLabel": null,
+      "kinds": ["cardTagIs", "cardTypeIs"],
+      "groups": ["all", "any"]
+    },
+    "grantState": {
+      "noneLabel": "Always",
+      "kinds": ["inStance"],
+      "groups": ["all", "any"]
+    }
+  },
+  "text": {
+    "addCondition": "+ condition",
+    "removeCondition": "×",
+    "removeConditionTitle": "Remove this condition"
+  },
+  "classes": {
+    "node": "ce-pred",
+    "group": "ce-pred-group",
+    "children": "ce-pred-children",
+    "kind": "ce-mod-cond",
+    "param": "ce-mod-cond-value",
+    "add": "s-btn s-btn-sm ce-add ce-pred-add",
+    "remove": "s-btn s-btn-sm ce-remove ce-pred-remove"
+  }
+}

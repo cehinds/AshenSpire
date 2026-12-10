@@ -1,9 +1,10 @@
 {
-  "$note": "Structured passive & conditional modifier field renderer config (contentEditor/formKit/modifiersField.js).",
+  "$note": "Structured passive & conditional modifier field renderer config (contentEditor/formKit/modifiersField.js). The condition on each row is the shared predicate editor (formKit/predicateEditor.json); conditionContext names which of its contexts offers the choices.",
   "statPrefix": "stat.",
   "defaultOp": "add",
   "defaultDelta": 1,
   "defaultTarget": "calc.blockGained",
+  "conditionContext": "modifier",
   "attributesSource": {
     "section": "attributes"
   },
@@ -24,24 +25,12 @@
     { "value": "calc.incomingDamage", "label": "Combat: Incoming damage" },
     { "value": "calc.cardCost", "label": "Combat: Card cost" }
   ],
-  "conditions": [
-    { "value": "", "label": "Always (passive)" },
-    { "value": "inStance", "label": "While in stance" },
-    { "value": "cardTagIs", "label": "When card/effect has tag" }
-  ],
-  "conditionFields": {
-    "inStance": "stance",
-    "cardTagIs": "tag"
-  },
   "text": {
-    "statLabelPrefix": "Stat: ",
-    "conditionPlaceholder": "stance or tag id"
+    "statLabelPrefix": "Stat: "
   },
   "classes": {
     "target": "ce-mod-target",
     "op": "ce-mod-op",
-    "delta": "ce-mod-delta",
-    "cond": "ce-mod-cond",
-    "condValue": "ce-mod-cond-value"
+    "delta": "ce-mod-delta"
   }
 }
