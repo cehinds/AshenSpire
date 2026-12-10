@@ -1,0 +1,21 @@
+{
+    "type": "object",
+    "description": "The size of a new grid and the value its empty cells hold (GridModule.Create).",
+    "additionalProperties": false,
+    "properties": {
+        "width": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Columns."
+        },
+        "height": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Rows."
+        },
+        "emptyValue": {
+            "type": "integer",
+            "description": "The value an empty cell holds; any other value is a filled cell."
+        }
+    }
+}

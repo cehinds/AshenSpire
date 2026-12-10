@@ -34,6 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
+- **Score Studio can edit screen shake, hit stop and hit sounds** ([#3494](https://github.com/cehinds/AshenSpire/pull/3494), `0.7.5.776`). Game rules now has Combat feel, Hit sounds and Hit sound pitch sections, including how much each sound's pitch wanders. Nothing in the game changes.
+- **The mechanic delegate table is data** ([#3492](https://github.com/cehinds/AshenSpire/pull/3492), `0.7.5.780`). It moved from a tool's code into a JSON file, so the tools' literal check passes again. Nothing in the game changes.
+- **The engine gains a reusable grid** ([#3476](https://github.com/cehinds/AshenSpire/pull/3476), `0.7.5.778`). A new grid module places, clears and drops rows of cells and checks where a shape fits, for the puzzle games to come. Nothing in the game changes.
 - **The action rules are split by module** ([#3488](https://github.com/cehinds/AshenSpire/pull/3488), `0.7.5.776`). The 3,000-line actions file is now eight files, one per rule module (damage, defenses, stagger, cards, HP, statuses, targets), each under the 1,500-line cap. Nothing in the game changes.
 - **Game rules no longer reach up into the engine** ([#3489](https://github.com/cehinds/AshenSpire/pull/3489), `0.7.5.774`). The hand size, hit sums, round tables and a few checks moved down into the rules layer, so every rules file now reads only rules. Nothing in the game changes.
 - **Score Studio can start a fully blank project** ([#3487](https://github.com/cehinds/AshenSpire/pull/3487), `0.7.5.772`). File > New project now offers Blank project, with no cards, decks, characters or items. The start choices are JSON files you can save and load, including ones made outside Studio. Nothing in the game changes.
