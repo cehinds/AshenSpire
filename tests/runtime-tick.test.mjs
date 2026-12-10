@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import fixture from './fixtures/runtime-tick.json' with { type: 'json' };
+import { validateGameSchema } from '../engine/kernel/gameConfig.js';
 import { createRuntime } from '../engine/runtime/interpreter.mjs';
 import { HashState } from '../engine/runtime/stateHash.js';
 import { ReadPath } from '../engine/runtime/statePaths.js';
@@ -14,12 +15,20 @@ const RUN = fixture.determinism;
 const ERRORS = fixture.errors;
 const REPO_ROOT = new URL(fixture.repoRootFromTests, import.meta.url);
 
-function probeRuntime(settings)
+function probeRuntime(settings, probe = fixture)
 {
     return createRuntime({
         ...settings,
-        mechanics: new Map([[fixture.slug, fixture.mechanic]]),
+        mechanics: new Map([[probe.slug, probe.mechanic]]),
     });
+}
+
+function serviceOf(probe)
+{
+    return {
+        mechanic: probe.slug,
+        ...probe.mechanic.service,
+    };
 }
 
 function failsWith(fragment)
@@ -118,6 +127,46 @@ test(NAME.sameStep, () =>
 
     assert.deepEqual(eventNames(result.events), fixture.sameStepEvents);
     assert.equal(dice(result.state).last, fixture.sameStepLast);
+});
+
+test(NAME.sameStepCancel, () =>
+{
+    const probe = fixture.cancelProbe;
+    const runtime = probeRuntime(fixture.runtime, probe);
+    const started = runtime.command(fixture.start, probe.startCommand).state;
+    const result = runtime.tick(started, probe.steps);
+
+    assert.deepEqual(eventNames(result.events), probe.events);
+    assert.equal(dice(result.state).last, undefined);
+    assert.equal(Object.hasOwn(result.state, fixture.timersField), false);
+});
+
+test(NAME.serviceContract, () =>
+{
+    const schema = JSON.parse(readFileSync(
+        new URL(fixture.serviceSchemaPath, REPO_ROOT),
+        fixture.fileEncoding,
+    ));
+
+    validateGameSchema(serviceOf(fixture), schema);
+    validateGameSchema(serviceOf(fixture.cancelProbe), schema);
+    fixture.badHandlerKeys.forEach((key) =>
+    {
+        const service = {
+            mechanic: fixture.slug,
+            handlers: [
+                {
+                    on: key,
+                    do: [],
+                },
+            ],
+        };
+
+        assert.throws(() =>
+        {
+            validateGameSchema(service, schema);
+        }, key);
+    });
 });
 
 test(NAME.unchangedInput, () =>

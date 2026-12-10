@@ -11,7 +11,9 @@
         "v1Refuse": "tick needs runtime.state v2",
         "badDtMs": "a tick runtime needs dtMs as a whole number of milliseconds",
         "badSteps": "tick steps must be a whole number of at least 0",
-        "noClock": "the clock and timer queue never read the host clock"
+        "noClock": "the clock and timer queue never read the host clock",
+        "sameStepCancel": "a timer cancelled by an earlier timer on the same step does not fire, and the emptied queue leaves no field",
+        "serviceContract": "tick and timer.<id> handlers pass the mechanic service contract"
     },
     "runtime": {
         "stateVersion": "v2",
@@ -231,5 +233,65 @@
         "v1": "needs runtime.state v2",
         "dtMs": "needs dtMs",
         "steps": "tick steps must be"
-    }
+    },
+    "cancelProbe": {
+        "slug": "cancel-probe",
+        "startCommand": "cancel-probe.start",
+        "steps": 2,
+        "events": [
+            "tick",
+            "tick",
+            "timer.a"
+        ],
+        "mechanic": {
+            "manifest": {
+                "id": "cancel-probe"
+            },
+            "service": {
+                "handlers": [
+                    {
+                        "on": "command.start",
+                        "do": [
+                            {
+                                "op": "schedule",
+                                "id": "a",
+                                "delay": 2
+                            },
+                            {
+                                "op": "schedule",
+                                "id": "b",
+                                "delay": 2
+                            }
+                        ]
+                    },
+                    {
+                        "on": "timer.a",
+                        "do": [
+                            {
+                                "op": "cancel",
+                                "id": "b"
+                            }
+                        ]
+                    },
+                    {
+                        "on": "timer.b",
+                        "do": [
+                            {
+                                "op": "set",
+                                "path": "entities.board.components.dice.last",
+                                "value": "b"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "serviceSchemaPath": "engine/contracts/mechanic-service.schema.json",
+    "badHandlerKeys": [
+        "tick.extra",
+        "timer.",
+        "heal"
+    ],
+    "timersField": "timers"
 }
