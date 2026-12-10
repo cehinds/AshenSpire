@@ -423,7 +423,7 @@ async function applyOpeningArtPreview(page, classId, action)
         const expectedFiles = [...(sequence ? sequencePaths(trigger, sequence).filter(Boolean).map(fileFor) : []),
             ...(held ? [fileFor(held.path)] : [])];
         const actor = rigs.GetActorSpriteRig(classId, classId);
-        const heldTriggerCollisions = Object.entries(heldFrames).flatMap(([stance, held]) =>
+        const heldTriggerCollisions = Object.entries(family.heldFrames).flatMap(([stance, held]) =>
         {
             if (!replacementFor(held.path)) return [];
             const group = Object.values(groups).find(group => group.triggers.includes(stance));

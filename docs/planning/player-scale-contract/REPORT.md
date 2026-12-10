@@ -1,6 +1,6 @@
 # Player scale correction — second pass in progress
 
-**Paused at the owner's request; WIP checkpoint prepared for origin.** [Exact pause state and resume point](PAUSED.md) supersedes queued/checkpoint descriptions below. No source25/25b captures or final acceptance occurred before the pause.
+**Resumed10 December2026 at the owner's request.** The game checkpoint is `9a32cef6ef1aed9edece41d02cfde6673a258a28`; the art checkpoint is `d8875dff95c7f9f8e42c36322e9079722d29f06a`, both previously pushed to their task branches. [The pause handoff](PAUSED.md) records the historical source25b state and pending20-take verification. No latest-source acceptance is implied by that checkpoint.
 
 **Task incomplete. The owner rejected the first calibration: “they are still growing.”** The second pass is correcting individual raster densities and source proportions. Structural passes are not anatomical acceptance.
 
