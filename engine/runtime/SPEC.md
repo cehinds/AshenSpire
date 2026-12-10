@@ -36,6 +36,9 @@ The contract is `engine/contracts/runtime-state.schema.json`; `engine/runtime/st
   it lacks is not added.
 - `scene.id` is the current scene; `scene.stack` holds the scenes under it, oldest first.
 - `time.tick` counts fixed steps of `time.dtMs` milliseconds (ADR-003).
+- `timers` is the timer queue of the `schedule` and `cancel` ops (section 8.1): `[{ id, atTick, payload }]`, sorted by
+  `atTick`, then by `id` in code-unit order. It is absent until a timer is scheduled, so a state with no timers hashes
+  as before.
 - `rng.seed` is a 32-bit unsigned integer that never changes; `rng.cursor` counts draws taken (section 9).
 - `mechanics.<slug>` is the mechanic's own model state, as in v1.
 - `allEnemies` is the list of entities, in key order, whose `tags` contain `enemy`.
@@ -115,8 +118,21 @@ A mechanic's slug is its `id`. Public names are `slug.name`. A slug may contain 
   with `params` as the variables. It does not change state. No query: error `Unknown query`. The result never shares
   objects with the given state.
 
-Each of `command` and `emit` returns `{ state, events }`. `events` is the ordered list of
-`{ name, payload }` raised during the call.
+- `tick(state, steps)` advances the game by `steps` fixed steps (ADR-003). Each step adds 1 to `time.tick`, runs every
+  handler `on: "tick"` with the variable `tick` (the new step number), then takes every timer due at or before that
+  step out of the queue and, in queue order, runs the handlers `on: "timer.<id>"` with the timer's payload as the
+  variables. A timer waits at least 1 step, so none fires on the step that scheduled it.
+  `tick` sets `time.dtMs` to the runtime's `dtMs` before the first step.
+
+Each of `command`, `emit` and `tick` returns `{ state, events }`. `events` is the ordered list of
+`{ name, payload }` raised during the call; a step raises `tick`, and each fired timer `timer.<id>`.
+
+**Time.** The `runtime.time` switch picks how time moves: `createRuntime({ time, dtMs })` takes `turns` (the default) or
+`tick`. A `turns` runtime refuses `tick` (`tick needs runtime.time tick; this runtime runs turns`): turn-based games never
+call it, and their turn flow is the `turns` module's settings. A `tick` runtime needs `dtMs`, the game's step length in
+whole milliseconds of at least 1, from its settings. `tick` needs `v2` (`tick needs runtime.state v2`) and `steps` a whole
+number of at least 0. Any other `time` value is an error `Unknown runtime.time value`. The host owns the wall clock: it
+counts real time and calls `tick` with the whole steps due; the runtime never reads a clock.
 
 Every entry point first fills the given state's defaults: v1 with `createState` (section 1.2), v2 with `CreateStateV2`
 (section 1.1). With `v2` the filled state is checked on the way in and the result on the way out (section 1.1, *Checking*).
@@ -158,7 +174,8 @@ both sides to be finite numbers and raises otherwise; `==` and `!=` accept any v
 
 ## 6. Handlers and steps
 
-A handler is `{ on, when?, do }`. `on` is `command.<name>` or `event.<slug>.<event>`.
+A handler is `{ on, when?, do }`. `on` is `command.<name>`, `event.<slug>.<event>`, `tick` or `timer.<id>`
+(section 3, `tick`).
 Its variables are the command params, or the event payload. If `when` is present and false, the
 handler is skipped. Otherwise its `do` steps run in order. Handler depth counts nested handler runs
 (commands, listeners, `call`). Starting a handler at depth 32 or more is an error:
@@ -288,7 +305,8 @@ Pile ops (no `target`):
 | `setScene` scene | `scene.id = scene` |
 | `pushScene` scene | push `scene.id` on `scene.stack`; `scene.id = scene` |
 | `popScene` | `scene.id` = top of the stack, removed from it; an empty stack is an error |
-| `schedule` id, delay, payload / `cancel` id | reserved for the MG-F3.1 timer queue: both raise `op <name> needs the MG-F3.1 timer queue` |
+| `schedule` id, delay, payload (default `{}`) | queue timer id at `time.tick + delay`; a timer with the same id is replaced; `delay` below 1 is an error |
+| `cancel` id | remove timer id from the queue; an unknown id is no change |
 
 Mechanics built by `tools/build-game.mjs` still list only `ops.json` ops; modules declare core-op steps in MG-F2.2.
 
@@ -313,6 +331,9 @@ r = ((t xor (t >> 14)) as uint32) / 4294967296
   `seed + n * 0x6D2B79F5 mod 2^32` as the advanced seed above, so v1 and v2 give the same draws from the same seed
   (`engine/runtime/stateV2.js` `DrawRandom`).
 - The same state, command and params always give the same result and events.
+- The same state and steps always give the same `tick` result, whether the steps come in one call or many:
+  timers sit in state, keyed by step, and fire in `atTick` then `id` order. `tests/runtime-tick.test.mjs` runs
+  10,000 steps with a fixed input every 1,000 and compares the state hash (section 1.1) with a stored one.
 
 ## 10. Cases
 
