@@ -1,5 +1,5 @@
 {
-    "session": 15,
+    "session": 17,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -420,26 +420,29 @@
         {
             "id": "MG-F4.1.1",
             "story": "MG-F4.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "7d31665cb13",
+            "evidence": "node --test engine/modules/grid/*.test.mjs 53/53; mg-parity 14/14 unchanged; PR #3476",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F4.1.2",
             "story": "MG-F4.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "7d31665cb13",
+            "evidence": "node --test engine/modules/grid/*.test.mjs 53/53; mg-parity 14/14 unchanged; PR #3476",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F4.1.3",
             "story": "MG-F4.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "7d31665cb13",
+            "evidence": "node --test engine/modules/grid/*.test.mjs 53/53; mg-parity 14/14 unchanged; PR #3476",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F4.2.1",
@@ -928,18 +931,20 @@
         {
             "id": "MG-F13.2.2",
             "story": "MG-F13.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "3368f0e8861",
+            "evidence": "PR #3485 merged (3368f0e8): combat.js 4,003 -> 1,026 lines, 10 phase files in src/engine/combat/; npm test 168/0, mg-parity 14/14, literal 514=514 and separation unchanged via splitFrom",
+            "kind": "task",
+            "doneSession": 16
         },
         {
             "id": "MG-F13.2.3",
             "story": "MG-F13.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "b3eafc5bb5f",
+            "evidence": "PR #3488: actions.js 3,018 -> 1,186 lines, 7 op-module files in src/engine/actions/; npm test 168/0, mg-parity 14/14, literal and separation unchanged via splitFrom",
+            "kind": "task",
+            "doneSession": 17
         },
         {
             "id": "MG-F13.2.4",
