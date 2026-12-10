@@ -11,7 +11,7 @@ import {
     RuleWhenNames,
     SplitCondition,
 } from '../model/triggerRuleForms.js';
-import { evalPredicate } from './triggers.js';
+import * as Triggers from './triggers.js';
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 
 const {
@@ -220,7 +220,7 @@ function leafHolds(
 {
     if (typeof leaf[PREDICATE_KEY] === STRING_TYPE)
     {
-        return evalPredicate(ctx, leaf, {
+        return Triggers.evalPredicate(ctx, leaf, {
             owner,
             target: eventTargetOf(ctx, event),
             event,

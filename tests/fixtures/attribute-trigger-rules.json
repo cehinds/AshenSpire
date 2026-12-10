@@ -1168,7 +1168,7 @@
           "event": {
             "type": "cardPlayed"
           },
-          "stanceId": "defend",
+          "stanceId": "sweep",
           "effects": []
         },
         {
@@ -1198,7 +1198,7 @@
             {
               "not": {
                 "p": "inStance",
-                "stance": "defend"
+                "stance": "sweep"
               }
             }
           ]
@@ -1232,7 +1232,7 @@
               "school:fire"
             ]
           },
-          "stanceId": "defend",
+          "stanceId": "sweep",
           "effects": []
         }
       ]
