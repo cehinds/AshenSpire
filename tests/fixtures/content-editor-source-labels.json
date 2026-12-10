@@ -1,0 +1,17 @@
+{
+  "$note": "An option source over a CSV: ids with a leading text dropped, shown by their own name column.",
+  "file": "nodes.csv",
+  "text": "id,parentId,label\ndamage:slashing,damageType,Slashing\ndamage:blunt,damageType,Blunt\ncard,,Card\n",
+  "source": {
+    "file": "nodes.csv",
+    "key": "id",
+    "whereIn": { "parentId": [ "damageType" ] },
+    "dropPrefix": "damage:",
+    "labelField": "label"
+  },
+  "options": [ "slashing", "blunt" ],
+  "items": [
+    { "value": "slashing", "label": "Slashing" },
+    { "value": "blunt", "label": "Blunt" }
+  ]
+}

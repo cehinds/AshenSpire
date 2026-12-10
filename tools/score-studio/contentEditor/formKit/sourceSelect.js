@@ -7,6 +7,7 @@ import { KitText } from './fieldChecks.js';
 import { DomTag } from '../../studio/kit/dom.js';
 
 const EMPTY_VALUE = '';
+const STRING_TYPE = 'string';
 
 function mayBeBlank(field)
 {
@@ -56,15 +57,33 @@ export class SelectRenderer extends FieldRenderer
         return select;
     }
 
-    // `optionLabels` is a dot path in the edited entry to a { value: shown name } map.
+    // `optionLabels` is a dot path in the edited entry to a { value: shown name } map; a source
+    // with `labelField` also shows each item's own name for its id, an entry label winning.
     OptionLabels(field, context)
     {
-        if (!field.optionLabels)
+        const entryLabels = field.optionLabels
+            ? GetFieldValue(context.entryValue(), field.optionLabels) || {}
+            : {};
+        return {
+            ...this.SourceLabels(field, context),
+            ...entryLabels,
+        };
+    }
+
+    SourceLabels(field, context)
+    {
+        const labelField = field.from?.labelField;
+        if (!labelField || !context.items)
         {
             return {};
         }
-        const entryValue = context.entryValue();
-        return GetFieldValue(entryValue, field.optionLabels) || {};
+        const named = context.items(field.from)
+            .filter(({ item }) => typeof item?.[labelField] === STRING_TYPE)
+            .map(({ value, item }) => [
+                value,
+                item[labelField],
+            ]);
+        return Object.fromEntries(named);
     }
 
     // An entry label wins, then the `optionWords` word; a value with neither shows as is.

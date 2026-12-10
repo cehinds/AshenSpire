@@ -28,6 +28,8 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `{ "section": "cards" }`: the ids another section lists (its `file`, `each` path and `keyField`).
   - A folder section lists the `keyField` of each of its open files.
 - `{ "entry": "values" }`: keys or ids inside the entry being edited, read fresh each draw.
+- `dropPrefix` takes a leading text off each option (`damage:` turns `damage:slashing` into `slashing`).
+- `labelField` names the item column a `select` shows for each id (a class by its `name`).
 - `prefix` and `suffix` wrap every option.
   - `{ "entry": "values", "prefix": "{values.", "suffix": "}" }` gives `{values.damage}`.
 - `{ "records": "decks" }`: the ids of records Studio holds in memory, from the reader the host registered.
