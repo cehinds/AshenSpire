@@ -183,12 +183,29 @@ function buildField({
     return wrap;
 }
 
+// The passive-stat vocabulary with the derived stats added as terms, so a term may name Max HP
+// as well as an attribute; each derived stat is { id, label, name } like an attribute.
+function AmountVocab(attributes, derivedStats)
+{
+    const base = FormulaVocabFor(attributes);
+    const levelKey = base.perLevelKey;
+    return {
+        ...base,
+        attributes: [...base.attributes, ...derivedStats],
+        termKeys: [
+            ...base.termKeys.filter(key => key !== levelKey),
+            ...derivedStats.map(stat => stat.id),
+            levelKey,
+        ],
+    };
+}
+
 /**
  * The amount field for the actions of an attribute: { build({ doc, action, commit }) }, where
  * commit(action) is called with the action carrying the saved formula. attributes() lists the
- * attributes a term may name; the attribute itself is the term the old Scale field scaled.
+ * attributes a term may name and derivedStats() the derived stats it may name; the attribute itself is the term the old Scale field scaled.
  */
-export function CreateAmountField(attribute, attributes)
+export function CreateAmountField(attribute, attributes, derivedStats = () => [])
 {
     return {
         replaces: formulaConfig.replacedKeys,
@@ -201,7 +218,7 @@ export function CreateAmountField(attribute, attributes)
             action,
             commit,
             context: {
-                vocab: FormulaVocabFor(attributes()),
+                vocab: AmountVocab(attributes(), derivedStats()),
                 ownerId: attribute.id,
             },
         }),

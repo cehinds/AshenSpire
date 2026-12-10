@@ -1294,7 +1294,11 @@ function renderTriggersBody(container, selected)
     triggerSchema = {
         ...triggerSchemaFor(selected),
         hideFooter: SYS_FLAGS.yes,
-        amountField: CreateAmountField(selected, () => attrState.attributes),
+        amountField: CreateAmountField(
+            selected,
+            () => attrState.attributes,
+            derivedStatTerms,
+        ),
         nodeEdit: CreateNodeEdit(selected),
         emptyText: SystemsText('attributes.section.emptyRules'),
         ruleTools,
@@ -1318,6 +1322,20 @@ function statRuleIds()
 {
     const ruleIds = Object.keys(attrState.derivedStatRules?.rules || {});
     return [...new Set([...ATTR_DEFAULTS.derivedRowIds, ...ruleIds])];
+}
+
+// The derived stats an amount formula may name, labelled as the passive-stat table labels them.
+function derivedStatTerms()
+{
+    const shortLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
+    const labels = SystemsTextGroup(GOVERNS_UI.statLabelKey);
+    return statRuleIds().map(statId => (
+        {
+            id: statId,
+            label: shortLabels[statId] || statId,
+            name: labels[statId] || statId,
+        }
+    ));
 }
 
 function editFormulaRows(nextRows)

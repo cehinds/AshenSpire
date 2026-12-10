@@ -96,3 +96,25 @@ test('a text that does not parse is a failure', () =>
     assert.equal(ParseAmountFormula('2×ZZZ', context).ok, false);
     assert.equal(ParseAmountFormula('', context).ok, false);
 });
+
+test('a derived stat named in the vocabulary is a term and saves as its own variable', () =>
+{
+    const derived = {
+        id: 'maxHp',
+        label: 'HP',
+        name: 'Max HP',
+    };
+    const withDerived = {
+        ...context,
+        vocab: {
+            ...context.vocab,
+            attributes: [...context.vocab.attributes, derived],
+            termKeys: ['mgt', 'agi', 'con', 'maxHp', KEYS.perLevel],
+        },
+    };
+    const parsed = ParseAmountFormula('1 + 0.1×HP', withDerived);
+    assert.equal(parsed.ok, true);
+    const saved = ActionWithFormula({ op: 'block' }, parsed, withDerived);
+    assert.deepEqual(saved.formula.terms, [{ var: 'maxHp', coeff: 0.1 }]);
+    assert.equal(FormatAmountFormula(saved, withDerived), '0.1×HP + 1');
+});
