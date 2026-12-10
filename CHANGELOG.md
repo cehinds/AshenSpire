@@ -34,8 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **Error logs keep the whole stack** ([#3441](https://github.com/cehinds/AshenSpire/pull/3441), `0.7.5.708`). The command log and console no longer cut an error off mid-line, so the failing file and line always show. Nothing in the game changes.
-- **Score Studio panes are tidier** ([#3440](https://github.com/cehinds/AshenSpire/pull/3440), `0.7.5.710`). Effect rows line up in columns, + Add stays on the right, the card header keeps one line, and pane titles lose the grip dots and gain a divider. Nothing in the game changes.
+- **Error logs keep the whole stack** ([#3441](https://github.com/cehinds/AshenSpire/pull/3441), `0.7.5.710`). The command log and console no longer cut an error off mid-line, so the failing file and line always show. Nothing in the game changes.
 - **Score Studio dropdowns close when you click away and are never covered** ([#3439](https://github.com/cehinds/AshenSpire/pull/3439), `0.7.5.710`). An open list closes on any click outside it and draws above every panel, and its search box has one clear button. Nothing in the game changes.
 - **Two test checks are green again** ([#3438](https://github.com/cehinds/AshenSpire/pull/3438), `0.7.5.708`). Three Studio tests keep their values in their fixtures, and one fixture no longer names a card. Nothing in the game changes.
 - **Score Studio's Attributes tab is denser and easier to edit** ([#3433](https://github.com/cehinds/AshenSpire/pull/3433), `0.7.5.706`). Attributes show their order and open an editor on the pencil, formulas sit in resizable columns, and the calculator uses one-line steppers. Every section can switch to its JSON, and rows drag to reorder.
