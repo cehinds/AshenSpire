@@ -1446,6 +1446,20 @@ body.studio-body .s-btn.sys-icon-btn {
     line-height: 1;
 }
 
+/* Every list and row menu matches the section icon buttons: same width, glyph, size and colour */
+body.studio-body .systems-panel .sys-formula-btn.sys-formula-menu,
+body.studio-body .systems-panel .sys-formula-btn.sys-formula-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: var(--sys-term-height, 16px);
+    padding: 0;
+    color: var(--text, #e6ebf5);
+    font-size: 0.86rem;
+    line-height: 1;
+}
+
 /* Attributes list: one dense line per attribute; one inset on all four sides of a row */
 body.studio-body .sys-attr-list {
     --sys-attr-inset: 4px;
