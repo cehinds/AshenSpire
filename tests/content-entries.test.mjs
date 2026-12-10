@@ -1,12 +1,11 @@
 // Studio entries read and write their own item, even when its key holds dots (a file path).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { test } from 'node:test';
 import { LookUpPath } from '../src/model/valuePath.js';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { LoadEntries } from '../tools/score-studio/contentEditor/contentEntries.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
+import { ReadRepoJson } from '../tools/lib/gameSettings.mjs';
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
 const SECTIONS = ResolveSections(EDITOR_CONFIG).filter((section) => !section.kind);
@@ -15,7 +14,7 @@ const NO_KEY_PREFIX = '';
 function memoryStore(file)
 {
     const store = {
-        root: JSON.parse(readFileSync(join(REPO_ROOT, file), 'utf8')),
+        root: ReadRepoJson(REPO_ROOT, file),
         changed: 0,
         Load: async () => store.root,
         Root: () => store.root,
@@ -40,7 +39,7 @@ function keyedSections()
         {
             return false;
         }
-        const root = JSON.parse(readFileSync(join(REPO_ROOT, section.file), 'utf8'));
+        const root = ReadRepoJson(REPO_ROOT, section.file);
         return groups.some((group) =>
         {
             const container = LookUpPath(root, group.each).value;
