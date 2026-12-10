@@ -94,15 +94,19 @@ import {
 } from './score-studio/studioSaveFiles.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { GameContentPath, GameIdFromArgs } from './lib/gamePaths.mjs';
+import { AssertWritable, OverlayRootsFromArgs, SourceRootFor } from './lib/overlayRoots.mjs';
+import { RunOverlayCompile } from './lib/overlayBuildRun.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+// An overlay build reads its shadowed paths from a copy and writes under its own folder.
+const ROOTS = OverlayRootsFromArgs(process.argv, ROOT);
 const GAME_CONTENT_PATH = GameContentPath(GameIdFromArgs(process.argv));
-const SRC = join(ROOT, ...GAME_CONTENT_PATH.split('/'));
+const SRC = join(SourceRootFor(ROOTS, GAME_CONTENT_PATH), ...GAME_CONTENT_PATH.split('/'));
 // Tests point the rule vocabulary step at a temp copy of its files; a normal build leaves it unset.
 const RULE_VOCAB_ROOT_ENV = 'ASHEN_RULE_VOCAB_ROOT';
 const FEATURE_CATALOG_NAME = 'featureCatalog';
 const CONTENT_TEMPLATES_NAME = 'contentTemplates';
-const OUT = join(ROOT, 'src', 'content', 'generated');
+const OUT = join(ROOTS.outRoot, 'src', 'content', 'generated');
 // The tree's variable bindings name balance rows; the framework derivation
 // resolves them at build (deriveFrameworkFromTree says why), so the one
 // authored tuning home is read here too.
@@ -659,7 +663,7 @@ function readSettings(srcDir)
 {
     try
     {
-        return ReadSettingsSources(ROOT, srcDir);
+        return ReadSettingsSources(ROOTS.sourceRoot, srcDir);
     }
     catch (error)
     {
@@ -684,7 +688,7 @@ function compileDir(srcDir, outDir, { write } = {})
     }
     if (write)
     {
-        mkdirSync(outDir, { recursive: true });
+        mkdirSync(AssertWritable(ROOTS, outDir), { recursive: true });
     }
     const results = [];
     const produced = new Set();
@@ -789,7 +793,7 @@ function compileDir(srcDir, outDir, { write } = {})
     {
         if (write)
         {
-            mkdirSync(cardsOut, { recursive: true });
+            mkdirSync(AssertWritable(ROOTS, cardsOut), { recursive: true });
         }
         for (const file of readdirSortedSync(cardsSrc))
         {
@@ -1006,7 +1010,7 @@ function compileDir(srcDir, outDir, { write } = {})
             const fwOut = join(outDir, '..', '..', 'framework', 'data');
             if (write)
             {
-                mkdirSync(fwOut, { recursive: true });
+                mkdirSync(AssertWritable(ROOTS, fwOut), { recursive: true });
             }
             stale += place(fwOut, name, emitFramework(name, data, source), write, new Set());
             results.push({
@@ -1065,7 +1069,7 @@ function place(outDir, name, code, write, produced)
     }
     if (write)
     {
-        writeFileSync(dest, code);
+        writeFileSync(AssertWritable(ROOTS, dest), code);
     }
     return 1;
 }
@@ -3054,6 +3058,11 @@ else if (SELFTEST)
 else if (MUTATE)
 {
     await mutate();
+}
+else if (ROOTS.overlay)
+{
+    // No lock, base cards, vocab, sweeps or second pass: the overlay builds into its own folders.
+    RunOverlayCompile(() => compileDir(SRC, OUT, { write: true }));
 }
 else
 {

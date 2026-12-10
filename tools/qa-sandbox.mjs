@@ -26,7 +26,7 @@ const SANDBOX_CONFIG = JSON.parse(
   readFileSync(new URL('./qa-sandbox.json', import.meta.url), 'utf8'),
 );
 
-export const CHECK_KINDS = ['visible', 'hidden', 'count', 'text', 'within', 'noOverlap', 'style', 'consoleErrors', 'stamped', 'scrollTop'];
+export const CHECK_KINDS = ['visible', 'hidden', 'count', 'text', 'within', 'noOverlap', 'style', 'consoleErrors', 'stamped', 'scrollTop', 'noBrokenImages'];
 export const ACTION_KINDS = [
   'click',
   'tap',
@@ -66,6 +66,7 @@ export function validateCheck(check, where) {
       if (isStr(check.matches)) { try { new RegExp(check.matches); } catch { errs.push(`${where}: matches is not a valid regex`); } }
       break;
     case 'scrollTop': need('selector'); break;
+    case 'noBrokenImages': if (check.requiresPath != null && !isStr(check.requiresPath)) errs.push(`${where}: requiresPath must be a path string`); break;
     case 'within': need('selector', 'container'); break;
     case 'noOverlap': need('a', 'b'); break;
     case 'style': need('selector', 'prop'); if (typeof check.equals !== 'string') errs.push(`${where}: style needs equals`); break;
@@ -131,6 +132,7 @@ export function validateSpec(spec) {
     if (!isStr(s?.url)) errs.push(`${w}: missing url`);
     if (s?.seedStorage != null && (typeof s.seedStorage !== 'object' || Array.isArray(s.seedStorage) || Object.values(s.seedStorage).some((v) => typeof v !== 'string'))) errs.push(`${w}: seedStorage must be an object of string values`);
     if (s?.ready != null && !isStr(s.ready)) errs.push(`${w}: ready must be a selector string`);
+    if (s?.requests != null && (!Array.isArray(s.requests) || s.requests.some((r) => !isStr(r?.url) || (r.method != null && !isStr(r.method)) || (r.expect != null && typeof r.expect !== 'object')))) errs.push(`${w}: requests must be an array of { url, method?, json?, expect? }`);
     (s?.actions || []).forEach((a, j) => errs.push(...validateAction(a, `${w}.actions[${j}]`)));
     for (const group of ['success', 'failure']) {
       if (s?.[group] != null && !Array.isArray(s[group])) { errs.push(`${w}.${group} must be an array`); continue; }
@@ -185,6 +187,12 @@ export function evaluateCheck(check, facts) {
     case 'style':
       if (facts.value == null) return { holds: false, missing: true, detail: `${check.selector} not found` };
       return { holds: facts.value === check.equals, detail: `${check.prop} = ${JSON.stringify(facts.value)}` };
+    // `noBrokenImages {requiresPath?}`: every loaded <img> has pixels. When `requiresPath` (repo-relative) is absent the
+    // art is not fetched, so the check is skipped and says why instead of failing on files no run can serve.
+    case 'noBrokenImages': {
+      if (facts.skipped) return { holds: true, detail: `skipped: ${check.requiresPath} is absent, so the art is not fetched here` };
+      return { holds: facts.broken.length === 0, detail: facts.broken.length ? `${facts.broken.length} broken image(s): ${facts.broken[0]}` : `${facts.total} images, none broken` };
+    }
     case 'consoleErrors': {
       // `ignore`: regex strings for known browser-policy noise (e.g. a blocked navigator.vibrate) that is not a page fault
       const skip = (check.ignore || []).map((r) => new RegExp(r));
@@ -236,6 +244,7 @@ export function renderReport(report) {
 
 async function collectFacts(page, check, consoleErrors) {
   if (check.kind === 'consoleErrors') return { errors: consoleErrors };
+  if (check.kind === 'noBrokenImages' && check.requiresPath && !existsSync(join(ROOT, check.requiresPath))) return { skipped: true };
   return page.evaluate(({ check }) => {
     const vis = (el) => {
       const r = el.getBoundingClientRect(), s = getComputedStyle(el);
@@ -251,6 +260,7 @@ async function collectFacts(page, check, consoleErrors) {
       case 'count': return { count: all(check.selector).filter(vis).length };
       case 'scrollTop': { const e = document.querySelector(check.selector); return { value: e ? e.scrollTop : null }; }
       case 'stamped': return { count: all(check.selector).filter((e) => e.__qaStamp === true).length };
+      case 'noBrokenImages': { const images = [...document.images].filter((e) => e.complete); return { total: images.length, broken: images.filter((e) => e.naturalWidth === 0).map((e) => e.src) }; }
       case 'text': return { texts: all(check.selector).map((e) => (e.textContent || '').trim()) };
       case 'within': return { box: box(first(check.selector)), container: box(first(check.container)) };
       case 'noOverlap': return { a: box(first(check.a)), b: box(first(check.b)) };
@@ -415,16 +425,45 @@ function serveOptions(root, spec)
   };
 }
 
+// scene.requests [{url, method?, json?}]: same-origin requests sent before the page loads, to put the
+// local server in a state the scene needs (a project overlay built or switched off). Null when all answered ok.
+// expect {includes: [text], excludes: [text], matches: [regex source]} tested on a request's answer; null when it holds.
+function requestExpectation(expect, body) {
+  for (const text of expect?.includes || []) if (!body.includes(text)) return `answer lacks ${text}`;
+  for (const text of expect?.excludes || []) if (body.includes(text)) return `answer holds ${text}`;
+  for (const source of expect?.matches || []) if (!new RegExp(source).test(body)) return `answer does not match ${source}`;
+  return null;
+}
+
+async function sendSceneRequests(ctx, baseUrl, scene) {
+  const origin = new URL(baseUrl).origin;
+  for (const request of scene.requests || []) {
+    const answer = await ctx.request.fetch(sceneUrl(baseUrl, request.url), {
+      method: request.method || (request.json === undefined ? 'GET' : 'POST'),
+      headers: { origin, 'content-type': 'application/json' },
+      data: request.json === undefined ? undefined : JSON.stringify(request.json),
+      timeout: 120000,
+    });
+    const body = await answer.text();
+    if (!answer.ok()) return `request ${request.url} answered ${answer.status()}: ${body.slice(0, 300)}`;
+    const wrong = requestExpectation(request.expect, body);
+    if (wrong) return `request ${request.url}: ${wrong}`;
+  }
+  return null;
+}
+
 async function runScene(browser, baseUrl, viewport, scene, shotPath) {
   const ctx = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, hasTouch: viewport.width < 600 });
   // scene.seedStorage {key: string}: localStorage entries written once, before the game's first script runs.
   if (scene.seedStorage) await ctx.addInitScript((seed) => { try { if (localStorage.getItem('__qa_seeded') == null) { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); localStorage.setItem('__qa_seeded', '1'); } } catch { /* blocked storage */ } }, scene.seedStorage);
   const page = await ctx.newPage();
   const consoleErrors = [];
+  const requestFailure = await sendSceneRequests(ctx, baseUrl, scene);
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e.message || e)));
-  let error = null;
+  let error = requestFailure;
   try {
+    if (error) throw new Error(error);
     await page.goto(sceneUrl(baseUrl, scene.url), { waitUntil: 'networkidle', timeout: 60000 });
     if (scene.ready) await page.waitForSelector(scene.ready, { state: 'attached', timeout: 30000 });
     await page.waitForTimeout(scene.settleMs ?? 1200);

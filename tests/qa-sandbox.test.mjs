@@ -100,6 +100,14 @@ test('the shipped example spec is valid', async () => {
   assert.deepEqual(validateSpec(ex), []);
 });
 
+test('noBrokenImages passes when none are broken or the art is absent, and fails otherwise', () => {
+  const check = { kind: 'noBrokenImages', requiresPath: 'assets' };
+  assert.equal(evaluateCheck(check, { skipped: true }).holds, true);
+  assert.match(evaluateCheck(check, { skipped: true }).detail, /skipped/);
+  assert.equal(evaluateCheck(check, { total: 2, broken: [] }).holds, true);
+  assert.equal(evaluateCheck(check, { total: 2, broken: ['a.webp'] }).holds, false);
+});
+
 test('consoleErrors ignores listed noise', () => {
   const c = { kind: 'consoleErrors', max: 0, ignore: ['navigator\\.vibrate'] };
   assert.equal(evaluateCheck(c, { errors: ['Blocked call to navigator.vibrate'] }).holds, true);

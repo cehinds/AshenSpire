@@ -67,6 +67,11 @@
         "label": "Local Overlay",
         "hint": "local"
       },
+      "projectOverlay": {
+        "$note": "Words for the topbar targets projectOverlay entries.",
+        "label": "Project overlay",
+        "hint": "project"
+      },
       "devBuild": {
         "$note": "Words for the topbar targets devBuild entries.",
         "label": "Dev Build",
@@ -106,6 +111,8 @@
       "runLocal": "Opening Play with the local overlay.",
       "runUrl": "Opened {target}.",
       "runFailed": "Could not restore the stock build: {error}",
+      "runOverlay": "Opening Play with {project}'s own rules.",
+      "overlayFailed": "Could not build the project overlay: {error}",
       "deployed": {
         "$note": "Singular and plural forms of a count label.",
         "one": "Pushed {commit} to {branch} ({count} saved file).",

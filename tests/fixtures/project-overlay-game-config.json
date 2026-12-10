@@ -1,0 +1,43 @@
+{
+  "$note": "Names, flags and the one edit for tests/project-overlay-game-config.test.mjs.",
+  "names": {
+    "same": "an unchanged overlay copy builds the lock and profiles the repository holds",
+    "switched": "a module switched off in the copy changes the copy's lock only",
+    "clean": "the repository's game and src folders are untouched after an overlay build"
+  },
+  "tempPrefix": "overlay-game-config-",
+  "encoding": "utf8",
+  "tool": "tools/game-config.mjs",
+  "command": "build",
+  "flags": {
+    "source": "--source-root",
+    "out": "--out-root"
+  },
+  "folders": {
+    "source": "source",
+    "out": "out"
+  },
+  "outputs": [
+    "{gameRoot}/game.lock.json",
+    "src/content/generated/gameProfiles.js",
+    "src/content/generated/runtimeHistory.js"
+  ],
+  "lockPath": "{gameRoot}/game.lock.json",
+  "edit": {
+    "path": "{gameRoot}/game.json",
+    "find": "\"modules\": {},",
+    "replace": "\"modules\": { \"stagger\": false },"
+  },
+  "lineBreaks": "\\r\\n",
+  "lineBreakFlags": "g",
+  "lineBreak": "\n",
+  "rootStep": "..",
+  "gitCommand": "git",
+  "gitArgs": [
+    "diff",
+    "--quiet",
+    "--",
+    "games",
+    "src"
+  ]
+}

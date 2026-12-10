@@ -35,7 +35,7 @@ function setViewportMode(isMobile)
     );
 }
 
-function cacheBustedUrl(baseUrl)
+function withQueryValue(baseUrl, name, value)
 {
     const joiner = baseUrl.includes(playConfig.queryJoin)
         ? playConfig.ampersand
@@ -43,10 +43,31 @@ function cacheBustedUrl(baseUrl)
     return [
         baseUrl,
         joiner,
-        playConfig.reloadParam,
+        name,
         playConfig.querySeparator,
-        String(Date.now()),
+        encodeURIComponent(value),
     ].join('');
+}
+
+let extraQuery = () => ({});
+
+/** Sets what else is put on the game's address: a function answering { name: value }. */
+export function SetPlayExtraQuery(provider)
+{
+    extraQuery = provider;
+}
+
+function withExtraQuery(baseUrl)
+{
+    return Object.entries(extraQuery()).reduce(
+        (url, [name, value]) => withQueryValue(url, name, value),
+        baseUrl,
+    );
+}
+
+function cacheBustedUrl(baseUrl)
+{
+    return withQueryValue(baseUrl, playConfig.reloadParam, String(Date.now()));
 }
 
 function playFrameBaseSrc(frame)
@@ -89,7 +110,7 @@ export function EnsurePlayViewLoaded()
     const targetSrc = playFrameBaseSrc(frame);
     if (targetSrc)
     {
-        frame.src = WithDebugFlag(targetSrc);
+        frame.src = withExtraQuery(WithDebugFlag(targetSrc));
     }
 }
 
@@ -128,7 +149,7 @@ function reloadFrame(opensInFight)
     const address = opensInFight
         ? FightAddress(baseSrc)
         : baseSrc;
-    frame.src = cacheBustedUrl(WithDebugFlag(address));
+    frame.src = cacheBustedUrl(withExtraQuery(WithDebugFlag(address)));
 }
 
 let reloadGuard = null;

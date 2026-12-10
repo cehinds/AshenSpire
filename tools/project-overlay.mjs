@@ -1,0 +1,208 @@
+// Builds one project's overlay: copies the shadowed game folders, applies the project's edits to
+// the copy, runs the registry's build steps into an out folder, and swaps the finished folder in.
+import { execFile } from 'node:child_process';
+import {
+    existsSync,
+    mkdirSync,
+    renameSync,
+    rmSync,
+} from 'node:fs';
+import { dirname } from 'node:path';
+import {
+    OverlayConfig,
+    OverlayBuildFolders,
+    OverlayError,
+    OverlayFolders,
+    OverlayMessage,
+    OverlayMessageKeys,
+    OverlayWords,
+} from './project-overlay-config.mjs';
+import { OverlayAppliers } from './project-overlay-appliers.mjs';
+import { OverlayRootsFromArgs } from './lib/overlayRoots.mjs';
+import { CopyShadowSource } from './lib/overlaySource.mjs';
+import {
+    DefaultProjectId,
+    IsProjectId,
+} from './score-studio/projects/projectFormat.js';
+
+const {
+    build,
+    flags,
+    outRootToken,
+    sourceRootToken,
+    types,
+} = OverlayWords;
+const LINE_BREAK = new RegExp(build.lineSplit);
+
+function checkProject(projectId)
+{
+    const valid = typeof projectId === types.string && IsProjectId(projectId);
+    if (!valid)
+    {
+        throw OverlayError(OverlayMessageKeys.badProject);
+    }
+    if (projectId === DefaultProjectId)
+    {
+        throw OverlayError(OverlayMessageKeys.defaultProject);
+    }
+}
+
+function checkPayload(payload)
+{
+    const isObject = Boolean(payload) && typeof payload === types.object && !Array.isArray(payload);
+    if (!isObject)
+    {
+        throw OverlayError(OverlayMessageKeys.badPayload);
+    }
+}
+
+function rootsFor(root, folders, gameId)
+{
+    const args = [
+        flags.sourceRoot,
+        folders.source,
+        flags.outRoot,
+        folders.out,
+    ];
+    const roots = OverlayRootsFromArgs(args, root);
+    return {
+        ...roots,
+        config: OverlayConfig(gameId),
+    };
+}
+
+function runPayloadGroups(context)
+{
+    const { appliers } = context;
+    for (const group of context.config.payload)
+    {
+        const apply = appliers[group.applier];
+        if (!apply)
+        {
+            throw OverlayError(OverlayMessageKeys.unknownApplier, { applier: group.applier });
+        }
+        const present = group.fields.some((field) => field in context.payload);
+        if (present)
+        {
+            apply(context, group);
+        }
+    }
+}
+
+function stepArguments(step, folders)
+{
+    const tokens = {
+        [sourceRootToken]: folders.source,
+        [outRootToken]: folders.out,
+    };
+    return step.args.map((argument) => tokens[argument] ?? argument);
+}
+
+function tailOf(text)
+{
+    const lines = String(text || '').trimEnd().split(LINE_BREAK);
+    return lines.slice(-build.tailLines).join(build.lineJoin);
+}
+
+/**
+ * Runs one build tool from the repository root; resolves to null, or the message of a failure.
+ * @param {string} root The repository root.
+ * @param {object} step A registry build step.
+ * @param {object} folders The overlay folders being built.
+ * @param {object} config The expanded registry.
+ * @returns {Promise<string | null>} Null on success.
+ */
+function runStep(root, step, folders, config)
+{
+    const args = [
+        step.tool,
+        ...stepArguments(step, folders),
+    ];
+    const limits = {
+        cwd: root,
+        maxBuffer: config.buildSteps.maxBufferBytes,
+        timeout: config.buildSteps.timeoutMs,
+    };
+    return new Promise((done) =>
+    {
+        execFile(process.execPath, args, limits, (error, stdout, stderr) =>
+        {
+            const message = tailOf(stderr) || tailOf(stdout) || (error && error.message);
+            done(error
+                ? OverlayMessage(OverlayMessageKeys.stepFailed, { tool: step.tool, message })
+                : null);
+        });
+    });
+}
+
+async function runBuildSteps(context, folders)
+{
+    for (const step of context.config.buildSteps)
+    {
+        const failure = await context.runStep(context.root, step, folders, context.config);
+        if (failure)
+        {
+            throw OverlayError(OverlayMessageKeys.buildFailed, { message: failure });
+        }
+    }
+}
+
+function swapIn(folders)
+{
+    rmSync(folders.old, { recursive: true, force: true });
+    if (existsSync(folders.base))
+    {
+        renameSync(folders.base, folders.old);
+    }
+    renameSync(folders.next, folders.base);
+    rmSync(folders.old, { recursive: true, force: true });
+}
+
+/**
+ * Builds a project's overlay into its folder under the repository root.
+ * The old overlay stays in place until the new one is complete.
+ * @param {object} options root, projectId, payload, and optionally gameId, appliers, runStep.
+ * @returns {Promise<{ warnings: string[], folders: object }>} The finished overlay.
+ */
+export async function BuildProjectOverlay(options)
+{
+    const {
+        root,
+        projectId,
+        payload,
+        gameId,
+    } = options;
+    checkProject(projectId);
+    checkPayload(payload);
+    const config = OverlayConfig(gameId);
+    const folders = OverlayFolders(root, projectId);
+    const building = OverlayBuildFolders(folders);
+    rmSync(folders.next, { recursive: true, force: true });
+    mkdirSync(dirname(building.source), { recursive: true });
+    const context = {
+        root,
+        config,
+        payload,
+        warnings: [],
+        sourceDir: building.source,
+        roots: rootsFor(root, building, config.gameId),
+        appliers: options.appliers ?? OverlayAppliers,
+        runStep: options.runStep ?? runStep,
+    };
+    try
+    {
+        CopyShadowSource(root, config.shadowPrefixes, building.source);
+        runPayloadGroups(context);
+        await runBuildSteps(context, building);
+        swapIn(folders);
+    }
+    catch (error)
+    {
+        rmSync(folders.next, { recursive: true, force: true });
+        throw error;
+    }
+    return {
+        warnings: context.warnings,
+        folders,
+    };
+}

@@ -5,8 +5,10 @@
     "$note": "What a writer does in a non-default project. snapshot: its edits already live in the project snapshot, so the file write is not made. refuse: nothing is written and the refused text shows. skip: nothing is written, silently.",
     "snapshot": "snapshot",
     "refuse": "refuse",
-    "skip": "skip"
+    "skip": "skip",
+    "overlay": "overlay"
   },
+  "$note_overlay": "overlay: the project's rules go to the project overlay (a private build the server plays) instead of the game's files.",
   "writers": {
     "contentEditor": {
       "$note": "Game content tab and its Save: the editor reads and writes the project's draft instead of the server.",
@@ -29,7 +31,11 @@
       "inProject": "skip"
     },
     "playtestRebuild": {
-      "$note": "Playtest Rebuild then reload and Keep live changes write drafted Game content to the game first.",
+      "$note": "Playtest Rebuild then reload and Keep live changes write drafted Game content to the game first; a project builds its overlay instead.",
+      "inProject": "overlay"
+    },
+    "featureBranchDeploy": {
+      "$note": "Run > Feature branch commits Studio's saved game files and pushes them; a project's edits never go to the game's branch.",
       "inProject": "refuse"
     },
     "attributesSave": {
