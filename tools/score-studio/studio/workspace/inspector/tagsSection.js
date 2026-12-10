@@ -19,6 +19,7 @@ import { DecorateSectionLabel } from './sectionChrome.js';
 import { WarningChip } from './warningChip.js';
 import { OpenTagPicker } from './tagPicker.js';
 import { SignedWeight, TagCandidates, TagChips } from './tagsViewModel.js';
+import { CreateMechanic } from './mechanicCreateFlow.js';
 import { CreateMasterTag } from './tagCreateFlow.js';
 
 const { classes, attributes, glyphs, tagsSection } = inspector;
@@ -55,9 +56,21 @@ async function createTag(card, text, creator)
     ToastWithUndo(tagsWords(creator.doneKey, { name: created.id }));
 }
 
+async function createMechanic(card, text, creator)
+{
+    const created = await CreateMechanic(text);
+    if (!created)
+    {
+        return;
+    }
+    FeatureEdits.addFeature(card.id, `${tagsSection.kindPrefixes.keyword}${created.id}`);
+    ToastWithUndo(tagsWords(creator.doneKey, { name: created.id }));
+}
+
 // Each creator the picker offers has a handler here, named by its id in the config.
 const creatorHandlers = {
     tag: createTag,
+    mechanic: createMechanic,
 };
 
 function runCreator(card, creator, text)

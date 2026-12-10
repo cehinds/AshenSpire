@@ -341,6 +341,22 @@
     "createTag": "Create tag \"{text}\"…",
     "createTagTip": "Add this tag to Master tags and to the card.",
     "created": "Created {name} in Master tags.",
+    "createMechanic": "New mechanic \"{text}\"…",
+    "createMechanicTip": "Make a mechanic that extends a base, as a keyword, and add it to the card.",
+    "createdMechanic": "Created mechanic {name}.",
+    "mechanicCreate": {
+      "$note": "The New mechanic dialog (config/mechanicCreate.json): its title, note, buttons and one label and hover per row.",
+      "title": "New mechanic",
+      "note": "Adds an entry that extends the base and changes nothing yet. Edit its settings in Game content, Mechanics.",
+      "confirm": "Create",
+      "base": "Extends",
+      "baseTip": "The mechanic it starts as. It holds only what you change.",
+      "id": "Mechanic id",
+      "idTip": "The keyword id. Letters, numbers, dots. No spaces.",
+      "why": "Description",
+      "whyTip": "The keyword tooltip. Blank leaves it empty.",
+      "noStore": "Game rules did not open, so the mechanic could not be saved."
+    },
     "create": {
       "$note": "The Create tag dialog (config/tagCreate.json): its title, note, buttons and one label and hover per row.",
       "title": "Create tag",

@@ -990,6 +990,12 @@
         "textKey": "createTag",
         "tipKey": "createTagTip",
         "doneKey": "created"
+      },
+      {
+        "id": "mechanic",
+        "textKey": "createMechanic",
+        "tipKey": "createMechanicTip",
+        "doneKey": "createdMechanic"
       }
     ],
     "createAttribute": "create",
