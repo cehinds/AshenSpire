@@ -94,6 +94,15 @@
       "amount": 3
     },
     {
+      "title": "a raw status effect gives its stacks",
+      "action": {
+        "op": "applyStatus",
+        "status": "bleed",
+        "stacks": 3
+      },
+      "amount": 3
+    },
+    {
       "title": "a stat formula rounds with the action rounding",
       "action": {
         "op": "block",

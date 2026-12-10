@@ -6,6 +6,7 @@ import {
     ActionFormulaVocab,
     EvaluateActionFormula,
     IsStatFormula,
+    RawEffectQuantity,
 } from '../model/actionFormula.js';
 import { ApplyRounding, EvaluateFormula } from '../model/formulaEngine.js';
 import {
@@ -423,16 +424,14 @@ function buildEffect(action, amount)
 }
 
 /**
- * The amount one do entry gives, as combat prices it: a raw effect gives its own amount; any
+ * The amount one do entry gives, as combat prices it: a raw effect gives its own quantity; any
  * other entry is a stat-row formula, an engine formula or the old scale and flat form.
  */
 export function ActionAmount(action, attrValue, owner, vocab)
 {
     if (IsRawEffectAction(action))
     {
-        return Number.isFinite(action.amount)
-            ? action.amount
-            : ZERO;
+        return RawEffectQuantity(action);
     }
     return resolveAmount(action, attrValue, owner, vocab);
 }

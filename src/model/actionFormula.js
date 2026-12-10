@@ -29,6 +29,16 @@ const {
     engineVariables: ENGINE_VARIABLES,
 } = CONFIG;
 
+/** A raw effect's quantity: the first configured quantity field holding a finite number, else 0. */
+export function RawEffectQuantity(action)
+{
+    const field = CONFIG.rawQuantityFields.names
+        .find(name => Number.isFinite(action[name]));
+    return field === undefined
+        ? CONFIG.emptyValue
+        : action[field];
+}
+
 /** True when the action's formula is a stat-row formula (text or row), not an engine spec. */
 export function IsStatFormula(formula)
 {

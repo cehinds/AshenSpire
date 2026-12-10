@@ -88,5 +88,13 @@
     "unknownName": "formula name '{text}' is not an attribute, a derived stat or Lvl",
     "unusable": "formula could not be priced and counts as 0: {text}"
   },
-  "placeholder": "{text}"
+  "placeholder": "{text}",
+  "rawQuantityFields": {
+    "$note": "The fields a raw effect's quantity may sit in, first found wins: the number the calculator shows for it.",
+    "names": [
+      "amount",
+      "stacks",
+      "count"
+    ]
+  }
 }
