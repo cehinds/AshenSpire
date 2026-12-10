@@ -4,7 +4,7 @@
 
 import { ValidateStatOf } from './statOfFormula.js';
 import { gameProfileCatalog } from '../../content/generated/gameProfiles.js';
-import { validateZoneEffect } from '../../engine/cardZones.js';
+import { ValidateZoneEffect as validateZoneEffect } from '../cardZoneRules.js';
 import { validateAttack } from '../combatRules.js';
 import {
     OPCODES,

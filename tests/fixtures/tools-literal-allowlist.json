@@ -3335,7 +3335,7 @@
       "max": 89
     },
     "tests/layering.test.mjs": {
-      "max": 189
+      "max": 183
     },
     "tests/layout-metrics.test.mjs": {
       "max": 69

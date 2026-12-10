@@ -35,6 +35,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-12-10
 
 - **The engine can run real-time games in fixed steps** ([#3479](https://github.com/cehinds/AshenSpire/pull/3479), `0.7.5.772`). Rules can now wait for timers and react on every step, and turn games keep their turn settings in a new turns module. Nothing in the game changes.
+- **Game rules no longer reach up into the engine** ([#3489](https://github.com/cehinds/AshenSpire/pull/3489), `0.7.5.772`). The hand size, hit sums, round tables and a few checks moved down into the rules layer, so every rules file now reads only rules. Nothing in the game changes.
 - **Score Studio can start a fully blank project** ([#3487](https://github.com/cehinds/AshenSpire/pull/3487), `0.7.5.772`). File > New project now offers Blank project, with no cards, decks, characters or items. The start choices are JSON files you can save and load, including ones made outside Studio. Nothing in the game changes.
 - **Screens and the moves between them are written as data** ([#3477](https://github.com/cehinds/AshenSpire/pull/3477), `0.7.5.770`). The game file now lists every screen and where each one leads, and a test proves it matches today's flow. Nothing in the game changes.
 - **The combat engine is split into parts** ([#3485](https://github.com/cehinds/AshenSpire/pull/3485), `0.7.5.768`). The 4,000-line combat file is now ten files by phase (queue, intents, enemy turn, costs, preview, card play, player turn, equipment), each under the 1,500-line cap. Nothing in the game changes.
