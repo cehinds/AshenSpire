@@ -290,6 +290,9 @@ Pile ops (no `target`):
 | `popScene` | `scene.id` = top of the stack, removed from it; an empty stack is an error |
 | `schedule` id, delay, payload / `cancel` id | reserved for the MG-F3.1 timer queue: both raise `op <name> needs the MG-F3.1 timer queue` |
 
+The commands `scene.go`, `scene.push` and `scene.pop` (engine/core/scenes) drive these three ops from the `entry` and `scenes` of `game.json`.
+A transition is `scene.go { transition }` on the current scene; an unknown one is an error.
+
 Mechanics built by `tools/build-game.mjs` still list only `ops.json` ops; modules declare core-op steps in MG-F2.2.
 
 ## 9. Determinism
