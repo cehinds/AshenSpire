@@ -11,19 +11,19 @@
     "high",
     "common"
   ],
-  "count": 8812,
+  "count": 8922,
   "byKind": {
     "audio": 13,
     "data": 1,
     "font": 15,
-    "image": 8782,
+    "image": 8892,
     "text": 1
   },
   "byTier": {
-    "common": 910,
+    "common": 1020,
     "high": 7892,
     "light": 7892
   },
   "placeholderOnly": 10,
-  "sha256": "8c0b837dcaa9e9cb5c7c69d877bba557a1764ea2c473b8b50f0d9d02c585a2e1"
+  "sha256": "d569d295b727837cbd8c7e707ed04fb213d758d4a2ab22f0f6e1cb7304b0f6b0"
 }
