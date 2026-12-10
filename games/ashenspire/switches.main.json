@@ -1,0 +1,3 @@
+{
+    "$note": "AshenSpire switches that only the main environment changes; keys and values are in engine/contracts/switches.schema.json. Empty: every switch keeps its value from switches.json."
+}
