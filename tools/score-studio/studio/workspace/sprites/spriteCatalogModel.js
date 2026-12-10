@@ -6,7 +6,7 @@ import { alternativeCardAnimations } from '../../../../../src/content/alternativ
 import { alternativeSelectedStances } from '../../../../../src/content/alternativeSelectedStances.js';
 import { enemyExpansion } from '../../../../../src/content/enemyExpansion.js';
 import { COMBAT_BODY_LANDMARKS } from '../../../../../src/content/combatBodyLandmarks.js';
-import { FillTemplate } from '../../../../../src/model/textTemplate.js';
+import { FillTemplate } from '../../../../../engine/foundation/textTemplate.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
 
 const {
