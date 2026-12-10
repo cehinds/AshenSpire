@@ -422,6 +422,21 @@ function buildEffect(action, amount)
     return null;
 }
 
+/**
+ * The amount one do entry gives, as combat prices it: a raw effect gives its own amount; any
+ * other entry is a stat-row formula, an engine formula or the old scale and flat form.
+ */
+export function ActionAmount(action, attrValue, owner, vocab)
+{
+    if (IsRawEffectAction(action))
+    {
+        return Number.isFinite(action.amount)
+            ? action.amount
+            : ZERO;
+    }
+    return resolveAmount(action, attrValue, owner, vocab);
+}
+
 // A raw effect object of the game's grammar goes to the queue as written.
 function effectOfAction(
     action,

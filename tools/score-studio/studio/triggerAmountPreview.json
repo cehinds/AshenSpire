@@ -1,13 +1,4 @@
 {
-  "$note": "How the calculator previews an attribute action's amount (triggerAmountPreview.js): the engine variable names the stored formula reads, and the key of a formula on an action.",
-  "whenJoin": " / ",
-  "formulaKey": "formula",
-  "roundingKey": "rounding",
-  "variables": {
-    "owner": "attrValue",
-    "level": "level",
-    "scale": "scale",
-    "flat": "flat",
-    "scaleByAttribute": "scaleByAttribute"
-  }
+  "$note": "The calculator previews amounts through the engine (triggerAmountPreview.js); this file holds only the WHEN joiner.",
+  "whenJoin": " / "
 }

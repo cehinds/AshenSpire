@@ -30,8 +30,8 @@ function combinatorOf(node)
         : [];
     const key = keys[FIRST];
     const isCombinator = keys.length === ONE && config.precedence.includes(key);
-    const isNever = key === LOOSE && Array.isArray(node[key]) && node[key].length === NONE;
-    return isCombinator && Array.isArray(node[key]) && !isNever
+    const isEmptyGroup = Array.isArray(node?.[key]) && node[key].length === NONE;
+    return isCombinator && Array.isArray(node[key]) && !isEmptyGroup
         ? key
         : null;
 }

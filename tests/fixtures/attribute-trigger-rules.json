@@ -1755,6 +1755,60 @@
           "effects": []
         }
       ]
+    },
+    {
+      "group": "if",
+      "name": "an any-of with an empty all is always true",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "any": [
+            {
+              "all": []
+            },
+            {
+              "minAttribute": 5
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "an all-of with an empty any is never true",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "any": []
+            },
+            {
+              "minAttribute": 1
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
     }
   ],
   "labels": {
