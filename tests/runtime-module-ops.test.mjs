@@ -12,7 +12,9 @@ import ownersFile from '../engine/runtime/opOwners.json' with { type: 'json' };
 import moduleSchema from '../engine/contracts/module.schema.json' with { type: 'json' };
 import moduleOpsSchema from '../engine/contracts/module-ops.schema.json' with { type: 'json' };
 import { BuildOpCatalog, OpFiles, OpSwitches } from '../engine/runtime/opCatalog.js';
-import { loadOps } from '../engine/runtime/interpreter.mjs';
+import { createRuntime, loadOps } from '../engine/runtime/interpreter.mjs';
+import { ToV2, V1RuntimeOptions } from '../engine/runtime/adapters/v1State.mjs';
+import { ModuleComponentDefaults } from '../engine/runtime/adapters/moduleComponents.mjs';
 import { validateGameSchema } from '../engine/kernel/gameConfig.js';
 import { LoadSwitches } from '../engine/core/switches/switches.js';
 import { ModuleFolders } from '../tools/lib/gamePaths.mjs';
@@ -86,6 +88,76 @@ function build(overrides)
     });
 }
 
+function moduleCatalog()
+{
+    return loadOps({
+        switches: allSwitches(fixture.switchValue.module),
+        moduleFolders: FOLDERS,
+        root: ROOT,
+    });
+}
+
+// The catalog with the step-only keys of each op removed, to compare with ops.json.
+function withoutSteps(catalog)
+{
+    const ops = Object.fromEntries(Object.entries(catalog.ops).map(([op, definition]) =>
+    {
+        const kept = Object.entries(definition).filter(([key]) =>
+        {
+            return !fixture.stepKeys.includes(key);
+        });
+
+        return [op, Object.fromEntries(kept)];
+    }));
+
+    return {
+        ...catalog,
+        ops,
+    };
+}
+
+function probeMechanic(step)
+{
+    const probe = fixture.probe;
+    const handlers = [
+        {
+            on: probe.handlerOn,
+            do: [step],
+        },
+        ...probe.eventHandlers.map((event) =>
+        {
+            return {
+                on: event,
+                do: [],
+            };
+        }),
+    ];
+
+    return new Map([[
+        probe.slug,
+        {
+            manifest: { id: probe.slug },
+            service: { handlers },
+        },
+    ]]);
+}
+
+function runOnV2(ops, step)
+{
+    const runtime = createRuntime(V1RuntimeOptions(
+        ModuleComponentDefaults(),
+        {
+            mechanics: probeMechanic(step),
+            ops,
+        },
+    ));
+
+    return runtime.command(
+        ToV2(fixture.probe.state),
+        fixture.probe.command,
+    );
+}
+
 function legacyCount(moduleOps)
 {
     return Object.values(moduleOps)
@@ -139,18 +211,14 @@ test(NAME.owners, () =>
 
 test(NAME.sameCatalog, () =>
 {
-    const switched = loadOps({
-        switches: allSwitches(fixture.switchValue.module),
-        moduleFolders: FOLDERS,
-        root: ROOT,
-    });
+    const switched = moduleCatalog();
 
     assert.notEqual(
         switched,
         legacyOps,
     );
     assert.equal(
-        JSON.stringify(switched),
+        JSON.stringify(withoutSteps(switched)),
         JSON.stringify(loadOps()),
     );
 });
@@ -262,9 +330,15 @@ test(NAME.build, async () =>
         switches,
     });
 
-    assert.equal(
-        switched.summary.hash,
-        legacy.summary.hash,
+    const switchedArtifact = JSON.parse(switched.text);
+    const legacyArtifact = JSON.parse(legacy.text);
+    switchedArtifact.runtime.ops = withoutSteps(switchedArtifact.runtime.ops);
+    delete switchedArtifact[fixture.artifactHashKey];
+    delete legacyArtifact[fixture.artifactHashKey];
+
+    assert.ok(
+        JSON.stringify(switchedArtifact) === JSON.stringify(legacyArtifact),
+        NAME.build,
     );
 });
 
@@ -274,4 +348,85 @@ test(NAME.ratchet, () =>
         legacyCount(readModuleOps()),
         fixture.legacyOpsCap,
     );
+});
+
+test(NAME.stepsMatch, () =>
+{
+    const stepped = moduleCatalog();
+    const covered = new Set(fixture.stepsCases.map((step) =>
+    {
+        return step.op;
+    }));
+
+    assert.deepEqual(
+        Object.keys(stepped.ops).filter((op) =>
+        {
+            return Object.hasOwn(stepped.ops[op], fixture.stepKeys[0]);
+        }),
+        fixture.stepOps,
+    );
+    assert.deepEqual(
+        [...covered],
+        fixture.stepOps,
+    );
+    for (const step of fixture.stepsCases)
+    {
+        assert.deepEqual(
+            runOnV2(stepped, step),
+            runOnV2(legacyOps, step),
+            JSON.stringify(step),
+        );
+    }
+});
+
+test(NAME.legacyBound, () =>
+{
+    const legacyDefinitions = Object.values(readModuleOps())
+        .flatMap((file) =>
+        {
+            return Object.values(file.ops);
+        })
+        .filter((definition) =>
+        {
+            return definition.reference === fixture.legacyReference;
+        });
+
+    for (const definition of legacyDefinitions)
+    {
+        const symbol = definition.legacy.symbol.split(fixture.symbolSeparator).at(-1);
+        const source = readFileSync(
+            join(ROOT, definition.legacy.file),
+            fixture.fileEncoding,
+        );
+
+        assert.ok(
+            source.includes(symbol),
+            definition.legacy.symbol,
+        );
+    }
+});
+
+test(NAME.stepsOnlyOnV2, () =>
+{
+    const stepped = moduleCatalog();
+
+    for (const step of fixture.stepsCases)
+    {
+        const runV1 = (ops) =>
+        {
+            return createRuntime({
+                mechanics: probeMechanic(step),
+                ops,
+            }).command(
+                fixture.probe.state,
+                fixture.probe.command,
+            );
+        };
+
+        assert.deepEqual(
+            runV1(stepped),
+            runV1(legacyOps),
+            JSON.stringify(step),
+        );
+    }
 });
