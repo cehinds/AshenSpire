@@ -1135,6 +1135,205 @@
           ]
         }
       ]
+    },
+    {
+      "group": "if",
+      "name": "a shared predicate leaf and an old leaf must both hold",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "p": "inStance",
+              "stance": "attack"
+            },
+            {
+              "minAttribute": 3
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "stanceId": "attack",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "stanceId": "defend",
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "stanceId": "attack",
+          "attributes": {
+            "might": 2
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "cardTagIs reads the tags the event carries, and not wraps a predicate",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "p": "cardTagIs",
+              "tag": "school:fire"
+            },
+            {
+              "not": {
+                "p": "inStance",
+                "stance": "defend"
+              }
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed",
+            "cardTags": [
+              "school:fire"
+            ]
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed",
+            "cardTags": [
+              "school:frost"
+            ]
+          },
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed",
+            "cardTags": [
+              "school:fire"
+            ]
+          },
+          "stanceId": "defend",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "do",
+      "name": "raw effects of the game's grammar are enqueued as written",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "applyStatus",
+            "status": "bleed",
+            "stacks": 2,
+            "target": "enemy"
+          },
+          {
+            "op": "gainBarrier",
+            "amount": 3
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "applyStatus",
+            "gainBarrier"
+          ],
+          "queued": [
+            {
+              "op": "applyStatus",
+              "status": "bleed",
+              "stacks": 2,
+              "target": "enemy"
+            },
+            {
+              "op": "gainBarrier",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "do",
+      "name": "a raw effect and an old amount-form action run side by side",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "applyStatus",
+            "status": "bleed",
+            "stacks": 1
+          },
+          {
+            "op": "block",
+            "flat": 2,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "applyStatus",
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "when",
+      "name": "a rule waits for an event only the game's closed set names",
+      "rule": {
+        "id": "r1",
+        "when": "healed"
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "healed"
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
     }
   ],
   "labels": {
@@ -1142,7 +1341,8 @@
     "step": "step ",
     "effects": " effects",
     "rolls": " rolls",
-    "whenProbe": "an any-of when is read by HasAttributeTriggersForEvent"
+    "whenProbe": "an any-of when is read by HasAttributeTriggersForEvent",
+    "queued": " queued effects"
   },
   "whenProbe": {
     "rule": {
