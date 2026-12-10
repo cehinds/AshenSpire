@@ -147,7 +147,7 @@ export function createRuntime(options = {}) {
 
   function formulaContext(rt, scope) {
     const entities = {};
-    for (const [key, entity] of Object.entries(rt.state.entities)) entities[key] = formulaEntity(entity);
+    for (const [key, entity] of Object.entries(fieldEntities(rt))) entities[key] = formulaEntity(entity);
     // Names bound in scope that hold an entity ref act as aliases ('target' -> the param value).
     for (const [name, value] of Object.entries(scope.vars)) {
       if (typeof value === 'string' && rt.state.entities[value]) entities[name] = entities[value];
@@ -203,7 +203,12 @@ export function createRuntime(options = {}) {
   }
 
   function condition(rt, scope, c) {
-    return evaluateCondition(c, { entities: rt.state.entities }, node => value(rt, scope, node));
+    return evaluateCondition(c, { entities: fieldEntities(rt) }, node => value(rt, scope, node));
+  }
+
+  // v2 presents entities under the v1 field names the ops, formulas and conditions read.
+  function fieldEntities(rt) {
+    return stateShape ? stateShape.EntityViews(rt.state) : rt.state.entities;
   }
 
   // ----- events -----
@@ -313,8 +318,9 @@ export function createRuntime(options = {}) {
       targets: () => entityKeys(rt, scope, step.target !== undefined ? step.target
         : (Object.hasOwn(scope.vars, 'target') ? '$target' : 'self')),
       emit: (name, payload) => dispatchEvent(rt, name, payload),
+      random: () => (stateShape ? stateShape.Random(rt) : nextRandom(rt.state)),
     };
-    OPS[step.op](rt.state, step, api);
+    OPS[step.op](stateShape ? stateShape.OpState(rt) : rt.state, step, api);
   }
 
   function invokeCommand(rt, full, params) {
@@ -386,7 +392,7 @@ function moveFromHand(state, step, api, destination) {
   const hand = state.piles.hand;
   const amount = floorNonNegative(api.number(step.amount, 1));
   for (let i = 0; i < amount && hand.length; i++) {
-    const index = step.random ? Math.floor(nextRandom(state) * hand.length) : 0;
+    const index = step.random ? Math.floor(api.random() * hand.length) : 0;
     state.piles[destination].push(hand.splice(index, 1)[0]);
   }
 }
@@ -449,7 +455,7 @@ const OPS = {
     // random: the legacy engine's seeded insertion, an index in [0, length] (src/engine/actions.js).
     for (let i = 0; i < count; i++) {
       if (position === 'top') pile.unshift(card);
-      else if (position === 'random') pile.splice(Math.floor(nextRandom(state) * (pile.length + 1)), 0, card);
+      else if (position === 'random') pile.splice(Math.floor(api.random() * (pile.length + 1)), 0, card);
       else pile.push(card);
     }
   },

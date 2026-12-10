@@ -1,8 +1,15 @@
 // The runtime.state switch for the mechanics runtime: v1 keeps evaluator.mjs as it was,
 // v2 starts, reads, writes and checks the generic state (engine/runtime/SPEC.md section 1).
 import config from './stateConfig.json' with { type: 'json' };
-import { ChecksState, CreateStateV2, StateMessage, ValidateStateV2 } from './stateV2.js';
+import {
+    ChecksState,
+    CreateStateV2,
+    DrawRandom,
+    StateMessage,
+    ValidateStateV2,
+} from './stateV2.js';
 import { ReadPath, SetRecordPath } from './statePaths.js';
+import { EntityViews, FieldAliases, OpState } from './fieldViews.js';
 
 const KNOWN_VERSIONS = Object.entries(config.versions)
     .filter(([key]) =>
@@ -236,10 +243,20 @@ function readsPath(keys, vars)
     return keys[0] === config.entityRoot || Object.hasOwn(vars, keys[0]);
 }
 
+function drawRandom(run)
+{
+    const draw = DrawRandom(run.state);
+
+    run.state = draw.state;
+
+    return draw.value;
+}
+
 function createV2(options)
 {
     const componentDefaults = options.componentDefaults ?? {};
     const check = stateChecker(options.environment);
+    const aliases = FieldAliases(options);
 
     return {
         StartState: (state) =>
@@ -251,13 +268,22 @@ function createV2(options)
         ReadsPath: readsPath,
         ReadPath: readPathHandler(options.stateAliases ?? {}),
         SetModel: setModel,
+        OpState: (run) =>
+        {
+            return OpState(run, aliases);
+        },
+        EntityViews: (state) =>
+        {
+            return EntityViews(state, aliases);
+        },
+        Random: drawRandom,
     };
 }
 
 /**
  * Picks the state shape a runtime runs on, from the runtime.state switch value.
- * @param {object} options createRuntime options: stateVersion, environment, stateAliases and
- *     componentDefaults.
+ * @param {object} options createRuntime options: stateVersion, environment, stateAliases,
+ *     rootAliases and componentDefaults.
  * @returns {object|null} null for v1 (the evaluator's own path), else the v2 state handlers.
  */
 export function StateRuntime(options = {})

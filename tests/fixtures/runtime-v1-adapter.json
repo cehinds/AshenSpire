@@ -1,0 +1,169 @@
+{
+    "$note": "Data for tests/runtime-v1-adapter.test.mjs: the combat-stats and zones modules, the v1 to v2 state adapter (engine/runtime/adapters) and v1 mechanics running on v2 state.",
+    "testName": {
+        "modulesDeclare": "combat-stats declares the v1 pools and statuses; zones declares the four piles",
+        "roundTrip": "ToV1(ToV2(state)) equals every mechanic case's given state, raw and filled",
+        "validV2": "ToV2 of every filled case state is a valid v2 state once module defaults fill it",
+        "casesOnV2": "every portable mechanic case passes on v2 through the adapter",
+        "randomParity": "seeded pile ops draw the same cards on v1 and on v2",
+        "fillsDefaults": "ops on v2 fill a missing component or zone from the module defaults",
+        "inputUntouched": "a v2 command never writes into the state it is given",
+        "unmapped": "a v1 op on a v2 runtime with no aliases fails loudly"
+    },
+    "portability": "portable",
+    "combatComponent": "combat",
+    "statusesComponent": "statuses",
+    "zonesGlobal": "zones",
+    "combatFields": [
+        "hp",
+        "maxHp",
+        "block",
+        "poise",
+        "poiseMax",
+        "sp",
+        "mp"
+    ],
+    "zoneNames": [
+        "draw",
+        "hand",
+        "discard",
+        "exhaust"
+    ],
+    "slug": "probe",
+    "playerRef": "player",
+    "mechanic": {
+        "manifest": {
+            "id": "probe"
+        },
+        "model": {},
+        "interface": {
+            "mechanic": "probe"
+        },
+        "service": {
+            "mechanic": "probe",
+            "handlers": [
+                {
+                    "on": "command.shuffle",
+                    "do": [
+                        {
+                            "op": "discard",
+                            "amount": 2,
+                            "random": true
+                        },
+                        {
+                            "op": "exhaust",
+                            "amount": 1,
+                            "random": true
+                        },
+                        {
+                            "op": "addCard",
+                            "card": "ash",
+                            "count": 3,
+                            "pile": "draw",
+                            "position": "random"
+                        },
+                        {
+                            "op": "draw",
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "on": "command.guard",
+                    "do": [
+                        {
+                            "op": "block",
+                            "target": "player",
+                            "amount": 3
+                        },
+                        {
+                            "op": "applyStatus",
+                            "target": "player",
+                            "status": "weak",
+                            "stacks": 2
+                        },
+                        {
+                            "op": "discard",
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "cases": []
+    },
+    "commands": {
+        "shuffle": "probe.shuffle",
+        "guard": "probe.guard"
+    },
+    "randomState": {
+        "entities": {
+            "player": {
+                "hp": 10,
+                "maxHp": 10,
+                "tags": [
+                    "player"
+                ]
+            }
+        },
+        "piles": {
+            "draw": [
+                "a",
+                "b",
+                "c"
+            ],
+            "hand": [
+                "h1",
+                "h2",
+                "h3",
+                "h4",
+                "h5"
+            ]
+        },
+        "rng": {
+            "seed": 7
+        }
+    },
+    "bareState": {
+        "version": 2,
+        "entities": {
+            "player": {
+                "tags": [
+                    "player"
+                ],
+                "components": {}
+            }
+        },
+        "globals": {
+            "zones": {
+                "hand": [
+                    "h1"
+                ]
+            }
+        }
+    },
+    "bareExpected": {
+        "player": {
+            "tags": [
+                "player"
+            ],
+            "components": {
+                "combat": {
+                    "block": 3
+                },
+                "statuses": {
+                    "weak": 2
+                }
+            }
+        },
+        "zones": {
+            "draw": [],
+            "hand": [],
+            "discard": [
+                "h1"
+            ],
+            "exhaust": []
+        }
+    },
+    "unmappedMessage": "not extensible"
+}
