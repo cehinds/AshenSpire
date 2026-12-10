@@ -2,6 +2,11 @@
 // (`WHEN` -> `IF` -> `LIMIT / ODDS` -> `DO`). Headless, deterministic, enqueues standard opcodes.
 import { ActiveAttributes } from '../model/attributeCatalog.js';
 import { AttributeTriggerEvents } from '../model/attributeTriggerEvents.js';
+import {
+    ActionFormulaVocab,
+    EvaluateActionFormula,
+    IsStatFormula,
+} from '../model/actionFormula.js';
 import { ApplyRounding, EvaluateFormula } from '../model/formulaEngine.js';
 import {
     ActionAmountParts,
@@ -344,8 +349,19 @@ function passesOdds(ctx, odds)
     return RuleOddsChances(odds).every(chance => rollPasses(ctx, chance));
 }
 
-function resolveAmount(action, attrValue)
+// A stat-row formula is priced like a passive stat; an engine spec keeps the old arithmetic.
+function resolveStatFormulaAmount(action, owner, vocab)
 {
+    const value = EvaluateActionFormula(action.formula, owner, vocab);
+    return ApplyRounding(value, action.rounding);
+}
+
+function resolveAmount(action, attrValue, owner, vocab)
+{
+    if (IsStatFormula(action.formula))
+    {
+        return resolveStatFormulaAmount(action, owner, vocab);
+    }
     const {
         scaleByAttribute,
         scale,
@@ -417,13 +433,18 @@ function buildEffect(action, amount)
 }
 
 // A raw effect object of the game's grammar goes to the queue as written.
-function effectOfAction(action, attrValue)
+function effectOfAction(
+    action,
+    attrValue,
+    owner,
+    vocab,
+)
 {
     if (IsRawEffectAction(action))
     {
         return { ...action };
     }
-    return buildEffect(action, resolveAmount(action, attrValue));
+    return buildEffect(action, resolveAmount(action, attrValue, owner, vocab));
 }
 
 /** Returns true if any active attribute has an enabled triggered rule listening for `eventType`. */
@@ -460,6 +481,7 @@ export function ScanAttributeTriggers(
     {
         return;
     }
+    const formulaVocab = ActionFormulaVocab(defs);
     const resolvedCard = card || (event.cardId && ctx.registries?.cards?.has?.(event.cardId)
         ? ctx.registries.cards.get(event.cardId)
         : null);
@@ -523,7 +545,12 @@ export function ScanAttributeTriggers(
                     {
                         continue;
                     }
-                    const effect = effectOfAction(action, attrValue);
+                    const effect = effectOfAction(
+                        action,
+                        attrValue,
+                        owner,
+                        formulaVocab,
+                    );
                     if (!effect)
                     {
                         continue;

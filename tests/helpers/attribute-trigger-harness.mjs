@@ -8,6 +8,7 @@ function buildOwner(fixture, step)
 {
     const owner = structuredClone(fixture.owner);
     Object.assign(owner.attributes, step.attributes);
+    Object.assign(owner, step.ownerFields);
     if (step.hp !== undefined)
     {
         owner.hp = step.hp;
