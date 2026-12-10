@@ -377,7 +377,7 @@
       "max": 21
     },
     "tests/boss-relic-choice.test.mjs": {
-      "max": 167
+      "max": 166
     },
     "tests/boss-tiers.test.mjs": {
       "max": 107
@@ -473,7 +473,7 @@
       "max": 30
     },
     "tests/card-art-shipped-unchanged.test.mjs": {
-      "max": 9
+      "max": 8
     },
     "tests/card-art-studio-actions.test.mjs": {
       "max": 16
@@ -575,7 +575,7 @@
       "max": 51
     },
     "tests/card-icons-studio-model.test.mjs": {
-      "max": 21
+      "max": 20
     },
     "tests/card-inspection-context-actions.test.mjs": {
       "max": 28
@@ -1580,7 +1580,7 @@
       "max": 17
     },
     "tests/content-editor-config.test.mjs": {
-      "max": 23
+      "max": 21
     },
     "tests/content-editor-cost-rules.test.mjs": {
       "max": 6
@@ -1619,13 +1619,13 @@
       "max": 7
     },
     "tests/content-editor-mechanics.test.mjs": {
-      "max": 126
+      "max": 125
     },
     "tests/content-editor-new-file.test.mjs": {
       "max": 11
     },
     "tests/content-editor-one-cost.test.mjs": {
-      "max": 11
+      "max": 10
     },
     "tests/content-editor-path-lock.test.mjs": {
       "max": 17
@@ -1637,7 +1637,7 @@
       "max": 25
     },
     "tests/content-editor-save-policy.test.mjs": {
-      "max": 27
+      "max": 24
     },
     "tests/content-editor-save-steps.test.mjs": {
       "max": 62
@@ -2543,7 +2543,7 @@
       "max": 161
     },
     "tests/finesse-face-weight-2026-11-18.test.mjs": {
-      "max": 8
+      "max": 7
     },
     "tests/finesse.test.mjs": {
       "max": 42
@@ -2654,7 +2654,7 @@
       "max": 7
     },
     "tests/fixed-combat-canvas.test.mjs": {
-      "max": 39
+      "max": 38
     },
     "tests/fixtures/checkers/cardIds/names-a-card.mjs": {
       "max": 1
@@ -6005,7 +6005,7 @@
       "max": 1
     },
     "tools/axisfit.mjs": {
-      "max": 490
+      "max": 488
     },
     "tools/balance-intent.mjs": {
       "max": 2
@@ -6791,7 +6791,7 @@
       "max": 109
     },
     "tools/progression-studio-save.mjs": {
-      "max": 2
+      "max": 1
     },
     "tools/prologue-editor-save.mjs": {
       "max": 24
@@ -6842,7 +6842,7 @@
       "max": 104
     },
     "tools/rewards-studio-save.mjs": {
-      "max": 2
+      "max": 1
     },
     "tools/rogue-parity.mjs": {
       "max": 142
