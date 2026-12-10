@@ -37,7 +37,79 @@
             "type": "object",
             "description": "Scene id to scene. A transition is the command scene.go { transition } (engine/core/scenes).",
             "additionalProperties": {
-                "$ref": "#/$defs/scene"
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "view",
+                    "transitions"
+                ],
+                "properties": {
+                    "view": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The screen that draws this scene: games/<id>/ui/screens/<view>.json."
+                    },
+                    "modules": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "uniqueItems": true,
+                        "description": "The modules this scene runs."
+                    },
+                    "onEnter": {
+                        "type": "array",
+                        "description": "Commands run in order.",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                                "command"
+                            ],
+                            "properties": {
+                                "command": {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                "with": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "onExit": {
+                        "type": "array",
+                        "description": "Commands run in order.",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                                "command"
+                            ],
+                            "properties": {
+                                "command": {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                "with": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "transitions": {
+                        "type": "object",
+                        "description": "Transition name to the scene id it goes to.",
+                        "additionalProperties": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    },
+                    "$note": {
+                        "type": "string"
+                    }
+                }
             }
         },
         "input": {
@@ -55,69 +127,6 @@
         "saves": {
             "type": "object",
             "description": "Save slots, format version and migrations (MG-F9)."
-        }
-    },
-    "$defs": {
-        "scene": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-                "view",
-                "transitions"
-            ],
-            "properties": {
-                "view": {
-                    "type": "string",
-                    "minLength": 1,
-                    "description": "The screen that draws this scene: games/<id>/ui/screens/<view>.json."
-                },
-                "modules": {
-                    "type": "array",
-                    "items": {
-                        "type": "string",
-                        "minLength": 1
-                    },
-                    "uniqueItems": true,
-                    "description": "The modules this scene runs."
-                },
-                "onEnter": {
-                    "$ref": "#/$defs/commandList"
-                },
-                "onExit": {
-                    "$ref": "#/$defs/commandList"
-                },
-                "transitions": {
-                    "type": "object",
-                    "description": "Transition name to the scene id it goes to.",
-                    "additionalProperties": {
-                        "type": "string",
-                        "minLength": 1
-                    }
-                },
-                "$note": {
-                    "type": "string"
-                }
-            }
-        },
-        "commandList": {
-            "type": "array",
-            "description": "Commands run in order.",
-            "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                    "command"
-                ],
-                "properties": {
-                    "command": {
-                        "type": "string",
-                        "minLength": 1
-                    },
-                    "with": {
-                        "type": "object"
-                    }
-                }
-            }
         }
     }
 }

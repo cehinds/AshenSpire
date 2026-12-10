@@ -1,5 +1,5 @@
 {
-    "$note": "Data for tests/mg-scene-parity.test.mjs. legacy reads today's screen flow out of src/main.js: each screen function is a scene, and an edge A to B means A's body reaches B's screen function through calls or callbacks. script is a run through every go and push transition of game.json; legacySequence is the scenes main.js shows for it.",
+    "$note": "Data for tests/mg-scene-parity.test.mjs. legacy reads today's screen flow out of src/main.js: each screen function is a scene, and an edge A to B means A's body reaches B's screen function through calls or callbacks. script is a run through every go and push transition of game.json; legacySequence is the scenes main.js shows for it. The reverse check needs every main.js edge to be a transition of game.json, a pop back (popReturns) or reached only through a jump call (jumpFunctions).",
     "repoRootFromTests": [
         ".."
     ],
@@ -20,7 +20,8 @@
         "legacySequence": "each step of the legacy sequence is a screen change main.js makes",
         "coverage": "the script visits every transition of game.json",
         "parity": "runtime.flow scenes shows the same scene sequence as main",
-        "coreLoop": "the title, map, combat, reward and rest loop is in the run"
+        "coreLoop": "the title, map, combat, reward and rest loop is in the run",
+        "legacyCovered": "every screen change main.js makes is a transition, a pop back or a listed jump"
     },
     "legacy": {
         "mainFile": "src/main.js",
@@ -47,7 +48,19 @@
             "showArmoury": "armoury",
             "showDeckEditor": "deck"
         },
-        "lineJoin": "\n"
+        "lineJoin": "\n",
+        "jumpFunctions": {
+            "$note": "Calls that jump to whatever scene a save or setting says, not a transition of the scene they are called from. The reverse check does not follow them.",
+            "loadActiveSlot": "the in-run load menu jumps to the scene the save was made in",
+            "refreshAfterImport": "importing saves reloads the title",
+            "remountMapIfShowing": "a settings change redraws the map only when it is already showing"
+        },
+        "popReturns": {
+            "$note": "main.js edges a screen makes through its default returnTo; scene.pop returns to the opener instead.",
+            "armoury map": "showArmoury returns to showMap by default",
+            "deck armoury": "the deck editor opened from the Armoury returns to it",
+            "deck map": "showDeckEditor returns to showMap by default"
+        }
     },
     "stepSeparator": " ",
     "notePrefix": "$",
@@ -130,7 +143,42 @@
         "go beginDraft",
         "go begin",
         "go rest",
-        "go leave"
+        "go leave",
+        "go rest",
+        "push armoury",
+        "pop",
+        "go quit",
+        "go quickStartDraft",
+        "go begin",
+        "go shop",
+        "push armoury",
+        "pop",
+        "go cardCopy",
+        "push deck",
+        "pop",
+        "push armoury",
+        "pop",
+        "go done",
+        "go shop",
+        "go quit",
+        "go continue",
+        "go event",
+        "go quit",
+        "go resumeCombat",
+        "push armoury",
+        "pop",
+        "go won",
+        "go done",
+        "go runEnded",
+        "go runAgainDraft",
+        "go beginPrologue",
+        "go done",
+        "go treasure",
+        "go runEnded",
+        "go runAgainPrologue",
+        "go done",
+        "go fight",
+        "go nextAct"
     ],
     "legacySequence": [
         "title",
@@ -189,6 +237,41 @@
         "draft",
         "map",
         "rest",
+        "map",
+        "rest",
+        "armoury",
+        "rest",
+        "title",
+        "draft",
+        "map",
+        "shop",
+        "armoury",
+        "shop",
+        "reward",
+        "deck",
+        "reward",
+        "armoury",
+        "reward",
+        "map",
+        "shop",
+        "title",
+        "map",
+        "event",
+        "title",
+        "combat",
+        "armoury",
+        "combat",
+        "reward",
+        "map",
+        "gameOver",
+        "draft",
+        "prologue",
+        "map",
+        "reward",
+        "gameOver",
+        "prologue",
+        "map",
+        "combat",
         "map"
     ]
 }

@@ -84,10 +84,17 @@ function referencesOf(bodies)
     }));
 }
 
-function reachedScenes(references, screenFunction)
+function reachedScenes(
+    references,
+    screenFunction,
+    skipped,
+)
 {
     const screens = LEGACY.screenFunctions;
-    const seen = new Set([screenFunction]);
+    const seen = new Set([
+        screenFunction,
+        ...skipped,
+    ]);
     const queue = [...references[screenFunction]];
     const reached = new Set();
 
@@ -113,7 +120,7 @@ function reachedScenes(references, screenFunction)
     return reached;
 }
 
-function legacyEdges()
+function legacyEdges(skipped = [])
 {
     const references = referencesOf(functionBodies(readRepoText(LEGACY.mainFile)));
     const edges = {};
@@ -127,7 +134,11 @@ function legacyEdges()
         {
             edges[scene] = new Set([
                 ...edges[scene] ?? [],
-                ...reachedScenes(references, name),
+                ...reachedScenes(
+                    references,
+                    name,
+                    skipped,
+                ),
             ]);
         });
 
@@ -232,6 +243,43 @@ test(cases.testName.legacyEdges, () =>
     });
 
     assert.deepEqual(missing, []);
+});
+
+function ownKeys(table)
+{
+    return Object.keys(table).filter((key) =>
+    {
+        return !isNoteKey(key);
+    });
+}
+
+test(cases.testName.legacyCovered, () =>
+{
+    const edges = legacyEdges(ownKeys(LEGACY.jumpFunctions));
+    const popReturns = ownKeys(LEGACY.popReturns);
+    const uncovered = Object.entries(edges).flatMap(([sceneId, targets]) =>
+    {
+        const declared = Object.values(GAME.scenes[sceneId].transitions);
+
+        return [...targets]
+            .filter((target) =>
+            {
+                const edge = [
+                    sceneId,
+                    target,
+                ].join(cases.stepSeparator);
+
+                return target !== sceneId
+                    && !declared.includes(target)
+                    && !popReturns.includes(edge);
+            })
+            .map((target) =>
+            {
+                return [sceneId, target];
+            });
+    });
+
+    assert.deepEqual(uncovered, []);
 });
 
 test(cases.testName.legacySequence, () =>

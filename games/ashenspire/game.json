@@ -13,7 +13,8 @@
         "resumeReward": "reward",
         "resumeShop": "shop",
         "resumePrologue": "prologue",
-        "resumeEnded": "gameOver"
+        "resumeEnded": "gameOver",
+        "quickStartDraft": "draft"
       }
     },
     "creation": {
@@ -57,7 +58,8 @@
         "event": "event",
         "treasure": "reward",
         "armoury": "armoury",
-        "quit": "title"
+        "quit": "title",
+        "runEnded": "gameOver"
       }
     },
     "combat": {
@@ -72,7 +74,9 @@
       "transitions": {
         "won": "reward",
         "lost": "gameOver",
-        "quit": "title"
+        "quit": "title",
+        "armoury": "armoury",
+        "nextAct": "map"
       }
     },
     "reward": {
@@ -84,7 +88,9 @@
       "transitions": {
         "done": "map",
         "shop": "shop",
-        "runEnded": "gameOver"
+        "runEnded": "gameOver",
+        "deck": "deck",
+        "armoury": "armoury"
       }
     },
     "rest": {
@@ -96,7 +102,9 @@
       ],
       "transitions": {
         "leave": "map",
-        "deck": "deck"
+        "deck": "deck",
+        "armoury": "armoury",
+        "quit": "title"
       }
     },
     "shop": {
@@ -105,7 +113,10 @@
         "shops"
       ],
       "transitions": {
-        "leave": "map"
+        "leave": "map",
+        "armoury": "armoury",
+        "cardCopy": "reward",
+        "quit": "title"
       }
     },
     "event": {
@@ -113,7 +124,8 @@
       "transitions": {
         "leave": "map",
         "fight": "combat",
-        "armoury": "armoury"
+        "armoury": "armoury",
+        "quit": "title"
       }
     },
     "gameOver": {
@@ -123,7 +135,9 @@
       ],
       "transitions": {
         "title": "title",
-        "runAgain": "map"
+        "runAgain": "map",
+        "runAgainDraft": "draft",
+        "runAgainPrologue": "prologue"
       }
     },
     "armoury": {

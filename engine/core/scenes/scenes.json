@@ -62,7 +62,8 @@
         "badTarget": "scene {scene}: transition {transition} goes to unknown scene {target}",
         "badCommandList": "scene {scene}: {list} must be a list of { command, with }",
         "unknownTransition": "scene {scene}: unknown transition {transition}",
-        "unknownCommand": "Unknown command {command}: it is not a scene command and no host dispatch was given"
+        "unknownCommand": "Unknown command {command}: it is not a scene command and no host dispatch was given",
+        "badModules": "scene {scene}: modules must be a list of module ids"
     },
     "targets": {
         "$note": "Where a step's target comes from.",

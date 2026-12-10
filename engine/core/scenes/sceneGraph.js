@@ -84,6 +84,17 @@ function commandListErrors(sceneId, scene)
         });
 }
 
+function moduleErrors(sceneId, scene)
+{
+    const modules = scene.modules;
+    const sound = modules === undefined
+        || (Array.isArray(modules) && modules.every(isFilledString));
+
+    return sound
+        ? []
+        : [SceneMessage(MESSAGES.badModules, { scene: sceneId })];
+}
+
 function sceneErrors(scenes, sceneId)
 {
     const scene = scenes[sceneId];
@@ -99,6 +110,7 @@ function sceneErrors(scenes, sceneId)
             sceneId,
             scene,
         ),
+        ...moduleErrors(sceneId, scene),
         ...commandListErrors(sceneId, scene),
     ];
 }

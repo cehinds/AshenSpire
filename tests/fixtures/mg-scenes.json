@@ -299,7 +299,7 @@
             ]
         },
         {
-            "name": "entry, view, target and command list are checked",
+            "name": "entry, view, target, modules and command list are checked",
             "game": {
                 "entry": "nowhere",
                 "scenes": {
@@ -314,7 +314,8 @@
                         "transitions": {
                             "$note": "notes are not transitions",
                             "go": "lost"
-                        }
+                        },
+                        "modules": 42
                     },
                     "blank": {
                         "view": "",
@@ -328,6 +329,7 @@
             "errors": [
                 "game.json: entry nowhere is not a scene",
                 "scene title: transition go goes to unknown scene lost",
+                "scene title: modules must be a list of module ids",
                 "scene title: onEnter must be a list of { command, with }",
                 "scene blank: view must be a non-empty string",
                 "scene loose: transitions must be an object"
