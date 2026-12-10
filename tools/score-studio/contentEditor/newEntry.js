@@ -51,12 +51,12 @@ export function CreateFromTemplate({
 })
 {
     const typed = String(id ?? '').trim();
-    const trimmed = typed
+    const newId = typed
         ? `${section.idPrefix ?? NO_PREFIX}${typed}`
         : typed;
-    const key = entryKey(section, trimmed, extension);
+    const key = entryKey(section, newId, extension);
     const taken = entries.map((entry) => entry.key);
-    const problem = templates.NewIdProblem(trimmed, key, taken);
+    const problem = templates.NewIdProblem(newId, key, taken);
     if (problem)
     {
         return { problem };
@@ -64,9 +64,9 @@ export function CreateFromTemplate({
     const add = section.folder
         ? addToFolder
         : addToArrayFile;
-    add(section, store, templates.NewEntry(trimmed, templateId), key);
+    add(section, store, templates.NewEntry(newId, templateId), key);
     return {
         key,
-        id: trimmed,
+        id: newId,
     };
 }
