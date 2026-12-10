@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **Score Studio can start a fully blank project** ([#3487](https://github.com/cehinds/AshenSpire/pull/3487), `0.7.5.764`). File > New project now offers Blank project, with no cards, decks, characters or items. The start choices are JSON files you can save and load, including ones made outside Studio. Nothing in the game changes.
+- **Score Studio can start a fully blank project** ([#3487](https://github.com/cehinds/AshenSpire/pull/3487), `0.7.5.768`). File > New project now offers Blank project, with no cards, decks, characters or items. The start choices are JSON files you can save and load, including ones made outside Studio. Nothing in the game changes.
 - **The combat engine is split into parts** ([#3485](https://github.com/cehinds/AshenSpire/pull/3485), `0.7.5.768`). The 4,000-line combat file is now ten files by phase (queue, intents, enemy turn, costs, preview, card play, player turn, equipment), each under the 1,500-line cap. Nothing in the game changes.
 - **Split files keep one count** ([#3484](https://github.com/cehinds/AshenSpire/pull/3484), `0.7.5.766`). When a large source file is split into parts, the checks that stop new game names and new hard-coded values count the parts as the old file, so moving code never needs a raise. Nothing in the game changes.
 - **Source files now have a size cap** ([#3480](https://github.com/cehinds/AshenSpire/pull/3480), `0.7.5.764`). A check fails any new source file over 1,500 lines, and two model files stopped reaching up into the engine. Nothing in the game changes.
