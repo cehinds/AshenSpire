@@ -1452,6 +1452,42 @@
     },
     {
       "group": "formula",
+      "name": "a level term reads the combat's character level when the player carries none",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "perLevel": 2
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "characterLevel": 4,
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 7,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
       "name": "a derived stat term reads the owner max",
       "rule": {
         "id": "r1",

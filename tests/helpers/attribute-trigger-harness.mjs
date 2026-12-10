@@ -51,6 +51,7 @@ export function RunTriggerScenario(fixture, scenario, ruleOverride = null)
             registries,
             triggerState,
             turn: step.turn ?? DEFAULT_TURN,
+            characterLevel: step.characterLevel,
             enemies: [],
             enqueue: entry => queued.push(entry),
             rng: {

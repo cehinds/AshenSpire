@@ -30,7 +30,7 @@ function previewContext(step)
     };
     return {
         ownerValue: attributes[fixture.attributeId],
-        level: step.ownerFields?.level ?? fixture.owner.level,
+        level: step.ownerFields?.level ?? step.characterLevel ?? fixture.owner.level,
         attributes,
         values: { hp: fixture.owner.maxHp },
         vocab: ActionFormulaVocab(ATTRIBUTES),

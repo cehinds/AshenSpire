@@ -54,6 +54,21 @@ function liveAttrValue(entity, id)
     return Number.isFinite(value) ? value : ZERO;
 }
 
+// Combat keeps the player's level on the combat, not the entity, so formulas read it from there.
+function pricedOwner(ctx, owner)
+{
+    const combatLevel = ctx?.characterLevel;
+    const needsLevel = owner?.kind === SOURCE_KINDS.player
+        && !Number.isInteger(owner.level)
+        && Number.isInteger(combatLevel);
+    return needsLevel
+        ? {
+            ...owner,
+            level: combatLevel,
+        }
+        : owner;
+}
+
 export const ATTRIBUTE_TRIGGER_EVENTS = Object.freeze(AttributeTriggerEvents());
 
 export const ATTRIBUTE_TRIGGER_OPS = Object.freeze([
@@ -554,7 +569,7 @@ export function ScanAttributeTriggers(
                     const effect = effectOfAction(
                         action,
                         attrValue,
-                        owner,
+                        pricedOwner(ctx, owner),
                         formulaVocab,
                     );
                     if (!effect)
