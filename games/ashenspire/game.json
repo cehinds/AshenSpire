@@ -1,5 +1,147 @@
 {
   "formatVersion": 1,
   "core": "ashen.core@2.0.0",
-  "modules": {}
+  "modules": {},
+  "entry": "title",
+  "scenes": {
+    "title": {
+      "view": "title",
+      "transitions": {
+        "newGame": "creation",
+        "continue": "map",
+        "resumeCombat": "combat",
+        "resumeReward": "reward",
+        "resumeShop": "shop",
+        "resumePrologue": "prologue",
+        "resumeEnded": "gameOver"
+      }
+    },
+    "creation": {
+      "view": "creation",
+      "modules": [
+        "class-selection"
+      ],
+      "transitions": {
+        "begin": "map",
+        "beginPrologue": "prologue",
+        "beginDraft": "draft",
+        "back": "title"
+      }
+    },
+    "draft": {
+      "view": "draft",
+      "modules": [
+        "card-pools"
+      ],
+      "transitions": {
+        "begin": "map",
+        "beginPrologue": "prologue"
+      }
+    },
+    "prologue": {
+      "view": "prologue",
+      "transitions": {
+        "done": "map",
+        "quit": "title"
+      }
+    },
+    "map": {
+      "view": "map",
+      "modules": [
+        "routes"
+      ],
+      "transitions": {
+        "fight": "combat",
+        "rest": "rest",
+        "shop": "shop",
+        "event": "event",
+        "treasure": "reward",
+        "armoury": "armoury",
+        "quit": "title"
+      }
+    },
+    "combat": {
+      "view": "combat",
+      "modules": [
+        "cards",
+        "statuses",
+        "stances",
+        "intent",
+        "enemies"
+      ],
+      "transitions": {
+        "won": "reward",
+        "lost": "gameOver",
+        "quit": "title"
+      }
+    },
+    "reward": {
+      "view": "reward",
+      "modules": [
+        "rewards",
+        "reward-ranks"
+      ],
+      "transitions": {
+        "done": "map",
+        "shop": "shop",
+        "runEnded": "gameOver"
+      }
+    },
+    "rest": {
+      "view": "rest",
+      "modules": [
+        "rest",
+        "heal-rules",
+        "deck-training"
+      ],
+      "transitions": {
+        "leave": "map",
+        "deck": "deck"
+      }
+    },
+    "shop": {
+      "view": "shop",
+      "modules": [
+        "shops"
+      ],
+      "transitions": {
+        "leave": "map"
+      }
+    },
+    "event": {
+      "view": "event",
+      "transitions": {
+        "leave": "map",
+        "fight": "combat",
+        "armoury": "armoury"
+      }
+    },
+    "gameOver": {
+      "view": "gameOver",
+      "modules": [
+        "progression"
+      ],
+      "transitions": {
+        "title": "title",
+        "runAgain": "map"
+      }
+    },
+    "armoury": {
+      "view": "armoury",
+      "modules": [
+        "equipment",
+        "gear"
+      ],
+      "transitions": {
+        "deck": "deck"
+      }
+    },
+    "deck": {
+      "view": "deck",
+      "modules": [
+        "cards"
+      ],
+      "transitions": {}
+    }
+  }
 }

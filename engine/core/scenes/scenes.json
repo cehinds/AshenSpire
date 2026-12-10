@@ -1,5 +1,10 @@
 {
     "$note": "Scene flow settings (engine/core/scenes). A game's scenes live in games/<id>/game.json under entry and scenes; engine/contracts/game.schema.json describes them.",
+    "$note_flowKeys": "The game.json keys that hold the flow. The rules profile (engine/kernel/gameConfig.js) leaves them out, so a flow edit never changes the profile hash.",
+    "flowKeys": [
+        "entry",
+        "scenes"
+    ],
     "commands": {
         "$note": "Command name to the scene step it runs. go and push follow a named transition of the current scene; pop returns to the scene under it.",
         "scene.go": "go",
