@@ -142,12 +142,19 @@ import {
 } from './attributeStatPresentation.js';
 import {
     FeatureSwitchesFromCatalog,
+    IsStatOn,
     StatToggleChange,
 } from './attributeStatSwitches.js';
+import {
+    RulesNeedChange,
+    RulesWithEnabled,
+    StatsSwitchChange,
+} from './attributeBulkEdit.js';
 import { derivedStatCatalog } from '../../../src/content/generated/derivedStatCatalog.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
     BindSectionFold,
+    SetSectionFold,
 } from './kit/sectionFold.js';
 import { DomEvent } from './kit/dom.js';
 import { RenderRuleBuilder } from './kit/ruleBuilder.js';
@@ -269,6 +276,7 @@ const attrState = {
     calcAttrs: {},
     migrationDraft: null,
     migrationPreview: null,
+    showDisabled: SYS_FLAGS.yes,
 };
 
 function snapshotAttrData()
@@ -832,15 +840,6 @@ function resetCalcInputs()
     RefreshAttributes(refreshConfig.bundles.calculator);
 }
 
-function setFormulaGroups(isOpen)
-{
-    const pane = document.getElementById(ATTR_PANEL.panelId);
-    pane.querySelectorAll(FORMULA_VIEW.selectors.group).forEach((group) =>
-    {
-        group.open = isOpen;
-    });
-}
-
 function sectionHandlers(id)
 {
     return CreateSectionHandlers({
@@ -859,7 +858,12 @@ function sectionHandlers(id)
             attrState.openId = null;
             RefreshAttributes(refreshConfig.bundles.closeEditor);
         },
-        setFormulaGroups,
+        addStat: () => addStat(FORMULA_VIEW.otherGroup.id),
+        setAllEnabled,
+        showsDisabled: () => attrState.showDisabled,
+        toggleShowDisabled,
+        setExpanded,
+        calcInputs,
         addRule: () => addTriggerRule(triggerSchema.defaultRule()),
         presets: () => (triggerSchema?.presets || []).map(preset => (
             {
@@ -1453,15 +1457,8 @@ function editFormulaRows(nextRows)
     refreshGovernedViews();
 }
 
-function toggleStat(statId, isOn)
+function applyStatChange(change)
 {
-    const change = StatToggleChange({
-        statId,
-        isOn,
-        table: attrState.derivedStatRules,
-        featureSwitches: attrState.featureSwitches,
-        catalog: derivedStatCatalog,
-    });
     if (!change.rules && !change.featureSwitches)
     {
         return;
@@ -1474,6 +1471,90 @@ function toggleStat(statId, isOn)
     };
     attrState.featureSwitches = change.featureSwitches ?? attrState.featureSwitches;
     refreshGovernedViews();
+}
+
+function toggleStat(statId, isOn)
+{
+    applyStatChange(StatToggleChange({
+        statId,
+        isOn,
+        table: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
+        catalog: derivedStatCatalog,
+    }));
+}
+
+function enableAllStats(isOn)
+{
+    applyStatChange(StatsSwitchChange({
+        statIds: statRuleIds(),
+        isOn,
+        table: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
+        catalog: derivedStatCatalog,
+    }));
+}
+
+function setRulesEnabled(isEnabled)
+{
+    const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
+    if (!selected || !RulesNeedChange(selected.triggeredRules, isEnabled))
+    {
+        return;
+    }
+    pushUndo();
+    selected.triggeredRules = RulesWithEnabled(selected.triggeredRules, isEnabled);
+    RefreshAttributes(refreshConfig.bundles.triggerEdit);
+}
+
+function setAllEnabled(sectionId, isEnabled)
+{
+    if (sectionId === SECTION_IDS.formulas)
+    {
+        enableAllStats(isEnabled);
+        return;
+    }
+    setRulesEnabled(isEnabled);
+}
+
+function toggleShowDisabled()
+{
+    attrState.showDisabled = !attrState.showDisabled;
+    RefreshAttributes(refreshConfig.bundles.formulaEdit);
+}
+
+// A hidden stat is a disabled one; the views draw only what this lets through.
+function shownStatRuleIds()
+{
+    return statRuleIds().filter(statId => attrState.showDisabled || IsStatOn({
+        statId,
+        table: attrState.derivedStatRules,
+        featureSwitches: attrState.featureSwitches,
+        catalog: derivedStatCatalog,
+    }));
+}
+
+function setExpanded(sectionId, isOpen)
+{
+    const block = SectionBlockOf(document.getElementById(ATTR_PANEL.panelId), sectionId);
+    if (sectionId === SECTION_IDS.triggers)
+    {
+        SetSectionFold(block, sectionId, !isOpen);
+        return;
+    }
+    block.querySelectorAll(FORMULA_VIEW.selectors.group).forEach((group) =>
+    {
+        group.open = isOpen;
+    });
+}
+
+function calcInputs()
+{
+    return {
+        class: attrState.calcClass,
+        level: attrState.calcLevel,
+        attributes: attrState.calcAttrs,
+    };
 }
 
 // A loaded or imported set replaces the four tables at once, so one Undo brings them back.
@@ -1560,6 +1641,7 @@ function renderFormulaTable(host)
         rules: attrState.derivedStatRules?.rules || {},
         attributes: attrState.attributes,
         ruleIds: statRuleIds(),
+        shownRuleIds: shownStatRuleIds(),
         defaultWeight: attributeMigrationConfig.defaultWeight,
         onEdit: editFormulaRows,
     });
@@ -1730,7 +1812,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
         GroupedHtml({
             scope: FORMULA_VIEW.scopes.readout,
             table: attrState.derivedStatRules,
-            ruleIds: statRuleIds(),
+            ruleIds: shownStatRuleIds(),
             bodyHtml: ids => StatCardsGridHtml({ cards: ids.map(id => cardById.get(id)) }),
         }),
         PaneHeadHtml({

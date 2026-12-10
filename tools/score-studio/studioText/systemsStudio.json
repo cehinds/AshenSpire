@@ -185,7 +185,13 @@
         "reset": "Reset section to saved",
         "copyJson": "Copy JSON",
         "resetInputs": "Reset inputs",
-        "copyReadout": "Copy readout"
+        "copyReadout": "Copy readout",
+        "addStat": "Add stat…",
+        "enableAll": "Enable all",
+        "disableAll": "Disable all",
+        "showDisabled": "Show disabled",
+        "copyInputsJson": "Copy inputs JSON",
+        "exportSectionJson": "Export section JSON"
       },
       "saveMenu": {
         "$note": "The entries of a section's Save split menu.",

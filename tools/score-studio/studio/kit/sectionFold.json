@@ -3,6 +3,7 @@
   "storageKey": "sectionFolds",
   "headSelector": ".sys-pane-head",
   "headingSelector": "h3",
+  "glyphSelector": ".sys-fold-glyph",
   "interactiveSelector": "button, a, input, select, textarea, label",
   "classes": {
     "folded": "is-folded",

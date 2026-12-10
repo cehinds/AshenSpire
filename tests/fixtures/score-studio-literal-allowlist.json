@@ -104,6 +104,9 @@
     "tools/score-studio/studio/attributeAmountField.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeBulkEdit.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeCalcControls.js": {
       "max": 0
     },
@@ -165,6 +168,9 @@
       "max": 0
     },
     "tools/score-studio/studio/attributeSaveUi.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeSectionMenus.js": {
       "max": 0
     },
     "tools/score-studio/studio/attributeSectionUi.js": {

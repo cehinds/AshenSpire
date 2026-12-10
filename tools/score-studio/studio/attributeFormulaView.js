@@ -1224,6 +1224,7 @@ export function RenderFormulaGroups({
     rules,
     attributes,
     ruleIds,
+    shownRuleIds = ruleIds,
     defaultWeight,
     featureSwitches,
     onEdit,
@@ -1288,7 +1289,7 @@ export function RenderFormulaGroups({
         GroupedHtml({
             scope: VIEW.scopes.formula,
             table,
-            ruleIds,
+            ruleIds: shownRuleIds,
             bodyHtml: ids => DivHtml({
                 className: CLS.list,
                 content: ids.map(statId => rowHtml(statId, context)),
