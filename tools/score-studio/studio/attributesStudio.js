@@ -94,6 +94,7 @@ import {
     ExtraIfFields,
 } from './attributeTriggerFields.js';
 import { CreateAmountField } from './attributeAmountField.js';
+import { CreateRuleTemplates } from './attributeRuleTemplates.js';
 import { CreateRuleTextLine } from './attributeRuleTextLine.js';
 import ruleToolsConfig from './attributeRuleTools.json' with { type: 'json' };
 import { BindSectionHead } from './kit/components/sectionHead.js';
@@ -672,11 +673,17 @@ async function copyRuleJson(rule)
     ToastRule(ruleToolsConfig.toastNames.copied);
 }
 
+const ruleTemplates = CreateRuleTemplates(() => attrState.attributes);
+
 const ruleTools = CreateRuleTools({
     flags: ruleFlags,
     saveRule: rule => queueSave(() => postRule(rule)),
     copyJson: copyRuleJson,
     importRule,
+    saveTemplate: rule => ruleTemplates.SaveAsTemplate(
+        rule,
+        attrState.attributes.find(attr => attr.id === attrState.selectedId),
+    ),
 });
 
 function saveSection(id)
@@ -1289,7 +1296,7 @@ function renderTriggersBody(container, selected)
         amountField: CreateAmountField(selected, () => attrState.attributes),
         emptyText: SystemsText('attributes.section.emptyRules'),
         ruleTools,
-        ruleText: CreateRuleTextLine(selected),
+        ruleText: CreateRuleTextLine(selected, ruleTemplates),
     };
     triggerBuilder = RenderRuleBuilder({
         doc: document,

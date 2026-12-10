@@ -18,6 +18,7 @@
   },
   "entries": {
     "copyJson": "copyJson",
+    "saveTemplate": "saveTemplate",
     "exportRule": "exportRule",
     "importRule": "importRule"
   },

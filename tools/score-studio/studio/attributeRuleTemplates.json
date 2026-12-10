@@ -1,0 +1,28 @@
+{
+  "$note": "The template button beside a rule's text line (attributeRuleTemplates.js): its classes (systemsStudio.css), the popover that holds the searchable list, and where its words live in studioText. A template is picked with the list's own search, keys and clicks.",
+  "classes": {
+    "button": "s-btn s-btn-sm rb-template-button",
+    "panel": "rb-template-panel"
+  },
+  "popover": "auto",
+  "glyph": "▾",
+  "buttonType": "button",
+  "textPath": "attributes.section.ruleTemplates",
+  "pathJoin": ".",
+  "words": {
+    "button": "button",
+    "usedBadge": "usedBadge",
+    "saved": "saved",
+    "savedFailed": "savedFailed",
+    "searchPlaceholder": "searchPlaceholder",
+    "emptyText": "emptyText"
+  },
+  "panelOffsetPx": 2,
+  "pixelUnit": "px",
+  "singleSelect": {
+    "behavior": {
+      "multiSelect": false,
+      "closeOnSelect": true
+    }
+  }
+}

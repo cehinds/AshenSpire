@@ -95,7 +95,8 @@ function updateCard(card, flags)
 
 /**
  * context: flags(ruleId) gives { isDirty, isSaved, isSaving }; saveRule(rule); copyJson(rule);
- * importRule(rule, fileText) checks and replaces the rule.
+ * saveTemplate(rule) keeps the rule's sentence as a template; importRule(rule, fileText) checks
+ * and replaces the rule.
  */
 export function CreateRuleTools(context)
 {
@@ -119,6 +120,10 @@ export function CreateRuleTools(context)
         {
             label: text(config.entries.copyJson, config.groups.menu),
             onPick: () => context.copyJson(rule),
+        },
+        {
+            label: text(config.entries.saveTemplate, config.groups.menu),
+            onPick: () => context.saveTemplate(rule),
         },
     ];
     return {

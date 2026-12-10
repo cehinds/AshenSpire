@@ -2233,10 +2233,21 @@ body.studio-body .rb-pair {
 
 /* The rule sentence: a textarea over a mirror that underlines the bad range */
 body.studio-body .rb-text {
-    position: relative;
     margin: 0 0 2px;
     font-size: var(--rb-font-size);
     line-height: 1.5;
+}
+
+body.studio-body .rb-text-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+body.studio-body .rb-text-box {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 body.studio-body .rb-text-mirror,
@@ -2255,6 +2266,7 @@ body.studio-body .rb-text-field {
 body.studio-body .rb-text-mirror {
     position: absolute;
     inset: 0;
+    overflow: hidden;
     color: transparent;
     pointer-events: none;
 }
@@ -2266,8 +2278,9 @@ body.studio-body .rb-text-bad {
 body.studio-body .rb-text-field {
     position: relative;
     display: block;
-    resize: none;
-    overflow: hidden;
+    max-height: 8lh;
+    resize: vertical;
+    overflow: auto;
     field-sizing: content;
     background: transparent;
     color: var(--text, #d8dde6);
@@ -2381,4 +2394,51 @@ body.studio-body .rb-card .rb-row.drop-onto::after {
     border: 2px dashed var(--accent, #6ea8fe);
     border-radius: 4px;
     pointer-events: none;
+}
+
+/* The template button beside the rule sentence, and the floating list it opens */
+body.studio-body .rb-card .rb-template-button {
+    flex: none;
+    box-sizing: border-box;
+    width: var(--rb-control-height);
+    min-width: var(--rb-control-height);
+    height: var(--rb-control-height);
+    padding: 0;
+}
+
+body.studio-body .rb-template-panel {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: 560px;
+    max-width: calc(100vw - 8px);
+    margin: 0;
+    padding: 4px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 6px;
+    background: var(--surface, #161a22);
+    color: var(--text, #d8dde6);
+}
+
+body.studio-body .rb-template-panel .pane-deck-picker {
+    width: 100%;
+}
+
+body.studio-body .rb-template-panel .pane-deck-option {
+    flex-wrap: wrap;
+    row-gap: 0;
+}
+
+body.studio-body .rb-template-panel .pane-deck-option-name {
+    flex: 1 1 auto;
+}
+
+body.studio-body .rb-template-panel .pane-deck-option-meta {
+    flex: 1 1 100%;
+    order: 3;
+    overflow: hidden;
+    font-size: 0.85em;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }

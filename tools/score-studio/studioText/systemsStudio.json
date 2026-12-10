@@ -117,7 +117,8 @@
       "ruleSaveTip": "Save only this rule",
       "ruleMenu": {
         "$note": "The extra entry of a triggered rule's ⋮ menu; Copy and Remove come from the rule builder.",
-        "copyJson": "Copy JSON"
+        "copyJson": "Copy JSON",
+        "saveTemplate": "Save as template"
       },
       "ruleSaveMenu": {
         "$note": "The entries of a triggered rule's Save menu.",
@@ -142,6 +143,15 @@
           "missingArgument": "an action missing its name"
         },
         "suggestTip": "Type { to pick a keyword"
+      },
+      "ruleTemplates": {
+        "$note": "The template button beside a rule's sentence; {count} is how often a template was used, {name} the rule saved as a template.",
+        "button": "Start from a template",
+        "usedBadge": "used {count}×",
+        "saved": "Saved {name} as a template.",
+        "savedFailed": "This rule cannot be written as a sentence, so it cannot be a template.",
+        "searchPlaceholder": "Search templates",
+        "emptyText": "No matching template"
       },
       "ruleToasts": {
         "$note": "Toasts of a rule's save, copy and import; {name} is the rule's name.",
