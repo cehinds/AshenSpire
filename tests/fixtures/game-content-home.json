@@ -38,6 +38,7 @@
     "gameFlag": "a tool runs for the default game unless the game flag names another",
     "ownFolder": "each game keeps its content in its own folder",
     "alias": "an old content path resolves to the new home; other paths are untouched",
-    "history": "only history files still name the old content folder"
+    "history": "only history files still name the old content folder",
+    "oldPathText": "the separation guard reads a moved path as its old alias"
   }
 }

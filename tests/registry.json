@@ -14199,6 +14199,7 @@
         "a tool runs for the default game unless the game flag names another": true,
         "each game keeps its content in its own folder": true,
         "an old content path resolves to the new home; other paths are untouched": true,
+        "the separation guard reads a moved path as its old alias": true,
         "only history files still name the old content folder": true
       }
     },

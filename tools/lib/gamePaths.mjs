@@ -107,9 +107,7 @@ export function ModuleFolders(root, gameId = CONFIG.defaultGame)
     {
         throw new Error(CONFIG.duplicateModuleText.replace(CONFIG.modulePlaceholder, repeated));
     }
-    return folders.sort((first, second) => (first.id < second.id
-        ? -1
-        : 1));
+    return [...ids].sort().map((id) => folders.find((folder) => folder.id === id));
 }
 
 /**
@@ -122,4 +120,28 @@ export function ModuleFolders(root, gameId = CONFIG.defaultGame)
 export function ModuleFolder(root, moduleId, gameId = CONFIG.defaultGame)
 {
     return ModuleFolders(root, gameId).find((folder) => folder.id === moduleId)?.path;
+}
+
+function withoutTrailingSlash(path)
+{
+    return path.endsWith(posix.sep)
+        ? path.slice(0, -posix.sep.length)
+        : path;
+}
+
+/**
+ * Text with each aliased new path written back as its old path, so a measure recorded before
+ * a move reads the same while the aliases last.
+ * @param {string} text
+ * @returns {string}
+ */
+export function TextAtOldPaths(text)
+{
+    return CONFIG.aliases.reduce(
+        (current, alias) => current.replaceAll(
+            withoutTrailingSlash(alias.to),
+            withoutTrailingSlash(alias.from),
+        ),
+        text,
+    );
 }
