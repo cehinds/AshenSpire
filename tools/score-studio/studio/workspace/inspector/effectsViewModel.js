@@ -16,7 +16,12 @@ import { AttributeLabel, CardLabel, StanceLabel } from '../../dynamicChoices.js'
 import { TARGET_OPTIONS } from '../../featureDefaults.js';
 import { EngineBlocks } from '../../featureBlocks.js';
 import { DescribeFeature, FeatureTitleText } from '../../featureText.js';
-import { FeatureScoreChips, FeatureScoreRows, FormatScore } from '../../inspectorScore.js';
+import {
+    FeatureScoreChips,
+    FeatureScoreRows,
+    FormatScore,
+    HpCostScores,
+} from '../../inspectorScore.js';
 
 const { effects, triggersSection } = inspector;
 const {
@@ -39,6 +44,7 @@ const CARD_COUNT_OPS = new Set(opGroups.cardCount);
 const MOVE_ENGAGEMENT_OP = opGroups.moveEngagement;
 const EXHAUST_OP = opGroups.exhaust;
 const EXHAUST_SELF_KEY = opGroups.exhaustSelfKey;
+const NONLETHAL_OPS = new Set(effects.nonlethalOps);
 const PLUS_GLYPH = triggersSection.glyphs.plus;
 
 /** What the rows read from outside the card: the score, its rows and chips, the face amount. */
@@ -46,6 +52,7 @@ export const DefaultEffectDeps = Object.freeze({
     scoreOf: (def) => ScoreCardEntry(def),
     rowsOf: (def, scored) => FeatureScoreRows(def, scored.face),
     chipsOf: (rows, scored) => FeatureScoreChips(rows, scored.parts || NO_PARTS),
+    hpCostOf: (def, scored) => HpCostScores(def, scored),
     faceAmountOf: (def, index) => FaceAmountFor(def, index),
     formatScore: FormatScore,
     statusWeightOf: (status) => state.scoring.statuses?.[status]?.weight,
@@ -185,12 +192,11 @@ function exhaustModeOf(effect)
         : exhaustModes.hand;
 }
 
-function rowOf(def, listed, scores, deps)
+function rowOf(def, listed, score, deps)
 {
     const {
         effect,
         index,
-        position,
     } = listed;
     const isStatus = effect.op === effects.statusOp;
     const isExhaustSelf = effect.op === EXHAUST_OP && effect.self === true;
@@ -237,6 +243,9 @@ function rowOf(def, listed, scores, deps)
         exhaustMode: exhaustModeOf(effect),
         recurring: effect.recurring === true,
         canRecur: !isExhaustSelf,
+        nonlethal: NONLETHAL_OPS.has(effect.op)
+            ? effect.nonlethal === true
+            : null,
         statusParam: STATUS_PARAM_OPS.has(effect.op)
             ? (effect.status || '')
             : null,
@@ -258,39 +267,58 @@ function rowOf(def, listed, scores, deps)
         pile: CARD_COUNT_OPS.has(effect.op)
             ? (effect.pile || effectDefaults.pile)
             : null,
-        multiplier: scores.rows[position]?.sign ?? UNIT_MULTIPLIER,
-        points: pointsOf(scores.chips[position], deps),
+        multiplier: score.sign ?? UNIT_MULTIPLIER,
+        points: pointsOf(score.chip, deps),
     };
 }
 
-/** The effect rows of a card: the loseHp cost is Card basics', so it is not listed. */
+const NO_SCORE = Object.freeze({});
+
+// The score each effect shows, in card order: its feature row's, or its HP cost share.
+function effectScores(def, deps)
+{
+    const scored = deps.scoreOf(def);
+    const rows = deps.rowsOf(def, scored);
+    const chips = deps.chipsOf(rows, scored);
+    const hpCosts = deps.hpCostOf(def, scored);
+    const cursor = {
+        feature: 0,
+        hpCost: 0,
+    };
+    return (def.effects || []).map((effect) =>
+    {
+        if (effect.op === effects.hpCostOp)
+        {
+            const hpCost = hpCosts[cursor.hpCost] || NO_SCORE;
+            cursor.hpCost += 1;
+            return hpCost;
+        }
+        const position = cursor.feature;
+        cursor.feature += 1;
+        return {
+            sign: rows[position]?.sign,
+            chip: chips[position],
+        };
+    });
+}
+
+/** The effect rows of a card: every effect, the HP cost included (Card basics edits it too). */
 export function EffectRows(def, deps = DefaultEffectDeps)
 {
     if (!def)
     {
         return [];
     }
-    const scored = deps.scoreOf(def);
-    const rows = deps.rowsOf(def, scored);
-    const scores = {
-        rows,
-        chips: deps.chipsOf(rows, scored),
-    };
-    const listed = (def.effects || [])
-        .map((effect, index) => (
-            {
-                effect,
-                index,
-            }
-        ))
-        .filter((entry) => entry.effect.op !== effects.hiddenOp)
-        .map((entry, position) => (
-            {
-                ...entry,
-                position,
-            }
-        ));
-    return listed.map((entry) => rowOf(def, entry, scores, deps));
+    const scores = effectScores(def, deps);
+    return (def.effects || []).map((effect, index) => rowOf(
+        def,
+        {
+            effect,
+            index,
+        },
+        scores[index],
+        deps,
+    ));
 }
 
 /** The statuses a status effect can switch to: { value, label, hint } by id. */

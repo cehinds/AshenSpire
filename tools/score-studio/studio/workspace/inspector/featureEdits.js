@@ -22,6 +22,7 @@ const DIRECT_STACK_OPS = Object.keys(editTable.directStackOps.tips);
 const KIND_SEPARATOR = effects.kindSeparator;
 const NO_COUNT = effectDefaults.noCount;
 const UNSCALED_OPS = new Set(opGroups.unscaled);
+const DROP_WHEN_FALSE = new Set(effects.dropWhenFalse);
 
 /** The count the card will hold for a typed one: whole, and inside the field's range. */
 export function ClampCount(field, value)
@@ -91,10 +92,7 @@ function setField(cardId, index, field, value)
             value === undefined
             || value === null
             || value === ''
-            || (field === effectFields.thisTurn && value === false)
-            || (field === effectFields.random && value === false)
-            || (field === effectFields.self && value === false)
-            || (field === effectFields.recurring && value === false)
+            || (DROP_WHEN_FALSE.has(field) && value === false)
         )
         {
             delete effect[field];
