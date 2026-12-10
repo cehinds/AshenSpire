@@ -5,7 +5,7 @@
 > and [`COMPONENT-MODEL-ARCHITECTURE.md`](./COMPONENT-MODEL-ARCHITECTURE.md).
 
 - Source branch: `dev`
-- Source commit: `522215a40860bdd5fabd6821dd57091aabd61fa2`
+- Source commit: `003253981b30f0a41d268594baf38baea1311c6c`
 - Boundary status: **PASS**
 
 ## Core architecture that this refresh must preserve
@@ -29,10 +29,10 @@
 | Component models and behavior records | `src/ui/models/` | 139 |
 | DOM components and observer adapters | `src/ui/components/` | 176 |
 | Code-side content adapters | `src/content/` | 346 |
-| Authoritative JSON/CSV content | `games/ashenspire/content/` | 257 |
+| Authoritative JSON/CSV content | `games/ashenspire/content/` | 222 |
 | Transport | `src/net/` | 0 |
-| Tests | `tests/` | 2540 |
-| Architecture/tooling | `tools/` | 2574 |
+| Tests | `tests/` | 2558 |
+| Architecture/tooling | `tools/` | 2581 |
 
 ## Current implementation signals
 
@@ -40,7 +40,7 @@
 - Shared presentation projection: `src/ui/viewModels/RunHudViewModel.js`.
 - Immutable presentation records: `src/ui/models/ComponentModel.js` and `BehaviorModel.js`.
 - Headless simulation boundary: `src/engine/` imports model/content, not UI/screens.
-- Authoritative content inputs: 230 JSON file(s) and 25 CSV file(s) under `games/ashenspire/content/`.
+- Authoritative content inputs: 195 JSON file(s) and 25 CSV file(s) under `games/ashenspire/content/`.
 
 ## Automated boundary checks
 
@@ -52,8 +52,8 @@
 
 ## File-shape summary
 
-Tracked files: **9992**.
-Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 122, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 64, `.js` 2556, `.json` 3506, `.md` 712, `.mjs` 2697, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
+Tracked files: **9998**.
+Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 122, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 64, `.js` 2559, `.json` 3499, `.md` 712, `.mjs` 2707, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
 
 This file is an inventory, not architecture authority. A refresh may update
 the counts, source commit, and observed signals, but it must not rewrite the
