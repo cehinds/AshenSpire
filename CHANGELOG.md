@@ -34,6 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
+- **The multi-game engine, UI and clock decisions are accepted** ([#3461](https://github.com/cehinds/AshenSpire/pull/3461), `0.7.5.738`). The three decision pages now read accepted, and the old framework folds into the new engine at the last milestone. Nothing in the game changes.
+- **Score Studio shows which engine path each part runs** ([#3458](https://github.com/cehinds/AshenSpire/pull/3458), `0.7.5.736`). The Debug menu lists every switch and its value; Studio now reaches the game engine through one adapter that follows the switches.
+- **Switches let the engine be rebuilt one part at a time** ([#3454](https://github.com/cehinds/AshenSpire/pull/3454), `0.7.5.734`). Each game has a switch file that picks the old or the new path per module; every switch starts on today's path, so nothing in the game changes.
 - **Rules code can no longer roll an unseeded random** ([#3453](https://github.com/cehinds/AshenSpire/pull/3453), `0.7.5.732`). A lint fails when engine rules read the clock, roll Math.random or touch storage, and trigger odds, reward rolls and card ids now use the run's seed. Nothing in the game changes.
 - **The code check now fails a pull request that ties the engine or Studio to this game** ([#3455](https://github.com/cehinds/AshenSpire/pull/3455), `0.7.5.730`). It also scans the rules folders and the class names. Nothing in the game changes.
 - **The multi-game plan records which engine, UI and clock win** ([#3452](https://github.com/cehinds/AshenSpire/pull/3452), `0.7.5.728`). Three decision pages pick the JSON rules runtime, JSON screens and a fixed-step clock, with a measured comparison. Nothing in the game changes.

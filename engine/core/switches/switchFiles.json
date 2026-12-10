@@ -1,0 +1,39 @@
+{
+    "$note": "Where switch files live and how the loader reads them (engine/core/switches/switches.js). Keys and values are in engine/contracts/switches.schema.json.",
+    "files": {
+        "$note": "A game's base switches and an environment's overrides. A missing file adds nothing, so deleting both gives the legacy defaults.",
+        "base": "games/{game}/switches.json",
+        "environment": "games/{game}/switches.{environment}.json"
+    },
+    "tokens": {
+        "game": "{game}",
+        "environment": "{environment}"
+    },
+    "environments": [
+        "local",
+        "dev",
+        "test",
+        "release",
+        "main"
+    ],
+    "notePrefix": "$",
+    "scopeKeyword": "x-scope",
+    "storyKeyword": "x-story",
+    "implementedKeyword": "x-implemented",
+    "scopes": {
+        "game": "game",
+        "studio": "studio"
+    },
+    "message": {
+        "unknownEnvironment": "Unknown switch environment {environment}; expected one of {environments}.",
+        "unknownScope": "Unknown switch scope {scope}.",
+        "unknownKey": "{key}: unknown setting; switch keys are in engine/contracts/switches.schema.json."
+    },
+    "messageTokens": {
+        "environment": "{environment}",
+        "environments": "{environments}",
+        "scope": "{scope}",
+        "key": "{key}"
+    },
+    "listSeparator": ", "
+}

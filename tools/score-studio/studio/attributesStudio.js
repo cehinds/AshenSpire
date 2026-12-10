@@ -11,9 +11,7 @@ import {
     MERGE_POLICIES,
     NormalizeMigrationPlan,
 } from '../../../src/model/attributeMigration.js';
-import {
-    ATTRIBUTE_TRIGGER_OPS,
-} from '../../../src/engine/attributeTriggers.js';
+import { ATTRIBUTE_TRIGGER_OPS } from '../engineAdapter.js';
 import {
     ApplyStudioAttributeOverrides,
     Clone,

@@ -1,0 +1,93 @@
+{
+    "$id": "ashen.switches@1",
+    "title": "Implementation switches",
+    "description": "Every switch key and its allowed values. default is the legacy value, x-scope says which file sets it (game: games/<id>/switches*.json, studio: the implementations block of tools/score-studio/appsettings*.json), x-story names the story that adds the new path and x-implemented lists the values that have engine code; the parity runner refuses to compare any other value. Keys starting with $ are notes. An unknown key or value fails at load.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "runtime.state": {
+            "type": "string",
+            "enum": [
+                "v1",
+                "v2"
+            ],
+            "default": "v1",
+            "description": "Runtime state shape: v1 is today's fixed fields, v2 is entities with components.",
+            "x-scope": "game",
+            "x-story": "MG-F1.1",
+            "x-implemented": [
+                "v1"
+            ]
+        },
+        "runtime.time": {
+            "type": "string",
+            "enum": [
+                "turns",
+                "tick"
+            ],
+            "default": "turns",
+            "description": "How time moves: turns, or a fixed-step tick.",
+            "x-scope": "game",
+            "x-story": "MG-F3.1",
+            "x-implemented": [
+                "turns"
+            ]
+        },
+        "runtime.flow": {
+            "type": "string",
+            "enum": [
+                "main",
+                "scenes"
+            ],
+            "default": "main",
+            "description": "Who drives the screen flow: main.js, or scenes declared in game.json.",
+            "x-scope": "game",
+            "x-story": "MG-F6.1",
+            "x-implemented": [
+                "main"
+            ]
+        },
+        "commands.contract": {
+            "type": "string",
+            "enum": [
+                "v1",
+                "v2"
+            ],
+            "default": "v1",
+            "description": "Command registry contract: ashen.commands@1, or the schema'd @2.",
+            "x-scope": "game",
+            "x-story": "MG-F8.1",
+            "x-implemented": [
+                "v1"
+            ]
+        },
+        "security.writeAllowlist": {
+            "type": "string",
+            "enum": [
+                "warn",
+                "enforce"
+            ],
+            "default": "warn",
+            "description": "Studio write routes: warn logs a write outside the allowlist, enforce refuses it.",
+            "x-scope": "studio",
+            "x-story": "MG-F7.4",
+            "x-implemented": [
+                "warn"
+            ]
+        },
+        "panels.cards": {
+            "type": "string",
+            "enum": [
+                "builtin",
+                "plugin"
+            ],
+            "default": "builtin",
+            "description": "The card editor: Studio's built-in panel, or the card module plugin.",
+            "x-scope": "studio",
+            "x-story": "MG-F11.2",
+            "x-implemented": [
+                "builtin"
+            ]
+        }
+    }
+}
