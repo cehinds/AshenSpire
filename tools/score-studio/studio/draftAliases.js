@@ -7,7 +7,7 @@ function sorted(value)
     {
         return value.map(sorted);
     }
-    if (value === null || typeof value !== 'object')
+    if (Object(value) !== value)
     {
         return value;
     }
