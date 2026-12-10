@@ -1200,7 +1200,7 @@
       "max": 0
     },
     "tools/score-studio/studio/triggerOptionLists.js": {
-      "max": 2
+      "max": 0
     },
     "tools/score-studio/studio/triggerRuleModel.js": {
       "max": 0
@@ -1209,7 +1209,7 @@
       "max": 0
     },
     "tools/score-studio/studio/triggerVocabSchema.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/triggerWords.js": {
       "max": 0

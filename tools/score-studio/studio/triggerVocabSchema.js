@@ -12,7 +12,7 @@ import { Capitalise } from './studioCore.js';
 const FIRST = 0;
 const SELECT = config.fieldTypes.enum;
 const NUMBER = config.fieldTypes.number;
-const WORD_START = new RegExp(config.camelSplitPattern, 'g');
+const WORD_START = new RegExp(config.camelSplitPattern, config.camelSplitFlags);
 
 function titleCase(words)
 {

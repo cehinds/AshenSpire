@@ -8,8 +8,8 @@ import { StudioChoiceLists } from './attributeTriggerFields.js';
 import { state } from './studioState.js';
 import { Capitalise } from './studioCore.js';
 
-const CARD_SOURCE = 'cards';
-const CARD_TYPE_SOURCE = 'cardTypes';
+const CARD_SOURCE = config.sources.cards;
+const CARD_TYPE_SOURCE = config.sources.cardTypes;
 
 function valueItems(values)
 {
