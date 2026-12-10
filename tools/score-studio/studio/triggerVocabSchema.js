@@ -61,6 +61,14 @@ function fieldOf(argument, attributes)
     };
 }
 
+// A row can be picked only when every required argument has a field editor to fill it.
+function isEditable(row)
+{
+    return row.arguments
+        .filter(argument => argument.required)
+        .every(argument => Boolean(config.fieldTypes[argument.type]));
+}
+
 function rowOf(row, attributes)
 {
     return {
@@ -79,14 +87,16 @@ function rowOf(row, attributes)
 export function VocabSchema(attributes, attributeOps)
 {
     const eventKeywords = TriggerRuleVocab({}).events;
-    const effects = TriggerEffectRows().map(row => rowOf(row, attributes));
+    const effectRows = TriggerEffectRows();
+    const effects = effectRows.map(row => rowOf(row, attributes));
+    const pickable = new Set(effectRows.filter(isEditable).map(row => row.id));
     const known = new Set(attributeOps.map(option => option.id));
     return {
         attributeOpIds: [...known],
         doOptions: [
             ...attributeOps,
             ...effects
-                .filter(effect => !known.has(effect.id))
+                .filter(effect => !known.has(effect.id) && pickable.has(effect.id))
                 .map(effect => (
                     {
                         id: effect.id,
@@ -100,7 +110,9 @@ export function VocabSchema(attributes, attributeOps)
                 label: eventKeywords[row.id] ?? titleCase(row.words),
             }
         )),
-        predicates: TriggerPredicateRows().map(row => rowOf(row, attributes)),
+        predicates: TriggerPredicateRows()
+            .filter(isEditable)
+            .map(row => rowOf(row, attributes)),
         effects,
     };
 }

@@ -25442,6 +25442,12 @@
         "typing custom text then Undo back to the effects text reads as Auto again": true
       }
     },
+    "tests/studio-vocab-pickable.test.mjs": {
+      "category": "general",
+      "$note": "Every predicate and effect the rule builder offers can be filled in: each required argument has",
+      "on": true,
+      "tests": {}
+    },
     "tests/studio-x-cost-save.test.mjs": {
       "category": "general",
       "$note": "Studio's cost normalizer keeps an X card's X, so a Studio Save writes X back, not 0.",
