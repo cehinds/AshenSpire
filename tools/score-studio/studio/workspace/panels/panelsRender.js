@@ -8,6 +8,7 @@ import { ApplyFlyoutClasses } from './panelsEdge.js';
 import { RenderFloats } from './panelsFloatWindows.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
 import { RenderNode } from './panelsNode.js';
+import { CaptureRedrawState, RestoreRedrawState } from './panelsRedrawKeep.js';
 import { NormalizeLayout } from './panelsNormalize.js';
 import { InstallPanelsPersist, StartPanels } from './panelsPersist.js';
 import { RenderWell } from './panelsWell.js';
@@ -140,7 +141,9 @@ export function RedrawNode(id)
     }
     fresh.style.flex = drawn.style.flex;
     const floatWindow = floatWindowOf(drawn, id);
+    const kept = CaptureRedrawState(drawn, globalThis.document?.activeElement);
     drawn.replaceWith(fresh);
+    RestoreRedrawState(fresh, kept);
     if (floatWindow)
     {
         RunPanelsHook(PanelsHooks.floatDrawn, floatWindow, id);

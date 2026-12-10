@@ -2417,6 +2417,9 @@
     "tools/score-studio/studio/workspace/panels/panelsQueries.js": {
       "max": 4
     },
+    "tools/score-studio/studio/workspace/panels/panelsRedrawKeep.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/panels/panelsRender.js": {
       "max": 0
     },
