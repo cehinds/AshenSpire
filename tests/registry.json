@@ -14396,7 +14396,8 @@
         "leaves every other path alone": true,
         "resolves keyed paths and old paths to one target": true,
         "writes one key and leaves the others as they were": true,
-        "refuses a stem the map does not list": true
+        "refuses a stem the map does not list": true,
+        "writes an old balance path into its settings key and leaves no old file": true
       }
     },
     "tests/gameover-cause.test.mjs": {

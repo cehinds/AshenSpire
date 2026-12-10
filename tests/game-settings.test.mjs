@@ -2,7 +2,7 @@
 // module settings file. Every value is data in tests/fixtures/game-settings-cases.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { ValueText } from '../tools/score-studio/contentEditor/keyedPath.js';
@@ -14,6 +14,7 @@ import {
     ResolveBalanceAlias,
     ResolveSettingsTarget,
     SettingsFileFor,
+    WriteKeyedFileText,
     WriteSettingsValue,
 } from '../tools/lib/gameSettings.mjs';
 
@@ -152,5 +153,22 @@ test(testNames.unknown, () =>
                 cases.replacement,
             )
         );
+    });
+});
+
+test(testNames.oldPathWrite, () =>
+{
+    withTree((root) =>
+    {
+        const [alias] = cases.aliases;
+        WriteKeyedFileText(
+            root,
+            alias.old,
+            ValueText(cases.replacement),
+        );
+        const written = JSON.parse(readFileSync(join(root, cases.modulePath), cases.encoding));
+        assert.deepEqual(written[alias.key], cases.replacement);
+        assert.deepEqual(written.balanceTwo, cases.module.balanceTwo);
+        assert.equal(existsSync(join(root, alias.old)), false);
     });
 });

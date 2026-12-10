@@ -72,6 +72,7 @@
     "notAliases": "leaves every other path alone",
     "targets": "resolves keyed paths and old paths to one target",
     "roundTrip": "writes one key and leaves the others as they were",
-    "unknown": "refuses a stem the map does not list"
+    "unknown": "refuses a stem the map does not list",
+    "oldPathWrite": "writes an old balance path into its settings key and leaves no old file"
   }
 }

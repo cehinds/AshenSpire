@@ -361,6 +361,17 @@ export function ReadAuthoredSetting(stem)
 }
 
 /**
+ * The { file, key } a repo path names, reading an old balance path as its keyed path.
+ * @param {string} root
+ * @param {string} path
+ * @returns {{ file: string, key?: string }}
+ */
+function repoTarget(root, path)
+{
+    return ResolveBalanceAlias(path, root) ?? ParseKeyedPath(path);
+}
+
+/**
  * The text of a repo path: a plain file's text, or a keyed path's value as pretty JSON text;
  * null when the file or the key is missing.
  * @param {string} root
@@ -369,7 +380,7 @@ export function ReadAuthoredSetting(stem)
  */
 export function ReadKeyedFileText(root, path)
 {
-    const target = ParseKeyedPath(path);
+    const target = repoTarget(root, path);
     const file = join(root, ...target.file.split(posix.sep));
     if (!existsSync(file))
     {
@@ -404,7 +415,7 @@ export function WriteKeyedFileText(
     text,
 )
 {
-    const target = ParseKeyedPath(path);
+    const target = repoTarget(root, path);
     const file = join(root, ...target.file.split(posix.sep));
     const written = target.key === undefined
         ? text
