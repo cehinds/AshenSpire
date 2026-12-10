@@ -21,12 +21,10 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 
 ## MG-F0.2 (2026-12-10)
 - ADR-001/002/003 accepted (main session, 2026-12-10); `src/framework` frozen, fixes only; fold at M5 (F12.3)
-
 ## MG-F0.1 (parallel session, 2026-12-10)
 - F0.1.2-.5 done: guard scans `src/engine` + `src/model`; PR step; baseline 502 files
 - F0.1.1 done (#3457): Studio reads content via `games/active.json` + `gameSource.js`; story done
 - Next: move the other Studio folders onto the seam (kit, playDebug, backdrops, ...)
-
 ## MG-F0.3 (parallel session, 2026-12-10)
 - Done (#3453): rules-purity lint gates npm test; 3 rule-path randoms seeded; parity unchanged
 ## MG-F0.5 (parallel session, 2026-12-10)
@@ -35,6 +33,8 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Done: content in `games/ashenspire/content/` (#3456), game modules in `games/ashenspire/modules/` (#3467), balance in `content/settings/<module>.json` (#3471); old paths alias for one release
 ## MG-F1.1 (parallel session, 2026-12-10)
 - Done: F1.1.1+.4 (#3465) v2 schema, module `components`, `stateHash.js` (parity hashes via it); F1.1.2+.3 (#3469) `$entity.<ref>.<component>.<field>`, dev/test check, SPEC §1-3. `runtime.state` stays v1; MG-F1.2 maps v1 fields
+## MG-F6.1 (parallel session, 2026-12-10)
+- Done (#3477): `game.json` entry + 13 scenes, `engine/core/scenes` scene.go/push/pop, parity vs main.js; `runtime.flow` stays main until F6.2 boots from scenes
 
 ## MG-F4.1 (parallel session, 2026-12-10)
 - Done (#3476): `engine/modules/grid` (grid global, cell component, 4 ops, 4 queries, 48 cases); its ops are not yet in a module `ops` file (F2.2 format), a follow-up

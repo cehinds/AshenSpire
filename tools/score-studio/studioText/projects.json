@@ -13,7 +13,9 @@
     "exportProject": "Export project",
     "exportToGame": "Export to game…",
     "saveProject": "Save project (Ctrl+S)",
-    "saveProjectAs": "Save project as…"
+    "saveProjectAs": "Save project as…",
+    "saveStartOption": "Save as start option…",
+    "loadStartOption": "Load start option…"
   },
   "label": {
     "$note": "The project name in the title bar and its hover.",
@@ -33,7 +35,12 @@
     "templateEmpty": "Empty (no cards, no decks)",
     "templateGame": "Game content (every card as shipped)",
     "create": "Create",
-    "cancel": "Cancel"
+    "loadStartOption": "Load start option…",
+    "cancel": "Cancel",
+    "templateBlank": "Blank project",
+    "hintGame": "Every card, item and character as the game ships.",
+    "hintEmpty": "No cards and no decks; the game's other content stays.",
+    "hintBlank": "Nothing at all: no cards, decks, characters or items."
   },
   "loadDialog": {
     "$note": "The Load project dialog and its rows.",
@@ -131,6 +138,36 @@
     "heading": "Changes vs game — {name}",
     "listHeading": "Changes vs game",
     "none": "No changes vs game files.",
+    "close": "Close"
+  },
+  "startOption": {
+    "$note": "Words for the start option files and their load errors.",
+    "fileProblem": "Start option {file}: {message}",
+    "unreadable": "The file is missing or is not valid JSON.",
+    "unknownBase": "snapshot.base \"{base}\" is not known (use one of: {known}).",
+    "unknownClear": "snapshot.clear has \"{name}\", which is not known (use any of: {known}).",
+    "noSnapshot": "snapshot.snapshot must hold the project snapshot when base is snapshot.",
+    "badScoring": "snapshot.snapshot has no valid scoring, so it cannot start a project.",
+    "tooLarge": "The start option is too large to store.",
+    "idTaken": "A start option named {id} already exists.",
+    "readOnly": "Start options can only be written by a local server started with --editor-write.",
+    "saveFailed": "The start option was not saved: {message}",
+    "loadFailed": "The start option file was not loaded: {message}",
+    "notJson": "The file is not valid JSON.",
+    "saved": "Saved start option {name}.",
+    "loaded": "Added start option {name}.",
+    "saveDialog": {
+      "heading": "Save as start option",
+      "nameLabel": "Name",
+      "namePlaceholder": "My start option",
+      "hintLabel": "Hint",
+      "hintPlaceholder": "Shown when you hover the choice",
+      "save": "Save",
+      "cancel": "Cancel",
+      "note": "Starts a new project from this project's workspace as it is now."
+    },
+    "loadButton": "Load start option…",
+    "problemsHeading": "This file cannot be used as a start option:",
     "close": "Close"
   }
 }

@@ -51,5 +51,5 @@ Model: Sonnet. Sessions: 3. Switch: `runtime.flow` (`main` | `scenes`).
 ### Acceptance
 
 ```
-node --test engine/core/scenes tests/mg-scene-parity.test.mjs
+node --test tests/mg-scenes.test.mjs tests/mg-scene-parity.test.mjs
 ```
