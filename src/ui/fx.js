@@ -17,7 +17,7 @@ import { sfx } from './sfx.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
 import { hitShakePx, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
-import { HIT_FLASH, hitFxCssVars, isSquashed, SQUASH_CLASS } from '../content/hitFx.js';
+import { HIT_FLASH, isHeavyHit, hitFxCssVars, isSquashed, SQUASH_CLASS } from '../content/hitFx.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './components/uiComponents.js';
@@ -1791,7 +1791,7 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
       // relying on random jitter, so phone and desktop read the same grammar.
       const parts = guardHitFloatParts(e);
       const outcome = outcomeKindForEvent(e);
-      const heavy = parts.residual >= 15;
+      const heavy = isHeavyHit(parts.residual);
       const hitMs = heavy ? HIT_FLASH.heavyMs : HIT_FLASH.ms;
       const hitSounds = () => {
         if (parts.guard) sfx.play('block');
@@ -1819,7 +1819,7 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           // An animated figure recoils in its own art as well as in CSS, and holds
           // it as long as the flash it belongs to.
           if (ctx.figureAnimations !== false) {
-            playPoseOn(anchor, 'hit', hitMs);
+            playPoseOn(anchor, 'hit', hitMs, { heavy });
             if (held) stageFor(anchor)?.hold?.(held);
           }
           if (heavy) flash(anchor, 'hit-heavy', HIT_FLASH.heavyMs + held);

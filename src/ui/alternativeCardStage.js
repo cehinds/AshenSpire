@@ -6,7 +6,7 @@ import { alternativeArtUrl } from './alternativeArt.js';
 import { auraFilter } from './combatAura.js';
 import { createAlternativeAuraRenderer } from './alternativeAuraRenderer.js';
 import { reducedMotionRequested } from './motion.js';
-import { HIT_FLASH, hitFlashMaskColor, hitRecoilDistance, hitSquashBox, hitTintActive } from '../content/hitFx.js';
+import { hitFlashMaskColor, hitRecoilDistance, hitSquashBox, hitTintActive } from '../content/hitFx.js';
 import { liteRendering, FxOff, motionOff } from './performance.js';
 import { DEFEATED_ART } from '../content/defeatedArt.js';
 import {
@@ -258,7 +258,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   function endReaction() { if(flashAt===null&&!bodyReaction)return false;flashAt=null;bodyReaction=null;flashElapsed=0;holdUntil=0;if(!playing)pose=restPose();paint();return true; }
   function settleStage({reaction=false}={}) { if(reaction){flashAt=null;bodyReaction=null;flashElapsed=0;holdUntil=0;} settle(); }
   // Instant drops pacing and hit-stop but keeps fixed-duration effects, so the hurt clip still plays.
-  function hit(ms=220) { if (reducedMotionRequested() || still || motionOff('hit')) return false;flashAt=performance.now();flashMs=Math.max(HURT_CLIP_MIN_MS,ms>0?ms:220);flashHeavy=ms>=HIT_FLASH.heavyMs;flashElapsed=0;wake();return true; }
+  function hit(ms=220,heavy=false) { if (reducedMotionRequested() || still || motionOff('hit')) return false;flashAt=performance.now();flashMs=Math.max(HURT_CLIP_MIN_MS,ms>0?ms:220);flashHeavy=heavy===true;flashElapsed=0;wake();return true; }
   const ready=preload();
   // Registered before the return below, so dispose can always remove it.
   const onVisualRefresh = () => { if (!disposed) paint(performance.now(), true); };
@@ -337,9 +337,9 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       const sequence=family.sequences[CARD_ANIMATION_ALIASES[action]||action];if(!sequence)return null;
       return cardSequenceTiming(sequence, speed);
     },
-    play(action,ms,aura=[]){
+    play(action,ms,aura=[],options={}){
       if(disposed || (rest==='defeated'&&action!=='defeated'))return false;
-      if(action==='hit'||action==='hurt')return hit(ms);
+      if(action==='hit'||action==='hurt')return hit(ms,options?.heavy);
       ms??=260;
       if(action==='defeated'){rest='defeated';bodyReaction=null;flashAt=null;settle();return true;}
       const key=CARD_ANIMATION_ALIASES[action]||action;

@@ -40,6 +40,14 @@
       },
       "mention": "tintEnd",
       "title": "hitFxIssues names a bad hit flash: tint longer than the flash"
+    },
+    {
+      "label": "no heavy threshold",
+      "change": {
+        "heavyMinHp": 0
+      },
+      "mention": "heavyMinHp",
+      "title": "hitFxIssues names a bad hit flash: no heavy threshold"
     }
   ],
   "badSquashes": [
@@ -198,11 +206,13 @@
     "recoil": "the canvas recoil follows knockbackPx.player and playerHeavy, and zero means no recoil",
     "squashBox": "the canvas squash leaves a 1 by 1 box alone and squashes toward the origin otherwise",
     "stageUses": "the stage draws the recoil and squash from the config",
-    "tint": "the canvas tint honours hitFlash.tintEnd like the CSS tint"
+    "tint": "the canvas tint honours hitFlash.tintEnd like the CSS tint",
+    "heavy": "heavy is chosen by HP from config, and the stage gets it explicitly, not from timings"
   },
   "paths": {
     "css": "../styles/combat.css",
-    "stage": "../src/ui/alternativeCardStage.js"
+    "stage": "../src/ui/alternativeCardStage.js",
+    "fx": "../src/ui/fx.js"
   },
   "encoding": "utf8",
   "joiner": " | ",
@@ -287,5 +297,16 @@
       "filters": {},
       "maskColors": {}
     }
+  },
+  "equalMs": {
+    "ms": 300,
+    "heavyMs": 300,
+    "hp": 1
+  },
+  "heavyPatterns": {
+    "fx": "isHeavyHit\\(parts\\.residual\\)",
+    "pass": "playPoseOn\\(anchor, 'hit', hitMs, \\{ heavy \\}\\)",
+    "stage": "flashHeavy=heavy===true",
+    "noTimings": "ms>=HIT_FLASH"
   }
 }

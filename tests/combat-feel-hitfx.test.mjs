@@ -13,6 +13,7 @@ import {
   hitRecoilDistance,
   hitSquashBox,
   hitTintActive,
+  isHeavyHit,
   hitFxCssVars,
   hitFxIssues,
   isSquashed,
@@ -162,4 +163,19 @@ test(titles.tint, () => {
   assert.equal(hitTintActive(flash.tintEnd, flash), false);
   assert.equal(hitTintActive(after, flash), false);
   assert.equal(hitTintActive(HIT_FLASH.tintEnd - Number.EPSILON), true);
+});
+
+test(titles.heavy, () => {
+  const { ms, heavyMs, hp } = cases.equalMs;
+  const equal = { ...HIT_FLASH, ms, heavyMs };
+  assert.deepEqual(hitFxIssues(equal), []);
+  assert.equal(isHeavyHit(HIT_FLASH.heavyMinHp), true);
+  assert.equal(isHeavyHit(hp, equal), hp >= equal.heavyMinHp);
+  assert.equal(hitRecoilDistance(isHeavyHit(hp, equal)), -KNOCKBACK_PX.player);
+  const stage = read(cases.paths.stage);
+  assert.match(stage, new RegExp(cases.heavyPatterns.stage));
+  assert.doesNotMatch(stage, new RegExp(cases.heavyPatterns.noTimings));
+  const fx = read(cases.paths.fx);
+  assert.match(fx, new RegExp(cases.heavyPatterns.fx));
+  assert.match(fx, new RegExp(cases.heavyPatterns.pass));
 });
