@@ -16,7 +16,7 @@ import {
     Notify,
     TextGroup,
 } from './kit/text.js';
-import { dispatch } from '../../../src/engine/combat.js';
+import { Dispatch } from '../engineAdapter.js';
 import { ById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
 
@@ -125,7 +125,7 @@ function declineReactions(combat)
         {
             return;
         }
-        dispatch(combat, {
+        Dispatch(combat, {
             type: CHOOSE_REACTION_ACTION,
             offerId: combat.pendingReaction.id,
             optionId: null,
@@ -137,7 +137,7 @@ function runEndTurn(combat)
 {
     try
     {
-        dispatch(combat, { type: END_TURN_ACTION });
+        Dispatch(combat, { type: END_TURN_ACTION });
         declineReactions(combat);
         if (combat.result)
         {

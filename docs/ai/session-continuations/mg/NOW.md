@@ -40,4 +40,5 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Done (#3453): rules-purity lint gates npm test; 3 rule-path randoms seeded; parity unchanged
 
 ## MG-F0.5 (parallel session, 2026-12-10)
-- F0.5.1+F0.5.4 (#3454): switches schema, `LoadSwitches`, parity `--switch`/`--env-matrix`. Next: F0.5.3, F0.5.2
+- Done: F0.5.1+F0.5.4 (#3454) switches schema, `LoadSwitches`, parity `--switch`/`--env-matrix`;
+  F0.5.2+F0.5.3 (#3458) Studio `engineAdapter.js`, `implementations` block, Debug switch list

@@ -1,9 +1,11 @@
 // The SP and MP a fight charges for a card, so Studio shows and edits the price the game plays.
 // The engine prices each card in a reference fight of its class (chargedCosts.json).
 import { createRunState } from '../../../src/model/state.js';
-import { createRng } from '../../../src/engine/rng.js';
-import { createRunCombat } from '../../../src/engine/runCombat.js';
-import { cardPlayCosts } from '../../../src/engine/combat.js';
+import {
+    CardPlayCosts,
+    CreateRng,
+    CreateRunCombat,
+} from '../engineAdapter.js';
 import { isCostOptOut } from '../../../src/model/actionCosts.js';
 import {
     ChargedStaminaField,
@@ -36,10 +38,10 @@ function referenceCombat(registries, reference, classId)
         seed: reference.seed,
         profileMeta: UNLOCK_META,
     });
-    return createRunCombat({
+    return CreateRunCombat({
         registries,
         run,
-        rng: createRng(reference.seed),
+        rng: CreateRng(reference.seed),
         enemyIds: [reference.enemyId],
     });
 }
@@ -59,7 +61,7 @@ function pricedInHand(combat, cardId, upgraded = false)
     });
     try
     {
-        return cardPlayCosts(combat, instanceId);
+        return CardPlayCosts(combat, instanceId);
     }
     finally
     {
