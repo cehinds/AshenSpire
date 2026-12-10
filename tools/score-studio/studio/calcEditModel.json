@@ -1,0 +1,4 @@
+{
+  "$note": "Config for the calculator's inline editing (calcEditModel.js): the row key that holds the base; every other editable key is a term key (an attribute id or perLevel).",
+  "baseKey": "base"
+}

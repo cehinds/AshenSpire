@@ -3496,6 +3496,12 @@
         "classic model entry ${entry} validates content and matches every native starting deck": true
       }
     },
+    "tests/calc-edit-model.test.mjs": {
+      "category": "general",
+      "$note": "The calculator's inline edit helpers, run from JSON cases.",
+      "on": true,
+      "tests": {}
+    },
     "tests/candidate-state-shared-profile.test.mjs": {
       "category": "rewards",
       "$note": "",
