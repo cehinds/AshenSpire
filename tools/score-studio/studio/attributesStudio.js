@@ -168,6 +168,11 @@ import {
     AttributeSaveProblems,
     ProblemSummary,
 } from './attributeSaveProblems.js';
+import {
+    AttributeTransferActions,
+    AttributeTransferMenuEntries,
+} from './attributeTransferUi.js';
+import { StudioUi } from './studioState.js';
 import { WithCurrentDerivedRuleset } from './derivedRulesetStamp.js';
 import {
     SystemsFocusButtonHtml,
@@ -1471,6 +1476,27 @@ function toggleStat(statId, isOn)
     refreshGovernedViews();
 }
 
+// A loaded or imported set replaces the four tables at once, so one Undo brings them back.
+function applyAttributesDocument(data)
+{
+    pushUndo();
+    const current = WithCurrentDerivedRuleset(data, ATTR_DEFAULTS.derivedRulesetVersion);
+    attrState.attributes = Clone(current.attributes);
+    attrState.derivedStatRules = Clone(current.derivedStatRules);
+    attrState.attributeRules = Clone(current.attributeRules);
+    attrState.featureSwitches = Clone(current.featureSwitches);
+    attrState.selectedId = attrState.attributes.some(entry => entry.id === attrState.selectedId)
+        ? attrState.selectedId
+        : null;
+    ensureCalcAttrs();
+    RefreshAttributes();
+}
+
+const transferContext = {
+    read: () => attrState,
+    apply: applyAttributesDocument,
+};
+
 async function addStat(groupId)
 {
     const fields = await ShowAddStatDialog({
@@ -2366,6 +2392,7 @@ export async function RenderAttributesStudio()
             label: SystemsText('attributes.migrateButton'),
             run: openMigrationWizard,
         },
+        ...AttributeTransferMenuEntries(transferContext),
     ]);
     root.querySelector('#attr-save').addEventListener('click', async () =>
     {
@@ -2384,6 +2411,7 @@ export async function RenderAttributesStudio()
 
 export function Wire()
 {
+    StudioUi.attributesUi = AttributeTransferActions(transferContext);
     attrStore.bindShortcuts();
     document.getElementById(ATTR_PANEL.quickButtonId)?.addEventListener(
         'click',

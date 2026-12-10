@@ -30,7 +30,8 @@
     "rewardsConfig": "/__studio/rewards/config",
     "progressionConfig": "/__studio/progression/config",
     "uiLayoutBundle": "/__studio/ui-layout/bundle",
-    "uiLayoutSave": "/__studio/ui-layout/save"
+    "uiLayoutSave": "/__studio/ui-layout/save",
+    "attributesPresets": "/__studio/attributes/presets"
   },
   "http": {
     "methodPost": "POST",
