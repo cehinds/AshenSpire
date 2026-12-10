@@ -1,47 +1,90 @@
 {
-    "$note": "Cancels a timer (waits for MG-F3.1). Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "$note": "Removes a timer from the queue by id (MG-F3.1). Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
     "op": "cancel",
     "cases": [
         {
-            "name": "waits for the timer queue",
+            "name": "removes the timer",
             "state": {
-                "entities": {
-                    "hero": {
-                        "tags": [
-                            "unit"
-                        ],
-                        "components": {
-                            "stats": {
-                                "hp": 10,
-                                "speed": 2
-                            },
-                            "bag": {
-                                "items": [
-                                    "a",
-                                    "b",
-                                    "c"
-                                ]
-                            }
-                        }
-                    }
+                "time": {
+                    "tick": 4,
+                    "dtMs": 16
                 },
-                "globals": {
-                    "board": {
-                        "cells": [
-                            1,
-                            2,
-                            3
-                        ],
-                        "score": 5
+                "timers": [
+                    {
+                        "id": "a",
+                        "atTick": 5,
+                        "payload": {}
+                    },
+                    {
+                        "id": "b",
+                        "atTick": 6,
+                        "payload": {}
                     }
+                ]
+            },
+            "step": {
+                "op": "cancel",
+                "id": "a"
+            },
+            "expect": {
+                "state": {
+                    "timers": [
+                        {
+                            "id": "b",
+                            "atTick": 6,
+                            "payload": {}
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "an unknown id is no change",
+            "state": {
+                "time": {
+                    "tick": 4,
+                    "dtMs": 16
+                },
+                "timers": [
+                    {
+                        "id": "a",
+                        "atTick": 5,
+                        "payload": {}
+                    }
+                ]
+            },
+            "step": {
+                "op": "cancel",
+                "id": "z"
+            },
+            "expect": {
+                "state": {
+                    "timers": [
+                        {
+                            "id": "a",
+                            "atTick": 5,
+                            "payload": {}
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "no queue is no change",
+            "state": {
+                "time": {
+                    "tick": 4,
+                    "dtMs": 16
                 }
             },
             "step": {
                 "op": "cancel",
-                "id": "fuse"
+                "id": "a"
             },
             "expect": {
-                "error": "op cancel needs the MG-F3.1 timer queue"
+                "missing": [
+                    "timers"
+                ]
             }
         },
         {
