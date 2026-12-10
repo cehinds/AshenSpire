@@ -34,7 +34,7 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Done: F0.5.1+F0.5.4 (#3454) switches schema, `LoadSwitches`, parity `--switch`/`--env-matrix`; F0.5.2+F0.5.3 (#3458) Studio `engineAdapter.js`, `implementations` block, Debug switch list
 
 ## MG-F13.1 (parallel session, 2026-12-10)
-- Done: content in `games/ashenspire/content/` (#3456), game modules in `games/ashenspire/modules/` (#3467), balance in `content/settings/<module>.json` (#PR); old paths alias for one release
+- Done: content in `games/ashenspire/content/` (#3456), game modules in `games/ashenspire/modules/` (#3467), balance in `content/settings/<module>.json` (#3471); old paths alias for one release
 
 ## MG-F1.1 (parallel session, 2026-12-10)
 - Done: F1.1.1+.4 (#3465) v2 schema, module `components`, `stateHash.js` (parity hashes via it); F1.1.2+.3 (#3469) `$entity.<ref>.<component>.<field>`, dev/test check, SPEC §1-3. `runtime.state` stays v1; MG-F1.2 maps v1 fields

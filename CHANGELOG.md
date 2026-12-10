@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **Balance settings live in one file per module** ([#PR](https://github.com/cehinds/AshenSpire/pull/PR), `0.7.5.752`). The 50 balance files merged into 15 module settings files checked by a schema, with every value unchanged, and Score Studio edits each part as before. Old balance paths still work for one release. Nothing in the game changes.
+- **Balance settings live in one file per module** ([#3471](https://github.com/cehinds/AshenSpire/pull/3471), `0.7.5.752`). The 50 balance files merged into 15 module settings files checked by a schema, with every value unchanged, and Score Studio edits each part as before. Old balance paths still work for one release. Nothing in the game changes.
 - **The engine reads the new game state through components** ([#3469](https://github.com/cehinds/AshenSpire/pull/3469), `0.7.5.752`). Mechanic rules can read entity components on the new state, which is checked in development builds. Nothing in the game changes.
 - **The engine gains a generic game-state shape** ([#3465](https://github.com/cehinds/AshenSpire/pull/3465), `0.7.5.750`). A new state of entities, components and scenes has a schema and a replay hash, and the parity runs now hash with it. Nothing in the game changes.
 - **Fifteen real saves prove old saves still load** ([#3468](https://github.com/cehinds/AshenSpire/pull/3468), `0.7.5.750`). Saves from the browser, the phone layout and the desktop app, with personal text removed. Nothing in the game changes.
