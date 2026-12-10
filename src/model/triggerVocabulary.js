@@ -8,7 +8,7 @@ import { triggerArguments } from '../content/generated/triggerArguments.js';
 import { RANGES } from './combatRanges.js';
 import { PILES, PILE_POSITIONS, TARGETS } from './schemas.js';
 import { AttributeTriggerEvents } from './attributeTriggerEvents.js';
-import { RULE_EFFECT_OPS } from './triggerRuleForms.js';
+import { RULE_EFFECT_OPS } from './triggerRuleOps.js';
 import { VOCAB_KINDS, VocabEntries, VocabEntry } from './ruleVocab.js';
 
 const {

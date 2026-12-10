@@ -499,7 +499,7 @@
       "contains": "completeCombatAction"
     },
     {
-      "name": "a raw effect missing its amount",
+      "name": "an effect field on an attribute op that lacks its amount",
       "rule": {
         "do": [
           {
@@ -509,8 +509,8 @@
           }
         ]
       },
-      "path": "rule.do[0]",
-      "contains": "amount"
+      "path": "rule.do[0].hits",
+      "contains": "Unknown field"
     }
   ],
   "labels": {

@@ -1510,6 +1510,74 @@
           ]
         }
       ]
+    },
+    {
+      "group": "stray fields",
+      "name": "a stray field leaves a damage action an old action",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "damage",
+            "flat": 2,
+            "note": "x"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "damage"
+          ],
+          "queued": [
+            {
+              "op": "damage",
+              "target": "self",
+              "amount": 6,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ],
+      "refusedByShapeCheck": true
+    },
+    {
+      "group": "stray fields",
+      "name": "a stray field on the gainBlock alias acts like block",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "gainBlock",
+            "flat": 2,
+            "label": "x"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 6,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ],
+      "refusedByShapeCheck": true
     }
   ],
   "labels": {
