@@ -491,7 +491,9 @@ function normalizeRulePatch(patch, attributeIds) {
 export function resolvedRuleRow(table, statId, classId = null) {
   const row = table && table.rules && table.rules[statId];
   if (plainObject(row)) {
-    return rowForClass(normalizeRule({ ...normalizeDefaultsPatch((table && table.defaults) || {}), ...row }), classId);
+    // A switched-off row reads at its base here too, as resolveDerivedStatRules holds it.
+    const read = row.enabled === false ? rowHeldAtBase(row) : row;
+    return rowForClass(normalizeRule({ ...normalizeDefaultsPatch((table && table.defaults) || {}), ...read }), classId);
   }
   // Legacy ruleset-8 snapshots omit authored ar/dr/pr rows and fall back to the built-in channel mapping.
   if (ATTRIBUTE_CHANNEL_IDS.includes(statId))
@@ -745,14 +747,19 @@ function holdDisabledRowsAtBase(table)
             continue;
         }
 
-        const { byClass, perLevelEvery, maxOf, ...rest } = row;
-        const heldEntries = Object.entries(rest).filter(([key]) => NON_WEIGHT_FIELDS.includes(key));
-        // Stated as 0, not deleted: table defaults are layered under a row and would restore growth.
-        table.rules[id] = {
-            ...Object.fromEntries(heldEntries),
-            perLevel: 0,
-        };
+        table.rules[id] = rowHeldAtBase(row);
     }
+}
+
+// Stated as 0, not deleted: table defaults are layered under a row and would restore growth.
+function rowHeldAtBase(row)
+{
+    const { byClass, perLevelEvery, maxOf, ...rest } = row;
+    const heldEntries = Object.entries(rest).filter(([key]) => NON_WEIGHT_FIELDS.includes(key));
+    return {
+        ...Object.fromEntries(heldEntries),
+        perLevel: 0,
+    };
 }
 
 function baseValue(base, classDef, statId) {
