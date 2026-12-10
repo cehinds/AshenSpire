@@ -26,7 +26,7 @@ const SANDBOX_CONFIG = JSON.parse(
   readFileSync(new URL('./qa-sandbox.json', import.meta.url), 'utf8'),
 );
 
-export const CHECK_KINDS = ['visible', 'hidden', 'count', 'text', 'within', 'noOverlap', 'style', 'consoleErrors', 'stamped', 'scrollTop'];
+export const CHECK_KINDS = ['visible', 'hidden', 'count', 'text', 'within', 'noOverlap', 'style', 'consoleErrors', 'stamped', 'scrollTop', 'noBrokenImages'];
 export const ACTION_KINDS = [
   'click',
   'tap',
@@ -66,6 +66,7 @@ export function validateCheck(check, where) {
       if (isStr(check.matches)) { try { new RegExp(check.matches); } catch { errs.push(`${where}: matches is not a valid regex`); } }
       break;
     case 'scrollTop': need('selector'); break;
+    case 'noBrokenImages': if (check.requiresPath != null && !isStr(check.requiresPath)) errs.push(`${where}: requiresPath must be a path string`); break;
     case 'within': need('selector', 'container'); break;
     case 'noOverlap': need('a', 'b'); break;
     case 'style': need('selector', 'prop'); if (typeof check.equals !== 'string') errs.push(`${where}: style needs equals`); break;
@@ -186,6 +187,12 @@ export function evaluateCheck(check, facts) {
     case 'style':
       if (facts.value == null) return { holds: false, missing: true, detail: `${check.selector} not found` };
       return { holds: facts.value === check.equals, detail: `${check.prop} = ${JSON.stringify(facts.value)}` };
+    // `noBrokenImages {requiresPath?}`: every loaded <img> has pixels. When `requiresPath` (repo-relative) is absent the
+    // art is not fetched, so the check is skipped and says why instead of failing on files no run can serve.
+    case 'noBrokenImages': {
+      if (facts.skipped) return { holds: true, detail: `skipped: ${check.requiresPath} is absent, so the art is not fetched here` };
+      return { holds: facts.broken.length === 0, detail: facts.broken.length ? `${facts.broken.length} broken image(s): ${facts.broken[0]}` : `${facts.total} images, none broken` };
+    }
     case 'consoleErrors': {
       // `ignore`: regex strings for known browser-policy noise (e.g. a blocked navigator.vibrate) that is not a page fault
       const skip = (check.ignore || []).map((r) => new RegExp(r));
@@ -237,6 +244,7 @@ export function renderReport(report) {
 
 async function collectFacts(page, check, consoleErrors) {
   if (check.kind === 'consoleErrors') return { errors: consoleErrors };
+  if (check.kind === 'noBrokenImages' && check.requiresPath && !existsSync(join(ROOT, check.requiresPath))) return { skipped: true };
   return page.evaluate(({ check }) => {
     const vis = (el) => {
       const r = el.getBoundingClientRect(), s = getComputedStyle(el);
@@ -252,6 +260,7 @@ async function collectFacts(page, check, consoleErrors) {
       case 'count': return { count: all(check.selector).filter(vis).length };
       case 'scrollTop': { const e = document.querySelector(check.selector); return { value: e ? e.scrollTop : null }; }
       case 'stamped': return { count: all(check.selector).filter((e) => e.__qaStamp === true).length };
+      case 'noBrokenImages': { const images = [...document.images].filter((e) => e.complete); return { total: images.length, broken: images.filter((e) => e.naturalWidth === 0).map((e) => e.src) }; }
       case 'text': return { texts: all(check.selector).map((e) => (e.textContent || '').trim()) };
       case 'within': return { box: box(first(check.selector)), container: box(first(check.container)) };
       case 'noOverlap': return { a: box(first(check.a)), b: box(first(check.b)) };
