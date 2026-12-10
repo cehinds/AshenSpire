@@ -7,6 +7,7 @@ import vocabConfig from '../triggerVocabSchema.json' with { type: 'json' };
 import { RequiredDefaults } from '../triggerVocabSchema.js';
 import { OpenSaveSplitMenu } from './components/saveSplitButton.js';
 import { MakeDragGrip } from './dragList.js';
+import { IsVocabAction, IsVocabOpcode } from './ruleActionKind.js';
 import { StartNodeText } from './ruleNodeText.js';
 import { IfScopePath } from '../triggerRuleNodeEdit.js';
 import {
@@ -320,7 +321,7 @@ function fieldPair(ctx, field, action, setField)
 function shownDoFields(schema, action)
 {
     const effect = (schema.effects || []).find(entry => entry.id === action.op);
-    if (isVocabEffect(schema, action.op))
+    if (IsVocabAction(schema, action))
     {
         return shownArguments(effect.fields, action);
     }
@@ -332,7 +333,7 @@ function shownDoFields(schema, action)
 function amountEditors(ctx, action, index)
 {
     const { doc, schema, edit } = ctx;
-    if (!schema.amountField || isVocabEffect(schema, action.op))
+    if (!schema.amountField || IsVocabAction(schema, action))
     {
         return [];
     }
@@ -348,23 +349,18 @@ function amountEditors(ctx, action, index)
     })];
 }
 
-function isVocabEffect(schema, op)
-{
-    const isListed = (schema.effects || []).some(entry => entry.id === op);
-    return isListed && !(schema.attributeOpIds || []).includes(op);
-}
 
 function actionWithOp(schema, action, op)
 {
     const effect = (schema.effects || []).find(entry => entry.id === op);
-    if (isVocabEffect(schema, op))
+    if (IsVocabOpcode(schema, op))
     {
         return {
             [rbConfig.actionKeys.op]: op,
             ...RequiredDefaults(effect.fields),
         };
     }
-    return isVocabEffect(schema, action.op)
+    return IsVocabAction(schema, action)
         ? { [rbConfig.actionKeys.op]: op }
         : {
             ...action,
@@ -400,7 +396,7 @@ function actionParts(ctx, action, index)
     picker.style.width = rbConfig.sizes.doPickerWidth;
     const fields = shownDoFields(schema, action).map(field => fieldPair(ctx, field, action, setField));
     const effect = (schema.effects || []).find(entry => entry.id === action.op);
-    const extra = isVocabEffect(schema, action.op)
+    const extra = IsVocabAction(schema, action)
         ? addArgumentButton(ctx, effect?.fields ?? [], action, setField)
         : [];
     return [picker, ...fields, ...amountEditors(ctx, action, index), ...extra];

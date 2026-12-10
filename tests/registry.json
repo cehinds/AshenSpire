@@ -18996,6 +18996,12 @@
         "the map build refuses a bad floorTypes that skipped the resolver": true
       }
     },
+    "tests/rule-bands-raw-action.test.mjs": {
+      "category": "general",
+      "$note": "The rule editor shows a raw effect's own fields, not the amount formula editor. Cases live in",
+      "on": true,
+      "tests": {}
+    },
     "tests/rule-save-model.test.mjs": {
       "category": "general",
       "$note": "The per-rule save helpers, run from JSON cases.",
