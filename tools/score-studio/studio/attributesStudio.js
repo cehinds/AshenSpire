@@ -417,7 +417,7 @@ async function saveOneAttribute(id)
     {
         return;
     }
-    const attributes = SingleAttributeSave(saved.attributes, Clone(attribute));
+    const attributes = SingleAttributeSave(saved.attributes, Clone(attribute), attrState.attributes);
     try
     {
         const data = await postAttributeConfig({

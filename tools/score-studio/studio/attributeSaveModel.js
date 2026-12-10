@@ -26,18 +26,46 @@ export function DirtyAttributeIds(baselineAttributes, attributes)
         .map(attribute => attribute.id);
 }
 
-/** The saved list with this attribute's draft swapped in; a new attribute goes on the end. */
-export function SingleAttributeSave(baselineAttributes, attribute)
+function orderOf(attributes)
+{
+    return new Map(attributes.map(entry => [entry.id, entry.order]));
+}
+
+// A reordered list saves every row's order together, so the saved orders never repeat.
+function withDraftOrders(saved, draftAttributes)
+{
+    const draftOrders = orderOf(draftAttributes ?? []);
+    const reordered = saved.some(entry => (
+        draftOrders.has(entry.id) && draftOrders.get(entry.id) !== entry.order
+    ));
+    return reordered
+        ? saved.map(entry => (
+            draftOrders.has(entry.id)
+                ? {
+                    ...entry,
+                    order: draftOrders.get(entry.id),
+                }
+                : entry
+        ))
+        : saved;
+}
+
+/**
+ * The saved list with this attribute's draft swapped in; a new attribute goes on the end. When
+ * the draft list's orders differ from the saved ones, every row takes its draft order.
+ */
+export function SingleAttributeSave(baselineAttributes, attribute, draftAttributes = null)
 {
     const saved = baselineAttributes ?? [];
     const index = saved.findIndex(entry => entry.id === attribute.id);
-    return index === NOT_FOUND
+    const swapped = index === NOT_FOUND
         ? [...saved, attribute]
         : saved.map((entry, position) => (
             position === index
                 ? attribute
                 : entry
         ));
+    return withDraftOrders(swapped, draftAttributes);
 }
 
 /** The attribute and the stat weights it governs, as one importable document. */
