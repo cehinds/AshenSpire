@@ -1,6 +1,8 @@
 // Carrier-granted reaction eligibility: a relic, gear piece or class sheet lists reactionGrants[]
 // ({ cards, if }) and a hand card they match plays as a reaction like a trait:reaction card.
-import { CollectCarrierField, REACTION_GRANTS as GRANTS } from './entityModifiers.js';
+import { CollectCarrierField, REACTION_GRANTS } from './entityModifiers.js';
+
+const GRANTS = REACTION_GRANTS;
 
 /** The reactionGrants[] an entity and its mounted carriers hold. */
 export function CollectReactionGrants(ctx, entity)
