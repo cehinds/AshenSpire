@@ -7,8 +7,6 @@
 import { combatFeel } from './generated/combatFeel.js';
 import { hitFxIssues, shakeAllowed } from './hitFx.js';
 
-export * from './hitFx.js';
-
 export const BIG_HIT_SHARE = combatFeel.bigHitShare;
 export const HUGE_HIT_SHARE = combatFeel.hugeHitShare;
 
