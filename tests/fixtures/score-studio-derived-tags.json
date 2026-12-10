@@ -7,7 +7,7 @@
     "classification": "the classification tag follows the stored card type"
   },
   "smashCopy": {
-    "id": "copy",
+    "id": "fixtureCopyCard",
     "type": "attack",
     "cardType": "defend",
     "tags": [
@@ -33,7 +33,7 @@
     "targeting:enemy"
   ],
   "blankSkill": {
-    "id": "blank",
+    "id": "fixtureBlankCard",
     "type": "skill",
     "tags": [
       "targeting.self"
