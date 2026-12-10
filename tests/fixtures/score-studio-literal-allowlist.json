@@ -722,6 +722,9 @@
     "tools/score-studio/studio/kit/sectionCode.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/viewState.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/sectionFold.js": {
       "max": 0
     },
