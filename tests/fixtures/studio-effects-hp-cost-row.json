@@ -1,9 +1,24 @@
 {
-  "$note": "Cases for tests/studio-effects-hp-cost-row.test.mjs: the Effects list shows the HP cost (loseHp) as a row, and the HP cost rows price the HP cost part once.",
-  "cardsFile": "games/ashenspire/packs/core/cards.json",
+  "$note": "Cases and words for tests/studio-effects-hp-cost-row.test.mjs: the Effects list shows the HP cost (loseHp) as a row, and the HP cost rows price the HP cost part once. Every core card (games/ashenspire/packs/core/cards.json) is checked too.",
   "hpCostOp": "loseHp",
   "hpCostPart": "HP cost",
-  "tolerance": 1e-9,
+  "tolerance": 1e-09,
+  "location": {
+    "search": "",
+    "pathname": "/",
+    "href": "http://localhost/"
+  },
+  "titles": {
+    "reported": "the reported card lists its HP cost beside its damage",
+    "priced": "the HP cost row prices the whole HP cost part",
+    "shared": "two HP costs share the part by amount, each at its own index",
+    "everyCard": "every core card: one row per effect, and the HP cost rows add up to its HP cost part"
+  },
+  "messages": {
+    "hasPrice": "the HP cost has a price",
+    "share": "share",
+    "someCard": "at least one core card has an HP cost"
+  },
   "reportedCard": {
     "id": "fixture.bloodStrike",
     "name": "Blood Strike",
@@ -11,13 +26,33 @@
     "rarity": "common",
     "cost": 1,
     "effects": [
-      { "op": "damage", "target": "enemy", "amount": 5 },
-      { "op": "loseHp", "target": "self", "amount": 2, "nonlethal": true }
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 5
+      },
+      {
+        "op": "loseHp",
+        "target": "self",
+        "amount": 2,
+        "nonlethal": true
+      }
     ]
   },
   "reportedRows": [
-    { "index": 0, "op": "damage", "target": "enemy", "nonlethal": null },
-    { "index": 1, "op": "loseHp", "target": "self", "count": 2, "nonlethal": true }
+    {
+      "index": 0,
+      "op": "damage",
+      "target": "enemy",
+      "nonlethal": null
+    },
+    {
+      "index": 1,
+      "op": "loseHp",
+      "target": "self",
+      "count": 2,
+      "nonlethal": true
+    }
   ],
   "twoCostsCard": {
     "id": "fixture.twoCosts",
@@ -26,10 +61,25 @@
     "rarity": "common",
     "cost": 1,
     "effects": [
-      { "op": "loseHp", "target": "self", "amount": 3 },
-      { "op": "damage", "target": "enemy", "amount": 6 },
-      { "op": "loseHp", "target": "self", "amount": 1 }
+      {
+        "op": "loseHp",
+        "target": "self",
+        "amount": 3
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 6
+      },
+      {
+        "op": "loseHp",
+        "target": "self",
+        "amount": 1
+      }
     ]
   },
-  "twoCostsShares": [0.75, 0.25]
+  "twoCostsShares": [
+    0.75,
+    0.25
+  ]
 }
