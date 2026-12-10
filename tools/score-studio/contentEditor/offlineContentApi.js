@@ -237,13 +237,25 @@ export class DraftedContentApi extends ContentApi
     }
 }
 
-/** The server API when /__content/ answers, else the offline one over the workspace drafts. */
-export async function OpenContentApi(apiConfig, drafts, askConflict)
+/**
+ * The server API when /__content/ answers, else the offline one over the workspace drafts.
+ * `keepsEditsInProject` always picks the offline one, so a project's edits never reach the files.
+ */
+export async function OpenContentApi(
+    apiConfig,
+    drafts,
+    askConflict,
+    keepsEditsInProject = false,
+)
 {
     const server = new ContentApi(apiConfig);
     if (!drafts)
     {
         return server;
+    }
+    if (keepsEditsInProject)
+    {
+        return new OfflineContentApi(apiConfig, drafts);
     }
     try
     {

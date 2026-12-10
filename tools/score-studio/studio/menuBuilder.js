@@ -26,6 +26,7 @@ import {
 } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { Toast } from './toast.js';
+import { GameWritesAllowed } from './projectWriteGuard.js';
 import {
     CreateDesktopAdapter,
     FindDesktopBridge,
@@ -498,12 +499,22 @@ export function SaveGameFiles()
     });
 }
 
-/** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
-export async function SaveStudioFiles()
+// These write the game's own files, so only the default project saves them.
+function saveGameSideFiles()
 {
+    if (!GameWritesAllowed())
+    {
+        return;
+    }
     StudioUi.cardIconsUi?.SaveIfDirty();
     SharedIconRailController().SaveIfDirty();
     SaveDirtyOverlayRules().catch(() => {});
+}
+
+/** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
+export async function SaveStudioFiles()
+{
+    saveGameSideFiles();
     // The project snapshot reads the saved rules files, so they are written first.
     await SaveDirtyContentEditor().catch(() => {});
     const session = StudioUi.projectSession;

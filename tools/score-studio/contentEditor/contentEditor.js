@@ -631,6 +631,7 @@ export async function OpenContentEditor(
     panel,
     drafts = null,
     layout = null,
+    keepsEditsInProject = false,
 )
 {
     if (panel.dataset[OPENED_FLAG])
@@ -643,6 +644,7 @@ export async function OpenContentEditor(
         panel,
         drafts,
         layout,
+        keepsEditsInProject,
     );
     await openingEditor;
 }
@@ -651,6 +653,7 @@ async function openEditorFor(
     panel,
     drafts,
     layout,
+    keepsEditsInProject,
 )
 {
     try
@@ -660,6 +663,7 @@ async function openEditorFor(
             config.api,
             drafts,
             path => AskConflictChoice(config.ui, path),
+            keepsEditsInProject,
         );
         config.contentApi = listing;
         config.layout = layout;
