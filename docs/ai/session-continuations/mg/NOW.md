@@ -11,18 +11,14 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Ratchet: mg-done ran the shrink-only writes after merging `origin/dev` (see the PR)
 
 ## Next
-- Slices: start-here order F0.4, F0.1, F0.3, F0.5, F0.2, F1.1; MG-MAINT-15 next maintenance
+- Slices: F0.4 complete (#3468); start-here order F0.1, F0.3, F0.5, F0.2, F1.1; MG-MAINT-15 next
 
 ## Open
-- Owner: export ≥10 saves (desktop, mobile, app); tests/fixtures/saves/real/README.md
 - Debt: tool self-tests 45 (link check: 348 broken imports) and 52 (closed-set recall 6/7) red
 - Rules: tools/, tests/ hold 0 literals (mgConfig.json); JSDoc on exports only; untracked not mine: none
 
 ## MG-F0.6 — complete (#3417, #3421, #3424)
 - Shrink-only lists: style-rules.json exemptFiles (41), policy.json autoEnroll.exceptFiles (10)
-
-## MG-F0.4 (parallel session)
-- Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
 
 ## MG-F0.2 (2026-12-10)
 - ADR-001/002/003 accepted (main session, 2026-12-10); `src/framework` frozen, fixes only; fold at M5 (F12.3)
