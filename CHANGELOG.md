@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
+- **Hits flash white and squash, and only big hits shake the screen** ([#3496](https://github.com/cehinds/AshenSpire/pull/3496), `0.7.5.780`). A struck figure flashes solid white and squashes at impact, and the screen shakes only for a big hit or a hit on a broken target. Flash colour, squash, push-back distance and the shake cutoff are set in Score Studio under Combat feel.
 - **Score Studio can edit screen shake, hit stop and hit sounds** ([#3494](https://github.com/cehinds/AshenSpire/pull/3494), `0.7.5.776`). Game rules now has Combat feel, Hit sounds and Hit sound pitch sections, including how much each sound's pitch wanders. Nothing in the game changes.
 - **The mechanic delegate table is data** ([#3492](https://github.com/cehinds/AshenSpire/pull/3492), `0.7.5.780`). It moved from a tool's code into a JSON file, so the tools' literal check passes again. Nothing in the game changes.
 - **The engine gains a reusable grid** ([#3476](https://github.com/cehinds/AshenSpire/pull/3476), `0.7.5.778`). A new grid module places, clears and drops rows of cells and checks where a shape fits, for the puzzle games to come. Nothing in the game changes.
