@@ -17,7 +17,7 @@ const ZERO = config.defaults.zero;
 const ONE = config.defaults.one;
 const MIN_HP = config.defaults.minHp;
 const TRIGGER_WEIGHT = config.defaults.triggerWeight;
-const MODIFIERS_FIELD = 'modifiers';
+const MODIFIERS_FIELD = config.modifiersField;
 const BENEFIT_SIGN = config.defaults.benefitSignByTarget;
 
 /** Builds the modifier target key for any attribute id (for example stat.might). */

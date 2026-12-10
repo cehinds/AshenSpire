@@ -2,8 +2,6 @@
 // ({ cards, if }) and a hand card they match plays as a reaction like a trait:reaction card.
 import { CollectCarrierField, REACTION_GRANTS as GRANTS } from './entityModifiers.js';
 
-const NO_EVALUATOR = 'reactionGrants need ctx.evalPredicate';
-
 /** The reactionGrants[] an entity and its mounted carriers hold. */
 export function CollectReactionGrants(ctx, entity)
 {
@@ -46,9 +44,9 @@ export function CardGrantedReaction(ctx, entity, def)
     {
         return false;
     }
-    if (typeof ctx?.evalPredicate !== 'function')
+    if (!ctx?.evalPredicate)
     {
-        throw new Error(NO_EVALUATOR);
+        throw new Error(GRANTS.noEvaluatorMessage);
     }
     return grants.some((grant) => grantApplies(ctx, entity, def, grant));
 }
@@ -56,7 +54,7 @@ export function CardGrantedReaction(ctx, entity, def)
 function tagIdsOf(def)
 {
     const tags = def?.cardTags || def?.tags || [];
-    return tags.map((tag) => (typeof tag === 'string' ? tag : tag?.id));
+    return tags.map((tag) => tag?.id ?? tag);
 }
 
 /** A reaction card: tagged trait:reaction, or granted by a mounted carrier. */
