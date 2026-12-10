@@ -371,9 +371,6 @@
     "src/engine/combatCardTactics.js": {
       "max": 160
     },
-    "src/engine/combatCardTraitMath.js": {
-      "max": 1
-    },
     "src/engine/combatCounterPreview.js": {
       "max": 9
     },
