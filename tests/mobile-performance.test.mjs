@@ -26,7 +26,7 @@ test('Effects decides quality (off is lite everywhere, on is full); pacing is in
   }
 });
 
-test('a saved explicit Full quality migrates once to Effects on; everything else to off', () => {
+test('a saved explicit Full quality migrates once to Effects on; everything else to the authored default', () => {
   const full = { performanceMode: 'full', screenShake: false };
   assert.equal(migrateEffectsSetting(full), true);
   assert.deepEqual(full, { effects: true, screenShake: false });
@@ -35,7 +35,7 @@ test('a saved explicit Full quality migrates once to Effects on; everything else
     const s = { performanceMode };
     assert.equal(migrateEffectsSetting(s), true);
     assert.deepEqual(s, {});
-    assert.equal(effectsEnabled(s), false);
+    assert.equal(effectsEnabled(s), balance.ui.effects.default);
   }
   const chosen = { performanceMode: 'full', effects: false };
   migrateEffectsSetting(chosen);
@@ -123,7 +123,8 @@ test('the motion body classes and the Effects root attribute are what the helper
 });
 
 test('each Effects sub-switch plays only while the master is on (FxFlags, default on)', () => {
-  assert.deepEqual(FxFlags({}), { glow: false, sparks: false, flash: false, hitstop: false }, 'master off by default');
+  const unsaved = balance.ui.effects.default;
+  assert.deepEqual(FxFlags({}), { glow: unsaved, sparks: unsaved, flash: unsaved, hitstop: unsaved }, 'master follows the authored default');
   assert.deepEqual(FxFlags({ effects: true }), { glow: true, sparks: true, flash: true, hitstop: true });
   assert.deepEqual(FxFlags({ effects: true, fxSparks: false }), { glow: true, sparks: false, flash: true, hitstop: true });
   assert.deepEqual(FxFlags({ effects: false, fxSparks: true }).sparks, false);

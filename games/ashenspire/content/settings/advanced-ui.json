@@ -388,7 +388,7 @@
     },
     "effects": {
       "$note": "Effects master switch (combat flash tint, screen shake, sparks, blur and shadows) for a player who never chose. A saved choice always wins.",
-      "default": false
+      "default": true
     },
     "advancedRows": {
       "studioOnlyPrefixes": [
