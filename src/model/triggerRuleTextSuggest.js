@@ -26,6 +26,7 @@ const {
     suggestions: SUGGESTIONS,
     tokens: PLACEHOLDERS,
     shared: SHARED,
+    nodeKinds: NODE_KINDS,
 } = TEXT;
 
 const SEPARATORS = [
@@ -172,6 +173,22 @@ function candidatesFor(before, vocab)
         : headEntries(vocab);
 }
 
+// A node written on its own has no lead word, so its kind says which slot the caret is in.
+const NODE_CANDIDATES = {
+    [NODE_KINDS.when]: () => fromMap(KINDS.event, EVENTS),
+    [NODE_KINDS.if]: vocab => conditionEntries(vocab),
+    [NODE_KINDS.do]: (vocab, before) => actionEntries(before, vocab),
+    [NODE_KINDS.limit]: vocab => SUGGESTIONS.limitStarters.map(text => starter(KINDS.limit, text, vocab)),
+    [NODE_KINDS.odds]: vocab => SUGGESTIONS.oddsStarters.map(text => starter(KINDS.odds, text, vocab)),
+};
+
+function candidatesOf(before, vocab, nodeKind)
+{
+    return nodeKind
+        ? (NODE_CANDIDATES[nodeKind]?.(vocab, before) ?? [])
+        : candidatesFor(before, vocab);
+}
+
 function matchRank(entry, typed)
 {
     const index = entry.label.toLowerCase().indexOf(typed);
@@ -217,13 +234,15 @@ function replaceRange(text, caret, openIndex)
 /**
  * What could complete the keyword at the caret: { word, start, end, items }. Inside a { the list
  * opens at once and narrows as the word is typed (prefix matches first); elsewhere it opens only
- * when `force` is set (Ctrl+Space), at the caret. Each item has kind, key, label, insert, detail.
+ * when `force` is set (Ctrl+Space), at the caret. A `nodeKind` (see FormatRuleNode) reads the text
+ * as that one part, with no lead word. Each item has kind, key, label, insert, detail.
  */
 export function SuggestRuleTokens(
     text,
     caret,
     vocab,
     force = false,
+    nodeKind = null,
 )
 {
     const openIndex = text.lastIndexOf(SYNTAX.braceOpen, caret - NUMS.one);
@@ -251,6 +270,6 @@ export function SuggestRuleTokens(
     return {
         word,
         ...range,
-        items: rankedEntries(candidatesFor(before, vocab), word.trim()),
+        items: rankedEntries(candidatesOf(before, vocab, nodeKind), word.trim()),
     };
 }
