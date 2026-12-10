@@ -23,6 +23,7 @@ import { createRunState } from '../src/model/state.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { createRng } from '../src/engine/rng.js';
 import { CalibrateDifficultyCurveWithCombat } from '../src/engine/crCalibration.js';
+import { ReadAuthoredSetting } from '../tools/lib/gameSettings.mjs';
 
 function buildRegistries(levelsOverride = null)
 {
@@ -45,8 +46,8 @@ test('Milestone 3: balanceLevels.json has zero inert flags and declares both pro
     assert.ok(DEFAULT_CR_FORMULA.hpWeight > 0);
     assert.ok(DEFAULT_CR_BUDGETS.act1.normal.target > 0);
     assert.ok(DEFAULT_AUTO_ADJUST_CLAMPS.maxHpMult > 1);
-    const raw = readFileSync('games/ashenspire/content/balanceLevels.json', 'utf8');
-    assert.ok(!raw.includes('"inert": true'), 'balanceLevels.json must no longer contain inert markers');
+    const raw = JSON.stringify(ReadAuthoredSetting('balanceLevels'), null, 2);
+    assert.ok(!raw.includes('"inert": true'), 'balanceLevels must no longer contain inert markers');
 });
 
 test('Milestone 3: ComputeEnemyCR produces full breakdown and respects manual CR override', () =>

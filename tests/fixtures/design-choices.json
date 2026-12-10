@@ -1,5 +1,5 @@
 {
-  "$note": "Cases for the design choices in games/ashenspire/content/balanceDesignChoices.json and their Studio section.",
+  "$note": "Cases for the design choices in games/ashenspire/content/settings/advanced-ui.json#balanceDesignChoices and their Studio section.",
   "io": {
     "encoding": "utf8",
     "lineBreak": "\n",
@@ -11,7 +11,7 @@
       "saves": "each edit saves only its own value"
     },
     "sectionId": "designChoices",
-    "file": "games/ashenspire/content/balanceDesignChoices.json",
+    "file": "games/ashenspire/content/settings/advanced-ui.json#balanceDesignChoices",
     "entryCount": 1,
     "changedLineCount": 1,
     "messages": {

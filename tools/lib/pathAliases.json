@@ -1,5 +1,5 @@
 {
-  "$note": "Where each game's content lives, and old paths that still resolve for one release.",
+  "$note": "Where each game's content lives, and old paths that still resolve for one release. The old games/ashenspire/content/balance<Name>.json and content/source/balance<Name>.json paths resolve to a settings file and key through tools/lib/gameSettings.mjs (ResolveBalanceAlias).",
   "defaultGame": "ashenspire",
   "gameFlag": "--game",
   "flagPrefix": "-",

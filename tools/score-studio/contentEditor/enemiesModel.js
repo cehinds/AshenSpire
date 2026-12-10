@@ -194,7 +194,7 @@ function summarizeCardMoves(sheet, cardById, config)
     return moves;
 }
 
-/** Computes live CR & effective HP for an enemy sheet using `balanceLevels.json`. */
+/** Computes live CR & effective HP for an enemy sheet using `balanceLevels`. */
 export function ComputeEnemySheetCR(sheet, balanceLevels, cardById, config = ENEMIES_CFG)
 {
     const minLv = Number(sheet?.stats?.levelProfile?.min) || config.defaults.levelMin;
@@ -218,7 +218,7 @@ export function ComputeEnemySheetCR(sheet, balanceLevels, cardById, config = ENE
     });
 }
 
-/** Sets or clears a manual CR override in `balanceLevels.json`. */
+/** Sets or clears a manual CR override in `balanceLevels`. */
 export function SetEnemyCrOverride(balanceLevels, enemyId, value)
 {
     if (!balanceLevels || !enemyId)

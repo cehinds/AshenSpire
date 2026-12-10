@@ -1,7 +1,0 @@
-{
-  "focusManaDiscount": 1,
-  "focusItemType": "item:magic-focus",
-  "$note": {
-    "focusManaDiscount": "Magic cards cost 1 less Mana while in Prepared stance: Mana off every magic card (camp:spell or source:spell tag) while the player is in the Prepared stance and an equipped armament carries the Focus item type (floored at 0; it does not stack per Focus armament)."
-  }
-}

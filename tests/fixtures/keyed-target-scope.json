@@ -1,0 +1,14 @@
+{
+  "$note": "Keyed paths are valid only inside the settings folder the map names.",
+  "testNames": {
+    "resolve": "a keyed path outside the settings folder is refused with a clear error",
+    "owner": "a keyed path is editable only inside the settings folder"
+  },
+  "insidePath": "games/ashenspire/content/settings/cards.json#balanceCosts",
+  "outsidePaths": [
+    "games/ashenspire/content/fixCoreMechanics.json#anything",
+    "games/ashenspire/content/cards/colorlessCards.json#cards"
+  ],
+  "errorPattern": "settings folder",
+  "plainEditablePath": "games/ashenspire/content/fixCoreMechanics.json"
+}

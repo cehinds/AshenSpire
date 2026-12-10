@@ -464,7 +464,7 @@ export function EvaluateRewardRules({
     };
     const pool = context.pool || DEFAULT_POOL;
 
-    // Optional base balanceRewards.json rolls (used by the simulator & Sandbox spoils preview)
+    // Optional base balanceRewards rolls (used by the simulator & Sandbox spoils preview)
     if (includeBaseRewards && event === EVENT_IDS.combatWon)
     {
         const cinderBand = rewardsConfig?.cinders?.[pool];

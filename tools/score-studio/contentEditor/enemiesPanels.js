@@ -870,7 +870,7 @@ function buildDropListBlock(title, list, isBonus, ctx)
     ]);
 }
 
-/** Builds the Drop Rates & Rewards card editing `balanceRewards.json` (`enemyDrops[enemyId]`). */
+/** Builds the Drop Rates & Rewards card editing `balanceRewards` (`enemyDrops[enemyId]`). */
 export function BuildDropsCard(ctx)
 {
     const { sheet, config, classes, text, balanceRewards, onFileChange } = ctx;

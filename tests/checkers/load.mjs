@@ -3,6 +3,7 @@
 
 import { globSync, readFileSync } from 'node:fs';
 import { extname, relative, resolve, sep } from 'node:path';
+import { ParseKeyedPath, ReadKeyText } from '../../tools/score-studio/contentEditor/keyedPath.js';
 
 const TEXT_ENCODING = 'utf8';
 const JSON_EXTENSION = '.json';
@@ -57,6 +58,20 @@ function matchedPaths(root, pattern)
   return matches.map(match => resolve(root, match));
 }
 
+// A keyed path (file.json#key) loads one key of a module settings file as its own entry.
+function keyedEntry(root, pattern)
+{
+  const target = ParseKeyedPath(pattern);
+  const file = readFileSync(resolve(root, target.file), TEXT_ENCODING);
+  const text = ReadKeyText(file, target);
+  return {
+    path: pattern,
+    data: JSON.parse(text),
+    text,
+    error: '',
+  };
+}
+
 export function LoadConfig(root, pattern)
 {
   if (typeof pattern !== 'string' || !pattern)
@@ -65,6 +80,10 @@ export function LoadConfig(root, pattern)
   }
   try
   {
+    if (ParseKeyedPath(pattern).key !== undefined)
+    {
+      return [keyedEntry(root, pattern)];
+    }
     return matchedPaths(root, pattern).map(path => parsedEntry(root, path));
   }
   catch (error)

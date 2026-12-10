@@ -76,7 +76,7 @@
       "completeCombatAction"
     ]
   },
-  "customTagsFile": "games/ashenspire/content/balanceCustomTags.json",
+  "customTagsFile": "games/ashenspire/content/settings/cards.json#balanceCustomTags",
   "pathSplit": "[].",
   "names": {
     "encoding": "utf8",

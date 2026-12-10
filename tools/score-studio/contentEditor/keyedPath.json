@@ -1,0 +1,13 @@
+{
+  "$note": "A keyed path names one key inside a JSON file: file.json#key. The Game rules files use it to open one setting of a module settings file.",
+  "separator": "#",
+  "jsonIndent": 2,
+  "lineEnd": "\n",
+  "messages": {
+    "$note": "Plain texts for a keyed path that cannot be read.",
+    "notJson": "{file} is not JSON: {error}",
+    "noKey": "{file} has no setting named {key}"
+  },
+  "tokenPattern": "\\{(\\w+)\\}",
+  "tokenFlags": "g"
+}

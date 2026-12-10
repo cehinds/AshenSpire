@@ -1,0 +1,87 @@
+{
+  "$note": "Which settings file holds each balance value. One module file per entry under folder; each key is the old balance file name without .json. Schemas in schemaFolder check every module file.",
+  "folder": "games/ashenspire/content/settings",
+  "schemaFolder": "games/ashenspire/settingsSchemas",
+  "modules": {
+    "cards": [
+      "balanceCardCharge",
+      "balanceCardTypes",
+      "balanceCardUpgrades",
+      "balanceCosts",
+      "balanceDeck",
+      "balanceHandRules",
+      "balanceRarities",
+      "balanceCustomTags",
+      "balanceTagMechanics",
+      "balanceBlockBreakFace",
+      "balanceMana"
+    ],
+    "art": [
+      "balanceCardArt",
+      "balanceCardIconRail",
+      "balanceIllustratedCard",
+      "balanceStaminaOrb"
+    ],
+    "advanced-ui": [
+      "balanceUi",
+      "balanceHudBars",
+      "balanceDesignChoices"
+    ],
+    "effects": [
+      "balanceArcaneExposure",
+      "balanceExposure",
+      "balanceCombatRules"
+    ],
+    "defenses": [
+      "balancePoise"
+    ],
+    "stagger": [
+      "balanceStagger"
+    ],
+    "stances": [
+      "balanceStanceDefense",
+      "balanceStanceReading",
+      "balanceCounterReturn"
+    ],
+    "progression": [
+      "balanceClassLevelBonus",
+      "balanceClassMastery",
+      "balanceClassTree",
+      "balanceLevelUp",
+      "balanceLevels",
+      "balanceProgression",
+      "balanceProgressionFeats",
+      "balanceProgressionRelics",
+      "balanceSkill",
+      "balanceXp",
+      "balanceSaveUpgrades"
+    ],
+    "rewards": [
+      "balanceRewards",
+      "balancePowers"
+    ],
+    "equipment": [
+      "balanceEquipment",
+      "balanceSigils"
+    ],
+    "rest": [
+      "balanceRest",
+      "balanceRecovery",
+      "balanceSmithing"
+    ],
+    "shops": [
+      "balanceShop"
+    ],
+    "routes": [
+      "balanceEndless",
+      "balanceGauntlet"
+    ],
+    "enemies": [
+      "balanceBossTiers",
+      "balanceSeatTiers"
+    ],
+    "resources": [
+      "balanceCore"
+    ]
+  }
+}

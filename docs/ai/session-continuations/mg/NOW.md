@@ -10,7 +10,7 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Ratchet: mg-done ran the shrink-only writes after merging `origin/dev` (see the PR)
 
 ## Next
-- Slices: F0.4 complete (#3468); F1.1 complete (#3465, #3469), F2.1 unblocked; F1.2 complete (#3472, 3 slices): v1 ops run on v2 via `adapters/v1Paths.json`, game stays v1; MG-MAINT-15 next
+- Slices: F0.4 complete (#3468); F1.1 complete (#3465, #3469); F1.2 complete (#3472, 3 slices): v1 ops run on v2 via `adapters/v1Paths.json`, game stays v1; F2.1 complete (#3473: `engine/runtime/coreOps.json`, v2 only, `schedule`/`cancel` wait for F3.1); MG-MAINT-15 next
 
 ## Open
 - Debt: tool self-tests 45 (link check: 348 broken imports) and 52 (closed-set recall 6/7) red
@@ -34,7 +34,7 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Done: F0.5.1+F0.5.4 (#3454) switches schema, `LoadSwitches`, parity `--switch`/`--env-matrix`; F0.5.2+F0.5.3 (#3458) Studio `engineAdapter.js`, `implementations` block, Debug switch list
 
 ## MG-F13.1 (parallel session, 2026-12-10)
-- F13.1.1 (#3456) content in `games/ashenspire/content/`; F13.1.3 modules in `games/ashenspire/modules/` (`tools/lib/gamePaths.mjs`; old paths alias for one release). Next: F13.1.2 balance merge
+- Done: content in `games/ashenspire/content/` (#3456), game modules in `games/ashenspire/modules/` (#3467), balance in `content/settings/<module>.json` (#3471); old paths alias for one release
 
 ## MG-F1.1 (parallel session, 2026-12-10)
 - Done: F1.1.1+.4 (#3465) v2 schema, module `components`, `stateHash.js` (parity hashes via it); F1.1.2+.3 (#3469) `$entity.<ref>.<component>.<field>`, dev/test check, SPEC §1-3. `runtime.state` stays v1; MG-F1.2 maps v1 fields

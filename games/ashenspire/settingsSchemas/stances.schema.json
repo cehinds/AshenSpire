@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.stances",
+  "title": "AshenSpire stances settings",
+  "type": "object",
+  "required": [
+    "balanceStanceDefense",
+    "balanceStanceReading",
+    "balanceCounterReturn"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balanceStanceDefense": {
+      "type": "object"
+    },
+    "balanceStanceReading": {
+      "type": "object"
+    },
+    "balanceCounterReturn": {
+      "type": "object"
+    }
+  }
+}

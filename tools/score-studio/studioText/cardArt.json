@@ -11,7 +11,7 @@
   "visibleTip": "Show this layer on this card",
   "lockedTip": "The background is always shown.",
   "layerNames": {
-    "$note": "Names of the layers in games/ashenspire/content/balanceCardArt.json.",
+    "$note": "Names of the layers in games/ashenspire/content/settings/art.json#balanceCardArt.",
     "background": "Background",
     "backEffect": "Back effect",
     "object": "Object",
@@ -19,7 +19,7 @@
     "foreground": "Foreground effect"
   },
   "proceduralNames": {
-    "$note": "Labels for procedural sprite rows not listed in balanceCardArt.json layers.",
+    "$note": "Labels for procedural sprite rows not listed in balanceCardArt layers.",
     "elementCue": "Element cue",
     "modifierChevrons": "Modifier arrows",
     "modifierAura": "Modifier aura",

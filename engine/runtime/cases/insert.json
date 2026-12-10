@@ -1,0 +1,271 @@
+{
+    "$note": "Inserts a value into a list before an index. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "insert",
+    "cases": [
+        {
+            "name": "inserts at the front",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "insert",
+                "path": "entities.hero.components.bag.items",
+                "value": "z",
+                "index": 0
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "bag": {
+                                    "items": [
+                                        "z",
+                                        "a",
+                                        "b",
+                                        "c"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "inserts at the end",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "insert",
+                "path": "entities.hero.components.bag.items",
+                "value": "z",
+                "index": 3
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "bag": {
+                                    "items": [
+                                        "a",
+                                        "b",
+                                        "c",
+                                        "z"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "inserts in the middle",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "insert",
+                "path": "entities.hero.components.bag.items",
+                "value": "z",
+                "index": 1
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "bag": {
+                                    "items": [
+                                        "a",
+                                        "z",
+                                        "b",
+                                        "c"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "refuses an index past the end",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "insert",
+                "path": "entities.hero.components.bag.items",
+                "value": "z",
+                "index": 4
+            },
+            "expect": {
+                "error": "index 4 is outside the list"
+            }
+        },
+        {
+            "name": "refuses a negative index",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "insert",
+                "path": "entities.hero.components.bag.items",
+                "value": "z",
+                "index": -1
+            },
+            "expect": {
+                "error": "index -1 is outside the list"
+            }
+        }
+    ]
+}

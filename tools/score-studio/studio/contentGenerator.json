@@ -66,7 +66,7 @@
     "_edited": true,
     "_autoName": true
   },
-  "customTagsFile": "games/ashenspire/content/balanceCustomTags.json",
+  "customTagsFile": "games/ashenspire/content/settings/cards.json#balanceCustomTags",
   "customTagsEvent": "studio-custom-tags-changed",
   "jsonIndent": 2,
   "maxPreviewRows": 12,

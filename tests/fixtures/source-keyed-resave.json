@@ -1,0 +1,18 @@
+{
+  "$note": "Saving compact JSON twice through the Code pane on a keyed path raises no stale error.",
+  "testNames": {
+    "twice": "compact JSON saved twice through SaveSourceText on a keyed path is never refused as stale"
+  },
+  "tempPrefix": "source-keyed-resave-",
+  "encoding": "utf8",
+  "repoRootFromTests": "..",
+  "keyedPath": "games/ashenspire/content/settings/cards.json#balanceMana",
+  "saveRoute": "/__content/file",
+  "okStatus": 200,
+  "errorStatus": 409,
+  "compactTexts": [
+    "{\"resaveMarker\":1}",
+    "{\"resaveMarker\":2}"
+  ],
+  "noProblem": ""
+}

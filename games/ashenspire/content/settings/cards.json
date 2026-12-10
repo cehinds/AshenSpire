@@ -1,0 +1,355 @@
+{
+  "$note": "The cards module's settings. Each key is one table the build turns into src/content/generated/<key>.js.",
+  "balanceCardCharge": {
+    "chargedCostField": {
+      "sp": "staminaCost"
+    },
+    "fallbackCostField": "cost",
+    "actionCostField": "cost",
+    "costFields": {
+      "staminaCost": "SP Cost",
+      "cost": "Cost"
+    },
+    "$note": {
+      "chargedCostField.{resource}": "The card field the game charges for each resource (sp is Stamina).",
+      "fallbackCostField": "The card field charged when a card lacks the charged field.",
+      "actionCostField": "The field the action-cost formula and ability grades use.",
+      "costFields.{field}": "Every Stamina cost field and its Studio name; Studio writes all of them."
+    }
+  },
+  "balanceCardTypes": {
+    "types": [
+      {
+        "id": "attack",
+        "name": "Attack",
+        "faceLabel": "Attack",
+        "baseType": "attack",
+        "maneuver": "attack",
+        "stance": "attack",
+        "scoringKind": "attack"
+      },
+      {
+        "id": "skill",
+        "name": "Skill",
+        "faceLabel": "Skill",
+        "baseType": "skill",
+        "maneuver": "",
+        "stance": "",
+        "scoringKind": "skill"
+      },
+      {
+        "id": "spell",
+        "name": "Spell",
+        "faceLabel": "Spell",
+        "baseType": "auto",
+        "maneuver": "casting",
+        "stance": "",
+        "scoringKind": "spell"
+      },
+      {
+        "id": "smash",
+        "name": "Smash",
+        "faceLabel": "Smash",
+        "baseType": "attack",
+        "maneuver": "smash",
+        "stance": "smash",
+        "scoringKind": "attack"
+      },
+      {
+        "id": "sweep",
+        "name": "Sweep",
+        "faceLabel": "Sweep",
+        "baseType": "attack",
+        "maneuver": "sweep",
+        "stance": "sweep",
+        "scoringKind": "sweep"
+      },
+      {
+        "id": "counter",
+        "name": "Counter",
+        "faceLabel": "Counter",
+        "baseType": "skill",
+        "maneuver": "counter",
+        "stance": "counter",
+        "scoringKind": "counter"
+      },
+      {
+        "id": "defend",
+        "name": "Defend",
+        "faceLabel": "Defense",
+        "baseType": "skill",
+        "maneuver": "defend",
+        "stance": "defend",
+        "scoringKind": "defend"
+      },
+      {
+        "id": "power",
+        "name": "Power",
+        "faceLabel": "Power",
+        "baseType": "power",
+        "maneuver": "",
+        "stance": "",
+        "scoringKind": "power"
+      },
+      {
+        "id": "curse",
+        "name": "Curse",
+        "faceLabel": "Curse",
+        "baseType": "curse",
+        "maneuver": "",
+        "stance": "",
+        "scoringKind": "curse"
+      },
+      {
+        "id": "status",
+        "name": "Status",
+        "faceLabel": "Status",
+        "baseType": "status",
+        "maneuver": "",
+        "stance": "",
+        "scoringKind": "status"
+      }
+    ],
+    "$note": {
+      "types.{cardType}.id": "A Card Type's id, stored on the card.",
+      "types.{cardType}.name": "A Card Type's name in the picker.",
+      "types.{cardType}.faceLabel": "The word the card footer prints for this type.",
+      "types.{cardType}.baseType": "The base type this Card Type plays as.",
+      "types.{cardType}.maneuver": "The maneuver this Card Type links to.",
+      "types.{cardType}.stance": "The stance this Card Type links to.",
+      "types.{cardType}.scoringKind": "The kind this Card Type is scored as."
+    }
+  },
+  "balanceCardUpgrades": {
+    "slots": {
+      "basicFreeUpgrades": 1,
+      "aboveVisibleRank": 1,
+      "stonesAfterFree": 1,
+      "$note": {
+        "basicFreeUpgrades": "Free upgrades a Basic card gets; every other card gets one per rank.",
+        "aboveVisibleRank": "Upgrade slots a card has beyond the rank its face shows.",
+        "stonesAfterFree": "Smithing Stones each upgrade costs once the card's free upgrades are used."
+      }
+    },
+    "basicRule": {
+      "cantripTag": "rank.cantrip",
+      "spellTags": [
+        "source:spell",
+        "camp:spell"
+      ],
+      "rarity": "common"
+    },
+    "offers": {
+      "maxCandidates": 20,
+      "blacksmithFewerChoices": 2,
+      "blacksmithMoreChoices": 3,
+      "blacksmithFewerChoicesChance": 0.5,
+      "basicChoicesWithoutRun": 2,
+      "rankedChoicesWithoutRun": 3,
+      "maxChoices": 3,
+      "$note": {
+        "maxCandidates": "Most rolled steps an upgrade offer searches through for distinct options.",
+        "blacksmithFewerChoices": "Options a Blacksmith offers on its smaller roll.",
+        "blacksmithMoreChoices": "Options a Blacksmith offers on its larger roll.",
+        "blacksmithFewerChoicesChance": "Chance, from 0 to 1, that a Blacksmith offers its smaller number of options.",
+        "basicChoicesWithoutRun": "Options a Basic card offers when there is no run to roll from.",
+        "rankedChoicesWithoutRun": "Options a ranked card offers when there is no run to roll from.",
+        "maxChoices": "Most options any upgrade offer shows; larger choice counts are cut to this."
+      }
+    },
+    "rest": {
+      "singleOptionUpTo": 3,
+      "earlyChoices": 1,
+      "laterChoices": 2,
+      "twoEffectChance": 0.2,
+      "$note": {
+        "singleOptionUpTo": "Upgrade numbers up to this one offer a single one-effect option at a rest site.",
+        "earlyChoices": "Options a rest site offers for a card's early upgrades.",
+        "laterChoices": "Options a rest site offers for later upgrades, each of which may carry two effects.",
+        "twoEffectChance": "Chance, from 0 to 1, that a later rest-site option gains a second effect of another family."
+      }
+    },
+    "authoredFamilies": {
+      "fallback": "form",
+      "opsByFamily": {
+        "damage": [
+          "damage",
+          "changeAttribute"
+        ],
+        "defense": [
+          "block",
+          "gainWard",
+          "gainBarrier",
+          "heal",
+          "applyReflect",
+          "restorePoise",
+          "gainCounterStacks"
+        ],
+        "pressure": [
+          "applyStatus",
+          "poiseDamage",
+          "removeStatus"
+        ],
+        "flow": [
+          "draw",
+          "discard",
+          "addCard",
+          "shuffleDiscardIntoDraw",
+          "exhaust",
+          "retain",
+          "restoreStamina",
+          "restoreMana"
+        ]
+      }
+    },
+    "scoreReference": {
+      "classes": [
+        "reaver",
+        "starseer",
+        "rogue",
+        "herald"
+      ],
+      "magicClass": "starseer",
+      "martialClass": "reaver",
+      "magicTag": "camp:spell",
+      "physicalSchool": "physical",
+      "seed": 31,
+      "$note": {
+        "seed": "Seed of the neutral reference run that card scores are measured against."
+      }
+    }
+  },
+  "balanceCosts": {
+    "action": 1,
+    "stamina": 1,
+    "mana": 1,
+    "$note": {
+      "{resource}": "The {resource} a card pays when it carries {a resource} cost with no amount of its own."
+    }
+  },
+  "balanceDeck": {
+    "minimum": 8,
+    "minimumStepLevels": 2,
+    "minimumPerStep": 1,
+    "editing": false,
+    "$note": {
+      "minimum": "The fewest cards a run may leave the Armoury holding, at character level 0.",
+      "minimumStepLevels": "How many character levels apart each rise in that deck floor sits.",
+      "minimumPerStep": "How far the deck floor rises at each of those steps.",
+      "editing": "Whether the deck editor exists at all. Off: no rest, Armoury or merchant door opens it; the deck changes through rewards, equipment and the merchant's card removal."
+    }
+  },
+  "balanceHandRules": {
+    "retain": false,
+    "shuffleHand": true,
+    "promptDiscard": false,
+    "discardLimit": 10,
+    "replaceDiscards": false,
+    "overflow": "discard",
+    "reshuffle": true,
+    "drawMode": "fixed",
+    "$note": {
+      "discardLimit": "Most cards the player may discard by choice at turn end. Forced discards can exceed it."
+    }
+  },
+  "balanceRarities": {
+    "rarities": [
+      {
+        "id": "starter",
+        "name": "Starter"
+      },
+      {
+        "id": "common",
+        "name": "Common"
+      },
+      {
+        "id": "uncommon",
+        "name": "Uncommon"
+      },
+      {
+        "id": "rare",
+        "name": "Rare"
+      },
+      {
+        "id": "special",
+        "name": "Special"
+      }
+    ],
+    "$note": {
+      "rarities.{rarity}.id": "A rarity's id, stored on the card.",
+      "rarities.{rarity}.name": "A rarity's word in the picker."
+    }
+  },
+  "balanceCustomTags": {
+    "$note": "Custom tags made in Score Studio. Each becomes a tag under parentNode when the content builds, wearing the chip below; a tag whose id is already a tag only adds its triggers.",
+    "parentNode": "card",
+    "chip": {
+      "color": "7FA8C9",
+      "glyph": "◆"
+    },
+    "tags": []
+  },
+  "balanceTagMechanics": {
+    "oath": {
+      "block": 2,
+      "$note": {
+        "block": "Block each Oath card grants while you have not entered a stance this fight."
+      }
+    },
+    "identityConflicts": {
+      "unlistedWinner": "last",
+      "authoredAttackWins": true,
+      "precedence": {
+        "source": [
+          "spell",
+          "unarmed",
+          "weapon"
+        ],
+        "camp": [
+          "spell",
+          "physical"
+        ],
+        "maneuver": [
+          "counter",
+          "smash",
+          "sweep",
+          "ranged",
+          "casting",
+          "defend",
+          "attack"
+        ],
+        "counter": [
+          "spell",
+          "ranged",
+          "melee"
+        ],
+        "targeting": [
+          "area",
+          "single"
+        ]
+      },
+      "$note": {
+        "unlistedWinner": "When a card carries two tags of one identity family (two maneuver: tags, say), the family's precedence list picks the one that sets the card's identity; first listed wins. 'last' or 'first': which authored tag wins when the family has no list or neither tag is listed. Every tag stays on the card either way.",
+        "authoredAttackWins": "true: an attack's authored source and damage components win over source: and damage: tags that disagree. false: the tags win, and a winning damage: tag replaces the authored components.",
+        "precedence.{family}.{rank}": "Per family (camp, maneuver, school, counter, range, targeting, source, damage), the values in winning order."
+      }
+    }
+  },
+  "balanceBlockBreakFace": {
+    "fields": [
+      "breakBlock",
+      "blockBreak"
+    ],
+    "token": "{breakBlock}",
+    "sentenceEnd": ".",
+    "sentencePattern": "[^.]*\\{breakBlock\\}[^.]*\\.?\\s*",
+    "sentenceFlags": "g"
+  },
+  "balanceMana": {
+    "focusManaDiscount": 1,
+    "focusItemType": "item:magic-focus",
+    "$note": {
+      "focusManaDiscount": "Magic cards cost 1 less Mana while in Prepared stance: Mana off every magic card (camp:spell or source:spell tag) while the player is in the Prepared stance and an equipped armament carries the Focus item type (floored at 0; it does not stack per Focus armament)."
+    }
+  }
+}

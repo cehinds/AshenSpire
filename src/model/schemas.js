@@ -278,7 +278,7 @@ export const VULN_STACKING = Object.freeze(['additive', 'multiplicative']);
 // draw from that domain and no other.
 
 export const CARD_TYPES = Object.freeze(['attack', 'skill', 'power', 'curse', 'status']);
-// One authority: the rarity list in games/ashenspire/content/balanceRarities.json.
+// One authority: the rarity list in games/ashenspire/content/settings/cards.json#balanceRarities.
 export const CARD_RARITIES = Object.freeze(balanceRarities.rarities.map(row => row.id));
 export const RELIC_RARITIES = Object.freeze(['starter', 'common', 'uncommon', 'rare', 'boss']);
 // Sigils have their own closed rarity vocabulary (SPEC §14.3, §15.4); relic
@@ -347,7 +347,7 @@ export const REGISTRY_TYPES = Object.freeze([
   'attributes',
   'creationModes',
   'cards',
-  // HUD resource bars as data (games/ashenspire/content/balanceHudBars.json). A registry, not a balance
+  // HUD resource bars as data (games/ashenspire/content/settings/advanced-ui.json#balanceHudBars). A registry, not a balance
   // sub-object, because a bar is an entry with an id — and because that is what
   // makes "add a row, a bar appears" the same act as adding any other content.
   'resources',

@@ -1,5 +1,5 @@
 // Natural stance readers shared by the live receipt and detached first-play probes.
-// Stance ids, aliases and ranges come from games/ashenspire/content/balanceStanceReading.json.
+// Stance ids, aliases and ranges come from games/ashenspire/content/settings/stances.json#balanceStanceReading.
 import { balance } from '../content/balance.js';
 import { fixCoreEnabled } from './fixCoreMechanics.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';

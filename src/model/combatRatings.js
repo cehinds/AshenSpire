@@ -35,10 +35,10 @@ export const combatRatingDefaults = {
   impact: { magic: 1, light: 1, medium: 2, heavy: 3, colossal: 4,
     lightMaxWeight: 3, mediumMaxWeight: 6, heavyMaxWeight: 8, unarmed: 1, enemyPhysical: 1 },
   breaks: { poiseActionLoss: 1, wardActionLoss: 1, thresholdGrowth: 1.25, recoveryPerTurn: 0 },
-  // Default magic share per damage type, from balanceCombatRules.json.
+  // Default magic share per damage type, from balanceCombatRules.
   // A card or weapon may still override it for its own hits.
   damageTypes: Object.fromEntries(Object.entries(damageTypeRules.damageTypes).map(([id, type]) => [id, type.magicShare])),
-  // Magic share of a melee spell and a martial technique, from balanceCombatRules.json.
+  // Magic share of a melee spell and a martial technique, from balanceCombatRules.
   magicSplit: { ...damageTypeRules.magicSplit },
   statuses: {
     bleed: { poise: 1, ward: 0 }, frost: { poise: 0.5, ward: 0.5 },
@@ -630,7 +630,7 @@ export function schoolOf(profile) {
   return school && school !== 'physical' ? school : null;
 }
 
-// The magic share a school carries, from balanceCombatRules.json.
+// The magic share a school carries, from balanceCombatRules.
 // A school the rules do not list is all magic.
 export function schoolMagicShare(school) {
   const row = damageTypeRules.schools?.[school];

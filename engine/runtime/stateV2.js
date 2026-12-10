@@ -66,6 +66,17 @@ function fillEntity(entity, componentDefaults)
 }
 
 /**
+ * Builds a full v2 entity from a partial one: missing tags and components take their defaults.
+ * @param {object} entity A partial entity (not mutated).
+ * @param {object} componentDefaults Component name to default data, for components it has.
+ * @returns {object} The filled entity.
+ */
+export function CreateEntityV2(entity, componentDefaults = {})
+{
+    return fillEntity(entity, componentDefaults);
+}
+
+/**
  * Builds a full v2 state from a partial one; missing fields take their defaults.
  * @param {object} partial A partial v2 state (not mutated).
  * @param {object} componentDefaults Component name to default data, for components an entity has.

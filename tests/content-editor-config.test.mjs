@@ -1,7 +1,8 @@
 // The Game content editor's JSON config is complete: every section, field type, field set, file,
 // button and class it names exists, so a config edit that breaks the tab fails here first.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+import { ReadRepoText, RepoPathExists } from './helpers/keyed-repo.mjs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { FillTemplate } from '../src/model/textTemplate.js';
@@ -29,13 +30,13 @@ const UNFILLED_TOKEN = /\{[\w.:]+\}/;
 
 function readRepoJson(path)
 {
-    return JSON.parse(readFileSync(join(REPO_ROOT, path), 'utf8'));
+    return JSON.parse(ReadRepoText(REPO_ROOT, path));
 }
 
 // A source file read the way the editor opens it: JSON, or a CSV table as { columns, rows }.
 function readRepoSource(path)
 {
-    return CodecFor(path).Parse(readFileSync(join(REPO_ROOT, path), 'utf8'));
+    return CodecFor(path).Parse(ReadRepoText(REPO_ROOT, path));
 }
 
 function sectionFieldSets(section)
@@ -73,7 +74,7 @@ test('every section has a unique id, a label, and one file or folder the owner m
         assert.ok(section.label, section.id);
         assert.notEqual(Boolean(section.file), Boolean(section.folder), section.id);
         const path = section.file || section.folder;
-        assert.ok(existsSync(join(REPO_ROOT, path)), `${section.id}: ${path} is missing`);
+        assert.ok(RepoPathExists(REPO_ROOT, path), `${section.id}: ${path} is missing`);
         if (section.file)
         {
             assert.ok(IsEditableContentPath(section.file), section.file);
@@ -118,7 +119,7 @@ test('every named field set exists and every field type has a renderer', () =>
             }
             if (field.suggest?.file)
             {
-                assert.ok(existsSync(join(REPO_ROOT, field.suggest.file)), field.suggest.file);
+                assert.ok(RepoPathExists(REPO_ROOT, field.suggest.file), field.suggest.file);
             }
         }
     }

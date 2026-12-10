@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.progression",
+  "title": "AshenSpire progression settings",
+  "type": "object",
+  "required": [
+    "balanceClassLevelBonus",
+    "balanceClassMastery",
+    "balanceClassTree",
+    "balanceLevelUp",
+    "balanceLevels",
+    "balanceProgression",
+    "balanceProgressionFeats",
+    "balanceProgressionRelics",
+    "balanceSkill",
+    "balanceXp",
+    "balanceSaveUpgrades"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balanceClassLevelBonus": {
+      "type": "object"
+    },
+    "balanceClassMastery": {
+      "type": "object"
+    },
+    "balanceClassTree": {
+      "type": "object"
+    },
+    "balanceLevelUp": {
+      "type": "object"
+    },
+    "balanceLevels": {
+      "type": "object"
+    },
+    "balanceProgression": {
+      "type": "object"
+    },
+    "balanceProgressionFeats": {
+      "type": "object"
+    },
+    "balanceProgressionRelics": {
+      "type": "object"
+    },
+    "balanceSkill": {
+      "type": "object"
+    },
+    "balanceXp": {
+      "type": "object"
+    },
+    "balanceSaveUpgrades": {
+      "type": "object"
+    }
+  }
+}

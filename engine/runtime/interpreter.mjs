@@ -56,7 +56,7 @@ export function loadMechanics(rootDir = fileURLToPath(new URL('../mechanics/', i
 // Cases
 // ---------------------------------------------------------------------------
 
-function partialMatch(actual, expected, path) {
+export function partialMatch(actual, expected, path) {
   if (expected !== null && typeof expected === 'object' && !Array.isArray(expected)) {
     if (actual === null || typeof actual !== 'object') throw new Error(`${path}: expected an object, got ${JSON.stringify(actual)}`);
     for (const [k, v] of Object.entries(expected)) partialMatch(actual[k], v, `${path}.${k}`);

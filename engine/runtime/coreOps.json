@@ -1,0 +1,351 @@
+{
+    "$note": "The core op set (engine/runtime/SPEC.md section 8.1): generic ops over runtime.state v2 that name no game. coreOpRunner.js checks and resolves each step's params; coreOps.js implements them. Legacy ops in ops.json win a name clash.",
+    "format": "ashen.core-ops@1",
+    "settings": {
+        "$note": "Where core ops may write, how a path is read, and the case runner's names.",
+        "pathRoots": [
+            "entities",
+            "globals",
+            "mechanics"
+        ],
+        "$note_pathRoots": "A statePath must start at one of these; scene, rng and time change only through their own ops.",
+        "entityRoot": "entities",
+        "$note_entityRoot": "A statePath under this root must name an entity that exists.",
+        "reservedKeys": [
+            "__proto__",
+            "constructor",
+            "prototype"
+        ],
+        "$note_reservedKeys": "Keys no core op writes: JavaScript reads them as object machinery, so a write would be lost.",
+        "minPathKeys": 2,
+        "$note_minPathKeys": "A statePath names at least a root and one key, so no op replaces a whole root.",
+        "pathType": "statePath",
+        "$note_pathType": "The param type resolved as a path of keys instead of a value.",
+        "variablePrefix": "$",
+        "$note_variablePrefix": "A path key that starts with this is replaced by the variable's value (a string or integer).",
+        "typeName": {
+            "string": "string",
+            "object": "object"
+        },
+        "tokens": {
+            "op": "{op}",
+            "param": "{param}",
+            "type": "{type}",
+            "path": "{path}",
+            "value": "{value}",
+            "actual": "{actual}"
+        },
+        "messages": {
+            "unknownOp": "Unknown op '{op}'",
+            "needsV2": "core op {op} needs runtime.state v2",
+            "unknownParam": "op {op} unknown parameter '{param}'",
+            "missingParam": "op {op} needs '{param}'",
+            "badParam": "op {op} parameter '{param}' must be {type}",
+            "badPathKey": "op {op}: path key '{value}' must be a string or an integer",
+            "reservedKey": "op {op}: path {path} uses the reserved key '{value}'",
+            "badPathRoot": "op {op}: path {path} must start at one of {value}",
+            "shortPath": "op {op}: path {path} names a whole root",
+            "unknownEntity": "op {op}: unknown entity '{value}'",
+            "entityExists": "op {op}: entity '{value}' already exists",
+            "notContainer": "op {op}: path {path} runs through a value that is not a record or a list",
+            "badArrayKey": "op {op}: path {path} uses '{value}', which is not an index of the list",
+            "notNumber": "op {op}: path {path} holds {value}, not a number",
+            "notFinite": "op {op}: path {path} would hold {value}, not a finite number",
+            "notList": "op {op}: path {path} holds {value}, not a list",
+            "notRecord": "op {op}: path {path} is inside {value}, not a record",
+            "badIndex": "op {op}: index {value} is outside the list at {path}",
+            "oneMode": "op {op} takes index or value, not both",
+            "clampNeedsBound": "op {op} needs min or max",
+            "badRange": "op {op}: min {value} is above max",
+            "emptySceneStack": "op {op}: the scene stack is empty",
+            "needsTimerQueue": "op {op} needs the MG-F3.1 timer queue",
+            "implementationMismatch": "coreOps.json and coreOps.js disagree on op '{op}'",
+            "caseNoError": "expected an error containing '{value}', but none was thrown",
+            "caseWrongError": "expected an error containing '{value}', got '{actual}'",
+            "casePresent": "{path} should be absent, got {actual}",
+            "caseEvents": "events: expected '{value}' in order, got [{actual}]"
+        },
+        "pathListSeparator": ", ",
+        "caseRunner": {
+            "$note": "The synthetic mechanic coreOpCases.mjs runs each case's step through.",
+            "folder": "cases",
+            "fileExtension": ".json",
+            "slug": "core-case",
+            "command": "run",
+            "commandHandlerPrefix": "command.",
+            "environment": "test",
+            "nameSeparator": ": ",
+            "stateLabel": "state",
+            "textEncoding": "utf8"
+        }
+    },
+    "ops": {
+        "set": {
+            "params": {
+                "path": {
+                    "type": "statePath",
+                    "required": true
+                },
+                "value": {
+                    "type": "any",
+                    "required": true
+                }
+            },
+            "description": "Writes value at path, creating records on the way.",
+            "portable": true
+        },
+        "add": {
+            "params": {
+                "path": {
+                    "type": "statePath",
+                    "required": true
+                },
+                "amount": {
+                    "type": "value",
+                    "required": true
+                }
+            },
+            "description": "Adds amount to the number at path (missing reads as 0).",
+            "portable": true
+        },
+        "sub": {
+            "params": {
+                "path": {
+                    "type": "statePath",
+                    "required": true
+                },
+                "amount": {
+                    "type": "value",
+                    "required": true
+                }
+            },
+            "description": "Takes amount from the number at path (missing reads as 0).",
+            "portable": true
+        },
+        "mul": {
+            "params": {
+                "path": {
+                    "type": "statePath",
+                    "required": true
+                },
+                "factor": {
+                    "type": "value",
+                    "required": true
+                }
+            },
+            "description": "Multiplies the number at path by factor (missing reads as 0).",
+            "portable": true
+        },
+        "clamp": {
+            "params": {
+                "path": {
+                    "type": "statePath",
+                    "required": true
+                },
+                "min": {
+                    "type": "value",
+                    "required": false
+                },
+                "max": {
+                    "type": "value",
+                    "required": false
+                }
+            },
+            "description": "Holds the number at path between min and max; at least one bound is needed.",
+            "portable": true
+        },
+        "push": {
+            "params": {
+                "path": {
+                    "type": "statePath",
+                    "required": true
+                },
+                "value": {
+                    "type": "any",
+                    "required": true
+                }
+            },
+            "description": "Appends value to the list at path (missing reads as an empty list).",
+            "portable": true
+        },
+        "insert": {
+            "params": {
+                "path": {
+                    "type": "statePath",
+                    "required": true
+                },
+                "value": {
+                    "type": "any",
+                    "required": true
+                },
+                "index": {
+                    "type": "integer",
+                    "required": true
+                }
+            },
+            "description": "Inserts value into the list at path before index (0 to the list's length).",
+            "portable": true
+        },
+        "remove": {
+            "params": {
+                "path": {
+                    "type": "statePath",
+                    "required": true
+                },
+                "index": {
+                    "type": "integer",
+                    "required": false
+                },
+                "value": {
+                    "type": "any",
+                    "required": false
+                }
+            },
+            "description": "With index, removes that list member; with value, the first equal list member (none: no change); with neither, deletes the record field at path.",
+            "portable": true
+        },
+        "move": {
+            "params": {
+                "from": {
+                    "type": "statePath",
+                    "required": true
+                },
+                "to": {
+                    "type": "statePath",
+                    "required": true
+                },
+                "index": {
+                    "type": "integer",
+                    "required": false
+                },
+                "value": {
+                    "type": "any",
+                    "required": false
+                },
+                "count": {
+                    "type": "integer",
+                    "required": false
+                },
+                "at": {
+                    "type": "integer",
+                    "required": false
+                }
+            },
+            "description": "Moves up to count (default 1) members from the list at from into the list at to: the member at index (default 0) or the first equal to value, inserted at at (default the end). Stops early when none is left.",
+            "portable": true
+        },
+        "spawn": {
+            "params": {
+                "id": {
+                    "type": "string",
+                    "required": true
+                },
+                "tags": {
+                    "type": "stringList",
+                    "required": false
+                },
+                "components": {
+                    "type": "object",
+                    "required": false
+                }
+            },
+            "description": "Adds an entity with tags and components; each component is filled from the module defaults.",
+            "portable": true
+        },
+        "destroy": {
+            "params": {
+                "id": {
+                    "type": "string",
+                    "required": true
+                }
+            },
+            "description": "Removes an entity.",
+            "portable": true
+        },
+        "emit": {
+            "params": {
+                "event": {
+                    "type": "string",
+                    "required": true
+                },
+                "payload": {
+                    "type": "object",
+                    "required": false
+                }
+            },
+            "description": "Raises the event with payload (default empty), as the emit step does.",
+            "portable": true
+        },
+        "schedule": {
+            "params": {
+                "id": {
+                    "type": "string",
+                    "required": true
+                },
+                "delay": {
+                    "type": "integer",
+                    "required": true
+                },
+                "payload": {
+                    "type": "object",
+                    "required": false
+                }
+            },
+            "description": "Raises timer.<id> after delay ticks. Waits for the MG-F3.1 timer queue: it raises an error until then.",
+            "portable": true
+        },
+        "cancel": {
+            "params": {
+                "id": {
+                    "type": "string",
+                    "required": true
+                }
+            },
+            "description": "Cancels the timer id. Waits for the MG-F3.1 timer queue: it raises an error until then.",
+            "portable": true
+        },
+        "random": {
+            "params": {
+                "path": {
+                    "type": "statePath",
+                    "required": true
+                },
+                "min": {
+                    "type": "integer",
+                    "required": true
+                },
+                "max": {
+                    "type": "integer",
+                    "required": true
+                }
+            },
+            "description": "Writes a seeded integer from min to max (both included) at path and advances rng.cursor.",
+            "portable": true
+        },
+        "setScene": {
+            "params": {
+                "scene": {
+                    "type": "string",
+                    "required": true
+                }
+            },
+            "description": "Makes scene the current scene; the stack stays.",
+            "portable": true
+        },
+        "pushScene": {
+            "params": {
+                "scene": {
+                    "type": "string",
+                    "required": true
+                }
+            },
+            "description": "Puts the current scene on the stack and makes scene current.",
+            "portable": true
+        },
+        "popScene": {
+            "params": {},
+            "description": "Makes the top of the stack the current scene; an empty stack is an error.",
+            "portable": true
+        }
+    }
+}

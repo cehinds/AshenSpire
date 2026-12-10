@@ -2,6 +2,7 @@
 // Field and card come from contentEditor.json and tests/fixtures/content-editor-one-cost.json.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { ResolveChargedCostFields } from '../tools/score-studio/contentEditor/chargedCostField.js';
 import { ContentSection } from '../tools/score-studio/contentEditor/contentSection.js';
@@ -12,15 +13,14 @@ import {
 } from '../tools/score-studio/contentEditor/fieldPaths.js';
 import { SectionTemplates } from '../tools/score-studio/contentEditor/sectionTemplates.js';
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
+import { ReadRepoText } from './helpers/keyed-repo.mjs';
 
+const REPO_ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = JSON.parse(readFileSync(
     new URL('./fixtures/content-editor-one-cost.json', import.meta.url),
     'utf8',
 ));
-const CHARGE_RULES = JSON.parse(readFileSync(
-    new URL(`../${FIXTURE.chargeRulesFile}`, import.meta.url),
-    'utf8',
-));
+const CHARGE_RULES = JSON.parse(ReadRepoText(REPO_ROOT, FIXTURE.chargeRulesFile));
 const CARD_FIELDS = ResolveChargedCostFields(
     EDITOR_CONFIG.fieldSets[FIXTURE.fieldSet],
     CHARGE_RULES,
