@@ -15,6 +15,7 @@
     "usedBadge": "usedBadge",
     "saved": "saved",
     "savedFailed": "savedFailed",
+    "writeFailed": "writeFailed",
     "searchPlaceholder": "searchPlaceholder",
     "emptyText": "emptyText"
   },

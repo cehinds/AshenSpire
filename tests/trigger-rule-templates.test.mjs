@@ -6,13 +6,13 @@ import {
     ParseRuleText,
     TriggerRuleVocab,
 } from '../src/model/triggerRuleText.js';
+import templateConfig from '../tools/score-studio/studio/triggerRuleTemplates.json' with { type: 'json' };
 import {
     RankTemplates,
+    ConfiguredTemplates,
     RuleTemplate,
-    SeededTemplates,
-    UserTemplates,
+    WithTemplate,
     WithUsage,
-    WithUserTemplate,
 } from '../tools/score-studio/studio/triggerRuleTemplateModel.js';
 
 const ATTRIBUTE = {
@@ -24,7 +24,7 @@ const ATTRIBUTE = {
 test('every shipped template reads as a rule for an attribute', () =>
 {
     const vocab = TriggerRuleVocab(ATTRIBUTE);
-    SeededTemplates().forEach(template =>
+    ConfiguredTemplates(templateConfig.triggerRuleTemplates).forEach(template =>
     {
         assert.equal(ParseRuleText(template.text, vocab).ok, true, template.label);
     });
@@ -63,16 +63,16 @@ test('templates rank by last use, then uses, then label', () =>
 
 test('a saved template is a list item, and a repeat of its text replaces it', () =>
 {
-    const first = WithUserTemplate([], {
+    const first = WithTemplate([], {
         label: 'One',
         text: 'x',
     }, 1);
-    const second = WithUserTemplate(first, {
+    const second = WithTemplate(first, {
         label: 'Two',
         text: 'x',
     }, 2);
     assert.equal(second.length, 1);
-    assert.equal(UserTemplates(second)[0].label, 'Two');
+    assert.equal(ConfiguredTemplates(second)[0].label, 'Two');
     assert.equal(RuleTemplate(ATTRIBUTE, {
         id: 'r',
         name: 'Rule',

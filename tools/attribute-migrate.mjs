@@ -25,6 +25,7 @@ import {
     REBUILD_DOMAIN_KEYS,
     REPO_FOLDER_KEYS,
 } from '../src/model/pathRegistry.js';
+import templateConfig from './score-studio/studio/triggerRuleTemplates.json' with { type: 'json' };
 import {
     DEFAULT_5_TO_4_MIGRATION,
     PlanAttributeMigration,
@@ -56,6 +57,20 @@ const SAFE_BACKUP_ID_RE = new RegExp(
     PATH_PATTERNS.safeBackupId,
     PATH_TOKENS.regexGlobalFlag,
 );
+
+const TEMPLATE_FILE = templateConfig.file;
+const TEMPLATE_KEY = templateConfig.payloadKey;
+const TEMPLATE_LIST_KEY = templateConfig.listKey;
+const TEMPLATE_TEXT_FIELDS = ['id', 'label', 'text'];
+
+function isTemplateList(value)
+{
+    const list = value?.[TEMPLATE_LIST_KEY];
+    return Array.isArray(list)
+        && list.every(entry => TEMPLATE_TEXT_FIELDS.every(
+            field => typeof entry?.[field] === 'string',
+        ));
+}
 
 /** Read all attribute-bearing files in the workspace into a repo-relative text map. */
 export function ReadMigrationFileSet(rootDir = ROOT_DEFAULT)
@@ -276,6 +291,14 @@ export function SaveAttributeStudioConfig(
     writeJson(BUNDLE_PATHS.attributes, payload.attributes);
     writeJson(BUNDLE_PATHS.derivedStatRules, payload.derivedStatRules);
     writeJson(BUNDLE_PATHS.attributeRules, payload.attributeRules);
+    if (payload[TEMPLATE_KEY] !== undefined)
+    {
+        if (!isTemplateList(payload[TEMPLATE_KEY]))
+        {
+            throw new Error(`${TEMPLATE_KEY} must hold a list of { id, label, text }.`);
+        }
+        writeJson(TEMPLATE_FILE, payload[TEMPLATE_KEY]);
+    }
     if (payload.coreStats)
     {
         writeJson(BUNDLE_PATHS.coreStats, payload.coreStats);
@@ -284,7 +307,8 @@ export function SaveAttributeStudioConfig(
     {
         writeJson(BUNDLE_PATHS.charactersDefaults, payload.charactersDefaults);
     }
-    const rebuildReport = rebuild
+    const onlyTemplates = written.every(relPath => relPath === TEMPLATE_FILE);
+    const rebuildReport = rebuild && !onlyTemplates
         ? RebuildAfterAttributeChange(rootDir)
         : { rebuilt: [], errors: [] };
     return { written, ...rebuildReport };

@@ -14,12 +14,11 @@ import {
     MergeParsedRule,
 } from './attributeRuleTextLine.js';
 import {
+    ConfiguredTemplates,
     RankTemplates,
     RuleTemplate,
-    SeededTemplates,
-    UserTemplates,
+    WithTemplate,
     WithUsage,
-    WithUserTemplate,
 } from './triggerRuleTemplateModel.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
@@ -42,10 +41,8 @@ function templateText(word, tokens)
     return SystemsText([config.textPath, word].join(config.pathJoin), tokens);
 }
 
-function readUser()
-{
-    return ReadStoredJson(StorageKey(STORAGE.user), []);
-}
+// The config list as the page loaded it, kept current as templates are saved.
+let configured = structuredClone(templateConfig.triggerRuleTemplates);
 
 function readUsage()
 {
@@ -64,8 +61,7 @@ function listItems(context)
 {
     const { attributes, vocab, rule } = context;
     const items = [
-        ...SeededTemplates(),
-        ...UserTemplates(readUser()),
+        ...ConfiguredTemplates(configured),
         ...otherRuleItems(attributes(), vocab, rule),
     ];
     return RankTemplates(items, readUsage()).map(item => (
@@ -164,16 +160,17 @@ function buildButton(context)
 
 /**
  * The template list for the attributes: { build({ doc, rule, vocab, commit, showError }),
- * SaveAsTemplate(rule, attribute) }. attributes() lists the attributes whose rules are offered.
+ * SaveAsTemplate(rule, attribute) }. attributes() lists the attributes whose rules are offered;
+ * saveList(list) writes the config list to its file and answers a promise.
  */
-export function CreateRuleTemplates(attributes)
+export function CreateRuleTemplates(attributes, saveList)
 {
     return {
         build: options => buildButton({
             ...options,
             attributes,
         }),
-        SaveAsTemplate: (rule, attribute) =>
+        SaveAsTemplate: async (rule, attribute) =>
         {
             const vocab = TriggerRuleVocab(attribute);
             if (BlockingGaps(rule, vocab).length > NONE)
@@ -181,10 +178,20 @@ export function CreateRuleTemplates(attributes)
                 Toast(templateText(config.words.savedFailed));
                 return;
             }
-            WriteStoredJson(StorageKey(STORAGE.user), WithUserTemplate(readUser(), {
+            const next = WithTemplate(configured, {
                 label: rule.name,
                 text: FormatRuleText(rule, vocab),
-            }, Date.now()));
+            }, Date.now());
+            try
+            {
+                await saveList(next);
+            }
+            catch (error)
+            {
+                Toast(templateText(config.words.writeFailed, { message: error.message }));
+                return;
+            }
+            configured = next;
             Toast(templateText(config.words.saved, { name: rule.name }));
         },
     };

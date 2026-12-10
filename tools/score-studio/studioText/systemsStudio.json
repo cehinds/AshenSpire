@@ -145,11 +145,12 @@
         "suggestTip": "Type { to pick a keyword"
       },
       "ruleTemplates": {
-        "$note": "The template button beside a rule's sentence; {count} is how often a template was used, {name} the rule saved as a template.",
+        "$note": "The template button beside a rule's sentence; {count} is how often a template was used, {name} the rule saved as a template, {message} why saving the list failed.",
         "button": "Start from a template",
         "usedBadge": "used {count}×",
         "saved": "Saved {name} as a template.",
         "savedFailed": "This rule cannot be written as a sentence, so it cannot be a template.",
+        "writeFailed": "Could not save the template list: {message}",
         "searchPlaceholder": "Search templates",
         "emptyText": "No matching template"
       },

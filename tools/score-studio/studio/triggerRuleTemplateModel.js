@@ -1,6 +1,6 @@
-// The pure side of the rule template list: the templates on offer (the shipped ones, the ones a
-// person saved, and every other rule's sentence), their usage counts, and their order: most
-// recently used first, then most often used, then by label.
+// The pure side of the rule template list: the templates on offer (the config list, which holds
+// the shipped and the saved ones, and every other rule's sentence), their usage counts, and
+// their order: most recently used first, then most often used, then by label.
 import config from './triggerRuleTemplates.json' with { type: 'json' };
 
 const PREFIXES = config.idPrefixes;
@@ -11,24 +11,13 @@ function idOf(prefix, ...parts)
     return [prefix, ...parts].join(config.idJoin);
 }
 
-/** The shipped templates as list items: { id, label, text }. */
-export function SeededTemplates()
+/** The templates of the config list (the shipped ones and the ones saved) as list items. */
+export function ConfiguredTemplates(list)
 {
-    return config.triggerRuleTemplates.map(template => (
+    return list.map(template => (
         {
             ...template,
-            id: idOf(PREFIXES.seeded, template.id),
-        }
-    ));
-}
-
-/** The templates a person saved (stored entries), as list items. */
-export function UserTemplates(stored)
-{
-    return (Array.isArray(stored) ? stored : []).map(template => (
-        {
-            ...template,
-            id: idOf(PREFIXES.user, template.id),
+            id: idOf(PREFIXES.template, template.id),
         }
     ));
 }
@@ -43,11 +32,10 @@ export function RuleTemplate(attribute, rule, text)
     };
 }
 
-/** The stored list with the rule's text added as a template (an old one with that text goes). */
-export function WithUserTemplate(stored, template, now)
+/** The config list with the rule's text added as a template (an old one with that text goes). */
+export function WithTemplate(list, template, now)
 {
-    const kept = (Array.isArray(stored) ? stored : [])
-        .filter(entry => entry.text !== template.text);
+    const kept = list.filter(entry => entry.text !== template.text);
     return [
         ...kept,
         {

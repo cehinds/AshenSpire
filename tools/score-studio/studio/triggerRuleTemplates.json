@@ -1,5 +1,8 @@
 {
-  "$note": "Rule templates for the rule text line's template list (triggerRuleTemplateModel.js, attributeRuleTemplates.js). triggerRuleTemplates is the shipped list: each entry is { id, label, text } with text in the rule sentence grammar, so a template reads the same for every attribute. Templates a person saves from a rule menu are added to this list; every other rule's sentence is offered too.",
+  "$note": "Rule templates for the rule text line's template list (triggerRuleTemplateModel.js, attributeRuleTemplates.js). triggerRuleTemplates is the shipped list: each entry is { id, label, text } with text in the rule sentence grammar, so a template reads the same for every attribute. Templates a person saves from a rule menu are added to this list and saved to file (the Studio server writes it back through the attributes config save); every other rule's sentence is offered too. How often and how recently each is used is kept per person in the browser, under storage.usage.",
+  "file": "tools/score-studio/studio/triggerRuleTemplates.json",
+  "payloadKey": "triggerRuleTemplates",
+  "listKey": "triggerRuleTemplates",
   "triggerRuleTemplates": [
     {
       "id": "spellBlock",
@@ -23,14 +26,12 @@
     }
   ],
   "idPrefixes": {
-    "seeded": "seed",
-    "user": "user",
+    "template": "template",
     "rule": "rule"
   },
   "idJoin": ":",
   "labelJoin": " · ",
   "storage": {
-    "user": "ruleTemplatesUser",
     "usage": "ruleTemplateUsage"
   },
   "noUsage": {

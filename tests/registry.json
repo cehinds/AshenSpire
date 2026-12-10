@@ -19002,6 +19002,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/trigger-rule-templates-save.test.mjs": {
+      "category": "general",
+      "$note": "The template list saves to its own file through the attributes config save.",
+      "on": true,
+      "tests": {}
+    },
     "tests/trigger-rule-templates.test.mjs": {
       "category": "general",
       "$note": "Rule templates: shipped list, ranking and usage counts.",

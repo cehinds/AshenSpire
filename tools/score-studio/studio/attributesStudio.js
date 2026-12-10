@@ -99,6 +99,7 @@ import {
     WhenText,
 } from './triggerAmountPreview.js';
 import { CreateNodeEdit } from './attributeRuleNodeEdit.js';
+import ruleTemplateConfig from './triggerRuleTemplates.json' with { type: 'json' };
 import { CreateRuleTemplates } from './attributeRuleTemplates.js';
 import { CreateRuleTextLine } from './attributeRuleTextLine.js';
 import ruleToolsConfig from './attributeRuleTools.json' with { type: 'json' };
@@ -678,7 +679,36 @@ async function copyRuleJson(rule)
     ToastRule(ruleToolsConfig.toastNames.copied);
 }
 
-const ruleTemplates = CreateRuleTemplates(() => attrState.attributes);
+// Saves the template list through the attributes save queue; a failure reaches the caller.
+function saveTemplateList(list)
+{
+    let failure = null;
+    const task = async () =>
+    {
+        try
+        {
+            await postAttributeConfig({
+                [ruleTemplateConfig.payloadKey]: {
+                    ...ruleTemplateConfig,
+                    [ruleTemplateConfig.listKey]: list,
+                },
+            });
+        }
+        catch (error)
+        {
+            failure = error;
+        }
+    };
+    return queueSave(task).then(() =>
+    {
+        if (failure)
+        {
+            throw failure;
+        }
+    });
+}
+
+const ruleTemplates = CreateRuleTemplates(() => attrState.attributes, saveTemplateList);
 
 const ruleTools = CreateRuleTools({
     flags: ruleFlags,
