@@ -58,6 +58,7 @@ import {
     SectionBlockOf,
     SectionHead,
     ToastSectionSaved,
+    UpdateHead,
 } from './attributeSectionUi.js';
 import {
     CalcFormulaParts,
@@ -68,6 +69,11 @@ import {
     CalcFormulaHtml,
 } from './calcInlineEdit.js';
 import { CreateCalcEditHandlers } from './calcEditHandlers.js';
+import refreshConfig from './attributeRefresh.json' with { type: 'json' };
+import { ScopesToRun } from './attributeRefreshModel.js';
+import { PreserveViewState } from './kit/viewState.js';
+
+const PANES = refreshConfig.selectors;
 import sectionUiConfig from './attributeSectionUi.json' with { type: 'json' };
 import {
     IsSectionDirty,
@@ -235,7 +241,7 @@ const attrStore = CreateSystemsStore({
     onSync: syncLiveOverrides,
     onAfterHistory: () =>
     {
-        RenderAttributesStudio();
+        RefreshAttributes();
     },
     onDraftRestored: () =>
     {
@@ -429,7 +435,7 @@ function flashSaved(id)
     savedFlashTimer = setTimeout(() =>
     {
         savedFlashId = null;
-        RenderAttributesStudio();
+        RefreshAttributes(refreshConfig.bundles.saved);
     }, saveModelConfig.savedFlashMs);
 }
 
@@ -445,9 +451,9 @@ function queueSave(task)
         .finally(() =>
         {
             pendingSaves -= SYS_NUMS.one;
-            RenderAttributesStudio();
+            RefreshAttributes(refreshConfig.bundles.saved);
         });
-    RenderAttributesStudio();
+    RefreshAttributes(refreshConfig.bundles.saved);
     return saveChain;
 }
 
@@ -489,7 +495,7 @@ async function postOneAttribute(id)
             id,
             count: data.written?.length || ZERO_COUNT,
         }));
-        RenderAttributesStudio();
+        RefreshAttributes(refreshConfig.bundles.saved);
     }
     catch (error)
     {
@@ -526,7 +532,7 @@ function flashSection(id)
     savedSectionTimer = setTimeout(() =>
     {
         savedSectionId = null;
-        RenderAttributesStudio();
+        RefreshAttributes(refreshConfig.bundles.saved);
     }, saveModelConfig.savedFlashMs);
 }
 
@@ -559,7 +565,7 @@ async function postSection(id)
         attrState.baseline = data;
         flashSection(id);
         ToastSectionSaved(id, result.written?.length || ZERO_COUNT);
-        RenderAttributesStudio();
+        RefreshAttributes(refreshConfig.bundles.saved);
     }
     catch (error)
     {
@@ -591,21 +597,25 @@ function resetSection(id)
     attrState.attributes = next.attributes;
     attrState.derivedStatRules = next.derivedStatRules;
     ensureCalcAttrs();
-    RenderAttributesStudio();
+    RefreshAttributes();
 }
 
 let triggerSchema = null;
+let triggerBuilder = null;
 
+// The new rule's card is added to the body; the cards already there are left alone.
 function addTriggerRule(rule)
 {
     const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
-    if (!selected)
+    if (!selected || !triggerBuilder)
     {
         return;
     }
     pushUndo();
     selected.triggeredRules = [...(selected.triggeredRules || []), structuredClone(rule)];
-    RenderAttributesStudio();
+    const card = triggerBuilder.Append(rule);
+    RefreshAttributes(refreshConfig.bundles.addTrigger);
+    card.querySelector(refreshConfig.focusSelector)?.focus();
 }
 
 function resetCalcInputs()
@@ -614,7 +624,7 @@ function resetCalcInputs()
     attrState.calcLevel = ATTR_DEFAULTS.defaultCalcLevel;
     attrState.calcAttrs = {};
     ensureCalcAttrs();
-    RenderAttributesStudio();
+    RefreshAttributes(refreshConfig.bundles.calculator);
 }
 
 function setFormulaGroups(isOpen)
@@ -631,7 +641,7 @@ function sectionHandlers(id)
     return CreateSectionHandlers({
         state: attrState,
         pushUndo,
-        render: () => RenderAttributesStudio(),
+        render: scopes => RefreshAttributes(scopes),
         afterChange: ensureCalcAttrs,
         saveSection,
         resetSection,
@@ -642,7 +652,7 @@ function sectionHandlers(id)
         collapseRows: () =>
         {
             attrState.openId = null;
-            RenderAttributesStudio();
+            RefreshAttributes(refreshConfig.bundles.closeEditor);
         },
         setFormulaGroups,
         addRule: () => addTriggerRule(triggerSchema.defaultRule()),
@@ -656,19 +666,50 @@ function sectionHandlers(id)
     }, id);
 }
 
-function sectionBlock(id, headingName, { bodyHtml, withAdd = SYS_FLAGS.no, withSave = SYS_FLAGS.yes })
+function sectionTitle(id)
+{
+    const titles = {
+        [SECTION_IDS.list]: () => SystemsText(
+            'attributes.list.heading',
+            { count: attrState.attributes.length },
+        ),
+        [SECTION_IDS.formulas]: () => SystemsText('attributes.editor.formulasHeading'),
+        [SECTION_IDS.triggers]: () => SystemsText('attributes.editor.triggersHeading'),
+        [SECTION_IDS.calculator]: () => SystemsText('attributes.calculator.heading'),
+    };
+    return titles[id]();
+}
+
+function sectionBlock(id, { bodyHtml, withAdd = SYS_FLAGS.no })
 {
     return SectionBlockHtml({
         id,
         headHtml: SectionHead({
             id,
-            title: SystemsText(headingName),
+            title: sectionTitle(id),
             codeHtml: CodeToggleHtml(CODE_IDS[id]),
             flags: sectionFlags(id),
-            withSave,
             withAdd,
         }),
         bodyHtml,
+    });
+}
+
+// Heads are updated where they stand, so their buttons and folds keep their bindings.
+function refreshHeads(root)
+{
+    Object.values(SECTION_IDS).forEach((id) =>
+    {
+        const head = root.querySelector(
+            refreshConfig.selectors.headTemplate.replace(refreshConfig.selectors.idToken, id),
+        );
+        if (head)
+        {
+            UpdateHead(head, {
+                title: sectionTitle(id),
+                flags: sectionFlags(id),
+            });
+        }
     });
 }
 
@@ -689,7 +730,7 @@ function restoreOneAttribute(id)
     pushUndo();
     attrState.attributes[index] = Clone(saved);
     ensureCalcAttrs();
-    RenderAttributesStudio();
+    RefreshAttributes();
 }
 
 async function saveToRepo()
@@ -716,7 +757,7 @@ async function saveToRepo()
                 { count: data.written?.length || ZERO_COUNT },
             ),
         );
-        RenderAttributesStudio();
+        RefreshAttributes(refreshConfig.bundles.saved);
     }
     catch (error)
     {
@@ -728,13 +769,13 @@ const listHandlers = {
     ...CreateListHandlers({
         state: attrState,
         pushUndo,
-        render: () => RenderAttributesStudio(),
+        render: scopes => RefreshAttributes(scopes),
         afterChange: ensureCalcAttrs,
     }),
     ...CreateSaveHandlers({
         state: attrState,
         pushUndo,
-        render: () => RenderAttributesStudio(),
+        render: scopes => RefreshAttributes(scopes),
         afterChange: ensureCalcAttrs,
         saveOne: saveOneAttribute,
         restoreOne: restoreOneAttribute,
@@ -744,14 +785,14 @@ const listHandlers = {
 const codeContext = {
     state: attrState,
     pushUndo,
-    render: () => RenderAttributesStudio(),
+    render: scopes => RefreshAttributes(scopes),
     afterChange: ensureCalcAttrs,
 };
 
 const editorContext = {
     state: attrState,
     pushUndo,
-    render: () => RenderAttributesStudio(),
+    render: scopes => RefreshAttributes(scopes),
     mountGoverns: (container, attribute) => mountGovernsPicker(container, attribute),
 };
 
@@ -774,7 +815,7 @@ function addAttribute()
     });
     attrState.selectedId = id;
     ensureCalcAttrs();
-    RenderAttributesStudio();
+    RefreshAttributes();
 }
 
 function focusRow(host)
@@ -792,10 +833,7 @@ function renderListPane(host)
     host.innerHTML = JoinHtml([
         SectionHead({
             id: SECTION_IDS.list,
-            title: SystemsText(
-                'attributes.list.heading',
-                { count: attrState.attributes.length },
-            ),
+            title: sectionTitle(SECTION_IDS.list),
             codeHtml: CodeToggleHtml(CODE_IDS.list),
             flags: sectionFlags(SECTION_IDS.list),
             withAdd: SYS_FLAGS.yes,
@@ -873,6 +911,7 @@ function refreshAttrChrome(root)
         attrState.dirty,
         ATTR_PANEL.syncBadgeId,
     );
+    root.querySelector('#attr-save').disabled = !attrState.writable;
     root.querySelector('#attr-undo').disabled = !attrState.undoStack.length;
     root.querySelector('#attr-redo').disabled = !attrState.redoStack.length;
 }
@@ -880,12 +919,55 @@ function refreshAttrChrome(root)
 // A pick redraws only what shows weights, so the open list keeps its scroll and focus.
 function refreshGovernedViews()
 {
-    const root = document.getElementById(ATTR_PANEL.panelId);
-    renderFormulaTable(root.querySelector('#attr-formulas-wrap'));
-    renderCalculatorPane(root.querySelector('#attr-pane-calc'));
-    MountAttributeCode(root, codeContext);
+    RefreshAttributes(refreshConfig.bundles.formulaEdit);
     governsPicker?.refreshChips();
+}
+
+const sectionRefreshers = {
+    [refreshConfig.scopes.list]: root => renderListPane(root.querySelector(PANES.list)),
+    [refreshConfig.scopes.editor]: root => renderEditorPane(root.querySelector(PANES.editor)),
+    [refreshConfig.scopes.formulas]: root => refreshEditorBody(root, PANES.formulasBody),
+    [refreshConfig.scopes.triggers]: root => refreshEditorBody(root, PANES.triggersBody),
+    [refreshConfig.scopes.calculator]: root => renderCalculatorPane(root.querySelector(PANES.calculator)),
+    [refreshConfig.scopes.code]: root => MountAttributeCode(root, codeContext),
+    [refreshConfig.scopes.heads]: refreshHeads,
+};
+
+// A section body that is not on screen (no attribute selected) needs the whole editor pane.
+function refreshEditorBody(root, selector)
+{
+    const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
+    const body = root.querySelector(selector);
+    if (!body || !selected)
+    {
+        renderEditorPane(root.querySelector(PANES.editor));
+        return;
+    }
+    if (selector === PANES.formulasBody)
+    {
+        renderFormulaTable(body);
+        return;
+    }
+    renderTriggersBody(body, selected);
+}
+
+/**
+ * Redraws only the named parts of the tab (attributeRefresh.json), keeping scroll, open details
+ * and focus. No scopes means every part; an empty list refreshes only the toolbar.
+ */
+export function RefreshAttributes(scopes)
+{
+    const root = document.getElementById(ATTR_PANEL.panelId);
+    if (!root?.querySelector(PANES.list))
+    {
+        return RenderAttributesStudio();
+    }
+    PreserveViewState(root, () =>
+    {
+        ScopesToRun(scopes).forEach(scope => sectionRefreshers[scope](root));
+    });
     refreshAttrChrome(root);
+    return undefined;
 }
 
 function applyGovernedStats(attributeId, statIds)
@@ -1068,10 +1150,10 @@ function renderEditorPane(host)
         return;
     }
     host.innerHTML = JoinHtml([
-        sectionBlock(SECTION_IDS.formulas, 'attributes.editor.formulasHeading', {
+        sectionBlock(SECTION_IDS.formulas, {
             bodyHtml: DivHtml({ id: 'attr-formulas-wrap' }),
         }),
-        sectionBlock(SECTION_IDS.triggers, 'attributes.editor.triggersHeading', {
+        sectionBlock(SECTION_IDS.triggers, {
             bodyHtml: DivHtml({ id: 'attr-triggers-wrap' }),
             withAdd: SYS_FLAGS.yes,
         }),
@@ -1081,21 +1163,26 @@ function renderEditorPane(host)
     bindHead(SectionBlockOf(host, SECTION_IDS.formulas), SECTION_IDS.formulas);
     bindHead(SectionBlockOf(host, SECTION_IDS.triggers), SECTION_IDS.triggers);
     renderFormulaTable(host.querySelector('#attr-formulas-wrap'));
+    renderTriggersBody(host.querySelector('#attr-triggers-wrap'), selected);
+}
+
+function renderTriggersBody(container, selected)
+{
     triggerSchema = {
         ...triggerSchemaFor(selected),
         hideFooter: SYS_FLAGS.yes,
         emptyText: SystemsText('attributes.section.emptyRules'),
     };
-    RenderRuleBuilder({
+    triggerBuilder = RenderRuleBuilder({
         doc: document,
-        container: host.querySelector('#attr-triggers-wrap'),
+        container,
         rules: selected.triggeredRules || [],
         schema: triggerSchema,
         onChange: nextRules =>
         {
             pushUndo();
             selected.triggeredRules = nextRules;
-            RenderAttributesStudio();
+            RefreshAttributes(refreshConfig.bundles.triggerEdit);
         },
     });
 }
@@ -1253,7 +1340,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
     host.innerHTML = JoinHtml([
         SectionHead({
             id: SECTION_IDS.calculator,
-            title: SystemsText('attributes.calculator.heading'),
+            title: sectionTitle(SECTION_IDS.calculator),
             codeHtml: CodeToggleHtml(CODE_IDS.calculator),
             flags: sectionFlags(SECTION_IDS.calculator),
             withSave: SYS_FLAGS.no,
@@ -1287,7 +1374,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
     host.querySelector('#attr-calc-class')?.addEventListener('change', event =>
     {
         attrState.calcClass = event.target.value;
-        RenderAttributesStudio();
+        RefreshAttributes(refreshConfig.bundles.calculator);
     });
     BindNumberSteppers(host, applyCalcChange);
     BindCalcEdit(host, calcEditHandlers);
@@ -1813,7 +1900,7 @@ function renderMigrationModal(modal)
             );
             await loadFromServer();
             renderMigrationModal(modal);
-            RenderAttributesStudio();
+            RefreshAttributes();
         }
         catch (error)
         {
@@ -1848,7 +1935,7 @@ function renderMigrationModal(modal)
             );
             await loadFromServer();
             renderMigrationModal(modal);
-            RenderAttributesStudio();
+            RefreshAttributes();
         }
         catch (error)
         {
@@ -1871,6 +1958,11 @@ export async function RenderAttributesStudio()
     if (!attrState.loaded)
     {
         await loadFromServer();
+    }
+    if (root.querySelector(PANES.list))
+    {
+        RefreshAttributes();
+        return;
     }
     const historyHtml = SystemsHistoryButtonsHtml({
         prefix: 'attr',
@@ -1911,7 +2003,7 @@ export async function RenderAttributesStudio()
     root.querySelector('#attr-focus').addEventListener('click', () =>
     {
         ToggleSystemsFocus();
-        RenderAttributesStudio();
+        RefreshAttributes([]);
     });
     root.querySelector('#attr-undo').addEventListener('click', () => attrStore.undo());
     root.querySelector('#attr-redo').addEventListener('click', () => attrStore.redo());

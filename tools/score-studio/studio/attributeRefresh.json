@@ -1,5 +1,5 @@
 {
-  "$note": "The parts of the Attributes tab that can be redrawn on their own (attributeRefreshModel.js): list is the attribute rows, editor is the whole Formulas and Triggers pane, formulas and triggers are one section's body, calculator is the right pane, code is the </> views and heads is the section head rows. order is the order they are drawn in; asking for editor covers formulas and triggers.",
+  "$note": "What a change redraws on the Attributes tab. The parts of the Attributes tab that can be redrawn on their own (attributeRefreshModel.js): list is the attribute rows, editor is the whole Formulas and Triggers pane, formulas and triggers are one section's body, calculator is the right pane, code is the </> views and heads is the section head rows. order is the order they are drawn in; asking for editor covers formulas and triggers. bundles name what each kind of change redraws.",
   "scopes": {
     "list": "list",
     "editor": "editor",
@@ -18,6 +18,26 @@
     "code",
     "heads"
   ],
+  "bundles": {
+    "select": ["list", "triggers", "heads"],
+    "closeEditor": ["list"],
+    "addTrigger": ["list", "code", "heads"],
+    "triggerEdit": ["list", "triggers", "code", "heads"],
+    "formulaEdit": ["formulas", "calculator", "code", "heads"],
+    "saved": ["list", "heads"],
+    "heads": ["heads"],
+    "calculator": ["calculator"]
+  },
+  "focusSelector": "input",
+  "selectors": {
+    "list": "#attr-pane-list",
+    "editor": "#attr-pane-editor",
+    "calculator": "#attr-pane-calc",
+    "formulasBody": "#attr-formulas-wrap",
+    "triggersBody": "#attr-triggers-wrap",
+    "headTemplate": "[data-head=\"{id}\"]",
+    "idToken": "{id}"
+  },
   "coveredByEditor": [
     "formulas",
     "triggers"

@@ -159,7 +159,7 @@
       "max": 0
     },
     "tools/score-studio/studio/attributesStudio.js": {
-      "max": 198
+      "max": 197
     },
     "tools/score-studio/studio/boot.js": {
       "max": 0
@@ -692,6 +692,9 @@
     "tools/score-studio/studio/kit/features.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/floatingList.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/hoverTooltip.js": {
       "max": 0
     },
@@ -719,16 +722,10 @@
     "tools/score-studio/studio/kit/ruleBuilder.js": {
       "max": 2
     },
-    "tools/score-studio/studio/kit/floatingList.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/kit/searchableDropdown.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/sectionCode.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/kit/viewState.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/sectionFold.js": {
@@ -762,6 +759,9 @@
       "max": 0
     },
     "tools/score-studio/studio/kit/tileActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/viewState.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/vsMenu.js": {
