@@ -19,6 +19,7 @@ import { loadGameProfileCatalog } from './game-config.mjs';
 import { compileBindings, validateModifiers, validateParameters, validateParameterSchema, parameterDefaults } from '../engine/runtime/bindings.mjs';
 import { loadMechanics, loadOps } from '../engine/runtime/interpreter.mjs';
 import { buildAssetCatalog, readAliases } from './asset-catalog.mjs';
+import { ModuleFolders } from './lib/gamePaths.mjs';
 import { contentBundle } from '../src/content/index.js';
 import { TARGETS } from '../src/model/schemas.js';
 import { combatStatusRules } from '../src/content/combatStatusRules.js';
@@ -71,7 +72,8 @@ function tagsOf(content) {
 }
 
 // `patch` (tests only) edits the loaded layers before validation, so reference checks can be exercised.
-export function buildGame({ game = 'ashenspire', patch = null } = {}) {
+// `switches` (game switch values) let the runtime.ops switches read module ops; without them, ops.json.
+export function buildGame({ game = 'ashenspire', patch = null, switches } = {}) {
   const errors = [];
   const fail = msg => errors.push(msg);
 
@@ -84,6 +86,14 @@ export function buildGame({ game = 'ashenspire', patch = null } = {}) {
   // The resolved profile is frozen; a test patch edits a copy.
   const content = patch ? structuredClone(resolved.content) : resolved.content;
   const version = String(author.core || '').split('@')[1] || '0.0.0';
+  const opCatalog = switches === undefined
+    ? loadOps()
+    : loadOps({
+      switches,
+      modules: profile.modules,
+      moduleFolders: ModuleFolders(ROOT, game),
+      root: ROOT,
+    });
 
   // ----- mechanics -----
   const index = readJson('engine/mechanics/index.json');
@@ -145,7 +155,7 @@ export function buildGame({ game = 'ashenspire', patch = null } = {}) {
   // requires / call / emit targets exist
   const commandsOf = slug => Object.keys(mechanics[slug].interface.commands || {});
   const eventsOf = slug => Object.keys(mechanics[slug].interface.events || {});
-  const catalogOps = loadOps();
+  const catalogOps = opCatalog;
   // Condition shapes (SPEC section 5): both runtimes read operands unconditionally.
   const CMP = ['<', '<=', '==', '!=', '>=', '>'];
   const isValue = x => Number.isFinite(x) || (typeof x === 'string' && x.startsWith('$')) || (x && typeof x === 'object' && !Array.isArray(x) && 'f' in x);
@@ -201,7 +211,7 @@ export function buildGame({ game = 'ashenspire', patch = null } = {}) {
     // Host-adapter ops the engine implements (src/engine/actions.js) but the locked runtime catalog (engine/runtime/ops.json,
     // save-compat hashed) does not list: Reflect stacks, owner 2026-10-31.
     const HOST_OPS = { applyReflect: { params: { target: { type: 'entityRef', required: false }, amount: { type: 'value', required: true } } } };
-    const catalog = { ...loadOps().ops, ...HOST_OPS };
+    const catalog = { ...opCatalog.ops, ...HOST_OPS };
     const walk = (v, where) => {
       if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${where}[${i}]`));
       if (!v || typeof v !== 'object') return;
@@ -323,7 +333,7 @@ export function buildGame({ game = 'ashenspire', patch = null } = {}) {
   }
 
   // ----- runtime -----
-  const ops = loadOps();
+  const ops = opCatalog;
   const formulas = readJson('engine/runtime/formulas.json');
   const runtime = { ops, formulas, specVersion: sha(readText('engine/runtime/SPEC.md')) };
 

@@ -1,3 +1,18 @@
 {
-    "$note": "AshenSpire switches that only the dev environment changes; keys and values are in engine/contracts/switches.schema.json. Empty: every switch keeps its value from switches.json."
+    "$note": "AshenSpire switches that only the dev environment changes; keys and values are in engine/contracts/switches.schema.json. Every other switch keeps its value from switches.json.",
+    "$note_runtime_ops": "MG-F2.2: dev reads every module's ops from the module's own ops file; the other environments keep engine/runtime/ops.json until the switch holds in release.",
+    "runtime.ops.cards": "module",
+    "runtime.ops.class-selection": "module",
+    "runtime.ops.defenses": "module",
+    "runtime.ops.effects": "module",
+    "runtime.ops.formation": "module",
+    "runtime.ops.gear": "module",
+    "runtime.ops.intent": "module",
+    "runtime.ops.resources": "module",
+    "runtime.ops.rest": "module",
+    "runtime.ops.routes": "module",
+    "runtime.ops.stagger": "module",
+    "runtime.ops.stances": "module",
+    "runtime.ops.stats": "module",
+    "runtime.ops.statuses": "module"
 }
