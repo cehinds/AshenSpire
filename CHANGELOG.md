@@ -34,8 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **Switches let the engine be rebuilt one part at a time** ([#3454](https://github.com/cehinds/AshenSpire/pull/3454), `0.7.5.728`). Each game has a switch file that picks the old or the new path per module; every switch starts on today's path, so nothing in the game changes.
-- **The code check now fails a pull request that ties the engine or Studio to this game** ([#3455](https://github.com/cehinds/AshenSpire/pull/3455), `0.7.5.728`). It also scans the rules folders and the class names. Nothing in the game changes.
+- **Switches let the engine be rebuilt one part at a time** ([#3454](https://github.com/cehinds/AshenSpire/pull/3454), `0.7.5.730`). Each game has a switch file that picks the old or the new path per module; every switch starts on today's path, so nothing in the game changes.
+- **Rules code can no longer roll an unseeded random** ([#3453](https://github.com/cehinds/AshenSpire/pull/3453), `0.7.5.730`). A lint fails when engine rules read the clock, roll Math.random or touch storage, and trigger odds, reward rolls and card ids now use the run's seed. Nothing in the game changes.
+- **The code check now fails a pull request that ties the engine or Studio to this game** ([#3455](https://github.com/cehinds/AshenSpire/pull/3455), `0.7.5.730`). It also scans the rules folders and the class names. Nothing in the game changes.
 - **The multi-game plan records which engine, UI and clock win** ([#3452](https://github.com/cehinds/AshenSpire/pull/3452), `0.7.5.728`). Three decision pages pick the JSON rules runtime, JSON screens and a fixed-step clock, with a measured comparison. Nothing in the game changes.
 - **Relics on your first card or first attack fire when they should** ([#3450](https://github.com/cehinds/AshenSpire/pull/3450), `0.7.5.726`). A relic that waits for the first card each turn now fires on it, and one that waits for the first attack no longer fires on a skill.
 - **Score Studio switches derived stats on and off and adds your own** ([#3448](https://github.com/cehinds/AshenSpire/pull/3448), `0.7.5.724`). Each stat row has an On switch, Add stat makes a custom stat that conditions, formulas and damage can use, and attribute sets save, load, export and import. A custom stat can now add to damage, block or pools in a fight.

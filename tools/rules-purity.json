@@ -1,0 +1,95 @@
+{
+  "$note": "Rules for tools/rules-purity.mjs (tests/rules-purity.test.mjs). Rules code may not read the wall clock, roll an unseeded random or touch browser storage, so replays and headless runs are exact. Today's hits in baseline scopes are the shrink-only baseline; a zero scope allows none. Refresh with npm run rules-purity:register after removing hits, never to add them.",
+  "baseline": "tests/fixtures/rules-purity-baseline.json",
+  "tool": {
+    "$note": "The tool's own wiring and messages, so tools/rules-purity.mjs holds no literal.",
+    "repoRootFromTools": [
+      ".."
+    ],
+    "encoding": "utf8",
+    "noteKey": "$note",
+    "jsonIndent": 2,
+    "lineBreak": "\n",
+    "emptyText": "",
+    "pathPrefix": "/",
+    "regexEscape": "\\$&",
+    "wordEdge": "[A-Za-z0-9_$]",
+    "matcherTemplate": "(?<!{edge}){name}(?!{edge})",
+    "matcherFlags": "g",
+    "commentStarts": [
+      "/*",
+      "//"
+    ],
+    "flags": {
+      "check": "--check",
+      "write": "--write",
+      "allowRaise": "--allow-raise"
+    },
+    "exitCode": {
+      "success": 0,
+      "failure": 1
+    },
+    "message": {
+      "hits": "{path}: {found} x {key} (allowed {allowed})",
+      "refused": "refused: {line}",
+      "wrote": "wrote {path}: {count} files",
+      "grown": "FAIL new hits: {line}",
+      "summary": "rules-purity: {count} files with hits",
+      "gatePass": "PASS  rules code is within its purity baseline (rules-purity --check)",
+      "gateFail": "FAIL  rules purity, new hits: {lines}"
+    }
+  },
+  "scopes": [
+    {
+      "$note": "The new engine core: no hit is ever allowed.",
+      "id": "engine",
+      "roots": [
+        "engine"
+      ],
+      "start": "zero"
+    },
+    {
+      "$note": "The legacy engine: today's hits are the baseline.",
+      "id": "src-engine",
+      "roots": [
+        "src/engine"
+      ],
+      "start": "baseline"
+    },
+    {
+      "$note": "The legacy model: today's hits are the baseline.",
+      "id": "src-model",
+      "roots": [
+        "src/model"
+      ],
+      "start": "baseline"
+    }
+  ],
+  "starts": {
+    "$note": "How a scope's allowance is set: zero allows no hit, baseline allows the recorded hits.",
+    "zero": "zero",
+    "baseline": "baseline"
+  },
+  "extensions": [
+    ".js",
+    ".mjs"
+  ],
+  "skip": [
+    "/node_modules/"
+  ],
+  "patterns": {
+    "$note": "Forbidden names, matched in code with comments removed. The key is the name in the baseline.",
+    "mathRandom": "Math.random",
+    "dateNow": "Date.now",
+    "performanceNow": "performance.now",
+    "localStorage": "localStorage",
+    "sessionStorage": "sessionStorage"
+  },
+  "adapters": {
+    "$note": "Host adapters that own the clock or storage for the engine; they are not scanned. A path ending in /** covers its folder.",
+    "paths": [
+      "engine/host/web/storage.mjs",
+      "engine/host/web/clock.mjs"
+    ]
+  }
+}

@@ -122,6 +122,34 @@
                 }
             ],
             "error": "unknown setting"
+        },
+        {
+            "name": "a file holding false is not a switch layer",
+            "layers": [
+                false
+            ],
+            "error": "expected object"
+        },
+        {
+            "name": "a file holding a number is not a switch layer",
+            "layers": [
+                42
+            ],
+            "error": "expected object"
+        },
+        {
+            "name": "a file holding a list is not a switch layer",
+            "layers": [
+                []
+            ],
+            "error": "expected object"
+        },
+        {
+            "name": "a file holding null is not a switch layer",
+            "layers": [
+                null
+            ],
+            "error": "expected object"
         }
     ],
     "loadCase": {
