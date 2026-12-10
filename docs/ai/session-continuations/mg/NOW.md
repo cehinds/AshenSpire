@@ -5,17 +5,13 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 ## Done this session
 - Slice: MG-MAINT-10 — no feature work; feature slices may use `mg-done` again
 - Legacy paths: none deleted; no `release` cut since the epic began (last 2026-11-20)
-- Cleanup: 2 clean merged worktrees removed and their branches deleted; Codex's left alone
+- Cleanup: 2 clean merged worktrees removed by hand (`mg-clean --apply` would take Codex's too)
 - Full suite (`npm run test:all`): 42/6794 discovered red; 40 environmental (art packs unfetched,
   Linux bash path); fixed 2: stale build.summary.json, editor-config test read a CSV as JSON
 - Ratchet: mg-done ran the shrink-only writes after merging `origin/dev` (see the PR)
 
 ## Next
 - Slices: start-here order F0.4, F0.1, F0.3, F0.5, F0.2, F1.1; MG-MAINT-15 next maintenance
-
-## Session loop
-- Start `node tools/mg-next.mjs`; clean `node tools/mg-clean.mjs`, then `--apply` (skips nothing:
-  remove worktrees by hand when Codex's is listed); hand off: rewrite this file, then `mg-done`
 
 ## Open
 - Owner: export ≥10 saves (desktop, mobile, app); tests/fixtures/saves/real/README.md
