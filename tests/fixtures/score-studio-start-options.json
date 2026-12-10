@@ -136,6 +136,21 @@
         "mustMention": [
           "scoring"
         ]
+      },
+      {
+        "file": "inherited-clear.json",
+        "content": {
+          "id": "inherited-clear",
+          "snapshot": {
+            "base": "game",
+            "clear": [
+              "toString"
+            ]
+          }
+        },
+        "mustMention": [
+          "toString"
+        ]
       }
     ]
   },

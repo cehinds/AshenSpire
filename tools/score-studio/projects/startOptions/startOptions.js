@@ -125,7 +125,7 @@ function semanticProblems(option)
         : [];
     for (const name of clearNames)
     {
-        if (!(name in parent.clears))
+        if (!Object.hasOwn(parent.clears, name))
         {
             problems.push(StudioText(keys.unknownClear, {
                 name,
