@@ -38,6 +38,12 @@
     ]
   },
   "files": {
+    "engine/foundation/textTemplate.js": {
+      "max": 2
+    },
+    "engine/foundation/valuePath.js": {
+      "max": 2
+    },
     "engine/kernel/gameConfig.js": {
       "max": 649
     },
@@ -1703,9 +1709,6 @@
     "src/model/tags.js": {
       "max": 168
     },
-    "engine/foundation/textTemplate.js": {
-      "max": 2
-    },
     "src/model/tierUnlocks.js": {
       "max": 12
     },
@@ -1831,9 +1834,6 @@
     },
     "src/model/validate/uiHolds.js": {
       "max": 71
-    },
-    "engine/foundation/valuePath.js": {
-      "max": 2
     },
     "src/model/vendorStockRange.js": {
       "max": 9
