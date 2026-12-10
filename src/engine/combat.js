@@ -2,14 +2,14 @@ import { OwnCardRank } from '../model/cardRank.js';
 import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
 // The weapon-Poise preview reads the same defence identity as the receipt (a tag under the triangle).
 import { RowBenefitStance } from '../model/stanceTriangle.js';
-import { GearManaCost, GearTypeEffectsEnabled, GearRuleTriggered } from '../model/gearEffects.js';
+import { GearRuleTriggered } from '../model/gearEffects.js';
 import {
     QueueGearTurnGrants,
     QueueGearCardPlayed,
     GearFirstTurnSp,
     RefreshGearItemProps,
 } from './gearHooks.js';
-import { CORE2_ACTION_RULES_VERSION, core2MultiHitRulesEnabled } from '../model/core2ActionPolicy.js';
+import { CORE2_ACTION_RULES_VERSION } from '../model/core2ActionPolicy.js';
 import {
     InitBandRows,
     GrantRetreatCard,
@@ -27,9 +27,8 @@ import {
 import { ownGameProfile } from '../model/ownedGameProfile.js';
 import { PHYSICAL_CHANNEL, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { gameProfileEnemyRatings, GameProfileEnemyLevelMoves } from '../model/gameProfileEnemy.js';
-import { EnemyDefinitionOf } from '../model/enemyMoveSet.js';
 import { snapshotEnemyKnowledgeRules } from '../model/enemyKnowledgeRules.js';
-import { decayAtTurnStart, RestoreStatusState } from './statuses.js';
+import { decayAtTurnStart } from './statuses.js';
 import { ElementTurnStart, ElementTurnEnd } from './elementIdentity.js';
 import { coreStatusPresentation } from '../model/statusPresentation.js';
 import { startingWeaknesses } from './weaknesses.js';
@@ -64,7 +63,6 @@ import {
     configuredCombat,
     configuredModule,
     setProfileStance,
-    profileCardCosts,
     profileHandSize,
     profileFallbackDamage,
     freezeProfile,
@@ -73,12 +71,7 @@ import {
 } from './gameProfileCombat.js';
 import { decayStanceRoundStart } from './combatMatchups.js';
 import { previewCardAttackHit, previewTargetFor, precisionEntryGrant } from './stanceHit.js';
-import {
-    stanceStaminaCost,
-    stanceManaCost,
-    stanceEffectiveness,
-    stanceEntryBonuses,
-} from '../model/stanceRules.js';
+import { stanceEffectiveness, stanceEntryBonuses } from '../model/stanceRules.js';
 import {
     combatMatchups,
     combatIntent,
@@ -115,11 +108,9 @@ import {
     prepareTacticalCard,
     previewTacticalEffects,
     enqueueCounterWard,
-    primeEnemyCounter,
     wieldedArmament,
 } from './combatCardTactics.js';
 import {
-    clearCombatCounter,
     ExpireCombatCounterAtTurnStart,
     startTacticalTurn,
     setCombatStance,
@@ -140,7 +131,7 @@ import {
 } from './enemyKnowledge.js';
 import { passiveMax, deepFreeze } from '../model/registries.js';
 import { formationMovePlan } from '../model/formationMovement.js';
-import { cardTargetPlan, assertCardTarget, immediateCardEffects } from '../model/cardTargets.js';
+import { cardTargetPlan, assertCardTarget } from '../model/cardTargets.js';
 import { reconcileWardBlock } from '../model/blockPresentation.js';
 // src/engine/combat.js — action queue + turn loop (generic interpreter)
 // (SPEC §3.9, §4.1–§4.3, §4.6)
@@ -159,11 +150,8 @@ import { reconcileWardBlock } from '../model/blockPresentation.js';
 
 import * as A from './actions.js';
 import * as DebugActions from './debugActions.js';
-import { applyFreeCardUpgrade, cardUpgradeStepsOn } from '../model/cardUpgradeService.js';
-import { spellCardCostSurcharge } from '../model/combatCardProfile.js';
 import {
     CardChargeRules,
-    IsVariableCost,
     NumericStaminaCost,
     StaminaCostOf,
 } from '../model/chargedCost.js';
@@ -205,10 +193,7 @@ import { configuredSkillProgression } from '../model/gameProfileProgression.js';
 import { gameModule } from '../model/gameProfile.js';
 import * as S from '../framework/statusSemantics.js';
 import { resolveCard, passiveSum, passiveMult } from '../model/registries.js';
-import { focusManaDiscount, applyFocusManaDiscount } from '../model/focusMana.js';
-import { SpellCostRules, SpellCostAdjust } from './spellCosts.js';
 import { FluxAfterPlay, ClearFlux, FluxScale, FluxMultiplier } from './elementFlux.js';
-import { ownRestoreFunds, multiHitSpFloor } from '../model/actionCosts.js';
 import { cardKind } from '../model/tree.js';
 import { evaluate } from '../model/formulas.js';
 import { computeTokenBindings } from '../model/validate.js';
@@ -233,8 +218,6 @@ import {
     runMods,
     EQUIPMENT_POOL_FIELDS,
     moveEquipmentPool,
-    gripOf,
-    gripTags,
 } from '../model/loadout.js';
 // Deck restamping goes through the framework's adopted composition door.
 import { stampDeck, reconcileGrantedCardsInCombat } from '../framework/deckComposition.js';
@@ -257,7 +240,6 @@ import {
     DrainQueue as drainQueue,
     reactionHooks,
     LinkCardPlay,
-    BuildIntent as buildIntent,
 } from './combat/combatQueue.js';
 import {
     RollIntents as rollIntents,
@@ -265,6 +247,22 @@ import {
     PreviewIntent as previewIntent,
 } from './combat/combatIntents.js';
 import { TrimEnemyPlanDuringTurn as trimEnemyPlanDuringTurn, EnemyPhase as enemyPhase } from './combat/combatEnemyTurn.js';
+import {
+    IsVariableCard as isVariableCard,
+    NeedsEnemyTarget as needsEnemyTarget,
+    EffectiveCost as effectiveCost,
+    ResolvedCardPlayCosts as resolvedCardPlayCosts,
+    ResolvedCardPriceReceipt as resolvedCardPriceReceipt,
+    PlayCosts as playCosts,
+    CardPlayCosts as cardPlayCosts,
+    ActionCardCarrier as actionCardCarrier,
+    ManeuverOf as maneuverOf,
+    PreparingPreview as preparingPreview,
+} from './combat/combatCosts.js';
+import { debugActionHooks, ForceEnemyMove } from './combat/combatDebug.js';
+export { ForceEnemyMove };
+export { resolvedCardPlayCosts };
+export { cardPlayCosts };
 export { trimEnemyPlanDuringTurn };
 export { previewIntent };
 export { WaitingOnChoice };
@@ -273,12 +271,6 @@ export { SettleQueue };
 // The effect target that names the card's own player.
 const SELF_TARGET = 'self';
 const ETHEREAL_KEYWORD = 'ethereal';
-
-// A variable (X) price, read through the fight's charge rules.
-function isVariableCard(combat, def)
-{
-    return IsVariableCost(def, CardChargeRules(combat.registries));
-}
 
 // A Retain property weighs a card by its Stamina and Mana price.
 // Ethereal cards are never kept.
@@ -952,131 +944,6 @@ export function createCombat({
     }
     afterOpeningTurn?.(combat);
     return combat;
-}
-
-// What a debug action may call by name: the fight's own queue drain and enemy intent, and a card's
-// upgraded flag, which the engine's upgrade opcode sets the same way.
-const debugActionHooks = {
-    drain: (combat) => drainQueue(combat),
-    settle: (combat) => SettleQueue(combat),
-    calls: {
-        forceMove: (combat, scope) => ForceEnemyMove(combat, scope.entity, scope.args.moveId),
-        upgradeInstance: (combat, scope) => UpgradeInstance(combat, scope.args.cardInstanceId),
-        duplicateInstance: (combat, scope) => DuplicateInstance(combat, scope.args.cardInstanceId),
-        restoreInstance: (combat, scope) => RestoreInstance(combat, scope.args),
-        setHp: (combat, scope, step) =>
-            SetFighterHp(combat, scope.entity, scope.derived.wanted, step.cause),
-        // An absolute set: gain modifiers (resistance) and hooks do not run again on a restore.
-        restoreStatusState: (combat, scope) =>
-            RestoreStatusState(combat, scope.entity, scope.args.status, scope.args.state),
-    },
-};
-
-// An absolute HP through the plain HP paths (clamps, events, death checks), so no healing
-// modifier or Survivor allowance applies, as a heal would.
-function SetFighterHp(combat, fighter, wanted, cause)
-{
-    if (wanted < fighter.hp)
-    {
-        A.applyLoseHp(combat, fighter, fighter.hp - wanted, cause);
-        return;
-    }
-    A.applyHeal(combat, fighter, wanted - fighter.hp);
-}
-
-// The card a debug action names, wherever it lies in the piles.
-function CardInPlay(combat, instanceId)
-{
-    const card = Object.values(combat.piles).flat().find((own) => own.instanceId === instanceId);
-    if (!card)
-    {
-        throw new Error(`No card '${instanceId}' in play`);
-    }
-    return card;
-}
-
-// Puts a card's upgrade fields back as a debug action captured them; null means the field was
-// absent.
-function RestoreInstance(combat, args)
-{
-    const card = CardInPlay(combat, args.cardInstanceId);
-    ['upgraded', 'upgradeSteps'].forEach((field) =>
-    {
-        if (args[field] === null || args[field] === undefined)
-        {
-            delete card[field];
-            return;
-        }
-        card[field] = structuredClone(args[field]);
-    });
-    combat.emit('cardModified', {
-        cardInstanceId: card.instanceId,
-        cardId: card.cardId,
-        changes: { restored: true },
-    });
-}
-
-// A copy of a card in play, with every per-instance field it carries (upgrade, steps, charges)
-// and a new instance id; it goes to the bottom of the hand, or the discard when the hand is full.
-function DuplicateInstance(combat, instanceId)
-{
-    const card = CardInPlay(combat, instanceId);
-    const copy = {
-        ...structuredClone(card),
-        instanceId: combat.nextInstanceId(),
-    };
-    const handIsFull = combat.piles.hand.length >= combat.handMax;
-    (handIsFull ? combat.piles.discard : combat.piles.hand).push(copy);
-    combat.emit('cardModified', {
-        cardInstanceId: copy.instanceId,
-        cardId: copy.cardId,
-        changes: { upgraded: copy.upgraded },
-    });
-}
-
-// An upgrade the way the game gives one: with card ranks on (Core) the next step of the upgrade
-// service is added, otherwise the single authored upgrade is switched on.
-function UpgradeInstance(combat, instanceId)
-{
-    const card = CardInPlay(combat, instanceId);
-    if (cardUpgradeStepsOn(combat))
-    {
-        applyFreeCardUpgrade(combat.run ?? combat, combat.registries, card);
-    }
-    else if (card.upgraded || !combat.registries.cards.get(card.cardId).upgrade)
-    {
-        throw new Error('That card cannot be upgraded.');
-    }
-    else
-    {
-        card.upgraded = true;
-    }
-    combat.emit('cardModified', {
-        cardInstanceId: instanceId,
-        cardId: card.cardId,
-        changes: { upgraded: true },
-    });
-}
-
-/** Makes this enemy's next move the named one, as its shown intent (a debug action). */
-export function ForceEnemyMove(combat, enemy, moveId)
-{
-    const def = EnemyDefinitionOf(combat.registries, enemy);
-    if (enemy.kind !== 'enemy' || !enemy.alive || !Object.hasOwn(def.moves, moveId))
-    {
-        throw new Error(`Cannot force move '${moveId}'`);
-    }
-    if (enemy.pendingMove)
-    {
-        // A charge only ends by resolving, as in play: refuse rather than report a move
-        // that would not run.
-        throw new Error(DebugActions.ChargingRefusal(moveId, enemy.pendingMove.moveId));
-    }
-    clearCombatCounter(enemy, combat);
-    enemy.intent = buildIntent(def.moves[moveId], moveId, enemy, combat);
-    primeEnemyCounter(combat, enemy, def.moves[moveId], moveId);
-    enemy.plannedMoves = [];
-    combat.emit('enemyMoveForced', { sourceId: enemy.id, moveId });
 }
 
 // ---------------------------------------------------------------------------
@@ -2092,282 +1959,6 @@ function doChangeEquipment(combat, { slotId, setIndex, pieceId = null })
     }
 }
 
-function needsEnemyTarget(def)
-{
-    return immediateCardEffects(def).some((eff) => eff.target === 'enemy');
-}
-
-// Effective numeric cost after relic passives (powerCostReduction, min 0).
-// X-cost is unaffected (it always consumes all energy).
-function effectiveCost(combat, def)
-{
-    if (isVariableCard(combat, def))
-    {
-        return 'X';
-    }
-    // The cost profile is the framework's call; this engine supplies the live
-    // relic reduction and the framework applies it only where the card's
-    // classification permits (Powers).
-    return combat.registries.framework.costProfile(def, {
-        powerCostReduction: passiveSum(
-            combat.registries,
-            combat.player.relicIds,
-            'powerCostReduction',
-            combat.itemUpgradeLevels || {},
-            propertyMountsOf(combat, combat.player),
-        ),
-        weightClass: playerWeightClass(combat).weightClass,
-    }).action;
-}
-
-// What playing this card costs right now, in every pool: Actions (X spends
-// them all), Mana and Stamina, weight class and relic reductions applied. The
-// one pricing doPlayCard pays, exported so a bot can ask before it plays.
-export function resolvedCardPlayCosts(combat, def, { choice = null } = {})
-{
-    return resolvedCardPriceReceipt(combat, def, choice).paid;
-}
-
-// Restore cards show their full discounted price, although their own restore
-// funds part of the payment. Keep both amounts before payment clamps to zero.
-function resolvedCardPriceReceipt(combat, def, choice = null)
-{
-    def = ChoiceModeCard(def, choice, combat);
-    def = CardModeEffects(def, def.selectedChoice);
-    const result = baseCardPriceReceipt(combat, def),
-        status = proposalCardPlan(combat, combat.player, def);
-    if (status.staminaTax || status.manaTax)
-    {
-        result.paid = {
-            ...result.paid,
-            energy: result.paid.energy + status.staminaTax,
-            stamina: result.paid.stamina + status.staminaTax,
-            mana: result.paid.mana + status.manaTax,
-        };
-        result.display = {
-            ...result.display,
-            action: result.display.action + status.staminaTax,
-            stamina: result.display.stamina + status.staminaTax,
-            mana: result.display.mana + status.manaTax,
-        };
-    }
-    // With spell cost rules every spell is priced by engine/spellCosts.js, so face, quote, bot and payment agree.
-    // Without them (older fights) a held Focus takes Mana off a magic card in Prepared.
-    if (SpellCostRules(combat))
-    {
-        const paid = SpellCostAdjust(combat, def, {
-                stamina: result.paid.stamina,
-                mana: result.paid.mana,
-            }),
-            shown = SpellCostAdjust(combat, def, {
-                stamina: result.display.stamina,
-                mana: result.display.mana,
-            });
-        result.paid = {
-            ...result.paid,
-            mana: paid.mana,
-            stamina: paid.stamina,
-            ...(isVariableCard(combat, def) ? {} : { energy: paid.stamina }),
-        };
-        result.display = {
-            ...result.display,
-            mana: shown.mana,
-            stamina: shown.stamina,
-            ...(isVariableCard(combat, def) ? {} : { action: shown.stamina }),
-        };
-        return result;
-    }
-    const focus = GearTypeEffectsEnabled(combat)
-        ? 0
-        : focusManaDiscount(
-            combat.registries,
-            combat.loadout,
-            combat.player?.classId,
-            def,
-            combat.player,
-        );
-    if (focus > 0)
-    {
-        result.paid = { ...result.paid, mana: applyFocusManaDiscount(result.paid.mana, focus) };
-        result.display = {
-            ...result.display,
-            mana: applyFocusManaDiscount(result.display.mana, focus),
-        };
-    }
-    result.paid = { ...result.paid, mana: GearManaCost(def, result.paid.mana) };
-    result.display = { ...result.display, mana: GearManaCost(def, result.display.mana) };
-    return result;
-}
-function baseCardPriceReceipt(combat, def)
-{
-    if (configuredCombat(combat))
-    {
-        const paid = profileCardCosts(combat, def);
-        // Multi-hit floor (owner, 2026-10-25): a fixed Core cost is read here, so the floor applies here too.
-        const hitFloor = core2MultiHitRulesEnabled(combat)
-            ? multiHitSpFloor(def, { mana: paid.mana })
-            : 0;
-        if (hitFloor > paid.stamina)
-        {
-            paid.energy = hitFloor;
-            paid.stamina = hitFloor;
-        }
-        return {
-            paid,
-            display: { action: paid.energy, stamina: paid.stamina, mana: paid.mana },
-            selfFunded: false,
-        };
-    }
-    const weightClass = playerWeightClass(combat).weightClass;
-    const pools = combat.registries.framework.costProfile(def, { weightClass });
-    // A break-even restore pays its own part of the price (owner, 2026-10-13; model/actionCosts.js ownRestoreFunds).
-    const funds = ownRestoreFunds(def);
-    // Silenced (v2): each stack adds 1 SP to a spell-camp card. An X card already spends every point.
-    const silenced = combat.combatExpansionVersion === 2 && !isVariableCard(combat, def)
-        ? spellCardCostSurcharge(combat.player, def)
-        : 0;
-    const cardMana = Math.max(0, pools.mana + (def.upcastSurcharge || 0));
-    const grown = def.modeCostGrowthApplied?.stamina || 0;
-    const fullStamina = isVariableCard(combat, def)
-        ? combat.player.stamina + (def.upcastSurcharge || 0)
-        : Math.max(
-            0,
-            stanceStaminaCost(
-                effectiveCost(combat, def) - grown,
-                combat.player,
-                def,
-                combat,
-                cardMana,
-            ) + grown + (def.upcastSurcharge || 0) + silenced,
-        );
-    const fullMana = stanceManaCost(
-        Math.max(
-            0,
-            pools.mana + (def.upcastSurcharge || 0)
-                - R.matchingAbilityCharges(combat.player, {
-                    ...def,
-                    type: cardKind(def),
-                    authoredTags: def.cardTags || def.tags,
-                }).manaDiscount,
-        ),
-        combat.player,
-        def,
-        combat,
-    );
-    const stamina = isVariableCard(combat, def)
-        ? fullStamina
-        : Math.max(0, fullStamina - funds.stamina);
-    return {
-        paid: { energy: stamina, mana: Math.max(0, fullMana - funds.mana), stamina },
-        display: { action: fullStamina, mana: fullMana, stamina: fullStamina },
-        selfFunded: funds.stamina > 0 || funds.mana > 0,
-    };
-}
-
-function playCosts(combat, def, choice = null)
-{
-    return resolvedCardPlayCosts(combat, def, { choice });
-}
-
-/** cardPlayCosts(combat, cardInstanceId) → { energy, mana, stamina } for a card in hand. */
-export function cardPlayCosts(combat, cardInstanceId, upcastRanks, { choice = null } = {})
-{
-    const inst = combat.piles.hand.find((c) => c.instanceId === cardInstanceId);
-    if (!inst)
-    {
-        throw new Error(`Card '${cardInstanceId}' is not in hand`);
-    }
-    const def = resolveCombatCard(combat, inst, { upcastRanks });
-    return preparedPlayCosts(combat, inst, def, undefined, choice);
-}
-
-// A card's price as its play pays it: after its cardPreparing triggers (a preparing discount or surcharge), on a
-// detached preview when anything listens. `targetId` aims the preview's preparing event.
-function preparedPlayCosts(combat, inst, def, targetId, choice = null)
-{
-    def = ChoiceModeCard(def, choice, combat);
-    def = CardModeEffects(def, def.selectedChoice);
-    // cardPreparing has no ledger side effect in recordAbilityEvent/skill XP.
-    // With no listener or queued work it cannot change any input to playCosts.
-    // Custom buses, paused/resolving actions and all hook sources keep the exact
-    // detached preview; actual card execution always retains its transaction.
-    if (
-        !combat.result && combat.player?.alive && combat.player.hp > 0
-        && combat.enemies?.some(enemy => enemy.alive && enemy.hp > 0)
-        && combat._emitEvent === emitEvent && Array.isArray(combat.queue)
-        && combat.queue.length === 0
-        && !hasCardChoice(combat) && !combat._abilityAction && !combat._emitDepth
-        && !combat._foundationTransaction
-        && !hasEventTriggers(combat, 'cardPreparing', { cardTags: def.cardTags || def.tags || [] })
-    )
-    {
-        return playCosts(combat, def, choice);
-    }
-    return playCosts(preparingPreview(combat, inst, def, targetId), def, choice);
-}
-
-// The ability kind a card plays with: its authored kind, else spell
-// for a source:spell card and maneuver for the rest. Play-time cardRef reads it.
-function abilityKindOf(def)
-{
-    return def.abilityKind
-        || ((def.cardTags || def.tags || []).includes('source:spell') ? 'spell' : 'maneuver');
-}
-
-/** Builds the tactical carrier shared by a forecast and a committed play. */
-function actionCardCarrier(combat, source, def, inst, kind, committed = false)
-{
-    const derivedTags = gripTags(gripOf(combat.registries, combat.loadout, source.classId));
-    const card = {
-        abilityKind: abilityKindOf(def),
-        abilityFamily: def.abilityFamily,
-        ...(committed ? { abilityRank: def.abilityRank } : {}),
-        sourceArmamentId: inst.sourceArmamentId || inst.weaponId,
-        ratingId: inst.ratingId,
-        ratingValue: inst.ratingValue,
-        ratingCap: inst.ratingCap,
-        equipmentRole: inst.equipmentRole,
-        instanceId: inst.instanceId,
-        cardId: inst.cardId,
-        upgraded: inst.upgraded,
-        ...(inst.upgradeSteps?.length ? { upgradeSteps: inst.upgradeSteps } : {}),
-        ...(OwnCardRank(inst) > 0 ? { rank: inst.rank } : {}),
-        ...(inst.skillBonus > 0 ? { skillBonus: inst.skillBonus } : {}),
-        type: kind,
-        tags: def.cardTags ?? (def.tags?.length ? def.tags : undefined),
-        attack: def.attack,
-        ...(def.gear ? { gear: def.gear } : {}),
-        sourceHand: inst.sourceHand,
-        derivedTags,
-        // Tactical projection can replace tags. Trigger predicates still read the authored row.
-        authoredTags: def.cardTags ?? (def.tags?.length ? def.tags : []),
-        ...(committed && inst.grantedBy ? { grantedBy: inst.grantedBy } : {}),
-        damageSchool: inst.damageSchool ?? def.damageSchool,
-        ...(Number.isFinite(inst.magicShare ?? def.magicShare)
-            ? { magicShare: inst.magicShare ?? def.magicShare }
-            : {}),
-        ...(typeof (inst.physicalDamageType ?? def.physicalDamageType) === 'string'
-            ? { physicalDamageType: inst.physicalDamageType ?? def.physicalDamageType }
-            : {}),
-        exposureBuildupPerHit: inst.exposureBuildupPerHit ?? def.exposureBuildupPerHit,
-        ...(def.cardRatingValues ? { cardRatingValues: def.cardRatingValues } : {}),
-    };
-    return Object.assign(card, tacticalCarrier(def, card, combat, source));
-}
-
-// A card's maneuver (SPEC §4.7): its combat profile's, else the `maneuver:*` tag the card carries.
-function maneuverOf(def)
-{
-    if (def.combatProfile?.maneuver)
-    {
-        return def.combatProfile.maneuver;
-    }
-    const tag = (def.cardTags ?? def.tags ?? []).find((t) =>
-        typeof t === 'string' && t.startsWith('maneuver:')
-    );
-    return tag ? tag.slice('maneuver:'.length) : undefined;
-}
-
 /** Read only whether temporary buildup turns this card into an enemy aim.
  * Ordinary source cards need no full numeric preview. Uncertain preparing
  * work keeps the exact detached preview, including its validation/errors.
@@ -2402,40 +1993,6 @@ export function cardNeedsEnemyTargetNow(combat, cardInstanceId)
         return needsEnemyTarget({ ...def, effects });
     }
     return previewCard(combat, cardInstanceId).needsTarget;
-}
-
-function preparingPreview(combat, inst, def, targetId)
-{
-    const clone = F.candidateState(combat, { detached: true });
-    if (hasCardChoice(clone))
-    {
-        clone.queue = [];
-        return clone;
-    }
-    // A reaction choice waiting on the live fight would hold the preview's trigger effects back
-    // (beforeReactionAction); the detached preview prices the card as it will play.
-    delete clone.pendingReaction;
-    emitPreparing(clone, inst, def, targetId);
-    return clone;
-}
-
-// One card's cardPreparing on a detached preview, drained.
-function emitPreparing(clone, inst, def, targetId)
-{
-    clone._buffer = null;
-    const target = targetId ? findEntity(clone, targetId) : clone.enemies.find(e => e.alive);
-    clone.emit('cardPreparing', {
-        cardInstanceId: inst.instanceId,
-        cardId: inst.cardId,
-        cardType: cardKind(def),
-        cardTags: def.cardTags || def.tags || [],
-        abilityKind: abilityKindOf(def),
-        sourceId: clone.player.id,
-        targetId: target?.id || null,
-        ...R.beforeAbilityPlay(clone, clone.player),
-        cardTargetsAllEnemies: R.cardTargetsAllEnemies(def),
-    });
-    drainQueue(clone);
 }
 
 /**
