@@ -360,8 +360,8 @@
     "color": "var(--amber)"
   },
   "effects": {
-    "$note": "The Effects section. statusOp rows count stacks, every other op counts its amount; loseHp is Card basics' HP cost. The words for names come from the Studio keys named here.",
-    "hiddenOp": "loseHp",
+    "$note": "The Effects section. statusOp rows count stacks, every other op counts its amount; loseHp is the HP cost, also edited in Card basics. The words for names come from the Studio keys named here.",
+    "hpCostOp": "loseHp",
     "statusOp": "applyStatus",
     "stacksField": "stacks",
     "amountField": "amount",

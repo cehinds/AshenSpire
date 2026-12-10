@@ -16,7 +16,12 @@ import { AttributeLabel, CardLabel, StanceLabel } from '../../dynamicChoices.js'
 import { TARGET_OPTIONS } from '../../featureDefaults.js';
 import { EngineBlocks } from '../../featureBlocks.js';
 import { DescribeFeature, FeatureTitleText } from '../../featureText.js';
-import { FeatureScoreChips, FeatureScoreRows, FormatScore } from '../../inspectorScore.js';
+import {
+    FeatureScoreChips,
+    FeatureScoreRows,
+    FormatScore,
+    HpCostScore,
+} from '../../inspectorScore.js';
 
 const { effects, triggersSection } = inspector;
 const {
@@ -46,6 +51,7 @@ export const DefaultEffectDeps = Object.freeze({
     scoreOf: (def) => ScoreCardEntry(def),
     rowsOf: (def, scored) => FeatureScoreRows(def, scored.face),
     chipsOf: (rows, scored) => FeatureScoreChips(rows, scored.parts || NO_PARTS),
+    hpCostOf: (def, scored) => HpCostScore(def, scored),
     faceAmountOf: (def, index) => FaceAmountFor(def, index),
     formatScore: FormatScore,
     statusWeightOf: (status) => state.scoring.statuses?.[status]?.weight,
@@ -185,12 +191,11 @@ function exhaustModeOf(effect)
         : exhaustModes.hand;
 }
 
-function rowOf(def, listed, scores, deps)
+function rowOf(def, listed, score, deps)
 {
     const {
         effect,
         index,
-        position,
     } = listed;
     const isStatus = effect.op === effects.statusOp;
     const isExhaustSelf = effect.op === EXHAUST_OP && effect.self === true;
@@ -258,12 +263,14 @@ function rowOf(def, listed, scores, deps)
         pile: CARD_COUNT_OPS.has(effect.op)
             ? (effect.pile || effectDefaults.pile)
             : null,
-        multiplier: scores.rows[position]?.sign ?? UNIT_MULTIPLIER,
-        points: pointsOf(scores.chips[position], deps),
+        multiplier: score.sign ?? UNIT_MULTIPLIER,
+        points: pointsOf(score.chip, deps),
     };
 }
 
-/** The effect rows of a card: the loseHp cost is Card basics', so it is not listed. */
+const NO_SCORE = Object.freeze({});
+
+/** The effect rows of a card: every effect, the HP cost included (Card basics edits it too). */
 export function EffectRows(def, deps = DefaultEffectDeps)
 {
     if (!def)
@@ -272,25 +279,32 @@ export function EffectRows(def, deps = DefaultEffectDeps)
     }
     const scored = deps.scoreOf(def);
     const rows = deps.rowsOf(def, scored);
-    const scores = {
-        rows,
-        chips: deps.chipsOf(rows, scored),
-    };
-    const listed = (def.effects || [])
-        .map((effect, index) => (
-            {
-                effect,
-                index,
-            }
-        ))
-        .filter((entry) => entry.effect.op !== effects.hiddenOp)
-        .map((entry, position) => (
-            {
-                ...entry,
-                position,
-            }
-        ));
-    return listed.map((entry) => rowOf(def, entry, scores, deps));
+    const chips = deps.chipsOf(rows, scored);
+    const hpCost = deps.hpCostOf(def, scored);
+    let position = 0;
+    let hpCostPriced = false;
+    return (def.effects || []).map((effect, index) =>
+    {
+        const isHpCost = effect.op === effects.hpCostOp;
+        // Only the first HP cost is priced, as the card total prices it.
+        const hpCostScore = hpCostPriced
+            ? NO_SCORE
+            : hpCost;
+        const score = isHpCost
+            ? hpCostScore
+            : {
+                sign: rows[position]?.sign,
+                chip: chips[position],
+            };
+        hpCostPriced = hpCostPriced || isHpCost;
+        position += isHpCost
+            ? 0
+            : 1;
+        return rowOf(def, {
+            effect,
+            index,
+        }, score, deps);
+    });
 }
 
 /** The statuses a status effect can switch to: { value, label, hint } by id. */

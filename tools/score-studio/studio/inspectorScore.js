@@ -561,6 +561,30 @@ export function ChipHtml(chip)
     return `<span class="${chipClass}" title="${title}">${countHtml}${total}</span>`;
 }
 
+function costChipOf(row, parts)
+{
+    const total = parts[row.part] || 0;
+    return {
+        count: row.count,
+        total,
+        title: scoreChipTitle(
+            row,
+            [row],
+            total,
+        ),
+    };
+}
+
+// The chip and sign of the HP cost, which the Effects list shows on the loseHp row.
+export function HpCostScore(def, scored)
+{
+    const hpRow = costScoreRows(def).find((row) => row.id === CostChipId.hp);
+    return {
+        sign: hpRow.sign,
+        chip: costChipOf(hpRow, scored.parts || {}),
+    };
+}
+
 // Score chips beside the SP, MP and HP cost inputs in Card Basics.
 export function RenderCostChips(def, scored)
 {
@@ -572,16 +596,7 @@ export function RenderCostChips(def, scored)
         {
             continue;
         }
-        const total = parts[row.part] || 0;
-        const chip = {
-            count: row.count,
-            total,
-            title: scoreChipTitle(
-                row,
-                [row],
-                total,
-            ),
-        };
+        const chip = costChipOf(row, parts);
         const withId = `<span id="${row.id}" class="${ScoreClass.featureScore}`;
         chipElement.outerHTML = ChipHtml(chip).replace(FEATURE_SCORE_OPEN, withId);
     }

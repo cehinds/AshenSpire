@@ -33,6 +33,8 @@ const fixtureChips = [
   { count: 3, shared: true },
 ];
 
+const hpCostChip = { count: 2, total: -6, title: '3 per 1 x 2 = -6' };
+
 function deps(changes = {})
 {
   return {
@@ -41,6 +43,7 @@ function deps(changes = {})
       .filter(effect => effect.op !== 'loseHp')
       .map(() => ({ sign: 1 })),
     chipsOf: () => fixtureChips,
+    hpCostOf: () => ({ sign: 1, chip: hpCostChip }),
     faceAmountOf: () => undefined,
     formatScore: value => (value > 0 ? `+${value}` : String(value)),
     statusWeightOf: status => STATUS_WEIGHTS[status],
@@ -79,15 +82,43 @@ test('a status effect is a row with its name, stacks, target and points', () =>
   assert.equal(vulnerable.points.text, '+4');
 });
 
-test('the HP cost is Card basics, so it has no row and the others keep their index', () =>
+test('the HP cost is a row too, with its index and the HP cost score', () =>
+{
+  const card = frailCard([
+    { op: 'damage', target: 'enemy', amount: 5 },
+    { op: 'loseHp', target: 'self', amount: 2, nonlethal: true },
+  ]);
+  const rows = model.EffectRows(card, deps());
+  assert.deepEqual(rows.map(row => [row.index, row.op]), [[0, 'damage'], [1, 'loseHp']]);
+  assert.equal(rows[0].points.text, '+10');
+  assert.equal(rows[1].count.value, 2);
+  assert.equal(rows[1].target, 'self');
+  assert.equal(rows[1].points.text, '-6');
+});
+
+test('a row after the HP cost keeps its own score and index', () =>
 {
   const card = frailCard([
     { op: 'loseHp', target: 'self', amount: 3 },
     { op: 'applyStatus', target: 'enemy', status: 'frail', stacks: 2 },
   ]);
   const rows = model.EffectRows(card, deps());
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].index, 1);
+  assert.deepEqual(rows.map(row => row.index), [0, 1]);
+  assert.equal(rows[0].points.text, '-6');
+  assert.equal(rows[1].points.text, '+10');
+});
+
+test('the rows total what the card total counts: the HP cost is priced once', () =>
+{
+  const card = frailCard([
+    { op: 'damage', target: 'enemy', amount: 5 },
+    { op: 'loseHp', target: 'self', amount: 2 },
+    { op: 'loseHp', target: 'self', amount: 1 },
+  ]);
+  const rows = model.EffectRows(card, deps());
+  const points = rows.map(row => Number(row.points.text));
+  assert.deepEqual(points, [10, -6, 0]);
+  assert.equal(points.reduce((sum, value) => sum + value, 0), 4);
 });
 
 test('another op counts its amount, as the face prints it', () =>
