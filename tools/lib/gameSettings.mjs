@@ -20,6 +20,9 @@ const REPO_ROOT = resolve(
 
 export { JoinKeyedPath, ParseKeyedPath };
 
+/** The repo-relative path of the settings map. */
+export const SETTINGS_MAP_PATH = CONFIG.mapPath;
+
 /** The folder under a game's content folder that holds the module settings files. */
 export const SETTINGS_SUBFOLDER = CONFIG.contentSubfolder;
 
@@ -191,6 +194,18 @@ export function WriteSettingsValue(
     return file;
 }
 
+/**
+ * The repo-relative schema file that checks a module settings file.
+ * @param {string} file The repo-relative settings file.
+ * @param {string} [root]
+ * @returns {string}
+ */
+export function SchemaFileFor(file, root = REPO_ROOT)
+{
+    const module = posix.basename(file, CONFIG.settingsSuffix);
+    return posix.join(ReadSettingsMap(root).schemaFolder, `${module}${CONFIG.schemaSuffix}`);
+}
+
 function sourceLabel(module)
 {
     return posix.join(CONFIG.contentSubfolder, `${module}${CONFIG.settingsSuffix}`);
@@ -323,5 +338,75 @@ export function ReadSettingsSources(root, srcDir)
             map,
             module,
         )
+    );
+}
+
+/**
+ * The authored value of one setting key in this repo (not a temp tree).
+ * @param {string} stem
+ * @returns {unknown}
+ */
+export function ReadAuthoredSetting(stem)
+{
+    return ReadSettingsValue(REPO_ROOT, stem);
+}
+
+/**
+ * The text of a repo path: a plain file's text, or a keyed path's value as pretty JSON text;
+ * null when the file or the key is missing.
+ * @param {string} root
+ * @param {string} path
+ * @returns {string | null}
+ */
+export function ReadKeyedFileText(root, path)
+{
+    const target = ParseKeyedPath(path);
+    const file = join(root, ...target.file.split(posix.sep));
+    if (!existsSync(file))
+    {
+        return null;
+    }
+    const text = readFileSync(file, CONFIG.encoding);
+    if (target.key === undefined)
+    {
+        return text;
+    }
+    try
+    {
+        return ReadKeyText(text, target);
+    }
+    catch
+    {
+        return null;
+    }
+}
+
+/**
+ * Writes a plain file's text, or replaces one key's value of a module settings file with the
+ * JSON `text`; the file's other keys stay as they are.
+ * @param {string} root
+ * @param {string} path
+ * @param {string} text
+ * @returns {void}
+ */
+export function WriteKeyedFileText(
+    root,
+    path,
+    text,
+)
+{
+    const target = ParseKeyedPath(path);
+    const file = join(root, ...target.file.split(posix.sep));
+    const written = target.key === undefined
+        ? text
+        : WriteKeyText(
+            readFileSync(file, CONFIG.encoding),
+            target,
+            text,
+        );
+    writeFileSync(
+        file,
+        written,
+        CONFIG.encoding,
     );
 }

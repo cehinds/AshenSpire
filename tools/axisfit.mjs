@@ -240,7 +240,7 @@ const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 // WHAT TREE DID THIS SEE? One home: tools/artifact-provenance.mjs. Facts only;
 // it never fails a run.
 import { printArtifactProvenance } from './artifact-provenance.mjs';
-import { GameContentDir } from './lib/gamePaths.mjs';
+import { ReadSettingsValue } from './lib/gameSettings.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (f) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : null; };
@@ -264,7 +264,7 @@ const textSize = argOf('--text') || null;
 // the boundary block below then names a swept axis that was never swept. So the
 // value is checked against the app's own home before the browser costs anything.
 function appTextSizes() {
-  const ui = JSON.parse(readFileSync(resolve(GameContentDir(ROOT), 'balanceUi.json'), 'utf8'));
+  const ui = ReadSettingsValue(ROOT, 'balanceUi');
   return ui.textSize ? Object.keys(ui.textSize) : [];
 }
 
@@ -273,7 +273,7 @@ function appTextSizes() {
 // a second copy that survives the feature's death; derived, it dies loudly with
 // its home (the zero-modes refusal in main()).
 function appHandModes() {
-  const ui = JSON.parse(readFileSync(resolve(GameContentDir(ROOT), 'balanceUi.json'), 'utf8'));
+  const ui = ReadSettingsValue(ROOT, 'balanceUi');
   return Array.isArray(ui.handLayoutModes) ? ui.handLayoutModes.filter((x) => /^[a-z]+$/.test(x)) : [];
 }
 
@@ -625,7 +625,7 @@ async function main() {
   if (textSize) {
     const known = appTextSizes();
     if (!known.length) {
-      console.error('\naxisfit: read ZERO text sizes out of games/ashenspire/content/balanceUi.json (ui.textSize).');
+      console.error('\naxisfit: read ZERO text sizes out of games/ashenspire/content/settings/advanced-ui.json#balanceUi (ui.textSize).');
       console.error('That home is how --text is validated; unread, every --text value would be taken on trust.');
       process.exit(1);
     }
@@ -652,7 +652,7 @@ async function main() {
   // ---- the mode axis, derived from its one home, refused loudly at zero ----
   const handModes = appHandModes();
   if (!handModes.length) {
-    console.error('\naxisfit: derived ZERO hand-layout modes from games/ashenspire/content/balanceUi.json (ui.handLayoutModes).');
+    console.error('\naxisfit: derived ZERO hand-layout modes from games/ashenspire/content/settings/advanced-ui.json#balanceUi (ui.handLayoutModes).');
     console.error('That closed set is the mode axis of the combat cells; unread, the sweep would silently');
     console.error('collapse to one mode and a green would cover half the hand. If the word left the app,');
     console.error('delete the mode axis here in the same act — loudly, never by a silent shrink.');
