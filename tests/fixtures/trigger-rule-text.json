@@ -749,7 +749,9 @@
     "notAnOp": " is not an op the evaluator runs",
     "missingFrom": " missing from ",
     "shouldNotBeOffered": " should not be offered",
-    "space": " "
+    "space": " ",
+    "gaps": "lists ",
+    "noGaps": "every writable rule has no gaps beyond harmless ones"
   },
   "foldsOlderCase": {
     "ruleIndex": 1,
@@ -772,5 +774,228 @@
   "itemProbe": {
     "text": "When {",
     "caret": 6
-  }
+  },
+  "gapCases": [
+    {
+      "name": "a formula on a do",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "flat": 1,
+            "formula": {
+              "op": "const",
+              "value": 9
+            }
+          }
+        ]
+      },
+      "gaps": [
+        {
+          "path": "rule.do[0].formula",
+          "reason": "formula",
+          "harmless": false
+        }
+      ]
+    },
+    {
+      "name": "a formula that is a number",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": 9
+          }
+        ]
+      },
+      "gaps": [
+        {
+          "path": "rule.do[0].formula",
+          "reason": "formula",
+          "harmless": false
+        }
+      ]
+    },
+    {
+      "name": "unknown keys on the rule, a do, a condition, a limit and an odds",
+      "rule": {
+        "id": "r1",
+        "color": "red",
+        "when": "cardPlayed",
+        "if": {
+          "mood": "x"
+        },
+        "limits": [
+          {
+            "per": "turn",
+            "max": 1,
+            "x": 1
+          }
+        ],
+        "odds": [
+          {
+            "pct": 5,
+            "x": 1
+          }
+        ],
+        "do": [
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ]
+      },
+      "gaps": [
+        {
+          "path": "rule.color",
+          "reason": "unknownField",
+          "harmless": false
+        },
+        {
+          "path": "rule.if.mood",
+          "reason": "unknownField",
+          "harmless": false
+        },
+        {
+          "path": "rule.limits[0].x",
+          "reason": "unknownField",
+          "harmless": false
+        },
+        {
+          "path": "rule.odds[0].x",
+          "reason": "unknownField",
+          "harmless": false
+        },
+        {
+          "path": "rule.do[0].amount",
+          "reason": "unknownField",
+          "harmless": false
+        }
+      ]
+    },
+    {
+      "name": "odds that always pass are harmless",
+      "rule": {
+        "when": "cardPlayed",
+        "odds": {
+          "chancePct": 100
+        }
+      },
+      "gaps": [
+        {
+          "path": "rule.odds",
+          "reason": "sureOdds",
+          "harmless": true
+        }
+      ]
+    },
+    {
+      "name": "an unknown event, op, target and rounding",
+      "rule": {
+        "when": {
+          "any": [
+            "cardPlayed",
+            "cardDrawn"
+          ]
+        },
+        "do": [
+          {
+            "op": "explode",
+            "target": "moon",
+            "rounding": "sideways"
+          }
+        ]
+      },
+      "gaps": [
+        {
+          "path": "rule.when[1]",
+          "reason": "unknownEvent",
+          "harmless": false
+        },
+        {
+          "path": "rule.do[0]",
+          "reason": "unknownOp",
+          "harmless": false
+        },
+        {
+          "path": "rule.do[0]",
+          "reason": "unknownTarget",
+          "harmless": false
+        },
+        {
+          "path": "rule.do[0]",
+          "reason": "unknownRounding",
+          "harmless": false
+        }
+      ]
+    },
+    {
+      "name": "a limit that cannot be used",
+      "rule": {
+        "limits": [
+          {
+            "per": "turn"
+          },
+          {
+            "per": "era",
+            "max": 1
+          }
+        ]
+      },
+      "gaps": [
+        {
+          "path": "rule.limits[0]",
+          "reason": "unusableLimit",
+          "harmless": false
+        },
+        {
+          "path": "rule.limits[1]",
+          "reason": "unusableLimit",
+          "harmless": false
+        }
+      ]
+    },
+    {
+      "name": "a condition of the wrong type deep in a nest",
+      "rule": {
+        "if": {
+          "all": [
+            {
+              "any": [
+                {
+                  "minAttribute": "3"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "gaps": [
+        {
+          "path": "rule.if.all[0].any[0].minAttribute",
+          "reason": "unusableCondition",
+          "harmless": false
+        }
+      ]
+    },
+    {
+      "name": "an applyStatus with no status",
+      "rule": {
+        "do": [
+          {
+            "op": "applyStatus",
+            "flat": 1
+          }
+        ]
+      },
+      "gaps": [
+        {
+          "path": "rule.do[0]",
+          "reason": "missingArgument",
+          "harmless": false
+        }
+      ]
+    }
+  ]
 }

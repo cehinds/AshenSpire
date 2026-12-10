@@ -4,10 +4,10 @@
 import { attributeTriggersConfig } from '../../content/generated/attributeTriggersConfig.js';
 import { triggerRuleShapeConfig } from '../../content/generated/triggerRuleShapeConfig.js';
 import { describe, isPlainObject } from './shared.js';
+import { FieldPath as fieldPath, IndexPath as indexPath } from '../triggerRulePaths.js';
 
 const {
     structureWord: STRUCTURE,
-    path: PATH,
     fieldNames: FIELD_NAMES,
     types: TYPES,
     ruleFields: RULE_FIELDS,
@@ -43,16 +43,6 @@ function msg(template, tokens = {})
             ? String(tokens[name])
             : match
     ));
-}
-
-function fieldPath(path, field)
-{
-    return `${path}${PATH.field}${field}`;
-}
-
-function indexPath(path, index)
-{
-    return `${path}${PATH.indexOpen}${index}${PATH.indexClose}`;
 }
 
 function listOf(names)
