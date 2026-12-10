@@ -28,6 +28,8 @@ import {
 
 const fixture = ReadTestFixture('studio-approved-extras.json');
 
+const startOptions = [{ id: 'empty', snapshot: { base: 'game', clear: ['cards'] } }];
+
 function memoryStorage()
 {
     const map = new Map();
@@ -60,7 +62,8 @@ function baseSessionDeps(store, storage)
         discardPendingDraft: () =>
         {},
         revision: () => 'rev1',
-        emptySnapshot: () => ({
+        startOptions: () => startOptions,
+        startSnapshot: () => ({
             savedAt: '2026-12-02T00:00:00.000Z',
             customCards: [],
             customDecks: [],

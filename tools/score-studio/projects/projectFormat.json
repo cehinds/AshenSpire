@@ -19,10 +19,6 @@
     "savedAt",
     "studioSaveRevision"
   ],
-  "template": {
-    "empty": "empty",
-    "game": "game"
-  },
   "storage": {
     "$note": "Browser keys. The active project id is scoped like the draft key, so each Pages channel keeps its own. The switch key marks one reload as a project switch. The clean key marks a draft cleared on purpose.",
     "activeIdName": "ashenspire:scoreStudioProject:v1",

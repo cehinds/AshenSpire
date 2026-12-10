@@ -198,6 +198,7 @@ export function RenderRadioChoice({
     label,
     checked = false,
     disabledReason = '',
+    hint = '',
 })
 {
     const radio = Render({
@@ -219,7 +220,7 @@ export function RenderRadioChoice({
         radio,
         words,
     ]);
-    choice.title = disabledReason;
+    choice.title = disabledReason || hint;
     return choice;
 }
 

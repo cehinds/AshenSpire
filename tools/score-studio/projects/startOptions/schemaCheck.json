@@ -1,0 +1,15 @@
+{
+  "$note": "Words and type names for schemaCheck.js.",
+  "types": {
+    "array": "array",
+    "null": "null",
+    "object": "object",
+    "string": "string"
+  },
+  "words": {
+    "root": "file",
+    "wrongType": "{path} should be {expected} but is {actual}.",
+    "missing": "{path} is missing {key}.",
+    "pattern": "{path} is \"{value}\", which is not allowed (lowercase letters, digits and dashes)."
+  }
+}

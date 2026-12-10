@@ -8,10 +8,8 @@ import {
     CloseMenus,
     MenuItemButton,
 } from '../studio/menus.js';
-import {
-    ProjectMaxBytes,
-    ProjectTemplate,
-} from './projectFormat.js';
+import { ProjectMaxBytes } from './projectFormat.js';
+import { DefaultStartOption } from './startOptions/startOptions.js';
 import { SwitchChoice } from './projectSession.js';
 import {
     CloseDialogOf,
@@ -56,28 +54,30 @@ function renderNameField(initialName = '')
     });
 }
 
-function renderTemplates()
+function renderStartOption(option, checkedOption)
+{
+    return RenderRadioChoice({
+        name: fields.template,
+        value: option.id,
+        label: option.label,
+        hint: option.hint,
+        checked: option === checkedOption,
+    });
+}
+
+function renderTemplates(options)
 {
     const legend = Render({
         tag: DomTag.Legend,
         textContent: text('newDialog.templateLegend'),
     });
+    const checkedOption = DefaultStartOption(options);
     return Render({
         tag: DomTag.FieldSet,
         className: DialogClasses.templates,
     }, [
         legend,
-        RenderRadioChoice({
-            name: fields.template,
-            value: ProjectTemplate.game,
-            label: text('newDialog.templateGame'),
-            checked: true,
-        }),
-        RenderRadioChoice({
-            name: fields.template,
-            value: ProjectTemplate.empty,
-            label: text('newDialog.templateEmpty'),
-        }),
+        ...options.map(option => renderStartOption(option, checkedOption)),
     ]);
 }
 
@@ -101,12 +101,12 @@ function renderSaveAsDialog(initialName)
     ]);
 }
 
-function renderNewDialog()
+function renderNewDialog(options)
 {
     return RenderDialog([
         RenderHeading(text('newDialog.heading')),
         renderNameField(),
-        renderTemplates(),
+        renderTemplates(options),
         RenderActions([
             RenderButton({
                 label: text('newDialog.cancel'),
@@ -282,6 +282,7 @@ export class ProjectUi
     #toast;
     #isLocalServer;
     #computeChanges;
+    #startOptions;
     #refreshTimer = null;
 
     constructor({
@@ -289,12 +290,14 @@ export class ProjectUi
         toast,
         isLocalServer,
         computeChanges = null,
+        startOptions,
     })
     {
         this.#session = session;
         this.#toast = toast;
         this.#isLocalServer = isLocalServer;
         this.#computeChanges = computeChanges;
+        this.#startOptions = startOptions;
         document.getElementById(ids.fileMenuButton)?.addEventListener(
             DomEvent.Click,
             () => this.RefreshRecentMenu(),
@@ -316,7 +319,7 @@ export class ProjectUi
 
     async OpenNew()
     {
-        const { value, formData } = await ShowDialog(renderNewDialog());
+        const { value, formData } = await ShowDialog(renderNewDialog(this.#startOptions()));
         if (value !== DialogValues.create)
         {
             return;

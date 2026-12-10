@@ -49,6 +49,10 @@ import {
     HandoffMarkerKey,
     LoadHandoffDraft,
 } from './projectHandoff.js';
+import handlerConfig from '../studio/tileActionHandlers.json' with { type: 'json' };
+import { GameBuiltinRecordsOf } from '../studio/workspace/kinds/kindRecords.js';
+import { BuildStartSnapshot } from './projectStartSnapshot.js';
+import { LoadStartOptions } from './startOptions/startOptions.js';
 import { ProjectSession } from './projectSession.js';
 import { ProjectUi } from './projectUi.js';
 import { StudioText } from '../studioText.js';
@@ -58,8 +62,8 @@ function isoNow()
     return new Date().toISOString();
 }
 
-// A new empty project: the game's scoring and art, no cards, no decks, no templates.
-function emptySnapshot()
+// The game's scoring and art with no edits: what a new project starts from before it clears.
+function freshGameSnapshot()
 {
     return {
         savedAt: isoNow(),
@@ -68,12 +72,36 @@ function emptySnapshot()
         itemArtLayers: Clone(state.repoItemArtLayers),
         customCards: [],
         editedItems: [],
-        removedCardIds: [...state.coreCardIds],
         customClasses: [],
-        customDecks: [],
         templates: [],
     };
 }
+
+// The ids a project can drop for a record kind: cards and items are Studio lists, the rest are
+// the kind's built-in records.
+const builtinIdSources = {
+    [handlerConfig.kinds.card]: () => [...state.coreCardIds],
+    [handlerConfig.kinds.item]: () => Object.keys(state.defaultItemNames),
+};
+
+function builtinIdsOf(recordKind)
+{
+    const source = builtinIdSources[recordKind];
+    return source
+        ? source()
+        : GameBuiltinRecordsOf(recordKind).map(record => record.id);
+}
+
+function startSnapshot(recipe)
+{
+    return BuildStartSnapshot(recipe, {
+        freshGame: freshGameSnapshot,
+        builtinIds: builtinIdsOf,
+    });
+}
+
+// Filled by InitProjects before any project can be created.
+let startOptions = [];
 
 // The page is about to reload into another project: nothing may write over what was just stored.
 function freezeStorage()
@@ -121,7 +149,8 @@ function createSession(backend)
         saveGame: SaveGameFiles,
         discardPendingDraft: freezeStorage,
         revision: () => StudioUi.studioSaveUi?.revision() ?? null,
-        emptySnapshot,
+        startSnapshot,
+        startOptions: () => startOptions,
         currentDecks: () => state.customDecks,
         decksDifferFromFile: () => Boolean(
             StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks),
@@ -226,6 +255,9 @@ function computeProjectGameChanges()
 /** Opens the last project and wires File > New project, Load project and Export project. */
 export async function InitProjects()
 {
+    const loadedOptions = await LoadStartOptions();
+    startOptions = loadedOptions.options;
+    loadedOptions.errors.forEach(message => Toast(message));
     const opened = await openSession();
     StudioUi.projectSession = opened.session;
     StudioUi.projectUi = new ProjectUi({
@@ -233,6 +265,7 @@ export async function InitProjects()
         toast: Toast,
         isLocalServer,
         computeChanges: computeProjectGameChanges,
+        startOptions: () => startOptions,
     });
     StudioUi.projectUi.paintNow();
     if (opened.recoveredFrom)

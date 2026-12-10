@@ -1,0 +1,62 @@
+{
+  "$note": "The New project dialog's Start from choices: this parent lists one file per option, in the order to try them (the dialog sorts by each file's order). To add an option, drop a file beside this one and list it here. Read by startOptions.js.",
+  "kind": "ashenspire.startOptions",
+  "formatVersion": 1,
+  "options": [
+    "game.json",
+    "empty.json",
+    "blank.json"
+  ],
+  "required": [
+    "id",
+    "snapshot"
+  ],
+  "$note_clears": "What each name in a recipe's clear list does to the new project's snapshot, once per record kind: removedCardIds lists the built-in ids a project drops, field is emptied to a list, removedRecords lists the built-in ids of a record kind a project drops.",
+  "clears": {
+    "cards": {
+      "mode": "removedCardIds",
+      "field": "removedCardIds",
+      "recordKind": "card"
+    },
+    "decks": {
+      "mode": "emptyList",
+      "field": "customDecks"
+    },
+    "loadouts": {
+      "mode": "emptyList",
+      "field": "loadouts"
+    },
+    "characters": {
+      "mode": "removedRecords",
+      "recordKind": "character"
+    },
+    "classes": {
+      "mode": "removedRecords",
+      "recordKind": "class"
+    },
+    "items": {
+      "mode": "removedRecords",
+      "recordKind": "item"
+    }
+  },
+  "removedRecordsField": "removedRecords",
+  "bases": [
+    "game",
+    "snapshot"
+  ],
+  "$note_bases": "The base a recipe starts from: game is the workspace as it is now (or the shipped game when something is cleared); snapshot is a stored project snapshot named in the recipe.",
+  "schemaFile": "startOption.schema.json",
+  "jsonImportOptions": {
+    "with": {
+      "type": "json"
+    }
+  },
+  "defaults": {
+    "order": 1000000,
+    "default": false,
+    "hint": "",
+    "label": ""
+  },
+  "fileExtension": ".json",
+  "idFallback": "option"
+}

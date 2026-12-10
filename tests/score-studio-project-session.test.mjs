@@ -27,6 +27,8 @@ const filesKind = 'files';
 const draftKey = 'draft';
 const contextKey = 'context';
 
+const startOptions = [{ id: 'empty', snapshot: { base: 'game', clear: ['cards'] } }];
+
 function fakeStorage()
 {
     const map = new Map();
@@ -85,7 +87,8 @@ function makeSession(overrides = {})
             return { result: 'saved' };
         },
         revision: () => 'rev',
-        emptySnapshot: () => ({
+        startOptions: () => startOptions,
+        startSnapshot: () => ({
             ...fixture.snapshot,
             customCards: [],
         }),
@@ -217,7 +220,7 @@ test('a failed switch write restores the keys, keeps autosave and tells the owne
 test('a project past the size cap is refused before anything is written', async () =>
 {
     const { session, storage, calls } = makeSession({
-        emptySnapshot: () => ({
+        startSnapshot: () => ({
             ...fixture.snapshot,
             padding: 'x'.repeat(fixture.oversizeBytes),
         }),

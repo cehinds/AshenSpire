@@ -1,0 +1,19 @@
+{
+  "$note": "Start with nothing: no cards, decks, loadouts, characters, classes or items.",
+  "id": "blank",
+  "labelKey": "newDialog.templateBlank",
+  "hintKey": "newDialog.hintBlank",
+  "order": 3,
+  "default": false,
+  "snapshot": {
+    "base": "game",
+    "clear": [
+      "cards",
+      "decks",
+      "loadouts",
+      "characters",
+      "classes",
+      "items"
+    ]
+  }
+}

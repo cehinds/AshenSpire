@@ -1,0 +1,15 @@
+{
+  "$note": "Start with no cards and no decks; the game's other content stays.",
+  "id": "empty",
+  "labelKey": "newDialog.templateEmpty",
+  "hintKey": "newDialog.hintEmpty",
+  "order": 2,
+  "default": false,
+  "snapshot": {
+    "base": "game",
+    "clear": [
+      "cards",
+      "decks"
+    ]
+  }
+}

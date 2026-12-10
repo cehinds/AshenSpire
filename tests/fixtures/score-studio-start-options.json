@@ -1,0 +1,113 @@
+{
+  "$note": "Temp data for score-studio-start-options.test.mjs: the ids the page would hand the builder, the snapshots each shipped option must build, and option files that are wrong.",
+  "context": {
+    "card": [
+      "card-a",
+      "card-b"
+    ],
+    "item": [
+      "sword",
+      "relic"
+    ],
+    "character": [
+      "hero",
+      "goblin"
+    ],
+    "class": [
+      "knight"
+    ]
+  },
+  "fresh": {
+    "savedAt": "2026-12-10T00:00:00.000Z",
+    "scoring": {},
+    "customCards": [],
+    "editedItems": [],
+    "customClasses": [],
+    "templates": []
+  },
+  "expected": {
+    "game": null,
+    "empty": {
+      "savedAt": "2026-12-10T00:00:00.000Z",
+      "scoring": {},
+      "customCards": [],
+      "editedItems": [],
+      "customClasses": [],
+      "templates": [],
+      "removedCardIds": [
+        "card-a",
+        "card-b"
+      ],
+      "customDecks": []
+    },
+    "blank": {
+      "savedAt": "2026-12-10T00:00:00.000Z",
+      "scoring": {},
+      "customCards": [],
+      "editedItems": [],
+      "customClasses": [],
+      "templates": [],
+      "removedCardIds": [
+        "card-a",
+        "card-b"
+      ],
+      "customDecks": [],
+      "loadouts": [],
+      "removedRecords": {
+        "character": [
+          "hero",
+          "goblin"
+        ],
+        "class": [
+          "knight"
+        ],
+        "item": [
+          "sword",
+          "relic"
+        ]
+      }
+    }
+  },
+  "recipeOnly": {
+    "base": "game",
+    "clear": [
+      "decks"
+    ]
+  },
+  "wrongFiles": {
+    "$note": "Each file is refused; mustMention lists words every problem sentence set must contain.",
+    "cases": [
+      {
+        "file": "bad.json",
+        "content": {
+          "id": "Bad Id",
+          "order": "first",
+          "snapshot": {
+            "base": "moon",
+            "clear": [
+              "cards",
+              "dragons"
+            ]
+          }
+        },
+        "mustMention": [
+          "order",
+          "moon",
+          "dragons",
+          "Bad Id"
+        ]
+      }
+    ]
+  },
+  "items": [
+    {
+      "key": "sword"
+    },
+    {
+      "key": "relic"
+    },
+    {
+      "key": "custom-one"
+    }
+  ]
+}

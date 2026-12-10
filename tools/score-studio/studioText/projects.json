@@ -33,7 +33,11 @@
     "templateEmpty": "Empty (no cards, no decks)",
     "templateGame": "Game content (every card as shipped)",
     "create": "Create",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "templateBlank": "Blank project",
+    "hintGame": "Every card, item and character as the game ships.",
+    "hintEmpty": "No cards and no decks; the game's other content stays.",
+    "hintBlank": "Nothing at all: no cards, decks, characters or items."
   },
   "loadDialog": {
     "$note": "The Load project dialog and its rows.",
@@ -132,5 +136,13 @@
     "listHeading": "Changes vs game",
     "none": "No changes vs game files.",
     "close": "Close"
+  },
+  "startOption": {
+    "$note": "Words for the start option files and their load errors.",
+    "fileProblem": "Start option {file}: {message}",
+    "unreadable": "The file is missing or is not valid JSON.",
+    "unknownBase": "snapshot.base \"{base}\" is not known (use one of: {known}).",
+    "unknownClear": "snapshot.clear has \"{name}\", which is not known (use any of: {known}).",
+    "noSnapshot": "snapshot.snapshot must hold the project snapshot when base is snapshot."
   }
 }

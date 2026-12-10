@@ -16,7 +16,6 @@ export const ProjectKind = formatTable.kind;
 export const ProjectFormatVersion = formatTable.formatVersion;
 export const DefaultProjectId = formatTable.defaultProjectId;
 export const DefaultProjectName = formatTable.defaultProjectName;
-export const ProjectTemplate = Object.freeze({ ...formatTable.template });
 export const ProjectStorageNames = Object.freeze({ ...formatTable.storage });
 export const ProjectEndpoint = formatTable.endpoint;
 export const ProjectIdQueryKey = formatTable.idQueryKey;
