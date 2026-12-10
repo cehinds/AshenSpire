@@ -88,7 +88,7 @@ test('every entry group of a file section points at data that is in the file', (
 {
     for (const section of FIELD_SECTIONS.filter((candidate) => candidate.file))
     {
-        const data = readRepoJson(section.file);
+        const data = readRepoSource(section.file);
         for (const group of section.entries)
         {
             const path = group.each ?? group.path;
