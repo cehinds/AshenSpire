@@ -1,53 +1,118 @@
-// `tools/receipts.mjs --root <dir>` reads CHANGELOG.md and buildordinal.json from
-// <dir>, not from the tool's own checkout. pr-restamp runs dev's copy of this tool
-// against a pull request's worktree, so the root override is what keeps the check
-// on the pull request's tree.
+// `tools/receipts.mjs --root <dir>` reads CHANGELOG.md and changelog.d/ from <dir>, not
+// from the tool's own checkout. pr-restamp runs dev's copy of this tool against a pull
+// request's worktree, so the root override is what keeps the check on that tree.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+    mkdirSync,
+    mkdtempSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const TOOL = join(dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'receipts.mjs');
+const TOOLS = join(dirname(fileURLToPath(import.meta.url)), '..', 'tools');
+const TOOL = join(TOOLS, 'receipts.mjs');
+const VERDICT = join(TOOLS, 'verdict.mjs');
 const PULL = 'https://github.com/cehinds/AshenSpire/pull/';
+const OWN_PULL = '987654';
+const OTHER_RECEIPT = `- **Other** ([#1](${PULL}1), \`0.7.1.5\`).`;
 
-function tree(stamp) {
-  const dir = mkdtempSync(join(tmpdir(), 'receipts-root-'));
-  writeFileSync(join(dir, 'CHANGELOG.md'),
-    `# Changelog\n\n## 2026-10-13\n\n- **Fixture** ([#987654](${PULL}987654), \`${stamp}\`). Prose.\n`);
-  writeFileSync(join(dir, 'buildordinal.json'), JSON.stringify({ release: '0.7.1', ordinal: 5 }));
-  return dir;
+function tree({ changelogReceipt = OTHER_RECEIPT, fragment = null } = {})
+{
+    const dir = mkdtempSync(join(tmpdir(), 'receipts-root-'));
+    const changelog = `# Changelog\n\n## 2026-10-13\n\n${changelogReceipt}\n`;
+    writeFileSync(join(dir, 'CHANGELOG.md'), changelog);
+    writeFileSync(join(dir, 'buildordinal.json'), JSON.stringify({ release: '0.7.1', ordinal: 5 }));
+    if (fragment !== null)
+    {
+        mkdirSync(join(dir, 'changelog.d'));
+        writeFileSync(join(dir, 'changelog.d', `${OWN_PULL}.md`), fragment);
+    }
+    return dir;
 }
 
-const run = (dir) => spawnSync(process.execPath, [TOOL, '--check', '--pr', '987654', '--root', dir], { encoding: 'utf8' });
+function checkPull(dir, pull = OWN_PULL)
+{
+    return spawnSync(process.execPath, [
+        TOOL,
+        '--check',
+        '--pr',
+        pull,
+        '--root',
+        dir,
+    ], { encoding: 'utf8' });
+}
 
-test('--root reads the receipt and the box from the given tree: a matching stamp passes', () => {
-  const dir = tree('0.7.1.5');
-  try {
-    const r = run(dir);
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.match(r.stdout, /PASS\s+#987654 has a receipt/);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+function withTree(options, body)
+{
+    const dir = tree(options);
+    try
+    {
+        body(dir);
+    }
+    finally
+    {
+        rmSync(dir, { recursive: true, force: true });
+    }
+}
+
+test('--root reads the fragment from the given tree: an unstamped fragment passes', () =>
+{
+    const fragment = `- **Fixture** ([#${OWN_PULL}](${PULL}${OWN_PULL})). Prose.\n`;
+    withTree({ fragment }, (dir) =>
+    {
+        const result = checkPull(dir);
+        assert.equal(result.status, 0, result.stdout + result.stderr);
+        assert.match(result.stdout, /PASS\s+#987654 has a receipt in changelog\.d\/987654\.md/);
+        const door = spawnSync(process.execPath, [
+            VERDICT,
+            '--',
+            process.execPath,
+            TOOL,
+            '--check',
+            '--pr',
+            OWN_PULL,
+            '--root',
+            dir,
+        ], { encoding: 'utf8' });
+        assert.equal(door.status, 0, door.stdout + door.stderr);
+    });
 });
 
-test('--root reads the box from the given tree: a stamp for another release fails', () => {
-  const dir = tree('0.7.2.5');
-  try {
-    const r = run(dir);
-    assert.equal(r.status, 1, r.stdout + r.stderr);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+test('--root: a malformed fragment fails', () =>
+{
+    const link = `[#${OWN_PULL}](${PULL}${OWN_PULL})`;
+    const fragment = `Fixture prose that links ${link} but is no bullet\n`;
+    withTree({ fragment }, (dir) =>
+    {
+        const result = checkPull(dir);
+        assert.equal(result.status, 1, result.stdout + result.stderr);
+    });
 });
 
-test('--root does not look at the tool checkout: a number only the checkout names is not found', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'receipts-root-empty-'));
-  try {
-    writeFileSync(join(dir, 'CHANGELOG.md'), `# Changelog\n\n## 2026-10-13\n\n- **Other** ([#1](${PULL}1), \`0.7.1.5\`).\n`);
-    writeFileSync(join(dir, 'buildordinal.json'), JSON.stringify({ release: '0.7.1', ordinal: 5 }));
-    const r = spawnSync(process.execPath, [TOOL, '--check', '--pr', '1930', '--root', dir], { encoding: 'utf8' });
-    assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(r.stdout, /#1930 carries no receipt/);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+test('--root: a receipt written into CHANGELOG.md fails as not a fragment', () =>
+{
+    const link = `[#${OWN_PULL}](${PULL}${OWN_PULL})`;
+    const changelogReceipt = `- **Fixture** (${link}, \`0.7.1.5\`). Prose.`;
+    withTree({ changelogReceipt }, (dir) =>
+    {
+        const result = checkPull(dir);
+        assert.equal(result.status, 1, result.stdout + result.stderr);
+        assert.match(result.stdout, /receipt is in CHANGELOG\.md, not in changelog\.d\/987654\.md/);
+    });
+});
+
+test('--root does not look at the tool checkout: a number only it names is not found', () =>
+{
+    withTree({}, (dir) =>
+    {
+        const result = checkPull(dir, '1930');
+        assert.equal(result.status, 1, result.stdout + result.stderr);
+        assert.match(result.stdout, /#1930 carries no receipt fragment/);
+    });
 });

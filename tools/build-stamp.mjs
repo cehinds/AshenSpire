@@ -24,6 +24,11 @@
 // anywhere in the range, and a `… (#N)` squash suffix on the first-parent line
 // only (rangeSubjects and landedPull, exported from there).
 //
+// THE FRAGMENTS. A pull request writes its receipt as changelog.d/<N>.md, never into
+// CHANGELOG.md, so open pull requests share no changelog line. --stamp first folds every
+// fragment into the newest date group with the committed box, deletes it, and adds its
+// pull request to the landed set (tools/changelog-fragments.mjs).
+//
 // WHAT IT WRITES. Only the stamp that follows a receipt's link:
 //   ([#N](https://github.com/cehinds/AshenSpire/pull/N), `X`)  ->  `X` = release.ordinal
 // and, when that stamp would break its date group's newest-build-first order, the
@@ -66,6 +71,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve as pathResolve } from 'node:path';
 import { landedPull, rangeSubjects } from './receipts.mjs';
+import { FoldInto } from './changelog-fragments.mjs';
 import { compareVersions, versionTuple } from './buildversion.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -514,6 +520,27 @@ function prsFromArgs(argv) {
   throw new Error('--stamp wants --since-last-stamp, --range <before>..<after>, or --prs <N,N,…>');
 }
 
+// THE FRAGMENTS FIRST. Each landed pull request's changelog.d/ receipt is written into
+// CHANGELOG.md with the committed box and deleted; converge then re-points it like any
+// landed receipt. Returns the folded pull requests, or null when a fragment is malformed.
+function foldFragments()
+{
+    const box = readBox();
+    if (!box)
+    {
+        throw new Error('buildordinal.json is missing or has no release and integer ordinal');
+    }
+    const result = FoldInto(ROOT, fmtBox(box));
+    result.problems.forEach((problem) => console.error(`  FAIL  ${problem}`));
+    if (result.problems.length)
+    {
+        console.error('build-stamp --stamp: FAILED — a malformed receipt fragment; nothing folded');
+        return null;
+    }
+    result.files.forEach((file) => console.log(`  folded ${file} into CHANGELOG.md`));
+    return result.pulls;
+}
+
 function stampMode(argv) {
   let prs;
   let bound;
@@ -523,6 +550,21 @@ function stampMode(argv) {
     console.error(`build-stamp: ${error.message}`);
     return 2;
   }
+  let folded;
+  try
+  {
+    folded = foldFragments();
+  }
+  catch (error)
+  {
+    console.error(`build-stamp --stamp: HARNESS COULD NOT RUN — ${error.message}`);
+    return 2;
+  }
+  if (folded === null)
+  {
+    return 1;
+  }
+  prs = [...new Set([...prs, ...folded])];
   console.log(`build-stamp --stamp — landed pull requests ${prs.length ? prs.map((n) => `#${n}`).join(' ') : 'none'} (${bound})`);
   let result;
   try { result = converge(realIo(), prs); }
