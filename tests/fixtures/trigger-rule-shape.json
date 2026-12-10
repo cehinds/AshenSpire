@@ -111,6 +111,24 @@
           "flat": 1
         }
       }
+    },
+    {
+      "name": "a formula that is a number or a name, and a once of any truthy kind",
+      "rule": {
+        "limit": {
+          "once": 1
+        },
+        "do": [
+          {
+            "op": "block",
+            "formula": 9
+          },
+          {
+            "op": "block",
+            "formula": "flat"
+          }
+        ]
+      }
     }
   ],
   "invalid": [
@@ -295,6 +313,89 @@
       },
       "path": "rule.do[0].amount",
       "contains": "Unknown field 'amount'"
+    },
+    {
+      "name": "a limit with no max",
+      "rule": {
+        "limits": [
+          {
+            "per": "turn"
+          }
+        ]
+      },
+      "path": "rule.limits[0].max",
+      "contains": "Missing 'max'"
+    },
+    {
+      "name": "a limit with no per",
+      "rule": {
+        "limits": [
+          {
+            "max": 1
+          }
+        ]
+      },
+      "path": "rule.limits[0].per",
+      "contains": "Missing 'per'"
+    },
+    {
+      "name": "an empty limit entry",
+      "rule": {
+        "limits": [
+          {}
+        ]
+      },
+      "path": "rule.limits[0].per",
+      "contains": "Missing 'per'"
+    },
+    {
+      "name": "an empty odds entry",
+      "rule": {
+        "odds": [
+          {}
+        ]
+      },
+      "path": "rule.odds[0]",
+      "contains": "Odds must be"
+    },
+    {
+      "name": "a formula that is a boolean",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": true
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "must be a object, number, string"
+    },
+    {
+      "name": "applyStatus with no status",
+      "rule": {
+        "do": [
+          {
+            "op": "applyStatus",
+            "flat": 1
+          }
+        ]
+      },
+      "path": "rule.do[0].status",
+      "contains": "Missing 'status'"
+    },
+    {
+      "name": "changeAttribute with no attribute",
+      "rule": {
+        "do": [
+          {
+            "op": "changeAttribute",
+            "flat": 1
+          }
+        ]
+      },
+      "path": "rule.do[0].attribute",
+      "contains": "Missing 'attribute'"
     }
   ],
   "labels": {

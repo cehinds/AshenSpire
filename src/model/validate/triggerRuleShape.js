@@ -4,10 +4,10 @@
 import { attributeTriggersConfig } from '../../content/generated/attributeTriggersConfig.js';
 import { triggerRuleShapeConfig } from '../../content/generated/triggerRuleShapeConfig.js';
 import { describe, isPlainObject } from './shared.js';
+import { FieldPath as fieldPath, IndexPath as indexPath } from '../triggerRulePaths.js';
 
 const {
     structureWord: STRUCTURE,
-    path: PATH,
     fieldNames: FIELD_NAMES,
     types: TYPES,
     ruleFields: RULE_FIELDS,
@@ -15,6 +15,8 @@ const {
     actionFields: ACTION_FIELDS,
     legacyLimitFields: LEGACY_LIMIT_FIELDS,
     limitFields: LIMIT_FIELDS,
+    requiredLimitFields: REQUIRED_LIMIT_FIELDS,
+    requiredActionFields: REQUIRED_ACTION_FIELDS,
     oddsFields: ODDS_FIELDS,
     listSeparator: LIST_SEPARATOR,
     messages: MESSAGES,
@@ -43,16 +45,6 @@ function msg(template, tokens = {})
     ));
 }
 
-function fieldPath(path, field)
-{
-    return `${path}${PATH.field}${field}`;
-}
-
-function indexPath(path, index)
-{
-    return `${path}${PATH.indexOpen}${index}${PATH.indexClose}`;
-}
-
 function listOf(names)
 {
     return names.join(LIST_SEPARATOR);
@@ -61,6 +53,13 @@ function listOf(names)
 function isNumber(value)
 {
     return typeof value === TYPES.number && Number.isFinite(value);
+}
+
+function typesOf(type)
+{
+    return Array.isArray(type)
+        ? type
+        : [type];
 }
 
 // Unknown keys and wrong value types for the fields that name a plain type.
@@ -77,15 +76,23 @@ function checkFields(value, fieldTypes, path, err)
             }));
             continue;
         }
-        const wrong = type !== STRUCTURE && typeof fieldValue !== type;
+        const wrong = type !== STRUCTURE && !typesOf(type).includes(typeof fieldValue);
         if (wrong)
         {
             err(fieldPath(path, field), msg(MESSAGES.wrongType, {
                 field,
-                type,
+                type: listOf(typesOf(type)),
                 got: describe(fieldValue),
             }));
         }
+    }
+}
+
+function checkRequired(value, fields, path, err)
+{
+    for (const field of fields.filter(name => value[name] === undefined))
+    {
+        err(fieldPath(path, field), msg(MESSAGES.missingField, { field }));
     }
 }
 
@@ -126,7 +133,8 @@ function validateWhen(when, path, err)
         err(path, msg(MESSAGES.whenShape, { got: describe(when) }));
         return;
     }
-    names.forEach((name, index) => checkEventName(name, indexPath(fieldPath(path, COMBINATORS.any), index), err));
+    const namesPath = fieldPath(path, COMBINATORS.any);
+    names.forEach((name, index) => checkEventName(name, indexPath(namesPath, index), err));
 }
 
 function validateNested(node, path, err)
@@ -181,6 +189,7 @@ function validateLimitEntry(entry, path, err)
         return;
     }
     checkFields(entry, LIMIT_FIELDS, path, err);
+    checkRequired(entry, REQUIRED_LIMIT_FIELDS, path, err);
     if (typeof entry.per === TYPES.string && !PER_NAMES.includes(entry.per))
     {
         err(fieldPath(path, FIELD_NAMES.limitPer), msg(MESSAGES.unknownPer, {
@@ -219,6 +228,10 @@ function validateOddsEntry(entry, path, err)
         const chances = Object.keys(ODDS_FIELDS)
             .map(field => entry[field])
             .filter(value => value !== undefined);
+        if (chances.length === NUMS.zero)
+        {
+            err(path, msg(MESSAGES.badOdds, { got: describe(entry) }));
+        }
         chances.filter(value => !isChance(value))
             .forEach(value => err(path, msg(MESSAGES.badPct, { got: describe(value) })));
         return;
@@ -256,6 +269,11 @@ function validateAction(action, path, err)
             op: action.op,
             allowed: listOf(OP_NAMES),
         }));
+    }
+    const needed = REQUIRED_ACTION_FIELDS[action.op];
+    if (needed && !action[needed])
+    {
+        err(fieldPath(path, needed), msg(MESSAGES.missingField, { field: needed }));
     }
 }
 

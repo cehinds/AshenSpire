@@ -10,6 +10,7 @@ const {
 } = TEXT;
 
 const STEP = attributeTriggersConfig.numbers.one;
+const NOT_FOUND = -STEP;
 const PUNCTUATION = [
     SYNTAX.clauseSeparator,
     SYNTAX.actionStart,
@@ -69,16 +70,50 @@ export class TextFailure extends Error
     }
 }
 
+// The index of the } that closes the brace opened at `start`; a \ makes the next character plain.
+function findClose(text, start)
+{
+    let index = start + SYNTAX.braceOpen.length;
+    while (index < text.length)
+    {
+        if (text[index] === SYNTAX.escape)
+        {
+            index += STEP;
+        }
+        else if (text[index] === SYNTAX.braceClose)
+        {
+            return index;
+        }
+        index += STEP;
+    }
+    return NOT_FOUND;
+}
+
+function unescape(content)
+{
+    let plain = SYNTAX.empty;
+    for (let index = 0; index < content.length; index += STEP)
+    {
+        const isEscape = content[index] === SYNTAX.escape && index + STEP < content.length;
+        index += isEscape
+            ? STEP
+            : 0;
+        plain += content[index];
+    }
+    return plain;
+}
+
 function readBrace(text, start)
 {
-    const close = text.indexOf(SYNTAX.braceClose, start);
-    if (close < start)
+    const close = findClose(text, start);
+    if (close === NOT_FOUND)
     {
         throw new TextFailure(start, text.length, MESSAGES.unclosedBrace);
     }
+    const content = text.slice(start + SYNTAX.braceOpen.length, close);
     return {
         kind: KINDS.brace,
-        text: text.slice(start + SYNTAX.braceOpen.length, close).trim().replace(SPACES, SYNTAX.space),
+        text: unescape(content).trim().replace(SPACES, SYNTAX.space),
         at: start,
         end: close + SYNTAX.braceClose.length,
     };
@@ -119,7 +154,11 @@ function readToken(text, start)
             end: start + char.length,
         };
     }
-    throw new TextFailure(start, start + char.length, fill(MESSAGES.unexpectedCharacter, { text: char }));
+    throw new TextFailure(
+        start,
+        start + char.length,
+        fill(MESSAGES.unexpectedCharacter, { text: char }),
+    );
 }
 
 /** The sentence as tokens { kind, text, at, end }; throws a TextFailure on a stray character. */

@@ -1,5 +1,5 @@
 {
-  "$note": "What a triggered rule may hold (src/model/validate/triggerRuleShape.js). Each field maps to its value type; `structure` marks a field with its own check. Events, ops, nesting words and per values come from attributeTriggersConfig.",
+  "$note": "What a triggered rule may hold (src/model/validate/triggerRuleShape.js). Each field maps to its value type, or a list of types it may take; `structure` marks a field with its own check. Events, ops, nesting words and per values come from attributeTriggersConfig.",
   "kindName": "triggerRule",
   "structureWord": "structure",
   "path": {
@@ -47,14 +47,22 @@
     "scaleByAttribute": "boolean",
     "scale": "number",
     "flat": "number",
-    "formula": "object",
+    "formula": [
+      "object",
+      "number",
+      "string"
+    ],
     "rounding": "string",
     "status": "string",
     "attribute": "string",
     "thisTurn": "boolean"
   },
   "legacyLimitFields": {
-    "once": "boolean",
+    "once": [
+      "boolean",
+      "number",
+      "string"
+    ],
     "perCombat": "number",
     "perTurn": "number"
   },
@@ -65,6 +73,15 @@
   "oddsFields": {
     "pct": "number",
     "chancePct": "number"
+  },
+  "requiredLimitFields": [
+    "per",
+    "max"
+  ],
+  "requiredActionFields": {
+    "$note": "The field an op cannot run without; the engine skips the action when it is missing.",
+    "applyStatus": "status",
+    "changeAttribute": "attribute"
   },
   "listSeparator": ", ",
   "messages": {
@@ -77,6 +94,7 @@
     "unknownOp": "Unknown op '{op}' (allowed: {allowed})",
     "missingOp": "A do needs an op",
     "unknownPer": "Unknown limit period '{per}' (allowed: {allowed})",
+    "missingField": "Missing '{field}'",
     "badMax": "'max' must be a whole number above zero, got {got}",
     "badPct": "A chance must be a number from 0 to 100, got {got}",
     "badOdds": "Odds must be a number, a chance, or a list of them, got {got}"

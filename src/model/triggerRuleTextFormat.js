@@ -48,9 +48,21 @@ function spaced(word)
 const OR_JOIN = spaced(WORDS.or);
 const AND_JOIN = spaced(WORDS.and);
 
+// A } or \ inside the words is written after a \ so it cannot end the brace early.
+function escapeText(content)
+{
+    return Array.from(String(content))
+        .map(char => (
+            char === SYNTAX.braceClose || char === SYNTAX.escape
+                ? SYNTAX.escape + char
+                : char
+        ))
+        .join(SYNTAX.empty);
+}
+
 function brace(content)
 {
-    return SYNTAX.braceOpen + content + SYNTAX.braceClose;
+    return SYNTAX.braceOpen + escapeText(content) + SYNTAX.braceClose;
 }
 
 function group(content)
@@ -207,7 +219,10 @@ function actionText(action, vocab)
     const options = [
         ...optionalItems(action.rounding, [brace(ROUNDINGS[action.rounding] ?? action.rounding)]),
         ...optionalItems(action.thisTurn, [brace(FLAGS.thisTurn)]),
-        ...optionalItems(action.target, [WORDS.to, brace(TARGETS[action.target] ?? action.target)]),
+        ...optionalItems(action.target, [
+            WORDS.to,
+            brace(TARGETS[action.target] ?? action.target),
+        ]),
     ];
     return joinWords(opText(action), brace(amountText(action, vocab)), ...options);
 }

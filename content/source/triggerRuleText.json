@@ -6,6 +6,7 @@
     "space": " ",
     "braceOpen": "{",
     "braceClose": "}",
+    "escape": "\\",
     "groupOpen": "(",
     "groupClose": ")",
     "clauseSeparator": ",",
@@ -88,6 +89,33 @@
     "atLeast": "minAttribute",
     "atMost": "maxAttribute",
     "hpPercent": "maxHpPct"
+  },
+  "gapReasons": {
+    "$note": "Why a part of a rule cannot be written in the sentence. Studio makes the line read-only while any that is not harmless is listed.",
+    "formula": "formula",
+    "unknownField": "unknownField",
+    "unknownEvent": "unknownEvent",
+    "unknownOp": "unknownOp",
+    "unknownTarget": "unknownTarget",
+    "unknownRounding": "unknownRounding",
+    "unusableCondition": "unusableCondition",
+    "unusableLimit": "unusableLimit",
+    "sureOdds": "sureOdds",
+    "missingArgument": "missingArgument"
+  },
+  "harmlessGapReasons": [
+    "sureOdds"
+  ],
+  "gapFields": {
+    "$note": "The rule fields a gap path starts from.",
+    "root": "rule",
+    "when": "when",
+    "if": "if",
+    "limits": "limits",
+    "odds": "odds",
+    "do": "do",
+    "formula": "formula",
+    "limit": "limit"
   },
   "tokenKinds": {
     "$note": "What a piece of the sentence is while it is being read.",

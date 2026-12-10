@@ -5,10 +5,13 @@ import assert from 'node:assert/strict';
 import fixture from './fixtures/trigger-rule-text.json' with { type: 'json' };
 import scenarioFixture from './fixtures/attribute-trigger-rules.json' with { type: 'json' };
 import { contentBundle } from '../src/content/index.js';
-import { attributeTriggersConfig as triggersConfig } from '../src/content/generated/attributeTriggersConfig.js';
+import {
+    attributeTriggersConfig as triggersConfig,
+} from '../src/content/generated/attributeTriggersConfig.js';
 import { RunTriggerScenario } from './helpers/attribute-trigger-harness.mjs';
 import { TriggerRuleVocab } from '../src/model/triggerRuleVocab.js';
 import { FormatRuleText } from '../src/model/triggerRuleTextFormat.js';
+import { RuleTextGaps } from '../src/model/triggerRuleTextGaps.js';
 import { ParseRuleText } from '../src/model/triggerRuleTextParse.js';
 import { SuggestRuleTokens } from '../src/model/triggerRuleTextSuggest.js';
 import { NormalizeTriggerRule } from '../src/model/triggerRuleTextForm.js';
@@ -188,5 +191,30 @@ test(labels.itemShape, () =>
     for (const item of found.items)
     {
         assert.ok(item.label && item.insert && item.detail && item.kind, JSON.stringify(item));
+    }
+});
+
+for (const gapCase of fixture.gapCases)
+{
+    test(titled(labels.gaps, gapCase.name), () =>
+    {
+        const before = structuredClone(gapCase.rule);
+        assert.deepEqual(RuleTextGaps(gapCase.rule, vocab), gapCase.gaps);
+        assert.deepEqual(gapCase.rule, before);
+    });
+}
+
+test(labels.noGaps, () =>
+{
+    const rules = [
+        ...fixture.formatCases.map(formatCase => formatCase.rule),
+        ...scenarioFixture.scenarios
+            .filter(scenario => !scenario.refusedByShapeCheck)
+            .map(scenario => scenario.rule),
+    ];
+    for (const rule of rules)
+    {
+        const lasting = RuleTextGaps(rule, vocab).filter(found => !found.harmless);
+        assert.deepEqual(lasting, NONE, JSON.stringify(rule));
     }
 });

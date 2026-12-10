@@ -7,3 +7,4 @@ export { ParseRuleText } from './triggerRuleTextParse.js';
 export { SuggestRuleTokens } from './triggerRuleTextSuggest.js';
 export { NormalizeTriggerRule } from './triggerRuleTextForm.js';
 export { TriggerRuleVocab } from './triggerRuleVocab.js';
+export { RuleTextGaps } from './triggerRuleTextGaps.js';
