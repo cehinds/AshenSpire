@@ -9,7 +9,7 @@
  */
 export function CounterstrikeAmount(amount, pct)
 {
-    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0)
+    if (!Number.isFinite(amount) || amount <= 0)
     {
         return amount;
     }
