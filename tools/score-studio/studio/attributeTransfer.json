@@ -1,0 +1,28 @@
+{
+  "$note": "The attribute document Save As, Export, Load and Import pass around: its schema words, file name rules and the problems a read can answer with.",
+  "schema": "ashenspire.attributes",
+  "formatVersion": 1,
+  "fileSuffix": ".attributes.json",
+  "defaultName": "attributes",
+  "slugPattern": "[^a-z0-9]+",
+  "slugJoin": "-",
+  "slugMaxLength": 48,
+  "edgeDashPattern": "^-+|-+$",
+  "listKeys": [
+    "attributes"
+  ],
+  "objectKeys": [
+    "derivedStatRules",
+    "attributeRules",
+    "featureSwitches"
+  ],
+  "problems": {
+    "notDocument": "notDocument",
+    "wrongSchema": "wrongSchema",
+    "newerVersion": "newerVersion",
+    "badShape": "badShape",
+    "invalid": "invalid"
+  },
+  "regexFlags": "g",
+  "empty": ""
+}

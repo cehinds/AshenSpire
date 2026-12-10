@@ -1,0 +1,59 @@
+{
+  "$note": "Config for the Add stat and Remove stat dialogs (attributeStatDialog.js): where their words live and the few values the forms use.",
+  "pathJoin": ".",
+  "add": {
+    "path": "attributes.addStat",
+    "words": {
+      "heading": "heading",
+      "label": "label",
+      "labelTip": "labelTip",
+      "shortLabel": "shortLabel",
+      "shortLabelTip": "shortLabelTip",
+      "id": "id",
+      "idTip": "idTip",
+      "group": "group",
+      "groupTip": "groupTip",
+      "disclosure": "disclosure",
+      "disclosureTip": "disclosureTip",
+      "disclosureOptions": "disclosureOptions",
+      "feedTarget": "feedTarget",
+      "feedTargetTip": "feedTargetTip",
+      "feedNone": "feedNone",
+      "feedPer": "feedPer",
+      "feedPerTip": "feedPerTip",
+      "note": "note",
+      "noteTip": "noteTip",
+      "cancel": "cancel",
+      "create": "create",
+      "problems": "problems"
+    }
+  },
+  "remove": {
+    "path": "attributes.removeStat",
+    "words": {
+      "heading": "heading",
+      "note": "note",
+      "weights": "weights",
+      "blocked": "blocked",
+      "reference": "reference",
+      "cancel": "cancel",
+      "confirm": "confirm"
+    },
+    "tokens": {
+      "label": "label",
+      "count": "count",
+      "attributeId": "attributeId",
+      "path": "path"
+    },
+    "pathSeparator": "."
+  },
+  "form": {
+    "inputSelector": "input[name]",
+    "labelInput": "input",
+    "numberStep": "any",
+    "noValidity": "",
+    "emptyValue": "",
+    "nameSelector": "[name=\"{name}\"]",
+    "nameToken": "{name}"
+  }
+}

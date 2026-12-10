@@ -86,9 +86,13 @@ import {
 } from './studio-publish.mjs';
 import {
   ApplyAttributeMigration,
+  ListAttributePresets,
   PreviewAttributeMigration,
+  RebuildReply,
+  ReadAttributePreset,
   ReadAttributeStudioConfig,
   RestoreAttributeMigrationBackup,
+  SaveAttributePreset,
   SaveAttributeStudioConfig,
 } from './attribute-migrate.mjs';
 import {
@@ -202,6 +206,7 @@ const studioApiPaths = Object.freeze([
   '/__studio/subclass-catalog',
   '/__studio/upload-art',
   '/__studio/attributes/config',
+  '/__studio/attributes/presets',
   '/__studio/attributes/migrate-preview',
   '/__studio/attributes/migrate-apply',
   '/__studio/attributes/migrate-restore',
@@ -785,6 +790,22 @@ export function serve({
           }
           return;
         }
+        if (urlPath === '/__studio/attributes/presets' && req.method === 'GET')
+        {
+          try
+          {
+            const slug = new URL(req.url, `http://${host}`).searchParams.get('slug');
+            const found = slug === null
+              ? ListAttributePresets(rootResolved)
+              : ReadAttributePreset(rootResolved, slug);
+            reply(httpOk, { ok: true, ...found });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
         if (urlPath === ProjectEndpoint && req.method === 'GET')
         {
           try
@@ -926,7 +947,11 @@ export function serve({
           }
           else if (urlPath === '/__studio/attributes/config')
           {
-            reply(httpOk, { ok: true, ...SaveAttributeStudioConfig(rootResolved, body) });
+            reply(httpOk, RebuildReply(SaveAttributeStudioConfig(rootResolved, body)));
+          }
+          else if (urlPath === '/__studio/attributes/presets')
+          {
+            reply(httpOk, { ok: true, ...SaveAttributePreset(rootResolved, body) });
           }
           else if (urlPath === '/__studio/attributes/migrate-preview')
           {
@@ -934,11 +959,11 @@ export function serve({
           }
           else if (urlPath === '/__studio/attributes/migrate-apply')
           {
-            reply(httpOk, { ok: true, ...ApplyAttributeMigration(rootResolved, body.plan) });
+            reply(httpOk, RebuildReply(ApplyAttributeMigration(rootResolved, body.plan)));
           }
           else if (urlPath === '/__studio/attributes/migrate-restore')
           {
-            reply(httpOk, { ok: true, ...RestoreAttributeMigrationBackup(rootResolved, body.backupId) });
+            reply(httpOk, RebuildReply(RestoreAttributeMigrationBackup(rootResolved, body.backupId)));
           }
           else if (urlPath === '/__studio/subclass-catalog') {
             reply(200, { ok: true, ...saveStudioSubclassCatalog(rootResolved, body) });

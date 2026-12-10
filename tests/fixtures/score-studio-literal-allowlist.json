@@ -104,6 +104,9 @@
     "tools/score-studio/studio/attributeAmountField.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeBulkEdit.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeCalcControls.js": {
       "max": 0
     },
@@ -161,7 +164,13 @@
     "tools/score-studio/studio/attributeSaveModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeSaveProblems.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeSaveUi.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeSectionMenus.js": {
       "max": 0
     },
     "tools/score-studio/studio/attributeSectionUi.js": {
@@ -170,11 +179,29 @@
     "tools/score-studio/studio/attributeSense.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeStatDialog.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeStatEdit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeStatPresentation.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeStatSwitches.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeTransfer.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeTransferUi.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeTriggerFields.js": {
       "max": 0
     },
     "tools/score-studio/studio/attributesStudio.js": {
-      "max": 192
+      "max": 191
     },
     "tools/score-studio/studio/boot.js": {
       "max": 0
@@ -385,6 +412,9 @@
     },
     "tools/score-studio/studio/deployPopover.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/derivedRulesetStamp.js": {
+      "max": 0
     },
     "tools/score-studio/studio/deployPromoteDialog.js": {
       "max": 0

@@ -1052,6 +1052,38 @@ body.studio-body .sys-col-resizer.is-dragging::after {
     height: var(--sys-col-guide-height, 100%);
 }
 
+/* The On column: a check for a stat that can be switched off, a lock for HP */
+body.studio-body .sys-formula-on {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.studio-body .sys-formula-on-box {
+    margin: 0;
+    cursor: pointer;
+}
+
+body.studio-body .sys-formula-lock {
+    color: var(--muted, #9aa4b2);
+    font-size: 0.7rem;
+}
+
+body.studio-body .sys-formula-core-note {
+    margin-left: 2px;
+    color: var(--muted, #9aa4b2);
+    cursor: help;
+}
+
+/* A switched-off stat is greyed and its formula is struck through */
+body.studio-body .sys-formula-row.is-off > :not(.sys-formula-on) {
+    opacity: 0.5;
+}
+
+body.studio-body .sys-formula-row.is-off .sys-formula-text {
+    text-decoration: line-through;
+}
+
 body.studio-body .sys-formula-label {
     flex: 0 0 76px;
     overflow: hidden;

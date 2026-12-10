@@ -1,5 +1,5 @@
 {
-  "$note": "Single source of truth for all repo file paths, folders, path groups, tool scripts, and serialization constants shared across src/** and tools/**.",
+  "$note": "Single source of truth for all repo file paths, folders, path groups, tool scripts, and serialization constants shared across src/** and tools/**. The attributeFeatureSwitches bundle lists the feature switches (feature id to file) the attribute Studio may write; only the featureSwitchField of those files is ever written.",
   "encoding": "utf8",
   "numbers": {
     "zero": 0,
@@ -45,6 +45,12 @@
     "missingBackupId": "Missing backupId",
     "backupNotFound": "Backup '{key}' not found",
     "uiContractValidationFailed": "UI contract validation failed: {detail}",
+    "unknownFeatureSwitch": "'{key}' is not a feature switch the attribute Studio may write",
+    "badFeatureSwitch": "Feature switch '{key}' must be true or false",
+    "saveRejected": "Not saved: {detail}",
+    "rebuildFailed": "Saved, but the rebuild failed at {key}: {detail}",
+    "badPreset": "That attribute set cannot be used ({key}): {detail}",
+    "presetNotFound": "Attribute set '{key}' not found",
     "keyPlaceholder": "{key}",
     "detailPlaceholder": "{detail}"
   },
@@ -96,6 +102,7 @@
     "templates": "games/ashenspire/templates.json",
     "moduleCardsDefaults": "engine/modules/cards/defaults.json",
     "moduleCharactersDefaults": "engine/modules/characters/defaults.json",
+    "poiseFeature": "content/source/features/defense/poise.json",
     "moduleGearDefaults": "engine/modules/gear/defaults.json",
     "moduleRewardsDefaults": "engine/modules/rewards/defaults.json",
     "uiCommands": "engine/ui/commands.json",
@@ -111,6 +118,7 @@
     "uiHudLayoutDir": "content/hud-layout",
     "uiConfigRoot": "content/config/ui",
     "migrationBackupsDir": ".studio-projects/backups",
+    "attributePresetsDir": "games/ashenspire/studio/attributePresets",
     "featuresDir": "/features/",
     "studioPartialsDir": "tools/score-studio/studio/kit/partials"
   },
@@ -184,8 +192,12 @@
       "creationModes": "creationModes",
       "coreStats": "coreStats",
       "charactersDefaults": "moduleCharactersDefaults"
+    },
+    "attributeFeatureSwitches": {
+      "poise": "poiseFeature"
     }
   },
+  "featureSwitchField": "enabled",
   "tools": {
     "contentBuild": "tools/content-build.mjs",
     "characterSheets": "tools/character-sheets.mjs",

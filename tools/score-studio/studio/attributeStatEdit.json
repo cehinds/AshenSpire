@@ -1,0 +1,58 @@
+{
+  "$note": "Config for adding and removing custom stats (attributeStatEdit.js, attributeStatDialog.js): the form field names, the new row and presentation shape, and the words the checks answer with.",
+  "fields": {
+    "label": "label",
+    "shortLabel": "shortLabel",
+    "id": "id",
+    "group": "group",
+    "disclosure": "disclosure",
+    "feedTarget": "feedTarget",
+    "feedPer": "feedPer",
+    "note": "note"
+  },
+  "newRow": {
+    "base": 0,
+    "perLevel": 0
+  },
+  "rowFields": {
+    "feeds": "feeds",
+    "feedTarget": "target",
+    "feedPer": "per"
+  },
+  "presentationFields": {
+    "label": "label",
+    "shortLabel": "shortLabel",
+    "order": "order",
+    "group": "group",
+    "disclosure": "disclosure",
+    "sense": "sense",
+    "note": "$note"
+  },
+  "authoringNote": "Added in Score Studio.",
+  "defaultFeedPer": 1,
+  "firstOrder": 1,
+  "orderStep": 1,
+  "shortLabelMaxLength": 10,
+  "idMaxLength": 32,
+  "wordPattern": "[A-Za-z0-9]+",
+  "leadingDigits": "^[0-9]+",
+  "problems": {
+    "missing": "missing",
+    "badId": "badId",
+    "taken": "taken",
+    "badPer": "badPer",
+    "refused": "refused"
+  },
+  "referenceKinds": {
+    "formula": "formula",
+    "stat": "stat"
+  },
+  "statKeys": [
+    "stat",
+    "of"
+  ],
+  "textPath": "attributes.addStat",
+  "wordFlags": "g",
+  "empty": "",
+  "wordSplit": " "
+}

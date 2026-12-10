@@ -1,0 +1,239 @@
+{
+  "$note": "Cases for adding and removing a custom stat in the Studio. The table is a small stand-in; attributes carry the trigger rules that may name a stat.",
+  "table": {
+    "rulesetVersion": 10,
+    "defaults": {
+      "perLevel": 0
+    },
+    "rules": {
+      "hp": {
+        "base": 10
+      },
+      "ward": {
+        "base": 1
+      }
+    },
+    "presentation": {
+      "hp": {
+        "label": "HP",
+        "order": 1,
+        "group": "resources"
+      },
+      "ward": {
+        "label": "Ward",
+        "order": 9,
+        "group": "resources"
+      }
+    }
+  },
+  "attributeIds": [
+    "might",
+    "agility"
+  ],
+  "ids": [
+    {
+      "label": "Added Damage",
+      "id": "addedDamage"
+    },
+    {
+      "label": "  Mystic   power! ",
+      "id": "mysticPower"
+    },
+    {
+      "label": "2 Fast 4 You",
+      "id": "fast4You"
+    },
+    {
+      "label": "",
+      "id": ""
+    }
+  ],
+  "longLabel": "word word word word word word word word word word",
+  "idMaxLength": 32,
+  "fields": {
+    "good": {
+      "label": "Added Damage",
+      "shortLabel": "Add Dmg",
+      "id": "addedDamage",
+      "group": "combat",
+      "disclosure": "reveal",
+      "feedTarget": "calc.outgoingDamage",
+      "feedPer": 1,
+      "note": "Extra damage on your hits."
+    },
+    "noFeed": {
+      "label": "Mystic",
+      "shortLabel": "Mys",
+      "id": "mystic",
+      "group": "other",
+      "disclosure": "face",
+      "feedTarget": "",
+      "feedPer": null,
+      "note": "A stat for the sheet."
+    }
+  },
+  "problemCases": [
+    {
+      "name": "an id that is badly formed",
+      "set": {
+        "id": "Bad-Id"
+      },
+      "expected": {
+        "id": "badId"
+      }
+    },
+    {
+      "name": "an id that is empty",
+      "set": {
+        "id": ""
+      },
+      "expected": {
+        "id": "missing"
+      }
+    },
+    {
+      "name": "an id taken by a wired stat",
+      "set": {
+        "id": "hp"
+      },
+      "expected": {
+        "id": "taken"
+      }
+    },
+    {
+      "name": "an id taken by an attribute",
+      "set": {
+        "id": "might"
+      },
+      "expected": {
+        "id": "taken"
+      }
+    },
+    {
+      "name": "an id already in the table",
+      "set": {
+        "id": "ward"
+      },
+      "expected": {
+        "id": "taken"
+      }
+    },
+    {
+      "name": "a missing label and note",
+      "set": {
+        "label": " ",
+        "note": ""
+      },
+      "expected": {
+        "label": "missing",
+        "note": "missing"
+      }
+    },
+    {
+      "name": "a feed with no amount",
+      "set": {
+        "feedPer": null
+      },
+      "expected": {
+        "feedPer": "badPer"
+      }
+    },
+    {
+      "name": "a sound stat",
+      "set": {},
+      "expected": {}
+    }
+  ],
+  "attributes": [
+    {
+      "id": "might",
+      "triggeredRules": [
+        {
+          "id": "a",
+          "do": {
+            "op": "block",
+            "amount": "2 * addedDamage + MGT"
+          }
+        },
+        {
+          "id": "b",
+          "if": {
+            "stat": "addedDamage",
+            "gte": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "agility",
+      "triggeredRules": [
+        {
+          "id": "c",
+          "do": {
+            "op": "block",
+            "amount": "added + damage"
+          }
+        }
+      ]
+    }
+  ],
+  "references": {
+    "addedDamage": [
+      {
+        "attributeId": "might",
+        "kind": "formula",
+        "path": [
+          "0",
+          "do",
+          "amount"
+        ]
+      },
+      {
+        "attributeId": "might",
+        "kind": "stat",
+        "path": [
+          "1",
+          "if",
+          "stat"
+        ]
+      }
+    ],
+    "unused": []
+  },
+  "formData": {
+    "id": "addedDamage",
+    "feedPer": "2",
+    "feedTarget": "pool.hp"
+  },
+  "formExpected": {
+    "id": "addedDamage",
+    "feedPer": 2,
+    "feedTarget": "pool.hp"
+  },
+  "names": {
+    "ids": "an id is camelCase from the label",
+    "idLength": "an id is cut to the longest the catalog allows",
+    "problems": "each wrong field is named",
+    "add": "adding a stat writes its row and its presentation at the next order and leaves the table as it was",
+    "addNoFeed": "a stat with no feed has no feeds field",
+    "validRow": "the added table passes the engine's own custom row check",
+    "remove": "removing a stat drops its row and presentation and leaves the rest",
+    "references": "references are the trigger formulas and stat keys that name the stat",
+    "form": "form data reads into fields with a numeric feed amount",
+    "shorts": "a short label is the label when it fits, else its first word cut to fit"
+  },
+  "shorts": [
+    {
+      "label": "Ward",
+      "short": "Ward"
+    },
+    {
+      "label": "Added Damage",
+      "short": "Added"
+    },
+    {
+      "label": "Superlongsinglewordhere",
+      "short": "Superlongs"
+    }
+  ]
+}

@@ -27,6 +27,14 @@ import {
 } from '../src/model/pathRegistry.js';
 import { TemplateFile as templateConfig } from './score-studio/studio/triggerRuleTemplateFile.js';
 import {
+    AttributeSaveProblems,
+    ProblemSummary,
+} from './score-studio/studio/attributeSaveProblems.js';
+import {
+    AttributesSlug,
+    ReadAttributesDocument,
+} from './score-studio/studio/attributeTransfer.js';
+import {
     DEFAULT_5_TO_4_MIGRATION,
     PlanAttributeMigration,
 } from '../src/model/attributeMigration.js';
@@ -49,10 +57,13 @@ const JSON_EXT = PATH_EXTS.json;
 const IGNORED_PREFIX = PATH_PREFIXES.ignoredFile;
 const BACKUP_ID_PREFIX = PATH_PREFIXES.backupIdPrefix;
 const BACKUP_DIR_REL = GetRepoFolder(REPO_FOLDER_KEYS.migrationBackupsDir);
+const PRESETS_DIR_REL = GetRepoFolder(REPO_FOLDER_KEYS.attributePresetsDir);
 const STATIC_MIGRATION_PATHS = GetPathGroup(PATH_GROUP_KEYS.migrationStaticFiles);
 const DYNAMIC_FOLDERS = GetFolderGroup(PATH_GROUP_KEYS.migrationDynamicFolders);
 const REBUILD_STEPS = GetRebuildCommands(REBUILD_DOMAIN_KEYS.attributeMigration);
 const BUNDLE_PATHS = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeStudio);
+const FEATURE_SWITCH_PATHS = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeFeatureSwitches);
+const FEATURE_SWITCH_FIELD = PATH_CFG.featureSwitchField;
 const SAFE_BACKUP_ID_RE = new RegExp(
     PATH_PATTERNS.safeBackupId,
     PATH_TOKENS.regexGlobalFlag,
@@ -250,13 +261,169 @@ export function RestoreAttributeMigrationBackup(
     };
 }
 
+function readJsonAt(rootDir, relPath)
+{
+    return JSON.parse(readFileSync(resolve(rootDir, relPath), FILE_ENCODING));
+}
+
+function featureSwitchMessage(name, key)
+{
+    return PATH_MESSAGES[name].replace(PATH_MESSAGES.keyPlaceholder, key);
+}
+
+function detailMessage(name, detail, key = PATH_TOKENS.empty)
+{
+    return PATH_MESSAGES[name]
+        .replace(PATH_MESSAGES.detailPlaceholder, detail)
+        .replace(PATH_MESSAGES.keyPlaceholder, key);
+}
+
+// A table that fails its own rules is refused whole, before any file is touched.
+function checkSaveProblems(rootDir, payload)
+{
+    const problems = AttributeSaveProblems({
+        derivedStatRules: payload.derivedStatRules,
+        attributes: payload.attributes ?? readJsonAt(rootDir, BUNDLE_PATHS.attributes),
+    });
+    if (problems.length > PATH_NUMS.zero)
+    {
+        throw new Error(detailMessage('saveRejected', ProblemSummary(problems)));
+    }
+}
+
+function presetPath(rootDir, slug)
+{
+    return resolve(rootDir, PRESETS_DIR_REL, slug + JSON_EXT);
+}
+
+function presetNameOf(rootDir, fileName)
+{
+    const slug = fileName.slice(PATH_NUMS.zero, -JSON_EXT.length);
+    const saved = readJsonAt(rootDir, `${PRESETS_DIR_REL}${PATH_PREFIXES.pathSlash}${fileName}`);
+    return {
+        slug,
+        name: saved.name || slug,
+    };
+}
+
+/** The saved attribute sets, by name. */
+export function ListAttributePresets(rootDir = ROOT_DEFAULT)
+{
+    const folder = resolve(rootDir, PRESETS_DIR_REL);
+    if (!existsSync(folder))
+    {
+        return { presets: [] };
+    }
+    const presets = readdirSync(folder)
+        .filter(fileName => fileName.endsWith(JSON_EXT))
+        .map(fileName => presetNameOf(rootDir, fileName))
+        .sort((first, second) => first.name.localeCompare(second.name));
+    return { presets };
+}
+
+function checkedDocument(value)
+{
+    const read = ReadAttributesDocument(value);
+    if (read.problem)
+    {
+        throw new Error(detailMessage('badPreset', read.detail, read.problem));
+    }
+    return read.data;
+}
+
+/** One saved attribute set as the document the Studio loads. */
+export function ReadAttributePreset(rootDir = ROOT_DEFAULT, slug = PATH_TOKENS.empty)
+{
+    const known = AttributesSlug(slug) === slug && existsSync(presetPath(rootDir, slug));
+    if (!known)
+    {
+        throw new Error(detailMessage('presetNotFound', PATH_TOKENS.empty, String(slug)));
+    }
+    const saved = readJsonAt(rootDir, `${PRESETS_DIR_REL}${PATH_PREFIXES.pathSlash}${slug}${JSON_EXT}`);
+    return { document: { ...saved, ...checkedDocument(saved) } };
+}
+
+/** Writes an attribute set under its name; the document is checked first. */
+export function SaveAttributePreset(rootDir = ROOT_DEFAULT, { name, document } = {})
+{
+    const data = checkedDocument(document);
+    const slug = AttributesSlug(name);
+    const folder = resolve(rootDir, PRESETS_DIR_REL);
+    mkdirSync(folder, { recursive: PATH_FLAGS.yes });
+    const saved = { name: String(name).trim(), ...document, ...data };
+    writeFileSync(
+        presetPath(rootDir, slug),
+        `${JSON.stringify(saved, null, JSON_INDENT)}
+`,
+        FILE_ENCODING,
+    );
+    return {
+        slug,
+        written: [`${PRESETS_DIR_REL}${PATH_PREFIXES.pathSlash}${slug}${JSON_EXT}`],
+    };
+}
+
+/** The reply for a save or migration: not ok when its rebuild failed, with the files it wrote. */
+export function RebuildReply(report)
+{
+    const failed = report.errors?.[PATH_NUMS.zero];
+    if (!failed)
+    {
+        return { ok: PATH_FLAGS.yes, ...report };
+    }
+    return {
+        ok: PATH_FLAGS.no,
+        error: detailMessage('rebuildFailed', failed.message, failed.step),
+        ...report,
+    };
+}
+
+// The switches the Studio may write are the registry's list; anything else is refused whole.
+function checkFeatureSwitches(switches)
+{
+    for (const [featureId, value] of Object.entries(switches ?? {}))
+    {
+        if (!Object.hasOwn(FEATURE_SWITCH_PATHS, featureId))
+        {
+            throw new Error(featureSwitchMessage('unknownFeatureSwitch', featureId));
+        }
+        if (typeof value !== typeof PATH_FLAGS.yes)
+        {
+            throw new Error(featureSwitchMessage('badFeatureSwitch', featureId));
+        }
+    }
+}
+
+function readFeatureSwitches(rootDir)
+{
+    return Object.fromEntries(Object.entries(FEATURE_SWITCH_PATHS).map(([featureId, relPath]) => [
+        featureId,
+        readJsonAt(rootDir, relPath)[FEATURE_SWITCH_FIELD] === PATH_FLAGS.yes,
+    ]));
+}
+
+// Writes only the switch field, and only for a feature file whose switch actually changes.
+function featureSwitchWrites(rootDir, switches)
+{
+    return Object.entries(switches ?? {}).flatMap(([featureId, value]) =>
+    {
+        const relPath = FEATURE_SWITCH_PATHS[featureId];
+        const current = readJsonAt(rootDir, relPath);
+        return current[FEATURE_SWITCH_FIELD] === value
+            ? []
+            : [[relPath, {
+                ...current,
+                [FEATURE_SWITCH_FIELD]: value,
+            }]];
+    });
+}
+
 /** Read the full Attribute Studio configuration bundle from disk. */
 export function ReadAttributeStudioConfig(rootDir = ROOT_DEFAULT)
 {
-    const readJson = relPath => JSON.parse(
-        readFileSync(resolve(rootDir, relPath), FILE_ENCODING),
-    );
+    const readJson = relPath => readJsonAt(rootDir, relPath);
     return {
+        featureSwitches: readFeatureSwitches(rootDir),
         attributes: readJson(BUNDLE_PATHS.attributes),
         derivedStatRules: readJson(BUNDLE_PATHS.derivedStatRules),
         attributeRules: readJson(BUNDLE_PATHS.attributeRules),
@@ -274,6 +441,8 @@ export function SaveAttributeStudioConfig(
 )
 {
     const written = [];
+    checkSaveProblems(rootDir, payload);
+    checkFeatureSwitches(payload.featureSwitches);
     const writeJson = (relPath, data) =>
     {
         if (data === undefined)
@@ -307,6 +476,9 @@ export function SaveAttributeStudioConfig(
     {
         writeJson(BUNDLE_PATHS.charactersDefaults, payload.charactersDefaults);
     }
+    featureSwitchWrites(rootDir, payload.featureSwitches).forEach(
+        ([relPath, data]) => writeJson(relPath, data),
+    );
     const onlyTemplates = written.every(relPath => relPath === TEMPLATE_FILE);
     const rebuildReport = rebuild && !onlyTemplates
         ? RebuildAfterAttributeChange(rootDir)

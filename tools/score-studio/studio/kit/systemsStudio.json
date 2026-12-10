@@ -30,7 +30,8 @@
     "rewardsConfig": "/__studio/rewards/config",
     "progressionConfig": "/__studio/progression/config",
     "uiLayoutBundle": "/__studio/ui-layout/bundle",
-    "uiLayoutSave": "/__studio/ui-layout/save"
+    "uiLayoutSave": "/__studio/ui-layout/save",
+    "attributesPresets": "/__studio/attributes/presets"
   },
   "http": {
     "methodPost": "POST",
@@ -54,7 +55,9 @@
     "act3"
   ],
   "toastLevels": {
-    "error": "error"
+    "error": "error",
+    "warning": "warning",
+    "success": "success"
   },
   "historyActions": {
     "undo": "undo",
@@ -190,12 +193,10 @@
     "icon": "spark",
     "startingValue": 1,
     "governs": {
-      "$note": "The Governs field: the attribute editor's stat picker. Stats are the keys of derivedStatRules.rules; the weight a newly governed stat gets is attributeMigrationConfig.defaultWeight. byClass sub-rows are never touched. Chips show the short stat label and the weight; the long label and weight tip are the hover title.",
+      "$note": "The Governs field: the attribute editor's stat picker. Stats are the keys of derivedStatRules.rules, labelled from the table's presentation block; the weight a newly governed stat gets is attributeMigrationConfig.defaultWeight. byClass sub-rows are never touched. Chips show the presentation short label and the weight; the long label and weight tip are the hover title.",
       "hostId": "attr-edit-governs",
       "hostSelector": "#attr-edit-governs",
       "textKey": "attributes.governs",
-      "statLabelKey": "attributes.formulas.rowLabels",
-      "shortLabelKey": "attributes.formulas.shortRowLabels",
       "weightTipKey": "attributes.governs.weightTip"
     },
     "defaultCalcClass": "reaver",
@@ -227,19 +228,6 @@
       "calcLevelMax": 20,
       "calcLevelStep": 1
     },
-    "derivedRowIds": [
-      "ar",
-      "pr",
-      "dr",
-      "hp",
-      "mana",
-      "stamina",
-      "poise",
-      "ward",
-      "draw",
-      "openingHand",
-      "handSize"
-    ],
     "defaultSwatchColor": "#d9b25f",
     "derivedRulesetVersion": 10,
     "defaultRuleMode": "lean",
@@ -277,40 +265,22 @@
       "#e07a5f"
     ],
     "formulaView": {
-      "$note": "The Passive Stat formula list and the stat readout share these groups. A group lists stat ids (keys of derivedStatRules.rules) and starts open or closed; a stat no group lists goes to the other group, which shows only when it has rows. keepAtZero names terms that stay as a zero instead of being dropped. rangeKeys are shown as a hover-only note. Classes style the rows (systemsStudio.css). The formula text grammar (syntax, errorCodes) lives in content/source/actionFormula.json. The popped-out editor window is not built.",
+      "$note": "The Passive Stat formula list and the stat readout share these groups. A group has an id and starts open or closed; each stat's group and order come from the table's presentation block, and a stat with no group goes to the other group, which shows only when it has rows. keepAtZero names terms that stay as a zero instead of being dropped. rangeKeys are shown as a hover-only note. Classes style the rows (systemsStudio.css). The formula text grammar (syntax, errorCodes) lives in content/source/actionFormula.json. The popped-out editor window is not built.",
       "groups": [
         {
           "id": "combat",
           "labelKey": "attributes.formulas.groups.combat",
-          "open": true,
-          "ruleIds": [
-            "ar",
-            "pr",
-            "dr"
-          ]
+          "open": true
         },
         {
           "id": "resources",
           "labelKey": "attributes.formulas.groups.resources",
-          "open": true,
-          "ruleIds": [
-            "hp",
-            "mana",
-            "stamina",
-            "poise",
-            "ward",
-            "energy"
-          ]
+          "open": true
         },
         {
           "id": "hand",
           "labelKey": "attributes.formulas.groups.hand",
-          "open": true,
-          "ruleIds": [
-            "draw",
-            "openingHand",
-            "handSize"
-          ]
+          "open": true
         }
       ],
       "otherGroup": {
@@ -364,7 +334,13 @@
         "head": "sys-formula-head",
         "cell": "sys-formula-cell",
         "spacer": "sys-formula-spacer",
-        "menuButton": "sys-formula-menu"
+        "menuButton": "sys-formula-menu",
+        "on": "sys-formula-on",
+        "onBox": "sys-formula-on-box",
+        "lock": "sys-formula-lock",
+        "off": "is-off",
+        "coreNote": "sys-formula-core-note",
+        "trash": "sys-formula-trash"
       },
       "dataKeys": {
         "stat": "stat",
@@ -380,7 +356,9 @@
         "swap": "swap",
         "copy": "copy",
         "groupMenu": "group-menu",
-        "headMenu": "head-menu"
+        "headMenu": "head-menu",
+        "toggle": "toggle",
+        "removeStat": "remove-stat"
       },
       "buttonVariant": "sys-formula-btn",
       "newRow": {
@@ -411,7 +389,11 @@
         },
         "groupMenu": "[data-action=group-menu]",
         "headMenu": "[data-action=head-menu]",
-        "head": ".sys-formula-head"
+        "head": ".sys-formula-head",
+        "toggle": "input[data-action=toggle]",
+        "removeStat": "[data-action=remove-stat]",
+        "formulaRow": ".sys-formula-row[data-stat=\"{stat}\"]",
+        "statToken": "{stat}"
       },
       "addTermTextKey": "attributes.formulas.view.addTerm",
       "scopeKeyJoin": ":",
@@ -443,7 +425,17 @@
         "colTerms": "colTerms",
         "colRound": "colRound",
         "colFormula": "colFormula",
-        "colActions": "colActions"
+        "colActions": "colActions",
+        "colOn": "colOn",
+        "lockGlyph": "lockGlyph",
+        "lockTip": "lockTip",
+        "hiddenTip": "hiddenTip",
+        "onTip": "onTip",
+        "offTip": "offTip",
+        "coreNoteGlyph": "coreNoteGlyph",
+        "coreNoteTip": "coreNoteTip",
+        "trashGlyph": "trashGlyph",
+        "trashTip": "trashTip"
       },
       "copyTextKey": "attributes.formulas.view.copyTarget",
       "pickerKinds": {
@@ -466,6 +458,14 @@
           "minPx": 48,
           "maxPx": 180,
           "hideable": false
+        },
+        {
+          "id": "on",
+          "textName": "colOn",
+          "defaultPx": 34,
+          "minPx": 28,
+          "maxPx": 64,
+          "hideable": true
         },
         {
           "id": "base",
@@ -530,7 +530,8 @@
         "collapseAll": "menuCollapseAll",
         "resetColumns": "menuResetColumns",
         "collapseOthers": "menuCollapseOthers",
-        "expandGroups": "menuExpandGroups"
+        "expandGroups": "menuExpandGroups",
+        "addStat": "menuAddStat"
       },
       "order": {
         "$note": "The user's order of the formula groups and of the stats in each group, kept in this browser (storage key orderStorageKey). A group or stat not in the saved order follows those that are, in config order; the other group always stays last.",
@@ -547,6 +548,13 @@
         "listSelector": ".sys-formula-list",
         "rowSelector": ".sys-formula-row",
         "groupSelector": "details[data-group]"
+      },
+      "coreNoteGroups": [
+        "hand"
+      ],
+      "coreNoteGroupsNote": "Presentation groups whose stats the Core combat does not read from these rows (it deals from the Cards module); their label carries a hover note.",
+      "scrollOptions": {
+        "block": "nearest"
       }
     },
     "calcControls": {
@@ -853,6 +861,11 @@
       "triggers": "triggers",
       "calculator": "calculator",
       "governs": "governs"
+    },
+    "saveToastTexts": {
+      "saved": "attributes.toasts.saved",
+      "invalid": "attributes.toasts.saveInvalid",
+      "rebuildFailed": "attributes.toasts.saveRebuildFailed"
     }
   },
   "rewardsUi": {

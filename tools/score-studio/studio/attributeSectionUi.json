@@ -31,7 +31,7 @@
     "list": "addAttributeTip",
     "triggers": "addRuleTip"
   },
-  "presetJoin": " ",
+  "presetJoin": " ▸ ",
   "words": {
     "dirtyMark": "dirtyMark",
     "savedFlash": "savedFlash",
@@ -61,11 +61,59 @@
     "importFile": "importFile",
     "load": "load",
     "loadNone": "loadNone",
-    "addPreset": "addPreset"
+    "addPreset": "addPreset",
+    "addStat": "addStat",
+    "enableAll": "enableAll",
+    "disableAll": "disableAll",
+    "showDisabled": "showDisabled",
+    "copyInputsJson": "copyInputsJson",
+    "exportSectionJson": "exportSectionJson",
+    "presets": "presets"
   },
   "tokens": {
     "name": "name",
     "message": "message",
     "count": "count"
-  }
+  },
+  "menus": {
+    "$note": "Each section's ⋮ menu, top to bottom. An item is a word of the menu group; presets stands for one entry per trigger preset.",
+    "list": [
+      "addAttribute",
+      "migrate",
+      "collapseRows",
+      "reset",
+      "copyJson",
+      "exportSectionJson"
+    ],
+    "formulas": [
+      "addStat",
+      "enableAll",
+      "showDisabled",
+      "expandAll",
+      "collapseAll",
+      "reset",
+      "copyJson",
+      "exportSectionJson"
+    ],
+    "triggers": [
+      "addRule",
+      "presets",
+      "enableAll",
+      "disableAll",
+      "reset",
+      "copyJson",
+      "exportSectionJson",
+      "expandAll",
+      "collapseAll"
+    ],
+    "calculator": [
+      "resetInputs",
+      "showDisabled",
+      "copyReadout",
+      "copyInputsJson",
+      "expandAll",
+      "collapseAll"
+    ]
+  },
+  "checkedHint": "✓"
 }

@@ -10,6 +10,7 @@ import {
     UpdateSectionHead,
 } from './kit/components/sectionHead.js';
 import { DownloadJson, PickTextFile } from './attributeSaveUi.js';
+import { SectionMenuEntries } from './attributeSectionMenus.js';
 import { DivHtml } from './kit/components/pane.js';
 
 const SECTIONS = config.sections;
@@ -86,12 +87,22 @@ export function SectionHead({
     });
 }
 
-function menuEntry(name, onPick, disabled = false)
+function menuEntry(name, onPick, { disabled = false, hint = undefined } = {})
 {
     return {
         label: sectionText(GROUPS.menu, name),
         disabled,
+        hint,
         onPick,
+    };
+}
+
+function exportDocument(id, context)
+{
+    return {
+        [config.exportFields.kind]: config.exportKind,
+        [config.exportFields.section]: id,
+        [config.exportFields.value]: context.readSection(id),
     };
 }
 
@@ -109,21 +120,21 @@ export function ToastSectionSaved(id, count)
     });
 }
 
-/**
- * The handlers of one section's head. context: state, pushUndo, render, afterChange,
- * saveSection(id), readSection(id), applyJson(id, value), resetSection(id), plus the page's
- * actions (addAttribute, migrate, addRule, presets, setFormulaGroups, resetInputs, readout).
- */
-export function CreateSectionHandlers(context, id)
+async function copyText(text, name)
 {
-    const name = nameOf(id);
-    const copyJson = async () =>
-    {
-        const text = JSON.stringify(context.readSection(id), null, saveConfig.file.indent);
-        await navigator.clipboard.writeText(text);
-        toast(WORDS.copied, { [TOKENS.name]: name });
-    };
-    const importFile = text =>
+    await navigator.clipboard.writeText(text);
+    toast(WORDS.copied, { [TOKENS.name]: name });
+}
+
+function prettyJson(value)
+{
+    return JSON.stringify(value, null, saveConfig.file.indent);
+}
+
+// A file holds the section's value, bare or wrapped in an export document.
+function importHandler(id, name, context)
+{
+    return text =>
     {
         let value;
         try
@@ -146,22 +157,22 @@ export function CreateSectionHandlers(context, id)
         }
         toast(WORDS.imported, { [TOKENS.name]: name });
     };
-    const saveEntries = () => [
+}
+
+function saveEntriesOf(id, name, context)
+{
+    return () => [
         {
             label: sectionText(GROUPS.saveMenu, WORDS.saveAsJson),
             onPick: () => DownloadJson(id + config.fileSuffix, context.readSection(id)),
         },
         {
             label: sectionText(GROUPS.saveMenu, WORDS.exportSection),
-            onPick: () => DownloadJson(id + config.exportSuffix, {
-                [config.exportFields.kind]: config.exportKind,
-                [config.exportFields.section]: id,
-                [config.exportFields.value]: context.readSection(id),
-            }),
+            onPick: () => DownloadJson(id + config.exportSuffix, exportDocument(id, context)),
         },
         {
             label: sectionText(GROUPS.saveMenu, WORDS.importFile),
-            onPick: () => PickTextFile(importFile),
+            onPick: () => PickTextFile(importHandler(id, name, context)),
         },
         {
             label: sectionText(GROUPS.saveMenu, WORDS.load),
@@ -170,53 +181,48 @@ export function CreateSectionHandlers(context, id)
             onPick: () => undefined,
         },
     ];
-    const resetEntry = menuEntry(WORDS.reset, () =>
-    {
-        context.resetSection(id);
-        toast(WORDS.reset, { [TOKENS.name]: name });
-    });
-    const copyEntry = menuEntry(WORDS.copyJson, copyJson);
-    const menus = {
-        [SECTIONS.list]: () => [
-            menuEntry(WORDS.addAttribute, context.addAttribute),
-            menuEntry(WORDS.migrate, context.migrate),
-            menuEntry(WORDS.collapseRows, context.collapseRows),
-            resetEntry,
-            copyEntry,
-        ],
-        [SECTIONS.formulas]: () => [
-            menuEntry(WORDS.expandAll, () => context.setFormulaGroups(true)),
-            menuEntry(WORDS.collapseAll, () => context.setFormulaGroups(false)),
-            resetEntry,
-            copyEntry,
-        ],
-        [SECTIONS.triggers]: () => [
-            menuEntry(WORDS.addRule, context.addRule),
-            ...context.presets().map(preset => ({
-                label: sectionText(GROUPS.menu, WORDS.addPreset) + config.presetJoin + preset.label,
-                onPick: preset.add,
-            })),
-            resetEntry,
-            copyEntry,
-        ],
-        [SECTIONS.calculator]: () => [
-            menuEntry(WORDS.resetInputs, context.resetInputs),
-            menuEntry(WORDS.copyReadout, async () =>
-            {
-                await navigator.clipboard.writeText(readoutText());
-                toast(WORDS.copied, { [TOKENS.name]: name });
-            }),
-        ],
+}
+
+// What the menu items share: building an entry, reading words and copying or exporting JSON.
+function menuKit(id, name, context)
+{
+    return {
+        entry: (word, onPick, options = {}) => menuEntry(word, onPick, options),
+        text: word => sectionText(GROUPS.menu, word),
+        reset: () =>
+        {
+            context.resetSection(id);
+            toast(WORDS.reset, { [TOKENS.name]: name });
+        },
+        copyJson: () => copyText(prettyJson(context.readSection(id)), name),
+        exportJson: () => DownloadJson(id + config.exportSuffix, exportDocument(id, context)),
+        copyReadout: () => copyText(readoutText(), name),
+        copyInputsJson: () => copyText(prettyJson(context.calcInputs()), name),
     };
+}
+
+/**
+ * The handlers of one section's head. context: state, pushUndo, render, afterChange,
+ * saveSection(id), readSection(id), applyJson(id, value), resetSection(id), plus the page's
+ * actions the menus name in attributeSectionUi.json (addAttribute, addStat, setAllEnabled, ...).
+ */
+export function CreateSectionHandlers(context, id)
+{
+    const name = nameOf(id);
+    const kit = menuKit(id, name, context);
     const adds = {
         [SECTIONS.list]: context.addAttribute,
         [SECTIONS.triggers]: context.addRule,
     };
     return {
         onSave: () => context.saveSection(id),
-        saveEntries,
+        saveEntries: saveEntriesOf(id, name, context),
         onAdd: adds[id],
-        menuEntries: menus[id],
+        menuEntries: () => SectionMenuEntries({
+            id,
+            context,
+            kit,
+        }),
     };
 }
 
