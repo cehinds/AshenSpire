@@ -154,7 +154,11 @@ function readToken(text, start)
             end: start + char.length,
         };
     }
-    throw new TextFailure(start, start + char.length, fill(MESSAGES.unexpectedCharacter, { text: char }));
+    throw new TextFailure(
+        start,
+        start + char.length,
+        fill(MESSAGES.unexpectedCharacter, { text: char }),
+    );
 }
 
 /** The sentence as tokens { kind, text, at, end }; throws a TextFailure on a stray character. */

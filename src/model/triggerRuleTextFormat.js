@@ -219,7 +219,10 @@ function actionText(action, vocab)
     const options = [
         ...optionalItems(action.rounding, [brace(ROUNDINGS[action.rounding] ?? action.rounding)]),
         ...optionalItems(action.thisTurn, [brace(FLAGS.thisTurn)]),
-        ...optionalItems(action.target, [WORDS.to, brace(TARGETS[action.target] ?? action.target)]),
+        ...optionalItems(action.target, [
+            WORDS.to,
+            brace(TARGETS[action.target] ?? action.target),
+        ]),
     ];
     return joinWords(opText(action), brace(amountText(action, vocab)), ...options);
 }

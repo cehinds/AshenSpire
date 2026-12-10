@@ -1,5 +1,6 @@
 // src/model/triggerRuleTextTerms.js — reads the inside of one {brace}: keywords, numbers,
-// comparisons of this attribute, and amounts such as {1 + 2×MGT}. Pure; signs and words are config.
+// comparisons of this attribute, and amounts such as {1 + 2×MGT}. Pure; signs and words are
+// config.
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 import { triggerRuleText as TEXT } from '../content/generated/triggerRuleText.js';
 import { TextFailure } from './triggerRuleTextTokens.js';

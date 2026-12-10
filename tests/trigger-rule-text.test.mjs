@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import fixture from './fixtures/trigger-rule-text.json' with { type: 'json' };
 import scenarioFixture from './fixtures/attribute-trigger-rules.json' with { type: 'json' };
 import { contentBundle } from '../src/content/index.js';
-import { attributeTriggersConfig as triggersConfig } from '../src/content/generated/attributeTriggersConfig.js';
+import {
+    attributeTriggersConfig as triggersConfig,
+} from '../src/content/generated/attributeTriggersConfig.js';
 import { RunTriggerScenario } from './helpers/attribute-trigger-harness.mjs';
 import { TriggerRuleVocab } from '../src/model/triggerRuleVocab.js';
 import { FormatRuleText } from '../src/model/triggerRuleTextFormat.js';

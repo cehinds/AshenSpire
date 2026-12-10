@@ -188,7 +188,8 @@ function replaceRange(text, caret, openIndex)
 {
     const nextClose = text.indexOf(SYNTAX.braceClose, caret);
     const nextOpen = text.indexOf(SYNTAX.braceOpen, caret);
-    const closesThisToken = nextClose >= NUMS.zero && (nextOpen < NUMS.zero || nextClose < nextOpen);
+    const hasClose = nextClose >= NUMS.zero;
+    const closesThisToken = hasClose && (nextOpen < NUMS.zero || nextClose < nextOpen);
     return {
         start: openIndex,
         end: closesThisToken

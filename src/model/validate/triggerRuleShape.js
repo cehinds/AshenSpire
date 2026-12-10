@@ -133,7 +133,8 @@ function validateWhen(when, path, err)
         err(path, msg(MESSAGES.whenShape, { got: describe(when) }));
         return;
     }
-    names.forEach((name, index) => checkEventName(name, indexPath(fieldPath(path, COMBINATORS.any), index), err));
+    const namesPath = fieldPath(path, COMBINATORS.any);
+    names.forEach((name, index) => checkEventName(name, indexPath(namesPath, index), err));
 }
 
 function validateNested(node, path, err)

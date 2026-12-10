@@ -73,7 +73,9 @@ function parseWhen(reader)
 
 function parseValueCondition(token)
 {
-    const field = VALUE_CONDITIONS.find(candidate => KeywordMatch(CONDITIONS[candidate], token.text));
+    const field = VALUE_CONDITIONS.find(candidate => (
+        KeywordMatch(CONDITIONS[candidate], token.text)
+    ));
     if (field === undefined)
     {
         return null;
