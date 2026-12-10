@@ -2184,11 +2184,17 @@ function planEnemyReactionMove(combat, enemy, moveId)
     };
 }
 
+// The card play is linked in by the play code, which sits above the queue.
 const reactionHooks = {
-    play: doPlayCard,
+    play: null,
     drain: drainQueue,
     planEnemyReaction: planEnemyReactionMove,
 };
+
+function LinkCardPlay(play)
+{
+    reactionHooks.play = play;
+}
 
 function enemyMoveActions(combat, enemy, move, moveId, carrier)
 {
@@ -4139,6 +4145,8 @@ function doPlayCard(
 
     finishAbilityPlay(combat);
 }
+
+LinkCardPlay(doPlayCard);
 
 // ---------------------------------------------------------------------------
 // The stance view of a hand card (the target outline on the combat screen)
