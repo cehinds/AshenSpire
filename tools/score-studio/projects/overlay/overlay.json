@@ -37,12 +37,23 @@
       "/engine/modules/"
     ]
   },
+  "unservedReferers": {
+    "$note": "A request whose Referer path starts with one of these gets the repository's own file, so Score Studio's pages always read the game as it is, not as a project's overlay.",
+    "value": [
+      "/tools/"
+    ]
+  },
   "allowedDraftRoots": {
     "$note": "Where a drafted file may be written in the copy. allowCreate lets a draft add a file that is not in the game yet.",
     "value": [
       {
         "prefix": "{gameRoot}/content/",
         "allowCreate": true
+      },
+      {
+        "$note": "The game's own file: its switches and module settings (Game content > System modules).",
+        "prefix": "{gameRoot}/game.json",
+        "allowCreate": false
       },
       {
         "prefix": "{gameRoot}/modules/",
@@ -136,6 +147,11 @@
           "at": "*.defaultDeck",
           "action": "dropRows",
           "field": "card"
+        },
+        {
+          "file": "{gameRoot}/packs/core/rewards.json",
+          "at": "classPools.cardLists.*",
+          "action": "pruneIds"
         }
       ],
       "minimum": null,
@@ -316,6 +332,15 @@
     "$note": "The build tools the overlay runs, in order. {sourceRoot} and {outRoot} become the overlay's source and out folders. Each tool takes the same two flags.",
     "value": [
       {
+        "tool": "tools/active-catalog.mjs",
+        "args": [
+          "--source-root",
+          "{sourceRoot}",
+          "--out-root",
+          "{outRoot}"
+        ]
+      },
+      {
         "tool": "tools/content-build.mjs",
         "args": [
           "--source-root",
@@ -415,7 +440,8 @@
       "originHeader": "origin",
       "contentTypeKey": "content-type",
       "urlBase": "http://localhost",
-      "emptyBody": "{}"
+      "emptyBody": "{}",
+      "refererHeader": "referer"
     },
     "reply": {
       "$note": "Keys of the route's json answers.",
@@ -426,7 +452,8 @@
       "active": "active",
       "message": "message"
     },
-    "extensionDot": "."
+    "extensionDot": ".",
+    "saveNamespaceParam": "saveNamespace"
   },
   "messages": {
     "$note": "Plain sentences the overlay reports. {path}, {kind}, {id}, {applier} and {count} are filled in.",

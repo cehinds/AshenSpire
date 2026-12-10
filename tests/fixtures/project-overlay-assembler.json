@@ -20,7 +20,7 @@
   "draftsRefused": [
     "{gameRoot}/content/../../engine/kernel/kernel.json",
     "src/model/textTemplate.js",
-    "{gameRoot}/game.json",
+    "{gameRoot}/readme.md",
     "{gameRoot}/modules/not-a-module/new.json",
     "../outside.json"
   ],
