@@ -4,6 +4,7 @@
     "src/engine/saveTransfer.js",
     "src/engine/savedRunContext.js",
     "src/engine/spellCosts.js",
+    "src/model/counterstrike.js",
     "src/model/enemyProjection.js",
     "src/model/spellCostRules.js",
     "src/services/entryCheckpoint.js",
@@ -29,6 +30,7 @@
     "src/ui/viewModels/RunHudViewModel.js"
   ],
   "styleEnrolled": [
+    "src/model/counterstrike.js",
     "tools/code-quality/style.mjs",
     "tools/code-quality/style-fix.mjs",
     "tools/code-quality/style-api.mjs",

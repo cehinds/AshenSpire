@@ -76,7 +76,6 @@ const KNOWN_INVERSIONS = [
   'src/model/combatSnapshot.js -> src/engine/cardZones.js',
   'src/model/combatSnapshot.js -> src/engine/enemyBurdens.js',
   'src/model/equipmentCard.js -> src/engine/elementRules.js',
-  'src/model/formulas.js -> src/engine/combatCardTraitMath.js',
   'src/model/validate/effectGrammar.js -> src/engine/cardZones.js',
 ];
 
@@ -294,4 +293,59 @@ test('Counter arithmetic and forecast have no static dependency path back to the
       for (const next of importsOf(id)) pending.push([...path, next]);
     }
   }
+});
+
+const FILE_CAP = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/layering-file-cap.json'), 'utf8'));
+const LINE_BREAK = '\n';
+
+function lineCount(text)
+{
+    if (!text)
+    {
+        return 0;
+    }
+    const lines = text.split(LINE_BREAK);
+    const trailingBreak = text.endsWith(LINE_BREAK);
+    return trailingBreak
+        ? lines.length - 1
+        : lines.length;
+}
+
+function capScan()
+{
+    const files = walk(join(ROOT, FILE_CAP.root))
+        .filter((file) => !file.endsWith(FILE_CAP.skipSuffix));
+    return files.map((file) =>
+    {
+        return {
+            path: relative(ROOT, file).split(sep).join('/'),
+            lines: lineCount(readFileSync(file, 'utf8')),
+        };
+    });
+}
+
+test('file-size cap: no src file passes the cap (ratchet: overCap only shrinks)', () =>
+{
+    const measured = capScan();
+    const listed = new Set(FILE_CAP.overCap);
+    const over = measured.filter((file) => file.lines > FILE_CAP.maxLines);
+    const overPaths = new Set(over.map((file) => file.path));
+    const fresh = over
+        .filter((file) => !listed.has(file.path))
+        .map((file) => `${file.path} has ${file.lines} lines (cap ${FILE_CAP.maxLines}): split it`);
+    const stale = FILE_CAP.overCap
+        .filter((path) => !overPaths.has(path))
+        .map((path) => `stale entry - delete it from overCap: ${path}`);
+
+    assert.ok(measured.length > 200, `expected to scan ${FILE_CAP.root}, found ${measured.length} files`);
+    assert.deepEqual(fresh, [], fresh.join('\n'));
+    assert.deepEqual(stale, [], stale.join('\n'));
+    assert.deepEqual([...FILE_CAP.overCap].sort(), FILE_CAP.overCap, 'keep overCap sorted');
+});
+
+test('file-size cap counts lines the way an editor does', () =>
+{
+    assert.equal(lineCount('a\nb\n'), 2);
+    assert.equal(lineCount('a\nb'), 2);
+    assert.equal(lineCount(''), 0);
 });
