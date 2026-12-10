@@ -86,6 +86,7 @@ function snapshot(ctx, entity) {
     attributeRow: attributeRow(entity) ? Object.fromEntries(RATING_IDS.map(id => [id, Number(attributeRow(entity)[id]) || 0])) : null,
     maxHp: entity.maxHp, maxStamina: entity.maxStamina, maxMana: entity.maxMana, energyMax: entity.energyMax,
     drawPerTurn: entity.drawPerTurn,
+    appliedPoolDeltas: { ...(entity._appliedPoolDeltas || {}) },
     persistentPoiseMax: Number.isFinite(entity.persistentPoise?.max) ? Math.max(0, entity.persistentPoise.max - (entity.persistentPoise.barrierBonus || 0)) : entity.persistentPoise?.max, persistentWardMax: entity.persistentWard?.max, poiseMeterMax: entity.poiseMeter?.max,
     ...(isPlayer ? { handMax: ctx.handMax, combatDrawPerTurn: ctx.drawPerTurn } : {}),
   };
@@ -143,6 +144,7 @@ export function RecomputeLiveStats(ctx, entity) {
   const live = entity.liveStats;
   if (!live) return;
   const { base, boosts } = live;
+  const heldBefore = heldPools(entity);
   const attributes = liveAttributes(base.attributes, boosts);
   const delta = id => rowValue(ctx, entity, id, attributes) - rowValue(ctx, entity, id, base.attributes);
   const poolBase = base.poolAttributes || base.attributes;
@@ -199,11 +201,23 @@ export function RecomputeLiveStats(ctx, entity) {
       ctx.drawPerTurn = Number.isFinite(base.combatDrawPerTurn) ? Math.max(0, base.combatDrawPerTurn + poolDelta('draw')) : ctx.drawPerTurn;
     }
   }
-  refreshFedPools(ctx, entity);
+  refreshFedPools(ctx, entity, heldBefore);
+}
+
+// Held amounts that follow their pool's fed maximum: [pool id, held field, floor].
+const FED_HELD_POOLS = [['hp', 'hp', 1], ['stamina', 'stamina', 0], ['mana', 'mana', 0]];
+const MAX_FIELD = { hp: 'maxHp', stamina: 'maxStamina', mana: 'maxMana' };
+
+// The held amounts before a recompute resizes anything.
+function heldPools(entity)
+{
+  return Object.fromEntries(FED_HELD_POOLS.map(([id, field]) => [field, entity[field]]));
 }
 
 // A custom stat that feeds a pool.* modifier changed with the attributes, so the pools follow it now.
-function refreshFedPools(ctx, entity)
+// The maxima were just reset from the fight-start base, which holds the deltas applied back then, so
+// the recorded deltas are rewound to those for the reapply; held amounts move by the real change.
+function refreshFedPools(ctx, entity, held)
 {
   if (!entity.derivedStats)
   {
@@ -212,7 +226,27 @@ function refreshFedPools(ctx, entity)
   const check = ctx.evalPredicate
     ? pred => ctx.evalPredicate(pred, { owner: entity })
     : null;
+  const recorded = entity._appliedPoolDeltas;
+  const baseline = entity.liveStats?.base?.appliedPoolDeltas;
+  if (!recorded || !baseline)
+  {
+    ApplyPoolModifiersToEntity(ctx, entity, check);
+    return;
+  }
+  entity._appliedPoolDeltas = { ...recorded, ...baseline };
   ApplyPoolModifiersToEntity(ctx, entity, check);
+  for (const [id, field, floor] of FED_HELD_POOLS)
+  {
+    const gained = (entity._appliedPoolDeltas[id] || 0) - (recorded[id] || 0);
+    if (Number.isFinite(held[field]) && Number.isFinite(entity[MAX_FIELD[id]]))
+    {
+      entity[field] = Math.min(entity[MAX_FIELD[id]], Math.max(floor, held[field] + gained));
+    }
+  }
+  if (Number.isFinite(entity.stamina))
+  {
+    entity.energy = entity.stamina;
+  }
 }
 
 // Equipment changes move the permanent vessel alongside the active vessel.
