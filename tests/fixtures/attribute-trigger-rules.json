@@ -1578,6 +1578,39 @@
         }
       ],
       "refusedByShapeCheck": true
+    },
+    {
+      "group": "formula",
+      "name": "an engine variable name keeps pricing the attribute value",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": "attrValue"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 4,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ],
+      "notWritableAsText": true
     }
   ],
   "labels": {

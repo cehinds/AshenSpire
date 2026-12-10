@@ -69,5 +69,14 @@
     "object": "object"
   },
   "engineSpecKey": "op",
-  "emptyValue": 0
+  "emptyValue": 0,
+  "engineVariables": {
+    "$note": "A formula string that is one of these names is the older engine variable (priced as before), not stat-formula text.",
+    "names": [
+      "attrValue",
+      "scale",
+      "flat",
+      "scaleByAttribute"
+    ]
+  }
 }

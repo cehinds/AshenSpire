@@ -23,6 +23,7 @@ const {
     types: TYPES,
     engineSpecKey: ENGINE_SPEC_KEY,
     emptyValue: EMPTY_VALUE,
+    engineVariables: ENGINE_VARIABLES,
 } = CONFIG;
 
 /** True when the action's formula is a stat-row formula (text or row), not an engine spec. */
@@ -30,7 +31,7 @@ export function IsStatFormula(formula)
 {
     if (typeof formula === TYPES.text)
     {
-        return true;
+        return !ENGINE_VARIABLES.names.includes(formula);
     }
     return Boolean(formula)
         && typeof formula === TYPES.object
