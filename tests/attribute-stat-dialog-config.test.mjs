@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import dialogConfig from
     '../tools/score-studio/studio/attributeStatDialog.json' with { type: 'json' };
 import studioKit from '../tools/score-studio/studio/kit/systemsStudio.json' with { type: 'json' };
+import { derivedStatCatalog } from '../src/content/generated/derivedStatCatalog.js';
 import { DISCLOSURE_TIERS } from '../src/model/disclosure.js';
 import { SystemsText } from '../tools/score-studio/studio/kit/systemsText.js';
 
@@ -32,9 +33,11 @@ test('every word of the Add stat dialog has a text', () =>
         problem,
     ].join(dialogConfig.pathJoin));
     const paths = [
-        ...wordPaths(dialogConfig.add).filter(path => !path.endsWith(
+        ...wordPaths(dialogConfig.add).filter(path => ![
             dialogConfig.add.words.disclosureOptions,
-        ) && !path.endsWith(dialogConfig.add.words.problems)),
+            dialogConfig.add.words.problems,
+            dialogConfig.add.words.feedTargetLabels,
+        ].some(word => path.endsWith(word))),
         ...optionPaths,
         ...problemPaths,
     ];
@@ -60,4 +63,15 @@ test('the formula list menus and buttons for adding and removing a stat have tex
     ];
     const paths = names.map(name => [VIEW.textKey, name].join(VIEW.textPathJoin));
     assert.deepEqual(missing(paths), []);
+});
+
+test('every feed target reads as a plain name, not its id', () =>
+{
+    const paths = derivedStatCatalog.feedTargets.map(target => [
+        dialogConfig.add.path,
+        dialogConfig.add.words.feedTargetLabels,
+        target,
+    ].join(dialogConfig.pathJoin));
+    assert.deepEqual(missing(paths), []);
+    paths.forEach(path => assert.ok(!SystemsText(path).includes('.')));
 });

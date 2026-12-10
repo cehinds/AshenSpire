@@ -431,6 +431,16 @@
         "badId": "The id starts with a lowercase letter and uses letters and digits only.",
         "taken": "That id is already used by a stat or an attribute.",
         "badPer": "Enter a number for the amount."
+      },
+      "feedTargetLabels": {
+        "pool.hp": "Max HP",
+        "pool.stamina": "Max stamina",
+        "pool.mana": "Max mana",
+        "pool.draw": "Cards drawn",
+        "calc.blockGained": "Block gained",
+        "calc.incomingDamage": "Damage taken",
+        "calc.outgoingDamage": "Damage dealt",
+        "calc.cardCost": "Card cost"
       }
     },
     "removeStat": {

@@ -25,7 +25,8 @@
       "noteTip": "noteTip",
       "cancel": "cancel",
       "create": "create",
-      "problems": "problems"
+      "problems": "problems",
+      "feedTargetLabels": "feedTargetLabels"
     }
   },
   "remove": {

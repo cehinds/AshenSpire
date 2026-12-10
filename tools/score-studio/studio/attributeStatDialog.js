@@ -78,7 +78,9 @@ function feedOptions()
         ...CATALOG.feedTargets.map(target => (
             {
                 value: target,
-                label: target,
+                label: SystemsText(
+                    [ADD.path, ADD.words.feedTargetLabels, target].join(config.pathJoin),
+                ),
             }
         )),
     ];
