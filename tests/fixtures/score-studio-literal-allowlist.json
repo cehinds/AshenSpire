@@ -152,6 +152,9 @@
     "tools/score-studio/studio/attributeRefreshModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeRuleNodeEdit.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeRuleTemplates.js": {
       "max": 0
     },
@@ -419,9 +422,6 @@
     "tools/score-studio/studio/deployPopover.js": {
       "max": 2
     },
-    "tools/score-studio/studio/derivedRulesetStamp.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/deployPromoteDialog.js": {
       "max": 0
     },
@@ -443,7 +443,13 @@
     "tools/score-studio/studio/deployTopbar.js": {
       "max": 0
     },
+    "tools/score-studio/studio/derivedRulesetStamp.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/draft.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/draftAliases.js": {
       "max": 0
     },
     "tools/score-studio/studio/draftRestore.js": {
@@ -589,6 +595,9 @@
     },
     "tools/score-studio/studio/gameRulesHost.js": {
       "max": 3
+    },
+    "tools/score-studio/studio/gameSource.js": {
+      "max": 0
     },
     "tools/score-studio/studio/git/branchFilter.js": {
       "max": 0
@@ -773,10 +782,10 @@
     "tools/score-studio/studio/kit/pointerDrag.js": {
       "max": 0
     },
-    "tools/score-studio/studio/kit/ruleBandDrag.js": {
+    "tools/score-studio/studio/kit/ruleActionKind.js": {
       "max": 0
     },
-    "tools/score-studio/studio/kit/ruleActionKind.js": {
+    "tools/score-studio/studio/kit/ruleBandDrag.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/ruleBands.js": {
@@ -786,6 +795,9 @@
       "max": 1
     },
     "tools/score-studio/studio/kit/ruleFields.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/ruleNodeText.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/searchableDropdown.js": {
@@ -824,10 +836,10 @@
     "tools/score-studio/studio/kit/text.js": {
       "max": 0
     },
-    "tools/score-studio/studio/kit/topLayer.js": {
+    "tools/score-studio/studio/kit/tileActions.js": {
       "max": 0
     },
-    "tools/score-studio/studio/kit/tileActions.js": {
+    "tools/score-studio/studio/kit/topLayer.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/viewState.js": {
@@ -1094,6 +1106,9 @@
     "tools/score-studio/studio/rebalancePreview.js": {
       "max": 2
     },
+    "tools/score-studio/studio/removedRecords.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/rewardsStudio.js": {
       "max": 317
     },
@@ -1253,10 +1268,19 @@
     "tools/score-studio/studio/triggerAmountFormula.js": {
       "max": 0
     },
+    "tools/score-studio/studio/triggerAmountPreview.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/triggerOptionLists.js": {
       "max": 0
     },
     "tools/score-studio/studio/triggerRuleModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerRuleNodeEdit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerRuleTemplateFile.js": {
       "max": 0
     },
     "tools/score-studio/studio/triggerRuleTemplateModel.js": {
@@ -2495,7 +2519,13 @@
     "tools/score-studio/studio/workspace/settings/envBanner.js": {
       "max": 10
     },
+    "tools/score-studio/studio/workspace/settings/studioSwitches.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/sprites/spriteCatalogModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteGameContent.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/sprites/spriteRigAnalysis.js": {
@@ -2577,21 +2607,6 @@
       "max": 2
     },
     "tools/score-studio/studio/workspaceTabs.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/triggerRuleNodeEdit.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/attributeRuleNodeEdit.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/kit/ruleNodeText.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/triggerAmountPreview.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/triggerRuleTemplateFile.js": {
       "max": 0
     }
   }
