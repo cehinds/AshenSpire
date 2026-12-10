@@ -8,7 +8,7 @@
         {
           "key": "stance",
           "choices": "stances",
-          "placeholder": "stance"
+          "placeholder": "pick stance…"
         }
       ]
     },
@@ -19,7 +19,7 @@
         {
           "key": "tag",
           "choices": "tags",
-          "placeholder": "tag"
+          "placeholder": "pick tag…"
         }
       ]
     },
@@ -30,11 +30,12 @@
         {
           "key": "type",
           "choices": "cardTypes",
-          "placeholder": "type"
+          "placeholder": "pick type…"
         }
       ]
     }
   ],
+  "defaultGroup": "all",
   "groups": [
     {
       "id": "all",
@@ -72,7 +73,9 @@
     "kindTip": "Change the condition",
     "paramTip": "Change the value",
     "searchKind": "Search conditions",
-    "searchValue": "Search values"
+    "searchValue": "Search values",
+    "wrapTip": "Add another condition: wraps this one in a group",
+    "incompleteTip": "Incomplete: pick a value for every chip"
   },
   "classes": {
     "tree": "condition-tree",
@@ -80,6 +83,8 @@
     "children": "condition-children",
     "param": "condition-param",
     "note": "ctl condition-note",
-    "group": "is-group"
+    "group": "is-group",
+    "incomplete": "is-incomplete",
+    "placeholder": "is-placeholder"
   }
 }

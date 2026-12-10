@@ -4,6 +4,10 @@
   "defaultOp": "add",
   "defaultDelta": 1,
   "defaultTarget": "calc.blockGained",
+  "newModifier": {
+    "target": "calc.blockGained",
+    "delta": 1
+  },
   "conditionContext": "modifier",
   "deltaRange": {
     "min": -999,
