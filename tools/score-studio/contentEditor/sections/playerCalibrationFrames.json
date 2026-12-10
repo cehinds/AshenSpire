@@ -1,0 +1,28 @@
+{
+  "id": "playerCalibrationFrames",
+  "label": "Player frame calibration",
+  "file": "games/ashenspire/content/playerFrameCalibration.json",
+  "fixedEntries": true,
+  "entries": [{ "each": "frames" }],
+  "fields": [
+    { "path": "family", "label": "Inherited family", "type": "text", "readOnly": true },
+    {
+      "path": "scale",
+      "label": "Frame scale override (blank inherits family)",
+      "type": "number",
+      "omitEmpty": true,
+      "hint": "Blank means the displayed family's scale applies; absent family scale uses defaults.scale. Entering a value overrides it for this exact path. Clearing restores inheritance. See Player calibration families for its current number."
+    },
+    {
+      "path": "root",
+      "label": "Logical root [x, y]",
+      "type": "list",
+      "itemType": "number",
+      "readOnly": true,
+      "hint": "Authored virtual registration root in local logical pixels, independent of native resolution. Preserve lift/contact from source evidence; this is not a posed-height or sole fit."
+    },
+    { "path": "rootMeaning", "label": "Root meaning", "type": "text", "readOnly": true },
+    { "path": "authoredLiftProvenance", "label": "Lift provenance", "type": "text", "readOnly": true },
+    { "path": "reviewReason", "label": "Source review", "type": "text", "readOnly": true }
+  ]
+}

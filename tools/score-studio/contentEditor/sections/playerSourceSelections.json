@@ -1,0 +1,88 @@
+{
+  "id": "playerSourceSelections",
+  "label": "Player sources",
+  "file": "games/ashenspire/content/playerPlacementRules.json",
+  "fixedEntries": true,
+  "entries": [{ "path": "", "label": "Player source selection" }],
+  "fields": [
+    {
+      "path": "sourceSelections.enabled",
+      "label": "Enable released source sets",
+      "type": "boolean",
+      "default": false,
+      "hint": "Inactive until enabled. Every member and full/mobile hash must match the pinned release; otherwise the original set remains selected."
+    },
+    {
+      "path": "sourceSelections.classes.reaver",
+      "label": "Reaver source sets",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Complete reviewed source-set IDs. An absent or empty list keeps original sources."
+    },
+    {
+      "path": "sourceSelections.classes.rogue",
+      "label": "Rogue source sets",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Complete reviewed source-set IDs. An absent or empty list keeps original sources."
+    },
+    {
+      "path": "sourceSelections.classes.starseer",
+      "label": "Starseer source sets",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Complete reviewed source-set IDs. An absent or empty list keeps original sources."
+    },
+    {
+      "path": "sourceSelections.classes.herald",
+      "label": "Herald source sets",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Complete reviewed source-set IDs. An absent or empty list keeps original sources."
+    },
+    {
+      "path": "sourceSets",
+      "label": "Reviewed atomic source sets",
+      "type": "objects",
+      "fields": [
+        { "path": "id", "label": "Set ID", "type": "text" },
+        { "path": "classId", "label": "Class ID", "type": "text" },
+        {
+          "path": "members",
+          "label": "Canonical candidate members",
+          "type": "list",
+          "itemType": "text"
+        },
+        { "path": "reviewEvidence", "label": "Review evidence", "type": "text" }
+      ]
+    },
+    {
+      "path": "heldPoseSelections.reaver",
+      "label": "Reaver held poses",
+      "type": "map",
+      "valueType": "text",
+      "hint": "Stance ID to existing assembled pose alias. Changes select pinned art and retain finite action phases."
+    },
+    {
+      "path": "heldPoseSelections.rogue",
+      "label": "Rogue held poses",
+      "type": "map",
+      "valueType": "text",
+      "hint": "Stance ID to existing assembled pose alias. Changes select pinned art and retain finite action phases."
+    },
+    {
+      "path": "heldPoseSelections.starseer",
+      "label": "Starseer held poses",
+      "type": "map",
+      "valueType": "text",
+      "hint": "Stance ID to existing assembled pose alias. Changes select pinned art and retain finite action phases."
+    },
+    {
+      "path": "heldPoseSelections.herald",
+      "label": "Herald held poses",
+      "type": "map",
+      "valueType": "text",
+      "hint": "Stance ID to existing assembled pose alias. Changes select pinned art and retain finite action phases."
+    }
+  ]
+}

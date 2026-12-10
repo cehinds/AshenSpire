@@ -1,0 +1,561 @@
+{
+  "titles": {
+    "availability": "default source availability requires both exact release raster hashes",
+    "mapper": "atomic defaults preserve alias identity and candidate authored geometry",
+    "negative": "disabled and incomplete source sets leave every original member intact",
+    "editor": "player source control saves one disabled field through the real temp-copy handler",
+    "inheritance": "clearing a saved frame scale override restores its family without other changes",
+    "family": "family scale Save preserves all frame records and other authored calibration",
+    "invalidCalibration": "invalid calibration Save writes nothing and matches compiler validation",
+    "metadata": "verified injections reject malformed geometry and incomplete raster identities",
+    "calibrationPrecedence": "compiler and runtime share default-family-frame calibration precedence",
+    "partialContext": "partial default contexts keep atomic sets old while complete contexts map all aliases",
+    "typedIntent": "only boolean enable and verification flags can activate source plans",
+    "invalidRules": "malformed source sets reject Save before file writes and compilation",
+    "pathAliases": "filesystem-equivalent calibration paths cannot bypass the save guard",
+    "rebuild": "both player control files call the real content-table build step after Save"
+  },
+  "classId": "reviewed-class",
+  "otherClass": "other-class",
+  "setId": "reviewed-set",
+  "missingSet": "missing-set",
+  "release": {
+    "tag": "fixture-release",
+    "packs": {
+      "common": {
+        "sha256": "23f5269eabb2f7536a57ec1128570c97cc8efd2dfbd6e0956b6af85316e91ee2"
+      }
+    }
+  },
+  "manifestSha256": "fixture-manifest-digest",
+  "definition": {
+    "id": "reviewed-set",
+    "classId": "reviewed-class",
+    "members": [
+      "fixture/candidate-a.webp",
+      "fixture/candidate-b.webp"
+    ],
+    "reviewEvidence": "fixture/independent-review.json"
+  },
+  "calibration": {
+    "missing": null,
+    "defaults": {
+      "scale": 1,
+      "root": [
+        250,
+        460
+      ]
+    },
+    "families": {
+      "reviewed-body": {
+        "scale": 0.72,
+        "root": [
+          264,
+          478
+        ]
+      }
+    },
+    "frames": {
+      "fixture/candidate-a.webp": {
+        "replacesPath": "fixture/original-a.webp",
+        "exportSha256": "528820910ef5b963a158dbe9481616ad251355260ea8eb563894734201fff2f5",
+        "scale": 0.86,
+        "root": [
+          256,
+          470
+        ],
+        "nativeReferenceSize": [
+          1254,
+          1254
+        ],
+        "head": {
+          "point": [
+            705,
+            303
+          ],
+          "nativeSize": [
+            1254,
+            1254
+          ]
+        },
+        "headYLogical": 123.71291866028709,
+        "authoredFrame": {
+          "size": [
+            512,
+            512
+          ],
+          "bounds": [
+            30,
+            20,
+            480,
+            475
+          ],
+          "drawOffset": [
+            128,
+            0
+          ],
+          "lite": "fixture/candidate-a-256.webp"
+        },
+        "rasterVariants": {
+          "lite": {
+            "path": "fixture/candidate-a-256.webp",
+            "sha256": "e76065ad03f33e4f7df01e11aa3e4c26dac63b675658e1346ff9a3d665738717",
+            "nativeSize": [
+              256,
+              256
+            ],
+            "logicalSize": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "fixture/candidate-b.webp": {
+        "replacesPath": "fixture/original-b.webp",
+        "exportSha256": "f648b2d1cb782d18cd8b568166c05a41a8e53d38968c5a569f57eaf020b5efb3",
+        "scale": 0.96,
+        "root": [
+          256,
+          436
+        ],
+        "nativeReferenceSize": [
+          768,
+          768
+        ],
+        "head": {
+          "point": [
+            390,
+            210
+          ],
+          "nativeSize": [
+            768,
+            768
+          ]
+        },
+        "headYLogical": 140,
+        "authoredFrame": {
+          "size": [
+            512,
+            512
+          ],
+          "bounds": [
+            10,
+            50,
+            500,
+            480
+          ],
+          "drawOffset": [
+            128,
+            0
+          ],
+          "lite": "fixture/candidate-b-256.webp"
+        },
+        "rasterVariants": {
+          "lite": {
+            "path": "fixture/candidate-b-256.webp",
+            "sha256": "358604586f109fa6f7dfd14cf0a7bf232b265047ab92e1585a15b63f38d6792f",
+            "nativeSize": [
+              256,
+              256
+            ],
+            "logicalSize": [
+              512,
+              512
+            ]
+          }
+        }
+      },
+      "fixture/candidate-c.webp": {
+        "replacesPath": "fixture/unaffected.webp",
+        "exportSha256": "ea55d679486a3f96277bfdf69422a4178518389102e0cde0732f9f3cab50e0eb",
+        "scale": 0.96,
+        "root": [
+          256,
+          436
+        ],
+        "nativeReferenceSize": [
+          768,
+          768
+        ],
+        "head": {
+          "point": [
+            390,
+            210
+          ],
+          "nativeSize": [
+            768,
+            768
+          ]
+        },
+        "headYLogical": 140,
+        "authoredFrame": {
+          "size": [
+            512,
+            512
+          ],
+          "bounds": [
+            10,
+            50,
+            500,
+            480
+          ],
+          "drawOffset": [
+            128,
+            0
+          ],
+          "lite": "fixture/candidate-c-256.webp"
+        },
+        "rasterVariants": {
+          "lite": {
+            "path": "fixture/candidate-c-256.webp",
+            "sha256": "8dca5c606402b8ff067d9e940832cf5c4ea83b669ded835cbfad66efb1285674",
+            "nativeSize": [
+              256,
+              256
+            ],
+            "logicalSize": [
+              512,
+              512
+            ]
+          }
+        }
+      }
+    }
+  },
+  "familyId": "reviewed-body",
+  "manifest": {
+    "assets": {
+      "fixture/candidate-a.webp": {
+        "common": {
+          "path": "fixture/candidate-a.webp",
+          "sha256": "528820910ef5b963a158dbe9481616ad251355260ea8eb563894734201fff2f5"
+        }
+      },
+      "fixture/candidate-b.webp": {
+        "common": {
+          "path": "fixture/candidate-b.webp",
+          "sha256": "f648b2d1cb782d18cd8b568166c05a41a8e53d38968c5a569f57eaf020b5efb3"
+        }
+      },
+      "fixture/candidate-a-256.webp": {
+        "common": {
+          "path": "fixture/candidate-a-256.webp",
+          "sha256": "e76065ad03f33e4f7df01e11aa3e4c26dac63b675658e1346ff9a3d665738717"
+        }
+      },
+      "fixture/candidate-b-256.webp": {
+        "common": {
+          "path": "fixture/candidate-b-256.webp",
+          "sha256": "358604586f109fa6f7dfd14cf0a7bf232b265047ab92e1585a15b63f38d6792f"
+        }
+      },
+      "fixture/candidate-c.webp": {
+        "common": {
+          "path": "fixture/candidate-c.webp",
+          "sha256": "ea55d679486a3f96277bfdf69422a4178518389102e0cde0732f9f3cab50e0eb"
+        }
+      },
+      "fixture/candidate-c-256.webp": {
+        "common": {
+          "path": "fixture/candidate-c-256.webp",
+          "sha256": "8dca5c606402b8ff067d9e940832cf5c4ea83b669ded835cbfad66efb1285674"
+        }
+      }
+    }
+  },
+  "invalidVariants": [
+    {
+      "path": "fixture/candidate-a.webp",
+      "value": null
+    },
+    {
+      "path": "fixture/candidate-b-256.webp",
+      "value": null
+    },
+    {
+      "path": "fixture/candidate-b.webp",
+      "value": {
+        "common": {
+          "path": "fixture/candidate-b.webp",
+          "sha256": "5b3631e996419d23502d9fd2415536029921ba5d4cd2f049f8590b81aa300421"
+        }
+      }
+    },
+    {
+      "path": "fixture/candidate-a-256.webp",
+      "value": {
+        "common": {
+          "path": "different-path.webp",
+          "sha256": "e76065ad03f33e4f7df01e11aa3e4c26dac63b675658e1346ff9a3d665738717"
+        }
+      }
+    }
+  ],
+  "invalidMetadata": [
+    {
+      "path": "root",
+      "value": [
+        256
+      ]
+    },
+    {
+      "path": "nativeReferenceSize",
+      "value": [
+        1254
+      ]
+    },
+    {
+      "path": "nativeReferenceSize",
+      "value": [
+        0,
+        1254
+      ]
+    },
+    {
+      "path": "head.point",
+      "value": [
+        705
+      ]
+    },
+    {
+      "path": "head.nativeSize",
+      "value": [
+        1254,
+        -1
+      ]
+    },
+    {
+      "path": "authoredFrame.size",
+      "value": [
+        512
+      ]
+    },
+    {
+      "path": "authoredFrame.size",
+      "value": [
+        512,
+        0
+      ]
+    },
+    {
+      "path": "authoredFrame.bounds",
+      "value": [
+        30,
+        20
+      ]
+    },
+    {
+      "path": "authoredFrame.bounds",
+      "value": [
+        30,
+        20,
+        1,
+        475
+      ]
+    },
+    {
+      "path": "authoredFrame.drawOffset",
+      "value": [
+        128
+      ]
+    },
+    {
+      "path": "exportSha256",
+      "remove": true
+    },
+    {
+      "path": "rasterVariants.lite.sha256",
+      "remove": true
+    },
+    {
+      "path": "authoredFrame.lite",
+      "value": "fixture/different-lite.webp"
+    },
+    {
+      "path": "authoredFrame.bounds",
+      "value": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "label": "anisotropic logical aspect",
+      "edits": [
+        {
+          "path": "authoredFrame.size",
+          "value": [
+            512,
+            256
+          ]
+        },
+        {
+          "path": "rasterVariants.lite.logicalSize",
+          "value": [
+            512,
+            256
+          ]
+        }
+      ]
+    }
+  ],
+  "originalA": {
+    "path": "fixture/original-a.webp",
+    "size": [
+      250,
+      390
+    ],
+    "drawOffset": [
+      260,
+      80
+    ],
+    "placementScale": 2,
+    "sourceCrop": [
+      240,
+      110,
+      800,
+      950
+    ]
+  },
+  "originalB": {
+    "path": "fixture/original-b.webp",
+    "size": [
+      512,
+      512
+    ]
+  },
+  "unchanged": {
+    "path": "fixture/unaffected.webp",
+    "size": [
+      256,
+      512
+    ]
+  },
+  "calibrationEditor": {
+    "file": "games/ashenspire/content/playerFrameCalibration.json",
+    "frameSection": "playerCalibrationFrames",
+    "familySection": "playerCalibrationFamilies",
+    "framePath": "assets/animations/player-counter-sweep/rogue/sweep/stance.webp",
+    "familyId": "rogue.sweep",
+    "scaleField": "scale",
+    "rootField": "root",
+    "frameTrial": 0.99,
+    "familyTrial": 0.88,
+    "invalidScales": [
+      null,
+      "0.9",
+      0,
+      -0.2
+    ],
+    "invalidRoots": [
+      null,
+      "256,464",
+      [],
+      [
+        256
+      ],
+      [
+        256,
+        464,
+        480
+      ],
+      [
+        null,
+        464
+      ]
+    ],
+    "outsideRoot": [
+      -20,
+      900
+    ]
+  },
+  "editor": {
+    "sectionId": "playerSourceSelections",
+    "file": "games/ashenspire/content/playerPlacementRules.json",
+    "field": "sourceSelections.enabled",
+    "tempPrefix": "player-source-editor-",
+    "encoding": "utf8",
+    "rootRelative": "../",
+    "sourceListField": "sourceSelections.classes.rogue",
+    "sourceListType": "list",
+    "heldMapField": "heldPoseSelections.rogue",
+    "heldMapType": "map",
+    "value": false,
+    "caseInsensitivePlatform": "win32",
+    "caseAlias": "games/ashenspire/content/PLAYERframeCalibration.json",
+    "calibrationAliases": [
+      "games/ashenspire/content/./playerFrameCalibration.json",
+      "games/ashenspire/content//playerFrameCalibration.json",
+      "games\\ashenspire\\content\\playerFrameCalibration.json"
+    ],
+    "rebuildLabel": "Build content tables",
+    "unrelatedFile": "games/ashenspire/content/playerOtherRules.json"
+  },
+  "invalidEnableFlags": [
+    "false",
+    {},
+    [],
+    1,
+    null
+  ],
+  "invalidSourceSets": [
+    {},
+    [
+      null
+    ],
+    [
+      {
+        "id": "reviewed-set",
+        "classId": "reviewed-class",
+        "members": {}
+      }
+    ],
+    [
+      {
+        "id": "reviewed-set",
+        "classId": "reviewed-class",
+        "members": [
+          ""
+        ]
+      }
+    ],
+    [
+      {
+        "id": "reviewed-set",
+        "classId": "reviewed-class",
+        "members": [
+          null
+        ]
+      }
+    ]
+  ],
+  "independentDefinition": {
+    "id": "independent-set",
+    "classId": "reviewed-class",
+    "members": [
+      "fixture/candidate-c.webp"
+    ]
+  },
+  "rectangularMetadata": {
+    "nativeReferenceSize": [
+      1254,
+      627
+    ],
+    "size": [
+      512,
+      256
+    ],
+    "liteNativeSize": [
+      256,
+      128
+    ],
+    "bounds": [
+      30,
+      20,
+      480,
+      250
+    ]
+  }
+}

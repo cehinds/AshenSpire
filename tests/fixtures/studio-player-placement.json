@@ -148,18 +148,7 @@
     "width": 480,
     "height": 310
   },
-  "layers": {
-    "body": true,
-    "shadow": false,
-    "silhouette": false,
-    "onion": false,
-    "caliper": false,
-    "landmarks": false,
-    "floor": false,
-    "backdrop": false,
-    "opponent": false,
-    "strike": false
-  },
+  "visibleLayers": ["body"],
   "unsupported": "fixture-enemy",
   "customActor": "fixture-hero",
   "unknownExpectedSize": [

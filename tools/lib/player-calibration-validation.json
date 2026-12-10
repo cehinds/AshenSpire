@@ -1,0 +1,15 @@
+{
+  "tableName": "playerFrameCalibration",
+  "file": "games/ashenspire/content/playerFrameCalibration.json",
+  "coordinateCount": 2,
+  "separator": ".",
+  "groups": [
+    { "key": "defaults", "collection": false },
+    { "key": "families", "collection": true },
+    { "key": "frames", "collection": true }
+  ],
+  "messages": {
+    "scale": "{entry}.scale must be a positive finite number when provided; omit a frame scale to inherit its family.",
+    "root": "{entry}.root must contain exactly two finite logical coordinates; negative and outside-image coordinates are allowed."
+  }
+}
