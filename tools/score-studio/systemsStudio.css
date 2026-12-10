@@ -2070,7 +2070,8 @@ body.studio-body .rb-card {
     --rb-tool-slot: 24px;
     --rb-tool-gap: 4px;
     --rb-tool-bleed: -9px;
-    --rb-indent: 20px;
+    --rb-indent: 16px;
+    --rb-bar-inset: 6px;
     --rb-band-pad-y: 4px;
     container-type: inline-size;
 }
@@ -2189,7 +2190,7 @@ body.studio-body .rb-subgroup > .rb-rows::before {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: calc(var(--rb-indent) / 2);
+    left: calc(var(--rb-indent) - var(--rb-bar-inset));
     width: 2px;
     background: var(--line, #2a3140);
 }
