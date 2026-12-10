@@ -209,5 +209,9 @@
         "invalidState": "Runtime state v2 is invalid",
         "unknownVersion": "Unknown runtime.state value",
         "unknownEnvironment": "Unknown runtime environment"
+    },
+    "armourAliases": {
+        "$note": "Maps the v1 block op onto an entity-root field the schema refuses, so the armour command returns a state the output check must catch.",
+        "block": "armour"
     }
 }

@@ -1,0 +1,22 @@
+{
+    "$note": "The card zones of a card game, held as card ids in order (engine/runtime/SPEC.md section 8, pile ops).",
+    "type": "object",
+    "properties": {
+        "zones": {
+            "type": "object",
+            "description": "Zone name to card ids, front first.",
+            "additionalProperties": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "default": {
+                "draw": [],
+                "hand": [],
+                "discard": [],
+                "exhaust": []
+            }
+        }
+    }
+}

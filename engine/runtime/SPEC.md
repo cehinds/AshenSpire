@@ -57,8 +57,23 @@ whitespace, `$comment` keys dropped), with the encoding and algorithm named by `
 (`ashen.canonical-json@1`, `sha256`). Replays and the parity suite compare states by this hash. Key order never changes it. Only JSON data hashes: `undefined`,
 `NaN`, `Infinity` and the keys `__proto__`, `constructor` and `prototype` are refused.
 
-Portable ops (section 8) and formulas (section 7) still read the v1 fields. MG-F1.2 maps v1 fields to module components;
-until then a v2 state runs mechanics that use values, conditions on tags, `set`, `emit` and `call`.
+**v1 fields on v2.** Portable ops (section 8), formulas (section 7) and `hasStatus` are written against the v1 field
+names. With `v2` they read and write those names through the host's alias tables: `stateAliases` (entity field to a
+path inside the entity) and `rootAliases` (state field to a path in the state, e.g. `piles` to `globals.zones`).
+`engine/runtime/adapters/v1Paths.json` holds both for AshenSpire: the `combat-stats` module's `combat` and `statuses`
+components and the `zones` module's `zones` global. A field the tables leave out is an error.
+
+- A read of an aliased field missing from the state takes its module default (`componentDefaults`), so a missing pool
+  reads 0 and a missing pile reads `[]`; a stored record fills the members it lacks from its default.
+- An op writes by copying only the records on the path; the state given to the call is never changed. A record an op
+  edits in place (a pile, the statuses) is copied once per op.
+- Random draws take the next `rng.cursor` (section 9).
+
+`engine/runtime/adapters/v1State.mjs` converts whole states: `ToV2(stateV1)` and `ToV1(stateV2)` walk the same tables,
+and `ToV1(ToV2(state))` equals the v1 state. `ToV1` sets `rng.seed` to the v1 seed after `cursor` draws and drops the
+fields v1 has no place for (`version`, `scene`, `time`). `V1RuntimeOptions(componentDefaults)` gives the
+`createRuntime` options above; `ModuleComponentDefaults()` (Node) reads the defaults from the modules' `componentsSchema`.
+Every `cases.json` case passes on v2 through the adapter (`tests/runtime-v1-adapter.test.mjs`).
 
 ### 1.2 v1: fixed fields (legacy, removed after MG-F12)
 
@@ -115,7 +130,7 @@ mechanic's state.
 | --- | --- |
 | number, boolean, null | itself |
 | `"$name"` | variable `name`; `"$name.a.b"` reads a field path. If the value so far is an entity ref, the next key reads that entity's field. `"$state.a.b"` reads the current mechanic's state. Unresolved: error `Unresolved $name`. |
-| `"$entity.ref.c.f"` | v2 only: field `f` of component `c` on entity `ref` (`entities.<ref>.components.c.f`). `ref` is an entity key, else a variable holding one: unknown, error `Unknown entity ref '<ref>'`. If the first key after `ref` is in the host's alias table (`createRuntime({ stateAliases })`, field name to a path inside the entity, filled by MG-F1.2), the read follows the alias. With v2, `"$name.a.b"` that reaches an entity ref reads the rest the same way. Unresolved: error `Unresolved $entity.ref.c.f`. |
+| `"$entity.ref.c.f"` | v2 only: field `f` of component `c` on entity `ref` (`entities.<ref>.components.c.f`). `ref` is an entity key, else a variable holding one: unknown, error `Unknown entity ref '<ref>'`. If the first key after `ref` is in the host's alias table (`createRuntime({ stateAliases })`, field name to a path inside the entity, section 1.1), the read follows the alias. With v2, `"$name.a.b"` that reaches an entity ref reads the rest the same way. Unresolved: error `Unresolved $entity.ref.c.f`. |
 | `"$model.a.b"` | the calling mechanic's model: its own state `state.mechanics[slug]` merged over the defaults of its `model.schema.json` (`properties.<key>.default`, recursing into object `properties`). State wins, key by key, at every depth. Unresolved: error `Unresolved $model.a.b`. |
 | other string | itself (entity ref, status id, card id) |
 | `{ "f": op, ... }` | formula, section 7, evaluated to an integer |
@@ -250,7 +265,7 @@ r = ((t xor (t >> 14)) as uint32) / 4294967296
 
   (`>>` is unsigned shift, `imul` is 32-bit integer multiply, `+` after `imul` wraps at 32 bits.)
   `discard` and `exhaust` with `random`, and `addCard` with `position: random`, use it.
-- v2 keeps `rng.seed` fixed and counts draws in `rng.cursor`. Draw `n` (cursor `n - 1` before it) uses
+- v2 keeps `rng.seed` fixed and counts draws in `rng.cursor`; the random pile ops draw this way on v2. Draw `n` (cursor `n - 1` before it) uses
   `seed + n * 0x6D2B79F5 mod 2^32` as the advanced seed above, so v1 and v2 give the same draws from the same seed
   (`engine/runtime/stateV2.js` `DrawRandom`).
 - The same state, command and params always give the same result and events.

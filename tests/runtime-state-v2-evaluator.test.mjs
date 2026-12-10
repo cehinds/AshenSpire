@@ -157,7 +157,10 @@ test(NAME.checksOutput, () =>
         assert.throws(
             () =>
             {
-                runtime({ environment }).command(cases.state, QUERY.armour);
+                runtime({
+                    environment,
+                    stateAliases: cases.armourAliases,
+                }).command(cases.state, QUERY.armour);
             },
             messagePattern(cases.message.invalidState),
             environment,
@@ -165,7 +168,10 @@ test(NAME.checksOutput, () =>
     });
     cases.environments.skipped.forEach((environment) =>
     {
-        runtime({ environment }).command(cases.state, QUERY.armour);
+        runtime({
+            environment,
+            stateAliases: cases.armourAliases,
+        }).command(cases.state, QUERY.armour);
     });
 });
 
