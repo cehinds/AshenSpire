@@ -92,6 +92,8 @@
       "projectFile"
     ],
     "shipped": "../tools/score-studio/projects/startOptions/",
-    "fileSuffix": ".json"
+    "fileSuffix": ".json",
+    "scoringFile": "../games/ashenspire/content/scoring.json",
+    "scoringKey": "scoring"
   }
 }

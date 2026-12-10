@@ -122,6 +122,19 @@
         "mustMention": [
           "clear"
         ]
+      },
+      {
+        "file": "no-scoring.json",
+        "content": {
+          "id": "no-scoring",
+          "snapshot": {
+            "base": "snapshot",
+            "snapshot": {}
+          }
+        },
+        "mustMention": [
+          "scoring"
+        ]
       }
     ]
   },

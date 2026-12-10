@@ -147,6 +147,7 @@
     "unknownBase": "snapshot.base \"{base}\" is not known (use one of: {known}).",
     "unknownClear": "snapshot.clear has \"{name}\", which is not known (use any of: {known}).",
     "noSnapshot": "snapshot.snapshot must hold the project snapshot when base is snapshot.",
+    "badScoring": "snapshot.snapshot has no valid scoring, so it cannot start a project.",
     "tooLarge": "The start option is too large to store.",
     "idTaken": "A start option named {id} already exists.",
     "readOnly": "Start options can only be written by a local server started with --editor-write.",

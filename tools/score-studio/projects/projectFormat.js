@@ -42,7 +42,8 @@ function projectError(key, tokens)
 }
 
 // The same check the draft restore makes, so a project that would not restore is refused.
-function hasValidScoring(snapshot)
+/** True when a snapshot carries scoring a project can open with. */
+export function HasValidScoring(snapshot)
 {
     const scoring = snapshot?.scoring;
     return isRecord(scoring) && ValidateScoringConfig(scoring).length === 0;
@@ -148,7 +149,7 @@ export function ParseProjectRecord(rawTextOrObject)
         );
     }
     const hasSnapshot = data.snapshot !== null && data.snapshot !== undefined;
-    if (hasSnapshot && !hasValidScoring(data.snapshot))
+    if (hasSnapshot && !HasValidScoring(data.snapshot))
     {
         throw projectError('badSnapshot');
     }

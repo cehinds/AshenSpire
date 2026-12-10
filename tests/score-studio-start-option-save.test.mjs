@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import fixture from './fixtures/score-studio-start-option-save.json' with { type: 'json' };
+import rawFixture from './fixtures/score-studio-start-option-save.json' with { type: 'json' };
 import parent from '../tools/score-studio/projects/startOptions/startOptions.json' with {
     type: 'json',
 };
@@ -20,8 +20,32 @@ import { AddStartOption } from '../tools/score-studio-start-options.mjs';
 import { LoadStartOptions } from '../tools/score-studio/projects/startOptions/startOptions.js';
 import { BuildStartSnapshot } from '../tools/score-studio/projects/projectStartSnapshot.js';
 
-const { titles, tokens } = fixture;
+const { titles, tokens } = rawFixture;
 const encoding = parent.words.encoding;
+const scoringUrl = new URL(tokens.scoringFile, import.meta.url);
+const gameScoring = JSON.parse(readFileSync(fileURLToPath(scoringUrl), encoding));
+
+// A stored snapshot must carry scoring a project can open with: give each placeholder the game's.
+function withScoring(value)
+{
+    if (Array.isArray(value))
+    {
+        return value.map(withScoring);
+    }
+    if (value === null || typeof value !== typeof gameScoring)
+    {
+        return value;
+    }
+    const entries = Object.entries(value).map(([key, inner]) => [
+        key,
+        key === tokens.scoringKey
+            ? structuredClone(gameScoring)
+            : withScoring(inner),
+    ]);
+    return Object.fromEntries(entries);
+}
+
+const fixture = withScoring(rawFixture);
 const shipped = fileURLToPath(new URL(tokens.shipped, import.meta.url));
 
 function tempRepo()

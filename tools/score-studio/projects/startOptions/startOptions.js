@@ -4,6 +4,7 @@ import parent from './startOptions.json' with { type: 'json' };
 import formatTable from '../projectFormat.json' with { type: 'json' };
 import schema from './startOption.schema.json' with { type: 'json' };
 import { CheckSchema } from './schemaCheck.js';
+import { HasValidScoring } from '../projectFormat.js';
 import { StudioText } from '../../studioText.js';
 
 const {
@@ -135,6 +136,11 @@ function semanticProblems(option)
     if (recipe.base === SNAPSHOT_BASE && !isObject(recipe[words.snapshotField]))
     {
         problems.push(StudioText(keys.noSnapshot));
+    }
+    const stored = recipe[words.snapshotField];
+    if (recipe.base === SNAPSHOT_BASE && isObject(stored) && !HasValidScoring(stored))
+    {
+        problems.push(StudioText(keys.badScoring));
     }
     return problems;
 }

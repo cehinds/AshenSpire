@@ -1,6 +1,6 @@
 {
   "$note": "The New project dialog's Start from choices: this parent lists one file per option, in the order to try them (the dialog sorts by each file's order). To add an option, drop a file beside this one and list it here. Read by startOptions.js.",
-  "kind": "ashenspire.startOptions",
+  "kind": "scoreStudio.startOptions",
   "formatVersion": 1,
   "options": [
     "game.json",
@@ -108,6 +108,7 @@
     "unknownBase": "projects.startOption.unknownBase",
     "unknownClear": "projects.startOption.unknownClear",
     "noSnapshot": "projects.startOption.noSnapshot",
+    "badScoring": "projects.startOption.badScoring",
     "fileProblem": "projects.startOption.fileProblem",
     "unreadable": "projects.startOption.unreadable",
     "tooLarge": "projects.startOption.tooLarge",
