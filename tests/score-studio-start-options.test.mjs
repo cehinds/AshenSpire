@@ -122,9 +122,12 @@ test(titles.wrong, () =>
 
 test(titles.snapshotCardsClear, () =>
 {
-    const { recipe, field } = fixture.snapshotCardsClear;
+    const { recipe, fields } = fixture.snapshotCardsClear;
     const snapshot = BuildStartSnapshot(recipe, builder());
-    assert.deepEqual(snapshot[field], []);
+    for (const field of fields)
+    {
+        assert.deepEqual(snapshot[field], [], field);
+    }
 });
 
 test(titles.folder, () =>

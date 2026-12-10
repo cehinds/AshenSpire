@@ -65,7 +65,8 @@
           "sword",
           "relic"
         ]
-      }
+      },
+      "characterOverrides": []
     }
   },
   "recipeOnly": {
@@ -157,7 +158,7 @@
     "folder": "the shipped folder holds exactly the option files the parent lists",
     "blank": "a blank project restores with no cards, items, characters or classes",
     "old": "an old snapshot without removedRecords restores everything",
-    "snapshotCardsClear": "a stored snapshot with clear cards keeps no custom cards"
+    "snapshotCardsClear": "a stored snapshot keeps no custom records of a kind it clears"
   },
   "tokens": {
     "tempPrefix": "start-options-",
@@ -194,7 +195,10 @@
     "recipe": {
       "base": "snapshot",
       "clear": [
-        "cards"
+        "cards",
+        "classes",
+        "characters",
+        "items"
       ],
       "snapshot": {
         "customCards": [
@@ -202,9 +206,29 @@
             "id": "custom.one"
           }
         ],
+        "customClasses": [
+          {
+            "id": "custom.class"
+          }
+        ],
+        "characterOverrides": [
+          {
+            "id": "custom.hero"
+          }
+        ],
+        "editedItems": [
+          {
+            "key": "custom.item"
+          }
+        ],
         "removedCardIds": []
       }
     },
-    "field": "customCards"
+    "fields": [
+      "customCards",
+      "customClasses",
+      "characterOverrides",
+      "editedItems"
+    ]
   }
 }

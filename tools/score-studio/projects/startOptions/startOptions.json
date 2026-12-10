@@ -31,15 +31,24 @@
     },
     "characters": {
       "mode": "removedRecords",
-      "recordKind": "character"
+      "recordKind": "character",
+      "emptyFields": [
+        "characterOverrides"
+      ]
     },
     "classes": {
       "mode": "removedRecords",
-      "recordKind": "class"
+      "recordKind": "class",
+      "emptyFields": [
+        "customClasses"
+      ]
     },
     "items": {
       "mode": "removedRecords",
-      "recordKind": "item"
+      "recordKind": "item",
+      "emptyFields": [
+        "editedItems"
+      ]
     }
   },
   "removedRecordsField": "removedRecords",
