@@ -35,6 +35,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-12-10
 
 - **Studio saves keep the shared enemy level cards** ([#3486](https://github.com/cehinds/AshenSpire/pull/3486), `0.7.5.774`). Saving a card in Score Studio no longer wipes the player cards that enemies borrow as they level. Nothing in the game changes.
+- **The action rules are split by module** ([#3488](https://github.com/cehinds/AshenSpire/pull/3488), `0.7.5.776`). The 3,000-line actions file is now eight files, one per rule module (damage, defenses, stagger, cards, HP, statuses, targets), each under the 1,500-line cap. Nothing in the game changes.
 - **Game rules no longer reach up into the engine** ([#3489](https://github.com/cehinds/AshenSpire/pull/3489), `0.7.5.774`). The hand size, hit sums, round tables and a few checks moved down into the rules layer, so every rules file now reads only rules. Nothing in the game changes.
 - **Score Studio can start a fully blank project** ([#3487](https://github.com/cehinds/AshenSpire/pull/3487), `0.7.5.772`). File > New project now offers Blank project, with no cards, decks, characters or items. The start choices are JSON files you can save and load, including ones made outside Studio. Nothing in the game changes.
 - **Screens and the moves between them are written as data** ([#3477](https://github.com/cehinds/AshenSpire/pull/3477), `0.7.5.770`). The game file now lists every screen and where each one leads, and a test proves it matches today's flow. Nothing in the game changes.
