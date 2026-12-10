@@ -147,7 +147,9 @@ export function createRuntime(options = {}) {
 
   function formulaContext(rt, scope) {
     const entities = {};
-    for (const [key, entity] of Object.entries(fieldEntities(rt))) entities[key] = formulaEntity(entity);
+    for (const [key, entity] of Object.entries(fieldEntities(rt))) {
+      entities[key] = formulaEntity(entity);
+    }
     // Names bound in scope that hold an entity ref act as aliases ('target' -> the param value).
     for (const [name, value] of Object.entries(scope.vars)) {
       if (typeof value === 'string' && rt.state.entities[value]) entities[name] = entities[value];
@@ -455,7 +457,9 @@ const OPS = {
     // random: the legacy engine's seeded insertion, an index in [0, length] (src/engine/actions.js).
     for (let i = 0; i < count; i++) {
       if (position === 'top') pile.unshift(card);
-      else if (position === 'random') pile.splice(Math.floor(api.random() * (pile.length + 1)), 0, card);
+      else if (position === 'random') {
+        pile.splice(Math.floor(api.random() * (pile.length + 1)), 0, card);
+      }
       else pile.push(card);
     }
   },
