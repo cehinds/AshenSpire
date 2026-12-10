@@ -1611,6 +1611,117 @@
         }
       ],
       "notWritableAsText": true
+    },
+    {
+      "group": "formula",
+      "name": "a fractional result rounds down by default",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1.5,
+              "might": 1
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 5,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "a row with a bad rounding prices 0 and does not throw",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "might": 1,
+              "rounding": "banana"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ],
+      "refusedByShapeCheck": true,
+      "notWritableAsText": true
+    },
+    {
+      "group": "formula",
+      "name": "text that cannot be read prices 0 and does not throw",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": "garbage!!"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ],
+      "refusedByShapeCheck": true,
+      "notWritableAsText": true
+    },
+    {
+      "group": "formula",
+      "name": "text naming an unknown attribute prices 0",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": "2×LCK"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ],
+      "refusedByShapeCheck": true,
+      "notWritableAsText": true
     }
   ],
   "labels": {

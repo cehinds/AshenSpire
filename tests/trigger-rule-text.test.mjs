@@ -104,7 +104,7 @@ test(labels.fixedPoint, () =>
 
 test(labels.sameBehaviour, () =>
 {
-    for (const scenario of scenarioFixture.scenarios)
+    for (const scenario of scenarioFixture.scenarios.filter(found => !found.notWritableAsText))
     {
         const rule = {
             do: scenarioFixture.defaultDo,

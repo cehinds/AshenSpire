@@ -10,6 +10,7 @@ import {
     ReplaceFormula,
 } from './statFormulaText.js';
 import { statRowValue } from './derivedStats.js';
+import { ApplyRounding } from './formulaEngine.js';
 
 const {
     keys: KEYS,
@@ -21,6 +22,8 @@ const {
     errorCodes: ERROR_CODES,
     suggestKinds: SUGGEST_KINDS,
     types: TYPES,
+    messages: MESSAGES,
+    placeholder: PLACEHOLDER,
     engineSpecKey: ENGINE_SPEC_KEY,
     emptyValue: EMPTY_VALUE,
     engineVariables: ENGINE_VARIABLES,
@@ -146,12 +149,30 @@ function derivedValues(owner)
         .map(([id, entry]) => [id, Number(owner?.[entry.ownerField])]));
 }
 
+const warned = new Set();
+
+function warnOnce(text)
+{
+    if (warned.has(text))
+    {
+        return;
+    }
+    warned.add(text);
+    console.warn(fill(MESSAGES.unusable, text));
+}
+
+function fill(template, text)
+{
+    return template.split(PLACEHOLDER).join(text);
+}
+
 /** The formula's value for the owner: every attribute, the level and the derived stats. */
-export function EvaluateActionFormula(formula, owner, vocab)
+export function EvaluateActionFormula(formula, owner, vocab, rounding = null)
 {
     const row = ActionFormulaRow(formula, vocab);
     if (!row)
     {
+        warnOnce(String(formula));
         return EMPTY_VALUE;
     }
     const level = Number.isInteger(owner?.level)
@@ -161,13 +182,64 @@ export function EvaluateActionFormula(formula, owner, vocab)
         [KEYS.base]: EMPTY_VALUE,
         ...row,
     };
-    return statRowValue(withBase, {
-        attributes: {
-            ...derivedValues(owner),
-            ...owner?.attributes,
-        },
-        level,
-        statId: KEYS.base,
-        lenientAttributes: true,
-    }).value;
+    try
+    {
+        const { value } = statRowValue(withBase, {
+            attributes: {
+                ...derivedValues(owner),
+                ...owner?.attributes,
+            },
+            level,
+            statId: KEYS.base,
+            lenientAttributes: true,
+        });
+        const mode = rounding || row[KEYS.rounding] || DEFAULT_ROUNDING;
+        return ApplyRounding(value, mode);
+    }
+    catch (failure)
+    {
+        warnOnce(JSON.stringify(formula));
+        return EMPTY_VALUE;
+    }
+}
+
+function termProblems(row, vocab)
+{
+    const known = new Set(vocab.termKeys);
+    return Object.entries(row).flatMap(([key, value]) =>
+    {
+        if (key === KEYS.rounding)
+        {
+            return ROUNDING_WORDS.includes(value)
+                ? []
+                : [fill(MESSAGES.badRounding, String(value))];
+        }
+        if (key !== KEYS.base && !known.has(key))
+        {
+            return [fill(MESSAGES.unknownTerm, key)];
+        }
+        return Number.isFinite(value)
+            ? []
+            : [fill(MESSAGES.badWeight, key)];
+    });
+}
+
+function textProblems(text, vocab)
+{
+    const parsed = ParseStatFormula(text, vocab);
+    if (parsed.ok)
+    {
+        return [];
+    }
+    return parsed.errorCode === ERROR_CODES.unknownVar
+        ? [fill(MESSAGES.unknownName, parsed.detail)]
+        : [fill(MESSAGES.badText, text)];
+}
+
+/** The messages for a stat formula (row or text) that could not be priced; none when sound. */
+export function ActionFormulaProblems(formula, vocab)
+{
+    return typeof formula === TYPES.text
+        ? textProblems(formula, vocab)
+        : termProblems(formula, vocab);
 }

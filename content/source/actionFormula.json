@@ -1,5 +1,5 @@
 {
-  "$note": "How a formula amount is read: the passive-stat formula grammar (src/model/statFormulaText.js) over the owner's attributes, level and derived stats. The syntax and errorCodes here are the one copy; Studio's formula pill and the trigger rule text both read them. multiplySigns are read as one sign, levelWords name the per-level term.",
+  "$note": "How a formula amount is read: the passive-stat formula grammar (src/model/statFormulaText.js) over the owner's attributes, level and derived stats. The syntax and errorCodes here are the one copy; Studio's formula pill and the trigger rule text both read them. multiplySigns are read as one sign, levelWords name the per-level term. Level follows the passive-stat rule everywhere: a perLevel weight pays once per level above the first. With no rounding the result takes defaultRounding (floor), never a fraction.",
   "keys": {
     "base": "base",
     "perLevel": "perLevel",
@@ -78,5 +78,15 @@
       "flat",
       "scaleByAttribute"
     ]
-  }
+  },
+  "messages": {
+    "$note": "Texts for formula validation and the one runtime warning. {text} is the offending part.",
+    "unknownTerm": "formula term '{text}' is not an attribute, a derived stat, base, perLevel or rounding",
+    "badWeight": "formula term '{text}' must be a finite number",
+    "badRounding": "formula rounding '{text}' must be one of the rounding words",
+    "badText": "formula '{text}' cannot be read; write it like floor(1 + 2×AGI)",
+    "unknownName": "formula name '{text}' is not an attribute, a derived stat or Lvl",
+    "unusable": "formula could not be priced and counts as 0: {text}"
+  },
+  "placeholder": "{text}"
 }
