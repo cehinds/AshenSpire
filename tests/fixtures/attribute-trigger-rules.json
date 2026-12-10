@@ -1510,6 +1510,218 @@
           ]
         }
       ]
+    },
+    {
+      "group": "stray fields",
+      "name": "a stray field leaves a damage action an old action",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "damage",
+            "flat": 2,
+            "note": "x"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "damage"
+          ],
+          "queued": [
+            {
+              "op": "damage",
+              "target": "self",
+              "amount": 6,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ],
+      "refusedByShapeCheck": true
+    },
+    {
+      "group": "stray fields",
+      "name": "a stray field on the gainBlock alias acts like block",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "gainBlock",
+            "flat": 2,
+            "label": "x"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 6,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ],
+      "refusedByShapeCheck": true
+    },
+    {
+      "group": "formula",
+      "name": "an engine variable name keeps pricing the attribute value",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": "attrValue"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 4,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ],
+      "notWritableAsText": true
+    },
+    {
+      "group": "formula",
+      "name": "a fractional result rounds down by default",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1.5,
+              "might": 1
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 5,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "a row with a bad rounding prices 0 and does not throw",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "might": 1,
+              "rounding": "banana"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ],
+      "refusedByShapeCheck": true,
+      "notWritableAsText": true
+    },
+    {
+      "group": "formula",
+      "name": "text that cannot be read prices 0 and does not throw",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": "garbage!!"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ],
+      "refusedByShapeCheck": true,
+      "notWritableAsText": true
+    },
+    {
+      "group": "formula",
+      "name": "text naming an unknown attribute prices 0",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": "2×LCK"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ],
+      "refusedByShapeCheck": true,
+      "notWritableAsText": true
     }
   ],
   "labels": {

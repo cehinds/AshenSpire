@@ -12,7 +12,8 @@
     "$note": "Fields an error path names on its own.",
     "limitPer": "per",
     "limitMax": "max",
-    "actionOp": "op"
+    "actionOp": "op",
+    "actionFormula": "formula"
   },
   "types": {
     "string": "string",

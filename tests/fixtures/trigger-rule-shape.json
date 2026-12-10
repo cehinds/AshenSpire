@@ -188,6 +188,44 @@
           }
         ]
       }
+    },
+    {
+      "name": "a stat-row formula over known attributes",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "agility": 2,
+              "perLevel": 1,
+              "rounding": "ceil"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a stat formula in text",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": "floor(1 + 2×agility + Lvl)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an engine variable name as the formula",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": "attrValue"
+          }
+        ]
+      }
     }
   ],
   "invalid": [
@@ -499,7 +537,7 @@
       "contains": "completeCombatAction"
     },
     {
-      "name": "a raw effect missing its amount",
+      "name": "an effect field on an attribute op that lacks its amount",
       "rule": {
         "do": [
           {
@@ -509,8 +547,82 @@
           }
         ]
       },
-      "path": "rule.do[0]",
-      "contains": "amount"
+      "path": "rule.do[0].hits",
+      "contains": "Unknown field"
+    },
+    {
+      "name": "a formula row with an unknown term",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "str": 1
+            }
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "'str'"
+    },
+    {
+      "name": "a formula row with a bad rounding",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "agility": 1,
+              "rounding": "banana"
+            }
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "rounding 'banana'"
+    },
+    {
+      "name": "a formula row with a weight that is not a number",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "agility": "2"
+            }
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "finite number"
+    },
+    {
+      "name": "formula text that cannot be read",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": "garbage!!"
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "cannot be read"
+    },
+    {
+      "name": "formula text that names an unknown attribute",
+      "rule": {
+        "do": [
+          {
+            "op": "block",
+            "formula": "2×LCK"
+          }
+        ]
+      },
+      "path": "rule.do[0].formula",
+      "contains": "'LCK'"
     }
   ],
   "labels": {
@@ -540,7 +652,11 @@
     "flasks": [],
     "encounters": [],
     "classes": [],
-    "scripts": []
+    "scripts": [],
+    "attributes": [
+      "might",
+      "agility"
+    ]
   },
   "nodeIds": [
     "school:fire"

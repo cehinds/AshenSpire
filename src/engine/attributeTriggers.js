@@ -352,8 +352,7 @@ function passesOdds(ctx, odds)
 // A stat-row formula is priced like a passive stat; an engine spec keeps the old arithmetic.
 function resolveStatFormulaAmount(action, owner, vocab)
 {
-    const value = EvaluateActionFormula(action.formula, owner, vocab);
-    return ApplyRounding(value, action.rounding);
+    return EvaluateActionFormula(action.formula, owner, vocab, action.rounding);
 }
 
 function resolveAmount(action, attrValue, owner, vocab)

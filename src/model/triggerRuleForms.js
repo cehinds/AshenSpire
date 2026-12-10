@@ -2,7 +2,8 @@
 // parts as one form, for the evaluator and the text form alike. Pure, no engine state.
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 import { triggerRuleShapeConfig } from '../content/generated/triggerRuleShapeConfig.js';
-import { COMBAT_OPCODES } from './schemas.js';
+import { RULE_EFFECT_OPS } from './triggerRuleOps.js';
+import { TriggerEffectRows } from './triggerVocabulary.js';
 
 const {
     combinators: COMBINATORS,
@@ -15,15 +16,12 @@ const {
 } = attributeTriggersConfig;
 const {
     actionFields: ACTION_FIELDS,
-    refusedOps: { ops: REFUSED_OPS },
 } = triggerRuleShapeConfig;
+
 
 const ATTRIBUTE_OP_NAMES = [...ATTRIBUTE_OPS, ...Object.keys(OP_ALIASES)];
 
-/** The opcodes of the game's effect grammar a rule's do may run as a raw effect. */
-export const RULE_EFFECT_OPS = Object.freeze(
-    COMBAT_OPCODES.filter(op => !REFUSED_OPS.includes(op)),
-);
+export { RULE_EFFECT_OPS };
 
 /** The ops a rule's do may name: the attribute ops and aliases, and the raw effect opcodes. */
 export const RULE_ACTION_OPS = Object.freeze(
@@ -142,6 +140,16 @@ export function SplitCondition(node)
     };
 }
 
+// An entry is a raw effect only when it gives every argument its opcode requires; otherwise
+// it is the older action and its extra fields are ignored.
+function carriesRequiredArguments(action)
+{
+    const opcode = OP_ALIASES[action.op] || action.op;
+    const row = TriggerEffectRows().find(effect => effect.id === opcode);
+    const required = (row?.arguments ?? []).filter(argument => argument.required);
+    return required.every(argument => action[argument.name] !== undefined);
+}
+
 /**
  * True when a do entry is one effect object of the game's grammar, enqueued as written. An entry
  * of an attribute op that holds only the amount-form fields is the older form, not a raw effect.
@@ -153,6 +161,10 @@ export function IsRawEffectAction(action)
         return FLAGS.no;
     }
     const isAttributeOp = ATTRIBUTE_OP_NAMES.includes(action.op);
+    if (!isAttributeOp)
+    {
+        return FLAGS.yes;
+    }
     const hasEffectField = Object.keys(action).some(field => !Object.hasOwn(ACTION_FIELDS, field));
-    return !isAttributeOp || hasEffectField;
+    return hasEffectField && carriesRequiredArguments(action);
 }

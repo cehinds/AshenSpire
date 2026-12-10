@@ -104,7 +104,7 @@ test(labels.fixedPoint, () =>
 
 test(labels.sameBehaviour, () =>
 {
-    for (const scenario of scenarioFixture.scenarios)
+    for (const scenario of scenarioFixture.scenarios.filter(found => !found.notWritableAsText))
     {
         const rule = {
             do: scenarioFixture.defaultDo,
@@ -210,7 +210,7 @@ test(labels.noGaps, () =>
     const rules = [
         ...fixture.formatCases.map(formatCase => formatCase.rule),
         ...scenarioFixture.scenarios
-            .filter(scenario => !scenario.refusedByShapeCheck)
+            .filter(scenario => !scenario.refusedByShapeCheck && !scenario.notWritableAsText)
             .map(scenario => scenario.rule),
     ];
     for (const rule of rules)

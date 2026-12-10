@@ -3,6 +3,11 @@
 // lists, several dos). Field sets, messages and closed sets live in config.
 import { attributeTriggersConfig } from '../../content/generated/attributeTriggersConfig.js';
 import { triggerRuleShapeConfig } from '../../content/generated/triggerRuleShapeConfig.js';
+import {
+    ActionFormulaProblems,
+    ActionFormulaVocab,
+    IsStatFormula,
+} from '../actionFormula.js';
 import { AttributeTriggerEvents } from '../attributeTriggerEvents.js';
 import { IsRawEffectAction, RULE_ACTION_OPS } from '../triggerRuleForms.js';
 import { ValidateTriggerEffect, validatePredicate } from './effectGrammar.js';
@@ -260,8 +265,28 @@ function validateOdds(odds, path, err)
     odds.forEach((entry, index) => validateOddsEntry(entry, indexPath(path, index), err));
 }
 
-function validateLegacyAction(action, path, err)
+function formulaAttributes(vctx)
 {
+    return vctx.attributeDefs
+        ?? [...(vctx.ids?.attributes ?? [])].map(id => ({ id }));
+}
+
+function validateFormula(action, path, vctx)
+{
+    if (action.formula === undefined || !IsStatFormula(action.formula))
+    {
+        return;
+    }
+    const vocab = ActionFormulaVocab(formulaAttributes(vctx));
+    ActionFormulaProblems(action.formula, vocab).forEach(message => (
+        vctx.err(fieldPath(path, FIELD_NAMES.actionFormula), message)
+    ));
+}
+
+function validateLegacyAction(action, path, vctx)
+{
+    const err = vctx.err;
+    validateFormula(action, path, vctx);
     checkFields(action, ACTION_FIELDS, path, err);
     if (action.op === undefined)
     {
@@ -292,7 +317,7 @@ function validateAction(action, path, vctx)
         ValidateTriggerEffect(action, path, vctx);
         return;
     }
-    validateLegacyAction(action, path, vctx.err);
+    validateLegacyAction(action, path, vctx);
 }
 
 function validateActions(actions, path, vctx)
