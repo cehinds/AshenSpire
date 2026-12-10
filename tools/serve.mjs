@@ -69,6 +69,8 @@ import {
   ReadStudioProject,
   SaveStudioProject,
 } from './score-studio-projects.mjs';
+import { AddStartOption } from './score-studio-start-options.mjs';
+import startOptionTable from './score-studio/projects/startOptions/startOptions.json' with { type: 'json' };
 import {
   ProjectEndpoint,
   ProjectIdQueryKey,
@@ -223,6 +225,7 @@ const studioApiPaths = Object.freeze([
   '/__studio/art-upload',
   StudioSaveEndpoint,
   ProjectEndpoint,
+  startOptionTable.save.endpoint,
   ...StudioPublishEndpoints,
 ]);
 
@@ -236,7 +239,7 @@ function studioPayloadLimit(urlPath)
   {
     return StudioSaveMaxBytes;
   }
-  if (urlPath === ProjectEndpoint)
+  if (urlPath === ProjectEndpoint || urlPath === startOptionTable.save.endpoint)
   {
     return ProjectMaxBytes;
   }
@@ -882,6 +885,10 @@ export function serve({
           else if (urlPath === ProjectEndpoint)
           {
             reply(httpOk, { ok: true, ...SaveStudioProject(rootResolved, body) });
+          }
+          else if (urlPath === startOptionTable.save.endpoint)
+          {
+            reply(httpOk, { ok: true, ...AddStartOption(rootResolved, body) });
           }
           else if (urlPath === '/__studio/art-reload') {
             if (body?.fetch === true) {

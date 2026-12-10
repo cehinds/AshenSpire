@@ -8,10 +8,8 @@ import {
     CloseMenus,
     MenuItemButton,
 } from '../studio/menus.js';
-import {
-    ProjectMaxBytes,
-    ProjectTemplate,
-} from './projectFormat.js';
+import { ProjectMaxBytes } from './projectFormat.js';
+import { DefaultStartOption } from './startOptions/startOptions.js';
 import { SwitchChoice } from './projectSession.js';
 import {
     CloseDialogOf,
@@ -56,28 +54,31 @@ function renderNameField(initialName = '')
     });
 }
 
-function renderTemplates()
+function renderStartOption(option, checkedOption)
+{
+    return RenderRadioChoice({
+        name: fields.template,
+        value: option.id,
+        label: option.label,
+        hint: option.hint,
+        checked: option === checkedOption,
+    });
+}
+
+function renderTemplates(options, checkedId = '')
 {
     const legend = Render({
         tag: DomTag.Legend,
         textContent: text('newDialog.templateLegend'),
     });
+    const checkedOption = options.find(option => option.id === checkedId)
+        ?? DefaultStartOption(options);
     return Render({
         tag: DomTag.FieldSet,
         className: DialogClasses.templates,
     }, [
         legend,
-        RenderRadioChoice({
-            name: fields.template,
-            value: ProjectTemplate.game,
-            label: text('newDialog.templateGame'),
-            checked: true,
-        }),
-        RenderRadioChoice({
-            name: fields.template,
-            value: ProjectTemplate.empty,
-            label: text('newDialog.templateEmpty'),
-        }),
+        ...options.map(option => renderStartOption(option, checkedOption)),
     ]);
 }
 
@@ -101,12 +102,25 @@ function renderSaveAsDialog(initialName)
     ]);
 }
 
-function renderNewDialog()
+function renderLoadOptionButton(onLoad)
+{
+    const button = RenderButton({
+        label: text('newDialog.loadStartOption'),
+        value: '',
+        validates: false,
+    });
+    button.type = InputType.button;
+    button.addEventListener(DomEvent.Click, onLoad);
+    return button;
+}
+
+function renderNewDialog(options, onLoad)
 {
     return RenderDialog([
         RenderHeading(text('newDialog.heading')),
         renderNameField(),
-        renderTemplates(),
+        renderTemplates(options),
+        renderLoadOptionButton(onLoad),
         RenderActions([
             RenderButton({
                 label: text('newDialog.cancel'),
@@ -282,6 +296,8 @@ export class ProjectUi
     #toast;
     #isLocalServer;
     #computeChanges;
+    #startOptions;
+    #startOptionUi;
     #refreshTimer = null;
 
     constructor({
@@ -289,12 +305,16 @@ export class ProjectUi
         toast,
         isLocalServer,
         computeChanges = null,
+        startOptions,
+        startOptionUi,
     })
     {
         this.#session = session;
         this.#toast = toast;
         this.#isLocalServer = isLocalServer;
         this.#computeChanges = computeChanges;
+        this.#startOptions = startOptions;
+        this.#startOptionUi = startOptionUi;
         document.getElementById(ids.fileMenuButton)?.addEventListener(
             DomEvent.Click,
             () => this.RefreshRecentMenu(),
@@ -316,7 +336,11 @@ export class ProjectUi
 
     async OpenNew()
     {
-        const { value, formData } = await ShowDialog(renderNewDialog());
+        const dialog = renderNewDialog(
+            this.#startOptions(),
+            () => this.#loadIntoNewDialog(dialog),
+        );
+        const { value, formData } = await ShowDialog(dialog);
         if (value !== DialogValues.create)
         {
             return;
@@ -462,6 +486,28 @@ export class ProjectUi
             }
         });
         return button;
+    }
+
+    // A start option loaded here appears in the list and is chosen, so Create uses it.
+    async #loadIntoNewDialog(dialog)
+    {
+        const loadedId = await this.#startOptionUi.OpenLoad();
+        if (!loadedId)
+        {
+            return;
+        }
+        dialog.querySelector(`.${DialogClasses.templates}`)
+            .replaceWith(renderTemplates(this.#startOptions(), loadedId));
+    }
+
+    OpenSaveStartOption()
+    {
+        return this.#startOptionUi.OpenSave();
+    }
+
+    async OpenLoadStartOption()
+    {
+        await this.#startOptionUi.OpenLoad();
     }
 
     async OpenLoad()
