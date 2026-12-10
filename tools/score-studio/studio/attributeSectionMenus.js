@@ -6,7 +6,8 @@ const WORDS = config.words;
 
 /**
  * The entries of section `id`'s menu. kit: entry(word, onPick, options), text(word), toast(word),
- * copyJson, exportJson, readout() and name; context: the page's actions (see CreateSectionHandlers).
+ * copyJson, exportJson, readout() and name; context: the page's actions (see
+ * CreateSectionHandlers).
  */
 export function SectionMenuEntries({
     id,

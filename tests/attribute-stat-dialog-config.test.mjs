@@ -1,7 +1,8 @@
 // Every word the Add stat and Remove stat dialogs and their menu entries read has a text.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import dialogConfig from '../tools/score-studio/studio/attributeStatDialog.json' with { type: 'json' };
+import dialogConfig from
+    '../tools/score-studio/studio/attributeStatDialog.json' with { type: 'json' };
 import studioKit from '../tools/score-studio/studio/kit/systemsStudio.json' with { type: 'json' };
 import { DISCLOSURE_TIERS } from '../src/model/disclosure.js';
 import { SystemsText } from '../tools/score-studio/studio/kit/systemsText.js';

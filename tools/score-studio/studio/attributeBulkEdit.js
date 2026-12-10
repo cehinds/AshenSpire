@@ -28,8 +28,9 @@ function isChange(change)
 }
 
 /**
- * What switching every stat in statIds on or off changes, merged into one { rules, featureSwitches }
- * answer like StatToggleChange gives for one; stats already at the wanted state are left out.
+ * What switching every stat in statIds on or off changes, merged into one
+ * { rules, featureSwitches } answer like StatToggleChange gives for one; stats already at the
+ * wanted state are left out.
  */
 export function StatsSwitchChange({
     statIds,

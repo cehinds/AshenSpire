@@ -25,7 +25,7 @@ function ownerOf(path)
     };
 }
 
-/** The dangling stat keys a bundle has: { key, path, message } for each content-door problem about one. */
+/** The dangling stat keys a bundle has: { key, path, message }, one per content-door problem. */
 export function DanglingStatKeys(bundle)
 {
     const template = effectGrammarConfig.messages[config.danglingMessageKey];
@@ -55,7 +55,10 @@ function walkSources(value, statId, path, found)
             path: path.join(config.pathSplit),
         });
     }
-    Object.entries(value).forEach(([key, child]) => walkSources(child, statId, [...path, key], found));
+    Object.entries(value).forEach(([key, child]) =>
+    {
+        walkSources(child, statId, [...path, key], found);
+    });
 }
 
 // A list of defs is walked by each def's id, so a path reads "cards.strike", not "cards.0".

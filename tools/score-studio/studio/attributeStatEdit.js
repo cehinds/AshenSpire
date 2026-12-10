@@ -1,7 +1,9 @@
 // Adding and removing a custom stat: the id a label suggests, what is wrong with a new stat, the
 // table that results, and what still points at a stat. None of it touches the page.
 import config from './attributeStatEdit.json' with { type: 'json' };
-import { derivedStatCatalog as CATALOG } from '../../../src/content/generated/derivedStatCatalog.js';
+import {
+    derivedStatCatalog as CATALOG,
+} from '../../../src/content/generated/derivedStatCatalog.js';
 
 const FIELDS = config.fields;
 const ROW = config.rowFields;

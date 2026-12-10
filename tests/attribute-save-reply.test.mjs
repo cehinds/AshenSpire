@@ -11,7 +11,8 @@ import { SystemsText } from '../tools/score-studio/studio/kit/systemsText.js';
 
 test(fixture.names.message, () =>
 {
-    assert.equal(RebuildErrorMessage(fixture.failedRebuild), fixture.failedRebuild.errors[0].message);
+    const [firstError] = fixture.failedRebuild.errors;
+    assert.equal(RebuildErrorMessage(fixture.failedRebuild), firstError.message);
     assert.equal(RebuildErrorMessage(fixture.cleanReply), null);
     assert.equal(RebuildErrorMessage(undefined), null);
 });

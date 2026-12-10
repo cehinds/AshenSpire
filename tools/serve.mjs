@@ -963,7 +963,10 @@ export function serve({
           }
           else if (urlPath === '/__studio/attributes/migrate-restore')
           {
-            reply(httpOk, RebuildReply(RestoreAttributeMigrationBackup(rootResolved, body.backupId)));
+            reply(
+              httpOk,
+              RebuildReply(RestoreAttributeMigrationBackup(rootResolved, body.backupId)),
+            );
           }
           else if (urlPath === '/__studio/subclass-catalog') {
             reply(200, { ok: true, ...saveStudioSubclassCatalog(rootResolved, body) });

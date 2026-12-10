@@ -3,7 +3,9 @@
 import config from './attributeStatDialog.json' with { type: 'json' };
 import editConfig from './attributeStatEdit.json' with { type: 'json' };
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
-import { derivedStatCatalog as CATALOG } from '../../../src/content/generated/derivedStatCatalog.js';
+import {
+    derivedStatCatalog as CATALOG,
+} from '../../../src/content/generated/derivedStatCatalog.js';
 import { DISCLOSURE_TIERS } from '../../../src/model/disclosure.js';
 import {
     NewStatProblems,

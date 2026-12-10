@@ -49,7 +49,9 @@ import {
     IsSwitchable,
     SwitchModeOf,
 } from './attributeStatSwitches.js';
-import { derivedStatCatalog as CATALOG } from '../../../src/content/generated/derivedStatCatalog.js';
+import {
+    derivedStatCatalog as CATALOG,
+} from '../../../src/content/generated/derivedStatCatalog.js';
 import { OpenDeployPopover } from './deployPopover.js';
 import kitConfig from './workspace/config/kit.json' with { type: 'json' };
 import { MakeReorderable } from './workspace/kit/reorder.js';
