@@ -1,0 +1,82 @@
+{
+    "$note": "Data for tests/runtime-core-ops.test.mjs and tests/runtime-core-ops-guard.test.mjs: the core op set of engine/runtime/coreOps.json (SPEC.md section 8.1).",
+    "repoRootFromTests": "..",
+    "fileEncoding": "utf8",
+    "minCases": 3,
+    "$note_minCases": "Each core op needs at least this many cases in engine/runtime/cases (MG-F2.1 AC2).",
+    "testName": {
+        "catalog": "every core op has a schema, is portable and has enough cases",
+        "caseFiles": "every case file names a core op and runs only that op",
+        "needsV2": "core ops refuse runtime.state v1",
+        "unchangedInput": "a core op leaves the caller's state unchanged",
+        "guardWords": "no core op name holds a forbidden word, kind or id",
+        "guardModules": "no core op name is a module id, component, global or op",
+        "guardLegacy": "no core op name is a legacy op name"
+    },
+    "probe": {
+        "$note": "A mechanic whose command runs one core op, for the v1 and input checks.",
+        "slug": "probe",
+        "command": "probe.run",
+        "mechanic": {
+            "manifest": {
+                "id": "probe"
+            },
+            "service": {
+                "handlers": [
+                    {
+                        "on": "command.run",
+                        "do": [
+                            {
+                                "op": "add",
+                                "path": "entities.hero.components.stats.hp",
+                                "amount": 2
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        "state": {
+            "entities": {
+                "hero": {
+                    "tags": [],
+                    "components": {
+                        "stats": {
+                            "hp": 4
+                        }
+                    }
+                }
+            }
+        },
+        "resultPath": "entities.hero.components.stats.hp",
+        "result": 6,
+        "v1State": {
+            "entities": {
+                "hero": {
+                    "hp": 4
+                }
+            }
+        },
+        "v1Message": "core op add needs runtime.state v2"
+    },
+    "modules": {
+        "$note": "Where module.json files live, and the keys that hold the words a module brings.",
+        "roots": [
+            "engine/modules",
+            "games"
+        ],
+        "manifest": "module.json",
+        "skipFolders": [
+            "node_modules"
+        ],
+        "idKey": "id",
+        "listKeys": [
+            "components",
+            "globals"
+        ],
+        "recordKeys": [
+            "ops"
+        ]
+    },
+    "separationGuard": "tools/separation-guard.json"
+}

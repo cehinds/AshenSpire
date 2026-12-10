@@ -1,0 +1,282 @@
+{
+    "$note": "Adds an entity. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "spawn",
+    "cases": [
+        {
+            "name": "adds an entity with tags",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "spawn",
+                "id": "slime",
+                "tags": [
+                    "unit",
+                    "foe"
+                ]
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "slime": {
+                            "tags": [
+                                "unit",
+                                "foe"
+                            ],
+                            "components": {}
+                        },
+                        "hero": {
+                            "tags": [
+                                "unit"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "fills components from the module defaults",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "spawn",
+                "id": "slime",
+                "components": {
+                    "stats": {
+                        "hp": 3
+                    }
+                }
+            },
+            "componentDefaults": {
+                "stats": {
+                    "hp": 1,
+                    "speed": 9
+                }
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "slime": {
+                            "tags": [],
+                            "components": {
+                                "stats": {
+                                    "hp": 3,
+                                    "speed": 9
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "takes its id from a variable",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "spawn",
+                "id": "$name"
+            },
+            "with": {
+                "name": "bat"
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "bat": {
+                            "tags": [],
+                            "components": {}
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "refuses an id in use",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "spawn",
+                "id": "hero"
+            },
+            "expect": {
+                "error": "entity 'hero' already exists"
+            }
+        },
+        {
+            "name": "refuses tags that are not strings",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "spawn",
+                "id": "slime",
+                "tags": [
+                    1
+                ]
+            },
+            "expect": {
+                "error": "parameter 'tags' must be stringList"
+            }
+        },
+        {
+            "name": "refuses a reserved id",
+            "state": {},
+            "step": {
+                "op": "spawn",
+                "id": "__proto__"
+            },
+            "expect": {
+                "error": "uses the reserved key '__proto__'"
+            }
+        }
+    ]
+}
