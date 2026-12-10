@@ -3,17 +3,19 @@
 // {Self}." Writes the canonical form, so ParseRuleText reads it back as that form.
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 import { triggerRuleText as TEXT } from '../content/generated/triggerRuleText.js';
-import { RuleWhenNames } from './triggerRuleForms.js';
+import { IsRawEffectAction, RuleWhenNames } from './triggerRuleForms.js';
+import { FormatShared, SHARED_KINDS } from './triggerRuleTextShared.js';
+import { EVENT_KEYWORDS as EVENTS } from './triggerRuleKeywords.js';
 import { NormalizeTriggerRule } from './triggerRuleTextForm.js';
 
 const {
     combinators: COMBINATORS,
+    predicateKey: { key: PREDICATE_KEY },
     numbers: NUMS,
 } = attributeTriggersConfig;
 const {
     syntax: SYNTAX,
     words: WORDS,
-    events: EVENTS,
     cardTypes: CARD_TYPES,
     conditions: CONDITIONS,
     ops: OPS,
@@ -151,6 +153,10 @@ function conditionText(node, vocab)
     {
         return notText(node[COMBINATORS.not], vocab);
     }
+    if (Object.hasOwn(node, PREDICATE_KEY))
+    {
+        return brace(FormatShared(SHARED_KINDS.predicate, node));
+    }
     const [[key, value]] = Object.entries(node);
     return brace(LEAF_WRITERS[key](value, vocab));
 }
@@ -216,6 +222,10 @@ function opText(action)
 
 function actionText(action, vocab)
 {
+    if (IsRawEffectAction(action))
+    {
+        return brace(FormatShared(SHARED_KINDS.effect, action));
+    }
     const options = [
         ...optionalItems(action.rounding, [brace(ROUNDINGS[action.rounding] ?? action.rounding)]),
         ...optionalItems(action.thisTurn, [brace(FLAGS.thisTurn)]),

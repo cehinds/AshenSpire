@@ -3,12 +3,16 @@
 // actions after a colon. Same contract as the formula box's suggestions. Pure.
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 import { triggerRuleText as TEXT } from '../content/generated/triggerRuleText.js';
+import {
+    EFFECT_KEYWORDS,
+    EVENT_KEYWORDS as EVENTS,
+    PREDICATE_KEYWORDS,
+} from './triggerRuleKeywords.js';
 
 const { numbers: NUMS } = attributeTriggersConfig;
 const {
     syntax: SYNTAX,
     words: WORDS,
-    events: EVENTS,
     cardTypes: CARD_TYPES,
     conditions: CONDITIONS,
     valueConditions: VALUE_CONDITIONS,
@@ -21,6 +25,7 @@ const {
     details: DETAILS,
     suggestions: SUGGESTIONS,
     tokens: PLACEHOLDERS,
+    shared: SHARED,
 } = TEXT;
 
 const SEPARATORS = [
@@ -66,6 +71,12 @@ function starter(kind, text, vocab)
     return closed(kind, filled, filled);
 }
 
+function sharedEntries(kind, prefix, keywords)
+{
+    return Object.entries(keywords)
+        .map(([id, keyword]) => open(kind, id, prefix + SYNTAX.space + keyword));
+}
+
 function conditionEntries(vocab)
 {
     return [
@@ -73,16 +84,21 @@ function conditionEntries(vocab)
         ...VALUE_CONDITIONS.map(field => open(KINDS.condition, field, CONDITIONS[field])),
         ...SUGGESTIONS.comparisons.map(text => starter(KINDS.condition, text, vocab)),
         closed(KINDS.condition, CONDITIONS.never, CONDITIONS.never),
+        ...sharedEntries(KINDS.predicate, SHARED.predicateWord, PREDICATE_KEYWORDS),
     ];
 }
 
 function opEntries()
 {
-    return Object.entries(OPS).map(([op, label]) => (
+    const legacy = Object.entries(OPS).map(([op, label]) => (
         OP_ARGUMENTS[op]
             ? open(KINDS.op, op, label)
             : closed(KINDS.op, op, label)
     ));
+    return [
+        ...legacy,
+        ...sharedEntries(KINDS.effect, SHARED.effectWord, EFFECT_KEYWORDS),
+    ];
 }
 
 function headEntries(vocab)

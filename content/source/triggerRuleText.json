@@ -64,6 +64,21 @@
     "breakReplacement": "$1 $2",
     "separator": " "
   },
+  "shared": {
+    "$note": "How a predicate or an effect of the game's closed vocabulary is written: {Check In Stance attack}, {Effect Apply Status status=bleed stacks=2}. The first argument may stand bare when it is the only one; others are name=value. A list is its items joined by the list sign.",
+    "predicateWord": "Check",
+    "effectWord": "Effect",
+    "pairSign": "=",
+    "listSign": ",",
+    "trueWord": "true",
+    "falseWord": "false",
+    "scalarTypes": [
+      "string",
+      "number",
+      "boolean"
+    ],
+    "unsafePattern": "[\\s=,]"
+  },
   "cardTypes": {
     "$note": "Card types that read as a bare keyword in an if.",
     "spell": "Spell",
@@ -108,7 +123,10 @@
     "unusableCondition": "unusableCondition",
     "unusableLimit": "unusableLimit",
     "sureOdds": "sureOdds",
-    "missingArgument": "missingArgument"
+    "missingArgument": "missingArgument",
+    "unwordedPredicate": "unwordedPredicate",
+    "unwordedEffect": "unwordedEffect",
+    "unwordedArgument": "unwordedArgument"
   },
   "harmlessGapReasons": [
     "sureOdds"
@@ -182,7 +200,9 @@
     "op": "op",
     "amount": "amount",
     "target": "target",
-    "flag": "flag"
+    "flag": "flag",
+    "predicate": "predicate",
+    "effect": "effect"
   },
   "suggestions": {
     "$note": "Starter text for the keywords that carry a number or a name; `insert` leaves the brace open when a name is still to be typed.",
@@ -219,7 +239,9 @@
     "op": "what it does",
     "amount": "how much",
     "target": "who it lands on",
-    "flag": "extra"
+    "flag": "extra",
+    "predicate": "a check from the game's closed list",
+    "effect": "an effect from the game's closed list"
   },
   "messages": {
     "unexpectedCharacter": "Unexpected '{text}'",
@@ -244,7 +266,12 @@
     "badLimitCount": "A limit is a whole number of 1 or more, not '{text}'",
     "badChance": "A chance is a percent from 0 to 100, not '{text}'",
     "repeatedPart": "This sentence already has {text}",
-    "trailingText": "Nothing may follow the end of the sentence"
+    "trailingText": "Nothing may follow the end of the sentence",
+    "unknownPredicate": "'{text}' is not a predicate; write it like {Check In Stance attack}",
+    "unknownEffect": "'{text}' is not an effect; write it like {Effect Apply Status status=bleed}",
+    "unknownArgument": "'{text}' is not an argument here",
+    "neededArgument": "'{text}' is needed here",
+    "badArgumentValue": "'{text}' is not a value this argument takes"
   },
   "partNames": {
     "$note": "What a repeated part is called in the repeatedPart message.",
