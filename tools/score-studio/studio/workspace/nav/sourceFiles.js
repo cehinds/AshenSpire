@@ -181,9 +181,14 @@ export async function SaveSourceText(file, text)
         }
         return { problem: body.error || contentApiConfig.messages.noServer };
     }
-    const normalized = `${normalizeText(text).trimEnd()}${source.lineBreak}`;
+    // A keyed save returns the canonical text the file now holds; it is the next save's base.
+    const savedText = body.text ?? text;
+    const normalized = `${normalizeText(savedText).trimEnd()}${source.lineBreak}`;
     const changed = originalTexts.has(file) ? originalTexts.get(file) !== normalized : true;
-    KeepSourceText(file, normalized, { savedToDisk: true, changed });
+    KeepSourceText(file, normalized, {
+        savedToDisk: true,
+        changed,
+    });
     EmitStudioEvent(StudioEventNames.content);
     return {
         problem: '',

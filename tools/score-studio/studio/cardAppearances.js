@@ -131,12 +131,12 @@ async function saveContentFile(
     }
     try
     {
-        await contentApi.SaveFile(
+        const saved = await contentApi.SaveFile(
             path,
             serialized,
             getBase(),
         );
-        setBase(serialized);
+        setBase(saved?.text ?? serialized);
         if (announce)
         {
             Notify(text.saved, { file: path });

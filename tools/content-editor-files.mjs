@@ -178,7 +178,10 @@ async function saveKeyedValue(
             prepared,
         );
         await writeFile(absolutePath, written, TEXT_ENCODING);
-        return { path: keyedPath };
+        return {
+            path: keyedPath,
+            text: readKeyText(written, target),
+        };
     });
 }
 

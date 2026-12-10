@@ -211,7 +211,8 @@ export class OpenFileStore
         }
         const saveResult = attempt.result;
         this.isNew = false;
-        this.text = text;
+        // A keyed save returns the canonical text, the base the next save is checked against.
+        this.text = saveResult?.text ?? text;
         this.savedShape = shape;
         this.Refresh();
         this.onChange();

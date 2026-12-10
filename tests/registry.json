@@ -21516,6 +21516,14 @@
         "the Score Studio module manifest names distinct files that exist": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): studio modules activeTags, attributeMigrationSources, cardComponentRows, dynamicChoices are not in studioModules.json"
       }
     },
+    "tests/score-studio-source-keyed-resave.test.mjs": {
+      "category": "tooling",
+      "$note": "compact JSON saved twice on a keyed path is never refused as stale",
+      "on": true,
+      "tests": {
+        "compact JSON saved twice through SaveSourceText on a keyed path is never refused as stale": true
+      }
+    },
     "tests/score-studio-source-keyed.test.mjs": {
       "category": "tooling",
       "$note": "Open in Code on a keyed path loads and saves the key as its own JSON document",

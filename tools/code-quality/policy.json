@@ -43,6 +43,7 @@
     "tools/score-studio/contentEditor/jsonText.js",
     "tools/score-studio/contentEditor/keyedPath.js",
     "tools/lib/gameSettings.mjs",
+    "tests/score-studio-source-keyed-resave.test.mjs",
     "tests/score-studio-source-keyed.test.mjs",
     "tests/studio-save-keyed.test.mjs",
     "tools/score-studio/contentEditor/settingsAlias.js",
