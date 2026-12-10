@@ -499,31 +499,31 @@ function summaryLine(card, row, picker)
     const line = El(DomTag.Div, joinClasses(classes.effectRow, effects.classes.unifiedRow));
     line.dataset[attributes.effect] = String(row.index);
     line.title = row.tip;
-    line.append(nameButton(row, picker));
-    for (const node of extraInlineButtons(card, row, picker))
-    {
-        line.append(node);
-    }
+    // Name, settings and totals sit in fixed columns so every effect row lines up with the next
+    const main = El(DomTag.Span, effects.classes.unifiedMain);
+    line.append(nameButton(row, picker), main);
+    main.append(...extraInlineButtons(card, row, picker));
     if (row.count)
     {
-        line.append(countControl(card, row));
+        main.append(countControl(card, row));
     }
     const shown = ShownParts(inspector.ids.effects);
     if (row.target !== null && shown.includes(PART.target))
     {
-        line.append(
+        main.append(
             El(DomTag.Span, classes.caret, effects.separator),
             valueButton(row.targetText, effectsWords(effectWordIds.targetTip), picker.target),
         );
     }
     if (row.warning)
     {
-        line.append(WarningChip(row.warning));
+        main.append(WarningChip(row.warning));
     }
-    line.append(El(DomTag.Span, classes.grow));
     if (shown.includes(PART.multiplier))
     {
-        line.append(multiplierButton(row));
+        const multiplier = multiplierButton(row);
+        multiplier.classList.add(effects.classes.unifiedMultiplier);
+        line.append(multiplier);
     }
     if (shown.includes(PART.points))
     {
