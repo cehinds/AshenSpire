@@ -1,26 +1,12 @@
 // Scan shared implementations at their canonical engine entrypoints. These names
 // are saved-runtime metadata: a code-only extraction must not rename a mechanic.
+import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export const CANONICAL_MECHANIC_DELEGATES = [
-  { file: 'src/engine/gameProfileCombat.js', implementation: 'src/model/profileDamageOffense.js', namespace: 'Offense', symbols: {
-    PhysicalDamageMultiplier: 'PhysicalDamageMultiplier', SideDamageMultiplier: 'SideDamageMultiplier', IsPacketHit: 'IsPacketHit',
-    PacketMagicMultiplier: 'PacketMagicMultiplier', ProfileDamageOffense: 'profileDamageReceiptCore', DamageIncoming: 'profileDamageReceiptCore',
-  } },
-  { file: 'src/engine/elementIdentity.js', implementation: 'src/model/elementReceiptStages.js', namespace: 'ElementStages', symbols: {
-    FireSpreads: 'fireSpreads', ElementReceiptStages: 'ElementReceiptStages',
-  } },
-  { file: 'src/engine/gearReceipt.js', implementation: 'src/model/gearDamageRead.js', namespace: 'GearRead', symbols: {
-    GearGainBonus: 'GearGainBonus', GearProps: 'GearProps', GearState: 'GearState', GearReceiptAdd: 'GearReceiptAdd', GearMeleeHit: 'GearMeleeHit',
-  } },
-  { file: 'src/engine/stanceBenefits.js', implementation: 'src/model/stanceBenefitsRead.js', namespace: 'StanceRead', symbols: {
-    StanceBenefitRules: 'StanceBenefitRules', HeldStance: 'HeldStance', AttackDamageMultiplier: 'AttackDamageMultiplier',
-    HitRange: 'HitRange', StanceWeaknessMultiplier: 'StanceWeaknessMultiplier',
-  } },
-  { file: 'src/engine/counterReturn.js', implementation: 'src/model/combatAttributes.js', namespace: 'CombatAttributes', symbols: {
-    CounterBaseEvasion: 'CounterBaseEvasion',
-  } },
-];
+const DELEGATES_PATH = fileURLToPath(new URL('./mechanics-delegates.json', import.meta.url));
+
+export const CANONICAL_MECHANIC_DELEGATES = JSON.parse(readFileSync(DELEGATES_PATH, 'utf8')).delegates;
 
 const esc = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
