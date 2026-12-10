@@ -53,6 +53,13 @@ const {
 } = PATH_CFG;
 
 const JSON_INDENT = PATH_NUMS.jsonIndent;
+const MESSAGE = Object.fromEntries(Object.keys(PATH_MESSAGES).map(name => [name, name]));
+
+function JsonFileText(value)
+{
+    return JSON.stringify(value, null, JSON_INDENT) + PATH_TOKENS.newline;
+}
+
 const ERROR_PREVIEW_CHARS = PATH_NUMS.migrationErrorPreviewChars;
 const JSON_EXT = PATH_EXTS.json;
 const IGNORED_PREFIX = PATH_PREFIXES.ignoredFile;
@@ -194,7 +201,7 @@ export function ApplyAttributeMigration(
     const backupPath = resolve(backupDir, `${backupId}${JSON_EXT}`);
     writeFileSync(
         backupPath,
-        `${JSON.stringify(backupPayload, null, JSON_INDENT)}\n`,
+        JsonFileText(backupPayload),
         FILE_ENCODING,
     );
 
@@ -293,7 +300,7 @@ function checkSaveProblems(rootDir, payload)
     });
     if (problems.length > PATH_NUMS.zero)
     {
-        throw new Error(detailMessage('saveRejected', ProblemSummary(problems)));
+        throw new Error(detailMessage(MESSAGE.saveRejected, ProblemSummary(problems)));
     }
 }
 
@@ -366,7 +373,7 @@ function checkedDocument(value)
     const read = ReadAttributesDocument(value);
     if (read.problem)
     {
-        throw new Error(detailMessage('badPreset', read.detail, read.problem));
+        throw new Error(detailMessage(MESSAGE.badPreset, read.detail, read.problem));
     }
     return read.data;
 }
@@ -377,7 +384,7 @@ export function ReadAttributePreset(rootDir = ROOT_DEFAULT, slug = PATH_TOKENS.e
     const known = AttributesSlug(slug) === slug && existsSync(presetPath(rootDir, slug));
     if (!known)
     {
-        throw new Error(detailMessage('presetNotFound', PATH_TOKENS.empty, String(slug)));
+        throw new Error(detailMessage(MESSAGE.presetNotFound, PATH_TOKENS.empty, String(slug)));
     }
     const saved = readJsonAt(rootDir, presetFileRel(slug + JSON_EXT));
     return { document: { ...saved, ...checkedDocument(saved) } };
@@ -393,15 +400,14 @@ export function SaveAttributePreset(
     const slug = AttributesSlug(name);
     if (existsSync(presetPath(rootDir, slug)) && overwrite !== PATH_FLAGS.yes)
     {
-        throw new Error(detailMessage('presetExists', PATH_TOKENS.empty, slug));
+        throw new Error(detailMessage(MESSAGE.presetExists, PATH_TOKENS.empty, slug));
     }
     const folder = resolve(rootDir, PRESETS_DIR_REL);
     mkdirSync(folder, { recursive: PATH_FLAGS.yes });
     const saved = { name: String(name).trim(), ...document, ...data };
     writeFileSync(
         presetPath(rootDir, slug),
-        `${JSON.stringify(saved, null, JSON_INDENT)}
-`,
+        JsonFileText(saved),
         FILE_ENCODING,
     );
     return {
@@ -420,7 +426,7 @@ export function RebuildReply(report)
     }
     return {
         ok: PATH_FLAGS.no,
-        error: detailMessage('rebuildFailed', failed.message, failed.step),
+        error: detailMessage(MESSAGE.rebuildFailed, failed.message, failed.step),
         ...report,
     };
 }
@@ -432,11 +438,11 @@ function checkFeatureSwitches(switches)
     {
         if (!Object.hasOwn(FEATURE_SWITCH_PATHS, featureId))
         {
-            throw new Error(featureSwitchMessage('unknownFeatureSwitch', featureId));
+            throw new Error(featureSwitchMessage(MESSAGE.unknownFeatureSwitch, featureId));
         }
         if (typeof value !== typeof PATH_FLAGS.yes)
         {
-            throw new Error(featureSwitchMessage('badFeatureSwitch', featureId));
+            throw new Error(featureSwitchMessage(MESSAGE.badFeatureSwitch, featureId));
         }
     }
 }
@@ -496,7 +502,7 @@ export function SaveAttributeStudioConfig(
         {
             return;
         }
-        const serialized = `${JSON.stringify(data, null, JSON_INDENT)}\n`;
+        const serialized = JsonFileText(data);
         writeFileSync(
             resolve(rootDir, relPath),
             serialized,

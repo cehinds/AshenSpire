@@ -188,6 +188,8 @@ const BUILD_ORDER = ['config-build.mjs', 'tokens-css.mjs', 'hud-layout-css.mjs',
 
 const studioSaveDirPrefix = `${StudioSaveDir}/`;
 const httpOk = 200;
+const HttpGet = 'GET';
+const AttributePresetsPath = '/__studio/attributes/presets';
 const httpBadRequest = 400;
 const largeStudioPayloadPaths = Object.freeze([
   '/__studio/custom-decks',
@@ -206,7 +208,7 @@ const studioApiPaths = Object.freeze([
   '/__studio/subclass-catalog',
   '/__studio/upload-art',
   '/__studio/attributes/config',
-  '/__studio/attributes/presets',
+  AttributePresetsPath,
   '/__studio/attributes/migrate-preview',
   '/__studio/attributes/migrate-apply',
   '/__studio/attributes/migrate-restore',
@@ -591,7 +593,7 @@ export function serve({
         const reply=(status,body)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(body));};
         if(!editorWrite||!local||!/^(localhost|127\.0\.0\.1):\d+$/.test(host)){reply(403,{error:'Game editing is unavailable on this server.'});return;}
         const {readCardLayout,saveCardLayout}=await import('./card-layout-save.mjs');
-        if(req.method==='GET'){const saved=readCardLayout(rootResolved),download=new URL(req.url,`http://${host}`).searchParams.get('download');if(download){if(download!==saved.revision){reply(409,{error:'The game layout changed. Save again before exporting.'});return;}res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="ashen-card-layout.json"','Cache-Control':'no-store'});res.end(JSON.stringify(saved.document,null,2)+'\n');}else reply(200,{ok:true,...saved});return;}
+        if(req.method===HttpGet){const saved=readCardLayout(rootResolved),download=new URL(req.url,`http://${host}`).searchParams.get('download');if(download){if(download!==saved.revision){reply(409,{error:'The game layout changed. Save again before exporting.'});return;}res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="ashen-card-layout.json"','Cache-Control':'no-store'});res.end(JSON.stringify(saved.document,null,2)+'\n');}else reply(200,{ok:true,...saved});return;}
         if(req.method!=='POST'||req.headers.origin!==`http://${host}`||!String(req.headers['content-type']).startsWith('application/json')){reply(403,{error:'Save from the local card editor.'});return;}
         try{const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>131072)throw Error('Card layout exceeds the save limit.');chunks.push(chunk);}reply(200,{ok:true,...saveCardLayout(rootResolved,JSON.parse(Buffer.concat(chunks).toString('utf8')))});}catch(error){reply(400,{error:error.message});}return;
       }
@@ -610,7 +612,7 @@ export function serve({
           return;
         }
         const { readRecipientEffects, saveRecipientEffects } = await import('./recipient-effects-save.mjs');
-        if (req.method === 'GET') {
+        if (req.method === HttpGet) {
           reply(200, readRecipientEffects(rootResolved));
           return;
         }
@@ -651,7 +653,7 @@ export function serve({
           res.end(JSON.stringify(value));
         };
         if (!authorized) { reply(403, { ok: false, error: 'Project editing is unavailable on this server.' }); return; }
-        if (req.method === 'GET') { reply(200, { ok: true, projectDefaults: true }); return; }
+        if (req.method === HttpGet) { reply(200, { ok: true, projectDefaults: true }); return; }
         if (req.method !== 'POST' || req.headers.origin !== `http://${host}` || !String(req.headers['content-type']).startsWith('application/json')) {
           reply(403, { ok: false, error: 'This save must come from the local scene editor.' }); return;
         }
@@ -688,14 +690,14 @@ export function serve({
         };
         if (!local || !safeHost) { reply(403, { ok: false, error: 'Score Studio API is localhost-only.' }); return; }
         if (urlPath === '/__studio/config') {
-          if (req.method !== 'GET') { reply(405, { ok: false, error: 'Method not allowed on /__studio/config.' }); return; }
+          if (req.method !== HttpGet) { reply(405, { ok: false, error: 'Method not allowed on /__studio/config.' }); return; }
           try {
             const u = new URL(req.url, `http://${host}`);
             reply(200, { ok: true, ...readStudioConfig(rootResolved, { scoringPath: u.searchParams.get('scoringPath') || '', artLayersPath: u.searchParams.get('artLayersPath') || '', itemArtLayersPath: u.searchParams.get('itemArtLayersPath') || '', customDecksPath: u.searchParams.get('customDecksPath') || '' }) });
           } catch (error) { reply(400, { ok: false, error: error.message }); }
           return;
         }
-        if (urlPath === StudioSaveEndpoint && req.method === 'GET')
+        if (urlPath === StudioSaveEndpoint && req.method === HttpGet)
         {
           try
           {
@@ -707,7 +709,7 @@ export function serve({
           }
           return;
         }
-        if (StudioPublishEndpoints.includes(urlPath) && req.method === 'GET')
+        if (StudioPublishEndpoints.includes(urlPath) && req.method === HttpGet)
         {
           try
           {
@@ -726,7 +728,7 @@ export function serve({
           }
           return;
         }
-        if (urlPath === '/__studio/ui-layout/bundle' && req.method === 'GET')
+        if (urlPath === '/__studio/ui-layout/bundle' && req.method === HttpGet)
         {
           try
           {
@@ -742,7 +744,7 @@ export function serve({
           }
           return;
         }
-        if (urlPath === '/__studio/progression/config' && req.method === 'GET')
+        if (urlPath === '/__studio/progression/config' && req.method === HttpGet)
         {
           try
           {
@@ -758,7 +760,7 @@ export function serve({
           }
           return;
         }
-        if (urlPath === '/__studio/rewards/config' && req.method === 'GET')
+        if (urlPath === '/__studio/rewards/config' && req.method === HttpGet)
         {
           try
           {
@@ -774,7 +776,7 @@ export function serve({
           }
           return;
         }
-        if (urlPath === '/__studio/attributes/config' && req.method === 'GET')
+        if (urlPath === '/__studio/attributes/config' && req.method === HttpGet)
         {
           try
           {
@@ -790,7 +792,7 @@ export function serve({
           }
           return;
         }
-        if (urlPath === '/__studio/attributes/presets' && req.method === 'GET')
+        if (urlPath === AttributePresetsPath && req.method === HttpGet)
         {
           try
           {
@@ -806,7 +808,7 @@ export function serve({
           }
           return;
         }
-        if (urlPath === ProjectEndpoint && req.method === 'GET')
+        if (urlPath === ProjectEndpoint && req.method === HttpGet)
         {
           try
           {
@@ -949,7 +951,7 @@ export function serve({
           {
             reply(httpOk, RebuildReply(SaveAttributeStudioConfig(rootResolved, body)));
           }
-          else if (urlPath === '/__studio/attributes/presets')
+          else if (urlPath === AttributePresetsPath)
           {
             reply(httpOk, { ok: true, ...SaveAttributePreset(rootResolved, body) });
           }

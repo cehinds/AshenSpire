@@ -30,6 +30,7 @@
   "tokens": {
     "empty": "",
     "space": " ",
+    "newline": "\n",
     "semicolonSpaced": "; ",
     "parentDir": "..",
     "regexGlobalFlag": "g"
