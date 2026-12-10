@@ -62,6 +62,7 @@ import {
 } from './workspace/workspaceBoot.js';
 import { LoadAppSettings } from './workspace/settings/appSettings.js';
 import { LoadGameContent } from './gameSource.js';
+import { LoadStudioSwitches } from './workspace/settings/studioSwitches.js';
 import { CopyToClipboard } from './workspace/hosted/outputClipboard.js';
 import {
     ReadWorkingContext,
@@ -249,6 +250,7 @@ async function boot()
     // The workspace must exist before the tool UIs mount.
     await LoadAppSettings();
     await LoadGameContent();
+    await LoadStudioSwitches();
     InitWorkspace();
     InitToolUis();
     applyWebMode();

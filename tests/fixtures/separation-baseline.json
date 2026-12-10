@@ -793,7 +793,7 @@
       "import": 1
     },
     "tools/score-studio/contentEditor/gamePrice.js": {
-      "import": 5
+      "import": 2
     },
     "tools/score-studio/contentEditor/impactPanel.js": {
       "import": 1
@@ -956,7 +956,7 @@
       "import": 1
     },
     "tools/score-studio/studio/attributeCodeSections.js": {
-      "import": 2
+      "import": 1
     },
     "tools/score-studio/studio/attributeEditorForm.js": {
       "import": 1
@@ -1019,7 +1019,7 @@
       "import": 2
     },
     "tools/score-studio/studio/attributesStudio.js": {
-      "import": 9
+      "import": 8
     },
     "tools/score-studio/studio/boot.js": {
       "import": 2
@@ -1077,7 +1077,7 @@
       "import": 1
     },
     "tools/score-studio/studio/cardModel.js": {
-      "import": 7
+      "import": 4
     },
     "tools/score-studio/studio/cardText.js": {
       "import": 3
@@ -1089,7 +1089,7 @@
       "import": 1
     },
     "tools/score-studio/studio/chargedCosts.js": {
-      "import": 6
+      "import": 3
     },
     "tools/score-studio/studio/config/storage.json": {
       "word": 1
@@ -1234,9 +1234,6 @@
     "tools/score-studio/studio/playDebug/playSandboxScenario.json": {
       "word": 4
     },
-    "tools/score-studio/studio/playDebug/playSandboxScenarioModel.js": {
-      "import": 2
-    },
     "tools/score-studio/studio/playDebug/playSaveSetup.js": {
       "import": 2
     },
@@ -1280,7 +1277,7 @@
       "import": 5
     },
     "tools/score-studio/studio/progressionStudio.js": {
-      "import": 3
+      "import": 2
     },
     "tools/score-studio/studio/publish.json": {
       "word": 2
@@ -1292,10 +1289,7 @@
       "import": 1
     },
     "tools/score-studio/studio/sandbox.js": {
-      "import": 5
-    },
-    "tools/score-studio/studio/sandboxControls.js": {
-      "import": 1
+      "import": 2
     },
     "tools/score-studio/studio/sandboxControls.json": {
       "word": 1
@@ -1347,9 +1341,6 @@
     },
     "tools/score-studio/studio/triggerAmountFormula.js": {
       "import": 2
-    },
-    "tools/score-studio/studio/triggerAmountPreview.js": {
-      "import": 1
     },
     "tools/score-studio/studio/triggerOptionLists.js": {
       "import": 3

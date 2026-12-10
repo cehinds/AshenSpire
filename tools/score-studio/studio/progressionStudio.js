@@ -17,7 +17,7 @@ import { levelsConfig } from '../../../src/content/generated/levelsConfig.js';
 import {
     CalibrateDifficultyCurveWithCombat,
     ResolveCalibrationConfig,
-} from '../../../src/engine/crCalibration.js';
+} from '../engineAdapter.js';
 import {
     ApplyStudioProgressionOverrides,
     Clone,

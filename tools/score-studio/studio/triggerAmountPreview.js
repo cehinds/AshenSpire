@@ -1,7 +1,7 @@
 // The amount an attribute action gives, for the calculator: always the engine's own pricing.
 import config from './triggerAmountPreview.json' with { type: 'json' };
 import { ReadWhens } from './triggerRuleModel.js';
-import { ActionAmount } from '../../../src/engine/attributeTriggers.js';
+import { ActionAmount } from '../engineAdapter.js';
 
 /**
  * The amount for one action, priced by the engine function combat uses. context is
