@@ -7,6 +7,12 @@ import { TextHash } from './content-editor-hash.mjs';
 import { WithPathLock } from './content-editor-path-lock.mjs';
 import { IsEditableContentPath, OWNER_TOOLS } from './owner/ownerSteps.mjs';
 import { CsvShapeProblems } from './score-studio/contentEditor/csvText.js';
+import {
+    CheckSettingsFile,
+    JoinKeyedPath,
+    ResolveSettingsTarget,
+} from './lib/gameSettings.mjs';
+import { ReadKeyText, WriteKeyText } from './score-studio/contentEditor/keyedPath.js';
 
 const BACKSLASH = /\\/g;
 const FORWARD_SLASH = '/';
@@ -98,14 +104,97 @@ export function PrepareContentText(text, path = '')
         : prepareJsonText(text);
 }
 
+// A keyed path (settings file#key) or an old balance file path names one key of a module file.
+function keyedTarget(root, path)
+{
+    return ResolveSettingsTarget(slashPath(path), root);
+}
+
+function readKeyText(fileText, target)
+{
+    try
+    {
+        return ReadKeyText(fileText, target);
+    }
+    catch (error)
+    {
+        throw new ContentError(CONTENT_STATUS.notFound, error.message);
+    }
+}
+
+// The module file text with this key's value replaced, refused when it breaks the module schema.
+function writeKeyText(root, fileText, target, valueText)
+{
+    try
+    {
+        const written = WriteKeyText(fileText, target, valueText);
+        CheckSettingsFile(root, target.file, JSON.parse(written));
+        return written;
+    }
+    catch (error)
+    {
+        throw new ContentError(CONTENT_STATUS.badRequest, error.message);
+    }
+}
+
 export async function ReadContentFile(root, path)
 {
-    return readFile(ResolveEditablePath(root, path), TEXT_ENCODING);
+    const target = keyedTarget(root, path);
+    if (!target)
+    {
+        return readFile(ResolveEditablePath(root, path), TEXT_ENCODING);
+    }
+    const fileText = await readFile(ResolveEditablePath(root, target.file), TEXT_ENCODING);
+    return readKeyText(fileText, target);
+}
+
+function staleError(path)
+{
+    const message = ApiMessage('staleFile', { path });
+    return new ContentError(CONTENT_STATUS.conflict, message, true);
+}
+
+async function saveKeyedValue(
+    root,
+    target,
+    text,
+    baseHash,
+)
+{
+    const absolutePath = ResolveEditablePath(root, target.file);
+    const prepared = PrepareContentText(text, target.file);
+    const keyedPath = JoinKeyedPath(target.file, target.key);
+    return WithPathLock(absolutePath, async () =>
+    {
+        const onDisk = await readFile(absolutePath, TEXT_ENCODING);
+        if (TextHash(readKeyText(onDisk, target)) !== baseHash)
+        {
+            throw staleError(keyedPath);
+        }
+        const written = writeKeyText(
+            root,
+            onDisk,
+            target,
+            prepared,
+        );
+        await writeFile(absolutePath, written, TEXT_ENCODING);
+        return { path: keyedPath };
+    });
 }
 
 /** Writes `text` only when the file still hashes to `baseHash`, the text it was opened from. */
 export async function SaveContentFile(root, path, text, baseHash)
 {
+    const target = keyedTarget(root, path);
+    if (target)
+    {
+        return saveKeyedValue(
+            root,
+            target,
+            text,
+            baseHash,
+        );
+    }
     const absolutePath = ResolveEditablePath(root, path);
     const prepared = PrepareContentText(text, path);
     return WithPathLock(absolutePath, async () =>
@@ -113,8 +202,7 @@ export async function SaveContentFile(root, path, text, baseHash)
         const onDisk = await readFile(absolutePath, TEXT_ENCODING);
         if (TextHash(onDisk) !== baseHash)
         {
-            const message = ApiMessage('staleFile', { path: slashPath(path) });
-            throw new ContentError(CONTENT_STATUS.conflict, message, true);
+            throw staleError(slashPath(path));
         }
         await writeFile(absolutePath, prepared, TEXT_ENCODING);
         return { path: slashPath(path) };

@@ -10,14 +10,16 @@ import { fileURLToPath } from 'node:url';
 import fixture from './fixtures/balance-merge-equivalence.json' with { type: 'json' };
 import { ModuleForStem, ReadSettingsMap, ReadSettingsSources } from '../tools/lib/gameSettings.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), fixture.repoRootFromTests);
 const CONTENT_DIR = join(ROOT, ...fixture.oldFolder.split(fixture.pathSeparator));
 const STEMS = Object.keys(fixture.digests);
 const { testNames } = fixture;
 
 function digestOf(value)
 {
-    return createHash(fixture.algorithm).update(JSON.stringify(value)).digest('hex');
+    return createHash(fixture.algorithm).update(JSON.stringify(value)).digest(
+        fixture.digestEncoding,
+    );
 }
 
 const SOURCES = ReadSettingsSources(ROOT, CONTENT_DIR);

@@ -67,5 +67,7 @@
   "pathSeparator": "/",
   "settingsFolder": "settings",
   "moduleSuffix": ".json",
-  "schemaSuffix": ".schema.json"
+  "schemaSuffix": ".schema.json",
+  "digestEncoding": "hex",
+  "repoRootFromTests": ".."
 }

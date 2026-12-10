@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { FillTemplate } from '../../src/model/textTemplate.js';
 import { validateGameSchema } from '../../engine/kernel/gameConfig.js';
 import {
     JoinKeyedPath,
@@ -14,22 +15,13 @@ import CONFIG from './gameSettings.json' with { type: 'json' };
 
 const REPO_ROOT = resolve(
     dirname(fileURLToPath(import.meta.url)),
-    '..',
-    '..',
+    ...CONFIG.repoRootFromLib,
 );
 
 export { JoinKeyedPath, ParseKeyedPath };
 
 /** The folder under a game's content folder that holds the module settings files. */
 export const SETTINGS_SUBFOLDER = CONFIG.contentSubfolder;
-
-function fillMessage(template, values)
-{
-    return Object.entries(values).reduce(
-        (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
-        template,
-    );
-}
 
 function readText(root, file)
 {
@@ -43,7 +35,18 @@ function readText(root, file)
  */
 export function ReadSettingsMap(root = REPO_ROOT)
 {
-    return JSON.parse(readText(root, CONFIG.mapPath));
+    try
+    {
+        return JSON.parse(readText(root, CONFIG.mapPath));
+    }
+    catch (error)
+    {
+        if (error.code !== CONFIG.missingCode)
+        {
+            throw error;
+        }
+        return CONFIG.emptyMap;
+    }
 }
 
 /**
@@ -138,7 +141,7 @@ function requireFile(stem, root)
     const file = SettingsFileFor(stem, root);
     if (file === undefined)
     {
-        throw new Error(fillMessage(CONFIG.messages.unknownStem, { stem }));
+        throw new Error(FillTemplate(CONFIG.messages.unknownStem, { stem }));
     }
     return file;
 }
@@ -201,7 +204,7 @@ function parseModuleFile(text, file)
     }
     catch (error)
     {
-        throw new Error(fillMessage(CONFIG.messages.badJson, {
+        throw new Error(FillTemplate(CONFIG.messages.badJson, {
             file,
             error: error.message,
         }));
@@ -226,11 +229,34 @@ function checkAgainstSchema(
     }
     catch (error)
     {
-        throw new Error(fillMessage(CONFIG.messages.badSchema, {
+        throw new Error(FillTemplate(CONFIG.messages.badSchema, {
             file: sourceLabel(module),
             error: error.message,
         }));
     }
+}
+
+/**
+ * Throws when a module settings file's value breaks its schema; `file` is the repo-relative
+ * settings file.
+ * @param {string} root
+ * @param {string} file
+ * @param {unknown} value
+ * @returns {void}
+ */
+export function CheckSettingsFile(
+    root,
+    file,
+    value,
+)
+{
+    const module = posix.basename(file, CONFIG.settingsSuffix);
+    checkAgainstSchema(
+        root,
+        ReadSettingsMap(root),
+        module,
+        value,
+    );
 }
 
 function rejectStrayFiles(folder, map)
@@ -239,7 +265,7 @@ function rejectStrayFiles(folder, map)
     const stray = readdirSync(folder).find((name) => !listed.includes(name));
     if (stray !== undefined)
     {
-        throw new Error(fillMessage(CONFIG.messages.strayFile, { file: sourceLabel(stray) }));
+        throw new Error(FillTemplate(CONFIG.messages.strayFile, { file: sourceLabel(stray) }));
     }
 }
 
@@ -258,7 +284,7 @@ function readModuleSources(
     );
     if (!existsSync(path))
     {
-        throw new Error(fillMessage(CONFIG.messages.missingModule, { file: label }));
+        throw new Error(FillTemplate(CONFIG.messages.missingModule, { file: label }));
     }
     const value = parseModuleFile(readFileSync(path, CONFIG.encoding), label);
     checkAgainstSchema(

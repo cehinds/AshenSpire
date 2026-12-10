@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { ValueText } from '../tools/score-studio/contentEditor/keyedPath.js';
 import cases from './fixtures/game-settings-cases.json' with { type: 'json' };
 import {
     KeyedPathFor,
@@ -28,13 +29,7 @@ function writeJson(
     mkdirSync(dirname(absolute), { recursive: true });
     writeFileSync(
         absolute,
-        `${
-            JSON.stringify(
-                value,
-                null,
-                cases.jsonIndent,
-            )
-        }\n`,
+        ValueText(value),
         cases.encoding,
     );
 }

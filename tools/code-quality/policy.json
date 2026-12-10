@@ -45,6 +45,7 @@
     "tools/lib/gameSettings.mjs",
     "tests/game-settings.test.mjs",
     "tests/balance-merge-equivalence.test.mjs",
+    "tests/content-editor-keyed.test.mjs",
     "tools/score-studio/contentEditor/latestLoad.js",
     "tools/score-studio/contentEditor/openFileStore.js",
     "tools/score-studio/contentEditor/textHash.js",

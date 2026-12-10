@@ -1,7 +1,6 @@
 {
   "$note": "A small settings tree for the game settings helper tests, and what each helper must answer.",
   "encoding": "utf8",
-  "jsonIndent": 2,
   "tempPrefix": "game-settings-",
   "mapPath": "games/ashenspire/settingsMap.json",
   "map": {

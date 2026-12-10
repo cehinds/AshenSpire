@@ -16,5 +16,15 @@
     "badSchema": "{file}: {error}"
   },
   "contentSubfolder": "settings",
-  "schemaSuffix": ".schema.json"
+  "schemaSuffix": ".schema.json",
+  "missingCode": "ENOENT",
+  "emptyMap": {
+    "folder": "",
+    "schemaFolder": "",
+    "modules": {}
+  },
+  "repoRootFromLib": [
+    "..",
+    ".."
+  ]
 }

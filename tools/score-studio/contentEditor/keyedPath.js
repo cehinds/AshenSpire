@@ -1,18 +1,11 @@
 // Reads and writes one key of a JSON file named by a keyed path (file.json#key).
 // Browser-safe: the editor server and the offline Studio share it.
+import { FillTemplate } from '../../../src/model/textTemplate.js';
 import config from './keyedPath.json' with { type: 'json' };
 
 const NO_KEY = undefined;
 const NOT_FOUND = -1;
 const AFTER_SEPARATOR = 1;
-
-function fillMessage(template, values)
-{
-    return Object.entries(values).reduce(
-        (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
-        template,
-    );
-}
 
 /**
  * Splits `file.json#key` into { file, key }; a path without the separator has no key.
@@ -71,7 +64,7 @@ function parseModule(fileText, file)
     }
     catch (error)
     {
-        throw new Error(fillMessage(config.messages.notJson, {
+        throw new Error(FillTemplate(config.messages.notJson, {
             file,
             error: error.message,
         }));
@@ -89,7 +82,7 @@ export function ReadKeyText(fileText, target)
     const module = parseModule(fileText, target.file);
     if (!Object.hasOwn(module, target.key))
     {
-        throw new Error(fillMessage(config.messages.noKey, target));
+        throw new Error(FillTemplate(config.messages.noKey, target));
     }
     return ValueText(module[target.key]);
 }
@@ -111,7 +104,7 @@ export function WriteKeyText(
     const module = parseModule(fileText, target.file);
     if (!Object.hasOwn(module, target.key))
     {
-        throw new Error(fillMessage(config.messages.noKey, target));
+        throw new Error(FillTemplate(config.messages.noKey, target));
     }
     module[target.key] = JSON.parse(valueText);
     return ValueText(module);
