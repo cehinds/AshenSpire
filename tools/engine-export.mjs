@@ -41,7 +41,7 @@ import { tmpdir } from 'node:os';
 import { holdForCli } from './lib/build-lock.mjs';
 import { ReadComposedSource } from './lib/featureSources.mjs';
 import { createStepRunner, stopStepsOnSignal } from './lib/build-steps.mjs';
-import { GameContentDir } from './lib/gamePaths.mjs';
+import { GameContentDir, ModuleFolder } from './lib/gamePaths.mjs';
 
 export const FORMAT = 'ashenspire.engine-export/1';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -319,7 +319,7 @@ export async function collectProfiles() {
 /** First prose line of a module's guide.md (its one-sentence purpose). */
 function guideSummary(id) {
   try {
-    const text = readFileSync(join(ROOT, 'engine', 'modules', id, 'guide.md'), 'utf8');
+    const text = readFileSync(join(ROOT, ModuleFolder(ROOT, id), 'guide.md'), 'utf8');
     return text.split(/\r?\n/).map((l) => l.trim()).find((l) => l && !l.startsWith('#')) ?? '';
   } catch {
     return '';

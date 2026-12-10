@@ -11,18 +11,14 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Ratchet: mg-done ran the shrink-only writes after merging `origin/dev` (see the PR)
 
 ## Next
-- Slices: start-here order F0.4, F0.1, F0.3, F0.5, F0.2, F1.1; MG-MAINT-15 next maintenance
+- Slices: F0.4 complete (#3468); start-here order F0.1, F0.3, F0.5, F0.2, F1.1; MG-MAINT-15 next
 
 ## Open
-- Owner: export ≥10 saves (desktop, mobile, app); tests/fixtures/saves/real/README.md
 - Debt: tool self-tests 45 (link check: 348 broken imports) and 52 (closed-set recall 6/7) red
 - Rules: tools/, tests/ hold 0 literals (mgConfig.json); JSDoc on exports only; untracked not mine: none
 
 ## MG-F0.6 — complete (#3417, #3421, #3424)
 - Shrink-only lists: style-rules.json exemptFiles (41), policy.json autoEnroll.exceptFiles (10)
-
-## MG-F0.4 (parallel session)
-- Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
 
 ## MG-F0.2 (2026-12-10)
 - ADR-001/002/003 accepted (main session, 2026-12-10); `src/framework` frozen, fixes only; fold at M5 (F12.3)
@@ -40,5 +36,5 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
   F0.5.2+F0.5.3 (#3458) Studio `engineAdapter.js`, `implementations` block, Debug switch list
 
 ## MG-F13.1 (parallel session, 2026-12-10)
-- F13.1.1 (#3456): content lives in `games/ashenspire/content/`; tools use `tools/lib/gamePaths.mjs`;
-  the old folder resolves through `tools/lib/pathAliases.json` for one release. Next: F13.1.3, F13.1.2
+- F13.1.1 (#3456) content in `games/ashenspire/content/`; F13.1.3 modules in `games/ashenspire/modules/`
+  (`tools/lib/gamePaths.mjs`; old paths alias for one release). Next: F13.1.2 balance merge

@@ -50,7 +50,7 @@ const { SetStancesEnabled } = await import('../src/model/stanceList.js');
 const { withKitDom } = await import('./helpers/dom.mjs');
 
 const FIELDS_JSON = JSON.parse(readFileSync(
-  fileURLToPath(new URL('../engine/modules/stances/fields.json', import.meta.url)),
+  fileURLToPath(new URL('../games/ashenspire/modules/stances/fields.json', import.meta.url)),
   'utf8',
 ));
 const CARD_TYPES_SECTION = JSON.parse(readFileSync(
@@ -62,7 +62,7 @@ const IDENTITY_CONFLICTS_SECTION = JSON.parse(readFileSync(
   'utf8',
 ));
 const STANCES_DEFAULTS = JSON.parse(readFileSync(
-  fileURLToPath(new URL('../engine/modules/stances/defaults.json', import.meta.url)),
+  fileURLToPath(new URL('../games/ashenspire/modules/stances/defaults.json', import.meta.url)),
   'utf8',
 ));
 
@@ -269,7 +269,7 @@ test('live stance overrides update gameProfile, choices, tags, card types, gener
     // Game rules option sources use live stances without leaking deleted defaults.
     RegisterStudioRecordSources();
     const fakeStore = {
-      Root: (file) => (file === 'engine/modules/stances/defaults.json' ? STANCES_DEFAULTS : {}),
+      Root: (file) => (file === 'games/ashenspire/modules/stances/defaults.json' ? STANCES_DEFAULTS : {}),
     };
     const activeFromEntry = SourceOptions(FIELDS_JSON.optionSources.activeStances, {
       sections: [],

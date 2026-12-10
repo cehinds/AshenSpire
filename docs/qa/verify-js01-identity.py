@@ -120,7 +120,7 @@ def normalize_reward_profile(old, new):
     expected["modules"]["reward-ranks"]["lowerRankChance"] = 0.05
     expected["content"]["rewards"]["eligibility"]["combatCards"]["lowerRankChance"] = 0.05
     [defaults] = [row for row in expected["lock"]["artifacts"]
-                  if row["path"] == "engine/modules/reward-ranks/defaults.json"]
+                  if row["path"] == "games/ashenspire/modules/reward-ranks/defaults.json"]
     assert defaults["hash"] == "sha256:c7068514dba76f79213e670bc0dcecafaa0af4813b0c79431badc965eeed711d"
     defaults["hash"] = "sha256:0c47c365b82d002f43880b6150527a6b6d3df42d2bd2f94149f8a7442afb4e6c"
     assert old["modules"]["reward-ranks"]["lowerRankChance"] == 0.1
