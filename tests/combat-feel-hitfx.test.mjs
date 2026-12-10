@@ -127,5 +127,5 @@ test(titles.mask, () => {
 
 test(titles.maskBad, () => {
   const flash = { ...HIT_FLASH, maskColors: {} };
-  assert.ok(mentions(hitFxIssues(flash), authored.hitFxInternals.issues.maskColor.slice(0, 16)));
+  assert.ok(mentions(hitFxIssues(flash), cases.maskPatterns.badMention));
 });

@@ -230,6 +230,7 @@
   "maskPatterns": {
     "color": "maskCtx\\.fillStyle=hitFlashMaskColor\\(\\);",
     "reduce": "reduce-flashes'\\)\\?0:hitFlashOpacity",
-    "unknownStyle": "green"
+    "unknownStyle": "green",
+    "badMention": "hitFlash.maskColors"
   }
 }
