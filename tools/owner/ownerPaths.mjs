@@ -1,5 +1,6 @@
 // Which repo paths the owner edits, which the build writes, and text comparison.
 import { ParseKeyedPath } from '../score-studio/contentEditor/keyedPath.js';
+import { IsSettingsFile } from '../lib/gameSettings.mjs';
 import { OWNER_TOOLS } from './ownerConfig.mjs';
 
 const BACKSLASH = /\\/g;
@@ -22,7 +23,12 @@ function normalText(text)
 /** True when a repo path is an owner-editable content file rather than a generated one. */
 export function IsEditableContentPath(relativePath, settings = OWNER_TOOLS)
 {
-    const path = ParseKeyedPath(normalPath(relativePath)).file;
+    const target = ParseKeyedPath(normalPath(relativePath));
+    const path = target.file;
+    if (target.key !== undefined && !IsSettingsFile(path))
+    {
+        return false;
+    }
     const fileName = path.split(SLASH).pop();
     const inRoot = settings.editableRoots.some((root) => path.startsWith(root));
     const hasExtension = settings.editableExtensions.some((extension) => path.endsWith(extension));

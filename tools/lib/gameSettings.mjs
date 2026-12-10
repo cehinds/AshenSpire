@@ -134,9 +134,30 @@ export function ResolveBalanceAlias(path, root = REPO_ROOT)
 export function ResolveSettingsTarget(path, root = REPO_ROOT)
 {
     const parsed = ParseKeyedPath(path);
-    return parsed.key === undefined
-        ? ResolveBalanceAlias(path, root)
-        : parsed;
+    if (parsed.key === undefined)
+    {
+        return ResolveBalanceAlias(path, root);
+    }
+    if (!IsSettingsFile(parsed.file, root))
+    {
+        throw new Error(FillTemplate(CONFIG.messages.keyedOutsideSettings, {
+            file: parsed.file,
+            folder: ReadSettingsMap(root).folder,
+        }));
+    }
+    return parsed;
+}
+
+/**
+ * True when a repo file sits in the settings folder the map names.
+ * @param {string} file
+ * @param {string} [root]
+ * @returns {boolean}
+ */
+export function IsSettingsFile(file, root = REPO_ROOT)
+{
+    const { folder } = ReadSettingsMap(root);
+    return Boolean(folder) && file.startsWith(folder + CONFIG.folderJoin);
 }
 
 function requireFile(stem, root)

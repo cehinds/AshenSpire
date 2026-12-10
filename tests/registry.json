@@ -15626,6 +15626,15 @@
         "a file that includes itself, or a list given keys of its own, is refused": "Temporarily off (owner, 2026-11-29)"
       }
     },
+    "tests/keyed-target-scope.test.mjs": {
+      "category": "content",
+      "$note": "a keyed path is accepted only inside the settings folder",
+      "on": true,
+      "tests": {
+        "a keyed path outside the settings folder is refused with a clear error": true,
+        "a keyed path is editable only inside the settings folder": true
+      }
+    },
     "tests/knowledge-door.test.mjs": {
       "category": "general",
       "$note": "the shared list/detail door behind the Bestiary and the Compendium.",
