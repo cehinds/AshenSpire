@@ -110,13 +110,13 @@
         ],
         "arrayBase": "globals.zones.hand",
         "arrayWrite": "globals.zones.hand.0",
-        "arrayValue": "strike",
+        "arrayValue": "fixtureCardC",
         "arrayState": {
             "globals": {
                 "zones": {
                     "hand": [
-                        "guard",
-                        "parry"
+                        "fixtureCardA",
+                        "fixtureCardB"
                     ]
                 }
             }
