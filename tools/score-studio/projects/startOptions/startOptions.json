@@ -58,5 +58,14 @@
     "label": ""
   },
   "fileExtension": ".json",
-  "idFallback": "option"
+  "idFallback": "option",
+  "save": {
+    "$note": "Where Studio writes a new option: the folder (from the repository root), the endpoint of a local server started with --editor-write, the parent file it lists the option in, the note written into each file and the size limit.",
+    "folder": "tools/score-studio/projects/startOptions",
+    "endpoint": "/__studio/start-options",
+    "parentFile": "startOptions.json",
+    "label": "Start options",
+    "fileNote": "A start option made in Score Studio. See README.md in this folder.",
+    "maxBytes": 16777216
+  }
 }

@@ -1,6 +1,7 @@
 // The New project dialog's Start from choices: read from one JSON file per option, checked, and
 // sorted. A file that is missing or wrong is reported by name and the others still load.
 import parent from './startOptions.json' with { type: 'json' };
+import formatTable from '../projectFormat.json' with { type: 'json' };
 import schema from './startOption.schema.json' with { type: 'json' };
 import { CheckSchema } from './schemaCheck.js';
 import { StudioText } from '../../studioText.js';
@@ -40,23 +41,65 @@ export function StartOptionIdFrom(name)
     return slug || parent.idFallback;
 }
 
-// A file may be a whole option, just a recipe, or a whole project snapshot.
-function wrapped(raw, fileName)
+function withoutVolatileKeys(snapshot)
 {
-    if (!isObject(raw) || 'snapshot' in raw && 'id' in raw)
+    const kept = { ...snapshot };
+    formatTable.volatileSnapshotKeys.forEach(key => delete kept[key]);
+    return kept;
+}
+
+function withStoredSnapshotCleaned(option)
+{
+    const recipe = option.snapshot;
+    if (!isObject(recipe) || !isObject(recipe.snapshot))
+    {
+        return option;
+    }
+    return {
+        ...option,
+        snapshot: {
+            ...recipe,
+            snapshot: withoutVolatileKeys(recipe.snapshot),
+        },
+    };
+}
+
+function fromSnapshot(snapshot, id, label)
+{
+    return {
+        id,
+        ...(label && { label }),
+        snapshot: {
+            base: SNAPSHOT_BASE,
+            snapshot: withoutVolatileKeys(snapshot),
+        },
+    };
+}
+
+/** A file as a whole option: it may be one, just a recipe, a project file or a snapshot. */
+export function WrapStartOption(raw, fileName)
+{
+    if (!isObject(raw))
     {
         return raw;
     }
-    const recipe = RECIPE_MARKER in raw && !(SNAPSHOT_MARKER in raw)
-        ? raw
-        : {
-            base: SNAPSHOT_BASE,
+    const fallbackId = StartOptionIdFrom(fileName);
+    if (isObject(raw.snapshot) && SNAPSHOT_MARKER in raw.snapshot)
+    {
+        return fromSnapshot(raw.snapshot, raw.id ?? fallbackId, raw.name);
+    }
+    if ('snapshot' in raw && 'id' in raw)
+    {
+        return withStoredSnapshotCleaned(raw);
+    }
+    if (RECIPE_MARKER in raw && !(SNAPSHOT_MARKER in raw))
+    {
+        return {
+            id: fallbackId,
             snapshot: raw,
         };
-    return {
-        id: StartOptionIdFrom(fileName),
-        snapshot: recipe,
-    };
+    }
+    return fromSnapshot(raw, fallbackId);
 }
 
 function semanticProblems(option)
@@ -90,7 +133,7 @@ function semanticProblems(option)
 /** Every problem with one option file's content, as plain sentences; empty when it is fine. */
 export function StartOptionProblems(raw, fileName)
 {
-    const option = wrapped(raw, fileName);
+    const option = WrapStartOption(raw, fileName);
     const shapeProblems = CheckSchema(option, schema);
     return isObject(option?.snapshot)
         ? [...shapeProblems, ...semanticProblems(option)]
@@ -100,7 +143,7 @@ export function StartOptionProblems(raw, fileName)
 /** The option with its defaults filled in: order last, not default, no hint. */
 export function NormalizeStartOption(raw, fileName)
 {
-    const option = wrapped(raw, fileName);
+    const option = WrapStartOption(raw, fileName);
     const { defaults } = parent;
     return {
         ...option,
