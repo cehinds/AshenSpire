@@ -22713,6 +22713,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/section-save-model.test.mjs": {
+      "category": "general",
+      "$note": "The section save helpers: dirty compare, what each section saves and what a reset restores.",
+      "on": true,
+      "tests": {}
+    },
     "tests/seed-driven-schedule-and-perf.test.mjs": {
       "category": "run",
       "$note": "",
