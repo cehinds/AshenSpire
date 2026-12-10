@@ -1,4 +1,5 @@
 // Unit tests for §12 extras: project recent/rename/delete/revert/changes and deck import/stats.
+import startOptionStubs from './fixtures/score-studio-start-option-stubs.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -27,6 +28,8 @@ import {
 } from '../tools/score-studio/deckActions.js';
 
 const fixture = ReadTestFixture('studio-approved-extras.json');
+
+const startOptions = startOptionStubs.options;
 
 function memoryStorage()
 {
@@ -60,7 +63,8 @@ function baseSessionDeps(store, storage)
         discardPendingDraft: () =>
         {},
         revision: () => 'rev1',
-        emptySnapshot: () => ({
+        startOptions: () => startOptions,
+        startSnapshot: () => ({
             savedAt: '2026-12-02T00:00:00.000Z',
             customCards: [],
             customDecks: [],
