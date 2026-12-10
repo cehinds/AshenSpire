@@ -85,6 +85,7 @@ const KEPT_ATTACK_MANEUVERS = Object.freeze(modelConfig.keptAttackManeuvers);
 const TargetTags = Object.freeze(modelConfig.targets.tagsByTarget);
 const DEFAULT_TARGET = modelConfig.targets.default;
 const SELF_TARGET = modelConfig.targets.self;
+const DefaultTargetByType = Object.freeze(modelConfig.targets.defaultByType);
 const SINGLE_TARGET_TAGS = Object.freeze(modelConfig.targets.singleTags);
 const TARGETING_TAG_PREFIXES = Object.freeze(modelConfig.targets.prefixes);
 const ACT_TIER_PREFIX = modelConfig.actTierPrefix;
@@ -430,9 +431,8 @@ export function PickerKindOf(def)
     return tagged?.id ?? kind;
 }
 
-export function SetCardKind(def, kind)
+function applyKindTags(def, kind)
 {
-    def.cardType = kind;
     const keptTags = tagsOf(def).filter(tag => !isKindTag(tag));
     const maneuver = maneuverForKind(def, kind);
     def.type = typeForKind(def, kind);
@@ -444,7 +444,78 @@ export function SetCardKind(def, kind)
         ...maneuverTags,
         `${CLASSIFICATION_TAG_PREFIX}${def.type}`,
     ];
+}
+
+// The target an effect names: the first effect that targets, else the first that has one.
+function effectTargetOf(def)
+{
+    const effects = def.effects || [];
+    const named = effects.find(isTargetedEffect) ?? effects.find(effect => effect.target);
+    return named?.target ?? null;
+}
+
+function tagTargetOf(def)
+{
+    const tags = tagsOf(def);
+    if (!tags.some(isTargetingTag))
+    {
+        return null;
+    }
+    return Object.keys(TargetTags).find(target =>
+        TargetTags[target].some(tag => tags.includes(tag))
+    ) ?? DEFAULT_TARGET;
+}
+
+function sameTags(first, second)
+{
+    return first.length === second.length && first.every(tag => second.includes(tag));
+}
+
+/**
+ * Rewrites the tags that follow from the card's fields (its type's maneuver and classification,
+ * and its targeting) from the card as it is now, so none is ever copied from another card.
+ */
+export function RefreshDerivedTags(def)
+{
+    if (!def || Object.isFrozen(def))
+    {
+        return;
+    }
+    const before = tagsOf(def);
+    if (typeRow(def.cardType))
+    {
+        applyKindTags(def, def.cardType);
+    }
+    const target = effectTargetOf(def)
+        ?? tagTargetOf(def)
+        ?? DefaultTargetByType[def.type]
+        ?? DEFAULT_TARGET;
+    const wanted = targetTagsFor(target);
+    const current = tagsOf(def).filter(isTargetingTag);
+    if (!sameTags(current, wanted))
+    {
+        def.tags = [
+            ...tagsOf(def).filter(tag => !isTargetingTag(tag)),
+            ...wanted,
+        ];
+    }
+    // Tags that came out the same keep their order, so an unchanged card stays unchanged.
+    if (sameTags(before, tagsOf(def)))
+    {
+        def.tags = before;
+    }
+}
+
+export function SetCardKind(def, kind)
+{
+    def.cardType = kind;
+    applyKindTags(def, kind);
+    if (!effectTargetOf(def))
+    {
+        def.tags = tagsOf(def).filter(tag => !isTargetingTag(tag));
+    }
     syncSchoolsToKind(def, kind);
+    RefreshDerivedTags(def);
 }
 
 export function CardSchoolsOf(def)

@@ -20,6 +20,7 @@ import { SaveDraft } from './draft.js';
 import {
     LIVE_ID_PREFIX,
     NormalizeStudioCard,
+    RefreshDerivedTags,
 } from './cardModel.js';
 import {
     displayedIds,
@@ -208,6 +209,7 @@ export function DuplicateSelectedCard(name = '')
         _edited: true,
         _autoName: !name,
     });
+    RefreshDerivedTags(copy);
     return cardEditor.Insert(copy, {
         afterInsert: () =>
         {

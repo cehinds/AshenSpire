@@ -76,6 +76,13 @@
   "targets": {
     "default": "enemy",
     "self": "self",
+    "defaultByType": {
+      "$note": "The target a card has until an effect or the Target field says otherwise, by card type. A type not listed uses default.",
+      "attack": "enemy",
+      "spell": "enemy",
+      "skill": "self",
+      "power": "self"
+    },
     "singleTags": [
       "targeting:single",
       "targeting.enemy"

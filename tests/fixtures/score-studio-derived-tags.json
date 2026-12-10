@@ -1,0 +1,56 @@
+{
+  "$note": "Derived tags (targeting, maneuver, classification) follow the card's fields and are never copied.",
+  "testNames": {
+    "defendSelf": "a Defend card whose Block effect targets self drops the single-enemy targeting tags",
+    "kindDefault": "changing a card with no effects to Attack targets a single enemy by default",
+    "keepsFreshTags": "a card whose tags already match is left as it is",
+    "classification": "the classification tag follows the stored card type"
+  },
+  "smashCopy": {
+    "id": "copy",
+    "type": "attack",
+    "cardType": "defend",
+    "tags": [
+      "camp:physical",
+      "maneuver:smash",
+      "classification:attack",
+      "targeting:single",
+      "targeting:enemy"
+    ],
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      }
+    ]
+  },
+  "selfTags": [
+    "targeting.self"
+  ],
+  "staleTags": [
+    "targeting:single",
+    "targeting:enemy"
+  ],
+  "blankSkill": {
+    "id": "blank",
+    "type": "skill",
+    "tags": [
+      "targeting.self"
+    ],
+    "effects": []
+  },
+  "attackKind": "attack",
+  "singleTags": [
+    "targeting:single",
+    "targeting.enemy"
+  ],
+  "selfTarget": "self",
+  "targetingPrefix": "targeting",
+  "classificationTag": "classification.skill",
+  "location": {
+    "pathname": "/",
+    "search": "",
+    "href": "http://localhost/"
+  }
+}
