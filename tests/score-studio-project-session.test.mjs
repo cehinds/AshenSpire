@@ -1,4 +1,5 @@
 // The project session with fake page parts: unsaved checks, the switch handoff and Save.
+import startOptionStubs from './fixtures/score-studio-start-option-stubs.json' with { type: 'json' };
 import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,6 +27,8 @@ fixture.snapshot.scoring = structuredClone(shippedScoring);
 const filesKind = 'files';
 const draftKey = 'draft';
 const contextKey = 'context';
+
+const startOptions = startOptionStubs.options;
 
 function fakeStorage()
 {
@@ -85,7 +88,8 @@ function makeSession(overrides = {})
             return { result: 'saved' };
         },
         revision: () => 'rev',
-        emptySnapshot: () => ({
+        startOptions: () => startOptions,
+        startSnapshot: () => ({
             ...fixture.snapshot,
             customCards: [],
         }),
@@ -217,7 +221,7 @@ test('a failed switch write restores the keys, keeps autosave and tells the owne
 test('a project past the size cap is refused before anything is written', async () =>
 {
     const { session, storage, calls } = makeSession({
-        emptySnapshot: () => ({
+        startSnapshot: () => ({
             ...fixture.snapshot,
             padding: 'x'.repeat(fixture.oversizeBytes),
         }),

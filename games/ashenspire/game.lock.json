@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:ceb663d90d26d0f956d350f08ece0dd709c882ed2aa777bdcba6a758d8f6633b",
+      "hash": "sha256:a033b522672cba9fa3c04ce021551651305c9dc8d5304a85c882a890fd248f5c",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -10,7 +10,7 @@
           "path": "engine/contracts/game-profile.json",
           "id": "ashen.runtime",
           "version": "1.0.0",
-          "hash": "sha256:d3ef924c3fcbba008e71ac78ffba1aed29503699de7938944f54ba0baada081c"
+          "hash": "sha256:d917b418a3fd8457df55e7f963ca25b2cc7aa73539b52e75e897fdce11f0fee4"
         },
         {
           "path": "engine/foundation/foundation.json",
@@ -22,7 +22,7 @@
           "path": "engine/kernel/gameConfig.js",
           "id": "ashen.runtime",
           "version": "1.0.0",
-          "hash": "sha256:f956fbb3db3ab98c56856edfd69cc5876a93e35035823f92de322f170beadbb4"
+          "hash": "sha256:17706ec183909a5dcf117d6df6fbe2377a45cf2477862426ce015ee966fe0ccc"
         },
         {
           "path": "engine/kernel/kernel.json",
@@ -418,7 +418,7 @@
           "id": "ashen.kernel-runtime",
           "version": "1.0.0",
           "path": "engine/{kernel,runtime}/** (no *.md) + engine/contracts/game-profile.json",
-          "hash": "sha256:22fa6e9b20508b113e844b1b08865da092a5610458a7d1f4779598a83369d8a7"
+          "hash": "sha256:05ac18010d67771f3caf011f11b87adf52d4d201e2ef2482aa3d0cba37dcff91"
         },
         {
           "path": "games/ashenspire/bundles/core/bundle.json",
@@ -729,10 +729,10 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:163fcc3beacee3aef1cff7cc4717da1c464e1b44322b4daedf362d196245a116"
+      "runtimeHash": "sha256:a75d7369c4a0ea38c2be9f6a7e932716cb8a493f32c40a2747da2ec0a18879af"
     },
     "core": {
-      "hash": "sha256:ceb663d90d26d0f956d350f08ece0dd709c882ed2aa777bdcba6a758d8f6633b",
+      "hash": "sha256:a033b522672cba9fa3c04ce021551651305c9dc8d5304a85c882a890fd248f5c",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -740,7 +740,7 @@
           "path": "engine/contracts/game-profile.json",
           "id": "ashen.runtime",
           "version": "1.0.0",
-          "hash": "sha256:d3ef924c3fcbba008e71ac78ffba1aed29503699de7938944f54ba0baada081c"
+          "hash": "sha256:d917b418a3fd8457df55e7f963ca25b2cc7aa73539b52e75e897fdce11f0fee4"
         },
         {
           "path": "engine/foundation/foundation.json",
@@ -752,7 +752,7 @@
           "path": "engine/kernel/gameConfig.js",
           "id": "ashen.runtime",
           "version": "1.0.0",
-          "hash": "sha256:f956fbb3db3ab98c56856edfd69cc5876a93e35035823f92de322f170beadbb4"
+          "hash": "sha256:17706ec183909a5dcf117d6df6fbe2377a45cf2477862426ce015ee966fe0ccc"
         },
         {
           "path": "engine/kernel/kernel.json",
@@ -1148,7 +1148,7 @@
           "id": "ashen.kernel-runtime",
           "version": "1.0.0",
           "path": "engine/{kernel,runtime}/** (no *.md) + engine/contracts/game-profile.json",
-          "hash": "sha256:22fa6e9b20508b113e844b1b08865da092a5610458a7d1f4779598a83369d8a7"
+          "hash": "sha256:05ac18010d67771f3caf011f11b87adf52d4d201e2ef2482aa3d0cba37dcff91"
         },
         {
           "path": "games/ashenspire/bundles/core/bundle.json",
@@ -1459,7 +1459,7 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:163fcc3beacee3aef1cff7cc4717da1c464e1b44322b4daedf362d196245a116"
+      "runtimeHash": "sha256:a75d7369c4a0ea38c2be9f6a7e932716cb8a493f32c40a2747da2ec0a18879af"
     }
   }
 }

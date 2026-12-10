@@ -308,6 +308,9 @@ Pile ops (no `target`):
 | `schedule` id, delay, payload (default `{}`) | queue timer id at `time.tick + delay`; a timer with the same id is replaced; `delay` below 1 is an error |
 | `cancel` id | remove timer id from the queue; an unknown id is no change |
 
+The commands `scene.go`, `scene.push` and `scene.pop` (engine/core/scenes) drive these three ops from the `entry` and `scenes` of `game.json`.
+A transition is `scene.go { transition }` on the current scene; an unknown one is an error.
+
 Mechanics built by `tools/build-game.mjs` still list only `ops.json` ops; modules declare core-op steps in MG-F2.2.
 
 ### 8.2 Module ops

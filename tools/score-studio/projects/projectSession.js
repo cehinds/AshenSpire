@@ -8,7 +8,6 @@ import {
     ProjectFileExtension,
     ProjectMaxBytes,
     ProjectStorageNames,
-    ProjectTemplate,
     SnapshotSignature,
 } from './projectFormat.js';
 import { ProjectBackendKind } from './projectBackends.js';
@@ -17,6 +16,7 @@ import {
     TryWriteReloadDraft,
     WriteReloadHandoff,
 } from './projectHandoff.js';
+import { StartOptionById } from './startOptions/startOptions.js';
 import { StableJson } from '../studioSaveFiles.js';
 import { StudioSaveResult } from '../studioSave.js';
 import { StudioText } from '../studioText.js';
@@ -60,8 +60,9 @@ export class ProjectSession
     #baseline = null;
 
     // deps: store, storage, keys { draft, workingContext, scope }, snapshot(), workingContext(),
-    // isStudioDirty(), saveGame(), discardPendingDraft(), revision(), emptySnapshot(),
-    // draftRestored(), handoffApplied(), commitFocusedField(), isAutosaveOn(), confirmSwitch(name), toast(text),
+    // isStudioDirty(), saveGame(), discardPendingDraft(), revision(), startSnapshot(recipe),
+    // startOptions(), draftRestored(), handoffApplied(), commitFocusedField(), isAutosaveOn(),
+    // confirmSwitch(name), toast(text),
     // notify(text), reload(), download(name, value), now().
     constructor(deps)
     {
@@ -225,8 +226,9 @@ export class ProjectSession
 
     CreateProject({ name, template })
     {
-        const snapshot = template === ProjectTemplate.empty
-            ? this.#deps.emptySnapshot()
+        const option = StartOptionById(this.#deps.startOptions(), template);
+        const snapshot = option
+            ? this.#deps.startSnapshot(option.snapshot)
             : null;
         return this.#switchVia(() => this.#deps.store.Create({
             name,

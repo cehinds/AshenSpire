@@ -496,26 +496,29 @@
         {
             "id": "MG-F6.1.1",
             "story": "MG-F6.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "590b0a34d37",
+            "evidence": "#3477: game.schema.json; engine/core/scenes scene.go/push/pop (tests/mg-scenes 12/12); game.json entry+13 scenes; tests/mg-scene-parity 8/8 vs main.js",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F6.1.2",
             "story": "MG-F6.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "590b0a34d37",
+            "evidence": "#3477: game.schema.json; engine/core/scenes scene.go/push/pop (tests/mg-scenes 12/12); game.json entry+13 scenes; tests/mg-scene-parity 8/8 vs main.js",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F6.1.3",
             "story": "MG-F6.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "590b0a34d37",
+            "evidence": "#3477: game.schema.json; engine/core/scenes scene.go/push/pop (tests/mg-scenes 12/12); game.json entry+13 scenes; tests/mg-scene-parity 8/8 vs main.js",
+            "kind": "task",
+            "doneSession": 14
         },
         {
             "id": "MG-F6.2.1",
