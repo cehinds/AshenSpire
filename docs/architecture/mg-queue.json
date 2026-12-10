@@ -1,5 +1,5 @@
 {
-    "session": 8,
+    "session": 9,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -13,10 +13,11 @@
         {
             "id": "MG-F0.4.2",
             "story": "MG-F0.4",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "8f239fe918b",
+            "evidence": "npm test green; 11 fixed, 39 tests switched off with reasons (BASELINE.md Quarantine)",
+            "kind": "task",
+            "doneSession": 9
         },
         {
             "id": "MG-F0.4.3",
