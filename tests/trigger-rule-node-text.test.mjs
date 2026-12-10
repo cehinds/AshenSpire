@@ -11,7 +11,7 @@ import {
     TriggerRuleVocab,
 } from '../src/model/triggerRuleText.js';
 
-const vocab = TriggerRuleVocab(textFixture.attribute);
+const vocab = TriggerRuleVocab(textFixture.attribute, textFixture.attributes);
 const { labels } = fixture;
 
 for (const roundTrip of fixture.roundTrip)

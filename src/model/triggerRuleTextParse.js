@@ -10,7 +10,7 @@ import { TokenReader, TextFailure, Tokenize } from './triggerRuleTextTokens.js';
 import {
     KeyOfKeyword,
     KeywordMatch,
-    ParseAmount,
+    ParseActionAmount,
     ParseComparison,
     ParseNumber,
 } from './triggerRuleTextTerms.js';
@@ -316,7 +316,7 @@ function parseAction(reader, vocab)
     }
     const action = parseOp(opToken);
     const amountToken = expectBrace(reader, TEXT.messages.badAmount);
-    Object.assign(action, ParseAmount(amountToken, vocab));
+    Object.assign(action, ParseActionAmount(amountToken, vocab));
     while (reader.peek()?.kind === KINDS.brace)
     {
         parseOption(reader.next(), action);

@@ -1334,6 +1334,182 @@
           "effects": []
         }
       ]
+    },
+    {
+      "group": "formula",
+      "name": "an attribute term of another attribute prices like a passive stat",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "agility": 2
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "attributes": {
+            "agility": 3
+          },
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 7,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "a level term pays per level above the first",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "might": 1,
+              "perLevel": 1
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "ownerFields": {
+            "level": 4
+          },
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 7,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "a derived stat term reads the owner max",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "hp": 0.1
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 10,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "a text formula reads like the row",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": "2×might + 1"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 9,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "the old scale form is unchanged",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "scaleByAttribute": true,
+            "scale": 2,
+            "flat": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 9,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
     }
   ],
   "labels": {

@@ -12,6 +12,7 @@ import {
     RuleWhenNames,
     SplitCondition,
 } from './triggerRuleForms.js';
+import { IsStatFormula, NormalizeActionFormula } from './actionFormula.js';
 
 const {
     combinators: COMBINATORS,
@@ -157,6 +158,15 @@ export function NormalizeAction(action)
         flat,
     } = ActionAmountParts(action);
     const scales = scaleByAttribute && scale !== NUMS.zero;
+    const amount = IsStatFormula(action.formula)
+        ? { formula: NormalizeActionFormula(action.formula) }
+        : {
+            scaleByAttribute: scales,
+            ...(scales
+                ? { scale }
+                : {}),
+            flat,
+        };
     return {
         op,
         ...(argumentField && action[argumentField]
@@ -165,11 +175,7 @@ export function NormalizeAction(action)
         ...(TARGETLESS_OPS.includes(op)
             ? {}
             : { target: action.target || DEFAULT_TARGET }),
-        scaleByAttribute: scales,
-        ...(scales
-            ? { scale }
-            : {}),
-        flat,
+        ...amount,
         ...(action.rounding && action.rounding !== DEFAULT_ROUNDING
             ? { rounding: action.rounding }
             : {}),

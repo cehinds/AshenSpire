@@ -269,6 +269,8 @@
     "unknownFlag": "'{text}' is not an action option",
     "unknownAttribute": "'{text}' is not this attribute",
     "badNumber": "'{text}' is not a number",
+    "badFormulaTerm": "'{text}' is not a term; write a number, an attribute, or Lvl",
+    "unknownFormulaName": "'{text}' is not an attribute, a derived stat or Lvl",
     "badAmount": "'{text}' is not an amount; write it like {2×MGT} or {3}",
     "missingArgument": "{text} needs a name after it",
     "badLimitCount": "A limit is a whole number of 1 or more, not '{text}'",

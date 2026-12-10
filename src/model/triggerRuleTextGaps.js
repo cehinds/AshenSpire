@@ -13,6 +13,7 @@ import {
     RuleWhenNames,
     SplitCondition,
 } from './triggerRuleForms.js';
+import { IsStatFormula } from './actionFormula.js';
 
 const {
     combinators: COMBINATORS,
@@ -180,8 +181,9 @@ function actionGaps(action, path, vocab)
     }
     const op = OP_ALIASES[action.op] || action.op;
     const argumentField = vocab.opArguments[op];
+    const unwritableFormula = action.formula !== undefined && !IsStatFormula(action.formula);
     const checks = [
-        [action.formula !== undefined, FieldPath(path, FIELDS.formula), REASONS.formula],
+        [unwritableFormula, FieldPath(path, FIELDS.formula), REASONS.formula],
         [!Object.hasOwn(vocab.ops, op), path, REASONS.unknownOp],
         [Boolean(action.target) && !Object.hasOwn(vocab.targets, action.target),
             path, REASONS.unknownTarget],
