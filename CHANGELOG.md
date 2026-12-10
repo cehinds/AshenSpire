@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **The engine can run real-time games in fixed steps** ([#3479](https://github.com/cehinds/AshenSpire/pull/3479), `0.7.5.780`). Rules can now wait for timers and react on every step, and turn games keep their turn settings in a new turns module. Nothing in the game changes.
-- **Score Studio can edit screen shake, hit stop and hit sounds** ([#3494](https://github.com/cehinds/AshenSpire/pull/3494), `0.7.5.776`). Game rules now has Combat feel, Hit sounds and Hit sound pitch sections, including how much each sound's pitch wanders. Nothing in the game changes.
+- **The engine can run real-time games in fixed steps** ([#3479](https://github.com/cehinds/AshenSpire/pull/3479), `0.7.5.782`). Rules can now wait for timers and react on every step, and turn games keep their turn settings in a new turns module. Nothing in the game changes.
+- **Score Studio can edit screen shake, hit stop and hit sounds** ([#3494](https://github.com/cehinds/AshenSpire/pull/3494), `0.7.5.782`). Game rules now has Combat feel, Hit sounds and Hit sound pitch sections, including how much each sound's pitch wanders. Nothing in the game changes.
 - **The mechanic delegate table is data** ([#3492](https://github.com/cehinds/AshenSpire/pull/3492), `0.7.5.780`). It moved from a tool's code into a JSON file, so the tools' literal check passes again. Nothing in the game changes.
 - **The engine gains a reusable grid** ([#3476](https://github.com/cehinds/AshenSpire/pull/3476), `0.7.5.778`). A new grid module places, clears and drops rows of cells and checks where a shape fits, for the puzzle games to come. Nothing in the game changes.
 - **The action rules are split by module** ([#3488](https://github.com/cehinds/AshenSpire/pull/3488), `0.7.5.776`). The 3,000-line actions file is now eight files, one per rule module (damage, defenses, stagger, cards, HP, statuses, targets), each under the 1,500-line cap. Nothing in the game changes.
