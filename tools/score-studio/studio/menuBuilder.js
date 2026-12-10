@@ -37,6 +37,7 @@ import { ConnectNativeMenu } from '../nativeMenuLink.js';
 import { CreateWebUpdateAdapter, LoadPageVersion } from '../studioVersion.js';
 import { WatchDocumentTitle } from '../documentTitle.js';
 import { SharedIconRailController } from './workspace/inspector/designIconRailController.js';
+import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
 import { SaveDirtyOverlayRules } from './workspace/inspector/designOverlayActions.js';
 import { SaveDirtyContentEditor } from '../contentEditor/contentEditor.js';
 
@@ -83,12 +84,13 @@ function renameCurrent(entry)
     {
         StudioUi.cardEditorDockUi.edit(state.selectedCardId);
     }
-    const inputId = isItemsGallery()
-        ? entry.itemInputId
-        : entry.cardInputId;
-    const input = document.getElementById(inputId);
-    input.focus();
-    input.select();
+    // The inspector header holds the name field of whatever is selected; it draws just after.
+    requestAnimationFrame(() =>
+    {
+        const input = document.querySelector(entry.nameInputSelector);
+        input?.focus();
+        input?.select();
+    });
 }
 
 function markTemplatesSaved(outcome, sentTemplates)
@@ -161,6 +163,7 @@ const MenuActions = Object.freeze({
         }
         tabButton(entry.tab).click();
     },
+    revealRules: RevealRulesPane,
     dock: () => StudioUi.cardEditorDockUi?.setDocked(true),
     undock: () =>
     {
