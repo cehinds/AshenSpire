@@ -4,7 +4,7 @@
     "check": "mapsRespectRoutes",
     "configs": {
       "routes": "games/ashenspire/packs/core/routes.json",
-      "seats": "content/source/seats.json"
+      "seats": "games/ashenspire/content/seats.json"
     },
     "patches": {},
     "criteria": {
@@ -23,7 +23,7 @@
     "check": "mapsRespectRoutes",
     "configs": {
       "routes": "games/ashenspire/packs/core/routes.json",
-      "seats": "content/source/seats.json"
+      "seats": "games/ashenspire/content/seats.json"
     },
     "patches": {
       "routes": {
@@ -51,7 +51,7 @@
     "check": "mapsRespectRoutes",
     "configs": {
       "routes": "games/ashenspire/packs/core/routes.json",
-      "seats": "content/source/seats.json"
+      "seats": "games/ashenspire/content/seats.json"
     },
     "patches": {
       "routes": {
@@ -78,7 +78,7 @@
     "check": "mapsRespectRoutes",
     "configs": {
       "routes": "games/ashenspire/packs/core/routes.json",
-      "seats": "content/source/seats.json"
+      "seats": "games/ashenspire/content/seats.json"
     },
     "patches": {
       "routes": {

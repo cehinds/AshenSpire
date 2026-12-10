@@ -6,7 +6,7 @@
 // - Right Inspector: Pose Presets (Standing/Guard/Lunge/Squat/Leap/Defeated), Lock Idle Pixel
 //   Density, Group Pose Scale, Class Inheritance + Apply to Class Default, Frame Transform,
 //   Pre-Save Contract Check, Code links, and Live JSON.
-import classesData from '../../../../../content/source/classes.json' with { type: 'json' };
+import classesData from '../../../../../games/ashenspire/content/classes.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import {
     DomAttr,

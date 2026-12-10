@@ -205,7 +205,7 @@ export function RecomputeLiveStats(ctx, entity) {
   refreshFedPools(ctx, entity, heldBefore);
 }
 
-// Held amounts that follow their pool's fed maximum (content/source/livePools.json).
+// Held amounts that follow their pool's fed maximum (games/ashenspire/content/livePools.json).
 const FED_POOLS = livePools.fedPools;
 
 // The held amounts before a recompute resizes anything.

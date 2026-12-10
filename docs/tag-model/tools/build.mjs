@@ -40,7 +40,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const TM = join(HERE, '..');
 const TABLES = join(TM, 'tables');
 const PRES = join(TABLES, 'presentation');
-const NODES = join(TM, '..', '..', 'content', 'source', 'nodes.csv');
+const NODES = join(TM, '..', '..', 'games', 'ashenspire', 'content', 'nodes.csv');
 const LEGACY = JSON.parse(readFileSync(join(HERE, 'legacy-status.json'), 'utf8'));
 
 const argv = process.argv.slice(2);
@@ -736,7 +736,7 @@ liveRefs.strings = rowMap('strings', r => get(inv.strings, r, 'file'));
 // -> combat), or common when the text sits in more than one file. The words are
 // the first six of the text, camel-cased; a clash in one area gets .2, .3 ... in
 // table order. migrateTo is the shared table the text moves to.
-const SHARED_STRINGS = 'content/source/uiStrings.csv';
+const SHARED_STRINGS = 'games/ashenspire/content/uiStrings.csv';
 const hcIdx = inv.strings.rows.map((r, i) => (textKind(r) === 'hardcoded' ? i : -1)).filter(i => i >= 0);
 const textOfRow = i => get(inv.strings, inv.strings.rows[i], 'text');
 const fileOfRow = i => get(inv.strings, inv.strings.rows[i], 'file').replace(/:\d+$/, '');
@@ -759,7 +759,7 @@ const proposedKeyOf = inv.strings.rows.map(() => '');
 const migrateToOf = inv.strings.rows.map(() => '');
 // A text the shared table already says (its short, full or tip cell) reuses that
 // row's id instead of a new key. Comment lines are skipped, as in the table reader.
-const UI_TABLE = join(TM, '..', '..', 'content', 'source', 'uiStrings.csv');
+const UI_TABLE = join(TM, '..', '..', 'games', 'ashenspire', 'content', 'uiStrings.csv');
 const uiRows = parseCsv(readFileSync(UI_TABLE, 'utf8').split('\n').filter(l => l && !l.startsWith('#')).join('\n') + '\n');
 const uiHeader = uiRows.shift();
 const uiCol = c => uiHeader.indexOf(c);

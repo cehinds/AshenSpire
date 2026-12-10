@@ -1,5 +1,5 @@
 // What the held-stance control says about itself (owner, 2026-11-14, Wave 2.5): the stance's name and its natural benefit, in the words of
-// content/source/uiStrings.csv (stance.name.*, stance.benefit.*). Headless: no DOM. The numbers are in fixCoreMechanics.json `stanceBenefits`.
+// games/ashenspire/content/uiStrings.csv (stance.name.*, stance.benefit.*). Headless: no DOM. The numbers are in fixCoreMechanics.json `stanceBenefits`.
 import { t } from '../strings.js';
 
 const ALIASES = Object.freeze({ ranged: 'attack', casting: 'prepared' });

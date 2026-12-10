@@ -17,7 +17,7 @@ const SANDBOX_PATHS = [
   'src',
   'engine',
   'games/ashenspire',
-  'content/source',
+  'games/ashenspire/content',
   'tools/base-cards.mjs',
   'tools/game-config.mjs',
   'tools/catalog-json.mjs',

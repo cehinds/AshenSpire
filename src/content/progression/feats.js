@@ -1,5 +1,5 @@
 // src/content/progression/feats.js — the feat rows and their unlock gates are authored in
-// content/source/progressionFeatRows.json and content/source/progressionFeatUnlocks.json;
+// games/ashenspire/content/progressionFeatRows.json and games/ashenspire/content/progressionFeatUnlocks.json;
 // content-build compiles them to src/content/generated/. Edit the JSON, not the rows here.
 // Fifty class feats. Their descriptions and effects share normalized balance bindings.
 // Stays JS: each feat's description is derived (getFeatDescription) from the

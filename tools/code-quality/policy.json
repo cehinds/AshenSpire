@@ -110,7 +110,9 @@
     "tests/mg-tools.test.mjs",
     "tools/mechanics-readme-counts.mjs",
     "tools/mechanics/readmeCounts.js",
-    "tests/mechanics-readme-counts.test.mjs"
+    "tests/mechanics-readme-counts.test.mjs",
+    "tools/lib/gamePaths.mjs",
+    "tests/game-content-home.test.mjs"
   ],
   "autoEnroll": {
     "$note": "Every .js or .mjs file under these folders that matches a pattern is style-enrolled (formatter and style rules) without a hand edit. exceptFiles lists files that predate the rule; it only shrinks.",

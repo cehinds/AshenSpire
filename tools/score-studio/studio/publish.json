@@ -14,7 +14,7 @@
   "allowedPrefixes": [
     {
       "$note": "Authored balance, scoring, mechanics, and text JSON/CSV source files.",
-      "prefix": "content/source/",
+      "prefix": "games/ashenspire/content/",
       "group": "contentSource"
     },
     {
@@ -38,7 +38,7 @@
       "group": "engineModules"
     },
     {
-      "$note": "Generated JS modules rebuilt by tools/content-build.mjs from content/source/.",
+      "$note": "Generated JS modules rebuilt by tools/content-build.mjs from games/ashenspire/content/.",
       "prefix": "src/content/generated/",
       "group": "generated"
     }

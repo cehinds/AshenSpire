@@ -434,9 +434,9 @@ if (process.argv.includes('--selftest')) {
         // number being WRONG in both homes, not merely inconsistent between them.
         name: 'the threshold creeps up and refuses a working window (the branch\'s own first bug)',
         edits: [
-          { file: 'content/source/balanceUi.json', find: '    "shortWideMinH": 340,', replace: '    "shortWideMinH": 395,' },
-          { file: 'content/source/CONTENT-NOTES.md', find: '    340 <= h < 465           compact wide composition (when width fits)', replace: '    395 <= h < 465           compact wide composition (when width fits)' },
-          { file: 'content/source/CONTENT-NOTES.md', find: '    h < 340                  truthful upright/resize refusal', replace: '    h < 395                  truthful upright/resize refusal' },
+          { file: 'games/ashenspire/content/balanceUi.json', find: '    "shortWideMinH": 340,', replace: '    "shortWideMinH": 395,' },
+          { file: 'games/ashenspire/content/CONTENT-NOTES.md', find: '    340 <= h < 465           compact wide composition (when width fits)', replace: '    395 <= h < 465           compact wide composition (when width fits)' },
+          { file: 'games/ashenspire/content/CONTENT-NOTES.md', find: '    h < 340                  truthful upright/resize refusal', replace: '    h < 395                  truthful upright/resize refusal' },
         ],
         prep: [['node', 'tools/content-build.mjs']],
         expectRed: /GATE STANDS WHERE NOTHING WALLS/,
@@ -448,7 +448,7 @@ if (process.argv.includes('--selftest')) {
         // but it is written TWICE (constants + the documented band table in the
         // same file), and the copies must agree. This plant moves one copy.
         name: 'the band edge moves in the constants and not in its own documentation',
-        file: 'content/source/balanceUi.json',
+        file: 'games/ashenspire/content/balanceUi.json',
         find: '    "gateBelowH": 465,',
         replace: '    "gateBelowH": 520,',
         prep: [['node', 'tools/content-build.mjs']],
@@ -498,9 +498,9 @@ if (process.argv.includes('--selftest')) {
         // move, for the reason the group-1 plant above records.
         name: 'the threshold creeps three pixels above the last wall (the branch\'s own SECOND bug, re-anchored at Text XL)',
         edits: [
-          { file: 'content/source/balanceUi.json', find: '    "shortWideMinH": 340,', replace: '    "shortWideMinH": 343,' },
-          { file: 'content/source/CONTENT-NOTES.md', find: '    340 <= h < 465           compact wide composition (when width fits)', replace: '    343 <= h < 465           compact wide composition (when width fits)' },
-          { file: 'content/source/CONTENT-NOTES.md', find: '    h < 340                  truthful upright/resize refusal', replace: '    h < 343                  truthful upright/resize refusal' },
+          { file: 'games/ashenspire/content/balanceUi.json', find: '    "shortWideMinH": 340,', replace: '    "shortWideMinH": 343,' },
+          { file: 'games/ashenspire/content/CONTENT-NOTES.md', find: '    340 <= h < 465           compact wide composition (when width fits)', replace: '    343 <= h < 465           compact wide composition (when width fits)' },
+          { file: 'games/ashenspire/content/CONTENT-NOTES.md', find: '    h < 340                  truthful upright/resize refusal', replace: '    h < 343                  truthful upright/resize refusal' },
         ],
         prep: [['node', 'tools/content-build.mjs']],
         expectRed: /GATE STANDS WHERE NOTHING WALLS/,
@@ -543,7 +543,7 @@ if (process.argv.includes('--selftest')) {
     plants: [
       {
         name: '--ladder: the constant sits below the last wall (what 432 was — a wall with no gate)',
-        file: 'content/source/balanceUi.json',
+        file: 'games/ashenspire/content/balanceUi.json',
         find: '    "shortWideMinH": 340,',
         replace: '    "shortWideMinH": 335,',
         prep: [['node', 'tools/content-build.mjs']],
@@ -551,7 +551,7 @@ if (process.argv.includes('--selftest')) {
       },
       {
         name: '--ladder: the constant refuses above the last wall (a refusal that outgrew its premise)',
-        file: 'content/source/balanceUi.json',
+        file: 'games/ashenspire/content/balanceUi.json',
         find: '    "shortWideMinH": 340,',
         replace: '    "shortWideMinH": 348,',
         prep: [['node', 'tools/content-build.mjs']],
@@ -594,7 +594,7 @@ if (process.argv.includes('--selftest')) {
     plants: [
       {
         name: '--predicates: the constant drops below the wall\'s top edge — a wall the gate does not stand on',
-        file: 'content/source/balanceUi.json',
+        file: 'games/ashenspire/content/balanceUi.json',
         find: '    "shortWideMinH": 340,',
         replace: '    "shortWideMinH": 335,',
         prep: [['node', 'tools/content-build.mjs']],
@@ -1757,15 +1757,15 @@ async function main() {
   // correctness check is how a green stops meaning anything.
   const bandDoc = await (async () => {
     // The band table is documentation: it sat as comments in balance.js and now
-    // sits in content/source/CONTENT-NOTES.md (Balance, under ui.uiScale.gateBelowH).
-    const src = readFileSync(resolve(ROOT, 'content/source/CONTENT-NOTES.md'), 'utf8');
+    // sits in games/ashenspire/content/CONTENT-NOTES.md (Balance, under ui.uiScale.gateBelowH).
+    const src = readFileSync(resolve(ROOT, 'games/ashenspire/content/CONTENT-NOTES.md'), 'utf8');
     const { balance } = await import(pathToFileURL(resolve(ROOT, 'src/content/balance.js')).href + `?band=${Date.now()}`);
     const z = balance?.ui?.uiScale || {};
     const wide = /^\s*h\s*>=\s*(\d+)\s/m.exec(src);
     const band = /^\s*(\d+)\s*<=\s*h\s*<\s*(\d+)\s/m.exec(src);
     const refuse = /^\s*h\s*<\s*(\d+)\s/m.exec(src);
     if (!wide || !band || !refuse) {
-      return `THE BAND TABLE IS UNREADABLE in content/source/CONTENT-NOTES.md — the three documented lines (\`h >= N\`, \`N <= h < N\`, \`h < N\`) did not parse. `
+      return `THE BAND TABLE IS UNREADABLE in games/ashenspire/content/CONTENT-NOTES.md — the three documented lines (\`h >= N\`, \`N <= h < N\`, \`h < N\`) did not parse. `
         + `The table is the only second copy of these constants; if it moved or was reworded, this check has stopped checking and must be re-aimed, not deleted.`;
     }
     const docWide = +wide[1], docLo = +band[1], docHi = +band[2], docRefuse = +refuse[1];

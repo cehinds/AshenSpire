@@ -110,7 +110,7 @@
     },
     {
       "name": "hand-rules-file-saved",
-      "url": "/content/source/balanceHandRules.json",
+      "url": "/games/ashenspire/content/balanceHandRules.json",
       "ready": "body",
       "settleMs": 500,
       "actions": [],

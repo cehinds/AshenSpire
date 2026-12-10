@@ -2,7 +2,7 @@
   "$note": "Fixture cases for tests/stance-rules-editor.test.mjs covering stance/tag conversion, id rename, named presets, dynamic matchup pair suggestions, and stance combat triggers.",
   "bundleSource": "games/ashenspire/bundles/core/bundle.json",
   "defaultsFile": "engine/modules/stances/defaults.json",
-  "bonusesFile": "content/source/fixCoreMechanics.json",
+  "bonusesFile": "games/ashenspire/content/fixCoreMechanics.json",
   "schemaFile": "engine/modules/stances/settings.schema.json",
   "rulesConfigFile": "tools/score-studio/contentEditor/stanceRules.json",
   "list": [

@@ -164,7 +164,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `enemy-sheets.mjs` | Old name of tools/character-sheets.mjs, kept so a remembered command still works. | tools character-sheets.mjs |
 | `enemy-turn-probe.mjs` | enemy-turn-probe — how long the enemies' turn takes, in a real browser | (none) |
 | `engine-export.mjs` | engine-export — the game's data as engine-ready JSON. | tests build-lock, engine-export; docs docs/ENGINE-EXPORT.md, docs/ai/json-game-modules/IMPLEMENTATION.md, docs/ai/json-game-modules/PSEUDOCODE.md +3; other .gitignore, docs/engine-export/unity/AshenSpireExportImporter.cs +4 |
-| `equipment-blender.py` | tools/equipment-blender.py — armament + armour-set sprites, rendered in Blender. | tests engine.test.js, run-node; tools attic/class-material-leaks, palette-audit.py, poses-blender.py +1; docs CREDITS.md, asset-data/classes/LOOK-REFERENCE-ROGUE.md, asset-data/classes/SILHOUETTE-SUCCESSOR-CONTRACT.md +3; other asset-data/classes/build_rogue.proposal.py, asset-data/classes/rejected-inputs.json, content/source/weapons.csv +1 |
+| `equipment-blender.py` | tools/equipment-blender.py — armament + armour-set sprites, rendered in Blender. | tests engine.test.js, run-node; tools attic/class-material-leaks, palette-audit.py, poses-blender.py +1; docs CREDITS.md, asset-data/classes/LOOK-REFERENCE-ROGUE.md, asset-data/classes/SILHOUETTE-SUCCESSOR-CONTRACT.md +3; other asset-data/classes/build_rogue.proposal.py, asset-data/classes/rejected-inputs.json, games/ashenspire/content/weapons.csv +1 |
 | `escape-back.mjs` | escape-back — Escape and pad B back out of every screen, measured | tests escape-back; docs DEVELOPER.md, docs/FINISH.md; other src/ui/input.js, src/ui/screens/map.js |
 | `export-extended-card-art.mjs` | (no header comment) | tests extended-card-artwork; docs docs/EXTENDED-CARD-ART.md; other src/ui/extendedCardArtwork.js |
 | `export-reviewed-card-art.mjs` | Compile the approved review snapshot. PNGs remain separately addressable. | tests reviewed-card-art; docs docs/card-art-composition.md; other src/content/reviewedCardArt.generated.js |
@@ -428,7 +428,7 @@ These 155 tools were moved to `tools/attic/`, not deleted: no tracked file outsi
 | `flask-data-authority.mjs` | Data-authority contract for capacity, charge identity, and Grace labels. |
 | `flaskgrowth.mjs` | flaskgrowth — the growth chain's corpus, and proof it refuses. | docs SPEC.md; other src/content/balance.js, src/model/flaskgrowth.js +2 |
 | `foldsurvivors.mjs` | foldsurvivors — E5's class, and the reason no existing gate could | other src/ui/components/disclosure.js |
-| `gear-convert.mjs` | Re-runnable conversion: content/source/weapons.csv + outfits.csv -> games/ashenspire/packs/core/gear.json | docs engine/modules/gear/guide.md |
+| `gear-convert.mjs` | Re-runnable conversion: games/ashenspire/content/weapons.csv + outfits.csv -> games/ashenspire/packs/core/gear.json | docs engine/modules/gear/guide.md |
 | `hand-pager-threshold.mjs` | hand-pager-threshold — focused browser acceptance for #208. | tools plantsites-baseline.json |
 | `handrenderers.mjs` | handrenderers — THE GREEN-DEBT SENTINEL. How many places in this | tools onefold; other src/ui/components/disclosure.js |
 | `holdbeat.mjs` | holdbeat — DID THE BEAT ACTUALLY MAKE A SOUND? (Vega, 2026-08-08.) | tools sfx-loudness; other src/ui/components/holdbeat.js |

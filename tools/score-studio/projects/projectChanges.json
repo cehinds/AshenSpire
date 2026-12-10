@@ -2,8 +2,8 @@
   "$note": "Diff labels and file groups for File > Changes vs game (projects/projectChanges.js).",
   "paths": {
     "cards": "games/ashenspire/packs/core/cards.json",
-    "decks": "content/source/studioDecks.json",
-    "scoring": "content/source/scoring.json"
+    "decks": "games/ashenspire/content/studioDecks.json",
+    "scoring": "games/ashenspire/content/scoring.json"
   },
   "states": {
     "changed": "changed",

@@ -37,7 +37,7 @@
     "sources": [
       {
         "$note": "Class ids.",
-        "file": "content/source/classes.json",
+        "file": "games/ashenspire/content/classes.json",
         "idKey": "id"
       },
       {

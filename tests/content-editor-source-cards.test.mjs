@@ -1,4 +1,4 @@
-// Every content/source/cards file has a Content tab section, and a card edit saves only that card.
+// Every games/ashenspire/content/cards file has a Content tab section, and a card edit saves only that card.
 // Paths and the edited card come from tests/fixtures/content-editor-source-cards.json.
 import assert from 'node:assert/strict';
 import {

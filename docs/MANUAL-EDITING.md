@@ -2,7 +2,7 @@
 
 Two parts, one page:
 
-1. [Changing game content (`content/source/`)](#changing-game-content-contentsource): the shared content every game reads, as a "to change X, edit Y" table, with the five-step workflow, JSON basics, what stays code and the common mistakes.
+1. [Changing game content (`games/ashenspire/content/`)](#changing-game-content-contentsource): the shared content every game reads, as a "to change X, edit Y" table, with the five-step workflow, JSON basics, what stays code and the common mistakes.
 2. [Visual Studio, game packs and recipes](#part-2--editing-ashenspire-without-an-agent): the Core game pack, interface layout and timing, named icons.
 
 **Read this first: which file wins.** The default player game is **Core**. Core
@@ -28,16 +28,16 @@ balance numbers, interface text and the other tables in Part 1) comes from the
 shared content in Part 1, in Core too. If an edit in Part 1 does not show up in
 Core, check the table above and Part 2 for a pack file that owns it.
 
-## Changing game content (`content/source/`)
+## Changing game content (`games/ashenspire/content/`)
 
-Game content is JSON and CSV files in `content/source/`. You edit those, never the
+Game content is JSON and CSV files in `games/ashenspire/content/`. You edit those, never the
 JavaScript under `src/content/`. `node tools/content-build.mjs` compiles them into
 `src/content/generated/`, which you never touch by hand. Design notes for each file
-are in `content/source/CONTENT-NOTES.md`.
+are in `games/ashenspire/content/CONTENT-NOTES.md`.
 
 ### To change... edit this file
 
-Paths are inside `content/source/` unless they start with `src/`.
+Paths are inside `games/ashenspire/content/` unless they start with `src/`.
 
 #### Cards and classes
 
@@ -464,21 +464,21 @@ JSON: review its diff before compiling if you run one deliberately.
 
 | Change | Edit here | Verify |
 | --- | --- | --- |
-| A base card's costs, effects, text or icon | `content/source/cards/*.json`; the retired co-op cards remain, inert, in `src/content/cards/coop.js` | Compile authored content; Fast core tests |
+| A base card's costs, effects, text or icon | `games/ashenspire/content/cards/*.json`; the retired co-op cards remain, inert, in `src/content/cards/coop.js` | Compile authored content; Fast core tests |
 | Shared progression ability grades and riders | `src/content/progression/cardFamilies.js`, `cards.js`, `lessons.js`, `cardRecipeText.js` | `node --test tests/progression-card-content.test.mjs` |
-| Enemy definitions | `content/source/act1Enemies.json`, `act2Enemies.json`, `act3Enemies.json`; shared expansion owners in `src/content/enemyExpansion.js` | Compile authored content; Fast core tests |
-| Weapons, starting kits, mounted cards | `content/source/weapons.csv`, `startingKits.csv`, `weaponCardPackages.json`; shared progression gear in `src/content/progression/gear.js` | Compile authored content; Fast core tests |
-| Relics, statuses, flasks, stances | Matching JSON in `content/source/`; expansion rules in `src/content/combatStatusRules.js` | Compile authored content; Fast core tests |
-| Progression, experience, unlocks | `src/content/progression/rules.js`, `unlocks.js`, `feats.js`; existing table-driven unlocks in `content/source/unlocks.csv` | Fast core tests; check saved and new runs |
+| Enemy definitions | `games/ashenspire/content/act1Enemies.json`, `act2Enemies.json`, `act3Enemies.json`; shared expansion owners in `src/content/enemyExpansion.js` | Compile authored content; Fast core tests |
+| Weapons, starting kits, mounted cards | `games/ashenspire/content/weapons.csv`, `startingKits.csv`, `weaponCardPackages.json`; shared progression gear in `src/content/progression/gear.js` | Compile authored content; Fast core tests |
+| Relics, statuses, flasks, stances | Matching JSON in `games/ashenspire/content/`; expansion rules in `src/content/combatStatusRules.js` | Compile authored content; Fast core tests |
+| Progression, experience, unlocks | `src/content/progression/rules.js`, `unlocks.js`, `feats.js`; existing table-driven unlocks in `games/ashenspire/content/unlocks.csv` | Fast core tests; check saved and new runs |
 | Balance and rules | `src/content/balance.js`, `combatRules.js`, `actionCosts.js` | Fast core tests; update `SPEC.md` first for contractual changes |
 | Animation/hold/tooltip timing | `content/config/ui/tokens.json`, matching component/screen/presentation JSON; follow the importing `src/content/` shim | Compile presentation configuration; Check presentation configuration |
 | Layout, sizes, positions and layers | `content/config/ui/scenes/`, `components/`, `screens/`; `styles/kit.css` for shared styling | Compile presentation configuration; check phone and desktop views |
-| A label or explanation | `content/source/uiStrings.csv` | Compile authored content |
+| A label or explanation | `games/ashenspire/content/uiStrings.csv` | Compile authored content |
 | Named interface icons | `src/content/uiIcons.js`; authored rows use its readable IDs | Check named icon vocabulary |
 
 The detailed ownership contract is [ARCHITECTURE-MAP.md](ARCHITECTURE-MAP.md).
 Compiler instructions and table conventions are also in
-[content/source/README.md](../content/source/README.md) and
+[games/ashenspire/content/README.md](../games/ashenspire/content/README.md) and
 [content/config/README.md](../content/config/README.md).
 
 ## A small, safe editing cycle
@@ -489,7 +489,7 @@ Compiler instructions and table conventions are also in
    any pool, recipe, encounter or loadout that should expose it.
 3. JSON requires double quotes and no trailing commas. Preserve CSV headers;
    quote text containing commas and use doubled quotes inside quoted cells.
-4. Run **Compile authored content** after changing `content/source/`, or
+4. Run **Compile authored content** after changing `games/ashenspire/content/`, or
    **Compile presentation configuration** after changing `content/config/`.
    Their **Check** tasks detect stale projections without writing files.
 5. Run **Fast core tests**, serve the source game and inspect the changed item.

@@ -111,7 +111,7 @@ test('Executioner: base branch before the break, Broken branch after a real Core
 });
 
 test('Dread of the Hammer: its staggered target gate (before-play snapshot) holds after a Core Poise break', () => {
-  const node = JSON.parse(readFileSync(new URL('../content/source/nodeEffects.json', import.meta.url), 'utf8'))['feat:dread-of-the-hammer'];
+  const node = JSON.parse(readFileSync(new URL('../games/ashenspire/content/nodeEffects.json', import.meta.url), 'utf8'))['feat:dread-of-the-hammer'];
   const walk = (p) => p.p === 'hasStatus' ? p : (p.preds || []).map(walk).find(Boolean);
   const gate = walk(node.triggers[0].if);
   assert.equal(gate.status, 'staggered'); assert.equal(gate.snapshot, 'beforePlay');

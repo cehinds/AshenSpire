@@ -314,16 +314,16 @@ async function withServer(options, run)
   });
 }
 
-test('studio save: cards go to the game card file; the rest sit in content/source/studio/ or the loadouts deploy file', () =>
+test('studio save: cards go to the game card file; the rest sit in games/ashenspire/content/studio/ or the loadouts deploy file', () =>
 {
   const specs = Object.values(StudioSaveFiles);
   assert.deepEqual(specs.map((spec) => spec.path), [
     'games/ashenspire/packs/core/cards.json',
-    'content/source/studio/artLayers.json',
-    'content/source/studio/templates.json',
-    'content/source/studio/decks.json',
-    'content/source/studio/weights.json',
-    'content/source/studioLoadouts.json',
+    'games/ashenspire/content/studio/artLayers.json',
+    'games/ashenspire/content/studio/templates.json',
+    'games/ashenspire/content/studio/decks.json',
+    'games/ashenspire/content/studio/weights.json',
+    'games/ashenspire/content/studioLoadouts.json',
   ]);
 });
 
@@ -370,7 +370,7 @@ test('studio save: a first save merges the card into the game card file, rebuild
     assert.equal(
       existsSync(join(studioDirOf(root), retiredCardsFile)),
       false,
-      'no card data goes to content/source/studio/cards.json',
+      'no card data goes to games/ashenspire/content/studio/cards.json',
     );
     const art = JSON.parse(bytesOf(root, artLayersName));
     assert.equal(art.kind, storyArtLayersKind);

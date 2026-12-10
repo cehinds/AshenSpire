@@ -1,7 +1,7 @@
 {
   "id": "derivedStats",
   "label": "Stat formulas",
-  "file": "content/source/derivedStatRules.json",
+  "file": "games/ashenspire/content/derivedStatRules.json",
   "entries": [
     {
       "each": "rules",

@@ -24,5 +24,5 @@
     "symbol": "ElementTurnStart"
   },
   "feature": "chill",
-  "source": "content/source/features/control/chill.json"
+  "source": "games/ashenspire/content/features/control/chill.json"
 }

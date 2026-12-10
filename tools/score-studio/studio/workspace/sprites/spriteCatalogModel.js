@@ -1,6 +1,6 @@
 // Pure, DOM-free Sprite, Animation Set, Trigger & Reference Model catalog builder and filter
 // for Score Studio's Sprite Studio. Reads real game sprite/animation manifests and merges overrides.
-import classesData from '../../../../../content/source/classes.json' with { type: 'json' };
+import classesData from '../../../../../games/ashenspire/content/classes.json' with { type: 'json' };
 import equipmentAnimations from '../../../../../content/config/ui/presentation/equipmentAnimations.json' with { type: 'json' };
 import { alternativeCardAnimations } from '../../../../../src/content/alternativeCardAnimations.js';
 import { alternativeSelectedStances } from '../../../../../src/content/alternativeSelectedStances.js';
@@ -391,7 +391,7 @@ function sanitizeRigEntry(rig)
     };
 }
 
-/** Serializes the active override map cleanly for content/source/spriteRigOverrides.json. */
+/** Serializes the active override map cleanly for games/ashenspire/content/spriteRigOverrides.json. */
 export function SerializeSpriteRigTable(actorsMap, classesMap = {})
 {
     const cleanClasses = {};

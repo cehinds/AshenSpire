@@ -70,7 +70,7 @@
       "id": "relics",
       "kind": "relics",
       "label": "Relics",
-      "file": "content/source/relics.json",
+      "file": "games/ashenspire/content/relics.json",
       "metrics": [
         "cp",
         "rank"

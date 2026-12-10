@@ -34,7 +34,7 @@ export const KNOWN_BUNDLE_KEYS = new Set([
   'tagging', // family, scope, objectId, tagId — the only home a tag is written
   'propertyRules', // what each `property` tag confers (content/propertyRules.js)
   // THE TREE the five tag tables and the property rules are views of
-  // (content/source/nodes.csv and companions; treeProblems checks it).
+  // (games/ashenspire/content/nodes.csv and companions; treeProblems checks it).
   'nodes', // id, parentId, label, color, glyph, visibility, priority, domain, aside, blurb
   'nodeRelations', // sourceId, relation, targetId, precedence
   'familyNodes', // family × subtree root — who may carry what
@@ -50,5 +50,5 @@ export const KNOWN_BUNDLE_KEYS = new Set([
   'eventChoiceIds', // the durable choice ids a completion ref names
   'questChains', // { [questId]: { steps, completes } }
   'eventSpeakers', // { [eventId]: speakerId }
-  'speakers', // content/source/speakers.csv
+  'speakers', // games/ashenspire/content/speakers.csv
 ]);

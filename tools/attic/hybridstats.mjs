@@ -183,10 +183,10 @@ check('Mana authority is mostly WIS data and gameplay uses small-unit costs/rest
 });
 
 check('Mana semantic constant scan refuses legacy class-scale authority', () => {
-  const classSource = readFileSync(resolve(ROOT, 'content/source/classes.json'), 'utf8');
-  const ruleSource = readFileSync(resolve(ROOT, 'content/source/derivedStatRules.json'), 'utf8');
-  const cardSources = ['reaverCards', 'starseerCards', 'heraldCards'].map((name) => readFileSync(resolve(ROOT, `content/source/cards/${name}.json`), 'utf8')).join('\n');
-  const flaskSource = readFileSync(resolve(ROOT, 'content/source/flasks.json'), 'utf8');
+  const classSource = readFileSync(resolve(ROOT, 'games/ashenspire/content/classes.json'), 'utf8');
+  const ruleSource = readFileSync(resolve(ROOT, 'games/ashenspire/content/derivedStatRules.json'), 'utf8');
+  const cardSources = ['reaverCards', 'starseerCards', 'heraldCards'].map((name) => readFileSync(resolve(ROOT, `games/ashenspire/content/cards/${name}.json`), 'utf8')).join('\n');
+  const flaskSource = readFileSync(resolve(ROOT, 'games/ashenspire/content/flasks.json'), 'utf8');
   assert(!/"maxMana"\s*:\s*(40|60|80)\b/.test(classSource), 'legacy class Mana maximum remains');
   assert(!/\"rules\":\s*\{[\s\S]*?\"mana\":\s*\{[\s\S]*?classField[\s\S]*?maxMana/.test(ruleSource), 'Mana still reads class maxMana');
   assert(!/"manaCost"\s*:\s*10\b/.test(cardSources), 'legacy signature Mana cost remains');

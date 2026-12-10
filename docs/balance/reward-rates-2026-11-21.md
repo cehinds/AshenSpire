@@ -1,6 +1,6 @@
 # Reward rarity rates, 2026-11-21
 
-Owner ruling: card reward rarity odds are one table for every class; rare is under 10% from every source; the chance a specific card is offered falls as rarity rises (common > uncommon > rare). `balance.rewards.rarityWeightsByClass` is removed. The table lives in `content/source/balanceRewards.json` and mirrors `content/source/scoring.json` -> `rewards.rarityWeights`; `src/model/validate/rewardSchedule.js` enforces both rules.
+Owner ruling: card reward rarity odds are one table for every class; rare is under 10% from every source; the chance a specific card is offered falls as rarity rises (common > uncommon > rare). `balance.rewards.rarityWeightsByClass` is removed. The table lives in `games/ashenspire/content/balanceRewards.json` and mirrors `games/ashenspire/content/scoring.json` -> `rewards.rarityWeights`; `src/model/validate/rewardSchedule.js` enforces both rules.
 
 ## The table (weights sum to 100)
 

@@ -42,8 +42,8 @@ import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { installDom } from './helpers/dom.mjs';
 
-const FOLDER = 'content/source/features/defense';
-const FEATURES_FOLDER = 'content/source/features';
+const FOLDER = 'games/ashenspire/content/features/defense';
+const FEATURES_FOLDER = 'games/ashenspire/content/features';
 const VALUES_PATH = 'values';
 const PARTS_PATH = 'parts';
 const SPECS_PATH = 'fields';
@@ -66,8 +66,8 @@ const METHODS = readRepoJson(`${FEATURES_FOLDER}/methods.json`);
 const TEMPLATES = readRepoJson(`${FEATURES_FOLDER}/templates.json`);
 const FEATURE_FILES = readdirSync(join(REPO_ROOT, FOLDER)).filter((name) => name.endsWith('.json'));
 const POISE_ID = 'poise';
-const STATUSES_FILE = 'content/source/statuses.json';
-const CARD_TYPES_FILE = 'content/source/balanceUi.json';
+const STATUSES_FILE = 'games/ashenspire/content/statuses.json';
+const CARD_TYPES_FILE = 'games/ashenspire/content/balanceUi.json';
 const CARD_TYPES_PATH = 'cardTypes';
 const NON_FEATURE_STATUSES = [
     'bleed',
@@ -427,7 +427,7 @@ test('a folder section source lists the ids of its open files in path order', ()
     const store = storeWith({
         [`${FOLDER}/ward.json`]: { id: 'ward' },
         [`${FOLDER}/block.json`]: { id: 'block' },
-        'content/source/other/poise.json': { id: 'poise' },
+        'games/ashenspire/content/other/poise.json': { id: 'poise' },
     });
     const options = SourceOptions(
         { section: FOLDER_SECTION.id },

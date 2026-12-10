@@ -152,7 +152,7 @@ test('the committed Studio decks hold cards only and every loadout is well forme
 
 test('the stock deployment is empty and carries the configured target key', () =>
 {
-    const stock = ReadJsonFile(join(RepositoryRoot, 'content/source/studioDeploy.json'));
+    const stock = ReadJsonFile(join(RepositoryRoot, 'games/ashenspire/content/studioDeploy.json'));
     assert.deepEqual(stock.byTarget, {});
     assert.deepEqual(stock.ignored, []);
     assert.equal(stock.mergeStrategy, config.defaultMergeStrategy);

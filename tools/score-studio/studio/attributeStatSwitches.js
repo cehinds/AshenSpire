@@ -1,6 +1,6 @@
 // Which derived stats can be switched off, and what an On toggle changes. A base or custom row
 // takes `enabled: false`; a feature row flips its feature's switch; locked and hidden rows have
-// no switch. The catalog (content/source/derivedStatCatalog.json) says which mode a stat has.
+// no switch. The catalog (games/ashenspire/content/derivedStatCatalog.json) says which mode a stat has.
 import config from './attributeStatSwitches.json' with { type: 'json' };
 
 /** The catalog's mode of the stat, or the custom mode for a row the catalog does not list. */

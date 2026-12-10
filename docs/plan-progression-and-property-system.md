@@ -19,7 +19,7 @@ re-anchors and says so in its PR.
 
 Conventions that apply to every phase:
 
-- Content is CSV/JSON under `content/source/`, compiled by
+- Content is CSV/JSON under `games/ashenspire/content/`, compiled by
   `tools/content-build.mjs` into `src/content/generated/`. Never hand-edit
   generated files.
 - Every closed set lives in `src/model/schemas.js` and is checked by
@@ -40,9 +40,9 @@ Conventions that apply to every phase:
 
 | Change | Where |
 |---|---|
-| New tag domain `property` | `content/source/tagDomains.csv` |
-| Family×domain rows: `armament`, `armour`, `relic`, `class` may carry `property`; `card` may not | `content/source/tagFamilyDomains.csv` |
-| New source `content/source/propertyRules.csv` → `src/content/generated/propertyRules.js`; columns `tag,requires,excludes,textTemplate` plus a JSON sidecar `propertyRuleEffects.json` for `passives`/`triggers` (same shape as `SCHEMAS.relic`) | `tools/content-build.mjs` compiles both; `src/content/propertyRules.js` re-exports and indexes by tag |
+| New tag domain `property` | `games/ashenspire/content/tagDomains.csv` |
+| Family×domain rows: `armament`, `armour`, `relic`, `class` may carry `property`; `card` may not | `games/ashenspire/content/tagFamilyDomains.csv` |
+| New source `games/ashenspire/content/propertyRules.csv` → `src/content/generated/propertyRules.js`; columns `tag,requires,excludes,textTemplate` plus a JSON sidecar `propertyRuleEffects.json` for `passives`/`triggers` (same shape as `SCHEMAS.relic`) | `tools/content-build.mjs` compiles both; `src/content/propertyRules.js` re-exports and indexes by tag |
 | Schema `SCHEMAS.propertyRule` built from the relic passives/triggers nodes (single home, `PASSIVE_TYPES` at `schemas.js:184`) | `src/model/schemas.js` |
 | Validation: every `property` tag has exactly one rule; `requires`/`excludes` resolve; no cycles; a `card`-family tagging row with a `property` tag is refused by name | `src/model/validate.js` |
 | Predicates `skillLevelAtLeast`, `classLevelAtLeast` added to `PREDICATES` (`schemas.js:146`) and `evalPredicate` (`src/engine/triggers.js:240`); they read the ledger from phase 4 and return false until it exists | |
@@ -58,7 +58,7 @@ gate sees the new predicate ids.
 | `scanTriggers` (`triggers.js:58`) gains a fourth scan over `ctx.propertyMounts`, key `property:<owner>:<sourceKey>:<i>`, beside relic/stance/status scans | `src/engine/triggers.js` |
 | Passive readers `passiveMult` / `passiveSum` / `passiveFlag` (`src/model/registries.js:362-385`) read mounted property passives in addition to relic passives | |
 | Carriers today: equipped armaments and armour. `createCombat` (`src/engine/combat.js:121`) mounts the loadout's pieces; `doChangeEquipment` (`:702`) unmounts the outgoing piece and mounts the incoming one after `equipPiece` | |
-| Tagging rows: `armament,,scepter,siphon` and the three other focus rows; `siphon` rule: `on arcaneBreak, if eventSourceIsOwner → restoreMana 1`, second branch `if skillLevelAtLeast focus 7 → restoreMana 2` (branch is inert until phase 4) | `content/source/tagging.csv`, `propertyRules.csv` |
+| Tagging rows: `armament,,scepter,siphon` and the three other focus rows; `siphon` rule: `on arcaneBreak, if eventSourceIsOwner → restoreMana 1`, second branch `if skillLevelAtLeast focus 7 → restoreMana 2` (branch is inert until phase 4) | `games/ashenspire/content/tagging.csv`, `propertyRules.csv` |
 
 Acceptance test: a scepter-wielding player's arcane break restores 1 mana;
 after `changeEquipment` to a sword the same break restores 0; a wand's
@@ -123,8 +123,8 @@ answer.
 
 | Change | Where |
 |---|---|
-| `nodes.csv` — every tag is a node; parent is `parentId` only; roots are domains; `domain`/`aside` on roots only; ids kept verbatim as opaque keys | `content/source/nodes.csv` |
-| `nodeRelations.csv` — `REQUIRES · CONFLICTS_WITH · PERMITS · INHERITS · REPLACES · SUPPRESSES`; a rule's old `requires`/`excludes` cells become rows | `content/source/nodeRelations.csv`, `NODE_RELATIONS` in `schemas.js` |
+| `nodes.csv` — every tag is a node; parent is `parentId` only; roots are domains; `domain`/`aside` on roots only; ids kept verbatim as opaque keys | `games/ashenspire/content/nodes.csv` |
+| `nodeRelations.csv` — `REQUIRES · CONFLICTS_WITH · PERMITS · INHERITS · REPLACES · SUPPRESSES`; a rule's old `requires`/`excludes` cells become rows | `games/ashenspire/content/nodeRelations.csv`, `NODE_RELATIONS` in `schemas.js` |
 | `familyNodes.csv` — family × subtree root; **every family may carry `property`**, every collection-backed family carries `classification` | replaces `tagFamilyDomains.csv`; `PROPERTY_CARRIER_FAMILIES` retired |
 | `nodeVariables.csv` + `variableBindings.csv` + `nodeEffects.json` — a node's effects name variables; a binding says which `balance.js` row a variable reads, per scope (`instance › upgrade › class › default`); a literal number in a binding is refused | 64 numeric leaves became 66 variables; the 48 relics' literals moved to `balance.powers` |
 | `nodeTerms.csv` — player-facing words: framework term ids, a conferring node's sentence | |
@@ -385,7 +385,7 @@ engine test 87.
 | Class XP source: `combatEnd` win, `questCompleted` (the event phase 10a adds; completing a journey node is not completing a quest), boss kill | engine |
 | Draft screen for class level-ups reuses `rollSkillDraftIds` with the node list as the pool; picking writes a tagging row into `run.zones.coreTags` | `reward.js` |
 
-**5b AS BUILT (2026-09-19):** the tree is a TABLE (`content/source/classTree.csv`)
+**5b AS BUILT (2026-09-19):** the tree is a TABLE (`games/ashenspire/content/classTree.csv`)
 rather than a `requires: classLevelAtLeast N` on each rule row — a tier is
 the row's own column and the level it opens at is one balance list
 (`skill.class.tierAt`), so the gate lives where the draft reads it, and
@@ -508,7 +508,7 @@ engine test 91, local-map and world-atlas tests.
 | Change | Where |
 |---|---|
 | Validation: a card with `restoreMana`-cost > 0 must have action ≥ `mana.minActionCost` and stamina ≥ `mana.minStaminaCost`; refusal names the card | `validate.js` |
-| Re-cost pass over `content/source/*cards*.csv`; signature arts to 2/2 | content |
+| Re-cost pass over `games/ashenspire/content/*cards*.csv`; signature arts to 2/2 | content |
 | Focus properties `staggerBreak`, `overcharge`, `resonance` rule rows and tagging rows (phase 1b shipped `siphon`) | content |
 | Action-only spells carry `exposureBuildupPerHit` | content |
 | Player poise: `createPlayerCombatEntity` (`state.js:953`) gains `poiseMax` from `derivedStats` (CON) plus body armour mods; `dealPoiseDamage` (`actions.js:289`) drops its enemy-only gate; player `staggered` payload from `balance.stagger.player.*` | engine + content |
@@ -635,12 +635,12 @@ plan; land it before 5b so class XP has a quest source.
 | `recordQuestCompletion(run, {questId, source})` appends `{kind: 'questCompleted', questId, source}` to `run.history` at most once per quest; `hasQuestCompletion(subject, questId)` | `src/model/quests.js` |
 | Event `questCompleted` in `EVENTS`, emitted only by the door | `src/model/schemas.js:91`, engine |
 | Atlas claim: the quest branch of `worldLocationAction` (`src/main.js:1584`) calls the door with `source: 'atlas'` when `plan.next === 'claimed'` | `src/main.js` |
-| Speakers: `content/source/speakers.csv` (`id,name,portraitKey`) compiled to `src/content/generated/speakers.js`; sidecar `eventSpeakers = { [eventId]: speakerId }`; atlas `quests` rows gain `speakerId` | `tools/content-build.mjs`, content |
+| Speakers: `games/ashenspire/content/speakers.csv` (`id,name,portraitKey`) compiled to `src/content/generated/speakers.js`; sidecar `eventSpeakers = { [eventId]: speakerId }`; atlas `quests` rows gain `speakerId` | `tools/content-build.mjs`, content |
 | Validation, refusals by name: every chain step and `completes` ref resolves; every chain event names a speaker; every named speaker exists; a Leave choice may not complete a quest | `src/model/validate.js` |
 | `DialogueModel`: pure. Beats from the event text split on blank lines; player left, speaker right; responses from `availableEventChoices` on the last beat only; Back, Skip speech and Continue states. No command but a response | new `src/ui/models/DialogueModel.js` |
 | Dialogue screen adapter renders WGQ0–WGQ8; `dialogue` block in the frozen wireframe config (portrait share, caption lines). Scan the config for duplicate top-level keys | new `src/ui/screens/dialogue.js`, `src/content/wireframeUi.js` |
 | `mountEvent` routes a chain event to the dialogue screen; one-off events keep the W1u choice body | `src/ui/screens/event.js` |
-| Copy through `t()` | `content/source/uiStrings.csv` |
+| Copy through `t()` | `games/ashenspire/content/uiStrings.csv` |
 | No `RUN_SHAPE` change: completion rows live in the existing `run.history` | |
 
 Acceptance, headless: committing a completing chain choice writes one

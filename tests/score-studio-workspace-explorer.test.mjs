@@ -56,7 +56,7 @@ const menuMap = readJson('studio/workspace/menus/menuMap.json');
 const paneTitles = readJson('studioText/workspacePanels.json').panes;
 const { kinds, paths } = explorer;
 
-const SAVE_DECKS_PATH = 'content/source/studio/decks.json';
+const SAVE_DECKS_PATH = 'games/ashenspire/content/studio/decks.json';
 const SAVE_CARDS_PATH = 'games/ashenspire/packs/core/cards.json';
 
 function fixtureSource()
@@ -122,12 +122,12 @@ test('the tree nests folders by their path and keeps files in their folder', () 
         ['cards', 'content', 'decks', 'equipment', 'games', 'loadouts'],
     );
     const studio = tree.folders.content.folders.source.folders.studio;
-    assert.equal(studio.key, 'content/source/studio');
+    assert.equal(studio.key, 'games/ashenspire/content/studio');
     assert.deepEqual(studio.files.map((file) => file.name), ['decks.json']);
     assert.deepEqual(FolderKeysOf(SAVE_DECKS_PATH), [
         'content',
-        'content/source',
-        'content/source/studio',
+        'games/ashenspire/content',
+        'games/ashenspire/content/studio',
     ]);
     assert.ok(FolderKeys(ExplorerFiles(fixtureSource())).includes('games/ashenspire/packs/core'));
 });

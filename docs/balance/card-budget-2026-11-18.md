@@ -352,17 +352,17 @@ There is no Drained tag, status or keyword: a case-insensitive search of `status
 | Card base damage, Block, Poise damage, stacks, statuses, SP/MP, rarity, keywords, tags (maneuver, camp) | `games/ashenspire/packs/core/cards.json` | per card: `effects[].amount`/`stacks`/`hits`, `staminaCost`, `manaCost`, `cost`, `keywords`, `tags`, `ramp` |
 | Upgrade values | same file | `upgrade.effects` |
 | Which card a class/weapon deck draws, copies | `packs/core/starterDeck.json`, `packs/core/cardPools.json`, `packs/core/characters.json` (`defaultDeck`) | `classDecks`, `shared`, pool `byTag`/`byClass` |
-| Attributes, hence AR/DR/PR | `packs/core/characters.json` `attributes`; conversion in `content/source/derivedStatRules.json` and `attributeRules.json` | rating rules |
-| Weapon (kit) and its weapon arts | `content/source/startingKits.csv`, `packs/core/gear.json` | `rightHand`/`leftHand` |
+| Attributes, hence AR/DR/PR | `packs/core/characters.json` `attributes`; conversion in `games/ashenspire/content/derivedStatRules.json` and `attributeRules.json` | rating rules |
+| Weapon (kit) and its weapon arts | `games/ashenspire/content/startingKits.csv`, `packs/core/gear.json` | `rightHand`/`leftHand` |
 | Base damage scale x0.5, player damage x0.7, enemy damage x0.7, Block gain x0.7, spell Poise x2, rating weights | `games/ashenspire/bundles/core/bundle.json` | `modules.effects` (`baseDamageMultiplier`, `playerDamageMultiplier`, `enemyDamageMultiplier`, `blockGainMultiplier`, `spellPoiseDamageMultiplier`, `attackRatingWeight`, `defenseRatingWeight`); module defaults in `engine/modules/effects/defaults.json` |
-| Stance multipliers (attack x1.2, smash +50% Poise, counter Block x1.25, defend Block x1.5, prepared x1.25, neutral) | `content/source/fixCoreMechanics.json` | `stanceBenefits`, `stance`, `smashVsDefensive` |
+| Stance multipliers (attack x1.2, smash +50% Poise, counter Block x1.25, defend Block x1.5, prepared x1.25, neutral) | `games/ashenspire/content/fixCoreMechanics.json` | `stanceBenefits`, `stance`, `smashVsDefensive` |
 | Poise protection, broken x1.5, Staggered | same | `poise`, `staggered`, `defaultTags` |
 | Counter stacks per card, return, decay | same | `counter` (`stacksByCard`, `returnPerStack`, `decayPerTurn`, `stacksMax`) |
 | Reflect fractions and caps | `content/framework/mechanics.json` | `reflect` (`reducePerStack`, `returnPerStack`, `reduceCap`, `stackCap`) |
 | Evade, accuracy | `fixCoreMechanics.json` | `accuracy` |
 | Element rules (burn, shock, frost, brittle, necrotic, divine, force) | same | `elements` |
-| Status behaviour (weak 0.75, vulnerable 1.25, frail 0.75, staggered 1.5...) | `content/source/statuses.json`; FixCore overrides in `fixCoreMechanics.json` `statuses` | `modifiers`, `proc`, `hooks` |
-| Keywords | `content/source/keywords.json` | tooltip only; behaviour in engine |
+| Status behaviour (weak 0.75, vulnerable 1.25, frail 0.75, staggered 1.5...) | `games/ashenspire/content/statuses.json`; FixCore overrides in `fixCoreMechanics.json` `statuses` | `modifiers`, `proc`, `hooks` |
+| Keywords | `games/ashenspire/content/keywords.json` | tooltip only; behaviour in engine |
 | Enemy moves, damage, Block, weights | `games/ashenspire/packs/core/characters/<id>.json` (deck, `ai`) and `packs/core/enemyCards.json` (the move cards' `effects`) | `effects[].amount`, `ai[].aiWeight` |
 | Enemy HP | `bundle.json` `modules.enemies.hpScaleByTier` (minion 0.385, elite 0.42, boss 0.455) x the enemy `hp` range | |
 
@@ -379,7 +379,7 @@ Owner ruling, 2026-11-18: if an effect already exists, reference that tag instea
 | `staggered.staminaLoss` 1 (SP loss on a break) and "skips its next turn" | Staggered itself (action loss) is the one tag; Shock's "5% chance to lose an action", Chill's "1 less Stamina per 3 stacks", Freeze "loses its next action", Insanity burst `stagger: true`, and Silenced "+1 Stamina" are four more spellings of SP/action loss | `statuses.json` `shock`, `chill`, `freeze`, `insanity.proc.stagger`, `silenced`; `fixCoreMechanics.json` `elements.shock.actionLossChancePerStack`, `shock.playerStaminaLoss`, `frost.chillStacksPerStaminaLoss`, `frost.freezePlayerStaminaLoss`, `staggered.staminaLoss` |
 | `chill`: -5% damage dealt per stack | Weak (damageDealtMult 0.75) | `statuses.json` `chill`; `fixCoreMechanics.json` `elements.frost.chillDamageDealtPerStack` |
 | `frost` burst applies `weak` and `frostExposed` | Weak (already referenced, good); `frostExposed` +25% from starstone attacks duplicates Vulnerable scoped by tag | `statuses.json` `frost.proc.effects`, `frostExposed.taggedVulnerability` |
-| `frostExposed` (x1.25 vs starstone), `insanityExposed` (x1.3 vs ritual/blight), `magicVulnerable` (magic-school HP damage up) | Vulnerable with a damage-type filter; each carries its own multiplier (1.25 / 1.3 / 25%) | `statuses.json` `frostExposed`, `insanityExposed`, `magicVulnerable`; `arcaneExposure` on every enemy (`onBreak.status magicVulnerable value 25`); `content/source/balanceArcaneExposure.json` |
+| `frostExposed` (x1.25 vs starstone), `insanityExposed` (x1.3 vs ritual/blight), `magicVulnerable` (magic-school HP damage up) | Vulnerable with a damage-type filter; each carries its own multiplier (1.25 / 1.3 / 25%) | `statuses.json` `frostExposed`, `insanityExposed`, `magicVulnerable`; `arcaneExposure` on every enemy (`onBreak.status magicVulnerable value 25`); `games/ashenspire/content/balanceArcaneExposure.json` |
 | `shock`: +5% lightning damage taken per stack | Vulnerable (scoped to lightning) | `statuses.json` `shock`; `elements.shock.lightningTakenPerStack` |
 | `burn`: +5% damage taken per stack (`elements.burn.damageTakenPerStack`) on top of the HP tick | Vulnerable | `fixCoreMechanics.json` `elements.burn.damageTakenPerStack`, `explodeChancePerStack` |
 | `brittle`: next hit x1.5 then ends | Vulnerable (one stack, expires on hit); `elements.frost.brittleMultiplier` | `statuses.json` `brittle`; `elements.frost.brittleMultiplier` |

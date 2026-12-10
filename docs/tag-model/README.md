@@ -2,7 +2,7 @@
 
 **Status: PROPOSAL.** This folder is a design proposal, not the game's live tag
 contract. Nothing in the game reads these files. The tag tree in
-`content/source/nodes.csv` and its companions (`nodeRelations.csv`,
+`games/ashenspire/content/nodes.csv` and its companions (`nodeRelations.csv`,
 `familyNodes.csv`, `nodeTerms.csv`, `nodeVariables.csv`,
 `variableBindings.csv`, `nodeEffects.json`; SPEC.md §3.3 *Tag tree* and
 *PropertyRule*, §4.7) stay authoritative until a SPEC change lands in its own
@@ -12,7 +12,7 @@ pull request (CONTRIBUTING.md, ground rule 1).
 
 | File | What it is |
 |---|---|
-| `tables/tags.csv` | 886 nodes: 730 proposed tags, 30 `meta.presentation.fx` tags, plus 126 generated `meta.presentation` nodes. The game has 448 tag nodes today (`content/source/nodes.csv`). Columns: id, key, label, parent, erd, school, description, effect, variables, duration, stacking, related, status, glyph, color, liveId |
+| `tables/tags.csv` | 886 nodes: 730 proposed tags, 30 `meta.presentation.fx` tags, plus 126 generated `meta.presentation` nodes. The game has 448 tag nodes today (`games/ashenspire/content/nodes.csv`). Columns: id, key, label, parent, erd, school, description, effect, variables, duration, stacking, related, status, glyph, color, liveId |
 | `tables/presentation/*.csv` | The presentation inventory: 13 tables of how the game looks (components, layouts, styles, tokens, breakpoints, assets, animations, effects, resolutions, settings, symbols, combat symbols, strings). See *Presentation layer* |
 | `tools/` | Node scripts. `build.mjs` regenerates the presentation tables and the tag changes; `check.mjs` validates the tables; `live-map.mjs` (with `SHARED_LIVE`) and `legacy-status.json` hold the reviewed live-tag map; `bands.mjs` normalises breakpoints; `csv.mjs` reads and writes the CSVs |
 | `tables/objects.csv` | Carriers: cards, weapons, armour, and the tags each one carries |
@@ -46,7 +46,7 @@ Plus **assets**, the art each object can show.
 `kind` set to their family: relics (charms included), companions, sigils, and
 feats (class skill feats included). The `tags` column always holds the
 classification tag key. Where the object has one, it also holds the
-property/effect tag key, the handle that `content/source/nodeEffects.json` keys.
+property/effect tag key, the handle that `games/ashenspire/content/nodeEffects.json` keys.
 The 11 effect-less relics and the 20 class skill feats carry only their
 classification tag (`DECISIONS.md`, decision 14).
 
@@ -313,7 +313,7 @@ here, because the extracted inventory is not on this branch.
   today); the *Moved* note appears once per description.
 
 **Tag status (Task 3).** `status` is one of `live-tag` (a node in
-`content/source/nodes.csv` clearly matches; its id is in `liveId`),
+`games/ashenspire/content/nodes.csv` clearly matches; its id is in `liveId`),
 `game-concept` (the game has the concept with no tag node, such as HP, Block
 or a status), or `new`. `live-tag` also covers the old `moved` tags, with a
 note in `description`. The matches are reviewed by hand in
@@ -329,7 +329,7 @@ is claimed by two tags, so `SHARED_LIVE` is empty.
 ## Round-trip check
 
 Does the proposed model (`tables/tags.csv`) stand in for the live tag
-vocabulary (`content/source/nodes.csv`) without loss? Run:
+vocabulary (`games/ashenspire/content/nodes.csv`) without loss? Run:
 
 ```
 node docs/tag-model/tools/compile.mjs
@@ -340,7 +340,7 @@ It prints the report to stdout and writes `docs/tag-model/compile-report.md`.
 this to keep the tracked report untouched).
 It always exits 0 when the report is produced; a NOT lossless verdict is the
 finding, not a failure. The report covers coverage by root domain (with the
-unmapped live ids, most used first, from `content/source/tagging.csv`),
+unmapped live ids, most used first, from `games/ashenspire/content/tagging.csv`),
 collisions (one live id mapped by two tags), field parity (label, parent or
 ancestor, glyph, color), and reverse gaps (a `live-tag` whose `liveId` is not
 a live node).
@@ -360,7 +360,7 @@ line is stale.
 ## Open questions
 
 - **Mapping the current tags.** The game's live tag tree
-  (`content/source/nodes.csv`) has to be mapped onto this model, node by node:
+  (`games/ashenspire/content/nodes.csv`) has to be mapped onto this model, node by node:
   which ones keep their id, which are re-homed (`[m]` in `tag-tree.txt`),
   which retire, and where their bound numbers move in `values.csv`.
 - **SPEC change first.** SPEC.md §3.3 says a node carries no numbers and that

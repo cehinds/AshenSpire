@@ -22,7 +22,7 @@ import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 const UNDER_BLOCK_HIT = 7;
 
 const rawProtection = JSON.parse(
-  readFileSync(new URL('../content/source/mechanics/protection.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../games/ashenspire/content/mechanics/protection.json', import.meta.url), 'utf8'),
 );
 
 function buildProtectionContext(overrides = {})

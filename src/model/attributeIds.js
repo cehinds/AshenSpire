@@ -1,5 +1,5 @@
 // Single reader for attribute IDs: reads from live registries/content when available,
-// falling back to the compiled content/source/attributes.json list.
+// falling back to the compiled games/ashenspire/content/attributes.json list.
 import { attributes as shippedAttributes } from '../content/attributes.js';
 
 const DEFAULT_ATTRIBUTE_IDS = Object.freeze(shippedAttributes.map((row) => row.id));
@@ -16,7 +16,7 @@ function extractIds(list)
         : null;
 }
 
-/** The shipped attribute ID list from content/source/attributes.json. */
+/** The shipped attribute ID list from games/ashenspire/content/attributes.json. */
 export function DefaultAttributeIds()
 {
     return DEFAULT_ATTRIBUTE_IDS;

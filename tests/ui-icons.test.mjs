@@ -29,7 +29,7 @@ test('named vector and historical glyph IDs resolve without changing saved legac
 });
 
 test('authored icon fields stay readable and named', () => {
-  for (const dir of ['../content/source', '../src/content']) {
+  for (const dir of ['../games/ashenspire/content', '../src/content']) {
     for (const file of files(dir).filter(file => /\.(js|json)$/.test(file) && !file.includes('/generated/'))) {
       const source = readFileSync(new URL(file, import.meta.url), 'utf8');
       // Preserve the owner's raw Studio export, including readable saved aliases.

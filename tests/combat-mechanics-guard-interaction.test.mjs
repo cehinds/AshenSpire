@@ -38,7 +38,7 @@ function coreFight() {
 const carrier = { skipRatingBonus: true, tags: [], combatProfile: { camp: 'physical', maneuver: 'smash', damageType: 'slashing' } };
 
 test('every current authored guard entry reaches the compiled table without fixed balance assumptions', () => {
-  const source = JSON.parse(readFileSync(new URL('../content/source/mechanics/guardInteraction.json', import.meta.url), 'utf8'));
+  const source = JSON.parse(readFileSync(new URL('../games/ashenspire/content/mechanics/guardInteraction.json', import.meta.url), 'utf8'));
   for (const [id, row] of Object.entries(source)) assert.deepEqual(combatMechanics.authored[id], row, id);
   // The companion inheritance suite independently checks all resolved fields and their owners.
   assert.ok(Object.keys(source).length > 0);

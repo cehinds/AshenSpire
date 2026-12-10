@@ -151,7 +151,7 @@
   "section": {
     "$note": "The real section on a temp copy of its file: tags it must and must not list, and two saves.",
     "sectionId": "counterStacks",
-    "file": "content/source/fixCoreMechanics.json",
+    "file": "games/ashenspire/content/fixCoreMechanics.json",
     "entryPath": "counter",
     "fieldPath": "answerAttackTags",
     "listsTags": [

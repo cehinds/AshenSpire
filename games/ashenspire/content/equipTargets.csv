@@ -1,4 +1,4 @@
-# content/source/equipTargets.csv — which card a mod prefix actually rewrites.
+# games/ashenspire/content/equipTargets.csv — which card a mod prefix actually rewrites.
 #
 # "strike.damage=+4" has to land on a real card, and which card that is
 # depends on the class. This table is the mapping, so a fourth class only has

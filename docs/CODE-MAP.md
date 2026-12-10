@@ -16,7 +16,7 @@ Task-first guide for editing in Visual Studio. Last checked against dev `7ad843c
 - **[engine/](../engine)** headless game-engine parts: [modules/](../engine/modules), [contracts/](../engine/contracts), [runtime/](../engine/runtime), [ui/](../engine/ui)
 - **[games/ashenspire/](../games/ashenspire)** this game's profile: [game.json](../games/ashenspire/game.json), [maps/](../games/ashenspire/maps), [ui/screens/](../games/ashenspire/ui/screens), [bundles/](../games/ashenspire/bundles)
 - **[content/](../content)** authored data
-  - [source/](../content/source) cards, enemies, items, balance (JSON and CSV)
+  - [source/](../games/ashenspire/content) cards, enemies, items, balance (JSON and CSV)
   - [config/ui/](../content/config/ui) tokens, screens, components
   - [hud-layout/](../content/hud-layout) per-device HUD layout
 - **[styles/](../styles)** CSS; two files are generated
@@ -29,7 +29,7 @@ Task-first guide for editing in Visual Studio. Last checked against dev `7ad843c
 
 ```mermaid
 flowchart LR
-  A["content/source (JSON, CSV)"] --> T1["tools/content-build.mjs"]
+  A["games/ashenspire/content (JSON, CSV)"] --> T1["tools/content-build.mjs"]
   B["content/config/ui + hud-layout"] --> T2["config-build, tokens-css, hud-layout-css"]
   C["games/ashenspire + engine/modules"] --> T3["game-config, build-game, ui-validate"]
   T1 --> G["src/content/generated/*.js"]
@@ -65,22 +65,22 @@ flowchart TD
 
 | I want to... | Go to | Then run |
 |---|---|---|
-| Change a **card** stat | Core basic cards: [core/cards.json](../games/ashenspire/packs/core/cards.json); base reward cards: [base-cards/cards.json](../games/ashenspire/packs/base-cards/cards.json). Shared cards: [content/source/cards/](../content/source/cards), [basicCardProfiles.csv](../content/source/basicCardProfiles.csv) | `node tools/jev.mjs regen` |
+| Change a **card** stat | Core basic cards: [core/cards.json](../games/ashenspire/packs/core/cards.json); base reward cards: [base-cards/cards.json](../games/ashenspire/packs/base-cards/cards.json). Shared cards: [games/ashenspire/content/cards/](../games/ashenspire/content/cards), [basicCardProfiles.csv](../games/ashenspire/content/basicCardProfiles.csv) | `node tools/jev.mjs regen` |
 | Change a **Core enemy** | [games/ashenspire/packs/core/characters/](../games/ashenspire/packs/core/characters) character sheets ([Editing enemies](../DEVELOPER.md#editing-enemies)) | `node tools/jev.mjs regen` (runs `character-sheets --write`, `derived-tables` and the content/profile builds) |
-| Change an **item / weapon** | Core gear ratings and points: [core/gear.json](../games/ashenspire/packs/core/gear.json), [gear settings](../engine/modules/gear). Shared presentation and item data: [weapons.csv](../content/source/weapons.csv), [relics.json](../content/source/relics.json), [equipSlots.csv](../content/source/equipSlots.csv) | `node tools/jev.mjs regen` |
-| Change **balance numbers** | Shared tables: [content/source/balance*.json](../content/source). Core module settings: [Core bundle](../games/ashenspire/bundles/core/bundle.json) overrides [engine/modules/](../engine/modules) defaults | `node tools/jev.mjs regen` |
-| Change **combat rules** | [src/engine/combat.js](../src/engine/combat.js), [combatRules.js](../src/engine/combatRules.js), [content/source/balanceCombatRules.json](../content/source/balanceCombatRules.json) | `npm test` |
+| Change an **item / weapon** | Core gear ratings and points: [core/gear.json](../games/ashenspire/packs/core/gear.json), [gear settings](../engine/modules/gear). Shared presentation and item data: [weapons.csv](../games/ashenspire/content/weapons.csv), [relics.json](../games/ashenspire/content/relics.json), [equipSlots.csv](../games/ashenspire/content/equipSlots.csv) | `node tools/jev.mjs regen` |
+| Change **balance numbers** | Shared tables: [games/ashenspire/content/balance*.json](../games/ashenspire/content). Core module settings: [Core bundle](../games/ashenspire/bundles/core/bundle.json) overrides [engine/modules/](../engine/modules) defaults | `node tools/jev.mjs regen` |
+| Change **combat rules** | [src/engine/combat.js](../src/engine/combat.js), [combatRules.js](../src/engine/combatRules.js), [games/ashenspire/content/balanceCombatRules.json](../games/ashenspire/content/balanceCombatRules.json) | `npm test` |
 | Change a **screen layout** | [src/ui/screens/](../src/ui/screens), [content/config/ui/screens/](../content/config/ui/screens), [styles/](../styles) | `node tools/config-build.mjs`, `npm run validate:ui` |
 | Change **HUD layout** | [content/hud-layout/](../content/hud-layout) ([guide](hud-layout-tokens.md)) | `node tools/hud-layout-css.mjs --write` |
 | Change **font sizes, layers, motion** | [content/config/ui/tokens.json](../content/config/ui/tokens.json) | `npm run tokens:css` |
 | Change **theme colours** | [styles/base.css](../styles/base.css) `:root`, `body.hi-contrast`, `body.cb-safe` (moving to tokens.json) | `npm run lint:style` |
 | Add a **UI component** | [src/ui/components/](../src/ui/components), [content/config/ui/components/](../content/config/ui/components) | `npm run validate:ui`, `npm test` |
-| Change **text / copy** | [content/source/uiStrings.csv](../content/source/uiStrings.csv), [src/ui/strings.js](../src/ui/strings.js) | `node tools/content-build.mjs` |
+| Change **text / copy** | [games/ashenspire/content/uiStrings.csv](../games/ashenspire/content/uiStrings.csv), [src/ui/strings.js](../src/ui/strings.js) | `node tools/content-build.mjs` |
 | Change a **game profile / module** | [games/ashenspire/game.json](../games/ashenspire/game.json), [engine/modules/](../engine/modules) | `node tools/game-config.mjs build`, `node tools/build-game.mjs` (`npm run build:game` only checks) |
 | Change **saves** | [src/engine/save.js](../src/engine/save.js), [saveMeta.js](../src/engine/saveMeta.js) | `npm test` |
 | Change **map / world** | [games/ashenspire/maps/](../games/ashenspire/maps), [src/engine/mapgen.js](../src/engine/mapgen.js) | `npm run validate:maps` |
 | Change **art lookup** | [src/ui/assetmap.js](../src/ui/assetmap.js), [art-manifest.json](../art-manifest.json), [asset-data/](../asset-data) | `node tools/art-manifest.mjs --check` |
-| Change **sound / music** | [music.json](../content/source/music.json), [sfxRecipes.json](../content/source/sfxRecipes.json), [src/ui/audio.js](../src/ui/audio.js) | `node tools/content-build.mjs` |
+| Change **sound / music** | [music.json](../games/ashenspire/content/music.json), [sfxRecipes.json](../games/ashenspire/content/sfxRecipes.json), [src/ui/audio.js](../src/ui/audio.js) | `node tools/content-build.mjs` |
 | Add a **test** | [tests/](../tests) as `name.test.mjs` | `node --test tests/name.test.mjs` |
 | **Run the game** | [tools/launch.mjs](../tools/launch.mjs) | `npm start` |
 

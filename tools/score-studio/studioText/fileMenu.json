@@ -224,7 +224,7 @@
     "listSeparator": ", ",
     "groups": {
       "$note": "Labels for each group of Studio save targets shown in the Publish modal.",
-      "contentSource": "Balance & rules (content/source)",
+      "contentSource": "Balance & rules (games/ashenspire/content)",
       "packs": "Card & deck packs",
       "bundles": "Game bundles",
       "engineModules": "Engine modules",

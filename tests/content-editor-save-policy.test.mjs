@@ -19,7 +19,7 @@ import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { installDom } from './helpers/dom.mjs';
 
-const POLICY_FILE = 'content/source/balanceSaveUpgrades.json';
+const POLICY_FILE = 'games/ashenspire/content/balanceSaveUpgrades.json';
 const OWNER_TOOLS_FILE = 'tools/owner/ownerTools.json';
 const SECTION_ID = 'saves';
 const LINES_TYPE = 'choiceLines';
@@ -97,7 +97,7 @@ test('the Saves section edits the policy file the game reads, and the owner may 
         assert.ok(renderers[field.type], field.type);
     }
     const ownerTools = JSON.stringify(readRepoJson(OWNER_TOOLS_FILE));
-    assert.ok(ownerTools.includes('content/source/'));
+    assert.ok(ownerTools.includes('games/ashenspire/content/'));
 });
 
 test('one line per rule group, named and explained by the policy file', () =>

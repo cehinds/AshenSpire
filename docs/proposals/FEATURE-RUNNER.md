@@ -1,7 +1,7 @@
 # Feature runner
 
 A feature's rules decide what it does in a fight.
-Score Studio edits those rules in `content/source/features/<family>/<id>.json`.
+Score Studio edits those rules in `games/ashenspire/content/features/<family>/<id>.json`.
 No per-feature JS is needed.
 
 ## Target shape
@@ -15,12 +15,12 @@ Game code changes only to add a new generic method, template or hook point.
 
 | File | What it holds | What Studio builds from it |
 |---|---|---|
-| `content/source/features/methods.json` `methods` | Each method: `kind`, `label`, `sentence`, `params` (name to param type), `compiles` | The step dropdown, one input per param, the rule sentence |
+| `games/ashenspire/content/features/methods.json` `methods` | Each method: `kind`, `label`, `sentence`, `params` (name to param type), `compiles` | The step dropdown, one input per param, the rule sentence |
 | `methods.json` `paramTypes` | What each param type accepts (number, featureId, modelField, entity, quantity) | Number box, feature dropdown, field dropdown or fixed list |
 | `methods.json` `entities`, `quantities` | Who a step happens to; the numbers a modifier changes | Fixed lists |
-| `content/source/features/features.json` `events` | Every event a rule can start on, with its words | The rule's "when" dropdown |
+| `games/ashenspire/content/features/features.json` `events` | Every event a rule can start on, with its words | The rule's "when" dropdown |
 | `features.json` `families`, `runner` | Family folders and labels; which families run on their rules | Mechanics sections; the family switch |
-| `content/source/features/templates.json` | Feature starting points (`extends`) | New |
+| `games/ashenspire/content/features/templates.json` | Feature starting points (`extends`) | New |
 | `engine/runtime/ops.json` | Every op an effect can use, with its params | The ops a `compiles.hook` names |
 
 A method's `compiles` says what a step becomes in play:

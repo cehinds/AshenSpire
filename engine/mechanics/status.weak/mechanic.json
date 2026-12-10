@@ -24,5 +24,5 @@
     "symbol": "ratingValue"
   },
   "feature": "weak",
-  "source": "content/source/features/modifiers/weak.json"
+  "source": "games/ashenspire/content/features/modifiers/weak.json"
 }

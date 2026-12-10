@@ -267,8 +267,8 @@ test('Score Studio contentEditor exposes dynamic stat and system module sections
     {
         assert.ok(ids.has(required), `Missing contentEditor section: ${required}`);
     }
-    assert.equal(NeedsRebuild('content/source/attributes.json'), true);
-    assert.equal(NeedsRebuild('content/source/derivedStatRules.json'), true);
+    assert.equal(NeedsRebuild('games/ashenspire/content/attributes.json'), true);
+    assert.equal(NeedsRebuild('games/ashenspire/content/derivedStatRules.json'), true);
     assert.equal(NeedsRebuild('games/ashenspire/packs/core/stats.json'), true);
     assert.equal(NeedsRebuild('games/ashenspire/game.json'), true);
 });

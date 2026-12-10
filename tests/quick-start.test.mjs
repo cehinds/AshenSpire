@@ -18,7 +18,7 @@ import { seedFromString } from '../src/engine/rng.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REG = createRegistries(contentBundle);
-const authored = JSON.parse(readFileSync(new URL('../content/source/characterCreation.json', import.meta.url), 'utf8')).quickStart;
+const authored = JSON.parse(readFileSync(new URL('../games/ashenspire/content/characterCreation.json', import.meta.url), 'utf8')).quickStart;
 
 test('the shipped quick start row is valid and reads as authored', () => {
   assert.deepEqual(characterCreationProblems(REG).filter((p) => p.includes('quickStart')), []);

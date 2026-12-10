@@ -6,7 +6,7 @@
       "on": false,
       "reason": "switched off by the runner fixture",
       "configs": {
-        "actionCosts": "content/source/actionCosts.json"
+        "actionCosts": "games/ashenspire/content/actionCosts.json"
       }
     },
     "linePrefix": "SKIP"
@@ -37,7 +37,7 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "actionCosts": "content/source/actionCosts.json"
+        "actionCosts": "games/ashenspire/content/actionCosts.json"
       }
     },
     "patches": {
@@ -63,7 +63,7 @@
         "lane": "noSuchLane",
         "on": true,
         "configs": {
-          "actionCosts": "content/source/actionCosts.json"
+          "actionCosts": "games/ashenspire/content/actionCosts.json"
         }
       }
     },
@@ -74,7 +74,7 @@
         "on": false,
         "reason": "switched off by the runner fixture",
         "configs": {
-          "actionCosts": "content/source/actionCosts.json"
+          "actionCosts": "games/ashenspire/content/actionCosts.json"
         }
       }
     },
@@ -85,7 +85,7 @@
         "lane": "core",
         "on": true,
         "configs": {
-          "actionCosts": "content/source/actionCosts.json"
+          "actionCosts": "games/ashenspire/content/actionCosts.json"
         }
       },
       "patches": {
@@ -103,7 +103,7 @@
         "lane": "core",
         "on": true,
         "configs": {
-          "actionCosts": "content/source/actionCosts.json"
+          "actionCosts": "games/ashenspire/content/actionCosts.json"
         }
       },
       "patches": {
@@ -127,7 +127,7 @@
         "lane": "core",
         "on": true,
         "configs": {
-          "actionCosts": "content/source/actionCosts.json"
+          "actionCosts": "games/ashenspire/content/actionCosts.json"
         }
       },
       "patches": {
@@ -150,7 +150,7 @@
         "lane": "core",
         "on": true,
         "configs": {
-          "actionCosts": "content/source/balance*.json"
+          "actionCosts": "games/ashenspire/content/balance*.json"
         }
       }
     },
@@ -161,7 +161,7 @@
         "lane": "core",
         "on": false,
         "configs": {
-          "actionCosts": "content/source/actionCosts.json"
+          "actionCosts": "games/ashenspire/content/actionCosts.json"
         }
       },
       "errorIncludes": "suiteOffNeedsReason at reason"
@@ -173,7 +173,7 @@
         "lane": "core",
         "on": true,
         "configs": {
-          "actionCosts": "content/source/actionCosts.json"
+          "actionCosts": "games/ashenspire/content/actionCosts.json"
         }
       },
       "patches": {
@@ -197,7 +197,7 @@
         "lane": "core",
         "on": true,
         "configs": {
-          "actionCosts": "content/source/actionCosts.json",
+          "actionCosts": "games/ashenspire/content/actionCosts.json",
           "unused": ""
         }
       },

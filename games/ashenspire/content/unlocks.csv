@@ -1,4 +1,4 @@
-# content/source/unlocks.csv — what the player can earn (Ashen Spire)
+# games/ashenspire/content/unlocks.csv — what the player can earn (Ashen Spire)
 #
 # Conditions are a CLOSED set, evaluated against meta.results (the run history
 # already recorded at every run end) plus permanently-stored earned ids:

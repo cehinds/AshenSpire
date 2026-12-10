@@ -1,9 +1,9 @@
 // src/content/events.js — the Unknown-node events and their tables are authored in
-// content/source/{events,eventChoiceIds,eventChoiceHistoryRequirements,
+// games/ashenspire/content/{events,eventChoiceIds,eventChoiceHistoryRequirements,
 // eventHistoryRequirements,questChains,eventSpeakers}.json (tools/content-build.mjs
 // compiles each to src/content/generated/<name>.js); this shim keeps the module path
 // and the freeze semantics the rest of the tree imports. Design notes that were
-// comments here live in content/source/CONTENT-NOTES.md, under "## Events".
+// comments here live in games/ashenspire/content/CONTENT-NOTES.md, under "## Events".
 import { events } from './generated/events.js';
 import { eventChoiceIds as choiceIds } from './generated/eventChoiceIds.js';
 import { eventChoiceHistoryRequirements as choiceHistoryRequirements } from './generated/eventChoiceHistoryRequirements.js';

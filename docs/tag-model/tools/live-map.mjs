@@ -1,5 +1,5 @@
 // Reviewer decisions for Task 3: which proposal tags are already live tags
-// (a node in content/source/nodes.csv) and which are game concepts with no
+// (a node in games/ashenspire/content/nodes.csv) and which are game concepts with no
 // tag node. Reviewed by hand against nodes.csv and the game source; edit here,
 // then run tools/build.mjs.
 //

@@ -14,7 +14,7 @@ import {
 import { PreviewParts, TemplateTokens } from '../tools/score-studio/contentEditor/tokenPreview.js';
 import { WordingTable } from '../tools/score-studio/contentEditor/wordingModel.js';
 
-const UI_STRINGS_PATH = 'content/source/uiStrings.csv';
+const UI_STRINGS_PATH = 'games/ashenspire/content/uiStrings.csv';
 const FIXTURE = readJson('tests/fixtures/content-editor-wording.json');
 const WORDING = readJson('tools/score-studio/contentEditor/wording.json');
 const CSV = FIXTURE.csv;

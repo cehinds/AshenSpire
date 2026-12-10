@@ -32,7 +32,7 @@ Line 10 and line 30 are the same on the branch and on dev, so DECISIONS is corre
 
 ## 3. Data layers
 
-### 3.1 Base tags (`content/source/tagging.csv`)
+### 3.1 Base tags (`games/ashenspire/content/tagging.csv`)
 
 Change `maneuver:defend` to `maneuver:evade` on the thirteen Evade-family rows (dev lines):
 `evasiveGuard` 2508, `dodgeRoll` 2510, `quickstep` 2519, `backstep` 2878,
@@ -42,7 +42,7 @@ Change `maneuver:defend` to `maneuver:evade` on the thirteen Evade-family rows (
 The defend count on dev is 85 rows, so 13 leave it and 72 stay. Any test that counts
 `maneuver:defend` must be updated in the same commit.
 
-### 3.2 Tag node (`content/source/nodes.csv`)
+### 3.2 Tag node (`games/ashenspire/content/nodes.csv`)
 
 Add `maneuver:evade` under `maneuver` (the row at `nodes.csv:452` is `maneuver:defend`).
 Colour, glyph and `blurb` are owner art decisions. Add a `nodeTerms.csv` text row for the

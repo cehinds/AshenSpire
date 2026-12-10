@@ -46,7 +46,7 @@ export function loadSources()
 {
     const playerCardsPath = join(PACK, PLAYER_CARDS_FILE);
     const sharedEnemies = [1, 2, 3].flatMap(act =>
-        json(join(ROOT, `content/source/act${act}Enemies.json`)).map(enemy => ({ ...enemy, act }))
+        json(join(ROOT, `games/ashenspire/content/act${act}Enemies.json`)).map(enemy => ({ ...enemy, act }))
     );
     return {
         rows: json(join(PACK, 'characters.json')),
@@ -461,7 +461,7 @@ export function buildEnemyLevelCards(sources = loadSources())
         const shared = sharedById.get(row.id);
         if (!shared)
         {
-            throw new Error(`${row.id}: no shared enemy row in content/source/act*Enemies.json`);
+            throw new Error(`${row.id}: no shared enemy row in games/ashenspire/content/act*Enemies.json`);
         }
         const moves = projectedMoves(row, shared, cardsById);
         const strongest = Math.max(0, ...Object.values(moves).map(moveDamage));

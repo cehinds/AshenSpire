@@ -20,11 +20,11 @@
     "object": "object"
   },
   "contentPaths": {
-    "attributes": "content/source/attributes.json",
-    "statuses": "content/source/statuses.json",
-    "keywords": "content/source/keywords.json",
-    "stances": "content/source/stances.json",
-    "featuresPrefix": "content/source/features/",
+    "attributes": "games/ashenspire/content/attributes.json",
+    "statuses": "games/ashenspire/content/statuses.json",
+    "keywords": "games/ashenspire/content/keywords.json",
+    "stances": "games/ashenspire/content/stances.json",
+    "featuresPrefix": "games/ashenspire/content/features/",
     "gameJsonSuffix": "/game.json"
   },
   "dom": {

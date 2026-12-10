@@ -1,4 +1,4 @@
-# content/source/speakers.csv — who speaks in the dialogue screen (W4c; plan phase 10a).
+# games/ashenspire/content/speakers.csv — who speaks in the dialogue screen (W4c; plan phase 10a).
 #
 # A speaker is a data row: a stable id, the name the caption and the name
 # plate wear, and a portrait art key. The key names art that already ships —
@@ -7,7 +7,7 @@
 # in the portrait's place, never a blank.
 #
 # Event chains name their speaker in src/content/events.js (eventSpeakers);
-# atlas quest rows name theirs in content/source/worldAtlas.json
+# atlas quest rows name theirs in games/ashenspire/content/worldAtlas.json
 # (quests.speakerId); wise masters name theirs in src/content/shops.js
 # (masters.speakerId, SPEC §14.5). Validation refuses a speaker id no row defines and a
 # portrait key no shipped art answers to.

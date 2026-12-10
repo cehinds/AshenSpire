@@ -61,10 +61,10 @@ single place that constructs it.
 | `armoury.inventoryCard` | One authoritative carried-item Inventory panel | `.armoury-inventory` | `src/ui/screens/equipment.js` |
 | `armoury.paneSplitter` | Draggable/keyboard pane resizer with snapping | `.armoury-pane-splitter` | `src/ui/screens/equipment.js` + `styles/ui.css` |
 | `armoury.itemCard` | Folded inventory/picker item; disclosure face and whole-card action host | `.inventory-face, .equip-chip.as-face` | `src/ui/screens/equipment.js` |
-| `armoury.inventoryItemClass` | Inventory item class with one folded/expanded action surface, delegated whole-card hold progress, whole-card drag, and priced combat Equip/Move/Unequip | `[data-card-class="inventoryItem"]` | `content/source/armouryUi.json` + `src/ui/components/holdconfirm.js` + `src/engine/combat.js` |
+| `armoury.inventoryItemClass` | Inventory item class with one folded/expanded action surface, delegated whole-card hold progress, whole-card drag, and priced combat Equip/Move/Unequip | `[data-card-class="inventoryItem"]` | `games/ashenspire/content/armouryUi.json` + `src/ui/components/holdconfirm.js` + `src/engine/combat.js` |
 | `armoury.itemReveal` | Model, description, tags, and available action | `.inventory-detail, .disc-reveal` | `src/ui/screens/equipment.js` + `src/ui/components/disclosure.js` |
 | `armoury.comparisonTooltipAnchor` | Focusable expanded-item anchor for sustained-hold comparison; hover/focus alone do not open it | `.inventory-detail[data-component="armoury.comparisonTooltipAnchor"]` | `src/ui/screens/equipment.js` + `src/ui/components/holdconfirm.js` + `src/ui/components/tooltip.js` |
-| `armoury.equipmentComparison` | Full before/after receipt with exact weapon-package counts and slot-bound upgrade changes | `[data-ui-component="equipment-comparison"]` | `content/source/armouryUi.json` + `src/ui/components/equipmentReceipts.js` + `src/ui/screens/equipment.js` |
+| `armoury.equipmentComparison` | Full before/after receipt with exact weapon-package counts and slot-bound upgrade changes | `[data-ui-component="equipment-comparison"]` | `games/ashenspire/content/armouryUi.json` + `src/ui/components/equipmentReceipts.js` + `src/ui/screens/equipment.js` |
 | `armoury.playerLoadReceipt` | Equip load readout: load / capacity, percent, and the Weight Class word (Light / Medium / Heavy) decided by the framework Weight Class service; armour weighs its Poise threshold, armaments their authored weight | `.player-load-receipt` | `src/model/statProjection.js` + `src/ui/components/equipmentReceipts.js` + `src/ui/screens/equipment.js` |
 | `armoury.inventoryTrayResizeHandle` | Independent Inventory height handle when Inventory is mounted as a resizable supporting tray | `[data-component="armoury.inventoryTrayResizeHandle"]` | `src/ui/screens/equipment.js` + `styles/ui.css` |
 | `armoury.cardsCard` | Folded equipment-card panel with exact package counts and list/grid toggle | `.armoury-strip` | `src/ui/screens/equipment.js` |
@@ -81,7 +81,7 @@ single place that constructs it.
 ## Layout authority
 
 Proportions and order are authored in
-[`content/source/armouryUi.json`](../content/source/armouryUi.json), compiled to
+[`games/ashenspire/content/armouryUi.json`](../games/ashenspire/content/armouryUi.json), compiled to
 `src/content/generated/armouryUi.js`, and normalized by
 `src/model/armouryLayout.js`. The current contract is:
 

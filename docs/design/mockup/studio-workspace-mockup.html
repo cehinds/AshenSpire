@@ -1425,7 +1425,7 @@
   const LEVEL_ERROR = "error";
   const LEVEL_WARNING = "warning";
   const WHOLE_NUMBER_PATTERN = /^\d+$/;
-  const CONTENT_SOURCE_PREFIX = "content/source/";
+  const CONTENT_SOURCE_PREFIX = "games/ashenspire/content/";
   const CARD_SOURCE_PREFIX = CONTENT_SOURCE_PREFIX + "cards/";
   const pluralS = count => (count === 1
     ? ""
@@ -4628,7 +4628,7 @@
         chip.append(item, el("button", "x", "×"));
         chips.append(chip);
       });
-      body.append(chips, el("span", "file", entry.kind === "deck" ? "content/source/studioDecks.json" : "content/source/studioLoadouts.json"));
+      body.append(chips, el("span", "file", entry.kind === "deck" ? "games/ashenspire/content/studioDecks.json" : "games/ashenspire/content/studioLoadouts.json"));
       row.append(body);
     }
     return row;
@@ -4750,7 +4750,7 @@
     "Save": "Write it to its JSON file.",
     "Save as…": "Save a copy under a new name.",
     "Reset to stock": "Take every list out of the local build.",
-    "Promote to repo…": "Write the deployed lists into content/source.",
+    "Promote to repo…": "Write the deployed lists into games/ashenspire/content.",
     "Last wins": "When lists overlap, the last one wins.",
     "Ordered stack": "When lists overlap, all apply in order.",
     "Single replace": "When lists overlap, only the first applies.",
@@ -5645,7 +5645,7 @@
     const file = entry.kind === "deck" ? "studioDecks" : "studioLoadouts";
     return [
       { icon: "✎", label: "Rename", hint: "F2", run: () => rename(entry) },
-      { icon: "⤓", label: "Save", hint: "Ctrl+S", run: () => toast("Saved " + entry.name + " to content/source/" + file + ".json" + MOCK + ".") },
+      { icon: "⤓", label: "Save", hint: "Ctrl+S", run: () => toast("Saved " + entry.name + " to games/ashenspire/content/" + file + ".json" + MOCK + ".") },
       { icon: "⧉", label: "Save as…", run: () => duplicate(entry) },
       ...objectJsonItems(entry),
       editCodeItem(entry),
@@ -5672,7 +5672,7 @@
   {
     const names = [...ui.deployed];
     if (!names.length) { toast("Nothing deployed to promote."); return; }
-    const picked = await modal({ title: "Promote to repo", text: "Writes these lists into content/source so File > Publish to dev can ship them.", choices: names, confirm: "Promote" });
+    const picked = await modal({ title: "Promote to repo", text: "Writes these lists into games/ashenspire/content so File > Publish to dev can ship them.", choices: names, confirm: "Promote" });
     if (!picked || !picked.length) return;
     toast("Promoted " + picked.length + (picked.length === 1 ? " list" : " lists") + MOCK + ".", { label: "Publish to dev", run: () => toast("Opened Publish to dev" + MOCK + ".") });
   }
@@ -6619,7 +6619,7 @@
       "    : fallback;",
       "}",
     ].join("\n"),
-    "content/source/studioDeploy.json": [
+    "games/ashenspire/content/studioDeploy.json": [
       "{",
       "  \"$note\": \"How Deploy & Play merges local lists into the build.\",",
       "  \"mergeStrategy\": \"lastWins\",",
@@ -7660,9 +7660,9 @@
   CODE_FILES[TEST_MAP_FILE] = JSON.stringify({
     $note: "Which tests cover which files. Saving a covered file runs its tests.",
     tests: [
-      { name: "cardParity.test.mjs", covers: ["content/source/cards/", "src/content/weights.js"], checks: "Each card's CP in the game equals Studio." },
+      { name: "cardParity.test.mjs", covers: ["games/ashenspire/content/cards/", "src/content/weights.js"], checks: "Each card's CP in the game equals Studio." },
       { name: "core: combat effects", covers: ["src/model/combat/"], checks: "ApplyEffect and TickStatuses still exist and parse." },
-      { name: "content schema", covers: ["content/source/", "rules/"], checks: "Every content JSON passes its schema." },
+      { name: "content schema", covers: ["games/ashenspire/content/", "rules/"], checks: "Every content JSON passes its schema." },
       { name: "layout and links", covers: ["ui/"], checks: "Layout, components and code links parse and point at real files." },
     ],
   }, null, 2);
@@ -8170,7 +8170,7 @@
   function registerVirtual(entry)
   {
     const isCard = entry.kind === "card";
-    const folder = isCard ? "content/source/cards/" : "content/source/" + entry.kind + "s/";
+    const folder = isCard ? "games/ashenspire/content/cards/" : "games/ashenspire/content/" + entry.kind + "s/";
     const path = folder + slugOf(entry.name) + ".json";
     VIRTUAL_FILES[path] = {
       entry,
@@ -8576,11 +8576,11 @@
     "ui/workspaceLayout.json": () => JSON.stringify(layoutJson(), null, 2),
     "rules/triggers.json": () => JSON.stringify({ $note: "Global rule triggers.", triggers: ui.ruleTriggers }, null, 2),
     "rules/triggerWords.json": () => JSON.stringify(sectionConfigOf("E6"), null, 2),
-    "content/source/statuses.json": () => JSON.stringify(STATUS_CATALOG, null, 2),
-    "content/source/parents.json": () => JSON.stringify(structureJson(), null, 2),
-    "content/source/animationSets.json": () => JSON.stringify({ $note: "Clips on a timeline (start and length in ms); tags pick the set; extends inherits.", sets: ui.animSets, picks: ui.animChoice }, null, 2),
-    "content/source/tagBundles.json": () => JSON.stringify({ $note: "Named groups of tags you drag as one.", bundles: ui.tagBundles }, null, 2),
-    "content/source/cardStructures.json": () => JSON.stringify({ $note: "Layers from back to front; tags on each layer; extends inherits.", structures: ui.cardStructures, cards: ui.cardStructureOf }, null, 2),
+    "games/ashenspire/content/statuses.json": () => JSON.stringify(STATUS_CATALOG, null, 2),
+    "games/ashenspire/content/parents.json": () => JSON.stringify(structureJson(), null, 2),
+    "games/ashenspire/content/animationSets.json": () => JSON.stringify({ $note: "Clips on a timeline (start and length in ms); tags pick the set; extends inherits.", sets: ui.animSets, picks: ui.animChoice }, null, 2),
+    "games/ashenspire/content/tagBundles.json": () => JSON.stringify({ $note: "Named groups of tags you drag as one.", bundles: ui.tagBundles }, null, 2),
+    "games/ashenspire/content/cardStructures.json": () => JSON.stringify({ $note: "Layers from back to front; tags on each layer; extends inherits.", structures: ui.cardStructures, cards: ui.cardStructureOf }, null, 2),
     "rules/priority.json": () => JSON.stringify({ $note: "When sources disagree, the first one wins.", order: ui.priority }, null, 2),
     "tests/cardParity.test.mjs": () => ["import { CardPower } from \"../src/content/weights.js\";", "", "// Every card's CP in the game equals its CP in Studio.", "for (const card of cards)", "{", "  assert.equal(CardPower(card), studio[card.id].cp);", "}"].join("\n"),
   };
@@ -10220,7 +10220,7 @@
     ["prs", "Pull requests", "Open pull requests: checks, review, merge."],
   ];
   const REMOTE_BRANCHES = ["origin/dev", "origin/review", "origin/test", "origin/release", "origin/main"];
-  const CONTENT_FILE = "content/source/cards.json";
+  const CONTENT_FILE = "games/ashenspire/content/cards.json";
   const GIT_SETTINGS = {
     "Your name": "Your name",
     "Your email": "you@example.com",
@@ -15572,7 +15572,7 @@
     { id: "components", name: "components.json", read: () => COMPONENTS },
     { id: "zoneFit", name: "zoneFit.json", read: () => ZONE_FIT },
     { id: "layers", name: "layers.json", read: () => LAYERS },
-    { id: "studioDeploy", name: "studioDeploy.json", read: () => JSON.parse(savedCode("content/source/studioDeploy.json")) },
+    { id: "studioDeploy", name: "studioDeploy.json", read: () => JSON.parse(savedCode("games/ashenspire/content/studioDeploy.json")) },
     { id: "cardEdits", name: "cards.json (your edits)", read: () => JSON.parse(contentSnapshot()) },
   ];
   const JSON_BY_ID = new Map(JSON_FILES.map(file => [file.id, file]));

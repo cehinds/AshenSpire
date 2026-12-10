@@ -691,7 +691,7 @@ if (CORE) {
   // balance.js that was not rebuilt is red here.
   try {
     execFileSync(process.execPath, ['tools/content-build.mjs', '--check'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
-    console.log('PASS  generated content is current with content/source, the tag tree\'s views included (content-build --check)');
+    console.log('PASS  generated content is current with games/ashenspire/content, the tag tree\'s views included (content-build --check)');
     zoomPassed++;
   } catch (error) {
     console.log(`FAIL  generated content: ${String(error.stderr || error.stdout || error.message).slice(0, 600)}`);

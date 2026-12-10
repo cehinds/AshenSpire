@@ -34,7 +34,7 @@ const SCOPE_KEY = 'test';
 const CHANGE_EVENT = 'change';
 const INPUT_EVENT = 'input';
 const STATUS_FIELD_PATH = 'status';
-const STATUSES_FILE = 'content/source/statuses.json';
+const STATUSES_FILE = 'games/ashenspire/content/statuses.json';
 const CARD_SECTIONS = (await ExpandedSections()).filter((section) => section.cardLimits);
 
 const STORE = {

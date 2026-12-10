@@ -3,7 +3,7 @@
     "name": "settingsDefaultsMatchJson passes settings that start at their JSON default",
     "check": "settingsDefaultsMatchJson",
     "configs": {
-      "balanceUi": "content/source/balanceUi.json",
+      "balanceUi": "games/ashenspire/content/balanceUi.json",
       "actionPacing": "content/config/ui/presentation/actionPacing.json"
     },
     "criteria": {
@@ -30,7 +30,7 @@
     "name": "settingsDefaultsMatchJson reports a setting whose planted JSON default differs",
     "check": "settingsDefaultsMatchJson",
     "configs": {
-      "balanceUi": "content/source/balanceUi.json",
+      "balanceUi": "games/ashenspire/content/balanceUi.json",
       "actionPacing": "content/config/ui/presentation/actionPacing.json"
     },
     "patches": {
@@ -61,7 +61,7 @@
     "name": "settingsDefaultsMatchJson reports a mapped key with no settings row",
     "check": "settingsDefaultsMatchJson",
     "configs": {
-      "balanceUi": "content/source/balanceUi.json"
+      "balanceUi": "games/ashenspire/content/balanceUi.json"
     },
     "criteria": {
       "mappedOnly": true,

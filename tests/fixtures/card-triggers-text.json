@@ -53,7 +53,7 @@
       ]
     },
     "expectedDefault": "Gain {block} Block. When you play a card: Gain +2 Strength this turn. Draw 1. Up to 2 times per combat.",
-    "attributesFile": "content/source/attributes.json",
+    "attributesFile": "games/ashenspire/content/attributes.json",
     "customAttributes": [
       { "id": "might", "label": "Might", "shortLabel": "MGT", "order": 1 }
     ],

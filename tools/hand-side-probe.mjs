@@ -183,7 +183,7 @@ const COL = { id: 0, kind: 2, hand: 3, artKey: 16 };
 // turning it into one convenient default would recreate the issue as a test
 // omission. One whose asset is absent is named and fails the gate.
 function armaments() {
-  const csv = readFileSync(resolve(ROOT, 'content/source/weapons.csv'), 'utf8');
+  const csv = readFileSync(resolve(ROOT, 'games/ashenspire/content/weapons.csv'), 'utf8');
   // THE POSITIONAL CONTRACT IS ASSERTED, NOT ASSUMED. The comment above this
   // function used to say the file "carries no machine-readable header row"; it
   // does — the first non-comment line names every column — and not reading it
@@ -191,7 +191,7 @@ function armaments() {
   // reorder throws by name instead of silently deriving a nonexistent asset for
   // every row.
   const header = csv.split('\n').find((l) => l.trim() && !l.startsWith('#'));
-  if (!header) throw new Error('content/source/weapons.csv has no header row — the column contract cannot be checked');
+  if (!header) throw new Error('games/ashenspire/content/weapons.csv has no header row — the column contract cannot be checked');
   const names = csvFields(header);
   for (const [key, index] of Object.entries(COL)) {
     if (names[index] !== key) {

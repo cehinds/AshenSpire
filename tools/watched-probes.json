@@ -5,7 +5,7 @@
   {
    "id": "P1",
    "by": "Bjorn",
-   "read": "src/ui/screens/combat.js (procbar) · content/source/features/buildup/bleed.json (values.threshold = 7)",
+   "read": "src/ui/screens/combat.js (procbar) · games/ashenspire/content/features/buildup/bleed.json (values.threshold = 7)",
    "anchors": [
     "bar procbar",
     "\"threshold\": 7"
@@ -39,7 +39,7 @@
   {
    "id": "P2",
    "by": "Bjorn",
-   "read": "content/source/statuses.json (bleed proc: threshold 7, burst 15% min 8, applies bleedResist) · (bleedResist 'Clotted', icon 🩹) · content/source/cards/reaverCards.json (gorefireSlash 1 energy + 1 MANA) · content/source/classes.json (startingFlaskAllocation mana — the third cast's honest source)",
+   "read": "games/ashenspire/content/statuses.json (bleed proc: threshold 7, burst 15% min 8, applies bleedResist) · (bleedResist 'Clotted', icon 🩹) · games/ashenspire/content/cards/reaverCards.json (gorefireSlash 1 energy + 1 MANA) · games/ashenspire/content/classes.json (startingFlaskAllocation mana — the third cast's honest source)",
    "anchors": [
     "startingFlaskAllocation",
     "gorefireSlash",
@@ -80,7 +80,7 @@
   {
    "id": "P3",
    "by": "Bjorn",
-   "read": "content/source/statuses.json (frost, threshold proc) · appliers now exist: content/source/cards/starseerCards.json (6x applyStatus status:'frost'), content/source/act2Enemies.json (1x)",
+   "read": "games/ashenspire/content/statuses.json (frost, threshold proc) · appliers now exist: games/ashenspire/content/cards/starseerCards.json (6x applyStatus status:'frost'), games/ashenspire/content/act2Enemies.json (1x)",
    "anchors": [
     "\"status\": \"frost\""
    ],
@@ -110,7 +110,7 @@
   {
    "id": "P4",
    "by": "Bjorn",
-   "read": "src/ui/screens/combat.js (meterBars → resourceBars surface 'model') · src/ui/components/resbars.js (data-res='poise', data-cur) · content/source/features/buildup/bleed.json (values.poiseDamage 3) · #165 replaced the old .poisebar — the vessel is the bar now",
+   "read": "src/ui/screens/combat.js (meterBars → resourceBars surface 'model') · src/ui/components/resbars.js (data-res='poise', data-cur) · games/ashenspire/content/features/buildup/bleed.json (values.poiseDamage 3) · #165 replaced the old .poisebar — the vessel is the bar now",
    "anchors": [
     "resourceBars",
     "poiseDamage"
@@ -149,7 +149,7 @@
   {
    "id": "P5",
    "by": "Bjorn",
-   "read": "content/source/statuses.json (insanity, threshold proc) · appliers now exist: content/source/cards/heraldCards.json (2x), content/source/act3Enemies.json (applyStatus status:'insanity' on player)",
+   "read": "games/ashenspire/content/statuses.json (insanity, threshold proc) · appliers now exist: games/ashenspire/content/cards/heraldCards.json (2x), games/ashenspire/content/act3Enemies.json (applyStatus status:'insanity' on player)",
    "anchors": [
     "\"status\": \"insanity\""
    ],
@@ -980,7 +980,7 @@
   {
    "id": "G10",
    "by": "Bjorn",
-   "read": "content/source/mapActShape.json (entries: 1)",
+   "read": "games/ashenspire/content/mapActShape.json (entries: 1)",
    "anchors": [
     "\"entries\": 1,"
    ],
@@ -1153,7 +1153,7 @@
   {
    "id": "A7",
    "by": "Bjorn",
-   "read": "content/source/balanceEquipment.json (persistence: 'both'; the note at is why there is no second settings word), (basicTag: 'basic') · src/ui/screens/equipment.js picker chips",
+   "read": "games/ashenspire/content/balanceEquipment.json (persistence: 'both'; the note at is why there is no second settings word), (basicTag: 'basic') · src/ui/screens/equipment.js picker chips",
    "anchors": [
     "basicTag",
     "persistence"
@@ -1208,7 +1208,7 @@
   {
    "id": "A8",
    "by": "Bjorn",
-   "read": "content/source/balanceEquipment.json (swapCostKind 'energy', swapCost 2) · src/ui/models/SettingsRowsModel.js (Advanced › 'Weapon swap cost', choices are rows in balance.equipment.swapCostRules)",
+   "read": "games/ashenspire/content/balanceEquipment.json (swapCostKind 'energy', swapCost 2) · src/ui/models/SettingsRowsModel.js (Advanced › 'Weapon swap cost', choices are rows in balance.equipment.swapCostRules)",
    "anchors": [
     "swapCostKind",
     "swapCostRules"
@@ -1584,7 +1584,7 @@
   {
    "id": "K1",
    "by": "Bjorn",
-   "read": "content/source/balanceUi.json (handLayout 'paging') · src/ui/screens/combat.js (overlap arm reads documentElement.dataset.handLayout) · src/ui/components/holdconfirm.js (.card-inspect ghost, hold ~400 ms) · styles/combat.css (narrow: .hand overflow-x auto, no overlap in a scroller — the finger CAN drag it; the axisfit standing set measures the same 194-200 px)",
+   "read": "games/ashenspire/content/balanceUi.json (handLayout 'paging') · src/ui/screens/combat.js (overlap arm reads documentElement.dataset.handLayout) · src/ui/components/holdconfirm.js (.card-inspect ghost, hold ~400 ms) · styles/combat.css (narrow: .hand overflow-x auto, no overlap in a scroller — the finger CAN drag it; the axisfit standing set measures the same 194-200 px)",
    "anchors": [
     "handLayout",
     "card-inspect"
@@ -1686,7 +1686,7 @@
   {
    "id": "K6",
    "by": "Codex, HUD menu migration",
-   "read": "src/ui/screens/combat.js (potionEntries) · src/ui/components/combatActionRow.js (combatPotionRows, CHARGE_FLASK_KINDS, potion menu data-charges) · content/source/balanceCore.json (flaskCapacity 3)",
+   "read": "src/ui/screens/combat.js (potionEntries) · src/ui/components/combatActionRow.js (combatPotionRows, CHARGE_FLASK_KINDS, potion menu data-charges) · games/ashenspire/content/balanceCore.json (flaskCapacity 3)",
    "anchors": [
     "function potionEntries()",
     "CHARGE_FLASK_KINDS"
@@ -1729,7 +1729,7 @@
   {
    "id": "K7",
    "by": "Bjorn",
-   "read": "src/ui/screens/rest.js (#flask-reallocate — 'Fixed capacity N', and since E10 one .flask-increment-row per CHARGE KIND with a .flask-step pair, NOT the old [data-hp] split buttons) · src/model/gracerefill.js (flaskChargePlan/moveFlaskCharge, the one home for what the panel may offer) · src/model/flaskgrowth.js (flaskGrowthTable, one truth function) · content/source/balanceCore.json (flaskGrowth rows)",
+   "read": "src/ui/screens/rest.js (#flask-reallocate — 'Fixed capacity N', and since E10 one .flask-increment-row per CHARGE KIND with a .flask-step pair, NOT the old [data-hp] split buttons) · src/model/gracerefill.js (flaskChargePlan/moveFlaskCharge, the one home for what the panel may offer) · src/model/flaskgrowth.js (flaskGrowthTable, one truth function) · games/ashenspire/content/balanceCore.json (flaskGrowth rows)",
    "anchors": [
     "flask-increment-row",
     "flaskGrowthTable"
@@ -1773,7 +1773,7 @@
   {
    "id": "K8",
    "by": "Bjorn",
-   "read": "content/source/balanceUi.json (handLayout 'paging'; handLayoutModes ['paging','overlap'] — the closed set) · src/ui/screens/combat.js (the DOM reads documentElement.dataset.handLayout)",
+   "read": "games/ashenspire/content/balanceUi.json (handLayout 'paging'; handLayoutModes ['paging','overlap'] — the closed set) · src/ui/screens/combat.js (the DOM reads documentElement.dataset.handLayout)",
    "anchors": [
     "handLayoutModes"
    ],
@@ -1851,7 +1851,7 @@
   {
    "id": "F1",
    "by": "Bjorn",
-   "read": "src/ui/screens/customize.js (#cz-derived pairs the HP value with the projection formula as accessible metadata) · content/source/derivedStatRules.json (owner 2026-10-06: hp `\"base\": 51, \"constitution\": 1, \"perLevel\": 2`, one HP per CON point) · his words live in the FAMILY repo at commons/decisions/directions.md and are not resolvable from this tree",
+   "read": "src/ui/screens/customize.js (#cz-derived pairs the HP value with the projection formula as accessible metadata) · games/ashenspire/content/derivedStatRules.json (owner 2026-10-06: hp `\"base\": 51, \"constitution\": 1, \"perLevel\": 2`, one HP per CON point) · his words live in the FAMILY repo at commons/decisions/directions.md and are not resolvable from this tree",
    "anchors": [
     "cz-derived",
     "\"constitution\": 10"

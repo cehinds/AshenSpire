@@ -23,7 +23,7 @@ function readJson(relativePath)
 }
 
 const fixture = readJson('./fixtures/card-type-migration.json');
-const balanceCardTypes = readJson('../content/source/balanceCardTypes.json');
+const balanceCardTypes = readJson('../games/ashenspire/content/balanceCardTypes.json');
 const cardModelConfig = readJson('../tools/score-studio/studio/cardModel.json');
 const migrationConfig = readJson('../tools/score-studio/studio/cardTypeMigration.json');
 const dialogTexts = readJson('../tools/score-studio/studioText/toolsDialogs.json').cardTypeMigration;

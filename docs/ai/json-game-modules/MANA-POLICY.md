@@ -1,6 +1,6 @@
 # Mana base-cost policy
 
-`content/source/cardManaPolicy.json` authors the minimum printed Mana price.
+`games/ashenspire/content/cardManaPolicy.json` authors the minimum printed Mana price.
 The current host adapter applies it in the shared card resolver, after the
 normal cost formula and equipment identity, before item modifiers and combat
 discounts. Thus card faces, previews and payment share the same base price.
