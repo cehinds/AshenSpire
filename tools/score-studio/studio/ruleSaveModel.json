@@ -1,0 +1,13 @@
+{
+  "$note": "Config for saving and importing one triggered rule (ruleSaveModel.js): the field names it reads, the rule's id field, and the codes ReadRuleImport answers with.",
+  "fields": {
+    "attributes": "attributes",
+    "triggeredRules": "triggeredRules",
+    "id": "id"
+  },
+  "objectType": "object",
+  "codes": {
+    "badJson": "badJson",
+    "notObject": "notObject"
+  }
+}

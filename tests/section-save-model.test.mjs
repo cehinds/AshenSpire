@@ -76,7 +76,7 @@ test(fixture.triggerSaveCase.name, () =>
     const data = SectionSaveData({
         saved,
         draft,
-        section: fixture.triggerSaveCase.section ?? 'triggers',
+        section: fixture.triggerSaveCase.section,
         attributeId: fixture.triggerSaveCase.attributeId,
     });
     assert.deepEqual(data.attributes, fixture.triggerSaveCase.expectedAttributes);
@@ -87,7 +87,7 @@ test(fixture.triggerResetCase.name, () =>
     const data = SectionResetData({
         saved,
         draft,
-        section: fixture.triggerResetCase.section ?? 'triggers',
+        section: fixture.triggerResetCase.section,
         attributeId: fixture.triggerResetCase.attributeId,
     });
     assert.deepEqual(data.attributes, fixture.triggerResetCase.expectedAttributes);
