@@ -1,0 +1,225 @@
+{
+  "$note": "The project overlay registry: the one authority for how a non-default Studio project changes the game's rules and plays them without touching the game's files. Read by tools/project-overlay-config.mjs. Adding an overridable file, kind or build step is one entry here. Paths use {gameRoot} (the game folder) and {game} (its id); nothing here names a game.",
+  "kind": "scoreStudio.projectOverlay",
+  "formatVersion": 1,
+  "endpoint": "/studio/project-overlay",
+  "$note_endpoint": "POST { projectId, payload }. The body limit is the project file limit (projectFormat.json maxBytes), not the deploy route's.",
+  "folders": {
+    "$note": "Where an overlay lives, from the repository root. Each project gets root/<id> holding source and out; a build goes to root/<id>.next first and replaces root/<id> only when it succeeds. activeFile names the project the server serves.",
+    "root": ".studio-projects/overlay",
+    "source": "source",
+    "out": "out",
+    "nextSuffix": ".next",
+    "oldSuffix": ".old",
+    "activeFile": ".studio-local/project-overlay.json"
+  },
+  "shadowPrefixes": {
+    "$note": "Repo-relative prefixes the overlay copies into source/. A path under one is read from the copy; every other path is read from the repository.",
+    "value": [
+      "{gameRoot}/",
+      "engine/modules/"
+    ]
+  },
+  "outputPrefixes": {
+    "$note": "Repo-relative prefixes the rebuilt modules are written to under out/, at the same paths they have in the repository.",
+    "value": [
+      "src/content/generated/",
+      "src/framework/data/",
+      "{gameRoot}/game.lock.json"
+    ]
+  },
+  "servedPrefixes": {
+    "$note": "URL prefixes the server answers from out/ then source/ while a project is active. A URL not found in either falls through to the repository.",
+    "value": [
+      "/src/content/generated/",
+      "/src/framework/data/",
+      "/{gameRoot}/",
+      "/engine/modules/"
+    ]
+  },
+  "allowedDraftRoots": {
+    "$note": "Where a drafted file may be written in the copy. allowCreate lets a draft add a file that is not in the game yet.",
+    "value": [
+      {
+        "prefix": "{gameRoot}/content/",
+        "allowCreate": true
+      },
+      {
+        "prefix": "{gameRoot}/modules/",
+        "allowCreate": false
+      },
+      {
+        "prefix": "{gameRoot}/packs/",
+        "allowCreate": false
+      },
+      {
+        "prefix": "engine/modules/",
+        "allowCreate": false
+      }
+    ]
+  },
+  "payload": {
+    "$note": "Which snapshot fields the overlay reads, and which applier handles each group. An applier is named here and implemented once in tools/project-overlay-appliers.mjs.",
+    "value": [
+      {
+        "id": "gameFiles",
+        "fields": [
+          "gameContent",
+          "gameContentBases"
+        ],
+        "applier": "fileDrafts"
+      },
+      {
+        "id": "cards",
+        "fields": [
+          "customCards",
+          "removedCardIds"
+        ],
+        "applier": "packCards"
+      },
+      {
+        "id": "removed",
+        "fields": [
+          "removedRecords"
+        ],
+        "applier": "removals"
+      },
+      {
+        "id": "lists",
+        "fields": [
+          "customDecks",
+          "loadouts",
+          "customClasses"
+        ],
+        "applier": "deployLists"
+      }
+    ]
+  },
+  "removals": {
+    "$note": "Per record kind (the kinds in projects/startOptions/startOptions.json): the rows to drop and the references to scrub. A kind with another applier is handled there. minimum is the fewest rows of the kind that must remain, or null.",
+    "card": {
+      "applier": "packCards",
+      "files": [],
+      "references": [],
+      "minimum": null
+    },
+    "character": {
+      "applier": "removals",
+      "files": [
+        {
+          "path": "{gameRoot}/packs/core/characters.json",
+          "idKey": "id"
+        }
+      ],
+      "references": [],
+      "minimum": null
+    },
+    "class": {
+      "applier": "removals",
+      "files": [
+        {
+          "path": "{gameRoot}/content/classes.json",
+          "idKey": "id"
+        }
+      ],
+      "references": [],
+      "minimum": null
+    },
+    "item": {
+      "applier": "removals",
+      "files": [
+        {
+          "path": "{gameRoot}/packs/core/gear.json",
+          "idKey": "id"
+        }
+      ],
+      "references": [],
+      "minimum": null
+    }
+  },
+  "buildSteps": {
+    "$note": "The build tools the overlay runs, in order. {sourceRoot} and {outRoot} become the overlay's source and out folders. Each tool takes the same two flags.",
+    "value": [
+      {
+        "tool": "tools/content-build.mjs",
+        "args": [
+          "--source-root",
+          "{sourceRoot}",
+          "--out-root",
+          "{outRoot}"
+        ]
+      },
+      {
+        "tool": "tools/game-config.mjs",
+        "args": [
+          "build",
+          "--source-root",
+          "{sourceRoot}",
+          "--out-root",
+          "{outRoot}"
+        ]
+      }
+    ],
+    "timeoutMs": 120000,
+    "maxBufferBytes": 8388608
+  },
+  "words": {
+    "$note": "Tokens and words the overlay code uses, so it holds no literals.",
+    "gameRootToken": "{gameRoot}",
+    "gameToken": "{game}",
+    "sourceRootToken": "{sourceRoot}",
+    "outRootToken": "{outRoot}",
+    "pathSeparator": "/",
+    "encoding": "utf8",
+    "jsonIndent": 2,
+    "lineEnd": "\n",
+    "types": {
+      "object": "object",
+      "string": "string"
+    },
+    "projectField": "projectId",
+    "payloadField": "payload",
+    "activeField": "projectId",
+    "http": {
+      "post": "POST",
+      "get": "GET",
+      "delete": "DELETE",
+      "ok": 200,
+      "badRequest": 400,
+      "forbidden": 403,
+      "notFound": 404,
+      "methodNotAllowed": 405,
+      "tooLarge": 413,
+      "jsonType": "application/json; charset=utf-8",
+      "noStore": "no-store",
+      "contentTypeHeader": "Content-Type",
+      "cacheHeader": "Cache-Control",
+      "defaultType": "application/octet-stream",
+      "extensionTypes": {
+        ".js": "text/javascript; charset=utf-8",
+        ".mjs": "text/javascript; charset=utf-8",
+        ".json": "application/json; charset=utf-8",
+        ".css": "text/css; charset=utf-8"
+      }
+    }
+  },
+  "messages": {
+    "$note": "Plain sentences the overlay reports. {path}, {kind}, {id}, {applier} and {count} are filled in.",
+    "notLocal": "The project overlay is only available from the local Score Studio.",
+    "needsEditorWrite": "The project overlay needs a local --editor-write server.",
+    "sendJsonPost": "Send a JSON POST.",
+    "badProject": "The project id is missing or not a valid project id.",
+    "defaultProject": "The default project is the game itself and has no overlay.",
+    "badPayload": "The payload must be an object.",
+    "bodyTooLarge": "The request body is too large.",
+    "unknownApplier": "The overlay registry names an unknown applier: {applier}.",
+    "outsideOverlay": "Refusing to write outside the overlay folder: {path}.",
+    "draftNotAllowed": "A drafted file may not be written here: {path}.",
+    "draftCannotCreate": "A drafted file may not be created here: {path}.",
+    "draftBaseMoved": "The game file changed since the draft was taken: {path}.",
+    "unknownRemovalKind": "The project removes a record kind the overlay does not know: {kind}.",
+    "tooFewRemain": "Removing these leaves fewer than {count} {kind} records.",
+    "buildFailed": "The overlay build failed: {message}",
+    "cleared": "The project overlay is off."
+  }
+}
