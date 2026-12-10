@@ -4,14 +4,31 @@ import { CellIndex, GridError, IsInside, ShapePositions } from './gridCells.js';
 
 const MESSAGES = config.messages;
 
-function checkInside(
+function isPlaceable(
     grid,
     cellX,
     cellY,
 )
 {
+    const isAboveTop = cellY < 0;
+
+    return IsInside(
+        grid,
+        cellX,
+        isAboveTop
+            ? 0
+            : cellY,
+    );
+}
+
+function checkCell(
+    grid,
+    [cellX, cellY],
+    isAllowed,
+)
+{
     if (
-        IsInside(
+        isAllowed(
             grid,
             cellX,
             cellY,
@@ -96,6 +113,15 @@ export function PlaceShape(grid, params)
         params.y,
         params.rotation,
     );
+    positions.forEach((position) =>
+    {
+        checkCell(
+            grid,
+            position,
+            isPlaceable,
+        );
+    });
+
     const inGrid = positions.filter(([, cellY]) =>
     {
         return cellY >= 0;
@@ -104,11 +130,6 @@ export function PlaceShape(grid, params)
 
     inGrid.forEach(([cellX, cellY]) =>
     {
-        checkInside(
-            grid,
-            cellX,
-            cellY,
-        );
         cells[
             CellIndex(
                 grid,
@@ -132,10 +153,10 @@ export function PlaceShape(grid, params)
  */
 export function ClearCell(grid, params)
 {
-    checkInside(
+    checkCell(
         grid,
-        params.x,
-        params.y,
+        [params.x, params.y],
+        IsInside,
     );
 
     const cells = [...grid.cells];

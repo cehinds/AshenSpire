@@ -211,6 +211,18 @@
         },
         "empty": {
             "rotations": []
+        },
+        "diagonal": {
+            "cells": [
+                [
+                    0,
+                    0
+                ],
+                [
+                    1,
+                    1
+                ]
+            ]
         }
     },
     "cases": [
@@ -923,6 +935,30 @@
             ],
             "expect": {
                 "error": "cell (4, 0) is outside the 4x5 grid"
+            }
+        },
+        {
+            "name": "place above the top past a wall is refused",
+            "rows": [
+                "0000",
+                "0000",
+                "0000",
+                "0000",
+                "0000"
+            ],
+            "ops": [
+                {
+                    "op": "grid.place",
+                    "params": {
+                        "shape": "diagonal",
+                        "x": -1,
+                        "y": -1,
+                        "value": 5
+                    }
+                }
+            ],
+            "expect": {
+                "error": "cell (-1, -1) is outside the 4x5 grid"
             }
         },
         {
