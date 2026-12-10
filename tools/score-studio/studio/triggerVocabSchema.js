@@ -7,6 +7,7 @@ import {
     TriggerPredicateRows,
 } from '../../../src/model/triggerVocabulary.js';
 import { SourceItemsOf } from './triggerOptionLists.js';
+import { TriggerRuleVocab } from '../../../src/model/triggerRuleText.js';
 import { Capitalise } from './studioCore.js';
 
 const FIRST = 0;
@@ -77,6 +78,7 @@ function rowOf(row, attributes)
  */
 export function VocabSchema(attributes, attributeOps)
 {
+    const eventKeywords = TriggerRuleVocab({}).events;
     const effects = TriggerEffectRows().map(row => rowOf(row, attributes));
     const known = new Set(attributeOps.map(option => option.id));
     return {
@@ -95,7 +97,7 @@ export function VocabSchema(attributes, attributeOps)
         whenOptions: TriggerEventRows().map(row => (
             {
                 id: row.id,
-                label: titleCase(row.words),
+                label: eventKeywords[row.id] ?? titleCase(row.words),
             }
         )),
         predicates: TriggerPredicateRows().map(row => rowOf(row, attributes)),

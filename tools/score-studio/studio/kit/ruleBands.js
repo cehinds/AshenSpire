@@ -43,6 +43,7 @@ const {
     defaults,
 } = rbConfig;
 const FIRST = 0;
+const NONE_COUNT = 0;
 const GROUP_KIND = rbConfig.kinds.group;
 const LEAF_KIND = rbConfig.kinds.leaf;
 const PRED_KIND = rbConfig.kinds.pred;
@@ -398,7 +399,11 @@ function actionParts(ctx, action, index)
     picker.style.minWidth = rbConfig.sizes.doPickerWidth;
     picker.style.width = rbConfig.sizes.doPickerWidth;
     const fields = shownDoFields(schema, action).map(field => fieldPair(ctx, field, action, setField));
-    return [picker, ...fields, ...amountEditors(ctx, action, index)];
+    const effect = (schema.effects || []).find(entry => entry.id === action.op);
+    const extra = isVocabEffect(schema, action.op)
+        ? addArgumentButton(ctx, effect?.fields ?? [], action, setField)
+        : [];
+    return [picker, ...fields, ...amountEditors(ctx, action, index), ...extra];
 }
 
 function doBand(ctx)
@@ -434,20 +439,22 @@ function doBand(ctx)
     });
 }
 
+function defaultValueOf(field)
+{
+    const isChoice = [rbConfig.fieldTypes.select, rbConfig.fieldTypes.tag].includes(field?.type);
+    const value = isChoice
+        ? FieldChoices(field)[FIRST]?.id
+        : field?.defaultValue ?? field?.min ?? '';
+    return value ?? '';
+}
+
 function defaultLeaf(fields, key)
 {
     const field = fields.find(entry => entry.key === key);
-    const first = field
-        ? FieldChoices(field)[FIRST]?.id
-        : undefined;
-    const isChoice = [rbConfig.fieldTypes.select, rbConfig.fieldTypes.tag].includes(field?.type);
-    const value = isChoice
-        ? first
-        : field?.defaultValue ?? field?.min ?? '';
     return {
         kind: LEAF_KIND,
         field: key,
-        value: value ?? '',
+        value: defaultValueOf(field),
     };
 }
 
@@ -513,19 +520,43 @@ function withArgument(values, key, value)
     return next;
 }
 
+// The optional arguments the row does not show yet, offered from one "+ argument" button.
+function addArgumentButton(ctx, fields, values, setField)
+{
+    const missing = fields.filter(field => !field.required && values[field.key] === undefined);
+    if (missing.length === NONE_COUNT)
+    {
+        return [];
+    }
+    const button = MakeElement(ctx.doc, DomTag.Button, classes.btn, labels.addArgument);
+    button.type = InputType.button;
+    button.title = labels.addArgumentTip;
+    button.addEventListener(DomEvent.Click, () => OpenSaveSplitMenu(
+        button,
+        () => missing.map(field => (
+            {
+                label: field.label,
+                onPick: () => setField(field.key, defaultValueOf(field)),
+            }
+        )),
+    ));
+    return [button];
+}
+
 function predicateEditors(ctx, leaf, path)
 {
     const predicate = (ctx.schema.predicates || [])
         .find(entry => entry.id === leaf.value[vocab.keys.predicate]);
-    return shownArguments(predicate?.fields ?? [], leaf.value).map(field => fieldPair(
-        ctx,
-        field,
-        leaf.value,
-        (key, value) => editTree(ctx, tree => TreeReplace(tree, path, {
-            ...leaf,
-            value: withArgument(leaf.value, key, value),
-        })),
-    ));
+    const fields = predicate?.fields ?? [];
+    const setField = (key, value) => editTree(ctx, tree => TreeReplace(tree, path, {
+        ...leaf,
+        value: withArgument(leaf.value, key, value),
+    }));
+    return [
+        ...shownArguments(fields, leaf.value)
+            .map(field => fieldPair(ctx, field, leaf.value, setField)),
+        ...addArgumentButton(ctx, fields, leaf.value, setField),
+    ];
 }
 
 function leafParts(ctx, leaf, path)

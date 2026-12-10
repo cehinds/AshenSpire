@@ -111,6 +111,8 @@
     "newMark": "(new)",
     "dragRow": "Drag to move. Alt+Up and Alt+Down move it; Tab and Shift+Tab indent a condition.",
     "dragRule": "Drag to reorder this rule",
+    "addArgument": "+ argument",
+    "addArgumentTip": "Add an optional argument",
     "editAsText": "Edit as text",
     "editAsTextAria": "This part of the rule as text. Enter applies, Esc puts it back."
   },
