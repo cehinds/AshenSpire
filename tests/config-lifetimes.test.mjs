@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, r
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CONFIG_RELATIVE_PATH as RULE_VOCAB_CONFIG_PATH } from '../tools/rule-vocab.mjs';
 
 const repository = fileURLToPath(new URL('..', import.meta.url));
 const frameworkFiles = [
@@ -128,6 +129,7 @@ test('framework tuning stays live across portable restore while each run keeps i
         ...frameworkFiles.filter(file => !file.startsWith('engine/')),
         'engine', 'src', 'games/ashenspire', 'content/source',
         'tools/game-config.mjs', 'tools/base-cards.mjs', 'tools/catalog-json.mjs',
+        RULE_VOCAB_CONFIG_PATH,
         'tests/helpers/config-lifetime-probe.mjs', 'tests/fixtures/dev-profile-73ef.json.gz',
         'tests/fixtures/config-lifetime-reaction-card.json',
     ]);

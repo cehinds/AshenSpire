@@ -164,8 +164,8 @@
               "proc": {
                 "threshold": 7,
                 "burstPercent": 15,
-                "burstMin": 8,
-                "burstMax": 9,
+                "burstMin": 1,
+                "burstMax": 2,
                 "poiseDamage": 3
               }
             }

@@ -31,6 +31,8 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `combat-audit/` (16 files) | This audit found and fixed the primary Quit menu action and two measured initialization costs: the Settings card… | tests combat-audit-card-condition-contracts, combat-audit-card-effect-contracts, combat-audit-cards +6; docs docs/handoffs/full-combat-audit.md, docs/preview/full-combat-audit/README.md, docs/preview/full-combat-audit/accepted-stance-followup.md +2 |
 | `hud-component-studio/` (1295 files) | From this directory, run 'python -m http.server 8360 --bind 127.0.0.1' and open http://localhost:8360/. On Windows,… | docs CREDITS.md, docs/ai/CHARACTER-CREATION-HANDOFF.md, docs/design/character-creation/README.md +1; other docs/component-catalog.html, workbench/tools.json |
 | `lib/` (7 files) | tools/lib/build-lock — one writer of the generated trees across processes. | tests build-lock, build-steps, class-smash-qa-notices +4; tools config-build, content-build, engine-export +2; other .gitignore, editor/server.mjs +12 |
+| `mechanics/` | The parts of mechanics-readme-counts.mjs: the counts reader and its config. | tools mechanics-readme-counts |
+| `mg/` | The parts of the MG session tools: queue, clean, done and next helpers with their config. | tools mg-clean, mg-done, mg-next |
 | `owner/` (19 files) | The owner's no-code commands: `npm run play`, `check`, `ship`, `sync`, driven by ownerTools.json, ownerText.json and ownerDiff.json (docs/OWNER-EDITING.md). | npm play, check, ship, sync; tests owner-tools |
 | `score/` (4 files) | tools/score/alt — the "alt" cut of a score (owner, 2026-09-26: "alt | tests music-score; docs CREDITS.md, DEVELOPER.md, SPEC.md +5; other music/score/_motifs.mjs, music/score/boss.mjs +13 |
 | `scenarios/` (1 file) | JSON gate scenarios that tools/gate-scenario.mjs plays. | tools gate-scenario |
@@ -39,6 +41,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `workspace-dev/` (9 files) | The Studio workspace dev loop: focused tests, mockup parity check, labels, literal register, merge (`npm run ws:*`). | npm ws:test, ws:check, ws:labels, ws:register, ws:merge |
 | `about-changelog.mjs` | Focused contract for #189. CHANGELOG.md is authored; the generated browser | wf sync-dev-to-alternative-dev, build-stamp, ci +2; tests build-stamp, check-order-pending; tools build-stamp, plantsites-baseline.json, pr-restamp +1; docs .claude/skills/finish/SKILL.md, DEVELOPER.md, docs/FINISH.md +11; other src/content/changelog.generated.js, src/content/changelog.js +1 |
 | `actionreach.mjs` | actionreach — is the way OUT of a screen on screen when the screen | tools flaskbox, mapreach, menufit +2 |
+| `active-catalog.mjs` | Scans authored JSON/CSV sources to build and verify the active catalog (`games/ashenspire/derived/activeCatalog.json`). | tests enemies-section-and-card-text; tools active-catalog.json |
 | `advanced-config-preview.mjs` | Browser witness for Settings > Advanced configuration. | tests advanced-settings-groups |
 | `ai-disclosure.mjs` | ai-disclosure — the store surface of the AI-use acknowledgement and | docs SPEC.md, docs/SPEC-RECONCILE.md, docs/spec-audit/SPEC-AUDIT.md; other src/content/aiDisclosure.js |
 | `alternative-animation-build.py` | Build the first alternative sprite study and portable authoring projects. | (none) |
@@ -67,6 +70,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `asset-pack.mjs` | asset-pack — the pack format: a content-addressed object store and | tests alternative-selected-stances, art-tier, asset-pack +7; tools art-manifest, buildversion, bundle +7; docs DEVELOPER.md, docs/EXTERNAL-ASSETS-PLAN.md; other .gitignore, desktop/windows/build-installer.mjs +3 |
 | `assetmime.mjs` | assetmime — which files under assets/ are shippable art, and as what. | tests mobile-performance; tools art-manifest, asset-pack, buildversion +1; docs docs/ART-REPO-PLAN.md, docs/EXTERNAL-ASSETS-PLAN.md, docs/MOBILE-PERFORMANCE.md; other workbench/core/assets.mjs, workbench/server.mjs |
 | `attack-source-audit.mjs` | Reviewable projection of the sole authored tag junction, not another registry. | tests run-node; docs DEVELOPER.md, docs/COMBAT-TAG-SOURCES.md |
+| `attribute-migrate.mjs` | CLI and local Studio backend for attribute authoring and safe retroactive migration with diff preview and backups. | tests attribute-migration-leftovers, dynamic-attributes |
 | `axisfit.mjs` | axisfit — LAW 5's machine check. On a narrow shape, every scroll | tests engine.test.js; tools mobilefit, pairsweep +2; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/ui/handAxis.js +3 |
 | `backdrops-blender.py` | tools/backdrops-blender.py — procedural act backdrops, rendered in Blender. | tools equipment-blender.py, sprites-blender.py; docs CREDITS.md; other docs/architecture-handoff/wireframe-gallery.html, src/ui/uiContent.js, styles/combat.css |
 | `balance-intent.mjs` | balance-intent — per-enemy intent DPS and self-heal, as printed by | tests balance-intent; tools balance |
@@ -104,6 +108,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `click-impact-stages.mjs` | Independent acceptance policy: the current ordered presentation owes one gap at each stage boundary and half-rate sprites. | tests click-impact-stages; tools click-impact-probe |
 | `closedsets.mjs` | closedsets — Viki, 2026-08-08. | tests closedsets, run-node, spell-damage-dealt-mult; tools doorplant, onevocab; docs docs/plan-progression-and-property-system.md; other src/buildversion.js, src/content/encounters/weald.js +2 |
 | `collect-feature-previews.mjs` | Trusted Pages collector: download data only; never run a feature checkout. | wf pages-builds; tests art-migrate-trigger, collect-feature-previews; tools combat-audit/hosted-preview |
+| `content-editor-validate.mjs` | Checks a content file's new text before it is saved, with the same checks the owner's tools use. | tests studio-play-boss; tools content-editor-save |
 | `custom-tag-nodes.mjs` | A custom tag made in Score Studio becomes a node of the tag tree at build time, so the tag validator and stamping accept it. | tests custom-tag-nodes; tools content-build |
 | `code-index.mjs` | code-index.mjs: writes docs/score-studio/code-index.json, the map from each effect op, trigger event, status, schema and kind to the code that handles it. | npm code:index; tests code-index; docs docs/score-studio/code-index.json |
 | `combat-canvas-qa.mjs` | Combat canvas layout probe: inside a form factor every combat element is laid out in the fixed canvas, so fresh loads and resize chains agree in canvas px. | npm qa:combat-canvas; docs docs/design/fixed-form-factor-layouts.md |
@@ -134,6 +139,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `creationbrief.mjs` | creationbrief — D26's short form, observed on glass. | tools browser, foldsurvivors, release-shots; docs CHANGELOG.md, DEVELOPER.md; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/content/changelog.generated.js +3 |
 | `credits-check.mjs` | credits-check — does every asset directory have a CREDITS row, and | wf ci; tests run-node; docs CREDITS.md, SPEC.md, docs/ART-REPO-PLAN.md +4 |
 | `css-strip.mjs` | tools/css-strip.mjs — drop /* … */ comments from CSS the bundle inlines. | tests boot-splash, historical-ui-icons; tools buildversion, bundle |
+| `debug-config.mjs` | Compiles the JSON files the game's debugger reads into importable modules; `--check` fails when one is stale. | tools content-build |
 | `generate-cards.mjs` | Card generator CLI (2026-11-21): prints generated card definitions of a target combat power as JSON; writes nothing. | npm cards:generate; tests card-generator |
 | `js-preamble.mjs` | Omit ordinary leading module comments from emitted JavaScript, stopping at the first code token and preserving licenses and directives. | tests js-preamble; tools buildversion, bundle |
 | `deploy-lists-io.mjs` | Shared config, JSON read and write helpers for the deployable-lists tools. | tools deploy-overlay, deploy-lists-migrate; tests deploy-overlay |
@@ -202,6 +208,11 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `level-lists.mjs` | Level lists (2026-11-21): writes src/content/generated/levelLists.js, the cards and items per level from the combat-power ranks. | npm level-lists, level-lists:check |
 | `level-pace-sim.mjs` | Character level reached at the end of each act, walked over the real act maps (owner 2026-11-18 pace targets). | docs docs/balance/level-pace-2026-11-18.md |
 | `literal-asset-references.mjs` | Checks missing literal assets; only exact, explicitly optional generated recipient atlas properties may use the static fallback. | tools bundle; tests literal-asset-references; docs RECIPIENT-EFFECTS |
+| `mechanics-readme-counts.mjs` | Writes the mechanics README counts block; `--check` compares. | tests mechanics-readme-counts |
+| `mg-clean.mjs` | Lists session cleanup; `--apply` removes scratch and merged worktrees. | other tools/mg/mgConfig.json |
+| `mg-done.mjs` | Marks MG slices done: `node tools/mg-done.mjs <slice>... --evidence "<text>"`. | other tools/mg/mgConfig.json |
+| `mg-next.mjs` | MG session tooling. `--seed` writes the queue; otherwise prints the next slice. | other tools/mg/mgConfig.json |
+| `progression-studio-save.mjs` | Local repo read/write helpers for Enemy Progression and CR. | tools serve |
 | `recipient-effects-export.py` | Validates and stages approved three-frame PNG strips, tier copies, source hashes and provenance for art intake. | docs RECIPIENT-EFFECTS |
 | `recipient-effects-runtime-preview.mjs` | Drives the Effects Timing editor and previews drafts with the production effect scheduler and renderer. | tools recipient-effects-runtime-preview.html |
 | `recipient-effects-save.mjs` | Reads and saves revision-checked Effects Timing settings and rebuilds the generated config. | tools serve |
@@ -265,6 +276,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `release-shots.mjs` | release-shots — photograph the RELEASE BUILD, screen by screen, | wf ci; tests engine.test.js, run-node; tools axisfit, buildstamp-shot, contrast-audit +5; docs SPEC.md, docs/SPEC-RECONCILE.md, docs/preview/issue-185-5198e8a/README.md +3; other src/buildversion.js, src/main.js +2 |
 | `restore-published-main.mjs` | Restore only verified, exact published main; no match retains the strict rebuild. Run `node tools/restore-published-main.mjs --out <dir>`. | wf pages-builds; tests restore-published-main |
 | `reward-map-layout-qa.mjs` | Production reward/map mounts: column containment and touch response budget. | tools map-tap-latency |
+| `rewards-studio-save.mjs` | Local repo read/write helpers for the Visual Rewards Designer. | tools serve |
 | `rogue-parity.mjs` | Rogue full-slice contract. Source/model only: no browser and no generated build. | tests content-validators; docs docs/ART-REPO-PLAN.md, docs/FINISH.md |
 | `rule-vocab.mjs` | Compiles the game's rule vocabularies (events, conditions, values, operators, actions) into one importable module; `--check` fails when it is stale. | tests rule-vocab-loader; docs docs/score-studio/RULE-BUILDER.md |
 | `runcreation.mjs` | runcreation — WHO WROTE THIS NUMBER, AND WHAT DID THEY OVERWRITE? | tools onevocab, plantsites-baseline.json, saveroundtrip; other src/engine/save.js, src/model/healLedger.js |
@@ -301,11 +313,13 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `studio-deploy-routes.mjs` | HTTP routes for Score Studio's local deploy, promote and git helpers, plus the local overlay module. | tools serve; tests deploy-overlay |
 | `studio-feature-deploy.mjs` | Score Studio's Deploy to a feature branch: commits the files Studio's Save wrote and pushes the current branch; never opens a pull request. | tests studio-feature-deploy; tools studio-deploy-routes |
 | `studio-git.mjs` | Lists, switches and creates git branches and fetches, through execFile argument arrays. | tools studio-deploy-routes; tests deploy-overlay |
+| `studio-partials-build.mjs` | Compiles the Score Studio `.html` partial views into `partials.generated.json`. | tests tools-literal-allowlist |
 | `studio-publish.mjs` | Publishes saved Score Studio changes as a chore/StudioPublish-* pull request into dev. | tools serve; tests studio-publish |
 | `studio-mockup-parity.mjs` | Compares the Studio workspace page with the design mockup: boxes and styles, then pixels. | tests studio-mockup-parity; tools workspace-dev/ws-check; docs docs/design/studio-mockup-port.md |
 | `style-lint.mjs` | tools/style-lint.mjs — a ratchet on raw sizes, layers and colours in styles/*.css. | tests run-node, style-lint; docs DEVELOPER.md |
 | `surfaces.mjs` | surfaces — is every navigable surface DECLARED IN DATA also HANDLED? | tests config-migration, run-node; tools gatelist, screen-census; other src/config/authored.js, src/main.js +1 |
 | `sync-alternatives.mjs` | Merge a promoted test snapshot into existing alternative pairs. No force | wf sync-test-to-alternatives; tests alternative-branches |
+| `systems-text-check.mjs` | Static guard: every `SystemsText` key resolves, and Systems Studio passes no literal Toast text. | tests systems-text-guard |
 | `tapsize.mjs` | tapsize — does Minimum tap size actually move the floor, on glass? | tests engine.test.js; tools flaskbox, hud-quick-compact, mapreach +4; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/ui/screens/settings.js +1 |
 | `test-matrix.mjs` | Prints one workflow job's matrix JSON from tests/registry.json. | wf ci, tests; tests run-node-lanes |
 | `test-registry.mjs` | test-registry: keeps tests/registry.json listing every test, with its on/off switch. | tests run-node; package.json tests:registry |
@@ -315,6 +329,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `text-size-probe.mjs` | text-size-probe — how big is the text the player reads, and how big are the things they tap, in a real browser | (none) |
 | `tutorial-reach.mjs` | tutorial-reach — can a real player finish (or skip) the first-run | wf ci, tutorial-reach; tests run-node, tutorial-reach-stability; tools actionreach, gatelist, mobilefit +4; docs DEVELOPER.md, docs/FINISH.md; other src/main.js |
 | `ui-components.mjs` | Reusable UI component contract: stable semantic ids, one shared Map/Combat | tests run-node, ui-component-catalogs; docs DEVELOPER.md, docs/FINISH.md, docs/RELEASE-CHECKLIST.md +1 |
+| `ui-layout-studio-save.mjs` | Local repo read/validate/write helpers for the UI Layout Studio. | tests ui-layout-studio; tools serve |
 | `ui-validate.mjs` | Validates the JSON UI layer (engine/ui/components, games/<game>/ui/screens) and writes engine/ui/index.json. | tests ui-json; tools build-game; docs engine/ui/README.md; other package.json |
 | `uistrings.mjs` | uistrings — THE COPY RATCHET. How many sentences does the | tests run-node; tools uistrings-baseline.json; docs DEVELOPER.md, docs/FINISH.md, docs/RELEASE-CHECKLIST.md; other docs/architecture-handoff/wireframe-gallery.html, src/ui/components/piles.js |
 | `unarmed-animation-import.mjs` | (no header comment) | tests unarmed-animation, unarmed-magic; docs docs/EQUIPMENT-ANIMATION-REFERENCES.md |

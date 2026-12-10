@@ -10,6 +10,7 @@ import { validateGameSchema } from '../engine/kernel/gameConfig.js';
 import { createRuntime, runCases, loadMechanics } from '../engine/runtime/interpreter.mjs';
 import { evaluate } from '../src/model/formulas.js';
 import { artifactFile, buildGame, hashOf, summaryFile, summaryText } from '../tools/build-game.mjs';
+import { CONFIG_RELATIVE_PATH as RULE_VOCAB_CONFIG_PATH } from '../tools/rule-vocab.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = f => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
@@ -97,6 +98,7 @@ test('the build CLI checks without writing and explicit builds emit the expected
     cli, 'tools/asset-catalog.mjs', 'tools/base-cards.mjs', 'tools/catalog-json.mjs',
     'tools/game-config.mjs', 'tools/maps-validate.mjs', 'tools/ui-validate.mjs', 'tools/working-tree-text.mjs',
     'tools/dirorder.mjs',
+    RULE_VOCAB_CONFIG_PATH,
     'tools/deploy-lists-io.mjs',
     'tools/deploy-overlay.mjs',
     'tools/deploy-lists.json',
