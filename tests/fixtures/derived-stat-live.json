@@ -33,7 +33,8 @@
     "names": {
       "strikeBonus": "a custom stat feeding outgoing damage raises a Strike hit, and the card face equals the hit",
       "ownerOnly": "enemies and a table without feeds take no fed modifier",
-      "disabledNoFeed": "a disabled feeding row feeds nothing"
+      "disabledNoFeed": "a disabled feeding row feeds nothing",
+      "poolLive": "a pool.hp feed raises max HP at once on a mid-fight attribute change, as after a reload"
     },
     "row": {
       "base": 2,
@@ -45,7 +46,16 @@
       }
     },
     "cardId": "core.strike",
-    "bonus": 2
+    "bonus": 2,
+    "poolRow": {
+      "base": 0,
+      "might": 1,
+      "perLevel": 0,
+      "feeds": {
+        "target": "pool.hp",
+        "per": 1
+      }
+    }
   },
   "wiredId": "hp"
 }

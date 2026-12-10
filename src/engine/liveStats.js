@@ -22,7 +22,7 @@ import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../m
 import { configuredCombat, profileHandSize } from './gameProfileCombat.js';
 import { AttributeIdsOf, DefaultAttributeIds } from '../model/attributeIds.js';
 import { DerivedStatValues } from '../model/derivedStatValues.js';
-import { ApplyEntityModifiers, StatModifierTarget } from '../model/entityModifiers.js';
+import { ApplyEntityModifiers, ApplyPoolModifiersToEntity, StatModifierTarget } from '../model/entityModifiers.js';
 
 export const LIVE_ATTRIBUTE_IDS = DefaultAttributeIds();
 const RATING_IDS = ['ar', 'dr', 'pr', 'ward', 'poise'];
@@ -199,6 +199,20 @@ export function RecomputeLiveStats(ctx, entity) {
       ctx.drawPerTurn = Number.isFinite(base.combatDrawPerTurn) ? Math.max(0, base.combatDrawPerTurn + poolDelta('draw')) : ctx.drawPerTurn;
     }
   }
+  refreshFedPools(ctx, entity);
+}
+
+// A custom stat that feeds a pool.* modifier changed with the attributes, so the pools follow it now.
+function refreshFedPools(ctx, entity)
+{
+  if (!entity.derivedStats)
+  {
+    return;
+  }
+  const check = ctx.evalPredicate
+    ? pred => ctx.evalPredicate(pred, { owner: entity })
+    : null;
+  ApplyPoolModifiersToEntity(ctx, entity, check);
 }
 
 // Equipment changes move the permanent vessel alongside the active vessel.

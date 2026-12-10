@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import spec from './fixtures/derived-stat-live.json' with { type: 'json' };
 import { CustomStatFight } from './helpers/custom-stat-fight.mjs';
 import { play } from './elementFixture.mjs';
+import { ChangeAttribute } from '../src/engine/liveStats.js';
+import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
+import { createRng } from '../src/engine/rng.js';
 import { CollectEntityModifiers } from '../src/model/entityModifiers.js';
 
 const feeds = spec.feeds;
@@ -44,4 +47,24 @@ test(feeds.names.disabledNoFeed, () =>
     });
     const isFed = rule => rule.target === feeds.row.feeds.target;
     assert.equal(CollectEntityModifiers(combat, player).filter(isFed).length, 0);
+});
+
+function boostedMaxHp(extraRow)
+{
+    const fought = CustomStatFight(spec, extraRow);
+    ChangeAttribute(fought.combat, fought.player, spec.boostAttribute, spec.boostAmount);
+    return fought;
+}
+
+test(feeds.names.poolLive, () =>
+{
+    const before = CustomStatFight(spec, feeds.poolRow).player.maxHp;
+    const fed = boostedMaxHp(feeds.poolRow);
+    assert.equal(fed.player.maxHp, before + spec.boostAmount);
+    const restored = restoreCombatSnapshot({
+        registries: fed.combat.registries,
+        rng: createRng(spec.restoreSeed),
+        snapshot: serializeCombatSnapshot(fed.combat),
+    });
+    assert.equal(restored.player.maxHp, fed.player.maxHp);
 });
