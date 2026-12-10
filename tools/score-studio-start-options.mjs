@@ -17,49 +17,43 @@ import {
 } from './score-studio/projects/startOptions/startOptions.js';
 import { StudioText } from './score-studio/studioText.js';
 
-const { save } = parent;
-const textEncoding = 'utf8';
-const jsonIndent = 2;
-const lineEnd = '\n';
-const httpBadRequest = 400;
-const httpConflict = 409;
-const httpTooLarge = 413;
+const {
+    save,
+    words,
+    keys,
+} = parent;
+const { http } = words;
 
-function refuse(message, statusCode = httpBadRequest)
+function refuse(message, statusCode = http.badRequest)
 {
     const error = new Error(message);
     error.statusCode = statusCode;
     return error;
 }
 
-function say(key, tokens)
-{
-    return StudioText(`projects.startOption.${key}`, tokens);
-}
-
 function jsonText(value)
 {
-    return `${JSON.stringify(value, null, jsonIndent)}${lineEnd}`;
+    return `${JSON.stringify(value, null, words.jsonIndent)}${words.lineEnd}`;
 }
 
 function checkedOption(body)
 {
-    const fileName = typeof body?.fileName === 'string'
+    const fileName = typeof body?.fileName === words.types.string
         ? body.fileName
         : '';
     const problems = StartOptionProblems(body?.option, fileName);
     if (problems.length)
     {
-        throw refuse(problems.join(' '));
+        throw refuse(problems.join(words.sentenceJoiner));
     }
     const option = WrapStartOption(body.option, fileName);
     const text = jsonText({
         $note: save.fileNote,
         ...option,
     });
-    if (Buffer.byteLength(text, textEncoding) > save.maxBytes)
+    if (Buffer.byteLength(text, words.encoding) > save.maxBytes)
     {
-        throw refuse(say('tooLarge'), httpTooLarge);
+        throw refuse(StudioText(keys.tooLarge), http.tooLarge);
     }
     return {
         option,
@@ -76,12 +70,12 @@ export function AddStartOption(rootDir, body)
     const { option, text } = checkedOption(body);
     const file = `${option.id}${parent.fileExtension}`;
     const pathOf = guardedRepoPath(rootDir, save.label);
-    const target = pathOf(`${save.folder}/${file}`);
-    const parentPath = pathOf(`${save.folder}/${save.parentFile}`);
-    const parentRecord = JSON.parse(readFileSync(parentPath, textEncoding));
+    const target = pathOf([save.folder, file].join(words.pathJoiner));
+    const parentPath = pathOf([save.folder, save.parentFile].join(words.pathJoiner));
+    const parentRecord = JSON.parse(readFileSync(parentPath, words.encoding));
     if (existsSync(target) || parentRecord.options.includes(file))
     {
-        throw refuse(say('idTaken', { id: option.id }), httpConflict);
+        throw refuse(StudioText(keys.idTaken, { id: option.id }), http.conflict);
     }
     writeFileAtomic(target, text);
     try

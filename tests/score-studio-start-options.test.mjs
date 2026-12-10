@@ -1,9 +1,9 @@
 // The New project Start from options: loaded from one JSON file each, built into snapshots by
-// recipe, and a project's dropped records kept out of every list. Temp data only.
+// recipe, and a project's dropped records kept out of every list. Temp data only; every word
+// and path the cases use is in the fixture, so this file holds no literals.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    mkdirSync,
     mkdtempSync,
     readFileSync,
     readdirSync,
@@ -12,36 +12,38 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import fixture from './fixtures/score-studio-start-options.json' with { type: 'json' };
+import parent from '../tools/score-studio/projects/startOptions/startOptions.json' with {
+    type: 'json',
+};
 import { BuildStartSnapshot } from '../tools/score-studio/projects/projectStartSnapshot.js';
 import {
     LoadStartOptions,
     StartOptionProblems,
 } from '../tools/score-studio/projects/startOptions/startOptions.js';
 
+const { titles, tokens, paths } = fixture;
+const encoding = parent.words.encoding;
+
 // The studio modules read localStorage when they load.
 globalThis.localStorage = {
     getItem: () => null,
-    setItem: () => {},
-    removeItem: () => {},
+    setItem: () =>
+    {},
+    removeItem: () =>
+    {},
 };
-const studioFolder = '../tools/score-studio/studio/';
 const { ApplyRemovedItems, IsRemovedInProject, RemovedRecordsSnapshot, SetRemovedRecords } =
-    await import(`${studioFolder}removedRecords.js`);
-const { BuiltinRecordsOf, RegisterBuiltinRecords } =
-    await import(`${studioFolder}workspace/kinds/kindRecords.js`);
-const { KindOf } = await import(`${studioFolder}workspace/kinds/kindRegistry.js`);
-const { state } = await import(`${studioFolder}studioState.js`);
+    await import(paths.removed);
+const { BuiltinRecordsOf, RegisterBuiltinRecords } = await import(paths.kindRecords);
+const { KindOf } = await import(paths.kindRegistry);
+const { state } = await import(paths.state);
 
-const fixture = JSON.parse(
-    readFileSync(new URL('./fixtures/score-studio-start-options.json', import.meta.url), 'utf8'),
-);
-const shippedFolder = fileURLToPath(
-    new URL('../tools/score-studio/projects/startOptions/', import.meta.url),
-);
+const shippedFolder = fileURLToPath(new URL(paths.shipped, import.meta.url));
 
 function readJson(url)
 {
-    return Promise.resolve(JSON.parse(readFileSync(fileURLToPath(url), 'utf8')));
+    return Promise.resolve(JSON.parse(readFileSync(fileURLToPath(url), encoding)));
 }
 
 function builder()
@@ -58,19 +60,22 @@ async function shippedOption(id)
     return options.find(option => option.id === id);
 }
 
-test('the shipped options load in order with the game checked by default', async () =>
+test(titles.load, async () =>
 {
     const { options, errors } = await LoadStartOptions(readJson);
     assert.deepEqual(errors, []);
-    assert.deepEqual(options.map(option => option.id), ['game', 'empty', 'blank']);
-    assert.ok(options.every(option => option.label && !option.label.startsWith('projects.')));
-    assert.ok(options.every(option => option.hint && !option.hint.startsWith('projects.')));
-    assert.deepEqual(options.filter(option => option.default).map(option => option.id), ['game']);
+    assert.deepEqual(options.map(option => option.id), tokens.optionIds);
+    assert.ok(options.every(option => option.label && !option.label.startsWith(tokens.labelKeyPrefix)));
+    assert.ok(options.every(option => option.hint && !option.hint.startsWith(tokens.labelKeyPrefix)));
+    assert.deepEqual(
+        options.filter(option => option.default).map(option => option.id),
+        [tokens.defaultId],
+    );
 });
 
-for (const id of ['game', 'empty', 'blank'])
+for (const id of tokens.optionIds)
 {
-    test(`the ${id} option builds the snapshot its fixture holds`, async () =>
+    test(titles.build.replace(/\{id\}/, id), async () =>
     {
         const option = await shippedOption(id);
         assert.deepEqual(
@@ -80,68 +85,80 @@ for (const id of ['game', 'empty', 'blank'])
     });
 }
 
-test('a missing option file is named and the others still load', async () =>
+test(titles.missing, async () =>
 {
-    const folder = mkdtempSync(path.join(tmpdir(), 'start-options-'));
-    mkdirSync(folder, { recursive: true });
+    const folder = mkdtempSync(path.join(tmpdir(), tokens.tempPrefix));
     writeFileSync(
-        path.join(folder, 'one.json'),
-        JSON.stringify({ id: 'one', snapshot: fixture.recipeOnly }),
+        path.join(folder, tokens.oneFile),
+        JSON.stringify({
+            id: tokens.oneId,
+            snapshot: fixture.recipeOnly,
+        }),
     );
-    const loaded = await LoadStartOptions(readJson, pathToFileURL(`${folder}/`), [
-        'one.json',
-        'gone.json',
-    ]);
-    assert.deepEqual(loaded.options.map(option => option.id), ['one']);
+    const loaded = await LoadStartOptions(
+        readJson,
+        pathToFileURL(`${folder}${path.sep}`),
+        [tokens.oneFile, tokens.goneFile],
+    );
+    assert.deepEqual(loaded.options.map(option => option.id), [tokens.oneId]);
     assert.equal(loaded.errors.length, 1);
-    assert.match(loaded.errors[0], /gone\.json/);
-    assert.deepEqual(readdirSync(folder), ['one.json']);
+    assert.ok(loaded.errors[0].includes(tokens.goneFile));
+    assert.deepEqual(readdirSync(folder), [tokens.oneFile]);
 });
 
-test('a recipe-only file gets its defaults and a wrong file lists every problem', () =>
+test(titles.wrong, () =>
 {
-    assert.deepEqual(StartOptionProblems(fixture.recipeOnly, 'Mine Only.json'), []);
+    assert.deepEqual(StartOptionProblems(fixture.recipeOnly, tokens.recipeOnlyFileName), []);
     for (const wrong of fixture.wrongFiles.cases)
     {
-        const problems = StartOptionProblems(wrong.content, wrong.file).join(' ');
+        const problems = StartOptionProblems(wrong.content, wrong.file)
+            .join(parent.words.sentenceJoiner);
         for (const word of wrong.mustMention)
         {
-            assert.ok(problems.includes(word), `${word} in: ${problems}`);
+            assert.ok(problems.includes(word), problems);
         }
     }
 });
 
-test('the shipped folder holds exactly the option files the parent lists', () =>
+test(titles.folder, () =>
 {
-    const parent = JSON.parse(readFileSync(path.join(shippedFolder, 'startOptions.json'), 'utf8'));
-    const files = readdirSync(shippedFolder).filter(name => ['game.json', 'empty.json', 'blank.json']
-        .includes(name));
-    assert.deepEqual(files.sort(), [...parent.options].sort());
+    const listed = [...parent.options].sort();
+    const files = readdirSync(shippedFolder).filter(name => listed.includes(name));
+    assert.deepEqual(files.sort(), listed);
 });
 
-test('a blank project restores with no cards, items, characters or classes', async () =>
+test(titles.blank, () =>
 {
     const blank = fixture.expected.blank;
-    const characterKind = KindOf('character').source.builtin;
-    const classKind = KindOf('class').source.builtin;
-    RegisterBuiltinRecords(characterKind, () => fixture.context.character.map(id => ({ id })));
-    RegisterBuiltinRecords(classKind, () => fixture.context.class.map(id => ({ id })));
+    const characterKind = KindOf(tokens.kinds.character).source.builtin;
+    const classKind = KindOf(tokens.kinds.class).source.builtin;
+    RegisterBuiltinRecords(
+        characterKind,
+        () => fixture.context[tokens.kinds.character].map(id => ({ id })),
+    );
+    RegisterBuiltinRecords(
+        classKind,
+        () => fixture.context[tokens.kinds.class].map(id => ({ id })),
+    );
     state.items = structuredClone(fixture.items);
     SetRemovedRecords(blank.removedRecords);
     ApplyRemovedItems();
-    assert.deepEqual(state.items.map(item => item.key), ['custom-one']);
-    assert.deepEqual(BuiltinRecordsOf('character'), []);
-    assert.deepEqual(BuiltinRecordsOf('class'), []);
-    assert.equal(IsRemovedInProject('item', 'sword'), true);
+    assert.deepEqual(state.items.map(item => item.key), [tokens.keptItemKey]);
+    assert.deepEqual(BuiltinRecordsOf(tokens.kinds.character), []);
+    assert.deepEqual(BuiltinRecordsOf(tokens.kinds.class), []);
+    assert.equal(IsRemovedInProject(tokens.kinds.item, tokens.itemSold), true);
     assert.deepEqual(RemovedRecordsSnapshot(), blank.removedRecords);
 });
 
-test('an old snapshot without removedRecords restores everything', () =>
+test(titles.old, () =>
 {
     SetRemovedRecords(undefined);
     state.items = structuredClone(fixture.items);
     ApplyRemovedItems();
     assert.equal(state.items.length, fixture.items.length);
     assert.equal(RemovedRecordsSnapshot(), undefined);
-    assert.equal(BuiltinRecordsOf('character').length, fixture.context.character.length);
+    assert.equal(
+        BuiltinRecordsOf(tokens.kinds.character).length,
+        fixture.context[tokens.kinds.character].length,
+    );
 });

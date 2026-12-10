@@ -19,45 +19,43 @@ import {
 } from '../dialogKit.js';
 import {
     DomEvent,
+    DomTag,
     InputType,
 } from '../studio/kit/dom.js';
 import { StudioText } from '../studioText.js';
 
 const { endpoint } = startTable.save;
 const { fields } = uiTable;
-const JSON_TYPE = 'application/json';
-const POST = 'POST';
-const CANCEL_EVENT = 'cancel';
-
-function text(key, tokens)
-{
-    return StudioText(`projects.startOption.${key}`, tokens);
-}
+const {
+    keys,
+    words,
+} = startTable;
+const { http } = words;
 
 function renderSaveDialog()
 {
     return RenderDialog([
-        RenderHeading(text('saveDialog.heading')),
-        RenderNote(text('saveDialog.note')),
+        RenderHeading(StudioText(keys.saveDialog.heading)),
+        RenderNote(StudioText(keys.saveDialog.note)),
         RenderNameField({
             name: fields.name,
-            label: text('saveDialog.nameLabel'),
-            placeholder: text('saveDialog.namePlaceholder'),
+            label: StudioText(keys.saveDialog.nameLabel),
+            placeholder: StudioText(keys.saveDialog.namePlaceholder),
         }),
         RenderNameField({
             name: fields.hint,
-            label: text('saveDialog.hintLabel'),
-            placeholder: text('saveDialog.hintPlaceholder'),
+            label: StudioText(keys.saveDialog.hintLabel),
+            placeholder: StudioText(keys.saveDialog.hintPlaceholder),
             required: false,
         }),
         RenderActions([
             RenderButton({
-                label: text('saveDialog.cancel'),
+                label: StudioText(keys.saveDialog.cancel),
                 value: DialogValues.cancel,
                 validates: false,
             }),
             RenderButton({
-                label: text('saveDialog.save'),
+                label: StudioText(keys.saveDialog.save),
                 value: DialogValues.create,
                 primary: true,
             }),
@@ -112,8 +110,8 @@ export class StartOptionUi
                 option,
                 fileName: '',
             },
-            'saveFailed',
-            text('saved', { name }),
+            keys.saveFailed,
+            StudioText(keys.saved, { name }),
         );
     }
 
@@ -135,8 +133,8 @@ export class StartOptionUi
                 option,
                 fileName: file.name,
             },
-            'loadFailed',
-            text('loaded', { name: file.name }),
+            keys.loadFailed,
+            StudioText(keys.loaded, { name: file.name }),
         );
     }
 
@@ -144,11 +142,11 @@ export class StartOptionUi
     {
         return new Promise(resolveFile =>
         {
-            const input = document.createElement('input');
+            const input = document.createElement(DomTag.Input);
             input.type = InputType.file;
             input.accept = uiTable.importAccept;
             input.addEventListener(DomEvent.Change, () => resolveFile(input.files?.[0] ?? null));
-            input.addEventListener(CANCEL_EVENT, () => resolveFile(null));
+            input.addEventListener(words.events.cancel, () => resolveFile(null));
             input.click();
         });
     }
@@ -162,13 +160,13 @@ export class StartOptionUi
         }
         catch
         {
-            await this.#notify(text('loadFailed', { message: text('notJson') }));
+            await this.#notify(StudioText(keys.loadFailed, { message: StudioText(keys.notJson) }));
             return null;
         }
         const problems = StartOptionProblems(option, file.name);
         if (problems.length)
         {
-            await this.#notify(`${text('problemsHeading')} ${problems.join(' ')}`);
+            await this.#notify([StudioText(keys.problemsHeading), ...problems].join(words.sentenceJoiner));
             return null;
         }
         return option;
@@ -179,13 +177,13 @@ export class StartOptionUi
         try
         {
             const reply = await this.#fetchJson(endpoint, {
-                method: POST,
-                headers: { 'Content-Type': JSON_TYPE },
+                method: http.post,
+                headers: { [http.contentTypeHeader]: http.jsonType },
                 body: JSON.stringify(body),
             });
             if (!reply.json?.ok)
             {
-                throw new Error(reply.json?.error ?? text('readOnly'));
+                throw new Error(reply.json?.error ?? StudioText(keys.readOnly));
             }
             const loaded = await LoadStartOptions(undefined, undefined, reply.json.files);
             this.#setOptions(loaded.options);
@@ -194,7 +192,7 @@ export class StartOptionUi
         }
         catch (error)
         {
-            await this.#notify(text(failedKey, { message: error.message }));
+            await this.#notify(StudioText(failedKey, { message: error.message }));
             return null;
         }
     }

@@ -6,18 +6,13 @@ import schema from './startOption.schema.json' with { type: 'json' };
 import { CheckSchema } from './schemaCheck.js';
 import { StudioText } from '../../studioText.js';
 
-const TEXT_ROOT = 'projects.startOption';
-const SNAPSHOT_MARKER = 'scoring';
-const RECIPE_MARKER = 'base';
+const {
+    words,
+    keys,
+} = parent;
 const SNAPSHOT_BASE = parent.snapshotBase;
 const NON_ID = /[^a-z0-9]+/g;
 const EDGE_DASH = /^-+|-+$/g;
-const ID_LENGTH = 44;
-
-function say(key, tokens)
-{
-    return StudioText(`${TEXT_ROOT}.${key}`, tokens);
-}
 
 function importJson(url)
 {
@@ -26,7 +21,7 @@ function importJson(url)
 
 function isObject(value)
 {
-    return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+    return Boolean(value) && typeof value === words.types.object && !Array.isArray(value);
 }
 
 /** An id made from a file or option name: lowercase letters, digits and dashes. */
@@ -35,9 +30,9 @@ export function StartOptionIdFrom(name)
     const slug = String(name)
         .replace(parent.fileExtension, '')
         .toLowerCase()
-        .replace(NON_ID, '-')
+        .replace(NON_ID, words.idJoiner)
         .replace(EDGE_DASH, '')
-        .slice(0, ID_LENGTH);
+        .slice(0, words.idLength);
     return slug || parent.idFallback;
 }
 
@@ -48,19 +43,11 @@ function withoutVolatileKeys(snapshot)
     return kept;
 }
 
-function withStoredSnapshotCleaned(option)
+function snapshotRecipe(snapshot)
 {
-    const recipe = option.snapshot;
-    if (!isObject(recipe) || !isObject(recipe.snapshot))
-    {
-        return option;
-    }
     return {
-        ...option,
-        snapshot: {
-            ...recipe,
-            snapshot: withoutVolatileKeys(recipe.snapshot),
-        },
+        base: SNAPSHOT_BASE,
+        [words.snapshotField]: withoutVolatileKeys(snapshot),
     };
 }
 
@@ -69,11 +56,29 @@ function fromSnapshot(snapshot, id, label)
     return {
         id,
         ...(label && { label }),
-        snapshot: {
-            base: SNAPSHOT_BASE,
-            snapshot: withoutVolatileKeys(snapshot),
+        [words.snapshotField]: snapshotRecipe(snapshot),
+    };
+}
+
+function withStoredSnapshotCleaned(option)
+{
+    const recipe = option[words.snapshotField];
+    if (!isObject(recipe) || !isObject(recipe[words.snapshotField]))
+    {
+        return option;
+    }
+    return {
+        ...option,
+        [words.snapshotField]: {
+            ...recipe,
+            [words.snapshotField]: withoutVolatileKeys(recipe[words.snapshotField]),
         },
     };
+}
+
+function isSnapshot(value)
+{
+    return isObject(value) && words.snapshotMarker in value;
 }
 
 /** A file as a whole option: it may be one, just a recipe, a project file or a snapshot. */
@@ -84,19 +89,19 @@ export function WrapStartOption(raw, fileName)
         return raw;
     }
     const fallbackId = StartOptionIdFrom(fileName);
-    if (isObject(raw.snapshot) && SNAPSHOT_MARKER in raw.snapshot)
+    if (isSnapshot(raw[words.snapshotField]))
     {
-        return fromSnapshot(raw.snapshot, raw.id ?? fallbackId, raw.name);
+        return fromSnapshot(raw[words.snapshotField], raw.id ?? fallbackId, raw.name);
     }
-    if ('snapshot' in raw && 'id' in raw)
+    if (words.snapshotField in raw && words.idField in raw)
     {
         return withStoredSnapshotCleaned(raw);
     }
-    if (RECIPE_MARKER in raw && !(SNAPSHOT_MARKER in raw))
+    if (words.recipeMarker in raw && !isSnapshot(raw))
     {
         return {
             id: fallbackId,
-            snapshot: raw,
+            [words.snapshotField]: raw,
         };
     }
     return fromSnapshot(raw, fallbackId);
@@ -104,28 +109,28 @@ export function WrapStartOption(raw, fileName)
 
 function semanticProblems(option)
 {
-    const recipe = option.snapshot;
+    const recipe = option[words.snapshotField];
     const problems = [];
     if (!parent.bases.includes(recipe.base))
     {
-        problems.push(say('unknownBase', {
+        problems.push(StudioText(keys.unknownBase, {
             base: recipe.base,
-            known: parent.bases.join(', '),
+            known: parent.bases.join(words.listJoiner),
         }));
     }
     for (const name of recipe.clear ?? [])
     {
         if (!(name in parent.clears))
         {
-            problems.push(say('unknownClear', {
+            problems.push(StudioText(keys.unknownClear, {
                 name,
-                known: Object.keys(parent.clears).join(', '),
+                known: Object.keys(parent.clears).join(words.listJoiner),
             }));
         }
     }
-    if (recipe.base === SNAPSHOT_BASE && !isObject(recipe.snapshot))
+    if (recipe.base === SNAPSHOT_BASE && !isObject(recipe[words.snapshotField]))
     {
-        problems.push(say('noSnapshot'));
+        problems.push(StudioText(keys.noSnapshot));
     }
     return problems;
 }
@@ -135,7 +140,7 @@ export function StartOptionProblems(raw, fileName)
 {
     const option = WrapStartOption(raw, fileName);
     const shapeProblems = CheckSchema(option, schema);
-    return isObject(option?.snapshot)
+    return isObject(option?.[words.snapshotField])
         ? [...shapeProblems, ...semanticProblems(option)]
         : shapeProblems;
 }
@@ -155,16 +160,16 @@ export function NormalizeStartOption(raw, fileName)
             : defaults.hint),
         order: option.order ?? defaults.order,
         default: option.default ?? defaults.default,
-        snapshot: {
-            ...option.snapshot,
-            clear: option.snapshot.clear ?? [],
+        [words.snapshotField]: {
+            ...option[words.snapshotField],
+            clear: option[words.snapshotField].clear ?? [],
         },
     };
 }
 
 function failure(file, message)
 {
-    return say('fileProblem', {
+    return StudioText(keys.fileProblem, {
         file,
         message,
     });
@@ -179,14 +184,14 @@ async function loadOne(file, importJsonFile, baseUrl)
     }
     catch
     {
-        throw new Error(failure(file, say('unreadable')));
+        return { error: failure(file, StudioText(keys.unreadable)) };
     }
     const problems = StartOptionProblems(raw, file);
     if (problems.length)
     {
-        throw new Error(failure(file, problems.join(' ')));
+        return { error: failure(file, problems.join(words.sentenceJoiner)) };
     }
-    return NormalizeStartOption(raw, file);
+    return { option: NormalizeStartOption(raw, file) };
 }
 
 /**
@@ -199,16 +204,14 @@ export async function LoadStartOptions(
     files = parent.options,
 )
 {
-    const settled = await Promise.allSettled(
-        files.map(file => loadOne(file, importJsonFile, baseUrl)),
-    );
-    const options = settled
-        .filter(result => result.status === 'fulfilled')
-        .map(result => result.value)
+    const loaded = await Promise.all(files.map(file => loadOne(file, importJsonFile, baseUrl)));
+    const options = loaded
+        .filter(result => result.option)
+        .map(result => result.option)
         .sort((first, second) => first.order - second.order);
-    const errors = settled
-        .filter(result => result.status === 'rejected')
-        .map(result => result.reason.message);
+    const errors = loaded
+        .filter(result => result.error)
+        .map(result => result.error);
     return {
         options,
         errors,

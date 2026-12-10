@@ -78,5 +78,20 @@
       "moon",
       "dragons"
     ]
+  },
+  "titles": {
+    "save": "saving a snapshot option writes one file and one parent entry, and New reproduces it",
+    "load": "loading a {name} file adds it with an id from its name",
+    "invalid": "a file with several problems is refused with all of them and nothing changes",
+    "clash": "an id that is taken is refused and nothing changes"
+  },
+  "tokens": {
+    "tempPrefix": "start-option-save-",
+    "loadCases": [
+      "recipeOnly",
+      "projectFile"
+    ],
+    "shipped": "../tools/score-studio/projects/startOptions/",
+    "fileSuffix": ".json"
   }
 }

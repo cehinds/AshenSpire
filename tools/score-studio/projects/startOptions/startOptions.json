@@ -68,5 +68,65 @@
     "fileNote": "A start option made in Score Studio. See README.md in this folder.",
     "maxBytes": 16777216
   },
-  "snapshotBase": "snapshot"
+  "snapshotBase": "snapshot",
+  "words": {
+    "$note": "Tokens the start option code uses, so it holds no literals: joiners, field names, type names, events, http words and limits.",
+    "keyJoiner": ".",
+    "sentenceJoiner": " ",
+    "listJoiner": ", ",
+    "pathJoiner": "/",
+    "idJoiner": "-",
+    "idLength": 44,
+    "snapshotMarker": "scoring",
+    "recipeMarker": "base",
+    "idField": "id",
+    "snapshotField": "snapshot",
+    "types": {
+      "object": "object",
+      "string": "string"
+    },
+    "events": {
+      "cancel": "cancel"
+    },
+    "encoding": "utf8",
+    "lineEnd": "\n",
+    "jsonIndent": 2,
+    "http": {
+      "post": "POST",
+      "jsonType": "application/json",
+      "contentTypeHeader": "Content-Type",
+      "badRequest": 400,
+      "conflict": 409,
+      "tooLarge": 413
+    }
+  },
+  "keys": {
+    "$note": "Studio text keys (studioText/projects.json) the start option code reads.",
+    "unknownBase": "projects.startOption.unknownBase",
+    "unknownClear": "projects.startOption.unknownClear",
+    "noSnapshot": "projects.startOption.noSnapshot",
+    "fileProblem": "projects.startOption.fileProblem",
+    "unreadable": "projects.startOption.unreadable",
+    "tooLarge": "projects.startOption.tooLarge",
+    "idTaken": "projects.startOption.idTaken",
+    "readOnly": "projects.startOption.readOnly",
+    "saveFailed": "projects.startOption.saveFailed",
+    "loadFailed": "projects.startOption.loadFailed",
+    "notJson": "projects.startOption.notJson",
+    "saved": "projects.startOption.saved",
+    "loaded": "projects.startOption.loaded",
+    "loadButton": "projects.startOption.loadButton",
+    "problemsHeading": "projects.startOption.problemsHeading",
+    "close": "projects.startOption.close",
+    "saveDialog": {
+      "heading": "projects.startOption.saveDialog.heading",
+      "nameLabel": "projects.startOption.saveDialog.nameLabel",
+      "namePlaceholder": "projects.startOption.saveDialog.namePlaceholder",
+      "hintLabel": "projects.startOption.saveDialog.hintLabel",
+      "hintPlaceholder": "projects.startOption.saveDialog.hintPlaceholder",
+      "save": "projects.startOption.saveDialog.save",
+      "cancel": "projects.startOption.saveDialog.cancel",
+      "note": "projects.startOption.saveDialog.note"
+    }
+  }
 }

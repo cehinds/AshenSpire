@@ -1,4 +1,5 @@
 // Unit tests for §12 extras: project recent/rename/delete/revert/changes and deck import/stats.
+import startOptionStubs from './fixtures/score-studio-start-option-stubs.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -28,7 +29,7 @@ import {
 
 const fixture = ReadTestFixture('studio-approved-extras.json');
 
-const startOptions = [{ id: 'empty', snapshot: { base: 'game', clear: ['cards'] } }];
+const startOptions = startOptionStubs.options;
 
 function memoryStorage()
 {

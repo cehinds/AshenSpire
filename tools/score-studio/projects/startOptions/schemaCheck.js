@@ -34,7 +34,7 @@ function childPath(path, key)
 {
     return path === words.root
         ? key
-        : `${path}.${key}`;
+        : describe(words.childPath, { path, key });
 }
 
 function checkObject(value, schema, path)
@@ -58,7 +58,7 @@ function checkList(value, schema, path)
     {
         return [];
     }
-    return value.flatMap((entry, at) => CheckSchema(entry, schema.items, `${path}[${at}]`));
+    return value.flatMap((entry, at) => CheckSchema(entry, schema.items, describe(words.itemPath, { path, at })));
 }
 
 function checkPattern(value, schema, path)

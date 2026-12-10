@@ -109,5 +109,45 @@
     {
       "key": "custom-one"
     }
-  ]
+  ],
+  "titles": {
+    "load": "the shipped options load in order with the game checked by default",
+    "build": "the {id} option builds the snapshot its fixture holds",
+    "missing": "a missing option file is named and the others still load",
+    "wrong": "a recipe-only file gets its defaults and a wrong file lists every problem",
+    "folder": "the shipped folder holds exactly the option files the parent lists",
+    "blank": "a blank project restores with no cards, items, characters or classes",
+    "old": "an old snapshot without removedRecords restores everything"
+  },
+  "tokens": {
+    "tempPrefix": "start-options-",
+    "optionIds": [
+      "game",
+      "empty",
+      "blank"
+    ],
+    "defaultId": "game",
+    "labelKeyPrefix": "projects.",
+    "goneFile": "gone.json",
+    "oneFile": "one.json",
+    "oneId": "one",
+    "recipeOnlyFileName": "Mine Only.json",
+    "kinds": {
+      "item": "item",
+      "character": "character",
+      "class": "class"
+    },
+    "keptItemKey": "custom-one",
+    "itemSold": "sword",
+    "storage": {}
+  },
+  "paths": {
+    "shipped": "../tools/score-studio/projects/startOptions/",
+    "studio": "../tools/score-studio/studio/",
+    "removed": "../tools/score-studio/studio/removedRecords.js",
+    "kindRecords": "../tools/score-studio/studio/workspace/kinds/kindRecords.js",
+    "kindRegistry": "../tools/score-studio/studio/workspace/kinds/kindRegistry.js",
+    "state": "../tools/score-studio/studio/studioState.js",
+    "parentFile": "startOptions.json"
+  }
 }
