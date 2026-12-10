@@ -1625,6 +1625,104 @@
       "listValue": "{magicShare}"
     },
     {
+      "id": "combatFeel",
+      "label": "Combat feel",
+      "file": "games/ashenspire/content/combatFeel.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Combat feel"
+        }
+      ],
+      "fixedEntries": true,
+      "fields": [
+        {
+          "path": "bigHitShare",
+          "label": "Big hit share",
+          "type": "number",
+          "hint": "A hit that takes this share of the target's max HP counts as big (0.2 = 20%)."
+        },
+        {
+          "path": "hugeHitShare",
+          "label": "Huge hit share",
+          "type": "number",
+          "hint": "A hit that takes this share of max HP counts as huge (0.35 = 35%)."
+        },
+        {
+          "path": "shakeMaxPx",
+          "label": "Shake maximum",
+          "type": "number",
+          "hint": "The most the screen ever shakes, in pixels."
+        },
+        {
+          "path": "shakeFloorPx",
+          "label": "Shake minimum",
+          "type": "number",
+          "hint": "The smallest shake any damaging hit gives, in pixels."
+        },
+        {
+          "path": "shakeSteps",
+          "label": "Shake by share of HP",
+          "type": "objects",
+          "hint": "Bigger hits shake more. Each row: from this share of max HP, shake this many pixels.",
+          "fields": [
+            {
+              "path": "minShare",
+              "label": "Min share",
+              "type": "number"
+            },
+            {
+              "path": "px",
+              "label": "Shake px",
+              "type": "number"
+            }
+          ]
+        },
+        {
+          "path": "shakeStepsHp",
+          "label": "Shake by HP lost",
+          "type": "objects",
+          "hint": "Used when the target's max HP is not known. Each row: from this much HP lost, shake this many pixels.",
+          "fields": [
+            {
+              "path": "minHp",
+              "label": "Min HP",
+              "type": "number"
+            },
+            {
+              "path": "px",
+              "label": "Shake px",
+              "type": "number"
+            }
+          ]
+        },
+        {
+          "path": "hitStop.minHp",
+          "label": "Hit stop from HP",
+          "type": "number",
+          "hint": "Hits that take at least this much HP freeze the screen for a moment."
+        },
+        {
+          "path": "hitStop.ms",
+          "label": "Hit stop time",
+          "type": "number",
+          "hint": "How long the freeze lasts, in milliseconds."
+        },
+        {
+          "path": "hitStop.hugeShare",
+          "label": "Huge hit stop share",
+          "type": "number",
+          "hint": "A hit this share of max HP gets the longer freeze."
+        },
+        {
+          "path": "hitStop.hugeMs",
+          "label": "Huge hit stop time",
+          "type": "number",
+          "hint": "How long the longer freeze lasts, in milliseconds."
+        }
+      ]
+    },
+    {
       "id": "recoveryRules",
       "label": "Recovery",
       "file": "games/ashenspire/content/settings/rest.json#balanceRecovery",

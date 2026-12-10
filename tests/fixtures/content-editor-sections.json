@@ -66,6 +66,15 @@
       "written": "\"min\": 1"
     },
     {
+      "section": "combatFeel",
+      "search": "Combat feel",
+      "entry": "Combat feel",
+      "field": "Shake maximum",
+      "value": 12,
+      "file": "games/ashenspire/content/combatFeel.json",
+      "written": "\"shakeMaxPx\": 12"
+    },
+    {
       "section": "wording",
       "search": "title.save.eyebrow",
       "entry": "save.eyebrow",
