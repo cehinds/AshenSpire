@@ -10,6 +10,7 @@ import { loadProfile } from '../coresim.mjs';
 import { FixturePath, ParityRuns, ReadClassIds, RecordRun } from './parity.js';
 import {
     CompareSwitchPaths,
+    LegacyHashes,
     DifferingAssignments,
     ParseSwitchArgs,
     SwitchesByEnvironment,
@@ -139,6 +140,7 @@ function switchMismatches(
     context,
     runs,
     overrides,
+    legacyHashes,
 )
 {
     const label = switchLabel(overrides);
@@ -146,6 +148,7 @@ function switchMismatches(
         context,
         runs,
         overrides,
+        legacyHashes,
     );
     comparisons.forEach((comparison) =>
     {
@@ -172,12 +175,15 @@ function compareAssignments(assignments)
 {
     const context = loadProfile();
     const runs = ParityRuns(config, ReadClassIds(ROOT));
+    // The legacy path is the same for every assignment, so it is replayed once.
+    const legacyHashes = LegacyHashes(context, runs);
     const mismatches = assignments.flatMap((overrides) =>
     {
         return switchMismatches(
             context,
             runs,
             overrides,
+            legacyHashes,
         );
     });
     mismatches.forEach((line) =>
