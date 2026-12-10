@@ -42,13 +42,12 @@ function isWhole(value)
     return isNumber(value) && Number.isInteger(value);
 }
 
+// Combat binds only the owner attribute value as a live term, so only that variable converts.
 function keyOfVariable(variable, context)
 {
-    const keyByVariable = {
-        [VARIABLES.owner]: context.ownerId,
-        [VARIABLES.level]: context.vocab.perLevelKey,
-    };
-    return keyByVariable[variable] ?? variable;
+    return variable === VARIABLES.owner
+        ? context.ownerId
+        : null;
 }
 
 function isVariable(term)
@@ -68,10 +67,11 @@ function hasOnlyKeys(entry, keys)
     return Object.keys(entry).every(key => keys.includes(key));
 }
 
-function isPlainTerm(term)
+function isPlainTerm(term, context)
 {
     return hasOnlyKeys(term, NODE_TERM_KEYS)
         && isVariable(term)
+        && keyOfVariable(term[NODE.variable], context) !== null
         && isWhole(termWeight(term));
 }
 
@@ -82,7 +82,7 @@ function rowFromNode(formula, context)
     const readable = formula[NODE.op] === NODE.linear
         && hasOnlyKeys(formula, NODE_KEYS)
         && isWhole(base)
-        && terms.every(isPlainTerm);
+        && terms.every(term => isPlainTerm(term, context));
     if (!readable)
     {
         return null;
@@ -112,6 +112,11 @@ function rowFromOldFields(action, context)
         scale,
         flat,
     } = ActionAmountParts(action);
+    const scales = scaleByAttribute && scale !== NONE;
+    if (!isWhole(flat) || (scales && !isWhole(scale)))
+    {
+        return null;
+    }
     return {
         [context.vocab.baseKey]: flat,
         ...(scaleByAttribute

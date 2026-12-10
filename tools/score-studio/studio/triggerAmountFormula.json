@@ -1,5 +1,5 @@
 {
-  "$note": "How an attribute action's amount is read as one formula and written back (triggerAmountFormula.js). node names the keys of the engine's linear formula node; variables names the engine variable of the rule's own attribute and of the character level; replacedKeys are the old amount fields a saved formula drops.",
+  "$note": "How an attribute action's amount is read as one formula and written back (triggerAmountFormula.js). node names the keys of the engine's linear formula node; variables names the engine variable of the rule's own attribute, the only live term combat binds; replacedKeys are the old amount fields a saved formula drops.",
   "node": {
     "op": "op",
     "linear": "linear",
@@ -9,8 +9,7 @@
     "coefficient": "coeff"
   },
   "variables": {
-    "owner": "attrValue",
-    "level": "level"
+    "owner": "attrValue"
   },
   "types": {
     "text": "string",

@@ -100,7 +100,7 @@
     "shown": "1.5"
   },
   "unreadableNodeCase": {
-    "title": "a linear node with a cap, a conditional term or a fraction stays read-only",
+    "title": "an amount the stat row cannot price the same way stays read-only",
     "actions": [
       {
         "op": "block",
@@ -137,6 +137,25 @@
             }
           ]
         }
+      },
+      {
+        "op": "block",
+        "formula": {
+          "op": "linear",
+          "base": 1,
+          "terms": [
+            {
+              "var": "agi",
+              "coeff": 2
+            }
+          ]
+        }
+      },
+      {
+        "op": "block",
+        "scaleByAttribute": true,
+        "scale": 0.5,
+        "flat": 0.5
       }
     ]
   },
