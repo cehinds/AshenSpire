@@ -14,6 +14,22 @@
       "roots": ["engine"],
       "extensions": [".js", ".mjs", ".json"],
       "skip": ["/node_modules/"]
+    },
+    {
+      "$note": "The rules the game runs today (src/engine): game ids and imports of game content shrink only. importRoots replaces forbiddenImports.roots here, so imports between rule files are not hits.",
+      "id": "src-engine",
+      "roots": ["src/engine"],
+      "extensions": [".js"],
+      "skip": [],
+      "importRoots": ["src/content/", "games/"]
+    },
+    {
+      "$note": "The game model (src/model): game ids and imports of game content shrink only; imports between model files are not hits.",
+      "id": "src-model",
+      "roots": ["src/model"],
+      "extensions": [".js"],
+      "skip": [],
+      "importRoots": ["src/content/", "games/"]
     }
   ],
   "forbiddenWords": {
@@ -34,6 +50,8 @@
     "$note": "Ids read from the game package at check time and matched as exact quoted strings. An id shorter than minLength, or listed in ignore, is too common to tell the game from the generic code.",
     "minLength": 4,
     "ignore": [],
+    "names": ["reaver", "starseer", "rogue", "warden", "herald"],
+    "$note_names": "Class ids named outright, so they stay forbidden even if classes.json changes; warden is an armour line that carries a class name.",
     "sources": [
       {
         "$note": "Class ids.",

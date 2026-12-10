@@ -17,6 +17,7 @@ import {
     LoadConfig,
     MeasureHits,
     RegisterBaseline,
+    ResolveAllowRaise,
 } from '../tools/separation-guard.mjs';
 
 const TEMP_PREFIX = 'separation-guard-';
@@ -40,6 +41,26 @@ const PLANTED_STUDIO = [
 const PLANTED_ENGINE = `export const id = "${FAKE_ID}";\n`;
 const HIGH_BASELINE = 5;
 const CLEAN_SOURCE = 'export const name = \'plain\';\nimport { a } from \'./a.js\';\n';
+const NAMED_ID = 'zzNamedClassId';
+const NAMED_FILE = 'core/named.js';
+const NAMED_SOURCE = `export const cls = '${NAMED_ID}';\n`;
+const RULES_FILE = 'rules/turn.js';
+const RULES_SOURCE = [
+    'import { cards } from \'../game/cards.js\';',
+    'import { rng } from \'../rules/rng.js\';',
+    'import { power } from \'../data/power.js\';',
+    '',
+].join('\n');
+const RULES_IMPORT_ROOTS = [
+    'game/',
+    'data/',
+];
+const RULES_IMPORT_HITS = 2;
+const SRC_ENGINE_ROOT = 'src/engine';
+const SRC_MODEL_ROOT = 'src/model';
+const CLASS_ID_COUNT = 5;
+const ALLOW_RAISE_FLAG = '--allow-raise';
+const CI_ENV = { CI: 'true' };
 
 function plantedConfig()
 {
@@ -59,11 +80,19 @@ function plantedConfig()
                 extensions: ['.js'],
                 skip: [],
             },
+            {
+                id: 'rules',
+                roots: ['rules'],
+                extensions: ['.js'],
+                skip: [],
+                importRoots: RULES_IMPORT_ROOTS,
+            },
         ],
         forbiddenKinds: { names: [KIND_NAME] },
         forbiddenIds: {
             minLength: real.forbiddenIds.minLength,
             ignore: [],
+            names: [NAMED_ID],
             sources: [
                 {
                     file: FAKE_PACKAGE_FILE,
@@ -94,6 +123,8 @@ function withPlantedTree(run)
         writeAt(root, ADAPTER_FILE, PLANTED_STUDIO);
         writeAt(root, ENGINE_FILE, PLANTED_ENGINE);
         writeAt(root, CLEAN_FILE, CLEAN_SOURCE);
+        writeAt(root, NAMED_FILE, NAMED_SOURCE);
+        writeAt(root, RULES_FILE, RULES_SOURCE);
         run(root);
     }
     finally
@@ -237,5 +268,50 @@ test('a generated file that names the game is ignored when its path is excluded'
         assert.equal(measured[GENERATED_FILE], undefined);
         assert.ok(measured[STUDIO_FILE]);
         assert.ok(MeasureHits(plantedConfig(), root)[GENERATED_FILE]);
+    });
+});
+
+test('an id listed by name in the rules is counted like a game-package id', () =>
+{
+    withPlantedTree((root) =>
+    {
+        const measured = MeasureHits(plantedConfig(), root);
+        assert.deepEqual(measured[NAMED_FILE], { id: 1 });
+        assert.ok(CollectIds(plantedConfig(), root).includes(NAMED_ID));
+    });
+});
+
+test('a scope with its own import roots counts only imports into those roots', () =>
+{
+    withPlantedTree((root) =>
+    {
+        const measured = MeasureHits(plantedConfig(), root);
+        assert.deepEqual(measured[RULES_FILE], { import: RULES_IMPORT_HITS });
+    });
+});
+
+test('the real rules name the five class ids and scan the src engine and model', () =>
+{
+    const config = LoadConfig();
+    const scopeRoots = config.scopes.flatMap((scope) => scope.roots);
+    assert.ok(scopeRoots.includes(SRC_ENGINE_ROOT));
+    assert.ok(scopeRoots.includes(SRC_MODEL_ROOT));
+    assert.equal(config.forbiddenIds.names.length, CLASS_ID_COUNT);
+});
+
+test('allow-raise is refused in CI and honoured on a desk', () =>
+{
+    const argv = [ALLOW_RAISE_FLAG];
+    assert.deepEqual(ResolveAllowRaise(argv, CI_ENV), {
+        allowRaise: false,
+        refused: true,
+    });
+    assert.deepEqual(ResolveAllowRaise(argv, {}), {
+        allowRaise: true,
+        refused: false,
+    });
+    assert.deepEqual(ResolveAllowRaise([], CI_ENV), {
+        allowRaise: false,
+        refused: false,
     });
 });
