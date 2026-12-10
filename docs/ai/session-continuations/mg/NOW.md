@@ -38,3 +38,7 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 
 ## MG-F0.4 (parallel session)
 - Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
+
+## MG-F13.1 (parallel session, 2026-12-10)
+- F13.1.1 (#3456): content lives in `games/ashenspire/content/`; tools use `tools/lib/gamePaths.mjs`;
+  `content/source/` resolves through `tools/lib/pathAliases.json` for one release. Next: F13.1.3, F13.1.2

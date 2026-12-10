@@ -864,9 +864,9 @@
         {
             "id": "MG-F13.1.1",
             "story": "MG-F13.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "ab00930ced7",
+            "evidence": "npm test 46 pass/121 skip/0 fail before and after; mg-parity 14/14 before and after; game-content-home.test 4/4 (marked by hand: mg-done refuses NOW.md over 40 lines)",
             "kind": "task"
         },
         {
