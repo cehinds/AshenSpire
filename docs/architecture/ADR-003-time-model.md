@@ -1,6 +1,6 @@
 # ADR-003: Time model
 
-Status: accepted (owner, 2026-12-10) · Date: 2026-12-10 · Story: MG-F0.2
+Status: accepted (main session, 2026-12-10) · Date: 2026-12-10 · Story: MG-F0.2
 
 ## Context
 
