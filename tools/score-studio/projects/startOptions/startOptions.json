@@ -11,12 +11,15 @@
     "id",
     "snapshot"
   ],
-  "$note_clears": "What each name in a recipe's clear list does to the new project's snapshot, once per record kind: removedCardIds lists the built-in ids a project drops, field is emptied to a list, removedRecords lists the built-in ids of a record kind a project drops.",
+  "$note_clears": "What each name in a recipe's clear list does to the new project's snapshot, once per record kind: removedCardIds lists the built-in ids a project drops, field is emptied to a list, removedRecords lists the built-in ids of a record kind a project drops. emptyFields lists further snapshot fields a clear empties, such as the custom cards a stored snapshot carries.",
   "clears": {
     "cards": {
       "mode": "removedCardIds",
       "field": "removedCardIds",
-      "recordKind": "card"
+      "recordKind": "card",
+      "emptyFields": [
+        "customCards"
+      ]
     },
     "decks": {
       "mode": "emptyList",

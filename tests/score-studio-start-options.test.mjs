@@ -120,6 +120,13 @@ test(titles.wrong, () =>
     }
 });
 
+test(titles.snapshotCardsClear, () =>
+{
+    const { recipe, field } = fixture.snapshotCardsClear;
+    const snapshot = BuildStartSnapshot(recipe, builder());
+    assert.deepEqual(snapshot[field], []);
+});
+
 test(titles.folder, () =>
 {
     const listed = [...parent.options].sort();

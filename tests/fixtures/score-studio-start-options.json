@@ -96,6 +96,32 @@
           "dragons",
           "Bad Id"
         ]
+      },
+      {
+        "file": "clear-object.json",
+        "content": {
+          "id": "clear-object",
+          "snapshot": {
+            "base": "game",
+            "clear": {}
+          }
+        },
+        "mustMention": [
+          "clear"
+        ]
+      },
+      {
+        "file": "clear-number.json",
+        "content": {
+          "id": "clear-number",
+          "snapshot": {
+            "base": "game",
+            "clear": 3
+          }
+        },
+        "mustMention": [
+          "clear"
+        ]
       }
     ]
   },
@@ -117,7 +143,8 @@
     "wrong": "a recipe-only file gets its defaults and a wrong file lists every problem",
     "folder": "the shipped folder holds exactly the option files the parent lists",
     "blank": "a blank project restores with no cards, items, characters or classes",
-    "old": "an old snapshot without removedRecords restores everything"
+    "old": "an old snapshot without removedRecords restores everything",
+    "snapshotCardsClear": "a stored snapshot with clear cards keeps no custom cards"
   },
   "tokens": {
     "tempPrefix": "start-options-",
@@ -149,5 +176,22 @@
     "kindRegistry": "../tools/score-studio/studio/workspace/kinds/kindRegistry.js",
     "state": "../tools/score-studio/studio/studioState.js",
     "parentFile": "startOptions.json"
+  },
+  "snapshotCardsClear": {
+    "recipe": {
+      "base": "snapshot",
+      "clear": [
+        "cards"
+      ],
+      "snapshot": {
+        "customCards": [
+          {
+            "id": "custom.one"
+          }
+        ],
+        "removedCardIds": []
+      }
+    },
+    "field": "customCards"
   }
 }

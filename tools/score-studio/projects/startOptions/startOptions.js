@@ -118,7 +118,11 @@ function semanticProblems(option)
             known: parent.bases.join(words.listJoiner),
         }));
     }
-    for (const name of recipe.clear ?? [])
+    // A clear that is not a list is already a schema problem; skip it rather than throw.
+    const clearNames = Array.isArray(recipe.clear)
+        ? recipe.clear
+        : [];
+    for (const name of clearNames)
     {
         if (!(name in parent.clears))
         {

@@ -49,6 +49,10 @@ export function BuildStartSnapshot(recipe, context)
     {
         const rule = parent.clears[name];
         clearModes[rule.mode](snapshot, rule, context);
+        for (const field of rule.emptyFields ?? [])
+        {
+            snapshot[field] = [];
+        }
     }
     return snapshot;
 }
