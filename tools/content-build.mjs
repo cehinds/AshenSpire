@@ -65,6 +65,7 @@ import {
     renameSync,
 } from 'node:fs';
 import { readdirSortedSync } from './dirorder.mjs';
+import { ReadSettingsSources, SETTINGS_SUBFOLDER } from './lib/gameSettings.mjs';
 import { AssertFeatureCatalog, LoadFeatureCatalog } from './lib/featureSources.mjs';
 import { ProjectFeatureParts } from '../src/model/features/featureCatalog.js';
 import { catalogJSONExpression } from './catalog-json.mjs';
@@ -653,6 +654,19 @@ function loadFeatures(srcDir)
     }
 }
 
+// The settings under srcDir, or a build failure naming the file that is wrong.
+function readSettings(srcDir)
+{
+    try
+    {
+        return ReadSettingsSources(ROOT, srcDir);
+    }
+    catch (error)
+    {
+        return bthrow(error.message);
+    }
+}
+
 /**
  * compileDir(srcDir, outDir, { write }) → { results, stale, orphans }
  *
@@ -685,6 +699,21 @@ function compileDir(srcDir, outDir, { write } = {})
             ? ProjectFeatureParts(data, features.catalog, file)
             : data;
     };
+    // The module settings files hold what the balance*.json files held; each key builds exactly
+    // as that file did, and before the flat files so the tables that read them find them parsed.
+    for (const source of readSettings(srcDir))
+    {
+        const { name, file } = source;
+        const projected = project(source.data, file);
+        const data = ResolveContentEntries(join(srcDir, file), projected);
+        parsed.set(name, data);
+        stale += place(outDir, name, emit(name, data, file), write, produced);
+        results.push({
+            file,
+            name,
+            rows: Array.isArray(data) ? data.length : Object.keys(data).length,
+        });
+    }
     for (const file of readdirSortedSync(srcDir))
     {
         const ext = extname(file).toLowerCase();
@@ -1525,6 +1554,10 @@ function sweepStraySources(contentRoot, sourceDir = defaultSourceDir(contentRoot
                 continue;
             }
             else if (/\.json$/i.test(ent.name) && dir === join(sourceDir, 'mechanics'))
+            {
+                continue;
+            }
+            else if (/\.json$/i.test(ent.name) && dir === join(sourceDir, SETTINGS_SUBFOLDER))
             {
                 continue;
             }

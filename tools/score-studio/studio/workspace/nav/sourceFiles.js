@@ -4,6 +4,7 @@ import explorer from '../config/explorerConfig.js';
 import nav from '../config/nav.json' with { type: 'json' };
 import contentApiConfig from '../../../contentEditor/contentApi.json' with { type: 'json' };
 import { TextHash } from '../../../contentEditor/textHash.js';
+import { ParseKeyedPath, ReadKeyText } from '../../../contentEditor/keyedPath.js';
 import { ResolveLine } from '../../../../code-index/resolveLine.js';
 import { EmitStudioEvent, StudioEventNames } from '../../studioEvents.js';
 
@@ -24,8 +25,9 @@ function normalizeText(raw)
 }
 
 /** True when a repo source path is an editable content JSON file writable via /__content/file. */
-export function IsEditableSourcePath(file)
+export function IsEditableSourcePath(keyedFile)
 {
+    const file = ParseKeyedPath(keyedFile).file;
     if (!file || !file.endsWith(source.editableExtension))
     {
         return false;
@@ -100,6 +102,30 @@ export function KeepSourceText(file, text, options = {})
     }
 }
 
+// A keyed path (file.json#key) is read as the key's value, its own JSON document.
+async function fetchSourceText(keyedFile)
+{
+    const target = ParseKeyedPath(keyedFile);
+    const response = await fetch(new URL(`${source.rootUrl}${target.file}`, import.meta.url));
+    if (!response.ok)
+    {
+        return null;
+    }
+    const raw = await response.text();
+    if (target.key === undefined)
+    {
+        return raw;
+    }
+    try
+    {
+        return ReadKeyText(raw, target);
+    }
+    catch
+    {
+        return null;
+    }
+}
+
 /** Reads a repository file by its path from the root; resolves true when its text is kept. */
 export async function LoadSourceText(file, forceReload = false)
 {
@@ -107,12 +133,11 @@ export async function LoadSourceText(file, forceReload = false)
     {
         return true;
     }
-    const response = await fetch(new URL(`${source.rootUrl}${file}`, import.meta.url));
-    if (!response.ok)
+    const raw = await fetchSourceText(file);
+    if (raw === null)
     {
         return false;
     }
-    const raw = await response.text();
     const normalized = normalizeText(raw);
     if (!originalTexts.has(file))
     {
@@ -156,9 +181,14 @@ export async function SaveSourceText(file, text)
         }
         return { problem: body.error || contentApiConfig.messages.noServer };
     }
-    const normalized = `${normalizeText(text).trimEnd()}${source.lineBreak}`;
+    // A keyed save returns the canonical text the file now holds; it is the next save's base.
+    const savedText = body.text ?? text;
+    const normalized = `${normalizeText(savedText).trimEnd()}${source.lineBreak}`;
     const changed = originalTexts.has(file) ? originalTexts.get(file) !== normalized : true;
-    KeepSourceText(file, normalized, { savedToDisk: true, changed });
+    KeepSourceText(file, normalized, {
+        savedToDisk: true,
+        changed,
+    });
     EmitStudioEvent(StudioEventNames.content);
     return {
         problem: '',

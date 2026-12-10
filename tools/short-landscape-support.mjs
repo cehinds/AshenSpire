@@ -46,9 +46,9 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 if (args.includes('--selftest')) {
   const { doorSelftest } = await import('./doorplant.mjs');
   const cssAnchor = ":root[data-composition='short-wide'] .hand-area { height: 10rem; }";
-  // Authored in games/ashenspire/content/balanceUi.json (the build recompiles it); in the
+  // Authored in games/ashenspire/content/settings/advanced-ui.json (the build recompiles it); in the
   // shipped bundle the same number is compact JSON inside the generated module.
-  const minAnchor = '    "shortWideMinH": 340,';
+  const minAnchor = '      "shortWideMinH": 340,';
   const distMinAnchor = '"shortWideMinH":340,';
   const sourcePlants = [
     {
@@ -76,9 +76,9 @@ if (args.includes('--selftest')) {
     },
     {
       name: 'the refusal is lowered below the derived compact floor',
-      file: 'games/ashenspire/content/balanceUi.json',
+      file: 'games/ashenspire/content/settings/advanced-ui.json',
       find: minAnchor,
-      replace: '    "shortWideMinH": 0,',
+      replace: '      "shortWideMinH": 0,',
       prep: [['node', 'tools/content-build.mjs']],
       distFind: distMinAnchor,
       distReplace: '"shortWideMinH":0,',

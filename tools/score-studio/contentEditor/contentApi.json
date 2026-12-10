@@ -109,7 +109,7 @@
   },
   "rebuild": {
     "$note": "After a save of a path matching pathPattern or one of rules, the server runs the named owner build steps and lists the generated files they changed.",
-    "pathPattern": "^games/ashenspire/content/balance[^/]*\\.json$",
+    "pathPattern": "^games/ashenspire/content/settings/[^/#]*\\.json(#.*)?$",
     "stepLabel": "Build content tables",
     "rules": [
       {

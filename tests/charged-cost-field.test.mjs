@@ -2,6 +2,8 @@
 // Switching it switches what a fight charges and which field Studio's card form edits.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { ReadRepoText } from './helpers/keyed-repo.mjs';
 import { test } from 'node:test';
 import { balance } from '../src/content/balance.js';
 import { contentBundle } from '../src/content/index.js';
@@ -38,6 +40,7 @@ import { CloneJson } from '../tools/score-studio/contentEditor/fieldPaths.js';
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
 const TEXT_ENCODING = 'utf8';
+const REPO_ROOT = fileURLToPath(new URL('../', import.meta.url));
 const CHARGED_KEY = 'chargedCost';
 const CARD_FILE = 'cards.json';
 
@@ -59,7 +62,7 @@ function readFixture(path)
 }
 
 const FIXTURE = readFixture('./fixtures/charged-cost-field.json');
-const AUTHORED_RULES = readJson(`../${FIXTURE.chargeRulesFile}`);
+const AUTHORED_RULES = JSON.parse(ReadRepoText(REPO_ROOT, FIXTURE.chargeRulesFile));
 
 function rulesFor(charge)
 {

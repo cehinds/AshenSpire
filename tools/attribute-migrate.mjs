@@ -36,6 +36,11 @@ import {
     ReadAttributesDocument,
 } from './score-studio/studio/attributeTransfer.js';
 import {
+    ParseKeyedPath,
+    ReadKeyedFileText,
+    WriteKeyedFileText,
+} from './lib/gameSettings.mjs';
+import {
     DEFAULT_5_TO_4_MIGRATION,
     PlanAttributeMigration,
 } from '../src/model/attributeMigration.js';
@@ -97,10 +102,10 @@ export function ReadMigrationFileSet(rootDir = ROOT_DEFAULT)
     const filesMap = {};
     for (const relPath of STATIC_MIGRATION_PATHS)
     {
-        const fullPath = resolve(rootDir, relPath);
-        if (existsSync(fullPath))
+        const text = ReadKeyedFileText(rootDir, relPath);
+        if (text !== null)
         {
-            filesMap[relPath] = readFileSync(fullPath, FILE_ENCODING);
+            filesMap[relPath] = text;
         }
     }
     for (const folderRel of DYNAMIC_FOLDERS)
@@ -207,9 +212,10 @@ export function ApplyAttributeMigration(
 
     for (const change of result.changes)
     {
-        const target = resolve(rootDir, change.path);
-        mkdirSync(dirname(target), { recursive: PATH_FLAGS.yes });
-        writeFileSync(target, change.nextText, FILE_ENCODING);
+        mkdirSync(dirname(resolve(rootDir, ParseKeyedPath(change.path).file)), {
+            recursive: PATH_FLAGS.yes,
+        });
+        WriteKeyedFileText(rootDir, change.path, change.nextText);
     }
 
     const rebuildReport = rebuild
@@ -251,11 +257,7 @@ export function RestoreAttributeMigrationBackup(
     const restoredPaths = [];
     for (const [relPath, text] of Object.entries(payload.files || {}))
     {
-        writeFileSync(
-            resolve(rootDir, relPath),
-            text,
-            FILE_ENCODING,
-        );
+        WriteKeyedFileText(rootDir, relPath, text);
         restoredPaths.push(relPath);
     }
     const rebuildReport = rebuild

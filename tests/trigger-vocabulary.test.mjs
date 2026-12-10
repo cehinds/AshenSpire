@@ -2,8 +2,8 @@
 // Cases live in tests/fixtures/trigger-vocabulary.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { ReadRepoText, RepoPathExists } from './helpers/keyed-repo.mjs';
 import fixture from './fixtures/trigger-vocabulary.json' with { type: 'json' };
 import { triggerArguments } from '../src/content/generated/triggerArguments.js';
 import { TriggerVocabulary } from '../src/model/triggerVocabulary.js';
@@ -22,11 +22,6 @@ const argumentsOfAll = [
     ...vocabulary.effects,
 ].flatMap(row => row.arguments);
 const sources = Object.values(vocabulary.optionSources);
-
-function fileOf(source)
-{
-    return [ROOT, source.file].join(names.empty);
-}
 
 test(labels.everyWordHasWords, () =>
 {
@@ -52,7 +47,7 @@ test(labels.sourcesExist, () =>
 test(labels.filesExist, () =>
 {
     const missing = sources
-        .filter(source => source.file && !existsSync(fileOf(source)))
+        .filter(source => source.file && !RepoPathExists(ROOT, source.file))
         .map(source => source.id);
     assert.deepEqual(missing, []);
 });
@@ -65,7 +60,7 @@ test(labels.keysRead, () =>
     for (const source of jsonSources)
     {
         const [listName, field = source.key] = source.key.split(new RegExp(fixture.pathSplit));
-        const data = JSON.parse(readFileSync(fileOf(source), names.encoding));
+        const data = JSON.parse(ReadRepoText(ROOT, source.file));
         const list = Array.isArray(data)
             ? data
             : data[listName];
@@ -104,7 +99,7 @@ test(labels.customTags, () =>
 {
     const tags = vocabulary.optionSources.tags;
     assert.equal(tags.alsoFile, fixture.customTagsFile);
-    assert.ok(existsSync([ROOT, tags.alsoFile].join(names.empty)));
+    assert.ok(RepoPathExists(ROOT, tags.alsoFile));
 });
 
 test(labels.closedValues, () =>

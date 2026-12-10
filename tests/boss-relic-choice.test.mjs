@@ -19,6 +19,7 @@ import { resolveContinue, rewardClaimStatus, rewardPlan, unownedRelicChoices } f
 import { createRunState, validateRunShape } from '../src/model/state.js';
 import { MountRewards } from '../src/ui/screens/reward.js';
 import { withKitDom } from './helpers/dom.mjs';
+import { ReadAuthoredSetting } from '../tools/lib/gameSettings.mjs';
 
 const CURRENT = createRegistries(contentBundle);
 const REG = bossRelicFixture(CURRENT);
@@ -26,7 +27,7 @@ const BOSS_POOL = REG.relics.all().filter((r) => r.rarity === 'boss' && relicInR
 const rarityOf = (id) => REG.relics.get(id).rarity;
 
 test('current boss choice count follows JSON and offers no more than its eligible pool', () => {
-  const source = JSON.parse(readFileSync(new URL('../games/ashenspire/content/balanceRewards.json', import.meta.url), 'utf8'));
+  const source = ReadAuthoredSetting('balanceRewards');
   assert.equal(CURRENT.balance.rewards.bossRelicChoices, source.bossRelicChoices);
   const eligible = CURRENT.relics.all().filter(row => row.rarity === 'boss' && relicInRewardPool(row));
   const picks = rollRelicChoices(CURRENT, createRng(7), [], { rarities: ['boss'], count: source.bossRelicChoices });

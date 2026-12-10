@@ -1,0 +1,14 @@
+{
+  "$note": "Old balance file paths and where the settings map lives, relative to the game's content folder named by contentApi.json (offline.probeFolder).",
+  "repoRootFromHere": "../../../",
+  "settingsSuffix": ".json",
+  "pathSeparator": "/",
+  "emptyMap": {
+    "folder": "",
+    "modules": {}
+  },
+  "mapFromContent": "../settingsMap.json",
+  "oldSourceFolders": [
+    "content/source/"
+  ]
+}

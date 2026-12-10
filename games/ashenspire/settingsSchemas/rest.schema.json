@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.rest",
+  "title": "AshenSpire rest settings",
+  "type": "object",
+  "required": [
+    "balanceRest",
+    "balanceRecovery",
+    "balanceSmithing"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balanceRest": {
+      "type": "object"
+    },
+    "balanceRecovery": {
+      "type": "object"
+    },
+    "balanceSmithing": {
+      "type": "object"
+    }
+  }
+}

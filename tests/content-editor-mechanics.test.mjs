@@ -1,7 +1,8 @@
 // Score Studio's Mechanics sections: the feature field builders, the panels' pure helpers and the
 // option source of a folder section. No browser; words and files come from the repo's JSON.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
+import { ReadRepoText } from './helpers/keyed-repo.mjs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
@@ -57,7 +58,7 @@ const ROW_SELECTOR = `.${UI_CONFIG.classes.row.split(' ')[0]}`;
 
 function readRepoJson(path)
 {
-    return JSON.parse(readFileSync(join(REPO_ROOT, path), 'utf8'));
+    return JSON.parse(ReadRepoText(REPO_ROOT, path));
 }
 
 const WARD = readRepoJson(`${FOLDER}/ward.json`);
@@ -67,7 +68,7 @@ const TEMPLATES = readRepoJson(`${FEATURES_FOLDER}/templates.json`);
 const FEATURE_FILES = readdirSync(join(REPO_ROOT, FOLDER)).filter((name) => name.endsWith('.json'));
 const POISE_ID = 'poise';
 const STATUSES_FILE = 'games/ashenspire/content/statuses.json';
-const CARD_TYPES_FILE = 'games/ashenspire/content/balanceUi.json';
+const CARD_TYPES_FILE = 'games/ashenspire/content/settings/advanced-ui.json#balanceUi';
 const CARD_TYPES_PATH = 'cardTypes';
 const NON_FEATURE_STATUSES = [
     'bleed',

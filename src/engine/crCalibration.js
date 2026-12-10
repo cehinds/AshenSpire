@@ -1,6 +1,6 @@
 // src/engine/crCalibration.js — general headless combat runner (`RunHeadlessCombat`) with
 // pluggable AI policy (`GreedyPlayPolicy`) and empirical Difficulty Curve calibration
-// (`CalibrateDifficultyCurveWithCombat`) driven by `balanceLevels.json` and `levelsConfig.json`.
+// (`CalibrateDifficultyCurveWithCombat`) driven by `balanceLevels` and `levelsConfig.json`.
 import { balanceLevels } from '../content/generated/balanceLevels.js';
 import { levelsConfig } from '../content/generated/levelsConfig.js';
 import { createRunState } from '../model/state.js';

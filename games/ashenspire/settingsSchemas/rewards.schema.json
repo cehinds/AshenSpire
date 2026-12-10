@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.rewards",
+  "title": "AshenSpire rewards settings",
+  "type": "object",
+  "required": [
+    "balanceRewards",
+    "balancePowers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balanceRewards": {
+      "type": "object"
+    },
+    "balancePowers": {
+      "type": "object"
+    }
+  }
+}

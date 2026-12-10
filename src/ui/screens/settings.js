@@ -699,7 +699,7 @@ export function musicEnabledCondition(settings = {}) {
 const ARMAMENTS_PLACEMENT_KEY = 'armamentsPhonePlacement';
 const ARMAMENTS_PRESENTATION_KEY = 'armamentsPresentation';
 
-// A stored armaments choice stands only when balanceUi.json still lists it.
+// A stored armaments choice stands only when balanceUi still lists it.
 function resolveArmamentsChoice(settings, key)
 {
   const setting = UI_DEFAULTS.armaments[key];

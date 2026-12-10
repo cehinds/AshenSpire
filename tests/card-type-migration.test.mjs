@@ -11,6 +11,7 @@ import {
     CollectCardTags,
     PreviewCardTypeMigration,
 } from '../tools/score-studio/studio/cardTypeMigrationModel.js';
+import { ReadAuthoredSetting } from '../tools/lib/gameSettings.mjs';
 
 function readJson(relativePath)
 {
@@ -23,7 +24,7 @@ function readJson(relativePath)
 }
 
 const fixture = readJson('./fixtures/card-type-migration.json');
-const balanceCardTypes = readJson('../games/ashenspire/content/balanceCardTypes.json');
+const balanceCardTypes = ReadAuthoredSetting('balanceCardTypes');
 const cardModelConfig = readJson('../tools/score-studio/studio/cardModel.json');
 const migrationConfig = readJson('../tools/score-studio/studio/cardTypeMigration.json');
 const dialogTexts = readJson('../tools/score-studio/studioText/toolsDialogs.json').cardTypeMigration;

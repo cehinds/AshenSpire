@@ -1,4 +1,4 @@
-// Card upgrade tunables from games/ashenspire/content/balanceCardUpgrades.json.
+// Card upgrade tunables from games/ashenspire/content/settings/cards.json#balanceCardUpgrades.
 import { balance } from '../content/balance.js';
 
 // A configured bundle's copy wins over the authored one.

@@ -1042,7 +1042,7 @@ function matchMemberTags(availableTags, hints, rand)
     return [...chosen];
 }
 
-/** Generates deterministic custom tags compatible with balanceCustomTags.json. */
+/** Generates deterministic custom tags compatible with balanceCustomTags. */
 export function GenerateTags(criteria = {}, context = {})
 {
     const count = clampInt(criteria.count, defaults.tagCount, limits.minCount, limits.maxCount);

@@ -181,7 +181,7 @@
             "cardType": {
               "type": "select",
               "from": {
-                "file": "games/ashenspire/content/balanceUi.json",
+                "file": "games/ashenspire/content/settings/advanced-ui.json#balanceUi",
                 "path": "cardTypes"
               }
             },
@@ -341,7 +341,7 @@
         "type": "text",
         "omitEmpty": true,
         "suggest": {
-          "file": "games/ashenspire/content/balanceCombatRules.json",
+          "file": "games/ashenspire/content/settings/effects.json#balanceCombatRules",
           "path": "damageTypes"
         }
       },
@@ -362,7 +362,7 @@
       },
       {
         "chargedCost": {
-          "file": "games/ashenspire/content/balanceCardCharge.json"
+          "file": "games/ashenspire/content/settings/cards.json#balanceCardCharge"
         },
         "type": "number",
         "formulaPrice": {
@@ -491,7 +491,7 @@
             "label": "Damage type",
             "type": "text",
             "suggest": {
-              "file": "games/ashenspire/content/balanceCombatRules.json",
+              "file": "games/ashenspire/content/settings/effects.json#balanceCombatRules",
               "path": "damageTypes"
             }
           },
@@ -563,7 +563,7 @@
         "label": "Magic type",
         "type": "select",
         "from": {
-          "file": "games/ashenspire/content/balanceCombatRules.json",
+          "file": "games/ashenspire/content/settings/effects.json#balanceCombatRules",
           "path": "damageTypes"
         },
         "hint": "The damage type the magic part deals."
@@ -573,7 +573,7 @@
         "label": "Physical type",
         "type": "select",
         "from": {
-          "file": "games/ashenspire/content/balanceCombatRules.json",
+          "file": "games/ashenspire/content/settings/effects.json#balanceCombatRules",
           "path": "damageTypes"
         },
         "omitEmpty": true,
@@ -1546,7 +1546,7 @@
     {
       "id": "designChoices",
       "label": "Design choices",
-      "file": "games/ashenspire/content/balanceDesignChoices.json",
+      "file": "games/ashenspire/content/settings/advanced-ui.json#balanceDesignChoices",
       "entries": [
         {
           "path": "",
@@ -1601,7 +1601,7 @@
     {
       "id": "combatRules",
       "label": "Combat rules",
-      "file": "games/ashenspire/content/balanceCombatRules.json",
+      "file": "games/ashenspire/content/settings/effects.json#balanceCombatRules",
       "entries": [
         {
           "each": "damageTypes",
@@ -1627,7 +1627,7 @@
     {
       "id": "recoveryRules",
       "label": "Recovery",
-      "file": "games/ashenspire/content/balanceRecovery.json",
+      "file": "games/ashenspire/content/settings/rest.json#balanceRecovery",
       "entries": [
         {
           "path": "defaults",
@@ -1677,7 +1677,7 @@
     {
       "id": "saves",
       "label": "Saves",
-      "file": "games/ashenspire/content/balanceSaveUpgrades.json",
+      "file": "games/ashenspire/content/settings/progression.json#balanceSaveUpgrades",
       "entries": [
         {
           "path": "",
@@ -1714,7 +1714,7 @@
     {
       "id": "hudBars",
       "label": "HUD bars",
-      "file": "games/ashenspire/content/balanceHudBars.json",
+      "file": "games/ashenspire/content/settings/advanced-ui.json#balanceHudBars",
       "keyField": "id",
       "labelField": "name",
       "entries": [
@@ -2003,7 +2003,7 @@
     {
       "id": "cardArtByTag",
       "label": "Card art by tag",
-      "file": "games/ashenspire/content/balanceCardArt.json",
+      "file": "games/ashenspire/content/settings/art.json#balanceCardArt",
       "entries": [
         {
           "path": "",
@@ -2303,7 +2303,7 @@
     {
       "id": "handRules",
       "label": "Hand rules",
-      "file": "games/ashenspire/content/balanceHandRules.json",
+      "file": "games/ashenspire/content/settings/cards.json#balanceHandRules",
       "entries": [
         {
           "path": "",
@@ -2376,7 +2376,7 @@
     {
       "id": "classLevelBonus",
       "label": "Class level bonus",
-      "file": "games/ashenspire/content/balanceClassLevelBonus.json",
+      "file": "games/ashenspire/content/settings/progression.json#balanceClassLevelBonus",
       "entries": [
         {
           "path": "",
@@ -2417,7 +2417,7 @@
     {
       "id": "staminaOrb",
       "label": "Stamina orb",
-      "file": "games/ashenspire/content/balanceStaminaOrb.json",
+      "file": "games/ashenspire/content/settings/art.json#balanceStaminaOrb",
       "entries": [
         {
           "path": "",
@@ -2438,7 +2438,7 @@
     {
       "id": "cardCharge",
       "label": "Card costs",
-      "file": "games/ashenspire/content/balanceCardCharge.json",
+      "file": "games/ashenspire/content/settings/cards.json#balanceCardCharge",
       "entries": [
         {
           "path": "",

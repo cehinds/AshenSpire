@@ -1,6 +1,6 @@
 {
   "$note": "The Card icons view of the customization pane: which file it edits, which cards it previews, its settings rows, and the ids, classes and tags its parts carry. Words are in studioText/cardIcons.json.",
-  "filePath": "games/ashenspire/content/balanceCardIconRail.json",
+  "filePath": "games/ashenspire/content/settings/art.json#balanceCardIconRail",
   "paneViewId": "icons",
   "viewId": "card-icons-view",
   "baseTemplateId": "default",

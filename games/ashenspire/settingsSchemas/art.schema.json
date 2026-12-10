@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.art",
+  "title": "AshenSpire art settings",
+  "type": "object",
+  "required": [
+    "balanceCardArt",
+    "balanceCardIconRail",
+    "balanceIllustratedCard",
+    "balanceStaminaOrb"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balanceCardArt": {
+      "type": "object"
+    },
+    "balanceCardIconRail": {
+      "type": "object"
+    },
+    "balanceIllustratedCard": {
+      "type": "object"
+    },
+    "balanceStaminaOrb": {
+      "type": "object"
+    }
+  }
+}

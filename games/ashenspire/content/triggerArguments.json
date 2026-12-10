@@ -211,7 +211,7 @@
     },
     "cardTypes": {
       "words": "card type",
-      "file": "games/ashenspire/content/balanceCardTypes.json",
+      "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
       "key": "types[].id",
       "studioEditable": true,
       "studioSection": "cardTypes"
@@ -220,7 +220,7 @@
       "words": "tag",
       "file": "games/ashenspire/content/nodes.csv",
       "key": "id",
-      "alsoFile": "games/ashenspire/content/balanceCustomTags.json",
+      "alsoFile": "games/ashenspire/content/settings/cards.json#balanceCustomTags",
       "alsoKey": "tags[].id",
       "studioEditable": true,
       "studioSection": "customTags",

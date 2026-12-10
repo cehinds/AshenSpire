@@ -1,4 +1,4 @@
-// Pure, DOM-free controller for the Card Icon Rail (balanceCardIconRail.json)
+// Pure, DOM-free controller for the Card Icon Rail (balanceCardIconRail)
 // used by both Design Studio and File > Save: manages working state, Undo/Redo, and live preview.
 import viewTable from '../../cardIconsView.json' with { type: 'json' };
 import designCfg from '../config/designStudio.json' with { type: 'json' };

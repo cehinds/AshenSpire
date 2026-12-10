@@ -3,6 +3,8 @@
 // Same methods as ContentApi, so the sections cannot tell the two apart.
 import { ContentApi } from './contentApi.js';
 import { ConflictChoice } from './conflictDialog.js';
+import { ParseKeyedPath, ReadKeyText } from './keyedPath.js';
+import { KeyedPathOf, LoadSettingsMap } from './settingsAlias.js';
 
 const REPO_ROOT_FROM_HERE = '../../../';
 const JSON_SUFFIX = '.json';
@@ -28,29 +30,42 @@ export class OfflineContentApi extends ContentApi
         return [];
     }
 
-    async ReadFile(path)
+    // An old balance path means the keyed path its value lives at now.
+    async keyed(path)
     {
+        return KeyedPathOf(path, await LoadSettingsMap());
+    }
+
+    async ReadFile(oldPath)
+    {
+        const path = await this.keyed(oldPath);
         if (this.drafts.Has(path))
         {
             return this.drafts.Read(path);
         }
-        const response = await fetch(new URL(`${REPO_ROOT_FROM_HERE}${path}`, import.meta.url))
-            .catch(() => null);
+        const target = ParseKeyedPath(path);
+        const response = await fetch(
+            new URL(`${REPO_ROOT_FROM_HERE}${target.file}`, import.meta.url),
+        ).catch(() => null);
         if (!response?.ok)
         {
             const status = response?.status ?? NOT_FOUND;
             throw new Error(this.fill(this.offlineMessages.notPublished, { path, status }));
         }
-        return response.text();
+        const text = await response.text();
+        return target.key === undefined
+            ? text
+            : ReadKeyText(text, target);
     }
 
     async SaveFile(
-        path,
+        oldPath,
         text,
         baseText,
     )
     {
-        if (path.endsWith(JSON_SUFFIX))
+        const path = await this.keyed(oldPath);
+        if (ParseKeyedPath(path).file.endsWith(JSON_SUFFIX))
         {
             this.assertJson(text);
         }

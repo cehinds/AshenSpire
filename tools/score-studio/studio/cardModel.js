@@ -69,7 +69,7 @@ const ATTACK_ICON_TYPES = Object.freeze(modelConfig.icons.attackTypes);
 export const LIVE_ID_PREFIX = modelConfig.liveIdPrefix;
 // The studio's Card Type is the play style: the type plus the maneuver tag combatProfileFor reads.
 // Martial is the physical camp, Magic the spell camp.
-// Every Card Type is a row of balance.cardTypes (games/ashenspire/content/balanceCardTypes.json).
+// Every Card Type is a row of balance.cardTypes (games/ashenspire/content/settings/cards.json#balanceCardTypes).
 export const CARD_TYPE_ROWS = Object.freeze(balance.cardTypes.types);
 // The scoring categories the types are read as, in first-seen order.
 export const CARD_KINDS = Object.freeze([...new Set(CARD_TYPE_ROWS.map(row => row.scoringKind))]);

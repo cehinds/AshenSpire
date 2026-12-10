@@ -13,13 +13,14 @@ import { blacksmithVisitStock } from '../src/engine/shopKinds.js';
 import { gameProfileShopSalePlan, commitGameProfileShopSale } from '../src/model/gameProfileShopSales.js';
 import { ItemRankOf } from '../src/model/itemRank.js';
 import { RankPricePct } from '../src/model/rankedCardPrice.js';
+import { ReadAuthoredSetting } from '../tools/lib/gameSettings.mjs';
 import '../src/engine/runCombat.js';
 
 const profile = resolveGameProfile(JSON.parse(readFileSync(new URL('../games/ashenspire/game.json', import.meta.url))));
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(configuredContentBundle(contentBundle, {}), profile)), profile);
 const SHOP = '1:smith';
 const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const authoredShop = json('../games/ashenspire/content/balanceShop.json');
+const authoredShop = ReadAuthoredSetting('balanceShop');
 const authoredPrices = json('../games/ashenspire/packs/core/shops.json');
 const cardSale = (basis, shop = registries.balance.shop) => {
   const sale = Math.floor(basis * shop.sellFraction);

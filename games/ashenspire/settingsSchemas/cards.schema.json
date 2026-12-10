@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.cards",
+  "title": "AshenSpire cards settings",
+  "type": "object",
+  "required": [
+    "balanceCardCharge",
+    "balanceCardTypes",
+    "balanceCardUpgrades",
+    "balanceCosts",
+    "balanceDeck",
+    "balanceHandRules",
+    "balanceRarities",
+    "balanceCustomTags",
+    "balanceTagMechanics",
+    "balanceBlockBreakFace",
+    "balanceMana"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balanceCardCharge": {
+      "type": "object"
+    },
+    "balanceCardTypes": {
+      "type": "object"
+    },
+    "balanceCardUpgrades": {
+      "type": "object"
+    },
+    "balanceCosts": {
+      "type": "object"
+    },
+    "balanceDeck": {
+      "type": "object"
+    },
+    "balanceHandRules": {
+      "type": "object"
+    },
+    "balanceRarities": {
+      "type": "object"
+    },
+    "balanceCustomTags": {
+      "type": "object"
+    },
+    "balanceTagMechanics": {
+      "type": "object"
+    },
+    "balanceBlockBreakFace": {
+      "type": "object"
+    },
+    "balanceMana": {
+      "type": "object"
+    }
+  }
+}

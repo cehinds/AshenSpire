@@ -26,7 +26,7 @@
   "unchangedPaths": [
     "games/ashenspire/content/statuses.json",
     "games/ashenspire/content/nodeEffects.json",
-    "games/ashenspire/content/balancePowers.json",
+    "games/ashenspire/content/settings/rewards.json#balancePowers",
     "games/ashenspire/content/scoring.json"
   ],
   "modes": {

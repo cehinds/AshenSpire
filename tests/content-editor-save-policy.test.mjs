@@ -1,7 +1,7 @@
 // Score Studio's Saves section draws one line per old-run rule group from the policy file.
 // No browser is used; the DOM is the test helper's.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { ReadRepoText } from './helpers/keyed-repo.mjs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
@@ -19,7 +19,7 @@ import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { installDom } from './helpers/dom.mjs';
 
-const POLICY_FILE = 'games/ashenspire/content/balanceSaveUpgrades.json';
+const POLICY_FILE = 'games/ashenspire/content/settings/progression.json#balanceSaveUpgrades';
 const OWNER_TOOLS_FILE = 'tools/owner/ownerTools.json';
 const SECTION_ID = 'saves';
 const LINES_TYPE = 'choiceLines';
@@ -34,7 +34,7 @@ const CHANGE_EVENT = 'change';
 
 function readRepoJson(path)
 {
-    return JSON.parse(readFileSync(join(REPO_ROOT, path), 'utf8'));
+    return JSON.parse(ReadRepoText(REPO_ROOT, path));
 }
 
 const SECTION = ResolveSections(EDITOR_CONFIG).find((section) => section.id === SECTION_ID);
@@ -119,7 +119,7 @@ test('one line per rule group, named and explained by the policy file', () =>
 test('each line offers the choice words and writes the picked choice to its group', () =>
 {
     const policy = readRepoJson(POLICY_FILE);
-    const before = readFileSync(join(REPO_ROOT, POLICY_FILE), 'utf8');
+    const before = ReadRepoText(REPO_ROOT, POLICY_FILE);
     withControl(policy, (control, { changes }) =>
     {
         const lines = control.querySelectorAll(LINE_SELECTOR);
@@ -135,7 +135,7 @@ test('each line offers the choice words and writes the picked choice to its grou
         assert.equal(changes.length, 1);
         assert.equal(changes[0][RANGE_GROUP].onLoad, KEEP);
     });
-    assert.equal(readFileSync(join(REPO_ROOT, POLICY_FILE), 'utf8'), before);
+    assert.equal(ReadRepoText(REPO_ROOT, POLICY_FILE), before);
 });
 
 test('a stored choice the file does not list is shown and flagged', () =>

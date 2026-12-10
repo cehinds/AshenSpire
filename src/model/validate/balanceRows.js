@@ -109,7 +109,7 @@ export function balanceRowProblems(b, err, ctx) {
     if (b.balance.combatRatings !== undefined && b.balance.combatRatings !== null && typeof b.balance.combatRatings === 'object') {
       if (b.balance.combatRatings.multiplier !== undefined) err('balance.combatRatings.multiplier', 'was retired in derived-stat ruleset 7: each rating is a derivedStatRules row whose weights are the whole formula');
     }
-    // The hand's shipped behaviour options (balanceHandRules.json) are the
+    // The hand's shipped behaviour options (balanceHandRules) are the
     // other place a count could creep back; a bundle may carry its own too.
     // #1294's per-class opening hand (`startingByClass`) is the openingHand
     // row's per-class form (`byClass`) since ruleset 7.

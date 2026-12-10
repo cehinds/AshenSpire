@@ -21,15 +21,14 @@ import {
   SyncGroupMax,
   WorkingFor,
 } from '../tools/score-studio/studio/cardIconsModel.js';
+import { ReadAuthoredSetting } from '../tools/lib/gameSettings.mjs';
+import { ValueText } from '../tools/score-studio/contentEditor/keyedPath.js';
 
 const fixture = JSON.parse(readFileSync(
   new URL('./fixtures/card-icons-model-cases.json', import.meta.url),
   'utf8',
 ));
-const fileText = readFileSync(
-  new URL('../games/ashenspire/content/balanceCardIconRail.json', import.meta.url),
-  'utf8',
-);
+const fileText = ValueText(ReadAuthoredSetting('balanceCardIconRail'));
 const railDocument = ParseDocument(fileText);
 
 const NOTE_PREFIX = '$note:';

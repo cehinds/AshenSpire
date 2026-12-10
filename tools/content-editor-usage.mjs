@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { ApiMessage } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
 import { IndexUsageFile } from './content-editor-usage-scan.mjs';
+import { ParseKeyedPath } from './lib/gameSettings.mjs';
 
 const SETTINGS_PATH = fileURLToPath(
     new URL('./score-studio/contentEditor/whereUsed.json', import.meta.url),
@@ -118,7 +119,8 @@ export class UsageIndex
 
     async Stamp(file)
     {
-        const info = await stat(resolve(this.root, file)).catch(missingFileStamp);
+        const { file: diskFile } = ParseKeyedPath(file);
+        const info = await stat(resolve(this.root, diskFile)).catch(missingFileStamp);
         return info
             ? `${info.mtimeMs}${STAMP_SEPARATOR}${info.size}`
             : null;
@@ -126,10 +128,14 @@ export class UsageIndex
 
     async ParseFile(file)
     {
-        const text = await readFile(resolve(this.root, file), TEXT_ENCODING);
+        const { file: diskFile, key } = ParseKeyedPath(file);
+        const text = await readFile(resolve(this.root, diskFile), TEXT_ENCODING);
         try
         {
-            return JSON.parse(text);
+            const parsed = JSON.parse(text);
+            return key === undefined
+                ? parsed
+                : parsed[key];
         }
         catch (error)
         {

@@ -2,8 +2,9 @@
 //
 // Code never embeds a balance number; a balance change is a one-file diff.
 //
-// THE NUMBERS ARE JSON. Each top-level key of `balance` is
-// games/ashenspire/content/balance<Key>.json (the small scalars share balanceCore.json);
+// THE NUMBERS ARE JSON. Each top-level key of `balance` is one key (balance<Key>) of a module
+// file in games/ashenspire/content/settings/ (see games/ashenspire/settingsMap.json; the small
+// scalars share balanceCore);
 // tools/content-build.mjs compiles them to ./generated/balance<Key>.js, and this
 // module reassembles `balance` from those parts in the original key order. The
 // comments that sat beside the numbers, and how a `[NOTE]` is written, are in

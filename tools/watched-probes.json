@@ -1153,7 +1153,7 @@
   {
    "id": "A7",
    "by": "Bjorn",
-   "read": "games/ashenspire/content/balanceEquipment.json (persistence: 'both'; the note at is why there is no second settings word), (basicTag: 'basic') · src/ui/screens/equipment.js picker chips",
+   "read": "games/ashenspire/content/settings/equipment.json#balanceEquipment (persistence: 'both'; the note at is why there is no second settings word), (basicTag: 'basic') · src/ui/screens/equipment.js picker chips",
    "anchors": [
     "basicTag",
     "persistence"
@@ -1208,7 +1208,7 @@
   {
    "id": "A8",
    "by": "Bjorn",
-   "read": "games/ashenspire/content/balanceEquipment.json (swapCostKind 'energy', swapCost 2) · src/ui/models/SettingsRowsModel.js (Advanced › 'Weapon swap cost', choices are rows in balance.equipment.swapCostRules)",
+   "read": "games/ashenspire/content/settings/equipment.json#balanceEquipment (swapCostKind 'energy', swapCost 2) · src/ui/models/SettingsRowsModel.js (Advanced › 'Weapon swap cost', choices are rows in balance.equipment.swapCostRules)",
    "anchors": [
     "swapCostKind",
     "swapCostRules"
@@ -1584,7 +1584,7 @@
   {
    "id": "K1",
    "by": "Bjorn",
-   "read": "games/ashenspire/content/balanceUi.json (handLayout 'paging') · src/ui/screens/combat.js (overlap arm reads documentElement.dataset.handLayout) · src/ui/components/holdconfirm.js (.card-inspect ghost, hold ~400 ms) · styles/combat.css (narrow: .hand overflow-x auto, no overlap in a scroller — the finger CAN drag it; the axisfit standing set measures the same 194-200 px)",
+   "read": "games/ashenspire/content/settings/advanced-ui.json#balanceUi (handLayout 'paging') · src/ui/screens/combat.js (overlap arm reads documentElement.dataset.handLayout) · src/ui/components/holdconfirm.js (.card-inspect ghost, hold ~400 ms) · styles/combat.css (narrow: .hand overflow-x auto, no overlap in a scroller — the finger CAN drag it; the axisfit standing set measures the same 194-200 px)",
    "anchors": [
     "handLayout",
     "card-inspect"
@@ -1686,7 +1686,7 @@
   {
    "id": "K6",
    "by": "Codex, HUD menu migration",
-   "read": "src/ui/screens/combat.js (potionEntries) · src/ui/components/combatActionRow.js (combatPotionRows, CHARGE_FLASK_KINDS, potion menu data-charges) · games/ashenspire/content/balanceCore.json (flaskCapacity 3)",
+   "read": "src/ui/screens/combat.js (potionEntries) · src/ui/components/combatActionRow.js (combatPotionRows, CHARGE_FLASK_KINDS, potion menu data-charges) · games/ashenspire/content/settings/resources.json#balanceCore (flaskCapacity 3)",
    "anchors": [
     "function potionEntries()",
     "CHARGE_FLASK_KINDS"
@@ -1729,7 +1729,7 @@
   {
    "id": "K7",
    "by": "Bjorn",
-   "read": "src/ui/screens/rest.js (#flask-reallocate — 'Fixed capacity N', and since E10 one .flask-increment-row per CHARGE KIND with a .flask-step pair, NOT the old [data-hp] split buttons) · src/model/gracerefill.js (flaskChargePlan/moveFlaskCharge, the one home for what the panel may offer) · src/model/flaskgrowth.js (flaskGrowthTable, one truth function) · games/ashenspire/content/balanceCore.json (flaskGrowth rows)",
+   "read": "src/ui/screens/rest.js (#flask-reallocate — 'Fixed capacity N', and since E10 one .flask-increment-row per CHARGE KIND with a .flask-step pair, NOT the old [data-hp] split buttons) · src/model/gracerefill.js (flaskChargePlan/moveFlaskCharge, the one home for what the panel may offer) · src/model/flaskgrowth.js (flaskGrowthTable, one truth function) · games/ashenspire/content/settings/resources.json#balanceCore (flaskGrowth rows)",
    "anchors": [
     "flask-increment-row",
     "flaskGrowthTable"
@@ -1773,7 +1773,7 @@
   {
    "id": "K8",
    "by": "Bjorn",
-   "read": "games/ashenspire/content/balanceUi.json (handLayout 'paging'; handLayoutModes ['paging','overlap'] — the closed set) · src/ui/screens/combat.js (the DOM reads documentElement.dataset.handLayout)",
+   "read": "games/ashenspire/content/settings/advanced-ui.json#balanceUi (handLayout 'paging'; handLayoutModes ['paging','overlap'] — the closed set) · src/ui/screens/combat.js (the DOM reads documentElement.dataset.handLayout)",
    "anchors": [
     "handLayoutModes"
    ],

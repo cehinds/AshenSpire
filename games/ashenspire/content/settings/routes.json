@@ -1,0 +1,29 @@
+{
+  "$note": "The routes module's settings. Each key is one table the build turns into src/content/generated/<key>.js.",
+  "balanceEndless": {
+    "hpPerLoop": 0.35,
+    "strPerLoop": 1,
+    "actsPerCycle": 3,
+    "$note": {
+      "hpPerLoop": "Endless Spire: the fraction of extra enemy HP each completed cycle adds.",
+      "strPerLoop": "Endless Spire: Strength enemies gain per completed cycle.",
+      "actsPerCycle": "Endless Spire: acts before the spire loops. It is also the act count of an ordinary climb."
+    }
+  },
+  "balanceGauntlet": {
+    "healPct": 15,
+    "rewardChoices": 3,
+    "rarityWeights": {
+      "common": 60,
+      "uncommon": 35,
+      "rare": 5,
+      "$note": {
+        "{rarity}": "Headless gauntlet only: how often its reward is {a rarity} card, weighed against the other rarities."
+      }
+    },
+    "$note": {
+      "healPct": "Headless gauntlet only: percent of max HP healed between its fights.",
+      "rewardChoices": "Headless gauntlet only: how many cards its reward lays out."
+    }
+  }
+}

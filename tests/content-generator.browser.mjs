@@ -130,8 +130,11 @@ function buildWorkflows(server, pageErrors)
                 const afterGen = await page.evaluate(async () =>
                 {
                     const { state } = await import('/tools/score-studio/studio/studioState.js');
+                    const config = await (
+                        await fetch('/tools/score-studio/studio/contentGenerator.json')
+                    ).json();
                     const tagsDoc = JSON.parse(
-                        state.gameContent['games/ashenspire/content/balanceCustomTags.json'] || '{"tags":[]}',
+                        state.gameContent[config.customTagsFile] || '{"tags":[]}',
                     );
                     return {
                         classes: state.customClasses.length,

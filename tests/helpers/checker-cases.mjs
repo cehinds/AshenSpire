@@ -3,8 +3,9 @@
 
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ReadKeyedFileText } from '../../tools/lib/gameSettings.mjs';
 import { ResolveIncludes } from '../../tools/score-studio/contentEditor/jsonIncludes.js';
 
 const FIXTURES_FOLDER = fileURLToPath(new URL('../fixtures/', import.meta.url));
@@ -41,7 +42,7 @@ function patchedCopy(
     patch,
 )
 {
-    const source = JSON.parse(readFileSync(resolve(RepoRoot, path), TEXT_ENCODING));
+    const source = JSON.parse(ReadKeyedFileText(RepoRoot, path));
     const target = join(directory, `${name}.json`);
     const text = JSON.stringify(
         deepMerge(source, patch),
