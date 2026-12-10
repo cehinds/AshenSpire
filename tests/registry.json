@@ -647,7 +647,8 @@
       "configs": {
         "content": "games/ashenspire/content/**/*.json",
         "packs": "games/ashenspire/packs/core/**/*.json",
-        "balance": "games/ashenspire/content/settings/*.json"
+        "balance": "games/ashenspire/content/settings/*.json",
+        "settingsMap": "games/ashenspire/settingsMap.json"
       },
       "criteria": {
         "parseConfigs": [
@@ -658,6 +659,7 @@
           "balance"
         ],
         "noteKey": "$note",
+        "settingsMapConfig": "settingsMap",
         "off": {
           "note › games/ashenspire/content/settings/cards.json#balanceCosts › action": "No $note yet; add one to switch this check on.",
           "note › games/ashenspire/content/settings/cards.json#balanceCosts › stamina": "No $note yet; add one to switch this check on.",
