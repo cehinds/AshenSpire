@@ -1,0 +1,23 @@
+{
+    "$note": "Data for tests/turns-module.test.mjs: the turns module extracted from the foundation turn policy (MG-F3.1).",
+    "repoRootFromTests": "../",
+    "fileEncoding": "utf8",
+    "moduleFolder": "engine/modules/turns/",
+    "manifestFile": "module.json",
+    "foundationPath": "engine/foundation/foundation.json",
+    "moduleSchemaPath": "engine/contracts/module.schema.json",
+    "extractedKeys": [
+        "turnPolicy",
+        "baselineActions"
+    ],
+    "$note_extractedKeys": "Foundation fields the turns module now owns; the foundation copy stays one release.",
+    "game": "ashenspire",
+    "timeSwitch": "runtime.time",
+    "turnsValue": "turns",
+    "testName": {
+        "manifest": "the turns module manifest matches the module contract",
+        "defaults": "the turns defaults match their settings schema",
+        "foundation": "the turns defaults equal the foundation turn policy they came from",
+        "turnGame": "AshenSpire runs on turns in every environment, so it never calls tick"
+    }
+}
