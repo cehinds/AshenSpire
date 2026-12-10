@@ -62,3 +62,27 @@ export function ResolvePathAlias(relativePath)
     }
     return `${alias.to}${normalized.slice(alias.from.length)}`;
 }
+
+function withoutTrailingSlash(path)
+{
+    return path.endsWith(posix.sep)
+        ? path.slice(0, -posix.sep.length)
+        : path;
+}
+
+/**
+ * Text with each aliased new path written back as its old path, so a measure recorded before
+ * a move reads the same while the aliases last.
+ * @param {string} text
+ * @returns {string}
+ */
+export function TextAtOldPaths(text)
+{
+    return CONFIG.aliases.reduce(
+        (current, alias) => current.replaceAll(
+            withoutTrailingSlash(alias.to),
+            withoutTrailingSlash(alias.from),
+        ),
+        text,
+    );
+}

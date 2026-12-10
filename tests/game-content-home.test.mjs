@@ -11,6 +11,7 @@ import {
     GameContentPath,
     GameIdFromArgs,
     ResolvePathAlias,
+    TextAtOldPaths,
 } from '../tools/lib/gamePaths.mjs';
 import EXPECTED from './fixtures/game-content-home.json' with { type: 'json' };
 
@@ -61,6 +62,12 @@ test(EXPECTED.testNames.alias, () =>
 {
     assert.equal(ResolvePathAlias(EXPECTED.oldPath), EXPECTED.newPath);
     assert.equal(ResolvePathAlias(EXPECTED.unaliasedPath), EXPECTED.unaliasedPath);
+});
+
+test(EXPECTED.testNames.oldPathText, () =>
+{
+    assert.equal(TextAtOldPaths(EXPECTED.newPath), EXPECTED.oldPath);
+    assert.equal(TextAtOldPaths(EXPECTED.unaliasedPath), EXPECTED.unaliasedPath);
 });
 
 test(EXPECTED.testNames.history, () =>
