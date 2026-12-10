@@ -192,7 +192,7 @@ does not exist. `tests/ui-json.test.mjs` plants each failure.
 A **map component** (`engine/maps/components/<id>.json`) defines a node type — combat, elite, rest,
 shop, treasure, boss, event — with its icon asset, encounter pool, and placement rules. A **map**
 (`games/<game>/maps/<id>.json`) sets the generator (steps, paths, weights) and constraints, and
-references environment art and the world atlas (`content/source/worldAtlas.json`).
+references environment art and the world atlas (`games/ashenspire/content/worldAtlas.json`).
 
 ## Assets
 
@@ -226,7 +226,7 @@ output (under `dist/build/`, ignored by git); CI publishes it as an artifact. A 
 
 ## Migration rule
 
-Nothing is duplicated: existing authorities (pack JSON, `content/config/ui`, `content/source/*.csv`,
+Nothing is duplicated: existing authorities (pack JSON, `content/config/ui`, `games/ashenspire/content/*.csv`,
 `art-manifest.json`) stay the single source; the new layers reference them. Behaviour moves from
 JavaScript into `service.json` one mechanic at a time; until it does, the mechanic is marked
 `legacy` and names its JavaScript home.

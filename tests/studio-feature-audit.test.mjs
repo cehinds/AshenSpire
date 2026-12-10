@@ -19,7 +19,7 @@ test('BuildStudioFeatureManifest reads live gameContent overrides for modules an
             'games/custom/game.json': JSON.stringify({
                 systemModules: { poise: false },
             }),
-            'content/source/attributes.json': JSON.stringify([
+            'games/ashenspire/content/attributes.json': JSON.stringify([
                 { id: 'might' },
                 { id: 'agility' },
             ]),

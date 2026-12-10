@@ -2,7 +2,7 @@
 // image file dropzones, sprite preview modal, and direct Code tab navigation.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
-import classesData from '../../../../../content/source/classes.json' with { type: 'json' };
+import classesData from '../../../../../games/ashenspire/content/classes.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import {
     DomAttr,

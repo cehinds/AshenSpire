@@ -154,7 +154,7 @@
   "ranks": {
     "$note": "The Accept new ranks confirmation that writes the applied weights.",
     "heading": "Accept the new ranks in the game?",
-    "intro": "Writes the applied weights to content/source/scoring.json and rebuilds the rank and Act tables.",
+    "intro": "Writes the applied weights to games/ashenspire/content/scoring.json and rebuilds the rank and Act tables.",
     "cancel": "Cancel",
     "confirm": "Accept ranks"
   },

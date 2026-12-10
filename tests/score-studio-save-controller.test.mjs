@@ -51,7 +51,7 @@ const httpServerError = 500;
 const retiredTemplatesKind = 'ashenspire.studioTemplates';
 const gameScoringFile = Object.freeze({
   name: 'scoring',
-  path: 'content/source/scoring.json',
+  path: 'games/ashenspire/content/scoring.json',
 });
 const cardsName = StudioSaveFileNames.Cards;
 const artLayersName = StudioSaveFileNames.ArtLayers;

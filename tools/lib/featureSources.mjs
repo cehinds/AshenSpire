@@ -1,4 +1,4 @@
-// Reads content/source/features/ from disk and builds the feature catalog. The content build and
+// Reads games/ashenspire/content/features/ from disk and builds the feature catalog. The content build and
 // every tool that reads a source file holding {"$feature": ...} placeholders go through here.
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -20,7 +20,7 @@ const CATALOG_FILES = Object.freeze([
     METHODS_FILE,
 ]);
 const JSON_EXTENSION = /\.json$/i;
-const SOURCE_PREFIX = 'content/source/';
+const SOURCE_PREFIX = 'games/ashenspire/content/';
 const PROBLEMS_THAT_STOP_THE_BUILD = Object.freeze({
     requirementOff: false,
 });
@@ -69,7 +69,7 @@ export function FeatureFilePaths(sourceDir)
         .map(path => relative(sourceDir, path).split(sep).join('/'));
 }
 
-// Every JSON file under content/source/features/, the shared catalog files included.
+// Every JSON file under games/ashenspire/content/features/, the shared catalog files included.
 export function AllFeatureSourcePaths(sourceDir)
 {
     const folder = join(sourceDir, FEATURES_FOLDER);
@@ -94,7 +94,7 @@ function statusNamesIn(sourceDir, parent)
     return StatusNames(readJson(path), rowKeys);
 }
 
-// { catalog, problems, files, sources, statusNames } for content/source, or null without features.
+// { catalog, problems, files, sources, statusNames } for games/ashenspire/content, or null without features.
 export function LoadFeatureCatalog(sourceDir)
 {
     const folder = join(sourceDir, FEATURES_FOLDER);
@@ -153,7 +153,7 @@ export function ReadComposedJson(root, relativePath)
         : data;
 }
 
-// A content/source JSON file as the engine reads it, its feature placeholders filled.
+// A games/ashenspire/content JSON file as the engine reads it, its feature placeholders filled.
 export function ReadComposedSource(sourceDir, relativePath)
 {
     const data = readJson(join(sourceDir, relativePath));

@@ -215,7 +215,7 @@
           "kind": "text",
           "label": "The section fails to load",
           "selector": "body",
-          "matches": "Could not (load|read) content/source/fixCoreMechanics"
+          "matches": "Could not (load|read) games/ashenspire/content/fixCoreMechanics"
         }
       ]
     }

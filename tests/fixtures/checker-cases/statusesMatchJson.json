@@ -3,15 +3,15 @@
     "name": "statusesMatchJson passes the shipped proc statuses on a small enemy",
     "check": "statusesMatchJson",
     "configs": {
-      "statuses": "content/source/statuses.json",
-      "fixCore": "content/source/fixCoreMechanics.json",
+      "statuses": "games/ashenspire/content/statuses.json",
+      "fixCore": "games/ashenspire/content/fixCoreMechanics.json",
       "game": "games/ashenspire/game.json"
     },
     "criteria": {
       "classId": "reaver",
       "seed": 7,
       "stackLimit": 100,
-      "featureSourceDir": "content/source",
+      "featureSourceDir": "games/ashenspire/content",
       "holders": [
         {
           "enemyId": "ashRevenant",
@@ -26,8 +26,8 @@
     "name": "statusesMatchJson reports a status whose Core override threshold differs from the game",
     "check": "statusesMatchJson",
     "configs": {
-      "statuses": "content/source/statuses.json",
-      "fixCore": "content/source/fixCoreMechanics.json",
+      "statuses": "games/ashenspire/content/statuses.json",
+      "fixCore": "games/ashenspire/content/fixCoreMechanics.json",
       "game": "games/ashenspire/game.json"
     },
     "patches": {
@@ -51,7 +51,7 @@
       "classId": "reaver",
       "seed": 7,
       "stackLimit": 100,
-      "featureSourceDir": "content/source",
+      "featureSourceDir": "games/ashenspire/content",
       "holders": [
         {
           "enemyId": "ashRevenant",
@@ -68,8 +68,8 @@
     "name": "statusesMatchJson reports a status whose Core override burst percent differs from the game",
     "check": "statusesMatchJson",
     "configs": {
-      "statuses": "content/source/statuses.json",
-      "fixCore": "content/source/fixCoreMechanics.json",
+      "statuses": "games/ashenspire/content/statuses.json",
+      "fixCore": "games/ashenspire/content/fixCoreMechanics.json",
       "game": "games/ashenspire/game.json"
     },
     "patches": {
@@ -93,7 +93,7 @@
       "classId": "reaver",
       "seed": 7,
       "stackLimit": 100,
-      "featureSourceDir": "content/source",
+      "featureSourceDir": "games/ashenspire/content",
       "holders": [
         {
           "enemyId": "ashheartDragon",
@@ -110,8 +110,8 @@
     "name": "statusesMatchJson reports a status whose Core override burst floor differs from the game",
     "check": "statusesMatchJson",
     "configs": {
-      "statuses": "content/source/statuses.json",
-      "fixCore": "content/source/fixCoreMechanics.json",
+      "statuses": "games/ashenspire/content/statuses.json",
+      "fixCore": "games/ashenspire/content/fixCoreMechanics.json",
       "game": "games/ashenspire/game.json"
     },
     "patches": {
@@ -135,7 +135,7 @@
       "classId": "reaver",
       "seed": 7,
       "stackLimit": 100,
-      "featureSourceDir": "content/source",
+      "featureSourceDir": "games/ashenspire/content",
       "holders": [
         {
           "enemyId": "ashRevenant",
@@ -152,8 +152,8 @@
     "name": "statusesMatchJson reports a status whose Core override burst cap differs from the game",
     "check": "statusesMatchJson",
     "configs": {
-      "statuses": "content/source/statuses.json",
-      "fixCore": "content/source/fixCoreMechanics.json",
+      "statuses": "games/ashenspire/content/statuses.json",
+      "fixCore": "games/ashenspire/content/fixCoreMechanics.json",
       "game": "games/ashenspire/game.json"
     },
     "patches": {
@@ -177,7 +177,7 @@
       "classId": "reaver",
       "seed": 7,
       "stackLimit": 100,
-      "featureSourceDir": "content/source",
+      "featureSourceDir": "games/ashenspire/content",
       "holders": [
         {
           "enemyId": "ashheartDragon",

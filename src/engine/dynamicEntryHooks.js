@@ -1,7 +1,7 @@
 // Generic, data-driven runtime hooks for dynamically authored combat entries
 // (stances, custom tags, or any future authored effect/trigger source).
 // Source prefixes, origin kinds, meta flags, and target tokens live in
-// content/source/dynamicEntryHooks.json.
+// games/ashenspire/content/dynamicEntryHooks.json.
 import { dynamicEntryHooks as config } from '../content/generated/dynamicEntryHooks.js';
 import { ActiveStanceEntriesFor } from '../model/stanceList.js';
 import { TriangleRules } from '../model/simpleCombatFlags.js';

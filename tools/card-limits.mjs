@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node tools/card-limits.mjs --check: fails, naming each card, when a card has more effects
-// or drawbacks than CARD_LIMITS in content/source/actionCosts.json allows.
+// or drawbacks than CARD_LIMITS in games/ashenspire/content/actionCosts.json allows.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

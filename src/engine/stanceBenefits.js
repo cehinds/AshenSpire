@@ -1,5 +1,5 @@
 // Stance natural benefits (Wave 2.5): each stance gives its holder one benefit on top of the
-// matchup table, which is unchanged. The numbers are data (content/source/fixCoreMechanics.json,
+// matchup table, which is unchanged. The numbers are data (games/ashenspire/content/fixCoreMechanics.json,
 // `stanceBenefits`); this module is one function per hook and owns no state.
 // A fight snapshots its rules at creation, so a fight (or run) created before this ruling has no
 // `stanceBenefits` block and every function here answers "no benefit". Headless: no document,

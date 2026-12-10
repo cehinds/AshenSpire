@@ -27,7 +27,7 @@ Status: approved list (owner). A checker marked (built) runs from its `suites` e
 | 8 | `settingsDefaultsMatchJson` (built) | Each setting (music, speed and others) starts at its configured default. | `balanceUi.json`, `actionPacing.json` and other setting JSON | settings (key to config path) |
 | 9 | `generatedFilesCurrent` (built) | Each generated file matches what its generator builds now. | generator list | generator commands |
 | 10 | `textKeysResolve` (built) | Every text key the game uses has a row in `uiStrings.csv`. | `uiStrings.csv` | source folders, file kinds, lookup names |
-| 11 | `contentFilesValid` (built: parse, notes) | Every content JSON parses and each number has a `$note`. Schema checks are not built: no content file has a schema yet. | `content/source/*.json` | files |
+| 11 | `contentFilesValid` (built: parse, notes) | Every content JSON parses and each number has a `$note`. Schema checks are not built: no content file has a schema yet. | `games/ashenspire/content/*.json` | files |
 | 12 | `fightsFinish` (built, slow lane) | Headless fights for each class against each enemy end without a crash within a turn limit. | `classUnlocks.json`, `enemies/*.json` | seeds, turn limit, action limit |
 | 13 | `balanceBands` (dropped) | Removed at the owner's request (2026-11-29): simulated win rates do not reflect real play. | — | — |
 | 14 | `toolsIndexed` (built) | `tools/README.md` names every tool (kept from today). | `tools/README.md` | none |

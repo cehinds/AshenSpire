@@ -2,7 +2,7 @@
   "$note": "The magic schools: the tag rows under school in nodes.csv. New adds a school row after the last school, its id starting with idPrefix.",
   "id": "schools",
   "label": "Schools",
-  "file": "content/source/nodes.csv",
+  "file": "games/ashenspire/content/nodes.csv",
   "templates": "schools",
   "code": [
     {

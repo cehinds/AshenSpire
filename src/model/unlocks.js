@@ -1,6 +1,6 @@
 // src/model/unlocks.js — earning things, evaluated from durable progress.
 //
-// content/source/unlocks.csv says WHAT can be earned and on what condition.
+// games/ashenspire/content/unlocks.csv says WHAT can be earned and on what condition.
 // This says what those conditions mean, as a closed set — an unregistered
 // condition is a test failure, not a row that silently never fires.
 //

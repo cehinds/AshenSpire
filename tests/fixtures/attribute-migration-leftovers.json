@@ -16,18 +16,18 @@
     "intelligence"
   ],
   "changedPaths": [
-    "content/source/actionCosts.json",
-    "content/source/studioDecks.json",
-    "content/source/progressionCardFamilies.json",
-    "content/source/cardFaceTextConfig.json",
-    "content/source/itemProperties.json",
-    "content/source/fixCoreMechanics.json"
+    "games/ashenspire/content/actionCosts.json",
+    "games/ashenspire/content/studioDecks.json",
+    "games/ashenspire/content/progressionCardFamilies.json",
+    "games/ashenspire/content/cardFaceTextConfig.json",
+    "games/ashenspire/content/itemProperties.json",
+    "games/ashenspire/content/fixCoreMechanics.json"
   ],
   "unchangedPaths": [
-    "content/source/statuses.json",
-    "content/source/nodeEffects.json",
-    "content/source/balancePowers.json",
-    "content/source/scoring.json"
+    "games/ashenspire/content/statuses.json",
+    "games/ashenspire/content/nodeEffects.json",
+    "games/ashenspire/content/balancePowers.json",
+    "games/ashenspire/content/scoring.json"
   ],
   "modes": {
     "keys": "keys",
@@ -38,21 +38,21 @@
   "wildcard": "*",
   "pathChecks": [
     {
-      "file": "content/source/actionCosts.json",
+      "file": "games/ashenspire/content/actionCosts.json",
       "path": [
         "ENEMY_SP_ROW"
       ],
       "mode": "keys"
     },
     {
-      "file": "content/source/actionCosts.json",
+      "file": "games/ashenspire/content/actionCosts.json",
       "path": [
         "ENEMY_BLIGHT_SHIFT"
       ],
       "mode": "keys"
     },
     {
-      "file": "content/source/studioDecks.json",
+      "file": "games/ashenspire/content/studioDecks.json",
       "path": [
         "items",
         "*",
@@ -63,7 +63,7 @@
       "mode": "keys"
     },
     {
-      "file": "content/source/progressionCardFamilies.json",
+      "file": "games/ashenspire/content/progressionCardFamilies.json",
       "path": [
         "*",
         "grades",
@@ -79,14 +79,14 @@
       }
     },
     {
-      "file": "content/source/cardFaceTextConfig.json",
+      "file": "games/ashenspire/content/cardFaceTextConfig.json",
       "path": [
         "attributeAbbreviations"
       ],
       "mode": "keys"
     },
     {
-      "file": "content/source/itemProperties.json",
+      "file": "games/ashenspire/content/itemProperties.json",
       "path": [
         "statOptions",
         "*",
@@ -96,7 +96,7 @@
       "field": "attrs"
     },
     {
-      "file": "content/source/itemProperties.json",
+      "file": "games/ashenspire/content/itemProperties.json",
       "path": [
         "statOptions",
         "*",
@@ -106,7 +106,7 @@
       "field": "fallback"
     },
     {
-      "file": "content/source/itemProperties.json",
+      "file": "games/ashenspire/content/itemProperties.json",
       "path": [
         "statOptions",
         "*",
@@ -116,7 +116,7 @@
       "mode": "allValues"
     },
     {
-      "file": "content/source/itemProperties.json",
+      "file": "games/ashenspire/content/itemProperties.json",
       "path": [
         "statOptionsBeforeStatPoints",
         "*",
@@ -126,7 +126,7 @@
       "field": "attrs"
     },
     {
-      "file": "content/source/itemProperties.json",
+      "file": "games/ashenspire/content/itemProperties.json",
       "path": [
         "statOptionsBeforeStatPoints",
         "*",
@@ -136,7 +136,7 @@
       "field": "fallback"
     },
     {
-      "file": "content/source/itemProperties.json",
+      "file": "games/ashenspire/content/itemProperties.json",
       "path": [
         "statOptionsBeforeStatPoints",
         "*",
@@ -146,7 +146,7 @@
       "mode": "allValues"
     },
     {
-      "file": "content/source/fixCoreMechanics.json",
+      "file": "games/ashenspire/content/fixCoreMechanics.json",
       "path": [
         "elements",
         "*"
@@ -160,7 +160,7 @@
   ],
   "legacyFiles": {
     "$note": "Small stand-ins for the six files as they were before the leftover migration; they replace the real files in the plan's input.",
-    "content/source/actionCosts.json": {
+    "games/ashenspire/content/actionCosts.json": {
       "ENEMY_SP_ROW": {
         "base": 1,
         "dexterity": 0.25,
@@ -176,7 +176,7 @@
         "constitution": 2
       }
     },
-    "content/source/studioDecks.json": {
+    "games/ashenspire/content/studioDecks.json": {
       "items": [
         {
           "id": "gutterLeathers",
@@ -196,7 +196,7 @@
         }
       ]
     },
-    "content/source/progressionCardFamilies.json": [
+    "games/ashenspire/content/progressionCardFamilies.json": [
       {
         "id": "progression-nightstep",
         "grades": [
@@ -214,7 +214,7 @@
         ]
       }
     ],
-    "content/source/cardFaceTextConfig.json": {
+    "games/ashenspire/content/cardFaceTextConfig.json": {
       "attributeAbbreviations": {
         "strength": "STR",
         "dexterity": "DEX",
@@ -223,7 +223,7 @@
         "intelligence": "INT"
       }
     },
-    "content/source/itemProperties.json": {
+    "games/ashenspire/content/itemProperties.json": {
       "statOptions": {
         "martial": [
           {
@@ -282,7 +282,7 @@
         ]
       }
     },
-    "content/source/fixCoreMechanics.json": {
+    "games/ashenspire/content/fixCoreMechanics.json": {
       "elements": {
         "fire": {
           "burnAttribute": "intelligence",

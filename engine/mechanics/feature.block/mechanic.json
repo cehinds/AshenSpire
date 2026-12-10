@@ -24,5 +24,5 @@
     "symbol": "PROTECTION_STAGE_HANDLERS"
   },
   "feature": "block",
-  "source": "content/source/features/defense/block.json"
+  "source": "games/ashenspire/content/features/defense/block.json"
 }

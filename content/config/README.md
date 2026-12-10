@@ -1,10 +1,10 @@
 # content/config — presentation configuration
 
-The third authored tree, after `content/source/` (game content) and
+The third authored tree, after `games/ashenspire/content/` (game content) and
 `content/framework/` (framework data). It holds the numbers and switches that
 decide how the interface is **laid out**: sizes, positions, layers, timings, and
 which parts appear. It holds no gameplay facts. Balance stays in
-`src/content/balance.js`, and content stays in `content/source/`.
+`src/content/balance.js`, and content stays in `games/ashenspire/content/`.
 
 ```
 node tools/config-build.mjs            # compile: content/config → src/config/generated/ui.js

@@ -1,5 +1,5 @@
 // src/content/progression/unlocks.js — the authored unlock rows are in
-// content/source/progressionUnlockRows.json; content-build compiles it to
+// games/ashenspire/content/progressionUnlockRows.json; content-build compiles it to
 // src/content/generated/progressionUnlockRows.js. Edit the JSON, not this file.
 // Existing families rescheduled by the approved expansion catalog.
 // Item gates derive from the single gear requirements table.

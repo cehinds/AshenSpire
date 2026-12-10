@@ -5,5 +5,5 @@
     "smash",
     "sweep"
   ],
-  "cardArtSource": "content/source/balanceCardArt.json"
+  "cardArtSource": "games/ashenspire/content/balanceCardArt.json"
 }

@@ -301,7 +301,7 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
     });
   }
 
-  // Dynamic attribute triggered rules (`content/source/attributes.json` -> `triggeredRules`).
+  // Dynamic attribute triggered rules (`games/ashenspire/content/attributes.json` -> `triggeredRules`).
   ScanAttributeTriggers(ctx, event, owners, rangeCarrier);
 }
 

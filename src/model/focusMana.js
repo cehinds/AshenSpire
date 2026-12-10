@@ -6,7 +6,7 @@
 // gives no discount) and has an equipped armament carrying the Focus item type, the Mana cost of each MAGIC card (one
 // carrying the spell camp or spell source tag) is lower by balance.mana.focusManaDiscount, floored at 0. A non-magic card that
 // costs Mana (a weapon art) is not discounted. One Focus armament gives the discount; a second does not stack.
-// Stamina is untouched. The tag id and amount are data (content/source/balanceMana.json).
+// Stamina is untouched. The tag id and amount are data (games/ashenspire/content/balanceMana.json).
 import { equippedPieces } from './loadout.js';
 import { activeCombatStance } from './combatTacticsDisplay.js';
 import { RowLegacyManeuver } from './stanceTriangle.js';

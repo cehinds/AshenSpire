@@ -874,7 +874,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         });
     };
 
-    // 1. content/source/attributes.json
+    // 1. games/ashenspire/content/attributes.json
     if (filesMap[MIG_PATHS.attributes])
     {
         const entries = lookup.targetAttributes.map(attr =>

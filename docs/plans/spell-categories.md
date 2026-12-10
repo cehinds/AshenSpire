@@ -46,7 +46,7 @@ Owner brief, 2026-11-20. Rule for SPEC.md, *Stance discounts and spell cards*. A
 ## 6. Implementation notes
 
 - One predicate per question: `spellCategory(card)` returns `arcane`, `divine`, `shared` or `null`, and `isSpellCard` stays the Spell test. Bonuses read `category === X || category === 'shared'`.
-- The school groups are data (content/source), not code.
+- The school groups are data (games/ashenspire/content), not code.
 - Prepared bonus: every Spell's damage takes Prepared's +25%, never Attack's +20%, even a mirrored spell that plays in Attack, Smash or Sweep stance (owner, 2026-11-20). In `AttackDamageMultiplier` (src/engine/stanceBenefits.js), a Spell carrier reads the `prepared` row; a non-Spell keeps reading its held stance.
   - Mirrored Smash and Sweep spells keep Smash's Poise bonus and Sweep's splash; only the damage multiplier changes.
 - Footer: `cardSigilsHtml` (src/ui/components/combatSigilView.js) already draws two marks for mirrored spells. Arcane and Divine get the same two-mark shape.

@@ -1,5 +1,5 @@
 // The reward door's heading, picked by the source that opened the door.
-// The words live in content/source/uiStrings.csv; this file only maps a source to its row.
+// The words live in games/ashenspire/content/uiStrings.csv; this file only maps a source to its row.
 import { t } from './strings.js';
 import { CARD_COPY_SOURCE } from '../model/cardCopyService.js';
 

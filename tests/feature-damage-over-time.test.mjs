@@ -1,4 +1,4 @@
-// Damage-over-time statuses live in content/source/features/damageOverTime/.
+// Damage-over-time statuses live in games/ashenspire/content/features/damageOverTime/.
 // Their old homes hold placeholders that the content build fills from the feature files.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,9 +19,9 @@ import { TurnStartStackLosses } from '../src/model/features/featureValues.js';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
-const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
+const SOURCE_DIR = fileURLToPath(new URL('../games/ashenspire/content/', import.meta.url));
 const FAMILY = 'damageOverTime';
-const FAMILY_FOLDER = `content/source/features/${FAMILY}`;
+const FAMILY_FOLDER = `games/ashenspire/content/features/${FAMILY}`;
 const STATUSES_FILE = 'statuses.json';
 const CORE_FILE = 'fixCoreMechanics.json';
 const STATUS_PART = 'status';

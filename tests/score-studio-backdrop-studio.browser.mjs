@@ -3,7 +3,7 @@
 // dropping a backdrop asset from the library onto the stack, toggling Fixed / Parallax / Loop
 // Scroll & Rear / Foreground depth bands, adjusting viewport crop presets & dragging the camera
 // frame on <canvas>, authoring Map Act/Seat/Node-Tag generation rules + live Node Simulator,
-// saving to content/source/combatBackdropOverrides.json, jumping to Code, and Test Live in Combat.
+// saving to games/ashenspire/content/combatBackdropOverrides.json, jumping to Code, and Test Live in Combat.
 import assert from 'node:assert/strict';
 import { LaunchStudio, Pause } from './helpers/studio-playtest-driver.mjs';
 import { Settings } from '../tools/workspace-dev/shared.mjs';
@@ -178,12 +178,12 @@ async function run()
             await page.screenshot({ path: process.env.BS_SHOT, fullPage: false });
         }
 
-        // 7. Save JSON -> verify PUT /__content/file targets content/source/combatBackdropOverrides.json
+        // 7. Save JSON -> verify PUT /__content/file targets games/ashenspire/content/combatBackdropOverrides.json
         await page.locator('.bs-toolbar button', { hasText: 'Save JSON' }).click();
         await page.waitForTimeout(250);
         assert.ok(
-            saveCalls.some((c) => c?.path === 'content/source/combatBackdropOverrides.json' && typeof c?.text === 'string'),
-            'Save JSON should write content/source/combatBackdropOverrides.json',
+            saveCalls.some((c) => c?.path === 'games/ashenspire/content/combatBackdropOverrides.json' && typeof c?.text === 'string'),
+            'Save JSON should write games/ashenspire/content/combatBackdropOverrides.json',
         );
 
         // 8. Click View JSON -> Code pane opens cleanly

@@ -192,7 +192,7 @@ nobody edited it.
 
 | § | What it claimed | Shipped truth | Falsifying command |
 |---|---|---|---|
-| 3.2 | A 52-file inventory of the tree | **92 `.js` under `src/`; 4 of the 52 dead** (three pre-scrub class card files; `floorplan.js` filed under `engine/` while §6 correctly cited `model/` — SPEC disagreed with itself). `tools/`, `content/source/`, `build/`, `dist/` absent entirely | `find src -name '*.js' \| wc -l` → 92 |
+| 3.2 | A 52-file inventory of the tree | **92 `.js` under `src/`; 4 of the 52 dead** (three pre-scrub class card files; `floorplan.js` filed under `engine/` while §6 correctly cited `model/` — SPEC disagreed with itself). `tools/`, `games/ashenspire/content/`, `build/`, `dist/` absent entirely | `find src -name '*.js' \| wc -l` → 92 |
 | 3.12 | Run keys + "settings and last 20 results"; field list restated in prose, carrying `runes` | **Three run slots; a durable profile with two schema versions (one home each), a verified-write mirror, a keyed archive index, quarantine, and a player-facing drawer** (#66/#67). Field list is data: `RUN_SHAPE` | `node tests/run-node.mjs` (profile-durability cases); `grep -n "RUN_SHAPE" src/model/state.js` |
 | 3.14 | Five validation checks | Plus pairing/range rules, and **Law 1 clause 6 is built** (#64) | `node tools/content-build.mjs --selftest` → *16 known-bads red by name* |
 | 4.4 | Bleed "**Threshold 12**", escalating ×1.5 | **Threshold 7, constant** — picked against the sim *after* this prose was written | `node -e "import('./src/content/statuses.js').then(m=>m.statuses.filter(s=>s.proc).forEach(s=>console.log(s.id,JSON.stringify(s.proc))))"` |

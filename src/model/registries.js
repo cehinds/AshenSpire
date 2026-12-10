@@ -171,7 +171,7 @@ const TYPE_SINGULAR = {
  * every object carrying its `tags` array.
  *
  * This is the join, resolved eagerly, exactly once, at boot — the ORM's
- * navigation property, made concrete. content/source/tagging.csv stays the ONLY
+ * navigation property, made concrete. games/ashenspire/content/tagging.csv stays the ONLY
  * home a tag is authored in (an object arriving with its own `tags` is refused
  * by model/tags.js), and every object comes out of here with a real array, so a
  * mechanic reading `obj.tags` never guards for undefined and never has to know
@@ -190,7 +190,7 @@ const EQUIPMENT_ITEM_FAMILIES = new Set(['armament', 'armour']);
 function stampTags(bundle) {
   const { families, index, kinds: kindsOf, keyOf } = tagIndex(bundle);
   // PROPERTY TAGS NEVER JOIN `tags`. They are the one domain that confers
-  // behaviour (the property root in content/source/nodes.csv), and their one reader is the
+  // behaviour (the property root in games/ashenspire/content/nodes.csv), and their one reader is the
   // mount path (engine/properties.js). Stamped onto `propertyTags` instead —
   // and only when an object holds any — so every existing reader of `tags`
   // (chips, the card/weapon fit check, the class leaning the starting deck

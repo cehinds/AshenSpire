@@ -19,7 +19,7 @@ const profile = resolveGameProfile(JSON.parse(readFileSync(new URL('../games/ash
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(configuredContentBundle(contentBundle, {}), profile)), profile);
 const SHOP = '1:smith';
 const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const authoredShop = json('../content/source/balanceShop.json');
+const authoredShop = json('../games/ashenspire/content/balanceShop.json');
 const authoredPrices = json('../games/ashenspire/packs/core/shops.json');
 const cardSale = (basis, shop = registries.balance.shop) => {
   const sale = Math.floor(basis * shop.sellFraction);

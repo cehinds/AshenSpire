@@ -8280,7 +8280,7 @@
       "afterimage": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/afterimage.json",
+          "file": "games/ashenspire/content/features/classBuffs/afterimage.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -8317,7 +8317,7 @@
       "astralArmor": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/astralArmor.json",
+          "file": "games/ashenspire/content/features/classBuffs/astralArmor.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -8354,7 +8354,7 @@
       "astromancer": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/astromancer.json",
+          "file": "games/ashenspire/content/features/classBuffs/astromancer.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -8391,7 +8391,7 @@
       "azureCoil": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/azureCoil.json",
+          "file": "games/ashenspire/content/features/classBuffs/azureCoil.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -8428,7 +8428,7 @@
       "barrier": [
         {
           "role": "definition",
-          "file": "content/source/features/defense/barrier.json",
+          "file": "games/ashenspire/content/features/defense/barrier.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9365,7 +9365,7 @@
       "bleed": [
         {
           "role": "definition",
-          "file": "content/source/features/buildup/bleed.json",
+          "file": "games/ashenspire/content/features/buildup/bleed.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9402,7 +9402,7 @@
       "bleedResist": [
         {
           "role": "definition",
-          "file": "content/source/features/buildup/bleedResist.json",
+          "file": "games/ashenspire/content/features/buildup/bleedResist.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9439,7 +9439,7 @@
       "bloodUnction": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/bloodUnction.json",
+          "file": "games/ashenspire/content/features/classBuffs/bloodUnction.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9476,7 +9476,7 @@
       "bulwarkEcho": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/bulwarkEcho.json",
+          "file": "games/ashenspire/content/features/classBuffs/bulwarkEcho.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9513,7 +9513,7 @@
       "burn": [
         {
           "role": "definition",
-          "file": "content/source/features/damageOverTime/burn.json",
+          "file": "games/ashenspire/content/features/damageOverTime/burn.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9541,7 +9541,7 @@
       "chill": [
         {
           "role": "definition",
-          "file": "content/source/features/control/chill.json",
+          "file": "games/ashenspire/content/features/control/chill.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9578,7 +9578,7 @@
       "communion": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/communion.json",
+          "file": "games/ashenspire/content/features/classBuffs/communion.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9615,7 +9615,7 @@
       "constellation": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/constellation.json",
+          "file": "games/ashenspire/content/features/classBuffs/constellation.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9652,7 +9652,7 @@
       "crimsonBlight": [
         {
           "role": "definition",
-          "file": "content/source/features/damageOverTime/crimsonBlight.json",
+          "file": "games/ashenspire/content/features/damageOverTime/crimsonBlight.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9680,7 +9680,7 @@
       "deadlyTempo": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/deadlyTempo.json",
+          "file": "games/ashenspire/content/features/classBuffs/deadlyTempo.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9717,7 +9717,7 @@
       "dexterity": [
         {
           "role": "definition",
-          "file": "content/source/features/modifiers/dexterity.json",
+          "file": "games/ashenspire/content/features/modifiers/dexterity.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9754,7 +9754,7 @@
       "emberTide": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/emberTide.json",
+          "file": "games/ashenspire/content/features/classBuffs/emberTide.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9791,7 +9791,7 @@
       "envenom": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/envenom.json",
+          "file": "games/ashenspire/content/features/classBuffs/envenom.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9828,7 +9828,7 @@
       "fireVulnerable": [
         {
           "role": "definition",
-          "file": "content/source/features/modifiers/fireVulnerable.json",
+          "file": "games/ashenspire/content/features/modifiers/fireVulnerable.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9865,7 +9865,7 @@
       "frail": [
         {
           "role": "definition",
-          "file": "content/source/features/modifiers/frail.json",
+          "file": "games/ashenspire/content/features/modifiers/frail.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9902,7 +9902,7 @@
       "freeze": [
         {
           "role": "definition",
-          "file": "content/source/features/control/freeze.json",
+          "file": "games/ashenspire/content/features/control/freeze.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9939,7 +9939,7 @@
       "frost": [
         {
           "role": "definition",
-          "file": "content/source/features/buildup/frost.json",
+          "file": "games/ashenspire/content/features/buildup/frost.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -9976,7 +9976,7 @@
       "frostResist": [
         {
           "role": "definition",
-          "file": "content/source/features/buildup/frostResist.json",
+          "file": "games/ashenspire/content/features/buildup/frostResist.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10013,7 +10013,7 @@
       "harbingerOfBlight": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/harbingerOfBlight.json",
+          "file": "games/ashenspire/content/features/classBuffs/harbingerOfBlight.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10050,7 +10050,7 @@
       "insanity": [
         {
           "role": "definition",
-          "file": "content/source/features/buildup/insanity.json",
+          "file": "games/ashenspire/content/features/buildup/insanity.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10087,7 +10087,7 @@
       "insanityResist": [
         {
           "role": "definition",
-          "file": "content/source/features/buildup/insanityResist.json",
+          "file": "games/ashenspire/content/features/buildup/insanityResist.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10124,7 +10124,7 @@
       "ironVow": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/ironVow.json",
+          "file": "games/ashenspire/content/features/classBuffs/ironVow.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10161,7 +10161,7 @@
       "knockback": [
         {
           "role": "definition",
-          "file": "content/source/features/control/knockback.json",
+          "file": "games/ashenspire/content/features/control/knockback.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10198,7 +10198,7 @@
       "lifeTithe": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/lifeTithe.json",
+          "file": "games/ashenspire/content/features/classBuffs/lifeTithe.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10235,7 +10235,7 @@
       "madness": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/madness.json",
+          "file": "games/ashenspire/content/features/classBuffs/madness.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10272,7 +10272,7 @@
       "magicVulnerable": [
         {
           "role": "definition",
-          "file": "content/source/features/modifiers/magicVulnerable.json",
+          "file": "games/ashenspire/content/features/modifiers/magicVulnerable.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10309,7 +10309,7 @@
       "moonlitShield": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/moonlitShield.json",
+          "file": "games/ashenspire/content/features/classBuffs/moonlitShield.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10346,7 +10346,7 @@
       "multiHit": [
         {
           "role": "definition",
-          "file": "content/source/features/modifiers/multiHit.json",
+          "file": "games/ashenspire/content/features/modifiers/multiHit.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10383,7 +10383,7 @@
       "necroticBlight": [
         {
           "role": "definition",
-          "file": "content/source/features/damageOverTime/necroticBlight.json",
+          "file": "games/ashenspire/content/features/damageOverTime/necroticBlight.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10411,7 +10411,7 @@
       "opportunist": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/opportunist.json",
+          "file": "games/ashenspire/content/features/classBuffs/opportunist.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10448,7 +10448,7 @@
       "precision": [
         {
           "role": "definition",
-          "file": "content/source/features/modifiers/precision.json",
+          "file": "games/ashenspire/content/features/modifiers/precision.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10485,7 +10485,7 @@
       "prepared": [
         {
           "role": "definition",
-          "file": "content/source/features/modifiers/prepared.json",
+          "file": "games/ashenspire/content/features/modifiers/prepared.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10522,7 +10522,7 @@
       "rallyingStandard": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/rallyingStandard.json",
+          "file": "games/ashenspire/content/features/classBuffs/rallyingStandard.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10559,7 +10559,7 @@
       "rallyingStandardUp": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/rallyingStandardUp.json",
+          "file": "games/ashenspire/content/features/classBuffs/rallyingStandardUp.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10596,7 +10596,7 @@
       "reach": [
         {
           "role": "definition",
-          "file": "content/source/features/modifiers/reach.json",
+          "file": "games/ashenspire/content/features/modifiers/reach.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10633,7 +10633,7 @@
       "regen": [
         {
           "role": "definition",
-          "file": "content/source/features/damageOverTime/regen.json",
+          "file": "games/ashenspire/content/features/damageOverTime/regen.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10661,7 +10661,7 @@
       "sanguinePact": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/sanguinePact.json",
+          "file": "games/ashenspire/content/features/classBuffs/sanguinePact.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10698,7 +10698,7 @@
       "shock": [
         {
           "role": "definition",
-          "file": "content/source/features/control/shock.json",
+          "file": "games/ashenspire/content/features/control/shock.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10735,7 +10735,7 @@
       "silenced": [
         {
           "role": "definition",
-          "file": "content/source/features/control/silenced.json",
+          "file": "games/ashenspire/content/features/control/silenced.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10772,7 +10772,7 @@
       "staggered": [
         {
           "role": "definition",
-          "file": "content/source/features/defense/staggered.json",
+          "file": "games/ashenspire/content/features/defense/staggered.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10809,7 +10809,7 @@
       "stargazer": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/stargazer.json",
+          "file": "games/ashenspire/content/features/classBuffs/stargazer.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10846,7 +10846,7 @@
       "stigmata": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/stigmata.json",
+          "file": "games/ashenspire/content/features/classBuffs/stigmata.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10883,7 +10883,7 @@
       "strength": [
         {
           "role": "definition",
-          "file": "content/source/features/modifiers/strength.json",
+          "file": "games/ashenspire/content/features/modifiers/strength.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10920,7 +10920,7 @@
       "thornHalo": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/thornHalo.json",
+          "file": "games/ashenspire/content/features/classBuffs/thornHalo.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10957,7 +10957,7 @@
       "venom": [
         {
           "role": "definition",
-          "file": "content/source/features/damageOverTime/venom.json",
+          "file": "games/ashenspire/content/features/damageOverTime/venom.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -10985,7 +10985,7 @@
       "vulnerable": [
         {
           "role": "definition",
-          "file": "content/source/features/modifiers/vulnerable.json",
+          "file": "games/ashenspire/content/features/modifiers/vulnerable.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -11022,7 +11022,7 @@
       "ward": [
         {
           "role": "definition",
-          "file": "content/source/features/defense/ward.json",
+          "file": "games/ashenspire/content/features/defense/ward.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -11059,7 +11059,7 @@
       "waxingMoon": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/waxingMoon.json",
+          "file": "games/ashenspire/content/features/classBuffs/waxingMoon.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -11096,7 +11096,7 @@
       "weak": [
         {
           "role": "definition",
-          "file": "content/source/features/modifiers/weak.json",
+          "file": "games/ashenspire/content/features/modifiers/weak.json",
           "anchor": {
             "mode": "property",
             "name": "id"
@@ -11133,7 +11133,7 @@
       "zealotry": [
         {
           "role": "definition",
-          "file": "content/source/features/classBuffs/zealotry.json",
+          "file": "games/ashenspire/content/features/classBuffs/zealotry.json",
           "anchor": {
             "mode": "property",
             "name": "id"

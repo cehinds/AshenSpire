@@ -217,7 +217,7 @@
     "relics": {
       "$note": "Relics the player can find.",
       "files": [
-        "content/source/relics.json"
+        "games/ashenspire/content/relics.json"
       ],
       "keyField": "id",
       "templates": {
@@ -276,7 +276,7 @@
             "value": "42"
           },
           "encounter": {
-            "file": "content/source/marchesEncounters.json",
+            "file": "games/ashenspire/content/marchesEncounters.json",
             "pool": "normal",
             "seat": "marches",
             "weight": 20,
@@ -295,7 +295,7 @@
     "flasks": {
       "$note": "Flasks the player can carry. Score Studio Game rules > Flasks starts here.",
       "files": [
-        "content/source/flasks.json"
+        "games/ashenspire/content/flasks.json"
       ],
       "keyField": "id",
       "copyOnCreate": true,
@@ -320,7 +320,7 @@
     "tags": {
       "$note": "Base tags: rows of the tag tree. Score Studio Game rules > Tags starts here. Tag ids may hold a colon (trait:reaction).",
       "files": [
-        "content/source/nodes.csv"
+        "games/ashenspire/content/nodes.csv"
       ],
       "keyField": "id",
       "copyOnCreate": true,
@@ -339,7 +339,7 @@
     "schools": {
       "$note": "Magic schools: tag rows under school. Score Studio Game rules > Schools starts here.",
       "files": [
-        "content/source/nodes.csv"
+        "games/ashenspire/content/nodes.csv"
       ],
       "keyField": "id",
       "copyOnCreate": true,

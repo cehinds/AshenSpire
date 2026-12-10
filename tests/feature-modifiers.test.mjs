@@ -1,4 +1,4 @@
-// The modifier statuses live in content/source/features/modifiers/.
+// The modifier statuses live in games/ashenspire/content/features/modifiers/.
 // Their old homes hold placeholders that the content build fills from the feature files.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +20,7 @@ import { decayAtTurnStart } from '../src/engine/statuses.js';
 import { statusLifecycleText } from '../src/ui/statusLifecycle.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
 
-const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
+const SOURCE_DIR = fileURLToPath(new URL('../games/ashenspire/content/', import.meta.url));
 const MECHANICS_DIR = fileURLToPath(new URL('../engine/mechanics/', import.meta.url));
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/feature-modifiers.json', import.meta.url));
 const FIXTURE = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));

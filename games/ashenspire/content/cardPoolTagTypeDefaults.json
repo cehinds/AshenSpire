@@ -1,6 +1,6 @@
 {
   "$note": "JSON-configurable Tag -> Stance default card type rules for Tools > Generate card pool (src/model/cardPoolTagRules.js & tools/score-studio/studio/tagStanceBoard.js).",
-  "configPath": "content/source/cardPoolTagTypeDefaults.json",
+  "configPath": "games/ashenspire/content/cardPoolTagTypeDefaults.json",
   "templates": {
     "rule": {
       "tag": "",

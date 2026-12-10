@@ -1,7 +1,7 @@
 // src/content/combatFeel.js — how hard a hit feels, as data (SPEC §7.4, D51).
-// The numbers are authored in content/source/combatFeel.json (what each step
+// The numbers are authored in games/ashenspire/content/combatFeel.json (what each step
 // and the hit-stop row mean, and which figures must agree, are in
-// content/source/CONTENT-NOTES.md, "Combat feel"); content-build compiles it to
+// games/ashenspire/content/CONTENT-NOTES.md, "Combat feel"); content-build compiles it to
 // src/content/generated/combatFeel.js. Edit the JSON; this file freezes the
 // tables and keeps the functions.
 import { combatFeel } from './generated/combatFeel.js';

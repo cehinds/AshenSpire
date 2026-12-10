@@ -52,7 +52,7 @@ The floors are estimates; the ratchet always holds the best value reached.
 - `contentEditor.json` (in the game package after PK2): each new section adds one `$include` line.
   Two tasks conflict only on that line; keep both.
 - `tests/registry.json`: rerun `npm run tests:registry` after a merge instead of hand-merging.
-- `content/source/uiStrings.csv`: new label rows append; keep both sides.
+- `games/ashenspire/content/uiStrings.csv`: new label rows append; keep both sides.
 - `tools/style-lint-baseline.json`, `tools/uistrings-baseline.json` and the Q1, Q2 baselines:
   rewrite with the tool's `--write-baseline` after a merge.
 - Tasks that share a code file are marked "after" below and run one after the other.
@@ -92,7 +92,7 @@ Ordered by how much each blocks. Lanes run in parallel; a lane is in order.
 | PK1 | Manifest `studio` block (kinds, hierarchy, sections, field sets, text, adapter); Studio opens a game from it (`--game`); storage keys and schema names from the manifest id | `games/ashenspire/game.json`, `tools/score-studio/launch.mjs`, `studio/boot.js`, `cardEditorDock.js`, `customDecks.js`, `galleryZoom.js` and the other key holders | Code | M | |
 | PK2 | Move the game's sections and field sets into the game package; Studio reads them by manifest path | `tools/score-studio/contentEditor/{contentEditor.json,sections,fieldSets}` to `games/ashenspire/studio/`, `contentEditor/contentConfig.js`, `coverage-rules.json` (`settings.contentEditor`) | Code (mechanical) | S | PK1 |
 | PK3 | Class lists in Studio code read from data | `deckCatalog.js`, `studio/cardModel.js`, `studio/studioState.js`, `studioToolsModal.js` | Code | S | |
-| PK4 | Subclass table to JSON (`classes.json` entries with `parent`) | `src/model/subclassCardGenerator.js`, `src/model/subclassCatalogExport.js`, `content/source/classes.json`, `tools/score-studio/subclassCatalog.js` | Code | S | |
+| PK4 | Subclass table to JSON (`classes.json` entries with `parent`) | `src/model/subclassCardGenerator.js`, `src/model/subclassCatalogExport.js`, `games/ashenspire/content/classes.json`, `tools/score-studio/subclassCatalog.js` | Code | S | |
 | PK5 | Game adapter: Studio's imports of `src/` go through `games/ashenspire/studio/adapter.js`; one PR per import family (text templates, combat power and scoring, charged cost, the rest) | `tools/score-studio/**`, new adapter | Code | L total, S each | PK1 |
 
 ### 0d. Engine split and the Modules pane
@@ -130,11 +130,11 @@ until CM11b switches a character to built (CHARACTER-MODEL.md, section 8).
 | CM0 | Seeded replay snapshots: all 65 enemies, 5 seeds each, action log, intents, rng draws per stream, end state | new `tests/character-replay.test.mjs`, new `tools/character-replay.mjs` (coresim path), snapshot fixtures | Code | M | | Yes |
 | CM1 | Character, Class, Loadout and Deck kinds with tiles, box art, sections and containment rules | `games/ashenspire/studio/kinds/*.json`, `hierarchy.json` | Studio edit once KR1 to KR9 | M | KR9 | |
 | CM2 | Player character sheets: `enemy-sheets.mjs` becomes `character-sheets.mjs` for every character; `characters.json` fully generated and byte-equal | `tools/enemy-sheets.mjs`, `games/ashenspire/packs/core/characters/`, `characters.json` | Code (tool) | M | | |
-| CM3 | Class records: subclasses, card pool, specials, relics and offered kits on the Class; `cardPools.json` `byClass` and `starterDeck.json` `classSpecials` become generated views | `content/source/classes.json`, build step, `games/ashenspire/packs/core/{cardPools,starterDeck}.json` | Code (build), then Studio edit | M | PK4, CM1 | |
-| CM4 | Loadout records: relics, equipment by slot, decks; kits (`startingKits.csv`) and `defaultGear`/`defaultRelics` compile from them; output unchanged | `content/source/studioLoadouts.json`, `loadoutStore.json`, build step | Code (build), then Studio edit | M | CM1, CM2 | |
-| CM5 | Deck records for every character; sheet `deck`, `reserve` and `ai` hints become Deck entries (weight, repeat cap, lock). Acceptance: game output unchanged, CM0 snapshots pass | `content/source/studioDecks.json`, `tools/character-sheets.mjs` | Code (tool), then Studio edit | M | CM0, CM2 | |
+| CM3 | Class records: subclasses, card pool, specials, relics and offered kits on the Class; `cardPools.json` `byClass` and `starterDeck.json` `classSpecials` become generated views | `games/ashenspire/content/classes.json`, build step, `games/ashenspire/packs/core/{cardPools,starterDeck}.json` | Code (build), then Studio edit | M | PK4, CM1 | |
+| CM4 | Loadout records: relics, equipment by slot, decks; kits (`startingKits.csv`) and `defaultGear`/`defaultRelics` compile from them; output unchanged | `games/ashenspire/content/studioLoadouts.json`, `loadoutStore.json`, build step | Code (build), then Studio edit | M | CM1, CM2 | |
+| CM5 | Deck records for every character; sheet `deck`, `reserve` and `ai` hints become Deck entries (weight, repeat cap, lock). Acceptance: game output unchanged, CM0 snapshots pass | `games/ashenspire/content/studioDecks.json`, `tools/character-sheets.mjs` | Code (tool), then Studio edit | M | CM0, CM2 | |
 | CM6 | Moves to cards: a card twin for each of the 237 moves; `def.moves` projected from cards and entries, keyed by the old move ids; golden test equals today's moves; CM0 snapshots unchanged; every move id a saved fight references still resolves | `src/model/enemyProjection.js`, `src/model/enemyMoveSources.js`, `games/ashenspire/packs/core/enemyCards.json` | Code | L | CM0, CM5 | Yes |
-| CM7 | Delete `moves` from `act*Enemies.json`; the remaining fields (HP range, art faces, exposure) move to the sheets; move ids unchanged (the CM6 resolve test passes) | `content/source/act*Enemies.json`, sheets | Studio edit once CM6 | M | CM6 | |
+| CM7 | Delete `moves` from `act*Enemies.json`; the remaining fields (HP range, art faces, exposure) move to the sheets; move ids unchanged (the CM6 resolve test passes) | `games/ashenspire/content/act*Enemies.json`, sheets | Studio edit once CM6 | M | CM6 | |
 | CM8 | One combatant factory for player and enemies | `src/model/state.js`, `src/engine/runCombat.js`, `src/engine/combat.js` | Code | M | CM6 | Yes |
 | CM9 | Intents from cards; plans store `cardId`. Old mid-fight saves are not read: the build wipe clears them and the title says why (lands while the dev wipe toggle is on) | `src/engine/combat.js`, `combatRoundsAdapter.js`, `enemyIntentProjection.js`, `src/model/enemyMoveCards.js`, `src/engine/save.js` | Code | M | CM8 | Yes |
 | CM10 | AI policies (`weighted`, `sequence`, `scored`) and profiles; `lowHp*` and `smashIntoBlockBias` wired, neutral in Core; retreat offer, weight override, repeat-cap fallback, move cost and queue sizes become profile settings | new `src/engine/aiPolicies.js`, `src/engine/combat.js`, `combatRoundsAdapter.js`, `engine/modules/enemies/{defaults.json,settings.schema.json}`, `bundles/core/bundle.json` | Code; knobs are a Studio edit via G2 | M | CM9, G2 | Yes |
@@ -144,10 +144,10 @@ until CM11b switches a character to built (CHARACTER-MODEL.md, section 8).
 | CM13 | The player's run builds from Character, Class and Loadout records through the factory; run stamps `characterId`, `loadoutId`, `characterModelVersion` | `src/model/state.js` `createRunState`, `src/model/loadout/*` | Code | M | CM4, CM8 | Yes |
 | CM14 | Retire the projection's `legacyMove` link and `tools/enemy-decks-convert.mjs` (there is no save reader to retire) | `src/model/enemyProjection.js`, tools | Code | S | CM13 | Yes |
 | E3 | Enemy relics: the Relic kind covers `enemyRelics.json` | kind file | Studio edit once KR1 | S | KR1 | |
-| E5 | Enemy intent numbers out of `src/content/enemyKnowledge.js`; section over both files | `content/source/balanceEnemyKnowledge.json`, `combatIntent.json` | Studio edit once KR10 (Move to config) | M | KR10 | |
+| E5 | Enemy intent numbers out of `src/content/enemyKnowledge.js`; section over both files | `games/ashenspire/content/balanceEnemyKnowledge.json`, `combatIntent.json` | Studio edit once KR10 (Move to config) | M | KR10 | |
 | E6 | Enemy art sizes, pose clips and stance sprites to JSON; sprite preview | `src/content/enemyExpansion.js`, `enemyArt.js`, `enemyStanceSprites.js` | Studio edit once KR10; preview is code | M | KR10 | |
 | E7 | Templates: each kind's `template` field, plus `games/ashenspire/templates.json` and `engine/modules/*/templates/` | kind files | Studio edit once KR1 | S | KR1, X5 | |
-| B1 | Encounters section: characters with the enemy flag, weight, pool, seat, floor and target bands | new section over `content/source/*Encounters.json` | Studio edit once X1 | S | X1, CM1 | |
+| B1 | Encounters section: characters with the enemy flag, weight, pool, seat, floor and target bands | new section over `games/ashenspire/content/*Encounters.json` | Studio edit once X1 | S | X1, CM1 | |
 | B2 | Seats and tiers section | new section over `seats.json`, `balanceSeatTiers.json`, `balanceBossTiers.json`, `legacyActBosses.json` | Studio edit | S | | |
 | B3 | Battlefield constants to config (sprite scales, spawn rows, grid, presets, themes, timings) | `src/model/advancedConfig.js`, `formationLayout.js`, `src/content/formationPositioningPresets.js`, `sceneThemes.js`, `src/ui/components/battlefieldStage.js` | Studio edit once KR10; leftovers code | M | KR10 | |
 | B4 | Battlefield pane; the Play pane fights a chosen character or encounter | new sections; `studio/workspace/hosted/playPane.js` | Code (pane), sections Studio edit | L | B3, X2, X5 | |
@@ -170,7 +170,7 @@ one at a time.
 | RB2 | Rules on every kind (character, class, loadout carriers; module rules); `on` lists; rule ids in gate keys; `priority`, `cooldown`, `limitPerCombat`, `enabled` | `src/engine/triggers.js`, `src/engine/properties.js`, `src/engine/combatSnapshot.js` | Code | M | RB1, CM8 | Yes |
 | RB3 | Condition trees: `compare`, value sources, `tagOn`, `inZone`, condition macros | `src/engine/triggers.js`, vocab files | Code once; new conditions are Studio edits | M | RB1 | Yes |
 | RB4 | Expressions: `sub`, `div`, `min`, `max`, `clamp` and value sources in every amount | `src/model/formulas.js`, vocab files | Code once; new amounts are Studio edits | M | RB3 | Yes |
-| RB5 | `branch`, `loop`, `emit` with custom events, action macros; caps to config | `src/engine/actions.js`, `src/engine/triggers.js`, `content/source/balanceCombatRules.json` | Code once; new events and macros are Studio edits | M | RB4 | Yes |
+| RB5 | `branch`, `loop`, `emit` with custom events, action macros; caps to config | `src/engine/actions.js`, `src/engine/triggers.js`, `games/ashenspire/content/balanceCombatRules.json` | Code once; new events and macros are Studio edits | M | RB4 | Yes |
 | RB6 | Scoring and card text for every block | `src/model/combatPower.js`, `triggerWords.js`, new `games/ashenspire/rules/ruleScoring.json` | Code | M | RB5 | |
 | RB7 | Visual builder: the `rules` section renderer for every kind (palette, nest, wrap in AND/OR/NOT, disable, macros, live text, CP, validation) | new `studio/workspace/inspector/rules/*` | Code | L | RB1, KR5, KR7, KR8 | |
 | RB8 | Test this rule in the Playtest sandbox with a seeded scenario and a fire log | `studio/sandbox.js`, `studio/workspace/hosted/playPane.js` | Code | M | RB7 | |
@@ -275,7 +275,7 @@ Open (defaults in CHARACTER-MODEL.md, section 14; the plan follows the default u
   - Decides PK4 and CM3.
 - Built characters use the bias defaults 1.5, 2, 1.3, or 1 until tuned? A or B.
   - Changes how built enemies play from day one (CM11b).
-- Class, Loadout and Deck files stay in `content/source/`, or move to `games/ashenspire/packs/core/`? A or B.
+- Class, Loadout and Deck files stay in `games/ashenspire/content/`, or move to `games/ashenspire/packs/core/`? A or B.
   - B fits the package rule but is a large move.
 
 ## Order at a glance

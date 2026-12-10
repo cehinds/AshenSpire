@@ -7,7 +7,7 @@ import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const core = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
-const rogue = await read('../content/source/cards/rogueCards.json');
+const rogue = await read('../games/ashenspire/content/cards/rogueCards.json');
 const card = id => core.find(row => row.id === id);
 const galePushId = 'core.galePush';
 const galePushEnemy = 'wanderingSoldier';

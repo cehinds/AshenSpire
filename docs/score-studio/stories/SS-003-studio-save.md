@@ -13,7 +13,7 @@ The owner set three tiers on 2026-11-22. This story delivers the middle one only
 | Tier | What it does | Where it goes | Story |
 | --- | --- | --- | --- |
 | Auto-save | Every change goes to a temp draft. | Today: the localStorage key `ashenspire:scoreStudioDraft:v1`. Proposed later: git-ignored `.studio-temp/*.draft.json`. | Exists; the file move is later. |
-| Save | Saves the Studio's own config. | Committed `content/source/studio/cards.json` and `content/source/studio/artLayers.json`. | SS-003 |
+| Save | Saves the Studio's own config. | Committed `games/ashenspire/content/studio/cards.json` and `games/ashenspire/content/studio/artLayers.json`. | SS-003 |
 | Export | Writes into the game's card source files or an importable external JSON. | Game source, or a download. | Later |
 
 ## User story
@@ -31,22 +31,22 @@ In scope:
 
 What Save writes:
 
-- `content/source/studio/cards.json`: the edited and added cards, exactly the objects the draft keeps today (`editedCards()`), with their Studio `_` flags, plus the removed Core card IDs (`removedCoreIds()`). The format is `{ kind: "ashenspire.studioCards", formatVersion: 1, savedAt, cards, removedCardIds }`.
-- `content/source/studio/artLayers.json`: the card and item art layer sets (`state.artLayers`, `state.itemArtLayers`). They are small and already in every snapshot, so they are cheap. The format is `{ kind: "ashenspire.studioArtLayers", formatVersion: 1, savedAt, cardArtLayers, itemArtLayers }`.
+- `games/ashenspire/content/studio/cards.json`: the edited and added cards, exactly the objects the draft keeps today (`editedCards()`), with their Studio `_` flags, plus the removed Core card IDs (`removedCoreIds()`). The format is `{ kind: "ashenspire.studioCards", formatVersion: 1, savedAt, cards, removedCardIds }`.
+- `games/ashenspire/content/studio/artLayers.json`: the card and item art layer sets (`state.artLayers`, `state.itemArtLayers`). They are small and already in every snapshot, so they are cheap. The format is `{ kind: "ashenspire.studioArtLayers", formatVersion: 1, savedAt, cardArtLayers, itemArtLayers }`.
 - In web mode, one download, `ashenspire-studio-save.json`, holds both sections.
 
 Save never writes:
 
 - View state: gallery, active card or item, dock, view, panel, filters, scroll, zoom.
 - Undo and Redo stacks, staged weights, generator settings.
-- Anything outside `content/source/studio/`.
+- Anything outside `games/ashenspire/content/studio/`.
 
 Out of scope:
 
 - Export to game card sources or an external JSON (later).
 - Templates (SS-004).
 - Moving the draft to `.studio-temp/` (later). This story only adds `.studio-temp/` to `.gitignore` so the later move cannot leak into git.
-- Weights, decks, classes, subclass catalogs and item edits. They keep their current save paths: Weights Save writes `tools/score-studio/saved-scoring.json`, and "Save Studio bundle to repository" writes the game file `content/source/studioDecks.json`.
+- Weights, decks, classes, subclass catalogs and item edits. They keep their current save paths: Weights Save writes `tools/score-studio/saved-scoring.json`, and "Save Studio bundle to repository" writes the game file `games/ashenspire/content/studioDecks.json`.
 - Loading a downloaded save in web mode.
 - Named revisions and a revision list (W09 later).
 
@@ -56,7 +56,7 @@ All criteria are pending until executed. Counts below are targets, not measured 
 
 | ID | Given and when | Observable pass condition |
 | --- | --- | --- |
-| AC01 | Local Studio on `npm run studio`. Edit a disposable QA card, then File > Save. | The fixed Studio save files (`cards.json`, `artLayers.json`, and `templates.json` once card templates register) exist under `content/source/studio/`, parse as JSON with the stated `kind` and `formatVersion`, hold the QA card and the art layers, and nothing else in the tree changes (`git status` shows only those files). The indicator reads Saved. |
+| AC01 | Local Studio on `npm run studio`. Edit a disposable QA card, then File > Save. | The fixed Studio save files (`cards.json`, `artLayers.json`, and `templates.json` once card templates register) exist under `games/ashenspire/content/studio/`, parse as JSON with the stated `kind` and `formatVersion`, hold the QA card and the art layers, and nothing else in the tree changes (`git status` shows only those files). The indicator reads Saved. |
 | AC02 | Edit again and press Ctrl+S, once with focus in a text field and once on a tile. | Both save. The browser's own Save page dialog never opens. The value typed last is in the file. |
 | AC03 | Save, clear site data for the Studio origin, reload. | The saved QA card and art layers return. The indicator reads Saved. View state is not restored from the file. |
 | AC04 | Save, edit, reload without saving. | The draft is restored on top of the saved config. The indicator reads Draft. |
@@ -69,7 +69,7 @@ All criteria are pending until executed. Counts below are targets, not measured 
 | AC11 | Run `git status` after a Save session and inspect the saved files. | Only the fixed Studio save files (`cards.json`, `artLayers.json`, and `templates.json` once card templates register) changed. No `.studio-temp/` file, `.env` value, token or view state is tracked or written into them. |
 | AC12 | Save with no edits since the last Save. | No file bytes change (or the write is skipped), and the indicator stays Saved. |
 | AC13 | Repeat AC01 and AC07 at 390 x 844 and with keyboard only. | File > Save is reachable, Ctrl+S works, the indicator is visible and focus returns to where it was. |
-| AC14 | Open the actual local game after a Save. | The game is unchanged: it does not read `content/source/studio/`, no game content rebuild runs, and an ordinary card renders and plays. |
+| AC14 | Open the actual local game after a Save. | The game is unchanged: it does not read `games/ashenspire/content/studio/`, no game content rebuild runs, and an ordinary card renders and plays. |
 
 ## Reference UI workflow and measurement
 
@@ -86,7 +86,7 @@ Record for each step: I want to, starting state, activations, menus, dialogs, ma
 ## Implementation task checklist
 
 - [ ] T01 Confirm the served checkout, that SS-001 and SS-002 code is present, and record the baseline worktree and draft.
-- [ ] T02 Confirm `content-build.mjs`, `build-game.mjs`, `engine-export.mjs` and the `--watch` server ignore `content/source/studio/`. If any does not, stop and ask the owner for the folder before writing code.
+- [ ] T02 Confirm `content-build.mjs`, `build-game.mjs`, `engine-export.mjs` and the `--watch` server ignore `games/ashenspire/content/studio/`. If any does not, stop and ask the owner for the folder before writing code.
 - [ ] T03 Add read and save helpers for the two fixed files in `tools/score-studio-save.mjs`: schema check, symlink and escape guard, content revision, atomic two-file write with rollback.
 - [ ] T04 Add one localhost endpoint in `tools/serve.mjs` with the same guards as the existing `/__studio/` routes (localhost, `--editor-write`, same origin, JSON content type, size limit). It takes no path.
 - [ ] T05 Add File > Save at the top of the File menu and Ctrl+S. Commit the focused field and end any edit burst first. Web mode downloads instead.
@@ -131,7 +131,7 @@ Tests:
 
 ## Engineering traps
 
-- `content/source/` is the game's authored tree. `content-build.mjs` reads its flat files and the `cards/` and `mechanics/` folders, and the `--watch` server runs a content build and reloads the page for any change under it (`buildToolFor`, serve.mjs about 108). Prove that a Save under `content/source/studio/` triggers neither. If it does, exclude the folder in `buildToolFor` with a test, or ask the owner.
+- `games/ashenspire/content/` is the game's authored tree. `content-build.mjs` reads its flat files and the `cards/` and `mechanics/` folders, and the `--watch` server runs a content build and reloads the page for any change under it (`buildToolFor`, serve.mjs about 108). Prove that a Save under `games/ashenspire/content/studio/` triggers neither. If it does, exclude the folder in `buildToolFor` with a test, or ask the owner.
 - Writing outside the allowed paths: the existing `resolveRepoPath` lets a client pick any `.json` in the repo, including `package.json`. The new endpoint takes no path at all.
 - Partial writes: two files must change together. Write both through `writeFileAtomic`, and if the second fails, put the first back from its prior bytes. Never leave one new and one old.
 - Draft restore conflict: today the draft is applied over whatever boot loaded. Once a saved file exists, a draft made before a newer save or a `git pull` would silently undo that work. Store the saved revision in the draft and ask when it does not match.

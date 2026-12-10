@@ -1,6 +1,6 @@
 {
   "$note": "Each charge switches the engine and the Studio cost field together.",
-  "chargeRulesFile": "content/source/balanceCardCharge.json",
+  "chargeRulesFile": "games/ashenspire/content/balanceCardCharge.json",
   "fieldSet": "card",
   "profile": {
     "formatVersion": 1,

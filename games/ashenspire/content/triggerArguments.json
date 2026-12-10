@@ -155,14 +155,14 @@
     "$note": "Where the options of an argument live. `file` and `key` name the data a Studio list reads, so adding an entry there adds it to every list at once. `studioEditable` says whether Score Studio already edits that file; `studioSection` names the editor. A source with `values` is an engine-closed set (SPEC §3.4, §3.6), listed from `module`.",
     "statuses": {
       "words": "status",
-      "file": "content/source/statuses.json",
+      "file": "games/ashenspire/content/statuses.json",
       "key": "id",
       "studioEditable": true,
       "studioSection": "statuses"
     },
     "stances": {
       "words": "stance",
-      "file": "content/source/stances.json",
+      "file": "games/ashenspire/content/stances.json",
       "key": "id",
       "alsoClosed": "builtinStances",
       "studioEditable": true,
@@ -177,50 +177,50 @@
     },
     "relics": {
       "words": "relic",
-      "file": "content/source/relics.json",
+      "file": "games/ashenspire/content/relics.json",
       "key": "id",
       "studioEditable": true,
       "studioSection": "relics"
     },
     "flasks": {
       "words": "flask",
-      "file": "content/source/flasks.json",
+      "file": "games/ashenspire/content/flasks.json",
       "key": "id",
       "studioEditable": false
     },
     "encounters": {
       "words": "encounter",
-      "file": "content/source/marchesEncounters.json",
+      "file": "games/ashenspire/content/marchesEncounters.json",
       "key": "id",
       "studioEditable": true,
       "studioSection": "enemies"
     },
     "classes": {
       "words": "class",
-      "file": "content/source/classes.json",
+      "file": "games/ashenspire/content/classes.json",
       "key": "id",
       "studioEditable": true,
       "studioSection": "playerClasses"
     },
     "attributes": {
       "words": "attribute",
-      "file": "content/source/attributes.json",
+      "file": "games/ashenspire/content/attributes.json",
       "key": "id",
       "studioEditable": true,
       "studioSection": "attributes"
     },
     "cardTypes": {
       "words": "card type",
-      "file": "content/source/balanceCardTypes.json",
+      "file": "games/ashenspire/content/balanceCardTypes.json",
       "key": "types[].id",
       "studioEditable": true,
       "studioSection": "cardTypes"
     },
     "tags": {
       "words": "tag",
-      "file": "content/source/nodes.csv",
+      "file": "games/ashenspire/content/nodes.csv",
       "key": "id",
-      "alsoFile": "content/source/balanceCustomTags.json",
+      "alsoFile": "games/ashenspire/content/balanceCustomTags.json",
       "alsoKey": "tags[].id",
       "studioEditable": true,
       "studioSection": "customTags",

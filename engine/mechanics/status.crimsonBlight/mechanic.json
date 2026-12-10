@@ -24,5 +24,5 @@
     "symbol": "RunnerPart"
   },
   "feature": "crimsonBlight",
-  "source": "content/source/features/damageOverTime/crimsonBlight.json"
+  "source": "games/ashenspire/content/features/damageOverTime/crimsonBlight.json"
 }

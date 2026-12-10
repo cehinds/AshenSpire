@@ -1,5 +1,5 @@
 // The content-door checks of a `statOf` formula; the rules and their words are in
-// content/source/effectGrammarConfig.json (statOf, messages).
+// games/ashenspire/content/effectGrammarConfig.json (statOf, messages).
 import { effectGrammarConfig as grammar } from '../../content/generated/effectGrammarConfig.js';
 
 const CONFIG = grammar.statOf;

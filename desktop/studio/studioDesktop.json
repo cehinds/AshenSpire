@@ -65,7 +65,7 @@
   },
   "repoMarkers": [
     "tools/score-studio/index.html",
-    "content/source",
+    "games/ashenspire/content",
     "tools/serve.mjs"
   ],
   "artPacks": [

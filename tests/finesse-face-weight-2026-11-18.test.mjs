@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const READING = JSON.parse(readFileSync(
-    new URL('../content/source/balanceStanceReading.json', import.meta.url),
+    new URL('../games/ashenspire/content/balanceStanceReading.json', import.meta.url),
     'utf8',
 ));
 const PHYSICAL_DAMAGE_CHANNEL = 'ar';

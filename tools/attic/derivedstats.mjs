@@ -525,7 +525,7 @@ check('the integrated dependency seam has one rules owner and value-only consume
 const BANNED = /dodge|reaction|handMax/i;
 const PROSE_KEYS = new Set(['label', 'faceLabel', 'sense']);
 // Authored in JSON since the stats-tables move (the shim src/content/derivedStats.js only re-exports it).
-const CONTENT_FILE = 'content/source/derivedStatRules.json';
+const CONTENT_FILE = 'games/ashenspire/content/derivedStatRules.json';
 const MODEL_FILE = 'src/model/derivedStats.js';
 
 check('no Dodge/reaction behavior or handMax policy is smuggled into the contract', () => {

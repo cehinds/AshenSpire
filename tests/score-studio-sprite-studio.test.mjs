@@ -35,9 +35,9 @@ import {
     SerializeSpriteRigTable,
 } from '../tools/score-studio/studio/workspace/sprites/spriteCatalogModel.js';
 
-import classes from '../content/source/classes.json' with { type: 'json' };
+import classes from '../games/ashenspire/content/classes.json' with { type: 'json' };
 import equipmentAnimations from '../content/config/ui/presentation/equipmentAnimations.json' with { type: 'json' };
-import stockOverrides from '../content/source/spriteRigOverrides.json' with { type: 'json' };
+import stockOverrides from '../games/ashenspire/content/spriteRigOverrides.json' with { type: 'json' };
 import protocol from '../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import { alternativeCardAnimations } from '../src/content/alternativeCardAnimations.js';
 import { alternativeSelectedStances } from '../src/content/alternativeSelectedStances.js';

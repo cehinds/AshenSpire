@@ -1,5 +1,5 @@
 // src/model/combatMechanics.js — pure resolver for parent->child combat mechanic definitions.
-// Compiled defaults live in src/content/generated/combatMechanics.js (from content/source/mechanics/*.json).
+// Compiled defaults live in src/content/generated/combatMechanics.js (from games/ashenspire/content/mechanics/*.json).
 // Score Studio and tests may pass an in-memory authored map to ResolveMechanicsTable to preview edits live.
 
 import { combatMechanics as GENERATED_MECHANICS } from '../content/generated/combatMechanics.js';

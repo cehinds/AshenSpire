@@ -7,9 +7,9 @@
     "enemyCards": "games/ashenspire/packs/core/enemyCards.json",
     "gear": "games/ashenspire/packs/core/gear.json",
     "relics": "games/ashenspire/packs/core/enemyRelics.json",
-    "balanceLevels": "content/source/balanceLevels.json",
-    "balanceRewards": "content/source/balanceRewards.json",
-    "combatRules": "content/source/balanceCombatRules.json"
+    "balanceLevels": "games/ashenspire/content/balanceLevels.json",
+    "balanceRewards": "games/ashenspire/content/balanceRewards.json",
+    "combatRules": "games/ashenspire/content/balanceCombatRules.json"
   },
   "acts": [
     {
@@ -17,21 +17,21 @@
       "seat": "weald",
       "label": "Act 1 — Weald",
       "shortLabel": "Act 1",
-      "file": "content/source/wealdEncounters.json"
+      "file": "games/ashenspire/content/wealdEncounters.json"
     },
     {
       "act": 2,
       "seat": "marches",
       "label": "Act 2 — Marches",
       "shortLabel": "Act 2",
-      "file": "content/source/marchesEncounters.json"
+      "file": "games/ashenspire/content/marchesEncounters.json"
     },
     {
       "act": 3,
       "seat": "reach",
       "label": "Act 3 — Reach",
       "shortLabel": "Act 3",
-      "file": "content/source/reachEncounters.json"
+      "file": "games/ashenspire/content/reachEncounters.json"
     }
   ],
   "tiers": [

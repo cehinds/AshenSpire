@@ -1,4 +1,4 @@
-# content/source/classTree.csv — the class tree (plan phase 5b, proposal §6.2)
+# games/ashenspire/content/classTree.csv — the class tree (plan phase 5b, proposal §6.2)
 #
 # One row per node a class may pick as it levels: which class, which property
 # node, and the tier the node sits in. A tier opens at the class level

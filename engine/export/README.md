@@ -35,7 +35,7 @@ core lane and does not run discovered tests.
 | `mechanics` | slug to `{ manifest, model, interface, service, cases }` |
 | `content` | all pack content, resolved: cards, characters, gear, enemies, rewards, shops, stats ... |
 | `ui` | `components`, `screens`, `layout` (the `content/config/ui` files they reference, keyed by path) |
-| `maps` | `components` (node types), `maps` (one per act), `atlas` (referenced `content/source` JSON documents keyed by path) |
+| `maps` | `components` (node types), `maps` (one per act), `atlas` (referenced `games/ashenspire/content` JSON documents keyed by path) |
 | `assets` | `catalog`: asset id to `{ kind, files: { light, high, common }, placeholder? }` |
 | `report` | counts and the lists of gaps (below) |
 

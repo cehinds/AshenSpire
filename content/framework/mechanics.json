@@ -79,7 +79,7 @@
     "evadeLossTooltip": "Applications add stacks. Lose {decayAmount} stack at the start of the owner's turn each round.",
     "evadeTooltip": "Each stack adds {evadePerStack} Evasion. Only attacks roll.",
     "evadeIdleTooltip": "The next attack against you misses.",
-    "note": "Owner's call, 2026-10-31 (Core 2 only): Precision = 1 + statMix + stacks x precisionStackValue; Evasion = evasionBase + DEX + gear + evadePerStack x Evade stacks. Replaces mix x (stacks + 1) and (1 + DEX) x stacks, which put every Precision >= 1 at a 95% hit chance. Precision stacks lose values.turnStartLoss of content/source/features/modifiers/precision.json (the {turnStartLoss} token) at the owner's turn start, floored at 0."
+    "note": "Owner's call, 2026-10-31 (Core 2 only): Precision = 1 + statMix + stacks x precisionStackValue; Evasion = evasionBase + DEX + gear + evadePerStack x Evade stacks. Replaces mix x (stacks + 1) and (1 + DEX) x stacks, which put every Precision >= 1 at a 95% hit chance. Precision stacks lose values.turnStartLoss of games/ashenspire/content/features/modifiers/precision.json (the {turnStartLoss} token) at the owner's turn start, floored at 0."
   },
   "unarmedPackage": {
     "strikeCardId": "framework.unarmedStrike",

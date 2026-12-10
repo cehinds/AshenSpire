@@ -1,6 +1,6 @@
-# Combat Mechanics Inheritance Roadmap (`content/source/mechanics/`)
+# Combat Mechanics Inheritance Roadmap (`games/ashenspire/content/mechanics/`)
 
-> **Pattern:** Each file under `content/source/mechanics/*.json` defines one mechanic family as `{ [id]: { extends?, ...fields } }`.
+> **Pattern:** Each file under `games/ashenspire/content/mechanics/*.json` defines one mechanic family as `{ [id]: { extends?, ...fields } }`.
 > `tools/content-build.mjs` compiles all files into `src/content/generated/combatMechanics.js` with compile-time parent → child inheritance, cycle/unknown-parent refusal, and an `inheritedFrom` provenance map per field.
 > Editing a parent updates every non-overridden child automatically; explicit child overrides stay pinned.
 > `src/model/combatMechanics.js` (`ResolveMechanicsTable`, `MechanicRule`) exposes the same resolver to live combat, previews, and **Score Studio**.
@@ -12,12 +12,12 @@
 ### 1. `useLimit.json` — Use-Limited Card Lifecycles
 - **Hierarchy:** `useLimit` → `exhaust`, `wither`, `wither.evade`, `playLimit`
 - **Parent fields:** `enabled`, `countScope` (`"instance" | "card"`), `onLimit` (`"exhaust" | "unplayable"`), `showsRemainingOnFace`, `upgradeEase`
-- **Status:** Shipped in PR #3005 (`src/engine/cardBehavior.js`, `src/framework/lifecycle.js`, `src/engine/combat.js`, `content/source/scoring.json`).
+- **Status:** Shipped in PR #3005 (`src/engine/cardBehavior.js`, `src/framework/lifecycle.js`, `src/engine/combat.js`, `games/ashenspire/content/scoring.json`).
 
 ### 2. `costGrowth.json` — Rising Card Costs
 - **Hierarchy:** `costGrowth` → `costGrowth.shared` → `costGrowth.evade`, `costGrowth.retreat`, `costGrowth.choiceMode`
 - **Parent fields:** `enabled`, `scope` (`"instance" | "card"`), `perUse`, `stamina`, `mana`, `maxSteps`, `uncapped`, `showOnFace`, `easedBySteady`
-- **Status:** Shipped in PR #3005 (`src/engine/cardBehavior.js`, `content/source/scoring.json`).
+- **Status:** Shipped in PR #3005 (`src/engine/cardBehavior.js`, `games/ashenspire/content/scoring.json`).
 
 ### 3. `guardInteraction.json` — Anti-Guard & Smash Modes
 - **Hierarchy:** `guardInteraction` → `pierce`, `blockBreak`, `smashVsDefensive`
@@ -26,7 +26,7 @@
   - `pierce`: `{ mode: "bypass", blockIgnoredPerStack: 1, blockBypassFraction: 0.2, builtInElements: ["lightning"], skinStatus: "stoneHide", earthSource: "earth" }`
   - `blockBreak`: `{ mode: "destroyBeforeDamage", damageScale: 0.6667, blockBreakRatio: 0.6667 }`
   - `smashVsDefensive`: `{ mode: "multiplier", damageMultiplier: 1.25, defendDamageMultiplier: 1.5, blockFraction: 0.25, poiseFraction: 0.5 }`
-- **Status:** Shipped (`src/model/combatMechanics.js`, `src/engine/gameProfileCombat.js`, `content/source/scoring.json`, `src/model/combatPower.js`).
+- **Status:** Shipped (`src/model/combatMechanics.js`, `src/engine/gameProfileCombat.js`, `games/ashenspire/content/scoring.json`, `src/model/combatPower.js`).
 
 ---
 
@@ -57,7 +57,7 @@
 - **Parent fields:** `enabled`, `pierceApplies`, `wardShieldsPoise`, `smashSkipsPoiseAbsorption`, `applyLegacyPoiseAdjust`
 - **Children:** Each pipeline declares its stage `order` (`block`, `wardHp`, `stancePoise`, `weaponPoiseDrain`, `standardPoiseAfterWard`, `standardSplit`) and overrides (`poiseDrainBasis`, `applyLegacyPoiseAdjust`).
 - **Ward:** Ward uses the HP buffer only (`protection.wardHpBuffer`); the Poise-first and Block-first Ward pipelines are gone. Older saved fights carrying `ward.routing: "blockFirst"` or no `ward.routing` key are moved to `hpBuffer` by a `ward.json` migration step on load.
-- **Status:** Shipped in PR #3017 (`content/source/mechanics/protection.json`, `src/model/combatMechanics.js`, `src/engine/gameProfileCombat.js`, `tests/combat-mechanics-protection.test.mjs`).
+- **Status:** Shipped in PR #3017 (`games/ashenspire/content/mechanics/protection.json`, `src/model/combatMechanics.js`, `src/engine/gameProfileCombat.js`, `tests/combat-mechanics-protection.test.mjs`).
 
 ### 8. `elementEffect.json` — Elemental Hit Riders & Triggers
 - **Hierarchy:** `elementEffect` → `element.fire`, `element.frost`, `element.lightning`, `element.earth`, `element.force`, `element.sacred`, `element.decay`

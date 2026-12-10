@@ -53,12 +53,12 @@
     }
   },
   "codeFiles": {
-    "overrides": "content/source/spriteRigOverrides.json",
-    "rules": "content/source/spriteRigRules.json",
+    "overrides": "games/ashenspire/content/spriteRigOverrides.json",
+    "rules": "games/ashenspire/content/spriteRigRules.json",
     "equipmentAnimations": "content/config/ui/presentation/equipmentAnimations.json",
     "actionAnimations": "content/config/ui/presentation/actionAnimations.json",
-    "defeatedArt": "content/source/defeatedArt.json",
-    "enemyLandmarks": "content/source/enemyBodyLandmarks.json"
+    "defeatedArt": "games/ashenspire/content/defeatedArt.json",
+    "enemyLandmarks": "games/ashenspire/content/enemyBodyLandmarks.json"
   },
   "posePresets": [
     {

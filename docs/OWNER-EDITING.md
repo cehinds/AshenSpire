@@ -36,7 +36,7 @@ Four commands. Run them in a terminal opened in the repo folder (`C:\repos\Ashen
 4. Pick an entry on the left, change a field on the right.
    - **JSON** shows the whole entry as text, for anything without a field.
    - Cards show "Effects 2 · Drawbacks 1", red if over a limit you set.
-   - **Wording** edits every line the game says (`content/source/uiStrings.csv`).
+   - **Wording** edits every line the game says (`games/ashenspire/content/uiStrings.csv`).
      Rows are grouped by the first part of their id; search finds an id or any text.
      Each form shows a preview with `{tokens}` filled from samples.
      Red notes name a token the code does not pass; yellow notes break a copy rule.
@@ -73,8 +73,8 @@ All paths are from the repo folder. `core` means `games/ashenspire/packs/core/`.
 | A card's cost, effects, text | `core/cards.json` |
 | Enemy attributes, level, deck, behaviour | `core/characters/<enemy>.json` (above the `derived` block) |
 | Enemy cards and abilities | `core/enemyCards.json` |
-| Relics | `content/source/relics.json` |
-| Words the game says (buttons, tooltips, messages) | `content/source/uiStrings.csv` |
+| Relics | `games/ashenspire/content/relics.json` |
+| Words the game says (buttons, tooltips, messages) | `games/ashenspire/content/uiStrings.csv` |
 | Map rules: room odds, rest floors, shops, branches | `core/routes.json` |
 | Anything else | `docs/MANUAL-EDITING.md` has the full table |
 
@@ -87,7 +87,7 @@ All paths are from the repo folder. `core` means `games/ashenspire/packs/core/`.
 
 ## Card limits
 
-`content/source/actionCosts.json`, block `CARD_LIMITS`:
+`games/ashenspire/content/actionCosts.json`, block `CARD_LIMITS`:
 
 - `maxEffects`: most effects one card may have. `null` means no limit (the default).
 - `maxDrawbacks`: most drawbacks one card may have. `null` means no limit (the default).
@@ -103,7 +103,7 @@ FAIL games/ashenspire/packs/core/cards.json: core.backstep (Backstep) has 2 draw
 
 ## Drawbacks in Combat Power
 
-`content/source/scoring.json`, block `drawbackCount` (also in Score Studio, Weights, "Drawback Cost"):
+`games/ashenspire/content/scoring.json`, block `drawbackCount` (also in Score Studio, Weights, "Drawback Cost"):
 
 - `surchargeEnabled`: `true` to make drawbacks lower a card's Combat Power. Off by default.
 - `weight`: Combat Power per drawback (negative lowers it), for example `-5`.
@@ -111,7 +111,7 @@ FAIL games/ashenspire/packs/core/cards.json: core.backstep (Backstep) has 2 draw
 
 ## Mechanics: Ward, Block, Bonus Poise, Poise, Staggered
 
-Each one is a single file in `content/source/features/defense/` (`ward.json`, `block.json`,
+Each one is a single file in `games/ashenspire/content/features/defense/` (`ward.json`, `block.json`,
 `barrier.json` for Bonus Poise, `poise.json`, `staggered.json`).
 
 - **Numbers**: change them under `values`. Every tooltip that names the number updates itself.
@@ -123,7 +123,7 @@ Each one is a single file in `content/source/features/defense/` (`ward.json`, `b
   - Poise is off in Core: `poise.json` has `"enabled": false`. Poise's switch goes into the game
     profile, so Bonus Poise and Staggered still follow each fight's own Poise setting.
 - **Words**: tooltips sit under `parts.status.tooltip`; write a number as `{values.hpPerStack}`.
-- **Rules** list what the feature does, step by step, from `content/source/features/methods.json`.
+- **Rules** list what the feature does, step by step, from `games/ashenspire/content/features/methods.json`.
 - **Mistakes**: the build names the file, the field and what is wrong (an unknown `{token}`, method or
   requirement).
 - The folders in `engine/mechanics/` for these features are made from the files. Do not edit them.

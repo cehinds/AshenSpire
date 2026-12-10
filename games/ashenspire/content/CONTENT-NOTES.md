@@ -1,6 +1,6 @@
 # Content authoring notes (relics, stances, flasks, statuses, events, cards, enemies, classes, attributes, derived stats, action costs)
 
-The relics are `content/source/relics.json`, compiled to `src/content/generated/relics.js` by
+The relics are `games/ashenspire/content/relics.json`, compiled to `src/content/generated/relics.js` by
 `tools/content-build.mjs`. These are the design notes that lived as comments in the old
 `src/content/relics.js` (JSON has no comments). Keep a note under its relic id when you change one.
 
@@ -13,7 +13,7 @@ behaviour — rewards, shops, shrines, map, costs — is the closed passive-key
 set, and it is still here, because a relic's passives are upgraded PER COPY
 at the smith (model/itemUpgrades.js resolveUpgradedRelic) and a property rule
 is one global row with nowhere to record a tier. Its COMBAT behaviour is not:
-the triggers left for content/source/nodeEffects.json, keyed by a
+the triggers left for games/ashenspire/content/nodeEffects.json, keyed by a
 property tag that shares the relic's id, and the relic mounts them through
 the same door equipment does (engine/properties.js). A relic that authors
 `triggers` here again is refused by name, with the file to move them to.
@@ -50,21 +50,21 @@ block is wiped by the turn-1 block-expiry (SPEC §4.1). See Goldleaf Charm.
 - **gravetendersBell** — E12: the Keeper's thanks, and nothing else, hands this over — see RELIC_POOLS in model/schemas.js. Rarity still prices its buy-back.
 ### The class kit relics (plan phase 5a, proposal §4)
 
-- (section) Each reinforces its class's loop; the trigger is a property rule (content/source/nodeEffects.json), as every relic's is since phase 2.
+- (section) Each reinforces its class's loop; the trigger is a property rule (games/ashenspire/content/nodeEffects.json), as every relic's is since phase 2.
 
-## Stances (content/source/stances.json)
+## Stances (games/ashenspire/content/stances.json)
 
 - At most one stance is active; the `enterStance` opcode handles exclusivity. Stances are combat-scoped. `class` names the class that owns the stance: a card that enters "a Stance of your choice" (Warrior's Vow) offers every stance its player's class owns (model/cardChoices.js).
 - **gorefire** — every attack HIT the player lands applies 2 Bleed (per hit, so multi-hit cards like Twinblade Flurry apply it per hit).
 - **brace** — the class ability card's stance (plan phase 5a, proposal §4): Brace holds the line, and LEAVING it for another stance is the tempo — the next blows land harder.
 
-## Flasks (content/source/flasks.json)
+## Flasks (games/ashenspire/content/flasks.json)
 
 - 3 slots; found from combats (decaying drop chance, balance.rewards), shops, and events. Wondrous Draught is the repo's first — and only — scripts.js user (see scripts.js for the justification).
 
-## Statuses (content/source/statuses.json)
+## Statuses (games/ashenspire/content/statuses.json)
 
-The authored combat statuses are `content/source/statuses.json`, compiled to
+The authored combat statuses are `games/ashenspire/content/statuses.json`, compiled to
 `src/content/generated/statuses.js`. `src/content/statuses.js` is a shim that exports
 `[...authored, ...expansionStatuses]`; the expansion rows are derived in
 `src/content/combatStatusRules.js` and stay JavaScript. These are the design notes that lived as
@@ -97,7 +97,7 @@ Starstone combo engine (SPEC §5.1 identity) · Herald: blood economy powers (SP
 ### Other rows
 
 - **necroticBlight** — Necrotic damage's own Blight (SPEC §4.7; owner, 2026-10-12 #4): the same per-turn HP loss as Crimson Blight, but it lasts the whole fight. Only Necrotic damage applies it; every other Blight keeps the 3-turn `crimsonBlight` row. Cleanses (combatMatchups `cleanseStatuses`) still remove it.
-- **burn**, **regen** — exist for equipment to point at: a torch has to be able to set something alight, and a warm habit has to be able to give a little back. Both are ordinary content statuses — nothing in the engine knows they are the ones armaments reach for (content/source/equipMods.csv does).
+- **burn**, **regen** — exist for equipment to point at: a torch has to be able to set something alight, and a warm habit has to be able to give a little back. Both are ordinary content statuses — nothing in the engine knows they are the ones armaments reach for (games/ashenspire/content/equipMods.csv does).
 - **goreblood** — #61: bleed thresholds are now CONSTANT by design, so this freeze (`meterMaxGrowthDisabled`) binds only Poise — prose updated to match; the modifier is untouched.
 - **sanguinePact** — Sanguine Pact power: Bleed bursts feed Strength — the Reaver's answer to Thorn Halo / Constellation. Same `meterFilled` + `eventStatusIs` shape.
 - **starstoneCharge** — set by every spell after its own effects resolve; spells check it FIRST, so the 2nd+ spell each turn gets its "Starstone:" bonus. Unique + turn-end decay = a clean per-turn combo flag, zero engine involvement.
@@ -116,9 +116,9 @@ Starstone combo engine (SPEC §5.1 identity) · Herald: blood economy powers (SP
 - **silenced** — Psychic family (design elements-and-tag-mechanics §2.1). Expanded combat (owner, 2026-10-13): +1 SP per stack on spell-camp cards, and immunity to Force, each Force hit or effect spending a stack. The `spellDamageDealtMult` modifier is read by legacy combat only. `decay.duration` 2 is PROVISIONAL.
 - **stoneskin** — Earth family (design elements-and-tag-mechanics 2.2). Applied by the Stoneskin card. Ticks down at the owner's turn end, so two ticks carry its Block through exactly one turn start. `decay.duration` 2 is PROVISIONAL.
 
-## Events (content/source/events.json and its five tables)
+## Events (games/ashenspire/content/events.json and its five tables)
 
-The Unknown-node events are `content/source/events.json` (an array); the five tables beside them are
+The Unknown-node events are `games/ashenspire/content/events.json` (an array); the five tables beside them are
 `eventChoiceIds.json`, `eventChoiceHistoryRequirements.json`, `eventHistoryRequirements.json`,
 `questChains.json` and `eventSpeakers.json` (each an object keyed by event id, or chain id).
 `tools/content-build.mjs` compiles each to `src/content/generated/<name>.js`; `src/content/events.js` is a
@@ -151,11 +151,11 @@ orchestrator after resultText is shown. SPEC §9 M3 target: 10 events.
 - **eventChoiceHistoryRequirements** — The merchant (`merchantsGhost`) will not trade with a traveler who previously looted the abandoned cart. Stealing remains available, and Leave is deliberately requirement-free so this history branch can never trap the player. `namelessKeeper`: the keeper answers what was done at the grave — the digger may pay or fight, the mourner is thanked; Leave stays free so no branch can trap. `namelessRest`: the second cairn answers the keeper — the thanked keep the vigil, the penitent rest, the one who fought the followers loots again.
 - **eventHistoryRequirements** — EVENT-LEVEL history gates (quest steps). An event listed here enters an Unknown node's pool only once the run's history satisfies its requirement (engine/encounters.js resolveUnknownNode via model/quests.js) — so a chain step cannot be met before the step it answers. Events not listed are ungated, exactly as before.
 - **questChains** — QUEST CHAINS (plan phase 10a; proposal §7.5). A chain names its steps and the choices that complete it; committing a completing choice completes the quest through the one door (engine/quests.js), at most once per run. Every step is spoken in the dialogue screen. A Leave never completes a quest (validate.js refuses it by name). Grave of the Nameless is the first chain: any answer at the second cairn but Leave finishes the walk.
-- **eventSpeakers** — Who speaks each chain step (content/source/speakers.csv rows). Every chain event names one; validation refuses a step without a speaker and a speaker no row defines. PROVISIONAL (owner decision, 2026-09-14): the grave and the second cairn are spoken by the Nameless themselves, the fork in the road by their Keeper (docs/LORE-CAST.md).
+- **eventSpeakers** — Who speaks each chain step (games/ashenspire/content/speakers.csv rows). Every chain event names one; validation refuses a step without a speaker and a speaker no row defines. PROVISIONAL (owner decision, 2026-09-14): the grave and the second cairn are spoken by the Nameless themselves, the fork in the road by their Keeper (docs/LORE-CAST.md).
 
-## Cards (content/source/cards/*.json)
+## Cards (games/ashenspire/content/cards/*.json)
 
-Seven plain-data card pools are JSON files under `content/source/cards/`, one array each, named for the
+Seven plain-data card pools are JSON files under `games/ashenspire/content/cards/`, one array each, named for the
 export they compile to: `heraldCards.json`, `reaverCards.json`, `rogueCards.json`, `starseerCards.json`,
 `armamentCards.json`, `colorlessCards.json`, `corruptedCards.json`. `tools/content-build.mjs` compiles each
 to `src/content/generated/cards/<name>.js`, and the old `src/content/cards/{herald,reaver,starseer,armaments,
@@ -201,7 +201,7 @@ pool to 36: a cheap blood-payment attack and a Blight poke, an HP-gated finisher
 HP-for-damage attack and a Blight-fed power. Section order in the file: Starter, Commons, Uncommons, Rares,
 round 2, round 4, the class ability card.
 - **blightTouch** — A2 Herald starvation: no Mana line (Stamina 1 stays), so its Exposure row reads the no-Mana 1 (SPEC §13.4k). The Herald's one starting attack cost Mana that carries between fights, so a dry Herald could only stall: with every #1284 row live, `node tools/runsim.mjs 120 --seeded-seats` (seat order drawn per run), Herald 47 -> 66/120 wins and stalled fights 8 -> 5 without the Mana line.
-- **litany** — THE HERALD IS WHERE INSANITY LIVES (Rune, 2026-08-08). The Insanity row shipped complete (threshold 14, the biggest burst, +8 Poise, a guaranteed Stagger, `insanityExposed`) and NOTHING in the game applied it. It belongs to this class and not to the Reaver or the Starseer for a reason already in the data: `insanityExposed` raises `ritual`- and `blight`-tagged damage, and those two tags are the Herald's (content/source/tagging.csv). A chant repeated until the mind gives is the cheapest, slowest door in; 14 is deliberately the hardest threshold to fill, so a common has to be able to start it. Numbers PROVISIONAL, like the row's.
+- **litany** — THE HERALD IS WHERE INSANITY LIVES (Rune, 2026-08-08). The Insanity row shipped complete (threshold 14, the biggest burst, +8 Poise, a guaranteed Stagger, `insanityExposed`) and NOTHING in the game applied it. It belongs to this class and not to the Reaver or the Starseer for a reason already in the data: `insanityExposed` raises `ritual`- and `blight`-tagged damage, and those two tags are the Herald's (games/ashenspire/content/tagging.csv). A chant repeated until the mind gives is the cheapest, slowest door in; 14 is deliberately the hardest threshold to fill, so a common has to be able to start it. Numbers PROVISIONAL, like the row's.
 - **warmLitany** — the class ability card (plan phase 5a, proposal §4). Litany: the Herald's loop is overheal turned to offence; one card that heals and braces in the same breath.
 
 ### reaverCards
@@ -261,7 +261,7 @@ Starseer 51/120 wins; 47/120 with these five back on 1 Stamina + 1 Mana.
 - **attune** — the class ability card (plan phase 5a, proposal §4). Attune: the Starseer's loop is stamina tension around scarce casts; one card that buys the next cast.
 - **cinderSigil**, **ashenMote** — Ash rites (skill-draft depth for the Ash Focus). The Ash Focus is a ritual staff: a levelled one drafts ritual cards, and until these the Starseer's pool held none, so its baseline staff drafted nothing. Starstone combos still apply.
 
-## Enemies (content/source/act1Enemies.json, act2Enemies.json, act3Enemies.json)
+## Enemies (games/ashenspire/content/act1Enemies.json, act2Enemies.json, act3Enemies.json)
 
 Three JSON arrays of 11 enemies each (act 1, 2, 3), compiled by `tools/content-build.mjs` to
 `src/content/generated/act<N>Enemies.js`; `src/content/enemies/act<N>.js` is a shim that re-exports each.
@@ -271,7 +271,7 @@ old `act<N>.js` files (JSON has no comments); keep a note under its enemy id whe
 ### File headers
 
 All three: creature tags (beast / humanoid / undead / construct / spirit) are NOT a field on an enemy row. They
-are rows in `content/source/tagging.csv`, family `enemy`, against the one tag registry, and
+are rows in `games/ashenspire/content/tagging.csv`, family `enemy`, against the one tag registry, and
 `model/registries.js` stamps them onto the def at boot, so `enemy.tags` still reads the same at runtime and the
 proc resistance gate is unchanged. Retagging a creature is a spreadsheet row.
 
@@ -319,7 +319,7 @@ damageDealt phase trigger and move effects on the entity-agnostic status model (
 - **charredColossus** — `damageResistanceBySchool: { magic: 10 }` is a PROVISIONAL raw HP resistance.
 - **blightedValkyrie** — signature inversion (SPEC section 10): she heals 2 whenever SHE lands a hit, a persistent (`once: false`) trigger on her own damageDealt events. The 50% HP phase is the scarlet bloom, a one-way door.
 
-## Classes (content/source/classes.json)
+## Classes (games/ashenspire/content/classes.json)
 
 Four class rows (reaver, starseer, rogue, herald), compiled to `src/content/generated/classes.js`; `src/content/classes.js` re-exports `classes` and keeps
 `LOCKED_CLASSES = []` in JS ("All classes are playable as of M3 phase 1; kept for UI compatibility").
@@ -327,9 +327,9 @@ Four class rows (reaver, starseer, rogue, herald), compiled to `src/content/gene
 File header: class definitions (SPEC section 5.1). Only the Reaver registered in M1 (the schema is strict; locked
 classes are UI display data, exported separately and NOT part of the bundle).
 
-- **cardPool** — each class's list was grouped by rarity with comments. In order: Commons, Uncommons, Rares. Reaver: Commons start at `crimsonCleave`, Uncommons at `stomp`, Rares at `executioner`. Starseer: Commons start at `cometFragment`, Uncommons at `starstoneArc`, Rares at `supernova` (the group runs to `riteOfCinders`, the end of its list). Rogue's list carried no rarity comments. Herald: Commons start at `bloodPact`, Uncommons at `martyrBlood`, Rares at `secondBloom`. A card's rarity is authoritative in its card row (content/source/cards/*.json), not by position in this list.
+- **cardPool** — each class's list was grouped by rarity with comments. In order: Commons, Uncommons, Rares. Reaver: Commons start at `crimsonCleave`, Uncommons at `stomp`, Rares at `executioner`. Starseer: Commons start at `cometFragment`, Uncommons at `starstoneArc`, Rares at `supernova` (the group runs to `riteOfCinders`, the end of its list). Rogue's list carried no rarity comments. Herald: Commons start at `bloodPact`, Uncommons at `martyrBlood`, Rares at `secondBloom`. A card's rarity is authoritative in its card row (games/ashenspire/content/cards/*.json), not by position in this list.
 
-## Encounters (content/source/wealdEncounters.json, marchesEncounters.json, reachEncounters.json)
+## Encounters (games/ashenspire/content/wealdEncounters.json, marchesEncounters.json, reachEncounters.json)
 
 The encounter pools are one JSON file per seat, compiled by `tools/content-build.mjs` to
 `src/content/generated/<seat>Encounters.js` and re-exported by `src/content/encounters/<seat>.js`. These are
@@ -352,7 +352,7 @@ File header: src/content/encounters/reach.js — The Cinder Reach encounter pool
 
 - **a3_bossRotValkyrie** — THE ONE NULL SEAT (SPEC §13.5): the Blighted Valkyrie is the tier-3 act's extra terminal whatever seat holds it, so she is in no seat's pool (`seat` is `null`). She stays in this file, in this position (after `a3_eliteWyrmLord`, before `a3_cinderNest`), because the boss pool is read in bundle order and moving her would move which column each destination lands in.
 
-## Shops (content/source/shops.json)
+## Shops (games/ashenspire/content/shops.json)
 
 **Legacy removed (2026-11-07).** The classic merchant, the market, the wise master and the legacy blacksmith services were removed from the engine (SPEC §14.2 to §14.5): only Core ships. Core reads the `blacksmith` table (its allow-listed offerings, `CORE_BLACKSMITH_OFFERINGS`) and the shop validation; the `market`, `master`, `masters` and `kindWeights` data below is kept only so existing validation and Settings rows resolve, and nothing in play reads it. The bullets on the market, its additions, the master and the kind roll describe that retained data, not live behaviour.
 
@@ -373,31 +373,31 @@ File header (was the comment block at the top of src/content/shops.js): the thre
 - **master shelves and services (SPEC §14.5)** — the stocked shelves (`skillBooks`, `weaponArts`, `armaments`) are each filtered to the visiting master's tracks and rolled on `shopOffers` after the offering roll. The services (`training`, `respec`, `lesson`, `appraisal`, `redistribute`) each stay laid out once rolled and are judged live. Training and appraisal can always act: every master teaches three or four tracks.
 - **masters (SPEC §14.5)** — not a kind and no Settings row: who a master visit can be. A visit picks one on the `shop` stream, in written order. Each teaches 3 or 4 distinct weapon, focus or dual-wield tracks (never an armour track, which has no item type, nor a `class:` track, whose respec would strand the class tree's picks), and speaks as a speakers.csv row.
 
-## Sigils (content/source/sigils.json)
+## Sigils (games/ashenspire/content/sigils.json)
 
 File header (was the comment block at the top of src/content/sigils.js): sigils, the brief's "runes" (SPEC §14.3). `sigils.json` is the single array export `sigils`; each row is `{ id, name, rarity, cost, blurb }`.
 
 - **Why "sigil".** Renamed from "rune" because that word is this spec's pre-scrub name for the currency (cinders).
-- **What it does is not written here** (Codex on #1376; coordinator ruling). A sigil's effect is a property rule, as a relic's and a companion's are: its `family = sigil` row in content/source/tagging.csv names a leaf under the `sigil` branch of `property` in nodes.csv, whose rule lives in nodeEffects.json with its numbers bound to balance.sigils.*. stampTags derives `propertyTags`. Its numbers are Settings rows, so a blurb names none (the rule's own words are nodeTerms.csv's). A sigil set into a slot of an EQUIPPED armament mounts as a `sigil` carrier (engine/properties.js, SPEC §14.4). One carried in `run.sigils`, or slotted in a piece that is not worn, mounts nowhere. validateContent refuses a row that writes `triggers` or `modifiers`, and one with no property tag.
-- **Prices.** `cost` is the sigil's own price; the market charges `gameConfig.shops.market.sigils.pricePct` percent of it (content/source/shops.json), so the owner tunes what the shelf asks in Settings without editing a row. The blacksmith sells no sigils; it cuts slots and sets them (§14.4).
+- **What it does is not written here** (Codex on #1376; coordinator ruling). A sigil's effect is a property rule, as a relic's and a companion's are: its `family = sigil` row in games/ashenspire/content/tagging.csv names a leaf under the `sigil` branch of `property` in nodes.csv, whose rule lives in nodeEffects.json with its numbers bound to balance.sigils.*. stampTags derives `propertyTags`. Its numbers are Settings rows, so a blurb names none (the rule's own words are nodeTerms.csv's). A sigil set into a slot of an EQUIPPED armament mounts as a `sigil` carrier (engine/properties.js, SPEC §14.4). One carried in `run.sigils`, or slotted in a piece that is not worn, mounts nowhere. validateContent refuses a row that writes `triggers` or `modifiers`, and one with no property tag.
+- **Prices.** `cost` is the sigil's own price; the market charges `gameConfig.shops.market.sigils.pricePct` percent of it (games/ashenspire/content/shops.json), so the owner tunes what the shelf asks in Settings without editing a row. The blacksmith sells no sigils; it cuts slots and sets them (§14.4).
 - **Legendary sigils** are SPEC §15.4's: `{ id, name, rarity: 'legendary', blurb }`, with no cost, never shop stock, and never slotted. One works while it is ATTUNED in the Armoury's Sigils panel (model/sigils.js attuneSigil), up to `balance.sigils.attuneMax` at a time, and a fight or a treasure room can drop one (balance.sigils.dropChancePct, shipped off). Each derives exactly one property tag, and each rule is an on/if combination no relic uses.
 
-## Feats (content/source/feats.json)
+## Feats (games/ashenspire/content/feats.json)
 
 File header (was the comment above src/content/feats.js): permanent, repeatable character-level choices. Values are intentionally small because a long run may select the same feat more than once. `feats.json` is the array export `feats`; src/content/feats.js freezes the array (the rows stay unfrozen, as before).
 
-## Class skill feats (content/source/classSkillFeats.json)
+## Class skill feats (games/ashenspire/content/classSkillFeats.json)
 
 File header (was the comment above src/content/classSkillFeats.js): SPEC §13.4q class feats. The profile/run integration selects these only for mastery-scoped runs; older runs retain the existing skill-feat catalogue. `classSkillFeats.json` is the array export `classSkillFeats`; src/content/classSkillFeats.js freezes the array (the rows stay unfrozen). The `crit` and `passive` shapes are the ones described under "Skill feats".
 
-## Skill feats (content/source/skillFeats.json)
+## Skill feats (games/ashenspire/content/skillFeats.json)
 
 File header (was the comment block above src/content/skillFeats.js): the feats a skill track's every-2nd level offers (SPEC §13.4o, "every 2nd level: a feat tied to the skill"). Each is taken once. Only the owner's own examples are authored here; the rest of the table is content phase C. `skillFeats.json` is the array export `skillFeats`; src/content/skillFeats.js freezes the array (the rows stay unfrozen).
 
 - **`crit`** — Blade-tagged attacks may crit (owner, 2026-10-04): chance base + Σ weight·attribute / divisor, capped; a crit multiplies the hit. Chances from several sources add before the cap.
 - **`passive`** — a tag on the character that changes every card meeting its tags (SPEC §13.4o "Passive tag effects"): `block` adds to the card's first unconditional Block, shown on the card's face.
 
-## Survey quest lore (content/source/surveyQuestLore.json)
+## Survey quest lore (games/ashenspire/content/surveyQuestLore.json)
 
 File header (was the comment above src/content/surveyQuestLore.js): player-facing survey writing. Keep prose outside the atlas topology tables: their historical revision includes text, and changing it would reroute seeds and refuse existing journeys. IDs, objectives and rewards stay in the atlas. `surveyQuestLore.json` is the object export `surveyQuestLore`, keyed by survey id, each entry `{ title, description, report }`; src/content/surveyQuestLore.js freezes the table and each entry, as before.
 
@@ -567,7 +567,7 @@ The map-generation knobs of src/content/mapconfig.js (SPEC §6). `mapActShape.js
     is rolled are its weight over the total — so this number is a slider end,
     not a percentage. The screen prints the derived share beside each one.
 
-## Seats (content/source/seats.json)
+## Seats (games/ashenspire/content/seats.json)
 
 File header (was the comment block at the top of src/content/seats.js): THE SEATS (SPEC §13.1). A seat is a region with its content: enemies, encounters, boss pool and combat scenery. An act is a seat at a tier: `run.actNumber` is the tier, `run.seatOrder[tier - 1]` the seat. `seats.json` has two keys: `seats` (src/content/seats.js freezes the array as `SEATS`, rows stay unfrozen) and `causewayRegionId` (`CAUSEWAY_REGION_ID`).
 
@@ -575,7 +575,7 @@ File header (was the comment block at the top of src/content/seats.js): THE SEAT
 - **`seats[].regionId`** — a foreign key into content/environments.js. The check stays in src/content/seats.js, at module load, so a mistyped region fails the boot rather than painting the wrong sky (Law 1 clause 5).
 - **`causewayRegionId`** — the scenery of the final tier's boss node, the causeway to the Ashen Spire (SPEC §13.2, LORE §1): a region that is no seat's, painted where the last climb ends whichever seat holds it. Data, so the model never spells it. Checked against the environment regions the same way.
 
-## Combat feel (content/source/combatFeel.json)
+## Combat feel (games/ashenspire/content/combatFeel.json)
 
 File header (was the comment block at the top of src/content/combatFeel.js): how hard a hit feels, as data (SPEC §7.4, D51). The key-to-export map: `bigHitShare` → `BIG_HIT_SHARE`, `hugeHitShare` → `HUGE_HIT_SHARE`, `shakeMaxPx` → `SHAKE_MAX_PX`, `shakeFloorPx` → `SHAKE_FLOOR_PX`, `shakeSteps` → `SHAKE_STEPS`, `shakeStepsHp` → `SHAKE_STEPS_HP`, `hitStop` → `HIT_STOP`. src/content/combatFeel.js freezes the three tables (arrays and rows) and keeps `shakePxFor`, `hitStopMsFor` and `combatFeelIssues`.
 
@@ -586,7 +586,7 @@ File header (was the comment block at the top of src/content/combatFeel.js): how
 - **Numbers that must agree.** The third `shakeSteps` row's `minShare` was written as `BIG_HIT_SHARE`, the fourth's and `hitStop.hugeShare` as `HUGE_HIT_SHARE`. JSON cannot reference a value, so each is now written out twice; tests/content-authority.test.mjs fails if they drift apart.
 - The Screen shake setting and Reduced motion drop the shake (ui/fx.js shake).
 
-## Music (content/source/music.json)
+## Music (games/ashenspire/content/music.json)
 
 File header (was the comment block at the top of src/content/music.js): the procedural score, as data (SPEC §3.1(4), §7.4). The synth engine (src/ui/audio.js) knows how to PLAY a bed; what the beds are is content, so a new mood or a new screen's music is a data edit here with no change to the engine. `music.json` has four keys: `shippedMusicFolder` → `SHIPPED_MUSIC_FOLDER`, `scales` → `SCALES`, `beds` → the authored part of `BEDS`, `mapRegions` → `MAP_REGIONS`. src/content/music.js keeps `MUSIC_MANIFEST`, builds `BEDS` and `MUSIC_TRACK_FALLBACK`, and keeps `mapMusicContext`.
 
@@ -598,7 +598,7 @@ File header (was the comment block at the top of src/content/music.js): the proc
 - **`beds`** — music beds per context. Each context has a `gain`, a `drone` flag, and a set of procedural VARIANTS (root frequency, scale, note cadence in ms); one is picked at random each time the context starts, so the score varies between a handful of "tracks" even with zero audio files. Shop and Rest have their own calmer sets; Boss/Elite their own darker ones. Each variant may also set `wave` (oscillator timbre) and `lift` (melodic stride through the scale) so variants differ in colour and contour, not just key/tempo — more perceived variety from the same synth.
 - **`mapRegions`** — the map sounds like where you are. Each region the map can stand in has its own context, `map-<region id>` (ids from content/config/ui/presentation/environments.json). They share the map's procedural bed (src/content/music.js sets `BEDS['map-<id>'] = BEDS.map`, the same object), so a region with no recorded track sounds exactly as the map always has; the music folder can name tracks per region, and a region it leaves empty falls back to the folder's plain `map` list (`MUSIC_TRACK_FALLBACK`) before the synth.
 
-## Sound effects (content/source/sfxRecipes.json, sfxFamilyIds.json, sfxHitTiers.json)
+## Sound effects (games/ashenspire/content/sfxRecipes.json, sfxFamilyIds.json, sfxHitTiers.json)
 
 File header (was the comment block at the top of src/content/sfx.js): the SFX recipes, as data (#46; design law §3.1, Law 1). The synth engine (src/ui/audio.js) knows how to say exactly two words, `tone` and `noise`, and each recipe is a list of layers spoken in that closed vocabulary. Tuning a sound (hit too loud, click too shrill) is a table edit, never an engine edit: the same rule the music beds in music.js and the cards follow. Schema: `SFX_LAYER_SCHEMAS` in model/schemas.js; validated at boot and in tests via the content bundle (model/validate.js), so a malformed layer fails naming its recipe id.
 
@@ -695,7 +695,7 @@ registry supplies only what tooltips show.
 
 ## Consumables
 
-Skill books and revive tokens (SPEC §14.3). Hand-authored rows are `content/source/consumableBooks.json`
+Skill books and revive tokens (SPEC §14.3). Hand-authored rows are `games/ashenspire/content/consumableBooks.json`
 (books) and `consumableTokens.json` (revive tokens); the per-class books are derived in
 `src/content/consumables.js` from `classes`, so a new class still gets its book.
 
@@ -725,7 +725,7 @@ one already travelling.
 
 WHAT IT DOES IS NOT WRITTEN HERE (Codex on #1376; coordinator ruling). A companion's effect is a
 property rule, as a relic's and a location's are: its `family = companion` rows in
-content/source/tagging.csv name leaves under the `companion` branch of `property` in nodes.csv, whose
+games/ashenspire/content/tagging.csv name leaves under the `companion` branch of `property` in nodes.csv, whose
 rules live in nodeEffects.json with their numbers bound to balance.powers.*. stampTags derives
 `propertyTags`, and the fight mounts it as a `companion` carrier (engine/properties.js
 syncCompanionProperties). validateContent refuses a row that writes `triggers` or `modifiers`, and one
@@ -879,7 +879,7 @@ Compiled to `src/content/generated/`; `src/content/attributes.js` re-exports the
     Baseline 1 in every cell, plus the three assignable points laid along
     each class's grain. Every row therefore sums to 8 and sits inside 1–4,
     and every row can hold the kit its class starts in after the equipment
-    table was restated for this span (content/source/equipmentRequirements.csv):
+    table was restated for this span (games/ashenspire/content/equipmentRequirements.csv):
     the Reaver's Iron Vanguard sword asks 2 Strength, the Starseer's Ash
     Focus staff 3 Intelligence, the Rogue's knife 2 Dexterity.
     attributeContentProblems and validate.js refuse any row that fails either.
@@ -1019,7 +1019,7 @@ Compiled to `src/content/generated/derivedStatRules.js`; `src/content/derivedSta
 
 ## Action costs (actionCosts.json)
 
-`content/source/actionCosts.json` is one object whose keys are the export names of `src/content/actionCosts.js`; content-build compiles it to `src/content/generated/actionCosts.js`. The module re-exports each key frozen at the depth the old hand-written constants had (a freeze is code, not data) and derives `TWO_COST_EFFECT_MULTIPLIER` from `COST_BUDGET.twoCostMultiplier`. These are the comments that lived in the old `actionCosts.js`, in file order (JSON has no comments); each comment block is indented as text, and a trailing comment on a row appears as a bullet. docs/alternative-combat-rounds/COST-WEIGHTS.md gives the reason for every weight.
+`games/ashenspire/content/actionCosts.json` is one object whose keys are the export names of `src/content/actionCosts.js`; content-build compiles it to `src/content/generated/actionCosts.js`. The module re-exports each key frozen at the depth the old hand-written constants had (a freeze is code, not data) and derives `TWO_COST_EFFECT_MULTIPLIER` from `COST_BUDGET.twoCostMultiplier`. These are the comments that lived in the old `actionCosts.js`, in file order (JSON has no comments); each comment block is indented as text, and a trailing comment on a row appears as a bullet. docs/alternative-combat-rounds/COST-WEIGHTS.md gives the reason for every weight.
 
 `CARD_LIMITS` sets optional caps on effects and drawbacks per card (`null` = no limit). Drawbacks are `DRAWBACK_OPS` (gated by `drawbackOpRequires`), the `DRAWBACK_KEYWORD_TAGS` keywords, and an `applyStatus` on self whose status is in `selfDebuffStatuses`. `node tools/card-limits.mjs --check` (part of `npm run check`) names every card over a cap in `cardFiles`; upgraded faces count too.
 
@@ -1158,13 +1158,13 @@ Compiled to `src/content/generated/derivedStatRules.js`; `src/content/derivedSta
 
     SP per stance for an enemy move that does not name its own `sp`.
 
-## Progression (content/source/progression*.json)
+## Progression (games/ashenspire/content/progression*.json)
 
 The class-progression content under `src/content/progression/`. Flat top-level file names (the compiler reads only `cards/` as a subfolder). Each module imports its generated rows from `src/content/generated/` and keeps its real logic in JS; each module's header says which part is which.
 
 ### Card families (progressionCardFamilies.json)
 
-`src/content/progression/cardFamilies.js` re-exports it as `cardFamilies`. Header comment: "Approved progression catalogue; exact family identities, unlocks and rank costs. Recipes live in cards.js; tags live only in content/source/tagging.csv." The recipes that turn a row into a card (riders, grade budget) are code in `cards.js`.
+`src/content/progression/cardFamilies.js` re-exports it as `cardFamilies`. Header comment: "Approved progression catalogue; exact family identities, unlocks and rank costs. Recipes live in cards.js; tags live only in games/ashenspire/content/tagging.csv." The recipes that turn a row into a card (riders, grade budget) are code in `cards.js`.
 
 ### Card lore (progressionCardLore.json)
 
@@ -1208,10 +1208,10 @@ The two constants it shares with `lessons.js` are data:
 
 `cardRecipeText.js` (the display text builder; "Display is derived from the same numeric recipe rather than copying numbers into prose. Condition descriptions carry no hidden combat implementation.") and `rules.js` (re-exports `balance.progression`; numeric defaults and their Advanced help live in the one balance source) are wholly logic or derived from another module, and stay JS.
 
-## Balance (content/source/balance*.json)
+## Balance (games/ashenspire/content/balance*.json)
 
 The global tuning numbers (SPEC §3.1(4)) are JSON, one file per top-level key of
-`balance`, named `content/source/balance<Key>.json` (`balanceShop.json`,
+`balance`, named `games/ashenspire/content/balance<Key>.json` (`balanceShop.json`,
 `balanceSmithing.json`, ...). `tools/content-build.mjs` compiles each to
 `src/content/generated/balance<Key>.js`, and `src/content/balance.js` imports
 those parts and reassembles `balance` in the original key order. The module
@@ -1361,7 +1361,7 @@ _No comments were written beside these numbers in the old balance.js._
 
 - **`exposure`** — Focus properties (docs/proposal-progression-and-property-system.md §7.2,
   §10): what an Arcane Break, or a hit, is worth to the caster whose focus
-  holds the property. content/source/nodeEffects.json reads these, through variableBindings.csv,
+  holds the property. games/ashenspire/content/nodeEffects.json reads these, through variableBindings.csv,
   through `{ "balance": "exposure.…" }`; no number is typed in that file.
 - **`exposure.siphonRefund`** — PROVISIONAL — Mana back on YOUR arcane break (scepter `siphon`)
 - **`exposure.siphonRefundMastered`** — PROVISIONAL — the same, once the focus skill reaches siphonMasteryLevel
@@ -1636,24 +1636,24 @@ _No comments were written beside these numbers in the old balance.js._
 - **`costs`** — ---- Armaments & armour (equipment) ---------------------------------------
   What you carry rewrites the cards you start with, rather than adding new
   ones: a dagger turns Strike into 3×2, a greatsword into one heavy swing.
-  The pieces themselves live in content/source/weapons.csv and outfits.csv;
+  The pieces themselves live in games/ashenspire/content/weapons.csv and outfits.csv;
   what a mod is ALLOWED to say lives in equipMods.csv. Everything here is
   the rules of the system, kept in one place so it can be tuned or switched
   off without touching the model.
   What the relic-carried powers are tuned to. Every number a power used to
   carry as a literal in its own rule lives here now, one row per variable,
-  and the rule names the variable (content/source/nodeEffects.json) while
-  content/source/variableBindings.csv says which row the variable reads.
+  and the rule names the variable (games/ashenspire/content/nodeEffects.json) while
+  games/ashenspire/content/variableBindings.csv says which row the variable reads.
   Retuning a relic is editing this block; the rule never changes.
   The framework's default cost amounts: what a card pays when it carries a
-  cost node (content/source/nodes.csv cost.action/stamina/mana) with no
+  cost node (games/ashenspire/content/nodes.csv cost.action/stamina/mana) with no
   amount of its own. Bound in variableBindings.csv; read into the generated
   framework data at build.
 
 ### balanceClassTree.json — classTree
 
 - **`classTree`** — The class tree's numbers (plan phase 5b): one row per node, read by its
-  variable bindings; the tree itself is content/source/classTree.csv.
+  variable bindings; the tree itself is games/ashenspire/content/classTree.csv.
 
 ### balancePowers.json — powers
 
@@ -2479,7 +2479,7 @@ _No comments were written beside these numbers in the old balance.js._
 ## enemyBodyLandmarks.json
 
 The old `src/content/enemyBodyLandmarks.js` header, kept here because JSON has no comments.
-The data has no generator; it is hand-reviewed, so edit `content/source/enemyBodyLandmarks.json`
+The data has no generator; it is hand-reviewed, so edit `games/ashenspire/content/enemyBodyLandmarks.json`
 directly and re-run `node tools/content-build.mjs`.
 
 - Semantic head/body and authored floor landmarks in source raster pixels.

@@ -27,7 +27,7 @@ Owner request, 2026-11-19. Branch `feature/settings-ui-performance-063de6`.
   - [x] Ambient background (existing `ambient`, moved from Advanced > Interface)
 - [x] Modal section "Fighter motion" (works with Effects off): attack, hit, idle, defeat (existing rows, moved)
 - [x] Each sub-switch actually gates its effect (root `data-fx-*` flags + `FxOff(kind)` helper)
-- [x] Strings in `content/source/uiStrings.csv`, short and plain
+- [x] Strings in `games/ashenspire/content/uiStrings.csv`, short and plain
 
 ### Performance (ranked)
 - [x] **Root cause of "slow late in long fights":** every action deep-copies the whole fight log (`structuredClone` in `candidateState`, `src/engine/combatRules.js:102`). 200-turn Node run: playCard 4 → 45 ms, endTurn 16 → 61 ms as the log grows 1.4k → 10.7k entries. Fixed: transactions share old rows and copy only the array. 80-turn run: playCard 15 → 29 ms before, 2.3 → 2.4 ms after; endTurn 24 → 37 ms before, 8.3 → 9.0 ms after. Opus review clean (64 seeded fights hash identically).
