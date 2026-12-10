@@ -30,6 +30,20 @@ test(testNames.defendSelf, () =>
     cases.staleTags.forEach(tag => assert.ok(!card.tags.includes(tag)));
 });
 
+test(testNames.selfSpellings, () =>
+{
+    for (const target of cases.blockTargets)
+    {
+        const card = structuredClone(cases.attackCopy);
+        if (target)
+        {
+            card.effects[0].target = target;
+        }
+        RefreshDerivedTags(card);
+        assert.deepEqual([...card.tags].sort(), [...cases.guardTags].sort());
+    }
+});
+
 test(testNames.kindDefault, () =>
 {
     const card = structuredClone(cases.blankSkill);

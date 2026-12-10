@@ -86,6 +86,11 @@ const TargetTags = Object.freeze(modelConfig.targets.tagsByTarget);
 const DEFAULT_TARGET = modelConfig.targets.default;
 const SELF_TARGET = modelConfig.targets.self;
 const DefaultTargetByType = Object.freeze(modelConfig.targets.defaultByType);
+const OpDefaultTargets = Object.freeze(modelConfig.targets.opDefaults);
+const KNOWN_TARGETS = Object.freeze([
+    modelConfig.targets.default,
+    ...Object.keys(modelConfig.targets.tagsByTarget),
+]);
 const SINGLE_TARGET_TAGS = Object.freeze(modelConfig.targets.singleTags);
 const TARGETING_TAG_PREFIXES = Object.freeze(modelConfig.targets.prefixes);
 const ACT_TIER_PREFIX = modelConfig.actTierPrefix;
@@ -312,7 +317,7 @@ function targetTagsFor(target)
 function isTargetedEffect(effect)
 {
     return TARGETED_EFFECT_OPS.includes(effect.op)
-        || (effect.op === APPLY_STATUS_OP && effect.target !== SELF_TARGET);
+        || (effect.op === APPLY_STATUS_OP && targetOfEffect(effect) !== SELF_TARGET);
 }
 
 function mergedOverride(def, scoringRef)
@@ -447,11 +452,24 @@ function applyKindTags(def, kind)
 }
 
 // The target an effect names: the first effect that targets, else the first that has one.
+function canonicalTarget(value)
+{
+    const wanted = String(value ?? '').toLowerCase();
+    return KNOWN_TARGETS.find(target => target.toLowerCase() === wanted) ?? value ?? null;
+}
+
+function targetOfEffect(effect)
+{
+    return canonicalTarget(effect.target ?? OpDefaultTargets[effect.op]);
+}
+
 function effectTargetOf(def)
 {
     const effects = def.effects || [];
-    const named = effects.find(isTargetedEffect) ?? effects.find(effect => effect.target);
-    return named?.target ?? null;
+    const named = effects.find(isTargetedEffect) ?? effects.find(targetOfEffect);
+    return named
+        ? targetOfEffect(named)
+        : null;
 }
 
 function tagTargetOf(def)

@@ -4,7 +4,8 @@
     "defendSelf": "a Counter card whose Block effect targets self drops the single-enemy targeting tags",
     "kindDefault": "changing a card with no effects to Attack targets a single enemy by default",
     "keepsFreshTags": "a card whose tags already match is left as it is",
-    "classification": "the classification tag follows the stored card type"
+    "classification": "the classification tag follows the stored card type",
+    "selfSpellings": "a Defend card copied from an Attack drops the enemy tags whatever way Block names self"
   },
   "smashCopy": {
     "id": "fixtureCopyCard",
@@ -25,6 +26,35 @@
       }
     ]
   },
+  "attackCopy": {
+    "id": "fixtureGuardCard",
+    "type": "attack",
+    "cardType": "defend",
+    "tags": [
+      "camp:physical",
+      "targeting:single",
+      "targeting.enemy",
+      "maneuver:attack",
+      "classification.attack"
+    ],
+    "effects": [
+      {
+        "op": "block",
+        "amount": 5
+      }
+    ]
+  },
+  "blockTargets": [
+    "Self",
+    "self",
+    null
+  ],
+  "guardTags": [
+    "camp:physical",
+    "targeting.self",
+    "maneuver:defend",
+    "classification.skill"
+  ],
   "selfTags": [
     "targeting.self"
   ],
