@@ -1,6 +1,9 @@
 /* Score Studio Feature & rules audit UI, hosted Sandbox styling, and narrow Inspector header fit. */
-.d-card { overflow: hidden; }
-.d-card > .name-edit { flex: 0 1 auto; min-width: 36px; }
+/* The card name keeps a clickable width; the class and type buttons shrink and truncate first. */
+.d-card { --d-name-min: 96px; overflow: hidden; min-width: var(--d-name-min); }
+.d-card > .name-edit { flex: 0 1 auto; min-width: var(--d-name-min); }
+.d-card > :not(.name-edit) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-card > .d-sep { flex: none; }
 
 .studio-audit-banner {
   position: fixed;
