@@ -9,6 +9,12 @@ export function SwitchModeOf(statId, catalog)
     return catalog.wired[statId]?.disable ?? config.customMode;
 }
 
+/** True when the catalog does not list the stat: a stat added in the Studio. */
+export function IsCustomStat(statId, catalog)
+{
+    return SwitchModeOf(statId, catalog) === config.customMode;
+}
+
 /** True when the mode has an On toggle. */
 export function IsSwitchable(mode)
 {

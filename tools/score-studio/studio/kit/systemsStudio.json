@@ -336,7 +336,8 @@
         "onBox": "sys-formula-on-box",
         "lock": "sys-formula-lock",
         "off": "is-off",
-        "coreNote": "sys-formula-core-note"
+        "coreNote": "sys-formula-core-note",
+        "trash": "sys-formula-trash"
       },
       "dataKeys": {
         "stat": "stat",
@@ -353,7 +354,8 @@
         "copy": "copy",
         "groupMenu": "group-menu",
         "headMenu": "head-menu",
-        "toggle": "toggle"
+        "toggle": "toggle",
+        "removeStat": "remove-stat"
       },
       "buttonVariant": "sys-formula-btn",
       "newRow": {
@@ -385,7 +387,10 @@
         "groupMenu": "[data-action=group-menu]",
         "headMenu": "[data-action=head-menu]",
         "head": ".sys-formula-head",
-        "toggle": "input[data-action=toggle]"
+        "toggle": "input[data-action=toggle]",
+        "removeStat": "[data-action=remove-stat]",
+        "formulaRow": ".sys-formula-row[data-stat=\"{stat}\"]",
+        "statToken": "{stat}"
       },
       "addTermTextKey": "attributes.formulas.view.addTerm",
       "scopeKeyJoin": ":",
@@ -425,7 +430,9 @@
         "onTip": "onTip",
         "offTip": "offTip",
         "coreNoteGlyph": "coreNoteGlyph",
-        "coreNoteTip": "coreNoteTip"
+        "coreNoteTip": "coreNoteTip",
+        "trashGlyph": "trashGlyph",
+        "trashTip": "trashTip"
       },
       "copyTextKey": "attributes.formulas.view.copyTarget",
       "pickerKinds": {
@@ -520,7 +527,8 @@
         "collapseAll": "menuCollapseAll",
         "resetColumns": "menuResetColumns",
         "collapseOthers": "menuCollapseOthers",
-        "expandGroups": "menuExpandGroups"
+        "expandGroups": "menuExpandGroups",
+        "addStat": "menuAddStat"
       },
       "order": {
         "$note": "The user's order of the formula groups and of the stats in each group, kept in this browser (storage key orderStorageKey). A group or stat not in the saved order follows those that are, in config order; the other group always stays last.",
@@ -541,7 +549,10 @@
       "coreNoteGroups": [
         "hand"
       ],
-      "coreNoteGroupsNote": "Presentation groups whose stats the Core combat does not read from these rows (it deals from the Cards module); their label carries a hover note."
+      "coreNoteGroupsNote": "Presentation groups whose stats the Core combat does not read from these rows (it deals from the Cards module); their label carries a hover note.",
+      "scrollOptions": {
+        "block": "nearest"
+      }
     },
     "calcControls": {
       "$note": "The Live Stat & Combat Calculator's controls: each is one dense line, label then [-][value][+] then a slider. calcKey is the data key that names the control (an attribute id, or levelKey for Level); the class select and Level share the first, full-width row. gridSelector finds the control lines inside the pane at paneSelector, which a slider drag keeps in place.",

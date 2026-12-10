@@ -44,6 +44,7 @@ import {
     StatShortLabels,
 } from './attributeStatPresentation.js';
 import {
+    IsCustomStat,
     IsStatOn,
     IsSwitchable,
     SwitchModeOf,
@@ -211,7 +212,7 @@ function rememberToggle(event)
 }
 
 /** Remembers each section's open state for the session; call after the sections are drawn. */
-export function BindGroupToggles(host)
+export function BindGroupToggles(host, { onAddStat = null } = {})
 {
     host.querySelectorAll(SELECTORS.group).forEach(section =>
     {
@@ -219,7 +220,10 @@ export function BindGroupToggles(host)
     });
     host.querySelectorAll(SELECTORS.groupMenu).forEach(button =>
     {
-        button.addEventListener(DomEvent.Click, event => openGroupMenu(event, button, host));
+        button.addEventListener(
+            DomEvent.Click,
+            event => openGroupMenu(event, button, host, onAddStat),
+        );
     });
 }
 
@@ -233,7 +237,7 @@ function setGroupsOpen(host, isOpen, keep = null)
     });
 }
 
-function openGroupMenu(event, button, host)
+function openGroupMenu(event, button, host, onAddStat)
 {
     event.preventDefault();
     event.stopPropagation();
@@ -241,6 +245,9 @@ function openGroupMenu(event, button, host)
     OpenDeployPopover(button, () => BuildGroupMenu({
         onCollapseOthers: () => setGroupsOpen(host, false, section),
         onExpandAll: () => setGroupsOpen(host, true),
+        onAddStat: onAddStat
+            ? () => onAddStat(section.dataset[DATA.group])
+            : null,
     }), { alignRight: true });
 }
 
@@ -360,12 +367,31 @@ function addTermHtml(statId)
     });
 }
 
+function removeStatHtml(statId)
+{
+    if (!IsCustomStat(statId, CATALOG))
+    {
+        return [];
+    }
+    return ButtonHtml({
+        className: CLS.trash,
+        variant: VIEW.buttonVariant,
+        label: viewText(TEXT_NAMES.trashGlyph),
+        title: viewText(TEXT_NAMES.trashTip),
+        data: {
+            [DATA.stat]: statId,
+            [DATA.action]: ACTIONS.removeStat,
+        },
+    });
+}
+
 function actionsHtml(statId, row)
 {
     return SpanHtml({
         className: CLS.tail,
         content: [
             rangeNoteHtml(row),
+            removeStatHtml(statId),
             ButtonHtml({
                 className: CLS.copy,
                 variant: VIEW.buttonVariant,
@@ -944,6 +970,13 @@ function bindRowEvents(host, context)
             context.onEdit({ [statId]: nextControlRow(control, context) });
         });
     });
+    host.querySelectorAll(SELECTORS.removeStat).forEach(button =>
+    {
+        button.addEventListener(DomEvent.Click, () =>
+        {
+            context.onRemoveStat(button.dataset[DATA.stat]);
+        });
+    });
     host.querySelectorAll(SELECTORS.toggle).forEach(box =>
     {
         box.addEventListener(DomEvent.Change, () =>
@@ -1028,7 +1061,7 @@ function copiedRows(sourceId, targetIds, context)
     ]));
 }
 
-function bindHeadMenu(host)
+function bindHeadMenu(host, onAddStat)
 {
     const button = host.querySelector(SELECTORS.headMenu);
     button.addEventListener(DomEvent.Click, () => OpenDeployPopover(button, () => BuildHeaderMenu({
@@ -1045,6 +1078,7 @@ function bindHeadMenu(host)
         },
         onExpandAll: () => setGroupsOpen(host, true),
         onCollapseAll: () => setGroupsOpen(host, false),
+        onAddStat: () => onAddStat(VIEW.otherGroup.id),
         onReset: () =>
         {
             columnPrefs = EmptyColumnPrefs();
@@ -1147,6 +1181,27 @@ function setColumnWidth(host, column, width)
     applyColumnTemplate(host);
 }
 
+/** The groups a stat can sit in: the configured groups, then the other group. */
+export function FormulaGroupChoices()
+{
+    return [...VIEW.groups, VIEW.otherGroup];
+}
+
+/** Opens the group holding the stat and focuses its formula box, so a new stat is typed at once. */
+export function FocusStatFormula(statId)
+{
+    const row = lastRender?.host.querySelector(
+        SELECTORS.formulaRow.replace(SELECTORS.statToken, statId),
+    );
+    if (!row)
+    {
+        return;
+    }
+    row.closest(SELECTORS.group).open = true;
+    row.querySelector(SELECTORS.formulaField)?.focus();
+    row.scrollIntoView(VIEW.scrollOptions);
+}
+
 function applyPendingFocus(host)
 {
     const wanted = pendingFocus;
@@ -1173,6 +1228,8 @@ export function RenderFormulaGroups({
     featureSwitches,
     onEdit,
     onToggle,
+    onAddStat,
+    onRemoveStat,
 })
 {
     dismissPicker(false);
@@ -1186,6 +1243,8 @@ export function RenderFormulaGroups({
         featureSwitches,
         onEdit,
         onToggle,
+        onAddStat,
+        onRemoveStat,
     };
     const termKeys = FormulaTermKeys({
         attributeIds: attributes.map(attribute => attribute.id),
@@ -1195,6 +1254,7 @@ export function RenderFormulaGroups({
         table,
         featureSwitches,
         onToggle,
+        onRemoveStat,
         rules,
         onEdit,
         ruleIds,
@@ -1241,9 +1301,9 @@ export function RenderFormulaGroups({
         apply: (column, width) => setColumnWidth(host, column, width),
         guideHeight: () => host.getBoundingClientRect().height,
     });
-    BindGroupToggles(host);
+    BindGroupToggles(host, { onAddStat });
     bindOrderDrag(host);
-    bindHeadMenu(host);
+    bindHeadMenu(host, onAddStat);
     bindRowEvents(host, context);
     equalizeTermChips(host);
     fitTermsColumn(host);

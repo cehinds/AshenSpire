@@ -30,10 +30,15 @@ export function StatIdFromLabel(label)
     return (first + joined.slice(REST)).slice(FIRST, config.idMaxLength);
 }
 
-/** A short label from a label: its first letters, up to the short label limit. */
+/** A short label from a label: the label when it fits, else its first word cut to fit. */
 export function ShortLabelFromLabel(label)
 {
-    return String(label ?? config.empty).trim().slice(FIRST, config.shortLabelMaxLength);
+    const trimmed = String(label ?? config.empty).trim();
+    const firstWord = trimmed.split(config.wordSplit)[FIRST];
+    const short = trimmed.length <= config.shortLabelMaxLength
+        ? trimmed
+        : firstWord;
+    return short.slice(FIRST, config.shortLabelMaxLength);
 }
 
 function reservedIds(table, attributeIds)

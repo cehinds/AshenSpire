@@ -5,6 +5,7 @@ import fixture from './fixtures/attribute-stat-edit.json' with { type: 'json' };
 import { CustomRowProblems } from '../src/model/derivedStatCustomRows.js';
 import {
     NewStatProblems,
+    ShortLabelFromLabel,
     StatFieldsFromForm,
     StatIdFromLabel,
     StatReferences,
@@ -116,5 +117,13 @@ test(fixture.names.form, () =>
     for (const [name, value] of Object.entries(fixture.formExpected))
     {
         assert.equal(fields[name], value, name);
+    }
+});
+
+test(fixture.names.shorts, () =>
+{
+    for (const entry of fixture.shorts)
+    {
+        assert.equal(ShortLabelFromLabel(entry.label), entry.short, entry.label);
     }
 });

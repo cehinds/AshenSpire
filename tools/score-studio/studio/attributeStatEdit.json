@@ -53,5 +53,6 @@
   ],
   "textPath": "attributes.addStat",
   "wordFlags": "g",
-  "empty": ""
+  "empty": "",
+  "wordSplit": " "
 }

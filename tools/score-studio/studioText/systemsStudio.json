@@ -336,7 +336,10 @@
         "onTip": "On. Click to switch {label} off.",
         "offTip": "Off. Click to switch {label} on.",
         "coreNoteGlyph": "*",
-        "coreNoteTip": "Core combat deals and draws from the Cards module, so changes here do not reach a Core fight."
+        "coreNoteTip": "Core combat deals and draws from the Cards module, so changes here do not reach a Core fight.",
+        "menuAddStat": "Add stat…",
+        "trashGlyph": "🗑",
+        "trashTip": "Remove this stat"
       }
     },
     "triggerEvents": {
@@ -389,6 +392,47 @@
         "emptyList": "{path} needs at least one entry.",
         "notNumber": "{path} must be a number."
       }
+    },
+    "addStat": {
+      "heading": "Add stat",
+      "label": "Label",
+      "labelTip": "The stat's full name, shown on hover.",
+      "shortLabel": "Short",
+      "shortLabelTip": "The name shown in lists and chips.",
+      "id": "Id",
+      "idTip": "The stat's key in the table. Letters and digits, starting with a lowercase letter.",
+      "group": "Group",
+      "groupTip": "The list the stat sits in.",
+      "disclosure": "Shown",
+      "disclosureTip": "On the face, or only when the stat is opened.",
+      "disclosureOptions": {
+        "face": "On the face",
+        "reveal": "On reveal"
+      },
+      "feedTarget": "Feeds",
+      "feedTargetTip": "What the stat's value adds to in a fight.",
+      "feedNone": "Nothing (sheet only)",
+      "feedPer": "Per point",
+      "feedPerTip": "How much each point of the stat adds to the target.",
+      "note": "Note",
+      "noteTip": "The sentence players read when they open the stat.",
+      "cancel": "Cancel",
+      "create": "Add stat",
+      "problems": {
+        "missing": "Fill in every field.",
+        "badId": "The id starts with a lowercase letter and uses letters and digits only.",
+        "taken": "That id is already used by a stat or an attribute.",
+        "badPer": "Enter a number for the amount."
+      }
+    },
+    "removeStat": {
+      "heading": "Remove {label}?",
+      "note": "Its row and its name leave the table. Undo brings them back until you save.",
+      "weights": "{count} attribute weights go with it.",
+      "blocked": "Something still uses this stat. Change that first:",
+      "reference": "{attributeId}: {path}",
+      "cancel": "Cancel",
+      "confirm": "Remove"
     }
   },
   "migrationWizard": {

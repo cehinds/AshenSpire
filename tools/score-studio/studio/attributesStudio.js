@@ -121,9 +121,20 @@ import {
 } from './attributeListView.js';
 import {
     BindGroupToggles,
+    FocusStatFormula,
+    FormulaGroupChoices,
     GroupedHtml,
     RenderFormulaGroups,
 } from './attributeFormulaView.js';
+import {
+    ShowAddStatDialog,
+    ShowRemoveStatDialog,
+} from './attributeStatDialog.js';
+import {
+    StatReferences,
+    WithStatAdded,
+    WithStatRemoved,
+} from './attributeStatEdit.js';
 import {
     PresentedRuleIds,
     StatLabels,
@@ -1420,6 +1431,57 @@ function toggleStat(statId, isOn)
     refreshGovernedViews();
 }
 
+async function addStat(groupId)
+{
+    const fields = await ShowAddStatDialog({
+        table: attrState.derivedStatRules,
+        attributeIds: attrState.attributes.map(attribute => attribute.id),
+        groups: FormulaGroupChoices(),
+        groupId,
+    });
+    if (!fields)
+    {
+        return;
+    }
+    pushUndo();
+    attrState.derivedStatRules = WithStatAdded({
+        table: attrState.derivedStatRules,
+        fields,
+    });
+    refreshGovernedViews();
+    FocusStatFormula(fields.id);
+}
+
+function weightCountOf(statId)
+{
+    const row = attrState.derivedStatRules.rules[statId] ?? {};
+    const attributeIds = new Set(attrState.attributes.map(attribute => attribute.id));
+    return Object.keys(row).filter(key => attributeIds.has(key)).length;
+}
+
+async function removeStat(statId)
+{
+    const labels = StatLabels(attrState.derivedStatRules);
+    const confirmed = await ShowRemoveStatDialog({
+        label: labels[statId] || statId,
+        weightCount: weightCountOf(statId),
+        references: StatReferences({
+            statId,
+            attributes: attrState.attributes,
+        }),
+    });
+    if (!confirmed)
+    {
+        return;
+    }
+    pushUndo();
+    attrState.derivedStatRules = WithStatRemoved({
+        table: attrState.derivedStatRules,
+        statId,
+    });
+    refreshGovernedViews();
+}
+
 function renderFormulaTable(host)
 {
     RenderFormulaGroups({
@@ -1427,6 +1489,8 @@ function renderFormulaTable(host)
         table: attrState.derivedStatRules,
         featureSwitches: attrState.featureSwitches,
         onToggle: toggleStat,
+        onAddStat: addStat,
+        onRemoveStat: removeStat,
         rules: attrState.derivedStatRules?.rules || {},
         attributes: attrState.attributes,
         ruleIds: statRuleIds(),

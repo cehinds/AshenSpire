@@ -170,6 +170,9 @@
     "tools/score-studio/studio/attributeSense.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeStatDialog.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeStatEdit.js": {
       "max": 0
     },
