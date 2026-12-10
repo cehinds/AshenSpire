@@ -218,7 +218,7 @@ function leafHolds(
     {
         return Triggers.evalPredicate(ctx, leaf, {
             owner,
-            target: Triggers.resolveEventEntity(ctx, event),
+            target: Triggers.ResolveEventEntity(ctx, event),
             event,
         });
     }
@@ -545,7 +545,7 @@ export function ScanAttributeTriggers(
                     {
                         continue;
                     }
-                    const eventTarget = Triggers.resolveEventEntity(ctx, event);
+                    const eventTarget = Triggers.ResolveEventEntity(ctx, event);
                     ctx.enqueue({
                         effect,
                         source: owner,

@@ -415,7 +415,9 @@ function enqueueTriggerActions(
 
 // Best-effort contextual entity for a trigger's effects: the event's target
 // if it names one, else null (effects should declare explicit targets).
-export function resolveEventEntity(ctx, event) {
+export const ResolveEventEntity = (ctx, event) => resolveEventEntity(ctx, event);
+
+function resolveEventEntity(ctx, event) {
   if (event.targetPlayerId && ctx.players) return ctx.players.get(event.targetPlayerId)?.entity || null;
   const id = event.targetId || event.enemyId || null;
   if (!id) return null;
