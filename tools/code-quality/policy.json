@@ -123,6 +123,8 @@
     "tools/mg/parity.js",
     "tools/mg/recordParity.mjs",
     "tests/mg-parity.test.mjs",
+    "tests/mg-scene-parity.test.mjs",
+    "tests/mg-scenes.test.mjs",
     "tests/mg-tools.test.mjs",
     "tools/mechanics-readme-counts.mjs",
     "tools/mechanics/readmeCounts.js",
