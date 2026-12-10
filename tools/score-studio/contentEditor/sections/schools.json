@@ -1,0 +1,54 @@
+{
+  "$note": "The magic schools: the tag rows under school in nodes.csv. New adds a school row after the last school, its id starting with idPrefix.",
+  "id": "schools",
+  "label": "Schools",
+  "file": "content/source/nodes.csv",
+  "templates": "schools",
+  "code": [
+    {
+      "file": "tools/content-build.mjs",
+      "find": "nodes.csv"
+    }
+  ],
+  "keyField": "id",
+  "labelField": "label",
+  "idPrefix": "school:",
+  "listDetail": "{blurb}",
+  "entries": [
+    {
+      "each": "",
+      "whereIn": {
+        "parentId": [
+          "school"
+        ]
+      }
+    }
+  ],
+  "fields": [
+    {
+      "path": "label",
+      "label": "Name",
+      "type": "text",
+      "hint": "The word players and Studio lists show for this tag."
+    },
+    {
+      "path": "color",
+      "label": "Chip colour",
+      "type": "text",
+      "hint": "Hex colour of the tag chip, without #. Blank shows no chip."
+    },
+    {
+      "path": "glyph",
+      "label": "Chip glyph",
+      "type": "text",
+      "hint": "The symbol or icon key on the tag chip."
+    },
+    {
+      "path": "blurb",
+      "label": "Description",
+      "type": "text",
+      "multiline": true,
+      "hint": "What the tag means, shown on hover."
+    }
+  ]
+}

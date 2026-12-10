@@ -1,6 +1,12 @@
 // Turns one configured section into the entries the list shows, each reading its file lazily.
 import names from './domNames.json' with { type: 'json' };
 import { GetFieldValue, SetFieldValue } from './fieldPaths.js';
+import { IsCsvPath } from './fileCodecs.js';
+import {
+    CsvGroupRows,
+    CsvRecord,
+    WriteCsvRow,
+} from './csvRecords.js';
 
 const FOLDER_SEPARATOR = '/';
 const NO_PREFIX = '';
@@ -153,8 +159,54 @@ function fixedEntry(entry)
     return entry;
 }
 
+// A CSV row is one entry, read and written as a record keyed by the header; `whereIn` keeps
+// only the rows a group lists, such as the schools of the tag tree.
+function csvEntries(section, group, base)
+{
+    const table = base.store.Root(base.file);
+    return CsvGroupRows(table, group.whereIn).map((cells) =>
+    {
+        const record = CsvRecord(table, cells);
+        const itemKey = record[section.keyField];
+        const entry = makeEntry({
+            ...base,
+            key: `${group.keyPrefix ?? NO_PREFIX}${itemKey}`,
+            access: {
+                read: () => record,
+                write: (value) =>
+                {
+                    WriteCsvRow(
+                        table,
+                        cells,
+                        value,
+                    );
+                    base.store.MarkChanged(base.file);
+                },
+            },
+            labelOf: (value) => value?.[section.labelField] || itemKey,
+            remove: () =>
+            {
+                removeItem(
+                    table.rows,
+                    null,
+                    cells,
+                );
+                base.store.MarkChanged(base.file);
+            },
+            idOf: () => itemKey,
+        });
+        return section.fixedEntries
+            ? fixedEntry(entry)
+            : entry;
+    });
+}
+
 function eachEntries(section, group, base)
 {
+    if (IsCsvPath(base.file))
+    {
+        return csvEntries(section, group, base);
+    }
     const container = GetFieldValue(base.store.Root(base.file), group.each) || {};
     return entryKeys(group, container).map((key) =>
     {

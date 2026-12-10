@@ -6,6 +6,7 @@
     "src/content/statuses.js",
     "src/content/cardArtAssets.js",
     "src/ui/cardStatusSymbols.js",
-    "src/content/layeredEnvironments.js"
+    "src/content/layeredEnvironments.js",
+    "src/model/schemas.js"
   ]
 }
