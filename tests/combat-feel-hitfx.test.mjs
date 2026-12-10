@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { HIT_FLASH, SQUASH, hitFxCssVars, hitFxIssues, isSquashed } from '../src/content/hitFx.js';
+import { HIT_FLASH, SQUASH, KNOCKBACK_PX, hitFxCssVars, hitFxIssues, isSquashed } from '../src/content/hitFx.js';
 import { combatFeelIssues } from '../src/content/combatFeel.js';
 
 const cases = JSON.parse(readFileSync(new URL('./fixtures/combat-feel-hitfx.json', import.meta.url), 'utf8'));
@@ -60,3 +60,18 @@ test('every hit keyframe carries the squash, and Reduced motion turns it off', (
   for (const frame of keyframes) assert.match(frame, /scale\(var\(--hit-squash-x, 1\), var\(--hit-squash-y, 1\)\)/, frame.slice(0, 40));
   assert.match(css, /\.reduced-motion \.sprite\.hitflash > :first-child \{ --hit-squash-x: 1; --hit-squash-y: 1; \}/);
 });
+
+test('the shipped knock-back is the old fixed distances, written as px custom properties', () => {
+  assert.deepEqual(KNOCKBACK_PX, withoutNote(authored.knockbackPx));
+  const vars = hitFxCssVars();
+  for (const [name, value] of Object.entries(cases.knockbackVars)) assert.equal(vars[name], value, name);
+});
+
+for (const bad of cases.badKnockbacks)
+{
+  test(`hitFxIssues names a bad knock-back: ${bad.label}`, () =>
+  {
+    const issues = hitFxIssues(HIT_FLASH, SQUASH, { ...KNOCKBACK_PX, ...bad.change });
+    assert.ok(issues.some((issue) => issue.includes(bad.mention)), issues.join(' | '));
+  });
+}

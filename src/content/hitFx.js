@@ -3,9 +3,10 @@
 // "Combat feel"); this file freezes them, turns them into CSS custom properties and checks them.
 import { combatFeel } from './generated/combatFeel.js';
 
-const { cssVars, issues: issueText, limits, squashClass } = combatFeel.hitFxInternals;
+const { cssVars, issues: issueText, limits, squashClass, pxUnit } = combatFeel.hitFxInternals;
 const PLACEHOLDER = /\{(\w+)\}/g;
 const MIN_EXCLUSIVE = 0;
+const MIN_INCLUSIVE = 0;
 const NO_SQUASH = 1;
 
 const { style, ms, heavyMs, tintEnd, filters } = combatFeel.hitFlash;
@@ -30,15 +31,30 @@ export function isSquashed(squash = SQUASH)
   return squash.scaleX !== NO_SQUASH || squash.scaleY !== NO_SQUASH;
 }
 
+const KNOCKBACK_VARS = {
+  enemy: cssVars.knockbackEnemy,
+  player: cssVars.knockbackPlayer,
+  enemyHeavy: cssVars.knockbackEnemyHeavy,
+  playerHeavy: cssVars.knockbackPlayerHeavy,
+};
+
+export const KNOCKBACK_PX = Object.freeze(
+  Object.fromEntries(Object.keys(KNOCKBACK_VARS).map((key) => [key, combatFeel.knockbackPx[key]])),
+);
+
 function fill(text, values)
 {
   return text.replace(PLACEHOLDER, (match, key) => values[key]);
 }
 
-/** hitFxCssVars(flash?) → the custom properties the hit keyframes read, as { name: value }. */
-export function hitFxCssVars(flash = HIT_FLASH, squash = SQUASH)
+/** hitFxCssVars(flash?, squash?, knockback?) → the custom properties the hit keyframes read, as { name: value }. */
+export function hitFxCssVars(flash = HIT_FLASH, squash = SQUASH, knockback = KNOCKBACK_PX)
 {
+  const knockbackVars = Object.entries(KNOCKBACK_VARS).map(
+    ([key, name]) => [name, `${knockback[key]}${pxUnit}`],
+  );
   return {
+    ...Object.fromEntries(knockbackVars),
     [cssVars.tintFilter]: flash.filters[flash.style],
     [cssVars.tintEnd]: String(flash.tintEnd),
     [cssVars.squashX]: String(squash.scaleX),
@@ -51,30 +67,45 @@ const scaleInRange = (scale) => Number.isFinite(scale)
   && scale >= limits.scaleMin
   && scale <= limits.scaleMax;
 
-/** hitFxIssues(flash?, squash?) → a list of problems with the hit-feel rows; [] is valid. */
-export function hitFxIssues(flash = HIT_FLASH, squash = SQUASH)
+const isShare = (value) => Number.isFinite(value) && value > MIN_EXCLUSIVE && value <= 1;
+
+// Each check is [valid, message]; the message may name {names}, {min}, {max} or {key}.
+function flashChecks(flash)
 {
-  const issues = [];
   const styleNames = Object.keys(flash.filters ?? {});
-  const checks = [
-    [styleNames.includes(flash.style), issueText.style],
+  return [
+    [styleNames.includes(flash.style), fill(issueText.style, { names: styleNames.join() })],
     [Number.isFinite(flash.ms) && flash.ms > MIN_EXCLUSIVE, issueText.ms],
     [Number.isFinite(flash.heavyMs) && flash.heavyMs >= flash.ms, issueText.heavyMs],
-    [
-      Number.isFinite(flash.tintEnd) && flash.tintEnd > MIN_EXCLUSIVE && flash.tintEnd <= 1,
-      issueText.tintEnd,
-    ],
-    [scaleInRange(squash.scaleX), issueText.squashX],
-    [scaleInRange(squash.scaleY), issueText.squashY],
+    [isShare(flash.tintEnd), issueText.tintEnd],
+  ];
+}
+
+function squashChecks(squash)
+{
+  const range = { min: limits.scaleMin, max: limits.scaleMax };
+  return [
+    [scaleInRange(squash.scaleX), fill(issueText.squashX, range)],
+    [scaleInRange(squash.scaleY), fill(issueText.squashY, range)],
     [Boolean(squash.origin), issueText.squashOrigin],
   ];
-  const values = { names: styleNames.join(), min: limits.scaleMin, max: limits.scaleMax };
-  for (const [valid, text] of checks)
+}
+
+function knockbackChecks(knockback)
+{
+  return Object.keys(KNOCKBACK_VARS).map((key) =>
   {
-    if (!valid)
-    {
-      issues.push(fill(text, values));
-    }
-  }
-  return issues;
+    const distance = knockback[key];
+    const valid = Number.isFinite(distance)
+      && distance >= MIN_INCLUSIVE
+      && distance <= limits.knockbackMaxPx;
+    return [valid, fill(issueText.knockback, { key, max: limits.knockbackMaxPx })];
+  });
+}
+
+/** hitFxIssues(flash?, squash?, knockback?) → problems with the hit-feel rows; [] is valid. */
+export function hitFxIssues(flash = HIT_FLASH, squash = SQUASH, knockback = KNOCKBACK_PX)
+{
+  const checks = [...flashChecks(flash), ...squashChecks(squash), ...knockbackChecks(knockback)];
+  return checks.filter(([valid]) => !valid).map(([, message]) => message);
 }

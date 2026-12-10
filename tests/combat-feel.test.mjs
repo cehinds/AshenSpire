@@ -140,12 +140,12 @@ test('rear reactions tint and knock back in the canvas, not through CSS filters'
 test('enemy hits knock back 22px held through the peak and tint from impact', () => {
   const css = src('styles/combat.css');
   const enemy = css.match(/@keyframes hit-enemy \{[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(enemy, /translateX\(22px\)/);
-  assert.match(enemy, /20%, 45% \{ transform: translateX\(22px\) scale\(/);
+  assert.match(enemy, /translateX\(var\(--hit-knock-enemy, 22px\)\)/);
+  assert.match(enemy, /20%, 45% \{ transform: translateX\(var\(--hit-knock-enemy, 22px\)\) scale\(/);
   const tint = css.match(/@keyframes hit-tint \{[\s\S]*?\n\}/)?.[0] || '';
   assert.match(tint, /0%, 100% \{ filter: var\(--hit-tint-filter, sepia\(1\) saturate\(8\) hue-rotate\(315deg\)\); \}/, 'the tint starts at impact');
   assert.match(css, /\.enemy \.sprite\.hitflash > :first-child \{ animation-name: hit-enemy, hit-tint; \}/);
-  assert.match(css, /@keyframes hit-enemy-heavy \{[\s\S]*?translateX\(34px\)/);
+  assert.match(css, /@keyframes hit-enemy-heavy \{[\s\S]*?translateX\(var\(--hit-knock-enemy-heavy, 34px\)\)/);
 });
 
 test('the CSS pauses a held figure and scales the shake by --shake-px', () => {

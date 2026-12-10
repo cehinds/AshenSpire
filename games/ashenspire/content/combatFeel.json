@@ -32,6 +32,13 @@
     "scaleY": 1,
     "origin": "50% 100%"
   },
+  "knockbackPx": {
+    "$note": "How far a struck figure is pushed back, in pixels. Enemies are pushed right and the player left. A heavy hit (15 HP or more) uses the heavy rows. 0 means no push.",
+    "enemy": 22,
+    "player": 13,
+    "enemyHeavy": 34,
+    "playerHeavy": 26
+  },
   "hitFxInternals": {
     "$note": "Engine names, not tuning: the CSS custom properties styles/combat.css reads, and the texts of the checks in src/content/hitFx.js. Change a name only together with the stylesheet.",
     "cssVars": {
@@ -39,12 +46,18 @@
       "tintEnd": "--hit-tint-end",
       "squashX": "--hit-squash-x",
       "squashY": "--hit-squash-y",
-      "squashOrigin": "--hit-squash-origin"
+      "squashOrigin": "--hit-squash-origin",
+      "knockbackEnemy": "--hit-knock-enemy",
+      "knockbackPlayer": "--hit-knock-player",
+      "knockbackEnemyHeavy": "--hit-knock-enemy-heavy",
+      "knockbackPlayerHeavy": "--hit-knock-player-heavy"
     },
     "squashClass": "hit-squash",
+    "pxUnit": "px",
     "limits": {
       "scaleMin": 0.5,
-      "scaleMax": 1.5
+      "scaleMax": 1.5,
+      "knockbackMaxPx": 120
     },
     "issues": {
       "style": "hitFlash.style must be one of {names}",
@@ -53,7 +66,8 @@
       "tintEnd": "hitFlash.tintEnd must be a share above 0 and up to 1",
       "squashX": "squash.scaleX must be a number from {min} to {max}",
       "squashY": "squash.scaleY must be a number from {min} to {max}",
-      "squashOrigin": "squash.origin must be text like 50% 100%"
+      "squashOrigin": "squash.origin must be text like 50% 100%",
+      "knockback": "knockbackPx.{key} must be a number from 0 to {max}"
     }
   },
   "hitStop": {

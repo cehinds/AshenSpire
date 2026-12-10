@@ -69,5 +69,34 @@
     },
     "scaleX": 1.12,
     "scaleY": 0.88
+  },
+  "badKnockbacks": [
+    {
+      "label": "negative",
+      "change": {
+        "enemy": -1
+      },
+      "mention": "knockbackPx.enemy"
+    },
+    {
+      "label": "huge",
+      "change": {
+        "playerHeavy": 900
+      },
+      "mention": "knockbackPx.playerHeavy"
+    },
+    {
+      "label": "not a number",
+      "change": {
+        "player": null
+      },
+      "mention": "knockbackPx.player"
+    }
+  ],
+  "knockbackVars": {
+    "--hit-knock-enemy": "22px",
+    "--hit-knock-player": "13px",
+    "--hit-knock-enemy-heavy": "34px",
+    "--hit-knock-player-heavy": "26px"
   }
 }
