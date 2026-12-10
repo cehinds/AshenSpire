@@ -6608,7 +6608,7 @@
       "max": 12
     },
     "tools/lib/mechanics-readers.mjs": {
-      "max": 163
+      "max": 135
     },
     "tools/lib/openrouter.mjs": {
       "max": 20
