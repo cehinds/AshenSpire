@@ -1,5 +1,18 @@
 {
   "$note": "Cases for tests/content-editor-list-editors.test.mjs: the Tags, Schools and Flasks sections of Game rules, run on temp copies of their files.",
+  "io": {
+    "$note": "How the test reads and splits the temp copies.",
+    "encoding": "utf8",
+    "tempPrefix": "content-editor-list-editors-",
+    "lineBreak": "\n"
+  },
+  "tests": {
+    "$note": "The test names.",
+    "unchanged": "each list section saves its file unchanged, byte for byte",
+    "edits": "an edited field saves only its line, reads back, and setting it back restores the file",
+    "creates": "a new entry lands after its group, joins every list at once, and removing it restores the file",
+    "refusedIds": "a new id that is taken or badly formed is refused"
+  },
   "files": [
     "content/source/nodes.csv",
     "content/source/flasks.json",

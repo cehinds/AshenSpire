@@ -1,5 +1,6 @@
 // The Tags, Schools and Flasks sections of Game rules: an unchanged save keeps every byte, edits
 // and new entries round-trip, and a new tag or school joins every list that reads its file at once.
+// Cases, names and file paths come from tests/fixtures/content-editor-list-editors.json.
 import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,31 +14,35 @@ import { CodecFor } from '../tools/score-studio/contentEditor/fileCodecs.js';
 import { SourceOptions } from '../tools/score-studio/contentEditor/formKit/optionSource.js';
 import { CreateFromTemplate } from '../tools/score-studio/contentEditor/newEntry.js';
 import { EDITOR_CONFIG, ExpandedSections, UI_CONFIG } from './helpers/content-editor-config.mjs';
+import CASES from './fixtures/content-editor-list-editors.json' with { type: 'json' };
 
-const CASES = JSON.parse(readFileSync(
-    new URL('./fixtures/content-editor-list-editors.json', import.meta.url),
-    'utf8',
-));
-const TEXT_ENCODING = 'utf8';
+const IO = CASES.io;
+const NAMES = CASES.tests;
 const INDENT = UI_CONFIG.sizes.jsonIndent;
 const NO_EXTENSION = '';
-const LINE_BREAK = '\n';
+const REMOVE_TREE = {
+    recursive: true,
+    force: true,
+};
+const MAKE_PARENTS = {
+    recursive: true,
+};
 
-const root = mkdtempSync(join(tmpdir(), 'content-editor-list-editors-'));
-after(() => rmSync(root, { recursive: true, force: true }));
+const root = mkdtempSync(join(tmpdir(), IO.tempPrefix));
+after(() => rmSync(root, REMOVE_TREE));
 
 function copyFixtureFiles()
 {
     for (const path of CASES.files)
     {
-        mkdirSync(dirname(join(root, path)), { recursive: true });
+        mkdirSync(dirname(join(root, path)), MAKE_PARENTS);
         cpSync(join(REPO_ROOT, path), join(root, path));
     }
 }
 
 function readCopy(path)
 {
-    return readFileSync(join(root, path), TEXT_ENCODING);
+    return readFileSync(join(root, path), IO.encoding);
 }
 
 // A ContentApi over the temp copies: reads them and writes saves back to them.
@@ -47,7 +52,11 @@ function tempApi()
         ReadFile: async (path) => readCopy(path),
         SaveFile: async (path, text) =>
         {
-            writeFileSync(join(root, path), text, TEXT_ENCODING);
+            writeFileSync(
+                join(root, path),
+                text,
+                IO.encoding,
+            );
             return { path };
         },
     };
@@ -97,8 +106,8 @@ function optionsOf(opened, source)
 
 function changedLineCount(before, after)
 {
-    const beforeLines = before.split(LINE_BREAK);
-    const afterLines = after.split(LINE_BREAK);
+    const beforeLines = before.split(IO.lineBreak);
+    const afterLines = after.split(IO.lineBreak);
     const length = Math.max(beforeLines.length, afterLines.length);
     let count = 0;
     for (let index = 0; index < length; index += 1)
@@ -127,7 +136,32 @@ async function saveEdit(opened, change)
     return readCopy(opened.section.file);
 }
 
-test('each list section saves its file unchanged, byte for byte', async () =>
+function assertListed(opened, testCase)
+{
+    for (const source of testCase.listedBy)
+    {
+        assert.ok(optionsOf(opened, source).includes(testCase.id), testCase.id);
+    }
+    for (const source of testCase.notListedBy)
+    {
+        assert.ok(!optionsOf(opened, source).includes(testCase.id), testCase.id);
+    }
+}
+
+async function assertSavedNew(testCase)
+{
+    const reopened = await openSection(testCase.section);
+    const ids = fileIds(reopened.section.file);
+    assert.equal(ids[ids.indexOf(testCase.after) + 1], testCase.id);
+    const savedValue = findEntry(reopened, testCase.id).Read();
+    for (const [key, value] of Object.entries(testCase.set))
+    {
+        assert.equal(savedValue[key], value, key);
+    }
+    return reopened;
+}
+
+test(NAMES.unchanged, async () =>
 {
     for (const sectionId of CASES.unchanged)
     {
@@ -141,14 +175,13 @@ test('each list section saves its file unchanged, byte for byte', async () =>
             codec.Parse(before),
             INDENT,
         );
-        assert.equal(formatted, before, `${sectionId}: formatting an unedited file`);
-        assert.ok(opened.entries.length > 0, `${sectionId}: lists entries`);
-        const saved = await saveEdit(opened, () => {});
-        assert.equal(saved, before, `${sectionId}: saving with no edit`);
+        assert.equal(formatted, before, sectionId);
+        assert.ok(opened.entries.length > 0, sectionId);
+        assert.equal(await saveEdit(opened, () => {}), before, sectionId);
     }
 });
 
-test('an edited field saves only its line, reads back, and setting it back restores the file', async () =>
+test(NAMES.edits, async () =>
 {
     for (const edit of CASES.edits)
     {
@@ -161,61 +194,46 @@ test('an edited field saves only its line, reads back, and setting it back resto
         {
             record[edit.path] = edit.value;
         });
-        assert.equal(changedLineCount(before, saved), 1, `${edit.entry}: one line changes`);
+        assert.equal(changedLineCount(before, saved), 1, edit.entry);
         const reopened = await openSection(edit.section);
         assert.equal(findEntry(reopened, edit.entry).Read()[edit.path], edit.value);
         const restored = await saveEdit(opened, () =>
         {
             record[edit.path] = original;
         });
-        assert.equal(restored, before, `${edit.entry}: set back`);
+        assert.equal(restored, before, edit.entry);
     }
 });
 
-test('a new entry lands after its group, joins every list at once, and removing it restores the file', async () =>
+test(NAMES.creates, async () =>
 {
     for (const testCase of CASES.creates)
     {
         copyFixtureFiles();
         const opened = await openSection(testCase.section);
-        const { file } = opened.section;
-        const before = readCopy(file);
+        const before = readCopy(opened.section.file);
         const result = create(opened, testCase);
-        assert.equal(result.problem, undefined, `${testCase.id}: no problem`);
+        assert.equal(result.problem, undefined, testCase.id);
         assert.equal(result.id, testCase.id);
-        for (const source of testCase.listedBy)
-        {
-            assert.ok(optionsOf(opened, source).includes(testCase.id), `${testCase.id} unsaved`);
-        }
-        for (const source of testCase.notListedBy)
-        {
-            assert.ok(!optionsOf(opened, source).includes(testCase.id), `${testCase.id} kept out`);
-        }
+        assertListed(opened, testCase);
         const listed = await LoadEntries(opened.section, EDITOR_CONFIG.fieldSets, opened.store);
         const record = listed.find((candidate) => candidate.key === testCase.id).Read();
         await saveEdit(opened, () => Object.assign(record, testCase.set));
-        const reopened = await openSection(testCase.section);
-        const ids = fileIds(file);
-        assert.equal(ids[ids.indexOf(testCase.after) + 1], testCase.id, `${testCase.id} placed`);
-        const savedValue = findEntry(reopened, testCase.id).Read();
-        for (const [key, value] of Object.entries(testCase.set))
-        {
-            assert.equal(savedValue[key], value, `${testCase.id}.${key} saved`);
-        }
+        const reopened = await assertSavedNew(testCase);
         findEntry(reopened, testCase.id).Remove();
         await reopened.store.SaveAll();
-        assert.equal(readCopy(file), before, `${testCase.id}: removed`);
+        assert.equal(readCopy(opened.section.file), before, testCase.id);
     }
 });
 
-test('a new id that is taken or badly formed is refused', async () =>
+test(NAMES.refusedIds, async () =>
 {
     copyFixtureFiles();
     for (const testCase of CASES.refusedIds)
     {
         const opened = await openSection(testCase.section);
         const result = create(opened, testCase);
-        assert.ok(result.problem, `${testCase.typedId} refused`);
+        assert.ok(result.problem, testCase.typedId);
         assert.equal(opened.store.DirtyPaths().length, 0);
     }
 });

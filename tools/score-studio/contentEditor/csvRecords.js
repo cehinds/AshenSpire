@@ -3,11 +3,10 @@
 const EMPTY_CELL = '';
 const recordViews = new WeakMap();
 
+// A key that is no column, such as a symbol the runtime asks for, finds no cell.
 function columnIndex(table, key)
 {
-    return typeof key === 'string'
-        ? table.columns.indexOf(key)
-        : -1;
+    return table.columns.indexOf(key);
 }
 
 function cellText(value)
