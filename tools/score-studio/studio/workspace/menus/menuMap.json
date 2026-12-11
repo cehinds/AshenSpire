@@ -21,6 +21,7 @@
       { "command": "menu-project-export-game", "icon": "⤓" },
       { "command": "menu-studio-publish", "icon": "⇪" },
       { "command": "menu-import-export" },
+      { "command": "menu-art-packs", "icon": "🎨" },
       "-",
       { "head": "workspaceTopbar.menus.heads.new" },
       { "command": "btn-new-card", "icon": "+" },

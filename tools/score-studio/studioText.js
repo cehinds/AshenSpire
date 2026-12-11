@@ -48,6 +48,7 @@ import fightSetupsText from './studioText/fightSetups.json' with { type: 'json' 
 import characterInspectorText from './studioText/characterInspector.json' with { type: 'json' };
 import spriteStudioText from './studioText/spriteStudio.json' with { type: 'json' };
 import backdropStudioText from './studioText/backdropStudio.json' with { type: 'json' };
+import artPacksText from './studioText/artPacks.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -96,6 +97,7 @@ const STUDIO_TEXT = Object.freeze(
         characterInspector: characterInspectorText,
         spriteStudio: spriteStudioText,
         backdropStudio: backdropStudioText,
+        artPacks: artPacksText,
     },
 );
 

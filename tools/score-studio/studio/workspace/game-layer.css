@@ -37,6 +37,7 @@
 @import url("../../../../tools/score-studio/contentEditor/matchupGrid.css") layer(game);
 @import url("../../../../tools/score-studio/desktopDialogs.css") layer(game);
 @import url("../../../../tools/score-studio/projects/projects.css") layer(game);
+@import url("../../../../tools/score-studio/artPacksDialog.css") layer(game);
 
 /* Inside the frame, roll every game and old Studio rule back to the browser's defaults, so the
    mockup rules land on exactly what the mockup page has. Hosted Studio content and faces keep theirs.

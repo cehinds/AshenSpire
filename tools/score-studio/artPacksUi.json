@@ -1,0 +1,22 @@
+{
+  "$note": "The Art packs dialog (artPacksUi.js): classes, text base and the request words it sends to /studio/art-packs/fetch. Sources and packs are in studio/artSources.json.",
+  "textBase": "artPacks",
+  "classes": {
+    "dialog": "art-packs-dialog",
+    "head": "art-packs-head",
+    "row": "art-packs-row",
+    "name": "art-packs-name",
+    "state": "art-packs-state",
+    "tag": "art-packs-tag",
+    "input": "art-packs-input",
+    "stateIs": "is-"
+  },
+  "request": {
+    "source": "source",
+    "packs": "packs"
+  },
+  "logLevels": {
+    "info": "info",
+    "error": "error"
+  }
+}
