@@ -379,6 +379,8 @@
     "statusTemplate": "{verb} {statusToken} {label}{area}.",
     "fallbackAmount": " {amount}",
     "fallbackTemplate": "{op}{amount}.",
+    "previewFailed": "Trigger text preview failed; the trigger is still saved.",
+    "previewFallback": "Text preview unavailable.",
     "fallbackAttribute": "Attribute",
     "keywordTemplate": "{keyword}.",
     "recurringTemplate": "Every turn: {clause}",

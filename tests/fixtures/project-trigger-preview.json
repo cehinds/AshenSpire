@@ -1,0 +1,39 @@
+{
+  "$note": "A passive modifier trigger previews its text under the real Ash n Sword project (tests/project-trigger-preview.test.mjs).",
+  "title": "a passive modifier trigger on the project's Great sword previews without throwing",
+  "snapshotEnv": "ASHEN_SNAPSHOT",
+  "snapshotPaths": [
+    ".studio-projects/projectashnsword.json",
+    "../studio-blank-project/.studio-projects/projectashnsword.json"
+  ],
+  "rootStep": "../",
+  "copyFolders": ["src", "engine", "games", "tools"],
+  "overlaySubfolders": ["out", "source"],
+  "tempPrefix": "trigger-preview-",
+  "projectId": "acceptance-trigger-preview",
+  "location": { "pathname": "/", "search": "", "href": "http://localhost/" },
+  "encoding": "utf8",
+  "timeoutMs": 300000,
+  "profileIds": ["core", "default"],
+  "modules": {
+    "content": "src/content/index.js",
+    "profile": "src/model/gameProfile.js",
+    "registries": "src/model/registries.js",
+    "projection": "src/model/cardMechanicalProjection.js"
+  },
+  "card": {
+    "id": "fixture.preview",
+    "name": "Fixture",
+    "type": "skill",
+    "tags": ["camp:physical", "targeting.self", "classification.skill"],
+    "damageSchool": "physical"
+  },
+  "effects": [
+    {
+      "op": "modifier",
+      "modifies": "attribute",
+      "attribute": "might",
+      "amount": 2
+    }
+  ]
+}

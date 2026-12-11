@@ -249,8 +249,16 @@ export function TriggerPreviewSentence(def, trigger)
         ...(def || {}),
         triggers: [trigger],
     };
-    const [sentence] = TriggerSentences(synthetic, effectClause);
-    return sentence || '';
+    try
+    {
+        const [sentence] = TriggerSentences(synthetic, effectClause);
+        return sentence || '';
+    }
+    catch (error)
+    {
+        console.error(clauseText.previewFailed(), error);
+        return clauseText.previewFallback();
+    }
 }
 
 /** The trigger sentences of one custom tag, for the tag's tooltip; none for another tag. */
