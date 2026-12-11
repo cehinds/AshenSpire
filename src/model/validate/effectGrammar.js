@@ -24,6 +24,7 @@ import { VOCAB_KINDS, VocabEntries, VocabEntry } from '../ruleVocab.js';
 import { MissingRequiredFields } from '../ruleVocabCheck.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
 import { effectGrammarConfig } from '../../content/generated/effectGrammarConfig.js';
+import { balanceCombatRules } from '../../content/generated/balanceCombatRules.js';
 import { describe, isPlainObject } from './shared.js';
 import { RefusedChoiceEffect } from './triggerChoices.js';
 import { ValidateConditionTree } from './conditionTrees.js';
@@ -66,7 +67,11 @@ const {
     messages: MESSAGES,
 } = effectGrammarConfig;
 
-const TRIGGER_FIELDS = new Set(TRIGGER_FIELDS_LIST);
+// The hand-glow flag a trigger may carry is named by the combat rules, not listed here.
+const TRIGGER_FIELDS = new Set([
+    ...TRIGGER_FIELDS_LIST,
+    balanceCombatRules.handGlow.triggerFlag,
+]);
 
 function collectConfiguredStanceIds(block, out)
 {

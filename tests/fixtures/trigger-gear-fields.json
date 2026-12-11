@@ -1,0 +1,40 @@
+{
+  "$note": "One trigger carrying every field the Studio trigger gear panel can write, plus the two formula amount shapes. Every host that holds triggers validates through the same rules.",
+  "path": "fixture.gear",
+  "trigger": {
+    "on": "cardPlayed",
+    "name": "Gear trigger",
+    "textTemplate": "Gain {block} Block.",
+    "chance": 0.5,
+    "limitPerAction": 2,
+    "limitPerTurn": 3,
+    "limitPerCombat": 4,
+    "priority": 1,
+    "highlight": true,
+    "once": false,
+    "allowSecondary": false,
+    "rollScope": "play",
+    "do": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": {
+          "f": "chainLength",
+          "family": "maneuver:",
+          "value": "attack",
+          "per": 1,
+          "min": 0,
+          "max": 5
+        }
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": {
+          "f": "cardsInHand",
+          "per": 1
+        }
+      }
+    ]
+  }
+}
