@@ -1525,6 +1525,9 @@
     "tests/combatPose.test.mjs": {
       "max": 98
     },
+    "tests/combatRulesHarness.mjs": {
+      "max": 2
+    },
     "tests/combatant-slot-update.test.mjs": {
       "max": 127
     },
@@ -2929,6 +2932,9 @@
     "tests/guard-bypass-live-plan.test.mjs": {
       "max": 57
     },
+    "tests/guard-outcome.test.mjs": {
+      "max": 1
+    },
     "tests/guilt.test.mjs": {
       "max": 79
     },
@@ -3656,7 +3662,7 @@
       "max": 100
     },
     "tests/play-chain.test.mjs": {
-      "max": 11
+      "max": 9
     },
     "tests/player-action-glyph-reuse.test.mjs": {
       "max": 62

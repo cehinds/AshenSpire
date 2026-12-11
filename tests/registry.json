@@ -14866,6 +14866,12 @@
         "with a guard bypass, each hit event reports amount - blocked as the HP that contact lost": true
       }
     },
+    "tests/guard-outcome.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/guilt.test.mjs": {
       "category": "general",
       "$note": "Guilt (SPEC §5.2 colorless minimum): \"curse, unplayable, at turn end in",
@@ -17345,9 +17351,9 @@
       "tests": {
         "the play log empties when the next turn starts": true,
         "chain reads one group value and a named value": true,
+        "atLeast makes the trigger wait for a longer run": true,
         "a power exhausts when played and keeps firing its trigger": true,
-        "a turn power is dropped when the next turn starts": true,
-        "atLeast makes the trigger wait for a longer run": true
+        "a turn power is dropped when the next turn starts": true
       }
     },
     "tests/player-action-glyph-reuse.test.mjs": {

@@ -19,6 +19,9 @@ import { CompareNumbers } from '../model/compareOperators.js';
 import { PILES } from '../model/schemas.js';
 import { conditionMacroTrees } from '../model/ruleVocab.js';
 import { ChainLength } from './playChain.js';
+import { effectGrammarConfig } from '../content/generated/effectGrammarConfig.js';
+
+const NO_BLOCK = 0;
 
 const MIN_CHAIN_RUN = 1;
 
@@ -420,6 +423,24 @@ function hpDamagePositive(ctx, pred, pctx)
     return pctx.event?.type === 'damageDealt' && pctx.event.amount > pctx.event.blocked;
 }
 
+// A hit broke the guard when it took the target's Block to nothing and still hurt; it met the
+// guard when there was Block and the hit did not do that.
+function guardOutcome(ctx, pred, pctx)
+{
+    const event = pctx.event;
+    if (event?.type !== 'damageDealt')
+    {
+        return false;
+    }
+    const hadBlock = event.blocked + event.blockRemaining > NO_BLOCK;
+    const broke = hadBlock && event.blockRemaining === NO_BLOCK && event.hpRemoved > NO_BLOCK;
+    if (!hadBlock)
+    {
+        return false;
+    }
+    return (pred.outcome === effectGrammarConfig.guardOutcomeBroken) === broke;
+}
+
 function healPositive(ctx, pred, pctx)
 {
     return pctx.event?.type === 'healed' && pctx.event.amount > 0;
@@ -599,6 +620,7 @@ export function ConditionHandlers()
         cardTypeIs,
         cardTagIs,
         chain,
+        guardOutcome,
         entityTagIs,
         everyNthCardThisCombat,
         random,

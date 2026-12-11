@@ -287,6 +287,11 @@
     "beforePlay",
     "current"
   ],
+  "guardOutcomes": [
+    "broken",
+    "held"
+  ],
+  "guardOutcomeBroken": "broken",
   "defaultSnapshots": [
     "beforePlay",
     "beforeEvent"

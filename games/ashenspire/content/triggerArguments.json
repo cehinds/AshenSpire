@@ -77,6 +77,10 @@
       "type": "enum",
       "source": "snapshots"
     },
+    "outcome": {
+      "type": "enum",
+      "source": "guardOutcomes"
+    },
     "atLeast": {
       "type": "number"
     },
@@ -254,6 +258,11 @@
     "entityRefs": {
       "words": "who",
       "config": "defaultPredicateOf",
+      "studioEditable": false
+    },
+    "guardOutcomes": {
+      "words": "guard outcome",
+      "config": "guardOutcomes",
       "studioEditable": false
     },
     "snapshots": {

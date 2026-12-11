@@ -866,6 +866,17 @@ export const ruleVocab = {
       "fields": []
     },
     {
+      "id": "guardOutcome",
+      "words": "the hit broke or met the guard",
+      "handler": "guardOutcome",
+      "fields": [
+        "outcome"
+      ],
+      "required": [
+        "outcome"
+      ]
+    },
+    {
       "id": "healPositive",
       "words": "the heal restored health",
       "handler": "healPositive",
