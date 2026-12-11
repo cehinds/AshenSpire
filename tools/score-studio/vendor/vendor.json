@@ -1,0 +1,16 @@
+{
+  "$note": "Third-party libraries Score Studio loads from tools/score-studio/vendor. They are for Studio only and are never bundled into the game. Each keeps its LICENSE and the copyright header in its file.",
+  "libraries": {
+    "sortablejs": {
+      "name": "SortableJS",
+      "version": "1.15.7",
+      "license": "MIT",
+      "url": "https://github.com/SortableJS/Sortable",
+      "authors": "All contributors to Sortable",
+      "purpose": "Drag-reorder of the Layers panel in Score Studio",
+      "file": "sortablejs/Sortable.min.js",
+      "licenseFile": "sortablejs/LICENSE",
+      "global": "Sortable"
+    }
+  }
+}

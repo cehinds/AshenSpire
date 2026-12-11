@@ -3,7 +3,7 @@
 import config from './layers.json' with { type: 'json' };
 import { ApplyFaceSelection, ClearFaceSelection } from '../../faceSelection.js';
 import { SelectModes } from '../../selectionModes.js';
-import { DropMove, OpacityFromPercent, RangeKeys, ReorderZ, VisibleRows } from './layersModel.js';
+import { OpacityFromPercent, RangeKeys, ReorderZ, VisibleRows, ZFromOrder } from './layersModel.js';
 import { PanelState } from './layersPanel.js';
 import {
     RenameLayer,
@@ -103,16 +103,13 @@ export function MoveRow(model, row, move)
     return ReorderLayer(row, ReorderZ(model.top, row.key, move));
 }
 
-/** Drops a dragged row before or after another. */
-export function DropRow(model, dragKey, targetKey, after)
+/** Writes the order the list shows after a drag: `keys` are the layers top first. */
+export function ReorderByKeys(model, movedKey, keys)
 {
-    const row = model.top.find((candidate) => candidate.key === dragKey);
-    const zByPart = DropMove(model.top, dragKey, targetKey, after);
-    if (!row || !Object.keys(zByPart).length)
-    {
-        return undefined;
-    }
-    return ReorderLayer(row, zByPart);
+    const row = model.top.find((candidate) => candidate.key === movedKey);
+    return row
+        ? ReorderLayer(row, ZFromOrder(keys))
+        : undefined;
 }
 
 /** The footer's changes, for the selected layers. */

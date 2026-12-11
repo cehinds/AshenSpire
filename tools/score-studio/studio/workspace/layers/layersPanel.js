@@ -57,7 +57,7 @@ export function RowNode(row, hasChildren, handlers)
     const node = El(DomTag.Div, classes.row);
     node.setAttribute(attributes.key, row.key);
     node.style.setProperty(attributes.indent, row.isChild ? 1 : 0);
-    node.draggable = !row.isChild;
+    node.classList.toggle(classes.child, Boolean(row.isChild));
     node.classList.toggle(classes.selected, PanelState.selected.has(row.key));
     node.classList.toggle(classes.hidden, row.state === config.states.hide);
     node.classList.toggle(classes.locked, Boolean(row.locked));

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import cases from './fixtures/layers-model.json' with { type: 'json' };
 import {
-    DropMove,
     OpacityFromPercent,
     OrderRows,
     PercentFromOpacity,
     RangeKeys,
     ReorderZ,
     SoloStates,
+    ZFromOrder,
     VisibleRows,
 } from '../tools/score-studio/studio/workspace/layers/layersModel.js';
 
@@ -31,8 +31,7 @@ test(titles.reorder, () =>
 
 test(titles.drop, () =>
 {
-    const { key, target, after, expected } = cases.drop;
-    assert.deepEqual(DropMove(cases.unsetOrderSiblings, key, target, after), expected);
+    assert.deepEqual(ZFromOrder(cases.drop.keys), cases.drop.expected);
 });
 
 test(titles.solo, () =>

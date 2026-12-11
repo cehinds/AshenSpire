@@ -71,21 +71,11 @@ export function ReorderZ(siblings, key, move)
     return Object.fromEntries(ordered.map((name, index) => [name, index + STEP]));
 }
 
-/** The key dropped on, and whether before or after it, as a move that ReorderZ can read. */
-export function DropMove(siblings, key, targetKey, after)
+/** Stacking numbers for layers listed top first, as the list shows them after a drag. */
+export function ZFromOrder(keys)
 {
-    const ordered = OrderRows(siblings).map((row) => row.key);
-    const from = ordered.indexOf(key);
-    const to = ordered.indexOf(targetKey);
-    if (from < NONE || to < NONE || key === targetKey)
-    {
-        return {};
-    }
-    ordered.splice(from, STEP);
-    const index = ordered.indexOf(targetKey) + (after ? STEP : NONE);
-    ordered.splice(index, NONE, key);
-    const count = ordered.length;
-    return Object.fromEntries(ordered.map((name, order) => [name, count - order]));
+    const count = keys.length;
+    return Object.fromEntries(keys.map((name, order) => [name, count - order]));
 }
 
 /**

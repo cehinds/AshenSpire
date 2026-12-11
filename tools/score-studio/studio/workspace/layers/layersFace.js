@@ -62,6 +62,14 @@ export function ChildRows(face, parentRow, elements)
         }));
 }
 
+/** The parts under a row's element, as the card's own right-click lists them: { entry, element }. */
+export function PartsUnder(face, element)
+{
+    return PartsOnFace(face)
+        .filter((item) => item.element.contains(element) || item.element === element)
+        .sort((left, right) => right.depth - left.depth);
+}
+
 /** The selectable entries that a part's own elements are. */
 export function OwnEntries(face, elements)
 {

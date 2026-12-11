@@ -65,6 +65,14 @@ try
     await open(page);
     const start = await config(page);
 
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await row(page, cases.menuRowName).click({ button: cases.rightButton });
+    await settle(page);
+    assert.ok(await page.locator(cases.menuSelector).getByText(cases.selectLayerWord).count(), titles.menu);
+    assert.deepEqual(errors, [], titles.menu);
+    await page.keyboard.press(cases.escapeKey);
+
     await row(page, cases.rowName).locator(selectors.eye).click({ force: true });
     await settle(page);
     assert.ok(allEqual((await config(page)).effect, states.hide), titles.eye);
@@ -92,6 +100,12 @@ try
     assert.notDeepEqual(moved.z, start.z, titles.z);
     await undo(page);
     assert.deepEqual((await config(page)).z, start.z, titles.z);
+
+    await row(page, cases.dragRowName).dragTo(row(page, cases.dragTargetName));
+    await settle(page);
+    assert.notDeepEqual((await config(page)).z, start.z, titles.drag);
+    await undo(page);
+    assert.deepEqual((await config(page)).z, start.z, titles.drag);
 
     await row(page, cases.lockRowName).locator(selectors.lock).click({ force: true });
     await settle(page);

@@ -7,13 +7,13 @@ import { FaceMenuItemsFor, RunFaceMenuAction } from '../../faceContextMenu.js';
 import { El } from '../kit/el.js';
 import { BarNode, FooterNode } from './layersControls.js';
 import { BuildLayerModel } from './layersRows.js';
-import { RowIsSelected, UseLockedParts } from './layersFace.js';
+import { PartsUnder, RowIsSelected, UseLockedParts } from './layersFace.js';
 import {
-    DropRow,
     EyeClick,
     FooterHandlers,
     LockClick,
     MoveRow,
+    ReorderByKeys,
     RenameInPlace,
     SelectedRows,
     SelectRow,
@@ -28,6 +28,7 @@ let current = null;
 let timer = 0;
 let retries = 0;
 let menu = null;
+const sorters = new WeakMap();
 const layerActionIds = new Set(menuConfig.layerItems.map((item) => item.action));
 
 function afterAction(work)
@@ -92,15 +93,18 @@ function openMenu(event)
     }
     event.preventDefault();
     const entry = row.entries?.[0];
+    const parts = entry
+        ? PartsUnder(current.model.face, entry.element)
+        : [];
     const faceItems = entry
-        ? [...FaceMenuItemsFor(entry, [entry]), { separator: true }]
+        ? [...FaceMenuItemsFor(entry, parts), { separator: true }]
         : [];
     menu ??= new ContextMenu({
         doc: document,
         resolve: () => null,
         run: (action, args) => (layerActionIds.has(action)
             ? layerAction(action)
-            : RunFaceMenuAction(action, args, { entry, parts: [entry] })),
+            : RunFaceMenuAction(action, args, { entry, parts })),
     });
     menu.Open({
         x: event.clientX,
@@ -134,31 +138,32 @@ function onKey(event)
     layerAction(action);
 }
 
-function bindDrag(list)
+// SortableJS (vendored, Studio only) does the dragging, animation and drop indicator; its end
+// event hands the new top-level order to one labelled undo step.
+function bindDrag(list, root)
 {
-    const keyOf = (event) => event.target.closest(`[${attributes.key}]`)?.dataset.layerKey;
-    list.addEventListener(events.dragstart, (event) =>
+    const Sortable = globalThis[config.sortable.global];
+    if (!Sortable)
     {
-        event.dataTransfer.setData(config.dragType, keyOf(event));
-        event.dataTransfer.effectAllowed = config.dragEffect;
-    });
-    list.addEventListener(events.dragover, (event) => event.preventDefault());
-    list.addEventListener(events.drop, (event) =>
-    {
-        event.preventDefault();
-        const target = event.target.closest(`[${attributes.key}]`);
-        const box = target?.getBoundingClientRect();
-        const after = box && event.clientY > box.top + box.height * config.dropHalf;
-        afterAction(DropRow(
+        return;
+    }
+    const topKeys = () => [...list.querySelectorAll(config.sortable.draggable)]
+        .map((node) => node.getAttribute(attributes.key));
+    sorters.get(root)?.destroy();
+    const sorter = Sortable.create(list, {
+        animation: config.sortable.animationMs,
+        draggable: config.sortable.draggable,
+        ghostClass: classes.dragging,
+        onEnd: (event) => afterAction(ReorderByKeys(
             current.model,
-            event.dataTransfer.getData(config.dragType),
-            keyOf(event),
-            after,
-        ));
+            event.item.getAttribute(attributes.key),
+            topKeys(),
+        )),
     });
+    sorters.set(root, sorter);
 }
 
-function listNode()
+function listNode(root)
 {
     const list = ListNode(current.model, handlers);
     list.addEventListener(events.click, (event) =>
@@ -172,13 +177,13 @@ function listNode()
         }
     });
     list.addEventListener(events.contextmenu, openMenu);
-    bindDrag(list);
+    bindDrag(list, root);
     return list;
 }
 
 function drawRoot(root)
 {
-    const list = listNode();
+    const list = listNode(root);
     root.replaceChildren(
         BarNode(PanelState, () => Redraw(true)),
         list,

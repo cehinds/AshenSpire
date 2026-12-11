@@ -66,14 +66,13 @@
     "hidden": "is-hidden",
     "locked": "is-locked",
     "dragging": "is-dragging",
-    "dropBefore": "is-drop-before",
-    "dropAfter": "is-drop-after",
     "empty": "layers-empty",
     "host": "layers-host",
     "hostBody": "layers-host-body",
     "resize": "layers-resize",
     "rowAffordance": "layers-affordance",
-    "on": "is-on"
+    "on": "is-on",
+    "child": "is-child"
   },
   "attributes": {
     "key": "data-layer-key",
@@ -88,10 +87,6 @@
     "change": "change",
     "keydown": "keydown",
     "blur": "blur",
-    "dragstart": "dragstart",
-    "dragover": "dragover",
-    "drop": "drop",
-    "dragend": "dragend",
     "contextmenu": "contextmenu",
     "refreshMs": 120,
     "pointerdown": "pointerdown",
@@ -108,7 +103,6 @@
     "enter": "Enter",
     "escape": "Escape"
   },
-  "dragType": "text/x-layer-key",
   "blank": "",
   "opacityPercent": 100,
   "opacityStep": 5,
@@ -256,8 +250,6 @@
     "button": "button",
     "objectType": "object"
   },
-  "dragEffect": "move",
-  "dropHalf": 0.5,
   "menuLayer": "body",
   "actions": {
     "hide": "hide",
@@ -290,5 +282,11 @@
   },
   "units": {
     "pixel": "px"
+  },
+  "sortable": {
+    "$note": "SortableJS options for the Layers list (the library is in tools/score-studio/vendor/vendor.json). draggable is the selector of the rows that can be dragged: the top-level layers.",
+    "global": "Sortable",
+    "animationMs": 150,
+    "draggable": ".layers-row:not(.is-child)"
   }
 }

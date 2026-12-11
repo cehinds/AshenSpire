@@ -8849,7 +8849,7 @@
       "tests": {
         "rows list the highest stacking number first, unset ones by catalog position": true,
         "moving a layer up, down, to the front or to the back renumbers its siblings": true,
-        "dropping a layer before or after another gives the new order as numbers": true,
+        "a drag's resulting order, top first, becomes stacking numbers from the bottom up": true,
         "solo hides every other layer and a second solo gives each back what it was": true,
         "a range runs between two rows in the shown order, either way round": true,
         "search keeps matching rows and their parents; a folded parent hides its children": true,

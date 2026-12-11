@@ -9,8 +9,6 @@
 .layers-row { line-height: var(--layers-row, 22px); height: var(--layers-row, 22px); box-sizing: border-box; padding-left: calc(var(--layer-depth, 0) * var(--layers-indent, 12px) + 2px); user-select: none; }
 .layers-row.is-hidden .layers-name { opacity: 0.45; }
 .layers-row.is-locked .layers-name { font-style: italic; }
-.layers-row.is-drop-before { box-shadow: 0 2px 0 var(--accent) inset; }
-.layers-row.is-drop-after { box-shadow: 0 -2px 0 var(--accent) inset; }
 .layers-name { flex: 1; min-width: 0; line-height: inherit; }
 .layers-type { flex: none; }
 .layers-fold { width: 14px; flex: none; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; line-height: inherit; }
@@ -24,3 +22,4 @@
 .layers-footer-row .layers-search { flex: none; width: 60px; }
 .layers-button { font-size: 11px; }
 .layers-empty { opacity: 0.6; padding: 4px; }
+.layers-row.is-dragging { opacity: 0.5; background: var(--accent-soft); }

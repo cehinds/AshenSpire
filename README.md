@@ -129,6 +129,16 @@ writing, generated art and synthesized music. No AI model runs while you play.
 Electron and its dependencies have their own licences. The project's
 [MIT code licence](LICENSE) does not replace those licences.
 
+### Third-party libraries (Score Studio only)
+
+These free libraries are loaded by the Score Studio authoring tool and are never part of the
+game build. Each keeps its own licence file next to it in
+[tools/score-studio/vendor](tools/score-studio/vendor/README.md).
+
+| Library | Version | Authors | Licence | Used for |
+| --- | --- | --- | --- | --- |
+| [SortableJS](https://github.com/SortableJS/Sortable) | 1.15.7 | All contributors to Sortable | MIT | Drag-reorder of the Layers panel |
+
 **Rights review remains open:** [CREDITS.md](CREDITS.md#ai-authorship-and-third-party-exceptions)
 identifies unrecorded flask/landmark sources and incomplete sprite/map rights.
 AI authorship is not a guarantee that every asset's provenance or licence is cleared.

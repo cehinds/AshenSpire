@@ -989,6 +989,9 @@
     "tools/score-studio/studio/paneNameDialog.js": {
       "max": 0
     },
+    "tools/score-studio/studio/partFrameApi.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/partPanel.js": {
       "max": 0
     },
@@ -2508,7 +2511,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/layers/layersController.js": {
-      "max": 8
+      "max": 4
     },
     "tools/score-studio/studio/workspace/layers/layersControls.js": {
       "max": 0

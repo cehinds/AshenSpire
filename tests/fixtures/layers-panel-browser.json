@@ -49,7 +49,9 @@
     "solo": "Alt on the eye solos a layer and Alt again restores the rest",
     "z": "a reorder writes stacking numbers to the part and undo restores them",
     "lock": "a locked layer cannot be selected from its row and unlock allows it",
-    "style": "opacity and blend mode are written to the part and undo restores each"
+    "style": "opacity and blend mode are written to the part and undo restores each",
+    "drag": "dragging a layer row above another writes the new order as stacking numbers and undo restores it",
+    "menu": "right-clicking a layer row opens the shared menu with Select layer and raises no console error"
   },
   "messages": {
     "eye": "eye state",
@@ -64,5 +66,12 @@
     "chrome": "CHROME"
   },
   "defaultPlaywright": "playwright",
-  "summary": "Layers panel eye, solo, reorder, lock, opacity and blend all write and undo"
+  "summary": "Layers panel eye, solo, reorder, lock, opacity and blend all write and undo",
+  "dragRowName": "Footer label",
+  "dragTargetName": "Rank badge",
+  "menuRowName": "Title",
+  "menuSelector": ".studio-context-menu",
+  "selectLayerWord": "Select layer",
+  "escapeKey": "Escape",
+  "rightButton": "right"
 }
