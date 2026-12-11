@@ -1,6 +1,7 @@
 {
   "$note": "Words, class names and sizes of the Score Studio Game content tab. Sections live in contentEditor.json.",
   "stylesheet": "contentEditor.css",
+  "panelOnlySections": ["textPart"],
   "attributes": {
     "fieldPath": "data-field-path"
   },

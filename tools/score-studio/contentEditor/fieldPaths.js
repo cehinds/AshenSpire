@@ -79,6 +79,10 @@ export function FieldWritePaths(field)
 /** The value a field shows: its own path's, else the first `alsoWrites` mirror that holds one. */
 export function FieldShownValue(entry, field)
 {
+    if (field.mixed)
+    {
+        return undefined;
+    }
     const held = FieldWritePaths(field)
         .map((path) => LookUpPath(entry, path))
         .find((lookUp) => lookUp.found);

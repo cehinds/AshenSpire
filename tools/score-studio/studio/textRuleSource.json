@@ -1,0 +1,26 @@
+{
+  "$note": "Where a text part's look comes from (textRuleSource.js): the words that name the source.",
+  "words": {
+    "global": "Global",
+    "rule": "Rule: {name}",
+    "unnamed": "Rule {number}",
+    "cardType": "Card type: {name}"
+  },
+  "scopes": {
+    "global": "global",
+    "rule": "rule"
+  },
+  "tokens": {
+    "name": "{name}",
+    "number": "{number}"
+  },
+  "none": -1,
+  "one": 1,
+  "paths": {
+    "root": "textRules",
+    "rules": "rules",
+    "global": "global",
+    "join": "."
+  },
+  "blank": ""
+}

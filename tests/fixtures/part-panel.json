@@ -1,0 +1,42 @@
+{
+  "titles": [
+    "parts that share a rule write it once, and each rule is listed in part order",
+    "a setting the rules disagree on is mixed and shows no value",
+    "one edit is written to every governing rule through alsoWrites",
+    "no rule means no fields, and each group gets one heading"
+  ],
+  "entries": [{ "partId": "title" }, { "partId": "ability" }, { "partId": "reminder" }],
+  "indexByPart": { "title": 1, "ability": 0, "reminder": 0 },
+  "expectedRules": [1, 0],
+  "expectedPerPart": [1, 0, 0],
+  "ungovernedEntries": [{ "partId": "keyword" }],
+  "plan": {
+    "ruleFields": [
+      { "path": "sizeScale", "label": "Size x", "type": "number" },
+      { "path": "sitsIn", "label": "Sits in box", "type": "select" }
+    ],
+    "groups": [
+      { "id": "typography", "label": "Typography", "paths": ["sizeScale", "missing"] },
+      { "id": "position", "label": "Position", "paths": ["sitsIn"] },
+      { "id": "empty", "label": "Empty", "paths": ["missing"] }
+    ],
+    "rulesPath": "textRules.rules",
+    "words": { "mixed": "mixed", "headingSuffix": "heading", "headingType": "heading" },
+    "pathJoin": "."
+  },
+  "rules": [
+    { "sizeScale": 1.2, "sitsIn": "top" },
+    { "sizeScale": 0.8, "sitsIn": "top" }
+  ],
+  "sameRules": [
+    { "sizeScale": 1, "sitsIn": "top" },
+    { "sizeScale": 1, "sitsIn": "top" }
+  ],
+  "expected": {
+    "headings": ["typography.heading", "position.heading"],
+    "sizePath": "textRules.rules.1.sizeScale",
+    "sizeAlso": ["textRules.rules.0.sizeScale"],
+    "mixedText": "mixed",
+    "sitsMixed": false
+  }
+}

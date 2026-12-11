@@ -45,6 +45,7 @@ export {
     SetAllSides,
     SetOneSide,
 } from '../../src/model/groupedSides.js';
+export { GoverningRules, PanelFields } from '../../src/model/partPanel.js';
 export {
     CommitAll,
     CommitSide,

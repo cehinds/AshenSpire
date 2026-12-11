@@ -3,10 +3,7 @@
 // Selecting one opens Text layout, scrolls to the rule that governs it (or to Global), and offers
 // "+ Rule for ..." when only global applies.
 import config from './textSelection.json' with { type: 'json' };
-import {
-    OnFaceSelectionChange,
-    RegisterFaceParts,
-} from './faceSelection.js';
+import { RegisterFaceParts } from './faceSelection.js';
 import {
     GoverningRuleIndex,
     RulesInForce,
@@ -16,6 +13,7 @@ import {
 import { ShowGameRulesSection } from './gameRulesHost.js';
 import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
 import { SetPendingItem } from '../contentEditor/pendingItem.js';
+import { InstallPartPanel } from './partPanel.js';
 
 const { selectors, classes, words } = config;
 let shown = [];
@@ -148,15 +146,22 @@ async function openAndMark(texts, panelSection)
     attempt();
 }
 
-function onChange(entries)
+function textEntriesOf(entries)
 {
-    clearMarks();
     const textRules = RulesInForce();
     const sectionIds = textRules.sections.map((section) => section.id);
-    const texts = entries.filter((entry) => sectionIds.includes(entry.partId));
+
+    return entries.filter((entry) => sectionIds.includes(entry.partId));
+}
+
+// The part panel shows a selection; this opens the whole Text layout form on its governing rules.
+function showAllSettings(entries)
+{
+    clearMarks();
+    const texts = textEntriesOf(entries);
     if (texts.length)
     {
-        openAndMark(texts, textRules.parts.panelSection);
+        openAndMark(texts, RulesInForce().parts.panelSection);
     }
 }
 
@@ -164,5 +169,5 @@ function onChange(entries)
 export function InstallTextSelection()
 {
     RegisterFaceParts(TextPartsOf(RulesInForce()));
-    OnFaceSelectionChange(onChange);
+    InstallPartPanel({ showAll: showAllSettings });
 }

@@ -26,7 +26,7 @@ export class ScalarRenderer extends FieldRenderer
         }, options);
         input.placeholder = field.compact
             ? field.label
-            : '';
+            : field.placeholder ?? '';
         return input;
     }
 

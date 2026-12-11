@@ -1,0 +1,98 @@
+{
+  "$note": "The part panel (partPanel.js): when text parts are selected on a card, the Inspector shows only their settings, in these groups, with the rules they write to.",
+  "section": "textPart",
+  "fullSection": "cardTextBox",
+  "rulesField": "textRules.rules",
+  "artFile": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+  "rulesKey": "rules",
+  "textRulesKey": "textRules",
+  "targetsKey": "targets",
+  "sectionsKey": "sections",
+  "groups": [
+    {
+      "id": "typography",
+      "label": "Typography",
+      "paths": [
+        "fontFamily",
+        "fontWeight",
+        "italic",
+        "caps",
+        "sizeScale",
+        "letterSpacingEm",
+        "colorToken"
+      ]
+    },
+    {
+      "id": "position",
+      "label": "Position",
+      "paths": [
+        "sitsIn",
+        "offsetYCqw"
+      ]
+    },
+    {
+      "id": "spacing",
+      "label": "Spacing",
+      "paths": [
+        "fit"
+      ]
+    }
+  ],
+  "words": {
+    "mixed": "mixed",
+    "headingSuffix": "heading",
+    "headingType": "heading",
+    "appliesTo": "Applies to",
+    "own": "Each part's own rule",
+    "global": "Global",
+    "newRule": "+ New rule for these parts",
+    "allSettings": "All text settings",
+    "selected": "{count} parts selected",
+    "oneSelected": "{part}",
+    "hidden": "{count} settings hidden (not shared by every part)",
+    "noRule": "Only the global settings apply to this part. Create a rule to change it alone.",
+    "createRule": "Create a rule for {parts}",
+    "joiner": ", "
+  },
+  "tokens": {
+    "count": "{count}",
+    "part": "{part}",
+    "parts": "{parts}"
+  },
+  "classes": {
+    "head": "ce-part-head",
+    "chips": "ce-part-chips",
+    "chip": "ce-part-chip",
+    "row": "ce-part-row",
+    "select": "ce-control",
+    "button": "s-btn s-btn-sm",
+    "note": "ce-part-note"
+  },
+  "selectors": {
+    "formBody": ".ce-form-body",
+    "head": ".ce-part-head"
+  },
+  "values": {
+    "own": "",
+    "new": "new"
+  },
+  "events": {
+    "sync": "studio:game-content-sync"
+  },
+  "tags": {
+    "div": "div",
+    "span": "span",
+    "select": "select",
+    "button": "button",
+    "option": "option"
+  },
+  "buttonType": "button",
+  "changeEvent": "change",
+  "clickEvent": "click",
+  "settleMs": 120,
+  "one": 1,
+  "none": -1,
+  "blank": "",
+  "cardTypeKey": "cardType",
+  "faceSelector": ".illustrated-card-face"
+}
