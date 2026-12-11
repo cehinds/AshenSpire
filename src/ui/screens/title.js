@@ -140,9 +140,10 @@ export function mountTitle(app, {
     // the menu (below it on narrow hosts); the wordmark above stays centred.
     // With no save this is W3a: the lone centred menu, no empty placeholder.
     const saved = occupied()[0];
-    if (saved) {
-      list.querySelector('.slot-continue')?.classList.add('is-highlighted');
-      const resume = list.querySelector('.slot-continue');
+    const resume = list.querySelector('.slot-continue');
+    // A switched-off Continue leaves no entry to highlight.
+    if (saved && resume) {
+      resume.classList.add('is-highlighted');
       const copy = el('span', { class: 'title-save-preview' }, [
         el('span', { class: 'title-save-heading', text: t('common.continue') }),
         el('span', { class: 'title-save-name', text: saved.summary.className }),
