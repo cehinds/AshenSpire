@@ -24,7 +24,7 @@ function cardTriggerList(registries, card)
     }
     const resolved = ResolveCard(registries, card);
     // A Power installs its triggers on play, so it does not fire them from the hand.
-    return IsPowerCard(resolved)
+    return IsPowerCard({ registries }, resolved)
         ? undefined
         : resolved.triggers;
 }

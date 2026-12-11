@@ -86,7 +86,7 @@ function startPlayerTurn(combat)
     delete p.combatRetainAllowances;
     p.counters.cardsPlayedThisTurn = 0;
     ResetPlayLog(combat, p);
-    ExpireTurnPowers(p);
+    ExpireTurnPowers(combat, p);
     if (combat.gameProfile?.modules?.gear?.typeEffectsVersion === 1)
     {
         p.counters.spellsPlayedThisTurn = 0;
@@ -386,9 +386,9 @@ function finishAbilityPlay(combat)
         } = effectLifecycleConfig;
         const exhausts = def.keywords?.includes(lifecycleKeywords.exhaust)
             || play.exhaustSelf === true
-            || PowerExhausts(def);
+            || PowerExhausts(combat, def);
         const withered = !exhausts && Withered(combat.player, inst, def, combat);
-        const destination = PowerExhausts(def)
+        const destination = PowerExhausts(combat, def)
             ? lifecycleDestinations.exhaust
             : configuredCombat(combat)
             ? (exhausts || withered
@@ -416,7 +416,7 @@ function finishAbilityPlay(combat)
         {
             combat.piles.discard.push(inst);
         }
-        InstallPower(combat.player, def, inst);
+        InstallPower(combat, combat.player, def, inst);
         drainQueue(combat);
     }
 }

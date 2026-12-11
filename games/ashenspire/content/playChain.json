@@ -1,7 +1,0 @@
-{
-  "$note": "How the chain condition reads this turn's card plays (src/engine/playChain.js).",
-  "stateKey": "playLogs",
-  "$note_stateKey": "The combat field that holds each owner's play log.",
-  "logLimit": 64,
-  "$note_logLimit": "The most plays the log keeps; older plays drop off the front."
-}

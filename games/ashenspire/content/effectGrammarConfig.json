@@ -303,7 +303,6 @@
     "broken",
     "held"
   ],
-  "guardOutcomeBroken": "broken",
   "defaultSnapshots": [
     "beforePlay",
     "beforeEvent"

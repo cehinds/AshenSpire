@@ -1,11 +1,15 @@
 // The tags of each card an owner played this turn, so a `chain` condition can ask whether the
 // card being played shares a group with the ones before it. The log is kept on the combat, not
 // on the player, so the event log's player snapshots stay as they were. It resets when the
-// owner's turn starts and is appended after a play has been announced, so a trigger on that
-// play still reads the previous card as the last one.
-import { playChain as config } from '../content/generated/playChain.js';
+// owner's turn starts and is appended after a play has been resolved, so every effect and
+// trigger of that play reads only the plays before it. Tunables: balance.combatRules.playChain.
 
 const FIRST = 0;
+
+function rulesOf(ctx)
+{
+    return ctx.registries.balance.combatRules.playChain;
+}
 
 function ownerKeyOf(ctx, owner)
 {
@@ -14,13 +18,14 @@ function ownerKeyOf(ctx, owner)
 
 function logOf(ctx, owner)
 {
-    return ctx?.[config.stateKey]?.[ownerKeyOf(ctx, owner)] ?? [];
+    return ctx?.[rulesOf(ctx).stateKey]?.[ownerKeyOf(ctx, owner)] ?? [];
 }
 
 function setLog(ctx, owner, log)
 {
-    ctx[config.stateKey] = {
-        ...(ctx[config.stateKey] || {}),
+    const { stateKey } = rulesOf(ctx);
+    ctx[stateKey] = {
+        ...(ctx[stateKey] || {}),
         [ownerKeyOf(ctx, owner)]: log,
     };
 }
@@ -34,7 +39,7 @@ export function PlayLogOf(ctx, owner)
 /** Empties the owner's log: a new turn starts a new chain. */
 export function ResetPlayLog(ctx, owner)
 {
-    if (ctx?.[config.stateKey])
+    if (ctx?.[rulesOf(ctx).stateKey])
     {
         setLog(ctx, owner, []);
     }
@@ -43,7 +48,7 @@ export function ResetPlayLog(ctx, owner)
 /** Appends one played card's tags; the log keeps only its newest plays. */
 export function RecordPlay(ctx, owner, tags)
 {
-    const kept = logOf(ctx, owner).slice(-(config.logLimit - 1));
+    const kept = logOf(ctx, owner).slice(-(rulesOf(ctx).logLimit - 1));
     setLog(ctx, owner, [
         ...kept,
         [...(tags || [])],

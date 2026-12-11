@@ -19,7 +19,6 @@ import { CompareNumbers } from '../model/compareOperators.js';
 import { PILES } from '../model/schemas.js';
 import { conditionMacroTrees } from '../model/ruleVocab.js';
 import { ChainLength } from './playChain.js';
-import { effectGrammarConfig } from '../content/generated/effectGrammarConfig.js';
 
 const NO_BLOCK = 0;
 
@@ -442,7 +441,7 @@ function guardOutcome(ctx, pred, pctx)
         return false;
     }
     const broke = blockLeft === NO_BLOCK && healthLost > NO_BLOCK;
-    return (pred.outcome === effectGrammarConfig.guardOutcomeBroken) === broke;
+    return (pred.outcome === ctx.registries.balance.combatRules.guard.brokenOutcome) === broke;
 }
 
 function healPositive(ctx, pred, pctx)

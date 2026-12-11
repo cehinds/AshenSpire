@@ -1,6 +1,6 @@
 // The Power keyword: a played card with the power tag is exhausted, and its triggers stay in play
 // on the player as a dynamic entry source, for the fight or for the turn, as the card says.
-import { powerRules as config } from '../content/generated/powerRules.js';
+// Tunables: balance.combatRules.power.
 import {
     DYNAMIC_ENTRY_SOURCES,
     RegisterDynamicEntrySource,
@@ -9,65 +9,72 @@ import {
 const EMPTY = [];
 const ID_SEPARATOR = '#';
 
-/** Whether the card definition carries the power tag. */
-export function IsPowerCard(definition)
+function rulesOf(ctx)
 {
-    return Array.isArray(definition?.tags) && definition.tags.includes(config.tag);
+    return ctx.registries.balance.combatRules.power;
+}
+
+/** Whether the card definition carries the power tag. */
+export function IsPowerCard(ctx, definition)
+{
+    return Array.isArray(definition?.tags) && definition.tags.includes(rulesOf(ctx).tag);
 }
 
 /** Whether a played card is exhausted by the keyword (a card of the skipped type keeps its own fate). */
-export function PowerExhausts(definition)
+export function PowerExhausts(ctx, definition)
 {
-    return IsPowerCard(definition) && definition.type !== config.ownCardTypeSkipped;
+    return IsPowerCard(ctx, definition) && definition.type !== rulesOf(ctx).skippedCardType;
 }
 
-function durationOf(definition)
+function durationOf(rules, definition)
 {
-    const named = definition[config.durationField];
-    return Object.values(config.durations).includes(named)
+    const named = definition[rules.durationField];
+    return Object.values(rules.durations).includes(named)
         ? named
-        : config.defaultDuration;
+        : rules.defaultDuration;
 }
 
 /** Installs the card's triggers on the entity; a card with none installs nothing. */
-export function InstallPower(entity, definition, instance)
+export function InstallPower(ctx, entity, definition, instance)
 {
     const triggers = definition?.triggers;
     if (!entity || !Array.isArray(triggers) || triggers.length === EMPTY.length)
     {
         return null;
     }
+    const rules = rulesOf(ctx);
     const power = {
         id: [definition.id, instance.instanceId].join(ID_SEPARATOR),
         cardId: definition.id,
-        duration: durationOf(definition),
+        duration: durationOf(rules, definition),
         triggers: structuredClone(triggers),
     };
-    entity[config.stateKey] = [
-        ...(entity[config.stateKey] || EMPTY),
+    entity[rules.stateKey] = [
+        ...(entity[rules.stateKey] || EMPTY),
         power,
     ];
     return power;
 }
 
 /** Drops the Powers whose duration is the turn: called when the owner's next turn starts. */
-export function ExpireTurnPowers(entity)
+export function ExpireTurnPowers(ctx, entity)
 {
-    if (!entity?.[config.stateKey])
+    const rules = rulesOf(ctx);
+    if (!entity?.[rules.stateKey])
     {
         return;
     }
-    entity[config.stateKey] = entity[config.stateKey]
-        .filter((power) => power.duration !== config.durations.turn);
+    entity[rules.stateKey] = entity[rules.stateKey]
+        .filter((power) => power.duration !== rules.durations.turn);
 }
 
 /** The Powers an entity holds, as dynamic entries. */
-export function PowersOf(entity)
+export function PowersOf(ctx, entity)
 {
-    return entity?.[config.stateKey] || EMPTY;
+    return entity?.[rulesOf(ctx).stateKey] || EMPTY;
 }
 
 RegisterDynamicEntrySource(
     DYNAMIC_ENTRY_SOURCES.power,
-    (ctx, entity) => PowersOf(entity),
+    (ctx, entity) => PowersOf(ctx, entity),
 );
