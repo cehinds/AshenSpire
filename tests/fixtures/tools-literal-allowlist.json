@@ -7309,9 +7309,6 @@
     "tools/score-studio/rebalanceSession.js": {
       "max": 19
     },
-    "tools/score-studio/studio/playDebug/handTuneControls.js": {
-      "max": 1
-    },
     "tools/score-studio/studioBundleUi.js": {
       "max": 15
     },
