@@ -1,7 +1,8 @@
 // The Simple Combat switches (docs/design/SIMPLE-COMBAT-PLAN.md): one reader per mechanic that a
 // profile may turn off. A missing module or setting keeps today's rule, so tests without a profile
 // and saved fights play exactly as before.
-import { RawGameModule } from './profileSubject.js';
+import { PerLevelGrowthOn } from '../../engine/kernel/levelGrowth.js';
+import { RawGameModule, SubjectProfile } from './profileSubject.js';
 import { simpleCombatFlags as config } from '../content/generated/simpleCombatFlags.js';
 
 const { modules: MODULES, settings: SETTINGS, values: VALUES } = config;
@@ -81,4 +82,10 @@ export function TriangleRules(subject)
         return null;
     }
     return settingOf(subject, MODULES.stances, SETTINGS.triangle) || null;
+}
+
+/** Whether per-level growth applies to players and enemies (the one read of that switch). */
+export function PerLevelGrowthEnabled(subject)
+{
+    return PerLevelGrowthOn(SubjectProfile(subject)?.modules);
 }

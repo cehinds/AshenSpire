@@ -12,7 +12,12 @@ import { CLASS_LEVEL_BONUS_VERSION } from './classLevelBonus.js';
 import { AttributeIdsOf } from './attributeIds.js';
 import { MigrateRetiredAllocation, MigrateRetiredRuleRows } from './attributes.js';
 import { attributeRules } from '../content/generated/attributeRules.js';
-import { CombatRatingsEnabled, CONTENT_KEYS, POISE_RATING_ID } from './simpleCombatFlags.js';
+import {
+  CombatRatingsEnabled,
+  CONTENT_KEYS,
+  PerLevelGrowthEnabled,
+  POISE_RATING_ID,
+} from './simpleCombatFlags.js';
 import { CardEntersPlace, CardPlaces } from './cardPlaces.js';
 export const isConfiguredRun =(subject) => (subject?.gameProfile || subject)?.foundation?.mode === 'configured';
 // A profile pinned before the four-attribute change carries its class allocations on retired seats.
@@ -160,7 +165,7 @@ export function gameProfileStatOptions(subject, options = {}, classId = subject?
   // after the first). A run layer, not the explicit override, so a relic's flat bonus still adds to the base.
   const pools = {};
   for (const [id, base] of Object.entries(stats.poolBases || {})) pools[id] = { ...(pools[id] || {}), base };
-  for (const [id, perLevel] of Object.entries(stats.levelGrowth || {})) pools[id] = { ...(pools[id] || {}), perLevel };
+  for (const [id, perLevel] of Object.entries(PerLevelGrowthEnabled(subject) ? stats.levelGrowth || {} : {})) pools[id] = { ...(pools[id] || {}), perLevel };
   const runModifiers = Array.isArray(options.runModifiers) ? options.runModifiers : options.runModifiers ? [options.runModifiers] : [];
   return { ...options,
     ...(Object.keys(pools).length ? { runModifiers: [...runModifiers, { rules: pools }] } : {}),
