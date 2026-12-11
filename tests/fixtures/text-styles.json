@@ -1,0 +1,69 @@
+{
+  "titles": [
+    "an unnamed style is named after its sections and a named one keeps its name",
+    "a style summary lists what it sets, or says it sets nothing",
+    "a new style from a part copies the part's current values and targets its section",
+    "a card id beats a card type, which beats a section, which beats global",
+    "a style naming other cards or types does not match"
+  ],
+  "context": {
+    "sections": [{ "id": "keyword", "label": "Keyword line" }, { "id": "ability", "label": "Effect" }],
+    "targetsKey": "targets",
+    "sectionsKey": "sections",
+    "joiner": ", ",
+    "unnamed": "Style {number}",
+    "numberToken": "{number}"
+  },
+  "unnamed": { "targets": { "sections": ["keyword", "ability"] } },
+  "unnamedName": "Keyword line, Effect",
+  "empty": {},
+  "emptyName": "Style 3",
+  "named": { "label": "Flavor", "targets": { "sections": ["keyword"] } },
+  "namedName": "Flavor",
+  "summary": {
+    "parts": [
+      { "key": "fontFamily", "template": "{value}" },
+      { "key": "sizeScale", "template": "{value}x" }
+    ],
+    "words": { "joiner": " · ", "valueToken": "{value}", "none": "no changes" },
+    "rule": { "fontFamily": "serif", "sizeScale": 1.15 },
+    "text": "serif · 1.15x",
+    "nothing": "no changes"
+  },
+  "fromPart": {
+    "label": "Effect",
+    "sectionIds": ["ability"],
+    "cardTypes": [],
+    "cardIds": [],
+    "current": { "fontFamily": "serif", "sizeScale": 1.15, "italic": "inherit", "other": "x" },
+    "copyFields": ["fontFamily", "sizeScale", "italic", "caps"],
+    "targets": { "holder": "targets", "sections": "sections", "cardTypes": "cardTypes", "cardIds": "cardIds" },
+    "expected": {
+      "label": "Effect",
+      "targets": { "sections": ["ability"], "cardTypes": [], "cardIds": [] },
+      "fontFamily": "serif",
+      "sizeScale": 1.15,
+      "italic": "inherit"
+    }
+  },
+  "specificity": {
+    "textRules": {
+      "targets": { "sections": "sections", "cardTypes": "cardTypes", "cardIds": "cardIds" },
+      "rules": [
+        { "label": "section", "targets": { "sections": ["ability"], "cardTypes": [], "cardIds": [] } },
+        { "label": "card", "targets": { "sections": ["ability"], "cardTypes": [], "cardIds": ["core.strike"] } },
+        { "label": "type", "targets": { "sections": ["ability"], "cardTypes": ["attack"], "cardIds": [] } },
+        { "label": "other", "targets": { "sections": ["ability"], "cardTypes": [], "cardIds": ["core.other"] } }
+      ]
+    },
+    "section": "ability",
+    "cardType": "attack",
+    "cardId": "core.strike",
+    "governing": 1,
+    "withoutId": 2,
+    "withoutType": 0,
+    "unmatchedType": "skill",
+    "unmatchedId": "core.none",
+    "matching": ["section", "type", "card"]
+  }
+}

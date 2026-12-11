@@ -475,7 +475,7 @@ function buildImageLayerBody(layer, context)
 function buildTextLayerBody(layer, context)
 {
   const { doc, values, faceRules, completeRules, renderedRules, roomyRules } = context;
-  const textBox = FitSettingsFor(context.model.type?.id);
+  const textBox = FitSettingsFor(context.model.type?.id, undefined, undefined, context.model.id);
   const isRules = layer.bind === BIND.rules;
   const toIdle = html => html.replace(FACE_LINE_TAG_RE, '<span data-reading-line');
   const roomyPair = isRules && faceRules && !completeRules && roomyRules
@@ -689,8 +689,8 @@ export function illustratedCardHtml(
     footerWords: CardFooterWords(model.sigils),
   });
   const rankHtml = buildRankBadgeHtml(doc, model);
-  const faceTextBox = FitSettingsFor(model.type?.id);
-  const faceAttributes = RulesFaceAttributes(model.type?.id, faceTextBox);
+  const faceTextBox = FitSettingsFor(model.type?.id, undefined, undefined, model.id);
+  const faceAttributes = RulesFaceAttributes(model.type?.id, faceTextBox, model.id);
   const hasHiddenRules = !completeRules
     && (rulesOverflow || faceLineCount > RULES_CFG.maxCompactLines);
   return `<div class="illustrated-card-face" data-card-layout-id="${esc(model.id)}"`

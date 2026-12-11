@@ -1,17 +1,50 @@
 // Says where a text part's look comes from, for the part panel and for the form's value-source
 // tags: the rule that governs the part on a card type, or the global settings.
 import config from './textRuleSource.json' with { type: 'json' };
-import { GoverningRuleIndex, RulesInForce } from '../engineAdapter.js';
+import {
+    GoverningRuleIndex,
+    RulesInForce,
+    StyleName,
+    StyleSummary,
+} from '../engineAdapter.js';
 
 const { words, scopes, tokens } = config;
 
 function nameOf(textRules, index)
 {
-    const rule = textRules.rules[index];
+    const names = textRules.targets;
 
-    return rule.label
-        ? words.rule.replace(tokens.name, rule.label)
-        : words.rule.replace(tokens.name, words.unnamed.replace(tokens.number, index + config.one));
+    return StyleName(textRules.rules[index], index, {
+        sections: textRules.sections,
+        targetsKey: config.paths.targets,
+        sectionsKey: names.sections,
+        joiner: config.style.joiner,
+        unnamed: config.style.unnamed,
+        numberToken: config.style.numberToken,
+    });
+}
+
+function labelOf(textRules, index)
+{
+    return words.rule.replace(tokens.name, nameOf(textRules, index));
+}
+
+/** A rule's style name, such as "Reminder". */
+export function RuleName(index)
+{
+    return nameOf(RulesInForce(), index);
+}
+
+/** One line on what a rule sets, such as "serif · 700 · 1.15x". */
+export function RuleSummary(index)
+{
+    const rule = RulesInForce().rules[index];
+
+    return StyleSummary(rule, config.style.summaryParts, {
+        joiner: config.style.summaryJoiner,
+        valueToken: config.style.valueToken,
+        none: config.style.none,
+    });
 }
 
 function sourceAt(textRules, index)
@@ -28,7 +61,7 @@ function sourceAt(textRules, index)
     return {
         scope: scopes.rule,
         ruleIndex: index,
-        label: nameOf(textRules, index),
+        label: labelOf(textRules, index),
     };
 }
 
@@ -83,7 +116,7 @@ export function TextFieldSource(sectionId, entryKey, fieldPath)
     return {
         label: isGlobal
             ? words.global
-            : nameOf(textRules, Number(index)),
+            : labelOf(textRules, Number(index)),
         inherited,
         value: own,
     };

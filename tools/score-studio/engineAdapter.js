@@ -47,6 +47,7 @@ export {
     SetOneSide,
 } from '../../src/model/groupedSides.js';
 export { GoverningRules, PanelFields } from '../../src/model/partPanel.js';
+export { StyleFromPart, StyleName, StyleSummary } from '../../src/model/textStyles.js';
 export {
     CommitAll,
     CommitSide,

@@ -7,11 +7,12 @@ import {
     GoverningRuleIndex,
     GoverningRules,
     PanelFields,
-    RuleForSections,
+    ResolveTextRule,
     RulesInForce,
+    StyleFromPart,
     TextPartsOf,
 } from '../engineAdapter.js';
-import { RuleLabel } from './textRuleSource.js';
+import { RuleName, RuleSummary } from './textRuleSource.js';
 import { ShowGameRulesSection } from './gameRulesHost.js';
 import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
 import {
@@ -34,6 +35,32 @@ function element(tag, className, text)
     node.textContent = text ?? config.blank;
 
     return node;
+}
+
+function cardIdOf(entry)
+{
+    const face = entry.element?.closest(config.faceSelector);
+
+    return face?.dataset[config.cardIdKey] ?? config.blank;
+}
+
+function newStyleFor(entries)
+{
+    const textRules = RulesInForce();
+    const [first] = entries;
+    const cardType = cardTypeOf(first);
+    const cardId = cardIdOf(first);
+
+    return StyleFromPart({
+        label: entries.map((entry) => labelOfPart(entry.partId)).join(words.joiner),
+        sectionIds: entries.map((entry) => entry.partId),
+        cardTypes: [],
+        cardIds: [],
+        current: ResolveTextRule(first.partId, cardType, textRules, null, cardId),
+        copyFields: config.copyFields,
+        inherit: Object.values(textRules.inherit),
+        targets: config.targets,
+    });
 }
 
 function cardTypeOf(entry)
@@ -137,7 +164,7 @@ async function chooseRule(choice, entries)
     {
         forcedRule = await writeRules((rules) =>
         {
-            rules.push(RuleForSections(RulesInForce(), ids, []));
+            rules.push(newStyleFor(entries));
 
             return rules.length - config.one;
         });
@@ -150,13 +177,20 @@ async function chooseRule(choice, entries)
     await present(entries);
 }
 
+function choiceText(index)
+{
+    return words.choiceTemplate
+        .replace(tokens.name, RuleName(index))
+        .replace(tokens.summary, RuleSummary(index));
+}
+
 function appliesToSelect(entries)
 {
     const select = element(tags.select, classes.select);
     const rules = RulesInForce().rules;
     const choices = [
         [values.own, words.own],
-        ...rules.map((rule, index) => [String(index), RuleLabel(index)]),
+        ...rules.map((rule, index) => [String(index), choiceText(index)]),
         [values.new, words.newRule],
     ];
     choices.forEach(([value, label]) =>
