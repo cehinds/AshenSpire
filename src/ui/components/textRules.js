@@ -19,7 +19,8 @@ export function SetTextRulesPreview(textRules)
   previewRules = textRules || null;
 }
 
-function inForce()
+/** The rules in force: the ones Studio is previewing, else the game's. */
+export function RulesInForce()
 {
   return previewRules || SHIPPED;
 }
@@ -87,6 +88,22 @@ function overlay(base, layer, inherit)
 }
 
 /**
+ * The rules that apply to one section of one card type, least specific first.
+ * @param {string} section A section id from textRules.sections.
+ * @param {string} cardType A card type id, or blank when unknown.
+ * @param {object} textRules The rules.
+ * @returns {object[]} The matching rules; among equals the one lower in the list comes later.
+ */
+export function MatchingRules(section, cardType, textRules = RulesInForce())
+{
+  return textRules.rules
+    .map((rule, index) => ({ rule, index, rank: rankOf(rule, section, cardType, textRules) }))
+    .filter((entry) => entry.rank > 0)
+    .sort((first, second) => first.rank - second.rank || first.index - second.index)
+    .map((entry) => entry.rule);
+}
+
+/**
  * The fields in force for one section of one card type.
  * @param {string} section A section id from textRules.sections.
  * @param {string} cardType A card type id, or blank when unknown.
@@ -95,16 +112,13 @@ function overlay(base, layer, inherit)
  * @returns {object} Field name to value, global first, then the older keys, then each matching
  *   rule from least to most specific; a blank field never overrides.
  */
-export function ResolveTextRule(section, cardType, textRules = inForce(), wording = null)
+export function ResolveTextRule(section, cardType, textRules = RulesInForce(), wording = null)
 {
   const { inherit } = textRules;
-  const matching = textRules.rules
-    .map((rule, index) => ({ rule, index, rank: rankOf(rule, section, cardType, textRules) }))
-    .filter((entry) => entry.rank > 0)
-    .sort((first, second) => first.rank - second.rank || first.index - second.index);
+  const matching = MatchingRules(section, cardType, textRules);
   const legacy = overlay(textRules.global, legacyFields(section, textRules, wording), inherit);
 
-  return matching.reduce((fields, entry) => overlay(fields, entry.rule, inherit), legacy);
+  return matching.reduce((fields, entry) => overlay(fields, entry, inherit), legacy);
 }
 
 function activeSections(textRules)
@@ -181,7 +195,7 @@ function writeStyles(element, fields, section, textRules)
 }
 
 /** Writes each section's resolved typography onto its elements on one card face. */
-export function ApplyTextRules(face, textRules = inForce(), wording = CardWordingSettings())
+export function ApplyTextRules(face, textRules = RulesInForce(), wording = CardWordingSettings())
 {
   const cardType = face.dataset.cardType ?? NOTHING;
 
@@ -200,7 +214,7 @@ export function ApplyTextRules(face, textRules = inForce(), wording = CardWordin
 /** One string that changes whenever a rule, or an older key it reads, does. */
 export function TextRulesSignature(wording = CardWordingSettings())
 {
-  const rules = inForce();
+  const rules = RulesInForce();
   const older = rules.legacy.map((entry) => wording?.[entry.from]?.[entry.key]);
 
   return JSON.stringify([rules, older]);

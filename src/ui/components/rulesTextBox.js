@@ -109,6 +109,12 @@ function ruleDeclarations(css, rule)
   ];
 }
 
+/** The text box settings in force: the ones Studio is previewing, else the game's. */
+export function CurrentTextBox()
+{
+  return previewTextBox || TEXT_BOX;
+}
+
 /** Studio hands in the text box settings it is editing, or null to go back to the game's. */
 export function SetRulesTextBoxPreview(textBox)
 {

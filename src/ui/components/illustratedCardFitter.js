@@ -4,6 +4,7 @@ import {layoutMetrics} from '../layoutMetrics.js';
 import {uiConfig} from '../../config/generated/ui.js';
 import {FACE_BUDGET} from '../../model/cardFaceBudget.js';
 import {ApplyTextRules,TextRulesSignature} from './textRules.js';
+import {FitSettingsFor} from './fitRules.js';
 import {RulesFontBounds,RulesTextBoxSignature,RulesBoundHeight,BoundsAtTextBox,RulesBoundStyle,RulesEdgeClearancePx,RulesLineHeight} from './rulesTextBox.js';
 import {CanJoin,ClearJoined,JoinFlag,JoinsAlways,JoinsWhenTight,MarkJoined} from './abilityJoin.js';
 import {ReminderOverBudget,MarkReminderDropped,ClearReminderDropped,ReminderDropFlag} from './reminderDrop.js';
@@ -199,8 +200,9 @@ export function fitIllustratedCards(cards,afterDrop=false) {
       const fullRules=face.dataset.fullRules==='true';
       const expandedHandRules=rules&&Number(text.dataset.maxLines)>3;
       // Rules on a face hold at most RULES_BOX_LINES rendered lines (owner, 2026-11-17); a complete-rules face reads as long as it is.
-      const row={face,text,layer,scale,rules,bounded,clauses,signature:signatures[i],textIndex:textIndex++,fullRules,lineHeight:rules?RulesLineHeight(!fullRules?1.05:1.25):1.25,compact:rules&&!fullRules&&!expandedHandRules,
-        lines:rules?(fullRules?Infinity:RULES_BOX_LINES):Number(text.dataset.maxLines)||1,pad:rules?RulesEdgeClearancePx()/zoom:0,
+      const textBox=FitSettingsFor(face.dataset.cardType??'');
+      const row={face,text,layer,scale,rules,bounded,textBox,clauses,signature:signatures[i],textIndex:textIndex++,fullRules,lineHeight:rules?RulesLineHeight(!fullRules?1.05:1.25,textBox):1.25,compact:rules&&!fullRules&&!expandedHandRules,
+        lines:rules?(fullRules?Infinity:RULES_BOX_LINES):Number(text.dataset.maxLines)||1,pad:rules?RulesEdgeClearancePx(textBox)/zoom:0,
         hasHiddenLines:Boolean(face.querySelector('[data-face-overflow="true"]')),
         hasHiddenRules:face.dataset.rulesHidden==='true',hasRoomy};
       if(bounded){
@@ -237,7 +239,7 @@ export function fitIllustratedCards(cards,afterDrop=false) {
       if(rules){
         // Sizes follow the card's width (the text box mode and clamp), not fixed pixel floors.
         const reduction=row.fontReduction/zoom;
-        const bounds=RulesFontBounds({base:Number(text.dataset.minFont)*scale-reduction,top:Number(text.dataset.maxFont)*scale-reduction,width:widths[i]});
+        const bounds=RulesFontBounds({base:Number(text.dataset.minFont)*scale-reduction,top:Number(text.dataset.maxFont)*scale-reduction,width:widths[i]},row.textBox);
         row.low=bounds.low;row.high=Math.max(bounds.low,bounds.high);row.clampMin=bounds.min||0;
       }else{
         row.low=Number(text.dataset.minFont)*scale;
@@ -261,8 +263,7 @@ export function fitIllustratedCards(cards,afterDrop=false) {
   }
   for(const row of texts)row.boxHeight=row.layer.clientHeight-layerPadding(row.layer);
   // What bounds the rules text (the parchment, the card, a face layer or nothing) sets the height it fits.
-  const atBox=BoundsAtTextBox();
-  for(const row of texts)if(row.rules){row.boxHeight=RulesBoundHeight(row,row.boxHeight);if(!atBox)row.lines=Infinity;}
+  for(const row of texts)if(row.rules){row.boxHeight=RulesBoundHeight(row,row.boxHeight,row.textBox);if(!BoundsAtTextBox(row.textBox))row.lines=Infinity;}
   // The roomy reading below keeps its own floor; the rules size bounds above follow the card width.
   // THE ROOMY READING, IF IT FITS. Each roomy-capable row tries its fuller text at the floor font in three phases (write
   // them all, read them all, put back the ones that did not fit) so a hand costs two layouts, not two per card.
@@ -367,7 +368,7 @@ export function fitIllustratedCards(cards,afterDrop=false) {
       ||row.text.scrollWidth>row.text.clientWidth+1);
   }
   for(const row of rules){
-    for(const [name,value] of Object.entries(RulesBoundStyle()))setStyle(row.text,name,value);
+    for(const [name,value] of Object.entries(RulesBoundStyle(row.textBox)))setStyle(row.text,name,value);
     setStyle(row.layer,'justifyContent',row.overflow?'flex-start':'');
     setData(row.text,'rulesComplete',String(!row.overflow));
     setData(row.face,'rulesOverflow',String(row.overflow));

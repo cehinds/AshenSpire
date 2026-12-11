@@ -1,0 +1,51 @@
+{
+  "$note": "Cases for per-rule fit settings: a base text box, rules with fits, and the settings each card type ends up with.",
+  "titles": [
+    "a rule's fit overrides the text box for its card type only",
+    "a card-type rule beats a section-only rule and a blank field inherits",
+    "a rule that sets all on padding wins every side",
+    "no rule leaves the text box as it is"
+  ],
+  "section": "rules",
+  "otherSection": "keyword",
+  "base": {
+    "mode": "auto",
+    "minScale": 0.5,
+    "lineHeight": "",
+    "boundedBy": "textBox",
+    "padding": { "unit": "cqw", "all": "", "top": 2, "right": "", "bottom": 2, "left": "" },
+    "anchor": { "x": "", "y": "" }
+  },
+  "inherit": { "italic": "inherit", "caps": "inherit" },
+  "rules": [
+    {
+      "targets": { "sections": ["rules"], "cardTypes": [] },
+      "fit": { "mode": "fixed", "lineHeight": 1.4, "padding": { "all": 5 } }
+    },
+    {
+      "targets": { "sections": ["rules"], "cardTypes": ["power"] },
+      "fit": { "mode": "", "lineHeight": 1.1, "anchor": { "y": "top" }, "boundedBy": "card" }
+    },
+    {
+      "targets": { "sections": ["keyword"], "cardTypes": ["power"] },
+      "fit": { "mode": "auto", "lineHeight": 9 }
+    }
+  ],
+  "types": {
+    "attack": {
+      "mode": "fixed",
+      "lineHeight": 1.4,
+      "boundedBy": "textBox",
+      "padding": { "all": 5, "top": "", "right": "", "bottom": "", "left": "" },
+      "anchor": { "x": "", "y": "" }
+    },
+    "power": {
+      "mode": "fixed",
+      "lineHeight": 1.1,
+      "boundedBy": "card",
+      "anchor": { "x": "", "y": "top" }
+    }
+  },
+  "none": "curse",
+  "noRules": []
+}

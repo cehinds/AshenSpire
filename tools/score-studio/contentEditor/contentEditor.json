@@ -3016,7 +3016,7 @@
           "path": "textRules.rules",
           "label": "Rules",
           "type": "objects",
-          "hint": "Each rule sets typography for the sections it targets (and the card types it names; blank is all). The most specific rule wins a field; a blank field inherits from global.",
+          "hint": "Each rule sets typography for the sections it targets (and the card types it names; blank is all). Its Fit fields, for the Rules text box, set the size mode, clamp, bounds, line height, alignment, anchor, padding and margin. The most specific rule wins a field; a blank field inherits.",
           "fields": [
             {
               "path": "label",
@@ -3114,6 +3114,208 @@
               "label": "Colour token",
               "type": "text",
               "hint": "A colour token name such as gold or card-ink, written as var(--name). Blank inherits."
+            },
+            {
+              "path": "fit.mode",
+              "label": "Fit: text size mode",
+              "type": "select",
+              "options": [
+                "auto",
+                "fixed"
+              ],
+              "hint": "auto: the text grows or shrinks to fit its box between the min and max scale. fixed: one size, shrunk only if it would overflow."
+            },
+            {
+              "path": "fit.fixedCqw",
+              "label": "Fit: fixed size",
+              "type": "number",
+              "hint": "The size in fixed mode, in card widths out of 100. Blank keeps the authored size."
+            },
+            {
+              "path": "fit.minScale",
+              "label": "Fit: smallest scale",
+              "type": "number",
+              "hint": "Auto: the smallest the text shrinks to, as a share of its base size, such as 0.5."
+            },
+            {
+              "path": "fit.maxScale",
+              "label": "Fit: largest scale",
+              "type": "number",
+              "hint": "Auto: the largest the text grows to, as a share of its base size. 1 never grows past the authored size."
+            },
+            {
+              "path": "fit.clampMinCqw",
+              "label": "Fit: clamp min (cqw)",
+              "type": "number",
+              "hint": "The smallest size in card widths out of 100. Blank for none."
+            },
+            {
+              "path": "fit.clampMaxCqw",
+              "label": "Fit: clamp max (cqw)",
+              "type": "number",
+              "hint": "The largest size in card widths out of 100. Blank for none."
+            },
+            {
+              "path": "fit.clampMinPx",
+              "label": "Fit: clamp min (px)",
+              "type": "number",
+              "hint": "An absolute smallest size in pixels, for readability on small screens. Blank for none."
+            },
+            {
+              "path": "fit.clampMaxPx",
+              "label": "Fit: clamp max (px)",
+              "type": "number",
+              "hint": "An absolute largest size in pixels. Blank for none."
+            },
+            {
+              "path": "fit.boundedBy",
+              "label": "Fit: bounded by",
+              "type": "select",
+              "options": [
+                "textBox",
+                "card",
+                "panel",
+                "art",
+                "none"
+              ],
+              "hint": "What limits the text size: the text box (today), the whole card, the panel or art layer, or none (only the mode and clamp; text may overflow). The list is rules.textBox.bounds in art.json."
+            },
+            {
+              "path": "fit.lineHeight",
+              "label": "Fit: line height",
+              "type": "number",
+              "hint": "The rules line height as a multiple of the font size, such as 1.1. Blank keeps the fit's own."
+            },
+            {
+              "path": "fit.verticalAlign",
+              "label": "Fit: text sits",
+              "type": "select",
+              "options": [
+                "default",
+                "top",
+                "center",
+                "bottom"
+              ],
+              "hint": "Where the rules text sits in its parchment box. Default keeps the stylesheet's own placement."
+            },
+            {
+              "path": "fit.horizontalAlign",
+              "label": "Fit: align across",
+              "type": "select",
+              "options": [
+                "default",
+                "left",
+                "center",
+                "right",
+                "justify"
+              ],
+              "hint": "How the rules text lines up across the box. Default keeps the layer's own."
+            },
+            {
+              "path": "fit.anchor",
+              "label": "Fit: anchor (text point)",
+              "type": "anchorPicker",
+              "rows": [
+                "top",
+                "middle",
+                "bottom"
+              ],
+              "columns": [
+                "left",
+                "center",
+                "right"
+              ],
+              "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below."
+            },
+            {
+              "path": "fit.anchorAt",
+              "label": "Fit: anchor at (box point)",
+              "type": "anchorPicker",
+              "rows": [
+                "top",
+                "middle",
+                "bottom"
+              ],
+              "columns": [
+                "left",
+                "center",
+                "right"
+              ],
+              "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward."
+            },
+            {
+              "path": "fit.padding",
+              "label": "Fit: padding",
+              "type": "groupedSides",
+              "units": [
+                "cqw"
+              ],
+              "legacy": {
+                "top": "rules.textBox.paddingTopCqw",
+                "bottom": "rules.textBox.paddingBottomCqw"
+              },
+              "hint": "Space kept inside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
+              "sides": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ],
+              "modeKeys": {
+                "all": {
+                  "top": "all",
+                  "right": "all",
+                  "bottom": "all",
+                  "left": "all"
+                },
+                "axis": {
+                  "top": "y",
+                  "right": "x",
+                  "bottom": "y",
+                  "left": "x"
+                },
+                "sides": {
+                  "top": "top",
+                  "right": "right",
+                  "bottom": "bottom",
+                  "left": "left"
+                }
+              }
+            },
+            {
+              "path": "fit.margin",
+              "label": "Fit: margin",
+              "type": "groupedSides",
+              "units": [
+                "cqw"
+              ],
+              "hint": "Space kept outside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
+              "sides": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ],
+              "modeKeys": {
+                "all": {
+                  "top": "all",
+                  "right": "all",
+                  "bottom": "all",
+                  "left": "all"
+                },
+                "axis": {
+                  "top": "y",
+                  "right": "x",
+                  "bottom": "y",
+                  "left": "x"
+                },
+                "sides": {
+                  "top": "top",
+                  "right": "right",
+                  "bottom": "bottom",
+                  "left": "left"
+                }
+              }
             }
           ]
         }

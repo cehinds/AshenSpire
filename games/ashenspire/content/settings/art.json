@@ -933,7 +933,8 @@
         "fields": "How each rule field reaches the element: the style it writes, and for a choice the style each choice writes. unit is added to a number.",
         "options": "The choices behind each select: font families (css is the value written), weights and the on, off and inherit words.",
         "legacy": "Older Card wording keys that still apply, below any rule: the section, the rule field, the wording group and key, and the words they map to.",
-        "targets": "Which keys of a rule name its sections and card types."
+        "targets": "Which keys of a rule name its sections and card types.",
+        "fit": "Per-rule fit settings: a rule's fit holds any text box fit field (mode, clamp, boundedBy, lineHeight, horizontalAlign, verticalAlign, anchor, anchorAt, padding, margin) and applies to the section named here for the card types the rule names. The most specific rule wins a field and a blank field inherits the text box. grouped lists the fields whose all value resets every side."
       },
       "global": {
         "fontFamily": "",
@@ -1122,7 +1123,15 @@
       ],
       "familyField": "fontFamily",
       "sizeStyle": "fontSize",
-      "cardTypeAttribute": "data-card-type"
+      "cardTypeAttribute": "data-card-type",
+      "fit": {
+        "section": "rules",
+        "key": "fit",
+        "grouped": [
+          "padding",
+          "margin"
+        ]
+      }
     }
   },
   "balanceStaminaOrb": {

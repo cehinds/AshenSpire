@@ -20,6 +20,7 @@ import {
 } from './combatSigilView.js';
 import { fitIllustratedCards } from './illustratedCardFitter.js';
 import { UNBUDGETED_CLAUSE_KINDS } from '../../model/cardFaceProjection.js';
+import { FitSettingsFor } from './fitRules.js';
 import { RulesFaceAttributes, RulesFontScale, RulesTextAlign, RulesTextBoxStyle } from './rulesTextBox.js';
 import { esc } from './tooltip.js';
 import {
@@ -453,6 +454,7 @@ function buildImageLayerBody(layer, context)
 function buildTextLayerBody(layer, context)
 {
   const { doc, values, faceRules, completeRules, renderedRules, roomyRules } = context;
+  const textBox = FitSettingsFor(context.model.type?.id);
   const isRules = layer.bind === BIND.rules;
   const toIdle = html => html.replace(FACE_LINE_TAG_RE, '<span data-reading-line');
   const roomyPair = isRules && faceRules && !completeRules && roomyRules
@@ -464,11 +466,11 @@ function buildTextLayerBody(layer, context)
     : values[layer.bind] ?? esc(layer.text || '');
   const authoredFontSize = layer.fontSize || RULES_CFG.defaultFontSize;
   const baseFontSize = isRules
-    ? authoredFontSize * RulesFontScale()
+    ? authoredFontSize * RulesFontScale(textBox)
     : authoredFontSize;
   const authoredAlign = layer.align || RULES_CFG.defaultAlign;
   const shownAlign = isRules
-    ? RulesTextAlign(authoredAlign)
+    ? RulesTextAlign(authoredAlign, textBox)
     : authoredAlign;
   const authoredSize = `${baseFontSize / doc.width * CLIPS.percentScale}cqw`;
   const shrinkSize = isRules
@@ -666,14 +668,16 @@ export function illustratedCardHtml(
     footerWords: CardFooterWords(model.sigils),
   });
   const rankHtml = buildRankBadgeHtml(doc, model);
+  const faceTextBox = FitSettingsFor(model.type?.id);
+  const faceAttributes = RulesFaceAttributes(model.type?.id, faceTextBox);
   const hasHiddenRules = !completeRules
     && (rulesOverflow || faceLineCount > RULES_CFG.maxCompactLines);
   return `<div class="illustrated-card-face" data-card-layout-id="${esc(model.id)}"`
     + ` data-cost-layout="${costLayout}" aria-label="${esc(model.name)}"`
     + ` data-design-width="${doc.width}" data-full-rules="${completeRules}"`
     + ` data-rules-hidden="${hasHiddenRules}" data-rules-overflow="${hasHiddenRules}"`
-    + `${FaceTintAttribute(model.sigils?.tint)}${RulesFaceAttributes(model.type?.id)}`
-    + ` style="--illustrated-ratio:${doc.width}/${doc.height}${RulesTextBoxStyle()}`
+    + `${FaceTintAttribute(model.sigils?.tint)}${faceAttributes}`
+    + ` style="--illustrated-ratio:${doc.width}/${doc.height}${RulesTextBoxStyle(faceTextBox)}`
     + `${FaceTintStyle(model.sigils?.tint)}">`
     + `${layersHtml}${backdrops}${footerTrim}${railHtml}${rankHtml}</div>`;
 }
