@@ -17,6 +17,7 @@
 tests/fixtures/art-exports/unarmed-magic-2026-09-19/runtime-fragment.json -text
 tests/fixtures/art-exports/unarmed-reference-2026-09-19/runtime-fragment.json -text
 tests/fixtures/uistrings-migrated-1535.json -text
+tests/fixtures/player-sampler-prior.js.txt text eol=lf
 
 # The enemy-sheet checker compares this generated Markdown projection byte-for-byte.
 games/ashenspire/packs/core/characters/_reference.md text eol=lf
