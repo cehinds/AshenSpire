@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SHAKE_STEPS, SHAKE_STEPS_HP, SHAKE_MAX_PX, SHAKE_FLOOR_PX, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_STOP, shakePxFor, hitStopMsFor, combatFeelIssues, hitShakePx } from '../src/content/combatFeel.js';
+import { SHAKE_STEPS, SHAKE_STEPS_HP, SHAKE_MAX_PX, SHAKE_FLOOR_PX, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_STOP, shakePxFor, hitStopMsFor, combatFeelIssues, HitShakePx } from '../src/content/combatFeel.js';
 import { BIG_HIT_SHARE as fxBigHitShare, HUGE_HIT_SHARE as fxHugeHitShare, ANIM_SPEEDS, playTimeline, setAnimSpeed, dmgClass, guardHitFloatParts } from '../src/ui/fx.js';
 import { registerStage } from '../src/ui/services/PoseAnimator.js';
 import { playReaverAttack, REAVER_ATTACK } from '../src/ui/reaverAttack.js';
@@ -106,7 +106,7 @@ test('a malformed table is refused, naming its row', () => {
 
 test('fx shakes every HP hit by its HP and holds the figures on paced playback only', () => {
   const fx = src('src/ui/fx.js');
-  assert.match(fx, /maxHp = typeof ctx\.maxHpFor[^\n]*\n\s*shake\(ctx\.combatEl, hitShakePx\(parts\.residual, maxHp, Boolean\(e\.targetBroken\)\)\);/, 'the damage visual shakes by the residual HP as a share of the target max HP');
+  assert.match(fx, /maxHp = typeof ctx\.maxHpFor[^\n]*\n\s*shake\(ctx\.combatEl, HitShakePx\(parts\.residual, maxHp, Boolean\(e\.targetBroken\)\)\);/, 'the damage visual shakes by the residual HP as a share of the target max HP');
   assert.match(fx, /hitStopMsFor\(guardHitFloatParts\(event\)\.residual \|\| 0, [^\n]*maxHpFor/, 'the hit-stop reads the target max HP too');
   assert.match(fx, /combatEl\.style\.setProperty\('--shake-px', `\$\{px\}px`\)/, 'the amplitude reaches the CSS');
   assert.match(fx, /document\.body\.classList\.contains\('no-shake'\) \|\| reducedMotionRequested\(\)\) return;/, 'the setting and reduced motion drop the shake');
@@ -257,7 +257,7 @@ test('skipping after the first multi-hit number does not replay its damage hapti
 const TARGET_MAX_HP = 100;
 for (const [amount, ms, px] of [[35, 120, '10px'], [6, 60, '2px']]) {
   // A hit under shakeMinShare is silent; the gate is data, so the expectation follows it.
-  const expectedShakes = hitShakePx(amount, TARGET_MAX_HP) > 0 ? [px] : [];
+  const expectedShakes = HitShakePx(amount, TARGET_MAX_HP) > 0 ? [px] : [];
   test(`with the target max HP 100 known, a ${amount} HP hit holds ${ms} ms and shakes ${px}`, (t) => {
     drive(t, ({ start, tick, holds, combatEl }) => {
       const shakes = [];

@@ -16,8 +16,8 @@ import { effectsOff, FxOff } from './performance.js';
 import { sfx } from './sfx.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
-import { hitShakePx, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
-import { HIT_FLASH, isHeavyHit, hitFxCssVars, isSquashed, SQUASH_CLASS } from '../content/hitFx.js';
+import { HitShakePx, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
+import { HIT_FLASH, IsHeavyHit, HitFxCssVars, IsSquashed, SQUASH_CLASS } from '../content/hitFx.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './components/uiComponents.js';
@@ -918,11 +918,11 @@ const MOTION_FLASH = new Set(['act-attack', 'act-move', 'hitflash', 'hit-heavy',
 // The hit keyframes read these custom properties; the config is their one source.
 function applyHitFxVars(el)
 {
-  for (const [name, value] of Object.entries(hitFxCssVars()))
+  for (const [name, value] of Object.entries(HitFxCssVars()))
   {
     el.style.setProperty(name, value);
   }
-  el.classList.toggle(SQUASH_CLASS, isSquashed());
+  el.classList.toggle(SQUASH_CLASS, IsSquashed());
 }
 function flash(el, cls, ms = 300, pauseMs = 0) {
   if (!el) return;
@@ -1791,7 +1791,7 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
       // relying on random jitter, so phone and desktop read the same grammar.
       const parts = guardHitFloatParts(e);
       const outcome = outcomeKindForEvent(e);
-      const heavy = isHeavyHit(parts.residual);
+      const heavy = IsHeavyHit(parts.residual);
       const hitMs = heavy ? HIT_FLASH.heavyMs : HIT_FLASH.ms;
       const hitSounds = () => {
         if (parts.guard) sfx.play('block');
@@ -1827,7 +1827,7 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           // An HP hit shakes by the share of the target's max HP it cost (SPEC §7.4), unless it is
           // under shakeMinShare; a hit on a broken target always shakes.
           const maxHp = typeof ctx.maxHpFor === 'function' ? Number(ctx.maxHpFor(e.targetId)) || 0 : 0;
-          shake(ctx.combatEl, hitShakePx(parts.residual, maxHp, Boolean(e.targetBroken)));
+          shake(ctx.combatEl, HitShakePx(parts.residual, maxHp, Boolean(e.targetBroken)));
         },
         numbers: (ctx) => {
           if (sequential && !outcome) hitSounds();

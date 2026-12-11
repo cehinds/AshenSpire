@@ -15,7 +15,7 @@
         "style": "green"
       },
       "mention": "hitFlash.style",
-      "title": "hitFxIssues names a bad hit flash: unknown style"
+      "title": "HitFxIssues names a bad hit flash: unknown style"
     },
     {
       "label": "zero ms",
@@ -23,7 +23,7 @@
         "ms": 0
       },
       "mention": "hitFlash.ms",
-      "title": "hitFxIssues names a bad hit flash: zero ms"
+      "title": "HitFxIssues names a bad hit flash: zero ms"
     },
     {
       "label": "heavy shorter than normal",
@@ -31,7 +31,7 @@
         "heavyMs": 100
       },
       "mention": "heavyMs",
-      "title": "hitFxIssues names a bad hit flash: heavy shorter than normal"
+      "title": "HitFxIssues names a bad hit flash: heavy shorter than normal"
     },
     {
       "label": "tint longer than the flash",
@@ -39,7 +39,7 @@
         "tintEnd": 1.5
       },
       "mention": "tintEnd",
-      "title": "hitFxIssues names a bad hit flash: tint longer than the flash"
+      "title": "HitFxIssues names a bad hit flash: tint longer than the flash"
     },
     {
       "label": "no heavy threshold",
@@ -47,7 +47,7 @@
         "heavyMinHp": 0
       },
       "mention": "heavyMinHp",
-      "title": "hitFxIssues names a bad hit flash: no heavy threshold"
+      "title": "HitFxIssues names a bad hit flash: no heavy threshold"
     },
     {
       "label": "no mask opacity",
@@ -55,7 +55,7 @@
         "maskOpacity": {}
       },
       "mention": "maskOpacity",
-      "title": "hitFxIssues names a bad hit flash: no mask opacity"
+      "title": "HitFxIssues names a bad hit flash: no mask opacity"
     }
   ],
   "badSquashes": [
@@ -65,7 +65,7 @@
         "scaleX": 2
       },
       "mention": "squash.scaleX",
-      "title": "hitFxIssues names a bad squash: too wide"
+      "title": "HitFxIssues names a bad squash: too wide"
     },
     {
       "label": "too flat",
@@ -73,7 +73,7 @@
         "scaleY": 0.2
       },
       "mention": "squash.scaleY",
-      "title": "hitFxIssues names a bad squash: too flat"
+      "title": "HitFxIssues names a bad squash: too flat"
     },
     {
       "label": "no origin",
@@ -81,7 +81,7 @@
         "origin": ""
       },
       "mention": "squash.origin",
-      "title": "hitFxIssues names a bad squash: no origin"
+      "title": "HitFxIssues names a bad squash: no origin"
     },
     {
       "label": "keyword origin",
@@ -89,7 +89,7 @@
         "origin": "center"
       },
       "mention": "squash.origin",
-      "title": "hitFxIssues names a bad squash: keyword origin"
+      "title": "HitFxIssues names a bad squash: keyword origin"
     },
     {
       "label": "one percentage",
@@ -97,7 +97,7 @@
         "origin": "50% 0"
       },
       "mention": "squash.origin",
-      "title": "hitFxIssues names a bad squash: one percentage"
+      "title": "HitFxIssues names a bad squash: one percentage"
     }
   ],
   "squash": {
@@ -116,7 +116,7 @@
         "enemy": -1
       },
       "mention": "knockbackPx.enemy",
-      "title": "hitFxIssues names a bad knock-back: negative"
+      "title": "HitFxIssues names a bad knock-back: negative"
     },
     {
       "label": "huge",
@@ -124,7 +124,7 @@
         "playerHeavy": 900
       },
       "mention": "knockbackPx.playerHeavy",
-      "title": "hitFxIssues names a bad knock-back: huge"
+      "title": "HitFxIssues names a bad knock-back: huge"
     },
     {
       "label": "not a number",
@@ -132,7 +132,7 @@
         "player": null
       },
       "mention": "knockbackPx.player",
-      "title": "hitFxIssues names a bad knock-back: not a number"
+      "title": "HitFxIssues names a bad knock-back: not a number"
     }
   ],
   "knockbackVars": {
@@ -201,19 +201,19 @@
     {
       "label": "negative",
       "value": -0.1,
-      "title": "hitFxIssues names a bad shakeMinShare: negative",
+      "title": "HitFxIssues names a bad shakeMinShare: negative",
       "mention": "shakeMinShare"
     },
     {
       "label": "over one",
       "value": 1.5,
-      "title": "hitFxIssues names a bad shakeMinShare: over one",
+      "title": "HitFxIssues names a bad shakeMinShare: over one",
       "mention": "shakeMinShare"
     },
     {
       "label": "not a number",
       "value": null,
-      "title": "hitFxIssues names a bad shakeMinShare: not a number",
+      "title": "HitFxIssues names a bad shakeMinShare: not a number",
       "mention": "shakeMinShare"
     }
   ],
@@ -226,7 +226,7 @@
     "gated": "a gated hit is silent, and a hit over the gate keeps its step",
     "css": "every hit keyframe carries the squash, and Reduced motion turns it off",
     "mask": "the player's canvas tint follows hitFlash.style and keeps Reduce flashes",
-    "maskBad": "hitFxIssues names a style with no canvas tint colour",
+    "maskBad": "HitFxIssues names a style with no canvas tint colour",
     "recoil": "the canvas recoil follows knockbackPx.player and playerHeavy, and zero means no recoil",
     "squashBox": "the canvas squash leaves a 1 by 1 box alone and squashes toward the origin otherwise",
     "stageUses": "the stage draws the recoil and squash from the config",
@@ -267,8 +267,8 @@
     "globalFlag": "g"
   },
   "maskPatterns": {
-    "color": "maskCtx\\.fillStyle=hitFlashMaskColor\\(\\);",
-    "reduce": "reduce-flashes'\\)\\)\\s*&&hitTintActive",
+    "color": "maskCtx\\.fillStyle=HitFlashMaskColor\\(\\);",
+    "reduce": "reduce-flashes'\\)\\)\\s*&&HitTintActive",
     "unknownStyle": "green",
     "badMention": "hitFlash.maskColors"
   },
@@ -306,11 +306,11 @@
     }
   },
   "canvasPatterns": {
-    "recoil": "hitRecoilX\\(reactionProgress,hitRecoilDistance\\(flashHeavy\\)\\)",
-    "squash": "hitSquashBox\\(normalized, hitRecoilX\\(reactionProgress, 1\\)\\)",
-    "reduced": "reacting \\? hitSquashBox",
-    "tint": "&&hitTintActive\\(reactionProgress\\)",
-    "opacity": "globalAlpha=hitFlashMaskOpacity\\(\\)"
+    "recoil": "hitRecoilX\\(reactionProgress,HitRecoilDistance\\(flashHeavy\\)\\)",
+    "squash": "HitSquashBox\\(normalized, hitRecoilX\\(reactionProgress, 1\\)\\)",
+    "reduced": "reacting \\? HitSquashBox",
+    "tint": "&&HitTintActive\\(reactionProgress\\)",
+    "opacity": "globalAlpha=HitFlashMaskOpacity\\(\\)"
   },
   "tint": {
     "before": 0.2,
@@ -330,7 +330,7 @@
     "hp": 1
   },
   "heavyPatterns": {
-    "fx": "isHeavyHit\\(parts\\.residual\\)",
+    "fx": "IsHeavyHit\\(parts\\.residual\\)",
     "pass": "playPoseOn\\(anchor, 'hit', hitMs, \\{ heavy \\}\\)",
     "stage": "flashHeavy=heavy===true",
     "noTimings": "ms>=HIT_FLASH"

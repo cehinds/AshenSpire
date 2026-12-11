@@ -6,7 +6,7 @@ import { alternativeArtUrl } from './alternativeArt.js';
 import { auraFilter } from './combatAura.js';
 import { createAlternativeAuraRenderer } from './alternativeAuraRenderer.js';
 import { reducedMotionRequested } from './motion.js';
-import { hitFlashMaskColor, hitFlashMaskOpacity, hitRecoilDistance, hitSquashBox, hitTintActive } from '../content/hitFx.js';
+import { HitFlashMaskColor, HitFlashMaskOpacity, HitRecoilDistance, HitSquashBox, HitTintActive } from '../content/hitFx.js';
 import { liteRendering, FxOff, motionOff } from './performance.js';
 import { DEFEATED_ART } from '../content/defeatedArt.js';
 import {
@@ -179,7 +179,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     const frame=images.has(pose)?frames[pose]:frames.ready;
     const place=clipping?hurtPlacement:{dx:0,dy:0,scale:1};
     const reactionProgress=flashElapsed/flashMs;
-    const bodyX=x+(reacting?hitRecoilX(reactionProgress,hitRecoilDistance(flashHeavy)):0);
+    const bodyX=x+(reacting?hitRecoilX(reactionProgress,HitRecoilDistance(flashHeavy)):0);
     const offset=!clipping&&frame?.drawOffset ? frame.drawOffset : [128,0];
     const dimensions=!clipping&&frame?.drawOffset ? frame.size : [512,512];
     const authored = { left:leftPadding+offset[0]+bodyX+place.dx+(rig?.anchorX||0), top:16+topPadding+offset[1]+place.dy+(rig?.anchorY||0),
@@ -201,7 +201,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       : heldRegistration && !bodyReaction ? bodyPlacement(authored, landmarks, bodyHeight, 480+topPadding, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale)
         : readyBody ? bodyResize(authored, landmarks, bodyHeight, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale) : authored;
     // The squash is motion: Reduced motion never reaches here (reacting is false), like the CSS rule.
-    const drawn = reacting ? hitSquashBox(normalized, hitRecoilX(reactionProgress, 1)) : normalized;
+    const drawn = reacting ? HitSquashBox(normalized, hitRecoilX(reactionProgress, 1)) : normalized;
     const {left,top,width,height} = drawn;
     const body = normalized.body || (landmarks ? {
       headY: top + landmarks.headY * height / landmarks.height,
@@ -219,14 +219,14 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     // Reduce flashes suppresses the tint (SPEC §7.4); its colour follows hitFlash.style; the knock-back stays.
     // The tint holds for the configured share of the reaction, as on CSS figures (no strobe gaps).
     const flash=!(reduced||flashAt===null||FxOff('flash')||document.body.classList.contains('reduce-flashes'))
-      &&hitTintActive(reactionProgress);
+      &&HitTintActive(reactionProgress);
     if (flash) {
       if(mask.width!==dimensions[0])mask.width=dimensions[0];
       if(mask.height!==dimensions[1])mask.height=dimensions[1];
       maskCtx.clearRect(0,0,mask.width,mask.height);maskCtx.globalCompositeOperation='source-over';
       maskCtx.drawImage(source,0,0,mask.width,mask.height);maskCtx.globalCompositeOperation='source-in';
-      maskCtx.fillStyle=hitFlashMaskColor();maskCtx.fillRect(0,0,mask.width,mask.height);
-      ctx.save();ctx.globalAlpha=hitFlashMaskOpacity();ctx.drawImage(mask,left,top,width,height);ctx.restore();
+      maskCtx.fillStyle=HitFlashMaskColor();maskCtx.fillRect(0,0,mask.width,mask.height);
+      ctx.save();ctx.globalAlpha=HitFlashMaskOpacity();ctx.drawImage(mask,left,top,width,height);ctx.restore();
     }
   }
   function tick(now) {

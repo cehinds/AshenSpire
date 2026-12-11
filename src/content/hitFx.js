@@ -23,8 +23,8 @@ export const HIT_FLASH = Object.freeze({
   maskOpacity: Object.freeze({ ...maskOpacity }),
 });
 
-/** hitFlashMaskColor(flash?) → the colour the player figure's canvas tint is painted in. */
-export function hitFlashMaskColor(flash = HIT_FLASH)
+/** HitFlashMaskColor(flash?) → the colour the player figure's canvas tint is painted in. */
+export function HitFlashMaskColor(flash = HIT_FLASH)
 {
   return flash.maskColors[flash.style];
 }
@@ -36,7 +36,7 @@ export const SQUASH = Object.freeze({ scaleX, scaleY, origin });
 export const SQUASH_CLASS = squashClass;
 
 // A squash of 1 by 1 changes nothing, so the figure keeps its own transform origin.
-export function isSquashed(squash = SQUASH)
+export function IsSquashed(squash = SQUASH)
 {
   return squash.scaleX !== NO_SQUASH || squash.scaleY !== NO_SQUASH;
 }
@@ -55,10 +55,10 @@ export const KNOCKBACK_PX = Object.freeze(
 export const SHAKE_MIN_SHARE = combatFeel.shakeMinShare;
 
 /**
- * shakeAllowed(hpLost, targetMaxHp?, crit?, minShare?) → whether a hit shakes the screen at all.
+ * ShakeAllowed(hpLost, targetMaxHp?, crit?, minShare?) → whether a hit shakes the screen at all.
  * A hit on a broken target (crit) always shakes; so does any hit while the max HP is unknown.
  */
-export function shakeAllowed(hpLost, targetMaxHp = 0, crit = false, minShare = SHAKE_MIN_SHARE)
+export function ShakeAllowed(hpLost, targetMaxHp = 0, crit = false, minShare = SHAKE_MIN_SHARE)
 {
   if (!(hpLost > 0))
   {
@@ -76,8 +76,8 @@ function fill(text, values)
   return text.replace(PLACEHOLDER, (match, key) => values[key]);
 }
 
-/** hitFxCssVars(flash?, squash?, knockback?) → the custom properties the hit keyframes read, as { name: value }. */
-export function hitFxCssVars(flash = HIT_FLASH, squash = SQUASH, knockback = KNOCKBACK_PX)
+/** HitFxCssVars(flash?, squash?, knockback?) → the custom properties the hit keyframes read, as { name: value }. */
+export function HitFxCssVars(flash = HIT_FLASH, squash = SQUASH, knockback = KNOCKBACK_PX)
 {
   const knockbackVars = Object.entries(KNOCKBACK_VARS).map(
     ([key, name]) => [name, `${knockback[key]}${pxUnit}`],
@@ -152,8 +152,8 @@ function knockbackChecks(knockback)
   });
 }
 
-/** hitFxIssues(flash?, squash?, knockback?, shakeMinShare?) → problems with the hit-feel rows; [] is valid. */
-export function hitFxIssues(
+/** HitFxIssues(flash?, squash?, knockback?, shakeMinShare?) → problems with the hit-feel rows; [] is valid. */
+export function HitFxIssues(
   flash = HIT_FLASH,
   squash = SQUASH,
   knockback = KNOCKBACK_PX,
@@ -174,10 +174,10 @@ export function hitFxIssues(
 }
 
 /**
- * hitSquashBox(box, weight, squash?) → the box { left, top, width, height } squashed toward the
+ * HitSquashBox(box, weight, squash?) → the box { left, top, width, height } squashed toward the
  * pivot. weight is 0..1 (0 = untouched, 1 = the full squash); 1 by 1 leaves the box as it was.
  */
-export function hitSquashBox(box, weight, squash = SQUASH)
+export function HitSquashBox(box, weight, squash = SQUASH)
 {
   const scaleX = 1 + (squash.scaleX - 1) * weight;
   const scaleY = 1 + (squash.scaleY - 1) * weight;
@@ -196,27 +196,27 @@ export function hitSquashBox(box, weight, squash = SQUASH)
   };
 }
 
-/** hitRecoilDistance(heavy, knockback?) → the canvas knock-back in px, negative = away from enemies. */
-export function hitRecoilDistance(heavy, knockback = KNOCKBACK_PX)
+/** HitRecoilDistance(heavy, knockback?) → the canvas knock-back in px, negative = away from enemies. */
+export function HitRecoilDistance(heavy, knockback = KNOCKBACK_PX)
 {
   const distance = heavy ? knockback.playerHeavy : knockback.player;
   return 0 - distance;
 }
 
-/** hitFlashMaskOpacity(flash?) → how solid the canvas tint is for the chosen style. */
-export function hitFlashMaskOpacity(flash = HIT_FLASH)
+/** HitFlashMaskOpacity(flash?) → how solid the canvas tint is for the chosen style. */
+export function HitFlashMaskOpacity(flash = HIT_FLASH)
 {
   return flash.maskOpacity[flash.style];
 }
 
-/** hitTintActive(progress, flash?) → whether the tint is still on at this 0..1 point of the reaction. */
-export function hitTintActive(progress, flash = HIT_FLASH)
+/** HitTintActive(progress, flash?) → whether the tint is still on at this 0..1 point of the reaction. */
+export function HitTintActive(progress, flash = HIT_FLASH)
 {
   return progress < flash.tintEnd;
 }
 
-/** isHeavyHit(hpLost, flash?) → whether a hit that cost this much HP recoils and flashes as heavy. */
-export function isHeavyHit(hpLost, flash = HIT_FLASH)
+/** IsHeavyHit(hpLost, flash?) → whether a hit that cost this much HP recoils and flashes as heavy. */
+export function IsHeavyHit(hpLost, flash = HIT_FLASH)
 {
   return hpLost >= flash.heavyMinHp;
 }

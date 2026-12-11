@@ -5,7 +5,7 @@
 // src/content/generated/combatFeel.js. Edit the JSON; this file freezes the
 // tables and keeps the functions.
 import { combatFeel } from './generated/combatFeel.js';
-import { hitFxIssues, shakeAllowed } from './hitFx.js';
+import { HitFxIssues, ShakeAllowed } from './hitFx.js';
 
 export const BIG_HIT_SHARE = combatFeel.bigHitShare;
 export const HUGE_HIT_SHARE = combatFeel.hugeHitShare;
@@ -36,10 +36,10 @@ export function shakePxFor(hpLost, targetMaxHp = 0, steps = SHAKE_STEPS, hpSteps
   return Math.min(SHAKE_MAX_PX, px);
 }
 
-/** hitShakePx(hpLost, targetMaxHp?, crit?) → shakePxFor, or 0 when the hit is under shakeMinShare. */
-export function hitShakePx(hpLost, targetMaxHp = 0, crit = false)
+/** HitShakePx(hpLost, targetMaxHp?, crit?) → shakePxFor, or 0 when the hit is under shakeMinShare. */
+export function HitShakePx(hpLost, targetMaxHp = 0, crit = false)
 {
-  return shakeAllowed(hpLost, targetMaxHp, crit)
+  return ShakeAllowed(hpLost, targetMaxHp, crit)
     ? shakePxFor(hpLost, targetMaxHp)
     : 0;
 }
@@ -79,6 +79,6 @@ export function combatFeelIssues(steps = SHAKE_STEPS, row = HIT_STOP, hpSteps = 
   if (!Number.isFinite(row.ms) || row.ms < 0) issues.push('HIT_STOP.ms must be a number ≥ 0');
   if (!Number.isFinite(row.hugeShare) || row.hugeShare <= 0 || row.hugeShare > 1) issues.push('HIT_STOP.hugeShare must be a share in (0, 1]');
   if (!Number.isFinite(row.hugeMs) || row.hugeMs < row.ms) issues.push('HIT_STOP.hugeMs must be a number ≥ HIT_STOP.ms');
-  issues.push(...hitFxIssues());
+  issues.push(...HitFxIssues());
   return issues;
 }
