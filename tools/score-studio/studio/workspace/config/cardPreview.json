@@ -93,6 +93,23 @@
   "compare": {
     "$note": "The Before / after toggle shows the selected card as last saved next to the draft. The last choice is kept in the browser under storageKey; it starts off.",
     "storageKey": "studio.cardPreview.compare",
-    "on": "on"
-  }
+    "on": "on",
+    "savedKey": "saved:",
+    "draftKey": "draft:"
+  },
+  "sizing": {
+    "$note": "How the pane writes face sizes. A width that differs from the one set by less than epsilonPx is not written, so a size never feeds back into the observer; decodeTimeoutMs is the longest a rebuilt face waits for its images before it is swapped in.",
+    "epsilonPx": 0.5,
+    "decodeTimeoutMs": 1500
+  },
+  "structure": {
+    "$note": "What decides that a face must be rebuilt and not just refitted. A face is rebuilt when its card, its art layers or the settings under settingsPaths change; a change to the text rules only refits the face where it stands. settingsPaths are paths into balance; skipKeys are left out of the comparison.",
+    "settingsPaths": [
+      "illustratedCard"
+    ],
+    "skipKeys": [
+      "textRules"
+    ]
+  },
+  "frozenAttribute": "data-frozen"
 }

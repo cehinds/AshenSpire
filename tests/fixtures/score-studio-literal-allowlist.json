@@ -494,6 +494,9 @@
     "tools/score-studio/studio/effectText.js": {
       "max": 0
     },
+    "tools/score-studio/studio/faceContextMenu.js": {
+      "max": 7
+    },
     "tools/score-studio/studio/faceHandles.js": {
       "max": 0
     },
@@ -504,6 +507,9 @@
       "max": 0
     },
     "tools/score-studio/studio/faceHandles/drivers.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/faceHandles/markChange.js": {
       "max": 0
     },
     "tools/score-studio/studio/faceHandles/markDriver.js": {
@@ -592,6 +598,9 @@
     },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/fitFreeze.js": {
+      "max": 0
     },
     "tools/score-studio/studio/footerMarksSync.js": {
       "max": 0
@@ -1526,6 +1535,9 @@
     "tools/score-studio/studio/workspace/backdrops/backdropStudioStore.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewFaces.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewFit.js": {
       "max": 0
     },
@@ -1535,7 +1547,13 @@
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewSettings.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewStress.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewToolbar.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewViewSwitcher.js": {
@@ -1546,6 +1564,9 @@
     },
     "tools/score-studio/studio/workspace/cardPreview/configSnapshotTexts.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/layersList.js": {
+      "max": 1
     },
     "tools/score-studio/studio/workspace/cardPreview/previewViews.js": {
       "max": 0
@@ -2475,6 +2496,18 @@
       "max": 1
     },
     "tools/score-studio/studio/workspace/kit/valuePicker.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersData.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersFace.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/layers/layersModel.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/menus/contentMenuActions.js": {
