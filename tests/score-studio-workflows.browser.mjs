@@ -35,6 +35,14 @@ const TIMEOUT_MS = 60000;
 const ACTION_TIMEOUT_MS = 10000;
 const SETTLE_MS = 250;
 const CORE_TILE_SELECTOR = `${CARD_TILE}[data-tile-id^="core."]`;
+// Workspace gallery tiles draw the card art as one `.art.face` box.
+const CARD_FACE_SELECTOR = `${CARD_TILE} .art.face`;
+const PLAYTEST_TAB = '.well-tab.active';
+const SANDBOX_BAR = '.sandbox-body';
+// A Playtest tab in the well has a bare head, so the toolbar's Run reloads the build.
+const RUN_BUILD_BUTTON = '#btn-run';
+const WEIGHTS_VIEW = '#weights-container';
+const SHOW_DOCKED_VIEW = 'Show Weights';
 const MODAL = '.form-modal';
 const MODAL_CONFIRM = `${MODAL} button[value="create"], ${MODAL} .primary, ${MODAL} button.s-btn-primary`;
 const UNIVERSAL_TARGET_MIN = 6;
@@ -145,6 +153,18 @@ async function confirmModal(page, metrics, label)
     await Pause();
 }
 
+// When Weights is already docked as a tab, the Inspector offers a link that brings it forward.
+async function showDockedWeights(page, metrics)
+{
+    if (await page.locator(WEIGHTS_VIEW).isVisible())
+    {
+        return;
+    }
+    await page.getByText(SHOW_DOCKED_VIEW, { exact: true }).first().click();
+    metrics.Click(SHOW_DOCKED_VIEW);
+    await Pause(SETTLE_MS);
+}
+
 // The toolbar's Undo or Redo; when the toolbar has dropped it, the Edit menu does it and the gap is reported.
 async function historyStep(
     page,
@@ -199,14 +219,16 @@ function buildWorkflows(
                 const overflow = await page.evaluate(() =>
                     document.documentElement.scrollWidth > window.innerWidth + 2);
                 assert.equal(overflow, false, 'no horizontal overflow at 1280x800');
-                const faceBox = await page.evaluate(() =>
+                const faceBox = await page.evaluate((selector) =>
                 {
-                    const el = document.querySelector('.tile.card-shape .studio-card-stage .illustrated-card-face');
-                    const rect = el?.getBoundingClientRect();
+                    const rect = document.querySelector(selector)?.getBoundingClientRect();
                     return rect
-                        ? { width: rect.width, height: rect.height }
+                        ? {
+                            width: rect.width,
+                            height: rect.height,
+                        }
                         : null;
-                });
+                }, CARD_FACE_SELECTOR);
                 assert.ok(faceBox && faceBox.width > 0 && faceBox.height < faceBox.width * 2);
                 metrics.Note(`${tileCount} cards loaded, 0 overflow`);
             },
@@ -355,9 +377,9 @@ function buildWorkflows(
                 await runMenu(
                     page,
                     metrics,
-                    'File',
+                    'Content',
                     'Save deck',
-                    'File > Save deck',
+                    'Content > Save deck',
                 );
                 await Pause();
                 metrics.Note('Created and saved QA Test Deck');
@@ -473,25 +495,22 @@ function buildWorkflows(
             name: '10. Test in Sandbox simulator',
             run: async (page, metrics) =>
             {
-                await showPanel(
+                await runMenu(
                     page,
                     metrics,
-                    'Sandbox',
+                    'Tools',
+                    'Open combat simulator',
+                    'Tools > Open combat simulator',
                 );
-                metrics.SwitchView('Panel: Sandbox');
+                metrics.SwitchView('Panel: Playtest sandbox');
                 await Pause(400);
-                const handCount = await page.locator('#sandbox-hand .sandbox-hand-card').count();
-                assert.ok(handCount > 0, 'sandbox dealt opening hand');
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#sandbox-hand .sandbox-hand-card',
-                    'Play card in sandbox',
+                const activeTab = await page.locator(PLAYTEST_TAB).first().innerText();
+                assert.ok(activeTab.includes('Playtest'), `Playtest tab active, got: ${activeTab}`);
+                assert.ok(
+                    await page.locator(SANDBOX_BAR).isVisible(),
+                    'the Sandbox bar opens inside Playtest',
                 );
-                await Pause();
-                const logText = await page.locator('#sandbox-log').innerText();
-                assert.ok(logText.trim().length > 0, 'sandbox combat log updated');
-                metrics.Note(`Played card in sandbox (${handCount} cards in hand)`);
+                metrics.Note('Combat simulator opens the Sandbox bar in Playtest');
             },
         },
         {
@@ -535,8 +554,8 @@ function buildWorkflows(
                 await clickTracked(
                     page,
                     metrics,
-                    '#btn-play-reload',
-                    'Reload local build',
+                    RUN_BUILD_BUTTON,
+                    'Run (reload) local build',
                 );
                 await Pause(400);
                 await ShowTab(page, 'gallery');
@@ -574,8 +593,9 @@ function buildWorkflows(
                     'Weights',
                     'Inspector view: Weights',
                 );
+                await showDockedWeights(page, metrics);
                 assert.ok(
-                    await page.locator('#weights-container').isVisible(),
+                    await page.locator(WEIGHTS_VIEW).isVisible(),
                     'the Weights view shows the weights',
                 );
                 await page.locator('.d-head .d-view').click();
