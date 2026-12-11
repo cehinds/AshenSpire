@@ -174,32 +174,50 @@ export function DifferingAssignments(byEnvironment)
 }
 
 /**
- * Replays runs on the legacy path and with the overrides, and pairs their hashes.
+ * Replays runs on the legacy path, with no switch laid over it.
+ * @param {object} context The game profile context from loadProfile.
+ * @param {object[]} runs The parity runs.
+ * @returns {string[]} Each run's final state hash, in run order.
+ */
+export function LegacyHashes(context, runs)
+{
+    const legacyContext = SwitchedContext(
+        context,
+        {},
+    );
+
+    return runs.map((run) =>
+    {
+        return RecordRun(legacyContext, run).finalStateHash;
+    });
+}
+
+/**
+ * Replays runs with the overrides and pairs their hashes with the legacy path's.
  * @param {object} context The game profile context from loadProfile.
  * @param {object[]} runs The parity runs.
  * @param {Record<string, string>} overrides Switch values for the switched path.
+ * @param {string[]|null} legacyHashes LegacyHashes(context, runs) when the caller already has them.
  * @returns {object[]} Per run: classId, seed, legacyHash, switchedHash and match.
  */
 export function CompareSwitchPaths(
     context,
     runs,
     overrides,
+    legacyHashes = null,
 )
 {
-    const legacyContext = SwitchedContext(
-        context,
-        {},
-    );
+    requireImplemented(overrides);
+
     const switchedContext = SwitchedContext(
         context,
         overrides,
     );
+    const legacy = legacyHashes ?? LegacyHashes(context, runs);
 
-    requireImplemented(overrides);
-
-    return runs.map((run) =>
+    return runs.map((run, index) =>
     {
-        const legacyHash = RecordRun(legacyContext, run).finalStateHash;
+        const legacyHash = legacy[index];
         const switchedHash = RecordRun(switchedContext, run).finalStateHash;
 
         return {
