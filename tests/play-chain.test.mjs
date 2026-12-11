@@ -101,3 +101,32 @@ test('chain reads one group value and a named value', () =>
         assert.equal(ChainHolds(row.previous, row.candidate, fixture.family, named), row.holds);
     }
 });
+
+function playPower(combat, cardId)
+{
+    playCard(combat, cardId, fixture.firstCard);
+}
+
+test('a power exhausts when played and keeps firing its trigger', () =>
+{
+    const { fightId, exhaustPile, moverId, moverBlock, triggerBlock } = fixture.power;
+    const combat = startFight();
+    combat.piles.hand = [];
+    playPower(combat, fightId);
+    assert.ok(combat.piles[exhaustPile].some(card => card.cardId === fightId));
+    assert.equal(combat.player.block, moverBlock);
+    playCard(combat, moverId, 1);
+    playCard(combat, moverId, 2);
+    assert.equal(combat.player.block, moverBlock * 3 + triggerBlock * 2);
+});
+
+test('a turn power is dropped when the next turn starts', () =>
+{
+    const { turnId, stateKey } = fixture.power;
+    const combat = startFight();
+    combat.piles.hand = [];
+    playPower(combat, turnId);
+    assert.equal(combat.player[stateKey].length, 1);
+    dispatch(combat, { type: fixture.commands.endTurn });
+    assert.equal(combat.player[stateKey].length, 0);
+});

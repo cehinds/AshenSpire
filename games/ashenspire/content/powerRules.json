@@ -1,0 +1,18 @@
+{
+  "$note": "The Power keyword (src/engine/powers.js): a card with the tag is exhausted when played and its triggers stay in play on the player.",
+  "tag": "trait:power",
+  "$note_tag": "The card tag that makes a card a Power.",
+  "durationField": "powerDuration",
+  "$note_durationField": "The card field that says how long the triggers stay: one of the durations below.",
+  "durations": {
+    "fight": "fight",
+    "turn": "turn"
+  },
+  "$note_durations": "fight keeps the triggers to the end of the combat; turn drops them at the start of the owner's next turn.",
+  "defaultDuration": "fight",
+  "$note_defaultDuration": "The duration a Power takes when its card names none.",
+  "stateKey": "powers",
+  "$note_stateKey": "The player field that holds the installed Powers.",
+  "ownCardTypeSkipped": "power",
+  "$note_ownCardTypeSkipped": "A card of this type keeps its own lifecycle and is never exhausted by the tag."
+}

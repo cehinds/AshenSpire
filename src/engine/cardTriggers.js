@@ -3,6 +3,7 @@
 // { on, if?, do, once?, limitPerTurn? } form relics use.
 
 import { resolveCard as ResolveCard } from '../model/registries.js';
+import { IsPowerCard } from './powers.js';
 
 const SOURCE_KIND = 'card';
 const KEY_PREFIX = 'card';
@@ -21,7 +22,11 @@ function cardTriggerList(registries, card)
     {
         return undefined;
     }
-    return ResolveCard(registries, card).triggers;
+    const resolved = ResolveCard(registries, card);
+    // A Power installs its triggers on play, so it does not fire them from the hand.
+    return IsPowerCard(resolved)
+        ? undefined
+        : resolved.triggers;
 }
 
 /** The pile names whose cards' triggers are live, [] when the rule is off. */

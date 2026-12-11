@@ -97,6 +97,93 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fixture.power.fight",
+      "name": "fixture.chain.smash",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.skill",
+        "trait:power"
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "chain",
+            "family": "maneuver:"
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.power.turn",
+      "name": "fixture.chain.smash",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.skill",
+        "trait:power"
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "chain",
+            "family": "maneuver:"
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 10
+            }
+          ]
+        }
+      ],
+      "powerDuration": "turn"
     }
   ],
   "scenarios": [
@@ -209,5 +296,14 @@
   },
   "logAfterOnePlay": 1,
   "logAfterReset": 0,
-  "firstCard": 0
+  "firstCard": 0,
+  "power": {
+    "fightId": "fixture.power.fight",
+    "turnId": "fixture.power.turn",
+    "exhaustPile": "exhaust",
+    "moverId": "fixture.chain.smash",
+    "stateKey": "powers",
+    "moverBlock": 1,
+    "triggerBlock": 10
+  }
 }

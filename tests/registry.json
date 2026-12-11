@@ -17344,7 +17344,9 @@
       "on": true,
       "tests": {
         "the play log empties when the next turn starts": true,
-        "chain reads one group value and a named value": true
+        "chain reads one group value and a named value": true,
+        "a power exhausts when played and keeps firing its trigger": true,
+        "a turn power is dropped when the next turn starts": true
       }
     },
     "tests/player-action-glyph-reuse.test.mjs": {
