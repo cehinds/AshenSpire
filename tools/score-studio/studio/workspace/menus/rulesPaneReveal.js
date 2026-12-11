@@ -12,8 +12,8 @@ import { GameRulesInInspector } from '../settings/layoutDefaults.js';
 
 const NOT_FOLDED = false;
 
-// A floating or tabbed Game rules pane is put away first, so one view shows the rules; the
-// Window menu still opens the pane itself.
+// A floating or tabbed Game rules pane is put away first, so one view shows the rules. Only a
+// pane the person floats from a dock menu stays floating.
 function closeRulesPane()
 {
     if (PlacedPanel(GetPanels(), config.panes.rules))
@@ -32,6 +32,13 @@ function revealInInspector()
 }
 
 /** Unfolds and reveals Game rules in the Inspector or its own pane, as the setting says. */
+/** True when opening this pane id should show Game rules in the Inspector instead. */
+export function OpensInInspector(id)
+{
+    return id === config.panes.rules && GameRulesInInspector();
+}
+
+/** Shows Game rules where the person chose: the Inspector by default, else its own pane. */
 export function RevealRulesPane()
 {
     if (GameRulesInInspector())
