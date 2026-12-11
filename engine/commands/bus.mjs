@@ -70,11 +70,19 @@ function recordEvent(
     }
 }
 
+// A headless run confirms by id (--confirm <id>), so one flag never unlocks every command.
+function isConfirmed(definition, options)
+{
+    const confirmIds = options.confirmIds ?? [];
+
+    return options.confirmed === true || confirmIds.includes(definition.id);
+}
+
 function checkConfirmation(definition, options)
 {
     const isAgent = options.caller === config.callers.agent;
 
-    if (!isAgent || definition.agentSafe || options.confirmed === true)
+    if (!isAgent || definition.agentSafe || isConfirmed(definition, options))
     {
         return null;
     }
@@ -428,7 +436,7 @@ export function Register(
  * @param {object} bus The bus.
  * @param {string} commandId Registered id.
  * @param {object} params Command params.
- * @param {object} [options] caller (host or agent) and confirmed.
+ * @param {object} [options] caller (host or agent), confirmed, and confirmIds (ids confirmed).
  * @returns {{ ok: boolean, result?: *, error?: string }} Outcome.
  */
 export function Dispatch(

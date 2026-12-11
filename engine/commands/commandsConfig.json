@@ -32,6 +32,8 @@
         "agent": "agent",
         "default": "host"
     },
+    "confirmFlag": "--confirm",
+    "$note_confirmFlag": "The headless runner flag that confirms one command id for an agent run; repeat it for more ids.",
     "resultCheckModes": [
         "dev",
         "test"

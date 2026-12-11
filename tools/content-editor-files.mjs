@@ -12,6 +12,7 @@ import {
     JoinKeyedPath,
     ResolveSettingsTarget,
 } from './lib/gameSettings.mjs';
+import { GuardedWritePath } from './lib/writeGuard.mjs';
 import { ReadKeyText, WriteKeyText } from './score-studio/contentEditor/keyedPath.js';
 
 const BACKSLASH = /\\/g;
@@ -67,6 +68,17 @@ export function ResolveEditablePath(root, requestedPath)
         throw new ContentError(CONTENT_STATUS.forbidden, ApiMessage('notRepoPath', { path }));
     }
     return absolutePath;
+}
+
+// A save also passes the shared write allowlist, which refuses a link on the path.
+function writablePath(root, path)
+{
+    const absolutePath = ResolveEditablePath(root, path);
+    const pathOf = GuardedWritePath(
+        root,
+        CONTENT_API.writeGuardLabel,
+    );
+    return pathOf(absolutePath);
 }
 
 // A CSV is written exactly as sent, so its own line endings and comments stay byte for byte.
@@ -161,7 +173,7 @@ async function saveKeyedValue(
     baseHash,
 )
 {
-    const absolutePath = ResolveEditablePath(root, target.file);
+    const absolutePath = writablePath(root, target.file);
     const prepared = PrepareContentText(text, target.file);
     const keyedPath = JoinKeyedPath(target.file, target.key);
     return WithPathLock(absolutePath, async () =>
@@ -198,7 +210,7 @@ export async function SaveContentFile(root, path, text, baseHash)
             baseHash,
         );
     }
-    const absolutePath = ResolveEditablePath(root, path);
+    const absolutePath = writablePath(root, path);
     const prepared = PrepareContentText(text, path);
     return WithPathLock(absolutePath, async () =>
     {
@@ -232,7 +244,7 @@ function rejectUncreatable(path)
 export async function CreateContentFile(root, path, text)
 {
     rejectUncreatable(path);
-    const absolutePath = ResolveEditablePath(root, path);
+    const absolutePath = writablePath(root, path);
     const prepared = PrepareContentText(text, path);
     return WithPathLock(absolutePath, async () =>
     {
