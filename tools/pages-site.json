@@ -1,0 +1,12 @@
+{
+  "$note": "Files the Pages site publishes with Score Studio for its Effects timing preview: the page, its styles and every module the preview imports.",
+  "scoreStudioTimingFiles": [
+    "tools/recipient-effects-runtime-preview.html",
+    "tools/recipient-effects-runtime-preview.css",
+    "tools/recipient-effects-runtime-preview-rows.css",
+    "tools/score-studio/studio/theme/tokens.css",
+    "tools/recipient-effects-runtime-preview.mjs",
+    "tools/recipient-effects-hit-reaction.mjs",
+    "tools/recipient-effects-hit-reaction.json"
+  ]
+}

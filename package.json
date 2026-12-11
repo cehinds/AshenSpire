@@ -43,6 +43,7 @@
     "qa:combat-canvas": "node tools/combat-canvas-qa.mjs",
     "probe:enemy-turn": "node tools/verdict.mjs -- node tools/enemy-turn-probe.mjs",
     "probe:text-size": "node tools/verdict.mjs -- node tools/text-size-probe.mjs",
+    "game": "node engine/host/headless.mjs",
     "test": "node tests/run-node.mjs --no-selftests --no-discovered",
     "test:all": "node tests/run-node.mjs",
     "tests:registry": "node tools/test-registry.mjs",
