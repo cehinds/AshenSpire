@@ -12,6 +12,11 @@ import {
 } from '../../model/cardIconRailConfig.js';
 import { uiStrings } from '../../content/generated/uiStrings.js';
 import { UiFullText } from '../strings.js';
+import {
+  RailSvgAttributes,
+  RailSigilIconId,
+  RailSigilLook,
+} from './railSigilMark.js';
 import { esc } from './tooltip.js';
 
 const PERCENT = '%';
@@ -20,7 +25,6 @@ const PIXELS = 'px';
 const TIP_SEPARATOR = ' ';
 const NO_LIMIT = Infinity;
 const COUNT_PLUS = '+';
-const ICON_VIEW_BOX = '0 0 32 32';
 const ICON_SIZE = 32;
 const RAIL_LABEL = 'Primary card tags';
 const UI_SHORT_TEXT = new Map(uiStrings.map(entry => [entry.id, entry.short]));
@@ -34,8 +38,14 @@ function resolveAssignedIconId(tag, config)
 }
 
 // A custom icon keeps its own id; a built-in one is named by its shape so equal shapes merge.
+// A tag whose right-edge mark names a sigil draws that sigil, before any assignment.
 function resolveIconKey(tag, config)
 {
+  const sigilIconId = RailSigilIconId(tag);
+  if (sigilIconId)
+  {
+    return sigilIconId;
+  }
   const assigned = resolveAssignedIconId(tag, config);
   if (!assigned)
   {
@@ -138,6 +148,7 @@ function enforceGroupLimits(entries, config)
 function buildRailRow(entry, config)
 {
   const override = config.icons[entry.iconId] || {};
+  const sigilLook = RailSigilLook(entry.tag);
   const tag = override.label
     ? {
       ...entry.tag,
@@ -151,7 +162,8 @@ function buildRailRow(entry, config)
     tags: entry.tags,
     markup: IconMarkup(override.glyph || entry.iconId),
     asset: override.asset || null,
-    color: override.color || null,
+    color: override.color || sigilLook.color || null,
+    outlined: sigilLook.outlined,
     outlineColor: override.outlineColor || null,
     outlineWidthPx: override.outlineWidthPx ?? null,
   };
@@ -220,7 +232,7 @@ function buildIconGlyphHtml(row)
   const body = row.asset
     ? `<image href="${esc(row.asset)}" width="${ICON_SIZE}" height="${ICON_SIZE}"/>`
     : row.markup;
-  return `<svg viewBox="${ICON_VIEW_BOX}" fill="currentColor" fill-rule="evenodd"`
+  return `<svg ${RailSvgAttributes(row.outlined)}`
     + ` aria-hidden="true" focusable="false"${buildGlyphStyleAttr(row)}>${body}</svg>`;
 }
 

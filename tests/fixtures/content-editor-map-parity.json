@@ -1788,6 +1788,7 @@
       ]
     }
   },
+  "newerOptions": ["skipKeys", "groupType", "noteKey", "keysFrom"],
   "titles": {
     "headAdd": "a map list hands its Add to the field head"
   },

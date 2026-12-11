@@ -51,7 +51,7 @@ export function DrawnTree(element)
 }
 
 // A render context like ContentSection.FieldContext builds, recording every onChange value.
-function mapContext(entryValue, changes)
+function mapContext(entryValue, changes, optionsOf)
 {
     const problems = new FieldProblems();
     return {
@@ -60,7 +60,7 @@ function mapContext(entryValue, changes)
         refresh: () =>
         {},
         listId: () => NO_LIST,
-        options: () => [],
+        options: optionsOf,
         entryValue: () => entryValue,
         root: () => undefined,
         kit: UI_CONFIG.formKit,
@@ -74,6 +74,7 @@ export function WithMapControl(
     field,
     value,
     run,
+    optionsOf = () => [],
 )
 {
     const restore = installDom();
@@ -84,7 +85,7 @@ export function WithMapControl(
         const control = renderers[field.type].Control(
             field,
             value,
-            mapContext(value, changes),
+            mapContext(value, changes, optionsOf),
         );
         return run(control, changes);
     }

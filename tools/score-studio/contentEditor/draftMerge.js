@@ -1,6 +1,9 @@
 // A project's drafted JSON file or key meets a game that has moved on since the draft's base:
 // the draft's own changes are kept and everything the game gained meanwhile comes through.
+import config from './keyedPath.json' with { type: 'json' };
+
 const MISSING = Symbol();
+const CRLF = /\r\n/g;
 
 function isObject(value)
 {
@@ -76,4 +79,60 @@ export function FillMissing(draft, current)
             ? FillMissing(draft[key], current[key])
             : current[key],
     ]));
+}
+
+function parsedJson(text)
+{
+    try
+    {
+        return JSON.parse(text);
+    }
+    catch
+    {
+        return undefined;
+    }
+}
+
+function sameText(left, right)
+{
+    const normalized = (text) => String(text).replace(CRLF, config.lineEnd);
+    return normalized(left) === normalized(right);
+}
+
+/**
+ * A draft's JSON text laid over the game's text as it is now, or the draft text unchanged when
+ * either is not JSON or the draft is current. With the base the draft was taken from, a key the
+ * draft deleted stays deleted; without one, every key the game has and the draft lacks is filled.
+ */
+export function MergedDraftText(
+    text,
+    base,
+    current,
+    indent,
+)
+{
+    const upToDate = current === null
+        || current === undefined
+        || (base !== undefined && sameText(base, current));
+    if (upToDate)
+    {
+        return text;
+    }
+    const draft = parsedJson(text);
+    const own = parsedJson(current);
+    if (draft === undefined || own === undefined)
+    {
+        return text;
+    }
+    const baseValue = base === undefined
+        ? undefined
+        : parsedJson(base);
+    const merged = baseValue === undefined
+        ? FillMissing(draft, own)
+        : ThreeWayMerge(baseValue, draft, own);
+    return JSON.stringify(
+        merged,
+        null,
+        indent,
+    );
 }

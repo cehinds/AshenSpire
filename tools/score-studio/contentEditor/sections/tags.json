@@ -87,11 +87,24 @@
       "path": "railSigil",
       "label": "Right-edge mark",
       "type": "select",
-      "options": [
-        "true"
-      ],
+      "from": {
+        "any": [
+          {
+            "options": [
+              "glyph"
+            ]
+          },
+          {
+            "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+            "path": "marks"
+          }
+        ]
+      },
+      "optionWords": {
+        "glyph": "The tag's own glyph"
+      },
       "allowEmpty": true,
-      "hint": "true: a card with this trait tag shows its mark down the card's right edge."
+      "hint": "A card with this trait tag shows a mark down the card's right edge: the tag's own glyph, or a sigil from Game rules > Sigils. Blank: no mark."
     },
     {
       "path": "aside",

@@ -2417,6 +2417,33 @@
           "hint": "Said when the chain names no stance, such as plays."
         },
         {
+          "path": "foldTags.trait:chain.railSigils",
+          "label": "Chain right-edge marks",
+          "type": "map",
+          "valueType": "select",
+          "fixedKeys": true,
+          "keysFrom": {
+            "firstNonEmpty": [
+              {
+                "records": "stances"
+              },
+              {
+                "file": "games/ashenspire/modules/stances/defaults.json",
+                "path": "triangle.stances"
+              }
+            ]
+          },
+          "extraKeys": [
+            "any"
+          ],
+          "from": {
+            "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+            "path": "marks"
+          },
+          "allowEmpty": true,
+          "hint": "The sigil on the card's right edge for a Chain limited to each stance. any: a chain with no stance. Blank uses the Chain tag's own Right-edge mark (Game rules > Tags)."
+        },
+        {
           "path": "templates",
           "label": "Sentence order",
           "type": "map",

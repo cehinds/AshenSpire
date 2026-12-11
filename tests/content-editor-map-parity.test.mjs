@@ -11,11 +11,7 @@ const FIXTURE = JSON.parse(readFileSync(
     new URL('./fixtures/content-editor-map-parity.json', import.meta.url),
     TEXT_ENCODING,
 ));
-const NEWER_OPTIONS = [
-    'skipKeys',
-    'groupType',
-    'noteKey',
-];
+const NEWER_OPTIONS = FIXTURE.newerOptions;
 
 function usesNewerOptions(field)
 {
