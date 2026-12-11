@@ -1462,6 +1462,18 @@
       "on": true,
       "tests": {}
     },
+    "engine/modules/physics-lite/physics-lite.test.mjs": {
+      "category": "general",
+      "$note": "The physics-lite module's cases (cases.json), its tick handler and its declarations.",
+      "on": true,
+      "tests": {}
+    },
+    "engine/modules/transform/transform.test.mjs": {
+      "category": "general",
+      "$note": "The transform module's cases (cases.json) and declarations.",
+      "on": true,
+      "tests": {}
+    },
     "tests/a3-lean-retune.test.mjs": {
       "category": "legacy",
       "$note": "the A3 lean retune (FINISH D28, 2026-09-27).",
@@ -5181,6 +5193,12 @@
     "tests/changelog-fragments.test.mjs": {
       "category": "general",
       "$note": "Receipt fragments (tools/changelog-fragments.mjs). A pull request writes its receipt as",
+      "on": true,
+      "tests": {}
+    },
+    "tests/merge-on-green.test.mjs": {
+      "category": "general",
+      "$note": "The merge bot's decision (tools/merge-on-green.mjs): which labelled pull requests into dev it merges, waits on, reports as conflicting or leaves alone.",
       "on": true,
       "tests": {}
     },
@@ -9105,6 +9123,12 @@
         "on the default (Current) bundle Read Intent keeps the Accuracy roll and never touches combatContest": true,
         "rangeHitLabel shows DC N for a contest preview, never a percentage": true
       }
+    },
+    "tests/contract-diff.test.mjs": {
+      "category": "tooling",
+      "$note": "Contract and engine-range versioning (tools/versioning): ranges, game pins and breaking schema changes.",
+      "on": true,
+      "tests": {}
     },
     "tests/contrast-title-continue.test.mjs": {
       "category": "ui",

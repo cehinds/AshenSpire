@@ -415,3 +415,16 @@ Rebuilds, docs, evidence, agent-ops changes, test additions, refactors,
 dormant candidates, and behavior-preserving ports — however large. If a
 change of this kind feels like it deserves a stamp, the stamp it deserves is
 its CHANGELOG receipt, which already names the PR and the ordinal.
+
+## Engine contracts and game builds
+
+- **Contract majors:** every `engine/contracts/*.schema.json` names its major in `$id`.
+  - A removed property, a newly required one or a narrowed type needs a higher major.
+  - Old data then needs an upgrader, as `ashen.commands@1` has for `@2`.
+  - `node tools/contract-diff.mjs --check` compares each contract with `origin/dev`.
+- **Engine pin:** `engine/engine.json` holds the engine version.
+  - A game's `game.json` pins the majors it runs on: `"engine": ">=2 <3"`.
+  - `node tools/build-game.mjs` refuses a game whose range leaves out the engine.
+- **Game build version:** `games/<id>/build.summary.json` carries `build`.
+  - It is `MAJOR.MINOR.PATCH.BUILD`, read from `buildordinal.json`.
+  - build-stamp rewrites it on dev, so `--check` ignores a stale `build`.

@@ -1,13 +1,53 @@
 {
-  "$note": "Commands the game UI can raise (ashen.commands@2). Every UI event names one; tools/ui-validate.mjs checks them. Params are open objects until each handler declares its own.",
+  "$note": "Commands the game UI can raise (ashen.commands@2). Every UI event names one; tools/ui-validate.mjs checks them. Each params schema is closed to the payload its handler receives.",
   "format": "ashen.commands@2",
+  "defs": {
+    "saveSlot": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cardInstanceRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "$ref": "#/defs/identifier"
+        }
+      },
+      "required": [
+        "instanceId"
+      ],
+      "additionalProperties": false
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "equipSlotRef": {
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "$ref": "#/defs/identifier"
+        },
+        "setIndex": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "slotId",
+        "setIndex"
+      ],
+      "additionalProperties": false
+    }
+  },
   "commands": {
     "app.quit": {
       "scope": "host",
       "handler": "src/ui/screens/title.js#mountTitle.onQuit",
       "description": "Quit the application (title, combat and map pass onQuit).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -23,7 +63,8 @@
       "handler": "src/ui/screens/equipment.js#mountEquipment",
       "description": "Close the armoury.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -39,14 +80,22 @@
       "handler": "src/ui/screens/map.js#mountMap.onArmoury",
       "description": "Open the armoury from the HUD (combat and map pass onArmoury).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "view": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "view": "grid"
+          }
         }
       ]
     },
@@ -55,14 +104,25 @@
       "handler": "src/ui/components/cardSelection.js#lightCard",
       "description": "Select (light) a card face.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "id": "card-1"
+          }
         }
       ]
     },
@@ -71,7 +131,8 @@
       "handler": "src/ui/components/choiceBody.js#mountChoiceBody",
       "description": "Pick one option of a choice body.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -87,14 +148,16 @@
       "handler": "src/ui/components/hand.js#mountHand",
       "description": "Arm a hand card (tap) so a target can be chosen.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/cardInstanceRef"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "instanceId": "card-1"
+          }
         }
       ]
     },
@@ -103,7 +166,8 @@
       "handler": "src/ui/screens/combat.js#mountCombat",
       "description": "End the player turn and resolve the enemy batch.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -119,14 +183,33 @@
       "handler": "src/ui/screens/combat.js#mountCombat",
       "description": "Play the armed or dragged hand card onto its target.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "$ref": "#/defs/identifier"
+          },
+          "targetId": {
+            "$ref": "#/defs/identifier"
+          },
+          "upcastRanks": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "instanceId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "instanceId": "card-1",
+            "targetId": "enemy-1"
+          }
         }
       ]
     },
@@ -135,14 +218,25 @@
       "handler": "src/ui/screens/combat.js#mountCombat",
       "description": "Choose the combatant a card or intent applies to.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "targetId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "targetId": "enemy-1"
+          }
         }
       ]
     },
@@ -151,7 +245,8 @@
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor.onCancel",
       "description": "Leave deck editing without keeping changes.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -167,7 +262,8 @@
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor.onDone",
       "description": "Finish deck editing and keep the changes.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -183,14 +279,33 @@
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor",
       "description": "Move a card between the deck and the collection.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "deck",
+              "collection"
+            ]
+          },
+          "key": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "source",
+          "key"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "source": "collection",
+            "key": "card-1"
+          }
         }
       ]
     },
@@ -199,7 +314,8 @@
       "handler": "src/ui/screens/rest.js#mountRest.deckEditor",
       "description": "Open the deck editor from the rest site.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -215,14 +331,33 @@
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor",
       "description": "Select a card row in the deck editor.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "deck",
+              "collection"
+            ]
+          },
+          "key": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "source",
+          "key"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "source": "deck",
+            "key": "card-1"
+          }
         }
       ]
     },
@@ -231,7 +366,8 @@
       "handler": "src/ui/screens/dialogue.js#mountDialogue",
       "description": "Advance to the next dialogue line.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -247,7 +383,8 @@
       "handler": "src/ui/screens/dialogue.js#mountDialogue.onDone",
       "description": "Leave the dialogue.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -263,14 +400,25 @@
       "handler": "src/ui/screens/dialogue.js#mountDialogue",
       "description": "Choose a dialogue response.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "choiceId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "choiceId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "choiceId": "choice-1"
+          }
         }
       ]
     },
@@ -279,14 +427,36 @@
       "handler": "src/ui/screens/equipment.js#mountEquipment",
       "description": "Equip a piece of gear.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "$ref": "#/defs/identifier"
+          },
+          "setIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pieceId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "slotId",
+          "setIndex",
+          "pieceId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "slotId": "weapon",
+            "setIndex": 0,
+            "pieceId": "sword"
+          }
         }
       ]
     },
@@ -295,14 +465,17 @@
       "handler": "src/ui/screens/equipment.js#mountEquipment",
       "description": "Unequip a piece of gear.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/equipSlotRef"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "slotId": "weapon",
+            "setIndex": 0
+          }
         }
       ]
     },
@@ -311,14 +484,30 @@
       "handler": "src/ui/components/hand.js#mountHand.reorderAt",
       "description": "Reorder a hand card by drag.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "$ref": "#/defs/identifier"
+          },
+          "clientX": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "instanceId",
+          "clientX"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "instanceId": "card-1",
+            "clientX": 120
+          }
         }
       ]
     },
@@ -327,7 +516,8 @@
       "handler": "src/ui/screens/gameover.js#mountGameOver.onHistory",
       "description": "Open the run history (title, defeat and victory pass onHistory).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -343,7 +533,8 @@
       "handler": "src/ui/components/cardInspection.js#openCardInspection",
       "description": "Close the inspection overlay opened by inspect.open.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -359,14 +550,36 @@
       "handler": "src/ui/components/cardInspection.js#openCardInspection",
       "description": "Open the inspection sheet for a card, combatant, intent, status or meter.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "card",
+              "combatant",
+              "intent",
+              "status",
+              "meter"
+            ]
+          },
+          "id": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "card-1"
+          }
         }
       ]
     },
@@ -375,7 +588,8 @@
       "handler": "src/ui/components/mapboard.js#mountMapBoard",
       "description": "Pan the route map camera.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -391,14 +605,25 @@
       "handler": "src/ui/screens/map.js#mountMap.onPick",
       "description": "Confirm travel to the selected map node.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "nodeId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "nodeId": "node-1"
+          }
         }
       ]
     },
@@ -407,14 +632,25 @@
       "handler": "src/ui/components/mapboard.js#mountMapBoard",
       "description": "Select a node on the route map.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "nodeId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "nodeId": "node-1"
+          }
         }
       ]
     },
@@ -423,14 +659,22 @@
       "handler": "src/ui/screens/map.js#mountMap.onMenu",
       "description": "Open the run menu from the HUD (combat and map pass onMenu).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "tab": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "tab": "settings"
+          }
         }
       ]
     },
@@ -439,7 +683,8 @@
       "handler": "src/ui/screens/customize.js#mountCustomize.onBack",
       "description": "Go back one step from character creation.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -455,14 +700,25 @@
       "handler": "src/ui/kit/categoryNav.js#categoryNav",
       "description": "Switch the active category or tab.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "categoryId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "categoryId": "cards"
+          }
         }
       ]
     },
@@ -471,7 +727,8 @@
       "handler": "src/ui/screens/gameover.js#mountGameOver.onTitle",
       "description": "Return to the title screen.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -487,14 +744,25 @@
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor.onNavigate",
       "description": "Navigate from the deck editor to another screen.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "destination": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "destination"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "destination": "character"
+          }
         }
       ]
     },
@@ -503,7 +771,8 @@
       "handler": "src/ui/screens/title.js#mountTitle.onOffline",
       "description": "Open the offline play options.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -519,7 +788,8 @@
       "handler": "src/ui/screens/title.js#mountTitle.onProfile",
       "description": "Open the player profile.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -535,7 +805,8 @@
       "handler": "src/ui/screens/rest.js#mountRest.onLevelUp",
       "description": "Apply a level-up at the rest site.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -551,7 +822,8 @@
       "handler": "src/ui/screens/rest.js#mountRest.onReallocate",
       "description": "Reallocate stat points at the rest site.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -567,7 +839,8 @@
       "handler": "src/ui/screens/prologue.js#mountPrologue",
       "description": "Advance the prologue to the next scene.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -583,14 +856,26 @@
       "handler": "src/ui/screens/prologue.js#mountPrologue",
       "description": "Finish the prologue.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "reason": {
+            "enum": [
+              "completed",
+              "skipped",
+              "preview"
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "reason": "completed"
+          }
         }
       ]
     },
@@ -599,14 +884,22 @@
       "handler": "src/ui/screens/rest.js#mountRest.onDone",
       "description": "Leave the rest site.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "message": "Rested: +5 HP."
+          }
         }
       ]
     },
@@ -615,7 +908,8 @@
       "handler": "src/ui/screens/rest.js#mountRest",
       "description": "Rest at a camp to heal.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -631,14 +925,25 @@
       "handler": "src/ui/screens/reward.js#MountRewards.onAllocateStat",
       "description": "Spend a stat point from the reward screen.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "attributeId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "attributeId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "attributeId": "strength"
+          }
         }
       ]
     },
@@ -647,14 +952,29 @@
       "handler": "src/ui/screens/reward.js#MountRewards",
       "description": "Claim the chosen reward offer.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "instanceId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "index": 0
+          }
         }
       ]
     },
@@ -663,7 +983,8 @@
       "handler": "src/ui/screens/reward.js#MountRewards.onDone",
       "description": "Finish the reward screen.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -679,14 +1000,25 @@
       "handler": "src/ui/screens/reward.js#MountRewards",
       "description": "Skip a reward offer.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "offer-1"
+          }
         }
       ]
     },
@@ -695,14 +1027,25 @@
       "handler": "src/ui/screens/title.js#mountTitle.onContinue",
       "description": "Continue a saved run.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/defs/saveSlot"
+          }
+        },
+        "required": [
+          "slot"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "slot": 1
+          }
         }
       ]
     },
@@ -711,14 +1054,25 @@
       "handler": "src/ui/screens/title.js#mountTitle.onNew",
       "description": "Begin a new run.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/defs/saveSlot"
+          }
+        },
+        "required": [
+          "slot"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "slot": 1
+          }
         }
       ]
     },
@@ -727,7 +1081,8 @@
       "handler": "src/ui/screens/title.js#mountTitle.onQuickStart",
       "description": "Begin a run with the default character.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -743,7 +1098,8 @@
       "handler": "src/ui/screens/gameover.js#mountGameOver.onRetry",
       "description": "Retry after defeat.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -759,14 +1115,81 @@
       "handler": "src/ui/screens/customize.js#mountCustomize.onStart",
       "description": "Start a run from character creation.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "classId": {
+            "$ref": "#/defs/identifier"
+          },
+          "seedString": {
+            "type": "string"
+          },
+          "gameProfile": {
+            "$ref": "#/defs/identifier"
+          },
+          "customization": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "glyph": {
+                "type": "string"
+              },
+              "tint": {
+                "type": "string"
+              },
+              "spriteStyle": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "startingKitId": {
+            "$ref": "#/defs/identifier"
+          },
+          "startingHands": {
+            "type": "object"
+          },
+          "startingAbilityIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/defs/identifier"
+            }
+          },
+          "startingArmourId": {
+            "$ref": "#/defs/identifier"
+          },
+          "startingRelicId": {
+            "$ref": "#/defs/identifier"
+          },
+          "attributeMode": {
+            "$ref": "#/defs/identifier"
+          },
+          "attributes": {
+            "type": "object"
+          },
+          "deckEdit": {
+            "type": "object"
+          },
+          "startingCards": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "classId",
+          "seedString"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "classId": "fighter",
+            "seedString": "seed"
+          }
         }
       ]
     },
@@ -775,14 +1198,25 @@
       "handler": "src/ui/components/runPotions.js#openRunPotions.onAction",
       "description": "Use a potion from the run HUD tray outside combat.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "actionId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "actionId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "actionId": "drink"
+          }
         }
       ]
     },
@@ -791,14 +1225,32 @@
       "handler": "src/ui/screens/title.js#mountTitle.onDelete",
       "description": "Delete a save slot.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/defs/saveSlot"
+          },
+          "from": {
+            "enum": [
+              "load",
+              "new"
+            ]
+          }
+        },
+        "required": [
+          "slot"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": false,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "slot": 2,
+            "from": "load"
+          }
         }
       ]
     },
@@ -807,7 +1259,8 @@
       "handler": "src/ui/screens/map.js#mountMap.onSave",
       "description": "Save the run (combat and map pass onSave).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -823,7 +1276,8 @@
       "handler": "src/ui/screens/title.js#mountTitle.onSettings",
       "description": "Open settings (title, creation and prologue pass onSettings).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -839,14 +1293,26 @@
       "handler": "src/ui/screens/shop.js#mountConfiguredShop.onTake",
       "description": "Buy a shop offer.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "index": 0
+          }
         }
       ]
     },
@@ -855,7 +1321,8 @@
       "handler": "src/ui/screens/shop.js#mountConfiguredShop.onLeave",
       "description": "Leave the shop.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -871,7 +1338,8 @@
       "handler": "src/ui/screens/blacksmith.js#mountBlacksmith.onLeave",
       "description": "Leave the blacksmith.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -887,14 +1355,16 @@
       "handler": "src/ui/screens/blacksmith.js#mountBlacksmith",
       "description": "Upgrade a card at the blacksmith.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/cardInstanceRef"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "instanceId": "card-1"
+          }
         }
       ]
     },
@@ -903,7 +1373,8 @@
       "handler": "src/ui/components/tooltip.js#hideTooltip",
       "description": "Dismiss the visible tooltip.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -919,7 +1390,8 @@
       "handler": "src/ui/components/iconTray.js#trayIcon",
       "description": "Activate an icon in a tray.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -935,7 +1407,8 @@
       "handler": "unresolved",
       "description": "Press of a choice or footer button; ButtonSizeModel only sizes buttons, each screen wires its own press.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",

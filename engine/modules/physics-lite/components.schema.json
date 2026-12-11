@@ -1,0 +1,31 @@
+{
+    "$note": "The physics global (engine/modules/physics-lite/guide.md). Install fills it from settings, with bounds turned into world units; the default is a world with no walls where a unit is a pixel.",
+    "type": "object",
+    "properties": {
+        "physics": {
+            "type": "object",
+            "description": "The world bodies move in: units per pixel, walls in world units (or null) and the edge rule.",
+            "additionalProperties": false,
+            "properties": {
+                "unitsPerPixel": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "bounds": {
+                    "type": [
+                        "object",
+                        "null"
+                    ]
+                },
+                "edge": {
+                    "type": "string"
+                }
+            },
+            "default": {
+                "unitsPerPixel": 1,
+                "bounds": null,
+                "edge": "stop"
+            }
+        }
+    }
+}
