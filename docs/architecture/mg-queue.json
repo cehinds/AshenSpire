@@ -1,5 +1,5 @@
 {
-    "session": 17,
+    "session": 18,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -1131,6 +1131,15 @@
             "kind": "cleanup",
             "createdSession": 18,
             "note": "Move the grid module ops (engine/modules/grid, 4 ops) into a module ops file in the MG-F2.2 format."
+        },
+        {
+            "id": "MG-MAINT-18",
+            "story": null,
+            "status": "done",
+            "commit": "0152e360a73",
+            "evidence": "test:all: 45/6973 discovered red: 9 fixed in #3507, rest local-env (art packs unfetched, Windows bash path); selftests 45 (375 broken imports), 52 still red; Studio workflows 14/14; ~40 merged worktrees removed; no legacy path qualifies",
+            "kind": "maintenance",
+            "doneSession": 18
         }
     ]
 }
