@@ -11,22 +11,22 @@ export function TagPickerChoices()
     return TagChoices();
 }
 
-/** Opens the Create tag dialog for the typed text; resolves to the new tag's id, or null. */
-export async function CreateTagFromText(text)
+/** Opens the Create tag dialog for the typed text, worded for `context`; resolves to the new tag's id, or null. */
+export async function CreateTagFromText(text, context)
 {
-    const created = await CreateMasterTag(text);
+    const created = await CreateMasterTag(text, context);
     return created?.id ?? null;
 }
 
 /** The ValuePicker `create` option: a row for a typed name no tag has; onCreated gets the id. */
-export function TagCreateRow(onCreated)
+export function TagCreateRow(onCreated, context)
 {
     return {
         label: (text) => StudioText(words.createTextKey, { text }),
         tip: StudioText(words.createTipKey),
         run: async (text) =>
         {
-            const id = await CreateTagFromText(text);
+            const id = await CreateTagFromText(text, context);
             if (id)
             {
                 onCreated(id);

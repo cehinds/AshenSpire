@@ -40,7 +40,7 @@ function openPicker(anchor, items, addTag)
         addTag,
         {
             placeholder: wordsFor(words.keys.search),
-            create: TagCreateRow(addTag),
+            create: TagCreateRow(addTag, words.createContext),
         },
     );
 }

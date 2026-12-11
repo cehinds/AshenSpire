@@ -7,6 +7,13 @@
   "idBlanksFlags": "g",
   "keySeparator": ".",
   "weightRowKey": "weight",
+  "noteContexts": {
+    "$note": "Which note each opener shows: the words say where the tag goes next.",
+    "card": "note",
+    "gear": "noteGear",
+    "condition": "noteCondition"
+  },
+  "defaultNoteContext": "card",
   "textKeys": {
     "title": "title",
     "note": "note",

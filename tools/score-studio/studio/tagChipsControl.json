@@ -6,6 +6,7 @@
     "search": "workspaceInspector.tags.search",
     "removeLabel": "workspaceInspector.tags.removeLabel"
   },
+  "createContext": "gear",
   "headTag": "div",
   "emptyOwn": "",
   "keys": {

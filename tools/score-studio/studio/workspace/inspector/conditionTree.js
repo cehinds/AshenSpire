@@ -84,7 +84,7 @@ function kindChip(node, nodeProps)
 
 // Only the tag picker can make what it lists; each such param names its creator by its choices.
 const CREATE_ROWS = Object.freeze({
-    tags: (onCreated) => TagCreateRow(onCreated),
+    tags: (onCreated) => TagCreateRow(onCreated, registry.tagCreateContext),
 });
 
 function paramChip(node, param, nodeProps)

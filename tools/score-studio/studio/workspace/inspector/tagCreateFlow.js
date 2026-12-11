@@ -51,12 +51,18 @@ function rowOf(spec, values, groups)
     return row;
 }
 
-async function askValues(values, problem)
+function noteKeyFor(context)
+{
+    return tagCreate.noteContexts[context]
+        ?? tagCreate.noteContexts[tagCreate.defaultNoteContext];
+}
+
+async function askValues(values, problem, context)
 {
     const groups = GroupChoices();
     const answer = await FormModal({
         title: createWords(tagCreate.textKeys.title),
-        text: problem || createWords(tagCreate.textKeys.note),
+        text: problem || createWords(noteKeyFor(context)),
         confirm: createWords(tagCreate.textKeys.confirm),
         rows: tagCreate.rows.map((spec) => rowOf(spec, values, groups)),
     });
@@ -70,13 +76,13 @@ async function askValues(values, problem)
     };
 }
 
-async function askUntilValid(typedText, existingIds)
+async function askUntilValid(typedText, existingIds, context)
 {
     let values = InitialValues(typedText);
     let problem = '';
     for (;;)
     {
-        const answer = await askValues(values, problem);
+        const answer = await askValues(values, problem, context);
         if (!answer)
         {
             return null;
@@ -101,7 +107,7 @@ function publishTag(root)
  * Asks for the new tag's fields, writes it to Master tags and stages its weight.
  * Resolves to the created entry, or null when the dialog was cancelled.
  */
-export async function CreateMasterTag(typedText)
+export async function CreateMasterTag(typedText, context = tagCreate.defaultNoteContext)
 {
     const store = await openStore();
     if (!store)
@@ -115,7 +121,7 @@ export async function CreateMasterTag(typedText)
     }
     const root = await store.Load(MasterTagsTarget.file);
     const existingIds = MasterTagCatalog(root).map((entry) => entry.id);
-    const values = await askUntilValid(typedText, existingIds);
+    const values = await askUntilValid(typedText, existingIds, context);
     if (!values)
     {
         return null;

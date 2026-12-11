@@ -361,6 +361,8 @@
       "$note": "The Create tag dialog (config/tagCreate.json): its title, note, buttons and one label and hover per row.",
       "title": "Create tag",
       "note": "Adds the tag to Master tags, then to this card.",
+      "noteGear": "Adds the tag to Master tags, then to this item.",
+      "noteCondition": "Adds the tag to Master tags, then to this condition.",
       "confirm": "Create",
       "group": "Category",
       "groupTip": "The id prefix. Bare card tag has none.",
