@@ -3385,6 +3385,9 @@
     "tests/literal-asset-references.test.mjs": {
       "max": 73
     },
+    "tests/live-config.test.mjs": {
+      "max": 12
+    },
     "tests/loadout-split.test.mjs": {
       "max": 27
     },
@@ -7305,6 +7308,9 @@
     },
     "tools/score-studio/rebalanceSession.js": {
       "max": 19
+    },
+    "tools/score-studio/studio/playDebug/handTuneControls.js": {
+      "max": 1
     },
     "tools/score-studio/studioBundleUi.js": {
       "max": 15

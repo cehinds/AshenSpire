@@ -308,6 +308,9 @@
     "src/dev/studioDebugBridge.js": {
       "max": 3
     },
+    "src/dev/studioDebugConfig.js": {
+      "max": 1
+    },
     "src/dev/studioDebugGate.js": {
       "max": 3
     },
@@ -2249,8 +2252,14 @@
     "src/ui/components/handDiscard.js": {
       "max": 37
     },
+    "src/ui/components/handFeel.js": {
+      "max": 2
+    },
     "src/ui/components/handInspectionOverlay.js": {
       "max": 60
+    },
+    "src/ui/components/handTune.js": {
+      "max": 18
     },
     "src/ui/components/hints.js": {
       "max": 50

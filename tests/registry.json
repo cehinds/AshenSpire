@@ -16222,6 +16222,19 @@
         "generated UI, art and changelog scan as the same ordered data that the runtime imports": true
       }
     },
+    "tests/live-config.test.mjs": {
+      "category": "general",
+      "$note": "Live Game rules settings: the hand feel defaults are today's hand, a changed section updates",
+      "on": true,
+      "tests": {
+        "the hand feel defaults are today's hand": true,
+        "a settings key names its balance entry": true,
+        "a configChanged message updates balance and re-renders without a reload": true,
+        "a message that names no setting changes nothing and announces nothing": true,
+        "a Tune in place edit is written into the section and marks it changed": true,
+        "Studio sends only the sections that changed since the last send": true
+      }
+    },
     "tests/loadout-split.test.mjs": {
       "category": "gear",
       "$note": "src/model/loadout.js is a door onto src/model/loadout/*.js.",
@@ -19911,6 +19924,12 @@
     "tests/rules-purity.test.mjs": {
       "category": "general",
       "$note": "Rules purity: rules code may not read the clock, roll an unseeded random or touch storage.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/rules-text-box.test.mjs": {
+      "category": "general",
+      "$note": "",
       "on": true,
       "tests": {}
     },
@@ -25017,6 +25036,12 @@
         "${file} has no ${pattern}": true,
         "the replacements point at the one home": true
       }
+    },
+    "tests/stale-draft-load.test.mjs": {
+      "category": "tooling",
+      "$note": "A project draft saved before the game gained a key or column reads over the game's file as it",
+      "on": true,
+      "tests": {}
     },
     "tests/stamina-entry.test.mjs": {
       "category": "combat",

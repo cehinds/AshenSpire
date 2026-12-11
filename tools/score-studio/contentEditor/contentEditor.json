@@ -2741,6 +2741,49 @@
       ]
     },
     {
+      "id": "handFeel",
+      "label": "Hand feel",
+      "file": "games/ashenspire/content/settings/art.json#balanceHandFeel",
+      "entries": [
+        {
+          "path": "",
+          "label": "Hand feel"
+        }
+      ],
+      "fields": [
+        {
+          "path": "hoverScale",
+          "label": "Hover scale",
+          "type": "number",
+          "hint": "How much a card grows under the pointer. 1 is its resting size."
+        },
+        {
+          "path": "selectedScale",
+          "label": "Selected scale",
+          "type": "number",
+          "hint": "How much the selected card grows. 1 is its resting size."
+        },
+        {
+          "path": "extraLiftCardHeights",
+          "label": "Extra lift",
+          "type": "number",
+          "hint": "Extra rise of the selected card in card heights, on top of the layout's own lift. 0 is today's lift."
+        },
+        {
+          "path": "transformMs",
+          "label": "Ease (ms)",
+          "type": "number",
+          "hint": "Milliseconds a card takes to ease between resting, hover and selected. 0 jumps at once."
+        },
+        {
+          "path": "selectedZ",
+          "label": "Selected stacking",
+          "type": "number",
+          "hint": "Stacking level of the selected card, so it draws over its neighbours."
+        }
+      ]
+    },
+    {
       "id": "cardCharge",
       "label": "Card costs",
       "file": "games/ashenspire/content/settings/cards.json#balanceCardCharge",
