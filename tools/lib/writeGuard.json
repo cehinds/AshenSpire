@@ -3,7 +3,7 @@
     "repoFromModule": "../..",
     "$note_repoFromModule": "The repository root, from tools/lib.",
     "files": {
-        "$note": "Repo-relative files the guard reads. A game's roots come from its game.json studio.writableRoots and are relative to its own folder; Studio's own come from appsettings writeGuard.writableRoots (repo-relative), with the local environment laid over the base.",
+        "$note": "Repo-relative files the guard reads. A game's roots come from its game.json studio.writableRoots and are relative to its own folder; Studio's own come from appsettings writeGuard.writableRoots (repo-relative), with the local environment laid over the base. Only the local layer applies: an editor-write server binds localhost, and Studio on a localhost page always runs as local.",
         "activeGame": "games/active.json",
         "gameFolder": "games/{game}",
         "gameFile": "game.json",
