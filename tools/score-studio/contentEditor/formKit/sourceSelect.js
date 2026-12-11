@@ -5,9 +5,10 @@ import { FormatFieldInput, GetFieldValue } from '../fieldPaths.js';
 import { FieldRenderer } from '../fieldRenderer.js';
 import { KitText } from './fieldChecks.js';
 import { DomTag } from '../../studio/kit/dom.js';
+import words from './sourceSelect.json' with { type: 'json' };
 
 const EMPTY_VALUE = '';
-const STRING_TYPE = 'string';
+const STRING_TYPE = words.textType;
 
 function mayBeBlank(field)
 {
@@ -90,7 +91,7 @@ export class SelectRenderer extends FieldRenderer
     ChoiceText(field, choice, labels)
     {
         const word = labels[choice] ?? field.optionWords?.[choice];
-        return typeof word === 'string'
+        return typeof word === STRING_TYPE
             ? word
             : choice;
     }
@@ -112,7 +113,7 @@ export class SelectRenderer extends FieldRenderer
         }
         const text = field.compact
             ? field.label
-            : field.emptyText ?? KitText(context.kit, 'emptyChoice');
+            : field.emptyText ?? KitText(context.kit, words.textKeys.emptyChoice);
         return Option(text, EMPTY_VALUE);
     }
 
@@ -144,7 +145,7 @@ export class SelectRenderer extends FieldRenderer
             ? null
             : KitText(
                 context.kit,
-                'notInList',
+                words.textKeys.notInList,
                 { value: current },
             );
         context.problems.ReportStored(context.path, message);
