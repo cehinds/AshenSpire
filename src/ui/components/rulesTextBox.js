@@ -74,11 +74,11 @@ function anchorDeclarations(textBox)
 }
 
 /** The face attributes: which axes are anchored (the stylesheet reads them), and the card type. */
-export function RulesFaceAttributes(cardType, textBox = previewTextBox || TEXT_BOX)
+export function RulesFaceAttributes(cardType, textBox = previewTextBox || TEXT_BOX, cardId = NOTHING)
 {
   const { anchoring } = textBox;
   const placement = AnchorPlacement(textBox, PERCENT);
-  const typeName = balance.illustratedCard.textRules.cardTypeAttribute;
+  const { cardTypeAttribute: typeName, cardIdAttribute: idName } = balance.illustratedCard.textRules;
   const written = anchoring.axes
     .filter((axis) => placement[axis])
     .map((axis) => FillTemplate(anchoring.attributeTemplate, {
@@ -88,6 +88,10 @@ export function RulesFaceAttributes(cardType, textBox = previewTextBox || TEXT_B
   if (cardType)
   {
     written.push(FillTemplate(anchoring.attributeTemplate, { name: typeName, value: cardType }));
+  }
+  if (cardId && idName)
+  {
+    written.push(FillTemplate(anchoring.attributeTemplate, { name: idName, value: cardId }));
   }
 
   return written.join(NOTHING);

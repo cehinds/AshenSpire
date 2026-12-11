@@ -8,7 +8,8 @@ import { FieldRenderer } from '../fieldRenderer.js';
 import {
     FillWords,
     FilterOptions,
-    InSourceOrder,
+    ListIdsOf,
+    ListValue,
     PointFromIds,
     PointIds,
     PointOptions,
@@ -25,6 +26,18 @@ const PRESS_OPTIONS = { capture: true };
 // Per field path: whether its panel is open, what was typed, and which row is active.
 const sessions = new Map();
 const enabledEmpty = new Set();
+// The open panel hangs on the page body so no pane can clip it or cover it.
+const shown = {
+    panel: null,
+    path: null,
+};
+
+function dropPanel()
+{
+    shown.panel?.remove();
+    shown.panel = null;
+    shown.path = null;
+}
 
 function sessionFor(path)
 {
@@ -51,13 +64,20 @@ export class SearchSelectRenderer extends FieldRenderer
     {
         const model = this.Model(field, value, context);
         const session = sessionFor(context.path);
+        if (!session.open && shown.path === context.path)
+        {
+            dropPanel();
+        }
         const wrap = El(DomTag.Div, { className: classes.wrap }, [this.Button(model, session)]);
         if (session.open)
         {
             const panel = this.Panel(model, session, wrap);
-            wrap.append(panel);
+            dropPanel();
+            shown.panel = panel;
+            shown.path = context.path;
+            document.body.append(panel);
             this.Place(wrap, panel);
-            this.ListenOutside(wrap, session, context);
+            this.ListenOutside(wrap, panel, session, context);
         }
 
         return wrap;
@@ -77,7 +97,7 @@ export class SearchSelectRenderer extends FieldRenderer
         {
             context.onChange(isPoint
                 ? PointFromIds(value ?? {}, next)
-                : InSourceOrder(next, ids));
+                : ListValue(next, ids, Boolean(field.multi)));
             context.refresh();
         };
 
@@ -106,9 +126,7 @@ export class SearchSelectRenderer extends FieldRenderer
 
     ListIds(value)
     {
-        return Array.isArray(value)
-            ? value
-            : [];
+        return ListIdsOf(value);
     }
 
     Button(model, session)
@@ -276,22 +294,31 @@ export class SearchSelectRenderer extends FieldRenderer
         }
     }
 
+    // The wrap is not in the page yet when the control is built, so it is placed a frame later.
     Place(wrap, panel)
     {
-        const box = wrap.getBoundingClientRect();
-        Object.assign(panel.style, {
-            position: words.placement.position,
-            left: box.left + words.pixels,
-            top: box.bottom + words.panelGapPx + words.pixels,
-            minWidth: box.width + words.pixels,
+        panel.style.position = words.placement.position;
+        requestAnimationFrame(() =>
+        {
+            const box = wrap.getBoundingClientRect();
+            const room = window.innerHeight - box.bottom;
+            const opensUp = panel.offsetHeight > room && box.top > room;
+            const top = opensUp
+                ? box.top - panel.offsetHeight - words.panelGapPx
+                : box.bottom + words.panelGapPx;
+            Object.assign(panel.style, {
+                left: Math.max(0, Math.min(box.left, window.innerWidth - panel.offsetWidth)) + words.pixels,
+                top: Math.max(0, top) + words.pixels,
+                minWidth: box.width + words.pixels,
+            });
         });
     }
 
-    ListenOutside(wrap, session, context)
+    ListenOutside(wrap, panel, session, context)
     {
         const close = (event) =>
         {
-            if (wrap.contains(event.target))
+            if (wrap.contains(event.target) || panel.contains(event.target))
             {
                 return;
             }

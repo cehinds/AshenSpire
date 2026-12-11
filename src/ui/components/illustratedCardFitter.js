@@ -200,7 +200,7 @@ export function fitIllustratedCards(cards,afterDrop=false) {
       const fullRules=face.dataset.fullRules==='true';
       const expandedHandRules=rules&&Number(text.dataset.maxLines)>3;
       // Rules on a face hold at most RULES_BOX_LINES rendered lines (owner, 2026-11-17); a complete-rules face reads as long as it is.
-      const textBox=FitSettingsFor(face.dataset.cardType??'');
+      const textBox=FitSettingsFor(face.dataset.cardType??'',undefined,undefined,face.dataset.cardId??'');
       const row={face,text,layer,scale,rules,bounded,textBox,clauses,signature:signatures[i],textIndex:textIndex++,fullRules,lineHeight:rules?RulesLineHeight(!fullRules?1.05:1.25,textBox):1.25,compact:rules&&!fullRules&&!expandedHandRules,
         lines:rules?(fullRules?Infinity:RULES_BOX_LINES):Number(text.dataset.maxLines)||1,pad:rules?RulesEdgeClearancePx(textBox)/zoom:0,
         hasHiddenLines:Boolean(face.querySelector('[data-face-overflow="true"]')),

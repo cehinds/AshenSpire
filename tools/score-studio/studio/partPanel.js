@@ -7,11 +7,14 @@ import {
     GoverningRuleIndex,
     GoverningRules,
     PanelFields,
-    RuleForSections,
+    ResolveTextRule,
     RulesInForce,
+    SetVisibility,
+    StyleFromPart,
     TextPartsOf,
+    VisibilityRows,
 } from '../engineAdapter.js';
-import { RuleLabel } from './textRuleSource.js';
+import { RuleName, RuleSummary } from './textRuleSource.js';
 import { ShowGameRulesSection } from './gameRulesHost.js';
 import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
 import {
@@ -34,6 +37,32 @@ function element(tag, className, text)
     node.textContent = text ?? config.blank;
 
     return node;
+}
+
+function cardIdOf(entry)
+{
+    const face = entry.element?.closest(config.faceSelector);
+
+    return face?.dataset[config.cardIdKey] ?? config.blank;
+}
+
+function newStyleFor(entries)
+{
+    const textRules = RulesInForce();
+    const [first] = entries;
+    const cardType = cardTypeOf(first);
+    const cardId = cardIdOf(first);
+
+    return StyleFromPart({
+        label: entries.map((entry) => labelOfPart(entry.partId)).join(words.joiner),
+        sectionIds: entries.map((entry) => entry.partId),
+        cardTypes: [],
+        cardIds: [],
+        current: ResolveTextRule(first.partId, cardType, textRules, null, cardId),
+        copyFields: config.copyFields,
+        inherit: Object.values(textRules.inherit),
+        targets: config.targets,
+    });
 }
 
 function cardTypeOf(entry)
@@ -137,7 +166,7 @@ async function chooseRule(choice, entries)
     {
         forcedRule = await writeRules((rules) =>
         {
-            rules.push(RuleForSections(RulesInForce(), ids, []));
+            rules.push(newStyleFor(entries));
 
             return rules.length - config.one;
         });
@@ -150,13 +179,34 @@ async function chooseRule(choice, entries)
     await present(entries);
 }
 
+function choiceText(index)
+{
+    return words.choiceTemplate
+        .replace(tokens.name, RuleName(index))
+        .replace(tokens.summary, RuleSummary(index));
+}
+
+// One governing rule is shown by name; several different ones read as each part's own.
+function shownChoice(entries)
+{
+    if (forcedRule > config.none)
+    {
+        return String(forcedRule);
+    }
+    const { rules } = governing(entries);
+
+    return rules.length === config.one
+        ? String(rules[config.zero])
+        : values.own;
+}
+
 function appliesToSelect(entries)
 {
     const select = element(tags.select, classes.select);
     const rules = RulesInForce().rules;
     const choices = [
         [values.own, words.own],
-        ...rules.map((rule, index) => [String(index), RuleLabel(index)]),
+        ...rules.map((rule, index) => [String(index), choiceText(index)]),
         [values.new, words.newRule],
     ];
     choices.forEach(([value, label]) =>
@@ -165,9 +215,7 @@ function appliesToSelect(entries)
         option.value = value;
         select.append(option);
     });
-    select.value = forcedRule > config.none
-        ? String(forcedRule)
-        : values.own;
+    select.value = shownChoice(entries);
     select.addEventListener(config.changeEvent, () => chooseRule(select.value, entries));
 
     return select;
@@ -229,6 +277,74 @@ function buildHead(entries)
     return head;
 }
 
+async function cardViewsRoot()
+{
+    const store = await ContentEditorStore();
+    await store.Load(config.visibility.file);
+
+    return {
+        store,
+        root: store.Root(config.visibility.file)[config.visibility.rootKey],
+    };
+}
+
+function viewPartIds(entries)
+{
+    return entries
+        .map((entry) => config.visibility.partMap[entry.partId])
+        .filter(Boolean);
+}
+
+async function setViewState(entries, viewId, state)
+{
+    const { store, root } = await cardViewsRoot();
+    const key = config.visibility.viewsKey;
+    root[key] = SetVisibility(root[key], viewId, viewPartIds(entries), state, config.visibility.inherit);
+    store.MarkChanged(config.visibility.file);
+    showVisibility(entries);
+}
+
+function visibilitySelect(entries, row, states)
+{
+    const select = element(tags.select, classes.select);
+    const choices = row.state === config.visibility.mixed
+        ? [config.visibility.mixed, ...states]
+        : states;
+    choices.forEach((choice) =>
+    {
+        const option = element(tags.option, config.blank, choice);
+        option.value = choice;
+        select.append(option);
+    });
+    select.value = row.state;
+    select.addEventListener(config.changeEvent, () => setViewState(entries, row.viewId, select.value));
+
+    return select;
+}
+
+async function showVisibility(entries)
+{
+    const body = document.querySelector(selectors.formBody);
+    const ids = viewPartIds(entries);
+    if (!body?.parentElement || !ids.length)
+    {
+        return;
+    }
+    const { root } = await cardViewsRoot();
+    const block = element(tags.div, classes.head);
+    block.classList.add(classes.visible);
+    block.append(element(tags.div, classes.row, words.visibility));
+    const rows = VisibilityRows(root[config.visibility.viewsKey], ids, config.visibility);
+    rows.forEach((row) =>
+    {
+        const line = element(tags.div, classes.row, row.label);
+        line.append(visibilitySelect(entries, row, config.visibility.states));
+        block.append(line);
+    });
+    body.parentElement.querySelector(selectors.visible)?.remove();
+    body.after(block);
+}
+
 function showHead(entries)
 {
     const body = document.querySelector(selectors.formBody);
@@ -238,6 +354,7 @@ function showHead(entries)
     }
     body.parentElement.querySelector(selectors.head)?.remove();
     body.before(buildHead(entries));
+    showVisibility(entries);
 }
 
 async function present(entries)
@@ -271,6 +388,12 @@ function onSync()
     {
         setTimeout(() => showHead(selected), config.settleMs);
     }
+}
+
+/** The section a click on a text part opens: the part panel. */
+export function PartPanelSection()
+{
+    return config.section;
 }
 
 /** True when the panel owns the selection (text parts are selected). */

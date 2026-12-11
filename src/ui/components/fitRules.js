@@ -63,7 +63,12 @@ function overlayFit(base, layer, config, textBox)
  * @param {object} textRules The rules; the ones in force by default.
  * @returns {object} The text box with every matching rule's fit laid over it.
  */
-export function FitSettingsFor(cardType, textBox = CurrentTextBox(), textRules = RulesInForce())
+export function FitSettingsFor(
+  cardType,
+  textBox = CurrentTextBox(),
+  textRules = RulesInForce(),
+  cardId = '',
+)
 {
   const { fit } = textRules;
   const config = {
@@ -71,7 +76,7 @@ export function FitSettingsFor(cardType, textBox = CurrentTextBox(), textRules =
     inherit: textRules.inherit,
   };
 
-  return MatchingRules(fit.section, cardType, textRules)
+  return MatchingRules(fit.section, cardType, textRules, cardId)
     .map((rule) => rule[fit.key])
     .filter(Boolean)
     .reduce((settings, layer) => overlayFit(settings, layer, config, textBox), textBox);

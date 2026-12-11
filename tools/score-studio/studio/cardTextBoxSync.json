@@ -8,5 +8,6 @@
   ],
   "rulesPath": [
     "textRules"
-  ]
+  ],
+  "sectionId": "cardTextBox"
 }

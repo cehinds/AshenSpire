@@ -64,5 +64,6 @@
   "tokens": {
     "open": "{",
     "close": "}"
-  }
+  },
+  "stringType": "string"
 }
