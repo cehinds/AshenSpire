@@ -347,7 +347,8 @@ export function DescribeSlice(
         ];
     }
     const story = findStory(epic, slice.story);
-    const taskText = taskTextOf(story, slice.id);
+    const sliceNote = slice[config.sliceKey.note] ?? config.emptyText;
+    const taskText = taskTextOf(story, slice.id) || sliceNote;
     const promptPath = promptPathOf(slice);
     return limitLines([
         header,

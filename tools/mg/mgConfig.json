@@ -34,6 +34,11 @@
         "done": "done",
         "blocked": "blocked"
     },
+    "sliceKey": {
+        "blockedBy": "blockedBy",
+        "hold": "hold",
+        "note": "note"
+    },
     "kind": {
         "task": "task",
         "cleanup": "cleanup",
@@ -82,6 +87,7 @@
     },
     "$note": {
         "handoffMaxLines": "NOW.md may hold at most this many lines.",
+        "sliceKey": "A slice's blockedBy lists stories it waits on beyond its story's; hold (a reason) keeps it blocked until removed; note is the task text of a slice the epic lacks.",
         "maintenanceEvery": "Every Nth session is a maintenance session, not a feature slice.",
         "jsonIndent": "Spaces per level in the written queue file.",
         "defaultSession": "Session count of a queue seeded for the first time.",

@@ -21,6 +21,7 @@
     "name": {
         "onePerTask": "seeding gives one slice per epic task in epic order",
         "dependencies": "a story with no dependencies is ready and one with unmet ones is blocked",
+        "sliceWaits": "a slice's blockedBy story keeps it blocked until that story is done, and a hold keeps it blocked",
         "unblocks": "done slices are kept and their dependents become ready",
         "pure": "seeding never mutates its inputs",
         "roundTrip": "WriteQueue then ReadQueue returns the same queue in 4-space JSON",
@@ -245,5 +246,26 @@
         "worktreeUntrackedFile": "important.txt"
     },
     "finishedStory": "MG-F0.7",
-    "nextStartHereSlice": "MG-F0.6.1"
+    "nextStartHereSlice": "MG-F0.6.1",
+    "waitingSlice": {
+        "id": "WAIT-1",
+        "story": null,
+        "status": "ready",
+        "commit": null,
+        "evidence": null,
+        "kind": "cleanup",
+        "blockedBy": [
+            "X-S"
+        ]
+    },
+    "heldSlice": {
+        "id": "HOLD-1",
+        "story": null,
+        "status": "ready",
+        "commit": null,
+        "evidence": null,
+        "kind": "cleanup",
+        "hold": "Held for the test."
+    },
+    "waitedStory": "X-S"
 }

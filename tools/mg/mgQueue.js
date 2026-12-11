@@ -57,6 +57,16 @@ function isStoryDone(slices, storyId)
         });
 }
 
+function waitsOnFor(slice, dependenciesByStory)
+{
+    const storyDependencies = dependenciesByStory.get(slice.story) ?? [];
+    const sliceDependencies = slice[config.sliceKey.blockedBy] ?? [];
+    return [
+        ...storyDependencies,
+        ...sliceDependencies,
+    ];
+}
+
 function withBlockedStatus(
     slice,
     slices,
@@ -67,8 +77,9 @@ function withBlockedStatus(
     {
         return slice;
     }
-    const dependencies = dependenciesByStory.get(slice.story) ?? [];
-    const isBlocked = dependencies.some((storyId) =>
+    const dependencies = waitsOnFor(slice, dependenciesByStory);
+    const isHeld = Boolean(slice[config.sliceKey.hold]);
+    const isBlocked = isHeld || dependencies.some((storyId) =>
     {
         return !isStoryDone(slices, storyId);
     });
