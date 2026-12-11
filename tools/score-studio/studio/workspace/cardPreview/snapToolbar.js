@@ -21,18 +21,29 @@ function labelled(text, hint, control)
     return label;
 }
 
-function checkbox(key)
+function checkbox(key, controls)
 {
     const input = document.createElement(config.inputTag);
     input.type = config.types.checkbox;
     input.checked = SnapSettings()[key];
+    controls.push(() =>
+    {
+        input.checked = SnapSettings()[key];
+    });
     input.addEventListener(config.events.change, () => SetSnapSettings({ [key]: input.checked }));
     return input;
 }
 
-function gridInput()
+function gridInput(controls)
 {
     const input = document.createElement(config.inputTag);
+    controls.push(() =>
+    {
+        if (document.activeElement !== input)
+        {
+            input.value = SnapSettings()[config.keys.grid];
+        }
+    });
     input.className = classes.number;
     BindNumberInput(input, {
         settings: uiConfig.formKit.numberInput,
@@ -70,13 +81,18 @@ export function PaintPreviewGrid(root)
 export function SnapToolbar(root)
 {
     unsubscribe?.();
-    unsubscribe = OnSnapChange(() => PaintPreviewGrid(root));
+    const controls = [];
+    unsubscribe = OnSnapChange(() =>
+    {
+        controls.forEach((refresh) => refresh());
+        PaintPreviewGrid(root);
+    });
     const bar = document.createElement(config.tag);
     bar.className = classes.toolbar;
     bar.append(
-        labelled(words.snap, words.snapHint, checkbox(config.keys.enabled)),
-        labelled(words.grid, words.gridHint, gridInput()),
-        labelled(words.showGrid, words.showGridHint, checkbox(config.keys.showGrid)),
+        labelled(words.snap, words.snapHint, checkbox(config.keys.enabled, controls)),
+        labelled(words.grid, words.gridHint, gridInput(controls)),
+        labelled(words.showGrid, words.showGridHint, checkbox(config.keys.showGrid, controls)),
     );
     return bar;
 }

@@ -104,5 +104,12 @@
     "combinedSelector": ":scope > .gallery-combined",
     "tilesClass": "tiles",
     "emptyClass": "empty"
+  },
+  "keep": {
+    "$note": "How a redrawn Cards view reuses its tiles. A tile is kept while its row is the same; a changed row gets a new tile that takes the old one's place once its images are decoded (decodeTimeoutMs at most). imageTag is the element whose decode is waited for; selection is shown by classes on the kept tile.",
+    "imageTag": "img",
+    "decodeTimeoutMs": 1500,
+    "checkSelector": "input.check",
+    "keySeparator": ":"
   }
 }
