@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-11
 
+- **Every command lists what it takes, and the bus can describe itself** ([#3515](https://github.com/cehinds/AshenSpire/pull/3515), `0.7.5.824`). Tools and agents can list commands, describe one, list queries and read state, and a generated command reference stays in step with the registries. Nothing in the game changes.
 - **Merge bot merges a labelled pull request into dev once its fast checks pass** ([#3522](https://github.com/cehinds/AshenSpire/pull/3522), `0.7.5.822`). Label a ready PR `merge-on-green` and it merges itself.
 - **Engine: transform and physics-lite modules** ([#3514](https://github.com/cehinds/AshenSpire/pull/3514), `0.7.5.822`). Position, velocity, wall bounce or stop on each tick, and a box overlap check, for action games; the game itself does not use them yet.
 - **Fire hits flare** ([#3525](https://github.com/cehinds/AshenSpire/pull/3525), `0.7.5.820`). A fire hit glows orange, swells, throws rising embers and shows an orange damage number.
