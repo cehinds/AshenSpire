@@ -5,7 +5,8 @@
     "strikeHit": "Strike deals exactly its card number: no stance, rating or block is involved",
     "smashHit": "Smash deals its card number plus the Great sword trait and nothing else",
     "might": "the Two handed trigger adds its Might while the sword is held",
-    "enemySmash": "the enemy's Smash intent and hit include the gear passive it holds, as the player's does"
+    "enemySmash": "the enemy's Smash intent and hit include the gear passive it holds, as the player's does",
+    "enemyRelic": "a character-built enemy holds its loadout relic: its max SP and an attribute move as the relic says"
   },
   "strikeCase": {
     "card": "Strike",
@@ -40,7 +41,8 @@
     "might": "Two handed does not add its Might",
     "enemyIntent": "the enemy's Smash intent leaves out the gear passive",
     "enemyHit": "the enemy's Smash hit leaves out the gear passive",
-    "enemyNever": "the enemy never planned Smash"
+    "enemyNever": "the enemy never planned Smash",
+    "enemyRelic": "the enemy's loadout relic did not apply"
   },
   "enemySmash": {
     "moveId": "smash",
@@ -51,5 +53,38 @@
       "entity-modifiers-offense"
     ],
     "passiveSource": "entity-modifiers-offense"
+  },
+  "enemyRelic": {
+    "enemy": "mirrorKnight",
+    "relic": "blight",
+    "file": "games/ashenspire/content/relics.json",
+    "attribute": "might",
+    "staminaChange": -1,
+    "attributeChange": 1,
+    "triggers": [
+      {
+        "on": "passive",
+        "do": [
+          {
+            "op": "modifier",
+            "target": "enemy",
+            "amount": -1,
+            "modifies": "pool.stamina"
+          }
+        ]
+      },
+      {
+        "on": "passive",
+        "do": [
+          {
+            "op": "modifier",
+            "target": "enemy",
+            "amount": 1,
+            "modifies": "attribute",
+            "attribute": "might"
+          }
+        ]
+      }
+    ]
   }
 }

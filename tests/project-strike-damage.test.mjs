@@ -350,10 +350,10 @@ const fightOptions = {
     timeout: fixture.timeoutMs,
 };
 
-async function withOpenedFight(run)
+async function withOpenedFight(run, tweak = (payload) => payload)
 {
     globalThis.location ??= fixture.location;
-    const payload = JSON.parse(readFileSync(snapshot, fixture.encoding)).snapshot;
+    const payload = tweak(JSON.parse(readFileSync(snapshot, fixture.encoding)).snapshot);
     const folders = OverlayFolders(ROOT, fixture.projectId);
     let tempDir = null;
     try
@@ -461,4 +461,63 @@ test(strike.titles.enemySmash, fightOptions, async () =>
             strike.messages.enemyHit,
         );
     });
+});
+
+function withEnemyRelic(payload)
+{
+    const spec = strike.enemyRelic;
+    const records = payload.characterOverrides.map((record) =>
+    {
+        return record.id === spec.enemy
+            ? { ...record, loadout: { ...record.loadout, relics: [spec.relic] } }
+            : record;
+    });
+    const relics = JSON.parse(payload.gameContent[spec.file]).map((relic) =>
+    {
+        return relic.id === spec.relic
+            ? { ...relic, eventTriggers: spec.triggers }
+            : relic;
+    });
+
+    return {
+        ...payload,
+        characterOverrides: records,
+        gameContent: {
+            ...payload.gameContent,
+            [spec.file]: JSON.stringify(relics),
+        },
+    };
+}
+
+function enemyRelicReadings(modules, opened)
+{
+    const { combat } = opened;
+    const enemy = combat.enemies[0];
+    const base = { [strike.enemyRelic.attribute]: 0 };
+    const held = modules.entityModifiers.EffectiveEntityAttributes(combat, enemy, base);
+
+    return {
+        stamina: enemy.maxStamina,
+        attribute: held[strike.enemyRelic.attribute],
+    };
+}
+
+test(strike.titles.enemyRelic, fightOptions, async () =>
+{
+    let bare = null;
+    await withOpenedFight((modules, opened) =>
+    {
+        bare = enemyRelicReadings(modules, opened);
+    });
+    await withOpenedFight((modules, opened) =>
+    {
+        const held = enemyRelicReadings(modules, opened);
+
+        assert.equal(held.stamina - bare.stamina, strike.enemyRelic.staminaChange, strike.messages.enemyRelic);
+        assert.equal(
+            held.attribute - bare.attribute,
+            strike.enemyRelic.attributeChange,
+            strike.messages.enemyRelic,
+        );
+    }, withEnemyRelic);
 });
