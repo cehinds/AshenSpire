@@ -1,0 +1,79 @@
+{
+  "$note": "A hand of named cards ends the turn. kept must still be in hand; discarded, shuffledBack and exhausted name the cards each pile receipt lists; roundShuffle is whether the whole deck was shuffled.",
+  "cards": {
+    "plainA": "plain",
+    "plainB": "plain",
+    "holder": "retain",
+    "fader": "ethereal"
+  },
+  "cases": [
+    {
+      "name": "the retain tag is honoured when the hand is discarded",
+      "rows": [
+        { "id": "reshuffleEveryRound", "active": false }
+      ],
+      "kept": ["holder"],
+      "discarded": ["plainA", "plainB"],
+      "shuffledBack": [],
+      "exhausted": ["fader"],
+      "roundShuffle": false
+    },
+    {
+      "name": "the retain hand option keeps the whole hand",
+      "rows": [
+        { "id": "retainHand", "active": true },
+        { "id": "reshuffleEveryRound", "active": false }
+      ],
+      "kept": ["plainA", "plainB", "holder"],
+      "discarded": [],
+      "shuffledBack": [],
+      "exhausted": ["fader"],
+      "roundShuffle": false
+    },
+    {
+      "name": "shuffle-back empties the unkept hand into the draw pile",
+      "rows": [
+        { "id": "shuffleHandBack", "active": true },
+        { "id": "reshuffleEveryRound", "active": false }
+      ],
+      "kept": ["holder"],
+      "discarded": [],
+      "shuffledBack": ["plainA", "plainB"],
+      "exhausted": ["fader"],
+      "roundShuffle": false
+    },
+    {
+      "name": "retain hand with the cap keeps the first cards and releases the rest",
+      "rows": [
+        { "id": "retainHand", "active": true },
+        { "id": "retainCap", "active": true, "count": 2 },
+        { "id": "reshuffleEveryRound", "active": false }
+      ],
+      "kept": ["plainA", "plainB"],
+      "discarded": ["holder"],
+      "shuffledBack": [],
+      "exhausted": ["fader"],
+      "roundShuffle": false
+    },
+    {
+      "name": "the stock rows shuffle the whole deck every round and keep only the retain tag",
+      "rows": [],
+      "kept": ["holder"],
+      "discarded": [],
+      "shuffledBack": [],
+      "exhausted": ["fader"],
+      "roundShuffle": true
+    },
+    {
+      "name": "shuffle-back and every-round together shuffle once, as every-round alone",
+      "rows": [
+        { "id": "shuffleHandBack", "active": true }
+      ],
+      "kept": ["holder"],
+      "discarded": [],
+      "shuffledBack": [],
+      "exhausted": ["fader"],
+      "roundShuffle": true
+    }
+  ]
+}

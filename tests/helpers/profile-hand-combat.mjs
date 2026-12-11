@@ -3,12 +3,18 @@ import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistrie
 import { contentBundle } from '../../src/content/index.js';
 import { createRegistries } from '../../src/model/registries.js';
 import { createRng } from '../../src/engine/rng.js';
+import { SetDebugRecord } from '../../src/model/debugOverlay.js';
 import { createCombat } from '../../src/engine/combat.js';
 
 const STOCK_PROFILE = 'core';
+const FIRST_PLAIN = 0;
+const SECOND_PLAIN = 1;
+const FIXTURE_ID_PREFIX = 'fixture.';
 const CORE_PIN = 'ashen.core@2.0.0';
-const STRIKE = 'core.strike';
-const DEFEND = 'core.defend';
+const PLAIN_TYPES = Object.freeze([
+    'attack',
+    'skill',
+]);
 const STRIKE_COPIES = 6;
 const ENEMY_ID = 'wanderingSoldier';
 const FIGHT_SEED = 311;
@@ -17,6 +23,28 @@ const DEFAULT_ATTRIBUTES = Object.freeze({
     strength: 2,
     dexterity: 1,
 });
+
+// Two cards with no keywords, read from the stock content so no test names a real card.
+const plainCards = resolveGameProfile(STOCK_PROFILE).content.cards.filter(card =>
+    PLAIN_TYPES.includes(card.type) && !(card.keywords || []).length
+);
+const STRIKE = plainCards[FIRST_PLAIN].id;
+const DEFEND = plainCards[SECOND_PLAIN].id;
+
+/**
+ * Lays a fixture card over the fight's cards: the first plain card, with these keywords.
+ * @returns {string} The fixture card id.
+ */
+export function KeywordCardId(combat, name, keywords)
+{
+    const record = {
+        ...plainCards[FIRST_PLAIN],
+        id: `${FIXTURE_ID_PREFIX}${name}`,
+        keywords,
+    };
+    SetDebugRecord(combat.registries, 'cards', record);
+    return record.id;
+}
 
 export function DeckOf(size, cardAt = null)
 {

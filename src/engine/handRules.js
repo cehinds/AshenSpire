@@ -72,6 +72,10 @@ function nextTurnDrawValue(combat)
 
 function discardJoinsRefresh(combat)
 {
+    if (!combat.handRules)
+    {
+        return false;
+    }
     const nextDraw = nextTurnDrawValue(combat);
     const reshuffleAllowed = combat.handRules.reshuffle !== false;
     const discardHasCards = combat.piles.discard.length > 0;
@@ -185,8 +189,10 @@ function configuredCardFate(combat, card)
     {
         return CARD_FATE.exhaust;
     }
-    // A Retain card (keyword, from the card or an upgrade) stays in hand in Core too.
-    return keywords.includes(CARD_KEYWORD.retain)
+    // A Retain card (keyword, from the card or an upgrade) stays in hand in Core too; the
+    // Keep the hand row keeps every other card.
+    const keepsWholeHand = ProfileHandRules(combat)?.retain === true;
+    return keywords.includes(CARD_KEYWORD.retain) || keepsWholeHand
         ? CARD_FATE.keep
         : CARD_FATE.discard;
 }
@@ -225,10 +231,45 @@ function hasOnlyEligibleIds(plan, ids)
     return isUnique && isEligible;
 }
 
+// A configured fight's cards that do not stay: the whole deck is shuffled every round, or the
+// hand shuffles back into the draw pile, or (false) they fall through to the discard pile.
+function returnProfileHand(combat, cards)
+{
+    const rules = ProfileHandRules(combat);
+    if (!rules)
+    {
+        return false;
+    }
+    if (refreshProfileRound(combat, cards))
+    {
+        return true;
+    }
+    if (!rules.shuffleHand)
+    {
+        return false;
+    }
+    refreshHandIntoDraw(combat, cards);
+    return true;
+}
+
+/**
+ * Limit the cards a configured fight keeps in hand: the surplus past the Limit cards kept row
+ * leaves with the cards that were not kept.
+ */
+export function CapRetainedHand(combat, keep, toDiscard)
+{
+    const cap = ProfileHandRules(combat)?.retainCap ?? null;
+    if (cap === null || keep.length <= cap)
+    {
+        return;
+    }
+    toDiscard.push(...keep.splice(cap));
+}
+
 /** Return only ordinary unplayed cards; played/forced discards stay discarded. */
 export function ReturnUnplayedCards(combat, cards)
 {
-    if (configuredCombat(combat) && refreshProfileRound(combat, cards))
+    if (configuredCombat(combat) && returnProfileHand(combat, cards))
     {
         return;
     }
@@ -409,6 +450,7 @@ export function ApplyDiscardChoice(combat, ids)
 export const returnUnplayedCards = ReturnUnplayedCards;
 export const turnDrawCount = TurnDrawCount;
 export const turnDrawFloor = TurnDrawFloor;
+export const capRetainedHand = CapRetainedHand;
 export const endTurnCardFate = EndTurnCardFate;
 export const discardChoicePlan = DiscardChoicePlan;
 export const validateDiscardChoice = ValidateDiscardChoice;

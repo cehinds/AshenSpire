@@ -26,6 +26,7 @@ import * as R from '../abilityRiders.js';
 import {
     turnDrawCount,
     turnDrawFloor,
+    capRetainedHand,
     endTurnCardFate,
     validateDiscardChoice,
     applyDiscardChoice,
@@ -337,6 +338,10 @@ function finishPlayerHand(combat, preserveLockedHand = false)
         {
             toDiscard.push(card);
         }
+    }
+    if (!preserveLockedHand)
+    {
+        capRetainedHand(combat, keep, toDiscard);
     }
     if (combat.combatExpansionVersion === 2 && !combat.reactionHandCleanup)
     {
