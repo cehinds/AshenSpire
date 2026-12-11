@@ -98,8 +98,10 @@ async function askUntilValid(typedText, existingIds, context)
     }
 }
 
-function publishTag()
+// Saved at once into the project, so the pickers list the new tag without a separate Save.
+async function publishTag(store)
 {
+    await store.File(TagTreeTarget.file).Save();
     RedrawContentSection(TagTreeTarget.sectionId);
 }
 
@@ -128,7 +130,7 @@ export async function CreateTagNode(typedText, context = tagCreate.defaultNoteCo
     }
     const record = TagNodeFrom(values);
     await AddTagNode(store, record);
-    publishTag();
+    await publishTag(store);
     const id = FullTagId(values);
     if (WeightOf(values) !== NO_WEIGHT)
     {
