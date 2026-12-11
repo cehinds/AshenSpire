@@ -22,13 +22,21 @@ function assertCounters(ids)
 {
     for (const id of ids)
     {
-        assert.equal(RenderCounter(id, fixture.files), fixture.expected[id], id);
+        assert.equal(
+            RenderCounter(id, fixture.files),
+            fixture.expected[id],
+            id,
+        );
     }
 }
 
 test(fixture.name.replacesMarkers, () =>
 {
-    const replaced = ReplaceCounts(fixture.staleText, fixture.files, fixture.readmePath);
+    const replaced = ReplaceCounts(
+        fixture.staleText,
+        fixture.files,
+        fixture.readmePath,
+    );
 
     assert.equal(replaced.text, fixture.freshText);
     assert.equal(replaced.total, 1);
@@ -49,7 +57,11 @@ test(fixture.name.unknownCounter, () =>
     assert.throws(
         () =>
         {
-            ReplaceCounts(fixture.unknownCounterText, fixture.files, fixture.readmePath);
+            ReplaceCounts(
+                fixture.unknownCounterText,
+                fixture.files,
+                fixture.readmePath,
+            );
         },
         (error) =>
         {
@@ -63,6 +75,10 @@ test(fixture.name.checkPasses, () =>
 {
     const result = CheckReadmeCounts(ROOT);
 
-    assert.equal(result.ok, true, result.line);
+    assert.equal(
+        result.ok,
+        true,
+        result.line,
+    );
     assert.ok(result.line.startsWith(fixture.checkPasses));
 });

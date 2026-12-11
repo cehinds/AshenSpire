@@ -112,7 +112,11 @@ export function RenderCounter(id, files)
  * @param {string} path The README path, for error messages.
  * @returns {{ text: string, total: number }} The new text and the markers filled.
  */
-export function ReplaceCounts(text, files, path)
+export function ReplaceCounts(
+    text,
+    files,
+    path,
+)
 {
     let total = 0;
     const pattern = new RegExp(config.marker.pattern, config.marker.flags);
@@ -145,11 +149,15 @@ export function ReplaceCounts(text, files, path)
  */
 export function ListTrackedFiles(root = ROOT)
 {
-    const output = execFileSync(config.git.executable, config.git.args, {
-        cwd: root,
-        encoding: config.encoding,
-        maxBuffer: config.git.maxBuffer,
-    });
+    const output = execFileSync(
+        config.git.executable,
+        config.git.args,
+        {
+            cwd: root,
+            encoding: config.encoding,
+            maxBuffer: config.git.maxBuffer,
+        },
+    );
     return output.split(config.git.separator).filter(Boolean);
 }
 
@@ -164,7 +172,11 @@ export function PlanReadmes(root = ROOT, files = ListTrackedFiles(root))
     return config.readmes.map((path) =>
     {
         const current = readFileSync(resolve(root, path), config.encoding);
-        const filled = ReplaceCounts(current, files, path);
+        const filled = ReplaceCounts(
+            current,
+            files,
+            path,
+        );
         return {
             path,
             current,
