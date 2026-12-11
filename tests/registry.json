@@ -2477,6 +2477,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-effect-text.test.mjs": {
+      "category": "general",
+      "$note": "An attribute's description states only what the live rules give, with the wording from config.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-feature-switch-save.test.mjs": {
       "category": "general",
       "$note": "The attribute Studio may write an allow-listed feature switch, and nothing else of that file.",
@@ -4742,6 +4748,17 @@
         "real run fights retain every valid bot decision, save and RNG versus forced detached targeting": true
       }
     },
+    "tests/card-text-grammar.test.mjs": {
+      "category": "cards",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "each trigger sentence reads the way its fixture says": true,
+        "a tag prefix leads the text only for the tags the grammar lists": true,
+        "a prefix is split back off a line": true,
+        "a condition folds into an event only where the grammar has a phrase": true
+      }
+    },
     "tests/card-text-links.test.mjs": {
       "category": "cards",
       "$note": "Card text links: which terms of a card's text link to a Wording row, and that editing a linked",
@@ -5301,6 +5318,12 @@
         "a player relic is checked against the player relics, not the enemy relics": true,
         "a player deck card or pool id that no table holds is rejected": true
       }
+    },
+    "tests/character-stats-project-carriers.test.mjs": {
+      "category": "run",
+      "$note": "Studio's character stats count the class card, weapon and relic the open project holds, the",
+      "on": true,
+      "tests": {}
     },
     "tests/charged-cost-equivalence.test.mjs": {
       "category": "combat",
@@ -7788,6 +7811,12 @@
         "restoreCounters still refuses a bad combatRounds counter": true
       }
     },
+    "tests/combat-scaling-weights.test.mjs": {
+      "category": "combat",
+      "$note": "combatScaling weights in the rules file reach a real fight: Might to Strike damage, Agility to",
+      "on": true,
+      "tests": {}
+    },
     "tests/combat-selected-action-intent.test.mjs": {
       "category": "combat",
       "$note": "",
@@ -8445,6 +8474,12 @@
         "sfx: the recipe, family and tier tables deep-equal their authored JSON; aliases share one frozen row": true
       }
     },
+    "tests/content-editor-attribute-weights.test.mjs": {
+      "category": "content",
+      "$note": "The Stat formulas section edits each attribute's weight on a stat or combat-scaling row.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-balance-impact.test.mjs": {
       "category": "content",
       "$note": "The Balance impact panel scores content with the same steps as the combat-power report.",
@@ -8538,6 +8573,12 @@
     "tests/content-editor-drafted-folder.test.mjs": {
       "category": "content",
       "$note": "A folder lists the files drafted in the workspace beside the ones the game has.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-enemy-scaling.test.mjs": {
+      "category": "content",
+      "$note": "The Enemy scaling Game rules section edits balanceLevels.enemyScaling. Cases: the fixture.",
       "on": true,
       "tests": {}
     },
@@ -13088,15 +13129,15 @@
         "explicit enemy pool floors remain effective without equipment or relic bonuses": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): engine/kernel/gameConfig.js enemyAttributesFor still reads the removed FALLBACK_ATTRIBUTES (ReferenceError); fix needs an engine edit and a lock rebuild"
       }
     },
-    "tests/feature-ownership.test.mjs": {
-      "category": "run",
-      "$note": "The feature-ownership filter hides what an off feature owns and shows it again when the feature is on.",
+    "tests/feature-ownership-surfaces.test.mjs": {
+      "category": "general",
+      "$note": "Score Studio's surfaces hide what a switched-off feature owns and show it again when the",
       "on": true,
       "tests": {}
     },
-    "tests/feature-ownership-surfaces.test.mjs": {
-      "category": "run",
-      "$note": "Score Studio's pickers drop what a switched-off feature owns and show it again when it is on.",
+    "tests/feature-ownership.test.mjs": {
+      "category": "general",
+      "$note": "The feature-ownership filter hides what an off feature owns and brings it back when the",
       "on": true,
       "tests": {}
     },
@@ -15485,6 +15526,12 @@
         "two face lines that each render on one line show no cue": true
       }
     },
+    "tests/inactive-stats-game.test.mjs": {
+      "category": "general",
+      "$note": "A stat switched off in the project's stat rules is neither computed nor shown by the game.",
+      "on": true,
+      "tests": {}
+    },
     "tests/input-focus-memory.test.mjs": {
       "category": "ui",
       "$note": "",
@@ -17359,6 +17406,12 @@
         "a different run at the same encounter, a changed fight, and explicit save discard the entry": true
       }
     },
+    "tests/per-level-growth.test.mjs": {
+      "category": "general",
+      "$note": "The progression.perLevelGrowth switch: off reads every per-level term as zero for players",
+      "on": true,
+      "tests": {}
+    },
     "tests/perception-toggle.test.mjs": {
       "category": "general",
       "$note": "Owner, 2026-11-18 (ruling §12): Perception is off through `enemyKnowledge.perception.enabled` (no track, no XP, no intent-read bonus);",
@@ -18021,6 +18074,12 @@
     "tests/project-overlay-creation.test.mjs": {
       "category": "tooling",
       "$note": "A project character's creation entry takes its armour, hands and relics from its loadout.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-deck-entries.test.mjs": {
+      "category": "tooling",
+      "$note": "A character's deployed deck holds every entry its Studio deck shows, and never a card whose",
       "on": true,
       "tests": {}
     },
@@ -24967,6 +25026,12 @@
         "mounted Bestiary preserves unknown-effect privacy and explicit legacy rules": true
       }
     },
+    "tests/stance-entry-triggers.test.mjs": {
+      "category": "combat",
+      "$note": "A stance entry's triggers are live while a fighter holds the stance, for the player and for",
+      "on": true,
+      "tests": {}
+    },
     "tests/stance-evade-matchup.test.mjs": {
       "category": "combat",
       "$note": "",
@@ -26848,6 +26913,12 @@
     "tests/trigger-event-targets.test.mjs": {
       "category": "general",
       "$note": "The Target picker of a trigger effect offers the attacker on the events whose payload names one.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-gear-fields.test.mjs": {
+      "category": "general",
+      "$note": "Every field the Studio trigger gear panel writes passes content validation, and the hand",
       "on": true,
       "tests": {}
     },
