@@ -136,7 +136,11 @@
     "the face prints the keyword line first and the reminder last, outside the clause budget",
     "the content editor names a section file with its key and holds only that value",
     "Grit keeps Attack Chain in the ability line when wording says abilityLine",
-    "all of Grit keywords sit in one keyword line element"
+    "all of Grit keywords sit in one keyword line element",
+    "a reminder is added by fill: always, never, or only when the card has room",
+    "a short card keeps its reminder and a long one drops it",
+    "the keyword line prints tag and stance chips as plain words",
+    "a keyword line that wraps stays one block, with the rule after it, and its lines count in the budget"
   ],
   "chain": {
     "$note": "Grit with the chain tag: block in a trigger, shown as the face reads it.",
@@ -230,7 +234,41 @@
       "{power}",
       "{attack} {chain}"
     ],
-    "keywordKind": "keyword"
+    "keywordKind": "keyword",
+    "fill": {
+      "never": {
+        "reminder": {
+          "fill": "never"
+        }
+      },
+      "always": {
+        "reminder": {
+          "fill": "always",
+          "maxLines": 1
+        }
+      },
+      "tight": {
+        "reminder": {
+          "fill": "whenRoom",
+          "maxLines": 1
+        }
+      },
+      "whenRoom": {
+        "reminder": {
+          "fill": "whenRoom"
+        }
+      }
+    },
+    "glyphMarker": "combat-sigil",
+    "stanceToken": "{attack}",
+    "wrap": {
+      "separator": ", which is also, and in addition, ",
+      "ability": "Gain 1 Block.",
+      "keywordTokens": [
+        "{power}",
+        "{attack} {chain}"
+      ]
+    }
   },
   "faceLines": [
     {
@@ -249,6 +287,9 @@
       "reminders": [
         "(Triggers when you play the same stance twice in a row.)"
       ]
+    },
+    {
+      "text": "{power}, {attack} {chain}\nGain 1 Block and draw 2 cards, then discard 1 card and lose 2 HP unless you are in Defend stance.\n(Triggers when you play the same stance twice in a row.)"
     }
   ]
 }

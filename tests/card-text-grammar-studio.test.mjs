@@ -11,7 +11,8 @@ import { SetCardTextWording, SplitPrefix } from '../src/model/cardTextGrammar.js
 import { balanceCardText } from '../src/model/effectConfig.js';
 import { staticCardTokens } from '../src/model/playingCard.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
-import { CardTextWords } from '../src/ui/components/cardTextChips.js';
+import { CardTextChips, CardTextWords } from '../src/ui/components/cardTextChips.js';
+import { TextChipWording } from '../src/model/cardTextTokens.js';
 import { StaleTextTokens } from '../tools/score-studio/studio/cardText.js';
 import { cardFaceProjection, UNBUDGETED_CLAUSE_KINDS } from '../src/model/cardFaceProjection.js';
 import { AutoTextApplies } from '../tools/score-studio/studio/cardEdit.js';
@@ -31,6 +32,10 @@ const [
     tenthTitle,
     eleventhTitle,
     twelfthTitle,
+    thirteenthTitle,
+    fourteenthTitle,
+    fifteenthTitle,
+    sixteenthTitle,
 ] = fixture.titles;
 
 const FIRST = 0;
@@ -154,12 +159,24 @@ test(seventhTitle, () =>
     assert.deepEqual(StaleTextTokens(card), []);
 });
 
+function wordingWith(wording)
+{
+    return {
+        ...balanceCardText,
+        ...wording,
+        reminder: {
+            ...balanceCardText.reminder,
+            ...wording.reminder,
+        },
+    };
+}
+
 function chainWith(entry, wording)
 {
     const card = chainCard(entry);
     try
     {
-        SetCardTextWording({ settings: { ...balanceCardText, ...wording } });
+        SetCardTextWording({ settings: wordingWith(wording) });
 
         return shownText(card);
     }
@@ -246,4 +263,80 @@ test(twelfthTitle, () =>
     {
         assert.ok(keywords[0].html.includes(token), token);
     }
+});
+
+function faceKindsUnder(line, fill)
+{
+    try
+    {
+        SetCardTextWording({ settings: wordingWith(fill) });
+        const face = cardFaceProjection(fixture.base, { authoredHtml: line.text });
+
+        return face.clauses.map((clause) => clause.kind);
+    }
+    finally
+    {
+        SetCardTextWording();
+    }
+}
+
+test(thirteenthTitle, () =>
+{
+    const [entry] = fixture.chain.rendered;
+    const [plainEntry] = fixture.chain.noReminder;
+    const { fill } = fixture.chain;
+
+    assert.equal(chainWith(entry, fill.never), plainEntry.expected);
+    assert.equal(chainWith(entry, fill.always), entry.expected);
+    assert.equal(chainWith(entry, fill.whenRoom), entry.expected);
+});
+
+test(fourteenthTitle, () =>
+{
+    const [, short, long] = fixture.faceLines;
+    const { fill } = fixture.chain;
+    const reminder = fixture.chain.faceKinds.at(-1);
+
+    assert.ok(faceKindsUnder(short, fill.whenRoom).includes(reminder));
+    assert.ok(!faceKindsUnder(long, fill.whenRoom).includes(reminder));
+    assert.ok(faceKindsUnder(long, fill.always).includes(reminder));
+    assert.ok(!faceKindsUnder(short, fill.never).includes(reminder));
+    assert.ok(!faceKindsUnder(short, fill.tight).includes(reminder));
+});
+
+test(fifteenthTitle, () =>
+{
+    const { glyphMarker, stanceToken } = fixture.chain;
+    const { keywordChipLook } = TextChipWording();
+
+    assert.ok(CardTextChips(stanceToken).includes(glyphMarker));
+    assert.ok(!CardTextChips(stanceToken, keywordChipLook).includes(glyphMarker));
+});
+
+test(sixteenthTitle, () =>
+{
+    const { wrap, faceKinds } = fixture.chain;
+    const [, short] = fixture.faceLines;
+    const { blockBreak } = balanceCardText.keywordLine;
+    const reminder = faceKinds.at(-1);
+    const keyword = wrap.keywordTokens.join(wrap.separator);
+    const [, , reminderLine] = short.text.split(blockBreak);
+    const text = [keyword, wrap.ability, reminderLine].join(blockBreak);
+    const wording = { keywordLine: { ...balanceCardText.keywordLine, separator: wrap.separator } };
+    try
+    {
+        SetCardTextWording({ settings: wordingWith(wording) });
+        const face = cardFaceProjection(fixture.base, { authoredHtml: text });
+        const kinds = face.clauses.map((clause) => clause.kind);
+
+        assert.equal(face.clauses[0].html, keyword);
+        assert.equal(kinds.filter((kind) => kind === fixture.chain.keywordKind).length, 1);
+        assert.ok(keyword.length > balanceCardText.reminder.charsPerLine);
+        assert.ok(!kinds.includes(reminder));
+    }
+    finally
+    {
+        SetCardTextWording();
+    }
+    assert.ok(faceKindsUnder(short, {}).includes(reminder));
 });

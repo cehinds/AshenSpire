@@ -51,7 +51,13 @@ import { ACTION_SIGILS, SCHOOL_SIGILS, mirrorSigil } from '../../content/combatS
 import { compactCardRules, sigilExplanationHtml } from './combatSigilView.js';
 import { armsAsCoreCounter } from '../../model/profileStance.js';
 import { WitherFaceCount, CostGrowthFaceText, CardRuleRiderLines, cardFaceLines } from '../../model/cardFaceText.js';
-import { cardFaceProjection, FACE_EFFECT_LINES, UNBUDGETED_CLAUSE_KINDS } from '../../model/cardFaceProjection.js';
+import {
+  cardFaceProjection,
+  FACE_EFFECT_LINES,
+  KEYWORD_CLAUSE_KIND,
+  UNBUDGETED_CLAUSE_KINDS,
+} from '../../model/cardFaceProjection.js';
+import { TextChipWording } from '../../model/cardTextTokens.js';
 import { PlainBlockBreaks } from '../../model/cardTextGrammar.js';
 import { balanceCardText } from '../../model/effectConfig.js';
 import { roomyBudgetFor } from '../../model/cardFaceBudget.js';
@@ -1208,6 +1214,11 @@ const SENTENCE_STOP = balanceCardText.parts.sentenceEnd;
 // A clause prints as a sentence; the keyword and reminder lines print as they are written.
 function faceClauseText(line)
 {
+  if (line.kind === KEYWORD_CLAUSE_KIND)
+  {
+    return CardTextChips(line.html, TextChipWording().keywordChipLook);
+  }
+
   return UNBUDGETED_CLAUSE_KINDS.includes(line.kind)
     ? CardTextChips(line.html)
     : CardTextChips(line.html.replace(TRAILING_STOP, '')) + SENTENCE_STOP;

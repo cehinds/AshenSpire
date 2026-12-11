@@ -39,6 +39,7 @@ function ruleDeclarations(css, rule)
     declaration(css, names.ruleWidth, rule.thicknessCqw + css.unit),
     declaration(css, names.ruleColor, rule.color),
     declaration(css, names.ruleGap, rule.marginCqw + css.unit),
+    declaration(css, names.ruleSpan, rule.widths?.[rule.width]),
   ];
 }
 
