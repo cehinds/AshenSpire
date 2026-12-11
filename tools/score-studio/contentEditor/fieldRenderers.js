@@ -3,6 +3,7 @@ import { El } from './dom.js';
 import { DomTag } from '../studio/kit/dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
 import { SearchSelectRenderer } from './formKit/searchSelect.js';
+import { SizeSelectRenderer } from './formKit/sizeSelect.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { AttributeWeightsRenderer } from './formKit/attributeWeights.js';
 import { BoxModelRenderer } from './formKit/boxModel.js';
@@ -45,6 +46,7 @@ const RENDERER_TYPES = {
     boxModel: BoxModelRenderer,
     heading: HeadingRenderer,
     searchSelect: SearchSelectRenderer,
+    sizeSelect: SizeSelectRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
     attributeWeights: AttributeWeightsRenderer,
     pairGrid: PairGridRenderer,

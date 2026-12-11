@@ -17,7 +17,7 @@
         "fontWeight",
         "italic",
         "caps",
-        "sizeScale",
+        "sizePt",
         "letterSpacingEm",
         "colorToken"
       ]
@@ -109,7 +109,7 @@
     "fontWeight",
     "italic",
     "caps",
-    "sizeScale",
+    "sizePt",
     "letterSpacingEm",
     "colorToken",
     "sitsIn"

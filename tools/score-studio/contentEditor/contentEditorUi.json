@@ -296,7 +296,8 @@
           "maxPx": 220,
           "content": true
         },
-        "searchSelect": { "minPx": 72, "maxPx": 220, "content": true }
+        "searchSelect": { "minPx": 72, "maxPx": 220, "content": true },
+        "sizeSelect": { "minPx": 72, "maxPx": 220, "content": true }
       },
       "wideLayout": "wide",
       "wideTypes": [

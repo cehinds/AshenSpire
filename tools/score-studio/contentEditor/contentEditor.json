@@ -2717,6 +2717,30 @@
       ],
       "fields": [
         {
+          "path": "rules.textBox.fitBehaviour",
+          "label": "Fit behaviour",
+          "type": "searchSelect",
+          "offLabel": "Shrink to fit",
+          "options": [
+            {
+              "id": "shrink",
+              "label": "Shrink to fit (default)",
+              "hint": "The text keeps its set size and only gets smaller when it would overflow, down to the smallest size."
+            },
+            {
+              "id": "fixed",
+              "label": "Fixed (overflow clips)",
+              "hint": "One size, never changed; text that does not fit is clipped."
+            },
+            {
+              "id": "grow",
+              "label": "Grow and shrink (older look)",
+              "hint": "The text may also grow up to the largest size to fill its box."
+            }
+          ],
+          "hint": "How the rules text fits its box."
+        },
+        {
           "path": "rules.textBox.mode",
           "label": "Text size mode",
           "type": "select",
@@ -2724,7 +2748,8 @@
             "auto",
             "fixed"
           ],
-          "hint": "auto: the text grows or shrinks to fit its box between the min and max scale. fixed: one size, shrunk only if it would overflow."
+          "hint": "auto: the text grows or shrinks to fit its box between the min and max scale. fixed: one size, shrunk only if it would overflow.",
+          "advanced": true
         },
         {
           "path": "rules.textBox.fontScale",
@@ -2742,13 +2767,33 @@
           "path": "rules.textBox.minScale",
           "label": "Smallest scale",
           "type": "number",
-          "hint": "Auto: the smallest the text shrinks to, as a share of its base size, such as 0.5."
+          "hint": "Auto: the smallest the text shrinks to, as a share of its base size, such as 0.5.",
+          "advanced": true
         },
         {
           "path": "rules.textBox.maxScale",
           "label": "Largest scale",
           "type": "number",
-          "hint": "Auto: the largest the text grows to, as a share of its base size. 1 never grows past the authored size."
+          "hint": "Auto: the largest the text grows to, as a share of its base size. 1 never grows past the authored size.",
+          "advanced": true
+        },
+        {
+          "path": "rules.textBox.minSizePt",
+          "label": "Smallest size (pt)",
+          "type": "sizeSelect",
+          "hint": "The smallest the rules text may shrink to, in pt. Blank uses the smallest scale of the set size."
+        },
+        {
+          "path": "rules.textBox.maxSizePt",
+          "label": "Largest size (pt)",
+          "type": "sizeSelect",
+          "showWhen": {
+            "path": "rules.textBox.fitBehaviour",
+            "in": [
+              "grow"
+            ]
+          },
+          "hint": "The largest the rules text may grow to, in pt. Only with Grow and shrink."
         },
         {
           "path": "rules.textBox.clampMinCqw",
@@ -3022,10 +3067,10 @@
           "hint": "none, uppercase, small-caps or capitalize; inherit keeps the one it inherits."
         },
         {
-          "path": "textRules.global.sizeScale",
-          "label": "Global size x",
-          "type": "number",
-          "hint": "A multiple of the section's fitted size, such as 1.2 for larger or 0.8 for smaller. Blank inherits. Applies to the keyword line, effect and reminder; the fit measures with it."
+          "path": "textRules.global.sizePt",
+          "label": "Global size (pt)",
+          "type": "sizeSelect",
+          "hint": "The size in the project unit (pt), such as 12. Pick one or type any number. Blank inherits. Applies to the keyword line, effect and reminder; the text keeps this size unless the fit has to shrink it."
         },
         {
           "path": "textRules.global.letterSpacingEm",
@@ -3142,10 +3187,10 @@
               "hint": "none, uppercase, small-caps or capitalize; inherit keeps the one it inherits."
             },
             {
-              "path": "sizeScale",
-              "label": "Size x",
-              "type": "number",
-              "hint": "A multiple of the section's fitted size, such as 1.2 for larger or 0.8 for smaller. Blank inherits. Applies to the keyword line, effect and reminder; the fit measures with it."
+              "path": "sizePt",
+              "label": "Size (pt)",
+              "type": "sizeSelect",
+              "hint": "The size in the project unit (pt), such as 12. Pick one or type any number. Blank inherits. Applies to the keyword line, effect and reminder; the text keeps this size unless the fit has to shrink it."
             },
             {
               "path": "offsetYCqw",

@@ -41,8 +41,8 @@
         "template": "{value}"
       },
       {
-        "key": "sizeScale",
-        "template": "{value}x"
+        "key": "sizePt",
+        "template": "{value} pt"
       },
       {
         "key": "italic",
