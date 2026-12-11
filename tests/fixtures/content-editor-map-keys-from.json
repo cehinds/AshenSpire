@@ -23,7 +23,7 @@
   },
   "stances": [
     "attack",
-    "brace",
+    "stanceB",
     "smash",
     "skill"
   ],
@@ -33,7 +33,7 @@
   },
   "expectedRows": [
     "attack",
-    "brace",
+    "stanceB",
     "smash",
     "skill",
     "any",
@@ -49,7 +49,7 @@
   "emptyStored": {},
   "expectedEmptyRows": [
     "attack",
-    "brace",
+    "stanceB",
     "smash",
     "skill",
     "any"

@@ -1,5 +1,9 @@
 {
   "$note": "Words the right-edge mark reader matches: the mark that means the tag's own glyph, the stance key for a chain with no stance, and the condition codes a trigger joins or negates with.",
+  "kinds": {
+    "glyph": "glyph",
+    "sigil": "sigil"
+  },
   "glyphMarks": [
     "glyph",
     "true"

@@ -12,10 +12,7 @@ import words from './railMarks.json' with { type: 'json' };
 const BLANK = '';
 
 /** The mark kinds a tag can name: its own glyph, or a sigil id. */
-export const RailMarkKind = Object.freeze({
-    glyph: 'glyph',
-    sigil: 'sigil',
-});
+export const RailMarkKind = Object.freeze({ ...words.kinds });
 
 function sigilKnown(sigilId)
 {

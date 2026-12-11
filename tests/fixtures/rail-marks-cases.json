@@ -19,7 +19,7 @@
   },
   "railSigils": {
     "attack": "attack",
-    "brace": "defense",
+    "stanceB": "defense",
     "smash": "",
     "skill": "",
     "any": "stance"
