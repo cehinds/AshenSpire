@@ -2,7 +2,6 @@
 // so the derived stats count the card's attribute points the way the fight does.
 import classCard from '../../../../../engine/kernel/classCard.json' with { type: 'json' };
 import { IsPassiveClassCard } from '../../../../../engine/kernel/classCardBonus.js';
-import { gameContent } from '../../../../../src/model/gameProfile.js';
 import words from './characterClassCard.json' with { type: 'json' };
 
 let customClassesSource = () => undefined;
@@ -46,7 +45,7 @@ export function ClassCardRowFor(hydrated, classDef, registries, customClasses)
     {
         return undefined;
     }
-    const specials = gameContent(registries?.gameProfile, words.contentKey)?.[words.specialsKey] ?? {};
+    const specials = registries?.gameProfile?.content?.[words.contentKey]?.[words.specialsKey] ?? {};
     const named = classRowNamed(hydrated, registries, customClasses);
     const special = specials[hydrated.id] ?? specials[classDef?.id] ?? specials[named?.id];
 
