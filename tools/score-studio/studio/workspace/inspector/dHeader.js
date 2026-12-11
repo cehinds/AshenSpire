@@ -245,7 +245,10 @@ export function RenderDHeader(head)
 {
     head.classList.add(classes.dHead);
     const parts = headerParts(head);
-    head.append(parts.identity, designQuickButton(), viewButton(), parts.right);
+    const designButton = inspector.header.showDesignButton
+        ? [designQuickButton()]
+        : [];
+    head.append(parts.identity, ...designButton, viewButton(), parts.right);
     headObserver?.observe(head);
     queueMicrotask(() => FitDHead(head));
 }

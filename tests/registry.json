@@ -21736,12 +21736,18 @@
       "on": true,
       "tests": {
         "a fresh Studio shows Game rules in the Inspector and folds Solution Explorer": true,
+        "only the Game rules reveal opens the Game rules pane, so every opener follows the setting": true,
+        "the Game rules Inspector view gives way to a newly selected card": true,
+        "Advanced settings shows the Game rules home and the explorer fold as chosen": true,
+        "changing a row keeps the choice for the next open and the next fresh layout": true,
         "the document choice brings the Game rules tab back": true,
         "an unfolded explorer choice gives a fresh layout the open dock": true,
-        "only the default built-in layout takes the explorer choice": true,
-        "a value the setting does not allow, or unreadable storage, keeps the default": true,
-        "only the Game rules reveal opens the Game rules pane, so every opener follows the setting": true,
-        "the Game rules Inspector view gives way to a newly selected card": true
+        "a value the setting does not allow keeps the default layout as it is": true,
+        "the default layout file becomes the layout a fresh start gives": true,
+        "an arranged layout written to the file comes back as the same layout": true,
+        "a layout the person saved overrides the default layout file": true,
+        "the default layout is listed in the file only, not as a second recipe": true,
+        "the Inspector header has no Design button and the dropdown lists Design": true
       }
     },
     "tests/score-studio-lazy-render.test.mjs": {

@@ -165,3 +165,11 @@ test(titles.returns, () =>
     assert.equal(layout.inspectorView, view.id);
     assert.equal(layout.inspectorPane, inspector.ids.properties);
 });
+
+test(titles.headerDesign, () =>
+{
+    const inspector = readJson(routing.inspectorConfig);
+    assert.equal(inspector.header.showDesignButton, false);
+    const viewIds = inspector.views.list.map((view) => view.id);
+    assert.ok(viewIds.includes(cases.designView));
+});

@@ -46,7 +46,8 @@
     "fileToLayout": "the default layout file becomes the layout a fresh start gives",
     "roundTrip": "an arranged layout written to the file comes back as the same layout",
     "userWins": "a layout the person saved overrides the default layout file",
-    "oneSource": "the default layout is listed in the file only, not as a second recipe"
+    "oneSource": "the default layout is listed in the file only, not as a second recipe",
+    "headerDesign": "the Inspector header has no Design button and the dropdown lists Design"
   },
   "encoding": "utf8",
   "optionCount": 2,
@@ -57,5 +58,6 @@
   "layoutId": "default",
   "userLayoutName": "My layout",
   "presetLetter": "b",
-  "unknownHost": "sidebar"
+  "unknownHost": "sidebar",
+  "designView": "design"
 }
