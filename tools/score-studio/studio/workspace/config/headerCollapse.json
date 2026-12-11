@@ -1,0 +1,117 @@
+{
+  "$note": "How a dock panel's header gives up room: whole parts are hidden from the end of a header's priority list, so the first part stays longest. A part is never squashed or cut mid-word. An action part that is hidden moves into the header's ⋮ menu; a data part just hides and its value shows in the tooltip. Parts carry data-header-part (their id) and data-header-kind in the markup.",
+  "collapsedClass": "is-collapsed",
+  "partAttribute": "data-header-part",
+  "kindAttribute": "data-header-kind",
+  "kinds": {
+    "action": "action",
+    "data": "data",
+    "decor": "decor"
+  },
+  "slackPx": 1,
+  "titleJoin": " · ",
+  "menu": {
+    "$note": "The ⋮ menu a header gets when it has none: its part id, class and hover words (studioText workspaceHosted.headerMenu).",
+    "id": "menu",
+    "className": "header-overflow",
+    "tipKey": "workspaceHosted.headerMenu.tip"
+  },
+  "headers": {
+    "inspector": {
+      "$note": "The Inspector's card header. The name only ellipsizes once every part after it is hidden.",
+      "priority": [
+        "menu",
+        "name",
+        "view",
+        "lock",
+        "cost",
+        "type",
+        "class"
+      ],
+      "neverHide": [
+        "menu",
+        "name"
+      ],
+      "parts": {}
+    },
+    "terminal": {
+      "$note": "The Terminal pane: tabs, Copy all and Clear.",
+      "priority": [
+        "menu",
+        "console",
+        "errors",
+        "clear",
+        "copyAll",
+        "title"
+      ],
+      "neverHide": [
+        "menu",
+        "console"
+      ],
+      "parts": {
+        "clear": "clear",
+        "copyAll": "copyAll"
+      }
+    },
+    "output": {
+      "$note": "The Output pane: level chips, the filter and the action buttons. The last parts hide first; chips fold into the menu from the right.",
+      "priority": [
+        "menu",
+        "title",
+        "chip.error",
+        "chip.warn",
+        "chip.info",
+        "filter",
+        "copyAll",
+        "clear",
+        "chip.log",
+        "chip.network",
+        "chip.toast",
+        "chip.command",
+        "chip.event",
+        "chip.trigger",
+        "chip.damage",
+        "chip.status",
+        "chip.rng",
+        "chip.breakpoint",
+        "wrap",
+        "autoScroll"
+      ],
+      "neverHide": [
+        "menu"
+      ],
+      "parts": {
+        "filter": "filter",
+        "copyAll": "copyAll",
+        "clear": "clear",
+        "wrap": "wrap",
+        "autoScroll": "autoScroll",
+        "chipPrefix": "chip."
+      }
+    },
+    "explorer": {
+      "$note": "Solution Explorer's header.",
+      "priority": [
+        "menu",
+        "title"
+      ],
+      "neverHide": [
+        "menu"
+      ]
+    }
+  },
+  "headerSelector": ".node-head",
+  "autoHideAttribute": "data-header-autohide",
+  "paneHeaders": {
+    "$note": "Which panes draw which header config; a pane not listed here attaches its own after drawing.",
+    "U": "explorer"
+  },
+  "titlePart": "title",
+  "attribute": {
+    "$note": "How a data- attribute name becomes its dataset key.",
+    "prefix": "data-",
+    "separator": "-",
+    "autoHideValue": ""
+  },
+  "partSelector": "[data-header-part]"
+}

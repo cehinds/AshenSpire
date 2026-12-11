@@ -11,12 +11,14 @@ import { PaneRow } from '../menus/windowPanes.js';
 import { CopyToClipboard } from './outputClipboard.js';
 import { LinesText, OutputLog } from './outputLog.js';
 import { LineNodes } from './outputRows.js';
-import { FoldToolActions } from './outputToolsFold.js';
+import { AttachHeaderFit, MarkPart, PartIds, PartKinds } from '../kit/headerCollapse.js';
 import { PaintWrap, ReadWrap, ToggleWrap } from './outputWrap.js';
 
 const { output, classes } = hosted;
 const TEXT_ROOT = 'workspaceHosted.output';
 const NO_LINES = 0;
+const partIds = PartIds(output.headerId);
+const ACTION = PartKinds.action;
 const view = {
     enabled: new Set(output.levels),
     text: '',
@@ -78,7 +80,7 @@ function buildChip(level)
         paintBody();
     });
     view.chips.set(level, chip);
-    return chip;
+    return MarkPart(chip, `${partIds.chipPrefix}${level}`, ACTION);
 }
 
 function buildFilter()
@@ -98,10 +100,10 @@ function buildFilter()
         view.text = input.value;
         paintBody();
     });
-    return input;
+    return MarkPart(input, partIds.filter);
 }
 
-function toolButton(label, tip, run)
+function toolButton(label, tip, run, partId)
 {
     const button = El(DomTag.Button, classes.ctlGhost, label);
     button.title = tip;
@@ -110,7 +112,7 @@ function toolButton(label, tip, run)
         event.stopPropagation();
         run(button);
     });
-    return button;
+    return MarkPart(button, partId, ACTION);
 }
 
 async function copyAll(button)
@@ -120,7 +122,7 @@ async function copyAll(button)
     const result = copied
         ? words('copied', { count: lines.length })
         : words('copyFailed');
-    if (button.hidden)
+    if (button.getClientRects().length === 0)
     {
         WorkspaceToast(result, null);
         return;
@@ -140,6 +142,7 @@ function buildAutoScroll()
             paintAutoScroll();
             paintBody();
         },
+        partIds.autoScroll,
     );
     view.autoButton = button;
     return button;
@@ -168,34 +171,10 @@ function buildWrap()
             view.wrap = ToggleWrap(view.wrap, wrapTargets(), globalThis.localStorage);
             paintBody();
         },
+        partIds.wrap,
     );
     view.wrapButton = button;
     return button;
-}
-
-// What the folded menu runs for each action; a button that is hidden still takes the click.
-function foldHandles(buttons)
-{
-    return {
-        copyAll: {
-            button: buttons.copyButton,
-            run: copyAll,
-        },
-        clear: {
-            button: buttons.clearButton,
-            run: () => OutputLog.Clear(),
-        },
-        wrap: {
-            button: view.wrapButton,
-            run: () => view.wrapButton.click(),
-            on: view.wrap,
-        },
-        autoScroll: {
-            button: view.autoButton,
-            run: () => view.autoButton.click(),
-            on: view.autoScroll,
-        },
-    };
 }
 
 /** Fills OUT's head: level chips with counts, the text filter, Copy all, Clear, Auto-scroll. */
@@ -206,8 +185,8 @@ export function DrawOutputTools(custom)
     const chips = El(DomTag.Span, output.classes.chips);
     output.levels.forEach((level) => chips.append(buildChip(level)));
     const buttons = {
-        copyButton: toolButton(words('copyAll'), words('copyAllTip'), copyAll),
-        clearButton: toolButton(words('clear'), words('clearTip'), () => OutputLog.Clear()),
+        copyButton: toolButton(words('copyAll'), words('copyAllTip'), copyAll, partIds.copyAll),
+        clearButton: toolButton(words('clear'), words('clearTip'), () => OutputLog.Clear(), partIds.clear),
     };
     custom.append(
         chips,
@@ -218,11 +197,7 @@ export function DrawOutputTools(custom)
         buildWrap(),
         buildAutoScroll(),
     );
-    FoldToolActions(
-        custom,
-        [buttons.copyButton, buttons.clearButton, view.wrapButton, view.autoButton],
-        () => foldHandles(buttons),
-    );
+    AttachHeaderFit(custom, output.headerId);
     paintChips();
     paintAutoScroll();
     PaintWrap(view.wrap, wrapTargets());
