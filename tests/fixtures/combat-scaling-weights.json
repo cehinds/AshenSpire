@@ -1,0 +1,23 @@
+{
+  "$note": "Cases for tests/combat-scaling-weights.test.mjs: combatScaling.damage.might and combatScaling.block.agility in a real fight.",
+  "names": {
+    "damage": "combatScaling.damage.might adds one damage per Might point to a Strike hit",
+    "block": "combatScaling.block.agility adds one Block per Agility point to a Defend",
+    "off": "with no weights the same fight gives the plain Strike hit and Defend Block"
+  },
+  "classId": "reaver",
+  "seed": 5,
+  "damageCard": "strike",
+  "blockCard": "defend",
+  "attributes": { "might": 2, "agility": 1 },
+  "weights": {
+    "damage": { "might": 1 },
+    "block": { "agility": 1 }
+  },
+  "unweighted": {
+    "damage": { "base": 0 },
+    "block": { "base": 0 }
+  },
+  "extraDamage": 2,
+  "extraBlock": 1
+}
