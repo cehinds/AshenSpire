@@ -15,6 +15,7 @@ import {
     copyDeckList,
     initDeckListPanel,
 } from '../tools/score-studio/deckListPanel.js';
+import { deckCatalogOptions } from '../tools/score-studio/deckCatalog.js';
 import { DeckSelectionHandlers } from '../tools/score-studio/deckSelectionHandlers.js';
 import { withKitDom } from './helpers/dom.mjs';
 
@@ -127,4 +128,19 @@ test(fixture.names.log, () =>
     });
     handlers.run('duplicate');
     assert.deepEqual(toasts, [fixture.logText]);
+});
+
+test(fixture.names.classList, () =>
+{
+    const state = {
+        cards: [],
+        items: [],
+        customDecks: [],
+        customClasses: fixture.classList.customClasses,
+        characterOverrides: fixture.classList.characterOverrides,
+    };
+    const names = deckCatalogOptions(state)
+        .filter((row) => row.kind === fixture.classList.kind)
+        .map((row) => row.id);
+    assert.deepEqual(names, fixture.classList.expected);
 });
