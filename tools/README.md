@@ -17,7 +17,7 @@ So does every top-level subfolder, and every `tools/attic/` tool (in the Attic s
 A row names its tool backticked in the first column, and every such name must still be tracked.
 Add the row in the same change that adds, moves or deletes a tool.
 
-## Tools something references (<!-- count:tools-top-level -->328<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->20<!-- /count --> subfolders)
+## Tools something references (<!-- count:tools-top-level -->329<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->20<!-- /count --> subfolders)
 
 | Tool | What it does (its header comment) | Who calls it |
 | --- | --- | --- |
@@ -235,6 +235,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `markhome.mjs` | markhome — card text marks may not be keyed to one of their two | tests run-node |
 | `measure-classes.mjs` | measure-classes — instrumented per-class win-rate measurement | tests run-node-lanes, sim-parity, simbot-decisions +1; docs docs/balance-sims/starseerkit-decision.md, docs/balance-sims/sweep-bleed-threshold.md, docs/FINISH.md, docs/RELEASE-CHECKLIST.md; other src/engine/runCombat.js |
 | `measure.mjs` | tools/measure.mjs — measured counts against budgets, so a performance PR can show before/after numbers instead of an argument. | tests perf-tools |
+| `merge-on-green.mjs` | merge-on-green — MERGES A LABELLED PULL REQUEST INTO DEV ONCE ITS FAST CHECKS PASS. | wf merge-on-green; tests merge-on-green; other .github/merge-on-green.json; docs CONTRIBUTING.md |
 | `mechanics-browser.mjs` | Compile authored calculation mechanics into the browser graph. | tests mechanics-bindings; tools content-build; docs engine/mechanics/combat.accuracy/guide.md, engine/mechanics/combat.actionCosts/guide.md, engine/mechanics/combat.perception/guide.md +4; other src/content/generated/fixCoreProtection.js |
 | `mechanics-generate.mjs` | mechanics-generate — one mechanic folder per behaviour tag and per status. | tests mechanics; docs engine/mechanics/README.md; other engine/contracts/mechanic.schema.json |
 | `menufit.mjs` | menufit — the two surfaces a player manages a RUN from: the Armoury | tools mapreach, plantsites-baseline.json, release-shots +1; other src/ui/screens/equipment.js |
