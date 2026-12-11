@@ -1,8 +1,8 @@
 /* Score Studio Game rules, Features section: one dense line per feature, a switch on the right. */
 body.studio-body .ce-features-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  column-gap: var(--studio-gap-3);
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  column-gap: var(--studio-gap-1, 2px);
   align-content: start;
 }
 body.studio-body .ce-features-row {
@@ -10,7 +10,7 @@ body.studio-body .ce-features-row {
   align-items: center;
   gap: var(--studio-gap-2);
   padding: 2px var(--studio-gap-3);
-  min-height: 24px;
+  min-height: 20px;
 }
 body.studio-body .ce-features-row.is-selected { background: var(--st-surface-2); }
 body.studio-body .ce-features-name {
@@ -29,7 +29,7 @@ body.studio-body .ce-features-row.is-off .ce-features-name {
 body.studio-body .ce-features-toggle {
   flex: none;
   margin: 0;
-  width: 28px;
+  width: 16px;
   height: 14px;
   accent-color: var(--st-accent);
   cursor: pointer;
