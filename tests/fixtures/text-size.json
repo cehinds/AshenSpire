@@ -5,7 +5,8 @@
     "a rule that already has a size is not migrated again",
     "an older text box that grew keeps grow, one that only shrank keeps shrink",
     "a size on a card is scaled from the design width",
-    "a scaled size snaps to the handle step and never goes under one step"
+    "a scaled size snaps to the handle step and never goes under one step",
+    "auto scale off is fixed and on is the saved behaviour, never fixed"
   ],
   "units": {
     "unit": "pt",
@@ -77,5 +78,13 @@
       "factor": 0.5,
       "expected": 0.5
     }
+  },
+  "autoOff": {
+    "autoScale": false,
+    "fitBehaviour": "grow"
+  },
+  "autoOn": {
+    "autoScale": true,
+    "fitBehaviour": "fixed"
   }
 }

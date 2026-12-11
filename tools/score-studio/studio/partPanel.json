@@ -36,6 +36,13 @@
       "paths": [
         "fit"
       ]
+    },
+    {
+      "id": "autoScale",
+      "label": "Fit behaviour",
+      "paths": [
+        "fit.autoScale"
+      ]
     }
   ],
   "words": {
@@ -211,6 +218,7 @@
         "id": "size",
         "label": "Fit behaviour",
         "paths": [
+          "rules.textBox.autoScale",
           "rules.textBox.fitBehaviour",
           "rules.textBox.minSizePt",
           "rules.textBox.maxSizePt"

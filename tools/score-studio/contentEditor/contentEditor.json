@@ -2717,6 +2717,13 @@
       ],
       "fields": [
         {
+          "path": "rules.textBox.autoScale",
+          "label": "Auto scale text",
+          "type": "boolean",
+          "default": true,
+          "hint": "On: the text resizes with its box, shrinking to fit (or as the fit behaviour says). Off: the text keeps one size when the box is scaled, and overflow clips."
+        },
+        {
           "path": "rules.textBox.fitBehaviour",
           "label": "Fit behaviour",
           "type": "searchSelect",
@@ -2728,17 +2735,13 @@
               "hint": "The text keeps its set size and only gets smaller when it would overflow, down to the smallest size."
             },
             {
-              "id": "fixed",
-              "label": "Fixed (overflow clips)",
-              "hint": "One size, never changed; text that does not fit is clipped."
-            },
-            {
               "id": "grow",
               "label": "Grow and shrink (older look)",
               "hint": "The text may also grow up to the largest size to fill its box."
             }
           ],
-          "hint": "How the rules text fits its box."
+          "hint": "How the rules text fits its box while Auto scale text is on.",
+          "advanced": true
         },
         {
           "path": "rules.textBox.mode",
@@ -3241,6 +3244,17 @@
                 "bottom"
               ],
               "hint": "Where this part sits in the rules box: top, middle or bottom, or flow (today's stacking). Parts keep their gaps and push each other instead of overlapping. Blank is flow."
+            },
+            {
+              "path": "fit.autoScale",
+              "label": "Auto scale text",
+              "type": "select",
+              "options": [
+                "",
+                "on",
+                "off"
+              ],
+              "hint": "Whether this text keeps one size when its box is scaled. Blank follows the rules text box; off keeps one size; on lets it resize."
             },
             {
               "path": "fit.mode",
