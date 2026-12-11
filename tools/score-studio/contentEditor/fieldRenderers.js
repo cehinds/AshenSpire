@@ -4,6 +4,7 @@ import { DomTag } from '../studio/kit/dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { AttributeWeightsRenderer } from './formKit/attributeWeights.js';
+import { BoxSpacingRenderer } from './formKit/boxSpacing.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { SigilShapeRenderer } from './formKit/sigilShape.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
@@ -38,6 +39,7 @@ const RENDERER_TYPES = {
     featureParts: FeaturePartsRenderer,
     featureRules: FeatureRulesRenderer,
     choiceLines: ChoiceLinesRenderer,
+    boxSpacing: BoxSpacingRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
     attributeWeights: AttributeWeightsRenderer,
     pairGrid: PairGridRenderer,

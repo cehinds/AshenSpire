@@ -2744,16 +2744,26 @@
           "hint": "Where the rules text sits in its parchment box. Default keeps the stylesheet's own placement."
         },
         {
-          "path": "rules.textBox.paddingTopCqw",
-          "label": "Space above text",
-          "type": "number",
-          "hint": "Card widths out of 100 kept free above the rules text. 0 is today's look."
+          "path": "rules.textBox.padding",
+          "label": "Padding",
+          "type": "boxSpacing",
+          "units": [
+            "cqw"
+          ],
+          "legacy": {
+            "top": "rules.textBox.paddingTopCqw",
+            "bottom": "rules.textBox.paddingBottomCqw"
+          },
+          "hint": "Space kept free inside the rules text box, in card widths out of 100 (cqw). all: one value for every side; axis: left and right, top and bottom; sides: one each. A blank side inherits. 0 is today's look."
         },
         {
-          "path": "rules.textBox.paddingBottomCqw",
-          "label": "Space below text",
-          "type": "number",
-          "hint": "Card widths out of 100 kept free below the rules text."
+          "path": "rules.textBox.margin",
+          "label": "Margin",
+          "type": "boxSpacing",
+          "units": [
+            "cqw"
+          ],
+          "hint": "Space kept free outside the rules text box, set the same way as padding."
         },
         {
           "path": "rules.textBox.fontScale",

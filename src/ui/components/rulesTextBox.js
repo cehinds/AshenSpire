@@ -2,6 +2,7 @@
 // CSS variables the stylesheet reads, so one place sets them for every card surface.
 import { balance } from '../../content/balance.js';
 import { CardWordingSettings } from '../../model/cardTextGrammar.js';
+import { ResolveSpacing, SpacingOf, SpacingUnit } from './boxSpacing.js';
 import { FillTemplate } from '../../model/textTemplate.js';
 
 const TEXT_BOX = balance.illustratedCard.rules.textBox;
@@ -26,13 +27,23 @@ function declaration(css, name, value)
   return FillTemplate(css.declaration, { name, value });
 }
 
-function paddingCqw(css, value)
+// A side is written when it is set, or when the stylesheet counts on it (alwaysWritten).
+function spacingDeclarations(textBox, kind)
 {
-  const amount = Number(value) > NO_PADDING
-    ? Number(value)
-    : NO_PADDING;
+  const { css, spacing } = textBox;
+  const stored = SpacingOf(textBox, kind);
+  const sides = ResolveSpacing(stored, spacing);
+  const unit = SpacingUnit(stored, spacing);
+  const always = spacing.alwaysWritten[kind];
 
-  return amount + css.unit;
+  return spacing.sides
+    .filter((side) => sides[side] > NO_PADDING || always.includes(side))
+    .map((side) =>
+    {
+      const name = css.variables[spacing.variables[kind][side]];
+
+      return declaration(css, name, sides[side] + unit);
+    });
 }
 
 // The line under the keyword line: nothing is written when it is off, so the stylesheet draws none.
@@ -80,8 +91,7 @@ export function RulesTextBoxStyle(
   const names = css.variables;
   const justify = textBox.alignments?.[textBox.verticalAlign];
   const declarations = [
-    declaration(css, names.padTop, paddingCqw(css, textBox.paddingTopCqw)),
-    declaration(css, names.padBottom, paddingCqw(css, textBox.paddingBottomCqw)),
+    ...textBox.spacing.kinds.flatMap((kind) => spacingDeclarations(textBox, kind)),
     declaration(css, names.keywordWeight, lineStyle.keywordWeight),
     declaration(css, names.reminderStyle, lineStyle.reminderStyle),
     ...ruleDeclarations(css, rule),
