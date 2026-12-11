@@ -1,7 +1,10 @@
 // Commits, branch naming, pushing, the pull request and its changelog receipt.
-import { readFileSync, writeFileSync } from 'node:fs';
+import {
+    mkdirSync,
+    readFileSync,
+    writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
-import { mergeReceiptLines } from '../pr-restamp.mjs';
 import {
     FormatText,
     OWNER_TEXT,
@@ -76,22 +79,25 @@ function pullNotOpened(branch, error)
     return new Error(message);
 }
 
-function addReceiptLine(worktree, receipt)
+function fragmentPath(pullNumber)
 {
-    const stamp = boxStamp(worktree);
-    const changelogPath = join(worktree, CHANGELOG.file);
-    const base = readFileSync(changelogPath, TEXT_ENCODING);
+    return FormatText(CHANGELOG.fragmentPath, {
+        dir: CHANGELOG.fragmentDir,
+        pull: pullNumber,
+        extension: CHANGELOG.fragmentExtension,
+    });
+}
+
+function addReceiptFragment(worktree, receipt)
+{
     const line = ReceiptLine({
         ...receipt,
-        stamp,
+        stamp: boxStamp(worktree),
     });
-    const merged = mergeReceiptLines(
-        base,
-        line,
-        receipt.pullNumber,
-        stamp,
-    );
-    writeFileSync(changelogPath, merged);
+    const path = fragmentPath(receipt.pullNumber);
+    mkdirSync(join(worktree, CHANGELOG.fragmentDir), { recursive: true });
+    writeFileSync(join(worktree, path), line + CHANGELOG.newline);
+    return path;
 }
 
 /** Stages `paths` and commits them with { subject, lines }. */
@@ -154,23 +160,19 @@ export function OpenPullRequest(worktree, pull)
     }
 }
 
-/** Adds the CHANGELOG receipt and the in-game changelog, then commits both. */
+/** Adds the pull request's receipt fragment, checks it, then commits it. */
 export function WriteReceipt(worktree, receipt)
 {
-    addReceiptLine(worktree, receipt);
-    const projection = RunNode(CHANGELOG.projectionArgs, worktree);
-    if (!projection.ok)
+    const path = addReceiptFragment(worktree, receipt);
+    const check = RunNode(CHANGELOG.checkArgs, worktree);
+    if (!check.ok)
     {
         const message = FormatText(OWNER_TEXT.ship.changelogFailed, {
-            output: projection.output,
+            output: check.output,
         });
         throw new Error(message);
     }
-    const paths = [
-        CHANGELOG.file,
-        CHANGELOG.generatedModule,
-    ];
-    Commit(worktree, paths, {
+    Commit(worktree, [path], {
         subject: OWNER_TEXT.commits.receipt,
         lines: [],
     });
