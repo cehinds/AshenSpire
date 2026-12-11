@@ -20,6 +20,11 @@ import {
     FailureMessage,
 } from './desktopDialogs.js';
 import { StudioText } from './studioText.js';
+import {
+    LayoutDefault,
+    LayoutDefaultOptions,
+    SetLayoutDefault,
+} from './studio/workspace/settings/layoutDefaults.js';
 import featureTable from './studio/features/features.json' with { type: 'json' };
 import {
     DescribeFeature,
@@ -81,6 +86,34 @@ function toggleRow(row)
         control.checked = box.checked;
         control.dispatchEvent(new Event(DomEvent.Change, { bubbles: true }));
     });
+    return createRow(row, [box]);
+}
+
+function layoutChoiceRow(row)
+{
+    const current = LayoutDefault(row.setting);
+    const options = LayoutDefaultOptions(row.setting).map((value) => (
+        {
+            value,
+            label: StudioText(`${row.optionLabelKeyPrefix}${value}`),
+            selected: value === current,
+        }
+    ));
+    const select = CreateSelect(
+        `${FIELD_ID_PREFIX}${row.id}`,
+        options,
+        (value) => SetLayoutDefault(row.setting, value),
+    );
+    return createRow(row, [select]);
+}
+
+function layoutToggleRow(row)
+{
+    const box = document.createElement(DomTag.Input);
+    box.type = InputType.checkbox;
+    box.id = `${FIELD_ID_PREFIX}${row.id}`;
+    box.checked = LayoutDefault(row.setting);
+    box.addEventListener(DomEvent.Change, () => SetLayoutDefault(row.setting, box.checked));
     return createRow(row, [box]);
 }
 
@@ -317,6 +350,8 @@ export function CreateAdvancedSettings({
         [RowType.text]: textRow,
         [RowType.readout]: readoutRow,
         [RowType.action]: actionRow,
+        [RowType.layoutChoice]: layoutChoiceRow,
+        [RowType.layoutToggle]: layoutToggleRow,
     };
     const ROW_LIST_BUILDERS = {
         [RowType.features]: featureRows,

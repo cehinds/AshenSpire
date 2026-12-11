@@ -13,5 +13,12 @@
   "dockSide": "left",
   "storageKey": "scoreStudio.workspace.layoutDefaults",
   "unreadableStored": "{not json",
-  "wrongTypeExplorer": "yes"
+  "wrongTypeExplorer": "yes",
+  "rows": {
+    "hostId": "advanced-gameRulesHost",
+    "explorerId": "advanced-solutionExplorerCollapsed",
+    "bodyId": "advanced-settings-body",
+    "changeEvent": "change",
+    "dialogTag": "dialog"
+  }
 }

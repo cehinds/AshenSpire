@@ -19,6 +19,8 @@ export const RowType = Object.freeze(
         readout: 'readout',
         action: 'action',
         features: 'features',
+        layoutChoice: 'layoutChoice',
+        layoutToggle: 'layoutToggle',
     },
 );
 const OPTION_SOURCES = Object.freeze(
