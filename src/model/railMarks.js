@@ -1,9 +1,12 @@
 // Which mark a card's trait tag draws down the right edge: a sigil from the Sigils list, or the
 // tag's own glyph. A tag that folds into a trigger (Chain) may pick its mark by the stance.
-import { ACTION_SIGILS } from '../content/combatSigils.js';
 import { ExpandCustomTags } from './customTags.js';
 import { TagFold } from './cardTextGrammar.js';
-import { balanceCardText, nodes } from './effectConfig.js';
+import {
+    balanceCardSigils,
+    balanceCardText,
+    nodes,
+} from './effectConfig.js';
 
 const GLYPH_MARK = 'glyph';
 const LEGACY_GLYPH_MARK = 'true';
@@ -22,7 +25,8 @@ export const RailMarkKind = Object.freeze({
 
 function sigilKnown(sigilId)
 {
-    return Boolean(sigilId) && Object.hasOwn(ACTION_SIGILS, sigilId.toLowerCase());
+    const wanted = sigilId.toLowerCase();
+    return balanceCardSigils.marks.some((mark) => mark.id.toLowerCase() === wanted);
 }
 
 function markOf(value)
@@ -32,7 +36,7 @@ function markOf(value)
     {
         return { kind: RailMarkKind.glyph };
     }
-    return sigilKnown(named)
+    return named && sigilKnown(named)
         ? {
             kind: RailMarkKind.sigil,
             sigil: named.toLowerCase(),
