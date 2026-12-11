@@ -8,7 +8,8 @@
     "statuses": "statuses",
     "fields": "fields",
     "statRows": "statRows",
-    "stanceBonusKeys": "stanceBonusKeys"
+    "stanceBonusKeys": "stanceBonusKeys",
+    "weaknessEffects": "weaknessEffects"
   },
   "fieldIdJoin": ":",
   "tagSources": {

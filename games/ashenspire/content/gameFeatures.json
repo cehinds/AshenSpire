@@ -571,6 +571,9 @@
         ],
         "stanceBonusKeys": [
           "poiseDamageBonus"
+        ],
+        "weaknessEffects": [
+          "poise"
         ]
       }
     },

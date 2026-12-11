@@ -14,7 +14,8 @@
     "cardEffects": "the card effects picker drops the Poise effects when Poise is off",
     "stanceBonus": "the stance bonus numbers drop the Poise key when Poise is off",
     "fields": "the Game rules forms hide the Poise fields when Poise is off and keep the saved choice",
-    "entries": "the Stat formulas list drops the Poise row when Poise is off"
+    "entries": "the Stat formulas list drops the Poise row when Poise is off",
+    "enemies": "the Enemies editor drops the Poise number and the Poise weakness when Poise is off"
   },
   "effects": {
     "hidden": [
@@ -112,5 +113,17 @@
     "stillShown": [
       "stat: hp"
     ]
+  },
+  "enemies": {
+    "poiseField": {
+      "section": "enemies",
+      "path": "stats.poiseMax"
+    },
+    "weaknessEffects": [
+      "damage",
+      "poise"
+    ],
+    "weaknessHidden": "poise",
+    "configFile": "../tools/score-studio/contentEditor/enemiesSection.json"
   }
 }

@@ -142,6 +142,17 @@ export function WithoutOffFeature(items, kind, idOf)
 }
 
 /**
+ * Whether the open project hides one Game rules field.
+ * @param {string} sectionId The section the field belongs to.
+ * @param {string} fieldPath The field's path.
+ * @returns {boolean} True when the feature that owns the field is off.
+ */
+export function IsFieldHidden(sectionId, fieldPath)
+{
+    return HiddenFieldPaths(sectionId).includes(fieldPath);
+}
+
+/**
  * The entry keys of one Game rules list that the open project hides.
  * @param {string} sectionId The section the list belongs to.
  * @param {string} each The path of the group that holds the entries.

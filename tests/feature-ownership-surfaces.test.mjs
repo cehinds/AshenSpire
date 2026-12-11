@@ -19,6 +19,9 @@ const { OffFeatureKinds, SkippedWithOffFeature } = await import(
 );
 const { FieldVisibility } = await import('../tools/score-studio/contentEditor/fieldVisibility.js');
 const { LoadEntries } = await import('../tools/score-studio/contentEditor/contentEntries.js');
+const { IsFieldHidden, WithoutOffFeature } = await import(
+    '../tools/score-studio/studio/features/offFeatureFilter.js'
+);
 const { TriggerEventChoices } = await import(
     '../tools/score-studio/studio/workspace/inspector/triggersModel.js'
 );
@@ -151,5 +154,23 @@ test(surfaces.titles.entries, async () =>
     const after = await entryKeysShown();
     surfaces.entries.hidden.forEach((key) => assert.ok(!after.includes(key), key));
     surfaces.entries.stillShown.forEach((key) => assert.ok(after.includes(key), key));
+    withPoiseOn();
+});
+
+test(surfaces.titles.enemies, () =>
+{
+    const { poiseField, weaknessEffects, weaknessHidden } = surfaces.enemies;
+    const optionsOf = () => WithoutOffFeature(
+        weaknessEffects,
+        OffFeatureKinds.weaknessEffects,
+        (effect) => effect,
+    );
+    withPoiseOn();
+    assert.ok(!IsFieldHidden(poiseField.section, poiseField.path));
+    assert.ok(optionsOf().includes(weaknessHidden));
+    withPoiseOff();
+    assert.ok(IsFieldHidden(poiseField.section, poiseField.path));
+    assert.ok(!optionsOf().includes(weaknessHidden));
+    assert.deepEqual(readJson(surfaces.enemies.configFile).poiseFieldOwner, poiseField);
     withPoiseOn();
 });
