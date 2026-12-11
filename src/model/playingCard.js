@@ -99,7 +99,10 @@ import {
     splitDamageTypesOf,
     IsFinesseHit,
 } from './combatRatings.js';
-import { cardSigilIdentity } from '../content/combatSigils.js';
+import {
+    cardSigilIdentity,
+    firstMarkedType,
+} from '../content/combatSigils.js';
 import { TriangleCardSigils, TriangleSubtype } from './cardStanceSigils.js';
 import { resolve as resolveTags } from '../content/tags.js';
 import { constantFormulaValue, describeFormula } from './formulas.js';
@@ -277,6 +280,27 @@ export function combatCardType(def)
     return type[0].toUpperCase() + type.slice(1);
 }
 
+/**
+ * The mark a card wears: the one its face word names, else the one its engine type names, else
+ * the configured fallback, so a category made in Studio always has a mark.
+ */
+export function SigilTypeOf(
+    def,
+    faceWord,
+    cardTypes = balanceCardTypes,
+)
+{
+    const row = cardTypes.types.find(type => type.id === def.cardType);
+    const marked = firstMarkedType(
+        [
+            faceWord,
+            row?.baseType,
+            cardTypes.flagDefaults.sigil,
+        ],
+    );
+    return marked ?? faceWord;
+}
+
 /** The same profile-aware type identity for a card face and compact list rows. */
 export function CardPresentationSigils(
     def,
@@ -296,7 +320,7 @@ export function CardPresentationSigils(
         ? presentationRules
         : registries;
     const identity = TriangleCardSigils(
-        cardSigilIdentity(combatCardType(def), profile),
+        cardSigilIdentity(SigilTypeOf(def, combatCardType(def)), profile),
         def,
         stanceSubject,
     );
