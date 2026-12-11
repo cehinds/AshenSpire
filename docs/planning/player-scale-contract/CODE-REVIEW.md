@@ -1,5 +1,25 @@
 # Independent placement and combat geometry review
 
+## Current Herald Guard native corroboration
+
+Four current real Guard corners qualify native body/source/held-return/HUD scope without another placement finding. All24 PNG hashes verify, matching pose pixels and path/native/draw/root/scale are identical across corners, and held returns are exact4/4. Actual `core.defend` plus EndTurn blocks8of8 and settles idle defensive. Current HUD is visible with max center error0.0078125screenpx and min head gap8.88938desktop/10.00599phone; bounded alpha128 material fits canvas/viewport.
+
+This is the current unarmed red hooded Ready/Guard source family at held0.66/finite1, retaining hood/knee/robe/arm projection P2. No mace is painted; no mace-preservation or Herald Smash transfer is asserted. Encoded delivery, exact cadence, global targeting and source-default integration remain separate. Evidence: `HERALD-GUARD4-NATIVE-CRITERIA.json` and preserved canary/source-grid proof.
+
+## Current Rogue targeted-cast native corroboration
+
+Four actual `core.cantrip` corners independently qualify native anatomy/source/current-HUD/held-return scope without another source or placement finding. All28 PNGs hash-verify; same-pose path/native/draw/root/scale match, held pixels/geometry return exactly4/4, and actual e1 damage3 resolves to idle casting. HUD max center error0.00694screenpx and minimum head gap8.89112desktop/10.00878phone pass; bounded alpha128 material fits canvas/viewport. These are current native facts, not recorded-video approval.
+
+Held0.94 upright source and finite1 action sources retain hood-yaw/forearm-roll/occlusion P2; no whole-height normalization or scalar follows. Only three distinct finite spell source paths exist despite repeated aliases. No power/buff, exact cadence, blanket target or whole matrix transfer. Evidence: `ROGUE-CAST4-NATIVE-CRITERIA.json` and its preserved source-feature canary.
+
+## Current native regression finding: stock incoming Reaver V remains enlarged
+
+**FAIL-P1 source/body consistency, separate from placement correctness:** both slow real one-copy generic Counter corners expose `assets-display/alternative/reaver-greatsword-pilot-impact-v.webp` at0.84 between pilot-defend0.62 and the generic action. Fresh identical-density production pixels show a foreground armor/boot bulk jump. Normal canary snapshots omitted this short incoming exposure; generic stance/contact/recovery anatomy still qualifies across all four cases. Do not transfer that action approval to its incoming V or retune the generic action for V's defect.
+
+This is an existing stock-source integration gap with an exact already-qualified unpublished repair: `reaver-defense-strip-v1-impact-v.webp` replaces the stock V under coherent atomic `reaver-defense-vgh`, shared0.96/root[256,436]. Prior V/G/H actual anatomy/weapon/reaction review remains qualified with its P2 flags; no new art or Herald dependency is introduced. A real available mapped selection and incoming-feedback retry are required before closure.
+
+Current four-corner source/events/return/native/HUD checks are distinct:38 Reaver PNGs and24 Rogue Evade PNGs hash-verify; repeated source-relative pose geometry matches across corners. Reaver held pixels differ due feedback despite equal path/root/draw4/4; Rogue held pixels/geometry are exact4/4. Rogue's actual successful Evade uses finite Guard fallback and has qualified native criteria, not an invented dedicated clip. HUD racks remain centered/clear in both routes. No encoded/video or global targeting approval is claimed here. Exact independent packets: `REAVER-GENERIC-COUNTER4-NATIVE-CRITERIA.json` and `ROGUE-DEFAULT-EVADE4-NATIVE-CRITERIA.json`.
+
 ## Phase2 authenticated raster-loader independent review
 
 Frozen `src/ui/services/PlayerSourceRasterLoader.js` SHA256 `93e98ae15e566a4632cf3a2e781de9ea620871359fadf67c69f370192f23d6d4` has **no consequential finding in bounded independent review**. All four source/config/test/fixture hashes match `phase2-loader-source-ready.json`. The31 focused loader/session/selection tests pass independently; no browser, gameplay capture, heavy decoder or product edits were made.
@@ -276,3 +296,10 @@ Integration still must authenticate/decode the supplied path/hash/native variant
 The existing four takes now pass24/24 bounded nearest-source path, unchanged0.985 mask and actualPTS-inside-legacy-window comparisons. Strict selected-snapshot/legacy-interval comparisons pass22/24. Independently viewed two normal final-held decoded images match earlier clean same-source body pixels, while selected final PNGs retain a blue defensive outline; expected masks0.97469/0.97472 remain rawFAIL, nearest clean same-path masks0.99730/0.99715 pass. No threshold is waived or exact feedback pixel match invented.
 
 All four original/indexed/receipt hashes,32source PNGs and24decoded PNGs verify. Repeated prepare aliases2/3 are not separately sampled. This remains historical COMMON Ready/HIGH Counter at both sizes, legacy readback timing only; no current HUD, LIGHT phone, GuardBroken, Herald Smash or Reaver13 proof is transferred. Sole offline processes closed; no game capture or source/data edit occurred. Evidence: `HERALD-GENERIC-COUNTER4-RECORDED-DELIVERY-RESULT.json` and `HERALD-COUNTER4-ENCODED-QUALIFICATIONS.json`.
+
+
+## Starseer Guard0.77 isolated four-corner review
+
+Independent actual fixed-density native review qualifies all four trial corners with retained hood/boot yaw, hidden-axis and frontal staff-cage/ornament P2 limits. All24 PNG hashes verify; repeated pose pixels/path/native/scale/root/draw are identical across corners and held returns are exact4/4. Actual Guard resolves and blocks8of8 in every case. Current HUD and bounded alpha128 canvas/viewport fit pass; sampled friendly-root/body-center evidence does not establish global targeting or trusted click latency.
+
+The actual UI trial changes one inherited family value in T only, with185 frame entries and other authored values preserved; G/Q2 retain0.84. New read-only saved/reloaded control screenshots show the field after the original screenshots missed it, without additional PUTs. Adoption and encoded delivery remain open. Exact packet: `STARSEER-GUARD077-TRIAL4-NATIVE-CRITERIA.json`.
