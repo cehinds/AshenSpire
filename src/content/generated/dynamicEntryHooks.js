@@ -2,4 +2,4 @@
 // Do not edit by hand — edit the source file and re-run the build.
 
 import { withNotes } from '../noteKeys.js';
-export const dynamicEntryHooks = withNotes({"$note":"Configuration for dynamically authored combat entry effects and triggers (src/engine/dynamicEntryHooks.js).","selfTarget":"self","keySeparator":":","defaults":{"keyPrefix":"dynamicRule","originKind":"dynamic","metaFlag":"dynamicEntry"},"sources":{"stance":{"keyPrefix":"stanceRule","originKind":"stance","metaFlag":"stanceEntry"}}});
+export const dynamicEntryHooks = withNotes({"$note":"Configuration for dynamically authored combat entry effects and triggers (src/engine/dynamicEntryHooks.js).","selfTarget":"self","keySeparator":":","defaults":{"keyPrefix":"dynamicRule","originKind":"dynamic","metaFlag":"dynamicEntry"},"sources":{"stance":{"keyPrefix":"stanceRule","originKind":"stance","metaFlag":"stanceEntry"},"power":{"keyPrefix":"powerRule","originKind":"power","metaFlag":"powerEntry"},"matchup":{"keyPrefix":"matchupRule","originKind":"stance","metaFlag":"matchupEntry"}}});

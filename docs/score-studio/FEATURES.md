@@ -43,6 +43,7 @@ code says `gameFeatures`.
 | Progression and unlocks | | progression, deck-training | | Class unlocks, Class level bonus, Saves | progressionProblems, SaveUpgradePolicyProblems, classTreeProblems |
 | Run end screen | gameOver | | scene | | |
 | Armoury and equipment | armoury | equipment, gear | scene | Weapons, Armour | equipmentProblems |
+| Weapon arts | | | `equipment.weaponArts` | | |
 | Deck screen | deck | | scene | | |
 | Stances | | stances | | Stance rules | |
 | Stance benefits | | | `stances.builtInBenefits`, `stances.sameStanceDiscount` | | |

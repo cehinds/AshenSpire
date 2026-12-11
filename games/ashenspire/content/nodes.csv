@@ -500,6 +500,7 @@ ramp.momentum,card,Momentum,9FC3E8,◇,,,,,"+N damage or Block for each earlier 
 trait:mental,trait,Mental,9FC3E8,◇,,,,,Mental combat interaction.
 trait:projectile,trait,Projectile,9FC3E8,◇,,,,,Projectile combat interaction.
 trait:persistent,trait,Persistent,9FC3E8,◇,,,,,Granted Precision survives the end of its owner's turn.
+trait:power,trait,Power,C9A227,★,,,,,"Exhausts when played. Its triggers stay in play for the fight, or the turn, and fire each time their condition holds."
 trait:reaction,trait,Reaction,9FC3E8,◇,,,,,"Can be played on the enemy's turn, before its action lands."
 trait:recurring,trait,Recurring,C9A227,♻,,,,,"Buff effects on this card recur at the start of each of your turns for the rest of combat. Usually paired with Exhaust."
 trait:reveal,trait,Reveal,9FC3E8,◇,,,,,Reveal combat interaction.

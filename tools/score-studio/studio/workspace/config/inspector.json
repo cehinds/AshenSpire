@@ -792,6 +792,8 @@
       "priorityLabel": "priorityLabel",
       "priorityTip": "priorityTip",
       "priorityAria": "priorityAria",
+      "highlightLabel": "highlightLabel",
+      "highlightTip": "highlightTip",
       "toggleShort": "toggleShort",
       "toggleTip": "toggleTip"
     },
@@ -853,7 +855,8 @@
     "advancedControls": {
       "chance": { "field": "chance", "min": 5, "max": 100 },
       "limitPerAction": { "field": "limitPerAction", "min": 0, "max": 20, "default": 0 },
-      "priority": { "field": "priority", "min": -10, "max": 10 }
+      "priority": { "field": "priority", "min": -10, "max": 10 },
+      "highlight": { "field": "highlight" }
     },
     "fallbackRecordId": "record",
     "dataKeys": {

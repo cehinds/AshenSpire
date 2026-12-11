@@ -36,6 +36,7 @@ import { RestoreLiveStats } from '../liveStats.js';
 import * as F from '../combatRules.js';
 import * as Reactions from '../combatReactions.js';
 import { findEntity } from '../triggers.js';
+import { RecordPlay } from '../playChain.js';
 import { cardKind } from '../../model/tree.js';
 import {
     cardChoice,
@@ -491,6 +492,8 @@ function doPlayCard(
         });
     }
     drainQueue(combat);
+    // Recorded once its own effects have resolved, so a chain reads only the plays before it.
+    RecordPlay(combat, p, [...(cardRef.tags || []), ...(derivedTags || [])]);
     // An enemy reaction window on this card's own root: it resolves when the root resumes.
     if (Reactions.deferRootPlay(combat))
     {

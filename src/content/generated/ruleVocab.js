@@ -613,6 +613,11 @@ export const ruleVocab = {
       "source": "bus"
     },
     {
+      "id": "passive",
+      "words": "while it is held",
+      "source": "passive"
+    },
+    {
       "id": "ownerTurnStart",
       "words": "owner turn start",
       "source": "ownerHook"
@@ -807,6 +812,19 @@ export const ruleVocab = {
       ]
     },
     {
+      "id": "chain",
+      "words": "the card continues a run of plays in the same group",
+      "handler": "chain",
+      "fields": [
+        "family",
+        "value",
+        "atLeast"
+      ],
+      "required": [
+        "family"
+      ]
+    },
+    {
       "id": "entityTagIs",
       "words": "the target has a tag",
       "handler": "entityTagIs",
@@ -851,6 +869,17 @@ export const ruleVocab = {
       "words": "damage got past Block",
       "handler": "hpDamagePositive",
       "fields": []
+    },
+    {
+      "id": "guardOutcome",
+      "words": "the hit broke or met the guard",
+      "handler": "guardOutcome",
+      "fields": [
+        "outcome"
+      ],
+      "required": [
+        "outcome"
+      ]
     },
     {
       "id": "healPositive",
@@ -1701,6 +1730,31 @@ export const ruleVocab = {
         "status",
         "buff",
         "debuff"
+      ]
+    },
+    {
+      "id": "modifier",
+      "words": "change a number while held",
+      "scope": "combat",
+      "handler": "modifier",
+      "spec": {
+        "allowed": [
+          "modifies",
+          "attribute",
+          "amount"
+        ],
+        "required": [
+          "modifies",
+          "amount"
+        ],
+        "refs": {
+          "attribute": "attributes"
+        }
+      },
+      "category": "modifiers",
+      "tags": [
+        "stat",
+        "buff"
       ]
     },
     {

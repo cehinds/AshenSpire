@@ -25,6 +25,14 @@
       ]
     },
     {
+      "path": "curse",
+      "label": "Curse",
+      "type": "boolean",
+      "default": false,
+      "omitEmpty": true,
+      "hint": "A curse is a relic that costs its holder something. Give it a drawback in Triggers or Modifiers."
+    },
+    {
       "path": "textTemplate",
       "label": "Text",
       "type": "text",

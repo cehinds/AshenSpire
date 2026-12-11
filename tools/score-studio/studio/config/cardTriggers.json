@@ -182,7 +182,8 @@
     "fields": {
       "chance": "chance",
       "limitPerAction": "limitPerAction",
-      "priority": "priority"
+      "priority": "priority",
+      "highlight": "highlight"
     },
     "chance": {
       "minPct": 1,

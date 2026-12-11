@@ -5,6 +5,7 @@
 import { dynamicEntryHooks as config } from '../content/generated/dynamicEntryHooks.js';
 import { ActiveStanceEntriesFor } from '../model/stanceList.js';
 import { TriangleRules } from '../model/simpleCombatFlags.js';
+import { PassiveModifiersOf } from '../model/passiveTriggers.js';
 
 export const DYNAMIC_ENTRY_SOURCES = Object.freeze(
     Object.fromEntries(Object.keys(config.sources || {}).map(id => [id, id])),
@@ -143,3 +144,14 @@ RegisterDynamicEntrySource(
     DYNAMIC_ENTRY_SOURCES.stance,
     (ctx, entity) => ActiveStanceEntriesFor(TriangleRules(ctx), entity?.combatStance),
 );
+
+/** The passive modifiers of every entry the registered sources give `entity`. */
+export function DynamicEntryModifiers(ctx, entity)
+{
+    if (!entity)
+    {
+        return [];
+    }
+    return [...registeredSources.values()].flatMap(resolveEntries => (resolveEntries(ctx, entity) || [])
+        .flatMap(entry => PassiveModifiersOf(entry?.triggers)));
+}

@@ -2,6 +2,7 @@
 // (weapons, armor, relics, statuses, stances, characters). Zero bespoke item methods.
 import { entityModifiers as config } from '../content/generated/entityModifiers.js';
 import { FeedModifiersOf } from './derivedStatFeeds.js';
+import { DynamicEntryModifiers } from '../engine/dynamicEntryHooks.js';
 
 export const MODIFIER_TARGET = Object.freeze(config.targets);
 export const MODIFIER_OP = Object.freeze(config.ops);
@@ -75,6 +76,7 @@ export function CollectEntityModifiers(ctx, entity)
     return [
         ...ownField(entity, MODIFIERS_FIELD),
         ...FeedModifiersOf(ctx, entity),
+        ...DynamicEntryModifiers(ctx, entity),
         ...mountedField(ctx, entity, MODIFIERS_FIELD),
     ];
 }

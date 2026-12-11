@@ -35,6 +35,8 @@ import { ChangeAttribute, ClearTurnAttributeBoosts } from '../liveStats.js';
 import * as Reactions from '../combatReactions.js';
 import { clearEnemyReactionRolls } from '../enemyReactions.js';
 import { fireOwnerHooks, findEntity } from '../triggers.js';
+import { ResetPlayLog } from '../playChain.js';
+import { ExpireTurnPowers, InstallPower, PowerExhausts } from '../powers.js';
 import * as S from '../../framework/statusSemantics.js';
 import { passiveMult } from '../../model/registries.js';
 import { FluxAfterPlay, ClearFlux } from '../elementFlux.js';
@@ -83,6 +85,8 @@ function startPlayerTurn(combat)
     delete p.combatRetainedCards;
     delete p.combatRetainAllowances;
     p.counters.cardsPlayedThisTurn = 0;
+    ResetPlayLog(combat, p);
+    ExpireTurnPowers(combat, p);
     if (combat.gameProfile?.modules?.gear?.typeEffectsVersion === 1)
     {
         p.counters.spellsPlayedThisTurn = 0;
@@ -381,9 +385,12 @@ function finishAbilityPlay(combat)
             cardTypes: lifecycleCardTypes,
         } = effectLifecycleConfig;
         const exhausts = def.keywords?.includes(lifecycleKeywords.exhaust)
-            || play.exhaustSelf === true;
+            || play.exhaustSelf === true
+            || PowerExhausts(combat, def);
         const withered = !exhausts && Withered(combat.player, inst, def, combat);
-        const destination = configuredCombat(combat)
+        const destination = PowerExhausts(combat, def)
+            ? lifecycleDestinations.exhaust
+            : configuredCombat(combat)
             ? (exhausts || withered
                 ? lifecycleDestinations.exhaust
                 : def.type === lifecycleCardTypes.power
@@ -409,6 +416,7 @@ function finishAbilityPlay(combat)
         {
             combat.piles.discard.push(inst);
         }
+        InstallPower(combat, combat.player, def, inst);
         drainQueue(combat);
     }
 }

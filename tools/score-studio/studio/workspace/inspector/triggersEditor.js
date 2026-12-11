@@ -960,6 +960,28 @@ function advWord(id)
     return triggerSubWord(subPaths.advancedUi, id);
 }
 
+function highlightToggle(binding, row)
+{
+    const toggle = ValueButton(
+        advWord(advancedUiIds.highlightLabel),
+        advWord(advancedUiIds.highlightTip),
+        () => binding.edit(
+            (def) => SetTriggerAdvancedField(
+                def,
+                row.index,
+                advancedControls.highlight.field,
+                !row.advanced.highlight,
+            ),
+        ),
+    );
+    toggle.classList.add(triggerClasses.ctl);
+    if (row.advanced.highlight)
+    {
+        toggle.classList.add(onClass);
+    }
+    return toggle;
+}
+
 function advancedDrawer(binding, row)
 {
     const drawer = El(DomTag.Div, triggerClasses.advancedDrawer);
@@ -1008,7 +1030,12 @@ function advancedDrawer(binding, row)
             ),
         }),
     );
-    drawer.append(chanceField, perActionField, priorityField);
+    drawer.append(
+        chanceField,
+        perActionField,
+        priorityField,
+        highlightToggle(binding, row),
+    );
     return drawer;
 }
 

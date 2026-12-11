@@ -5,7 +5,8 @@
     "stances": "stances",
     "progression": "progression",
     "enemies": "enemies",
-    "stats": "stats"
+    "stats": "stats",
+    "equipment": "equipment"
   },
   "settings": {
     "poise": "poise",
@@ -15,7 +16,8 @@
     "upgradeMode": "upgradeMode",
     "turnActions": "turnActions",
     "ruleset": "ruleset",
-    "triangle": "triangle"
+    "triangle": "triangle",
+    "weaponArts": "weaponArts"
   },
   "values": {
     "upgradeRolled": "rolled",

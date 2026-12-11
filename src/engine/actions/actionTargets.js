@@ -48,6 +48,9 @@ function resolveRawTargets(ctx, action, targetSpec) {
       return [action.owner || action.source].filter(Boolean);
     case 'player':
       return [ctx.player].filter(Boolean);
+    // Whoever dealt the hit the firing event reports.
+    case 'attacker':
+      return [[ctx.player, ...ctx.enemies].find(entity => entity.id === action.meta?.event?.sourceId)].filter(Boolean);
     case 'enemy': {
       if (action.target && action.target.kind === 'enemy' && action.target.alive) return [action.target];
       if (action.source && action.source.kind === 'enemy') return [ctx.player].filter(Boolean);

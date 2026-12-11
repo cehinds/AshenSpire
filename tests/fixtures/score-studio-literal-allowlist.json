@@ -1418,9 +1418,6 @@
     "tools/score-studio/studio/workspace/character/characterDeckSection.js": {
       "max": 0
     },
-    "tools/score-studio/studio/workspace/character/characterDerivedStats.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/workspace/character/characterEnemySection.js": {
       "max": 0
     },
@@ -1444,6 +1441,9 @@
     },
     "tools/score-studio/studio/workspace/character/characterModel.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterModifiers.js": {
+      "max": 3
     },
     "tools/score-studio/studio/workspace/character/characterPersistence.js": {
       "max": 0
@@ -2160,15 +2160,6 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/triggerTagChoices.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/workspace/inspector/triggersEditor.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/workspace/inspector/triggersEdits.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/workspace/inspector/triggersModel.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/triggersSection.js": {

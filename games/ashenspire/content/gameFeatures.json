@@ -447,6 +447,22 @@
       ]
     },
     {
+      "id": "weaponArts",
+      "name": "Weapon arts",
+      "$note": "The art card each weapon adds to the deck and the art line on its card. Off: weapons add no art cards.",
+      "default": true,
+      "flags": [
+        {
+          "module": "equipment",
+          "setting": "weaponArts",
+          "off": false
+        }
+      ],
+      "requires": [
+        "armoury"
+      ]
+    },
+    {
       "id": "deckView",
       "name": "Deck screen",
       "$note": "The screen that lists the deck.",

@@ -1525,6 +1525,9 @@
     "tests/combatPose.test.mjs": {
       "max": 98
     },
+    "tests/combatRulesHarness.mjs": {
+      "max": 6
+    },
     "tests/combatant-slot-update.test.mjs": {
       "max": 127
     },
@@ -2929,6 +2932,9 @@
     "tests/guard-bypass-live-plan.test.mjs": {
       "max": 57
     },
+    "tests/guard-outcome.test.mjs": {
+      "max": 2
+    },
     "tests/guilt.test.mjs": {
       "max": 79
     },
@@ -2940,6 +2946,9 @@
     },
     "tests/hand-forwards-surface.test.mjs": {
       "max": 32
+    },
+    "tests/hand-glow.test.mjs": {
+      "max": 6
     },
     "tests/hand-info-badge.test.mjs": {
       "max": 59
@@ -3634,6 +3643,9 @@
     "tests/paint-signature.test.mjs": {
       "max": 20
     },
+    "tests/passive-triggers.test.mjs": {
+      "max": 3
+    },
     "tests/pending-entry-checkpoint.test.mjs": {
       "max": 29
     },
@@ -3654,6 +3666,9 @@
     },
     "tests/pierce-block-ignored.test.mjs": {
       "max": 100
+    },
+    "tests/play-chain.test.mjs": {
+      "max": 9
     },
     "tests/player-action-glyph-reuse.test.mjs": {
       "max": 62
@@ -4700,7 +4715,7 @@
       "max": 85
     },
     "tests/score-studio-workspace-inspector-triggers.test.mjs": {
-      "max": 265
+      "max": 267
     },
     "tests/score-studio-workspace-inspector.test.mjs": {
       "max": 124
@@ -5194,6 +5209,9 @@
     "tests/stance-list.test.mjs": {
       "max": 21
     },
+    "tests/stance-matchup-rules.test.mjs": {
+      "max": 8
+    },
     "tests/stance-paced-hud.test.mjs": {
       "max": 43
     },
@@ -5286,6 +5304,9 @@
     },
     "tests/studio-card-options.test.mjs": {
       "max": 7
+    },
+    "tests/studio-character-modifiers.test.mjs": {
+      "max": 6
     },
     "tests/studio-checker-panel.test.mjs": {
       "max": 22
@@ -5796,6 +5817,9 @@
     },
     "tests/way-in-fresh-profile.test.mjs": {
       "max": 56
+    },
+    "tests/weapon-arts-feature.test.mjs": {
+      "max": 13
     },
     "tests/weapon-damage-types.test.mjs": {
       "max": 226

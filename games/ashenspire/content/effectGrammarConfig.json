@@ -278,7 +278,8 @@
     "owner",
     "player",
     "enemy",
-    "target"
+    "target",
+    "attacker"
   ],
   "hasStatusExtraOf": [
     "allEnemies"
@@ -286,6 +287,21 @@
   "turnMetricSnapshots": [
     "beforePlay",
     "current"
+  ],
+  "modifierTargets": [
+    "calc.outgoingDamage",
+    "calc.incomingDamage",
+    "calc.blockGained",
+    "calc.cardCost",
+    "pool.hp",
+    "pool.stamina",
+    "pool.mana",
+    "pool.draw",
+    "attribute"
+  ],
+  "guardOutcomes": [
+    "broken",
+    "held"
   ],
   "defaultSnapshots": [
     "beforePlay",
@@ -375,6 +391,13 @@
         "field": "key",
         "kind": "nonEmptyString",
         "messageKey": "nonemptyChargeKey"
+      }
+    ],
+    "chain": [
+      {
+        "field": "family",
+        "kind": "nonEmptyString",
+        "messageKey": "nonemptyChainFamily"
       }
     ],
     "cardAbilityKindIs": [
@@ -710,6 +733,7 @@
     "unknownRange": "Unknown range '{range}' (allowed: {allowed})",
     "danglingStatus": "Dangling reference: unknown status id '{status}'",
     "nonemptyChargeKey": "must be a nonempty charge key",
+    "nonemptyChainFamily": "must name the tag family the chain follows",
     "mustNameNegativeStatuses": "must name negative statuses",
     "unknownPredicateCardType": "Unknown card type '{type}'",
     "unknownNodeTag": "Unknown tag '{tag}' — not a node in games/ashenspire/content/nodes.csv",

@@ -260,6 +260,51 @@
       "stacking.cap": "Most stacks one status can hold.",
       "causeTracking.maxRecords": "Most cause records the Playtest debugger keeps per combat; the oldest are dropped first.",
       "causeTracking.maxChainLength": "Most causes one cause chain lists, counted back from the event."
+    },
+    "playChain": {
+      "$note": "How the chain condition reads this turn's card plays (src/engine/playChain.js).",
+      "stateKey": "playLogs",
+      "$note_stateKey": "The combat field that holds each owner's play log.",
+      "logLimit": 64,
+      "$note_logLimit": "The most plays the log keeps; older plays drop off the front."
+    },
+    "handGlow": {
+      "$note": "How the hand marks cards that would meet a highlighted trigger (src/engine/handGlow.js).",
+      "triggerFlag": "highlight",
+      "$note_triggerFlag": "The trigger field that turns the glow on for that trigger.",
+      "events": [
+        "cardPlayed"
+      ],
+      "$note_events": "The trigger events a glow is judged for: the card is tried as the next one played.",
+      "className": "hand-glow",
+      "$note_className": "The class a glowing hand card carries.",
+      "colorVar": "--hand-glow-color",
+      "$note_colorVar": "The CSS variable the glow reads its colour from.",
+      "color": "#f2c14e",
+      "$note_color": "The glow colour."
+    },
+    "power": {
+      "$note": "The Power keyword (src/engine/powers.js): a card with the tag is exhausted when played and its triggers stay in play on the player.",
+      "tag": "trait:power",
+      "$note_tag": "The card tag that makes a card a Power.",
+      "durationField": "powerDuration",
+      "$note_durationField": "The card field that says how long the triggers stay: one of the durations below.",
+      "durations": {
+        "fight": "fight",
+        "turn": "turn"
+      },
+      "$note_durations": "fight keeps the triggers to the end of the combat; turn drops them at the start of the owner's next turn.",
+      "defaultDuration": "fight",
+      "$note_defaultDuration": "The duration a Power takes when its card names none.",
+      "stateKey": "powers",
+      "$note_stateKey": "The player field that holds the installed Powers.",
+      "skippedCardType": "power",
+      "$note_skippedCardType": "A card of this type keeps its own lifecycle and is never exhausted by the tag."
+    },
+    "guard": {
+      "$note": "How a hit reads against the target's Block (the guardOutcome condition).",
+      "brokenOutcome": "broken",
+      "$note_brokenOutcome": "The outcome word for a hit that took the Block to nothing and still hurt; any other word means the Block held."
     }
   }
 }
