@@ -6,6 +6,7 @@ import { AnchorPickerRenderer } from './formKit/anchorPicker.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { AttributeWeightsRenderer } from './formKit/attributeWeights.js';
 import { GroupedSidesRenderer } from './formKit/groupedSides.js';
+import { LayerGeometryRenderer } from './formKit/layerGeometry.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { SigilShapeRenderer } from './formKit/sigilShape.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
@@ -43,6 +44,7 @@ const RENDERER_TYPES = {
     featureRules: FeatureRulesRenderer,
     choiceLines: ChoiceLinesRenderer,
     groupedSides: GroupedSidesRenderer,
+    layerGeometry: LayerGeometryRenderer,
     anchorPicker: AnchorPickerRenderer,
     multiSelect: MultiSelectRenderer,
     allExceptOnly: AllExceptOnlyRenderer,

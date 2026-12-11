@@ -1035,3 +1035,4 @@ body.studio-body .ce-rule-governing { outline: 2px solid var(--ce-selection-colo
 body.studio-body .ce-multi-chip-selected { background: var(--ce-selection-color, var(--studio-accent, #d6bd85)); color: var(--studio-bg, #111); }
 body.studio-body .ce-global-governing { box-shadow: -2px 0 0 var(--ce-selection-color, var(--studio-accent, #d6bd85)); }
 body.studio-body .ce-new-rule { display: block; width: 100%; margin: 4px 0; white-space: normal; }
+.ce-layer-geometry { display: flex; flex-direction: column; gap: 4px; }
