@@ -301,16 +301,45 @@ function detachButton(entries)
     return button;
 }
 
+function isOverflowing(entries)
+{
+    return entries.some((entry) =>
+    {
+        const live = entry.element?.isConnected;
+
+        return live
+            ? entry.element.closest(config.overflowSelector)
+            : document.querySelector(config.overflowSelector);
+    });
+}
+
 function overflowWarning(entries)
 {
-    const overflowing = entries.some((entry) =>
-    {
-        return entry.element?.closest(config.overflowSelector);
-    });
+    const warning = element(tags.div, classes.warning, words.overflow);
+    warning.hidden = !isOverflowing(entries);
 
-    return overflowing
-        ? [element(tags.div, classes.warning, words.overflow)]
-        : [];
+    return [warning];
+}
+
+// The note follows the face: it shows and clears as the fit marks the text as overflowing.
+function refreshOverflowWarning()
+{
+    const warning = document.querySelector(config.warningSelector);
+    if (warning)
+    {
+        warning.hidden = !isOverflowing(selected);
+    }
+}
+
+function watchOverflow()
+{
+    const watcher = new MutationObserver(() => requestAnimationFrame(refreshOverflowWarning));
+    watcher.observe(document.body, {
+        attributes: true,
+        childList: true,
+        attributeFilter: [config.overflowAttribute],
+        subtree: true,
+    });
 }
 
 function buildHead(entries)
@@ -497,6 +526,7 @@ export function PartPanelShowing()
 export function InstallPartPanel(hooks)
 {
     showAll = hooks.showAll;
+    watchOverflow();
     OnFaceSelectionChange(onSelection);
     window.addEventListener(config.events.section, (event) =>
     {
