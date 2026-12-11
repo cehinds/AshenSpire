@@ -12,7 +12,7 @@
   "rootStep": "..",
   "projectId": "removal-test",
   "hashName": "sha256",
-  "hashEncoding": "hex",
+  "hashEncoding": "base64",
   "stubMarker": "marker.txt",
   "keep": {
     "character": [

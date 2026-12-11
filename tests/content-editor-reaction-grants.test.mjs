@@ -13,7 +13,7 @@ import { MemoryStorage } from './helpers/studioStorage.mjs';
 
 const { titles, classes } = FIXTURE;
 const SECTIONS = ResolveSections(EDITOR_CONFIG);
-const grantsField = (section) => section.fields.find((field) => field.path.split('.').pop() === FIXTURE.fieldPath);
+const grantsField = (section) => section.fields.find((field) => field.path.endsWith(FIXTURE.fieldPath));
 const sectionById = (id) => SECTIONS.find((section) => section.id === id);
 
 async function withControl(value, run)

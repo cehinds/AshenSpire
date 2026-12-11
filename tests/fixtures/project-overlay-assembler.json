@@ -58,5 +58,5 @@
   "marker": "marker.txt",
   "emptyJson": "{}",
   "hashName": "sha256",
-  "hashEncoding": "hex"
+  "hashEncoding": "base64"
 }
