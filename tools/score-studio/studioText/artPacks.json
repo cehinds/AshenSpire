@@ -17,5 +17,6 @@
   "failed": "Art packs: fetch failed. {message}",
   "doneToast": "Art packs fetched. Reload Studio to see the art.",
   "failedToast": "Art fetch failed. See the Output pane.",
-  "loadFailed": "Could not read the art packs: {message}"
+  "loadFailed": "Could not read the art packs: {message}",
+  "browseFailed": "Could not open the folder dialog. {message}"
 }

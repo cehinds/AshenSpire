@@ -1,0 +1,37 @@
+{
+  "$note": "Words and values tests/path-field.test.mjs uses; the folder dialog and fetch are always stubs.",
+  "names": {
+    "fills": "Browse fills the input and reports the text and the commit",
+    "startsHere": "Browse starts the dialog in the typed folder",
+    "cancelled": "a cancelled dialog leaves the input alone",
+    "failed": "a failed dialog reports the error and keeps the input",
+    "posts": "the picker posts the start folder as JSON to the route",
+    "offline": "the picker answers an error when the request fails"
+  },
+  "typed": "C:\\typed",
+  "chosen": "C:\\art\\packs",
+  "classes": {
+    "browse": "path-field-browse",
+    "input": "path-field-input"
+  },
+  "tags": {
+    "input": "INPUT",
+    "button": "BUTTON"
+  },
+  "selectors": {
+    "input": "input",
+    "button": "button"
+  },
+  "answers": {
+    "cancelled": {
+      "ok": false,
+      "cancelled": true
+    },
+    "failed": {
+      "ok": false,
+      "error": "not supported"
+    }
+  },
+  "networkError": "network down",
+  "start": "C:\\start"
+}

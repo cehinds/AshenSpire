@@ -37,7 +37,8 @@
     "failed": "failed",
     "doneToast": "doneToast",
     "failedToast": "failedToast",
-    "loadFailed": "loadFailed"
+    "loadFailed": "loadFailed",
+    "browseFailed": "browseFailed"
   },
   "textSeparator": ".",
   "classSeparator": " ",

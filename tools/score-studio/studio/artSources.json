@@ -19,6 +19,7 @@
         {
           "id": "folder",
           "label": "Folder",
+          "path": true,
           "placeholder": "C:\\art"
         }
       ]
