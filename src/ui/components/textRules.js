@@ -112,19 +112,30 @@ function activeSections(textRules)
   return textRules.sections.filter((section) => section.active);
 }
 
-function clearStyles(element, textRules)
+// What each element's style held before a rule wrote it, so a removed rule puts it back.
+const originals = new WeakMap();
+
+function restoreStyles(element)
 {
-  for (const field of Object.values(textRules.fields))
+  const kept = originals.get(element) ?? {};
+
+  for (const [name, value] of Object.entries(kept))
   {
-    element.style[field.css] = NOTHING;
-    for (const extra of Object.values(field.alsoCss ?? {}))
-    {
-      Object.keys(extra).forEach((name) =>
-      {
-        element.style[name] = NOTHING;
-      });
-    }
+    element.style[name] = value;
   }
+  originals.delete(element);
+}
+
+function setStyles(element, styles)
+{
+  const kept = originals.get(element) ?? {};
+
+  for (const [name, value] of Object.entries(styles))
+  {
+    kept[name] ??= element.style[name];
+    element.style[name] = value;
+  }
+  originals.set(element, kept);
 }
 
 function familyCss(id, textRules)
@@ -165,7 +176,7 @@ function writeStyles(element, fields, section, textRules)
     {
       continue;
     }
-    Object.assign(element.style, styleFor(name, value, textRules));
+    setStyles(element, styleFor(name, value, textRules));
   }
 }
 
@@ -180,7 +191,7 @@ export function ApplyTextRules(face, textRules = inForce(), wording = CardWordin
 
     face.querySelectorAll(section.selector).forEach((element) =>
     {
-      clearStyles(element, textRules);
+      restoreStyles(element);
       writeStyles(element, fields, section, textRules);
     });
   }

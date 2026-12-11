@@ -5,7 +5,7 @@ import { balance } from '../src/content/balance.js';
 import fixture from './fixtures/text-rules.json' with { type: 'json' };
 
 const shipped = balance.illustratedCard.textRules;
-const [keywordTitle, sizeTitle, precedenceTitle, untickTitle, legacyTitle] = fixture.titles;
+const [keywordTitle, sizeTitle, precedenceTitle, untickTitle, legacyTitle, restoreTitle] = fixture.titles;
 const NO_WORDING = {};
 
 function rulesWith(rules, global = fixture.global)
@@ -74,7 +74,7 @@ test(sizeTitle, () =>
     }
     const title = stylesOf([titleUnscaled.rule], titleUnscaled.section);
 
-    assert.equal(title.fontSize, '');
+    assert.ok(!title.fontSize);
 });
 
 test(precedenceTitle, () =>
@@ -110,4 +110,25 @@ test(legacyTitle, () =>
     assert.equal(note.sizeScale, reminder.sizeScale);
     assert.equal(beaten.italic, reminderOverridden.italic);
     assert.equal(beaten.sizeScale, reminderOverridden.sizeScale);
+});
+
+test(restoreTitle, () =>
+{
+    const { preset, rule, section, ruled } = fixture.restore;
+    const withRule = rulesWith([rule]);
+    const without = rulesWith([]);
+    const face = fakeFace(withRule, '');
+    const holder = face.elements[withRule.sections.find((entry) => entry.id === section).selector];
+
+    Object.assign(holder.style, preset);
+    ApplyTextRules(face, withRule, NO_WORDING);
+    for (const [name, value] of Object.entries(ruled))
+    {
+        assert.equal(holder.style[name], value, name);
+    }
+    ApplyTextRules(face, without, NO_WORDING);
+    for (const [name, value] of Object.entries(preset))
+    {
+        assert.equal(holder.style[name], value, name);
+    }
 });
