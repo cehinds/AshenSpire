@@ -34,6 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-11
 
+- **Layering test green again: hit reaction resolvers moved out of the content layer** ([#3529](https://github.com/cehinds/AshenSpire/pull/3529), `0.7.5.828`). No change in play.
+- **Merge bot needs no secret** ([#3528](https://github.com/cehinds/AshenSpire/pull/3528), `0.7.5.828`). It merges with GITHUB_TOKEN and then starts the dev workflows a push would.
+- **Score Studio saves now rebuild every game file they touch** ([#3504](https://github.com/cehinds/AshenSpire/pull/3504), `0.7.5.828`). A change saved in any Game rules section reaches the game without a manual build.
 - **Engine contracts carry their major and games pin the engine** ([#3517](https://github.com/cehinds/AshenSpire/pull/3517), `0.7.5.826`). The build refuses a game outside its engine range, and each game build names its four-part version.
 - **Every command lists what it takes, and the bus can describe itself** ([#3515](https://github.com/cehinds/AshenSpire/pull/3515), `0.7.5.824`). Tools and agents can list commands, describe one, list queries and read state, and a generated command reference stays in step with the registries. Nothing in the game changes.
 - **Merge bot merges a labelled pull request into dev once its fast checks pass** ([#3522](https://github.com/cehinds/AshenSpire/pull/3522), `0.7.5.822`). Label a ready PR `merge-on-green` and it merges itself.

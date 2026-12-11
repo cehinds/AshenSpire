@@ -1,0 +1,7 @@
+{
+  "$note": "Settings for tools/about-changelog.mjs. branchEvents: the GitHub event names that run on a branch tip rather than a pull request; --pending auto walks what landed since the stamp base for these.",
+  "branchEvents": [
+    "push",
+    "workflow_dispatch"
+  ]
+}

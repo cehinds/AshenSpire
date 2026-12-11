@@ -380,11 +380,12 @@ test('seats: SEATS and CAUSEWAY_REGION_ID deep-equal the authored JSON; the arra
 });
 
 import * as combatFeelModule from '../src/content/combatFeel.js';
+import { CombatFeelIssues } from '../src/ui/authoredHitReactions.js';
 test('combatFeel: the damage-number shares deep-equal their authored JSON, and the shipped reactions are valid', () => {
   const a = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/combatFeel.json'), 'utf8'));
   const m = combatFeelModule;
   assert.deepStrictEqual([m.BIG_HIT_SHARE, m.HUGE_HIT_SHARE], [a.bigHitShare, a.hugeHitShare]);
-  assert.deepStrictEqual(m.CombatFeelIssues(), []);
+  assert.deepStrictEqual(CombatFeelIssues(), []);
 });
 
 import * as musicModule from '../src/content/music.js';

@@ -17,6 +17,10 @@ on:
         description: Channel to build (dev, test or release); the branch name when empty
         required: false
         default: ''
+      as_push:
+        description: Run as a push to this branch would (the merge bot's dispatch after a merge)
+        type: boolean
+        default: false
 
 # A newer push to a branch cancels stale builds/smoke; publish runs to completion in order so
 # rolling studio-<branch> assets are never left half-uploaded.
@@ -97,10 +101,11 @@ jobs:
           if-no-files-found: error
 
   # Installs, starts and removes the real installer.
-  # It runs for test, release, pull requests and hand dispatches, not for every dev push.
+  # It runs for test, release, pull requests and hand dispatches, not for every dev push (nor the
+  # merge bot's as_push dispatch, which stands in for one).
   smoke:
     needs: build
-    if: github.event_name != 'push' || github.ref_name != 'dev'
+    if: (github.event_name != 'push' && !inputs.as_push) || github.ref_name != 'dev'
     concurrency:
       group: score-studio-desktop-smoke-${{ github.head_ref || github.ref_name }}-${{ github.event_name == 'pull_request' && github.sha || 'branch' }}
       cancel-in-progress: ${{ github.event_name != 'pull_request' }}
@@ -178,7 +183,7 @@ jobs:
 
   publish:
     needs: [build, smoke]
-    if: always() && github.event_name == 'push' && needs.build.result == 'success' && (needs.smoke.result == 'success' || needs.smoke.result == 'skipped')
+    if: always() && (github.event_name == 'push' || inputs.as_push) && needs.build.result == 'success' && (needs.smoke.result == 'success' || needs.smoke.result == 'skipped')
     concurrency:
       group: score-studio-desktop-publish-${{ github.ref_name }}
       cancel-in-progress: false

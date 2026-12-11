@@ -26,6 +26,11 @@ on:
   pull_request:
     branches: [dev, 'alternative/**/dev']
   workflow_dispatch:
+    inputs:
+      as_push:
+        description: Run as a push to this branch would (the merge bot's dispatch after a merge)
+        type: boolean
+        default: false
 
 concurrency:
   # A PULL REQUEST'S superseded run may be cancelled; a branch push may not, and
@@ -458,7 +463,8 @@ jobs:
     # ci.yml's browser-guard runs the same commands at test.
     # A push to `release` whose tree differs from `test` runs it too (release-differs above).
     needs: [release-differs]
-    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref_name == 'test' || endsWith(github.ref_name, '/test'))) || needs.release-differs.outputs.differs == 'true') }}
+    # The merge bot's as_push dispatch stands in for a push to dev, so it skips this job too.
+    if: ${{ !cancelled() && ((github.event_name == 'workflow_dispatch' && !inputs.as_push) || (github.event_name == 'push' && (github.ref_name == 'test' || endsWith(github.ref_name, '/test'))) || needs.release-differs.outputs.differs == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

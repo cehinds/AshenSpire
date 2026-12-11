@@ -7,9 +7,11 @@ name: merge on green
 # commit pinned to the head it judged. Which pull requests, which checks and every word live in
 # .github/merge-on-green.json; the decision is tools/merge-on-green.mjs.
 #
-# The merge uses MERGE_BOT_TOKEN, a fine-grained token (Contents and Pull requests read/write on
-# this repository), because a push made with GITHUB_TOKEN starts no workflows: build-stamp and
-# architecture-sync must still run on dev. Without the secret the job logs it and exits 0.
+# It merges with GITHUB_TOKEN, so there is no secret to create. A merge made with GITHUB_TOKEN
+# starts no push workflows, but a workflow_dispatch made with it does, so after each merge the bot
+# dispatches every workflow that runs on a push to dev (the list is dispatchAfterMerge in the
+# config). GITHUB_TOKEN may not merge a change to a workflow file: such a pull request gets one
+# comment and is left for a person.
 #
 # pull_request_target, not pull_request: the job runs dev's copy of this file and script, so a
 # pull request cannot edit the bot that merges it. It checks out dev only, never the pull request.
@@ -46,14 +48,17 @@ concurrency:
 
 permissions:
   contents: read
-  checks: read
-  pull-requests: write
-  issues: write
 
 jobs:
   merge:
     name: merge labelled pull requests on green
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      checks: read
+      issues: write
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -68,7 +73,6 @@ jobs:
 
       - name: Merge every labelled pull request whose fast checks passed
         env:
-          MERGE_BOT_TOKEN: ${{ secrets.MERGE_BOT_TOKEN }}
-          READ_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
         run: node tools/merge-on-green.mjs $DRY_RUN

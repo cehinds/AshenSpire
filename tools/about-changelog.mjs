@@ -19,6 +19,7 @@ import { catalogVersionScanText, versionTuple, compareVersions } from './buildve
 // The landing rule and the event's pull request number, from the modules that own them.
 import { pullFromEnv } from './receipts.mjs';
 import { landedSince } from './build-stamp.mjs';
+import SETTINGS from './about-changelog.json' with { type: 'json' };
 
 const SCRIPT = fileURLToPath(import.meta.url);
 const SCRIPT_ROOT = resolve(dirname(SCRIPT), '..');
@@ -1002,7 +1003,8 @@ function realCalendarDate(date) {
 }
 
 // THE PENDING SET, for --pending. `auto` reads the event: a pull_request names
-// its own number (receipts.mjs pullFromEnv), a push names the pull requests that
+// its own number (receipts.mjs pullFromEnv), a push (or a dispatch on the branch, such as the
+// merge bot's after a merge) names the pull requests that
 // landed since the stamp base on HEAD (build-stamp's landedSince: the last [build-stamp]
 // commit, else the stamp workflow's introduction; the same base build-stamp re-points by). A list is taken as given. No flag means
 // no exemption: the strict ordering, as before.
@@ -1021,7 +1023,7 @@ export function sameRelease(release, current) {
 export function pendingPulls(spec, env = process.env, cwd = ROOT) {
   if (spec === null || spec === undefined) return [];
   if (spec === 'auto') {
-    if (env.GITHUB_EVENT_NAME === 'push') return landedSince({ cwd });
+    if (SETTINGS.branchEvents.includes(env.GITHUB_EVENT_NAME)) return landedSince({ cwd });
     const n = pullFromEnv(env);
     return n ? [n] : [];
   }
