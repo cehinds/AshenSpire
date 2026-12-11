@@ -180,7 +180,9 @@
     "playerChain": "each Attack after the first in an unbroken run deals one more than the last",
     "playerChainReset": "a Guard between two Attacks starts the run again",
     "enemyChain": "an enemy Attack chain grows the same way",
-    "enemyChainReset": "an enemy Guard between two Attacks starts the run again"
+    "enemyChainReset": "an enemy Guard between two Attacks starts the run again",
+    "enemyCardSmash": "an enemy move built from a Smash card enters Smash before it hits and weakens the guard it breaks",
+    "enemyCardSmashTarget": "the Smash trigger of an enemy owner lands on the player, not on the enemy"
   },
   "effects": {
     "damage": {
@@ -200,5 +202,8 @@
     "status": "statusApplied",
     "damage": "damageDealt"
   },
-  "instancePrefix": "play"
+  "instancePrefix": "play",
+  "cardSourcedMove": {
+    "cardRole": "smash"
+  }
 }
