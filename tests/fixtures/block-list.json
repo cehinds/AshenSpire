@@ -138,7 +138,9 @@
     "moveFirstUp": 0,
     "moveFirstDown": 1,
     "removeFirst": 0,
-    "lastBlock": -1
+    "lastBlock": -1,
+    "kindPickChanges": 1,
+    "kindPickIndex": 0
   },
   "names": {
     "rendererType": "blockList",
@@ -153,7 +155,9 @@
     "axisName": "axis",
     "notesName": "notes",
     "byParamJoin": ".",
-    "noteKey": "$note"
+    "noteKey": "$note",
+    "kindSelector": "select",
+    "changeEvent": "change"
   },
   "titles": {
     "typed": "a block shows only its own kind settings, each typed by config",
@@ -162,7 +166,8 @@
     "copied": "a default array is copied, never shared between blocks",
     "add": "the list draws one row per block and Add pushes the first kind at its defaults",
     "controls": "a block draws a control per setting and the range on a number",
-    "order": "blocks move up and down and remove, in the stored order"
+    "order": "blocks move up and down and remove, in the stored order",
+    "kindPick": "picking another kind keeps the block and reports the whole list"
   },
   "cases": {
     "switchFrom": {

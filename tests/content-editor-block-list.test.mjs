@@ -189,3 +189,18 @@ test(TITLES.order, () =>
         assert.deepEqual(strengths(stored), EXPECT.afterRemoveFirst);
     });
 });
+
+test(TITLES.kindPick, () =>
+{
+    const stored = structuredClone(SAMPLES.oneGlow);
+    draw(stored, ({ control, changes }) =>
+    {
+        const select = control.querySelector(NAMES.kindSelector);
+        select.value = SECOND_KIND;
+        select.dispatchEvent(new Event(NAMES.changeEvent));
+        assert.equal(changes.length, EXPECT.kindPickChanges);
+        const [reported] = changes;
+        assert.equal(reported[EXPECT.kindPickIndex][FIELD.methodKey], SECOND_KIND);
+        assert.equal(stored[EXPECT.kindPickIndex][FIELD.methodKey], SECOND_KIND);
+    });
+});

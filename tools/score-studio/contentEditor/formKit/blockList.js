@@ -83,6 +83,7 @@ export class BlockListRenderer extends FieldRenderer
             const stepContext = {
                 ...context,
                 path: ChildPath(context.path, index),
+                onChange: () => context.onChange(steps),
             };
             const remove = () => this.Change(context, steps, () => steps.splice(index, 1));
             const inputs = this.Step(steps, index, lists, stepContext);
