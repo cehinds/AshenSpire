@@ -8733,6 +8733,17 @@
         "every header config lists unique parts and keeps its menu first and its never-hide parts listed": true
       }
     },
+    "tests/card-preview-fit.test.mjs": {
+      "category": "content",
+      "$note": "The Card preview fits its cards to the pane, shares the width between two, sizes zoom from the base width, and draws faces with the Gallery's face builder.",
+      "on": true,
+      "tests": {
+        "fit mode keeps every card inside the pane, in width and height, with no overflow": true,
+        "two cards share the width and still fit": true,
+        "a zoom above fit sizes the card from the base width and only then may scroll": true,
+        "the preview draws its faces with the same face builder as the Gallery tiles": true
+      }
+    },
     "tests/content-editor-entry-menu.test.mjs": {
       "category": "content",
       "$note": "Game rules entry header: every action is a row of one menu built from config, and the entry name shows once.",

@@ -2684,6 +2684,9 @@
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewFollow.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewFit.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js": {
       "max": 0
     },

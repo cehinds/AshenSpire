@@ -148,3 +148,9 @@ export function SolutionExplorerCollapsed()
 {
     return LayoutDefault(config.explorerSetting);
 }
+
+/** The zoom the Card preview starts with: fit, or a percent of its base size. */
+export function CardPreviewZoom()
+{
+    return LayoutDefault(config.cardPreviewZoomSetting);
+}

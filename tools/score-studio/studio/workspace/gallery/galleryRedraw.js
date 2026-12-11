@@ -3,6 +3,7 @@
 let redrawer = () => undefined;
 let selectedHandler = () => undefined;
 const selectedListeners = new Set();
+const redrawListeners = new Set();
 
 /** Sets what a redraw request runs (the gallery's coalesced redraw). */
 export function SetGalleryRedrawer(draw)
@@ -14,6 +15,14 @@ export function SetGalleryRedrawer(draw)
 export function RequestGalleryRedraw()
 {
     redrawer();
+    redrawListeners.forEach((listener) => listener());
+}
+
+/** Calls the listener whenever a gallery redraw is requested, e.g. the Card preview. */
+export function OnGalleryRedrawRequest(listener)
+{
+    redrawListeners.add(listener);
+    return () => redrawListeners.delete(listener);
 }
 
 /** Sets what runs when Studio makes a card or item the active one. */

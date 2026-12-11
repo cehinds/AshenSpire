@@ -26,6 +26,11 @@
       "path": ["panels", "autoHide", "left"],
       "fallback": true
     },
+    "cardPreviewZoom": {
+      "path": ["cardPreview", "zoom"],
+      "fallback": "fit",
+      "options": ["fit", "100", "150"]
+    },
     "cardPreviewEnabled": {
       "path": ["cardPreview", "enabled"],
       "fallback": true
@@ -36,6 +41,7 @@
   "hostSetting": "gameRulesHost",
   "explorerSetting": "solutionExplorerCollapsed",
   "cardPreviewSetting": "cardPreviewEnabled",
+  "cardPreviewZoomSetting": "cardPreviewZoom",
   "cardPreviewSectionsPath": ["cardPreview", "sections"],
   "valueTypes": {
     "$note": "The typeof name a yes/no setting is checked against.",
