@@ -359,6 +359,10 @@ export function restoreCombatSnapshot({
   syncSigilProperties(combat);
   syncConfiguredEnemyProperties(combat);
   ApplyPoolModifiersToEntity(combat, combat.player, (pred) => evalPredicate(combat, pred, { owner: combat.player }));
+  for (const enemy of combat.enemies)
+  {
+    ApplyPoolModifiersToEntity(combat, enemy, (pred) => evalPredicate(combat, pred, { owner: enemy }));
+  }
   // The player's poise max is RE-DERIVED, never trusted from the save (plan
   // phase 8): a fight saved before the formula changed keeps its accumulated
   // value and takes the receipt's max — Constitution, body armour, relics —
