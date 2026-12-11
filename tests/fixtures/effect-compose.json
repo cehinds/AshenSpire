@@ -71,14 +71,14 @@
           "then": [
             {
               "op": "block",
-              "target": "owner",
+              "target": "self",
               "amount": 3
             }
           ],
           "else": [
             {
               "op": "block",
-              "target": "owner",
+              "target": "self",
               "amount": 7
             }
           ]
@@ -113,7 +113,7 @@
           "do": [
             {
               "op": "block",
-              "target": "owner",
+              "target": "self",
               "amount": 1
             }
           ]
@@ -149,7 +149,7 @@
           "do": [
             {
               "op": "block",
-              "target": "owner",
+              "target": "self",
               "amount": 1
             }
           ]
@@ -180,7 +180,7 @@
           "do": [
             {
               "op": "block",
-              "target": "owner",
+              "target": "self",
               "amount": 2
             }
           ]
@@ -211,14 +211,14 @@
           "do": [
             {
               "op": "block",
-              "target": "owner",
+              "target": "self",
               "amount": 4
             }
           ],
           "else": [
             {
               "op": "block",
-              "target": "owner",
+              "target": "self",
               "amount": 9
             }
           ]
@@ -249,14 +249,14 @@
           "do": [
             {
               "op": "block",
-              "target": "owner",
+              "target": "self",
               "amount": 4
             }
           ],
           "else": [
             {
               "op": "block",
-              "target": "owner",
+              "target": "self",
               "amount": 9
             }
           ]
@@ -294,14 +294,14 @@
               "then": [
                 {
                   "op": "block",
-                  "target": "owner",
+                  "target": "self",
                   "amount": 10
                 }
               ],
               "else": [
                 {
                   "op": "block",
-                  "target": "owner",
+                  "target": "self",
                   "amount": 1
                 }
               ]
@@ -357,6 +357,88 @@
         }
       ],
       "textTemplate": "fixture.compose.choose",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.chainBlock",
+      "name": "fixture.compose.chainBlock",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": {
+            "f": "chainLength",
+            "family": "maneuver:"
+          }
+        }
+      ],
+      "textTemplate": "fixture.compose.chainBlock",
+      "tags": [
+        "classification.skill",
+        "maneuver:smash"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.sweepBlock",
+      "name": "fixture.compose.sweepBlock",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 0
+        }
+      ],
+      "textTemplate": "fixture.compose.sweepBlock",
+      "tags": [
+        "classification.skill",
+        "maneuver:sweep"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.handBlock",
+      "name": "fixture.compose.handBlock",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": {
+            "f": "cardsInHand"
+          }
+        }
+      ],
+      "textTemplate": "fixture.compose.handBlock",
       "tags": [
         "classification.skill"
       ],
@@ -478,6 +560,50 @@
         }
       ],
       "block": 9
+    },
+    {
+      "name": "an amount can read the plays in the current chain",
+      "plays": [
+        {
+          "card": "fixture.guard.strike"
+        },
+        {
+          "card": "fixture.guard.strike"
+        },
+        {
+          "card": "fixture.compose.chainBlock"
+        }
+      ],
+      "block": 2
+    },
+    {
+      "name": "the chain reads zero once another group was played",
+      "plays": [
+        {
+          "card": "fixture.guard.strike"
+        },
+        {
+          "card": "fixture.compose.sweepBlock"
+        },
+        {
+          "card": "fixture.compose.chainBlock"
+        }
+      ],
+      "block": 0
+    },
+    {
+      "name": "an amount can read the cards in hand",
+      "hand": [
+        "smash",
+        "smash",
+        "smash"
+      ],
+      "plays": [
+        {
+          "card": "fixture.compose.handBlock"
+        }
+      ],
+      "block": 3
     }
   ]
 }

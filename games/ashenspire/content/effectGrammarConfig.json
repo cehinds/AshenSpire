@@ -572,6 +572,18 @@
       "per",
       "min",
       "max"
+    ],
+    "chainLength": [
+      "family",
+      "value",
+      "per",
+      "min",
+      "max"
+    ],
+    "cardsInHand": [
+      "per",
+      "min",
+      "max"
     ]
   },
   "formulaMetrics": [

@@ -1112,6 +1112,18 @@ export const ruleVocab = {
       "scope": "formula"
     },
     {
+      "id": "chainLength",
+      "words": "the plays in the current chain",
+      "handler": "chainLength",
+      "scope": "formula"
+    },
+    {
+      "id": "cardsInHand",
+      "words": "the cards in hand",
+      "handler": "cardsInHand",
+      "scope": "formula"
+    },
+    {
       "id": "metric",
       "words": "a combat count",
       "handler": "metric",

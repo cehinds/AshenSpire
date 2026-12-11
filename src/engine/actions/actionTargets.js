@@ -9,6 +9,7 @@ import {
     isFormula,
 } from '../../model/formulas.js';
 import * as Expanded from '../combatExpansionActions.js';
+import { ChainLength } from '../playChain.js';
 
 
 // ---------------------------------------------------------------------------
@@ -105,6 +106,14 @@ function formulaCtxFor(ctx, action, primaryTarget) {
     evadeStackGain: evadeStackGain(ctx, action.source, action.card),
     energySpent: meta.energySpent != null ? meta.energySpent : 0,
     cardsPlayedThisTurn: ctx.player ? ctx.player.counters.cardsPlayedThisTurn : 0,
+    cardsInHand: ctx.piles?.hand?.length ?? 0,
+    chainRun: (family, value) => ChainLength(
+      ctx,
+      action.owner || action.source,
+      action.card?.authoredTags ?? action.card?.tags ?? action.meta?.event?.cardTags,
+      family,
+      value,
+    ),
   };
 }
 
