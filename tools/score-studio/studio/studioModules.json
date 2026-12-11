@@ -1573,6 +1573,42 @@
       "$note": "Boots the workspace page (the mockup frame) when the page has it; marks it ready after saved work loads."
     },
     {
+      "id": "newFromSection",
+      "path": "./newFromSection.js",
+      "enabled": true,
+      "$note": "Opens a Game rules section at its New row; loads the editor on first use so menus and gallery tiles stay light."
+    },
+    {
+      "id": "projectOverlayClient",
+      "path": "./projectOverlayClient.js",
+      "enabled": true,
+      "$note": "The client for the project overlay route: sends the open project's snapshot fields and switches the overlay off."
+    },
+    {
+      "id": "projectOverlayRun",
+      "path": "./projectOverlayRun.js",
+      "enabled": true,
+      "$note": "Builds the open project's overlay and reports a failure; Run, Playtest Rebuild and Keep live changes go through it."
+    },
+    {
+      "id": "projectWriteGuard",
+      "path": "./projectWriteGuard.js",
+      "enabled": true,
+      "$note": "Answers whether an edit may write the game's own files in a project other than the default one."
+    },
+    {
+      "id": "runTargetActions",
+      "path": "./runTargetActions.js",
+      "enabled": true,
+      "$note": "What Run does for each run target action, shared by every Run control."
+    },
+    {
+      "id": "tagChipsControl",
+      "path": "./tagChipsControl.js",
+      "enabled": true,
+      "$note": "Draws a string-list field marked kind tags as inspector tag chips with the shared tag picker and its Create tag row."
+    },
+    {
       "id": "fightSetupActions",
       "path": "./fightSetupActions.js",
       "enabled": true,
