@@ -226,7 +226,8 @@
       "path": "gear.tags",
       "label": "Tags",
       "type": "list",
-      "itemType": "text"
+      "itemType": "text",
+      "kind": "tags"
     },
     {
       "path": "gear.modifiers",

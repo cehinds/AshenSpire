@@ -2,6 +2,7 @@ import { Button, CreateElement } from './dom.js';
 import { SetFieldValue } from './fieldPaths.js';
 import { FieldRenderer, NUMBER_TYPE } from './fieldRenderer.js';
 import { ChildPath } from './formKit/fieldProblems.js';
+import { IsTagsField, TagChipsControl } from './formKit/tagChipsField.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import {
     DomTag,
@@ -199,6 +200,13 @@ export class ListRenderer extends FieldRenderer
     {
         const context = listContext(field, fieldContext);
         const items = listItems(value);
+        if (IsTagsField(field))
+        {
+            return TagChipsControl(
+                items,
+                (mutate) => this.Change(context, items, mutate),
+            );
+        }
         const rows = items.map((item, index) =>
         {
             const input = this.ItemControl(

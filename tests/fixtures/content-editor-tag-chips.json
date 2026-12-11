@@ -1,0 +1,34 @@
+{
+  "$note": "String-list fields marked kind tags draw chips: a chip per tag, a remove on each, an Add link.",
+  "titles": {
+    "marked": "the Weapons and Armour tag fields are marked as tags",
+    "chips": "a tags list draws a chip per tag and removing one edits the list"
+  },
+  "sections": [
+    "weapons",
+    "armour"
+  ],
+  "path": "gear.tags",
+  "kind": "tags",
+  "items": [
+    "sword",
+    "heavy"
+  ],
+  "removeAt": 0,
+  "left": [
+    "heavy"
+  ],
+  "tags": {
+    "div": "div"
+  },
+  "selectors": {
+    "chip": ".chip",
+    "remove": ".x",
+    "add": ".add-link"
+  },
+  "clickEvent": "click",
+  "module": "../tools/score-studio/contentEditor/formKit/tagChipsField.js",
+  "location": {
+    "search": ""
+  }
+}

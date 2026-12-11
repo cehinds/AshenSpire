@@ -1,0 +1,18 @@
+{
+  "$note": "Words tagChipsField.js reads: the studioText keys of the + Add link, its tip, the search box and each chip's remove label, and the kind a list field names to get chips.",
+  "kind": "tags",
+  "textKeys": {
+    "add": "workspaceInspector.tags.add",
+    "addTip": "workspaceInspector.tags.addTip",
+    "search": "workspaceInspector.tags.search",
+    "removeLabel": "workspaceInspector.tags.removeLabel"
+  },
+  "headTag": "div",
+  "emptyOwn": "",
+  "keys": {
+    "add": "add",
+    "addTip": "addTip",
+    "search": "search",
+    "removeLabel": "removeLabel"
+  }
+}
