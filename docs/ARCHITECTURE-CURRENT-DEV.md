@@ -5,7 +5,7 @@
 > and [`COMPONENT-MODEL-ARCHITECTURE.md`](./COMPONENT-MODEL-ARCHITECTURE.md).
 
 - Source branch: `dev`
-- Source commit: `7f8ae20d8ee5967bd72c3780ad0ae6b8c420ae6f`
+- Source commit: `fb12ae2d49785b482fc0249a966b21d66c33e76f`
 - Boundary status: **PASS**
 
 ## Core architecture that this refresh must preserve
@@ -31,8 +31,8 @@
 | Code-side content adapters | `src/content/` | 349 |
 | Authoritative JSON/CSV content | `games/ashenspire/content/` | 223 |
 | Transport | `src/net/` | 0 |
-| Tests | `tests/` | 2629 |
-| Architecture/tooling | `tools/` | 2629 |
+| Tests | `tests/` | 2635 |
+| Architecture/tooling | `tools/` | 2632 |
 
 ## Current implementation signals
 
@@ -52,8 +52,8 @@
 
 ## File-shape summary
 
-Tracked files: **10229**.
-Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 123, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 64, `.js` 2622, `.json` 3610, `.md` 722, `.mjs` 2753, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
+Tracked files: **10240**.
+Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 123, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 64, `.js` 2624, `.json` 3615, `.md` 722, `.mjs` 2757, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
 
 This file is an inventory, not architecture authority. A refresh may update
 the counts, source commit, and observed signals, but it must not rewrite the
