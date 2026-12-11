@@ -163,7 +163,7 @@ export function wireRunHud(app, {
   }
 
   // WGH6: the relics, through the one tile renderer combat uses too.
-  mountRelicRail(hud.querySelector('.hud-relics'), registries, run.relics);
+  mountRelicRail(hud.querySelector('.hud-relics'), registries, run.relics, run.class);
 
   // POTION ICONS — only where the band has a potion tray, which no place has
   // by default: `wireframeUi.hud.potions.roomRail` is off since 2026-09-14

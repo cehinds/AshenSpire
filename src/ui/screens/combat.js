@@ -1845,7 +1845,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     // WGH6: the same relic tile renderer the rooms use (components/relicRail.js);
     // a HUD whose relic layer is off has no rail and draws none.
     const rail = $('.topbar .relics');
-    if (rail) write(rail, 'relics', JSON.stringify(p.relicIds || []), () => mountRelicRail(rail, registries, p.relicIds));
+    if (rail) write(rail, 'relics', JSON.stringify([p.relicIds || [], p.classId || null]), () => mountRelicRail(rail, registries, p.relicIds, p.classId));
     // Combat potions live in the bottom menu; the shared map HUD is unchanged.
     // Quick Access no longer carries a charge-flask tray — Crimson and Azure
     // moved into the potion belt — so the tray is looked up optionally rather
