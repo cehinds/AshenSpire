@@ -6,6 +6,7 @@
     "artOn": "a card names its weapon art while the Weapon arts feature is on"
   },
   "pieceId": "greatsword",
+  "possessionKind": "equipment",
   "triggers": [
     {
       "on": "passive",

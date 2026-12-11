@@ -40,7 +40,7 @@ function variantLabels(registries, piece)
 {
     const { bonuses } = equipmentCardModel(registries, piece);
     const variant = possessionVariant(registries, piece, {
-        kind: 'equipment',
+        kind: cardFixture.possessionKind,
         bonuses,
     });
     return variant.entries.map((entry) => entry.label);

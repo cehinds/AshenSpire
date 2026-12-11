@@ -2,18 +2,18 @@
   "$note": "Strike and Smash in the Ash n Sword single fight under the project's own features (tests/project-strike-damage.test.mjs).",
   "profileId": "default",
   "titles": {
-    "strike": "Strike deals exactly its card number: no stance, rating or block is involved",
-    "smash": "Smash deals its card number plus the Great sword trait and nothing else",
+    "strikeHit": "Strike deals exactly its card number: no stance, rating or block is involved",
+    "smashHit": "Smash deals its card number plus the Great sword trait and nothing else",
     "might": "the Two handed trigger adds its Might while the sword is held"
   },
-  "strike": {
+  "strikeCase": {
     "card": "Strike",
     "damage": 3,
     "sources": [
       "base"
     ]
   },
-  "smash": {
+  "smashCase": {
     "card": "Smash",
     "base": 8,
     "swordBonus": 1,

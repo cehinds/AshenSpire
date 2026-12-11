@@ -32,6 +32,7 @@
   "contentKeys": {
     "classUnlocks": "classUnlocks",
     "classes": "classes",
+    "classAttributes": "classAttributes",
     "characters": "characters"
   }
 }

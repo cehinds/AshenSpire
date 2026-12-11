@@ -382,31 +382,31 @@ async function withOpenedFight(run)
     }
 }
 
-test(strike.titles.strike, fightOptions, async () =>
+test(strike.titles.strikeHit, fightOptions, async () =>
 {
     await withOpenedFight((modules, opened) =>
     {
-        const played = playNamed(modules, opened, strike.strike.card);
+        const played = playNamed(modules, opened, strike.strikeCase.card);
 
-        assert.equal(played.lost, strike.strike.damage, strike.messages.strikeTotal);
+        assert.equal(played.lost, strike.strikeCase.damage, strike.messages.strikeTotal);
         assert.deepEqual(
             sourceIds(played.hit),
-            strike.strike.sources,
+            strike.strikeCase.sources,
             strike.messages.strikeSources,
         );
         assert.equal(played.hit.blocked, 0, strike.messages.strikeBlock);
     });
 });
 
-test(strike.titles.smash, fightOptions, async () =>
+test(strike.titles.smashHit, fightOptions, async () =>
 {
     await withOpenedFight((modules, opened) =>
     {
-        const played = playNamed(modules, opened, strike.smash.card);
-        const expected = strike.smash.base + strike.smash.swordBonus;
+        const played = playNamed(modules, opened, strike.smashCase.card);
+        const expected = strike.smashCase.base + strike.smashCase.swordBonus;
 
         assert.equal(played.lost, expected, strike.messages.smashTotal);
-        assert.deepEqual(sourceIds(played.hit), strike.smash.sources, strike.messages.smashSources);
+        assert.deepEqual(sourceIds(played.hit), strike.smashCase.sources, strike.messages.smashSources);
     });
 });
 

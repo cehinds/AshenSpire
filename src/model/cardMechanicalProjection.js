@@ -16,8 +16,7 @@ import { EffectFaceScale } from './features/statusFace.js';
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
 import { CardChargeRules } from './chargedCost.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
-
-const CLASS_ATTRIBUTES_KEY = 'classAttributes';
+import { CONTENT_KEYS } from './simpleCombatFlags.js';
 
 const probeScopes = new WeakMap();
 const referencesByRegistry = new WeakMap();
@@ -275,7 +274,7 @@ function PreferredReferenceClassId(def, scoreReference)
 function ReferenceClassId(def, scoreReference, profile)
 {
   const preferred = PreferredReferenceClassId(def, scoreReference);
-  const attributes = Profile.gameContent(profile, CLASS_ATTRIBUTES_KEY);
+  const attributes = Profile.gameContent(profile, CONTENT_KEYS.classAttributes);
   if (!attributes || attributes[preferred])
   {
     return preferred;

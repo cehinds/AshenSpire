@@ -13,7 +13,7 @@ const registries = {
 function contentOf(game)
 {
     return {
-        [fixture.gamePath]: typeof game === 'string'
+        [fixture.gamePath]: typeof game === fixture.textType
             ? game
             : JSON.stringify(game),
     };

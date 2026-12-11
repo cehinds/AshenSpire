@@ -6,6 +6,7 @@
     "bad": "a game file that is not JSON changes nothing"
   },
   "gamePath": "games/ashenspire/game.json",
+  "textType": "string",
   "off": {
     "features": {
       "enabled": {

@@ -19,7 +19,7 @@ test(fixture.titles.art, () => withKitDom(() =>
 
     assert.ok(tile.className.includes(fixture.expected.tileClass));
     assert.ok(tile.querySelector(fixture.expected.imageSelector));
-    assert.equal(tile.getAttribute('aria-label'), fixture.expected.label);
+    assert.equal(tile.getAttribute(fixture.expected.labelAttribute), fixture.expected.label);
 }));
 
 test(fixture.titles.none, () => withKitDom(() =>

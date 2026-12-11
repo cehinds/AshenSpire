@@ -23,6 +23,7 @@
   "expected": {
     "tileClass": "class-card",
     "imageSelector": "img",
+    "labelAttribute": "aria-label",
     "label": "Class card: Fixture Vigor"
   }
 }
