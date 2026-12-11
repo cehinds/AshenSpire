@@ -1,16 +1,16 @@
-// The hit reaction's CSS variables, canvas box maths and validation (src/content/hitReactions.js).
+// The hit reaction's CSS variables, canvas box maths and validation (src/model/authoredHitReactions.js).
 // Every title, case and pattern comes from tests/fixtures/combat-feel-hitfx.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ResizeBox } from '../src/content/hitFx.js';
-import { CombatFeelIssues } from '../src/content/combatFeel.js';
 import {
+  CombatFeelIssues,
   HitReactionCssVars,
   HitReactionSquashes,
   ResolveHit,
-} from '../src/content/hitReactions.js';
+} from '../src/model/authoredHitReactions.js';
 import { SampleBodyTrack, WithoutGatedKinds } from '../src/model/hitReaction.js';
 import { HIT_REACTION_CATALOG } from '../src/content/hitReactions.js';
 import cases from './fixtures/combat-feel-hitfx.json' with { type: 'json' };

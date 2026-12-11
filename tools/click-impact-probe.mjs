@@ -411,7 +411,7 @@ async function main() {
         if (c == null) return null;
         const up = window.__impact.ups.filter((t) => t > ${mark} && t < Math.min(c, f ?? Infinity)).pop();
         if (up == null) return null;
-        const { ResolveHit } = await import('/src/content/hitReactions.js');
+        const { ResolveHit } = await import('/src/model/authoredHitReactions.js');
         const { groupBeats, guardHitFloatParts } = await import('/src/ui/fx.js');
         const beat = groupBeats(window.__combat.eventLog.slice(window.__impact.logIndex)).find(beat => beat.events.some(e => e.type === 'cardPlayed' && e.cardInstanceId === ${JSON.stringify(picked.instanceId)}));
         const maxHpOf = e => (e.targetId === 'player' ? window.__combat.player : window.__combat.enemies.find(enemy => enemy.id === e.targetId))?.maxHp || 0;

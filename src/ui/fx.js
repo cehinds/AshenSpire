@@ -21,7 +21,13 @@ import { BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
 import { BODY_ANIM_VAR, BODY_CLASS, FLOATER_SCALE_VAR, SQUASH_CLASS } from '../content/hitFx.js';
 import { HitBodyAnimationName } from './hitBodyKeyframes.js';
 import { ClearHitParticles, SpawnHitParticles } from './hitParticles.js';
-import { HitFloaterClass, HitFloaterLook, HitReactionCssVars, HitReactionSquashes, HitSoundCues } from '../content/hitReactions.js';
+import {
+    HitFloaterClass,
+    HitFloaterLook,
+    HitReactionCssVars,
+    HitReactionSquashes,
+    HitSoundCues,
+} from '../model/authoredHitReactions.js';
 import { GatedHit } from './hitReactionGates.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';

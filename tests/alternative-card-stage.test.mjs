@@ -5,7 +5,7 @@ import { createAlternativeCardStage } from '../src/ui/alternativeCardStage.js';
 import { setAnimSpeed } from '../src/ui/fx.js';
 import { resolveCombatAnimation } from '../src/model/combatAnimation.js';
 import { playerHurtFrames } from '../src/content/playerHurtFrames.js';
-import { ResolveHit } from '../src/content/hitReactions.js';
+import { ResolveHit } from '../src/model/authoredHitReactions.js';
 import DY_CASE from './fixtures/alternative-card-stage-dy.json' with { type: 'json' };
 const HIT_FLASH = ResolveHit().blocks.flash;
 const HIT_MASK = HIT_FLASH.color;

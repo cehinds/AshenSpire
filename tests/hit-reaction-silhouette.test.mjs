@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HitReactionCssVars, HitTintFilter } from '../src/content/hitReactions.js';
+import { HitReactionCssVars, HitTintFilter } from '../src/model/authoredHitReactions.js';
 import cases from './fixtures/hit-reaction-silhouette.json' with { type: 'json' };
 
 const { titles } = cases;
