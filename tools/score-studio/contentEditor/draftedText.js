@@ -1,11 +1,10 @@
 // A drafted file is read over the game's file as it is now, so a key or column the game gained
-// after the draft was saved shows its game value instead of an empty form. The overlay does the same.
+// after the draft was saved shows its game value instead of an empty form. The overlay build
+// does the same.
 import { MergedDraftText } from './draftMerge.js';
 import { MergedCsvDraftText } from './draftedCsv.js';
 import { IsCsvPath } from './fileCodecs.js';
 import config from './keyedPath.json' with { type: 'json' };
-
-const JSON_SUFFIX = '.json';
 
 function fileOf(path)
 {
@@ -24,7 +23,7 @@ export function MergedFileText(
     {
         return MergedCsvDraftText(text, current);
     }
-    if (!fileOf(path).endsWith(JSON_SUFFIX))
+    if (!fileOf(path).endsWith(config.jsonSuffix))
     {
         return text;
     }

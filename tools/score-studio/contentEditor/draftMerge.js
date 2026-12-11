@@ -1,6 +1,9 @@
 // A project's drafted JSON file or key meets a game that has moved on since the draft's base:
 // the draft's own changes are kept and everything the game gained meanwhile comes through.
+import config from './keyedPath.json' with { type: 'json' };
+
 const MISSING = Symbol();
+const CRLF = /\r\n/g;
 
 function isObject(value)
 {
@@ -78,9 +81,6 @@ export function FillMissing(draft, current)
     ]));
 }
 
-const CRLF = /\r\n/g;
-const LINE_END = '\n';
-
 function parsedJson(text)
 {
     try
@@ -95,7 +95,8 @@ function parsedJson(text)
 
 function sameText(left, right)
 {
-    return String(left).replace(CRLF, LINE_END) === String(right).replace(CRLF, LINE_END);
+    const normalized = (text) => String(text).replace(CRLF, config.lineEnd);
+    return normalized(left) === normalized(right);
 }
 
 /**

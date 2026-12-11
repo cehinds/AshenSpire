@@ -3,6 +3,7 @@
   "separator": "#",
   "jsonIndent": 2,
   "lineEnd": "\n",
+  "jsonSuffix": ".json",
   "messages": {
     "$note": "Plain texts for a keyed path that cannot be read.",
     "notJson": "{file} is not JSON: {error}",
