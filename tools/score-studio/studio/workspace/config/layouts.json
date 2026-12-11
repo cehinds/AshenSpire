@@ -211,16 +211,8 @@
     }
   },
   "layouts": {
-    "$note": "Window > Layouts. hide and open list pane ids; place moves a pane to a dock zone; tabGroups lists panes that share one tab group (the first shows); sizes sets dock sizes (px, or a share for the bottom); autoHide sets docks to edge tabs; gameWhere places Playtest; activeTab names the well tab that stays shown.",
+    "$note": "Window > Layouts. The default layout is not listed here: it is the game file named in layoutDefaults.json. hide and open list pane ids; place moves a pane to a dock zone; tabGroups lists panes that share one tab group (the first shows); sizes sets dock sizes (px, or a share for the bottom); autoHide sets docks to edge tabs; gameWhere places Playtest; activeTab names the well tab that stays shown.",
     "list": [
-      {
-        "id": "default",
-        "$note": "A fresh start and Reset layout use this: Gallery stays shown with Code beside it, and Deploy & Lists is hidden but still in the Window menu.",
-        "open": ["K", "U"],
-        "hide": ["F"],
-        "activeTab": "gallery",
-        "autoHide": { "bottom": false }
-      },
       { "id": "cardEditing", "hide": ["L"] },
       {
         "id": "coding",

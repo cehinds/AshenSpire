@@ -1,25 +1,26 @@
 {
-  "$note": "Where a fresh Studio starts: which panel shows Game rules and whether Solution Explorer starts folded. The choices are in File > Advanced settings and kept in this browser. A saved dock layout wins over solutionExplorerCollapsed; gameRulesHost applies each time Game rules opens.",
-  "storageKey": "scoreStudio.workspace.layoutDefaults",
-  "$note_storageKey": "The browser key that keeps the person's choices; a missing or unreadable value falls back to each setting's default.",
+  "$note": "How Studio reads the default workspace layout file (games/ashenspire/content/studio/defaultLayout.json): where it is saved, which of its values the Advanced settings rows edit, and the Inspector view that holds Game rules. The layout itself lives only in that file.",
+  "file": "games/ashenspire/content/studio/defaultLayout.json",
+  "$note_file": "The game file Window > Save layout as default and the settings rows write, through the Game rules save path.",
+  "layoutId": "default",
+  "$note_layoutId": "The built-in layout id that the file stands for.",
   "settings": {
-    "$note": "One entry per setting: its default, and for a choice its options.",
+    "$note": "One entry per setting: its dot path in the file, its fallback when the file lacks it, and for a choice its options.",
     "gameRulesHost": {
-      "default": "inspector",
-      "$note_default": "inspector shows Game rules in the Inspector panel; document opens it as its own tab in the centre.",
+      "path": ["gameRulesHost"],
+      "fallback": "inspector",
       "options": ["inspector", "document"]
     },
     "solutionExplorerCollapsed": {
-      "default": true,
-      "$note_default": "true folds Solution Explorer to its edge tab on a fresh or reset layout; a click on the tab opens it."
+      "path": ["panels", "autoHide", "left"],
+      "fallback": true
     }
   },
   "hostSetting": "gameRulesHost",
   "explorerSetting": "solutionExplorerCollapsed",
-  "$note_valueTypes": "The typeof names a stored choice is checked against.",
   "valueTypes": {
-    "boolean": "boolean",
-    "object": "object"
+    "$note": "The typeof name a yes/no setting is checked against.",
+    "boolean": "boolean"
   },
   "hosts": {
     "inspector": "inspector",
@@ -29,9 +30,11 @@
   "$note_inspectorView": "The Inspector view (inspector.json views.list) that holds Game rules.",
   "inspectorPane": "D",
   "$note_inspectorPane": "The Inspector pane that shows the views.",
-  "explorerFold": {
-    "$note": "What solutionExplorerCollapsed does to the built-in layout named by layoutId: the autoHide values it sets on the docks.",
-    "layoutId": "default",
-    "autoHide": { "left": true }
+  "indent": 2,
+  "$note_indent": "The JSON indent of the saved file.",
+  "messages": {
+    "$note": "Studio words (studioText workspacePanels.layoutJson keys) the default layout actions use.",
+    "saved": "saved",
+    "failed": "failed"
   }
 }

@@ -1,9 +1,18 @@
-// The person's layout choices (where Game rules opens, whether Solution Explorer starts folded):
-// each setting's default is in config/layoutDefaults.json, the choice is kept in this browser.
+// The default workspace layout and the choices in it (where Game rules opens, whether the left
+// dock starts folded): all read from one game file, defaultLayout.json, which Window > Save
+// layout as default and the Advanced settings rows write. Pure state; saving is in
+// defaultLayoutSave.js.
 import config from '../config/layoutDefaults.json' with { type: 'json' };
-import { ReadStored, WriteStored } from '../panels/panelsStorage.js';
+import bundled from '../../../../../games/ashenspire/content/studio/defaultLayout.json'
+    with { type: 'json' };
 
 const { settings, hosts, valueTypes } = config;
+let current = structuredClone(bundled);
+
+function readPath(document, path)
+{
+    return path.reduce((node, key) => node?.[key], document);
+}
 
 function isValid(name, value)
 {
@@ -13,35 +22,47 @@ function isValid(name, value)
         : typeof value === valueTypes.boolean;
 }
 
-function storedChoices()
+function cloneWithValue(document, path, value)
 {
-    const stored = ReadStored(config.storageKey);
-    return stored !== null && typeof stored === valueTypes.object
-        ? stored
-        : {};
+    const copy = structuredClone(document);
+    const lastKey = path.at(-1);
+    const parent = path.slice(0, -1).reduce((node, key) =>
+    {
+        node[key] ??= {};
+        return node[key];
+    }, copy);
+    parent[lastKey] = value;
+    return copy;
 }
 
-/** The setting's value: the person's choice when it is valid, else the configured default. */
+/** A copy of the default layout document: { gameRulesHost, panels, folded }. */
+export function DefaultLayoutDocument()
+{
+    return structuredClone(current);
+}
+
+/** Replaces the default layout document in use, as after Save layout as default. */
+export function SetDefaultLayoutDocument(document)
+{
+    current = structuredClone(document);
+}
+
+/** The setting's value in the default layout, else its fallback when the file lacks a valid one. */
 export function LayoutDefault(name)
 {
-    const stored = storedChoices()[name];
-    return isValid(name, stored)
-        ? stored
-        : settings[name].default;
+    const spec = settings[name];
+    const value = readPath(current, spec.path);
+    return isValid(name, value)
+        ? value
+        : spec.fallback;
 }
 
-/** Keeps the person's choice; a value the setting does not allow is ignored (false). */
-export function SetLayoutDefault(name, value)
+/** The default layout document with one setting changed, or null for a value it refuses. */
+export function DocumentWithSetting(name, value)
 {
-    if (!isValid(name, value))
-    {
-        return false;
-    }
-    WriteStored(config.storageKey, {
-        ...storedChoices(),
-        [name]: value,
-    });
-    return true;
+    return isValid(name, value)
+        ? cloneWithValue(current, settings[name].path, value)
+        : null;
 }
 
 /** The options of a choice setting, or an empty list for a yes/no one. */
@@ -56,7 +77,7 @@ export function GameRulesInInspector()
     return LayoutDefault(config.hostSetting) === hosts.inspector;
 }
 
-/** True when a fresh or reset layout starts with Solution Explorer folded. */
+/** True when the default layout folds the left dock, Solution Explorer's, to its edge tab. */
 export function SolutionExplorerCollapsed()
 {
     return LayoutDefault(config.explorerSetting);
