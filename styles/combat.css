@@ -748,10 +748,13 @@
 }
 /* A stagger (broken Poise/Ward) has no canvas reaction: tint the root in a
    single step (never interpolating hue-rotate), with no transform. */
-.player .sprite.wobble:not(.hitflash) > .alternative-card-stage:first-child,
+.player .sprite.wobble:not(.hitflash) > .alternative-card-stage:first-child {
+  animation-name: rear-stagger-flash;
+}
+/* A still (Rendered) stage takes only the tint, for the configured hitFlash.tintEnd share. */
 .player .sprite.hitflash > .alternative-card-stage[data-still]:first-child,
 .player .sprite.hitflash.hit-heavy > .alternative-card-stage[data-still]:first-child {
-  animation-name: rear-stagger-flash;
+  animation: hit-tint calc(var(--hurt-duration, 220ms) * var(--hit-tint-end, 0.45)) linear;
 }
 @keyframes rear-stagger-flash {
   0%, 44.99% { filter: var(--hit-tint-filter, sepia(1) saturate(8) hue-rotate(315deg)); }

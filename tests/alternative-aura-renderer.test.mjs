@@ -216,3 +216,30 @@ test('a still (Effects off) aura rasterizes once per artwork + glow and never re
   renderer.draw(target, image, glow, 140, 16, 512, 512, { still: true });
   assert.equal(surfaces.length, 2, 'going back to a known key reuses its bitmap');
 });
+
+test('a squashed still aura reuses the bitmap of its unsquashed base box', () => {
+  const surfaces = [];
+  const blits = [];
+  const target = {
+    filter: 'none',
+    save() {},
+    restore() {},
+    drawImage(...args) { blits.push(args); },
+  };
+  const renderer = createAlternativeAuraRenderer({ createCanvas() {
+    const canvas = { width: 0, height: 0, getContext: () => ({ ...target, drawImage() {} }) };
+    surfaces.push(canvas);
+    return canvas;
+  } });
+  const image = { name: 'body' };
+  const glow = auraFilter('ready', 'bulwark', [], false);
+  const base = { x: 128, y: 16, width: 512, height: 512 };
+  const squashes = [1, 1.04, 1.12, 1.06];
+  for (const stretch of squashes) {
+    const width = base.width * stretch;
+    const height = base.height / stretch;
+    renderer.draw(target, image, glow, base.x, base.y, width, height, { still: true, base });
+  }
+  assert.equal(surfaces.length, 1, 'every squash frame blits the one baked bitmap');
+  assert.equal(blits.at(-1).length, 5, 'a squashed frame scales the bitmap');
+});

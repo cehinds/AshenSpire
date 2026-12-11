@@ -45,7 +45,7 @@ export function createAlternativeAuraRenderer({ canvasWidth=768, canvasHeight=54
     return parsed.get(filter);
   }
   return Object.freeze({
-    draw(context, image, filter, x, y, width = 512, height = 512, { materialize = false, reuse = false, immutable = false, still = false } = {}) {
+    draw(context, image, filter, x, y, width = 512, height = 512, { materialize = false, reuse = false, immutable = false, still = false, base = null } = {}) {
       if (disposed || !image) return false;
       const plan = layers(filter);
       context.save();
@@ -63,24 +63,37 @@ export function createAlternativeAuraRenderer({ canvasWidth=768, canvasHeight=54
           // however far the body has moved. It never reads pixels back (no materialize)
           // and never re-rasterizes shadows while a stance, status and pose hold.
           if (still) {
-            let entry = stills.find(e => e.image === image && e.filter === filter && e.width === width && e.height === height);
+            // A hit squash draws this bitmap scaled; the cache keys on the unsquashed base box.
+            const key = base || { x, y, width, height };
+            let entry = stills.find(e => e.image === image && e.filter === filter && e.width === key.width && e.height === key.height);
             if (!entry) {
               const copy = createCanvas(); copy.width = canvasWidth; copy.height = canvasHeight;
               const copyContext = copy.getContext('2d');
               if (!copyContext) throw new Error('Character aura requires a canvas context');
-              const outside = canvasWidth + width + Math.abs(x);
+              const outside = canvasWidth + key.width + Math.abs(key.x);
               for (const glow of plan.shadows) {
                 copyContext.save(); copyContext.shadowColor = glow.color; copyContext.shadowBlur = glow.blur;
                 copyContext.shadowOffsetX = glow.x - outside; copyContext.shadowOffsetY = glow.y;
-                copyContext.drawImage(image, x + outside, y, width, height); copyContext.restore();
+                copyContext.drawImage(image, key.x + outside, key.y, key.width, key.height); copyContext.restore();
               }
-              copyContext.save(); copyContext.drawImage(image, x, y, width, height); copyContext.restore();
-              entry = { image, filter, x, y, width, height, surface: copy };
+              copyContext.save(); copyContext.drawImage(image, key.x, key.y, key.width, key.height); copyContext.restore();
+              entry = { image, filter, x: key.x, y: key.y, width: key.width, height: key.height, surface: copy };
               stills.push(entry);
               if (stills.length > STILL_LIMIT) { const oldest = stills.shift().surface; oldest.width = oldest.height = 0; }
             }
             setFilter(context, plan.brightness === 1 ? 'none' : `brightness(${plan.brightness})`);
-            context.drawImage(entry.surface, x - entry.x, y - entry.y);
+            const scaleX = width / entry.width;
+            const scaleY = height / entry.height;
+            const left = x - entry.x * scaleX;
+            const top = y - entry.y * scaleY;
+            if (scaleX === 1 && scaleY === 1)
+            {
+              context.drawImage(entry.surface, left, top);
+              return true;
+            }
+            const surfaceWidth = entry.surface.width * scaleX;
+            const surfaceHeight = entry.surface.height * scaleY;
+            context.drawImage(entry.surface, left, top, surfaceWidth, surfaceHeight);
             return true;
           }
           const matches = entry => entry && entry.image === image && entry.filter === filter

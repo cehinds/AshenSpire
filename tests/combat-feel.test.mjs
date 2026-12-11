@@ -57,7 +57,8 @@ test('rear reactions tint and knock back in the canvas, not through CSS filters'
   assert.doesNotMatch(css, /rear-reaction-flash/, 'the old interpolated rear tint is gone');
   assert.doesNotMatch(rear, /hue-rotate|filter|translate/);
   // A stagger keeps a visible, stepped (never interpolated) tint and no transform.
-  assert.match(css, /\.player \.sprite\.wobble:not\(\.hitflash\) > \.alternative-card-stage:first-child,[^{]*\.player \.sprite\.hitflash > \.alternative-card-stage\[data-still\]:first-child[^{]*\{\s*animation-name: rear-stagger-flash;/, 'a still (Rendered) stage keeps a stepped CSS hit tint');
+  assert.match(css, /\.player \.sprite\.wobble:not\(\.hitflash\) > \.alternative-card-stage:first-child \{\s*animation-name: rear-stagger-flash;/, 'a stagger keeps a stepped CSS tint');
+  assert.match(css, /\.player \.sprite\.hitflash > \.alternative-card-stage\[data-still\]:first-child,[^{]*\{\s*animation: hit-tint calc\(var\(--hurt-duration, 220ms\) \* var\(--hit-tint-end, 0\.45\)\) linear;/, 'a still (Rendered) stage tints for the configured tintEnd share');
   const stagger = css.match(/@keyframes rear-stagger-flash \{[\s\S]*?\n\}/)?.[0] || '';
   assert.match(stagger, /0%, 44\.99% \{ filter: var\(--hit-tint-filter, sepia\(1\)/);
   assert.doesNotMatch(stagger, /transform/);
