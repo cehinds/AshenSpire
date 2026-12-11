@@ -22,16 +22,20 @@ const { RegisterHitReactionActions } = await import(
 const { rules: RULES, titles: TITLES, handlers: HANDLERS } = CASES;
 RegisterHitReactionActions();
 
+// `index` picks a rule; without one the entry is the whole section root, like Hit sizes.
 function press(handler, index)
 {
     const root = { [CASES.rulesKey]: structuredClone(RULES) };
+    const read = index === undefined
+        ? () => root
+        : () => root[CASES.rulesKey][index];
     const log = {
         changed: [],
         statuses: [],
         reloads: 0,
     };
     const context = {
-        entry: { Read: () => root[CASES.rulesKey][index] },
+        entry: { Read: read },
         store: {
             Root: () => root,
             MarkChanged: (file) => log.changed.push(file),
@@ -85,5 +89,14 @@ test(TITLES.edge, async () =>
     await settled();
     assert.deepEqual(ids(), CASES.unchanged);
     assert.deepEqual(log.statuses, [CASES.edgeStatus]);
+    assert.equal(log.reloads, 0);
+});
+
+test(TITLES.notRule, async () =>
+{
+    const { ids, log } = press(HANDLERS.duplicate);
+    await settled();
+    assert.deepEqual(ids(), RULES.map((rule) => rule.id));
+    assert.deepEqual(log.changed, []);
     assert.equal(log.reloads, 0);
 });

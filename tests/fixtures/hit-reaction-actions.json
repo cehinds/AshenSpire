@@ -43,7 +43,8 @@
     "duplicate": "Duplicate adds a copy with a free id just below the rule and reloads",
     "up": "Earlier swaps the rule with the one above it",
     "down": "Later swaps the rule with the one below it",
-    "edge": "Later on the last rule changes nothing and says so"
+    "edge": "Later on the last rule changes nothing and says so",
+    "notRule": "Duplicate on a Combat feel entry that is not a rule (Hit sizes) changes nothing"
   },
   "handlers": {
     "duplicate": "hitReactionDuplicate",

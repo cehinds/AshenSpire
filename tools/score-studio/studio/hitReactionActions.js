@@ -89,8 +89,26 @@ export function RulesUpTo(rules, rule)
         : rules.slice(0, index + 1);
 }
 
+// The selected entry when it is one of the rules; other Combat feel entries (Hit sizes) are not.
+function selectedRule(context)
+{
+    const rules = rulesOf(context);
+    const rule = context.entry.Read();
+    if (rules.indexOf(rule) === NOT_FOUND)
+    {
+        context.setStatus(words.notRule, true);
+        return null;
+    }
+    return rule;
+}
+
 async function previewRule(context)
 {
+    const rule = selectedRule(context);
+    if (!rule)
+    {
+        return;
+    }
     await context.store.Load(files.catalog);
     revealEffects();
     const player = await waitForPlayer();
@@ -99,7 +117,6 @@ async function previewRule(context)
         context.setStatus(words.noPreview, true);
         return;
     }
-    const rule = context.entry.Read();
     const catalog = context.store.Root(files.catalog)[keys.catalogPath];
     const result = await player(RulesUpTo(rulesOf(context), rule), hitFor(rule), catalog);
     const blocks = result.played.join(words.joiner) || words.noBlocks;
@@ -127,8 +144,12 @@ function uniqueId(rules, base)
 
 function duplicateRule(context)
 {
+    const rule = selectedRule(context);
+    if (!rule)
+    {
+        return undefined;
+    }
     const rules = rulesOf(context);
-    const rule = context.entry.Read();
     const copy = structuredClone(rule);
     copy[keys.id] = uniqueId(rules, rule[keys.id]);
     rules.splice(rules.indexOf(rule) + 1, 0, copy);
