@@ -1,0 +1,52 @@
+{
+  "calibration": {
+    "testName": "calibration clears only the six owned frozen measurement-reference annotations",
+    "boundaryTestName": "calibration reference clearance is limited to exact owner paths and enum values",
+    "malformedTestName": "calibration malformed exports and unsupported transports fail closed",
+    "modulePath": "../src/content/generated/playerFrameCalibration.js",
+    "file": "src/content/generated/playerFrameCalibration.js",
+    "encoding": "utf8",
+    "expectedCount": 6,
+    "field": "referenceVersion",
+    "reference": "reaver-ready-reference-v2",
+    "countMessage": "exact authored measurement-reference value spans",
+    "valuesMessage": "only the frozen reference identity is cleared",
+    "unownedMessage": "nearby release declarations and misnested references remain visible",
+    "malformedMessage": "malformed, duplicate or unsupported wrappers fail closed",
+    "prefix": "export const playerFrameCalibration = ",
+    "wrapper": "withNotes(",
+    "suffix": ");\n",
+    "plainSuffix": ";\n",
+    "appendPrefix": "export const SHOWN_VERSION = ",
+    "appendedField": "SHOWN_VERSION",
+    "dictionaryFormat": "dictionary",
+    "releaseField": "releaseVersion",
+    "displayField": "version =",
+    "referenceToken": "\"referenceVersion\":\"reaver-ready-reference-v2\"",
+    "duplicateToken": "\"referenceVersion\":\"reaver-ready-reference-v2\",\"referenceVersion\":\"reaver-ready-reference-v2\"",
+    "brokenToken": "\"referenceVersion\":BROKEN",
+    "versions": ["9.9.z", "latest"],
+    "frames": [
+      "assets-display/alternative/player-reactions/reaver-defeated.webp",
+      "assets-display/alternative/player-proportion-candidates/reaver-followthrough-strip-v4-followthrough4.webp",
+      "assets-display/alternative/player-proportion-candidates/reaver-followthrough-strip-v4-crouch5.webp",
+      "assets-display/alternative/player-proportion-candidates/reaver-followthrough-strip-v4-rise6.webp"
+    ],
+    "unknownFrame": "assets-display/alternative/unregistered-reference.webp",
+    "unknownFeature": "unregistered-component",
+    "neighborPaths": [
+      ["releaseVersion"],
+      ["display", "version"],
+      ["referenceVersion"],
+      ["frames", "assets-display/alternative/player-reactions/reaver-defeated.webp", "referenceVersion"],
+      ["frames", "assets-display/alternative/player-proportion-candidates/reaver-followthrough-strip-v4-followthrough4.webp", "display", "version"],
+      ["frames", "assets-display/alternative/player-reactions/reaver-defeated.webp", "features", 0, "version"],
+      ["contracts", "version"]
+    ],
+    "unsupportedExpressions": [
+      "anotherDecoder({\"referenceVersion\":\"latest\"})",
+      "withNotes(decodeCatalogJSON({\"text\":\"{}\",\"strings\":[]}))",
+      "decodeCatalogJSON({\"text\":\"{}\",\"strings\":[]})"
+    ]
+  }
+}

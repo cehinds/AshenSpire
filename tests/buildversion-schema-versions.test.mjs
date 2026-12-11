@@ -8,6 +8,27 @@ import { fixCoreProtection } from '../src/content/generated/fixCoreProtection.js
 import { gameProfileCatalog } from '../src/content/generated/gameProfiles.js';
 
 import { catalogJSONExpression } from '../tools/catalog-json.mjs';
+import fixture from './fixtures/buildversion-schema-versions.json' with { type: 'json' };
+import { fileURLToPath } from 'node:url';
+import { playerFrameCalibration } from '../src/content/generated/playerFrameCalibration.js';
+
+test(fixture.calibration.testName, () =>
+{
+    const configuration = fixture.calibration;
+    const path = fileURLToPath(new URL(configuration.modulePath, import.meta.url));
+    const text = catalogVersionScanText(
+        configuration.file,
+        readFileSync(path, configuration.encoding),
+    );
+    const spans = catalogSchemaVersionSpans(configuration.file, text);
+    assert.equal(spans.length, configuration.expectedCount, configuration.countMessage);
+    assert.ok(
+        spans.every(span =>
+            JSON.parse(text.slice(span.start, span.end)) === configuration.reference
+        ),
+        configuration.valuesMessage,
+    );
+});
 
 const file = 'src/content/generated/gameProfiles.js';
 const original = readFileSync(resolve(REPO_ROOT, file), 'utf8');
@@ -23,6 +44,193 @@ const packedContentTables = [
   ['scoring', rows => ({ rows })], ['sharedOutfitArt', rows => ({ rows })],
 ];
 
+function calibrationModule(table, format, noted = true)
+{
+    const configuration = fixture.calibration;
+    return configuration.prefix + (noted ? configuration.wrapper : '')
+        + format(table) + (noted ? configuration.suffix : configuration.plainSuffix);
+}
+
+function withNeighborVersions(table, version)
+{
+    for (const path of fixture.calibration.neighborPaths)
+    {
+        let owner = table;
+        for (const segment of path.slice(0, -1))
+        {
+            owner = owner[segment] ??= {};
+        }
+        owner[path.at(-1)] = version;
+    }
+    return table;
+}
+
+function calibrationReferences(table)
+{
+    const [defeated, ...followthrough] = fixture.calibration.frames;
+    return [
+        ...table.frames[defeated].features,
+        ...followthrough.map(path => table.frames[path]),
+    ];
+}
+
+function assertVisibleVersion(text, version)
+{
+    const configuration = fixture.calibration;
+    const scan = catalogVersionScanText(configuration.file, text);
+    const spans = catalogSchemaVersionSpans(configuration.file, scan);
+    assert.ok(
+        spans.every(span => JSON.parse(scan.slice(span.start, span.end)) !== version),
+        configuration.unownedMessage,
+    );
+}
+
+test(fixture.calibration.boundaryTestName, () =>
+{
+    const configuration = fixture.calibration;
+    for (const [, format] of formats.filter(([name]) => name !== configuration.dictionaryFormat))
+    {
+        for (const noted of [true, false])
+        {
+            const table = structuredClone(playerFrameCalibration);
+            const text = calibrationModule(table, format, noted);
+            assert.equal(
+                catalogSchemaVersionSpans(configuration.file, text).length,
+                configuration.expectedCount,
+                configuration.countMessage,
+            );
+            for (const version of [release(REPO_ROOT), ...configuration.versions])
+            {
+                const changed = withNeighborVersions(structuredClone(table), version);
+                const changedText = calibrationModule(changed, format, noted);
+                assertVisibleVersion(changedText, version);
+                for (const owner of calibrationReferences(changed))
+                {
+                    owner[configuration.field] = version;
+                }
+                assert.deepEqual(
+                    catalogSchemaVersionSpans(
+                        configuration.file,
+                        calibrationModule(changed, format, noted),
+                    ),
+                    [],
+                );
+            }
+            const [defeated, followthrough] = configuration.frames;
+            table.frames[configuration.unknownFrame] = structuredClone(table.frames[followthrough]);
+            const feature = structuredClone(table.frames[defeated].features[0]);
+            feature.id = configuration.unknownFeature;
+            table.frames[defeated].features.push(feature);
+            const extended = calibrationModule(table, format, noted);
+            assert.equal(
+                catalogSchemaVersionSpans(configuration.file, extended).length,
+                configuration.expectedCount,
+                configuration.unownedMessage,
+            );
+            table.frames[defeated].features.push(structuredClone(
+                table.frames[defeated].features[0],
+            ));
+            assert.equal(
+                catalogSchemaVersionSpans(
+                    configuration.file,
+                    calibrationModule(table, format, noted),
+                ).length,
+                configuration.expectedCount - 1,
+                configuration.malformedMessage,
+            );
+        }
+    }
+});
+
+test(fixture.calibration.malformedTestName, () =>
+{
+    const configuration = fixture.calibration;
+    for (const expression of configuration.unsupportedExpressions)
+    {
+        assert.throws(() =>
+            catalogVersionScanText(
+                configuration.file,
+                configuration.prefix + expression + configuration.plainSuffix,
+            )
+        );
+        assert.deepEqual(
+            catalogSchemaVersionSpans(
+                configuration.file,
+                configuration.prefix + expression + configuration.plainSuffix,
+            ),
+            [],
+        );
+    }
+    const text = calibrationModule(playerFrameCalibration, JSON.stringify);
+    for (const replacement of [configuration.duplicateToken, configuration.brokenToken])
+    {
+        const malformed = text.replace(configuration.referenceToken, replacement);
+        assert.deepEqual(
+            catalogSchemaVersionSpans(configuration.file, malformed),
+            [],
+            configuration.malformedMessage,
+        );
+    }
+    assert.deepEqual(
+        catalogSchemaVersionSpans(
+            configuration.file,
+            text.replace(configuration.suffix, configuration.plainSuffix),
+        ),
+        [],
+    );
+    assert.deepEqual(catalogSchemaVersionSpans(file, text), []);
+});
+
+function checkCalibrationCases(root, row, version)
+{
+    const configuration = fixture.calibration;
+    const target = resolve(root, configuration.file);
+    const original = readFileSync(target, configuration.encoding);
+    for (const [, format] of formats.filter(([name]) => name !== configuration.dictionaryFormat))
+    {
+        writeFileSync(target, calibrationModule(playerFrameCalibration, format));
+        assert.equal(row().ok, true, row().detail);
+    }
+    for (const value of [version, ...configuration.versions])
+    {
+        const table = structuredClone(playerFrameCalibration);
+        withNeighborVersions(table, value);
+        writeFileSync(target, calibrationModule(table, JSON.stringify));
+        const findings = row();
+        assert.equal(findings.ok, false, configuration.unownedMessage);
+        for (
+            const field of [
+                configuration.field,
+                configuration.releaseField,
+                configuration.displayField,
+            ]
+        )
+        {
+            assert.ok(findings.detail.includes(field), findings.detail);
+        }
+        for (const owner of calibrationReferences(table))
+        {
+            owner[configuration.field] = value;
+        }
+        writeFileSync(target, calibrationModule(table, JSON.stringify));
+        assert.equal(row().ok, false, configuration.unownedMessage);
+        writeFileSync(
+            target,
+            original + configuration.appendPrefix + JSON.stringify(value)
+                + configuration.plainSuffix,
+        );
+        const appended = row();
+        assert.equal(appended.ok, false, configuration.unownedMessage);
+        assert.ok(appended.detail.includes(configuration.appendedField), appended.detail);
+    }
+    for (const expression of configuration.unsupportedExpressions)
+    {
+        writeFileSync(target, configuration.prefix + expression + configuration.plainSuffix);
+        assert.equal(row().ok, false, configuration.malformedMessage);
+    }
+    writeFileSync(target, original);
+}
+
 test('catalog protocol versions clear only their schema sites, including when equal to the release', () => {
   const root = mkdtempSync(join(tmpdir(), 'buildversion-schema-'));
   try {
@@ -32,6 +240,7 @@ test('catalog protocol versions clear only their schema sites, including when eq
     const row = () => check(root).rows.find(row => row.name === 'B NO SECOND COPY');
     assert.equal(row().ok, true, row().detail);
     const rel = release(root);
+    checkCalibrationCases(root, row, rel);
     for (const [name, format] of formats) {
       const agreeing = moduleText(JSON.parse(JSON.stringify(gameProfileCatalog).replaceAll('"version":"1.0.0"', `"version":"${rel}"`)), format);
       writeFileSync(resolve(root, file), agreeing);
