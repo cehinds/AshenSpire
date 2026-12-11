@@ -3,7 +3,6 @@
 // settings of the Sigils list.
 import { ActiveRailConfig } from './cardIconRailConfig.js';
 import { ExpandCustomTags } from './customTags.js';
-import { SetActionSigilPreview } from '../content/combatSigils.js';
 import {
     balanceCardSigils,
     balanceCardText,
@@ -108,16 +107,11 @@ export function FooterFit(config = balanceCardSigils.footer)
  * replace the shipped ones until the page reloads.
  */
 export function SetFooterMarkPreview({
-    marks = null,
     tagMarks = {},
     footer = null,
     foldRailSigils = {},
 })
 {
-    if (marks)
-    {
-        SetActionSigilPreview(marks);
-    }
     for (const [tagId, railSigils] of Object.entries(foldRailSigils))
     {
         const rule = balanceCardText.foldTags?.[tagId];

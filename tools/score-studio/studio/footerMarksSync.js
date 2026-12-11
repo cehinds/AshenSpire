@@ -4,6 +4,7 @@
 import config from './footerMarksSync.json' with { type: 'json' };
 import { ParseCsvTable } from '../contentEditor/csvText.js';
 import {
+    SetActionSigilPreview,
     SetFooterMarkPreview,
     SetRailMarkBoxPreview,
 } from '../engineAdapter.js';
@@ -71,8 +72,11 @@ function applyTexts(texts)
     {
         return false;
     }
+    if (marks)
+    {
+        SetActionSigilPreview(marks);
+    }
     SetFooterMarkPreview({
-        marks,
         tagMarks,
         footer,
         foldRailSigils,
