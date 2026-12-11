@@ -7,6 +7,7 @@ import { DecorateRecipientEffects } from '../src/ui/recipientEffectEvents.js';
 import { RecipientEffectCategory } from '../src/model/recipientEffectCategoryQueue.js';
 import { RECIPIENT_EFFECT_ATLAS } from '../src/content/recipientEffectAtlas.js';
 import { setBuiltInSource, assetUrl } from '../src/ui/assetmap.js';
+import { CreateHitReactionPlayer } from './recipient-effects-hit-reaction.mjs';
 const stage=document.querySelector('#stage'),layer=document.querySelector('#effect-layer'),scene=stage.querySelector('.scene');
 const image=url=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>resolve(null);i.src=url});
 const path=p=>new URL('../'+p,location.href).href;
@@ -20,7 +21,7 @@ function cardBox(id){const b=actors[id].box;return{left:b.left-12,top:b.top-12,w
 async function show(recipe,{id='enemy-1',frame=1,art=true,label=recipe.shape,duration=10000}={}){renderer.ClearRecipientEffects(layer);artMode(art);if(art)await renderer.PrewarmRecipientEffect(recipe);const a=actors[id];document.querySelector('#case').textContent=label+' · '+artMode(art);renderer.PlayRecipientEffect(layer,a.box,recipe,{actor:a.sprite,cardBox:cardBox(id),targetFacing:id==='player'?'back':'front',sourceBox:actors[recipe.sourceId||document.querySelector('#invoker').value]?.box,frame,duration});return snapshot();}
 function snapshot(){return{settings:SETTINGS,actors:Object.fromEntries(Object.entries(actors).map(([id,a])=>[id,{box:a.box,cardBox:cardBox(id),source:a.source}])),effects:[...layer.querySelectorAll('.recipient-effect')].map(n=>({dataset:{...n.dataset},opacity:Number(n.style.opacity),left:parseFloat(n.style.left),top:parseFloat(n.style.top),width:parseFloat(n.style.width),height:parseFloat(n.style.height),planes:[...n.querySelectorAll('canvas')].map(c=>({dataset:{...c.dataset},width:c.width,height:c.height,pixels:(()=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let count=0,y=0;for(let i=3;i<d.length;i+=4)if(d[i]>0){count++;y+=Math.floor(i/4/c.width)}return{count,centerY:count?y/count:null}})()}))}))};}
 async function playLayers(recipes,{art=true}={}){renderer.ClearRecipientEffects(layer);artMode(art);if(art)await Promise.all(recipes.map(r=>renderer.PrewarmRecipientEffect(r)));renderer.PlayRecipientEffectLayers(layer,recipes,{anchorFor:id=>actors[id]?.sprite,sourceId:document.querySelector('#invoker').value,targetId:document.querySelector('#recipient').value});}
-window.integrationQA={ready:true,model,renderer,SETTINGS,show,snapshot,playLayers,artMode,layer,actors};artMode();document.querySelector('#case').textContent='Ready · actual art + production modules';
+window.integrationQA={ready:true,model,renderer,SETTINGS,show,snapshot,playLayers,artMode,layer,actors,playHitReaction:CreateHitReactionPlayer({stage,layer,actors})};artMode();document.querySelector('#case').textContent='Ready · actual art + production modules';
 
 const control = id => document.getElementById(id);
 const endpoint = '/__editor/recipient-effects';

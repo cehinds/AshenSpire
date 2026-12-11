@@ -679,6 +679,7 @@
         "content/config/ui/presentation/combatEffect*.json",
         "content/config/ui/presentation/equipmentAnimations.json",
         "content/config/ui/presentation/floaterStack.json",
+        "content/config/ui/presentation/hitReactionBlocks.json",
         "content/config/ui/presentation/poseAnimator.json",
         "content/config/ui/presentation/presentationSequence.json",
         "content/config/ui/presentation/reaverAttack.json",

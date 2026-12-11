@@ -1456,6 +1456,12 @@
         "an arrow key moves between cells, unless it belongs to the caret of a cell being edited": true
       }
     },
+    "engine/modules/grid/grid.test.mjs": {
+      "category": "general",
+      "$note": "The grid module's cases (cases.json) and declarations.",
+      "on": true,
+      "tests": {}
+    },
     "tests/a3-lean-retune.test.mjs": {
       "category": "legacy",
       "$note": "the A3 lean retune (FINISH D28, 2026-09-27).",
@@ -1809,7 +1815,8 @@
         "the selected turning Sweep aura retains both horizontal margins at the original logical size": true,
         "opt-in fixed phase reuse preserves pixels, filter and materialization with four bounded entries": true,
         "a context whose filter already reads back as the requested value is not assigned again": true,
-        "a still (Effects off) aura rasterizes once per artwork + glow and never reads pixels back": true
+        "a still (Effects off) aura rasterizes once per artwork + glow and never reads pixels back": true,
+        "a squashed still aura reuses the bitmap of its unsquashed base box": true
       }
     },
     "tests/alternative-backdrop-floor.test.mjs": {
@@ -2752,13 +2759,7 @@
       "category": "content",
       "$note": "the 50 balance files merged into per-module",
       "on": true,
-      "tests": {
-        "every merged settings value has the digest recorded before the merge": true,
-        "the merge holds exactly the recorded number of settings": true,
-        "every recorded setting is in the map exactly once": true,
-        "every module in the map has a settings file and a schema, and no old balance file is left": true,
-        "every settings file passes its schema": true
-      }
+      "tests": {}
     },
     "tests/balance-runs-check.test.mjs": {
       "category": "content",
@@ -3513,7 +3514,7 @@
         "build-stamp.yml runs the whole stamp as one --stamp step, before anything is added or pushed": true,
         "build-stamp.yml refuses unordered restamped receipts before staging or dispatch": true,
         "the strict guard catches a same-date rise when a lower receipt's stamp is raised in place": true,
-        "build-stamp.yml adds exactly the three derived files, never the built HTML or everything": true,
+        "build-stamp.yml adds the derived files and folded fragments, never the built HTML": true,
         "build-stamp.yml keeps its inputs out of script text": true,
         "build-stamp.yml retries the push four times with 2, 4 and 8 second backoff, like architecture-sync": true,
         "build-stamp.yml never kills a running stamp, and states that a later run covers a missed one": true,
@@ -5177,6 +5178,12 @@
         "the chain length limit stops a long chain at the event end": true
       }
     },
+    "tests/changelog-fragments.test.mjs": {
+      "category": "general",
+      "$note": "Receipt fragments (tools/changelog-fragments.mjs). A pull request writes its receipt as",
+      "on": true,
+      "tests": {}
+    },
     "tests/channel-weight-legacy.test.mjs": {
       "category": "general",
       "$note": "Review fix: a run resumed from an old runtime snapshot (attackRatingWeight / defenseRatingWeight) keeps its STR/DEX/INT contribution.",
@@ -6691,18 +6698,19 @@
         "responsive cascade keeps its fade above fighters and below HUD, selection and cards": true
       }
     },
+    "tests/combat-feel-hitfx.test.mjs": {
+      "category": "combat",
+      "$note": "The hit reaction's CSS variables, canvas box maths and validation (src/content/hitReactions.js).",
+      "on": true,
+      "tests": {}
+    },
     "tests/combat-feel.test.mjs": {
       "category": "combat",
       "$note": "SCREEN SHAKE AND HIT-STOP (SPEC §7.4, D51; docs/FINISH.md §5 \"Every HP hit",
       "on": true,
       "tests": {
-        "the shipped table is valid, and tops out at 10 px from 35% of max HP": true,
+        "the shipped reactions are valid and the damage-number shares are the authored ones": true,
         "fx still exports the two hit shares it re-exports from combatFeel": true,
-        "a hit shakes by its share of the target max HP: 1/2/4/7/10 px at 1/2/8/20/35%": true,
-        "with no known max HP the absolute-HP steps decide, as before": true,
-        "the hit-stop starts at its floor and doubles on a huge hit": true,
-        "overriding each row changes the answer (D1)": true,
-        "a malformed table is refused, naming its row": true,
         "fx shakes every HP hit by its HP and holds the figures on paced playback only": true,
         "rear reactions tint and knock back in the canvas, not through CSS filters": true,
         "enemy hits knock back 22px held through the peak and tint from impact": true,
@@ -8392,7 +8400,7 @@
         "${name}: the export deep-equals the authored JSON (with its NOTE blocks)": true,
         "mapconfig: the three tables deep-equal their authored JSON and keep their frozen state": true,
         "seats: SEATS and CAUSEWAY_REGION_ID deep-equal the authored JSON; the array is frozen, its rows are not": true,
-        "combatFeel: the tables deep-equal their authored JSON, stay frozen to the row, and keep the numbers that must agree": true,
+        "combatFeel: the damage-number shares deep-equal their authored JSON, and the shipped reactions are valid": true,
         "music: the tables deep-equal their authored JSON; quiet leads BEDS and the region beds share the map bed": true,
         "sfx: the recipe, family and tier tables deep-equal their authored JSON; aliases share one frozen row": true
       }
@@ -8567,15 +8575,7 @@
       "category": "content",
       "$note": "the Game content API reads and saves one key of a module",
       "on": true,
-      "tests": {
-        "reads one key of a settings file as its own JSON text": true,
-        "reads and saves through an old balance file path": true,
-        "saves one key and leaves the other keys as they were": true,
-        "refuses a save made from a changed value": true,
-        "refuses a value that breaks the module schema": true,
-        "refuses text that is not JSON": true,
-        "reports a key the file does not hold as not found": true
-      }
+      "tests": {}
     },
     "tests/content-editor-latest-load.test.mjs": {
       "category": "content",
@@ -14229,13 +14229,7 @@
       "category": "run",
       "$note": "The game's content lives in one folder; old paths resolve through the alias map only.",
       "on": true,
-      "tests": {
-        "a tool runs for the default game unless the game flag names another": true,
-        "each game keeps its content in its own folder": true,
-        "an old content path resolves to the new home; other paths are untouched": true,
-        "the separation guard reads a moved path as its old alias": true,
-        "only history files still name the old content folder": true
-      }
+      "tests": {}
     },
     "tests/game-profile-cli.test.mjs": {
       "category": "features",
@@ -14392,19 +14386,10 @@
       }
     },
     "tests/game-settings.test.mjs": {
-      "category": "tooling",
+      "category": "run",
       "$note": "the game settings helpers find, read and write one key of a",
       "on": true,
-      "tests": {
-        "maps each stem to its module settings file": true,
-        "builds and splits keyed paths": true,
-        "resolves old balance paths to a file and key": true,
-        "leaves every other path alone": true,
-        "resolves keyed paths and old paths to one target": true,
-        "writes one key and leaves the others as they were": true,
-        "refuses a stem the map does not list": true,
-        "writes an old balance path into its settings key and leaves no old file": true
-      }
+      "tests": {}
     },
     "tests/gameover-cause.test.mjs": {
       "category": "run",
@@ -15124,6 +15109,12 @@
         "a counter whose reply is stored as enemy damage shows no hit badge": true
       }
     },
+    "tests/hit-reaction.test.mjs": {
+      "category": "combat",
+      "$note": "Composable hit reactions: the rules and the resolver (src/model/hitReaction.js).",
+      "on": true,
+      "tests": {}
+    },
     "tests/hit-tables.test.mjs": {
       "category": "combat",
       "$note": "The hit tables the combat screen and the counter still read (SPEC §5): accuracy, evasion,",
@@ -15636,13 +15627,10 @@
       }
     },
     "tests/keyed-target-scope.test.mjs": {
-      "category": "content",
-      "$note": "a keyed path is accepted only inside the settings folder",
+      "category": "general",
+      "$note": "a keyed path is accepted only inside the settings folder.",
       "on": true,
-      "tests": {
-        "a keyed path outside the settings folder is refused with a clear error": true,
-        "a keyed path is editable only inside the settings folder": true
-      }
+      "tests": {}
     },
     "tests/knowledge-door.test.mjs": {
       "category": "general",
@@ -16328,31 +16316,31 @@
     },
     "tests/mg-scene-parity.test.mjs": {
       "category": "general",
-      "$note": "the scene graph in game.json against main.js's screen flow.",
+      "$note": "AshenSpire's scene graph in game.json against main.js's flow.",
       "on": true,
       "tests": {}
     },
     "tests/mg-scenes.test.mjs": {
       "category": "general",
-      "$note": "scene.go, scene.push and scene.pop over the core scene ops, and the graph checks.",
+      "$note": "scene commands and graph checks (engine/core/scenes).",
       "on": true,
       "tests": {}
     },
     "tests/mg-studio-switches.test.mjs": {
       "category": "general",
-      "$note": "Studio's switches and engineAdapter.js, the one place Studio calls the engine.",
+      "$note": "Studio's switches and its one engine adapter.",
       "on": true,
       "tests": {}
     },
     "tests/mg-switch-parity.test.mjs": {
       "category": "general",
-      "$note": "switches and the parity runner: --switch, the env matrix, legacy values replay today's hashes.",
+      "$note": "switches and the parity runner: --switch parsing, the env matrix,",
       "on": true,
       "tests": {}
     },
     "tests/mg-switches.test.mjs": {
       "category": "general",
-      "$note": "the switch loader: schema keys, layer merge, rejects and the shipped files.",
+      "$note": "the switch loader: schema keys, layer merge, rejects, file loading.",
       "on": true,
       "tests": {}
     },
@@ -17586,8 +17574,7 @@
         "restamped ${ref} can build with only regenerated metadata": true,
         "restamped ${ref} still rejects changed source and untracked output": true,
         "${ref} retains the strict rebuild gate": true,
-        "PR and dev builds keep their existing metadata exception": true,
-        "a successful restamp dispatches the preview with the other fast checks": true
+        "PR and dev builds keep their existing metadata exception": true
       }
     },
     "tests/procedural-card-art.test.mjs": {
@@ -18300,20 +18287,16 @@
         "ownReceipt: named is green, unnamed is red": true,
         "stampVerdict: an exact stamp passes; skew of this release is a repoint; the rest fail": true,
         "stampVerdict: leading-zero spellings are the same build; padded stamps are prose": true,
-        "--check --pr: this repository's CHANGELOG decides the pull request head": true,
+        "--check --pr: a receipt in CHANGELOG.md is not a fragment, and no receipt fails": true,
         "--check --pr auto reads the event payload, and exits 2 when there is none": true,
         "receipts.yml runs --check --pr auto on pull_request into dev, and the range check on push": true
       }
     },
     "tests/receipts-root.test.mjs": {
       "category": "content",
-      "$note": "`tools/receipts.mjs --root <dir>` reads CHANGELOG.md and buildordinal.json from",
+      "$note": "`tools/receipts.mjs --root <dir>` reads CHANGELOG.md and changelog.d/ from <dir>, not",
       "on": true,
-      "tests": {
-        "--root reads the receipt and the box from the given tree: a matching stamp passes": true,
-        "--root reads the box from the given tree: a stamp for another release fails": true,
-        "--root does not look at the tool checkout: a number only the checkout names is not found": true
-      }
+      "tests": {}
     },
     "tests/receipts-window.test.mjs": {
       "category": "content",
@@ -19541,6 +19524,18 @@
         "a timed out subprocess is rejected with its actual error": true
       }
     },
+    "tests/runtime-core-ops-guard.test.mjs": {
+      "category": "run",
+      "$note": "core op names name no game (MG-F2.1 AC3).",
+      "on": true,
+      "tests": {}
+    },
+    "tests/runtime-core-ops.test.mjs": {
+      "category": "run",
+      "$note": "the core op set (engine/runtime/coreOps.json, SPEC.md 8.1).",
+      "on": true,
+      "tests": {}
+    },
     "tests/runtime-history.test.mjs": {
       "category": "run",
       "$note": "The game-config build keeps runtime-history.json: moved hashes are appended, and a feature's",
@@ -19631,51 +19626,33 @@
         "addCard position random inserts at a seeded index; unknown positions are refused": true
       }
     },
-    "tests/runtime-core-ops-guard.test.mjs": {
-      "category": "run",
-      "$note": "Core op names name no game: separation guard lists, module vocabularies and legacy ops.",
-      "on": true,
-      "tests": {}
-    },
-    "tests/runtime-core-ops.test.mjs": {
-      "category": "run",
-      "$note": "The core op set: every op portable, with its engine/runtime/cases passing on runtime.state v2.",
-      "on": true,
-      "tests": {}
-    },
     "tests/runtime-module-ops.test.mjs": {
       "category": "run",
-      "$note": "Module-declared ops: every ops.json op owned and declared by one module, the runtime.ops switches, and the legacy-op ratchet.",
-      "on": true,
-      "tests": {}
-    },
-    "tests/runtime-tick.test.mjs": {
-      "category": "run",
-      "$note": "The fixed-step clock: tick, tick and timer handlers, the timer queue and the 10,000-step state hash.",
-      "on": true,
-      "tests": {}
-    },
-    "tests/turns-module.test.mjs": {
-      "category": "run",
-      "$note": "The turns module: its settings, their match with the foundation turn policy, and AshenSpire on runtime.time turns.",
+      "$note": "module-declared ops (MG-F2.2, engine/runtime/opCatalog.js).",
       "on": true,
       "tests": {}
     },
     "tests/runtime-state-v2-evaluator.test.mjs": {
       "category": "run",
-      "$note": "The mechanics runtime on runtime.state v2: component reads, aliases, path-copy sets and the dev/test state check.",
+      "$note": "the mechanics runtime on runtime.state v2.",
       "on": true,
       "tests": {}
     },
     "tests/runtime-state-v2.test.mjs": {
       "category": "run",
-      "$note": "Runtime state v2: the schema, module component declarations, paths, defaults and the state hash.",
+      "$note": "runtime state v2: schema, module components, paths, hash.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/runtime-tick.test.mjs": {
+      "category": "run",
+      "$note": "the fixed-step clock and timer queue (SPEC.md sections 3 and 9).",
       "on": true,
       "tests": {}
     },
     "tests/runtime-v1-adapter.test.mjs": {
       "category": "run",
-      "$note": "v1 state through the combat-stats and zones modules: the v1 to v2 adapter round trip and every portable mechanic case on v2.",
+      "$note": "v1 state through the combat-stats and zones modules.",
       "on": true,
       "tests": {}
     },
@@ -20535,15 +20512,9 @@
     },
     "tests/score-studio-draft-aliases.test.mjs": {
       "category": "tooling",
-      "$note": "old-path Game rules drafts move to the keyed path",
+      "$note": "old-path Game rules drafts move to their keyed",
       "on": true,
-      "tests": {
-        "an old-path draft whose base equals today's value moves and takes today's key text as its base": true,
-        "an old-path draft whose base differs keeps its old base, so the save conflicts": true,
-        "a keyed draft already there stays and the old-path draft is left alone": true,
-        "paths that are not old balance paths are left alone": true,
-        "the offline Studio reads and saves an old balance path as its keyed path": true
-      }
+      "tests": {}
     },
     "tests/score-studio-editor-dock.test.mjs": {
       "category": "tooling",
@@ -20841,17 +20812,6 @@
         "effect and stance palettes choose seeded subsets while blank count keeps the current number": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): four-stat rename fallout: card names and subclass signatures no longer match the seeded expectations"
       }
     },
-    "tests/score-studio-game-source.test.mjs": {
-      "category": "tooling",
-      "$note": "Studio reads the game's content only through the game seam: JSON kinds, module exports, and skipped failures.",
-      "on": true,
-      "tests": {
-        "LoadGameContent fetches JSON kinds and takes the named export of module kinds": true,
-        "LoadGameContent skips a kind that fails and still loads the others": true,
-        "LoadGameContent does not throw when the game descriptor cannot be read": true,
-        "GameContent returns what RegisterGameContent was given": true
-      }
-    },
     "tests/score-studio-gallery-all-sync.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -20973,6 +20933,12 @@
         "a generated file with literals is ignored, a hand-written one beside it is not": true,
         "the real exclude list covers the generated content mirrors": true
       }
+    },
+    "tests/score-studio-game-source.test.mjs": {
+      "category": "tooling",
+      "$note": "Score Studio finds the game's content only through the game seam (gameSource.js). These tests",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-game-write-buttons.test.mjs": {
       "category": "tooling",
@@ -21575,22 +21541,15 @@
     },
     "tests/score-studio-source-keyed-resave.test.mjs": {
       "category": "tooling",
-      "$note": "compact JSON saved twice on a keyed path is never refused as stale",
+      "$note": "the Code pane saves compact JSON on a keyed",
       "on": true,
-      "tests": {
-        "compact JSON saved twice through SaveSourceText on a keyed path is never refused as stale": true
-      }
+      "tests": {}
     },
     "tests/score-studio-source-keyed.test.mjs": {
       "category": "tooling",
-      "$note": "Open in Code on a keyed path loads and saves the key as its own JSON document",
+      "$note": "Open in Code on a keyed path (file.json#key) loads",
       "on": true,
-      "tests": {
-        "a keyed path loads as the key's value, not the whole module file": true,
-        "a keyed path under the content roots is editable and a plain path is unchanged": true,
-        "a keyed path whose key is missing does not load": true,
-        "a keyed source saves through the content file route with its own path": true
-      }
+      "tests": {}
     },
     "tests/score-studio-sprite-studio.test.mjs": {
       "category": "tooling",
@@ -21615,6 +21574,18 @@
         "a save changes only the edited lines": true,
         "a missing setting shows the value the game plays": true
       }
+    },
+    "tests/score-studio-start-option-save.test.mjs": {
+      "category": "tooling",
+      "$note": "Saving and loading start options in a temp copy of the start options folder: one new file and",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-start-options.test.mjs": {
+      "category": "tooling",
+      "$note": "The New project Start from options: loaded from one JSON file each, built into snapshots by",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-status-bar.test.mjs": {
       "category": "tooling",
@@ -23565,6 +23536,12 @@
         "the profile picker and device switch are never wired as settings": true
       }
     },
+    "tests/sfx-pitch-spread.test.mjs": {
+      "category": "audio",
+      "$note": "The pitch spread audio.js plays is the number authored in sfxVariance.json.",
+      "on": true,
+      "tests": {}
+    },
     "tests/sfx-voices.test.mjs": {
       "category": "audio",
       "$note": "the SFX presentation layer in ui/audio.js:",
@@ -24302,6 +24279,12 @@
       "reasons": {
         "switching casting focus filters exclusive spells while keeping shared, martial and owned pool entries": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
+    },
+    "tests/split-owners.test.mjs": {
+      "category": "general",
+      "$note": "splitOwners.keep holds a moved reader's committed owner.",
+      "on": true,
+      "tests": {}
     },
     "tests/sprite-frame-hold.test.mjs": {
       "category": "art",
@@ -25712,13 +25695,10 @@
       "tests": {}
     },
     "tests/studio-save-keyed.test.mjs": {
-      "category": "tooling",
-      "$note": "a Studio save through a keyed registry path writes that key only",
+      "category": "general",
+      "$note": "a Studio save through a keyed registry path updates that key",
       "on": true,
-      "tests": {
-        "the rewards save updates its key, keeps the other keys and creates no stray file": true,
-        "the progression save updates its key, keeps the other keys and creates no stray file": true
-      }
+      "tests": {}
     },
     "tests/studio-score-parts-split.test.mjs": {
       "category": "general",
@@ -26412,6 +26392,12 @@
         "the draw is quicker and the new hand waits for the discard": true,
         "five out, five in: the new hand fans as five while the old five drop away": true
       }
+    },
+    "tests/turns-module.test.mjs": {
+      "category": "combat",
+      "$note": "the turns module: turn policy settings for runtime.time turns.",
+      "on": true,
+      "tests": {}
     },
     "tests/tutorial-card-selection-hold.test.mjs": {
       "category": "run",

@@ -9,6 +9,7 @@ const NUMBER_TYPE = 'number';
 const TEXT_TYPE = 'text';
 const LIST_TYPE = 'list';
 const BLANK_KEY = 'blankIs';
+export const BLANK_VALUE = '';
 const SCALAR_TYPES = Object.freeze([
     NUMBER_TYPE,
     TEXT_TYPE,
@@ -160,36 +161,80 @@ export function Choices(container, labelKey = '')
         });
 }
 
+// A setting is a type word ("number") or a spec ({ type, label, hint, min, max, default }).
+function paramSpec(param)
+{
+    return isPlainObject(param)
+        ? param
+        : { type: param };
+}
+
+// The words and limits a setting's spec gives its input; a missing one leaves the input's own.
+function specWords(spec)
+{
+    const { hint, min, max } = spec;
+    return Object.fromEntries(
+        Object.entries({ hint, min, max }).filter(([, value]) => value !== undefined),
+    );
+}
+
+// A setting whose default is the empty string is optional: blank means leave it out.
+function isOptionalSpec(spec)
+{
+    return spec.default === BLANK_VALUE;
+}
+
 // One input per setting of a step's method, typed by `paramInputs[<param type>]` in config.
-export function ParamInputs(method, paramInputs, defaultInput)
+// `byParam` names an input for one setting as `<method>.<setting>`; it wins over the type's.
+export function ParamInputs(
+    method,
+    paramInputs,
+    defaultInput,
+    { byParam, methodId } = {},
+)
 {
     const params = isPlainObject(method?.params)
         ? method.params
         : {};
-    return Object.entries(params).map(([name, paramType]) =>
+    return Object.entries(params).map(([name, param]) =>
     {
+        const spec = paramSpec(param);
+        const named = byParam?.[[methodId, name].join(PATH_SEPARATOR)];
         return {
             name,
+            optional: isOptionalSpec(spec),
             field: {
-                ...(paramInputs?.[paramType] || defaultInput),
+                ...(named || paramInputs?.[spec.type] || defaultInput),
+                ...specWords(spec),
                 path: name,
-                label: name,
+                label: spec.label ?? name,
             },
         };
     });
 }
 
-// A step for `methodId`, keeping the settings the new method still has.
-export function StepFor(methodId, method, oldStep)
+// A step for `methodId`, keeping the settings the new method still has; a setting with a
+// `default` that the old step lacks starts at it. `methodKey` is the key that names the method.
+export function StepFor(
+    methodId,
+    method,
+    oldStep,
+    methodKey = METHOD_KEY,
+)
 {
     const step = {
-        [METHOD_KEY]: methodId,
+        [methodKey]: methodId,
     };
-    for (const name of Object.keys(method?.params || {}))
+    for (const [name, param] of Object.entries(method?.params || {}))
     {
+        const { default: fallback } = paramSpec(param);
         if (oldStep?.[name] !== undefined)
         {
             step[name] = oldStep[name];
+        }
+        else if (fallback !== undefined && !isOptionalSpec(paramSpec(param)))
+        {
+            step[name] = structuredClone(fallback);
         }
     }
     return step;

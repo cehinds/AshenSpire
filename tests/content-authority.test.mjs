@@ -380,19 +380,11 @@ test('seats: SEATS and CAUSEWAY_REGION_ID deep-equal the authored JSON; the arra
 });
 
 import * as combatFeelModule from '../src/content/combatFeel.js';
-test('combatFeel: the tables deep-equal their authored JSON, stay frozen to the row, and keep the numbers that must agree', () => {
+test('combatFeel: the damage-number shares deep-equal their authored JSON, and the shipped reactions are valid', () => {
   const a = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/combatFeel.json'), 'utf8'));
   const m = combatFeelModule;
-  assert.deepStrictEqual(m.SHAKE_STEPS, a.shakeSteps);
-  assert.deepStrictEqual(m.SHAKE_STEPS_HP, a.shakeStepsHp);
-  assert.deepStrictEqual(m.HIT_STOP, a.hitStop);
-  assert.deepStrictEqual([m.BIG_HIT_SHARE, m.HUGE_HIT_SHARE, m.SHAKE_MAX_PX, m.SHAKE_FLOOR_PX], [a.bigHitShare, a.hugeHitShare, a.shakeMaxPx, a.shakeFloorPx]);
-  for (const table of [m.SHAKE_STEPS, m.SHAKE_STEPS_HP]) assert.ok(Object.isFrozen(table) && table.every(Object.isFrozen));
-  assert.ok(Object.isFrozen(m.HIT_STOP));
-  // These were one constant each in the old module, so they cannot be allowed to drift.
-  assert.equal(m.SHAKE_STEPS[2].minShare, m.BIG_HIT_SHARE, 'shakeSteps[2].minShare must equal bigHitShare');
-  assert.equal(m.SHAKE_STEPS[3].minShare, m.HUGE_HIT_SHARE, 'shakeSteps[3].minShare must equal hugeHitShare');
-  assert.equal(m.HIT_STOP.hugeShare, m.HUGE_HIT_SHARE);
+  assert.deepStrictEqual([m.BIG_HIT_SHARE, m.HUGE_HIT_SHARE], [a.bigHitShare, a.hugeHitShare]);
+  assert.deepStrictEqual(m.CombatFeelIssues(), []);
 });
 
 import * as musicModule from '../src/content/music.js';

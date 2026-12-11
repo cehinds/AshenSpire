@@ -1,0 +1,11 @@
+{
+  "$note": "The vertical-offset case of tests/alternative-card-stage.test.mjs: a hit reaction whose offset lifts the canvas figure.",
+  "action": "hit",
+  "ms": 220,
+  "lift": -40,
+  "peak": 0.3,
+  "stepMs": 66,
+  "settleMs": 16,
+  "minLift": 10,
+  "message": "a negative dy lifts the body"
+}

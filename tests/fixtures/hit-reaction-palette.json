@@ -1,0 +1,45 @@
+{
+  "$note": "Events and titles for tests/hit-reaction-palette.test.mjs: a damage event as the recipient effect decoration leaves it.",
+  "titles": {
+    "layer": "a damage event reads its palette from the recipient effect",
+    "list": "the first layer answers when only the layer list is present",
+    "receipt": "a receipt palette wins and a bare event has none"
+  },
+  "frostLayer": {
+    "palette": "frost",
+    "color": "#99aadd"
+  },
+  "withEffect": {
+    "type": "damageDealt",
+    "recipientEffect": {
+      "palette": "frost",
+      "color": "#99aadd"
+    },
+    "recipientEffects": [
+      {
+        "palette": "frost",
+        "color": "#99aadd"
+      }
+    ]
+  },
+  "listOnly": {
+    "type": "damageDealt",
+    "recipientEffects": [
+      {
+        "palette": "frost",
+        "color": "#99aadd"
+      }
+    ]
+  },
+  "receipt": {
+    "palette": "fire",
+    "recipientEffect": {
+      "palette": "frost"
+    }
+  },
+  "bare": {
+    "type": "damageDealt"
+  },
+  "frost": "frost",
+  "fire": "fire"
+}
