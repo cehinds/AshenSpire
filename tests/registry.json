@@ -29112,6 +29112,35 @@
         "assets follow scene directory and embedded exports remain portable": true,
         "snapping uses grid, canvas and sibling anchors within tolerance": true
       }
+    },
+    "tests/card-views.test.mjs": {
+      "category": "general",
+      "$note": "Card views: the generated style hides a part only where a view says so.",
+      "on": true,
+      "tests": {
+        "the shipped views add no rule, so every card looks as it did": true,
+        "a hide on one view hides the part in that view only": true,
+        "inherit takes the default, and a view can show what the default hides": true,
+        "a part hides below its minimum width, and a view minimum wins over the default": true,
+        "a view with a level leaves the same mount's other cards to the plain view": true,
+        "a screen tags its holder with the mount attribute": true
+      }
+    },
+    "tests/card-views-reload.test.mjs": {
+      "category": "general",
+      "$note": "After a Studio reload the card views follow the project's saved draft of the section.",
+      "on": true,
+      "tests": {
+        "after a Studio reload the card views apply the project's saved draft": true
+      }
+    },
+    "tests/card-preview-views.test.mjs": {
+      "category": "general",
+      "$note": "The Card preview's view-size switcher reads balance.cardViews and styles a face from a view.",
+      "on": true,
+      "tests": {
+        "the Card preview lists every card view and draws a face as the chosen view says": true
+      }
     }
   }
 }

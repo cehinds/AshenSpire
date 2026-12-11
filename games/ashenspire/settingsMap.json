@@ -23,7 +23,8 @@
       "balanceCardIconRail",
       "balanceIllustratedCard",
       "balanceHandFeel",
-      "balanceStaminaOrb"
+      "balanceStaminaOrb",
+      "balanceCardViews"
     ],
     "advanced-ui": [
       "balanceUi",

@@ -56,6 +56,12 @@ export {
     SetFooterMarkPreview,
 } from '../../src/model/footerMarks.js';
 export { SetActionSigilPreview } from '../../src/content/combatSigils.js';
+export {
+    ApplyCardViews,
+    CardMounts,
+    SetCardViewsPreview,
+    TagCardView,
+} from '../../src/ui/components/cardViews.js';
 export { SetRailMarkBoxPreview } from '../../src/model/cardIconRailConfig.js';
 export {
     SetCardTypesPreview,

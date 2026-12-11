@@ -8,7 +8,8 @@
     "balanceCardIconRail",
     "balanceIllustratedCard",
     "balanceHandFeel",
-    "balanceStaminaOrb"
+    "balanceStaminaOrb",
+    "balanceCardViews"
   ],
   "additionalProperties": false,
   "properties": {
@@ -28,6 +29,9 @@
       "type": "object"
     },
     "balanceStaminaOrb": {
+      "type": "object"
+    },
+    "balanceCardViews": {
       "type": "object"
     }
   }

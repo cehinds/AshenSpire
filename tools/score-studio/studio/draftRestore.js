@@ -30,6 +30,7 @@ import {
     SyncStancesFromDraft,
 } from './gameRulesHost.js';
 import { SyncFooterMarksFromDraft } from './footerMarksSync.js';
+import { SyncCardViewsFromDraft } from './cardViewsSync.js';
 import { SyncCardTextBoxFromDraft } from './cardTextBoxSync.js';
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { RefreshRestoredNaming } from '../weightsStaging.js';
@@ -197,6 +198,7 @@ async function applyDraft(draft)
     SyncStancesFromDraft();
     SyncCardTypesFromDraft();
     SyncFooterMarksFromDraft();
+    SyncCardViewsFromDraft();
     SyncCardTextBoxFromDraft();
     state.recentFeatures = Array.isArray(draft.recentFeatures)
         ? draft.recentFeatures

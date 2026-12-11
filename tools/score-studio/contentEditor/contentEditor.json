@@ -1006,6 +1006,9 @@
       "$include": "sections/railMarks.json"
     },
     {
+      "$include": "sections/cardViews.json"
+    },
+    {
       "$include": "sections/rarities.json"
     },
     {

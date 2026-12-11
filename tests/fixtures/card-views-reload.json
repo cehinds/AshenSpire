@@ -1,0 +1,8 @@
+{
+  "title": "after a Studio reload the card views apply the project's saved draft",
+  "file": "games/ashenspire/content/settings/art.json#balanceCardViews",
+  "viewId": "studioGallery",
+  "partId": "reminder",
+  "state": "hide",
+  "expectedSelector": "[data-face-kind=\"reminder\"]"
+}

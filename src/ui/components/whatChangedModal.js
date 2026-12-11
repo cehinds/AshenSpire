@@ -2,6 +2,7 @@
 // what moved (stats, resources, relics, cards with before/after faces, armaments with tier stats).
 // Rows come from model/runChangeReceipt.js; this file only draws them. It reuses the Smith
 // dialog's stat rows and deltas, so a receipt reads like the picker that preceded it.
+import { CardMounts, TagCardView } from './cardViews.js';
 import { el, button, statRow, prose, glyph } from '../kit/index.js';
 import { OpenModal } from './modalShell.js';
 import { renderCard } from './card.js';
@@ -13,13 +14,13 @@ import { diffRunSnapshots, snapshotRunForDiff } from '../../model/runChangeRecei
 
 const CHANGE_WORD = { gained: 'whatChanged.gained', installed: 'whatChanged.sigil.installed',  added: 'whatChanged.added', removed: 'whatChanged.removed', upgraded: 'whatChanged.upgraded', ranked: 'whatChanged.ranked', replaced: 'whatChanged.replaced', tier: 'whatChanged.tier' };
 
-const facesNode = (registries, row) => el('div', { class: 'card-upgrade-faces', dataset: { whatChangedFaces: row.instanceId || row.cardId } },
+const facesNode = (registries, row) => TagCardView(el('div', { class: 'card-upgrade-faces', dataset: { whatChangedFaces: row.instanceId || row.cardId } },
   ['before', 'after'].map((which) => el('div', { class: `card-upgrade-face ${which}`, dataset: { cardUpgradeFace: which } },
-    renderCard(registries, { cardId: row.cardId }, { small: true, tooltip: false, inspectReadOnly: true, definition: row.faces[which] }))));
+    renderCard(registries, { cardId: row.cardId }, { small: true, tooltip: false, inspectReadOnly: true, definition: row.faces[which] })))), CardMounts.upgrade);
 
-const cardFace = (registries, row) => el('div', { class: 'card-upgrade-faces', dataset: { whatChangedFaces: row.instanceId || row.cardId } },
+const cardFace = (registries, row) => TagCardView(el('div', { class: 'card-upgrade-faces', dataset: { whatChangedFaces: row.instanceId || row.cardId } },
   el('div', { class: 'card-upgrade-face after', dataset: { cardUpgradeFace: 'after' } },
-    renderCard(registries, { cardId: row.cardId }, { small: true, tooltip: false, inspectReadOnly: true, ...(row.face ? { definition: row.face } : {}) })));
+    renderCard(registries, { cardId: row.cardId }, { small: true, tooltip: false, inspectReadOnly: true, ...(row.face ? { definition: row.face } : {}) }))), CardMounts.upgrade);
 
 /** One row: the label and kind on the left, the delta (or the state word) on the right, optional faces/stats below. */
 function rowNode(registries, row) {

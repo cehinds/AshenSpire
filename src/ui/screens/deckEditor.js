@@ -1,3 +1,4 @@
+import { CardMounts, TagCardView } from '../components/cardViews.js';
 import { FaceCostProfile } from '../../model/faceCosts.js';
 import { cardCutoutUrl } from '../layeredCardArt.js';
 import { matchViewMedia } from '../viewViewport.js';
@@ -378,11 +379,11 @@ export function mountDeckEditor(host, { registries, run, settings = {}, onDone =
       ])),
     ]) : null;
     section.append(
-      el('div', { class: 'deck-editor-reading' }, [
+      TagCardView(el('div', { class: 'deck-editor-reading' }, [
         el('div', { class: `deck-editor-preview${showAnimation ? ' animation-mode' : ''}` }, [showAnimation ? animationPreview.root : face, previewControl]),
         details,
         ...(glossary ? [glossary] : []),
-      ]),
+      ]), CardMounts.deckEditor),
       el('div', { class: 'deck-editor-selected-actions' }, [
         el('p', { id: 'deck-editor-selected-reason', class: 'deck-editor-selected-reason', text: reasonText }),
         el('div', { class: 'deck-editor-selected-buttons' }, [transfer]),
