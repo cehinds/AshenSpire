@@ -16,7 +16,11 @@ import {
 import {
     RankShift,
 } from './cardFace.js';
-import { ActForRank, ScoreCardEntry } from './cardModel.js';
+import {
+    ActForRank,
+    CardTypeNameOf,
+    ScoreCardEntry,
+} from './cardModel.js';
 import {
     BuildGalleryCaption,
     BuildGalleryTile,
@@ -29,7 +33,7 @@ import {
     SHIFT_COUNT_BADGE_ID,
     WEIGHTS_IMPACT_SUMMARY_ID,
 } from './cardGallery.js';
-import { Capitalise, EscapeHtml } from './studioCore.js';
+import { EscapeHtml } from './studioCore.js';
 import { DecorateTile } from './kit/tileActions.js';
 import { GalleryClassName } from './galleryClasses.js';
 import { GalleryKind } from '../workingContext.js';
@@ -185,7 +189,7 @@ function cardMetaText(def, sc)
         : '';
     return GalleryMetaText([
         cardClassText(def),
-        Capitalise(def.type || ''),
+        CardTypeNameOf(def),
         StudioText(
             TileText.cp,
             {
