@@ -2322,7 +2322,7 @@
     {
       "id": "eventWording",
       "label": "Event wording",
-      "file": "games/ashenspire/rules/vocab/events.json",
+      "file": "{gameRoot}/rules/vocab/events.json",
       "entries": [
         {
           "each": "entries"
@@ -2347,7 +2347,7 @@
     {
       "id": "conditionWording",
       "label": "Condition wording",
-      "file": "games/ashenspire/rules/vocab/conditions.json",
+      "file": "{gameRoot}/rules/vocab/conditions.json",
       "entries": [
         {
           "each": "entries"
@@ -2378,7 +2378,7 @@
           "valueType": "text",
           "omitEmpty": true,
           "keySuggest": {
-            "file": "games/ashenspire/rules/vocab/events.json",
+            "file": "{gameRoot}/rules/vocab/events.json",
             "path": "entries"
           },
           "hint": "For each event, the words that follow it. Events with none read as an if."

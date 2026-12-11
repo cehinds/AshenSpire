@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
     OnceSentence,
     QualifierPhrase,
@@ -8,16 +7,21 @@ import {
     SplitPrefix,
     WithPrefix,
 } from '../src/model/cardTextGrammar.js';
+import cases from './fixtures/card-text-grammar.json' with { type: 'json' };
 
-const cases = JSON.parse(
-    readFileSync(new URL('./fixtures/card-text-grammar.json', import.meta.url)),
-);
+const [
+    firstTitle,
+    secondTitle,
+    thirdTitle,
+    fourthTitle,
+] = cases.titles;
+
 const builders = {
     recurring: RecurringSentence,
     once: OnceSentence,
 };
 
-test('each trigger sentence reads the way its fixture says', () =>
+test(firstTitle, () =>
 {
     for (const entry of cases.sentences)
     {
@@ -25,7 +29,7 @@ test('each trigger sentence reads the way its fixture says', () =>
     }
 });
 
-test('a tag prefix leads the text only for the tags the grammar lists', () =>
+test(secondTitle, () =>
 {
     for (const entry of cases.prefixes)
     {
@@ -33,19 +37,22 @@ test('a tag prefix leads the text only for the tags the grammar lists', () =>
     }
 });
 
-test('a prefix is split back off a line', () =>
+test(thirdTitle, () =>
 {
-    assert.deepEqual(
-        SplitPrefix('Power: Gain 1 MP.'),
-        {
-            prefix: 'Power: ',
-            rest: 'Gain 1 MP.',
-        },
-    );
-    assert.equal(SplitPrefix('Gain 1 MP.').prefix, '');
+    for (const entry of cases.splits)
+    {
+        assert.deepEqual(
+            SplitPrefix(entry.text),
+            {
+                prefix: entry.prefix,
+                rest: entry.rest,
+            },
+            entry.label,
+        );
+    }
 });
 
-test('a condition folds into an event only where the grammar has a phrase', () =>
+test(fourthTitle, () =>
 {
     for (const entry of cases.qualifiers)
     {

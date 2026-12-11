@@ -204,5 +204,25 @@
       "event": "cardPlayed",
       "tokens": {}
     }
+  ],
+  "splits": [
+    {
+      "label": "a Power line",
+      "text": "Power: Gain 1 MP.",
+      "prefix": "Power: ",
+      "rest": "Gain 1 MP."
+    },
+    {
+      "label": "a plain line",
+      "text": "Gain 1 MP.",
+      "prefix": "",
+      "rest": "Gain 1 MP."
+    }
+  ],
+  "titles": [
+    "each trigger sentence reads the way its fixture says",
+    "a tag prefix leads the text only for the tags the grammar lists",
+    "a prefix is split back off a line",
+    "a condition folds into an event only where the grammar has a phrase"
   ]
 }
