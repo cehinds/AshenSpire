@@ -2,6 +2,7 @@
 // fit (mode, clamp, bounds, line height, alignment, anchor, padding, margin) from least to most
 // specific. A blank field never overrides, so it inherits.
 import { CurrentTextBox } from './rulesTextBox.js';
+import { AutoScaleOf } from '../../model/textSize.js';
 import { MatchingRules, RulesInForce } from './textRules.js';
 
 const NOTHING = '';
@@ -80,4 +81,36 @@ export function FitSettingsFor(
     .map((rule) => rule[fit.key])
     .filter(Boolean)
     .reduce((settings, layer) => overlayFit(settings, layer, config, textBox), textBox);
+}
+
+/**
+ * Whether one text section's size follows its box: the section's rules' fit.autoScale over the
+ * box's, a blank one inheriting.
+ * @param {string} section A section id from textRules.sections.
+ * @param {string} cardType A card type id, or blank when unknown.
+ * @param {string} cardId A card id, or blank when unknown.
+ * @param {object} textBox The settings to start from; the text box in force by default.
+ * @param {object} textRules The rules; the ones in force by default.
+ * @returns {boolean} False when the section keeps one size as its box is scaled.
+ */
+export function AutoScaleFor(
+  section,
+  cardType,
+  cardId = NOTHING,
+  textBox = CurrentTextBox(),
+  textRules = RulesInForce(),
+)
+{
+  const { fit } = textRules;
+  const setting = MatchingRules(section, cardType, textRules, cardId)
+    .map((rule) => rule[fit.key]?.autoScale)
+    .filter((value) => !isBlank(value, textRules.inherit))
+    .at(-1);
+
+  return AutoScaleOf({
+    ...textBox,
+    ...(setting === undefined
+      ? {}
+      : { autoScale: setting }),
+  });
 }

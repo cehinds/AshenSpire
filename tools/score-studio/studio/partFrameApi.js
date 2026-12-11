@@ -5,7 +5,7 @@ import config from './partFrameApi.json' with { type: 'json' };
 import { FacePartById } from './faceSelection.js';
 import { ContentEditorStore } from '../contentEditor/contentEditor.js';
 import {
-    AutoScaleOf,
+    AutoScaleFor,
     CurrentTextBox,
     FlowAttach,
     FlowDetach,
@@ -112,7 +112,11 @@ export function ResolvePartFrame(face, partId)
             ? fit[keys.frame] ?? {}
             : detached ?? {},
         pin: fit[keys.pin] ?? {},
-        autoScale: AutoScaleOf(CurrentTextBox()),
+        autoScale: AutoScaleFor(
+            partId,
+            host?.getAttribute(config.cardTypeAttribute) ?? '',
+            host?.getAttribute(config.cardIdAttribute) ?? '',
+        ),
         inFlow: !layerId && !IsDetached(flow, partId),
     };
 }

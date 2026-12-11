@@ -49,6 +49,7 @@ export {
     PinnedEdges,
     ResolveFrameRect,
 } from '../../src/model/partFrame.js';
+export { AutoScaleFor } from '../../src/ui/components/fitRules.js';
 export {
     AutoScaleOf,
     HoldsSizeMultiple,

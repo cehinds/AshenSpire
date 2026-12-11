@@ -684,7 +684,8 @@
           "fitBehaviour": "How the rules text fits its box. shrink: it keeps its set size and only gets smaller when it would overflow, down to minSizePt. fixed: one size, never changed, overflow clips. grow: it may also grow up to maxSizePt, as the older scale settings did.",
           "minSizePt": "The smallest the rules text may shrink to, in the project size unit. Blank uses minScale of the set size.",
           "maxSizePt": "The largest the rules text may grow to when fit behaviour is grow. Blank uses maxScale of the set size.",
-          "autoScale": "Whether the rules text resizes when its box is scaled. Off makes the fit behaviour fixed: one size, never changed, overflow clips. On uses fitBehaviour."
+          "autoScale": "Whether the rules text resizes when its box is scaled. Off makes the fit behaviour fixed: one size, never changed, overflow clips. On uses fitBehaviour.",
+          "autoScaleWords": "The words a rule fit uses for auto scale: on or off; blank inherits the text box."
         },
         "boundedBy": "textBox",
         "boundSources": {
@@ -905,6 +906,10 @@
         "lineWrap": "wrap",
         "partGap": 1,
         "autoScale": true,
+        "autoScaleWords": {
+          "on": "on",
+          "off": "off"
+        },
         "fitBehaviour": "shrink",
         "fitBehaviours": {
           "shrink": "shrink",
@@ -997,7 +1002,7 @@
         "options": "The choices behind each select: font families (css is the value written), weights and the on, off and inherit words.",
         "legacy": "Older Card wording keys that still apply, below any rule: the section, the rule field, the wording group and key, and the words they map to.",
         "targets": "Which keys of a rule name its sections and card types.",
-        "fit": "Per-rule fit settings: a rule's fit holds any text box fit field (mode, clamp, boundedBy, lineHeight, horizontalAlign, verticalAlign, anchor, anchorAt, padding, margin) and applies to the section named here for the card types the rule names. The most specific rule wins a field and a blank field inherits the text box. grouped lists the fields whose all value resets every side.",
+        "fit": "Per-rule fit settings: a rule's fit holds any text box fit field (mode, clamp, boundedBy, lineHeight, horizontalAlign, verticalAlign, anchor, anchorAt, padding, margin, autoScale) and applies to the section named here for the card types the rule names. The most specific rule wins a field and a blank field inherits the text box. grouped lists the fields whose all value resets every side.",
         "parts": "How the text sections become selectable parts on a card in Score Studio: the Game rules section a click opens and the kind of part."
       },
       "global": {

@@ -111,7 +111,11 @@ export function MigrateTextRules(textRules, layerPx, units = textRules.sizeUnits
 export function FitBehaviourOf(textBox)
 {
     const { fitBehaviours } = textBox;
-    if (textBox.autoScale === false)
+    const words = textBox.autoScaleWords ?? {};
+    const given = textBox.autoScale;
+    const isOff = given === false || (given !== undefined && given === words.off);
+    const isOn = given === true || (given !== undefined && given === words.on);
+    if (isOff)
     {
         return fitBehaviours.fixed;
     }
@@ -119,7 +123,7 @@ export function FitBehaviourOf(textBox)
     {
         return textBox.fitBehaviour;
     }
-    if (textBox.fitBehaviour && textBox.autoScale === true)
+    if (textBox.fitBehaviour && isOn)
     {
         return fitBehaviours.shrink;
     }

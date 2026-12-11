@@ -3246,6 +3246,17 @@
               "hint": "Where this part sits in the rules box: top, middle or bottom, or flow (today's stacking). Parts keep their gaps and push each other instead of overlapping. Blank is flow."
             },
             {
+              "path": "fit.autoScale",
+              "label": "Auto scale text",
+              "type": "select",
+              "options": [
+                "",
+                "on",
+                "off"
+              ],
+              "hint": "Whether this text keeps one size when its box is scaled. Blank follows the rules text box; off keeps one size; on lets it resize."
+            },
+            {
               "path": "fit.mode",
               "label": "Fit: text size mode",
               "type": "select",

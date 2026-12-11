@@ -96,5 +96,7 @@
   "scopes": {
     "all": "all",
     "cardType": "cardType"
-  }
+  },
+  "cardTypeAttribute": "data-card-type",
+  "cardIdAttribute": "data-card-id"
 }

@@ -36,6 +36,13 @@
       "paths": [
         "fit"
       ]
+    },
+    {
+      "id": "autoScale",
+      "label": "Fit behaviour",
+      "paths": [
+        "fit.autoScale"
+      ]
     }
   ],
   "words": {
