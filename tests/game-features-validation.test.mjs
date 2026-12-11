@@ -8,12 +8,13 @@ import {
     GATEABLE_VALIDATOR_IDS,
     validateContent,
 } from '../src/model/validate.js';
+import { WithFeatureSwitched } from '../engine/core/features/featureState.js';
+import { GatedValidatorIds } from '../engine/core/features/featureGraph.js';
 import {
-    AllFeatures,
-    WithFeatureSwitched,
-} from '../src/model/gameFeatures/featureState.js';
-import { GatedValidatorIds } from '../src/model/gameFeatures/featureGraph.js';
-import { realGame } from './helpers/gameFeaturesFixture.mjs';
+    RAW_REGISTRY,
+    REGISTRY,
+    realGame,
+} from './helpers/gameFeaturesFixture.mjs';
 
 const PLANTS_URL = new URL('./fixtures/game-features/validation-plants.json', import.meta.url);
 const PATH_SEPARATOR = '.';
@@ -40,7 +41,7 @@ function withValueAt(bundle, path, value)
 
 function errorPaths(bundle, gameFile)
 {
-    return validateContent(bundle, { game: gameFile }).errors.map((error) =>
+    return validateContent(bundle, { game: gameFile, featureRegistry: RAW_REGISTRY }).errors.map((error) =>
     {
         return error.path;
     });
@@ -49,14 +50,14 @@ function errorPaths(bundle, gameFile)
 test('the stock game file validates the same with and without the game file', () =>
 {
     assert.deepEqual(
-        validateContent(contentBundle, { game }).errors,
+        validateContent(contentBundle, { game, featureRegistry: RAW_REGISTRY }).errors,
         validateContent(contentBundle).errors,
     );
 });
 
 test('every validator a feature lists is one validation can gate', () =>
 {
-    const listed = AllFeatures().flatMap((feature) =>
+    const listed = REGISTRY.features.flatMap((feature) =>
     {
         return feature.validators;
     });
@@ -65,21 +66,21 @@ test('every validator a feature lists is one validation can gate', () =>
 
 test('each feature that is off leaves stock content valid', () =>
 {
-    const switchable = AllFeatures().filter((entry) =>
+    const switchable = REGISTRY.features.filter((entry) =>
     {
         return !entry.locked && entry.id !== ENTRY_FEATURE_ID;
     });
     for (const feature of switchable)
     {
-        const off = WithFeatureSwitched(game, feature.id, false);
+        const off = WithFeatureSwitched(REGISTRY, game, feature.id, false);
         assert.deepEqual(errorPaths(contentBundle, off), [], feature.id);
     }
 });
 
 test('a feature that is off gates exactly its validators', () =>
 {
-    const off = WithFeatureSwitched(game, 'map', false);
-    assert.deepEqual(GatedValidatorIds(off).sort(), [
+    const off = WithFeatureSwitched(REGISTRY, game, 'map', false);
+    assert.deepEqual(GatedValidatorIds(REGISTRY, off).sort(), [
         'mapBalanceProblems',
         'questProblems',
         'seatProblems',
@@ -92,7 +93,7 @@ test('a planted bad value shows while its feature is on and is skipped while it 
     {
         const bundle = withValueAt(contentBundle, plant.set, plant.value);
         assert.ok(errorPaths(bundle, game).includes(plant.errorPath), `${plant.feature} on`);
-        const off = WithFeatureSwitched(game, plant.feature, false);
+        const off = WithFeatureSwitched(REGISTRY, game, plant.feature, false);
         assert.ok(!errorPaths(bundle, off).includes(plant.errorPath), `${plant.feature} off`);
     }
 });
@@ -110,6 +111,6 @@ test('a feature switch that names no feature is a validation problem', () =>
 
 test('a game whose opening scene is off is a validation problem', () =>
 {
-    const off = WithFeatureSwitched(game, ENTRY_FEATURE_ID, false);
+    const off = WithFeatureSwitched(REGISTRY, game, ENTRY_FEATURE_ID, false);
     assert.deepEqual(errorPaths(contentBundle, off), [ENTRY_PROBLEM_PATH]);
 });

@@ -57,8 +57,9 @@ import { mapBalanceProblems } from './validate/mapBalance.js';
 import { entityCrossProblems } from './validate/entityCross.js';
 import { thresholdProcProblems } from './validate/thresholdProcs.js';
 import { scriptBudgetProblems } from './validate/scriptBudget.js';
-import { GatedValidatorIds } from './gameFeatures/featureGraph.js';
-import { FeatureProblems } from './gameFeatures/featureProblems.js';
+import { GatedValidatorIds } from '../../engine/core/features/featureGraph.js';
+import { FeatureProblems } from '../../engine/core/features/featureProblems.js';
+import { NormalizeRegistry } from '../../engine/core/features/featureState.js';
 
 // The validators a feature can switch off, by the id gameFeatures.json lists them under.
 const FEATURE_GATED_CHECKS = {
@@ -132,7 +133,11 @@ function collectContentProblems(bundle, errors = [], options = {}) {
   const warnings = [];
   const ctx = { bundle, warnings };
   // A validator whose feature is off in options.game is skipped; no game file gates nothing.
-  const gated = new Set(options.game ? GatedValidatorIds(options.game) : []);
+  // options.featureRegistry is the game's gameFeatures.json.
+  const registry = options.game && options.featureRegistry
+    ? NormalizeRegistry(options.featureRegistry)
+    : null;
+  const gated = new Set(registry ? GatedValidatorIds(registry, options.game) : []);
   const gate = (id) => {
     if (!gated.has(id)) FEATURE_GATED_CHECKS[id](b, err, ctx);
   };
@@ -168,8 +173,8 @@ function collectContentProblems(bundle, errors = [], options = {}) {
 
   scriptBudgetProblems(b, err, ctx);
 
-  if (options.game) {
-    for (const problem of FeatureProblems(options.game, b)) err(problem.path, problem.msg);
+  if (registry) {
+    for (const problem of FeatureProblems(registry, options.game, b)) err(problem.path, problem.msg);
   }
 
   const { scriptReport } = ctx;

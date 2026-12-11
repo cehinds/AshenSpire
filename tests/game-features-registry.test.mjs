@@ -7,8 +7,8 @@ import {
     readFileSync,
     readdirSync,
 } from 'node:fs';
-import { AllFeatures } from '../src/model/gameFeatures/featureState.js';
 import {
+    REGISTRY,
     SECTION_IDS_PATH,
     sectionIds,
 } from './helpers/gameFeaturesFixture.mjs';
@@ -19,7 +19,7 @@ const DOC_PATH = new URL('../docs/score-studio/FEATURES.md', import.meta.url);
 const REPO_ROOT = new URL('../', import.meta.url);
 const NOTE_KEY = Symbol.for('ashenspire.balance.note');
 const game = JSON.parse(readFileSync(GAME_PATH, 'utf8'));
-const features = AllFeatures();
+const features = REGISTRY.features;
 
 function claimed(key)
 {

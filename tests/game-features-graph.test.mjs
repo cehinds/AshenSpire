@@ -6,18 +6,21 @@ import { readFileSync } from 'node:fs';
 import {
     EffectiveGame,
     HiddenMenuActions,
-} from '../src/model/gameFeatures/featureGraph.js';
+} from '../engine/core/features/featureGraph.js';
 import {
     DependentsOf,
     IsFeatureOn,
     RequirementsOf,
     SwitchPlan,
     WithFeatureSwitched,
-} from '../src/model/gameFeatures/featureState.js';
-import { SingleFightPlan } from '../src/model/gameFeatures/singleFight.js';
-import { FeatureProblems } from '../src/model/gameFeatures/featureProblems.js';
+} from '../engine/core/features/featureState.js';
+import { SingleFightPlan } from '../engine/core/features/singleFight.js';
+import { FeatureProblems } from '../engine/core/features/featureProblems.js';
 import { SceneGraphErrors } from '../engine/core/scenes/sceneGraph.js';
-import { realGame } from './helpers/gameFeaturesFixture.mjs';
+import {
+    REGISTRY,
+    realGame,
+} from './helpers/gameFeaturesFixture.mjs';
 
 const CASES_URL = new URL('./fixtures/game-features/graph-cases.json', import.meta.url);
 const TRANSITION_SEPARATOR = '.';
@@ -29,7 +32,7 @@ function switchedOff(game, ids, startMode)
 {
     const off = ids.reduce((current, id) =>
     {
-        return WithFeatureSwitched(current, id, false);
+        return WithFeatureSwitched(REGISTRY, current, id, false);
     }, game);
     if (!startMode)
     {
@@ -92,8 +95,8 @@ function checkModules(effective, expected)
 
 test('a game file with no switches is its own effective game', () =>
 {
-    assert.equal(EffectiveGame(stock), stock);
-    assert.deepEqual(HiddenMenuActions(stock), []);
+    assert.equal(EffectiveGame(REGISTRY, stock), stock);
+    assert.deepEqual(HiddenMenuActions(REGISTRY, stock), []);
 });
 
 for (const scenario of cases)
@@ -101,12 +104,12 @@ for (const scenario of cases)
     test(scenario.name, () =>
     {
         const game = switchedOff(stock, scenario.off, scenario.startMode);
-        const effective = EffectiveGame(game);
+        const effective = EffectiveGame(REGISTRY, game);
         checkShape(effective, scenario);
         checkModules(effective, scenario);
         for (const action of scenario.hiddenActions ?? [])
         {
-            assert.ok(HiddenMenuActions(game).includes(action), action);
+            assert.ok(HiddenMenuActions(REGISTRY, game).includes(action), action);
         }
         assert.deepEqual(SceneGraphErrors(effective), []);
     });
@@ -116,40 +119,40 @@ test('switching a feature off and on again returns the game file unchanged', () 
 {
     for (const id of ['poise', 'shops', 'rewards', 'continueSave', 'quests'])
     {
-        const off = WithFeatureSwitched(stock, id, false);
+        const off = WithFeatureSwitched(REGISTRY, stock, id, false);
         assert.notDeepEqual(off, stock, id);
-        assert.deepEqual(WithFeatureSwitched(off, id, true), stock, id);
+        assert.deepEqual(WithFeatureSwitched(REGISTRY, off, id, true), stock, id);
     }
 });
 
 test('the features that need a feature follow it off, and what it needs follows it on', () =>
 {
-    assert.deepEqual(DependentsOf('map').sort(), ['events', 'quests']);
-    assert.deepEqual(RequirementsOf('quests').sort(), ['events', 'map']);
-    const plan = SwitchPlan(stock, 'map', false);
+    assert.deepEqual(DependentsOf(REGISTRY, 'map').sort(), ['events', 'quests']);
+    assert.deepEqual(RequirementsOf(REGISTRY, 'quests').sort(), ['events', 'map']);
+    const plan = SwitchPlan(REGISTRY, stock, 'map', false);
     assert.deepEqual(plan.follow.sort(), ['events', 'quests']);
-    const off = WithFeatureSwitched(stock, 'map', false);
-    assert.equal(IsFeatureOn(off, 'quests'), false);
-    const back = WithFeatureSwitched(off, 'quests', true);
-    assert.equal(IsFeatureOn(back, 'map'), true);
+    const off = WithFeatureSwitched(REGISTRY, stock, 'map', false);
+    assert.equal(IsFeatureOn(REGISTRY, off, 'quests'), false);
+    const back = WithFeatureSwitched(REGISTRY, off, 'quests', true);
+    assert.equal(IsFeatureOn(REGISTRY, back, 'map'), true);
     assert.deepEqual(back, stock);
 });
 
 test('a locked feature cannot be switched off', () =>
 {
-    assert.deepEqual(WithFeatureSwitched(stock, 'combat', false), stock);
-    assert.equal(IsFeatureOn(stock, 'combat'), true);
+    assert.deepEqual(WithFeatureSwitched(REGISTRY, stock, 'combat', false), stock);
+    assert.equal(IsFeatureOn(REGISTRY, stock, 'combat'), true);
 });
 
 test('the single fight plan reads the configured fight, and a campaign has none', () =>
 {
-    assert.equal(SingleFightPlan(stock), null);
+    assert.equal(SingleFightPlan(REGISTRY, stock), null);
     const fight = { character: 'ashenKnight', enemy: 'mirrorKnight' };
     const game = {
         ...switchedOff(stock, [], 'singleFight'),
         features: { startMode: 'singleFight', singleFight: fight },
     };
-    assert.deepEqual(SingleFightPlan(game), { scene: 'combat', settings: fight });
+    assert.deepEqual(SingleFightPlan(REGISTRY, game), { scene: 'combat', settings: fight });
 });
 
 test('a single fight needs a character and an enemy that exist', () =>
@@ -165,9 +168,9 @@ test('a single fight needs a character and an enemy that exist', () =>
             features: { startMode: 'singleFight', singleFight: fight },
         };
     };
-    assert.deepEqual(FeatureProblems(make({ character: 'ashenKnight', enemy: 'mirrorKnight' }), content), []);
-    const missing = FeatureProblems(make({ character: 'ashenKnight' }), content);
+    assert.deepEqual(FeatureProblems(REGISTRY, make({ character: 'ashenKnight', enemy: 'mirrorKnight' }), content), []);
+    const missing = FeatureProblems(REGISTRY, make({ character: 'ashenKnight' }), content);
     assert.deepEqual(missing.map((entry) => entry.path), ['game.features.singleFight.enemy']);
-    const unknown = FeatureProblems(make({ character: 'nobody', enemy: 'nobody' }), content);
+    const unknown = FeatureProblems(REGISTRY, make({ character: 'nobody', enemy: 'nobody' }), content);
     assert.equal(unknown.length, 2);
 });
