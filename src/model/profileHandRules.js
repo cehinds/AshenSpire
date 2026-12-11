@@ -129,3 +129,30 @@ export function ReshuffleOnEmpty(ctx)
     }
     return ctx.handRules?.reshuffle !== false;
 }
+
+// How many cards a draw mode deals: the Draw stat, the room left in the hand, or both.
+const DRAW_COUNT_BY_MODE = Object.freeze({
+    [DRAW_MODE.fill]: (drawStat, room) => room,
+    [DRAW_MODE.fixed]: (drawStat, room) => Math.min(drawStat, room),
+    [DRAW_MODE.uncapped]: drawStat => drawStat,
+});
+
+/**
+ * The cards one draw deals under the hand rules: the opening hand row on the first draw, else
+ * the draw mode's count. The engine deals it and the Studio preview shows it, so both agree.
+ * @param {object} rules The rules from ProfileHandRules.
+ * @param {object} deal The Draw stat, the room left in the hand and whether this is the first draw.
+ * @returns {number} The number of cards.
+ */
+export function ProfileDrawCount(rules, { drawStat, room, opening })
+{
+    const isOpeningDraw = opening && rules.openingHand !== null;
+    const wanted = isOpeningDraw
+        ? rules.openingHand
+        : drawStat;
+    const countFor = isOpeningDraw
+        ? DRAW_COUNT_BY_MODE[DRAW_MODE.fixed]
+        : DRAW_COUNT_BY_MODE[rules.drawMode];
+
+    return countFor(wanted, room);
+}
