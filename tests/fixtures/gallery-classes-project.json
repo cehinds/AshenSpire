@@ -9,21 +9,56 @@
   },
   "kindId": "class",
   "builtinRows": [
-    { "id": "alpha", "name": "Alpha" },
-    { "id": "beta", "name": "Beta" }
+    {
+      "id": "alpha",
+      "name": "Alpha"
+    },
+    {
+      "id": "beta",
+      "name": "Beta"
+    }
   ],
-  "dropped": { "class": [ "beta" ] },
+  "dropped": {
+    "class": [
+      "beta"
+    ]
+  },
   "customClasses": [
-    { "id": "custom_gamma", "name": "Gamma" },
-    { "id": "custom_unnamed" }
+    {
+      "id": "custom_gamma",
+      "name": "Gamma"
+    },
+    {
+      "id": "custom_unnamed"
+    }
   ],
   "expectedWhenDropped": [
-    { "id": "alpha", "name": "Alpha" },
-    { "id": "custom_gamma", "name": "Gamma" },
-    { "id": "custom_unnamed", "name": "custom_unnamed" }
+    {
+      "id": "alpha",
+      "name": "Alpha"
+    },
+    {
+      "id": "custom_gamma",
+      "name": "Gamma"
+    },
+    {
+      "id": "custom_unnamed",
+      "name": "custom_unnamed"
+    }
   ],
   "expectedUntouched": [
-    { "id": "alpha", "name": "Alpha" },
-    { "id": "beta", "name": "Beta" }
-  ]
+    {
+      "id": "alpha",
+      "name": "Alpha"
+    },
+    {
+      "id": "beta",
+      "name": "Beta"
+    }
+  ],
+  "titles": {
+    "dropped": "a dropped built-in class is not listed and a made class shows its name",
+    "known": "the game classes stay known after a project drops them",
+    "untouched": "a project that drops nothing lists every built-in class"
+  }
 }

@@ -30,7 +30,7 @@ function listed()
     ));
 }
 
-test('a dropped built-in class is not listed and a made class shows its name', () =>
+test(fixture.titles.dropped, () =>
 {
     RegisterBuiltinRecords(classSource.builtin, () => structuredClone(fixture.builtinRows));
     state[classSource.list] = structuredClone(fixture.customClasses);
@@ -39,13 +39,13 @@ test('a dropped built-in class is not listed and a made class shows its name', (
     assert.equal(GalleryClassName(fixture.customClasses[0].id), fixture.customClasses[0].name);
 });
 
-test('the game classes stay known after a project drops them', () =>
+test(fixture.titles.known, () =>
 {
     assert.equal(IsGameClassId(fixture.builtinRows[1].id), true);
     assert.equal(IsGameClassId(fixture.customClasses[0].id), false);
 });
 
-test('a project that drops nothing lists every built-in class', () =>
+test(fixture.titles.untouched, () =>
 {
     state[classSource.list] = [];
     SetRemovedRecords(undefined);
