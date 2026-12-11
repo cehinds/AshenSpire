@@ -158,6 +158,15 @@ export function CreateOffer(candidates, query)
         : typed;
 }
 
+/** The words a Create row shows for the typed text: { label, tip }. */
+export function CreateRowWords(creator, text)
+{
+    return {
+        label: tagsWords(creator.textKey, { text }),
+        tip: tagsWords(creator.tipKey),
+    };
+}
+
 /** The tags and keywords + Add offers: those the card lacks, recent ones flagged. */
 export function TagCandidates(def, deps = DefaultTagDeps)
 {

@@ -11,7 +11,7 @@ import {
 import { El } from '../kit/el.js';
 import { FoldMenuHeads } from '../kit/fold.js';
 import { AnchorMenu, CloseMenu, OpenMenuAnchor, PlaceMenu } from '../kit/menu.js';
-import { CreateOffer } from './tagsViewModel.js';
+import { CreateOffer, CreateRowWords } from './tagsViewModel.js';
 
 const { classes, attributes, selectors, tagsSection } = inspector;
 const TAGS_TEXT = 'workspaceInspector.tags';
@@ -53,9 +53,10 @@ function rowOf(candidate, pick)
 function createRowOf(creator, text, create)
 {
     const item = El(DomTag.Div, classes.menuItem);
-    item.title = tagsWords(creator.tipKey);
+    const rowWords = CreateRowWords(creator, text);
+    item.title = rowWords.tip;
     item.dataset[tagsSection.createAttribute] = creator.id;
-    item.append(El(DomTag.Span, '', tagsWords(creator.textKey, { text })));
+    item.append(El(DomTag.Span, '', rowWords.label));
     item.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();

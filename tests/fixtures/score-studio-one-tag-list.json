@@ -1,0 +1,10 @@
+{
+  "$note": "The tag picker draws one tag list: the tag tree's draft rows reach its options, and its Create rows show the typed text. Every name and case is here.",
+  "titles": {
+    "createRows": "the Create rows show the typed text, not the {text} placeholder",
+    "reader": "a tag added to the draft tag tree is read as a tag"
+  },
+  "location": { "pathname": "/", "search": "", "href": "http://localhost/" },
+  "typedText": "chain",
+  "placeholder": "{text}"
+}
