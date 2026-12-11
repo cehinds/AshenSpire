@@ -1,0 +1,55 @@
+{
+  "$note": "Payloads and expectations for tests/project-overlay-valid.test.mjs: an overlay built from a project that removes records leaves no dangling reference for the game's content validation.",
+  "names": {
+    "fixture": "removing a class and two characters leaves the content valid",
+    "snapshot": "the real project snapshot leaves no reference to a removed record"
+  },
+  "rootStep": "..",
+  "encoding": "utf8",
+  "validateTool": "tools/project-overlay-validate.mjs",
+  "fixtureProjectId": "valid-fixture-test",
+  "snapshotProjectId": "valid-snapshot-test",
+  "fixturePayload": {
+    "removedRecords": {
+      "class": [
+        "reaver"
+      ],
+      "character": [
+        "reaver",
+        "wanderingSoldier"
+      ]
+    }
+  },
+  "snapshotFile": ".studio-projects/projectashnsword.json",
+  "snapshotSkip": "the project snapshot is not on this machine",
+  "overlayFields": [
+    "gameContent",
+    "gameContentBases",
+    "customCards",
+    "removedCardIds",
+    "removedRecords",
+    "customDecks",
+    "loadouts",
+    "customClasses",
+    "characterOverrides"
+  ],
+  "danglingMessages": [
+    "unknown class",
+    "unknown portrait key",
+    "no enemy with id",
+    "no enemy",
+    "no encounter with id",
+    "no class with id",
+    "no card with id",
+    "no event with id",
+    "no startingKit with id",
+    "unknown event",
+    "unknown card",
+    "unknown stance",
+    "not a shipped event",
+    "neither a class id nor",
+    "Dangling reference",
+    "granted by id from at least one event"
+  ],
+  "errorJoin": ": "
+}

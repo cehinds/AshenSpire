@@ -182,7 +182,7 @@
     ]
   },
   "removals": {
-    "$note": "Per record kind (the kinds in projects/startOptions/startOptions.json): files lists the files whose rows (by idKey) are dropped, removeFiles the files named for one record ({id}), references the places that mention a record and are scrubbed (file, at: a dot path with * for every child, action: dropRows with field, pruneIds, dropKeys or pruneTags with tagPrefix). minimum is the fewest rows that must remain, or null. A kind with another applier is handled there.",
+    "$note": "Per record kind (the kinds in projects/startOptions/startOptions.json): files lists the files whose rows (by idKey) are dropped, removeFiles the files named for one record ({id}), references the places that mention a record and are scrubbed (file, at: a dot path with * for every child, action: dropRows with field, pruneIds, dropKeys or pruneTags with tagPrefix). minimum is the fewest rows that must remain, or null. A kind with another applier is handled there. emits lists the ids a drop hands on to a derived kind (a field of each dropped row); a derived kind is not one a project removes but one that follows from another.",
     "card": {
       "applier": "packCards",
       "files": [],
@@ -209,6 +209,19 @@
           "file": "{gameRoot}/packs/core/rewards.json",
           "at": "classPools.cardLists.*",
           "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "card"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/cardExposure.csv",
+          "action": "dropCsvRows",
+          "column": "cardId"
         }
       ],
       "minimum": null,
@@ -266,19 +279,37 @@
           "file": "{gameRoot}/content/wealdEncounters.json",
           "at": "",
           "action": "dropRowsIncluding",
-          "field": "enemies"
+          "field": "enemies",
+          "emits": [
+            {
+              "kind": "encounter",
+              "field": "id"
+            }
+          ]
         },
         {
           "file": "{gameRoot}/content/marchesEncounters.json",
           "at": "",
           "action": "dropRowsIncluding",
-          "field": "enemies"
+          "field": "enemies",
+          "emits": [
+            {
+              "kind": "encounter",
+              "field": "id"
+            }
+          ]
         },
         {
           "file": "{gameRoot}/content/reachEncounters.json",
           "at": "",
           "action": "dropRowsIncluding",
-          "field": "enemies"
+          "field": "enemies",
+          "emits": [
+            {
+              "kind": "encounter",
+              "field": "id"
+            }
+          ]
         },
         {
           "file": [
@@ -290,6 +321,27 @@
           "action": "dropRowsByPrefix",
           "field": "id",
           "separator": "."
+        },
+        {
+          "file": "{gameRoot}/content/speakers.csv",
+          "action": "clearCsvCells",
+          "column": "portraitKey"
+        },
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "enemy"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "scope",
+          "where": {
+            "family": "enemyMove"
+          }
         }
       ],
       "minimum": {
@@ -310,7 +362,25 @@
       "files": [
         {
           "path": "{gameRoot}/content/classes.json",
-          "idKey": "id"
+          "idKey": "id",
+          "emits": [
+            {
+              "kind": "relic",
+              "field": "startingRelic",
+              "unlessHeldIn": [
+                "{gameRoot}/content/classes.json",
+                "{gameRoot}/content/characterCreation.json"
+              ]
+            },
+            {
+              "kind": "relic",
+              "field": "kitRelic",
+              "unlessHeldIn": [
+                "{gameRoot}/content/classes.json",
+                "{gameRoot}/content/characterCreation.json"
+              ]
+            }
+          ]
         }
       ],
       "references": [
@@ -338,6 +408,153 @@
           "file": "{gameRoot}/content/characterCreation.json",
           "at": "classes",
           "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/cards/armamentCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/colorlessCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/combatExpansionNewCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/corruptedCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/heraldCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/reaverCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/rogueCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/starseerCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/classTree.csv",
+          "action": "dropCsvRows",
+          "column": "classId"
+        },
+        {
+          "file": "{gameRoot}/content/classMastery.csv",
+          "action": "dropCsvRows",
+          "column": "classId"
+        },
+        {
+          "file": "{gameRoot}/content/startingKits.csv",
+          "action": "dropCsvRows",
+          "column": "classId",
+          "emits": [
+            {
+              "kind": "startingKit",
+              "field": "id"
+            }
+          ]
+        },
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "class"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/attributeRules.json",
+          "at": "presets.*",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/derivedStatRules.json",
+          "at": "rules.*.byClass",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/stances.json",
+          "at": "",
+          "action": "clearRowField",
+          "field": "class"
+        },
+        {
+          "file": "{gameRoot}/content/characterCreation.json",
+          "at": "quickStart",
+          "action": "reassignField",
+          "field": "classId",
+          "from": {
+            "file": "{gameRoot}/content/classes.json",
+            "idKey": "id"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/progressionCardFamilies.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "classId",
+          "emits": [
+            {
+              "kind": "card",
+              "field": "id"
+            }
+          ]
+        },
+        {
+          "file": "{gameRoot}/content/progressionFeatUnlocks.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "classId"
+        },
+        {
+          "file": "{gameRoot}/content/progressionUnlockRows.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "classId"
+        },
+        {
+          "file": "{gameRoot}/content/progressionGearRequirements.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "classId"
+        },
+        {
+          "file": "{gameRoot}/content/progressionRelicUnlocks.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "classId"
         }
       ],
       "minimum": null
@@ -382,6 +599,144 @@
           "at": "",
           "action": "dropRows",
           "field": "weaponId"
+        }
+      ],
+      "minimum": null
+    },
+    "encounter": {
+      "$note": "Not a record kind a project removes: the ids of the encounters that lost their enemies, handed on by the character kind (emits), so what names an encounter is scrubbed too.",
+      "derived": true,
+      "applier": "removals",
+      "files": [],
+      "references": [
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "encounter"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/events.json",
+          "at": "",
+          "action": "dropRowsDeep",
+          "field": "encounterId",
+          "emits": [
+            {
+              "kind": "event",
+              "field": "id"
+            },
+            {
+              "kind": "relic",
+              "deepField": "id",
+              "where": {
+                "op": "addRelic"
+              },
+              "unlessHeldIn": "{gameRoot}/content/events.json"
+            }
+          ]
+        }
+      ],
+      "minimum": null
+    },
+    "startingKit": {
+      "$note": "Not a record kind a project removes: the starting kits that left with their class, handed on by the class kind (emits).",
+      "derived": true,
+      "applier": "removals",
+      "files": [],
+      "references": [
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "startingKit"
+          }
+        }
+      ],
+      "minimum": null
+    },
+    "event": {
+      "$note": "Not a record kind a project removes: the events that left with an encounter, handed on by the encounter kind (emits).",
+      "derived": true,
+      "applier": "removals",
+      "files": [],
+      "references": [
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "event"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/eventSpeakers.json",
+          "at": "",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/eventChoiceIds.json",
+          "at": "",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/eventHistoryRequirements.json",
+          "at": "",
+          "action": "dropKeysHolding"
+        },
+        {
+          "file": "{gameRoot}/content/eventChoiceHistoryRequirements.json",
+          "at": "",
+          "action": "dropKeysHolding"
+        },
+        {
+          "file": "{gameRoot}/content/questChains.json",
+          "at": "",
+          "action": "dropKeysHolding"
+        }
+      ],
+      "minimum": null
+    },
+    "relic": {
+      "$note": "Not a record kind a project removes: the relics that only a removed class carried, handed on by the class kind (emits).",
+      "derived": true,
+      "applier": "removals",
+      "files": [
+        {
+          "path": "{gameRoot}/content/relics.json",
+          "idKey": "id"
+        }
+      ],
+      "references": [
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "relic"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/nodes.csv",
+          "action": "dropCsvRows",
+          "column": "id"
+        },
+        {
+          "file": "{gameRoot}/content/nodeVariables.csv",
+          "action": "dropCsvRows",
+          "column": "nodeId"
+        },
+        {
+          "file": "{gameRoot}/content/variableBindings.csv",
+          "action": "dropCsvRows",
+          "column": "nodeId"
+        },
+        {
+          "file": "{gameRoot}/content/nodeEffects.json",
+          "at": "",
+          "action": "dropKeys"
         }
       ],
       "minimum": null
@@ -466,11 +821,21 @@
       "lineJoin": "\n"
     },
     "emptyText": "",
+    "csvWords": {
+      "$note": "Pieces of a CSV table the overlay reads and writes.",
+      "comma": ",",
+      "quote": "\"",
+      "escapedQuote": "\"\"",
+      "comment": "#",
+      "empty": "",
+      "lineBreak": "\n"
+    },
     "removal": {
       "$note": "How a removal reference names its place: dot paths with * for every child.",
       "wildcard": "*",
       "pathJoiner": ".",
       "rootPath": "",
+      "csvExtension": ".csv",
       "dropRowsAction": "dropRows"
     },
     "draftSegments": {
@@ -557,5 +922,19 @@
     "buildFailed": "The overlay build failed: {message}",
     "contentBuilt": "content-build (overlay): {count} modules built.",
     "cleared": "The project overlay is off."
+  },
+  "validate": {
+    "$note": "How tools/project-overlay-validate.mjs checks a built overlay: it lays the repository's src and engine, then the overlay's out and source over them, in a temporary folder, and runs the game's content validation on that tree.",
+    "repoFolders": [
+      "src",
+      "engine"
+    ],
+    "gameFolder": "games",
+    "overlayOut": "out",
+    "overlaySource": "source",
+    "contentEntry": "src/content/index.js",
+    "validateEntry": "src/model/validate.js",
+    "tempPrefix": "overlay-validate-",
+    "argumentIndex": 2
   }
 }

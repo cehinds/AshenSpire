@@ -44,7 +44,10 @@ function repoPaths()
 
 test(fixture.names.kinds, () =>
 {
-    const registered = Object.keys(config.removals).sort();
+    const registered = Object.entries(config.removals)
+        .filter(([, kind]) => !kind.derived)
+        .map(([name]) => name)
+        .sort();
     assert.deepEqual(registered, RemovalRecordKinds().sort());
 });
 
