@@ -1,5 +1,5 @@
-// A project player's opening deck is the deck the project assigned to its class, with the copies
-// it states, in place of the stock deck the class row was cloned with.
+// A project character's opening deck is the deck Studio assigned to it, with the copies it
+// states, in place of the stock deck the class row was cloned with.
 import {
     ExpandGameTokens,
     OverlayWords,
@@ -28,6 +28,25 @@ function deckRows(deck, words, special)
 }
 
 /**
+ * The deck Studio assigned to a character.
+ * @param {object} payload The overlay payload.
+ * @param {object} record The character record (its deck id names the deck).
+ * @param {object} words The registry's projectDeck block.
+ * @returns {object | undefined} The deck, or undefined when none is assigned.
+ */
+export function AssignedDeckOf(payload, record, words)
+{
+    const deckId = record[words.recordDeckKey]?.[words.recordDeckIdKey];
+    if (!deckId)
+    {
+        return undefined;
+    }
+
+    return (payload[words.decksField] ?? [])
+        .find((candidate) => candidate[words.idField] === deckId);
+}
+
+/**
  * The class card of a character: the special card the starter deck file names for it, or for
  * the class row it plays. It is a passive, so no deck holds it.
  * @param {object} context The assembly context.
@@ -45,26 +64,26 @@ export function ClassSpecialOf(context, record, classRow)
 }
 
 /**
- * Writes the project deck of a player character as its class's opening deck.
+ * Writes the deck assigned to a player character as its opening deck.
  * @param {object} context The assembly context.
  * @param {object} record The character record (its class id is already its own id).
  * @param {string | undefined} special The class card, which the deck leaves out.
- * @returns {boolean} True when the project had a deck for the class.
+ * @returns {object[]} The deck rows written, empty when the character has no assigned deck.
  */
 export function ApplyProjectDeck(context, record, special)
 {
     const sheets = context.config.characterSheets;
     const words = sheets.projectDeck;
-    const deck = (context.payload[words.decksField] ?? [])
-        .find((candidate) => candidate[words.classField] === record.classId);
+    const deck = AssignedDeckOf(context.payload, record, words);
     if (!deck)
     {
-        return false;
+        return [];
     }
     const file = ExpandGameTokens(sheets.starterDeckFile, context.config.gameId);
     const document = JSON.parse(ReadOverlayFile(context, file));
-    document[words.deckKey][record.id] = deckRows(deck, words, special);
+    const rows = deckRows(deck, words, special);
+    document[words.deckKey][record.id] = rows;
     WriteOverlayFile(context, file, JSON.stringify(document, null, jsonIndent) + lineEnd);
 
-    return true;
+    return rows;
 }

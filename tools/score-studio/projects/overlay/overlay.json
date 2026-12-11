@@ -163,9 +163,11 @@
     "idToken": "{id}",
     "attributePointsKey": "attributePoints",
     "projectDeck": {
-      "$note": "A project player's opening deck: the deck the project assigned to its class, one row per card with the copies the deck states.",
+      "$note": "A project character's opening deck: the deck assigned to it in Studio (its record's deck id), one row per card with the copies the deck states. A character with no deck keeps the class's stock deck.",
       "decksField": "customDecks",
-      "classField": "assignedClassId",
+      "idField": "id",
+      "recordDeckKey": "deck",
+      "recordDeckIdKey": "deckId",
       "cardsField": "cardIds",
       "copiesField": "copies",
       "deckKey": "classDecks",
@@ -311,7 +313,6 @@
           "tag": "classification.enemyMove"
         }
       },
-      "customDeckClassKey": "assignedClassId",
       "customDeckCardsKey": "cardIds",
       "defaultArt": "enemy",
       "$note_defaultArt": "Art key of an enemy whose record sets none; the stock enemies without their own art use it.",

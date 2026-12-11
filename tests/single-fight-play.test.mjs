@@ -170,7 +170,7 @@ function studioStats(modules, registries, record)
 
 function classDeckIds(payload, record)
 {
-    const deck = payload.customDecks.find((candidate) => candidate.assignedClassId === record.classId);
+    const deck = payload.customDecks.find((candidate) => candidate.id === record.deck.deckId);
 
     return deck.cardIds.flatMap((cardId) =>
     {

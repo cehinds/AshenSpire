@@ -107,7 +107,8 @@ export function PresentationOf(record, words)
  * @param {object} record The character record.
  * @param {object} classRow The class row it plays.
  * @param {object} context words (the registry's characterSheets block), special (the class's
- *   special card id), gearIds (the gear file's ids), classTag (the class tag) and order.
+ *   special card id), deck (the assigned deck's rows), gearIds (the gear file's ids), classTag
+ *   (the class tag) and order.
  * @returns {object} The sheet, as the stock sheets are written.
  */
 export function StudioPlayerSheet(record, classRow, context)
@@ -122,7 +123,7 @@ export function StudioPlayerSheet(record, classRow, context)
         attributePriority: priorityOf(attributes),
         level: record.level,
         [words.attributePointsKey]: AttributePoints(attributes),
-        defaultDeck: record.deck?.entries ?? [],
+        defaultDeck: context.deck ?? [],
         defaultGear: GearRows(record.loadout, words, context.gearIds),
         defaultRelics: relicRows(record.loadout, words),
         presentation: PresentationOf(record, words),

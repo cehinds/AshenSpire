@@ -1,0 +1,185 @@
+{
+  "$note": "A project character's opening deck is the deck assigned to its record, with the copies the deck states (tests/project-overlay-deck.test.mjs).",
+  "names": {
+    "assigned": "the deck assigned to the record is the opening deck, with its copies",
+    "unassigned": "a record with no assigned deck keeps the class's stock deck",
+    "enemy": "an enemy plays the cards of the deck assigned to it"
+  },
+  "rootStep": "..",
+  "encoding": "utf8",
+  "jsonIndent": 2,
+  "projectId": "assigned-deck-test",
+  "gameFolder": "games/ashenspire",
+  "deckFile": "packs/core/starterDeck.json",
+  "classDecksKey": "classDecks",
+  "classId": "reaver",
+  "players": {
+    "assigned": "assignedKnight",
+    "unassigned": "plainKnight"
+  },
+  "enemy": "assignedFoe",
+  "payload": {
+    "characterOverrides": [
+      {
+        "id": "assignedKnight",
+        "name": "Assigned Knight",
+        "builtin": false,
+        "enemy": false,
+        "classId": "reaver",
+        "level": 1,
+        "description": "",
+        "tags": [
+          "character.player"
+        ],
+        "attributes": {
+          "might": 0,
+          "agility": 0,
+          "constitution": 1,
+          "mind": 0
+        },
+        "presentation": {
+          "art": "",
+          "size": "medium"
+        },
+        "loadout": {
+          "mainHand": "straightSword",
+          "offHand": "",
+          "armor": "",
+          "relics": [],
+          "startingRelic": "forsakenMedallion",
+          "kitRelic": ""
+        },
+        "deck": {
+          "deckId": "deck_second",
+          "entries": []
+        }
+      },
+      {
+        "id": "plainKnight",
+        "name": "Plain Knight",
+        "builtin": false,
+        "enemy": false,
+        "classId": "starseer",
+        "level": 1,
+        "description": "",
+        "tags": [
+          "character.player"
+        ],
+        "attributes": {
+          "might": 0,
+          "agility": 0,
+          "constitution": 1,
+          "mind": 0
+        },
+        "presentation": {
+          "art": "",
+          "size": "medium"
+        },
+        "loadout": {
+          "mainHand": "straightSword",
+          "offHand": "",
+          "armor": "",
+          "relics": [],
+          "startingRelic": "forsakenMedallion",
+          "kitRelic": ""
+        },
+        "deck": {
+          "deckId": "",
+          "entries": []
+        }
+      },
+      {
+        "id": "assignedFoe",
+        "name": "Assigned Foe",
+        "builtin": false,
+        "enemy": true,
+        "classId": "herald",
+        "level": 1,
+        "description": "",
+        "tags": [
+          "character.enemy"
+        ],
+        "attributes": {
+          "might": 0,
+          "agility": 0,
+          "constitution": 1,
+          "mind": 0
+        },
+        "presentation": {
+          "art": "",
+          "size": "medium"
+        },
+        "loadout": {
+          "mainHand": "straightSword",
+          "offHand": "",
+          "armor": "",
+          "relics": [],
+          "startingRelic": "forsakenMedallion",
+          "kitRelic": ""
+        },
+        "deck": {
+          "deckId": "deck_second",
+          "entries": []
+        },
+        "levelProfile": {
+          "min": 1,
+          "max": 1
+        },
+        "enemyProfile": {
+          "poiseMax": 0,
+          "weaknesses": []
+        }
+      }
+    ],
+    "customDecks": [
+      {
+        "id": "deck_first",
+        "name": "First",
+        "assignedClassId": "reaver",
+        "cardIds": [
+          "core.strike"
+        ],
+        "copies": {
+          "core.strike": 9
+        }
+      },
+      {
+        "id": "deck_second",
+        "name": "Second",
+        "assignedClassId": "reaver",
+        "cardIds": [
+          "core.strike",
+          "core.defend",
+          "core.smash"
+        ],
+        "copies": {
+          "core.strike": 4,
+          "core.defend": 3,
+          "core.sweep": 5
+        }
+      }
+    ]
+  },
+  "expected": {
+    "assigned": [
+      {
+        "card": "core.strike",
+        "copies": 4
+      },
+      {
+        "card": "core.defend",
+        "copies": 3
+      },
+      {
+        "card": "core.smash",
+        "copies": 1
+      }
+    ],
+    "enemyCards": [
+      "core.strike",
+      "core.defend",
+      "core.smash"
+    ]
+  },
+  "enemyActFile": "content/act1Enemies.json"
+}
