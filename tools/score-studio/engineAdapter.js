@@ -33,6 +33,7 @@ export {
     SetTextRulesPreview,
     TextRulesSignature,
 } from '../../src/ui/components/textRules.js';
+export { MigrateTextRules } from '../../src/model/textSize.js';
 export {
     GoverningRuleIndex,
     RuleForSections,

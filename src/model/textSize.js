@@ -59,11 +59,12 @@ function migrateEntry(entry, units, basePx)
  * keeps its look. A rule that already has a size is left alone.
  * @param {object} textRules The text rules.
  * @param {number} basePx The rules text's own size in design px, which the multiples scale.
+ * @param {object} units The size units; the rules' own when left out.
  * @returns {object} A changed copy; the input is left alone.
  */
-export function MigrateTextRules(textRules, basePx)
+export function MigrateTextRules(textRules, basePx, units = textRules.sizeUnits)
 {
-    const { sizeUnits } = textRules;
+    const sizeUnits = units;
 
     return {
         ...textRules,

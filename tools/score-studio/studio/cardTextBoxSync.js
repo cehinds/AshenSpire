@@ -2,7 +2,13 @@
 // as it edits them, then draws the gallery and the inspector again.
 import config from './cardTextBoxSync.json' with { type: 'json' };
 import { ApplyCardTextBox } from './cardTextBoxApply.js';
-import { SetRulesTextBoxPreview, SetTextRulesPreview } from '../engineAdapter.js';
+import {
+    MigrateTextRules,
+    RulesInForce,
+    SetRulesTextBoxPreview,
+    SetTextRulesPreview,
+} from '../engineAdapter.js';
+import { ContentEditorStore } from '../contentEditor/contentEditor.js';
 import { state } from './studioState.js';
 import { RegisterFieldSourceResolver } from '../contentEditor/formKit/fieldSource.js';
 import { TextFieldSource } from './textRuleSource.js';
@@ -31,10 +37,43 @@ function onContentSync(event)
     RedrawInspector();
 }
 
+// The rules text's own size, which the older size multiples scale; a drawn card knows it best.
+function baseSizePx()
+{
+    const { baseSelector, baseKey, fallbackBasePx } = config.migrate;
+    const drawn = Number(document.querySelector(baseSelector)?.dataset?.[baseKey]);
+
+    return drawn > 0
+        ? drawn
+        : fallbackBasePx;
+}
+
+// Turns a draft's size multiples into sizes in the project unit, so the text keeps its look.
+async function migrateSizes()
+{
+    const { file, rootKey } = config.migrate;
+    const store = await ContentEditorStore();
+    await store?.Load(file);
+    const art = store?.Root(file)?.[rootKey];
+    if (!art?.textRules)
+    {
+        return;
+    }
+    const { sizeUnits } = RulesInForce();
+    const moved = MigrateTextRules(art.textRules, baseSizePx(), sizeUnits);
+    if (JSON.stringify(moved) === JSON.stringify(art.textRules))
+    {
+        return;
+    }
+    art.textRules = moved;
+    store.MarkChanged(file);
+}
+
 /** Applies the open project's saved text layout draft; call when a project loads. */
 export function SyncCardTextBoxFromDraft()
 {
     applyTexts(new Map(Object.entries(state.gameContent ?? {})));
+    migrateSizes();
 }
 
 /** Starts following the text box settings; later calls do nothing. */
