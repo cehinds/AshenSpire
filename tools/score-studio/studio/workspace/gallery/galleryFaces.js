@@ -8,7 +8,10 @@ import { CreateLazyRenderer } from '../../kit/lazyRender.js';
 import { CardFaceStage } from '../../cardGalleryTiles.js';
 import { RenderItemCardPreview } from '../../itemsGallery.js';
 import { El } from '../kit/el.js';
-import { RulesTextBoxSignature } from '../../../engineAdapter.js';
+import {
+    FooterMarkSignature,
+    RulesTextBoxSignature,
+} from '../../../engineAdapter.js';
 
 const { classes, kinds, limits, revisionSeparator } = gallery;
 const GLANCE_LEVEL = 'glance';
@@ -28,6 +31,7 @@ function faceKey(entry)
 function faceSignature(entry)
 {
     return `${HistoryRevision()}${revisionSeparator}${RulesTextBoxSignature()}`
+        + `${revisionSeparator}${FooterMarkSignature()}`
         + `${revisionSeparator}${JSON.stringify(entry.def)}`;
 }
 

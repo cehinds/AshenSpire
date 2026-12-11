@@ -20,6 +20,7 @@ import { WeightSettingsChanged } from './weightSettingsState.js';
 import { JumpStacks } from './history/historyStacks.js';
 import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 import { SyncCardTypesFromDraft, SyncCustomTagsFromDraft } from './gameRulesHost.js';
+import { SyncFooterMarksFromDraft } from './footerMarksSync.js';
 
 export const DRAFT_STATUS_ID = historyTable.draftStatusId;
 const buttonIds = historyTable.buttonIds;
@@ -102,6 +103,7 @@ function restoreOptionalFields(snapshot)
         state.gameContent = snapshot.gameContent;
         SyncCustomTagsFromDraft();
         SyncCardTypesFromDraft();
+        SyncFooterMarksFromDraft();
     }
 }
 
