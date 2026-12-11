@@ -16,6 +16,9 @@ import { IsFolded } from '../panels/panelsStore.js';
 import { Pixels } from '../kit/el.js';
 import { FillBasicsSection } from './basicsSection.js';
 import { FillEffectsSection } from './effectsSection.js';
+// The Game rules form fields load these on first use; re-exporting them here lists them as loaded.
+export { ChoiceChip } from './choiceChip.js';
+export { ConditionNodes } from './conditionTree.js';
 import { RenderDHeader } from './dHeader.js';
 import { IsPropertiesView, ReleaseUndrawnView, RenderDView } from './dViews.js';
 import {
