@@ -20,5 +20,6 @@
       "advanced": true
     }
   ],
-  "lineTag": "div"
+  "lineTag": "div",
+  "bodySelector": ".ce-advanced-body"
 }

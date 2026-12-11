@@ -132,7 +132,7 @@ function formRowInput(row, setting, toast)
 {
     const input = document.createElement(DomTag.Input);
     input.type = row.inputType;
-    input.id = `${FIELD_ID_PREFIX}${row.id}-${setting.id}`;
+    input.id = [FIELD_ID_PREFIX, row.id, setting.id].join(row.idSeparator);
     input.min = setting.min;
     input.max = setting.max;
     input.step = setting.step;
@@ -156,8 +156,8 @@ function formRowRows(row, toast)
 {
     const rows = FormRowSettings().map((setting) => createRow(
         {
-            labelKey: `${row.labelKeyPrefix}${setting.id}.label`,
-            hintKey: `${row.labelKeyPrefix}${setting.id}.hint`,
+            labelKey: row.labelKeyTemplate.replace(row.idToken, setting.id),
+            hintKey: row.hintKeyTemplate.replace(row.idToken, setting.id),
         },
         [formRowInput(row, setting, toast)],
     ));

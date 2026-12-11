@@ -6,17 +6,41 @@
     "samePipeline": "the preview draws its faces with the same face builder as the Gallery tiles"
   },
   "panes": [
-    { "width": 900, "height": 350, "count": 1 },
-    { "width": 900, "height": 220, "count": 1 },
-    { "width": 400, "height": 600, "count": 1 },
-    { "width": 900, "height": 410, "count": 2 },
-    { "width": 300, "height": 300, "count": 2 }
+    {
+      "width": 900,
+      "height": 350,
+      "count": 1
+    },
+    {
+      "width": 900,
+      "height": 220,
+      "count": 1
+    },
+    {
+      "width": 400,
+      "height": 600,
+      "count": 1
+    },
+    {
+      "width": 900,
+      "height": 410,
+      "count": 2
+    },
+    {
+      "width": 300,
+      "height": 300,
+      "count": 2
+    }
   ],
-  "zoomIds": { "fit": "fit", "large": "150" },
+  "zoomIds": {
+    "fit": "fit",
+    "large": "150"
+  },
   "unknownZoom": "nonsense",
   "builder": "CardFaceStage",
   "sources": [
     "tools/score-studio/studio/workspace/gallery/galleryFaces.js",
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js"
-  ]
+  ],
+  "encoding": "utf8"
 }

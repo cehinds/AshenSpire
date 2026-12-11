@@ -10,9 +10,9 @@ import {
     HiddenDataTexts,
 } from '../tools/score-studio/studio/workspace/kit/headerCollapse.js';
 
-const { titles, widths, kinds, room, expectShown, headerId } = cases;
-const PART_KEY = 'headerPart';
-const KIND_KEY = 'headerKind';
+const { titles, widths, kinds, room, expectShown, headerId, keys, hidden } = cases;
+const PART_KEY = keys.part;
+const KIND_KEY = keys.kind;
 
 function fakePart(id)
 {
@@ -50,8 +50,8 @@ function fakeHead(available)
     const used = () => parts
         .filter((part) => part.isShown())
         .reduce((total, part) => total + widths[part.dataset[PART_KEY]], 0);
-    Object.defineProperty(head, 'scrollWidth', { get: used });
-    Object.defineProperty(head, 'clientWidth', { get: () => available });
+    Object.defineProperty(head, keys.scrollWidth, { get: used });
+    Object.defineProperty(head, keys.clientWidth, { get: () => available });
     return head;
 }
 
@@ -79,9 +79,8 @@ test(titles.actionsToMenu, () =>
     const head = fakeHead(room.tight);
     FitHeader(head, headerId);
     const rows = HiddenActionRows(head).map((row) => row.label);
-    assert.ok(rows.includes('errors'));
-    assert.ok(rows.includes('copyAll'));
-    assert.deepEqual(HiddenDataTexts(head), ['title']);
+    hidden.actions.forEach((label) => assert.ok(rows.includes(label), label));
+    assert.deepEqual(HiddenDataTexts(head), hidden.data);
 });
 
 test(titles.neverHidden, () =>

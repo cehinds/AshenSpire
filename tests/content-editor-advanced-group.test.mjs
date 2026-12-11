@@ -39,7 +39,7 @@ test(titles.group, () =>
     assert.equal(group.open, false);
     SetAdvancedOpen(true);
     assert.equal(group.open, true);
-    assert.equal(group.querySelector(`.${classes.body}`).children.length, fields.length);
+    assert.equal(group.querySelector(cases.bodySelector).children.length, fields.length);
     SetAdvancedOpen(false);
 });
 

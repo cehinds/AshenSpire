@@ -257,6 +257,9 @@
     "tools/score-studio/studio/cardArtRows.js": {
       "max": 0
     },
+    "tools/score-studio/studio/cardCategoryForm.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/cardCommands.js": {
       "max": 0
     },
@@ -329,6 +332,12 @@
     "tools/score-studio/studio/cardText.js": {
       "max": 36
     },
+    "tools/score-studio/studio/cardTextBoxApply.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/cardTextBoxSync.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/cardTextView.js": {
       "max": 0
     },
@@ -341,8 +350,17 @@
     "tools/score-studio/studio/cardTypeMigrationModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/cardViewsSync.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/cardWeightRows.js": {
       "max": 6
+    },
+    "tools/score-studio/studio/cardWordingFiles.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/cardWordingSync.js": {
+      "max": 0
     },
     "tools/score-studio/studio/chargedCosts.js": {
       "max": 0
@@ -458,14 +476,26 @@
     "tools/score-studio/studio/draftScope.js": {
       "max": 1
     },
+    "tools/score-studio/studio/draftTagNodes.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/draftedRecords.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/dynamicChoices.js": {
       "max": 0
     },
     "tools/score-studio/studio/effectText.js": {
       "max": 0
     },
+    "tools/score-studio/studio/faceHandles.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/faceRulesText.js": {
       "max": 4
+    },
+    "tools/score-studio/studio/faceSelection.js": {
+      "max": 0
     },
     "tools/score-studio/studio/featureAudit.js": {
       "max": 0
@@ -500,6 +530,9 @@
     "tools/score-studio/studio/features/features.js": {
       "max": 2
     },
+    "tools/score-studio/studio/features/offFeatureFilter.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/fieldListDialog.js": {
       "max": 4
     },
@@ -529,6 +562,9 @@
     },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/footerMarksSync.js": {
+      "max": 0
     },
     "tools/score-studio/studio/galleryActive.js": {
       "max": 10
@@ -854,7 +890,13 @@
     "tools/score-studio/studio/listsGallery.js": {
       "max": 2
     },
+    "tools/score-studio/studio/liveCardTypes.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/loadingUi.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/markConfigAdapters.js": {
       "max": 0
     },
     "tools/score-studio/studio/menuBuilder.js": {
@@ -931,6 +973,15 @@
     },
     "tools/score-studio/studio/playDebug/launchRefused.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/playDebug/liveConfigEdit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/liveConfigEditInstall.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/liveConfigSync.js": {
+      "max": 0
     },
     "tools/score-studio/studio/playDebug/liveEditActions.js": {
       "max": 16
@@ -1100,6 +1151,9 @@
     "tools/score-studio/studio/progressionStudio.js": {
       "max": 165
     },
+    "tools/score-studio/studio/projectAttributeSense.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/projectContentPaths.js": {
       "max": 0
     },
@@ -1138,6 +1192,9 @@
     },
     "tools/score-studio/studio/rebalancePreview.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/recipeEdits.js": {
+      "max": 0
     },
     "tools/score-studio/studio/removedRecords.js": {
       "max": 0
@@ -1283,6 +1340,9 @@
     "tools/score-studio/studio/tagWeightRows.js": {
       "max": 0
     },
+    "tools/score-studio/studio/textSelection.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/tileActionHandlers.js": {
       "max": 0
     },
@@ -1424,16 +1484,43 @@
     "tools/score-studio/studio/workspace/backdrops/backdropStudioStore.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewFit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewFollow.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewViewSwitcher.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/previewViews.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/character/characterArtUpload.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/character/characterBreakdown.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/character/characterCanvasStage.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterCardPicker.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterClassCard.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/character/characterCodeNav.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/character/characterDeckSection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterDerivedStats.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/character/characterEnemySection.js": {
@@ -1484,8 +1571,11 @@
     "tools/score-studio/studio/workspace/character/characterUiHelpers.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/character/projectClassSpecials.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/character/projectGearChoices.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/workspace/code/codeApply.js": {
       "max": 1
@@ -1737,7 +1827,7 @@
       "max": 2
     },
     "tools/score-studio/studio/workspace/gallery/galleryEntries.js": {
-      "max": 9
+      "max": 8
     },
     "tools/score-studio/studio/workspace/gallery/galleryFaces.js": {
       "max": 2
@@ -1980,7 +2070,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/dHeader.js": {
-      "max": 15
+      "max": 14
     },
     "tools/score-studio/studio/workspace/inspector/dViews.js": {
       "max": 9
@@ -2168,6 +2258,18 @@
     "tools/score-studio/studio/workspace/inspector/toolButton.js": {
       "max": 2
     },
+    "tools/score-studio/studio/workspace/inspector/triggerComposeBlocks.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/triggerConditionCatalogue.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/triggerConditionParams.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/triggerConditionPicker.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/triggerEffectChoices.js": {
       "max": 0
     },
@@ -2175,6 +2277,15 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/triggerTagChoices.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/triggersEditor.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/triggersEdits.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/triggersModel.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/triggersSection.js": {
@@ -2268,6 +2379,9 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/kit/fold.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/headerCollapse.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/kit/kitHost.js": {
@@ -2588,8 +2702,14 @@
     "tools/score-studio/studio/workspace/settings/appSettings.js": {
       "max": 4
     },
+    "tools/score-studio/studio/workspace/settings/defaultLayoutSave.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/settings/envBanner.js": {
       "max": 10
+    },
+    "tools/score-studio/studio/workspace/settings/layoutDefaults.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/settings/studioSwitches.js": {
       "max": 0
@@ -2679,24 +2799,6 @@
       "max": 2
     },
     "tools/score-studio/studio/workspaceTabs.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/workspace/cardPreview/cardPreviewFollow.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/workspace/cardPreview/cardPreviewFit.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/workspace/kit/headerCollapse.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/workspace/settings/layoutDefaults.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/workspace/settings/defaultLayoutSave.js": {
       "max": 0
     }
   }

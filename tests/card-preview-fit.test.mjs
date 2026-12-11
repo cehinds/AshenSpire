@@ -58,7 +58,7 @@ test(titles.samePipeline, () =>
 {
     cases.sources.forEach((file) =>
     {
-        const text = readFileSync(join(REPO_ROOT, file), 'utf8');
+        const text = readFileSync(join(REPO_ROOT, file), cases.encoding);
         assert.ok(text.includes(cases.builder), file);
     });
 });
