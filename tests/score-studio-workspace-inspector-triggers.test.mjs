@@ -309,6 +309,12 @@ test('IF combinator (ALL/ANY), per-chip NOT negation, advanced fields, CP delta,
     assert.equal(card.triggers[0].limitPerAction, undefined);
     assert.equal(card.triggers[0].priority, undefined);
 
+    edits.SetTriggerAdvancedField(card, 0, 'highlight', true);
+    assert.equal(card.triggers[0].highlight, true);
+    assert.equal(model.TriggerRows(card)[0].advanced.highlight, true);
+    edits.SetTriggerAdvancedField(card, 0, 'highlight', false);
+    assert.equal(card.triggers[0].highlight, undefined);
+
     const cardCatalog = CardEffectChoices();
     assert.ok(cardCatalog.some(choice => choice.value === 'effect:changeAttribute' && choice.groupId === 'attributes'));
 });

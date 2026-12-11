@@ -560,6 +560,16 @@ export function SetTriggerAdvancedField(def, index, field, value)
         trigger[fields.chance] = bounded / chance.fullPct;
         return;
     }
+    if (field === fields.highlight)
+    {
+        if (value === true)
+        {
+            trigger[fields.highlight] = true;
+            return;
+        }
+        delete trigger[fields.highlight];
+        return;
+    }
     if (field === fields.limitPerAction)
     {
         const num = Math.round(Number(value));

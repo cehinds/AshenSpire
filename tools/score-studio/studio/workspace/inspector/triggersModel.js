@@ -397,11 +397,13 @@ function advancedOf(trigger)
     const priority = Number.isInteger(trigger.priority) && trigger.priority !== 0
         ? trigger.priority
         : 0;
+    const highlight = trigger[advanced.fields.highlight] === true;
     return {
         chancePct,
         limitPerAction,
         priority,
-        hasAny: hasChance || limitPerAction !== null || priority !== 0,
+        highlight,
+        hasAny: hasChance || limitPerAction !== null || priority !== 0 || highlight,
     };
 }
 
