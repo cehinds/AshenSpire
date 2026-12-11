@@ -151,16 +151,42 @@ function projectUrl(id)
     return `${ProjectEndpoint}?${ProjectIdQueryKey}=${encodeURIComponent(id)}`;
 }
 
+/**
+ * The listing is one shared request: callers that arrive while it is in flight, or after it
+ * came back, get the same answer until a write or a remove makes it stale.
+ */
+function createListing(fetchJson)
+{
+    let current = null;
+    const request = () => fetchJson(
+        ProjectEndpoint,
+        { cache: noStore },
+    );
+    return {
+        get()
+        {
+            current ??= request().catch((error) =>
+            {
+                current = null;
+                throw error;
+            });
+            return current;
+        },
+        forget()
+        {
+            current = null;
+        },
+    };
+}
+
 /** The file backend of a local server started with --editor-write; null when it cannot write. */
 export async function CreateFileBackend(fetchJson)
 {
+    const listing = createListing(fetchJson);
     let probe = null;
     try
     {
-        probe = await fetchJson(
-            ProjectEndpoint,
-            { cache: noStore },
-        );
+        probe = await listing.get();
     }
     catch
     {
@@ -174,10 +200,7 @@ export async function CreateFileBackend(fetchJson)
         kind: ProjectBackendKind.Files,
         async list()
         {
-            const reply = await fetchJson(
-                ProjectEndpoint,
-                { cache: noStore },
-            );
+            const reply = await listing.get();
             return requireOk(reply).projects;
         },
         async read(id)
@@ -194,6 +217,7 @@ export async function CreateFileBackend(fetchJson)
         },
         async write(record)
         {
+            listing.forget();
             const reply = await fetchJson(
                 ProjectEndpoint,
                 {
@@ -203,14 +227,17 @@ export async function CreateFileBackend(fetchJson)
                 },
             );
             requireOk(reply);
+            listing.forget();
         },
         async remove(id)
         {
+            listing.forget();
             const reply = await fetchJson(
                 projectUrl(id),
                 { method: deleteMethod },
             );
             requireOk(reply);
+            listing.forget();
         },
     };
 }
