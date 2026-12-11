@@ -1,3 +1,4 @@
+import { HitEventPalette } from './hitEventPalette.js';
 import { uiIconText } from '../content/uiIcons.js';
 import { viewScale, viewViewportBox } from './viewViewport.js';
 import { playCombatEffect, clearCombatEffects } from './combatEffectSprites.js';
@@ -956,7 +957,7 @@ function reactionFor(e, parts, ctx) {
     crit: Boolean(e.targetBroken),
     blocked: Number(e.blocked) > 0,
     damageType: e.damageType,
-    palette: e.palette,
+    palette: HitEventPalette(e),
   });
 }
 function flash(el, cls, ms = 300, pauseMs = 0, reaction = null) {
