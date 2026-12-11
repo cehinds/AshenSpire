@@ -19,7 +19,7 @@ import {
     OverlayWords,
 } from './project-overlay-config.mjs';
 import { AssertWritable } from './lib/overlayRoots.mjs';
-import { FillMissing, ThreeWayMerge } from './lib/draftMerge.mjs';
+import { MergedDraftText } from '../src/model/draftMerge.js';
 import {
     ParseKeyedPath,
 } from './score-studio/contentEditor/keyedPath.js';
@@ -117,41 +117,6 @@ function draftTarget(context, path)
     };
 }
 
-function parsedJson(text)
-{
-    try
-    {
-        return JSON.parse(text);
-    }
-    catch
-    {
-        return undefined;
-    }
-}
-
-// A draft made against an older game keeps what the game gained since (a new rules block).
-function mergedDraftText(text, base, current)
-{
-    const upToDate = current === null || (base !== undefined && sameText(base, current));
-    if (upToDate)
-    {
-        return text;
-    }
-    const draft = parsedJson(text);
-    const own = parsedJson(current);
-    if (draft === undefined || own === undefined)
-    {
-        return text;
-    }
-    const baseValue = base === undefined
-        ? undefined
-        : parsedJson(base);
-    const merged = baseValue === undefined
-        ? FillMissing(draft, own)
-        : ThreeWayMerge(baseValue, draft, own);
-    return JSON.stringify(merged, null, jsonIndent);
-}
-
 function applyOneDraft(context, path, text)
 {
     const target = draftTarget(context, path);
@@ -162,7 +127,12 @@ function applyOneDraft(context, path, text)
     {
         context.warnings.push(OverlayMessage(OverlayMessageKeys.draftBaseMoved, { path }));
     }
-    const written = mergedDraftText(text, base, current);
+    const written = MergedDraftText(
+        text,
+        base,
+        current,
+        jsonIndent,
+    );
     if (!target.exists)
     {
         mkdirSync(dirname(SourceFilePath(context, target.file)), { recursive: true });

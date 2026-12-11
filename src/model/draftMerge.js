@@ -77,3 +77,61 @@ export function FillMissing(draft, current)
             : current[key],
     ]));
 }
+
+const CRLF = /\r\n/g;
+const LINE_END = '\n';
+
+function parsedJson(text)
+{
+    try
+    {
+        return JSON.parse(text);
+    }
+    catch
+    {
+        return undefined;
+    }
+}
+
+function sameText(left, right)
+{
+    return String(left).replace(CRLF, LINE_END) === String(right).replace(CRLF, LINE_END);
+}
+
+/**
+ * A draft's JSON text laid over the game's text as it is now, or the draft text unchanged when
+ * either is not JSON or the draft is current. With the base the draft was taken from, a key the
+ * draft deleted stays deleted; without one, every key the game has and the draft lacks is filled.
+ */
+export function MergedDraftText(
+    text,
+    base,
+    current,
+    indent,
+)
+{
+    const upToDate = current === null
+        || current === undefined
+        || (base !== undefined && sameText(base, current));
+    if (upToDate)
+    {
+        return text;
+    }
+    const draft = parsedJson(text);
+    const own = parsedJson(current);
+    if (draft === undefined || own === undefined)
+    {
+        return text;
+    }
+    const baseValue = base === undefined
+        ? undefined
+        : parsedJson(base);
+    const merged = baseValue === undefined
+        ? FillMissing(draft, own)
+        : ThreeWayMerge(baseValue, draft, own);
+    return JSON.stringify(
+        merged,
+        null,
+        indent,
+    );
+}
