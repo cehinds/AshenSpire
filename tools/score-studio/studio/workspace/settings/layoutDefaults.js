@@ -5,10 +5,18 @@
 import config from '../config/layoutDefaults.json' with { type: 'json' };
 import kindsConfig from '../kinds/kinds.json' with { type: 'json' };
 import { ImportJsonFromKindsFolder } from '../kinds/kindRegistry.js';
+import {
+    EffectiveControlSizes,
+    IsValidTunableValue,
+    SetFormRowOverrides,
+} from '../../../contentEditor/formKit/formRowSettings.js';
+import editorUi from '../../../contentEditor/contentEditorUi.json' with { type: 'json' };
 
 const { settings, hosts, valueTypes } = config;
 const bundled = await ImportJsonFromKindsFolder(config.fileFromKinds);
 let current = structuredClone(bundled);
+const formRowControlSizes = editorUi.formKit.controlSizes;
+SetFormRowOverrides(current[config.formRowsKey]);
 
 function readPath(document, path)
 {
@@ -65,6 +73,29 @@ export function DefaultLayoutDocument()
 export function SetDefaultLayoutDocument(document)
 {
     current = structuredClone(document);
+    SetFormRowOverrides(current[config.formRowsKey]);
+}
+
+/** The default layout document with one Form rows setting changed, or null if out of range. */
+export function DocumentWithFormRow(id, value)
+{
+    if (!IsValidTunableValue(formRowControlSizes, id, value))
+    {
+        return null;
+    }
+    return cloneWithValue(current, [config.formRowsKey, id], value);
+}
+
+/** The Form rows settings: each tunable's id, range and the value in use. */
+export function FormRowSettings()
+{
+    const effective = EffectiveControlSizes(formRowControlSizes);
+    return formRowControlSizes.tunables.list.map((tunable) => (
+        {
+            ...tunable,
+            value: tunable.path.reduce((node, key) => node[key], effective),
+        }
+    ));
 }
 
 /** The setting's value in the default layout, else its fallback when the file lacks a valid one. */

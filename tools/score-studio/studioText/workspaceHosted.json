@@ -1,5 +1,9 @@
 {
   "$note": "Words of the hosted panes (studio/workspace/hosted/*.js): Playtest, Terminal, Git, History and the Studio tools that open as panes.",
+  "headerMenu": {
+    "$note": "The ⋮ menu a dock panel header gets when its tools do not fit: it holds the actions that had to hide.",
+    "tip": "More actions"
+  },
   "tools": {
     "$note": "The tool panes: Effects, Sandbox, Weights, Design and Game rules.",
     "missing": "This tool is not on the page."

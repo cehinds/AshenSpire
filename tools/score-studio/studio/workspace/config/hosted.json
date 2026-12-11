@@ -248,6 +248,7 @@
   "terminal": {
     "$note": "The Terminal pane (L): its tabs, how many console lines it keeps, the stamp on a line and the glyphs in the Errors list.",
     "pane": "L",
+    "headerId": "terminal",
     "tabs": [
       "console",
       "errors"
@@ -284,6 +285,7 @@
   "output": {
     "$note": "The Output pane: what the collector keeps from page load (console, uncaught errors, failed requests, toasts), how many lines it holds, which repeats fold into one line with a count, and the levels of the filter chips and the edge-tab badge. Words are in studioText workspaceHosted.output.",
     "pane": "OUT",
+    "headerId": "output",
     "maxLines": 1000,
     "levels": ["error", "warn", "info", "log", "network", "toast", "command", "event", "trigger", "damage", "status", "rng", "breakpoint"],
     "levelIds": {
@@ -394,36 +396,6 @@
     "$note_levelClass": "The mockup's row colour class for a level (it has error and warning).",
     "filterInputType": "search",
     "toggleOnClass": "primary",
-    "fold": {
-      "$note": "Below this width in pixels, Output's Copy all, Clear, Wrap and Auto-scroll fold into one ⋮ menu.",
-      "belowPx": 760,
-      "leadBelowPx": 300,
-      "leadOrder": "-1",
-      "$note_leadBelowPx": "Below this width the ⋮ moves to the start of the row, so it is never cut off.",
-      "moreTip": "workspaceHosted.output.moreTip",
-      "actions": [
-        {
-          "id": "copyAll",
-          "label": "workspaceHosted.output.copyAll",
-          "tip": "workspaceHosted.output.copyAllTip"
-        },
-        {
-          "id": "clear",
-          "label": "workspaceHosted.output.clear",
-          "tip": "workspaceHosted.output.clearTip"
-        },
-        {
-          "id": "wrap",
-          "label": "workspaceHosted.output.wrap",
-          "tip": "workspaceHosted.output.wrapTip"
-        },
-        {
-          "id": "autoScroll",
-          "label": "workspaceHosted.output.autoScroll",
-          "tip": "workspaceHosted.output.autoScrollTip"
-        }
-      ]
-    },
     "copyFlashMs": 1200,
     "glyphs": {
       "folded": "▸",

@@ -1877,9 +1877,6 @@
     "tools/score-studio/studio/workspace/hosted/outputRows.js": {
       "max": 15
     },
-    "tools/score-studio/studio/workspace/hosted/outputToolsFold.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/workspace/hosted/outputWrap.js": {
       "max": 0
     },
@@ -2682,6 +2679,21 @@
       "max": 2
     },
     "tools/score-studio/studio/workspaceTabs.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewFollow.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/headerCollapse.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/settings/layoutDefaults.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/settings/defaultLayoutSave.js": {
       "max": 0
     }
   }
