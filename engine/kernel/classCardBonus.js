@@ -39,6 +39,10 @@ function isAttributeModifier(effect)
 
 function isHeldWithClass(card, cardTypes)
 {
+    if (!cardTypes)
+    {
+        return true;
+    }
     const flags = CardCategoryFlags(cardTypes, card);
 
     return flags[FIELDS.activeWhileFlag] === FIELDS.activeWhileClassHeld;
@@ -55,7 +59,8 @@ function passiveModifierEffects(card)
  * The attribute points a class card gives while its class is held.
  * @param {object | undefined} classRow The class row.
  * @param {(cardId: string) => object | undefined} cardOf Reads a card row by id.
- * @param {object} [cardTypes] The card types registry; its categories gate the trigger modifiers.
+ * @param {object} [cardTypes] The card types registry; when given, only a card whose category
+ *   is active while its class is held counts its passive triggers.
  * @returns {Object<string, number>} Points by attribute id; empty when the class has none.
  */
 export function ClassCardAttributeBonus(classRow, cardOf, cardTypes)
