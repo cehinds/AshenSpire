@@ -128,6 +128,39 @@
             "type": "object",
             "description": "Save slots, format version and migrations (MG-F9)."
         },
+        "host": {
+            "type": "object",
+            "description": "How hosts run the game (MG-F7).",
+            "additionalProperties": false,
+            "properties": {
+                "headless": {
+                    "type": "object",
+                    "description": "The headless host (engine/host/headless.mjs): command registry and handler module, paths from the game folder.",
+                    "required": [
+                        "commands",
+                        "handlers"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "commands": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "An ashen.commands@2 registry of game commands."
+                        },
+                        "handlers": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "A module exporting CreateHostHandlers(options) -> { handlers, state }."
+                        },
+                        "tickCommand": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The command a script's tick step runs; turn-based games leave it out."
+                        }
+                    }
+                }
+            }
+        },
         "studio": {
             "type": "object",
             "description": "What Score Studio may do to this game. writableRoots: the folders (ending in /) and files, relative to this game folder, that Studio write routes may change; game.json itself stays off the list (tools/lib/writeGuard.mjs).",

@@ -158,6 +158,12 @@
       "transitions": {}
     }
   },
+  "host": {
+    "headless": {
+      "commands": "host/commands.json",
+      "handlers": "../../src/host/headlessCommands.js"
+    }
+  },
   "studio": {
     "writableRoots": [
       "assets/",

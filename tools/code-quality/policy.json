@@ -4,6 +4,7 @@
     "src/engine/saveTransfer.js",
     "src/engine/savedRunContext.js",
     "src/engine/spellCosts.js",
+    "src/host/headlessCommands.js",
     "src/model/counterstrike.js",
     "src/model/enemyProjection.js",
     "src/model/spellCostRules.js",
@@ -141,6 +142,8 @@
     "tests/studio-commands-registry.test.mjs",
     "tests/runtime-tick.test.mjs",
     "tests/turns-module.test.mjs",
+    "src/host/headlessCommands.js",
+    "tests/headless-host.test.mjs",
     "tools/lib/writeGuard.mjs",
     "engine/commands/confirmArgs.mjs",
     "tests/write-guard.test.mjs"
