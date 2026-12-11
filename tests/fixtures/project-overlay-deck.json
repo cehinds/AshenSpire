@@ -3,7 +3,9 @@
   "names": {
     "assigned": "the deck assigned to the record is the opening deck, with its copies",
     "unassigned": "a record with no assigned deck keeps the class's stock deck",
-    "enemy": "an enemy plays the cards of the deck assigned to it"
+    "enemy": "an enemy plays the cards of the deck assigned to it",
+    "rules": "a deck over the default deck rules keeps every card, since rules only warn",
+    "rulesSetup": "the fixture deck must exceed the default copy limit for this test to mean anything"
   },
   "rootStep": "..",
   "encoding": "utf8",

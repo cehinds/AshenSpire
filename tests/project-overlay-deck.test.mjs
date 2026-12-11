@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import fixture from './fixtures/project-overlay-deck.json' with { type: 'json' };
 import { BuildProjectOverlay } from '../tools/project-overlay.mjs';
 import { OverlayFolders } from '../tools/project-overlay-config.mjs';
+import { EffectiveRules } from '../tools/score-studio/deckRules.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), fixture.rootStep);
 
@@ -45,6 +46,18 @@ function classDecks(read)
 
 test(fixture.names.assigned, async () =>
 {
+    await inBuild(fixture.payload, (read) =>
+    {
+        const rows = classDecks(read)[fixture.players.assigned];
+        assert.deepEqual(rows, fixture.expected.assigned);
+    });
+});
+
+test(fixture.names.rules, async () =>
+{
+    const rules = EffectiveRules({});
+    const over = fixture.expected.assigned.filter((row) => row.copies > rules.maxCopies);
+    assert.ok(over.length > 0, fixture.names.rulesSetup);
     await inBuild(fixture.payload, (read) =>
     {
         const rows = classDecks(read)[fixture.players.assigned];
