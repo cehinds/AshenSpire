@@ -73,7 +73,11 @@ const IMPLEMENTATIONS = {
             result: structuredClone(bus.queries),
         };
     },
-    getState: (bus, params, state) =>
+    getState: (
+        bus,
+        params,
+        state,
+    ) =>
     {
         return {
             result: copyOf(ReadPath(state, params.path) ?? SYSTEM.missingValue),

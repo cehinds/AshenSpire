@@ -111,7 +111,11 @@ function call(
         options,
     );
 
-    assert.equal(outcome.ok, true, outcome.error);
+    assert.equal(
+        outcome.ok,
+        true,
+        outcome.error,
+    );
 
     return outcome.result;
 }
@@ -126,7 +130,11 @@ function readMechanicInterfaces()
             {
                 return [
                     mechanicId,
-                    join(directory, mechanicId, fixture.interfaceFile),
+                    join(
+                        directory,
+                        mechanicId,
+                        fixture.interfaceFile,
+                    ),
                 ];
             })
             .filter(([, file]) =>
@@ -266,7 +274,11 @@ test(NAME.hostState, () =>
     {
         return null;
     };
-    const bus = makeBus({ state: { [fixture.hostPath]: host } });
+    const bus = makeBus({
+        state: {
+            [fixture.hostPath]: host,
+        },
+    });
 
     assert.equal(
         call(

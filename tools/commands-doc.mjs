@@ -58,9 +58,11 @@ if (process.argv.includes(config.checkFlag))
 {
     const current = currentText() === rendered;
 
-    console.log(current
-        ? withCount(config.messages.current, registries)
-        : config.messages.drift);
+    console.log(
+        current
+            ? withCount(config.messages.current, registries)
+            : config.messages.drift,
+    );
     if (!current)
     {
         process.exitCode = config.exitCode.failure;
