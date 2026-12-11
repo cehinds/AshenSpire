@@ -1457,6 +1457,9 @@
     "tools/score-studio/studio/workspace/character/characterUiHelpers.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/character/projectGearChoices.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/code/codeApply.js": {
       "max": 1
     },

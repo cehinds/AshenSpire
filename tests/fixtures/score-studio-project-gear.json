@@ -1,0 +1,17 @@
+{
+  "$note": "Drafted weapons, outfits and relics reach the character Loadout pickers beside the built ones.",
+  "titles": {
+    "drafted": "the Loadout pickers read the project's drafted weapons, armour and relics",
+    "merge": "a drafted piece the built list already has is listed once"
+  },
+  "content": {
+    "g/content/weapons.csv": "# note\nid,name,hand\nsampleSword,Sample Sword,either\n",
+    "g/content/outfits.csv": "id,classId,name\nsamplePlate,sampleClass,Sample Plate\n",
+    "g/content/relics.json": "[{\"id\":\"sampleRelic\",\"name\":\"Sample Relic\",\"rarity\":\"rare\"}]"
+  },
+  "armaments": [{ "id": "sampleSword", "name": "Sample Sword", "grip": "either" }],
+  "armour": [{ "id": "samplePlate", "name": "Sample Plate", "classId": "sampleClass" }],
+  "relics": [{ "id": "sampleRelic", "name": "Sample Relic", "rarity": "rare" }],
+  "built": [{ "id": "sampleSword", "name": "Built" }, { "id": "builtOnly", "name": "Only" }],
+  "mergedIds": ["sampleSword", "builtOnly"]
+}
