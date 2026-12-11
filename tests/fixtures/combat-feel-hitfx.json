@@ -48,6 +48,14 @@
       },
       "mention": "heavyMinHp",
       "title": "hitFxIssues names a bad hit flash: no heavy threshold"
+    },
+    {
+      "label": "no mask opacity",
+      "change": {
+        "maskOpacity": {}
+      },
+      "mention": "maskOpacity",
+      "title": "hitFxIssues names a bad hit flash: no mask opacity"
     }
   ],
   "badSquashes": [
@@ -207,7 +215,8 @@
     "squashBox": "the canvas squash leaves a 1 by 1 box alone and squashes toward the origin otherwise",
     "stageUses": "the stage draws the recoil and squash from the config",
     "tint": "the canvas tint honours hitFlash.tintEnd like the CSS tint",
-    "heavy": "heavy is chosen by HP from config, and the stage gets it explicitly, not from timings"
+    "heavy": "heavy is chosen by HP from config, and the stage gets it explicitly, not from timings",
+    "opacity": "the canvas tint opacity follows hitFlash.maskOpacity, so white is solid"
   },
   "paths": {
     "css": "../styles/combat.css",
@@ -284,7 +293,8 @@
     "recoil": "hitRecoilX\\(reactionProgress,hitRecoilDistance\\(flashHeavy\\)\\)",
     "squash": "hitSquashBox\\(normalized, hitRecoilX\\(reactionProgress, 1\\)\\)",
     "reduced": "reacting \\? hitSquashBox",
-    "tint": "!hitTintActive\\(reactionProgress\\)"
+    "tint": "!hitTintActive\\(reactionProgress\\)",
+    "opacity": "globalAlpha=flash>0\\?hitFlashMaskOpacity\\(\\)"
   },
   "tint": {
     "before": 0.2,
@@ -308,5 +318,22 @@
     "pass": "playPoseOn\\(anchor, 'hit', hitMs, \\{ heavy \\}\\)",
     "stage": "flashHeavy=heavy===true",
     "noTimings": "ms>=HIT_FLASH"
+  },
+  "opacity": {
+    "solid": 1,
+    "flash": {
+      "style": "white",
+      "maskOpacity": {
+        "red": 0.5,
+        "white": 1
+      }
+    },
+    "red": {
+      "style": "red",
+      "maskOpacity": {
+        "red": 0.5,
+        "white": 1
+      }
+    }
   }
 }

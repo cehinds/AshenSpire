@@ -18,7 +18,7 @@
   ],
   "shakeMinShare": 0.2,
   "hitFlash": {
-    "$note": "The flash a struck figure shows. style picks the filter from filters (red tints the figure red, white paints a solid white silhouette). ms is how long the recoil and flash last, heavyMs the same for a heavy hit (one that costs heavyMinHp HP or more). tintEnd is the share of that time the tint stays on (0.45 = the first 45%). maskColors is the same two looks for the player figure, which paints its own tint on a canvas. Reduce flashes switches the whole flash off.",
+    "$note": "The flash a struck figure shows. style picks the filter from filters (red tints the figure red, white paints a solid white silhouette). ms is how long the recoil and flash last, heavyMs the same for a heavy hit (one that costs heavyMinHp HP or more). tintEnd is the share of that time the tint stays on (0.45 = the first 45%). maskColors and maskOpacity are the same two looks for the player figure, which paints its own tint on a canvas (1 = a solid silhouette). Reduce flashes switches the whole flash off.",
     "style": "white",
     "ms": 220,
     "heavyMs": 380,
@@ -27,6 +27,10 @@
     "maskColors": {
       "red": "#ff2424",
       "white": "#ffffff"
+    },
+    "maskOpacity": {
+      "red": 0.85,
+      "white": 1
     },
     "filters": {
       "red": "sepia(1) saturate(8) hue-rotate(315deg)",
@@ -70,6 +74,7 @@
     "issues": {
       "style": "hitFlash.style must be one of {names}",
       "maskColor": "hitFlash.maskColors must hold a colour for every style",
+      "maskOpacity": "hitFlash.maskOpacity must hold a number from 0 to 1 for every style",
       "ms": "hitFlash.ms must be a number above 0",
       "heavyMs": "hitFlash.heavyMs must be a number at least hitFlash.ms",
       "heavyMinHp": "hitFlash.heavyMinHp must be a whole number of at least 1",

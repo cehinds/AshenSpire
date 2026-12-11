@@ -6,7 +6,7 @@ import { alternativeArtUrl } from './alternativeArt.js';
 import { auraFilter } from './combatAura.js';
 import { createAlternativeAuraRenderer } from './alternativeAuraRenderer.js';
 import { reducedMotionRequested } from './motion.js';
-import { hitFlashMaskColor, hitRecoilDistance, hitSquashBox, hitTintActive } from '../content/hitFx.js';
+import { hitFlashMaskColor, hitFlashMaskOpacity, hitRecoilDistance, hitSquashBox, hitTintActive } from '../content/hitFx.js';
 import { liteRendering, FxOff, motionOff } from './performance.js';
 import { DEFEATED_ART } from '../content/defeatedArt.js';
 import {
@@ -225,7 +225,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       maskCtx.clearRect(0,0,mask.width,mask.height);maskCtx.globalCompositeOperation='source-over';
       maskCtx.drawImage(source,0,0,mask.width,mask.height);maskCtx.globalCompositeOperation='source-in';
       maskCtx.fillStyle=hitFlashMaskColor();maskCtx.fillRect(0,0,mask.width,mask.height);
-      ctx.save();ctx.globalAlpha=flash;ctx.drawImage(mask,left,top,width,height);ctx.restore();
+      ctx.save();ctx.globalAlpha=flash>0?hitFlashMaskOpacity():0;ctx.drawImage(mask,left,top,width,height);ctx.restore();
     }
   }
   function tick(now) {
