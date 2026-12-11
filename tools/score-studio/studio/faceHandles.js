@@ -14,6 +14,7 @@ import {
     OnFaceSelectionChange,
     PartAtPoint,
     SelectedFaceParts,
+    SetFrameResolver,
 } from './faceSelection.js';
 import {
     NodePool,
@@ -22,6 +23,7 @@ import {
     SetNodeStyle,
     WatchElements,
 } from './overlayNodes.js';
+import { NotifyInfo } from './deployNotify.js';
 import { SelectModes } from './selectionModes.js';
 import { SetFitFrozen } from './fitFreeze.js';
 import { IsTextEntry } from './shortcuts.js';
@@ -90,6 +92,15 @@ function unionRect(rects)
     };
 }
 
+// The element a part's outline and handles surround, which is the one a gesture writes.
+function frameElementFor(entry, element)
+{
+    const driver = DriverFor(entry);
+    return driver?.HandleElement
+        ? driver.HandleElement(element, entry)
+        : element;
+}
+
 // The entries with hand handles on the face of the first one, with their elements.
 function handledEntries(entries)
 {
@@ -101,9 +112,7 @@ function handledEntries(entries)
         }))
         .map((item) => ({
             ...item,
-            element: item.element && item.driver?.HandleElement
-                ? item.driver.HandleElement(item.element, item.entry)
-                : item.element,
+            element: item.element && frameElementFor(item.entry, item.element),
         }))
         .filter((item) => item.driver && item.element);
     const faceKey = withDrivers[0]?.entry.faceKey;
@@ -256,6 +265,25 @@ function gestureAction(handle, sessions)
         : config.actions.scale;
 }
 
+// A driver may name a config switch that must be on before its parts can be dragged.
+function canDrag(item)
+{
+    const switchKey = item.driver.DragSwitch;
+    return !switchKey || config[switchKey];
+}
+
+let toldLocked = false;
+
+function tellLocked()
+{
+    if (toldLocked)
+    {
+        return;
+    }
+    toldLocked = true;
+    NotifyInfo(config.messages.locked);
+}
+
 async function beginGesture(event, handle)
 {
     event.preventDefault();
@@ -266,7 +294,7 @@ async function beginGesture(event, handle)
         ...faceUnit(items),
         start: groupRect(items),
     };
-    const sessions = await beginSessions(items);
+    const sessions = await beginSessions(items.filter(canDrag));
     const origin = {
         x: event.clientX,
         y: event.clientY,
@@ -286,6 +314,11 @@ async function beginGesture(event, handle)
         {
             return;
         }
+        if (!sessions.length)
+        {
+            tellLocked();
+            return;
+        }
         if (handle)
         {
             applyResize(sessions, handle, track.pixelDelta, scope, moveEvent);
@@ -296,14 +329,14 @@ async function beginGesture(event, handle)
         }
         drawFrame();
     };
-    const finish = (cancelled, upEvent) =>
+    const finish = async (cancelled, upEvent) =>
     {
         window.removeEventListener(config.dom.events.move, move, true);
         window.removeEventListener(config.dom.events.up, stop, true);
         window.removeEventListener(config.dom.events.key, onKey, true);
-        sessions.forEach((item) => (cancelled
+        await Promise.all(sessions.map((item) => (cancelled
             ? item.session.Discard?.()
-            : item.session.Flush?.()));
+            : item.session.Flush?.())));
         if (cancelled)
         {
             CancelContentGesture();
@@ -461,7 +494,7 @@ async function scaleByNotch(items, event)
     };
     const partIds = items.map((item) => item.entry.partId);
     ContentGestureBurst(GestureLabel(config.actions.scale, partIds));
-    const sessions = await beginSessions(items);
+    const sessions = await beginSessions(items.filter(canDrag));
     const factor = event.deltaY > 0
         ? 1 / (1 + config.wheelFactor)
         : 1 + config.wheelFactor;
@@ -494,7 +527,7 @@ async function nudge(items, cqwDelta)
     };
     const partIds = items.map((item) => item.entry.partId);
     ContentGestureBurst(GestureLabel(config.actions.move, partIds));
-    const sessions = await beginSessions(items);
+    const sessions = await beginSessions(items.filter(canDrag));
     const pixelDelta = {
         x: cqwDelta.x * scope.perCqw,
         y: cqwDelta.y * scope.perCqw,
@@ -505,6 +538,7 @@ async function nudge(items, cqwDelta)
 /** Starts drawing handles on the selection; later calls do nothing more. */
 export function InstallFaceHandles()
 {
+    SetFrameResolver(frameElementFor);
     requestPaint = OnLayoutChange(paint);
     OnFaceSelectionChange(() =>
     {

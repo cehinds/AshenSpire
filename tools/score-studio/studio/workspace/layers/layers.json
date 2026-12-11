@@ -1,0 +1,294 @@
+{
+  "$note": "The Layers section at the top of the Inspector: the parts of the shown card face as rows (eye, lock, fold, type icon, name), with search, a view choice, and a footer for opacity and blend mode. Part names, order, opacity and blend are written to the parts of Card views (art.json, balanceCardViews); visibility is each view's show or hide; locks are in the Studio file lockFile.",
+  "files": {
+    "views": "{gameRoot}/content/settings/art.json#balanceCardViews",
+    "lock": "{gameRoot}/studio/layerLocks.json",
+    "lockKey": "locked"
+  },
+  "faceSelectors": [
+    "#tab-card-preview .illustrated-card-face",
+    "[data-card-id=\"{id}\"] .illustrated-card-face"
+  ],
+  "partSelectorKeys": {
+    "section": "section",
+    "selector": "selector"
+  },
+  "views": {
+    "all": "all",
+    "current": "current"
+  },
+  "states": {
+    "show": "show",
+    "hide": "hide",
+    "inherit": "inherit"
+  },
+  "types": {
+    "title": "text",
+    "keyword": "text",
+    "effect": "text",
+    "reminder": "text",
+    "footerLabel": "text",
+    "art": "image",
+    "cost": "mark",
+    "rank": "mark",
+    "footerMarks": "group",
+    "rail": "group"
+  },
+  "glyphs": {
+    "text": "T",
+    "image": "▣",
+    "mark": "✦",
+    "group": "▤",
+    "eyeOn": "◉",
+    "eyeOff": "○",
+    "lockOn": "🔒",
+    "lockOff": "·",
+    "open": "▾",
+    "closed": "▸"
+  },
+  "classes": {
+    "root": "layers-panel",
+    "bar": "layers-bar",
+    "search": "layers-search",
+    "viewSelect": "layers-view",
+    "list": "x-list layers-list",
+    "row": "x-row layers-row",
+    "eye": "layers-eye",
+    "lock": "layers-lock",
+    "fold": "layers-fold",
+    "type": "x-icon layers-type",
+    "name": "x-name layers-name",
+    "rename": "layers-rename",
+    "footer": "layers-footer",
+    "footerRow": "layers-footer-row",
+    "button": "layers-button",
+    "selected": "active",
+    "hidden": "is-hidden",
+    "locked": "is-locked",
+    "dragging": "is-dragging",
+    "dropBefore": "is-drop-before",
+    "dropAfter": "is-drop-after",
+    "empty": "layers-empty",
+    "host": "layers-host",
+    "hostBody": "layers-host-body",
+    "resize": "layers-resize",
+    "rowAffordance": "layers-affordance",
+    "on": "is-on"
+  },
+  "attributes": {
+    "key": "data-layer-key",
+    "indent": "--layer-depth"
+  },
+  "events": {
+    "selection": "studio:face-selection-change",
+    "sync": "studio:game-content-sync",
+    "click": "click",
+    "dblclick": "dblclick",
+    "input": "input",
+    "change": "change",
+    "keydown": "keydown",
+    "blur": "blur",
+    "dragstart": "dragstart",
+    "dragover": "dragover",
+    "drop": "drop",
+    "dragend": "dragend",
+    "contextmenu": "contextmenu",
+    "refreshMs": 120,
+    "pointerdown": "pointerdown",
+    "pointermove": "pointermove",
+    "pointerup": "pointerup"
+  },
+  "keys": {
+    "alt": "altKey",
+    "shift": "shiftKey",
+    "toggle": [
+      "ctrlKey",
+      "metaKey"
+    ],
+    "enter": "Enter",
+    "escape": "Escape"
+  },
+  "dragType": "text/x-layer-key",
+  "blank": "",
+  "opacityPercent": 100,
+  "opacityStep": 5,
+  "words": {
+    "title": "Layers",
+    "empty": "No layers on this card",
+    "noCard": "Select a card to see its layers",
+    "search": "Search layers",
+    "view": "Show or hide in",
+    "currentView": "This view",
+    "allViews": "All views",
+    "eyeTip": "Show or hide. Alt-click solos it; Alt-click again restores.",
+    "lockTip": "Lock: a locked layer cannot be selected or dragged on the card.",
+    "foldTip": "Fold or unfold",
+    "opacity": "Opacity %",
+    "blend": "Blend",
+    "showAll": "Show all",
+    "unlockAll": "Unlock all",
+    "reset": "Reset layer",
+    "bringForward": "Bring forward",
+    "sendBackward": "Send backward",
+    "bringToFront": "Bring to front",
+    "sendToBack": "Send to back",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "hide": "Hide",
+    "show": "Show"
+  },
+  "labels": {
+    "toggleEye": "{what} {layer}",
+    "solo": "Solo {layer}",
+    "unsolo": "Restore after solo",
+    "lock": "{what} {layer}",
+    "rename": "Rename {layer}",
+    "opacity": "Opacity of {layer}: {value}",
+    "blend": "Blend of {layer}: {value}",
+    "reorder": "Reorder {layer}",
+    "showAll": "Show all layers",
+    "unlockAll": "Unlock all layers",
+    "reset": "Reset {layer}"
+  },
+  "tokens": {
+    "what": "{what}",
+    "layer": "{layer}",
+    "value": "{value}"
+  },
+  "shortcuts": {
+    "$note": "With the Layers panel focused. key is the character; ctrl is Ctrl or Cmd; shift is required or not.",
+    "forward": {
+      "key": "]",
+      "shift": false
+    },
+    "backward": {
+      "key": "[",
+      "shift": false
+    },
+    "front": {
+      "key": "]",
+      "shift": true
+    },
+    "back": {
+      "key": "[",
+      "shift": true
+    },
+    "hide": {
+      "key": ",",
+      "shift": false
+    },
+    "lock": {
+      "key": "/",
+      "shift": false
+    }
+  },
+  "shortcutAliases": {
+    "front": [
+      "}"
+    ],
+    "back": [
+      "{"
+    ]
+  },
+  "markJoiner": ": ",
+  "retry": {
+    "delayMs": 300,
+    "max": 8
+  },
+  "menu": {
+    "layerItems": [
+      {
+        "id": "forward",
+        "label": "Bring forward",
+        "action": "forward",
+        "shortcut": "Ctrl+]"
+      },
+      {
+        "id": "backward",
+        "label": "Send backward",
+        "action": "backward",
+        "shortcut": "Ctrl+["
+      },
+      {
+        "id": "front",
+        "label": "Bring to front",
+        "action": "front",
+        "shortcut": "Ctrl+Shift+]"
+      },
+      {
+        "id": "back",
+        "label": "Send to back",
+        "action": "back",
+        "shortcut": "Ctrl+Shift+["
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "hide",
+        "label": "Hide",
+        "action": "hide",
+        "shortcut": "Ctrl+,"
+      },
+      {
+        "id": "lock",
+        "label": "Lock",
+        "action": "lock",
+        "shortcut": "Ctrl+/"
+      }
+    ]
+  },
+  "moves": {
+    "forward": "up",
+    "backward": "down",
+    "front": "top",
+    "back": "bottom"
+  },
+  "defaults": {
+    "opacity": 1,
+    "blend": "normal",
+    "z": null
+  },
+  "tags": {
+    "search": "input",
+    "text": "text",
+    "number": "text",
+    "button": "button",
+    "objectType": "object"
+  },
+  "dragEffect": "move",
+  "dropHalf": 0.5,
+  "menuLayer": "body",
+  "actions": {
+    "hide": "hide",
+    "lock": "lock"
+  },
+  "geometry": {
+    "$note": "Row height and the indent per level in pixels, and the panel's list height: its default, its limits, and where the dragged height is kept in the browser.",
+    "rowHeightPx": 22,
+    "indentPx": 12,
+    "heightPx": 220,
+    "minHeightPx": 88,
+    "maxHeightPx": 640,
+    "heightKey": "scoreStudio.layers.height",
+    "heightVar": "--layers-height",
+    "rowVar": "--layers-row",
+    "indentVar": "--layers-indent"
+  },
+  "host": {
+    "$note": "Where the panel sits in the Game rules view: above the part panel of the content editor, in a section that folds.",
+    "id": "tab-content",
+    "editor": ".content-editor",
+    "anchor": ".ce-body",
+    "tag": "details",
+    "titleTag": "summary",
+    "open": true
+  },
+  "places": {
+    "inspector": "inspector",
+    "rules": "rules"
+  },
+  "units": {
+    "pixel": "px"
+  }
+}

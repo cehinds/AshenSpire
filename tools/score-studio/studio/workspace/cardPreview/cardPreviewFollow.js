@@ -4,6 +4,7 @@ import config from '../config/cardPreview.json' with { type: 'json' };
 import { RevealPane } from '../hosted/revealPane.js';
 import { CardPreviewEnabled, CardPreviewSections } from '../settings/layoutDefaults.js';
 import { OnGalleryRedrawRequest } from '../gallery/galleryRedraw.js';
+import { WhenThawed } from '../../fitFreeze.js';
 import { DrawCardPreview } from './cardPreviewPane.js';
 
 let redrawTimer = null;
@@ -13,7 +14,7 @@ let stopGalleryFollow = null;
 export function RedrawCardPreview()
 {
     clearTimeout(redrawTimer);
-    redrawTimer = setTimeout(DrawCardPreview, config.redrawDelayMs);
+    redrawTimer = setTimeout(() => WhenThawed(DrawCardPreview), config.redrawDelayMs);
 }
 
 function onSection(event)

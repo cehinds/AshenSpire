@@ -202,6 +202,7 @@
     ],
     "Window": [
       { "head": "workspaceTopbar.menus.heads.cardSections" },
+      { "action": "pane", "arg": "E1" },
       { "action": "pane", "arg": "E2" },
       { "action": "pane", "arg": "E3" },
       { "action": "pane", "arg": "E4" },

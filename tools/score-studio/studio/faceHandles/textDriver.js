@@ -61,6 +61,7 @@ function canScale(sectionId)
 export const TextDriver = {
     Corners: true,
     Edges: false,
+    DragSwitch: config.dragSwitch,
     Handles: (entry) => FacePartById(entry.partId)?.kind === config.textPartKind
         && entry.partId !== config.boxPartId,
     CanScale: (entry) => Boolean(canScale(entry.partId)),

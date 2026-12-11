@@ -1,0 +1,193 @@
+// PLAYWRIGHT_MODULE=/path/to/playwright node tests/face-gestures.browser.mjs
+// Real mouse drags on the Rules text box in the Card preview, at a fractional device pixel ratio.
+// While dragging the element follows the pointer; after release it stays there with one outline
+// on it and no clipped text; Ctrl+Z puts it back exactly.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import cases from './fixtures/face-gestures-browser.json' with { type: 'json' };
+import { serve } from '../tools/serve.mjs';
+
+const { env, selectors, messages, tolerancePx } = cases;
+const { chromium } = createRequire(import.meta.url)(
+    process.env[env.playwright] || cases.defaultPlaywright,
+);
+const external = process.env[env.baseUrl];
+const server = external
+    ? null
+    : await serve({ root: process.cwd(), port: 0, open: false, quiet: true });
+const base = external || server.url;
+const browser = await chromium.launch({ executablePath: process.env[env.chrome] || undefined });
+const SIDES = ['left', 'top', 'width', 'height'];
+
+function Fill(template, values)
+{
+    return template.replace(/\{(\w+)\}/g, (whole, key) => values[key]);
+}
+
+function near(first, second)
+{
+    return SIDES.every((side) => Math.abs(first[side] - second[side]) <= tolerancePx);
+}
+
+function show(rect)
+{
+    return SIDES.map((side) => rect[side].toFixed(1)).join(',');
+}
+
+async function openRules(page)
+{
+    await page.goto(new URL(cases.startPath, base).href);
+    await page.waitForTimeout(cases.bootWaitMs);
+    await page.evaluate(async (names) =>
+    {
+        const { state } = await import(names.modules.state);
+        state.selectedCardId = state.cards[0].id;
+        const reveal = await import(names.modules.reveal);
+        reveal.RevealRulesPane();
+        const host = await import(names.modules.host);
+        await host.ShowGameRulesSection(names.sectionId);
+    }, cases);
+    await page.waitForTimeout(cases.settleMs);
+    await page.evaluate(async (names) =>
+    {
+        const selection = await import(names.modules.selection);
+        const element = document.querySelector(names.selectors.text);
+        selection.SetFaceSelection([selection.PartOfElement(element)]);
+    }, cases);
+    await page.waitForTimeout(cases.settleMs);
+}
+
+const rectOf = (page, selector) => page.evaluate((query) =>
+{
+    const found = document.querySelector(query);
+    if (!found)
+    {
+        return null;
+    }
+    const { left, top, width, height } = found.getBoundingClientRect();
+    return { left, top, width, height };
+}, selector);
+
+const frames = (page) => page.evaluate(() => new Promise((done) =>
+{
+    requestAnimationFrame(() => requestAnimationFrame(done));
+}));
+
+function checkPreview(gesture, step, start, now, pointer, grab)
+{
+    const axes = grab === 'handle'
+        ? { width: pointer.x, height: pointer.y }
+        : { left: pointer.x, top: pointer.y };
+    Object.entries(axes).forEach(([axis, delta]) =>
+    {
+        const moved = now[axis] - start[axis];
+        assert.ok(
+            Math.abs(moved - delta) <= tolerancePx,
+            Fill(messages.preview, { gesture, step, moved: moved.toFixed(2), pointer: delta, axis }),
+        );
+    });
+}
+
+async function drag(page, gesture, start)
+{
+    const target = await rectOf(page, selectors[gesture.grab]);
+    const from = {
+        x: target.left + target.width / 2,
+        y: target.top + target.height / 2,
+    };
+    await page.keyboard.down(cases.snapOffKey);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    const perStep = Math.max(1, Math.floor(cases.dragSteps / cases.checkpoints));
+    let preview = start;
+    for (let step = 1; step <= cases.checkpoints; step += 1)
+    {
+        const pointer = {
+            x: gesture.dx * step / cases.checkpoints,
+            y: gesture.dy * step / cases.checkpoints,
+        };
+        await page.mouse.move(from.x + pointer.x, from.y + pointer.y, { steps: perStep });
+        await frames(page);
+        preview = await rectOf(page, selectors.layer);
+        checkPreview(gesture.name, step, start, preview, pointer, gesture.grab);
+    }
+    await page.mouse.up();
+    await page.keyboard.up(cases.snapOffKey);
+    await page.waitForTimeout(cases.settleMs);
+    return preview;
+}
+
+async function checkAfterRelease(page, gesture, preview)
+{
+    const rect = await rectOf(page, selectors.layer);
+    assert.ok(near(rect, preview), Fill(messages.release, {
+        gesture: gesture.name,
+        rect: show(rect),
+        preview: show(preview),
+    }));
+    const frame = await rectOf(page, selectors.frame);
+    assert.ok(near(frame, rect), Fill(messages.frame, {
+        gesture: gesture.name,
+        frame: show(frame),
+        rect: show(rect),
+    }));
+    const outlines = await page.locator(selectors.outline).count();
+    assert.equal(outlines, 1, Fill(messages.outlines, {
+        gesture: gesture.name,
+        count: outlines,
+        expected: 1,
+    }));
+    const outline = await rectOf(page, selectors.outline);
+    assert.ok(near(outline, rect), Fill(messages.frame, {
+        gesture: gesture.name,
+        frame: show(outline),
+        rect: show(rect),
+    }));
+    const reach = await page.evaluate((query) =>
+    {
+        const edge = document.querySelector(query.layer).getBoundingClientRect().right;
+        const right = Math.max(...[...document.querySelectorAll(query.textNodes)]
+            .map((node) => node.getBoundingClientRect().right));
+        return { edge, right };
+    }, selectors);
+    assert.ok(reach.right <= reach.edge + tolerancePx, Fill(messages.clipped, {
+        gesture: gesture.name,
+        right: reach.right.toFixed(1),
+        edge: reach.edge.toFixed(1),
+    }));
+}
+
+async function runGesture(page, gesture)
+{
+    const start = await rectOf(page, selectors.layer);
+    const preview = await drag(page, gesture, start);
+    await checkAfterRelease(page, gesture, preview);
+    await page.keyboard.press(cases.undoKey);
+    await page.waitForTimeout(cases.settleMs);
+    const restored = await rectOf(page, selectors.layer);
+    assert.ok(near(restored, start), Fill(messages.undo, {
+        gesture: gesture.name,
+        rect: show(restored),
+        start: show(start),
+    }));
+}
+
+try
+{
+    const context = await browser.newContext({
+        viewport: cases.viewport,
+        deviceScaleFactor: cases.deviceScaleFactor,
+    });
+    const page = await context.newPage();
+    await openRules(page);
+    for (const gesture of cases.gestures)
+    {
+        await runGesture(page, gesture);
+    }
+    console.log(Fill(messages.passed, { count: cases.gestures.length }));
+}
+finally
+{
+    await browser.close();
+    await server?.close?.();
+}

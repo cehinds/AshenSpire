@@ -13,6 +13,7 @@
     "faceSelector": ".illustrated-card-face",
     "cardTypeKey": "cardType",
     "blank": "",
+    "dragSwitch": "textLineDrag",
     "ptPerPx": 0.75,
     "textPartKind": "text",
     "boxPartId": "rules",
