@@ -5,6 +5,7 @@ import textKeys from './characterTextKeys.json' with { type: 'json' };
 import { SelectStudioCard } from '../../cardGallery.js';
 import { DomEvent, DomTag } from '../../kit/dom.js';
 import { registries } from '../../studioCore.js';
+import { CardTypeRows } from '../../liveCardTypes.js';
 import { state } from '../../studioState.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -58,7 +59,7 @@ function deckSummaryNode(entries)
         total += copies;
         totalSp += (Number(card?.cost ?? card?.staminaCost) || 0) * copies;
         totalMp += (Number(card?.manaCost) || 0) * copies;
-        const type = card?.type || strings.defaultCardType;
+        const type = CardTypeLabel(card);
         typeCounts.set(type, (typeCounts.get(type) ?? 0) + copies);
     }
     const divisor = Math.max(1, total);
@@ -79,6 +80,18 @@ function deckSummaryNode(entries)
         bar,
         total,
     };
+}
+
+/** The card category's name (Defend, Class card), else the base type, so Guard is not a skill. */
+function CardTypeLabel(card)
+{
+    const typeId = card?.cardType || card?.type;
+    if (!typeId)
+    {
+        return strings.defaultCardType;
+    }
+    const row = CardTypeRows().find((candidate) => candidate.id === typeId);
+    return row?.name ?? typeId;
 }
 
 function assignDeckToCharacter(characterId, deckId)
