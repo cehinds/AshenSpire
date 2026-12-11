@@ -2,6 +2,7 @@
 // card's tile and its score stay in step. The inspected card may be a locked one, so each edit
 // names its card and the selection is lent to Studio for that one call.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import { balance } from '../../../../../src/content/balance.js';
 import { state } from '../../studioState.js';
 import { SelectStudioCard } from '../../cardGallery.js';
 import { SelectionOptions } from '../../../workingContext.js';
@@ -27,6 +28,7 @@ import {
 import { ShownCosts } from './cardViewModel.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 
+const POWER_RULES = balance.combatRules.power;
 const { basics, text: textConfig } = inspector;
 const { flags: TEXT_FLAGS } = textConfig;
 const [MARTIAL_SCHOOL, MAGIC_SCHOOL] = basics.schools;
@@ -54,6 +56,10 @@ const FieldSetters = Object.freeze({
     spCost: (def, value) => PinStudioStamina(def, Number(value), ShownCosts(def)),
     mpCost: (def, value) => PinStudioMana(def, Number(value), ShownCosts(def)),
     hpCost: (def, value) => SetHpCost(def, Number(value)),
+    powerDuration: (def, value) =>
+    {
+        def[POWER_RULES.durationField] = value;
+    },
     costRule: (def, value) => ApplyCostRule(
         def,
         value,

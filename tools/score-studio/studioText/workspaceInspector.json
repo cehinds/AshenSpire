@@ -112,6 +112,11 @@
       "label": "Price",
       "tip": "Formula lets the cost formula price it; Set keeps the SP and MP shown."
     },
+    "powerDuration": {
+      "$note": "The Power duration field, shown only on a Power card.",
+      "label": "Duration",
+      "tip": "How long the Power stays: the whole fight, or until your next turn."
+    },
     "schools": {
       "$note": "The School choices.",
       "martial": "Martial",

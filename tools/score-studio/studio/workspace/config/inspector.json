@@ -280,7 +280,8 @@
       { "id": "spCost", "keys": ["staminaCost","cost"], "kind": "number", "max": 10 },
       { "id": "mpCost", "keys": ["manaCost"], "kind": "number", "max": 10 },
       { "id": "hpCost", "keys": ["effects"], "kind": "number", "max": 10, "derived": "hpCost" },
-      { "id": "costRule", "keys": ["costRule"], "kind": "list" }
+      { "id": "costRule", "keys": ["costRule"], "kind": "list" },
+      { "id": "powerDuration", "keys": ["powerDuration"], "kind": "list", "showWhen": "power" }
     ],
     "schools": ["martial", "magic", "both"],
     "costRules": ["formula", "set"],

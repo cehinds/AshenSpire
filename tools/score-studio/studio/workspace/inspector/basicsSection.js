@@ -155,7 +155,7 @@ function addField(card, fieldId)
 
 function addFieldPicker(anchor, card)
 {
-    const free = FreeFieldIds(ShownFieldIds());
+    const free = FreeFieldIds(ShownFieldIds(), card);
     if (!free.length)
     {
         WorkspaceToast(basicsText('everyField'), null);
