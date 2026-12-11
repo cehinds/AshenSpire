@@ -1,0 +1,42 @@
+{
+  "$note": "What each Score Studio surface hides for a project with Poise off, and shows with it on. The game file is the project's own copy.",
+  "gameFile": "games/ashenspire/game.json",
+  "poiseOffGame": {
+    "features": {
+      "enabled": {
+        "poise": false
+      }
+    }
+  },
+  "titles": {
+    "effects": "the effect picker drops the Poise effects and statuses when Poise is off",
+    "events": "the event picker drops the Poise events when Poise is off",
+    "cardEffects": "the card effects picker drops the Poise effects when Poise is off"
+  },
+  "effects": {
+    "hidden": [
+      "effect:poiseDamage",
+      "effect:stagger",
+      "effect:gainPoise",
+      "effect:restorePoise",
+      "effect:gainBarrier",
+      "status:barrier",
+      "status:staggered"
+    ]
+  },
+  "events": {
+    "hidden": [
+      "poiseBroken",
+      "enemyStaggered"
+    ]
+  },
+  "stillShown": {
+    "effects": [
+      "effect:damage",
+      "effect:gainWard"
+    ],
+    "events": [
+      "blockBroken"
+    ]
+  }
+}

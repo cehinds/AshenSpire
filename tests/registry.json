@@ -13094,6 +13094,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/feature-ownership-surfaces.test.mjs": {
+      "category": "run",
+      "$note": "Score Studio's pickers drop what a switched-off feature owns and show it again when it is on.",
+      "on": true,
+      "tests": {}
+    },
     "tests/feature-preview.test.mjs": {
       "category": "features",
       "$note": "",

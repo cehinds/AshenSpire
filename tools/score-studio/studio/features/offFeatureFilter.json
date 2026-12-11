@@ -1,0 +1,30 @@
+{
+  "$note": "How Score Studio finds what an off feature owns. Kinds are the lists a feature's owns key may hold; each tag source reads rows that already name the feature they need.",
+  "gameFileEnding": "/game.json",
+  "textType": "string",
+  "kinds": {
+    "ops": "ops",
+    "events": "events",
+    "statuses": "statuses",
+    "fields": "fields",
+    "statRows": "statRows",
+    "stanceBonusKeys": "stanceBonusKeys"
+  },
+  "fieldIdJoin": ":",
+  "tagSources": {
+    "ops": [
+      {
+        "source": "ruleActions",
+        "idKey": "id",
+        "featureKey": "requiresFeature"
+      }
+    ],
+    "statRows": [
+      {
+        "source": "derivedStatCatalog",
+        "idKey": "id",
+        "featureKey": "feature"
+      }
+    ]
+  }
+}

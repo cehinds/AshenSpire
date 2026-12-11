@@ -92,3 +92,26 @@ export function OffOwnersOf(registry, game, kind, id)
             return feature[registry.keys.name];
         });
 }
+
+/**
+ * The ids of rows that name the feature they need, when that feature is off. Rows such as an
+ * action that carries requiresFeature already say what they belong to, so nothing is listed twice.
+ * @param {object} registry The normalized feature registry.
+ * @param {object} game The game file.
+ * @param {Array<{id: string, feature: string}>} taggedRows The id and the feature it names.
+ * @returns {Set<string>} The ids to hide.
+ */
+export function HiddenTaggedIds(registry, game, taggedRows)
+{
+    const offIds = new Set(DisabledFeatureIds(registry, game));
+
+    return new Set(taggedRows
+        .filter((row) =>
+        {
+            return offIds.has(row.feature);
+        })
+        .map((row) =>
+        {
+            return row.id;
+        }));
+}
