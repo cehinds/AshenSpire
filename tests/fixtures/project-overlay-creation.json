@@ -3,7 +3,8 @@
   "names": {
     "lists": "the creation lists come from the character's loadout",
     "classRow": "the class row's relics come from the loadout",
-    "kit": "the baseline kit's hands come from the loadout"
+    "kit": "the baseline kit's hands come from the loadout",
+    "presets": "every attribute mode gets a preset cell that fits the mode and sums to its total"
   },
   "rootStep": "..",
   "encoding": "utf8",
@@ -12,7 +13,9 @@
   "files": {
     "creation": "content/characterCreation.json",
     "classes": "content/classes.json",
-    "kits": "content/startingKits.csv"
+    "kits": "content/startingKits.csv",
+    "presets": "content/attributeRules.json",
+    "modes": "content/creationModes.json"
   },
   "record": {
     "id": "sampleKnight",

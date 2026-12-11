@@ -86,3 +86,32 @@ test(fixture.names.kit, async () =>
         assert.equal(cells[columns.leftHand], wanted.leftHand);
     });
 });
+
+function sumOf(cell)
+{
+    return Object.values(cell).reduce((sum, value) => sum + value, 0);
+}
+
+test(fixture.names.presets, async () =>
+{
+    const own = JSON.parse(readFileSync(
+        join(ROOT, fixture.gameFolder, fixture.files.presets),
+        fixture.encoding,
+    )).presets;
+    await inBuild((read) =>
+    {
+        const { presets } = JSON.parse(read(fixture.files.presets));
+        const modes = JSON.parse(read(fixture.files.modes));
+        for (const [modeId, cells] of Object.entries(presets))
+        {
+            const mode = modes.find((candidate) => candidate.id === modeId);
+            const cell = cells[fixture.record.id];
+            const [stock] = Object.values(own[modeId]);
+            assert.equal(sumOf(cell), sumOf(stock), modeId);
+            for (const value of Object.values(cell))
+            {
+                assert.equal(value >= mode.minimum && value <= mode.maximum, true, modeId);
+            }
+        }
+    });
+});

@@ -209,7 +209,13 @@
       "kitColumns": {
         "rightHand": "mainHand",
         "leftHand": "offHand"
-      }
+      },
+      "presetsFile": "{gameRoot}/content/attributeRules.json",
+      "presetsKey": "presets",
+      "presetBaseWeight": 1,
+      "$note_presetBaseWeight": "A mode's points are shared across the attributes by the character's starting attributes plus this weight each.",
+      "modesFile": "{gameRoot}/content/creationModes.json",
+      "forbidBelowBaseline": "forbid"
     }
   },
   "removals": {

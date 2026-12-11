@@ -1,5 +1,7 @@
 // A project character's creation entry comes from its own loadout: the relics on its class row,
 // the armour, hand and relic lists it is created from, and the hands of its baseline kit.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
     OverlayWords,
     ExpandGameTokens,
@@ -15,8 +17,10 @@ import {
 } from './project-overlay-files.mjs';
 
 const {
+    encoding,
     jsonIndent,
     lineEnd,
+    pathSeparator,
 } = OverlayWords;
 
 function filled(loadout, fields)
@@ -85,6 +89,92 @@ function setKitHands(context, record, words)
     WriteOverlayFile(context, file, CsvDocumentText(document));
 }
 
+function totalOf(cell)
+{
+    return Object.values(cell).reduce((sum, value) => sum + value, 0);
+}
+
+function floorOf(mode, forbid)
+{
+    return mode.belowBaseline === forbid
+        ? Math.max(mode.minimum, mode.baseline)
+        : mode.minimum;
+}
+
+// Points go one at a time to the attribute with the highest weight per point it holds, up to the
+// mode's ceiling, so the cell sums to the mode's total and stays inside its limits.
+function allocate({
+    total,
+    weights,
+    floor,
+    ceiling,
+})
+{
+    const points = Object.fromEntries(Object.keys(weights).map((name) => [name, floor]));
+    let left = total - floor * Object.keys(weights).length;
+    while (left > 0)
+    {
+        const open = Object.keys(points).filter((name) => points[name] < ceiling);
+        if (open.length === 0)
+        {
+            break;
+        }
+        const next = open.sort((first, second) =>
+        {
+            return weights[second] / (points[second] + 1) - weights[first] / (points[first] + 1);
+        })[0];
+        points[next] += 1;
+        left -= 1;
+    }
+    return points;
+}
+
+function presetCell({
+    record,
+    total,
+    mode,
+    creation,
+})
+{
+    const weights = Object.fromEntries(Object.entries(record.attributes)
+        .map(([name, value]) => [name, value + creation.presetBaseWeight]));
+    return allocate({
+        total,
+        weights,
+        floor: floorOf(mode, creation.forbidBelowBaseline),
+        ceiling: mode.maximum,
+    });
+}
+
+// A new character starts every attribute mode from the attributes it was made with.
+function setPresetCells(context, record, words)
+{
+    const { creation } = words;
+    const file = ExpandGameTokens(creation.presetsFile, context.config.gameId);
+    const document = JSON.parse(ReadOverlayFile(context, file));
+    // The game's own table, not the copy: removed classes leave a mode with no row to total.
+    const own = JSON.parse(readFileSync(join(context.root, ...file.split(pathSeparator)), encoding));
+    const modes = JSON.parse(ReadOverlayFile(
+        context,
+        ExpandGameTokens(creation.modesFile, context.config.gameId),
+    ));
+    const tables = document[creation.presetsKey] ?? {};
+    for (const [modeId, cells] of Object.entries(tables))
+    {
+        const [sample] = Object.values(own[creation.presetsKey]?.[modeId] ?? {});
+        if (sample && !(record.id in cells))
+        {
+            cells[record.id] = presetCell({
+                record,
+                total: totalOf(sample),
+                mode: modes.find((candidate) => candidate.id === modeId),
+                creation,
+            });
+        }
+    }
+    writeJson(context, file, document);
+}
+
 /**
  * Writes the creation entry of a project character from its loadout.
  * @param {object} context The assembly context.
@@ -97,4 +187,5 @@ export function ApplyCreationFromLoadout(context, record)
     setClassRowRelics(context, record, words);
     setCreationLists(context, record, words);
     setKitHands(context, record, words);
+    setPresetCells(context, record, words);
 }
