@@ -9,7 +9,8 @@ import {
     TagCardView,
 } from '../src/ui/components/cardViews.js';
 
-const sections = balance.illustratedCard.textRules.sections;
+const { sections } = balance.illustratedCard.textRules;
+const { ruleSeparator } = FIXTURE;
 
 function configWith(change)
 {
@@ -23,14 +24,24 @@ function viewOf(config, id)
     return config.views.find((view) => view.id === id);
 }
 
-function cssOf(config)
+function rulesOf(config)
 {
-    return CardViewsCss(config, sections);
+    return CardViewsCss(config, sections).split(ruleSeparator);
+}
+
+function startsScoped(rule, mount)
+{
+    return rule.startsWith(FIXTURE.mountScopes[mount]);
+}
+
+function opensScoped(rule, mount)
+{
+    return rule.includes(`${FIXTURE.ruleOpener}${FIXTURE.mountScopes[mount]}`);
 }
 
 test(FIXTURE.titles.shipped, () =>
 {
-    assert.equal(cssOf(balance.cardViews), FIXTURE.emptyCss);
+    assert.equal(CardViewsCss(balance.cardViews, sections), FIXTURE.emptyCss);
 });
 
 test(FIXTURE.titles.hideOne, () =>
@@ -39,11 +50,10 @@ test(FIXTURE.titles.hideOne, () =>
     {
         viewOf(draft, FIXTURE.views.hand).parts[FIXTURE.partIds.reminder] = FIXTURE.states.hide;
     });
-    const css = cssOf(config);
-    assert.match(css, new RegExp(`\\[${config.mountAttribute}="hand"\\]`));
-    assert.ok(css.includes(FIXTURE.selectors.reminder));
-    assert.ok(!css.includes(`="${FIXTURE.views.reward}"`));
-    assert.ok(!css.includes(FIXTURE.selectors.rank));
+    const rules = rulesOf(config);
+    assert.ok(rules.some((rule) => startsScoped(rule, FIXTURE.mounts.hand)));
+    assert.ok(rules.every((rule) => rule.includes(FIXTURE.selectors.reminder)));
+    assert.ok(!rules.some((rule) => startsScoped(rule, FIXTURE.mounts.reward)));
 });
 
 test(FIXTURE.titles.inherit, () =>
@@ -54,12 +64,11 @@ test(FIXTURE.titles.inherit, () =>
         viewOf(draft, FIXTURE.views.reward).parts[FIXTURE.partIds.rank] = FIXTURE.states.show;
         viewOf(draft, FIXTURE.views.hand).parts[FIXTURE.partIds.rank] = FIXTURE.states.inherit;
     });
-    const rules = cssOf(config).split('\n');
-    const hiddenIn = rules.filter((rule) => rule.includes(FIXTURE.selectors.rank));
-    assert.ok(hiddenIn.some((rule) => rule.includes('[data-card-view="hand"]')));
-    assert.ok(!hiddenIn.some((rule) => rule.startsWith(`[data-card-view="reward"]`)));
-    const untagged = hiddenIn.find((rule) => rule.includes(':not('));
-    assert.ok(untagged.includes('[data-card-view="reward"] *'));
+    const rules = rulesOf(config);
+    assert.ok(rules.some((rule) => startsScoped(rule, FIXTURE.mounts.hand)));
+    assert.ok(!rules.some((rule) => startsScoped(rule, FIXTURE.mounts.reward)));
+    const untagged = rules.find((rule) => rule.includes(FIXTURE.untaggedMark));
+    assert.ok(untagged.includes(FIXTURE.excludedReward));
 });
 
 test(FIXTURE.titles.narrow, () =>
@@ -68,17 +77,16 @@ test(FIXTURE.titles.narrow, () =>
     {
         draft.defaults.minWidthPx[FIXTURE.partIds.reminder] = FIXTURE.narrowWidthPx;
     });
-    assert.ok(cssOf(config).includes(FIXTURE.narrowQuery));
+    assert.ok(rulesOf(config).some((rule) => rule.startsWith(FIXTURE.narrowQuery)));
     const overridden = configWith((draft) =>
     {
         draft.defaults.minWidthPx[FIXTURE.partIds.reminder] = FIXTURE.narrowWidthPx;
         viewOf(draft, FIXTURE.views.hand).minWidthPx[FIXTURE.partIds.reminder] = 0;
         viewOf(draft, FIXTURE.views.handSelected).minWidthPx[FIXTURE.partIds.reminder] = 0;
     });
-    const rules = cssOf(overridden).split('\n');
-    const scoped = (mount) => rules.some((rule) => rule.includes(`{ [data-card-view="${mount}"] `));
-    assert.ok(!scoped('hand'));
-    assert.ok(scoped('reward'));
+    const rules = rulesOf(overridden);
+    assert.ok(!rules.some((rule) => opensScoped(rule, FIXTURE.mounts.hand)));
+    assert.ok(rules.some((rule) => opensScoped(rule, FIXTURE.mounts.reward)));
 });
 
 test(FIXTURE.titles.level, () =>
@@ -87,8 +95,7 @@ test(FIXTURE.titles.level, () =>
     {
         viewOf(draft, FIXTURE.views.hand).parts[FIXTURE.partIds.rank] = FIXTURE.states.hide;
     });
-    const rule = cssOf(config);
-    assert.ok(rule.includes(`:not([${config.levelAttribute}="${FIXTURE.selectedLevel}"])`));
+    assert.ok(rulesOf(config).some((rule) => rule.includes(FIXTURE.notSelected)));
 });
 
 test(FIXTURE.titles.tag, () =>
@@ -100,6 +107,6 @@ test(FIXTURE.titles.tag, () =>
             attributes[name] = value;
         },
     };
-    TagCardView(holder, CardMounts.hand);
-    assert.equal(attributes[balance.cardViews.mountAttribute], CardMounts.hand);
+    TagCardView(holder, CardMounts[FIXTURE.mounts.hand]);
+    assert.equal(attributes[balance.cardViews.mountAttribute], FIXTURE.mounts.hand);
 });

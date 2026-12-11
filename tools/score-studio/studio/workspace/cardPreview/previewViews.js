@@ -1,19 +1,20 @@
 // The views the Card preview can show a card as. The list is balance.cardViews; nothing here
 // names a view. Headless: the pane's switcher calls it, and the tests do too.
 import config from './cardPreviewViewSwitcher.json' with { type: 'json' };
-
-const WIDTH_TOKEN = '{width}';
-const LABEL_TOKEN = '{label}';
-const PIXEL_TOKEN = '{px}';
+import { FillTemplate } from '../../../engineAdapter.js';
 
 /** One option per view: its id, the text it shows, and the typical width on each device. */
 export function PreviewViewOptions(cardViews, device)
 {
     return cardViews.views.map((view) => ({
         id: view.id,
-        text: config.text.optionFormat
-            .replace(LABEL_TOKEN, view.label)
-            .replace(WIDTH_TOKEN, String(view.typicalWidthPx[device])),
+        text: FillTemplate(
+            config.text.optionFormat,
+            {
+                label: view.label,
+                width: view.typicalWidthPx[device],
+            },
+        ),
         widthPx: view.typicalWidthPx[device],
     }));
 }
@@ -50,7 +51,10 @@ export function ApplyPreviewView(
 {
     const view = cardViews.views.find((row) => row.id === viewId) ?? null;
     const width = view
-        ? config.widthFormat.replace(PIXEL_TOKEN, String(view.typicalWidthPx[device]))
+        ? FillTemplate(
+            config.widthFormat,
+            { px: view.typicalWidthPx[device] },
+        )
         : defaultWidth;
     face.style.setProperty(config.faceWidthVariable, width);
     face.setAttribute(cardViews.mountAttribute, view?.mount ?? defaultMount);

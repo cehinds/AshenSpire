@@ -7,5 +7,6 @@
   "defaultWidth": "340px",
   "defaultMount": "studioPreview",
   "originalLevel": "inspect",
-  "widthVariable": "--card-preview-width"
+  "widthVariable": "--card-preview-width",
+  "widthFormat": "{px}px"
 }

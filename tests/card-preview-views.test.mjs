@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import FIXTURE from './fixtures/card-preview-views.json' with { type: 'json' };
 import { balance } from '../src/content/balance.js';
+import { FillTemplate } from '../src/model/textTemplate.js';
 import {
     ApplyPreviewView,
     PreviewViewOptions,
@@ -60,7 +61,10 @@ test(FIXTURE.title, () =>
     ApplyPreviewView(face, settingsFor(FIXTURE.plainViewId, FIXTURE.device));
     assert.equal(
         face.properties[FIXTURE.widthVariable],
-        `${view.typicalWidthPx[FIXTURE.device]}px`,
+        FillTemplate(
+            FIXTURE.widthFormat,
+            { px: view.typicalWidthPx[FIXTURE.device] },
+        ),
     );
     assert.equal(face.faceAttributes[balance.cardViews.mountAttribute], view.mount);
     const levelFace = fakeFace(FIXTURE.originalLevel);

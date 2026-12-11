@@ -5,24 +5,10 @@
 import { balance } from '../../content/balance.js';
 import { CardViewsCss } from '../../model/cardViewsCss.js';
 
-/** The mounts a screen can tag; each is the `mount` of a view row in balance.cardViews. */
-export const CardMounts = Object.freeze({
-    hand: 'hand',
-    reward: 'reward',
-    draft: 'draft',
-    shop: 'shop',
-    pile: 'pile',
-    inspect: 'inspect',
-    deckEditor: 'deckEditor',
-    creation: 'creation',
-    upgrade: 'upgrade',
-    characterSheet: 'characterSheet',
-    settingsPreview: 'settingsPreview',
-    studioGallery: 'studioGallery',
-    studioPreview: 'studioPreview',
-    studioInspector: 'studioInspector',
-    studioDeckList: 'studioDeckList',
-});
+/** The mounts a screen can tag: each is the `mount` of a view row in balance.cardViews. */
+export const CardMounts = Object.freeze(Object.fromEntries(
+    balance.cardViews.views.map((view) => [view.mount, view.mount]),
+));
 
 /** Marks `holder` as the place the named view draws its cards; returns the holder. */
 export function TagCardView(holder, mount)
@@ -31,16 +17,17 @@ export function TagCardView(holder, mount)
     return holder;
 }
 
-function styleElement(id)
+function styleElement(host)
 {
-    const found = document.getElementById(id);
+    const { styleElementId, syntax } = balance.cardViews;
+    const found = host.getElementById(styleElementId);
     if (found)
     {
         return found;
     }
-    const created = document.createElement('style');
-    created.id = id;
-    document.head.append(created);
+    const created = host.createElement(syntax.styleTag);
+    created.id = styleElementId;
+    host.head.append(created);
     return created;
 }
 
@@ -54,23 +41,25 @@ export function CardViewsStyleText()
 /** Writes the rules into the page; call at start and whenever balance.cardViews changes. */
 export function ApplyCardViews()
 {
-    if (typeof document === 'undefined')
+    const host = globalThis.document;
+    if (!host)
     {
         return;
     }
-    styleElement(balance.cardViews.styleElementId).textContent = CardViewsStyleText();
+    styleElement(host).textContent = CardViewsStyleText();
 }
-
-const NOTE_KEY = '$note';
 
 /** Studio follows its section: the edited value replaces the shipped one until the page reloads. */
 export function SetCardViewsPreview(value)
 {
-    if (!value || typeof value !== 'object')
+    if (!(value instanceof Object))
     {
         return false;
     }
-    const { [NOTE_KEY]: _note, ...settings } = value;
+    const { noteKey } = balance.cardViews.syntax;
+    const settings = Object.fromEntries(
+        Object.entries(value).filter(([key]) => key !== noteKey),
+    );
     Object.assign(balance.cardViews, settings);
     ApplyCardViews();
     return true;

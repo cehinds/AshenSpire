@@ -1,32 +1,34 @@
 // The style rules that show or hide the parts of a card face, one set per view.
 // Headless: config in, CSS text out. The module that writes it into the page is
-// src/ui/components/cardViews.js.
+// src/ui/components/cardViews.js. Every piece of syntax is config.syntax.
+import { FillTemplate } from './textTemplate.js';
 
-const LIST_SEPARATOR = ',';
-const RULE_SEPARATOR = '\n';
-const SELECTOR_JOIN = ', ';
-const DESCENDANT = ' ';
-const WIDTH_TOKEN = '{px}';
 const NO_WIDTH = 0;
 
-function selectorList(text)
+function selectorList(text, syntax)
 {
     return text
-        .split(LIST_SEPARATOR)
+        .split(syntax.selectorSeparator)
         .map((selector) => selector.trim())
         .filter(Boolean);
 }
 
-function partSelectors(part, sections)
+function partSelectors(part, sections, syntax)
 {
     const section = sections.find((candidate) => candidate.id === part.section);
     const text = part.selector ?? section?.selector ?? '';
-    return selectorList(text);
+    return selectorList(text, syntax);
 }
 
-function attributeSelector(attribute, value)
+function attributeSelector(config, attribute, value)
 {
-    return `[${attribute}="${value}"]`;
+    return FillTemplate(
+        config.syntax.attribute,
+        {
+            name: attribute,
+            value,
+        },
+    );
 }
 
 function stateOf(view, partId, config)
@@ -45,10 +47,9 @@ function stateOf(view, partId, config)
 
 function minWidthOf(view, partId, config)
 {
-    const own = Number(view.minWidthPx?.[partId]);
-    const hasOwn = view.minWidthPx?.[partId] !== undefined
-        && view.minWidthPx?.[partId] !== ''
-        && Number.isFinite(own);
+    const stored = view.minWidthPx?.[partId];
+    const own = Number(stored);
+    const hasOwn = stored !== undefined && stored !== '' && Number.isFinite(own);
     if (hasOwn)
     {
         return own;
@@ -66,38 +67,61 @@ function levelSiblings(view, config)
         && other !== view);
 }
 
+function notLevel(other, config)
+{
+    return FillTemplate(
+        config.syntax.notOne,
+        { selector: attributeSelector(config, config.levelAttribute, other.level) },
+    );
+}
+
 function viewScope(view, config)
 {
-    const mount = attributeSelector(config.mountAttribute, view.mount);
+    const mount = attributeSelector(config, config.mountAttribute, view.mount);
     const own = view.level
-        ? attributeSelector(config.levelAttribute, view.level)
+        ? attributeSelector(config, config.levelAttribute, view.level)
         : '';
     const excluded = view.level
         ? []
-        : levelSiblings(view, config)
-            .map((other) => `:not(${attributeSelector(config.levelAttribute, other.level)})`);
-    return `${mount}${DESCENDANT}${config.cardSelector}${own}${excluded.join('')}`;
+        : levelSiblings(view, config).map((other) => notLevel(other, config));
+    return `${mount}${config.syntax.descendant}${config.cardSelector}${own}${excluded.join('')}`;
 }
 
 function defaultScope(config)
 {
+    const { syntax } = config;
     const mounts = [...new Set(config.views.map((view) => view.mount))]
-        .map((mount) => `${attributeSelector(config.mountAttribute, mount)} *`);
+        .map((mount) => FillTemplate(
+            syntax.anyInside,
+            { selector: attributeSelector(config, config.mountAttribute, mount) },
+        ));
     return mounts.length
-        ? `${config.cardSelector}:not(${mounts.join(SELECTOR_JOIN)})`
+        ? FillTemplate(
+            syntax.untagged,
+            {
+                card: config.cardSelector,
+                mounts: mounts.join(syntax.selectorJoin),
+            },
+        )
         : config.cardSelector;
 }
 
-function scopedSelector(scope, selectors)
+function scopedSelector(scope, selectors, syntax)
 {
     return selectors
-        .map((selector) => `${scope}${DESCENDANT}${selector}`)
-        .join(SELECTOR_JOIN);
+        .map((selector) => `${scope}${syntax.descendant}${selector}`)
+        .join(syntax.selectorJoin);
 }
 
 function hideRule(scope, selectors, config)
 {
-    return `${scopedSelector(scope, selectors)} { ${config.hideDeclaration} }`;
+    return FillTemplate(
+        config.syntax.rule,
+        {
+            selector: scopedSelector(scope, selectors, config.syntax),
+            declaration: config.hideDeclaration,
+        },
+    );
 }
 
 function narrowRule(
@@ -107,8 +131,13 @@ function narrowRule(
     config,
 )
 {
-    const query = config.narrowQuery.replace(WIDTH_TOKEN, String(minWidth));
-    return `${query} { ${hideRule(scope, selectors, config)} }`;
+    return FillTemplate(
+        config.syntax.narrow,
+        {
+            query: FillTemplate(config.narrowQuery, { px: minWidth }),
+            rule: hideRule(scope, selectors, config),
+        },
+    );
 }
 
 function ruleFor(
@@ -119,7 +148,7 @@ function ruleFor(
     config,
 )
 {
-    const selectors = partSelectors(part, sections);
+    const selectors = partSelectors(part, sections, config.syntax);
     if (!selectors.length)
     {
         return null;
@@ -172,5 +201,5 @@ export function CardViewsCss(config, sections = [])
         sections,
         config,
     ));
-    return [...defaults, ...perView].join(RULE_SEPARATOR);
+    return [...defaults, ...perView].join(config.syntax.ruleJoin);
 }

@@ -1591,6 +1591,20 @@
         "minWidthPx": {}
       }
     ],
+    "syntax": {
+      "selectorSeparator": ",",
+      "selectorJoin": ", ",
+      "ruleJoin": "\n",
+      "descendant": " ",
+      "attribute": "[{name}=\"{value}\"]",
+      "notOne": ":not({selector})",
+      "anyInside": "{selector} *",
+      "untagged": "{card}:not({mounts})",
+      "rule": "{selector} { {declaration} }",
+      "narrow": "{query} { {rule} }",
+      "noteKey": "$note",
+      "styleTag": "style"
+    },
     "$note": {
       "mountAttribute": "The attribute a screen puts on the element that holds its cards. Its value is the view's mount.",
       "cardSelector": "The element each card face sits in; level and narrow rules apply to it.",
@@ -1601,7 +1615,8 @@
       "states": "The three choices a view can make for a part. Inherit takes the default.",
       "parts": "The card parts a view can show or hide. A part names a section of the Card text box (section) or its own selector.",
       "defaults": "What every view takes for a part it inherits: show or hide, and the narrowest face that still shows it (minWidthPx, 0 or blank for any). isDefault only tells Studio this row has no typical width.",
-      "views": "Every place a card face is drawn. mount is the value of the view attribute on the holder; level limits the view to cards at that level. parts says show, hide or inherit per part. minWidthPx hides a part on a face narrower than that many pixels. typicalWidthPx is the width the card is usually drawn at, for reading only."
+      "views": "Every place a card face is drawn. mount is the value of the view attribute on the holder; level limits the view to cards at that level. parts says show, hide or inherit per part. minWidthPx hides a part on a face narrower than that many pixels. typicalWidthPx is the width the card is usually drawn at, for reading only.",
+      "syntax": "The pieces the style rules are written from: how a selector list is split and joined, an attribute test, the not() wrapper, and the shape of a rule and of a narrow-face rule. Change them with the engine, never alone."
     }
   }
 }
