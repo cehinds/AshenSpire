@@ -5,11 +5,13 @@ import {
     DesignPxOf,
     FitBehaviourOf,
     MigrateTextRules,
+    ScaledSize,
     ScaleOfSize,
 } from '../src/model/textSize.js';
 import fixture from './fixtures/text-size.json' with { type: 'json' };
 
-const [designTitle, migrateTitle, keepTitle, behaviourTitle, cardTitle] = fixture.titles;
+const [designTitle, migrateTitle, keepTitle, behaviourTitle, cardTitle, scaledTitle] =
+    fixture.titles;
 const { units } = fixture;
 
 test(designTitle, () =>
@@ -22,24 +24,28 @@ test(migrateTitle, () =>
 {
     const rules = { ...fixture.ownerRules, sizeUnits: units };
     const moved = MigrateTextRules(rules, fixture.basePx);
-    const before = fixture.ownerRules.rules[0].sizeScale * fixture.basePx;
-    const after = DesignPxOf(moved.rules[0].sizePt, units);
-    const globalAfter = DesignPxOf(moved.global.sizePt, units);
+    const [ability, reminder, kept] = moved.rules;
+    const wanted = (scale) => scale * fixture.basePx;
 
-    assert.ok(Math.abs(before - after) < fixture.toleranceDesignPx);
-    assert.ok(Math.abs(fixture.ownerRules.global.sizeScale * fixture.basePx - globalAfter)
+    assert.equal(ability.sizePt, fixture.expectedPt.ability);
+    assert.equal(reminder.sizePt, fixture.expectedPt.reminder);
+    assert.equal(moved.global.sizePt, fixture.expectedPt.global);
+    assert.equal(ability.sizeScale, '');
+    assert.ok(Math.abs(wanted(fixture.scale) - DesignPxOf(ability.sizePt, units))
         < fixture.toleranceDesignPx);
-    assert.equal(moved.rules[0].sizeScale, '');
-    assert.ok(Math.abs(ScaleOfSize(moved.rules[0].sizePt, units, fixture.basePx) - fixture.scale)
-        < fixture.toleranceDesignPx);
+    assert.equal(kept.sizePt, fixture.already);
 });
 
 test(keepTitle, () =>
 {
     const rules = { ...fixture.ownerRules, sizeUnits: units };
     const moved = MigrateTextRules(rules, fixture.basePx);
+    const again = MigrateTextRules(moved, fixture.basePx);
+    const authored = ScaleOfSize(moved.rules[0].sizePt, units, fixture.authoredBasePx);
 
-    assert.equal(moved.rules[1].sizePt, fixture.already);
+    assert.deepEqual(again, moved);
+    assert.ok(Math.abs(authored * fixture.authoredBasePx
+        - DesignPxOf(moved.rules[0].sizePt, units)) < fixture.toleranceDesignPx);
 });
 
 test(behaviourTitle, () =>
@@ -58,5 +64,16 @@ test(cardTitle, () =>
     assert.equal(
         Math.round(CardPxOf(fixture.twelvePt, units, fixture.cardWidthPx)),
         fixture.cardPx,
+    );
+});
+
+test(scaledTitle, () =>
+{
+    const { scaled } = fixture;
+
+    assert.equal(ScaledSize(scaled.size, scaled.factor, units), scaled.expected);
+    assert.equal(
+        ScaledSize(scaled.small.size, scaled.small.factor, units),
+        scaled.small.expected,
     );
 });

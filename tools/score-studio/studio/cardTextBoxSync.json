@@ -12,10 +12,7 @@
   "sectionId": "cardTextBox",
   "migrate": {
     "file": "games/ashenspire/content/settings/art.json",
-    "rootKey": "balanceIllustratedCard",
-    "baseSelector": ".ic-text[data-card-binding=\"rules\"]",
-    "baseKey": "maxFont",
-    "fallbackBasePx": 20
+    "rootKey": "balanceIllustratedCard"
   },
   "keyJoin": "#",
   "indent": 2,

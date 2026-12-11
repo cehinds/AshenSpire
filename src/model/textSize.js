@@ -34,42 +34,72 @@ export function SizeOfScale(scale, units, basePx)
     return Math.round(exact / units.roundTo) * units.roundTo;
 }
 
+/**
+ * A size changed by a factor, snapped to the handle step: what a dragged scale handle writes.
+ * @param {number} size The size now, in the project unit.
+ * @param {number} factor The drag's scale, 1 for no change.
+ * @param {object} units The size units (snapStep).
+ * @returns {number} The new size, never under one step.
+ */
+export function ScaledSize(size, factor, units)
+{
+    const snapped = Math.round(Number(size) * factor / units.snapStep) * units.snapStep;
+
+    return Math.max(snapped, units.snapStep);
+}
+
 /** True when a stored size holds a usable number. */
 export function IsSize(value)
 {
     return value !== '' && value !== null && value !== undefined && Number(value) > NONE;
 }
 
-function migrateEntry(entry, units, basePx)
+function migrateEntry(entry, units, layerPx, scale)
 {
-    if (!IsSize(entry.sizeScale) || IsSize(entry.sizePt))
+    if (IsSize(entry.sizePt) || !IsSize(scale))
     {
         return entry;
     }
 
     return {
         ...entry,
-        sizePt: SizeOfScale(entry.sizeScale, units, basePx),
+        sizePt: SizeOfScale(scale, units, layerPx),
         sizeScale: '',
     };
 }
 
+/** True when the global or a rule still holds a size multiple that has no size beside it. */
+export function HoldsSizeMultiple(textRules)
+{
+    return [textRules.global, ...textRules.rules]
+        .some((entry) => IsSize(entry.sizeScale) && !IsSize(entry.sizePt));
+}
+
 /**
  * The text rules with each size multiple turned into a size in the project unit, so the text
- * keeps its look. A rule that already has a size is left alone.
+ * keeps its look. The global size is filled in too, so a line no rule scales keeps its size.
+ * Nothing changes when no rule or global holds a multiple.
  * @param {object} textRules The text rules.
- * @param {number} basePx The rules text's own size in design px, which the multiples scale.
+ * @param {number} layerPx The rules text layer's size as drawn, in design px; the multiples
+ *   scale it.
  * @param {object} units The size units; the rules' own when left out.
  * @returns {object} A changed copy; the input is left alone.
  */
-export function MigrateTextRules(textRules, basePx, units = textRules.sizeUnits)
+export function MigrateTextRules(textRules, layerPx, units = textRules.sizeUnits)
 {
-    const sizeUnits = units;
+    if (!HoldsSizeMultiple(textRules))
+    {
+        return textRules;
+    }
+    const globalScale = IsSize(textRules.global.sizeScale)
+        ? textRules.global.sizeScale
+        : NEUTRAL;
 
     return {
         ...textRules,
-        global: migrateEntry(textRules.global, sizeUnits, basePx),
-        rules: textRules.rules.map((rule) => migrateEntry(rule, sizeUnits, basePx)),
+        global: migrateEntry(textRules.global, units, layerPx, globalScale),
+        rules: textRules.rules.map((rule) =>
+            migrateEntry(rule, units, layerPx, rule.sizeScale)),
     };
 }
 

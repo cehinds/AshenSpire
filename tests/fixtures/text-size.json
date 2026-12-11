@@ -1,33 +1,81 @@
 {
   "titles": [
     "a size in pt is the pixels it means at the design width",
-    "a multiple becomes the size that renders the same px",
+    "a multiple becomes a size, in quarter points, that renders the same px at 360 width",
     "a rule that already has a size is not migrated again",
     "an older text box that grew keeps grow, one that only shrank keeps shrink",
-    "a size on a card is scaled from the design width"
+    "a size on a card is scaled from the design width",
+    "a scaled size snaps to the handle step and never goes under one step"
   ],
   "units": {
     "unit": "pt",
     "units": {
-      "pt": { "label": "pt", "pxPer": 1.3333333333333333 },
-      "px": { "label": "px", "pxPer": 1 }
+      "pt": {
+        "label": "pt",
+        "pxPer": 1.3333333333333333
+      },
+      "px": {
+        "label": "px",
+        "pxPer": 1
+      }
     },
     "designWidthPx": 360,
-    "roundTo": 0.01
+    "roundTo": 0.25,
+    "snapStep": 0.5
   },
   "twelvePt": 12,
   "twelvePtDesignPx": 16,
-  "basePx": 20,
+  "basePx": 12.26,
   "scale": 1.15,
-  "toleranceDesignPx": 0.05,
+  "toleranceDesignPx": 0.3,
   "ownerRules": {
-    "global": { "sizeScale": 0.9, "sizePt": "" },
-    "rules": [{ "sizeScale": 1.15, "sizePt": "" }, { "sizeScale": "", "sizePt": 11 }]
+    "global": {
+      "sizeScale": "",
+      "sizePt": ""
+    },
+    "rules": [
+      {
+        "sizeScale": 1.15,
+        "sizePt": ""
+      },
+      {
+        "sizeScale": 0.85,
+        "sizePt": ""
+      },
+      {
+        "sizeScale": "",
+        "sizePt": 11
+      }
+    ]
   },
   "already": 11,
-  "behaviours": { "shrink": "shrink", "fixed": "fixed", "grow": "grow" },
-  "growing": { "maxScale": 1.2 },
-  "shrinking": { "maxScale": 1 },
+  "behaviours": {
+    "shrink": "shrink",
+    "fixed": "fixed",
+    "grow": "grow"
+  },
+  "growing": {
+    "maxScale": 1.2
+  },
+  "shrinking": {
+    "maxScale": 1
+  },
   "cardWidthPx": 180,
-  "cardPx": 8
+  "cardPx": 8,
+  "expectedPt": {
+    "ability": 10.5,
+    "reminder": 7.75,
+    "global": 9.25
+  },
+  "authoredBasePx": 31,
+  "scaled": {
+    "size": 10.5,
+    "factor": 1.1,
+    "expected": 11.5,
+    "small": {
+      "size": 0.6,
+      "factor": 0.5,
+      "expected": 0.5
+    }
+  }
 }
