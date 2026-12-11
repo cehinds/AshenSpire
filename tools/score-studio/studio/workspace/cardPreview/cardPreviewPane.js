@@ -8,6 +8,7 @@ import { DomEvent, DomTag, InputType } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { CardPreviewZoom } from '../settings/layoutDefaults.js';
 import { CardWidth, IsFitZoom, ZoomOption } from './cardPreviewFit.js';
+import { MountViewSwitcher } from './cardPreviewViewSwitcher.js';
 
 const { classes, text, zoom } = config;
 const extraIds = [];
@@ -152,11 +153,13 @@ export function DrawCardPreview()
         cards.append(El(DomTag.Div, classes.empty, StudioText(text.empty)));
     }
     const bar = El(DomTag.Div, classes.bar);
-    bar.append(El(DomTag.Div, classes.viewSlot), zoomPicker());
+    const viewSlot = El(DomTag.Div, classes.viewSlot);
+    bar.append(viewSlot, zoomPicker());
     if (main && extraIds.length + 1 < config.maxCards)
     {
         bar.append(addPicker());
     }
     root.replaceChildren(bar, cards);
+    MountViewSwitcher(viewSlot, () => [...cards.querySelectorAll(config.selectors.face)]);
     watchFit(root, cards);
 }

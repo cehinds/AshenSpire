@@ -4,9 +4,9 @@
   "otherDevice": "desktop",
   "levelViewId": "handSelected",
   "plainViewId": "reward",
-  "defaultWidth": "340px",
+  "defaultWidth": "",
   "defaultMount": "studioPreview",
   "originalLevel": "inspect",
-  "widthVariable": "--card-preview-width",
+  "widthVariable": "width",
   "widthFormat": "{px}px"
 }

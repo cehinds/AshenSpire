@@ -56,7 +56,7 @@ export function ApplyPreviewView(
             { px: view.typicalWidthPx[device] },
         )
         : defaultWidth;
-    face.style.setProperty(config.faceWidthVariable, width);
+    face.style.setProperty(config.widthProperty, width);
     face.setAttribute(cardViews.mountAttribute, view?.mount ?? defaultMount);
     setOrRestoreLevel(
         face.querySelector(cardViews.cardSelector),

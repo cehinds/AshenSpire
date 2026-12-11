@@ -1,7 +1,6 @@
 // The view-size switcher in the Card preview toolbar: a select of the game's card views and a
 // desktop/mobile choice. The choice is kept across redraws and applied to every preview face.
 import config from './cardPreviewViewSwitcher.json' with { type: 'json' };
-import previewConfig from '../config/cardPreview.json' with { type: 'json' };
 import { gameBalance } from '../../../engineAdapter.js';
 import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
@@ -28,7 +27,7 @@ function settings()
         cardViews: gameBalance.cardViews,
         viewId: choice.viewId,
         device: choice.device,
-        defaultWidth: previewConfig.faceWidth,
+        defaultWidth: config.defaultWidth,
         defaultMount: config.defaultMount,
     };
 }
@@ -88,4 +87,5 @@ export function MountViewSwitcher(slot, faces)
         );
     };
     draw();
+    applyAll();
 }

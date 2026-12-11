@@ -24,7 +24,8 @@
   "defaultDevice": "desktop",
   "defaultValue": "",
   "originalLevelAttribute": "data-card-view-level-was",
-  "faceWidthVariable": "--card-preview-width",
   "widthFormat": "{px}px",
-  "defaultMount": "studioPreview"
+  "defaultMount": "studioPreview",
+  "widthProperty": "width",
+  "defaultWidth": ""
 }
