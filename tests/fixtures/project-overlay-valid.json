@@ -2,7 +2,8 @@
   "$note": "Payloads and expectations for tests/project-overlay-valid.test.mjs: an overlay built from a project that removes records leaves no dangling reference for the game's content validation.",
   "names": {
     "fixture": "removing a class and two characters leaves the content valid",
-    "snapshot": "the real project snapshot leaves no reference to a removed record"
+    "snapshot": "the real project snapshot leaves no reference to a removed record",
+    "template": "a relic that extends a content template builds valid in the overlay"
   },
   "rootStep": "..",
   "encoding": "utf8",
@@ -51,5 +52,15 @@
     "Dangling reference",
     "granted by id from at least one event"
   ],
-  "errorJoin": ": "
+  "errorJoin": ": ",
+  "templateRelic": {
+    "projectId": "valid-template-test",
+    "file": "games/ashenspire/content/relics.json",
+    "entry": {
+      "id": "templateRelicTest",
+      "extends": "relicBase",
+      "name": "Template Relic"
+    },
+    "errorPathPrefix": "relics."
+  }
 }

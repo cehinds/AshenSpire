@@ -46,6 +46,22 @@ test(fixture.names.fixture, async () =>
     assert.deepEqual(errors, []);
 });
 
+test(fixture.names.template, async () =>
+{
+    const {
+        projectId,
+        file,
+        entry,
+        errorPathPrefix,
+    } = fixture.templateRelic;
+    const relics = JSON.parse(readFileSync(join(ROOT, file), fixture.encoding));
+    const text = JSON.stringify([...relics, entry]);
+    const payload = { ...fixture.fixturePayload, gameContent: { [file]: text } };
+    const errors = await validationErrors(projectId, payload);
+    const relicErrors = errors.filter((error) => error.path.startsWith(errorPathPrefix));
+    assert.deepEqual(relicErrors, []);
+});
+
 test(fixture.names.snapshot, async (context) =>
 {
     const path = join(ROOT, fixture.snapshotFile);

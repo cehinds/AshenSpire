@@ -101,6 +101,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // An overlay build reads its shadowed paths from a copy and writes under its own folder.
 const ROOTS = OverlayRootsFromArgs(process.argv, ROOT);
 const GAME_CONTENT_PATH = GameContentPath(GameIdFromArgs(process.argv));
+// Content templates resolve against the overlay copy so its own entries find their kind.
+const TEMPLATE_ROOT = ROOTS.overlay ? ROOTS.sourceRoot : ROOT;
 const SRC = join(SourceRootFor(ROOTS, GAME_CONTENT_PATH), ...GAME_CONTENT_PATH.split('/'));
 // Tests point the rule vocabulary step at a temp copy of its files; a normal build leaves it unset.
 const RULE_VOCAB_ROOT_ENV = 'ASHEN_RULE_VOCAB_ROOT';
@@ -709,7 +711,7 @@ function compileDir(srcDir, outDir, { write } = {})
     {
         const { name, file } = source;
         const projected = project(source.data, file);
-        const data = ResolveContentEntries(join(srcDir, file), projected);
+        const data = ResolveContentEntries(join(srcDir, file), projected, TEMPLATE_ROOT);
         parsed.set(name, data);
         stale += place(outDir, name, emit(name, data, file), write, produced);
         results.push({
@@ -746,7 +748,7 @@ function compileDir(srcDir, outDir, { write } = {})
         // Entries that extend a content template build as full entries.
         if (ext === '.json')
         {
-            data = ResolveContentEntries(join(srcDir, file), data);
+            data = ResolveContentEntries(join(srcDir, file), data, TEMPLATE_ROOT);
         }
         if (name === 'weapons')
         {
