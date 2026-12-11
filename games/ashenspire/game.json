@@ -157,5 +157,32 @@
       ],
       "transitions": {}
     }
+  },
+  "studio": {
+    "writableRoots": [
+      "assets/",
+      "bundles/",
+      "content/",
+      "derived/",
+      "maps/",
+      "modules/",
+      "packs/",
+      "presets/",
+      "rules/",
+      "settingsSchemas/",
+      "studio/",
+      "ui/",
+      "build.summary.json",
+      "game.lock.json",
+      "runtime-history.json",
+      "settingsMap.json",
+      "switches.json",
+      "switches.local.json",
+      "switches.dev.json",
+      "switches.test.json",
+      "switches.release.json",
+      "switches.main.json",
+      "templates.json"
+    ]
   }
 }

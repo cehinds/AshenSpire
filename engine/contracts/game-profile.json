@@ -10,5 +10,9 @@
   "flowKeys": [
     "entry",
     "scenes"
+  ],
+  "$note_toolKeys": "game.json keys only tools read (studio: Score Studio's write allowlist, tools/lib/writeGuard.mjs). resolveGameAuthor leaves them out of the rules profile and its hash.",
+  "toolKeys": [
+    "studio"
   ]
 }

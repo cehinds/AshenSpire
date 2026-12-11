@@ -907,7 +907,8 @@ export function resolveGameAuthor(author, catalog) {
   if (!record(source)) fail('$', 'expected author object');
   // The flow (entry, scenes) belongs to engine/core/scenes, not the rules profile or its hash.
   const flowKeys = catalog.contracts?.flowKeys ?? [];
-  for (const key of flowKeys) delete source[key];
+  const toolKeys = catalog.contracts?.toolKeys ?? [];
+  for (const key of [...flowKeys, ...toolKeys]) delete source[key];
   for (const key of Object.keys(source)) if (!['formatVersion','core','modules'].includes(key)) fail(`$/${key}`, 'unknown author property');
   if (source.formatVersion !== 1) fail('$/formatVersion', 'expected 1');
   if (!record(source.modules)) fail('$/modules', 'expected module map');
