@@ -26,21 +26,8 @@ const SANDBOX_CONFIG = JSON.parse(
   readFileSync(new URL('./qa-sandbox.json', import.meta.url), 'utf8'),
 );
 
-export const CHECK_KINDS = ['visible', 'hidden', 'count', 'text', 'within', 'noOverlap', 'style', 'consoleErrors', 'stamped', 'scrollTop', 'noBrokenImages'];
-export const ACTION_KINDS = [
-  'click',
-  'tap',
-  'rightClick',
-  'hold',
-  'key',
-  'wait',
-  'stamp',
-  'scrollTo',
-  'drag',
-  'select',
-  'fill',
-  'reload',
-];
+export const CHECK_KINDS = SANDBOX_CONFIG.checkKinds;
+export const ACTION_KINDS = SANDBOX_CONFIG.actionKinds;
 
 // ---------- pure: spec validation ----------
 
@@ -420,7 +407,7 @@ function serveOptions(root, spec)
     port: 0,
     open: false,
     quiet: true,
-    host: '127.0.0.1',
+    host: SANDBOX_CONFIG.serveHost,
     editorWrite: spec.editorWrite === true,
   };
 }
@@ -440,9 +427,9 @@ async function sendSceneRequests(ctx, baseUrl, scene) {
   for (const request of scene.requests || []) {
     const answer = await ctx.request.fetch(sceneUrl(baseUrl, request.url), {
       method: request.method || (request.json === undefined ? 'GET' : 'POST'),
-      headers: { origin, 'content-type': 'application/json' },
+      headers: { origin, 'content-type': SANDBOX_CONFIG.jsonContentType },
       data: request.json === undefined ? undefined : JSON.stringify(request.json),
-      timeout: 120000,
+      timeout: SANDBOX_CONFIG.timeouts.requestMs,
     });
     const body = await answer.text();
     if (!answer.ok()) return `request ${request.url} answered ${answer.status()}: ${body.slice(0, 300)}`;
@@ -464,11 +451,11 @@ async function runScene(browser, baseUrl, viewport, scene, shotPath) {
   let error = requestFailure;
   try {
     if (error) throw new Error(error);
-    await page.goto(sceneUrl(baseUrl, scene.url), { waitUntil: 'networkidle', timeout: 60000 });
-    if (scene.ready) await page.waitForSelector(scene.ready, { state: 'attached', timeout: 30000 });
-    await page.waitForTimeout(scene.settleMs ?? 1200);
+    await page.goto(sceneUrl(baseUrl, scene.url), { waitUntil: 'networkidle', timeout: SANDBOX_CONFIG.timeouts.navigationMs });
+    if (scene.ready) await page.waitForSelector(scene.ready, { state: 'attached', timeout: SANDBOX_CONFIG.timeouts.readyMs });
+    await page.waitForTimeout(scene.settleMs ?? SANDBOX_CONFIG.timeouts.settleMs);
     await runActions(page, scene.actions);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(SANDBOX_CONFIG.timeouts.afterActionsMs);
   } catch (e) { error = String(e.message || e).split('\n')[0]; }
   mkdirSync(dirname(shotPath), { recursive: true });
   await page.screenshot({ path: shotPath }).catch(() => {});
@@ -551,11 +538,7 @@ export async function main(argv) {
     // CHROME or CHROME_PATH picks a local browser; unset keeps Playwright's own Chromium.
     browser = await chromium.launch({
       executablePath: process.env.CHROME || process.env.CHROME_PATH || undefined,
-      args: [
-        '--no-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-gpu',
-      ],
+      args: SANDBOX_CONFIG.browserArgs,
     });
     const urlOf = (s) => s.url.replace(/\/$/, '');
     const runs = [];
