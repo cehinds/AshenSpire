@@ -103,12 +103,19 @@
     "decodeTimeoutMs": 1500
   },
   "structure": {
-    "$note": "What decides that a face must be rebuilt and not just refitted. A face is rebuilt when its card, its art layers or the settings under settingsPaths change; a change to the text rules only refits the face where it stands. settingsPaths are paths into balance; skipKeys are left out of the comparison.",
+    "$note": "What decides that a face must be rebuilt and not just refitted. A face is rebuilt when its card, its art layers or the settings under settingsPaths change; a change to a text rule's typography (skipKeys) only refits the face where it stands, while a change to a layer's box (its fit insets) rebuilds it. settingsPaths are paths into balance.",
     "settingsPaths": [
       "illustratedCard"
     ],
     "skipKeys": [
-      "textRules"
+      "sizePt",
+      "sizeScale",
+      "letterSpacingEm",
+      "fontFamily",
+      "fontWeight",
+      "italic",
+      "caps",
+      "colorToken"
     ]
   },
   "frozenAttribute": "data-frozen"

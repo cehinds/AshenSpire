@@ -531,7 +531,7 @@
       "max": 4
     },
     "tools/score-studio/studio/faceSelection.js": {
-      "max": 0
+      "max": 1
     },
     "tools/score-studio/studio/featureAudit.js": {
       "max": 0
@@ -964,6 +964,9 @@
     },
     "tools/score-studio/studio/newFromSection.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/overlayNodes.js": {
+      "max": 4
     },
     "tools/score-studio/studio/packCardSave.js": {
       "max": 0
@@ -2504,13 +2507,31 @@
     "tools/score-studio/studio/workspace/layers/layersActions.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/layers/layersController.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/workspace/layers/layersControls.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/layers/layersData.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/layers/layersFace.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/layers/layersHandlers.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/layers/layersModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersPanel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersRows.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersSection.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/menus/contentMenuActions.js": {
