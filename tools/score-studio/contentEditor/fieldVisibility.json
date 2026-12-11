@@ -1,0 +1,4 @@
+{
+  "$note": "Per-project field visibility: the key under the Game rules layout that holds each section's hidden field paths.",
+  "layoutKey": "hiddenFields"
+}

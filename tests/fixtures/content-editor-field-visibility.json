@@ -1,0 +1,15 @@
+{
+  "$note": "Per-project field visibility: stored as hidden paths, saved with the layout, never counted.",
+  "titles": {
+    "roundTrip": "hidden fields round-trip through the layout the project saves",
+    "default": "a project that never chose hides nothing",
+    "problems": "problems at or under a hidden field do not count and return when it is shown",
+    "restore": "saving no hidden paths restores the full set"
+  },
+  "sectionId": "sampleSection",
+  "otherSectionId": "otherSection",
+  "hidden": ["class.description", "class.glyph"],
+  "problemPaths": ["class.glyph", "class.glyph.deep", "class.name"],
+  "problemMessage": "wrong",
+  "scopeKey": "first"
+}

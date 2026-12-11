@@ -20,6 +20,8 @@ import {
     RefusesEdit,
     ShownValueForCard,
 } from './formulaPrice.js';
+import { AskVisibleFields } from './fieldChooser.js';
+import { FieldVisibility } from './fieldVisibility.js';
 import { LoadFieldChecks, RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
@@ -91,8 +93,10 @@ export class ContentSection
         sections,
         whereUsed,
         setStatus,
+        visibility = new FieldVisibility(null),
     })
     {
+        this.visibility = visibility;
         this.whereUsed = whereUsed;
         this.setStatus = setStatus;
         this.config = config;
@@ -290,7 +294,9 @@ export class ContentSection
             entry.file,
             entry.key,
         ].join(SCOPE_JOIN);
-        return this.problems.Scope(scopeKey);
+        const scope = this.problems.Scope(scopeKey);
+        scope.SetHidden(this.visibility.Hidden(this.config.id));
+        return scope;
     }
 
     // What every field check of this section sees, besides the entry it checks.
@@ -569,9 +575,42 @@ export class ContentSection
             ? this.panes.headerHost.MenuEntries()
             : [];
         return [
+            ...this.ChooseFieldsEntries(entry),
             ...this.MoreMenuEntries(entry),
             ...hosted,
         ];
+    }
+
+    // A section with fields lets the project choose which of them its form shows.
+    ChooseFieldsEntries(entry)
+    {
+        const fields = entry?.fields ?? this.config.fields ?? [];
+        if (!fields.length)
+        {
+            return [];
+        }
+        return [
+            {
+                label: this.ui.text.chooseFields,
+                run: () => this.ChooseFields(fields),
+            },
+        ];
+    }
+
+    async ChooseFields(fields)
+    {
+        const kept = await AskVisibleFields({
+            ui: this.ui,
+            title: this.config.label || this.config.id,
+            fields,
+            hidden: this.visibility.Hidden(this.config.id),
+        });
+        if (!kept)
+        {
+            return;
+        }
+        this.visibility.Save(this.config.id, kept);
+        this.RenderForm();
     }
 
     MoreButton(entry)
@@ -642,7 +681,10 @@ export class ContentSection
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
         this.priceControls = [];
-        const shown = entry.fields.filter((field) => FieldShown(field, entry.Read()));
+        const hidden = this.visibility.Hidden(this.config.id);
+        const shown = entry.fields
+            .filter((field) => !hidden.has(field.path))
+            .filter((field) => FieldShown(field, entry.Read()));
         this.shownPaths = shown.map((field) => field.path);
         return shown.map((configured) =>
         {

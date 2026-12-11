@@ -1445,6 +1445,9 @@
     "tools/score-studio/studio/workspace/character/characterPersistence.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/character/characterSavedShapes.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/character/characterSprites.js": {
       "max": 0
     },

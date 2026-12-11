@@ -877,3 +877,26 @@ body.studio-body .ce-entry-title-host .ce-search-combo .ce-search {
 body.studio-body .ce-entry-title-host .ce-combo-caret { width: 20px; }
 body.studio-body .ce-entry-title-host ~ .ce-entry-key { display: none; }
 body.studio-body .ce-entry-host-actions .s-btn { height: 20px; min-height: 0; padding: 0 8px; line-height: 18px; }
+
+.ce-field-chooser {
+  inset: 0;
+  margin: auto;
+  width: min(360px, 94vw);
+  max-height: 80vh;
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius, 6px);
+  background: var(--st-surface);
+  color: var(--st-text);
+  padding: 12px;
+}
+.ce-field-chooser::backdrop { background: rgba(0, 0, 0, 0.5); }
+.ce-field-chooser-top { display: flex; gap: 6px; margin-bottom: 6px; }
+.ce-field-chooser-rows { max-height: 50vh; overflow-y: auto; }
+.ce-field-chooser-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 2px;
+  line-height: 1.3;
+  cursor: pointer;
+}

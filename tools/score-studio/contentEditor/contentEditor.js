@@ -14,6 +14,7 @@ import { CreateFieldRenderers } from './fieldRenderers.js';
 import { ExpandFileSections } from './fileSections.js';
 import { KitText } from './formKit/fieldChecks.js';
 import { FieldProblems } from './formKit/fieldProblems.js';
+import { FieldVisibility } from './fieldVisibility.js';
 import './formKit/featureLinkCheck.js';
 import './formKit/fightSetupCheck.js';
 import './formKit/saveUpgradesCheck.js';
@@ -93,6 +94,7 @@ class ContentEditor
         this.sections = new Map();
         this.renderers = CreateFieldRenderers(this.ui);
         this.problems = new FieldProblems(() => this.current?.ShowProblems());
+        this.visibility = new FieldVisibility(config.layout);
         const api = config.contentApi;
         this.store = new ContentStore(
             api,
@@ -366,6 +368,7 @@ class ContentEditor
                 },
                 problems: this.problems,
                 sections: this.config.sections,
+                visibility: this.visibility,
             });
             this.sections.set(sectionId, section);
         }

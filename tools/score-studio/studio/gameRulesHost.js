@@ -14,6 +14,7 @@ import { GameWriters, KeepsEditsInProject } from './projectWriteGuard.js';
 import { SaveDraft } from './draft.js';
 import { PopulateAddFeatureDropdown } from './addFeatureList.js';
 import { RegisterFightSetupActions } from './fightSetupActions.js';
+import { HIDDEN_FIELDS_KEY } from '../contentEditor/fieldVisibility.js';
 import { RegisterStudioRecordSources } from './studioRecordSources.js';
 import { SyncAllViews } from './views.js';
 import {
@@ -148,6 +149,12 @@ const layout = Object.freeze({
     Set(width)
     {
         state.gameRulesLayout.listWidth = width;
+        SaveDraft(KEEP_AUTO_NAMES_OFF);
+    },
+    GetHiddenFields: () => state.gameRulesLayout[HIDDEN_FIELDS_KEY] ?? {},
+    SetHiddenFields(hiddenFields)
+    {
+        state.gameRulesLayout[HIDDEN_FIELDS_KEY] = hiddenFields;
         SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
 });
