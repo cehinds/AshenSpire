@@ -309,3 +309,9 @@ export function RulesTextAlign(fallback, textBox = previewTextBox || TEXT_BOX)
 {
   return textBox.horizontalAlignments?.[textBox.horizontalAlign] ?? fallback;
 }
+
+/** The pixels the rules text keeps clear of its box edge, never below zero. */
+export function RulesEdgeClearancePx(textBox = previewTextBox || TEXT_BOX)
+{
+  return Math.max(NO_PADDING, Number(textBox.edgeClearancePx) || NO_PADDING);
+}

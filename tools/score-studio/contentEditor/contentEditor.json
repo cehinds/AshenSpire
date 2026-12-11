@@ -2766,6 +2766,24 @@
           "hint": "Space kept free outside the rules text box, set the same way as padding."
         },
         {
+          "path": "rules.textBox.boxGrow.withBadge",
+          "label": "Room above, card with a rank badge",
+          "type": "number",
+          "hint": "How far the parchment and text box grow upward to make room for the rank badge, as a share of their height. Only a card that shows the badge gets it."
+        },
+        {
+          "path": "rules.textBox.boxGrow.withoutBadge",
+          "label": "Room above, card without a badge",
+          "type": "number",
+          "hint": "Growth for every card with no rank badge. 0 means the text box starts where the layout puts it."
+        },
+        {
+          "path": "rules.textBox.edgeClearancePx",
+          "label": "Edge clearance (px)",
+          "type": "number",
+          "hint": "Pixels kept clear between the text and the box edge on every side so a line is not clipped. 0 puts the first line on the edge. 1 is today's look."
+        },
+        {
           "path": "rules.textBox.anchor",
           "label": "Anchor (text point)",
           "type": "anchorPicker",

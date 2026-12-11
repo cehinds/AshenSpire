@@ -4,7 +4,7 @@ import {layoutMetrics} from '../layoutMetrics.js';
 import {uiConfig} from '../../config/generated/ui.js';
 import {FACE_BUDGET} from '../../model/cardFaceBudget.js';
 import {ApplyTextRules,TextRulesSignature} from './textRules.js';
-import {RulesFontBounds,RulesTextBoxSignature,RulesBoundHeight,BoundsAtTextBox,RulesBoundStyle,RulesLineHeight} from './rulesTextBox.js';
+import {RulesFontBounds,RulesTextBoxSignature,RulesBoundHeight,BoundsAtTextBox,RulesBoundStyle,RulesEdgeClearancePx,RulesLineHeight} from './rulesTextBox.js';
 import {CanJoin,ClearJoined,JoinFlag,JoinsAlways,JoinsWhenTight,MarkJoined} from './abilityJoin.js';
 import {ReminderOverBudget,MarkReminderDropped,ClearReminderDropped,ReminderDropFlag} from './reminderDrop.js';
 // Tunables live in content/config/ui/components/card.json (components.rulesFace.rulesText).
@@ -15,11 +15,10 @@ const PHONE_SHRINK_PX=(Number(FACE_TEXT.phoneShrinkPt)||0)*4/3;
 const isPhoneLayout=()=>typeof document!=='undefined'&&document.documentElement?.dataset?.formFactor==='mobile';
 const LINE_HEIGHT_FLOOR=Number(FACE_TEXT.lineHeightFloor)||0.92;
 const LINE_HEIGHT_STEP=Number(FACE_TEXT.lineHeightStep)||0.04;
-// Owner, 2026-11-17: the rules box holds up to boxLines lines of 20-25 characters inside paddingPx of inner padding,
+// Owner, 2026-11-17: the rules box holds up to boxLines lines of 20-25 characters inside the edge clearance (art.json textBox.edgeClearancePx),
 // with no bleed. When the configured floor (minPx) cannot hold the face in that many lines, the floor drops to the size
 // that does, never under hardMinPx on screen.
 const RULES_BOX_LINES=Number(FACE_TEXT.boxLines)||4;
-const RULES_PADDING_PX=Number(FACE_TEXT.paddingPx)>=0?Number(FACE_TEXT.paddingPx):1;
 // A smaller font that stops a single word standing alone on a line above the last: tried in steps of this share,
 // down to LONE_WORD_FLOOR of the row's floor (never under the hard minimum).
 const LONE_WORD_STEP=0.94, LONE_WORD_STEPS=8, LONE_WORD_FLOOR=0.8;
@@ -201,7 +200,7 @@ export function fitIllustratedCards(cards,afterDrop=false) {
       const expandedHandRules=rules&&Number(text.dataset.maxLines)>3;
       // Rules on a face hold at most RULES_BOX_LINES rendered lines (owner, 2026-11-17); a complete-rules face reads as long as it is.
       const row={face,text,layer,scale,rules,bounded,clauses,signature:signatures[i],textIndex:textIndex++,fullRules,lineHeight:rules?RulesLineHeight(!fullRules?1.05:1.25):1.25,compact:rules&&!fullRules&&!expandedHandRules,
-        lines:rules?(fullRules?Infinity:RULES_BOX_LINES):Number(text.dataset.maxLines)||1,pad:rules?RULES_PADDING_PX/zoom:0,
+        lines:rules?(fullRules?Infinity:RULES_BOX_LINES):Number(text.dataset.maxLines)||1,pad:rules?RulesEdgeClearancePx()/zoom:0,
         hasHiddenLines:Boolean(face.querySelector('[data-face-overflow="true"]')),
         hasHiddenRules:face.dataset.rulesHidden==='true',hasRoomy};
       if(bounded){

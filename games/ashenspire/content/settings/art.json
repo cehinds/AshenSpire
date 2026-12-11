@@ -680,7 +680,9 @@
           "spacing": "How padding and margin read: the mode names, each mode's side-to-value key, the sides, the legacy keys older saves used, and the default mode and unit.",
           "anchor": "Which point of the rules text block is pinned: y is top, middle or bottom of the block, x is left, center or right. Blank keeps the text where it is (today). Needs anchorAt on the same axis.",
           "anchorAt": "Where in the box the anchor is pinned: y is top, middle or bottom (or a percent in yPercent), x is left, center or right (or xPercent). Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre makes it grow upward. The text fits in the room that is left.",
-          "anchoring": "How anchor and anchorAt read: the axes, the percent each name means, which edge each name is (start, middle or end), the percent keys, the face attributes the stylesheet reads, and the CSS variable each value goes to."
+          "anchoring": "How anchor and anchorAt read: the axes, the percent each name means, which edge each name is (start, middle or end), the percent keys, the face attributes the stylesheet reads, and the CSS variable each value goes to.",
+          "boxGrow": "How far the parchment and its text box grow upward, as a share of their height, to leave room for the rank badge. withBadge applies only to a card that shows the badge; withoutBadge (0) is every other card, so a space above of 0 means no gap from the box edge to the text.",
+          "edgeClearancePx": "Pixels kept clear between the rules text and its box edge on every side, so a line is never clipped. 0 puts the text on the edge."
         },
         "boundedBy": "textBox",
         "boundSources": {
@@ -851,7 +853,12 @@
             }
           },
           "attributeTemplate": " {name}=\"{value}\""
-        }
+        },
+        "boxGrow": {
+          "withBadge": 0.3,
+          "withoutBadge": 0
+        },
+        "edgeClearancePx": 1
       }
     },
     "sigilFooter": {
