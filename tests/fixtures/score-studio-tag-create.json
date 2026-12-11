@@ -181,5 +181,13 @@
         "Inspection details."
       ]
     ]
+  },
+  "columns": {
+    "id": "id",
+    "parent": "parentId"
+  },
+  "rowSpans": {
+    "fromStart": 0,
+    "lastOffset": 1
   }
 }

@@ -88,14 +88,16 @@ test(cases.names.adding, async () =>
 {
     const holder = fakeStore();
     const before = structuredClone(cases.tree.rows);
-    const record = model.TagNodeFrom(cases.entries[2].values, ActiveCustomTags());
+    const [, , traitEntry] = cases.entries;
+    const record = model.TagNodeFrom(traitEntry.values, ActiveCustomTags());
     const table = await model.AddTagNode(holder, record);
     assert.deepEqual(holder.calls.loaded, [model.TagTreeTarget.file]);
     assert.deepEqual(holder.calls.changed, [model.TagTreeTarget.file]);
-    assert.deepEqual(table.rows.slice(0, before.length), before);
-    const added = table.rows.at(-1);
-    assert.equal(added[table.columns.indexOf('id')], cases.entries[2].expect.id);
-    assert.equal(added[table.columns.indexOf('parentId')], cases.entries[2].expect.parentId);
+    assert.deepEqual(table.rows.slice(cases.rowSpans.fromStart, before.length), before);
+    const added = table.rows[table.rows.length - cases.rowSpans.lastOffset];
+    const { id: idColumn, parent: parentColumn } = cases.columns;
+    assert.equal(added[table.columns.indexOf(idColumn)], traitEntry.expect.id);
+    assert.equal(added[table.columns.indexOf(parentColumn)], traitEntry.expect.parentId);
 });
 
 test(cases.names.offers, () =>

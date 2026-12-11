@@ -49,7 +49,7 @@ test(fixture.titles.picker, () =>
 {
     draftTheTree();
     const labelled = TagOptions().find(([value]) => value === fixture.pickerValue);
-    assert.ok(labelled, 'the card tag picker lists the drafted tag');
+    assert.ok(labelled, fixture.titles.picker);
     assert.ok(labelled[1].includes(fixture.draftedLabel));
     assert.ok(TagChoices().some((choice) => choice.value === fixture.draftedId));
 });

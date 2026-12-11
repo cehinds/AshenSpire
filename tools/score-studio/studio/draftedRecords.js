@@ -14,7 +14,7 @@ export function DraftedText(pathEnd)
     const text = path
         ? drafts[path]
         : null;
-    return typeof text === 'string'
+    return typeof text === typeof EMPTY_CELL
         ? text
         : null;
 }
