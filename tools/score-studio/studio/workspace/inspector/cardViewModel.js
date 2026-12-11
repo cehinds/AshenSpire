@@ -3,7 +3,6 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import {
-    CARD_TYPE_ROWS,
     CardKindOf,
     CardSchoolsOf,
     GetCardTarget,
@@ -19,6 +18,7 @@ import {
     IsXCostCard,
 } from '../../chargedCosts.js';
 import { AvailableCardKinds, CardKindLabel } from '../../stanceTags.js';
+import { CardTypeRows } from '../../liveCardTypes.js';
 import {
     ActiveCampChoices,
     IsAreaTargetingActive,
@@ -172,11 +172,11 @@ function schoolChoices(def)
 function typeChoices(def)
 {
     const current = def ? PickerKindOf(def) : '';
-    const shown = AvailableCardKinds(CARD_TYPE_ROWS.map((row) => row.id))
+    const shown = AvailableCardKinds(CardTypeRows().map((row) => row.id))
         .filter((id) => id === 'skill'
             ? IsTagActiveInStudio('classification.skill')
             : IsTagActiveInStudio(`maneuver:${id}`));
-    return CARD_TYPE_ROWS
+    return CardTypeRows()
         .filter((row) => shown.includes(row.id) || row.id === current)
         .map((row) => (
             {

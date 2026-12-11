@@ -23,7 +23,11 @@ import {
 } from './history.js';
 import { SyncAllViews } from './views.js';
 import { MoveOldDrafts } from './draftAliases.js';
-import { SyncCustomTagsFromDraft, SyncStancesFromDraft } from './gameRulesHost.js';
+import {
+    SyncCardTypesFromDraft,
+    SyncCustomTagsFromDraft,
+    SyncStancesFromDraft,
+} from './gameRulesHost.js';
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
@@ -188,6 +192,7 @@ async function applyDraft(draft)
     await MoveOldDrafts(state.gameContent, state.gameContentBases);
     SyncCustomTagsFromDraft();
     SyncStancesFromDraft();
+    SyncCardTypesFromDraft();
     state.recentFeatures = Array.isArray(draft.recentFeatures)
         ? draft.recentFeatures
         : [];
