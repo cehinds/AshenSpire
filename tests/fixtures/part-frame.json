@@ -152,5 +152,13 @@
       "offsetYCqw": 2
     }
   ],
-  "blank": ""
+  "blank": "",
+  "edges": {
+    "top": "top",
+    "right": "right",
+    "bottom": "bottom",
+    "left": "left"
+  },
+  "percent": 100,
+  "bothSides": 2
 }

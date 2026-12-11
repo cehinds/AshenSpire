@@ -19,9 +19,9 @@ const near = (actual, wanted) => assert.ok(Math.abs(actual - wanted) < tolerance
 
 test(deltaTitle, () =>
 {
-    const left = MoveEdge(fixture.pinnedPart, 'left', fixture.pinnedDeltaX, context);
-    const bottom = MoveEdge(fixture.pinnedPart, 'bottom', fixture.pinnedDeltaY, context);
-    const top = MoveEdge(fixture.pinnedPart, 'top', fixture.pinnedDeltaY, context);
+    const left = MoveEdge(fixture.pinnedPart, fixture.edges.left, fixture.pinnedDeltaX, context);
+    const bottom = MoveEdge(fixture.pinnedPart, fixture.edges.bottom, fixture.pinnedDeltaY, context);
+    const top = MoveEdge(fixture.pinnedPart, fixture.edges.top, fixture.pinnedDeltaY, context);
 
     near(left.pin.edges.left, fixture.expectedLeftOffset);
     near(bottom.pin.edges.bottom, fixture.expectedBottomOffset);
@@ -31,7 +31,7 @@ test(deltaTitle, () =>
 
 test(freeTitle, () =>
 {
-    const moved = MoveEdge(fixture.freePart, 'left', fixture.freeEdgeDelta, context);
+    const moved = MoveEdge(fixture.freePart, fixture.edges.left, fixture.freeEdgeDelta, context);
 
     assert.deepEqual(moved.frame, fixture.expectedFrame);
     assert.deepEqual(moved.pin, fixture.freePart.pin);
@@ -63,11 +63,11 @@ test(fitTitle, () =>
         target: fixture.target,
         card,
     });
-    const unit = card.w / 100;
+    const unit = card.w / fixture.percent;
     const wanted = {
         x: fixture.target.x + fixture.oldFit.inset.all * unit,
         y: fixture.target.y + fixture.oldFit.inset.top * unit,
-        w: fixture.target.w - 2 * fixture.oldFit.inset.all * unit,
+        w: fixture.target.w - fixture.bothSides * fixture.oldFit.inset.all * unit,
         h: fixture.target.h - (fixture.oldFit.inset.top + fixture.oldFit.inset.all) * unit,
     };
 
@@ -98,7 +98,7 @@ test(migrateTitle, () =>
         target: fixture.target,
         card,
     });
-    const unit = card.w / 100;
+    const unit = card.w / fixture.percent;
 
     near(rect.x, fixture.target.x + fixture.art.rules.textBox.layerFit.layers.rules.inset.all * unit);
     assert.equal(layer.fitTo, fixture.blank);

@@ -26,7 +26,7 @@ async function artRoot()
 
     return {
         store,
-        root: store.Root(config.file)[config.rootKey],
+        root: store.Root(config.file),
     };
 }
 

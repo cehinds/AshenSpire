@@ -22,7 +22,7 @@ test(edgeTitle, () =>
 {
     const moved = FittedLayer(fixture.layer, fixture.base, fixture.topOnlyFit, fixture.docWidth);
 
-    near(moved.y, fixture.base.y + fixture.topOnlyFit.pin.edges.top * fixture.unit, 'y');
-    near(moved.x, fixture.layer.x, 'x');
-    near(moved.w, fixture.layer.w, 'w');
+    near(moved.y, fixture.base.y + fixture.topOnlyFit.pin.edges.top * fixture.unit, fixture.axes.y);
+    near(moved.x, fixture.layer.x, fixture.axes.x);
+    near(moved.w, fixture.layer.w, fixture.axes.w);
 });

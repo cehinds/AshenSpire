@@ -2953,8 +2953,8 @@
           "hint": "Pixels kept clear between the text and the box edge on every side so a line is not clipped. 0 puts the first line on the edge. 1 is today's look."
         },
         {
-          "path": "rules.textBox.layerFit.layers.rules.fitTo",
-          "label": "Fit to layer",
+          "path": "rules.textBox.layerFit.layers.rules.pin.to",
+          "label": "Pin to",
           "type": "searchSelect",
           "offLabel": "None",
           "options": [
@@ -2964,7 +2964,7 @@
               "hint": "Fill the parchment, pulled in by the inset."
             }
           ],
-          "hint": "Fill this layer, pulled in by the inset below. None uses the x, y, width and height below."
+          "hint": "The layer this box is pinned to. Each pinned edge follows that layer by its offset. Blank: not pinned."
         },
         {
           "path": "rules.textBox",
@@ -2992,36 +2992,36 @@
             {
               "id": "inset",
               "label": "inset",
-              "path": "layerFit.layers.rules.inset",
-              "showWhen": "layerFit.layers.rules.fitTo",
+              "path": "layerFit.layers.rules.pin.edges",
+              "showWhen": "layerFit.layers.rules.pin.to",
               "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 40%, transparent)"
             }
           ],
           "hint": "Margin, padding and the inset from the layer it fits to, in % of card width. Click a value to edit it; click a box name to set all four sides."
         },
         {
-          "path": "rules.textBox.layerFit.layers.rules.x",
-          "label": "Position X",
+          "path": "rules.textBox.layerFit.layers.rules.frame.x",
+          "label": "X (%)",
           "type": "number",
-          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
+          "hint": "Frame value in % of the card (width). Blank keeps the layout value; a pinned edge ignores it."
         },
         {
-          "path": "rules.textBox.layerFit.layers.rules.y",
-          "label": "Position Y",
+          "path": "rules.textBox.layerFit.layers.rules.frame.y",
+          "label": "Y (%)",
           "type": "number",
-          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
+          "hint": "Frame value in % of the card (height). Blank keeps the layout value; a pinned edge ignores it."
         },
         {
-          "path": "rules.textBox.layerFit.layers.rules.w",
-          "label": "Width",
+          "path": "rules.textBox.layerFit.layers.rules.frame.w",
+          "label": "W (%)",
           "type": "number",
-          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
+          "hint": "Frame value in % of the card (width). Blank keeps the layout value; a pinned edge ignores it."
         },
         {
-          "path": "rules.textBox.layerFit.layers.rules.h",
-          "label": "Height",
+          "path": "rules.textBox.layerFit.layers.rules.frame.h",
+          "label": "H (%)",
           "type": "number",
-          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
+          "hint": "Frame value in % of the card (height). Blank keeps the layout value; a pinned edge ignores it."
         },
         {
           "path": "textRules.global.fontFamily",

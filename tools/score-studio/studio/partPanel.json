@@ -57,7 +57,9 @@
     "noName": "Style",
     "visibility": "Visibility",
     "visibilityHint": "Whether each card view shows the selected parts.",
-    "markLine": "{label}: {id}"
+    "markLine": "{label}: {id}",
+    "detach": "Detach from the text flow",
+    "attach": "Attach to the text flow"
   },
   "tokens": {
     "count": "{count}",
@@ -129,7 +131,7 @@
   "cardIdKey": "cardId",
   "zero": 0,
   "visibility": {
-    "file": "games/ashenspire/content/settings/art.json",
+    "file": "games/ashenspire/content/settings/art.json#balanceCardViews",
     "viewsKey": "views",
     "statesKey": "states",
     "partMap": {
@@ -145,8 +147,7 @@
       "inherit"
     ],
     "inherit": "inherit",
-    "mixed": "mixed",
-    "rootKey": "balanceCardViews"
+    "mixed": "mixed"
   },
   "marks": {
     "footerMark": {
@@ -172,10 +173,14 @@
     "partId": "rules",
     "groups": [
       {
-        "id": "fit",
-        "label": "Fit to layer",
+        "id": "frame",
+        "label": "Frame",
         "paths": [
-          "rules.textBox.layerFit.layers.rules.fitTo"
+          "rules.textBox.layerFit.layers.rules.pin.to",
+          "rules.textBox.layerFit.layers.rules.frame.x",
+          "rules.textBox.layerFit.layers.rules.frame.y",
+          "rules.textBox.layerFit.layers.rules.frame.w",
+          "rules.textBox.layerFit.layers.rules.frame.h"
         ]
       },
       {
@@ -186,23 +191,19 @@
         ]
       },
       {
-        "id": "placement",
-        "label": "Position and size",
+        "id": "flow",
+        "label": "Flow",
         "paths": [
-          "rules.textBox.layerFit.layers.rules.x",
-          "rules.textBox.layerFit.layers.rules.y",
-          "rules.textBox.layerFit.layers.rules.w",
-          "rules.textBox.layerFit.layers.rules.h"
+          "rules.textBox.verticalAlign",
+          "rules.textBox.partGap"
         ]
       },
       {
         "id": "text",
         "label": "Text",
         "paths": [
-          "rules.textBox.verticalAlign",
           "rules.textBox.horizontalAlign",
           "rules.textBox.lineWrap",
-          "rules.textBox.partGap",
           "rules.textBox.lineHeight"
         ]
       },
