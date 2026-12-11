@@ -1,0 +1,11 @@
+{
+  "title": "the Card preview lists every card view and draws a face as the chosen view says",
+  "device": "mobile",
+  "otherDevice": "desktop",
+  "levelViewId": "handSelected",
+  "plainViewId": "reward",
+  "defaultWidth": "340px",
+  "defaultMount": "studioPreview",
+  "originalLevel": "inspect",
+  "widthVariable": "--card-preview-width"
+}

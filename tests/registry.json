@@ -29099,6 +29099,14 @@
       "tests": {
         "after a Studio reload the card views apply the project's saved draft": true
       }
+    },
+    "tests/card-preview-views.test.mjs": {
+      "category": "general",
+      "$note": "The Card preview's view-size switcher reads balance.cardViews and styles a face from a view.",
+      "on": true,
+      "tests": {
+        "the Card preview lists every card view and draws a face as the chosen view says": true
+      }
     }
   }
 }
