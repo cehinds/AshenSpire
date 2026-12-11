@@ -1094,6 +1094,9 @@
     "overlaySource": "source",
     "contentEntry": "src/content/index.js",
     "validateEntry": "src/model/validate.js",
+    "gameFile": "{gameRoot}/game.json",
+    "featureRegistryEntry": "src/content/generated/gameFeatures.js",
+    "featureRegistryExport": "gameFeatures",
     "tempPrefix": "overlay-validate-",
     "argumentIndex": 2
   }
