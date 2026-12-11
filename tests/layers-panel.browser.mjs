@@ -66,7 +66,7 @@ try
     const start = await config(page);
 
     const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on(cases.errorEvent, (error) => errors.push(error.message));
     await row(page, cases.menuRowName).click({ button: cases.rightButton });
     await settle(page);
     assert.ok(await page.locator(cases.menuSelector).getByText(cases.selectLayerWord).count(), titles.menu);

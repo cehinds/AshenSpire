@@ -73,5 +73,6 @@
   "menuSelector": ".studio-context-menu",
   "selectLayerWord": "Select layer",
   "escapeKey": "Escape",
-  "rightButton": "right"
+  "rightButton": "right",
+  "errorEvent": "pageerror"
 }

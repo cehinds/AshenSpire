@@ -995,6 +995,9 @@
     "tools/score-studio/studio/partPanel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/pinToggles.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/playDebug/bossKeep.js": {
       "max": 0
     },
@@ -2919,12 +2922,6 @@
       "max": 2
     },
     "tools/score-studio/studio/workspaceTabs.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/partFrameApi.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/pinToggles.js": {
       "max": 0
     }
   }
