@@ -108,6 +108,7 @@ import {
     firstMarkedType,
 } from '../content/combatSigils.js';
 import { TriangleCardSigils, TriangleSubtype } from './cardStanceSigils.js';
+import { FooterTagSigilIds } from './footerMarks.js';
 import { resolve as resolveTags } from '../content/tags.js';
 import { constantFormulaValue, describeFormula } from './formulas.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
@@ -332,6 +333,15 @@ function withTypeLabel(identity, def)
 
 export { CardTypeLook };
 
+// The marks the card's tags add to its footer ride on the identity, so every surface draws them.
+function withFooterTagMarks(identity, def)
+{
+    const tagSigils = FooterTagSigilIds(def);
+    return tagSigils.length
+        ? freeze({ ...identity, tagSigils: freeze(tagSigils) })
+        : identity;
+}
+
 function withTypeLook(identity, def)
 {
     const look = CardTypeLook(
@@ -361,12 +371,15 @@ export function CardPresentationSigils(
     const stanceSubject = presentationRules?.gameProfile
         ? presentationRules
         : registries;
-    const identity = withTypeLook(
-        withTypeLabel(
-            TriangleCardSigils(
-                cardSigilIdentity(SigilTypeOf(def, combatCardType(def)), profile),
+    const identity = withFooterTagMarks(
+        withTypeLook(
+            withTypeLabel(
+                TriangleCardSigils(
+                    cardSigilIdentity(SigilTypeOf(def, combatCardType(def)), profile),
+                    def,
+                    stanceSubject,
+                ),
                 def,
-                stanceSubject,
             ),
             def,
         ),
