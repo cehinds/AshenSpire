@@ -49,6 +49,7 @@ export {
     SetOneSide,
 } from '../../src/model/groupedSides.js';
 export {
+    BoxFields,
     GoverningRules,
     PanelFields,
     SetVisibility,

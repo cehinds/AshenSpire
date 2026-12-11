@@ -787,6 +787,12 @@ export function SetSectionFields(sectionId, fields)
     return true;
 }
 
+/** A section's own top-level fields, cloned; or []. */
+export function SectionFields(sectionId)
+{
+    return structuredClone(openEditor?.SectionConfig(sectionId)?.fields ?? []);
+}
+
 /** The fields a section's list field names (such as a rule's sub-fields), cloned; or []. */
 export function SectionFieldChildren(sectionId, fieldPath)
 {
