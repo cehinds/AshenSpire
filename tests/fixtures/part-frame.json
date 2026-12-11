@@ -4,7 +4,8 @@
     "an unpinned edge write changes the frame and keeps the other edges",
     "a pinned rectangle sits at the target's edges less the offsets",
     "an older fit becomes a frame and pin that resolve to the same rectangle",
-    "moving a whole part keeps its size"
+    "moving a whole part keeps its size",
+    "an older layer fit migrates to a frame and pin and drops text line offsets into a log"
   ],
   "card": {
     "w": 360,
@@ -99,5 +100,57 @@
     "x": 4,
     "y": 2
   },
-  "tolerance": 0.001
+  "tolerance": 0.001,
+  "art": {
+    "rules": {
+      "textBox": {
+        "layerFit": {
+          "layers": {
+            "rules": {
+              "fitTo": "panel",
+              "inset": {
+                "unit": "cqw",
+                "all": 3,
+                "top": 7,
+                "right": "",
+                "bottom": "",
+                "left": ""
+              },
+              "x": "",
+              "y": "",
+              "w": "",
+              "h": ""
+            }
+          }
+        }
+      }
+    },
+    "textRules": {
+      "rules": [
+        {
+          "name": "Reminder",
+          "offsetYCqw": 2
+        },
+        {
+          "name": "Effect",
+          "offsetYCqw": ""
+        }
+      ]
+    }
+  },
+  "migrateUnits": {
+    "card": {
+      "w": 360,
+      "h": 540
+    },
+    "offsetKey": "offsetYCqw",
+    "logKey": "migrationLog"
+  },
+  "expectedLog": [
+    {
+      "rule": "Reminder",
+      "offsetYCqw": 2
+    }
+  ],
+  "blank": ""
 }

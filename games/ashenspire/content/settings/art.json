@@ -983,7 +983,8 @@
       "sigilFooter.fallbackPanelTopRatio": "Where the rank badge treats the panel top when the card face has no panel layer, as a share of card height.",
       "rankText.minFontPx": "The smallest the rank text shrinks to, in pixels.",
       "rankText.maxFontPx": "The largest the rank text grows to, in pixels.",
-      "rankText.heightDivisor": "The rank box height is divided by this to size its text. A larger number makes smaller text."
+      "rankText.heightDivisor": "The rank box height is divided by this to size its text. A larger number makes smaller text.",
+      "migrationLog": "Settings an automatic migration dropped, with the value each had, so nothing is lost silently. For example a text line offset, which the flow replaces."
     },
     "textRules": {
       "$note": {
@@ -1360,7 +1361,8 @@
         "order": [],
         "detached": {}
       }
-    }
+    },
+    "migrationLog": []
   },
   "balanceStaminaOrb": {
     "radius": 37.5,

@@ -200,7 +200,17 @@ export function FrameFromFit(fit, units)
 {
     const { card } = units;
     const [xKey, yKey, wKey, hKey] = KEYS;
-    const side = (name) => (isSet(fit.inset?.[name]) ? fit.inset[name] : fit.inset?.all ?? BLANK);
+    const side = (name) =>
+    {
+        if (isSet(fit.inset?.[name]))
+        {
+            return fit.inset[name];
+        }
+
+        return isSet(fit.inset?.all)
+            ? fit.inset.all
+            : NONE;
+    };
     const percentOf = (value, whole) => (isSet(value) ? Number(value) / whole * PERCENT : BLANK);
 
     return {
@@ -219,5 +229,84 @@ export function FrameFromFit(fit, units)
                     : BLANK,
             ])),
         },
+    };
+}
+
+function migratedLayer(fit, units)
+{
+    const hasOlder = Boolean(fit.fitTo) || KEYS.some((key) => isSet(fit[key]));
+    if (!hasOlder || fit.pin?.to || FrameSet(fit.frame))
+    {
+        return fit;
+    }
+    const { frame, pin } = FrameFromFit(fit, units);
+    const cleared = Object.fromEntries(KEYS.map((key) => [key, BLANK]));
+
+    return {
+        ...fit,
+        ...cleared,
+        fitTo: BLANK,
+        inset: {
+            unit: fit.inset?.unit,
+            all: BLANK,
+            top: BLANK,
+            right: BLANK,
+            bottom: BLANK,
+            left: BLANK,
+        },
+        frame,
+        pin,
+    };
+}
+
+/**
+ * The art settings with each older layer fit turned into a frame and pin, and any text line's
+ * offsetYCqw dropped because the flow places it now. The look is kept.
+ * @param {object} art The balanceIllustratedCard value.
+ * @param {object} units { card: {w, h}, offsetKey, logKey }.
+ * @returns {{art: object, log: object[]}} A changed copy and what it dropped.
+ */
+export function MigrateFrames(art, units)
+{
+    const layerFit = art.rules?.textBox?.layerFit;
+    const layers = Object.fromEntries(Object.entries(layerFit?.layers ?? {})
+        .map(([id, fit]) => [id, migratedLayer(fit, units)]));
+    const log = [];
+    const rules = (art.textRules?.rules ?? []).map((rule, index) =>
+    {
+        if (!isSet(rule[units.offsetKey]))
+        {
+            return rule;
+        }
+        log.push({
+            rule: rule.name || index,
+            [units.offsetKey]: rule[units.offsetKey],
+        });
+
+        return {
+            ...rule,
+            [units.offsetKey]: BLANK,
+        };
+    });
+
+    return {
+        art: {
+            ...art,
+            rules: {
+                ...art.rules,
+                textBox: {
+                    ...art.rules?.textBox,
+                    layerFit: {
+                        ...layerFit,
+                        layers,
+                    },
+                },
+            },
+            textRules: {
+                ...art.textRules,
+                rules,
+            },
+        },
+        log,
     };
 }

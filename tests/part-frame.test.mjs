@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     FrameFromFit,
+    MigrateFrames,
     MoveEdge,
     MovePart,
     ResolveFrameRect,
 } from '../src/model/partFrame.js';
 import fixture from './fixtures/part-frame.json' with { type: 'json' };
 
-const [deltaTitle, freeTitle, pinnedTitle, fitTitle, moveTitle] = fixture.titles;
+const [deltaTitle, freeTitle, pinnedTitle, fitTitle, moveTitle, migrateTitle] = fixture.titles;
 const { card, tolerance } = fixture;
 const context = {
     card,
@@ -84,4 +85,23 @@ test(moveTitle, () =>
     near(moved.frame.h, fixture.freePart.frame.h);
     near(moved.frame.x, fixture.freePart.frame.x + fixture.moveDelta.x);
     near(moved.frame.y, fixture.freePart.frame.y + fixture.moveDelta.y);
+});
+
+test(migrateTitle, () =>
+{
+    const { art, log } = MigrateFrames(fixture.art, fixture.migrateUnits);
+    const layer = art.rules.textBox.layerFit.layers.rules;
+    const rect = ResolveFrameRect({
+        layer: fixture.layer,
+        frame: layer.frame,
+        pin: layer.pin,
+        target: fixture.target,
+        card,
+    });
+    const unit = card.w / 100;
+
+    near(rect.x, fixture.target.x + fixture.art.rules.textBox.layerFit.layers.rules.inset.all * unit);
+    assert.equal(layer.fitTo, fixture.blank);
+    assert.deepEqual(log, fixture.expectedLog);
+    assert.equal(art.textRules.rules[0].offsetYCqw, fixture.blank);
 });
