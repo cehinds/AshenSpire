@@ -4,6 +4,7 @@
     "src/engine/saveTransfer.js",
     "src/engine/savedRunContext.js",
     "src/engine/spellCosts.js",
+    "src/host/headlessCommands.js",
     "src/model/counterstrike.js",
     "src/model/enemyProjection.js",
     "src/model/spellCostRules.js",
@@ -146,7 +147,9 @@
     "tools/versioning/engineRange.mjs",
     "tools/versioning/gameBuildVersion.mjs",
     "tools/versioning/versionText.mjs",
-    "tests/contract-diff.test.mjs"
+    "tests/contract-diff.test.mjs",
+    "src/host/headlessCommands.js",
+    "tests/headless-host.test.mjs"
   ],
   "autoEnroll": {
     "$note": "Every .js or .mjs file under these folders that matches a pattern is style-enrolled (formatter and style rules) without a hand edit. exceptFiles lists files that predate the rule; it only shrinks.",

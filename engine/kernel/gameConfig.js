@@ -905,11 +905,12 @@ function verifyRewardGroups(modules, content) {
 export function resolveGameAuthor(author, catalog) {
   const source = dataClone(author);
   if (!record(source)) fail('$', 'expected author object');
-  // The flow (entry, scenes) belongs to engine/core/scenes and the pins (engine) to the build,
-  // not the rules profile or its hash.
+  // The flow (entry, scenes), host keys and pins (engine) belong to engine/core/scenes,
+  // engine/host and the build, not the rules profile or its hash.
   const flowKeys = catalog.contracts?.flowKeys ?? [];
+  const hostKeys = catalog.contracts?.hostKeys ?? [];
   const pinKeys = catalog.contracts?.pinKeys ?? [];
-  for (const key of [...flowKeys, ...pinKeys])
+  for (const key of [...flowKeys, ...hostKeys, ...pinKeys])
   {
     delete source[key];
   }

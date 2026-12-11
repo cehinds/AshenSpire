@@ -188,6 +188,7 @@ function withoutFlow(game)
 
     [
         ...profileContract.flowKeys,
+        ...profileContract.hostKeys,
         ...profileContract.pinKeys,
     ].forEach((key) =>
     {

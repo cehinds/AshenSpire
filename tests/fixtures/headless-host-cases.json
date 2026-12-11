@@ -1,0 +1,143 @@
+{
+    "$note": "Cases for tests/headless-host.test.mjs: the AshenSpire replay fixture, scripts each failing at one step, and CLI words.",
+    "gameId": "ashenspire",
+    "repoRootFromTest": [
+        ".."
+    ],
+    "fixture": "tests/replays/ashenspire/one-card.json",
+    "outFile": "headless-result.json",
+    "tempPrefix": "headless-",
+    "testNames": {
+        "fixture": "the one-card fixture plays headless and ends on its stored hash",
+        "deterministic": "the same script and seed give the same hash",
+        "seedFlag": "the seed option overrides the script's seed",
+        "failing": "a script that fails a step reports one failure and stops",
+        "invalid": "a script the schema refuses runs no step",
+        "cliOk": "the CLI writes the result and exits 0 on a passing script",
+        "cliFail": "the CLI exits 1 on a failing script",
+        "cliUsage": "the CLI refuses words it does not know",
+        "unknownGame": "an unknown game is refused"
+    },
+    "otherSeed": 9,
+    "failingScripts": [
+        {
+            "$note": "An action step needs the input map (MG-F5.1).",
+            "game": "ashenspire",
+            "steps": [
+                {
+                    "action": "confirm"
+                }
+            ]
+        },
+        {
+            "$note": "AshenSpire is turn-based and names no tick command.",
+            "game": "ashenspire",
+            "steps": [
+                {
+                    "tick": 1
+                }
+            ]
+        },
+        {
+            "$note": "A card played before a fight is open is refused.",
+            "game": "ashenspire",
+            "steps": [
+                {
+                    "command": "combat.playCard",
+                    "params": {
+                        "handIndex": 0
+                    }
+                }
+            ]
+        },
+        {
+            "$note": "An unknown command is refused by the bus.",
+            "game": "ashenspire",
+            "steps": [
+                {
+                    "command": "combat.flee"
+                }
+            ]
+        },
+        {
+            "$note": "Params the command's schema refuses: no class or enemies.",
+            "game": "ashenspire",
+            "steps": [
+                {
+                    "command": "combat.start",
+                    "params": {}
+                }
+            ]
+        },
+        {
+            "$note": "An expect step on a value the state does not hold.",
+            "game": "ashenspire",
+            "steps": [
+                {
+                    "expect": {
+                        "path": "combat",
+                        "equals": {}
+                    }
+                },
+                {
+                    "command": "combat.endTurn"
+                }
+            ]
+        }
+    ],
+    "invalidScripts": [
+        {
+            "$note": "No steps.",
+            "game": "ashenspire"
+        },
+        {
+            "$note": "A step of no known kind.",
+            "game": "ashenspire",
+            "steps": [
+                {
+                    "wait": 1
+                }
+            ]
+        },
+        {
+            "$note": "Written for another game.",
+            "game": "brickbreak",
+            "steps": []
+        }
+    ],
+    "unknownGameId": "no-such-game",
+    "badCliWords": [
+        [],
+        [
+            "replay",
+            "ashenspire",
+            "script.json"
+        ],
+        [
+            "run",
+            "ashenspire",
+            "script.json",
+            "--fast"
+        ],
+        [
+            "run",
+            "ashenspire",
+            "script.json",
+            "--seed",
+            "not-a-number"
+        ],
+        [
+            "run",
+            "ashenspire",
+            "script.json",
+            "--seed",
+            "1.5"
+        ],
+        [
+            "run",
+            "ashenspire",
+            "script.json",
+            "--out"
+        ]
+    ]
+}
