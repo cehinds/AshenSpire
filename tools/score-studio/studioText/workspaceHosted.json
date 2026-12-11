@@ -27,6 +27,10 @@
     "placeOther": "Elsewhere",
     "missing": "The game is not on this page.",
     "takenText": "The game is open in the Inspector's Play view.",
+    "refused": {
+      "$note": "Why the Playtest could not open a quick fight; the keys are the launch reasons in the debug protocol.",
+      "noStartingClass": "This project has no unlocked class to start a fight with. Add or unlock a starting class in its class settings."
+    },
     "takeBack": "Show it here"
   },
   "terminal": {
