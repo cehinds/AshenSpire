@@ -97,7 +97,7 @@
     "chip": "{level} {count}",
     "chipTip": "Show or hide {level} lines.",
     "networkChip": "{level} {count} / {requests} req",
-    "networkTip": "Requests this session: {requests} ({kilobytes} KB). Last action: {actionRequests} ({actionKilobytes} KB). Click shows or hides Network lines; Alt+click writes this list to Output.",
+    "networkTip": "Network requests this session: {requests} ({kilobytes} KB), plus {cached} from cache. Last action: {actionRequests} ({actionKilobytes} KB). Click shows or hides Network lines; Alt+click writes this list to Output.",
     "networkTopRow": "{count} x {address}",
     "filterPlaceholder": "Filter text",
     "filterTip": "Show only the lines that hold this text.",

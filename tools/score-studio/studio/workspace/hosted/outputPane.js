@@ -73,6 +73,7 @@ function networkTip()
     const stats = NetworkMeterStats();
     const head = words(output.networkWords.tip, {
         requests: stats.total,
+        cached: stats.cached,
         kilobytes: KilobytesText(stats.bytes),
         actionRequests: stats.actionRequests,
         actionKilobytes: KilobytesText(stats.actionBytes),

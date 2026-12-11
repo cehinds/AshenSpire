@@ -1,4 +1,4 @@
-// The network meter: how many requests this page made, how many the last action caused, and which
+// The network meter: how many requests really went over the network (the rest came from cache), how many the last action caused, and which
 // addresses were asked for most. It reads the browser's resource timing, so it sees every request.
 import meterConfig from './networkMeter.json' with { type: 'json' };
 
@@ -9,6 +9,7 @@ const installedTargets = new WeakSet();
 const byAddress = new Map();
 const state = {
     total: NO_COUNT,
+    cached: NO_COUNT,
     bytes: NO_COUNT,
     actionRequests: NO_COUNT,
     actionBytes: NO_COUNT,
@@ -28,6 +29,11 @@ function inActionWindow(now)
 function record(entry, now)
 {
     const bytes = entry.transferSize || NO_COUNT;
+    if (bytes === NO_COUNT)
+    {
+        state.cached += FIRST_COUNT;
+        return;
+    }
     state.total += FIRST_COUNT;
     state.bytes += bytes;
     const address = addressOf(entry.name);
@@ -59,6 +65,7 @@ export function NetworkMeterStats()
         .slice(NO_COUNT, meterConfig.topUrls);
     return {
         total: state.total,
+        cached: state.cached,
         bytes: state.bytes,
         actionRequests: state.actionRequests,
         actionBytes: state.actionBytes,
