@@ -1,0 +1,90 @@
+{
+  "$note": "The Ash n Sword single fight played from the real project snapshot with only the main menu, combat, armoury, stances and relics on. The snapshot is read only from snapshotEnv or the first listed path that exists; the test is skipped when none does.",
+  "title": "the single fight plays from the project's own sheets to a win or a loss and returns to the title",
+  "skip": "no project snapshot was found, so the single fight play case did not run",
+  "snapshotEnv": "ASHEN_SNAPSHOT",
+  "snapshotPaths": [
+    ".studio-projects/projectashnsword.json"
+  ],
+  "keepOn": [
+    "title",
+    "combat",
+    "armoury",
+    "stances",
+    "relics"
+  ],
+  "startMode": "singleFight",
+  "fight": {
+    "character": "ashenKnight",
+    "enemy": "mirrorKnight"
+  },
+  "projectId": "acceptance-single-fight-play",
+  "gameFile": "games/ashenspire/game.json",
+  "rootStep": "../",
+  "jsonIndent": 2,
+  "trailer": "\n",
+  "encoding": "utf8",
+  "timeoutMs": 300000,
+  "copyFolders": [
+    "src",
+    "engine",
+    "games",
+    "tools"
+  ],
+  "overlaySubfolders": [
+    "out",
+    "source"
+  ],
+  "tempPrefix": "single-fight-play-",
+  "modules": {
+    "content": "src/content/index.js",
+    "profile": "src/model/gameProfile.js",
+    "registries": "src/model/registries.js",
+    "runBirth": "src/services/runBirth.js",
+    "runCombat": "src/engine/runCombat.js",
+    "combat": "src/engine/combat.js",
+    "studioStats": "tools/score-studio/studio/workspace/character/characterDerivedStats.js",
+    "gameProfiles": "src/content/generated/gameProfiles.js",
+    "singleFight": "engine/core/features/singleFight.js",
+    "featureState": "engine/core/features/featureState.js",
+    "features": "src/content/generated/gameFeatures.js"
+  },
+  "profileId": "core",
+  "seed": "single-fight-play",
+  "combatExpansionVersion": 2,
+  "location": {
+    "pathname": "/",
+    "search": "",
+    "href": "http://localhost/"
+  },
+  "stats": {
+    "hp": "hp",
+    "stamina": "sp",
+    "mana": "mp",
+    "openingHand": "openingHand"
+  },
+  "encounter": {
+    "pool": "boss",
+    "scalingKey": "scaling"
+  },
+  "grantedCards": [
+    "greatswordSunderingHew"
+  ],
+  "playCardName": "Strike",
+  "moveStartedEvent": "enemyMoveStarted",
+  "maxTurns": 80,
+  "victory": "victory",
+  "messages": {
+    "hp": "the player's HP is the project's derived HP",
+    "stamina": "the player's stamina is the project's derived stamina",
+    "mana": "the player's mana is the project's derived mana",
+    "hand": "the opening hand is the project's derived opening hand",
+    "enemyHp": "the enemy's HP is its sheet's derived HP",
+    "deck": "the deck is the class deck plus the cards its weapon grants",
+    "relics": "the character holds exactly one relic",
+    "strike": "playing Strike takes HP from the enemy",
+    "deckMove": "the enemy acts with a move one of its deck cards gave",
+    "ended": "the fight ends with a win or a loss",
+    "title": "the win or loss leads back to the title"
+  }
+}
