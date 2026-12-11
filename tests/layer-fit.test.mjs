@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ExplicitRect, InsetRect } from '../src/model/layerFit.js';
 
-const fixture = JSON.parse(readFileSync(new URL('./fixtures/layer-fit.json', import.meta.url)));
-const TOLERANCE = 1e-9;
+import fixture from './fixtures/layer-fit.json' with { type: 'json' };
 
 function assertRect(actual, expected)
 {
     for (const key of fixture.rectKeys)
     {
-        assert.ok(Math.abs(actual[key] - expected[key]) < TOLERANCE, key);
+        assert.ok(Math.abs(actual[key] - expected[key]) < fixture.tolerance, key);
     }
 }
 

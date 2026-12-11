@@ -272,6 +272,8 @@ export function fitIllustratedCards(cards,afterDrop=false) {
     // One pixel spare inside the padding: scrollHeight rounds.
     row.floor=roomyFloor(row.high,row.low,zoom,row.fontReduction,(row.boxHeight-2*row.pad-1)/(FACE_BUDGET.lines*row.lineHeight),row.scale);
     showReading(row.text,'roomy');
+    // The roomy lines are new nodes, so they take the text rules too.
+    ApplyTextRules(row.face);
     Object.assign(row.text.style,{maxHeight:'none',lineHeight:String(row.lineHeight),fontSize:row.floor+'px',webkitLineClamp:'unset'});
   }
   for(const row of roomyRows){

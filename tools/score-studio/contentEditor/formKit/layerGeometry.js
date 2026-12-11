@@ -52,7 +52,7 @@ export class LayerGeometryRenderer extends FieldRenderer
     {
         const grouped = new GroupedSidesRenderer(this.ui, this.registry);
         const insetField = {
-            path: `${field.path}.${keys.inset}`,
+            path: [field.path, keys.inset].join(words.pathJoin),
             label: words.words.insetLabel,
             sides: field.sides,
             units: field.units,

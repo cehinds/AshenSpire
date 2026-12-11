@@ -24,5 +24,6 @@
     "inset": "inset"
   },
   "blank": "",
+  "pathJoin": ".",
   "classJoin": " "
 }

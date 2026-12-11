@@ -1011,9 +1011,9 @@
         {
           "id": "ability",
           "label": "Effect",
-          "note": "The ability text: what the card does.",
+          "note": "The ability text: every line of what the card does, such as damage, block or a status.",
           "active": true,
-          "selector": ".ic-text[data-card-binding=\"rules\"] .face-line[data-face-kind=\"effect\"]",
+          "selector": ".ic-text[data-card-binding=\"rules\"] .face-line:not([data-face-kind=\"keyword\"]):not([data-face-kind=\"reminder\"])",
           "scalesSize": true
         },
         {
