@@ -24,6 +24,11 @@ export {
 export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
 
 export {
+    COMBINE_LABELS,
+    ResolveModifierStack,
+} from '../../src/model/modifierStack.js';
+
+export {
     MODIFIER_TARGET,
     StatModifierTarget,
 } from '../../src/model/entityModifiers.js';

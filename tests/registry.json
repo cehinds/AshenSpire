@@ -5186,6 +5186,12 @@
         "new keys win, and a module with neither states 0": true
       }
     },
+    "tests/character-breakdown.test.mjs": {
+      "category": "general",
+      "$note": "Studio prints the modifier breakdown from the shared stack resolver.",
+      "on": true,
+      "tests": {}
+    },
     "tests/character-progression.test.mjs": {
       "category": "run",
       "$note": "the Armoury's two climbs, read as",
