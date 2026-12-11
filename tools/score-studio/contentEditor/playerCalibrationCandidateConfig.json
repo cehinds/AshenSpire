@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "zero": 0,
+  "unit": 1,
+  "dimensions": 2,
+  "limits": { "depth": 48, "nodes": 50000, "stringLength": 65536, "entries": 4096 },
+  "types": { "object": "object", "string": "string", "number": "number" },
+  "jsonLeafTypes": ["string", "number", "boolean"],
+  "hazardKeys": ["__proto__", "constructor", "prototype"],
+  "pathSeparator": ".",
+  "slash": "/",
+  "rootPath": "",
+  "reservedSegments": [".", ".."],
+  "repositoryPathPattern": "^[A-Za-z0-9._/-]+$",
+  "candidatePrefix": "assets-display/alternative/player-proportion-candidates/",
+  "candidatePattern": "^assets-display/alternative/player-proportion-candidates/[A-Za-z0-9][A-Za-z0-9-]*\\.(?:webp|png)$",
+  "originalPrefix": "assets-display/alternative/",
+  "provenancePrefix": "art/",
+  "replacementField": "replacesPath",
+  "arrayLengthField": "length",
+  "hashPattern": "^[a-f0-9]{64}$",
+  "envelopeFields": ["schemaVersion", "candidatePath", "reviewEvidence", "calibration"],
+  "paths": {
+    "input": "",
+    "annotation": "annotation",
+    "candidate": "candidatePath",
+    "existing": "existingFrames",
+    "replacement": "annotation.calibration.replacesPath",
+    "frame": "annotation.calibration",
+    "source": "fullManifest.entries",
+    "full": "fullManifest",
+    "lite": "liteManifest"
+  },
+  "requiredTextPaths": [
+    ["reviewReason"],
+    ["rootMeaning"],
+    ["head", "confidence"]
+  ],
+  "provenancePaths": [
+    ["sourcePath"],
+    ["exportManifest"],
+    ["evidence"],
+    ["rasterVariants", "lite", "manifest"]
+  ],
+  "hashPaths": [["sourceSha256"], ["headSourceSha256"]],
+  "sourceSizePaths": [["rawSourceNativeSize"], ["sourceNativeSize"]],
+  "recordSizePaths": [["sourceNativeSize"], ["logicalSize"]],
+  "nonnegativePaths": [["head", "uncertaintyNativePx"]],
+  "status": { "physicalVerification": "pending-source-endpoint" },
+  "codes": {
+    "unsafe": "candidate-input-not-json-data",
+    "envelope": "candidate-annotation-envelope-invalid",
+    "path": "candidate-canonical-path-invalid",
+    "duplicate": "candidate-key-already-exists",
+    "original": "candidate-original-reference-invalid",
+    "frame": "candidate-frame-metadata-invalid",
+    "provenance": "candidate-provenance-incomplete",
+    "source": "candidate-source-provenance-mismatch",
+    "full": "candidate-full-export-mismatch",
+    "lite": "candidate-lite-export-mismatch"
+  }
+}
