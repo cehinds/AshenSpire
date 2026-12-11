@@ -267,7 +267,7 @@ function applyCharacterSheets(context)
         adoptClassId(context, classRow, record);
         ApplyCreationFromLoadout(context, record);
         const special = ClassSpecialOf(context, record, classRow);
-        ApplyProjectDeck(context, record, special);
+        ApplyProjectDeck(context, record);
         const blanked = BlankHiddenClassFields(context, record);
         writeSheet(context, record, blanked ?? classRow, special);
     }
