@@ -14,7 +14,7 @@ function loadStylesheet()
     }
     const link = document.createElement(config.linkTag);
     link.rel = config.styleRel;
-    link.href = new URL(config.stylesheet, import.meta.url).href;
+    link.href = import.meta.resolve(config.stylesheet);
     link.dataset[config.styleMarker] = '';
     document.head.append(link);
     return new Promise((resolve) =>
