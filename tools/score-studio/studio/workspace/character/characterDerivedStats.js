@@ -411,6 +411,17 @@ function buildPoolsAndSecondary({
     };
 }
 
+/** The attributes the fight uses: spent points plus the class card, gear, relics and curses held. */
+export function EffectiveCharacterAttributes(hydrated, registries = defaultRegistries)
+{
+    const classDef = hydrated?.classId && registries?.classes?.has?.(hydrated.classId)
+        ? registries.classes.get(hydrated.classId)
+        : null;
+    const cardAttributes = withClassCard(hydrated, classDef, registries);
+
+    return EffectiveAttributes(cardAttributes, LoadoutModifiers(hydrated, registries));
+}
+
 /**
  * Computes every primary pool, secondary derived stat, and combat scaling bonus with its full
  * formula breakdown (`base + attrBonus + levelBonus + gearBonus = total`).

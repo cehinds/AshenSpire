@@ -5,6 +5,7 @@ import { IsPassiveClassCard } from '../../../../../engine/kernel/classCardBonus.
 import words from './characterClassCard.json' with { type: 'json' };
 
 let customClassesSource = () => undefined;
+let classSpecialsSource = () => undefined;
 
 /** Lets the live Studio say where the project's custom classes are; headless callers need none. */
 export function UseCustomClasses(source)
@@ -12,10 +13,29 @@ export function UseCustomClasses(source)
     customClassesSource = source;
 }
 
+/** Lets the live Studio say which class cards the open project's starter deck names. */
+export function UseClassSpecials(source)
+{
+    classSpecialsSource = source;
+}
+
+/** The open project's class specials (class id to card id), or undefined without a source. */
+export function ProjectClassSpecials()
+{
+    return classSpecialsSource();
+}
+
 /** The project's custom classes, or undefined when no source was given. */
 export function ProjectCustomClasses()
 {
     return customClassesSource();
+}
+
+function customClassName(hydrated, customClasses)
+{
+    const custom = (customClasses ?? []).find((entry) => entry.id === hydrated.classId);
+
+    return String(custom?.name ?? '').toLowerCase();
 }
 
 function classRowNamed(hydrated, registries, customClasses)
@@ -45,9 +65,15 @@ export function ClassCardRowFor(hydrated, classDef, registries, customClasses)
     {
         return undefined;
     }
-    const specials = registries?.gameProfile?.content?.[words.contentKey]?.[words.specialsKey] ?? {};
+    const specials = {
+        ...registries?.gameProfile?.content?.[words.contentKey]?.[words.specialsKey],
+        ...ProjectClassSpecials(),
+    };
     const named = classRowNamed(hydrated, registries, customClasses);
-    const special = specials[hydrated.id] ?? specials[classDef?.id] ?? specials[named?.id];
+    const special = specials[hydrated.id]
+        ?? specials[classDef?.id]
+        ?? specials[named?.id]
+        ?? specials[customClassName(hydrated, customClasses)];
 
     return special
         ? { [classCard.passiveField]: special }

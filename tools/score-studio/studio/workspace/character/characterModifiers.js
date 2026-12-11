@@ -18,6 +18,14 @@ const POOL_KEYS = Object.freeze(
     },
 );
 
+let projectCarrierSource = () => undefined;
+
+/** Lets the live Studio hand over the open project's own relic and gear rows. */
+export function UseProjectCarriers(source)
+{
+    projectCarrierSource = source;
+}
+
 function carrierModifiers(definition)
 {
     const triggers = definition?.triggers ?? definition?.eventTriggers;
@@ -31,7 +39,8 @@ function carrierModifiers(definition)
 function gearRow(registries, pieceId)
 {
     const rows = registries?.gameProfile?.content?.gear ?? [];
-    return rows.find((row) => (row.source?.id ?? row.id) === pieceId);
+    return projectCarrierSource('gear', pieceId)
+        ?? rows.find((row) => (row.source?.id ?? row.id) === pieceId);
 }
 
 function relicDefinitions(loadout, registries)
@@ -42,8 +51,9 @@ function relicDefinitions(loadout, registries)
         ...(loadout.relics ?? []),
     ].filter(Boolean);
     return [...new Set(ids)]
-        .filter((id) => registries.relics?.has?.(id))
-        .map((id) => registries.relics.get(id));
+        .map((id) => projectCarrierSource('relics', id)
+            ?? (registries.relics?.has?.(id) ? registries.relics.get(id) : undefined))
+        .filter(Boolean);
 }
 
 /** Every unconditional modifier the character's relics and worn gear carry. */
