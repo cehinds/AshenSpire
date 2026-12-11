@@ -64,6 +64,7 @@ import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import pagesSiteConfig from './pages-site.json' with { type: 'json' };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_URL = 'https://github.com/cehinds/AshenSpire';
@@ -1466,13 +1467,7 @@ export const SCORE_STUDIO_TREES = [
   'games',
   'tools/deploy-lists.json',
 ];
-const SCORE_STUDIO_TIMING_FILES = [
-  'tools/recipient-effects-runtime-preview.html',
-  'tools/recipient-effects-runtime-preview.css',
-  'tools/recipient-effects-runtime-preview-rows.css',
-  'tools/score-studio/studio/theme/tokens.css',
-  'tools/recipient-effects-runtime-preview.mjs',
-];
+const SCORE_STUDIO_TIMING_FILES = pagesSiteConfig.scoreStudioTimingFiles;
 const SCORE_STUDIO_TIMING_ASSETS = new Set([
   'assets-display/alternative/scene-ashen-crown-far.webp',
   'assets-display/alternative/scene-ashen-crown-1-landmark.webp',
