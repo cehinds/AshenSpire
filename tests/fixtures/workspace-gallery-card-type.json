@@ -5,7 +5,7 @@
       "id": "scored",
       "name": "Scored Card",
       "type": "skill",
-      "expectedMeta": "Fixture type · CP 11",
+      "expectedMeta": "Fixture type \u00c2\u00b7 CP 11",
       "expectedTypeText": "Fixture type"
     },
     {
@@ -20,5 +20,6 @@
     "unscored"
   ],
   "typeName": "Fixture type",
-  "power": 11
+  "power": 11,
+  "cardKind": "card"
 }

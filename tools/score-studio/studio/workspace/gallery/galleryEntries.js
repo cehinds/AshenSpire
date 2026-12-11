@@ -170,8 +170,8 @@ function cardMetaOf(source, def, cp)
     const type = source.cardTypeName?.(def) ?? capitalise(def.type);
     const scored = source.cardScored?.(def) ?? true;
     const textKey = scored
-        ? 'workspaceGallery.meta.card'
-        : 'workspaceGallery.meta.cardUnscored';
+        ? textKeys.cardMeta
+        : textKeys.cardMetaUnscored;
     return {
         type,
         text: StudioText(

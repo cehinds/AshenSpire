@@ -25,7 +25,7 @@ test(fixture.title, () =>
     }
 });
 
-test('the shipped class card type renders without an unknown-type error', () =>
+test(fixture.realTitle, () =>
 {
     const registries = createRegistries(contentBundle);
     const def = {
@@ -36,6 +36,11 @@ test('the shipped class card type renders without an unknown-type error', () =>
     const bandHtml = cardSigilsHtml(sigils);
     assert.ok(sigils.action);
     assert.equal(combatCardType(def), fixture.realFaceWord);
-    assert.ok(bandHtml.includes(`>${fixture.realFaceWord}</span>`));
+    const bandWord = [
+        fixture.bandWord.before,
+        fixture.realFaceWord,
+        fixture.bandWord.after,
+    ].join(fixture.noSeparator);
+    assert.ok(bandHtml.includes(bandWord));
     assert.ok(!bandHtml.includes(fixture.forbiddenText));
 });

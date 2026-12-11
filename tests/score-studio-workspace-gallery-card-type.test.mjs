@@ -21,7 +21,7 @@ test(fixture.title, () =>
         cardTypeName: () => fixture.typeName,
         cardScored: card => !fixture.unscoredIds.includes(card.id),
     };
-    const entries = EntriesOfKind(BuildGalleryEntries(source), 'card');
+    const entries = EntriesOfKind(BuildGalleryEntries(source), fixture.cardKind);
     for (const expected of fixture.cards)
     {
         const entry = entries.find(candidate => candidate.id === expected.id);

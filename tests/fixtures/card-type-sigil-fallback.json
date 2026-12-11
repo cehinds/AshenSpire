@@ -63,5 +63,11 @@
   },
   "realCardType": "classCard",
   "realFaceWord": "Class card",
-  "forbiddenText": "Unknown primary card type"
+  "forbiddenText": "Unknown primary card type",
+  "realTitle": "the shipped class card type renders without an unknown-type error",
+  "bandWord": {
+    "before": ">",
+    "after": "</span>"
+  },
+  "noSeparator": ""
 }
