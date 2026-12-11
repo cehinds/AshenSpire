@@ -646,6 +646,8 @@
 .player .sprite.hitflash > :first-child { animation-name: hit-player, hit-tint; }
 .enemy .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-enemy-heavy, hit-tint; }
 .player .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-player-heavy, hit-tint; }
+/* The reaction's own offset and scale stops (ui/hitBodyKeyframes.js) replace the fixed keyframes above. */
+.sprite.hitflash.hit-body > :first-child { animation-name: var(--hit-body-anim), hit-tint; }
 /* The tint is its own animation so its length (hitFlash.tintEnd) can come from config; it is
    one constant filter (no interpolation through hue-rotate), already on screen while hit-stop
    holds the animation at 0%. combatFeel.json picks the filter (red or white). */
@@ -2236,6 +2238,7 @@ body.motion-idle-off .combat-pose-aura svg { animation: none; opacity: .28; }
 :root[data-effects='off'] .player .sprite.hitflash > :first-child { animation-name: hit-player-notint; }
 :root[data-effects='off'] .enemy .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-enemy-heavy-notint; }
 :root[data-effects='off'] .player .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-player-heavy-notint; }
+:root[data-effects='off'] .hitflash.sprite.hit-body > :first-child { animation-name: var(--hit-body-anim); }
 :root[data-effects='off'] .player .sprite.wobble:not(.hitflash) > .alternative-card-stage:first-child,
 :root[data-effects='off'] .player .sprite.hitflash > .alternative-card-stage[data-still]:first-child,
 :root[data-effects='off'] .player .sprite.hitflash.hit-heavy > .alternative-card-stage[data-still]:first-child { animation-name: none; }

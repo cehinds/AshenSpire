@@ -17,7 +17,8 @@ import { sfx } from './sfx.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
 import { BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
-import { SQUASH_CLASS } from '../content/hitFx.js';
+import { BODY_ANIM_VAR, BODY_CLASS, SQUASH_CLASS } from '../content/hitFx.js';
+import { hitBodyAnimationName } from './hitBodyKeyframes.js';
 import { hitFloaterClass, hitReactionCssVars, hitReactionSquashes, hitSoundCues } from '../content/hitReactions.js';
 import { gatedHit } from './hitReactionGates.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
@@ -931,6 +932,9 @@ function applyHitFxVars(el, reaction)
     el.style.setProperty(name, value);
   }
   el.classList.toggle(SQUASH_CLASS, hitReactionSquashes(reaction));
+  const bodyName = hitBodyAnimationName(reaction);
+  el.style.setProperty(BODY_ANIM_VAR, bodyName);
+  el.classList.toggle(BODY_CLASS, bodyName !== '');
 }
 // The target's max HP when the screen can say it, else 0.
 function maxHpOf(ctx, targetId) {

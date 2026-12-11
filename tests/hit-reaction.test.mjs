@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { uiConfig } from '../src/config/generated/ui.js';
 import {
+  bodyKeyframes,
   ReactionEvent,
   resolveReaction,
   sampleBodyTrack,
@@ -98,5 +99,13 @@ test(titles.catalog, () => {
     {
       assert.ok(gate in catalog.gates);
     }
+  }
+});
+
+test(titles.bodyFrames, () => {
+  for (const row of fixture.bodyFrames)
+  {
+    const resolved = resolveReaction(hitEvent(row.event), authored.reactions, catalog);
+    assert.deepEqual(bodyKeyframes(resolved), row.stops, JSON.stringify(row.event));
   }
 });

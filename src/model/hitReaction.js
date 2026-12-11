@@ -242,7 +242,7 @@ function scaleTrack(block, progress, power)
             origin: null,
         };
     }
-    const weight = bellWeight(progress, block.peak, block.peak, power);
+    const weight = bellWeight(progress, block.peak, block.holdTo ?? block.peak, power);
     return {
         scaleX: 1 + (block.x - 1) * weight,
         scaleY: 1 + (block.y - 1) * weight,
@@ -298,9 +298,76 @@ export function sampleBodyTrack(resolved, progress)
     };
 }
 
+// Straight-line weight a CSS keyframe list has between its stops: 0, up to the peak, held, back to 0.
+function stopWeight(progress, peak, holdTo)
+{
+    if (progress <= 0 || progress >= 1)
+    {
+        return 0;
+    }
+    if (progress < peak)
+    {
+        return progress / peak;
+    }
+    return progress <= holdTo
+        ? 1
+        : (1 - progress) / (1 - holdTo);
+}
+
+function placeableScale(block)
+{
+    return Boolean(block) && PIVOT.test(String(block.origin));
+}
+
+function stopsOf(offset, scale)
+{
+    const shares = [0, 1];
+    for (const block of [offset, scale])
+    {
+        if (block)
+        {
+            shares.push(block.peak, block.holdTo ?? block.peak);
+        }
+    }
+    return [...new Set(shares)].sort((first, second) => first - second);
+}
+
+/**
+ * bodyKeyframes(resolved) → the offset and scale blocks as CSS keyframe stops, [] when neither moves.
+ * @param {object} resolved A gated reaction.
+ * @returns {{ share: number, dx: number, dy: number, x: number, y: number }[]} One row per stop.
+ */
+export function bodyKeyframes(resolved)
+{
+    const { offset } = resolved.blocks;
+    const scale = placeableScale(resolved.blocks.scale)
+        ? resolved.blocks.scale
+        : null;
+    if (!offset && !scale)
+    {
+        return [];
+    }
+    return stopsOf(offset, scale).map((share) =>
+    {
+        const push = offset
+            ? stopWeight(share, offset.peak, offset.holdTo)
+            : 0;
+        const grow = scale
+            ? stopWeight(share, scale.peak, scale.holdTo ?? scale.peak)
+            : 0;
+        return {
+            share,
+            dx: (offset?.dx ?? 0) * push + 0,
+            dy: (offset?.dy ?? 0) * push + 0,
+            x: 1 + ((scale?.x ?? 1) - 1) * grow,
+            y: 1 + ((scale?.y ?? 1) - 1) * grow,
+        };
+    });
+}
+
 const PLACEHOLDER = /\{(\w+)\}/g;
 
-function fill(text, values)
+export function fillTemplate(text, values)
 {
     return text.replace(PLACEHOLDER, (match, key) => values[key]);
 }
@@ -337,7 +404,7 @@ function valueIssue(rule, block, name, catalog)
     const param = catalog.kinds[block.kind].params[name];
     if (!param)
     {
-        return fill(catalog.issues.param, {
+        return fillTemplate(catalog.issues.param, {
             rule: rule.id,
             kind: block.kind,
             param: name,
@@ -348,9 +415,9 @@ function valueIssue(rule, block, name, catalog)
         return null;
     }
     const range = Number.isFinite(param.min)
-        ? fill(catalog.issues.range, param)
+        ? fillTemplate(catalog.issues.range, param)
         : '';
-    return fill(catalog.issues.value, {
+    return fillTemplate(catalog.issues.value, {
         rule: rule.id,
         kind: block.kind,
         param: name,
@@ -363,7 +430,7 @@ function blockIssues(rule, block, catalog)
 {
     if (!catalog.kinds[block.kind])
     {
-        return [fill(catalog.issues.kind, {
+        return [fillTemplate(catalog.issues.kind, {
             rule: rule.id,
             kind: block.kind,
         })];
@@ -372,7 +439,7 @@ function blockIssues(rule, block, catalog)
     const found = names.map((name) => valueIssue(rule, block, name, catalog));
     const ordering = (catalog.kinds[block.kind].atLeast ?? [])
         .filter((check) => block[check.param] < block[check.than])
-        .map((check) => fill(catalog.issues[check.issue], {
+        .map((check) => fillTemplate(catalog.issues[check.issue], {
             rule: rule.id,
             kind: block.kind,
             ...check,
@@ -389,11 +456,11 @@ function ruleIssues(rule, catalog)
         ? rule.blocks
         : null;
     const msIssue = rule.ms !== undefined && !(rule.ms > 0)
-        ? fill(catalog.issues.ruleMs, { rule: rule.id })
+        ? fillTemplate(catalog.issues.ruleMs, { rule: rule.id })
         : null;
     if (!blocks)
     {
-        return [fill(catalog.issues.ruleBlocks, { rule: rule.id })];
+        return [fillTemplate(catalog.issues.ruleBlocks, { rule: rule.id })];
     }
     return [
         msIssue,

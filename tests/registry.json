@@ -3513,7 +3513,7 @@
         "build-stamp.yml runs the whole stamp as one --stamp step, before anything is added or pushed": true,
         "build-stamp.yml refuses unordered restamped receipts before staging or dispatch": true,
         "the strict guard catches a same-date rise when a lower receipt's stamp is raised in place": true,
-        "build-stamp.yml adds exactly the three derived files, never the built HTML or everything": true,
+        "build-stamp.yml adds the derived files and folded fragments, never the built HTML": true,
         "build-stamp.yml keeps its inputs out of script text": true,
         "build-stamp.yml retries the push four times with 2, 4 and 8 second backoff, like architecture-sync": true,
         "build-stamp.yml never kills a running stamp, and states that a later run covers a missed one": true,
@@ -5176,6 +5176,12 @@
         "the record cap drops the oldest causes and the chain reports the cut": true,
         "the chain length limit stops a long chain at the event end": true
       }
+    },
+    "tests/changelog-fragments.test.mjs": {
+      "category": "general",
+      "$note": "Receipt fragments (tools/changelog-fragments.mjs). A pull request writes its receipt as",
+      "on": true,
+      "tests": {}
     },
     "tests/channel-weight-legacy.test.mjs": {
       "category": "general",
@@ -17561,8 +17567,7 @@
         "restamped ${ref} can build with only regenerated metadata": true,
         "restamped ${ref} still rejects changed source and untracked output": true,
         "${ref} retains the strict rebuild gate": true,
-        "PR and dev builds keep their existing metadata exception": true,
-        "a successful restamp dispatches the preview with the other fast checks": true
+        "PR and dev builds keep their existing metadata exception": true
       }
     },
     "tests/procedural-card-art.test.mjs": {
@@ -18275,20 +18280,16 @@
         "ownReceipt: named is green, unnamed is red": true,
         "stampVerdict: an exact stamp passes; skew of this release is a repoint; the rest fail": true,
         "stampVerdict: leading-zero spellings are the same build; padded stamps are prose": true,
-        "--check --pr: this repository's CHANGELOG decides the pull request head": true,
+        "--check --pr: a receipt in CHANGELOG.md is not a fragment, and no receipt fails": true,
         "--check --pr auto reads the event payload, and exits 2 when there is none": true,
         "receipts.yml runs --check --pr auto on pull_request into dev, and the range check on push": true
       }
     },
     "tests/receipts-root.test.mjs": {
       "category": "content",
-      "$note": "`tools/receipts.mjs --root <dir>` reads CHANGELOG.md and buildordinal.json from",
+      "$note": "`tools/receipts.mjs --root <dir>` reads CHANGELOG.md and changelog.d/ from <dir>, not",
       "on": true,
-      "tests": {
-        "--root reads the receipt and the box from the given tree: a matching stamp passes": true,
-        "--root reads the box from the given tree: a stamp for another release fails": true,
-        "--root does not look at the tool checkout: a number only the checkout names is not found": true
-      }
+      "tests": {}
     },
     "tests/receipts-window.test.mjs": {
       "category": "content",
@@ -24271,6 +24272,12 @@
       "reasons": {
         "switching casting focus filters exclusive spells while keeping shared, martial and owned pool entries": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
+    },
+    "tests/split-owners.test.mjs": {
+      "category": "general",
+      "$note": "splitOwners.keep holds a moved reader's committed owner.",
+      "on": true,
+      "tests": {}
     },
     "tests/sprite-frame-hold.test.mjs": {
       "category": "art",

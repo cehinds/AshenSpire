@@ -40,7 +40,8 @@
         "transform": "translate({dx}px, {dy}px) scale({x}, {y})",
         "rest": "none",
         "frameJoin": " ",
-        "percentScale": 100
+        "percentScale": 100,
+        "digits": 2
       }
     },
     "issues": {

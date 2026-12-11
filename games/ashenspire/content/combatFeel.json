@@ -182,6 +182,7 @@
     },
     "squashClass": "hit-squash",
     "percentScale": 100,
-    "pxUnit": "px"
+    "pxUnit": "px",
+    "bodyClass": "hit-body"
   }
 }

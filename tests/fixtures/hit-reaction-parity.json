@@ -1461,7 +1461,8 @@
     "semantics": "rules apply top to bottom: single kinds take the last, stack kinds add up, replace starts over",
     "gates": "a gate that is on removes only the kinds that name it",
     "catalog": "every block kind has defaults for its params and a known combine mode",
-    "unknown": "a block of an unknown kind is ignored"
+    "unknown": "a block of an unknown kind is ignored",
+    "bodyFrames": "the offset and scale blocks become the keyframe stops the fixed CSS keyframes had"
   },
   "sideKey": "side",
   "semantics": {
@@ -1640,5 +1641,76 @@
     "unknownKind": "nothing"
   },
   "maskOpacity": 1,
-  "defaultKey": "default"
+  "defaultKey": "default",
+  "bodyFrames": [
+    {
+      "event": {
+        "side": "enemy",
+        "hp": 5,
+        "maxHp": 100,
+        "crit": false
+      },
+      "stops": [
+        {
+          "share": 0,
+          "dx": 0,
+          "dy": 0,
+          "x": 1,
+          "y": 1
+        },
+        {
+          "share": 0.2,
+          "dx": 22,
+          "dy": 0,
+          "x": 1.12,
+          "y": 0.88
+        },
+        {
+          "share": 0.45,
+          "dx": 22,
+          "dy": 0,
+          "x": 1.12,
+          "y": 0.88
+        },
+        {
+          "share": 1,
+          "dx": 0,
+          "dy": 0,
+          "x": 1,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "event": {
+        "side": "player",
+        "hp": 5,
+        "maxHp": 100,
+        "crit": false
+      },
+      "stops": [
+        {
+          "share": 0,
+          "dx": 0,
+          "dy": 0,
+          "x": 1,
+          "y": 1
+        },
+        {
+          "share": 0.3,
+          "dx": -13,
+          "dy": 0,
+          "x": 1.12,
+          "y": 0.88
+        },
+        {
+          "share": 1,
+          "dx": 0,
+          "dy": 0,
+          "x": 1,
+          "y": 1
+        }
+      ]
+    }
+  ]
 }
