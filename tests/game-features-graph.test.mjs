@@ -13,7 +13,7 @@ import {
     SwitchPlan,
     WithFeatureSwitched,
 } from '../engine/core/features/featureState.js';
-import { SingleFightPlan } from '../engine/core/features/singleFight.js';
+import { SingleFightExit, SingleFightPlan } from '../engine/core/features/singleFight.js';
 import { FeatureProblems } from '../engine/core/features/featureProblems.js';
 import { SceneGraphErrors } from '../engine/core/scenes/sceneGraph.js';
 import {
@@ -192,4 +192,17 @@ test(WORDS.titles.graph6, () =>
     };
     const unknown = FeatureProblems(REGISTRY, make(nobody), content);
     assert.equal(unknown.length, expect.unknownFightProblems);
+});
+
+test(WORDS.titles.graphExit, () =>
+{
+    const game = withFeatures(stock, {
+        [keys.startMode]: keys.singleFight,
+        [keys.singleFight]: FIGHT,
+    });
+    const plan = SingleFightPlan(REGISTRY, EffectiveGame(REGISTRY, game));
+    assert.equal(plan.classId, ids.ashenKnight);
+    assert.deepEqual(plan.encounter.enemies, [ids.mirrorKnight]);
+    assert.equal(SingleFightExit(plan, expect.exitResults.win), ids.title);
+    assert.equal(SingleFightExit(plan, expect.exitResults.loss), ids.title);
 });

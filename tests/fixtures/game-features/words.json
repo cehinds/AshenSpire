@@ -79,7 +79,11 @@
       "game.features.enabled.combat"
     ],
     "missingEnemyPath": "game.features.singleFight.enemy",
-    "unknownFightProblems": 2
+    "unknownFightProblems": 2,
+    "exitResults": {
+      "win": "victory",
+      "loss": "defeat"
+    }
   },
   "titles": {
     "registry1": "feature ids are unique and every requirement is a feature",
@@ -105,6 +109,7 @@
     "graph3": "the features that need a feature follow it off, and what it needs follows it on",
     "graph4": "a locked feature cannot be switched off",
     "graph5": "the single fight plan reads the configured fight, and a campaign has none",
-    "graph6": "a single fight needs a character and an enemy that exist"
+    "graph6": "a single fight needs a character and an enemy that exist",
+    "graphExit": "the effective single fight names its player, its enemy encounter and where a win or a loss goes"
   }
 }

@@ -64,6 +64,16 @@
         "name": "Single fight",
         "$note": "New game opens one configured fight; a win or a loss returns to the main menu.",
         "scene": "combat",
+        "encounter": {
+          "$note": "The one fight the mode opens: its encounter id and pool, and which settings name the player character and the enemy.",
+          "id": "singleFight",
+          "pool": "normal",
+          "characterSetting": "character",
+          "enemySetting": "enemy",
+          "victoryResult": "victory",
+          "victoryTransition": "won",
+          "defeatTransition": "lost"
+        },
         "needs": [
           "title",
           "combat"
