@@ -981,6 +981,20 @@
       "task": "R1"
     },
     {
+      "id": "mechanicsFull",
+      "match": [
+        "games/ashenspire/content/mechanics/costGrowth.json",
+        "games/ashenspire/content/mechanics/protection.json",
+        "games/ashenspire/content/mechanics/useLimit.json"
+      ],
+      "area": "Combat rules & mechanics",
+      "studio": "Full",
+      "where": "Game content > Mechanics: <name>",
+      "gap": "",
+      "surface": "",
+      "size": ""
+    },
+    {
       "id": "combatRulesNone",
       "match": [
         "games/ashenspire/content/combatMatchups.json",
@@ -988,15 +1002,12 @@
         "games/ashenspire/content/balanceStanceReading.json",
         "games/ashenspire/content/stances.json",
         "games/ashenspire/content/spellTraditions.json",
-        "games/ashenspire/content/mechanics/costGrowth.json",
-        "games/ashenspire/content/mechanics/protection.json",
-        "games/ashenspire/content/mechanics/useLimit.json",
         "games/ashenspire/content/nodeEffects.json"
       ],
       "area": "Combat rules & mechanics",
       "studio": "None",
       "where": "no section",
-      "gap": "Matchups, stance defense and reading, stance definitions, spell traditions, cost growth, protection, use limits and node effects have no form.",
+      "gap": "Matchups, stance defense and reading, stance definitions, spell traditions and node effects have no form.",
       "surface": "One section each (map editor; stances.json as an arrayFile with hooks in entry JSON).",
       "size": "M",
       "task": "R2"
