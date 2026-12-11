@@ -1,0 +1,116 @@
+{
+  "$note": "How the fixed hit-feel keys of combatFeel.json become reaction rules. A { $from } reads a value from those keys (a {path} inside it is looked up first); scale multiplies it.",
+  "rules": [
+    {
+      "id": "hit",
+      "when": {
+        "event": "damageDealt"
+      },
+      "ms": { "$from": "hitFlash.ms" },
+      "blocks": [
+        {
+          "kind": "flash",
+          "color": { "$from": "hitFlash.maskColors.{hitFlash.style}" },
+          "filter": { "$from": "hitFlash.filters.{hitFlash.style}" },
+          "to": { "$from": "hitFlash.tintEnd" }
+        },
+        {
+          "kind": "scale",
+          "x": { "$from": "squash.scaleX" },
+          "y": { "$from": "squash.scaleY" },
+          "origin": { "$from": "squash.origin" }
+        },
+        {
+          "kind": "shake",
+          "steps": { "$from": "shakeSteps" },
+          "hpSteps": { "$from": "shakeStepsHp" },
+          "floorPx": { "$from": "shakeFloorPx" },
+          "maxPx": { "$from": "shakeMaxPx" },
+          "minShare": { "$from": "shakeMinShare" },
+          "critAlways": true
+        },
+        {
+          "kind": "hitStop",
+          "minHp": { "$from": "hitStop.minHp" },
+          "ms": { "$from": "hitStop.ms" },
+          "hugeShare": { "$from": "hitStop.hugeShare" },
+          "hugeMs": { "$from": "hitStop.hugeMs" }
+        },
+        {
+          "kind": "floater",
+          "size": "auto"
+        },
+        {
+          "kind": "sound",
+          "cue": "auto"
+        }
+      ]
+    },
+    {
+      "id": "enemyRecoil",
+      "when": {
+        "side": "enemy"
+      },
+      "blocks": [
+        {
+          "kind": "offset",
+          "dx": { "$from": "knockbackPx.enemy" },
+          "peak": 0.2,
+          "holdTo": 0.45
+        }
+      ]
+    },
+    {
+      "id": "playerRecoil",
+      "when": {
+        "side": "player"
+      },
+      "blocks": [
+        {
+          "kind": "offset",
+          "dx": { "$from": "knockbackPx.player", "scale": -1 },
+          "peak": 0.3,
+          "holdTo": 0.3
+        }
+      ]
+    },
+    {
+      "id": "heavy",
+      "when": {
+        "minHp": { "$from": "hitFlash.heavyMinHp" }
+      },
+      "ms": { "$from": "hitFlash.heavyMs" },
+      "blocks": []
+    },
+    {
+      "id": "heavyEnemyRecoil",
+      "when": {
+        "side": "enemy",
+        "minHp": { "$from": "hitFlash.heavyMinHp" }
+      },
+      "blocks": [
+        {
+          "kind": "offset",
+          "dx": { "$from": "knockbackPx.enemyHeavy" },
+          "peak": 0.2,
+          "holdTo": 0.45
+        }
+      ]
+    },
+    {
+      "id": "heavyPlayerRecoil",
+      "when": {
+        "side": "player",
+        "minHp": { "$from": "hitFlash.heavyMinHp" }
+      },
+      "blocks": [
+        {
+          "kind": "offset",
+          "dx": { "$from": "knockbackPx.playerHeavy", "scale": -1 },
+          "peak": 0.3,
+          "holdTo": 0.3
+        }
+      ]
+    }
+  ]
+}

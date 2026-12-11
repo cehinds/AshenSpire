@@ -1,18 +1,57 @@
 {
   "components": {
-    "$note": "The block kinds a hit reaction is built from. Each rule in games/ashenspire/content/combatFeel.json reactions lists blocks of these kinds. single kinds keep the last block that applies; stack kinds add up. gates are the player settings that switch a kind off; each name is checked in src/ui/hitReactionGates.js.",
+    "$note": "The block kinds a hit reaction is built from. Each rule in games/ashenspire/content/combatFeel.json reactions lists blocks of these kinds. single kinds keep the last block that applies; stack kinds add up. gates are the player settings that switch a kind off; each gate names the check src/ui/hitReactionGates.js runs.",
     "defaults": {
       "ms": 220
     },
+    "vocab": {
+      "$note": "Names the engine reads from a rule or a block. Change one only together with the code that reads it.",
+      "combine": {
+        "single": "single",
+        "stack": "stack"
+      },
+      "whenMinPrefix": "min",
+      "easePower": 2
+    },
     "gates": {
-      "fx:flash": "Effects or Flash effects are off.",
-      "fx:sparks": "Effects or Hit sparks are off.",
-      "fx:hitstop": "Effects or Hit stop are off.",
-      "reduceFlashes": "Reduce flashes is on.",
-      "reducedMotion": "Reduced motion is on.",
-      "motion:hit": "Hit recoil is off in the motion options.",
-      "effects": "Effects are off.",
-      "noShake": "Screen shake is off."
+      "fx:flash": {
+        "label": "Effects or Flash effects are off.",
+        "source": "fxOff",
+        "arg": "flash"
+      },
+      "fx:sparks": {
+        "label": "Effects or Hit sparks are off.",
+        "source": "fxOff",
+        "arg": "sparks"
+      },
+      "fx:hitstop": {
+        "label": "Effects or Hit stop are off.",
+        "source": "fxOff",
+        "arg": "hitstop"
+      },
+      "reduceFlashes": {
+        "label": "Reduce flashes is on.",
+        "source": "bodyClass",
+        "arg": "reduce-flashes"
+      },
+      "reducedMotion": {
+        "label": "Reduced motion is on.",
+        "source": "reducedMotion"
+      },
+      "motion:hit": {
+        "label": "Hit recoil is off in the motion options.",
+        "source": "motionOff",
+        "arg": "hit"
+      },
+      "effects": {
+        "label": "Effects are off.",
+        "source": "effectsOff"
+      },
+      "noShake": {
+        "label": "Screen shake is off.",
+        "source": "bodyClass",
+        "arg": "no-shake"
+      }
     },
     "phases": [
       "contact",

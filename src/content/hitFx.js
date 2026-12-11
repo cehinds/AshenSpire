@@ -163,15 +163,10 @@ function originFractions(origin)
   return { across, down };
 }
 
-/**
- * hitSquashBox(box, weight, squash?) → the box { left, top, width, height } squashed toward the
- * pivot. weight is 0..1 (0 = untouched, 1 = the full squash); 1 by 1 leaves the box as it was.
- */
-export function hitSquashBox(box, weight, squash = SQUASH)
+/** resizeBox(box, { scaleX, scaleY, origin }) → the box { left, top, width, height } scaled toward the pivot. */
+export function resizeBox(box, { scaleX, scaleY, origin })
 {
-  const scaleX = 1 + (squash.scaleX - 1) * weight;
-  const scaleY = 1 + (squash.scaleY - 1) * weight;
-  const { across, down } = originFractions(squash.origin);
+  const { across, down } = originFractions(origin);
   const width = box.width * scaleX;
   const height = box.height * scaleY;
   return {
@@ -180,6 +175,19 @@ export function hitSquashBox(box, weight, squash = SQUASH)
     width,
     height,
   };
+}
+
+/**
+ * hitSquashBox(box, weight, squash?) → the box { left, top, width, height } squashed toward the
+ * pivot. weight is 0..1 (0 = untouched, 1 = the full squash); 1 by 1 leaves the box as it was.
+ */
+export function hitSquashBox(box, weight, squash = SQUASH)
+{
+  return resizeBox(box, {
+    scaleX: 1 + (squash.scaleX - 1) * weight,
+    scaleY: 1 + (squash.scaleY - 1) * weight,
+    origin: squash.origin,
+  });
 }
 
 /** hitRecoilDistance(heavy, knockback?) → the canvas knock-back in px, negative = away from enemies. */

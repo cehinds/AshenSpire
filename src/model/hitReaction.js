@@ -1,0 +1,295 @@
+// src/model/hitReaction.js — builds one hit's reaction from the authored rules, with no DOM.
+// The rules are games/ashenspire/content/combatFeel.json reactions; the block kinds, their
+// parameters and defaults are content/config/ui/presentation/hitReactionBlocks.json.
+
+const NO_ITEMS = [];
+
+function isStack(kind, catalog)
+{
+    return kind.combine === catalog.vocab.combine.stack;
+}
+
+function minFieldName(key, prefix)
+{
+    const rest = key.slice(prefix.length);
+    return rest.charAt(0).toLowerCase() + rest.slice(1);
+}
+
+function conditionHolds(key, wanted, event, prefix)
+{
+    if (!key.startsWith(prefix))
+    {
+        return event[key] === wanted;
+    }
+    const value = event[minFieldName(key, prefix)];
+    return Number.isFinite(value) && value >= wanted;
+}
+
+function ruleApplies(rule, event, catalog)
+{
+    const prefix = catalog.vocab.whenMinPrefix;
+    return Object.entries(rule.when ?? {}).every(
+        ([key, wanted]) => conditionHolds(key, wanted, event, prefix),
+    );
+}
+
+function paramDefaults(kind)
+{
+    return Object.fromEntries(
+        Object.entries(kind.params).map(([name, param]) => [name, param.default]),
+    );
+}
+
+function addBlock(blocks, block, catalog)
+{
+    const kind = catalog.kinds[block.kind];
+    if (!kind)
+    {
+        return blocks;
+    }
+    const params = {
+        ...paramDefaults(kind),
+        ...block,
+    };
+    const kept = isStack(kind, catalog)
+        ? [
+            ...(blocks[block.kind] ?? NO_ITEMS),
+            params,
+        ]
+        : params;
+    return {
+        ...blocks,
+        [block.kind]: kept,
+    };
+}
+
+function shakeAllowed(block, event)
+{
+    if (!(event.hp > 0))
+    {
+        return false;
+    }
+    const brokenShakes = event.crit && block.critAlways;
+    return brokenShakes || block.minShare <= 0 || !Number.isFinite(event.share)
+        || event.share >= block.minShare;
+}
+
+function shakePx(block, event)
+{
+    if (!shakeAllowed(block, event))
+    {
+        return 0;
+    }
+    const known = Number.isFinite(event.share);
+    const rows = known
+        ? block.steps
+        : block.hpSteps;
+    const measure = known
+        ? event.share
+        : event.hp;
+    const floor = known
+        ? block.floorPx
+        : 0;
+    const reached = rows
+        .filter((row) => measure >= (known ? row.minShare : row.minHp))
+        .map((row) => row.px);
+    return Math.min(block.maxPx, Math.max(floor, ...reached));
+}
+
+function holdMs(block, event)
+{
+    if (!(block.ms > 0) || !(event.hp > 0))
+    {
+        return 0;
+    }
+    const huge = Number.isFinite(event.share)
+        && block.hugeMs > 0
+        && event.share >= block.hugeShare;
+    if (huge)
+    {
+        return block.hugeMs;
+    }
+    return event.hp >= block.minHp
+        ? block.ms
+        : 0;
+}
+
+const DERIVERS = {
+    shake: (block, event) => ({
+        ...block,
+        px: shakePx(block, event),
+    }),
+    hitStop: (block, event) => ({
+        ...block,
+        holdMs: holdMs(block, event),
+    }),
+};
+
+function derive(blocks, event)
+{
+    return Object.fromEntries(
+        Object.entries(blocks).map(([kind, block]) => [
+            kind,
+            DERIVERS[kind]
+                ? DERIVERS[kind](block, event)
+                : block,
+        ]),
+    );
+}
+
+/**
+ * ReactionEvent(fields) → the event a rule's `when` is judged against.
+ * @param {object} fields The hit: hp lost, the target's max HP and any other `when` field.
+ * @returns {object} The fields plus `share`, the HP share of max HP (null when max HP is unknown).
+ */
+export function ReactionEvent(fields)
+{
+    const { maxHp, ...rest } = fields;
+    const share = maxHp > 0
+        ? rest.hp / maxHp
+        : null;
+    return {
+        ...rest,
+        share,
+    };
+}
+
+/**
+ * resolveReaction(event, reactions, catalog) → the reaction one hit plays.
+ * Every rule whose `when` holds applies top to bottom; a single kind keeps the last block, a
+ * stack kind adds up, and a rule with `replace` drops what came before it.
+ * @param {object} event A ReactionEvent.
+ * @param {object[]} reactions The ordered rules.
+ * @param {object} catalog The block kinds, defaults and vocab.
+ * @returns {{ ms: number, easePower: number, blocks: object }} Blocks by kind, with the shake
+ *   `px` and the hit-stop `holdMs` worked out for this hit.
+ */
+export function resolveReaction(event, reactions, catalog)
+{
+    let ms = catalog.defaults.ms;
+    let blocks = {};
+    for (const rule of reactions)
+    {
+        if (!ruleApplies(rule, event, catalog))
+        {
+            continue;
+        }
+        if (rule.replace)
+        {
+            blocks = {};
+            ms = catalog.defaults.ms;
+        }
+        ms = Number.isFinite(rule.ms)
+            ? rule.ms
+            : ms;
+        blocks = (rule.blocks ?? NO_ITEMS).reduce(
+            (gathered, block) => addBlock(gathered, block, catalog),
+            blocks,
+        );
+    }
+    return {
+        ms,
+        easePower: catalog.vocab.easePower,
+        blocks: derive(blocks, event),
+    };
+}
+
+/**
+ * withoutGatedKinds(resolved, catalog, isGateOn) → the reaction minus every kind a gate switches off.
+ * @param {object} resolved A resolveReaction result.
+ * @param {object} catalog The block kinds.
+ * @param {function(string): boolean} isGateOn Whether a gate name is on (its setting blocks it).
+ * @returns {object} The same reaction with the blocked kinds removed.
+ */
+export function withoutGatedKinds(resolved, catalog, isGateOn)
+{
+    const open = Object.entries(resolved.blocks).filter(
+        ([kind]) => !catalog.kinds[kind].gates.some(isGateOn),
+    );
+    return {
+        ...resolved,
+        blocks: Object.fromEntries(open),
+    };
+}
+
+function bellWeight(progress, peak, holdTo, power)
+{
+    if (!(progress > 0) || progress >= 1)
+    {
+        return 0;
+    }
+    if (progress <= peak)
+    {
+        const rise = progress / peak;
+        return 1 - (1 - rise) ** power;
+    }
+    if (progress <= holdTo)
+    {
+        return 1;
+    }
+    const fall = (progress - holdTo) / (1 - holdTo);
+    return (1 - fall) ** power;
+}
+
+function scaleTrack(block, progress, power)
+{
+    if (!block)
+    {
+        return {
+            scaleX: 1,
+            scaleY: 1,
+            origin: null,
+        };
+    }
+    const weight = bellWeight(progress, block.peak, block.peak, power);
+    return {
+        scaleX: 1 + (block.x - 1) * weight,
+        scaleY: 1 + (block.y - 1) * weight,
+        origin: block.origin,
+    };
+}
+
+function offsetTrack(block, progress, power)
+{
+    if (!block)
+    {
+        return {
+            dx: 0,
+            dy: 0,
+        };
+    }
+    const weight = bellWeight(progress, block.peak, block.holdTo, power);
+    return {
+        dx: block.dx * weight,
+        dy: block.dy * weight,
+    };
+}
+
+function tintTrack(block, progress)
+{
+    const on = Boolean(block) && progress < block.to;
+    return {
+        tint: on
+            ? block.color
+            : null,
+        filter: on && block.filter
+            ? block.filter
+            : null,
+    };
+}
+
+/**
+ * sampleBodyTrack(resolved, progress) → how the figure's body looks at this 0..1 point of the reaction.
+ * @param {object} resolved A resolveReaction result (gated or not).
+ * @param {number} progress How far into the reaction, 0 to 1.
+ * @returns {object} { tint, filter, scaleX, scaleY, origin, dx, dy }; a missing block is "no change".
+ */
+export function sampleBodyTrack(resolved, progress)
+{
+    const { blocks, easePower } = resolved;
+    return {
+        ...tintTrack(blocks.flash, progress),
+        ...scaleTrack(blocks.scale, progress, easePower),
+        ...offsetTrack(blocks.offset, progress, easePower),
+    };
+}
