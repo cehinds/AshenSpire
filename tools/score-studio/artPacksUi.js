@@ -26,6 +26,7 @@ import {
     OpenMenuAnchor,
 } from './studio/workspace/kit/menu.js';
 import { StudioText } from './studioText.js';
+import { FillTemplate } from '../../src/model/textTemplate.js';
 
 const { http } = sources;
 const {
@@ -82,19 +83,17 @@ function newSession(states)
         source: sources.defaultSource,
         fields: {},
         selected: new Set(wanted),
+        found: null,
         onChange: () => undefined,
+        onCommit: () => undefined,
     };
 }
 
-// A source that takes one pack keeps the first ticked one; one that edits the pin starts from it.
+// A source that edits the pin starts from it.
 function applySource(session, source)
 {
     session.source = source;
     const kind = kindOf(session);
-    if (kind.onePack && session.selected.size > 1)
-    {
-        session.selected = new Set([...session.selected].slice(0, 1));
-    }
     if (kind.prefillPin)
     {
         kind.fields.forEach((field) =>
@@ -107,10 +106,7 @@ function applySource(session, source)
 function canFetch(session)
 {
     const kind = kindOf(session);
-    const packCount = session.selected.size;
-    const packsReady = kind.onePack
-        ? packCount === 1
-        : packCount > 0;
+    const packsReady = session.selected.size > 0;
     const fieldsReady = kind.fields.every(
         (field) => (session.fields[field.id] ?? '').trim() !== '',
     );
@@ -130,13 +126,8 @@ function buildRequest(session)
     };
 }
 
-function selectPack(session, packId, checked, single)
+function selectPack(session, packId, checked)
 {
-    if (single)
-    {
-        session.selected = new Set([packId]);
-        return;
-    }
     if (checked)
     {
         session.selected.add(packId);
@@ -156,23 +147,41 @@ function textSpan(className, content)
     });
 }
 
+// The chip a pack row shows: its fetched state, or that the chosen folder lacks its zip.
+function stateChipOf(pack, session)
+{
+    const absent = kindOf(session).listsFolder && session.found?.[pack.id]?.inFolder === false;
+    if (absent)
+    {
+        return {
+            id: sources.folderChip.stateId,
+            label: sources.folderChip.label,
+            hint: FillTemplate(sources.folderChip.hint, { zip: session.found[pack.id].zip }),
+        };
+    }
+    return {
+        id: pack.state,
+        label: sources.states[pack.state].label,
+        hint: sources.states[pack.state].hint,
+    };
+}
+
 function renderPackRow(pack, session)
 {
     const label = sources.packs.find((entry) => entry.id === pack.id).label;
-    const state = sources.states[pack.state];
-    const single = Boolean(kindOf(session).onePack);
+    const chip = stateChipOf(pack, session);
+    const isAbsent = chip.id === sources.folderChip.stateId;
     const box = Render({
         tag: DomTag.Input,
-        type: single
-            ? InputType.radio
-            : InputType.checkbox,
+        type: InputType.checkbox,
         name: ui.choiceName,
-        checked: session.selected.has(pack.id),
+        checked: session.selected.has(pack.id) && !isAbsent,
+        disabled: isAbsent,
         title: text(words.packHover, { label }),
     });
     box.addEventListener(DomEvent.Change, () =>
     {
-        selectPack(session, pack.id, box.checked, single);
+        selectPack(session, pack.id, box.checked);
         session.onChange();
     });
     return Render({
@@ -183,10 +192,10 @@ function renderPackRow(pack, session)
         textSpan(classes.name, label),
         Render({
             tag: DomTag.Span,
-            className: [classes.state, classes.stateIs + pack.state].join(ui.classSeparator),
-            textContent: state.label,
+            className: [classes.state, classes.stateIs + chip.id].join(ui.classSeparator),
+            textContent: chip.label,
             title: text(words.stateHover, {
-                hint: state.hint,
+                hint: chip.hint,
                 dir: pack.dir,
             }),
         }),
@@ -236,6 +245,7 @@ function renderFieldRow(field, session)
         session.fields[field.id] = input.value;
         session.onChange();
     });
+    input.addEventListener(DomEvent.Change, () => session.onCommit());
     return Render({
         tag: DomTag.Div,
         className: classes.row,
@@ -288,6 +298,26 @@ function showRefusal(message)
             }),
         ]),
     ]));
+}
+
+// Asks the server which pinned zips the folder holds; the packs it lacks are left unticked.
+async function readFolder(session)
+{
+    session.found = null;
+    const [folderField] = kindOf(session).fields;
+    const folder = (session.fields[folderField.id] ?? '').trim();
+    if (folder === '')
+    {
+        return;
+    }
+    const query = new URLSearchParams({ [sources.http.folderParam]: folder }).toString();
+    const { body } = await requestJson([http.endpoint, query].join(http.queryMarker));
+    if (!body.ok)
+    {
+        return;
+    }
+    session.found = Object.fromEntries(body.packs.map((pack) => [pack.id, pack]));
+    session.selected = new Set(body.packs.filter((pack) => pack.inFolder).map((pack) => pack.id));
 }
 
 function logLines(lines, level)
@@ -375,6 +405,14 @@ export class ArtPacksUi
             sync();
         };
         session.onChange = sync;
+        session.onCommit = async () =>
+        {
+            if (kindOf(session).listsFolder)
+            {
+                await readFolder(session).catch(() => undefined);
+                redraw();
+            }
+        };
         redraw();
         const dialog = RenderDialog([
             head,
