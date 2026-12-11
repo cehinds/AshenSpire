@@ -123,6 +123,10 @@ import {
   ProjectOverlayEndpoint,
   ServeProjectOverlay,
 } from './studio-project-overlay-routes.mjs';
+import {
+  ArtPackEndpointPaths,
+  HandleArtPacksRequest,
+} from './studio-art-packs-routes.mjs';
 import { ResolvePathAlias } from './lib/gamePaths.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -681,6 +685,11 @@ export function serve({
       if (DeployEndpointPaths.includes(urlPath))
       {
         await HandleDeployRequest(req, res, urlPath, { root: rootResolved, editorWrite, runBuild });
+        return;
+      }
+      if (ArtPackEndpointPaths.includes(urlPath))
+      {
+        await HandleArtPacksRequest(req, res, urlPath, { root: rootResolved, editorWrite });
         return;
       }
       if (urlPath === ProjectOverlayEndpoint)

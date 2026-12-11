@@ -130,6 +130,14 @@
           "method": "Open"
         },
         {
+          "kind": "command",
+          "id": "menu-art-packs",
+          "labelKey": "artPacks.menuLabel",
+          "action": "studioUi",
+          "ui": "artPacksUi",
+          "method": "Open"
+        },
+        {
           "kind": "separator"
         },
         {

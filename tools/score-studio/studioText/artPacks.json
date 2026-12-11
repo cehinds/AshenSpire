@@ -1,0 +1,21 @@
+{
+  "$note": "The Art packs dialog (artPacksUi.js) and the art banner's action. Source and pack labels are in studio/artSources.json.",
+  "menuLabel": "Art packs…",
+  "heading": "Art packs",
+  "fetch": "Fetch",
+  "fetchHover": "Fetch the checked packs from the chosen source.",
+  "close": "Close",
+  "ok": "OK",
+  "sourceLabel": "Source",
+  "sourceHover": "Where the packs come from.",
+  "release": "{repo} at {tag}",
+  "packHover": "Include {label} in the fetch.",
+  "stateHover": "{hint} Folder: {dir}",
+  "refusedHeading": "Cannot fetch",
+  "started": "Art packs: fetching {packs} from {source}.",
+  "finished": "Art packs: {summary}",
+  "failed": "Art packs: fetch failed. {message}",
+  "doneToast": "Art packs fetched. Reload Studio to see the art.",
+  "failedToast": "Art fetch failed. See the Output pane.",
+  "loadFailed": "Could not read the art packs: {message}"
+}
