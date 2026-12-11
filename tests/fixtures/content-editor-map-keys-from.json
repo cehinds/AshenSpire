@@ -1,0 +1,21 @@
+{
+  "field": {
+    "path": "railSigils",
+    "type": "map",
+    "valueType": "select",
+    "fixedKeys": true,
+    "keysFrom": { "records": "stances" },
+    "extraKeys": ["any"],
+    "from": { "options": ["attack", "defense"] },
+    "allowEmpty": true
+  },
+  "keySource": { "records": "stances" },
+  "stances": ["attack", "defend", "smash", "skill"],
+  "stored": { "attack": "defense", "legacy": "attack" },
+  "expectedRows": ["attack", "defend", "smash", "skill", "any", "legacy"],
+  "pickedRow": "smash",
+  "pickedValue": "attack",
+  "expectedWritten": { "attack": "defense", "legacy": "attack", "smash": "attack" },
+  "emptyStored": {},
+  "expectedEmptyRows": ["attack", "defend", "smash", "skill", "any"]
+}

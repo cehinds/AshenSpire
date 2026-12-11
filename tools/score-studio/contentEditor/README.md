@@ -102,6 +102,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `map`: name to value pairs; `valueType` renders each value.
   - `fixedKeys: true`: names show as text, with no add, rename or remove.
   - `keySuggest`: a source the name box suggests from.
+  - `keysFrom`: a source whose names each get a row (with `extraKeys`, fixed names added after them), so a new name in the source gets a row; blank rows write nothing until edited.
   - `skipKeys`: keys not drawn; Save keeps them as they are.
   - `noteKey`: the key whose text shows as a hint above the rows.
   - `groupType`: the renderer for an object value; `map` gives a sub-map with the same options.

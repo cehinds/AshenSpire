@@ -15,6 +15,7 @@ const NEWER_OPTIONS = [
     'skipKeys',
     'groupType',
     'noteKey',
+    'keysFrom',
 ];
 
 function usesNewerOptions(field)
