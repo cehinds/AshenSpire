@@ -1,5 +1,5 @@
 {
-    "session": 19,
+    "session": 20,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -1049,26 +1049,69 @@
         {
             "id": "MG-F15.1.1",
             "story": "MG-F15.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "f526d77b3f2",
+            "evidence": "contract-diff --check ok (19); build-game 22/22; contract-diff 5/5; artifact hash unchanged; PR #3517",
+            "kind": "task",
+            "doneSession": 20
         },
         {
             "id": "MG-F15.1.2",
             "story": "MG-F15.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "f526d77b3f2",
+            "evidence": "contract-diff --check ok (19); build-game 22/22; contract-diff 5/5; artifact hash unchanged; PR #3517",
+            "kind": "task",
+            "doneSession": 20
         },
         {
             "id": "MG-F15.1.3",
             "story": "MG-F15.1",
+            "status": "done",
+            "commit": "f526d77b3f2",
+            "evidence": "contract-diff --check ok (19); build-game 22/22; contract-diff 5/5; artifact hash unchanged; PR #3517",
+            "kind": "task",
+            "doneSession": 20
+        },
+        {
+            "id": "MG-F15.1.ci",
+            "story": null,
             "status": "ready",
             "commit": null,
             "evidence": null,
-            "kind": "task"
+            "kind": "cleanup",
+            "createdSession": 20,
+            "note": "Run node tools/contract-diff.mjs --check in a fast-check CI job (fetch origin/dev first); today it only runs by hand."
+        },
+        {
+            "id": "MG-F15.1.upgrader",
+            "story": null,
+            "status": "ready",
+            "commit": null,
+            "evidence": null,
+            "kind": "cleanup",
+            "createdSession": 20,
+            "note": "AC1: a contract whose $id major rises must ship an upgrader for old data; make contract-diff (or a test) require one."
+        },
+        {
+            "id": "MG-F15.1.changelog",
+            "story": null,
+            "status": "ready",
+            "commit": null,
+            "evidence": null,
+            "kind": "cleanup",
+            "createdSession": 20,
+            "note": "AC4: generate a per-game CHANGELOG section from commits touching games/<id>/ inside build-stamp (CHANGELOG.md is build-stamp's)."
+        },
+        {
+            "id": "MG-F15.1.studio",
+            "story": null,
+            "status": "ready",
+            "commit": null,
+            "evidence": null,
+            "kind": "cleanup",
+            "createdSession": 20,
+            "note": "Add a Score Studio control for the game.json engine range (pin was hand-edited in #3517); studio-extend skill."
         },
         {
             "id": "MG-F15.2.1",
