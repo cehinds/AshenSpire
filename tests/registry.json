@@ -5556,6 +5556,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/class-card-tile.test.mjs": {
+      "category": "cards",
+      "$note": "The class card tile beside the relics: the card's art, its name, and its text on hover.",
+      "on": true,
+      "tests": {}
+    },
     "tests/class-level-bonus.test.mjs": {
       "category": "cards",
       "$note": "Character level rewards retain the saved cadence after updates to authored balance.",
