@@ -671,6 +671,8 @@ export const SCHEMAS = Object.freeze({
     manaCost: opt(int),
     // true: the engine charges manaCost as written (no base Mana minimum, no spell cost rules).
     manaAsWritten: opt(bool),
+    // true: the card prints its own typed textTemplate, not text written from its effects (Studio Card text).
+    customFaceText: opt(bool),
     staminaCost: opt(int),
     // The Weight Class's dodge cost prices this card, not its authored cost
     // (mechanics.json dodgeStaminaCost; framework importer.js isPureDodge).
