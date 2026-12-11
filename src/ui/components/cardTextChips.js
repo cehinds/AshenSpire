@@ -18,9 +18,9 @@ function tipAttribute(tip, wording)
         : NONE;
 }
 
-function iconHtml(entry, wording)
+function iconHtml(entry, wording, look)
 {
-    if (!wording.chipLook[entry.kind]?.showsGlyph)
+    if (!look[entry.kind]?.showsGlyph)
     {
         return NONE;
     }
@@ -30,9 +30,9 @@ function iconHtml(entry, wording)
         : esc(entry.glyph);
 }
 
-function styleAttribute(entry, wording)
+function styleAttribute(entry, wording, look)
 {
-    const color = wording.chipLook[entry.kind]?.color;
+    const color = look[entry.kind]?.color;
 
     return color
         ? FillTemplate(
@@ -42,28 +42,29 @@ function styleAttribute(entry, wording)
         : NONE;
 }
 
-function chipHtml(entry)
+function chipHtml(entry, look)
 {
     const wording = TextChipWording();
+    const shown = look ?? wording.chipLook;
 
     return FillTemplate(
         wording.chip,
         {
             kind: entry.kind,
             tip: tipAttribute(entry.tip, wording),
-            style: styleAttribute(entry, wording),
-            icon: iconHtml(entry, wording),
+            style: styleAttribute(entry, wording, shown),
+            icon: iconHtml(entry, wording, shown),
             label: esc(entry.label),
         },
     );
 }
 
-function chipOf(token)
+function chipOf(token, look)
 {
     const entry = TextTokenEntry(token);
 
     return entry
-        ? chipHtml(entry)
+        ? chipHtml(entry, look)
         : null;
 }
 
@@ -72,10 +73,14 @@ function wordOf(token)
     return TextTokenEntry(token)?.label ?? null;
 }
 
-/** The html with each tag or stance token drawn as a chip; other tokens stay as written. */
-export function CardTextChips(html)
+/**
+ * The html with each tag or stance token drawn as a chip; other tokens stay as written.
+ * @param {string} html The text.
+ * @param {object} look A chipLook-shaped list that says which chips show a glyph or a colour.
+ */
+export function CardTextChips(html, look)
 {
-    return FillTemplate(html, {}, { resolve: chipOf });
+    return FillTemplate(html, {}, { resolve: (token) => chipOf(token, look) });
 }
 
 /** The text with each tag or stance token as its plain name, for labels and plain readers. */
