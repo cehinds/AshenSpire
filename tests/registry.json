@@ -2715,6 +2715,12 @@
         "counter and defend cards carry a maneuver through their combat profile (kindForCard alone returns null)": true
       }
     },
+    "tests/auto-scale-for.test.mjs": {
+      "category": "simulation",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/automatic-counter-forecast.test.mjs": {
       "category": "simulation",
       "$note": "",
@@ -3345,6 +3351,18 @@
         "bow set covers every armor appearance and either hand": true,
         "bow clips remain available to previews while combat uses class-default ranged motion": true
       }
+    },
+    "tests/box-geometry.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/box-model.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
     },
     "tests/branchingBosses.test.mjs": {
       "category": "run",
@@ -4465,6 +4483,24 @@
         "the level is derived, promoted rather than replaced, and a view only selects one": true
       }
     },
+    "tests/card-preview-fit.test.mjs": {
+      "category": "cards",
+      "$note": "The Card preview fits its cards to the pane (no scrollbar in fit mode), shares the width",
+      "on": true,
+      "tests": {}
+    },
+    "tests/card-preview-snapshot.test.mjs": {
+      "category": "cards",
+      "$note": "The Card preview's Before side renders under the saved texts and then restores the draft ones.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/card-preview-views.test.mjs": {
+      "category": "cards",
+      "$note": "The Card preview's view-size switcher reads balance.cardViews and styles a face from a view.",
+      "on": true,
+      "tests": {}
+    },
     "tests/card-projection-speed-parity.test.mjs": {
       "category": "cards",
       "$note": "The cold-picker speed-ups must answer exactly as the paths they replace.",
@@ -4941,6 +4977,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/card-types-draft-merge.test.mjs": {
+      "category": "cards",
+      "$note": "A Card categories draft is laid over the shipped defaults, so a missing flagDefaults or flag",
+      "on": true,
+      "tests": {}
+    },
     "tests/card-upgrade-batch-operation.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -5132,6 +5174,24 @@
         "malformed value containers are reported before repair:  + …": true,
         "missing and malformed metadata retain validation and lazy-read contracts": true
       }
+    },
+    "tests/card-views-layer-style.test.mjs": {
+      "category": "cards",
+      "$note": "A card view part can carry its own opacity, blend mode and stacking number.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/card-views-reload.test.mjs": {
+      "category": "cards",
+      "$note": "After a Studio reload the card views follow the project's saved draft of the section.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/card-views.test.mjs": {
+      "category": "cards",
+      "$note": "Card views: the generated style hides a part only where a view says so.",
+      "on": true,
+      "tests": {}
     },
     "tests/card-zones.test.mjs": {
       "category": "cards",
@@ -8499,6 +8559,12 @@
         "sfx: the recipe, family and tier tables deep-equal their authored JSON; aliases share one frozen row": true
       }
     },
+    "tests/content-editor-advanced-group.test.mjs": {
+      "category": "content",
+      "$note": "The folded Advanced group at the end of a Game rules form.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-attribute-weights.test.mjs": {
       "category": "content",
       "$note": "The Stat formulas section edits each attribute's weight on a stat or combat-scaling row.",
@@ -8557,6 +8623,12 @@
         "every API route sits under the API prefix": true
       }
     },
+    "tests/content-editor-control-sizes.test.mjs": {
+      "category": "content",
+      "$note": "Game rules form lines: one row per field with the label left and the control right, one height",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-cost-rules.test.mjs": {
       "category": "content",
       "$note": "The Game rules Costs section lists each cost and edits its enabled switch and per.",
@@ -8607,9 +8679,21 @@
       "on": true,
       "tests": {}
     },
+    "tests/content-editor-entry-menu.test.mjs": {
+      "category": "content",
+      "$note": "Game rules entry header: every action is a row of one ⋮ menu built from config, and the entry",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-field-problems.test.mjs": {
       "category": "content",
       "$note": "Stored field problems of one entry: replaced on a redraw, cleared by a fix, dropped on leaving.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-field-source.test.mjs": {
+      "category": "content",
+      "$note": "Where a Game rules field's value comes from, the override dot and Reset to inherited.",
       "on": true,
       "tests": {}
     },
@@ -8706,126 +8790,6 @@
       "tests": {
         "the Tag conflicts section lists one entry with a field for every rule it edits": true,
         "each Tag conflicts edit saves only its own value": true
-      }
-    },
-    "tests/content-editor-control-sizes.test.mjs": {
-      "category": "content",
-      "$note": "Game rules form lines: one row per field, label left and control right, one height and a per-type width from config; full-width rows only for wide types or layout wide.",
-      "on": true,
-      "tests": {
-        "a number field is one inline row, label and control side by side": true,
-        "control sizes come from the form kit config, one variable per type": true,
-        "the label keeps its share first and a narrow form stacks, from config": true,
-        "a select sizes to its content, a number box to its typical characters and a text box to its share, each clamped": true,
-        "changing a Form rows setting re-lays an open form and a bad value is refused": true,
-        "wide types, multiline text and layout wide take the whole row": true,
-        "the stylesheet keeps rows on one line at any panel width": true
-      }
-    },
-    "tests/panel-header-collapse.test.mjs": {
-      "category": "content",
-      "$note": "The shared dock-panel header fit: whole parts hide from the end of a priority list, actions move to the menu, data parts go to the tooltip.",
-      "on": true,
-      "tests": {
-        "a header hides whole parts from the end of its priority list until it fits": true,
-        "a hidden action part is listed for the menu and a hidden data part for the tooltip": true,
-        "the parts a header never hides stay at any width": true,
-        "every header config lists unique parts and keeps its menu first and its never-hide parts listed": true
-      }
-    },
-    "tests/card-preview-fit.test.mjs": {
-      "category": "content",
-      "$note": "The Card preview fits its cards to the pane, shares the width between two, sizes zoom from the base width, and draws faces with the Gallery's face builder.",
-      "on": true,
-      "tests": {
-        "fit mode keeps every card inside the pane, in width and height, with no overflow": true,
-        "two cards share the width and still fit": true,
-        "a zoom above fit sizes the card from the base width and only then may scroll": true,
-        "the preview draws its faces with the same face builder as the Gallery tiles": true,
-        "stress cards are the shortest and longest rules text, empty ones ignored": true
-      }
-    },
-    "tests/content-editor-advanced-group.test.mjs": {
-      "category": "content",
-      "$note": "The folded Advanced group at the end of a Game rules form: advanced fields sit in it, it starts as the layout says.",
-      "on": true,
-      "tests": {
-        "fields marked advanced sit in a folded group after the ordinary ones": true,
-        "the Advanced group is folded by default, holds the advanced lines and follows the layout's choice": true,
-        "a section with no advanced fields draws no group": true
-      }
-    },
-    "tests/content-editor-field-source.test.mjs": {
-      "category": "content",
-      "$note": "Where a Game rules field's value comes from: the source tag, the override dot and Reset to inherited.",
-      "on": true,
-      "tests": {
-        "a field's label hover names where its value comes from": true,
-        "a field with its own value that differs from the inherited one shows the override dot, and reset clears it": true,
-        "a section's own resolver replaces the config's default label": true,
-        "a section with no source draws no tag and no dot": true
-      }
-    },
-    "tests/card-preview-snapshot.test.mjs": {
-      "category": "content",
-      "$note": "The Card preview's Before side renders under the saved content and restores the draft look after.",
-      "on": true,
-      "tests": {
-        "the saved content is the baseline each content sync reports, by file path": true,
-        "a render under the snapshot sees the saved look and the draft look comes back after it": true,
-        "the draft look comes back when the render throws": true
-      }
-    },
-    "tests/content-editor-number-input.test.mjs": {
-      "category": "content",
-      "$note": "The shared Game rules number box: raw text while typing, one write on settle, steps, no float noise.",
-      "on": true,
-      "tests": {
-        "partial text such as a blank, a minus, a point or a trailing point is accepted while typing": true,
-        "typing 0.85 one character at a time writes 0.85 once and never 0 or 8": true,
-        "typing -1.5 writes -1.5": true,
-        "a decimal comma is read as a point": true,
-        "a blank box writes its blank when allowed and reverts to the last value when not": true,
-        "text that is not a number reverts on blur and flashes the hint": true,
-        "the box text is never reassigned while typing, so the caret stays put": true,
-        "a settled number is written after the debounce without leaving the box": true,
-        "arrow keys step by the field step, Shift by ten times and Alt by a tenth": true,
-        "a stepped value carries no float noise": true,
-        "the wheel steps the value only while the box is focused": true
-      }
-    },
-    "tests/layers-model.test.mjs": {
-      "category": "content",
-      "$note": "The Layers panel's pure rules: order, reorder, drop, solo, range, search and opacity.",
-      "on": true,
-      "tests": {
-        "rows list the highest stacking number first, unset ones by catalog position": true,
-        "moving a layer up, down, to the front or to the back renumbers its siblings": true,
-        "dropping a layer before or after another gives the new order as numbers": true,
-        "solo hides every other layer and a second solo gives each back what it was": true,
-        "a range runs between two rows in the shown order, either way round": true,
-        "search keeps matching rows and their parents; a folded parent hides its children": true,
-        "opacity converts to and from a percent and stays between none and full": true
-      }
-    },
-    "tests/card-views-layer-style.test.mjs": {
-      "category": "content",
-      "$note": "A card view part's own opacity, blend mode and stacking number become style rules.",
-      "on": true,
-      "tests": {
-        "the shipped parts add no style rule": true,
-        "a part with its own opacity, blend and stacking gets a rule on the part and on its plane": true,
-        "an opaque, normal-blend part with no stacking adds nothing": true
-      }
-    },
-    "tests/content-editor-entry-menu.test.mjs": {
-      "category": "content",
-      "$note": "Game rules entry header: every action is a row of one menu built from config, and the entry name shows once.",
-      "on": true,
-      "tests": {
-        "the entry menu lists Import, Export, Code and Delete from config": true,
-        "the entry header builds no icon buttons outside the menu": true,
-        "an entry key that only repeats the name in another case is left out": true
       }
     },
     "tests/content-editor-inherited-field.test.mjs": {
@@ -8934,6 +8898,12 @@
     "tests/content-editor-new-row.test.mjs": {
       "category": "content",
       "$note": "The New row of a joined section and the names it gives. The cases are in the fixture.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-number-input.test.mjs": {
+      "category": "content",
+      "$note": "The shared number box keeps typed text, writes once it settles, and never rewrites the box.",
       "on": true,
       "tests": {}
     },
@@ -13115,6 +13085,18 @@
         "deck and pile Mana faces share gear pricing with quotes, payments and resumes": true
       }
     },
+    "tests/face-handle-edit.test.mjs": {
+      "category": "general",
+      "$note": "Hand edits on a card face write the expected fields: insets or x, y, w, h for the text box,",
+      "on": true,
+      "tests": {}
+    },
+    "tests/face-selection.test.mjs": {
+      "category": "general",
+      "$note": "The shared card-face selection layer: which part a pointer target is, and the selection",
+      "on": true,
+      "tests": {}
+    },
     "tests/feature-buildup.test.mjs": {
       "category": "general",
       "$note": "Build-up statuses and the resistances their bursts leave live in features/buildup/.",
@@ -13426,6 +13408,12 @@
         "the art-free simulation matrix is the reviewed slow lane in tests/registry.json": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): character-replay.test.mjs joined the slow lane without the dependency review this test requires"
       }
     },
+    "tests/field-show-when.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/fight-setup-enemy-statuses.test.mjs": {
       "category": "general",
       "$note": "A setup's per-enemy statuses are absolute totals that replace what the fight start gave; the",
@@ -13495,6 +13483,12 @@
         "a problem names the form field that holds it": true
       }
     },
+    "tests/fill-missing.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/finesse-face-weight-2026-11-18.test.mjs": {
       "category": "general",
       "$note": "Codex review on PR #2835: a finesse card's static face reads DEX but must use the physical-damage weight, not the Block weight.",
@@ -13525,6 +13519,12 @@
         "no D-number is defined twice in Owner decisions": true,
         "the duplicate check catches a repeated number (self-test)": true
       }
+    },
+    "tests/fit-rules.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
     },
     "tests/fixcore-adept-costs.test.mjs": {
       "category": "legacy",
@@ -14268,6 +14268,18 @@
       "on": true,
       "tests": {}
     },
+    "tests/footer-marks-reload.test.mjs": {
+      "category": "ui",
+      "$note": "After a Studio reload the gallery faces draw the project's saved Sigils, Tags and wording drafts.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/footer-marks-shapes.test.mjs": {
+      "category": "ui",
+      "$note": "Every footer and rail mark takes its shape from the Sigils list, drafts applied.",
+      "on": true,
+      "tests": {}
+    },
     "tests/footer-paint.test.mjs": {
       "category": "ui",
       "$note": "",
@@ -14288,6 +14300,12 @@
         "phone piles and potions take a 56px art face in an 88px column, not the 28px face": true,
         "compact contain faces drop onto their labels by their blank strip": true
       }
+    },
+    "tests/footer-tag-marks.test.mjs": {
+      "category": "ui",
+      "$note": "A trait tag's Footer mark: the sigil it draws before (or after) the category's own mark.",
+      "on": true,
+      "tests": {}
     },
     "tests/force-colour-green.test.mjs": {
       "category": "combat",
@@ -15144,6 +15162,24 @@
         "${writer.script} waits for the shared writer lock before touching stale generated bytes": true,
         "${writer.script} inherits a live builder token and leaves unchanged outputs untouched": true
       }
+    },
+    "tests/gesture-geometry.test.mjs": {
+      "category": "general",
+      "$note": "Gesture geometry: move, resize, pins and snap give the rects and deltas in the fixture.",
+      "on": true,
+      "tests": {
+        "MoveRect ${move.name}": true,
+        "ResizeRect ${resize.name}": true,
+        "MovePins ${pin.name}": true,
+        "MovePins keeps the pinned span": true,
+        "SnapDelta ${snap.name}": true
+      }
+    },
+    "tests/grouped-sides.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
     },
     "tests/guard-bypass-live-plan.test.mjs": {
       "category": "general",
@@ -16106,6 +16142,18 @@
         "retired spell rows cannot replace fixed casting channels while flat modifiers retain their scope": true
       }
     },
+    "tests/layer-fit-pin.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/layer-fit.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/layered-art-pack.test.mjs": {
       "category": "art",
       "$note": "",
@@ -16194,6 +16242,12 @@
       "reasons": {
         "layer rank: imports point to the same or a lower rank (ratchet: KNOWN_INVERSIONS only shrinks)": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): two new layer-rank inversions: model/formulaHandlers.js and model/rewardRules.js import src/engine (ratchet must only shrink)"
       }
+    },
+    "tests/layers-model.test.mjs": {
+      "category": "general",
+      "$note": "The Layers panel's pure rules: order, reorder, drop, solo, range, search and opacity.",
+      "on": true,
+      "tests": {}
     },
     "tests/layout-metrics.test.mjs": {
       "category": "ui",
@@ -16594,6 +16648,12 @@
         "a weight naming a missing component, or a dangling atlas ref, fails the check": true,
         "every asset id the layer references is in the catalog or listed as missing with a reason": true
       }
+    },
+    "tests/mark-box-edit.test.mjs": {
+      "category": "general",
+      "$note": "A drag writes the expected offset, a resize the expected size, and a per-mark override",
+      "on": true,
+      "tests": {}
     },
     "tests/max-three-enemies.test.mjs": {
       "category": "general",
@@ -17033,6 +17093,12 @@
         "a defensive movement picker keeps both Evade and the movement direction": true
       }
     },
+    "tests/multi-select.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/music-folder-race.test.mjs": {
       "category": "audio",
       "$note": "a music-folder manifest that resolves",
@@ -17290,6 +17356,12 @@
         "every place main.js swaps or drops the run also clears the live combat, so the lock cannot leak into the next run": true
       }
     },
+    "tests/overlay-nodes.test.mjs": {
+      "category": "ui",
+      "$note": "The selection overlay builds each node once and later paints change a style only on a move.",
+      "on": true,
+      "tests": {}
+    },
     "tests/owned-game-profile.test.mjs": {
       "category": "features",
       "$note": "",
@@ -17539,9 +17611,39 @@
       "on": true,
       "tests": {}
     },
+    "tests/panel-header-collapse.test.mjs": {
+      "category": "general",
+      "$note": "The shared dock-panel header fit: whole parts hide from the end of a priority list, actions",
+      "on": true,
+      "tests": {}
+    },
     "tests/panel-title-rule.test.mjs": {
       "category": "general",
       "$note": "The pane head's title rule: hidden only when the tab label says the same thing.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/part-flow.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/part-frame.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/part-panel.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/part-placement.test.mjs": {
+      "category": "general",
+      "$note": "",
       "on": true,
       "tests": {}
     },
@@ -18611,6 +18713,12 @@
         "desktop or script-opened close does not claim refusal": true,
         "return cancels the pending window-close attempt": true
       }
+    },
+    "tests/rail-category-flag.test.mjs": {
+      "category": "general",
+      "$note": "A saved Card categories draft with the category mark off reaches the card faces, and the",
+      "on": true,
+      "tests": {}
     },
     "tests/rail-marks.test.mjs": {
       "category": "general",
@@ -20041,6 +20149,12 @@
         "the shipped choosing forms are refused from the registry, not from balance": true
       }
     },
+    "tests/rules-anchor.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/rules-purity.test.mjs": {
       "category": "general",
       "$note": "Rules purity: rules code may not read the clock, roll an unseeded random or touch storage.",
@@ -20048,6 +20162,12 @@
       "tests": {}
     },
     "tests/rules-text-box.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/rules-top-space.test.mjs": {
       "category": "general",
       "$note": "",
       "on": true,
@@ -21747,7 +21867,9 @@
         "each entry is labelled by the areas that changed from the entry before it": true,
         "clicking an entry steps back or forward by the distance from the current one": true,
         "with nothing to undo or redo there is just the current state": true,
-        "the History pane is a feature that names its module, off until Settings turns it on": true
+        "the History pane is a feature that names its module, off until Settings turns it on": true,
+        "an entry takes the label the earlier state recorded for the change after it": true,
+        "the label key never counts as a changed area": true
       }
     },
     "tests/score-studio-history-view.test.mjs": {
@@ -21832,32 +21954,15 @@
     },
     "tests/score-studio-layout-defaults-settings.test.mjs": {
       "category": "tooling",
-      "$note": "The two layout defaults in File > Advanced settings: each row shows the choice kept and a change is kept.",
+      "$note": "The two layout defaults in File > Advanced settings: each row shows the choice kept, and a",
       "on": true,
-      "tests": {
-        "Advanced settings shows the Game rules home and the explorer fold as chosen": true,
-        "changing a row keeps the choice for the next open and the next fresh layout": true
-      }
+      "tests": {}
     },
     "tests/score-studio-layout-defaults.test.mjs": {
       "category": "tooling",
-      "$note": "The Studio layout defaults: Game rules in the Inspector, Solution Explorer folded on a fresh layout, and the choices that undo them.",
+      "$note": "The Studio layout defaults: Game rules opens in the Inspector and Solution Explorer starts",
       "on": true,
-      "tests": {
-        "a fresh Studio shows Game rules in the Inspector and folds Solution Explorer": true,
-        "only the Game rules reveal opens the Game rules pane, so every opener follows the setting": true,
-        "the Game rules Inspector view gives way to a newly selected card": true,
-        "Advanced settings shows the Game rules home and the explorer fold as chosen": true,
-        "changing a row keeps the choice for the next open and the next fresh layout": true,
-        "the document choice brings the Game rules tab back": true,
-        "an unfolded explorer choice gives a fresh layout the open dock": true,
-        "a value the setting does not allow keeps the default layout as it is": true,
-        "the default layout file becomes the layout a fresh start gives": true,
-        "an arranged layout written to the file comes back as the same layout": true,
-        "a layout the person saved overrides the default layout file": true,
-        "the default layout is listed in the file only, not as a second recipe": true,
-        "the Inspector header has no Design button and the dropdown lists Design": true
-      }
+      "tests": {}
     },
     "tests/score-studio-lazy-render.test.mjs": {
       "category": "tooling",
@@ -23923,6 +24028,12 @@
         "screenshot route poses follow a connected branch instead of visiting every lane": true
       }
     },
+    "tests/search-select.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/seats.test.mjs": {
       "category": "general",
       "$note": "SPEC §13 Seats: the falsifying commands, as a suite.",
@@ -24971,6 +25082,12 @@
         "a kit Strike and Guard are in the plan, the receipt and the role previews": true,
         "a kit basic without a stamped source is owned by the armament that lends it": true
       }
+    },
+    "tests/snap-grid.test.mjs": {
+      "category": "general",
+      "$note": "One snap setting serves every handle: it rounds to the grid, Alt or off bypasses it.",
+      "on": true,
+      "tests": {}
     },
     "tests/solo-hand-display.test.mjs": {
       "category": "general",
@@ -26956,6 +27073,36 @@
         "a missing or malformed runner block fails loudly instead of running defaults": true,
         "the committed registry carries a readable runner block": true
       }
+    },
+    "tests/text-layout-draft.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/text-parts.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/text-rules.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/text-size.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/text-styles.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
     },
     "tests/tier-unlocks-and-upgrade-tags.test.mjs": {
       "category": "general",
@@ -29175,35 +29322,6 @@
         "project paths cannot escape the tool projects directory": true,
         "assets follow scene directory and embedded exports remain portable": true,
         "snapping uses grid, canvas and sibling anchors within tolerance": true
-      }
-    },
-    "tests/card-views.test.mjs": {
-      "category": "general",
-      "$note": "Card views: the generated style hides a part only where a view says so.",
-      "on": true,
-      "tests": {
-        "the shipped views add no rule, so every card looks as it did": true,
-        "a hide on one view hides the part in that view only": true,
-        "inherit takes the default, and a view can show what the default hides": true,
-        "a part hides below its minimum width, and a view minimum wins over the default": true,
-        "a view with a level leaves the same mount's other cards to the plain view": true,
-        "a screen tags its holder with the mount attribute": true
-      }
-    },
-    "tests/card-views-reload.test.mjs": {
-      "category": "general",
-      "$note": "After a Studio reload the card views follow the project's saved draft of the section.",
-      "on": true,
-      "tests": {
-        "after a Studio reload the card views apply the project's saved draft": true
-      }
-    },
-    "tests/card-preview-views.test.mjs": {
-      "category": "general",
-      "$note": "The Card preview's view-size switcher reads balance.cardViews and styles a face from a view.",
-      "on": true,
-      "tests": {
-        "the Card preview lists every card view and draws a face as the chosen view says": true
       }
     }
   }
