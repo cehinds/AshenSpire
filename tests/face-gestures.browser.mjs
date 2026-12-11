@@ -157,11 +157,47 @@ async function checkAfterRelease(page, gesture, preview)
     }));
 }
 
+const looks = (page) => page.evaluate((query) => ({
+    layer: (() =>
+    {
+        const { width, height } = document.querySelector(query.layer).getBoundingClientRect();
+        return { width, height };
+    })(),
+    sizes: [...document.querySelectorAll(query.textNodes)].map((node) =>
+    {
+        const { width, height } = node.getBoundingClientRect();
+        return { width, height, font: getComputedStyle(node).fontSize };
+    }),
+}), selectors);
+
+function checkKept(gesture, before, after)
+{
+    assert.equal(after.sizes.length, before.sizes.length, gesture.name);
+    const same = (first, second) => Math.abs(first - second) <= cases.keptTolerancePx;
+    assert.ok(
+        same(before.layer.width, after.layer.width) && same(before.layer.height, after.layer.height),
+        Fill(messages.kept, { gesture: gesture.name, what: 'box size' }),
+    );
+    before.sizes.forEach((size, index) =>
+    {
+        const next = after.sizes[index];
+        assert.ok(
+            same(size.width, next.width) && same(size.height, next.height) && size.font === next.font,
+            Fill(messages.kept, { gesture: gesture.name, what: `line ${index}` }),
+        );
+    });
+}
+
 async function runGesture(page, gesture)
 {
     const start = await rectOf(page, selectors.layer);
+    const before = await looks(page);
     const preview = await drag(page, gesture, start);
     await checkAfterRelease(page, gesture, preview);
+    if (gesture.keepsSize)
+    {
+        checkKept(gesture, before, await looks(page));
+    }
     await page.keyboard.press(cases.undoKey);
     await page.waitForTimeout(cases.settleMs);
     const restored = await rectOf(page, selectors.layer);
@@ -172,6 +208,7 @@ async function runGesture(page, gesture)
     }));
 }
 
+let failed = false;
 try
 {
     const context = await browser.newContext({
@@ -186,8 +223,14 @@ try
     }
     console.log(Fill(messages.passed, { count: cases.gestures.length }));
 }
+catch (error)
+{
+    failed = true;
+    console.error(error);
+}
 finally
 {
     await browser.close();
     await server?.close?.();
 }
+process.exit(failed ? 1 : 0);

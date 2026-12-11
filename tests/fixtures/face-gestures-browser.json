@@ -12,6 +12,7 @@
     "bootWaitMs": 12000,
     "settleMs": 1500,
     "tolerancePx": 1,
+    "keptTolerancePx": 0.5,
     "dragSteps": 20,
     "checkpoints": 5,
     "snapOffKey": "Alt",
@@ -32,8 +33,8 @@
         "textNodes": ".ic-text *"
     },
     "gestures": [
-        { "name": "move down", "grab": "frame", "dx": 0, "dy": 40 },
-        { "name": "move sideways", "grab": "frame", "dx": 30, "dy": 0 },
+        { "name": "move down", "grab": "frame", "dx": 0, "dy": 40, "keepsSize": true },
+        { "name": "move sideways", "grab": "frame", "dx": 30, "dy": 0, "keepsSize": true },
         { "name": "resize corner", "grab": "handle", "dx": 30, "dy": 30 }
     ],
     "messages": {
@@ -43,6 +44,7 @@
         "outlines": "{gesture}: {count} outlines, expected {expected}",
         "undo": "{gesture}: Ctrl+Z left {rect}, expected {start}",
         "clipped": "{gesture}: text reaches {right} past the box edge {edge}",
+        "kept": "{gesture}: {what} changed size or font while moving",
         "passed": "face gestures: {count} gestures passed"
     }
 }
