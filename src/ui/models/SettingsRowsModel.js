@@ -224,7 +224,7 @@ export const SETTINGS_ROWS = [
   // Settings tidy (2026-11-20). A saved `performanceMode` is read once at boot by
   // ui/performance.js (migrateEffectsSetting) and an imported one by
   // model/advancedConfig.js (withRenderingQualityAsEffects): 'full' → Effects on.
-  // EFFECTS (default OFF) turns the decoration on: animated stance glow, hit sparks
+  // EFFECTS (default: balance.ui.effects.default) turns the decoration on: animated stance glow, hit sparks
   // and flashes, card motion, blur and shadows, live-tracking bars. Off stays fully
   // informative. The four fighter-motion rows are independent of it (default ON).
   // THE EFFECTS MODAL (owner, 2026-11-19): Combat shows one button row; the master
@@ -232,7 +232,7 @@ export const SETTINGS_ROWS = [
   // its key, default, save, import and reset, but draws only inside that modal.
   { cat: 'Combat', key: 'effectsMenu', topic: 'animation', type: 'button', btn: effectsButtonText, label: t('settings.row.effects'),
     note: UiFullText('settings.row.effectsMenu') },
-  { cat: 'Combat', key: 'effects', def: false, modal: 'effects', label: t('settings.row.effects'),
+  { cat: 'Combat', key: 'effects', def: UI_DEFAULTS.effects.default, modal: 'effects', label: t('settings.row.effects'),
     note: UiFullText('settings.row.effects') },
   { cat: 'Combat', key: 'fxGlow', def: true, modal: 'effects', modalSection: 'visual', label: t('settings.row.fxGlow'),
     note: UiFullText('settings.row.fxGlow') },

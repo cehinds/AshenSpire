@@ -1656,6 +1656,30 @@
       ]
     },
     {
+      "id": "settingsDefaults",
+      "label": "Settings defaults",
+      "file": "games/ashenspire/content/settings/advanced-ui.json#balanceUi",
+      "entries": [
+        {
+          "path": "effects",
+          "label": "Effects"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "default",
+          "label": "Effects on for a new player",
+          "type": "boolean",
+          "default": false,
+          "hint": "On: combat flash tint, screen shake and sparks play until the player turns Effects off. A saved choice always wins."
+        }
+      ]
+    },
+    {
       "$include": "sections/preventionRules.json"
     },
     {

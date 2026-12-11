@@ -486,10 +486,10 @@ function lazyWebAdapter(pageVersion)
 }
 
 /** Writes the game's Studio files. When the Save lands, the templates it sent become saved. */
-export function SaveGameFiles()
+export function SaveGameFiles(options = {})
 {
     const sentTemplates = StudioUi.cardTemplatesUi?.workingCopy();
-    const saving = StudioUi.studioSaveUi?.save();
+    const saving = StudioUi.studioSaveUi?.save(options);
     return saving?.then(async outcome =>
     {
         markTemplatesSaved(outcome, sentTemplates);
@@ -505,14 +505,15 @@ export async function SaveStudioFiles()
     SharedIconRailController().SaveIfDirty();
     SaveDirtyOverlayRules().catch(() => {});
     // The project snapshot reads the saved rules files, so they are written first.
-    await SaveDirtyContentEditor().catch(() => {});
+    const rulesSaved = await SaveDirtyContentEditor().catch(() => false);
     const session = StudioUi.projectSession;
     if (!session)
     {
         Toast(StudioText(menuTable.notReadyTextKey));
         return null;
     }
-    return session.Save();
+    // The Game rules editor already said what it saved; "No Studio changes" would contradict it.
+    return session.Save({ quietWhenUnchanged: rulesSaved });
 }
 
 /** Fills the menu bar, then the gallery controls, then hides the old toolbar the menus replace. */

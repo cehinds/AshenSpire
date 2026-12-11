@@ -2,6 +2,7 @@
 // web-mode download, and that no view state is sent.
 
 import test from 'node:test';
+import quietSave from './fixtures/score-studio-quiet-save.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import {
   ClearStudioSaveFiles,
@@ -15,6 +16,7 @@ import {
 } from '../tools/score-studio/studioSave.js';
 import {
   InitStudioSaveUi,
+  ToastsSaveOutcome,
 } from '../tools/score-studio/studioSaveUi.js';
 import {
   ListLoadouts,
@@ -1121,4 +1123,14 @@ test('Use saved keeps the held classes when the file has no classes key, and tak
   assert.deepEqual(ClassesForDraft({ decks: [] }, held), held);
   assert.deepEqual(ClassesForDraft({ decks: [], classes: [] }, held), []);
   assert.deepEqual(ClassesForDraft(undefined, held), held);
+});
+
+test(quietSave.toastRuleTitle, () =>
+{
+  const unchanged = { result: StudioSaveResult.Unchanged };
+  const saved = { result: StudioSaveResult.Saved };
+  const quiet = quietSave.quietOptions;
+  assert.equal(ToastsSaveOutcome(unchanged), true);
+  assert.equal(ToastsSaveOutcome(unchanged, quiet), false);
+  assert.equal(ToastsSaveOutcome(saved, quiet), true);
 });

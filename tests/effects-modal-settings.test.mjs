@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { settingsRows, generalGroups, EffectsModalHtml, settingsRowHtml, allResettableKeys } from '../src/ui/screens/settings.js';
 import { EffectsSummary } from '../src/ui/performance.js';
 import { t } from '../src/ui/strings.js';
+import { balance } from '../src/content/balance.js';
 
 const rows = settingsRows();
 const row = (key) => rows.find((candidate) => candidate.key === key);
@@ -17,7 +18,7 @@ test('Combat draws one Effects button and none of the modal rows', () => {
 });
 
 test('the modal rows keep their keys, defaults and reset', () => {
-  assert.equal(row('effects').def, false, 'Effects stays off by default');
+  assert.equal(row('effects').def, balance.ui.effects.default, 'Effects follows the authored default');
   for (const key of ['fxGlow', 'fxSparks', 'fxFlash', 'fxHitStop']) assert.equal(row(key).def, true, `${key} defaults on`);
   const resettable = allResettableKeys();
   for (const key of modalKeys()) assert.ok(resettable.includes(key), `${key} is reset by Reset all`);
@@ -25,7 +26,7 @@ test('the modal rows keep their keys, defaults and reset', () => {
 });
 
 test('the button face says Off, or On with how many visual effects are on', () => {
-  const off = settingsRowHtml({}, row('effectsMenu'));
+  const off = settingsRowHtml({ effects: false }, row('effectsMenu'));
   assert.match(off, new RegExp(`>${t('settings.effects.statusOff')}</button>`));
   const { count, total } = EffectsSummary({ effects: true, fxSparks: false });
   assert.equal(total - count, 1);
@@ -34,7 +35,7 @@ test('the button face says Off, or On with how many visual effects are on', () =
 });
 
 test('the modal draws the master first and greys Visual effects while Effects is off', () => {
-  const off = EffectsModalHtml({});
+  const off = EffectsModalHtml({ effects: false });
   assert.ok(off.indexOf('data-row-key="effects"') < off.indexOf('data-effects-section="visual"'), 'master switch on top');
   assert.match(off, /data-effects-section="visual" data-off="1"/);
   assert.ok(off.includes(t('settings.effects.visualOff')));

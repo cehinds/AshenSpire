@@ -426,8 +426,8 @@
       "area": "Settings & menus",
       "studio": "None",
       "where": "read by Studio tools only",
-      "gap": "Settings defaults and choices (audio, accents, UI scale, text size, touch flick, HUD quick settings, advanced rows) have no form.",
-      "surface": "Section UI defaults, one entry per block.",
+      "gap": "Settings defaults and choices (audio, accents, UI scale, text size, touch flick, HUD quick settings, advanced rows) have no form. Only the Effects default has one (section Settings defaults).",
+      "surface": "Section Settings defaults, one entry per block.",
       "size": "S",
       "task": "S6"
     },
