@@ -1,16 +1,14 @@
-// The hand-handle driver for the text box (the rules layer): moving shifts the box, dragging a
-// corner or edge resizes it. With a fit-to layer the inset on each side is written; without one,
-// x, y, w and h are (card units). Both live in the text box's layer fit setting.
-import { SetFieldValue } from '../../contentEditor/fieldPaths.js';
+// The hand-handle driver for the text box (the rules layer). A drag only moves the layer on
+// screen; on release each moved edge is written once through the part frame API, so a pinned
+// edge changes its offset and an unpinned one changes the frame, by exactly the pointer's delta.
 import {
-    FitWrites,
-    InsetStart,
+    MoveEdge,
     RectAfterMove,
     RectAfterResize,
     RectAfterScale,
     RectAfterShift,
 } from '../../engineAdapter.js';
-import { OpenFileRoot } from './contentRoot.js';
+import { ResolvePartFrame, WritePartFrame } from '../partFrameApi.js';
 import config from './boxDriver.json' with { type: 'json' };
 
 function cqwRect(element)
@@ -48,35 +46,46 @@ function placeLayer(layer, now)
     });
 }
 
-// Draft writes wait for the pointer to rest, so the face stays smooth; Flush writes the last.
-function lazyWriter(write, waitMs)
+// How far each edge moved, in percent of the card along its own axis (the card is not square).
+function edgeDeltas(start, now, face)
 {
-    let timer = null;
-    let pending = null;
-    const run = () =>
-    {
-        clearTimeout(timer);
-        timer = null;
-        if (pending)
-        {
-            write(pending);
-            pending = null;
-        }
-    };
+    const vertical = face.width / face.height;
     return {
-        Queue(now)
-        {
-            pending = now;
-            timer ??= setTimeout(run, waitMs);
-        },
-        Flush: run,
-        Discard()
-        {
-            clearTimeout(timer);
-            timer = null;
-            pending = null;
-        },
+        left: now.L - start.L,
+        right: now.R - start.R,
+        top: (now.T - start.T) * vertical,
+        bottom: (now.B - start.B) * vertical,
     };
+}
+
+function percentRect(layer, face)
+{
+    const rect = layer.getBoundingClientRect();
+    return {
+        x: (rect.left - face.left) / face.width * config.cqwPerFace,
+        y: (rect.top - face.top) / face.height * config.cqwPerFace,
+        w: rect.width / face.width * config.cqwPerFace,
+        h: rect.height / face.height * config.cqwPerFace,
+    };
+}
+
+// Each moved edge goes through MoveEdge on the part as stored, then the result is written once.
+async function commitEdges(partId, part, current, deltas)
+{
+    const context = {
+        current,
+        card: config.card,
+    };
+    const moved = config.edges
+        .filter((edge) => Math.abs(deltas[edge]) > config.epsilon)
+        .reduce((next, edge) => MoveEdge(next, edge, deltas[edge], context), {
+            frame: part.frame,
+            pin: part.pin,
+        });
+    await WritePartFrame(partId, {
+        frame: moved.frame,
+        pin: moved.pin,
+    });
 }
 
 /** The driver for the text box part. */
@@ -91,29 +100,27 @@ export const BoxDriver = {
     async Begin(entry, element)
     {
         const box = config.parts[entry.partId];
-        // Measured before the await: opening the file can redraw and detach the element.
-        const rect = cqwRect(element.closest(box.layerSelector) ?? element);
-        const file = await OpenFileRoot(box.file, config.rootPath, box.section);
-        const fit = file.root()?.rules?.textBox?.layerFit?.layers?.rules ?? {};
-        const insets = InsetStart(fit);
         const layer = element.closest(box.layerSelector) ?? element;
-        const commit = (now) =>
-        {
-            FitWrites(fit, insets, rect, now).forEach(([path, value]) =>
-            {
-                SetFieldValue(file.root(), [box.path, path].join(config.pathJoin), value);
-            });
-            file.changed();
-        };
-        const lazy = lazyWriter(commit, config.draftWaitMs);
+        const face = layer.closest(config.faceSelector).getBoundingClientRect();
+        const rect = cqwRect(layer);
+        const part = ResolvePartFrame(layer.closest(config.faceSelector), entry.partId);
+        const current = percentRect(layer, face);
+        const styled = layer.getAttribute(config.styleAttribute);
+        let last = null;
         const write = (now) =>
         {
             placeLayer(layer, now);
-            lazy.Queue(now);
+            last = now;
         };
         return {
-            Flush: lazy.Flush,
-            Discard: lazy.Discard,
+            Flush: () => (last
+                ? commitEdges(entry.partId, part, current, edgeDeltas(rect, last, face))
+                : Promise.resolve()),
+            Discard: () =>
+            {
+                last = null;
+                layer.setAttribute(config.styleAttribute, styled ?? config.blank);
+            },
             Move: (delta, options) => write(RectAfterMove(rect, delta, options?.snapOff)),
             Resize: (handle, delta, options) =>
             {
@@ -128,19 +135,16 @@ export const BoxDriver = {
     },
 };
 
-/** Clears the text box's fit so it returns to its card layout rectangle; true when done. */
+/** Clears the text box's frame and pins so it returns to its card layout; true when done. */
 export async function ResetBox(entry)
 {
-    const box = config.parts[entry.partId];
-    if (!box)
+    if (!config.parts[entry.partId])
     {
         return false;
     }
-    const file = await OpenFileRoot(box.file, config.rootPath, box.section);
-    config.resetPaths.forEach((path) =>
-    {
-        SetFieldValue(file.root(), [box.path, path].join(config.pathJoin), config.blank);
+    await WritePartFrame(entry.partId, {
+        frame: {},
+        pin: {},
     });
-    file.changed();
     return true;
 }
