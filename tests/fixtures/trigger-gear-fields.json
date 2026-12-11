@@ -1,6 +1,5 @@
 {
   "$note": "One trigger carrying every field the Studio trigger gear panel can write, plus the two formula amount shapes. Every host that holds triggers validates through the same rules.",
-  "path": "fixture.gear",
   "trigger": {
     "on": "cardPlayed",
     "name": "Gear trigger",
@@ -36,5 +35,29 @@
         }
       }
     ]
-  }
+  },
+  "card": {
+    "id": "fixture.gear.card",
+    "name": "Fixture Gear",
+    "class": "colorless",
+    "rarity": "common",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "shield",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 1
+      }
+    ],
+    "textTemplate": "Gain {block} Block."
+  },
+  "tags": [
+    "classification.skill"
+  ]
 }

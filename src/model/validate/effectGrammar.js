@@ -24,7 +24,6 @@ import { VOCAB_KINDS, VocabEntries, VocabEntry } from '../ruleVocab.js';
 import { MissingRequiredFields } from '../ruleVocabCheck.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
 import { effectGrammarConfig } from '../../content/generated/effectGrammarConfig.js';
-import { balanceCombatRules } from '../../content/generated/balanceCombatRules.js';
 import { describe, isPlainObject } from './shared.js';
 import { RefusedChoiceEffect } from './triggerChoices.js';
 import { ValidateConditionTree } from './conditionTrees.js';
@@ -67,11 +66,7 @@ const {
     messages: MESSAGES,
 } = effectGrammarConfig;
 
-// The hand-glow flag a trigger may carry is named by the combat rules, not listed here.
-const TRIGGER_FIELDS = new Set([
-    ...TRIGGER_FIELDS_LIST,
-    balanceCombatRules.handGlow.triggerFlag,
-]);
+const TRIGGER_FIELDS = new Set(TRIGGER_FIELDS_LIST);
 
 function collectConfiguredStanceIds(block, out)
 {
@@ -620,7 +615,7 @@ export function validateTriggers(triggers, path, vctx, excludeEvents = [], refus
         }
         for (const key of Object.keys(trig))
         {
-            if (!TRIGGER_FIELDS.has(key))
+            if (!TRIGGER_FIELDS.has(key) && !vctx.extraTriggerFields?.includes(key))
             {
                 err(`${p}.${key}`, msg('unknownTriggerField', { key }));
             }
