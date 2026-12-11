@@ -1,5 +1,5 @@
 {
-  "$note": "Decision cases for the merge bot (tools/merge-on-green.mjs). Each case overrides the green pull request and the green check runs; expect names a verdict key in .github/merge-on-green.json.",
+  "$note": "Cases for the merge bot (tools/merge-on-green.mjs). Each decision case overrides the green pull request and the green check runs; expect names a verdict key in .github/merge-on-green.json. dispatch and dryRun check the calls a merge makes, from a config whose dispatch list is replaced by the one here.",
   "pullRequest": {
     "number": 4242,
     "baseRefName": "dev",
@@ -148,6 +148,87 @@
         ]
       },
       "expect": "skip"
+    },
+    {
+      "name": "a pull request that changes a workflow file is left for a person",
+      "pullRequest": {
+        "files": [
+          {
+            "path": "tools/some-tool.mjs"
+          },
+          {
+            "path": ".github/workflows/some-workflow.yml"
+          }
+        ]
+      },
+      "expect": "manual"
+    },
+    {
+      "name": "changed files outside the workflow folder still merge",
+      "pullRequest": {
+        "files": [
+          {
+            "path": ".github/merge-on-green.json"
+          },
+          {
+            "path": "tools/some-tool.mjs"
+          }
+        ]
+      },
+      "expect": "merge"
     }
-  ]
+  ],
+  "repo": "example-owner/example-repo",
+  "dispatch": {
+    "name": "the dispatch calls come from the config list, in order, with their inputs",
+    "dispatchAfterMerge": {
+      "ref": "dev",
+      "workflows": [
+        {
+          "file": "first-workflow.yml"
+        },
+        {
+          "file": "second-workflow.yml",
+          "inputs": {
+            "as_push": "true"
+          }
+        }
+      ]
+    },
+    "expected": [
+      [
+        "workflow",
+        "run",
+        "first-workflow.yml",
+        "--repo",
+        "example-owner/example-repo",
+        "--ref",
+        "dev"
+      ],
+      [
+        "workflow",
+        "run",
+        "second-workflow.yml",
+        "--repo",
+        "example-owner/example-repo",
+        "--ref",
+        "dev",
+        "-f",
+        "as_push=true"
+      ]
+    ]
+  },
+  "dryRun": {
+    "name": "a dry run prints the merge and then every dispatch, in order",
+    "expectedCommands": [
+      "pr merge 4242 --repo example-owner/example-repo --merge --match-head-commit 0123456789abcdef0123456789abcdef01234567",
+      "workflow run first-workflow.yml --repo example-owner/example-repo --ref dev",
+      "workflow run second-workflow.yml --repo example-owner/example-repo --ref dev -f as_push=true"
+    ]
+  },
+  "liveList": {
+    "name": "the live dispatch list names each workflow once and every one exists",
+    "workflowFolder": ".github/workflows",
+    "encoding": "utf8"
+  }
 }

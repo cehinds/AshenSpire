@@ -28,6 +28,8 @@ const OWNER = resolve(ROOT, 'CHANGELOG.md');
 const GENERATED = resolve(ROOT, 'src/content/changelog.generated.js');
 const BUILD = resolve(ROOT, 'build/AshenSpire.html');
 const REPO = 'https://github.com/cehinds/AshenSpire';
+// Events that run on a branch tip rather than a pull request: --pending auto walks what landed.
+const BRANCH_EVENTS = Object.freeze(['push', 'workflow_dispatch']);
 const PHONE = Object.freeze({ tag: 'phone-390x844', width: 390, height: 844, mobile: true });
 const DESKTOP = Object.freeze({ tag: 'desktop-1200x730', width: 1200, height: 730, mobile: false });
 
@@ -1002,7 +1004,8 @@ function realCalendarDate(date) {
 }
 
 // THE PENDING SET, for --pending. `auto` reads the event: a pull_request names
-// its own number (receipts.mjs pullFromEnv), a push names the pull requests that
+// its own number (receipts.mjs pullFromEnv), a push (or a dispatch on the branch, such as the
+// merge bot's after a merge) names the pull requests that
 // landed since the stamp base on HEAD (build-stamp's landedSince: the last [build-stamp]
 // commit, else the stamp workflow's introduction; the same base build-stamp re-points by). A list is taken as given. No flag means
 // no exemption: the strict ordering, as before.
@@ -1021,7 +1024,7 @@ export function sameRelease(release, current) {
 export function pendingPulls(spec, env = process.env, cwd = ROOT) {
   if (spec === null || spec === undefined) return [];
   if (spec === 'auto') {
-    if (env.GITHUB_EVENT_NAME === 'push') return landedSince({ cwd });
+    if (BRANCH_EVENTS.includes(env.GITHUB_EVENT_NAME)) return landedSince({ cwd });
     const n = pullFromEnv(env);
     return n ? [n] : [];
   }

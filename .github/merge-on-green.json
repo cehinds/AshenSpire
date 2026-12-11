@@ -1,5 +1,5 @@
 {
-  "$note": "The merge bot (tools/merge-on-green.mjs, .github/workflows/merge-on-green.yml): which pull requests it merges into dev, which check runs must pass on the head commit, and the gh calls and words it uses.",
+  "$note": "The merge bot (tools/merge-on-green.mjs, .github/workflows/merge-on-green.yml): which pull requests it merges into dev, which check runs must pass on the head commit, which dev workflows it starts after a merge, and the gh calls and words it uses.",
   "label": "merge-on-green",
   "baseBranch": "dev",
   "branchPrefixes": [
@@ -14,6 +14,51 @@
     "stage decision",
     "quick start input count (real browser)"
   ],
+  "manualPathPrefixes": {
+    "$note": "A pull request that changes a file under one of these is left for a person: GITHUB_TOKEN may not write workflow files, so GitHub refuses its merge.",
+    "prefixes": [
+      ".github/workflows/"
+    ]
+  },
+  "dispatchAfterMerge": {
+    "$note": "A merge made with GITHUB_TOKEN starts no push workflows, so the bot dispatches every workflow that runs on a push to dev, on this ref. inputs are passed with -f; as_push makes a dispatched run skip what a push to dev skips.",
+    "ref": "dev",
+    "workflows": [
+      {
+        "file": "build-stamp.yml"
+      },
+      {
+        "file": "architecture-sync.yml"
+      },
+      {
+        "file": "readme-sync.yml"
+      },
+      {
+        "file": "receipts.yml"
+      },
+      {
+        "file": "tests.yml",
+        "inputs": {
+          "as_push": "true"
+        }
+      },
+      {
+        "file": "dev-preview.yml",
+        "inputs": {
+          "as_push": "true"
+        }
+      },
+      {
+        "file": "quick-start.yml"
+      },
+      {
+        "file": "score-studio-desktop.yml",
+        "inputs": {
+          "as_push": "true"
+        }
+      }
+    ]
+  },
   "completedStatus": "completed",
   "passingConclusions": [
     "success",
@@ -32,20 +77,22 @@
     "delayMilliseconds": 3000
   },
   "verdicts": {
-    "$note": "The words a decision returns; the script acts on merge and conflict and only logs the rest.",
+    "$note": "The words a decision returns; the script acts on merge, conflict and manual and only logs the rest.",
     "merge": "merge",
     "wait": "wait",
     "failed": "failed",
     "conflict": "conflict",
+    "manual": "manual",
     "skip": "skip"
   },
   "reasons": {
-    "$note": "Why a pull request got its verdict. {check} is the check run's name.",
+    "$note": "Why a pull request got its verdict. {check} is the check run's name, {path} the file path.",
     "noLabel": "no merge-on-green label",
     "wrongBase": "not into dev",
     "wrongBranch": "head branch is not feature/*, chore/* or fix/*",
     "draft": "draft",
     "conflict": "conflicts with dev",
+    "manualPath": "changes {path}, which GITHUB_TOKEN may not merge",
     "missing": "{check} has not run on the head commit",
     "pending": "{check} is still running",
     "failed": "{check} did not pass",
@@ -53,22 +100,19 @@
     "green": "every fast check passed"
   },
   "environment": {
-    "$note": "Environment variable names: the merge token, the read token, the repository, and the variable gh reads its token from.",
-    "mergeToken": "MERGE_BOT_TOKEN",
-    "readToken": "READ_TOKEN",
-    "repository": "GITHUB_REPOSITORY",
-    "ghToken": "GH_TOKEN"
+    "$note": "The variable that names the repository. gh reads its token from GH_TOKEN, which the workflow sets to GITHUB_TOKEN.",
+    "repository": "GITHUB_REPOSITORY"
   },
   "flags": {
     "firstArgument": 2,
     "dryRun": "--dry-run"
   },
   "exit": {
-    "$note": "Exit code when a merge call failed; a missing token or a pull request still waiting exits 0.",
-    "mergeFailed": 1
+    "$note": "Exit code when a merge or a dispatch call failed; a pull request still waiting exits 0.",
+    "callFailed": 1
   },
   "gh": {
-    "$note": "gh argument lists; {name} is filled from the values the code passes.",
+    "$note": "gh argument lists; {name} is filled from the values the code passes. dispatchInput is added once per input of a dispatched workflow.",
     "command": "gh",
     "encoding": "utf8",
     "list": [
@@ -85,7 +129,7 @@
       "--limit",
       "100",
       "--json",
-      "number,url,headRefName,headRefOid,baseRefName,isDraft,mergeable,mergeStateStatus,labels"
+      "number,url,headRefName,headRefOid,baseRefName,isDraft,mergeable,mergeStateStatus,labels,files"
     ],
     "checkRuns": [
       "api",
@@ -132,19 +176,38 @@
       "--merge",
       "--match-head-commit",
       "{sha}"
+    ],
+    "dispatch": [
+      "workflow",
+      "run",
+      "{workflow}",
+      "--repo",
+      "{repo}",
+      "--ref",
+      "{ref}"
+    ],
+    "dispatchInput": [
+      "-f",
+      "{key}={value}"
     ]
   },
   "messages": {
-    "$note": "Log lines and the one comment a conflicting head commit gets. The marker keeps it to one comment per head commit.",
-    "noToken": "MERGE_BOT_TOKEN is not set; nothing merged. Add the secret to turn the merge bot on.",
+    "$note": "Log lines and the comments a head commit gets. A marker keeps each comment to one per head commit.",
     "noPullRequests": "No open pull request into dev carries the merge-on-green label.",
     "decision": "#{number} {verdict}: {reason}",
     "dryRun": "#{number} dry run: would {verdict}",
+    "dryRunCall": "#{number} dry run: would run gh {command}",
     "merged": "#{number} merged at {sha}",
     "mergeFailed": "#{number} merge failed: {error}",
-    "commented": "#{number} conflict comment posted for {sha}",
-    "alreadyCommented": "#{number} conflict already reported for {sha}",
-    "conflictComment": "Merge bot: this pull request conflicts with dev; merge dev in. It merges on green once the conflict is resolved.\n\n{marker}",
-    "conflictMarker": "<!-- merge-on-green conflict {sha} -->"
+    "dispatched": "#{number} dispatched {workflow} on {ref}",
+    "dispatchFailed": "#{number} dispatch of {workflow} failed: {error}",
+    "commented": "#{number} {verdict} comment posted for {sha}",
+    "alreadyCommented": "#{number} {verdict} already reported for {sha}",
+    "comments": {
+      "$note": "The comment for each verdict that gets one, keyed by verdict word.",
+      "conflict": "Merge bot: this pull request conflicts with dev; merge dev in. It merges on green once the conflict is resolved.\n\n{marker}",
+      "manual": "Merge bot: this pull request changes a workflow file, and GitHub does not let GITHUB_TOKEN merge that. Merge it by hand once its checks pass.\n\n{marker}"
+    },
+    "commentMarker": "<!-- merge-on-green {verdict} {sha} -->"
   }
 }
