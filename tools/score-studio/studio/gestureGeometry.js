@@ -2,14 +2,15 @@
 // { x, y, w, h } in % of the card face. No DOM; the gesture wiring calls these each pointer move.
 import config from './config/gestureGeometry.json' with { type: 'json' };
 
-const AXES = {
-    x: { pos: 'x', size: 'w', minKey: 'minW' },
-    y: { pos: 'y', size: 'h', minKey: 'minH' },
-};
-const MODE_LOW = 'low';
-const MODE_HIGH = 'high';
-const MODE_CENTRE = 'centre';
-const HALF = 2;
+const AXES = config.axes;
+const AXIS_NAMES = Object.keys(AXES);
+const [AXIS_X, AXIS_Y] = AXIS_NAMES;
+const {
+    low: MODE_LOW,
+    high: MODE_HIGH,
+    centre: MODE_CENTRE,
+} = config.modes;
+const HALF = config.halfDivisor;
 
 function clamp(value, low, high)
 {
@@ -34,8 +35,8 @@ export function MoveRect(start, dx, dy, bounds)
     {
         return moved;
     }
-    const xRange = boundsRange(bounds, 'x');
-    const yRange = boundsRange(bounds, 'y');
+    const xRange = boundsRange(bounds, AXIS_X);
+    const yRange = boundsRange(bounds, AXIS_Y);
     moved.x = clamp(moved.x, xRange.low, xRange.high - start.w);
     moved.y = clamp(moved.y, yRange.low, yRange.high - start.h);
     return moved;
@@ -107,7 +108,7 @@ function aspectSizes(request, start, limits, ratio)
 function plainSizes(request, start, limits, handle)
 {
     const sizes = {};
-    for (const axis of Object.keys(AXES))
+    for (const axis of AXIS_NAMES)
     {
         const unchanged = handle[axis] === 0;
         sizes[axis] = unchanged
@@ -121,7 +122,7 @@ function resizeSizes(start, handle, dx, dy, options, limits)
 {
     const deltas = { x: dx, y: dy };
     const request = {};
-    for (const axis of Object.keys(AXES))
+    for (const axis of AXIS_NAMES)
     {
         request[axis] = requestedSize(start, axis, handle[axis], deltas[axis], options.fromCentre);
     }
@@ -146,7 +147,7 @@ export function ResizeRect(start, handleName, dx, dy, options = {})
     const handle = config.handles[handleName];
     const modes = {};
     const limits = {};
-    for (const axis of Object.keys(AXES))
+    for (const axis of AXIS_NAMES)
     {
         modes[axis] = axisMode(handle[axis], options.fromCentre);
         const min = options[AXES[axis].minKey] ?? config.minSizePct;
@@ -154,8 +155,8 @@ export function ResizeRect(start, handleName, dx, dy, options = {})
     }
     const sizes = resizeSizes(start, handle, dx, dy, options, limits);
     return {
-        x: positionFor(start, 'x', modes.x, sizes.x),
-        y: positionFor(start, 'y', modes.y, sizes.y),
+        x: positionFor(start, AXIS_X, modes.x, sizes.x),
+        y: positionFor(start, AXIS_Y, modes.y, sizes.y),
         w: sizes.x,
         h: sizes.y,
     };
@@ -178,7 +179,7 @@ export function MovePins(pins, dx, dy)
 
 function targetValue(target)
 {
-    return typeof target === 'number'
+    return typeof target === config.numberType
         ? target
         : target.value;
 }
@@ -199,7 +200,7 @@ function nearestTarget(value, targets)
 
 function targetGuide(target)
 {
-    const detail = typeof target === 'number'
+    const detail = typeof target === config.numberType
         ? {}
         : target;
     return { ...detail, type: config.guideKinds.target, at: targetValue(target) };
