@@ -9,7 +9,7 @@ import {
     unlinkSync,
 } from 'node:fs';
 import { writeFileAtomic } from './lib/write-atomic.mjs';
-import { guardedRepoPath } from './score-studio-save.mjs';
+import { GuardedWritePath } from './lib/writeGuard.mjs';
 import parent from './score-studio/projects/startOptions/startOptions.json' with { type: 'json' };
 import {
     StartOptionProblems,
@@ -69,7 +69,7 @@ export function AddStartOption(rootDir, body)
 {
     const { option, text } = checkedOption(body);
     const file = `${option.id}${parent.fileExtension}`;
-    const pathOf = guardedRepoPath(rootDir, save.label);
+    const pathOf = GuardedWritePath(rootDir, save.label);
     const target = pathOf([save.folder, file].join(words.pathJoiner));
     const parentPath = pathOf([save.folder, save.parentFile].join(words.pathJoiner));
     const parentRecord = JSON.parse(readFileSync(parentPath, words.encoding));

@@ -10,6 +10,8 @@
         "logShape": "each event log entry is { id, paramsHash, ok, at } with at a sequence",
         "resultDev": "a result its schema refuses fails in test mode and passes in production",
         "agentSafe": "an agent may not run a command that is not agentSafe unless confirmed",
+        "confirmIds": "an agent confirms one command by id; other ids stay refused",
+        "confirmArgs": "each --confirm flag names one id; a flag with no value names none",
         "upgradeV1": "a v1 registry loads through the upgrader with the v2 defaults",
         "v2Schema": "a v2 registry is checked against ashen.commands@2",
         "unchangedInput": "loading and upgrading leave the caller's registry unchanged",
@@ -172,7 +174,8 @@
     },
     "agent": {
         "caller": "agent",
-        "confirmed": true
+        "confirmed": true,
+        "otherId": "bus.notThisOne"
     },
     "logKeys": [
         "at",
@@ -231,5 +234,25 @@
                 "description": "Bad scope."
             }
         }
+    },
+    "confirmArgs": {
+        "argv": [
+            "run",
+            "demo",
+            "script.json",
+            "--confirm",
+            "studio.git.push",
+            "--seed",
+            "7",
+            "--confirm",
+            "studio.deploy",
+            "--confirm",
+            "studio.git.push",
+            "--confirm"
+        ],
+        "ids": [
+            "studio.git.push",
+            "studio.deploy"
+        ]
     }
 }

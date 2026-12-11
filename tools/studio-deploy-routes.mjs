@@ -26,13 +26,8 @@ import {
     ListBranches,
     SwitchBranch,
 } from './studio-git.mjs';
+import { IsLocalRequest } from './lib/writeGuard.mjs';
 
-const LOOPBACK_ADDRESSES = [
-    '127.0.0.1',
-    '::1',
-    '::ffff:127.0.0.1',
-];
-const LOCAL_HOST_PATTERN = /^(localhost|127\.0\.0\.1|\[::1\]):\d+$/;
 const JSON_CONTENT_TYPE = /^application\/json(?:\s*;|$)/i;
 const BODY_LIMIT_BYTES = 1 << 20;
 const HTTP_OK = 200;
@@ -66,9 +61,7 @@ export const DeployEndpointPaths = Object.freeze(Object.values(config.endpoints)
 
 export function IsLocalEditorRequest(req, editorWrite)
 {
-    const remote = req.socket?.remoteAddress || '';
-    const host = req.headers.host || '';
-    return editorWrite && LOOPBACK_ADDRESSES.includes(remote) && LOCAL_HOST_PATTERN.test(host);
+    return Boolean(editorWrite) && IsLocalRequest(req);
 }
 
 function reply(res, status, body)

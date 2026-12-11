@@ -11,7 +11,10 @@ import {
     unlinkSync,
 } from 'node:fs';
 import { writeFileAtomic } from './lib/write-atomic.mjs';
-import { guardedRepoPath } from './score-studio-save.mjs';
+import {
+    GuardedRepoPath,
+    GuardedWritePath,
+} from './lib/writeGuard.mjs';
 import {
     DefaultProjectId,
     IsProjectId,
@@ -70,7 +73,7 @@ function readRecordOrNull(path)
 /** The summaries of the stored projects; a file that does not parse is left out. */
 export function ListStudioProjects(rootDir)
 {
-    const pathOf = guardedRepoPath(rootDir, ProjectsLabel);
+    const pathOf = GuardedRepoPath(rootDir, ProjectsLabel);
     const directory = pathOf(ProjectDirectory);
     if (!existsSync(directory))
     {
@@ -98,7 +101,7 @@ export function ReadStudioProject(rootDir, id)
     {
         throw refuse(StudioText('projects.error.badId'));
     }
-    const pathOf = guardedRepoPath(rootDir, ProjectsLabel);
+    const pathOf = GuardedRepoPath(rootDir, ProjectsLabel);
     const path = pathOf(relativeFile(id));
     const record = existsSync(path)
         ? readRecordOrNull(path)
@@ -129,7 +132,7 @@ export function SaveStudioProject(rootDir, body)
             httpTooLarge,
         );
     }
-    const pathOf = guardedRepoPath(rootDir, ProjectsLabel);
+    const pathOf = GuardedWritePath(rootDir, ProjectsLabel);
     const target = pathOf(relativeFile(body.project.id));
     mkdirSync(
         pathOf(ProjectDirectory),
@@ -153,7 +156,7 @@ export function DeleteStudioProject(rootDir, id)
     {
         throw refuse(StudioText('projects.error.cannotDeleteDefault'));
     }
-    const pathOf = guardedRepoPath(rootDir, ProjectsLabel);
+    const pathOf = GuardedWritePath(rootDir, ProjectsLabel);
     const target = pathOf(relativeFile(id));
     if (!existsSync(target))
     {

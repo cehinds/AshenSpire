@@ -7,6 +7,7 @@ import {
 } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { GuardedWritePath } from './lib/writeGuard.mjs';
 import {
     EXT_KEYS,
     GetPathConfig,
@@ -186,10 +187,11 @@ export function SaveUiLayoutBundle(
         );
     }
     const written = [];
+    const pathOf = GuardedWritePath(rootDir);
     if (payload.screenLayouts)
     {
         writeFileSync(
-            resolve(rootDir, SCREEN_LAYOUTS_PATH),
+            pathOf(SCREEN_LAYOUTS_PATH),
             `${JSON.stringify(payload.screenLayouts, null, PATH_NUMS.jsonIndent)}\n`,
             FILE_ENCODING,
         );
@@ -203,7 +205,7 @@ export function SaveUiLayoutBundle(
         }
         const rel = `${HUD_LAYOUT_DIR}/${bp}${PATH_EXTS.json}`;
         writeFileSync(
-            resolve(rootDir, rel),
+            pathOf(rel),
             `${JSON.stringify(doc, null, PATH_NUMS.jsonIndent)}\n`,
             FILE_ENCODING,
         );
@@ -218,7 +220,7 @@ export function SaveUiLayoutBundle(
         }
         const rel = JoinRepoPath(REPO_FOLDER_KEYS.uiScreensDir, cleanId, EXT_KEYS.json);
         writeFileSync(
-            resolve(rootDir, rel),
+            pathOf(rel),
             `${JSON.stringify(screenDoc, null, PATH_NUMS.jsonIndent)}\n`,
             FILE_ENCODING,
         );
@@ -233,7 +235,7 @@ export function SaveUiLayoutBundle(
         }
         const rel = JoinRepoPath(REPO_FOLDER_KEYS.uiComponentsDir, cleanId, EXT_KEYS.json);
         writeFileSync(
-            resolve(rootDir, rel),
+            pathOf(rel),
             `${JSON.stringify(compDoc, null, PATH_NUMS.jsonIndent)}\n`,
             FILE_ENCODING,
         );
