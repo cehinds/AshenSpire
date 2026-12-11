@@ -8776,6 +8776,24 @@
         "the draft look comes back when the render throws": true
       }
     },
+    "tests/content-editor-number-input.test.mjs": {
+      "category": "content",
+      "$note": "The shared Game rules number box: raw text while typing, one write on settle, steps, no float noise.",
+      "on": true,
+      "tests": {
+        "partial text such as a blank, a minus, a point or a trailing point is accepted while typing": true,
+        "typing 0.85 one character at a time writes 0.85 once and never 0 or 8": true,
+        "typing -1.5 writes -1.5": true,
+        "a decimal comma is read as a point": true,
+        "a blank box writes its blank when allowed and reverts to the last value when not": true,
+        "text that is not a number reverts on blur and flashes the hint": true,
+        "the box text is never reassigned while typing, so the caret stays put": true,
+        "a settled number is written after the debounce without leaving the box": true,
+        "arrow keys step by the field step, Shift by ten times and Alt by a tenth": true,
+        "a stepped value carries no float noise": true,
+        "the wheel steps the value only while the box is focused": true
+      }
+    },
     "tests/content-editor-entry-menu.test.mjs": {
       "category": "content",
       "$note": "Game rules entry header: every action is a row of one menu built from config, and the entry name shows once.",

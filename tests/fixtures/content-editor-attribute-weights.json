@@ -19,7 +19,7 @@
     "label": ".ce-feature-line-label",
     "input": "input"
   },
-  "inputEvent": "input",
+  "inputEvent": "blur",
   "scalingEntries": [
     "combat: damage",
     "combat: block"

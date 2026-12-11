@@ -6,6 +6,8 @@ import {
     SnapSettings,
 } from '../../../engineAdapter.js';
 import config from './snapToolbar.json' with { type: 'json' };
+import uiConfig from '../../../contentEditor/contentEditorUi.json' with { type: 'json' };
+import { BindNumberInput } from '../../../contentEditor/formKit/numberInput.js';
 
 const { classes, words, attributes } = config;
 let unsubscribe = null;
@@ -31,14 +33,12 @@ function checkbox(key)
 function gridInput()
 {
     const input = document.createElement(config.inputTag);
-    input.type = config.types.number;
     input.className = classes.number;
-    input.setAttribute(attributes.step, config.step);
-    input.setAttribute(attributes.min, config.min);
-    input.value = SnapSettings()[config.keys.grid];
-    input.addEventListener(config.events.change, () =>
-    {
-        SetSnapSettings({ [config.keys.grid]: Number(input.value) });
+    BindNumberInput(input, {
+        settings: uiConfig.formKit.numberInput,
+        value: SnapSettings()[config.keys.grid],
+        step: config.step,
+        onCommit: (text, number) => SetSnapSettings({ [config.keys.grid]: number }),
     });
     return input;
 }

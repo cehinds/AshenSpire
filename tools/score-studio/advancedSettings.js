@@ -20,6 +20,8 @@ import {
     FailureMessage,
 } from './desktopDialogs.js';
 import { StudioText } from './studioText.js';
+import uiConfig from './contentEditor/contentEditorUi.json' with { type: 'json' };
+import { BindNumberInput } from './contentEditor/formKit/numberInput.js';
 import {
     FormRowSettings,
     LayoutDefault,
@@ -131,23 +133,23 @@ function layoutToggleRow(row, toast)
 function formRowInput(row, setting, toast)
 {
     const input = document.createElement(DomTag.Input);
-    input.type = row.inputType;
     input.id = [FIELD_ID_PREFIX, row.id, setting.id].join(row.idSeparator);
-    input.min = setting.min;
-    input.max = setting.max;
-    input.step = setting.step;
-    input.value = setting.value;
-    input.addEventListener(DomEvent.Change, async () =>
-    {
-        const saved = await ChangeFormRow(setting.id, Number(input.value)).catch((error) =>
+    BindNumberInput(input, {
+        settings: uiConfig.formKit.numberInput,
+        value: setting.value,
+        step: setting.step,
+        onCommit: async (text, number) =>
         {
-            toast(FailureMessage(error));
-            return false;
-        });
-        if (!saved)
-        {
-            input.value = setting.value;
-        }
+            const saved = await ChangeFormRow(setting.id, number).catch((error) =>
+            {
+                toast(FailureMessage(error));
+                return false;
+            });
+            if (!saved)
+            {
+                input.value = setting.value;
+            }
+        },
     });
     return input;
 }

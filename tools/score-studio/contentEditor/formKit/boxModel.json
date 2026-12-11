@@ -31,7 +31,8 @@
   "events": {
     "hover": "studio:box-hover"
   },
-  "inputType": "number",
+  "inputType": "text",
+  "inputMode": "decimal",
   "keysNames": {
     "commit": "Enter",
     "cancel": "Escape"
