@@ -15,7 +15,8 @@
     "stanceBonus": "the stance bonus numbers drop the Poise key when Poise is off",
     "fields": "the Game rules forms hide the Poise fields when Poise is off and keep the saved choice",
     "entries": "the Stat formulas list drops the Poise row when Poise is off",
-    "enemies": "the Enemies editor drops the Poise number and the Poise weakness when Poise is off"
+    "enemies": "the Enemies editor drops the Poise number and the Poise weakness when Poise is off",
+    "audit": "the audit names an off-feature effect on a card as using an off feature"
   },
   "effects": {
     "hidden": [
@@ -125,5 +126,34 @@
     ],
     "weaknessHidden": "poise",
     "configFile": "../tools/score-studio/contentEditor/enemiesSection.json"
+  },
+  "audit": {
+    "systemModules": {
+      "stagger": {
+        "poise": false
+      }
+    },
+    "card": {
+      "id": "auditFixture",
+      "name": "Audit Fixture",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3
+        }
+      ],
+      "triggers": [
+        {
+          "on": "youDealDamage",
+          "do": [
+            {
+              "op": "poiseDamage",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    "reason": "Uses an off feature: poiseDamage"
   }
 }

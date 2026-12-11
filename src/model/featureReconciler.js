@@ -396,15 +396,21 @@ function checkRemovedEffect(eff, manifest, path, report)
     if (eff?.op && !isOpActive(eff.op, manifest))
     {
         const meta = manifest.inactiveOps.get(eff.op);
+        const reason = meta?.requiresFeature
+            ? CFG.reasons.offFeatureOp
+            : CFG.reasons.unlistedOp;
         report.removed.push(buildRemovedRecord(CFG.kinds.op, eff.op, meta, eff, path));
-        report.reasons.push(fillReason(CFG.reasons.unlistedOp, eff.op));
+        report.reasons.push(fillReason(reason, eff.op));
         return true;
     }
     if (eff && STATUS_OPS.has(eff.op) && eff.status && !isStatusActive(eff.status, manifest))
     {
         const meta = manifest.inactiveStatuses.get(eff.status);
+        const reason = meta?.statusId
+            ? CFG.reasons.offFeatureStatus
+            : CFG.reasons.unlistedStatus;
         report.removed.push(buildRemovedRecord(CFG.kinds.status, eff.status, meta, eff, path));
-        report.reasons.push(fillReason(CFG.reasons.unlistedStatus, eff.status));
+        report.reasons.push(fillReason(reason, eff.status));
         return true;
     }
     if (eff?.op === CFG.ops.changeAttribute && eff.attribute

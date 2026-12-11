@@ -4,6 +4,10 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { MemoryStorage } from './helpers/studioStorage.mjs';
+import {
+    BuildActiveFeatureManifest,
+    ReconcileCard,
+} from '../src/model/featureReconciler.js';
 import surfaces from './fixtures/feature-ownership/surfaces.json' with { type: 'json' };
 
 globalThis.localStorage ??= MemoryStorage();
@@ -173,4 +177,11 @@ test(surfaces.titles.enemies, () =>
     assert.ok(!optionsOf().includes(weaknessHidden));
     assert.deepEqual(readJson(surfaces.enemies.configFile).poiseFieldOwner, poiseField);
     withPoiseOn();
+});
+
+test(surfaces.titles.audit, () =>
+{
+    const manifest = BuildActiveFeatureManifest({ systemModules: surfaces.audit.systemModules });
+    const report = ReconcileCard(surfaces.audit.card, manifest);
+    assert.ok(report.reasons.includes(surfaces.audit.reason));
 });
