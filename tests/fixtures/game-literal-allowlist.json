@@ -302,6 +302,9 @@
     "src/dev/fightSetupEntry.js": {
       "max": 3
     },
+    "src/dev/shotClass.js": {
+      "max": 1
+    },
     "src/dev/shotStates.js": {
       "max": 284
     },

@@ -27,6 +27,7 @@ import {
 } from './formulaPrice.js';
 import { AskVisibleFields } from './fieldChooser.js';
 import { FieldVisibility } from './fieldVisibility.js';
+import { ApplyControlSizes } from './formKit/controlSizes.js';
 import { LoadFieldChecks, RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
@@ -757,6 +758,7 @@ export class ContentSection
             { className: this.classes.formBody },
             this.FormFields(entry),
         );
+        ApplyControlSizes(this.formBody, this.ui);
         const parts = [
             this.FormHead(entry),
             this.formBody,
