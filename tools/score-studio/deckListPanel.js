@@ -229,6 +229,7 @@ export function copyDeckList(state, deckId, name)
         name: String(name || '').trim()
             || StudioText('gallery.deckList.copyName', { name: source.name }),
         cardIds: source.cardIds || [],
+        copies: source.copies,
         assignedClassId: source.assignedClassId || null,
         boxArt: source.boxArt,
     }, new Set((state.customDecks || []).map(row => row.id)));

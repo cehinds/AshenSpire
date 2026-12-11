@@ -1,0 +1,47 @@
+{
+  "$note": "Deck copy counts in the Studio deck helpers (tests/score-studio-deck-copies.test.mjs).",
+  "names": {
+    "readd": "a card removed from a deck and added again comes back as one copy",
+    "keepOthers": "removing one card keeps the copy counts of the others",
+    "copyList": "a copy of a deck keeps its copy counts",
+    "setCopies": "the stepper sets a card's copies and never goes below one",
+    "setOther": "the stepper leaves other cards and other decks alone"
+  },
+  "deckId": "deck_a",
+  "otherDeckId": "deck_b",
+  "cardId": "fx.strike",
+  "otherCardId": "fx.guard",
+  "decks": [
+    {
+      "id": "deck_a",
+      "name": "A",
+      "assignedClassId": null,
+      "cardIds": [
+        "fx.strike",
+        "fx.guard"
+      ],
+      "copies": {
+        "fx.strike": 4,
+        "fx.guard": 3
+      }
+    },
+    {
+      "id": "deck_b",
+      "name": "B",
+      "assignedClassId": null,
+      "cardIds": [
+        "fx.strike"
+      ],
+      "copies": {
+        "fx.strike": 2
+      }
+    }
+  ],
+  "copiedName": "A copy",
+  "steps": {
+    "up": 5,
+    "down": 2,
+    "floor": 0,
+    "oversize": 12
+  }
+}
