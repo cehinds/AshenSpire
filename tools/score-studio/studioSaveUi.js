@@ -76,6 +76,13 @@ const savedResults = Object.freeze([
     StudioSaveResult.Unchanged,
 ]);
 
+/** False only for an Unchanged Save whose caller asked for quiet: another save already spoke. */
+export function ToastsSaveOutcome(outcome, { quietWhenUnchanged = false } = {})
+{
+    const unchanged = outcome?.result === StudioSaveResult.Unchanged;
+    return !(quietWhenUnchanged && unchanged);
+}
+
 export async function FetchStudioJson(url, init)
 {
     const response = await fetch(url, init);
@@ -355,7 +362,8 @@ class StudioSaveUi
             : draftCarriedFiles;
     }
 
-    async save()
+    /** Saves the Studio files; options.quietWhenUnchanged skips the toast when none changed. */
+    async save(options = {})
     {
         CommitFocusedField(this.#deps.isTextEntry);
         this.#deps.flushDraft();
@@ -372,7 +380,10 @@ class StudioSaveUi
             this.#markCardsSaved(sentCards);
             this.#markLoadoutsSaved(sentLoadouts);
         }
-        this.#deps.toast(this.#outcomeText(outcome));
+        if (ToastsSaveOutcome(outcome, options))
+        {
+            this.#deps.toast(this.#outcomeText(outcome));
+        }
         if (!LoadoutsLoaded())
         {
             this.#deps.toast(StudioText('toolsDialogs.studioSaveUi.loadoutsNotLoaded'));

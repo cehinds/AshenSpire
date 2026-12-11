@@ -150,12 +150,12 @@ export class ProjectSession
 
     // The game's files hold the cards, art and decks; the project record keeps the rest.
     /** Saves the project; the default project also writes the game's files first. */
-    async Save()
+    async Save(options = {})
     {
         this.#deps.commitFocusedField();
         if (this.IsDefault())
         {
-            const outcome = await this.#deps.saveGame();
+            const outcome = await this.#deps.saveGame(options);
             if (failedResults.includes(outcome?.result))
             {
                 return outcome;
