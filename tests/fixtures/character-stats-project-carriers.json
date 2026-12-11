@@ -1,0 +1,91 @@
+{
+  "$note": "A project character whose class card, weapon and relic exist only in the project's own content: Studio's stats must count them as the fight does.",
+  "storage": {
+    "pathname": "/",
+    "search": "",
+    "href": "http://localhost/"
+  },
+  "classId": "projectClass",
+  "className": "Held",
+  "specialCardId": "projectVigor",
+  "card": {
+    "id": "projectVigor",
+    "effects": [
+      {
+        "op": "changeAttribute",
+        "target": "self",
+        "amount": 1,
+        "attribute": "constitution"
+      }
+    ]
+  },
+  "gear": {
+    "projectSword": {
+      "id": "projectSword",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "target": "enemy",
+              "amount": 2,
+              "modifies": "attribute",
+              "attribute": "might"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "relics": {
+    "projectCurse": {
+      "id": "projectCurse",
+      "eventTriggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "target": "enemy",
+              "amount": -1,
+              "modifies": "pool.stamina"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "character": {
+    "id": "projectHero",
+    "builtin": false,
+    "enemy": false,
+    "level": 1,
+    "attributes": {
+      "might": 0,
+      "agility": 0,
+      "constitution": 1,
+      "mind": 0
+    },
+    "loadout": {
+      "mainHand": "projectSword",
+      "startingRelic": "projectCurse",
+      "relics": []
+    }
+  },
+  "expected": {
+    "attributes": {
+      "might": 2,
+      "agility": 0,
+      "constitution": 2,
+      "mind": 0
+    },
+    "stamina": -1,
+    "hpPerConstitution": 10
+  },
+  "messages": {
+    "attributes": "the effective attributes leave out a held passive",
+    "hp": "the class card's Constitution did not reach HP",
+    "stamina": "the relic's max SP change did not reach SP"
+  }
+}

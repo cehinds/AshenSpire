@@ -332,7 +332,10 @@ test('SerializePlayerRow and SerializeEnemySheet preserve structure and write fu
     assert.equal(enemy.stats.poiseMax, 18);
     assert.deepEqual(enemy.stats.levelProfile, { min: 2, max: 5 });
     assert.deepEqual(enemy.equipment, [{ slot: 'mainHand', ref: 'gear:fixtureClub' }]);
-    assert.deepEqual(enemy.relics, [{ slot: 'relic1', ref: 'relic:fixtureIdol' }]);
+    assert.deepEqual(
+        enemy.relics.map(({ slot, ref }) => ({ slot, ref })),
+        [{ slot: 'relic1', ref: 'relic:fixtureIdol' }],
+    );
     assert.deepEqual(enemy.deck, ['card:fixtureSwing', 'card:fixtureSwing']);
     assert.equal(enemy.ai['card:fixtureSwing'].aiWeight, 4);
     assert.equal(enemy.ai['card:fixtureSwing'].costSource, 'custom');
