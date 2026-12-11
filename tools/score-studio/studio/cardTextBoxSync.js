@@ -8,11 +8,14 @@ import { RegisterFieldSourceResolver } from '../contentEditor/formKit/fieldSourc
 import { TextFieldSource } from './textRuleSource.js';
 import { RedrawGallery } from './workspace/gallery/galleryGrid.js';
 import { RedrawInspector } from './workspace/inspector/inspectorRedraw.js';
+import { IsFitFrozen, OnFitThaw } from './fitFreeze.js';
 
 const setters = {
     setTextBox: SetRulesTextBoxPreview,
     setTextRules: SetTextRulesPreview,
 };
+
+let redrawOnThaw = false;
 
 function applyTexts(texts)
 {
@@ -25,6 +28,12 @@ function onContentSync(event)
     const texts = new Map(files.map((file) => [file.path, file.text]));
     if (!applyTexts(texts))
     {
+        return;
+    }
+    // A frozen fit redraws once on release, so the text does not step while a box is dragged.
+    if (IsFitFrozen())
+    {
+        redrawOnThaw = true;
         return;
     }
     RedrawGallery();
@@ -41,6 +50,16 @@ export function SyncCardTextBoxFromDraft()
 export function InstallCardTextBoxSync()
 {
     RegisterFieldSourceResolver(config.sectionId, TextFieldSource);
+    OnFitThaw(() =>
+    {
+        if (!redrawOnThaw)
+        {
+            return;
+        }
+        redrawOnThaw = false;
+        RedrawGallery();
+        RedrawInspector();
+    });
     window.removeEventListener(config.syncEvent, onContentSync);
     window.addEventListener(config.syncEvent, onContentSync);
 }

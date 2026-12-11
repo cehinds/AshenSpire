@@ -1,5 +1,5 @@
 {
-  "$note": "The Layers list of the Card preview tab: every selectable part on the shown face, nested by which part holds which. A click selects the part on the card (Shift adds, Ctrl or Cmd toggles); the selected parts stay highlighted. The face shown is the first one in the tab.",
+  "$note": "The Layers section at the top of the Game rules panel: every selectable part on the shown face, nested by which part holds which. A click selects the part on the card (Shift adds, Ctrl or Cmd toggles); the selected parts stay highlighted. The face shown is the first one in the tab.",
   "faceSelector": "#tab-card-preview .illustrated-card-face",
   "refreshMs": 200,
   "syncEvent": "studio:game-content-sync",
@@ -31,6 +31,12 @@
   },
   "indentVar": "--layer-depth",
   "addKey": "shiftKey",
-  "toggleKeys": ["ctrlKey", "metaKey"],
-  "open": true
+  "toggleKeys": [
+    "ctrlKey",
+    "metaKey"
+  ],
+  "open": true,
+  "hostId": "tab-content",
+  "hostEditor": ".content-editor",
+  "hostAnchor": ".ce-body"
 }

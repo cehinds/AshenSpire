@@ -104,3 +104,42 @@ export function LayersList()
     refresh();
     return root;
 }
+
+// The Layers section lives at the top of the Game rules panel, so it sits with the part panel.
+function mountIn(host)
+{
+    const editor = host.querySelector(config.hostEditor);
+    const anchor = editor?.querySelector(config.hostAnchor);
+    if (!anchor || editor.querySelector(`.${classes.root}`))
+    {
+        return;
+    }
+    anchor.before(LayersList());
+}
+
+/** Keeps the Layers section at the top of the Game rules panel while that panel is drawn. */
+export function InstallLayersHost()
+{
+    const host = document.getElementById(config.hostId);
+    if (!host)
+    {
+        const waiting = new MutationObserver(() =>
+        {
+            if (document.getElementById(config.hostId))
+            {
+                waiting.disconnect();
+                InstallLayersHost();
+            }
+        });
+        waiting.observe(document.body, {
+            childList: true,
+            subtree: true,
+        });
+        return;
+    }
+    new MutationObserver(() => mountIn(host)).observe(host, {
+        childList: true,
+        subtree: true,
+    });
+    mountIn(host);
+}
