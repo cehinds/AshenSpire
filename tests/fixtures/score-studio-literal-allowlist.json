@@ -1958,6 +1958,9 @@
     "tools/score-studio/studio/workspace/gallery/galleryTileParts.js": {
       "max": 8
     },
+    "tools/score-studio/studio/workspace/gallery/galleryTilesKeep.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/gallery/galleryViews.js": {
       "max": 0
     },

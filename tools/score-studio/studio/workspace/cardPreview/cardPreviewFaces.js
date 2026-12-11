@@ -42,7 +42,8 @@ function pause(milliseconds)
     return new Promise((done) => setTimeout(done, milliseconds));
 }
 
-function decoded(stage)
+/** Resolves once the images in a node are decoded, or after the decode timeout. */
+export function StageDecoded(stage)
 {
     const pictures = [...stage.querySelectorAll(DomTag.Image)];
     const done = Promise.all(pictures.map((picture) => picture.decode?.().catch(() => undefined)));
@@ -110,7 +111,7 @@ async function buildFace(entry, spec)
         putStage(entry, stage, spec);
         return;
     }
-    await decoded(stage);
+    await StageDecoded(stage);
     if (token === entry.token)
     {
         putStage(entry, stage, spec);
