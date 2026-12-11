@@ -996,3 +996,9 @@ body.studio-body .ce-sigil-shape { display: grid; grid-template-columns: 24px 1f
 body.studio-body .ce-sigil-preview { width: 24px; height: 24px; color: var(--st-text); }
 body.studio-body .ce-sigil-preview svg { display: block; width: 100%; height: 100%; }
 body.studio-body .ce-sigil-shape .ce-sigil-search { grid-column: 2; }
+
+/* The anchor picker: a 3x3 grid of points and an Off button. */
+body.studio-body .ce-anchor-picker { display: grid; grid-template-columns: repeat(3, 18px) auto; gap: 2px; align-items: center; }
+body.studio-body .ce-anchor-cell { width: 18px; height: 18px; padding: 0; line-height: 1; font-size: 9px; border: 1px solid var(--studio-border, #555); background: transparent; color: inherit; cursor: pointer; }
+body.studio-body .ce-anchor-cell-selected { background: var(--studio-accent, #d6bd85); color: #000; }
+body.studio-body .ce-anchor-clear { grid-column: 4; grid-row: 1; margin-left: var(--studio-gap-1); font-size: 11px; }

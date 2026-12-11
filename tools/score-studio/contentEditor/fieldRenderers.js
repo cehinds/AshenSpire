@@ -2,6 +2,7 @@
 import { El } from './dom.js';
 import { DomTag } from '../studio/kit/dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
+import { AnchorPickerRenderer } from './formKit/anchorPicker.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { AttributeWeightsRenderer } from './formKit/attributeWeights.js';
 import { BoxSpacingRenderer } from './formKit/boxSpacing.js';
@@ -40,6 +41,7 @@ const RENDERER_TYPES = {
     featureRules: FeatureRulesRenderer,
     choiceLines: ChoiceLinesRenderer,
     boxSpacing: BoxSpacingRenderer,
+    anchorPicker: AnchorPickerRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
     attributeWeights: AttributeWeightsRenderer,
     pairGrid: PairGridRenderer,

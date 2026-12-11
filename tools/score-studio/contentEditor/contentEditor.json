@@ -2766,6 +2766,50 @@
           "hint": "Space kept free outside the rules text box, set the same way as padding."
         },
         {
+          "path": "rules.textBox.anchor",
+          "label": "Anchor (text point)",
+          "type": "anchorPicker",
+          "rows": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "columns": [
+            "left",
+            "center",
+            "right"
+          ],
+          "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below."
+        },
+        {
+          "path": "rules.textBox.anchorAt",
+          "label": "Anchor at (box point)",
+          "type": "anchorPicker",
+          "rows": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "columns": [
+            "left",
+            "center",
+            "right"
+          ],
+          "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward."
+        },
+        {
+          "path": "rules.textBox.anchorAt.yPercent",
+          "label": "Anchor at, down %",
+          "type": "number",
+          "hint": "Optional: the pinned point as a percent down the box (0 top, 100 bottom). Beats the picker."
+        },
+        {
+          "path": "rules.textBox.anchorAt.xPercent",
+          "label": "Anchor at, across %",
+          "type": "number",
+          "hint": "Optional: the pinned point as a percent across the box (0 left, 100 right). Beats the picker."
+        },
+        {
           "path": "rules.textBox.fontScale",
           "label": "Text size",
           "type": "number",

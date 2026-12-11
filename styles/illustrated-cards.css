@@ -101,6 +101,32 @@
   width: var(--ic-keyword-rule-span, 100%);
 }
 
+/* An anchored text block is pinned to a point of its box and shrinks to the room beyond it (art.json, textBox anchor). */
+:root .illustrated-card-face[data-anchor-y='true'] .ic-layer[data-component='rules'] > .ic-text[data-card-binding='rules'],
+:root .illustrated-card-face[data-anchor-x='true'] .ic-layer[data-component='rules'] > .ic-text[data-card-binding='rules'] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(0, 0);
+}
+
+:root .illustrated-card-face[data-anchor-y='true'] .ic-layer[data-component='rules'] > .ic-text[data-card-binding='rules'] {
+  top: var(--ic-rules-anchor-top);
+  max-height: var(--ic-rules-anchor-room-height) !important;
+  transform: translate(0, var(--ic-rules-anchor-shift-y));
+}
+
+:root .illustrated-card-face[data-anchor-x='true'] .ic-layer[data-component='rules'] > .ic-text[data-card-binding='rules'] {
+  left: var(--ic-rules-anchor-left);
+  width: fit-content;
+  max-width: var(--ic-rules-anchor-room-width);
+  transform: translate(var(--ic-rules-anchor-shift-x), 0);
+}
+
+:root .illustrated-card-face[data-anchor-y='true'][data-anchor-x='true'] .ic-layer[data-component='rules'] > .ic-text[data-card-binding='rules'] {
+  transform: translate(var(--ic-rules-anchor-shift-x), var(--ic-rules-anchor-shift-y));
+}
+
 /* A tight face prints its ability on the keyword line; the rule then sits above the reminder (card wording, abilityJoin). */
 :root .illustrated-card .illustrated-card-face[data-ability-joined='true'] .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='keyword'] {
   display: inline;

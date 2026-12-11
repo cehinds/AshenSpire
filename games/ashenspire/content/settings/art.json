@@ -647,10 +647,17 @@
             "marginTop": "--ic-rules-margin-top",
             "marginRight": "--ic-rules-margin-right",
             "marginBottom": "--ic-rules-margin-bottom",
-            "marginLeft": "--ic-rules-margin-left"
+            "marginLeft": "--ic-rules-margin-left",
+            "anchorLeft": "--ic-rules-anchor-left",
+            "anchorTop": "--ic-rules-anchor-top",
+            "anchorShiftX": "--ic-rules-anchor-shift-x",
+            "anchorShiftY": "--ic-rules-anchor-shift-y",
+            "anchorRoomWidth": "--ic-rules-anchor-room-width",
+            "anchorRoomHeight": "--ic-rules-anchor-room-height"
           },
           "quote": "'",
-          "escape": "\\"
+          "escape": "\\",
+          "percent": "%"
         },
         "$note": {
           "css": "How the settings reach the stylesheet: each variable name, the unit paddings use, and how declarations are written and joined. The stylesheet reads these variables, so change a name here and in styles/illustrated-cards.css together.",
@@ -673,7 +680,10 @@
           "horizontalAlignments": "The text-align value each horizontal alignment writes. An alignment not listed (default) keeps the layer's own.",
           "padding": "Space kept inside the rules text box. mode all uses one value for every side, axis one for left and right (x) and one for top and bottom (y), sides one per side. A blank side keeps the value it inherits (0 for the box itself). The unit is cqw: card widths out of 100. The font fit works inside what is left. Old saved paddingTopCqw and paddingBottomCqw still read as top and bottom.",
           "margin": "Space kept outside the rules text box, set the same way as padding.",
-          "spacing": "How padding and margin read: the mode names, each mode's side-to-value key, the sides, the legacy keys older saves used, and the default mode and unit."
+          "spacing": "How padding and margin read: the mode names, each mode's side-to-value key, the sides, the legacy keys older saves used, and the default mode and unit.",
+          "anchor": "Which point of the rules text block is pinned: y is top, middle or bottom of the block, x is left, center or right. Blank keeps the text where it is (today). Needs anchorAt on the same axis.",
+          "anchorAt": "Where in the box the anchor is pinned: y is top, middle or bottom (or a percent in yPercent), x is left, center or right (or xPercent). Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre makes it grow upward. The text fits in the room that is left.",
+          "anchoring": "How anchor and anchorAt read: the axes, the percent each name means, which edge each name is (start, middle or end), the percent keys, the face attributes the stylesheet reads, and the CSS variable each value goes to."
         },
         "boundedBy": "textBox",
         "boundSources": {
@@ -784,6 +794,64 @@
               "bottom"
             ],
             "margin": []
+          }
+        },
+        "anchor": {
+          "x": "",
+          "y": ""
+        },
+        "anchorAt": {
+          "x": "",
+          "y": "",
+          "xPercent": "",
+          "yPercent": ""
+        },
+        "anchoring": {
+          "axes": [
+            "x",
+            "y"
+          ],
+          "fractions": {
+            "top": 0,
+            "middle": 50,
+            "bottom": 100,
+            "left": 0,
+            "center": 50,
+            "right": 100
+          },
+          "edges": {
+            "top": "start",
+            "left": "start",
+            "middle": "middle",
+            "center": "middle",
+            "bottom": "end",
+            "right": "end"
+          },
+          "edgeKinds": {
+            "start": "start",
+            "middle": "middle",
+            "end": "end"
+          },
+          "percentKeys": {
+            "x": "xPercent",
+            "y": "yPercent"
+          },
+          "attributes": {
+            "x": "data-anchor-x",
+            "y": "data-anchor-y"
+          },
+          "attributeValue": "true",
+          "variables": {
+            "x": {
+              "at": "anchorLeft",
+              "shift": "anchorShiftX",
+              "room": "anchorRoomWidth"
+            },
+            "y": {
+              "at": "anchorTop",
+              "shift": "anchorShiftY",
+              "room": "anchorRoomHeight"
+            }
           }
         }
       }

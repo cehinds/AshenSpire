@@ -2,6 +2,7 @@
 // CSS variables the stylesheet reads, so one place sets them for every card surface.
 import { balance } from '../../content/balance.js';
 import { CardWordingSettings } from '../../model/cardTextGrammar.js';
+import { AnchorPlacement } from './rulesAnchor.js';
 import { ResolveSpacing, SpacingOf, SpacingUnit } from './boxSpacing.js';
 import { FillTemplate } from '../../model/textTemplate.js';
 
@@ -44,6 +45,43 @@ function spacingDeclarations(textBox, kind)
 
       return declaration(css, name, sides[side] + unit);
     });
+}
+
+// The anchored axes write where the block is pinned, how far it shifts and the room it has.
+function anchorDeclarations(textBox)
+{
+  const { css, anchoring } = textBox;
+  const placement = AnchorPlacement(textBox, PERCENT);
+
+  return anchoring.axes
+    .filter((axis) => placement[axis])
+    .flatMap((axis) =>
+    {
+      const { at, shift, share } = placement[axis];
+      const names = anchoring.variables[axis];
+      const written = {
+        [names.at]: at,
+        [names.shift]: shift,
+        [names.room]: share * PERCENT,
+      };
+
+      return Object.entries(written).map(([name, amount]) =>
+      {
+        return declaration(css, css.variables[name], amount + css.percent);
+      });
+    });
+}
+
+/** The face attributes that tell the stylesheet which axes are anchored. */
+export function RulesAnchorAttributes(textBox = previewTextBox || TEXT_BOX)
+{
+  const { anchoring } = textBox;
+  const placement = AnchorPlacement(textBox, PERCENT);
+
+  return anchoring.axes
+    .filter((axis) => placement[axis])
+    .map((axis) => ` ${anchoring.attributes[axis]}="${anchoring.attributeValue}"`)
+    .join(NOTHING);
 }
 
 // The line under the keyword line: nothing is written when it is off, so the stylesheet draws none.
@@ -92,6 +130,7 @@ export function RulesTextBoxStyle(
   const justify = textBox.alignments?.[textBox.verticalAlign];
   const declarations = [
     ...textBox.spacing.kinds.flatMap((kind) => spacingDeclarations(textBox, kind)),
+    ...anchorDeclarations(textBox),
     declaration(css, names.keywordWeight, lineStyle.keywordWeight),
     declaration(css, names.reminderStyle, lineStyle.reminderStyle),
     ...ruleDeclarations(css, rule),
@@ -231,17 +270,20 @@ export function RulesBoundHeight(row, boxHeight, textBox = previewTextBox || TEX
   {
     return Infinity;
   }
+  const room = AnchorPlacement(textBox, PERCENT).y?.share ?? NEUTRAL_SCALE;
   if (source === boundSources.face)
   {
-    return row.face.clientHeight;
+    return row.face.clientHeight * room;
   }
   if (source !== boundSources.component)
   {
-    return boxHeight;
+    return boxHeight * room;
   }
   const selector = FillTemplate(textBox.boundSelector, { component });
 
-  return row.face.querySelector(selector)?.clientHeight ?? boxHeight;
+  const height = row.face.querySelector(selector)?.clientHeight ?? boxHeight;
+
+  return height * room;
 }
 
 /** The style declarations for the rules text, by whether the text box itself bounds it. */

@@ -15,6 +15,7 @@ function withAlignments(settings)
         alignments: fixture.alignments,
         css: balance.illustratedCard.rules.textBox.css,
         spacing: balance.illustratedCard.rules.textBox.spacing,
+        anchoring: balance.illustratedCard.rules.textBox.anchoring,
         ...settings,
     };
 }

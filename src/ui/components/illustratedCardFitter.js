@@ -261,7 +261,7 @@ export function fitIllustratedCards(cards,afterDrop=false) {
   for(const row of texts)row.boxHeight=row.layer.clientHeight-layerPadding(row.layer);
   // What bounds the rules text (the parchment, the card, a face layer or nothing) sets the height it fits.
   const atBox=BoundsAtTextBox();
-  for(const row of texts)if(row.rules&&!atBox){row.boxHeight=RulesBoundHeight(row,row.boxHeight);row.lines=Infinity;}
+  for(const row of texts)if(row.rules){row.boxHeight=RulesBoundHeight(row,row.boxHeight);if(!atBox)row.lines=Infinity;}
   // The roomy reading below keeps its own floor; the rules size bounds above follow the card width.
   // THE ROOMY READING, IF IT FITS. Each roomy-capable row tries its fuller text at the floor font in three phases (write
   // them all, read them all, put back the ones that did not fit) so a hand costs two layouts, not two per card.
