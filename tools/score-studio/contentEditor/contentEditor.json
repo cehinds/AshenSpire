@@ -991,6 +991,9 @@
       "$include": "sections/stances.json"
     },
     {
+      "$include": "sections/cardTypeDefaults.json"
+    },
+    {
       "$include": "sections/cardTypes.json"
     },
     {
