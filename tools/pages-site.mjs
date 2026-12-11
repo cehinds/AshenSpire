@@ -1472,6 +1472,8 @@ const SCORE_STUDIO_TIMING_FILES = [
   'tools/recipient-effects-runtime-preview-rows.css',
   'tools/score-studio/studio/theme/tokens.css',
   'tools/recipient-effects-runtime-preview.mjs',
+  'tools/recipient-effects-hit-reaction.mjs',
+  'tools/recipient-effects-hit-reaction.json',
 ];
 const SCORE_STUDIO_TIMING_ASSETS = new Set([
   'assets-display/alternative/scene-ashen-crown-far.webp',

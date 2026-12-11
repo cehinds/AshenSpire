@@ -616,7 +616,11 @@ test('one font size for every floater: damage, heal, Block, words and crits diff
     );
     for (const rule of sized)
     {
-        assert.match(rule.body, /font-size: var\(--floater-font, 2\.8rem\)/);
+        // The block's scale multiplies the one base size; it defaults to 1 (combatFeel.json).
+        assert.match(
+            rule.body,
+            /font-size: (calc\()?var\(--floater-font, 2\.8rem\)( \* var\(--floater-scale, 1\)\))?/,
+        );
     }
     assert.doesNotMatch(css, /\.float-num\.(crit|heavy|small|pct\d+|burst)\s*\{[^}]*font-size/);
     assert.doesNotMatch(css, /\.fx-callout\[data-callout-kind\^='action:'\]\s*\{[^}]*font-size/);

@@ -211,7 +211,12 @@ test('main.js gives sfx and haptics separate sinks', () => {
   const main = src('src/main.js');
   assert.match(main, /import\s*\{\s*createHaptics,\s*haptic\s*\}\s*from\s*'\.\/ui\/haptics\.js'/);
   assert.match(main, /haptic\.sink\s*=\s*createHaptics\(\{\s*getSettings:/, 'main.js plugs the device cue into the haptic seam');
-  assert.match(main, /sfx\.sink\s*=\s*\(id\)\s*=>\s*audio\.sfx\(id\);/, 'sound ids reach audio only');
+  assert.match(main, /ConnectSfxSink\(audio\);/, 'main.js connects the sound sink');
+  assert.match(
+    src('src/ui/sfx.js'),
+    /sfx\.sink\s*=\s*\(cueId, options\)\s*=>\s*audio\.sfx\(cueId, options\);/,
+    'sound ids reach audio only',
+  );
 });
 
 test('a paced solo timeline buzzes for its own player receipts', async () => {
