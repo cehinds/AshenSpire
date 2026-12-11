@@ -113,13 +113,30 @@ function flashChecks(flash)
   ];
 }
 
+const PERCENT = /(-?[\d.]+)%/g;
+
+// The squash pivot as fractions of the figure box, from the origin text ("50% 100%").
+function originFractions(origin)
+{
+  const text = String(origin ?? '');
+  const [across, down] = [...text.matchAll(PERCENT)].map((match) => Number(match[1]) / percentScale);
+  return { across, down };
+}
+
+// Only two percentages ("50% 100%") draw on canvas; keywords such as center would give no pivot.
+function originIsValid(origin)
+{
+  const { across, down } = originFractions(origin);
+  return Number.isFinite(across) && Number.isFinite(down);
+}
+
 function squashChecks(squash)
 {
   const range = { min: limits.scaleMin, max: limits.scaleMax };
   return [
     [scaleInRange(squash.scaleX), fill(issueText.squashX, range)],
     [scaleInRange(squash.scaleY), fill(issueText.squashY, range)],
-    [Boolean(squash.origin), issueText.squashOrigin],
+    [originIsValid(squash.origin), issueText.squashOrigin],
   ];
 }
 
@@ -156,15 +173,6 @@ export function hitFxIssues(
   return checks.filter(([valid]) => !valid).map(([, message]) => message);
 }
 
-const PERCENT = /(-?[\d.]+)%/g;
-
-// The squash pivot as fractions of the figure box, from the origin text ("50% 100%").
-function originFractions(origin)
-{
-  const [across, down] = [...origin.matchAll(PERCENT)].map((match) => Number(match[1]) / percentScale);
-  return { across, down };
-}
-
 /**
  * hitSquashBox(box, weight, squash?) → the box { left, top, width, height } squashed toward the
  * pivot. weight is 0..1 (0 = untouched, 1 = the full squash); 1 by 1 leaves the box as it was.
@@ -173,6 +181,10 @@ export function hitSquashBox(box, weight, squash = SQUASH)
 {
   const scaleX = 1 + (squash.scaleX - 1) * weight;
   const scaleY = 1 + (squash.scaleY - 1) * weight;
+  if (!originIsValid(squash.origin))
+  {
+    return box;
+  }
   const { across, down } = originFractions(squash.origin);
   const width = box.width * scaleX;
   const height = box.height * scaleY;

@@ -81,7 +81,7 @@
       "tintEnd": "hitFlash.tintEnd must be a share above 0 and up to 1",
       "squashX": "squash.scaleX must be a number from {min} to {max}",
       "squashY": "squash.scaleY must be a number from {min} to {max}",
-      "squashOrigin": "squash.origin must be text like 50% 100%",
+      "squashOrigin": "squash.origin must be two percentages, like 50% 100%",
       "shakeMinShare": "shakeMinShare must be a share from 0 to 1",
       "knockback": "knockbackPx.{key} must be a number from 0 to {max}"
     }

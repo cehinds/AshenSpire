@@ -82,6 +82,22 @@
       },
       "mention": "squash.origin",
       "title": "hitFxIssues names a bad squash: no origin"
+    },
+    {
+      "label": "keyword origin",
+      "change": {
+        "origin": "center"
+      },
+      "mention": "squash.origin",
+      "title": "hitFxIssues names a bad squash: keyword origin"
+    },
+    {
+      "label": "one percentage",
+      "change": {
+        "origin": "50% 0"
+      },
+      "mention": "squash.origin",
+      "title": "hitFxIssues names a bad squash: one percentage"
     }
   ],
   "squash": {
