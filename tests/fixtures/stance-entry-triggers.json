@@ -1,0 +1,93 @@
+{
+  "$note": "The three stance bonuses authored as triggers on a stance entry, and the numbers the tests use. Each trigger is the exact JSON the Studio Triggers editor writes on that entry.",
+  "stanceTriggers": {
+    "smash": [
+      {
+        "on": "damageDealt",
+        "if": {
+          "p": "all",
+          "preds": [
+            { "p": "eventSourceIsOwner" },
+            { "p": "eventIsAttack" },
+            { "p": "guardOutcome", "outcome": "broken" }
+          ]
+        },
+        "do": [
+          { "op": "applyStatus", "status": "vulnerable", "stacks": 1 }
+        ]
+      }
+    ],
+    "defend": [
+      {
+        "on": "damageDealt",
+        "if": {
+          "p": "all",
+          "preds": [
+            { "p": "eventTargetIsOwner" },
+            { "p": "eventIsAttack" },
+            { "p": "guardOutcome", "outcome": "held" }
+          ]
+        },
+        "do": [
+          { "op": "applyStatus", "target": "attacker", "status": "weak", "stacks": 1 }
+        ]
+      }
+    ],
+    "attack": [
+      {
+        "on": "passive",
+        "do": [
+          {
+            "op": "modifier",
+            "modifies": "calc.outgoingDamage",
+            "amount": { "f": "chainLength", "family": "maneuver:", "value": "attack" }
+          }
+        ]
+      }
+    ]
+  },
+  "stanceIds": { "attack": "attack", "defend": "defend", "smash": "smash" },
+  "origin": { "kind": "stance" },
+  "cards": {
+    "smash": { "id": "fixture.stance.smash", "maneuver": "smash", "type": "attack", "damage": 6 },
+    "attack": { "id": "fixture.stance.attack", "maneuver": "attack", "type": "attack", "damage": 6 },
+    "guard": { "id": "fixture.stance.guard", "maneuver": "defend", "type": "skill", "block": 5 }
+  },
+  "cardTemplate": {
+    "class": "colorless",
+    "rarity": "common",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "icon": "attack",
+    "keywords": [],
+    "textTemplate": "Fixture.",
+    "tagPrefix": "maneuver:",
+    "baseTags": ["camp:physical"],
+    "classificationPrefix": "classification.",
+    "tagFamily": "card"
+  },
+  "profile": {
+    "formatVersion": 1,
+    "core": "ashen.core@2.0.0",
+    "ruleset": "triangle",
+    "builtInBenefits": false
+  },
+  "player": { "classId": "reaver", "seed": 77 },
+  "enemy": {
+    "id": "wanderingSoldier",
+    "move": "slash",
+    "guardMove": "guard",
+    "maneuverTag": "maneuver:attack",
+    "smashTag": "maneuver:smash",
+    "pool": 10,
+    "hp": 100
+  },
+  "blocks": { "none": 0, "thin": 1, "wall": 50, "breaker": 3 },
+  "playerHp": 200,
+  "statuses": { "vulnerable": "vulnerable", "weak": "weak" },
+  "chainBonuses": [0, 1, 2],
+  "brokenChain": { "plays": ["attack", "guard", "attack"], "bonuses": [0, 0] },
+  "commands": { "play": "playCard", "endTurn": "endTurn" }
+}
