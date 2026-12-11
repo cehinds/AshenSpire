@@ -59,6 +59,9 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `groupBy`: an item column; options sharing a value sit under one heading line.
   - `groupSource`: the source whose item with that value heads the group.
   - A heading shows the same `labelKey` and `hintKey`; its checkbox ticks its whole group.
+- `attributeWeights` (`formKit/attributeWeights.js`): one number line per item of `from` (the attributes file), written as a flat key of the entry itself (`rules.stamina.agility`).
+  - Give it no `path`; it edits the whole entry. `labelKey`, `hintKey`: the item columns its line shows and hovers.
+  - An emptied line removes the key; it never writes 0. Stat formulas uses it on every row.
 - `pairGrid` (`formKit/pairGrid.js`): a row-by-column table with one editable cell per pair.
   - `adapter`: the name of an entry in `formKit/pairGridAdapters.js` (rows, pair key, read, apply).
     A second pair table is a new entry there, not new renderer code.
