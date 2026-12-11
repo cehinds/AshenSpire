@@ -31,7 +31,6 @@
       "zone": "hand",
       "countsAsStance": true,
       "frame": "",
-      "sigil": "skill",
       "showsCornerMarks": true,
       "tint": "",
       "hidesFields": []

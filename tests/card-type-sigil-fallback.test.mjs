@@ -44,3 +44,17 @@ test(fixture.realTitle, () =>
     assert.ok(bandHtml.includes(bandWord));
     assert.ok(!bandHtml.includes(fixture.forbiddenText));
 });
+
+test(fixture.missingDefault.title, () =>
+{
+    const { registry, cases } = fixture.missingDefault;
+    for (const row of cases)
+    {
+        const def = {
+            ...fixture.card,
+            cardType: row.cardType,
+        };
+        const found = SigilTypeOf(def, row.faceWord, registry);
+        assert.equal(found, row.expected, row.cardType);
+    }
+});

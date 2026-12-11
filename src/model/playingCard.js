@@ -305,7 +305,7 @@ export function SigilTypeOf(
             chosen,
             faceWord,
             row?.baseType,
-            cardTypes.flagDefaults.sigil,
+            cardTypes.flagDefaults?.sigil,
         ],
     );
     return marked ?? faceWord;
