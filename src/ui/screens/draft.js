@@ -8,6 +8,7 @@
 // as a Subtitle, the offer as the kit's Cards in a row, and the tally as a
 // StatPair.
 
+import { CardMounts, TagCardView } from '../components/cardViews.js';
 import { renderCard } from '../components/card.js';
 import { createCardInstance, createIdGen } from '../../model/state.js';
 import { el, eyebrow, titleL, subtitle, statPair } from '../kit/index.js';
@@ -128,7 +129,7 @@ function renderRound(draft)
         draft.rng,
         draft.choices,
     );
-    const grid = el('div', { class: DRAFT_CLASSES.grid });
+    const grid = TagCardView(el('div', { class: DRAFT_CLASSES.grid }), CardMounts.draft);
     draft.app.replaceChildren(buildRoundPage(
         grid,
         draft.round,
