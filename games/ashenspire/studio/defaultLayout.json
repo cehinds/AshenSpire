@@ -2,6 +2,10 @@
   "$note": "The default workspace layout Studio starts with and Window > Reset to default layout restores. Window > Save layout as default writes it from the arranged workspace; File > Advanced settings edits gameRulesHost and the left dock fold (panels.autoHide.left). A layout saved in a browser overrides it there.",
   "gameRulesHost": "inspector",
   "$note_gameRulesHost": "inspector shows Game rules in the Inspector panel; document opens it as its own tab.",
+  "formAdvanced": {
+    "open": false
+  },
+  "$note_formAdvanced": "Whether the Advanced group of a Game rules form starts open.",
   "formRows": {},
   "$note_formRows": "Form rows sizes tuned in Options > Advanced > Form rows ({ id: number }); an empty list keeps the values in contentEditorUi.json.",
   "panels": {

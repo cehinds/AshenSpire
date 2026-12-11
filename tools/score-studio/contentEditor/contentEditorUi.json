@@ -223,6 +223,19 @@
       "allText": "allChoice",
       "optionHint": "optionHint"
     },
+    "advanced": {
+      "$note": "The folded Advanced group at the end of a form: fields with advanced: true in the section config sit in it. Open or folded is one choice for every form, started from the default layout file (formAdvanced.open).",
+      "label": "Advanced",
+      "tag": "details",
+      "summaryTag": "summary",
+      "bodyTag": "div",
+      "toggleEvent": "toggle",
+      "classes": {
+        "group": "ce-advanced",
+        "summary": "ce-advanced-summary",
+        "body": "ce-advanced-body"
+      }
+    },
     "controlSizes": {
       "$note": "Every Game rules form line is one row: label left, control right. All controls share one height. The label takes all the room the control does not need. A control sizes to its content: a select to its longest option (content), a number box to its typical value (ch characters plus paddingPx), a text box to its share of the form; each clamped to minPx and maxPx. Types in wideTypes, a multiline text, and any field with layout 'wide' take the whole row under the label.",
       "heightPx": 28,

@@ -8,6 +8,7 @@ import { ImportJsonFromKindsFolder } from '../kinds/kindRegistry.js';
 import {
     EffectiveControlSizes,
     IsValidTunableValue,
+    SetAdvancedOpen,
     SetFormRowOverrides,
 } from '../../../contentEditor/formKit/formRowSettings.js';
 import editorUi from '../../../contentEditor/contentEditorUi.json' with { type: 'json' };
@@ -17,6 +18,7 @@ const bundled = await ImportJsonFromKindsFolder(config.fileFromKinds);
 let current = structuredClone(bundled);
 const formRowControlSizes = editorUi.formKit.controlSizes;
 SetFormRowOverrides(current[config.formRowsKey]);
+SetAdvancedOpen(readPath(current, config.advancedOpenPath));
 
 function readPath(document, path)
 {
@@ -74,6 +76,7 @@ export function SetDefaultLayoutDocument(document)
 {
     current = structuredClone(document);
     SetFormRowOverrides(current[config.formRowsKey]);
+    SetAdvancedOpen(readPath(current, config.advancedOpenPath));
 }
 
 /** The default layout document with one Form rows setting changed, or null if out of range. */

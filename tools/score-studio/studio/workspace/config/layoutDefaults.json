@@ -26,6 +26,10 @@
       "path": ["panels", "autoHide", "left"],
       "fallback": true
     },
+    "formAdvancedOpen": {
+      "path": ["formAdvanced", "open"],
+      "fallback": false
+    },
     "cardPreviewZoom": {
       "path": ["cardPreview", "zoom"],
       "fallback": "fit",
@@ -37,6 +41,7 @@
     }
   },
   "formRowsKey": "formRows",
+  "advancedOpenPath": ["formAdvanced", "open"],
   "$note_formRowsKey": "The key in the file holding the tuned Form rows sizes ({ id: number }); they override contentEditorUi.json formKit.controlSizes.",
   "hostSetting": "gameRulesHost",
   "explorerSetting": "solutionExplorerCollapsed",

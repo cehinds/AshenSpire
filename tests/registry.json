@@ -8744,6 +8744,16 @@
         "the preview draws its faces with the same face builder as the Gallery tiles": true
       }
     },
+    "tests/content-editor-advanced-group.test.mjs": {
+      "category": "content",
+      "$note": "The folded Advanced group at the end of a Game rules form: advanced fields sit in it, it starts as the layout says.",
+      "on": true,
+      "tests": {
+        "fields marked advanced sit in a folded group after the ordinary ones": true,
+        "the Advanced group is folded by default, holds the advanced lines and follows the layout's choice": true,
+        "a section with no advanced fields draws no group": true
+      }
+    },
     "tests/content-editor-entry-menu.test.mjs": {
       "category": "content",
       "$note": "Game rules entry header: every action is a row of one menu built from config, and the entry name shows once.",

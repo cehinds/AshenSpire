@@ -1,0 +1,24 @@
+{
+  "titles": {
+    "split": "fields marked advanced sit in a folded group after the ordinary ones",
+    "group": "the Advanced group is folded by default, holds the advanced lines and follows the layout's choice",
+    "none": "a section with no advanced fields draws no group"
+  },
+  "fields": [
+    {
+      "path": "a"
+    },
+    {
+      "path": "b",
+      "advanced": true
+    },
+    {
+      "path": "c"
+    },
+    {
+      "path": "d",
+      "advanced": true
+    }
+  ],
+  "lineTag": "div"
+}
