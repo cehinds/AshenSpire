@@ -6,6 +6,7 @@ import {
     ProjectOwnedItemEntries,
     WithoutListed,
 } from './projectOwnedItems.js';
+import { ApplyRemovedItems } from './removedRecords.js';
 import { state } from './studioState.js';
 
 /** Lists the project's own equipment and gives the listed items the triggers it authors. */
@@ -19,4 +20,5 @@ export function AddProjectOwnedItems()
         ...kept,
         ...added.map((entry) => structuredClone(entry)),
     ];
+    ApplyRemovedItems();
 }
