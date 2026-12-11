@@ -1508,61 +1508,91 @@
         "id": "cost",
         "label": "Cost",
         "note": "The cost badge and its number.",
-        "selector": ".ic-layer[data-component^=\"stamina\"], .ic-layer[data-component^=\"mana\"]"
+        "selector": ".ic-layer[data-component^=\"stamina\"], .ic-layer[data-component^=\"mana\"]",
+        "opacity": 1,
+        "blend": "normal",
+        "z": null
       },
       {
         "id": "title",
         "label": "Title",
         "note": "The card name.",
-        "section": "title"
+        "section": "title",
+        "opacity": 1,
+        "blend": "normal",
+        "z": null
       },
       {
         "id": "art",
         "label": "Art",
         "note": "The artwork.",
-        "selector": ".ic-layer[data-component=\"art\"]"
+        "selector": ".ic-layer[data-component=\"art\"]",
+        "opacity": 1,
+        "blend": "normal",
+        "z": null
       },
       {
         "id": "rail",
         "label": "Right-edge marks",
         "note": "The marks down the right edge.",
-        "selector": ".card-tag-rail"
+        "selector": ".card-tag-rail",
+        "opacity": 1,
+        "blend": "normal",
+        "z": null
       },
       {
         "id": "rank",
         "label": "Rank badge",
         "note": "The rank badge.",
-        "selector": ".card-rank"
+        "selector": ".card-rank",
+        "opacity": 1,
+        "blend": "normal",
+        "z": null
       },
       {
         "id": "keyword",
         "label": "Keyword line",
         "note": "The keywords line, such as Power, Attack Chain.",
-        "section": "keyword"
+        "section": "keyword",
+        "opacity": 1,
+        "blend": "normal",
+        "z": null
       },
       {
         "id": "effect",
         "label": "Effect",
         "note": "The effect lines: every rules line but the keyword and reminder lines.",
-        "selector": ".ic-text[data-card-binding=\"rules\"] .face-line:not([data-face-kind=\"keyword\"], [data-face-kind=\"reminder\"])"
+        "selector": ".ic-text[data-card-binding=\"rules\"] .face-line:not([data-face-kind=\"keyword\"], [data-face-kind=\"reminder\"])",
+        "opacity": 1,
+        "blend": "normal",
+        "z": null
       },
       {
         "id": "reminder",
         "label": "Reminder",
         "note": "The keyword description in brackets.",
-        "section": "reminder"
+        "section": "reminder",
+        "opacity": 1,
+        "blend": "normal",
+        "z": null
       },
       {
         "id": "footerMarks",
         "label": "Footer marks",
         "note": "The marks in the footer band.",
-        "selector": ".card-sigil-band .card-action-icon"
+        "selector": ".card-sigil-band .card-action-icon",
+        "opacity": 1,
+        "blend": "normal",
+        "z": null
       },
       {
         "id": "footerLabel",
         "label": "Footer label",
         "note": "The type word at the foot of the card.",
-        "selector": ".card-type-name"
+        "selector": ".card-type-name",
+        "opacity": 1,
+        "blend": "normal",
+        "z": null
       }
     ],
     "defaults": {
@@ -1798,10 +1828,39 @@
       "narrowQuery": "The rule that hides a part on a narrow face. {px} is the part's minimum width.",
       "styleElementId": "The id of the style element the rules are written into.",
       "states": "The three choices a view can make for a part. Inherit takes the default.",
-      "parts": "The card parts a view can show or hide. A part names a section of the Card text box (section) or its own selector.",
+      "parts": "The card parts a view can show or hide. A part names a section of the Card text box (section) or its own selector. opacity (0 to 1), blend (a CSS mix-blend-mode from layerStyle.blends) and z (a stacking number; blank leaves the face's own order) restyle the part on every card, and label names it in the Layers panel.",
       "defaults": "What every view takes for a part it inherits: show or hide, and the narrowest face that still shows it (minWidthPx, 0 or blank for any). isDefault only tells Studio this row has no typical width.",
       "views": "Every place a card face is drawn. mount is the value of the view attribute on the holder; level limits the view to cards at that level. parts says show, hide or inherit per part. minWidthPx hides a part on a face narrower than that many pixels. typicalWidthPx is the width the card is usually drawn at, for reading only.",
-      "syntax": "The pieces the style rules are written from: how a selector list is split and joined, an attribute test, the not() wrapper, and the shape of a rule and of a narrow-face rule. Change them with the engine, never alone."
+      "syntax": "The pieces the style rules are written from: how a selector list is split and joined, an attribute test, the not() wrapper, and the shape of a rule and of a narrow-face rule. Change them with the engine, never alone.",
+      "layerStyle": "How a part's own look is written as style rules: the values that mean no change (opaque, normalBlend), the CSS property each key writes, the declaration and separator, the selector that reaches the plane a part sits in, and the blend modes the Layers panel offers."
+    },
+    "layerStyle": {
+      "opaque": 1,
+      "normalBlend": "normal",
+      "opacityName": "opacity",
+      "blendName": "mix-blend-mode",
+      "zName": "z-index",
+      "declaration": "{name}: {value} !important",
+      "separator": "; ",
+      "planeSelector": ".ic-plane:has(> {selector})",
+      "blends": [
+        "normal",
+        "multiply",
+        "screen",
+        "overlay",
+        "darken",
+        "lighten",
+        "color-dodge",
+        "color-burn",
+        "hard-light",
+        "soft-light",
+        "difference",
+        "exclusion",
+        "hue",
+        "saturation",
+        "color",
+        "luminosity"
+      ]
     }
   }
 }

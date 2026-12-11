@@ -8794,6 +8794,16 @@
         "the wheel steps the value only while the box is focused": true
       }
     },
+    "tests/card-views-layer-style.test.mjs": {
+      "category": "content",
+      "$note": "A card view part's own opacity, blend mode and stacking number become style rules.",
+      "on": true,
+      "tests": {
+        "the shipped parts add no style rule": true,
+        "a part with its own opacity, blend and stacking gets a rule on the part and on its plane": true,
+        "an opaque, normal-blend part with no stacking adds nothing": true
+      }
+    },
     "tests/content-editor-entry-menu.test.mjs": {
       "category": "content",
       "$note": "Game rules entry header: every action is a row of one menu built from config, and the entry name shows once.",
