@@ -1843,6 +1843,8 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           if (!parts.damage) return; // fully guarded: no flinch, slash, or shake
           // Attack impacts slash at the contact.
           if (beatKind === 'attack' && !e.recipientEffect && !Array.isArray(e.recipientEffects)) spawnFx(ctx.layer, anchor, 'fx-slash', 300);
+          // The particles block is a contact-phase block: its pieces fly from the strike, not after the numbers.
+          if (!outcome) SpawnHitParticles(ctx.layer, anchor, reactionFor(e, parts, ctx), anchorLocalBox);
         },
         reaction: (ctx) => {
           const anchor = ctx.anchorFor(e.targetId);
@@ -1893,7 +1895,6 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
             const reaction = reactionFor(e, parts, ctx);
             const look = HitFloaterLook(reaction);
             floatNum(ctx.layer, anchor, parts.damage.text, HitFloaterClass(reaction, autoClass), look.tint, { scale: look.scale });
-            SpawnHitParticles(ctx.layer, anchor, reaction, anchorLocalBox);
           }
         },
       };
