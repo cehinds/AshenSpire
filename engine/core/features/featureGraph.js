@@ -62,6 +62,12 @@ export function HiddenMenuActions(registry, game)
     return onlyOffIds(registry, game, registry.keys.menuActions);
 }
 
+/** The HUD part setting keys that stay hidden while their features are off. */
+export function HiddenHudParts(registry, game)
+{
+    return onlyOffIds(registry, game, registry.keys.hudParts);
+}
+
 /** The content file paths of features that are off; their data stays, nothing reads it. */
 export function IdleFilePaths(registry, game)
 {

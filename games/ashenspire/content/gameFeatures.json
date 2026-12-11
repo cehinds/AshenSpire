@@ -15,6 +15,7 @@
     "sections": "sections",
     "validators": "validators",
     "menuActions": "menuActions",
+    "hudParts": "hudParts",
     "files": "files",
     "flags": "flags",
     "name": "name",
@@ -34,6 +35,7 @@
     "modules",
     "flags",
     "menuActions",
+    "hudParts",
     "sections",
     "files",
     "validators",
@@ -299,6 +301,9 @@
       "scenes": [
         "reward"
       ],
+      "hudParts": [
+        "hudShowCurrency"
+      ],
       "passThrough": {
         "reward": "done"
       },
@@ -323,6 +328,9 @@
       "default": true,
       "scenes": [
         "shop"
+      ],
+      "hudParts": [
+        "hudShowCurrency"
       ],
       "passThrough": {
         "shop": "leave"
@@ -365,6 +373,9 @@
       "name": "Flasks and healing",
       "$note": "Flasks the player carries and drinks.",
       "default": true,
+      "hudParts": [
+        "hudShowPotions"
+      ],
       "sections": [
         "flasks"
       ],

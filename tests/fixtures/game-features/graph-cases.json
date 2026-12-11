@@ -51,6 +51,22 @@
       }
     },
     {
+      "name": "flasks off hides the potions HUD part",
+      "off": ["flasks"],
+      "hiddenHudParts": ["hudShowPotions"],
+      "shownHudParts": ["hudShowCurrency"]
+    },
+    {
+      "name": "rewards off alone keeps the currency HUD part for shops",
+      "off": ["rewards"],
+      "shownHudParts": ["hudShowCurrency"]
+    },
+    {
+      "name": "rewards and shops off hide the currency HUD part",
+      "off": ["rewards", "shops"],
+      "hiddenHudParts": ["hudShowCurrency"]
+    },
+    {
       "name": "quick start off hides its entry and its transition",
       "off": ["quickStart"],
       "absentTransitions": ["title.quickStartDraft"],

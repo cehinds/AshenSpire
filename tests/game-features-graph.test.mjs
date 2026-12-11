@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     EffectiveGame,
+    HiddenHudParts,
     HiddenMenuActions,
 } from '../engine/core/features/featureGraph.js';
 import {
@@ -120,6 +121,15 @@ for (const scenario of cases)
         for (const action of scenario.hiddenActions ?? [])
         {
             assert.ok(HiddenMenuActions(REGISTRY, game).includes(action), action);
+        }
+        const hudParts = HiddenHudParts(REGISTRY, game);
+        for (const part of scenario.hiddenHudParts ?? [])
+        {
+            assert.ok(hudParts.includes(part), part);
+        }
+        for (const part of scenario.shownHudParts ?? [])
+        {
+            assert.ok(!hudParts.includes(part), part);
         }
         assert.deepEqual(SceneGraphErrors(effective), []);
     });
