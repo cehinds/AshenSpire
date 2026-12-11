@@ -322,6 +322,16 @@ export function expandedEnemyMove(enemy, move, moveId, ctx = null) {
   return result;
 }
 
+// A move played from a card is that card, so the tags gear rules match on (martial, ...) come along.
+function sourceCardTags(enemy, moveId, context)
+{
+  const registries = context?.registries;
+  const cardId = registries?.enemies?.get?.(enemy.enemyId)?.moveSources?.[moveId]?.cardId;
+  const card = cardId ? registries.cards?.get?.(cardId) : null;
+
+  return card?.tags ?? [];
+}
+
 export function enemyMoveCarrier(enemy, move, moveId, context = null)
 {
   const projectedMove = expandedEnemyMove(enemy, move, moveId, context);
@@ -335,6 +345,13 @@ export function enemyMoveCarrier(enemy, move, moveId, context = null)
     context,
     enemy,
   );
+
+  const cardTags = sourceCardTags(enemy, moveId, context);
+
+  if (cardTags.length > 0)
+  {
+    carrier.authoredTags = [...(carrier.authoredTags ?? []), ...cardTags];
+  }
 
   // Copy flat break so enemy intent previews match live Block/Poise loss.
   const damageEffect = projectedMove?.effects?.find(effect => effect?.op === 'damage');
