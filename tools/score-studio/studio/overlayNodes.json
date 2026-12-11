@@ -1,0 +1,23 @@
+{
+    "$note": "How the selection overlays keep their elements. A pool reuses a node by key and only writes a style when the rectangle moved by more than epsilonPx. watchedEvents are the window events that make the overlay measure the face again; there is no per-frame loop.",
+    "epsilonPx": 0.5,
+    "pixels": "{value}px",
+    "valueToken": "{value}",
+    "tag": "div",
+    "keyAttribute": "overlayKey",
+    "watchedEvents": [
+        "scroll",
+        "resize",
+        "studio:game-content-sync"
+    ],
+    "faceSelector": ".illustrated-card-face",
+    "observed": {
+        "childList": true,
+        "subtree": true,
+        "attributes": true,
+        "attributeFilter": [
+            "style",
+            "class"
+        ]
+    }
+}

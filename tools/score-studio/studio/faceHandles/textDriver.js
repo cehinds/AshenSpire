@@ -1,5 +1,5 @@
 // The hand-handle driver for the card's text parts (title, keyword line, effect, reminder, footer
-// label). Scaling writes the governing text rule's size multiplier; moving writes its vertical
+// label). Scaling writes the governing text rule's size in points; moving writes its vertical
 // offset, in card widths. A section with only global governing gets a rule of its own first.
 import {
     GoverningRuleIndex,
@@ -9,9 +9,8 @@ import {
     RuleForSections,
     RulesInForce,
     NarrowRuleIndex,
-    ScaleAfter,
+    ScaledSize,
     SharedRuleInfo,
-    UnscaledSize,
 } from '../../engineAdapter.js';
 import { FacePartById } from '../faceSelection.js';
 import { OpenFileRoot } from './contentRoot.js';
@@ -76,7 +75,11 @@ export const TextDriver = {
             selectedIds: context?.selectedIds ?? [entry.partId],
         };
         const current = ResolveTextRule(entry.partId, cardType, draft);
-        const startScale = NumberOr(current[fields.scale], UnscaledSize);
+        const units = RulesInForce().sizeUnits;
+        const startSize = NumberOr(
+            current[fields.size],
+            units.migrateLayerPx * config.ptPerPx,
+        );
         const startOffset = NumberOr(current[fields.offsetY], 0);
         const write = (values) =>
         {
@@ -93,7 +96,7 @@ export const TextDriver = {
                 const values = {};
                 if (canScale(entry.partId))
                 {
-                    values[fields.scale] = ScaleAfter(startScale, factor, options?.snapOff);
+                    values[fields.size] = ScaledSize(startSize, factor, units);
                 }
                 if (shift)
                 {
@@ -127,10 +130,11 @@ export async function ResetTextPart(entry, element, what)
     {
         return false;
     }
-    const field = what === config.reset.position
-        ? fields.offsetY
-        : fields.scale;
-    delete draft[config.rulesListKey][index][field];
+    const keys = what === config.reset.position
+        ? [fields.offsetY]
+        : [fields.size, fields.scale];
+    const rule = draft[config.rulesListKey][index];
+    keys.forEach((key) => delete rule[key]);
     file.changed();
     return true;
 }
