@@ -5,11 +5,11 @@
     "armour": "games/ashenspire/content/outfits.csv",
     "gear": "games/ashenspire/packs/core/gear.json",
     "packages": "games/ashenspire/content/weaponCardPackages.json",
-    "types": "games/ashenspire/content/equipmentTypes.json"
+    "types": "games/ashenspire/content/equipmentTypes.json",
+    "game": "games/ashenspire/game.json"
   },
   "ownedFlag": "projectOwned",
   "listDelimiter": "|",
-  "pieceKeySeparator": ".",
   "emptyText": "",
   "textType": "string",
   "contentJoin": "\u0000",
@@ -52,5 +52,6 @@
     "target": "weaponCardPackage"
   },
   "armourGearField": "gearGroup",
-  "weaponGearField": "gearType"
+  "weaponGearField": "gearType",
+  "objectType": "object"
 }

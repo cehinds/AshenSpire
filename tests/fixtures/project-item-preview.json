@@ -1,0 +1,24 @@
+{
+  "$note": "The item card previews under the project's switched-off features (tests/project-item-preview.test.mjs).",
+  "titles": {
+    "off": "a project that switches Weapon arts off previews cards without them",
+    "same": "a project that switches nothing off previews with the Studio's registries",
+    "bad": "a game file that is not JSON changes nothing"
+  },
+  "gamePath": "games/ashenspire/game.json",
+  "off": {
+    "features": {
+      "enabled": {
+        "weaponArts": false
+      }
+    }
+  },
+  "none": {
+    "features": {
+      "enabled": {}
+    }
+  },
+  "badText": "{",
+  "module": "equipment",
+  "setting": "weaponArts"
+}

@@ -1,7 +1,11 @@
 // The Items gallery lists the equipment the project's own game content holds.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ProjectOwnedItemEntries } from '../tools/score-studio/studio/projectOwnedItems.js';
+import {
+    CarryOwnedGear,
+    ProjectOwnedItemEntries,
+    WithoutListed,
+} from '../tools/score-studio/studio/projectOwnedItems.js';
 import fixture from './fixtures/project-owned-items.json' with { type: 'json' };
 
 function keysOf(entries)
@@ -19,9 +23,24 @@ test(fixture.titles.listed, () =>
 
 test(fixture.titles.stock, () =>
 {
-    const keys = keysOf(ProjectOwnedItemEntries(fixture.content));
+    const entries = ProjectOwnedItemEntries(fixture.content);
+    const listed = structuredClone(fixture.listed);
 
-    assert.ok(!keys.includes(fixture.keys.stock));
+    const keys = keysOf(WithoutListed(entries, [listed]));
+
+    assert.ok(!keys.includes(fixture.keys.weapon));
+    assert.ok(keys.includes(fixture.keys.armour));
+});
+
+test(fixture.titles.carry, () =>
+{
+    const entries = ProjectOwnedItemEntries(fixture.content);
+    const listed = structuredClone(fixture.listed);
+
+    CarryOwnedGear(entries, [listed]);
+
+    assert.equal(listed.raw.triggers.length, fixture.carried);
+    assert.equal(listed.triggers[0].name, fixture.triggerName);
 });
 
 test(fixture.titles.triggers, () =>

@@ -17934,6 +17934,12 @@
         "Ember Alms Bowl pays a nonlethal offering before granting Block and rejects lethal payment atomically": true
       }
     },
+    "tests/project-item-preview.test.mjs": {
+      "category": "tooling",
+      "$note": "The item card previews under the open project's features.",
+      "on": true,
+      "tests": {}
+    },
     "tests/project-overlay-assembler.test.mjs": {
       "category": "tooling",
       "$note": "BuildProjectOverlay copies the shadowed folders, applies a project's edits to the copy, runs the",

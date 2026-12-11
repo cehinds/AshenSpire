@@ -117,33 +117,18 @@ function armourPiece(record, context)
     };
 }
 
-function armourKey(piece)
-{
-    return [piece.classId, piece.id].join(config.pieceKeySeparator);
-}
-
-function stockIds()
-{
-    const { armaments, armour } = contentBundle.equipment;
-    return new Set([
-        ...armaments.map((piece) => piece.id),
-        ...armour.map((piece) => armourKey(piece)),
-    ]);
-}
-
 function ownedPieces(content)
 {
-    const known = stockIds();
     const context = {
         gear: parseJson(content[files.gear], NO_ROWS),
         packages: parseJson(content[files.packages], NO_ROWS),
         types: parseJson(content[files.types], NO_TYPES),
     };
     const weapons = recordsOf(content[files.weapons])
-        .filter((record) => record.id && !known.has(record.id))
+        .filter((record) => record.id)
         .map((record) => weaponPiece(record, context));
     const armour = recordsOf(content[files.armour])
-        .filter((record) => record.id && !known.has(armourKey(record)))
+        .filter((record) => record.id)
         .map((record) => armourPiece(record, context));
     return {
         weapons,
@@ -201,6 +186,48 @@ function ownedEntries(content)
     });
 }
 
+function carryField(owned, item, field)
+{
+    if (!owned || !item.raw)
+    {
+        return;
+    }
+    const value = owned.raw?.[field];
+    if (value === undefined)
+    {
+        delete item.raw[field];
+        delete item[field];
+        return;
+    }
+    item.raw[field] = structuredClone(value);
+    item[field] = structuredClone(value);
+}
+
+function sameItem(entry, item)
+{
+    return entry.kind === item.kind && entry.raw?.id === item.raw?.id;
+}
+
+/** The entries the list does not already hold, the same kind and id counting as held. */
+export function WithoutListed(entries, items)
+{
+    return entries.filter((entry) => !items.some((item) => sameItem(entry, item)));
+}
+
+/** Copies the project's own triggers and modifiers onto the listed items they belong to. */
+export function CarryOwnedGear(entries, items)
+{
+    const fields = [gearFields.triggers, gearFields.modifiers];
+    for (const item of items)
+    {
+        const owned = entries.find((entry) => sameItem(entry, item));
+        for (const field of fields)
+        {
+            carryField(owned, item, field);
+        }
+    }
+}
+
 /** What a change to the project's equipment files changes: one text of the files that hold them. */
 export function ContentKey(content)
 {
@@ -210,7 +237,7 @@ export function ContentKey(content)
 }
 
 /**
- * The project's own equipment as roster entries (built-in ids excluded).
+ * The equipment the project's own files hold, as roster entries.
  * @param {object} content The project's game content, path to text.
  * @returns {object[]} The entries, each flagged as the project's own.
  */
