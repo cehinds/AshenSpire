@@ -1,18 +1,15 @@
 // Effects default: the authored balance.ui.effects.default decides for a profile that never chose.
 // Cases come from tests/fixtures/settings-defaults.json; no number is pinned here.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { balance } from '../src/content/balance.js';
 import { effectsEnabled, migrateEffectsSetting } from '../src/ui/performance.js';
 import { SETTINGS_ROWS } from '../src/ui/models/SettingsRowsModel.js';
+import FIXTURE_FILE from './fixtures/settings-defaults.json' with { type: 'json' };
 
-const READERS = JSON.parse(readFileSync(
-    new URL('./fixtures/settings-defaults.json', import.meta.url),
-    'utf8',
-)).readers;
+const READERS = FIXTURE_FILE.readers;
 const AUTHORED_DEFAULT = balance.ui.effects.default;
-const EFFECTS_ROW_KEY = 'effects';
+const EFFECTS_ROW_KEY = READERS.rowKey;
 
 test(READERS.testNames.unsaved, () =>
 {

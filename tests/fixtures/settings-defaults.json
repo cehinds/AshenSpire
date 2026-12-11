@@ -3,7 +3,9 @@
   "io": {
     "encoding": "utf8",
     "lineBreak": "\n",
-    "tempPrefix": "settings-defaults-"
+    "tempPrefix": "settings-defaults-",
+    "repoRoot": "../",
+    "messageJoin": ": "
   },
   "studio": {
     "testNames": {
@@ -40,6 +42,7 @@
       false
     ],
     "retiredKey": "performanceMode",
-    "retiredFullValue": "full"
+    "retiredFullValue": "full",
+    "rowKey": "effects"
   }
 }

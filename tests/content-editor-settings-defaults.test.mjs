@@ -1,7 +1,7 @@
 // The Game content Settings defaults section loads its file, edits one value and saves only it.
 // Section, file and edits come from tests/fixtures/settings-defaults.json; saves go to a temp copy.
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { CopyRepoPath, ReadRepoText } from './helpers/keyed-repo.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,15 +16,12 @@ import { HandleContentRequest } from '../tools/content-editor-save.mjs';
 import { CONTENT_STATUS } from '../tools/content-editor-error.mjs';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { FakeResponse, StudioPut } from './helpers/content-editor-requests.mjs';
+import FIXTURE_FILE from './fixtures/settings-defaults.json' with { type: 'json' };
 
-const FIXTURE_FILE = JSON.parse(readFileSync(
-    new URL('./fixtures/settings-defaults.json', import.meta.url),
-    'utf8',
-));
 const IO = FIXTURE_FILE.io;
 const FIXTURE = FIXTURE_FILE.studio;
 const MESSAGES = FIXTURE.messages;
-const REPO_ROOT = fileURLToPath(new URL('../', import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL(IO.repoRoot, import.meta.url));
 const INDENT = UI_CONFIG.sizes.jsonIndent;
 const SECTION = ResolveSections(EDITOR_CONFIG).find((section) => section.id === FIXTURE.sectionId);
 const tempRoots = [];
@@ -183,7 +180,7 @@ test(FIXTURE.testNames.saves, async () =>
         assert.equal(
             changed.length,
             FIXTURE.changedLineCount,
-            `${edit.path}: ${MESSAGES.oneLineChanged}`,
+            [edit.path, MESSAGES.oneLineChanged].join(IO.messageJoin),
         );
         assert.deepEqual(blockOf(after)[edit.path], value);
         assert.deepEqual(
@@ -195,7 +192,7 @@ test(FIXTURE.testNames.saves, async () =>
                 ...blockOf(before),
                 [edit.path]: undefined,
             },
-            `${edit.path}: ${MESSAGES.othersUnchanged}`,
+            [edit.path, MESSAGES.othersUnchanged].join(IO.messageJoin),
         );
     }
 });
