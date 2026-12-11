@@ -249,6 +249,18 @@ function run(action, args, context)
     return Actions[action]?.(args ?? {}, context);
 }
 
+/** The menu items for a part and the parts under it, as the card's right-click shows them. */
+export function FaceMenuItemsFor(entry, parts)
+{
+    return itemsFor({ entry, parts });
+}
+
+/** Runs one of those items; `context` is { entry, parts }. */
+export function RunFaceMenuAction(action, args, context)
+{
+    return run(action, args, context);
+}
+
 /** Starts the right-click menu on the card preview hosts; later calls do nothing more. */
 export function InstallFaceContextMenu()
 {

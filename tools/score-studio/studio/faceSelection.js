@@ -12,6 +12,7 @@ let hovered = null;
 let openSection = null;
 let overlay = null;
 let scheduled = false;
+let isLocked = () => false;
 
 function fill(template, value)
 {
@@ -21,6 +22,12 @@ function fill(template, value)
 function allParts()
 {
     return selectableParts;
+}
+
+/** Sets the test for a locked part: a locked part cannot be hovered, picked or selected. */
+export function SetFacePartLockCheck(check)
+{
+    isLocked = check;
 }
 
 /** Every selectable part definition, in the order they were listed. */
@@ -132,7 +139,7 @@ export function PartAtPoint(x, y)
         {
             face.querySelectorAll(part.selector).forEach((element) =>
             {
-                if (rectHolds(element, x, y))
+                if (rectHolds(element, x, y) && !isLocked(element))
                 {
                     found.push({ part, order, element });
                 }
@@ -176,7 +183,7 @@ export function PartsAtPoint(x, y)
     return [...document.querySelectorAll(config.faceSelector)]
         .filter((face) => rectHolds(face, x, y))
         .flatMap((face) => PartsOnFace(face))
-        .filter((item) => rectHolds(item.element, x, y))
+        .filter((item) => rectHolds(item.element, x, y) && !isLocked(item.element))
         .sort((left, right) => areaOf(left.element) - areaOf(right.element));
 }
 
@@ -258,7 +265,7 @@ function announce()
 /** Replaces the selection with these entries. */
 export function SetFaceSelection(entries)
 {
-    selection = entries.slice();
+    selection = entries.filter((entry) => !isLocked(entry.element));
     announce();
 }
 
