@@ -18,6 +18,14 @@ function variableOf(token)
     );
 }
 
+/** The CSS colour value a design token names, or nothing without one. */
+export function TokenColorValue(token)
+{
+    return token
+        ? variableOf(token)
+        : '';
+}
+
 /** The style attribute that colours a mark with a token, or nothing without one. */
 export function TokenColorStyle(token)
 {

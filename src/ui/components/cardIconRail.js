@@ -12,6 +12,9 @@ import {
 } from '../../model/cardIconRailConfig.js';
 import { uiStrings } from '../../content/generated/uiStrings.js';
 import { UiFullText } from '../strings.js';
+import { ACTION_SIGILS } from '../../content/combatSigils.js';
+import { RailMarkKind } from '../../model/railMarks.js';
+import { TokenColorValue } from './tokenStyle.js';
 import { esc } from './tooltip.js';
 
 const PERCENT = '%';
@@ -20,6 +23,8 @@ const PIXELS = 'px';
 const TIP_SEPARATOR = ' ';
 const NO_LIMIT = Infinity;
 const COUNT_PLUS = '+';
+const SIGIL_ICON_PREFIX = 'action:';
+const OUTLINE_STROKE_WIDTH = 2;
 const ICON_VIEW_BOX = '0 0 32 32';
 const ICON_SIZE = 32;
 const RAIL_LABEL = 'Primary card tags';
@@ -33,9 +38,21 @@ function resolveAssignedIconId(tag, config)
   return assignment?.icon || null;
 }
 
+function sigilOf(tag)
+{
+  return tag.railMark?.kind === RailMarkKind.sigil
+    ? ACTION_SIGILS[tag.railMark.sigil]
+    : null;
+}
+
 // A custom icon keeps its own id; a built-in one is named by its shape so equal shapes merge.
+// A tag whose right-edge mark names a sigil draws that sigil, before any assignment.
 function resolveIconKey(tag, config)
 {
+  if (sigilOf(tag))
+  {
+    return SIGIL_ICON_PREFIX + tag.railMark.sigil;
+  }
   const assigned = resolveAssignedIconId(tag, config);
   if (!assigned)
   {
@@ -138,6 +155,7 @@ function enforceGroupLimits(entries, config)
 function buildRailRow(entry, config)
 {
   const override = config.icons[entry.iconId] || {};
+  const sigil = sigilOf(entry.tag);
   const tag = override.label
     ? {
       ...entry.tag,
@@ -151,7 +169,8 @@ function buildRailRow(entry, config)
     tags: entry.tags,
     markup: IconMarkup(override.glyph || entry.iconId),
     asset: override.asset || null,
-    color: override.color || null,
+    color: override.color || TokenColorValue(sigil?.color) || null,
+    outlined: sigil ? !sigil.solid : false,
     outlineColor: override.outlineColor || null,
     outlineWidthPx: override.outlineWidthPx ?? null,
   };
@@ -220,7 +239,11 @@ function buildIconGlyphHtml(row)
   const body = row.asset
     ? `<image href="${esc(row.asset)}" width="${ICON_SIZE}" height="${ICON_SIZE}"/>`
     : row.markup;
-  return `<svg viewBox="${ICON_VIEW_BOX}" fill="currentColor" fill-rule="evenodd"`
+  const paint = row.outlined
+    ? `fill="none" stroke="currentColor" stroke-width="${OUTLINE_STROKE_WIDTH}"`
+      + ' stroke-linecap="round" stroke-linejoin="round"'
+    : 'fill="currentColor"';
+  return `<svg viewBox="${ICON_VIEW_BOX}" ${paint} fill-rule="evenodd"`
     + ` aria-hidden="true" focusable="false"${buildGlyphStyleAttr(row)}>${body}</svg>`;
 }
 

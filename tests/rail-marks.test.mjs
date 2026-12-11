@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { balanceCardText, nodes } from '../src/model/effectConfig.js';
 import { RailMarkFor } from '../src/model/railMarks.js';
+import { cardSideTags } from '../src/ui/components/cardTagSymbols.js';
+import { CardTagRailHtml } from '../src/ui/components/cardIconRail.js';
 
 const TEXT_ENCODING = 'utf8';
 const FIXTURE = JSON.parse(readFileSync(
@@ -61,3 +63,24 @@ for (const testCase of FIXTURE.cases)
         assert.deepEqual(mark, testCase.expected);
     });
 }
+
+test('the card rail draws the sigil the right-edge mark names', () =>
+{
+    const [testCase] = FIXTURE.cases;
+    const model = {
+        tags: [
+            {
+                id: FIXTURE.tagId,
+                label: 'Chain',
+                blurb: 'Chain.',
+            },
+        ],
+    };
+    const html = withMarks(testCase, () =>
+    {
+        const tags = cardSideTags(model, cardFor(testCase));
+        return CardTagRailHtml(tags);
+    });
+    assert.match(html, /data-tag-id="trait:chain"/);
+    assert.match(html, /data-icon-id="action:attack"/);
+});

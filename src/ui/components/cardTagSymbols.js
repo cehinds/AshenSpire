@@ -2,8 +2,8 @@ import { constantFormulaValue } from '../../model/formulas.js';
 import { cardArtElement } from '../cardArtComposition.js';
 import { t, UiFullText } from '../strings.js';
 import { ActiveRailConfig } from '../../model/cardIconRailConfig.js';
-import { nodes } from '../../model/effectConfig.js';
 import { cardBonusTags } from '../../model/cardBonusTags.js';
+import { RailMarkFor } from '../../model/railMarks.js';
 import { coreSmashHelp } from '../../model/smashClause.js';
 import {
   HasTagSymbol,
@@ -19,15 +19,6 @@ export const cardTagRailHtml = CardTagRailHtml;
 export const hasTagSymbol = HasTagSymbol;
 
 const TRAIT_PREFIX = 'trait:';
-const RAIL_SIGIL_ON = 'true';
-
-// Traits with a symbol on the card rail are the tag tree's railSigil nodes; other traits stay
-// in the inspection list.
-const symbolTraits = () => new Set(
-  nodes
-    .filter(node => node.id.startsWith(TRAIT_PREFIX) && String(node.railSigil) === RAIL_SIGIL_ON)
-    .map(node => node.id.slice(TRAIT_PREFIX.length)),
-);
 
 function carriesHealthDamage(def) {
   const visited = new Set();
@@ -130,16 +121,18 @@ export function cardSideTags(model, def = {}, registries = null, preview = null,
   // when the five-symbol cap is full, statuses drop first. A numbered trait
   // (Flux 1, Impact 2) takes its value from the card's traitValues.
   const traitIds = new Set();
-  const railTraits = symbolTraits();
+  // Traits with a right-edge mark show on the rail; other traits stay in the inspection list.
   for (const tag of tags) {
-    if (!tag.id.startsWith('trait:') || !railTraits.has(tag.id.slice(6)) || traitIds.has(tag.id)) continue;
+    if (!tag.id.startsWith(TRAIT_PREFIX) || traitIds.has(tag.id)) continue;
+    const railMark = RailMarkFor(def, tag.id);
+    if (!railMark) continue;
     if (selected.length >= limit) break;
     traitIds.add(tag.id);
     const key = tag.id.slice(6);
     const raw = def.traitValues?.[key];
     const value = (typeof raw === 'number' && Number.isFinite(raw) ? raw : 0) || Number(tag.label.match(/(\d+)$/)?.[1]) || undefined;
     const base = tag.label.replace(/\s*\d+$/, '');
-    selected.push({ ...tag, label: base, ...(value ? { count: value } : {}) });
+    selected.push({ ...tag, label: base, railMark, ...(value ? { count: value } : {}) });
   }
   for (const [id, occurrences] of [...statuses].slice(0, statusLimit)) {
     if (selected.length >= limit) break;
