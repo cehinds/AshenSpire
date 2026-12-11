@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-11
 
+- **Score Studio writes stay inside a configured allowlist** ([#3518](https://github.com/cehinds/AshenSpire/pull/3518), `0.7.5.814`). Studio and agent saves can no longer reach files outside the folders the game and Studio list, and only this computer can call them.
 - **Studio's Effects tab fills its pane** ([#3521](https://github.com/cehinds/AshenSpire/pull/3521), `0.7.5.812`). The timing editor no longer sits in a tiny box, and its link is an Open in tab button.
 - **Games run headless from a script** ([#3516](https://github.com/cehinds/AshenSpire/pull/3516), `0.7.5.810`). `npm run game -- run <game> <script.json>` plays commands with no browser and prints the final state, event log and state hash.
 - **Score Studio's hit reaction preview ships on the Pages site** ([#3512](https://github.com/cehinds/AshenSpire/pull/3512), `0.7.5.808`). Its module was missing from the published Studio.
