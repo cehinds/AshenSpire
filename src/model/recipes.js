@@ -287,3 +287,16 @@ export function ExpandLoose(index, triggers)
 }
 
 export const RECIPE_KINDS = Object.freeze({ ...KINDS });
+/** The field names a recipe row, a trigger reference and an effect reference use. */
+export const RECIPE_FIELDS = Object.freeze({ ...FIELDS });
+
+/** Expands effects read outside the bundle, as ExpandLoose does for triggers. */
+export function ExpandLooseEffects(index, effects)
+{
+    const context = {
+        problems: [],
+        trail: NONE,
+        path: String(),
+    };
+    return ExpandEffects(index ?? new Map(), effects, context);
+}

@@ -26062,6 +26062,12 @@
         "the recent list keeps only its limit": true
       }
     },
+    "tests/studio-recipe-edits.test.mjs": {
+      "category": "general",
+      "$note": "Studio saves, attaches and detaches recipes over the shared resolver.",
+      "on": true,
+      "tests": {}
+    },
     "tests/studio-replay-watchdog.test.mjs": {
       "category": "general",
       "$note": "A replay that plays longer than the start wait is given up on only after silence, never mid-play.",
