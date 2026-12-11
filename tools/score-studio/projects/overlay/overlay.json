@@ -161,6 +161,17 @@
     "classKind": "class",
     "idToken": "{id}",
     "attributePointsKey": "attributePoints",
+    "projectDeck": {
+      "$note": "A project player's opening deck: the deck the project assigned to its class, one row per card with the copies the deck states.",
+      "decksField": "customDecks",
+      "classField": "assignedClassId",
+      "cardsField": "cardIds",
+      "copiesField": "copies",
+      "deckKey": "classDecks",
+      "cardKey": "card",
+      "copiesKey": "copies",
+      "defaultCopies": 1
+    },
     "hiddenClassFields": {
       "$note": "A class field the project hid in Choose fields is removed from its class row, so the template row it was cloned from does not leak into the game. Only fields the class schema allows to be absent are listed.",
       "layoutField": "gameRulesLayout",

@@ -51,6 +51,7 @@ import characterWords from './score-studio/studio/workspace/character/characterC
 import { ExpandGameTokens } from './project-overlay-config.mjs';
 import { ApplyCreationFromLoadout } from './project-overlay-creation.mjs';
 import { BlankHiddenClassFields } from './project-overlay-hidden.mjs';
+import { ApplyProjectDeck } from './project-overlay-deck.mjs';
 import {
     ApplyRemovals,
     RenameRecordId,
@@ -264,6 +265,7 @@ function applyCharacterSheets(context)
         }
         adoptClassId(context, classRow, record);
         ApplyCreationFromLoadout(context, record);
+        ApplyProjectDeck(context, record);
         const blanked = BlankHiddenClassFields(context, record);
         writeSheet(context, record, blanked ?? classRow);
     }
