@@ -17227,6 +17227,14 @@
       "on": true,
       "tests": {}
     },
+    "tests/passive-triggers.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a passive pool modifier changes max SP": true
+      }
+    },
     "tests/path-field.test.mjs": {
       "category": "general",
       "$note": "The formKit path field: Browse fills the input from the folder dialog's answer and tells the",

@@ -386,6 +386,31 @@
       ]
     },
     {
+      "id": "modifier",
+      "words": "change a number while held",
+      "scope": "combat",
+      "handler": "modifier",
+      "spec": {
+        "allowed": [
+          "modifies",
+          "attribute",
+          "amount"
+        ],
+        "required": [
+          "modifies",
+          "amount"
+        ],
+        "refs": {
+          "attribute": "attributes"
+        }
+      },
+      "category": "modifiers",
+      "tags": [
+        "stat",
+        "buff"
+      ]
+    },
+    {
       "id": "changeAttribute",
       "words": "change an attribute",
       "scope": "combat",

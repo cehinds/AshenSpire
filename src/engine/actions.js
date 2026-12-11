@@ -484,6 +484,8 @@ export const OPCODE_HANDLERS = Object.freeze({
     },
     // A live attribute change (W25-L): +/- `amount` to one attribute for the rest of the fight, or until the end of the owner's turn with
     // `thisTurn`; everything derived from it follows at once (engine/liveStats.js) and returns when the fight ends.
+    // Read as an entity modifier by engine/passiveTriggers.js; nothing to do when run as an event effect.
+    modifier: () => undefined,
     changeAttribute: (ctx, action, eff) => {
       for (const t of resolveTargets(ctx, action, eff.target)) {
         ChangeAttribute(ctx, t, eff.attribute, Math.trunc(evalNum(ctx, action, eff.amount, 0, t)), { thisTurn: eff.thisTurn === true });

@@ -392,7 +392,7 @@ function playedTags(pctx)
 function chain(ctx, pred, pctx)
 {
     const owner = pctx.owner || ctx.player;
-    const run = ChainLength(owner, playedTags(pctx), pred.family, pred.value);
+    const run = ChainLength(ctx, owner, playedTags(pctx), pred.family, pred.value);
     return run >= (pred.atLeast ?? MIN_CHAIN_RUN);
 }
 

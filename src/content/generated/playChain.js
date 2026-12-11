@@ -2,4 +2,4 @@
 // Do not edit by hand — edit the source file and re-run the build.
 
 import { withNotes } from '../noteKeys.js';
-export const playChain = withNotes({"$note":"How the chain condition reads this turn's card plays (src/engine/playChain.js).","counterKey":"playLog","$note_counterKey":"The player counter that holds the tags of each card played this turn, oldest first.","logLimit":64,"$note_logLimit":"The most plays the log keeps; older plays drop off the front."});
+export const playChain = withNotes({"$note":"How the chain condition reads this turn's card plays (src/engine/playChain.js).","stateKey":"playLogs","$note_stateKey":"The combat field that holds each owner's play log.","logLimit":64,"$note_logLimit":"The most plays the log keeps; older plays drop off the front."});

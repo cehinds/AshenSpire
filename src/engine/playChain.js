@@ -1,46 +1,53 @@
-// The tags of each card the player played this turn, so a `chain` condition can ask whether the
-// card being played shares a group with the one before it. The log lives on the player's
-// counters, resets at the start of the owner's turn and is appended after a play has been
-// announced, so a trigger on that play still reads the previous card as the last one.
+// The tags of each card an owner played this turn, so a `chain` condition can ask whether the
+// card being played shares a group with the ones before it. The log is kept on the combat, not
+// on the player, so the event log's player snapshots stay as they were. It resets when the
+// owner's turn starts and is appended after a play has been announced, so a trigger on that
+// play still reads the previous card as the last one.
 import { playChain as config } from '../content/generated/playChain.js';
 
 const FIRST = 0;
 
-function logOf(player)
+function ownerKeyOf(ctx, owner)
 {
-    return player?.counters?.[config.counterKey] ?? [];
+    return ctx.playerIdForEntity?.(owner) ?? owner?.id;
 }
 
-/** Empties the log: a new turn starts a new chain. */
-export function ResetPlayLog(player)
+function logOf(ctx, owner)
 {
-    if (player?.counters)
+    return ctx?.[config.stateKey]?.[ownerKeyOf(ctx, owner)] ?? [];
+}
+
+function setLog(ctx, owner, log)
+{
+    ctx[config.stateKey] = {
+        ...(ctx[config.stateKey] || {}),
+        [ownerKeyOf(ctx, owner)]: log,
+    };
+}
+
+/** The tags of every card the owner has played this turn, oldest first. */
+export function PlayLogOf(ctx, owner)
+{
+    return logOf(ctx, owner);
+}
+
+/** Empties the owner's log: a new turn starts a new chain. */
+export function ResetPlayLog(ctx, owner)
+{
+    if (ctx?.[config.stateKey])
     {
-        player.counters[config.counterKey] = [];
+        setLog(ctx, owner, []);
     }
 }
 
 /** Appends one played card's tags; the log keeps only its newest plays. */
-export function RecordPlay(player, tags)
+export function RecordPlay(ctx, owner, tags)
 {
-    if (!player?.counters)
-    {
-        return;
-    }
-    const kept = logOf(player).slice(-(config.logLimit - 1));
-    player.counters[config.counterKey] = [
+    const kept = logOf(ctx, owner).slice(-(config.logLimit - 1));
+    setLog(ctx, owner, [
         ...kept,
         [...(tags || [])],
-    ];
-}
-
-/** The tags of the card played just before now this turn, or null at the first play. */
-export function LastPlayTags(player)
-{
-    const log = logOf(player);
-    return log.length > FIRST
-        ? log[log.length - 1]
-        : null;
+    ]);
 }
 
 /** The part of the first tag that starts with `family` ("maneuver:smash" gives "smash"). */
@@ -56,14 +63,14 @@ export function GroupValue(tags, family)
  * How many plays just before now, unbroken, share the candidate's group in `family` (the run
  * length a chain has built); 0 when the candidate has no group or `value` names another one.
  */
-export function ChainLength(player, candidateTags, family, value)
+export function ChainLength(ctx, owner, candidateTags, family, value)
 {
     const now = GroupValue(candidateTags, family);
     if (now === null || (value !== undefined && value !== now))
     {
         return FIRST;
     }
-    const log = [...logOf(player)].reverse();
+    const log = [...logOf(ctx, owner)].reverse();
     const broken = log.findIndex((tags) => GroupValue(tags, family) !== now);
     return broken === -1
         ? log.length

@@ -1,0 +1,180 @@
+{
+  "$note": "A relic whose passive triggers change numbers while it is held: the Great sword pair (+1 to martial smash damage, +2 Might) and a curse (-1 max SP, +1 Might, +1 Agility).",
+  "tagFamily": "card",
+  "seed": 9,
+  "enemyIds": [
+    "wanderingSoldier"
+  ],
+  "player": {
+    "classId": "reaver",
+    "hp": 500,
+    "maxHp": 500,
+    "maxStamina": 50,
+    "stamina": 40,
+    "maxMana": 50,
+    "mana": 40,
+    "energyMax": 50,
+    "drawPerTurn": 5
+  },
+  "deckSize": 10,
+  "commands": {
+    "play": "playCard",
+    "endTurn": "endTurn"
+  },
+  "cards": [
+    {
+      "id": "fixture.guard.strike",
+      "name": "Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "attack",
+      "icon": "attack",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 5
+        }
+      ],
+      "textTemplate": "Deal {damage} damage.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.attack"
+      ],
+      "damageSchool": "physical"
+    }
+  ],
+  "relics": [
+    {
+      "id": "fixture.relic.smashBonus",
+      "name": "fixture.relic.smashBonus",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.smashBonus",
+      "triggers": [
+        {
+          "on": "passive",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "cardTagIs",
+                "tag": "camp:physical"
+              },
+              {
+                "p": "cardTagIs",
+                "tag": "maneuver:smash"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.relic.twoHanded",
+      "name": "fixture.relic.twoHanded",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.twoHanded",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "attribute",
+              "attribute": "might",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.relic.curse",
+      "name": "fixture.relic.curse",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.curse",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "pool.stamina",
+              "amount": -1
+            },
+            {
+              "op": "modifier",
+              "modifies": "attribute",
+              "attribute": "might",
+              "amount": 1
+            },
+            {
+              "op": "modifier",
+              "modifies": "attribute",
+              "attribute": "agility",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "strikeId": "fixture.guard.strike",
+  "damageCases": [
+    {
+      "name": "a martial smash card deals 1 more with the bonus relic",
+      "relics": [
+        "fixture.relic.smashBonus"
+      ],
+      "extra": 1
+    },
+    {
+      "name": "no relic changes nothing",
+      "relics": [],
+      "extra": 0
+    }
+  ],
+  "attributeCases": [
+    {
+      "name": "Two handed adds 2 Might",
+      "relics": [
+        "fixture.relic.twoHanded"
+      ],
+      "changes": {
+        "might": 2
+      }
+    },
+    {
+      "name": "the curse adds 1 Might and 1 Agility",
+      "relics": [
+        "fixture.relic.curse"
+      ],
+      "changes": {
+        "might": 1,
+        "agility": 1
+      }
+    }
+  ],
+  "staminaCase": {
+    "relics": [
+      "fixture.relic.curse"
+    ],
+    "change": -1
+  }
+}

@@ -287,6 +287,17 @@
     "beforePlay",
     "current"
   ],
+  "modifierTargets": [
+    "calc.outgoingDamage",
+    "calc.incomingDamage",
+    "calc.blockGained",
+    "calc.cardCost",
+    "pool.hp",
+    "pool.stamina",
+    "pool.mana",
+    "pool.draw",
+    "attribute"
+  ],
   "guardOutcomes": [
     "broken",
     "held"

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dispatch } from '../src/engine/combat.js';
-import { ChainHolds, GroupValue } from '../src/engine/playChain.js';
+import { ChainHolds, GroupValue, PlayLogOf } from '../src/engine/playChain.js';
 import { PlayFixtureCard, StartFixtureFight } from './combatRulesHarness.mjs';
 
 const FIXTURE_URL = new URL('./fixtures/play-chain.json', import.meta.url);
@@ -35,9 +35,9 @@ test('the play log empties when the next turn starts', () =>
 {
     const combat = startFight();
     playCard(combat, firstCard.id, fixture.firstCard);
-    assert.equal(combat.player.counters.playLog.length, fixture.logAfterOnePlay);
+    assert.equal(PlayLogOf(combat, combat.player).length, fixture.logAfterOnePlay);
     dispatch(combat, { type: fixture.commands.endTurn });
-    assert.equal(combat.player.counters.playLog.length, fixture.logAfterReset);
+    assert.equal(PlayLogOf(combat, combat.player).length, fixture.logAfterReset);
 });
 
 test('chain reads one group value and a named value', () =>

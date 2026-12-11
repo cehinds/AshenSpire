@@ -613,6 +613,11 @@ export const ruleVocab = {
       "source": "bus"
     },
     {
+      "id": "passive",
+      "words": "while it is held",
+      "source": "passive"
+    },
+    {
       "id": "ownerTurnStart",
       "words": "owner turn start",
       "source": "ownerHook"
@@ -1725,6 +1730,31 @@ export const ruleVocab = {
         "status",
         "buff",
         "debuff"
+      ]
+    },
+    {
+      "id": "modifier",
+      "words": "change a number while held",
+      "scope": "combat",
+      "handler": "modifier",
+      "spec": {
+        "allowed": [
+          "modifies",
+          "attribute",
+          "amount"
+        ],
+        "required": [
+          "modifies",
+          "amount"
+        ],
+        "refs": {
+          "attribute": "attributes"
+        }
+      },
+      "category": "modifiers",
+      "tags": [
+        "stat",
+        "buff"
       ]
     },
     {

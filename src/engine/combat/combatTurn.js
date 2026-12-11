@@ -85,7 +85,7 @@ function startPlayerTurn(combat)
     delete p.combatRetainedCards;
     delete p.combatRetainAllowances;
     p.counters.cardsPlayedThisTurn = 0;
-    ResetPlayLog(p);
+    ResetPlayLog(combat, p);
     ExpireTurnPowers(p);
     if (combat.gameProfile?.modules?.gear?.typeEffectsVersion === 1)
     {

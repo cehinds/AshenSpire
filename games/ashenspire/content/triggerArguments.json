@@ -77,6 +77,10 @@
       "type": "enum",
       "source": "snapshots"
     },
+    "modifies": {
+      "type": "enum",
+      "source": "modifierTargets"
+    },
     "outcome": {
       "type": "enum",
       "source": "guardOutcomes"
@@ -263,6 +267,11 @@
     "guardOutcomes": {
       "words": "guard outcome",
       "config": "guardOutcomes",
+      "studioEditable": false
+    },
+    "modifierTargets": {
+      "words": "number",
+      "config": "modifierTargets",
       "studioEditable": false
     },
     "snapshots": {

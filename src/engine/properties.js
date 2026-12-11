@@ -38,6 +38,7 @@ import { carrierRules } from '../model/registries.js';
 import { breakPropertyRule } from '../model/breakMeter.js';
 import { equippedPieces, equippedIn, pieceItemRef } from '../model/loadout.js';
 import * as Triggers from './triggers.js';
+import { BusTriggersOf, PassiveModifiersOf } from './passiveTriggers.js';
 
 // The carrier kinds the loadout owns. syncLoadoutProperties manages these and
 // never touches another kind's mounts (a relic or class carrier, later phases).
@@ -85,21 +86,23 @@ function assertCarrier(carrier) {
 const directTriggersOf = def => (Array.isArray(def?.triggers) && def.triggers.length
   ? def.triggers
   : (Array.isArray(def?.eventTriggers) && def.eventTriggers.length ? def.eventTriggers : []));
+const busTriggersOf = def => BusTriggersOf(directTriggersOf(def));
+const modifiersOf = def => [...(def?.modifiers || []), ...PassiveModifiersOf(directTriggersOf(def))];
 const mechanicMetadata = def => ({
   mechanicTags: [...(def?.mechanicTags || [])],
   mechanicBindings: structuredClone(def?.mechanicBindings || []),
-  ...(Array.isArray(def?.modifiers) && def.modifiers.length ? { modifiers: structuredClone(def.modifiers) } : {}),
-  ...(directTriggersOf(def).length ? { triggers: structuredClone(directTriggersOf(def)) } : {}),
+  ...(modifiersOf(def).length ? { modifiers: structuredClone(modifiersOf(def)) } : {}),
+  ...(busTriggersOf(def).length ? { triggers: structuredClone(busTriggersOf(def)) } : {}),
   ...(def?.reactionGrants?.length ? { reactionGrants: structuredClone(def.reactionGrants) } : {}),
 });
-const hasDirectRules = def => !!(def?.modifiers?.length || directTriggersOf(def).length || def?.reactionGrants?.length);
+const hasDirectRules = def => !!(modifiersOf(def).length || busTriggersOf(def).length || def?.reactionGrants?.length);
 const hasMechanics = def => !!(def?.mechanicTags?.length || def?.mechanicBindings?.length || hasDirectRules(def));
 
 export function mountProperties(ctx, carrier) {
   assertCarrier(carrier);
   const baseRules = carrierRules(ctx.registries, carrier.tagIds).map(rule => breakPropertyRule(ctx, rule));
   const directRules = hasDirectRules(carrier)
-    ? [{ modifiers: structuredClone(carrier.modifiers || []), triggers: structuredClone(directTriggersOf(carrier)), reactionGrants: structuredClone(carrier.reactionGrants || []) }]
+    ? [{ modifiers: structuredClone(modifiersOf(carrier)), triggers: structuredClone(busTriggersOf(carrier)), reactionGrants: structuredClone(carrier.reactionGrants || []) }]
     : [];
   const rules = [...baseRules, ...directRules];
   if (!rules.length && !hasMechanics(carrier)) return null;

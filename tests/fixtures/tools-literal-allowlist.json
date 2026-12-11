@@ -3640,6 +3640,9 @@
     "tests/paint-signature.test.mjs": {
       "max": 20
     },
+    "tests/passive-triggers.test.mjs": {
+      "max": 2
+    },
     "tests/pending-entry-checkpoint.test.mjs": {
       "max": 29
     },
