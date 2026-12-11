@@ -224,13 +224,14 @@
       "optionHint": "optionHint"
     },
     "controlSizes": {
-      "$note": "Every Game rules form line is one row: label left, control right. All controls share one height; a control's width comes from its type here, as clamp(minPx, share % of the form, maxPx), so panels of any width stay aligned. Types in wideTypes, a multiline text, and any field with layout 'wide' in its section config take the whole row under the label.",
+      "$note": "Every Game rules form line is one row: label left, control right. All controls share one height. The label takes all the room the control does not need. A control sizes to its content: a select to its longest option (content), a number box to its typical value (ch characters plus paddingPx), a text box to its share of the form; each clamped to minPx and maxPx. Types in wideTypes, a multiline text, and any field with layout 'wide' take the whole row under the label.",
       "heightPx": 28,
       "units": {
         "pixel": "px",
-        "container": "cqw"
+        "container": "cqw",
+        "character": "ch"
       },
-      "clampTemplate": "clamp({min}, min({share}, {cap}), {max})",
+      "clampTemplate": "clamp({min}, {value}, {max})",
       "rowPercent": 100,
       "labelMinPercent": 55,
       "$note_labelMinPercent": "A label keeps at least this share of the row; a control's share is capped at the rest, and it shrinks to its own minPx before the label gives way.",
@@ -242,11 +243,31 @@
         "widthPrefix": "--ce-control-width-"
       },
       "widths": {
-        "number": { "minPx": 64, "sharePercent": 16, "maxPx": 96 },
-        "numberOrToken": { "minPx": 96, "sharePercent": 30, "maxPx": 180 },
-        "text": { "minPx": 120, "sharePercent": 50, "maxPx": 280 },
-        "groupedSides": { "minPx": 96, "sharePercent": 30, "maxPx": 140 },
-        "select": { "minPx": 120, "sharePercent": 50, "maxPx": 280 }
+        "number": {
+          "minPx": 56,
+          "maxPx": 120,
+          "ch": 6
+        },
+        "numberOrToken": {
+          "minPx": 72,
+          "maxPx": 180,
+          "ch": 10
+        },
+        "text": {
+          "minPx": 96,
+          "sharePercent": 50,
+          "maxPx": 280
+        },
+        "groupedSides": {
+          "minPx": 96,
+          "sharePercent": 30,
+          "maxPx": 140
+        },
+        "select": {
+          "minPx": 72,
+          "maxPx": 220,
+          "content": true
+        }
       },
       "wideLayout": "wide",
       "wideTypes": [
@@ -272,6 +293,135 @@
         "inline": "is-inline",
         "wide": "is-wide",
         "stacked": "is-stacked"
+      },
+      "paddingPx": 18,
+      "$note_paddingPx": "Added to a ch-sized control for its padding and border.",
+      "chTemplate": "calc({ch}ch + {padding})",
+      "contentWidth": "auto",
+      "shareTemplate": "min({share}, {cap})",
+      "sharedVariables": {
+        "min": "--ce-control-min-",
+        "max": "--ce-control-max-"
+      },
+      "tunables": {
+        "$note": "The row settings Options > Advanced > Form rows edits live. Each names its value in this block (path) and its allowed range; a saved choice is kept in the default layout file (formRows) and overrides the value here.",
+        "list": [
+          {
+            "id": "heightPx",
+            "path": [
+              "heightPx"
+            ],
+            "min": 20,
+            "max": 48,
+            "step": 1
+          },
+          {
+            "id": "labelMinPercent",
+            "path": [
+              "labelMinPercent"
+            ],
+            "min": 20,
+            "max": 80,
+            "step": 5
+          },
+          {
+            "id": "stackBelowPx",
+            "path": [
+              "stackBelowPx"
+            ],
+            "min": 120,
+            "max": 400,
+            "step": 10
+          },
+          {
+            "id": "numberCh",
+            "path": [
+              "widths",
+              "number",
+              "ch"
+            ],
+            "min": 3,
+            "max": 12,
+            "step": 1
+          },
+          {
+            "id": "numberMinPx",
+            "path": [
+              "widths",
+              "number",
+              "minPx"
+            ],
+            "min": 32,
+            "max": 120,
+            "step": 4
+          },
+          {
+            "id": "numberMaxPx",
+            "path": [
+              "widths",
+              "number",
+              "maxPx"
+            ],
+            "min": 64,
+            "max": 240,
+            "step": 4
+          },
+          {
+            "id": "selectMinPx",
+            "path": [
+              "widths",
+              "select",
+              "minPx"
+            ],
+            "min": 48,
+            "max": 200,
+            "step": 4
+          },
+          {
+            "id": "selectMaxPx",
+            "path": [
+              "widths",
+              "select",
+              "maxPx"
+            ],
+            "min": 80,
+            "max": 400,
+            "step": 10
+          },
+          {
+            "id": "textSharePercent",
+            "path": [
+              "widths",
+              "text",
+              "sharePercent"
+            ],
+            "min": 20,
+            "max": 80,
+            "step": 5
+          },
+          {
+            "id": "textMinPx",
+            "path": [
+              "widths",
+              "text",
+              "minPx"
+            ],
+            "min": 48,
+            "max": 240,
+            "step": 8
+          },
+          {
+            "id": "textMaxPx",
+            "path": [
+              "widths",
+              "text",
+              "maxPx"
+            ],
+            "min": 120,
+            "max": 480,
+            "step": 10
+          }
+        ]
       }
     },
     "entryMenu": {

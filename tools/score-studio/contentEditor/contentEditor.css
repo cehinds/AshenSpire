@@ -230,16 +230,39 @@ body.studio-body .ce-field > .ce-control { width: 100%; }
 /* Inline lines: the control takes its type's configured width, right-aligned on the label's row. */
 body.studio-body .ce-field.is-inline > :is(.ce-control, .ce-inherit-cell, .ce-grouped) {
   width: var(--ce-control-width, 100%);
+  min-width: var(--ce-control-min, 0);
+  max-width: var(--ce-control-max, 100%);
   justify-self: end;
 }
-body.studio-body .ce-field-number { --ce-control-width: var(--ce-control-width-number); }
-body.studio-body .ce-field-numberOrToken { --ce-control-width: var(--ce-control-width-numberOrToken); }
-body.studio-body .ce-field-text { --ce-control-width: var(--ce-control-width-text); }
-body.studio-body .ce-field-select { --ce-control-width: var(--ce-control-width-select); }
-body.studio-body .ce-field-groupedSides { --ce-control-width: var(--ce-control-width-groupedSides); }
+body.studio-body .ce-field-number {
+  --ce-control-width: var(--ce-control-width-number);
+  --ce-control-min: var(--ce-control-min-number);
+  --ce-control-max: var(--ce-control-max-number);
+}
+body.studio-body .ce-field-numberOrToken {
+  --ce-control-width: var(--ce-control-width-numberOrToken);
+  --ce-control-min: var(--ce-control-min-numberOrToken);
+  --ce-control-max: var(--ce-control-max-numberOrToken);
+}
+body.studio-body .ce-field-text {
+  --ce-control-width: var(--ce-control-width-text);
+  --ce-control-min: var(--ce-control-min-text);
+  --ce-control-max: var(--ce-control-max-text);
+}
+body.studio-body .ce-field-select {
+  --ce-control-width: var(--ce-control-width-select);
+  --ce-control-min: var(--ce-control-min-select);
+  --ce-control-max: var(--ce-control-max-select);
+}
+body.studio-body .ce-field-groupedSides {
+  --ce-control-width: var(--ce-control-width-groupedSides);
+  --ce-control-min: var(--ce-control-min-groupedSides);
+  --ce-control-max: var(--ce-control-max-groupedSides);
+}
 body.studio-body .ce-form-body.is-stacked { grid-template-columns: minmax(0, 1fr); }
 body.studio-body .ce-form-body.is-stacked .ce-field.is-inline > :is(.ce-control, .ce-inherit-cell, .ce-grouped) {
   width: 100%;
+  max-width: none;
   justify-self: stretch;
 }
 body.studio-body .ce-field.is-wide > * {

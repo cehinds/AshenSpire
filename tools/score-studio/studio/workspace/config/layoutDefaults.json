@@ -31,6 +31,8 @@
       "fallback": true
     }
   },
+  "formRowsKey": "formRows",
+  "$note_formRowsKey": "The key in the file holding the tuned Form rows sizes ({ id: number }); they override contentEditorUi.json formKit.controlSizes.",
   "hostSetting": "gameRulesHost",
   "explorerSetting": "solutionExplorerCollapsed",
   "cardPreviewSetting": "cardPreviewEnabled",
