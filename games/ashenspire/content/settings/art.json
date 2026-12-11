@@ -780,5 +780,19 @@
       "layers.{layer}.opacity": "Opacity of this layer, 0 to 100.",
       "layers.{layer}.hue": "Hue turn of this layer, in degrees."
     }
+  },
+  "balanceHandFeel": {
+    "hoverScale": 1,
+    "selectedScale": 1,
+    "extraLiftCardHeights": 0,
+    "transformMs": 0,
+    "selectedZ": 50,
+    "$note": {
+      "hoverScale": "How much a hand card grows while the pointer is over it. 1 is the size it rests at.",
+      "selectedScale": "How much the selected hand card grows. 1 is the size it rests at.",
+      "extraLiftCardHeights": "Extra rise of the selected card, in card heights, added to the lift the hand layout gives it. 0 is today's lift.",
+      "transformMs": "Milliseconds the card takes to ease between resting, hover and selected. 0 jumps at once.",
+      "selectedZ": "Stacking level of the selected card, so it draws over its neighbours."
+    }
   }
 }
