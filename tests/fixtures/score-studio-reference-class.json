@@ -1,0 +1,14 @@
+{
+  "$note": "A card of a class the profile locks is measured under the first open class.",
+  "lockedCardClass": "starseer",
+  "openClass": "reaver",
+  "openCardClass": "reaver",
+  "location": {
+    "pathname": "/",
+    "search": ""
+  },
+  "titles": {
+    "fallback": "a locked class falls back to an open one for the reference run",
+    "open": "an open class keeps its own reference run"
+  }
+}

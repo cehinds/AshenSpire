@@ -108,6 +108,20 @@ function foldKeyOf(sectionId)
     return `${sections.foldKeys.props}${sectionId}`;
 }
 
+// One section failing to draw must not stop the inspector or the Studio from booting.
+function fillSectionSafely(node, sectionId, rows, label)
+{
+    try
+    {
+        return fillSection(node, sectionId, rows, label);
+    }
+    catch (error)
+    {
+        console.error(sectionId, error);
+        return false;
+    }
+}
+
 function drawSection(node, sectionId)
 {
     if (!IsPropertiesView())
@@ -120,7 +134,7 @@ function drawSection(node, sectionId)
     {
         return;
     }
-    if (!fillSection(node, sectionId, rows, label))
+    if (!fillSectionSafely(node, sectionId, rows, label))
     {
         return;
     }

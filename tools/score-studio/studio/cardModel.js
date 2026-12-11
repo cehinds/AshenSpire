@@ -145,14 +145,41 @@ function prepareReferenceEnemy(enemy)
     };
 }
 
-function createReferenceContext(referenceClass)
+function createReferenceRun(classId)
 {
-    const run = createRunState({
+    return createRunState({
         registries: studioRegistries,
-        classId: referenceClass,
+        classId,
         seed: ReferenceCombat.seed,
         profileMeta: UNLOCK_META,
     });
+}
+
+// A class the profile locks cannot start a run, so its cards are measured as the first open class.
+function createOpenReferenceRun(wantedClass)
+{
+    const candidates = [wantedClass, ...studioRegistries.classes.ids()];
+    let lastError = null;
+    for (const classId of candidates)
+    {
+        try
+        {
+            return {
+                classId,
+                run: createReferenceRun(classId),
+            };
+        }
+        catch (error)
+        {
+            lastError = error;
+        }
+    }
+    throw lastError;
+}
+
+function createReferenceContext(wantedClass)
+{
+    const { classId: referenceClass, run } = createOpenReferenceRun(wantedClass);
     run.relics = [];
     const combat = CreateRunCombat({
         registries: studioRegistries,
