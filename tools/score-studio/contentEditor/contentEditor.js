@@ -827,6 +827,12 @@ export function ReloadShownSection()
     return openEditor?.current?.Open();
 }
 
+/** The file store now, or null while the editor has not opened (for undo snapshots). */
+export function OpenContentStoreNow()
+{
+    return openEditor?.store ?? null;
+}
+
 /** The open editor's file store once the editor has opened, or null before. */
 export async function ContentEditorStore()
 {

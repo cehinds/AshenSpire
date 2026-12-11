@@ -24,14 +24,7 @@ import {
 } from './history.js';
 import { SyncAllViews } from './views.js';
 import { MoveOldDrafts } from './draftAliases.js';
-import {
-    SyncCardTypesFromDraft,
-    SyncCustomTagsFromDraft,
-    SyncStancesFromDraft,
-} from './gameRulesHost.js';
-import { SyncFooterMarksFromDraft } from './footerMarksSync.js';
-import { SyncCardViewsFromDraft } from './cardViewsSync.js';
-import { SyncCardTextBoxFromDraft } from './cardTextBoxSync.js';
+import { ReapplyGameContentDrafts } from './gameContentAppliers.js';
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
@@ -194,12 +187,7 @@ async function applyDraft(draft)
         ? draft.gameContentBases
         : {};
     await MoveOldDrafts(state.gameContent, state.gameContentBases);
-    SyncCustomTagsFromDraft();
-    SyncStancesFromDraft();
-    SyncCardTypesFromDraft();
-    SyncFooterMarksFromDraft();
-    SyncCardViewsFromDraft();
-    SyncCardTextBoxFromDraft();
+    ReapplyGameContentDrafts();
     state.recentFeatures = Array.isArray(draft.recentFeatures)
         ? draft.recentFeatures
         : [];

@@ -8,6 +8,12 @@ import {
     OnFaceSelectionChange,
     SelectedFaceParts,
 } from './faceSelection.js';
+import {
+    BeginContentGesture,
+    CancelContentGesture,
+    ContentGestureBurst,
+    EndContentGesture,
+} from './contentUndo.js';
 import { CanResize, DriverFor } from './faceHandles/drivers.js';
 import { SharedRuleChip, SharedRuleNotice } from './faceHandles/sharedRule.js';
 import chipConfig from './faceHandles/sharedRule.json' with { type: 'json' };
@@ -176,6 +182,7 @@ async function beginGesture(event, handle)
         ...faceUnit(items),
         start: groupRect(items),
     };
+    BeginContentGesture();
     const sessions = await beginSessions(items);
     const origin = {
         x: event.clientX,
@@ -194,14 +201,29 @@ async function beginGesture(event, handle)
         }
         applyMove(sessions, pixelDelta, scope, moveEvent);
     };
-    const stop = () =>
+    const finish = (cancelled) =>
     {
         window.removeEventListener(config.dom.events.move, move, true);
         window.removeEventListener(config.dom.events.up, stop, true);
+        window.removeEventListener(config.dom.events.key, onKey, true);
+        if (cancelled)
+        {
+            CancelContentGesture();
+        }
+        EndContentGesture();
         refreshNotice();
+    };
+    const stop = () => finish(false);
+    const onKey = (keyEvent) =>
+    {
+        if (keyEvent.key === config.cancelKey)
+        {
+            finish(true);
+        }
     };
     window.addEventListener(config.dom.events.move, move, true);
     window.addEventListener(config.dom.events.up, stop, true);
+    window.addEventListener(config.dom.events.key, onKey, true);
 }
 
 function handleNode(handle, rect, vector, cursor)
@@ -326,6 +348,7 @@ async function scaleByNotch(items, event)
         ...faceUnit(items),
         start: groupRect(items),
     };
+    ContentGestureBurst();
     const sessions = await beginSessions(items);
     const factor = event.deltaY > 0
         ? 1 / (1 + config.wheelFactor)
