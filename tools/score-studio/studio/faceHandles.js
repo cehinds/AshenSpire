@@ -15,6 +15,7 @@ import {
     PartAtPoint,
     SelectedFaceParts,
     SetFrameResolver,
+    SuspendFaceHover,
 } from './faceSelection.js';
 import {
     NodePool,
@@ -294,6 +295,7 @@ async function beginGesture(event, handle)
         ...faceUnit(items),
         start: groupRect(items),
     };
+    SuspendFaceHover(true);
     const sessions = await beginSessions(items.filter(canDrag));
     const origin = {
         x: event.clientX,
@@ -307,7 +309,7 @@ async function beginGesture(event, handle)
     const freeze = config.autoFitDuringDrag === config.freezeValue
         && sessions.some((item) => item.driver.FreezesFit);
     const track = { started: false, last: origin, pixelDelta: { x: 0, y: 0 } };
-    const move = (moveEvent) =>
+    const apply = (moveEvent) =>
     {
         advanceTrack(track, origin, moveEvent, label, freeze);
         if (!track.started)
@@ -329,8 +331,34 @@ async function beginGesture(event, handle)
         }
         drawFrame();
     };
+    // The pointer can report faster than the screen draws, so the latest position is applied
+    // once per frame, and any left over is applied before the gesture ends.
+    let waiting = null;
+    let frame = null;
+    const flushMove = () =>
+    {
+        frame = null;
+        const latest = waiting;
+        waiting = null;
+        if (latest)
+        {
+            apply(latest);
+        }
+    };
+    const move = (moveEvent) =>
+    {
+        waiting = moveEvent;
+        frame ??= requestAnimationFrame(flushMove);
+    };
     const finish = async (cancelled, upEvent) =>
     {
+        cancelAnimationFrame(frame);
+        if (!cancelled)
+        {
+            flushMove();
+        }
+        waiting = null;
+        SuspendFaceHover(false);
         window.removeEventListener(config.dom.events.move, move, true);
         window.removeEventListener(config.dom.events.up, stop, true);
         window.removeEventListener(config.dom.events.key, onKey, true);
