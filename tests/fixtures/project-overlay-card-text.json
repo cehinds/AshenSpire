@@ -1,0 +1,18 @@
+{
+  "$note": "A card edit as Studio saves it for a hand-typed card text: every key it sets must pass the deploy check and land in the game card file.",
+  "cardId": "custom.card_typedtext",
+  "typedText": "Power: When you play a card of the same stance as your last, gain 1 Block.",
+  "cardFields": {
+    "name": "Typed",
+    "type": "skill",
+    "rarity": "common",
+    "class": "colorless",
+    "cost": 1,
+    "effects": [],
+    "textTemplate": "Power: When you play a card of the same stance as your last, gain 1 Block.",
+    "customFaceText": true,
+    "manaAsWritten": true,
+    "manaCost": 0
+  },
+  "packText": "[]"
+}

@@ -57,9 +57,9 @@
     ]
   },
   "expected": {
-    "attribute": "While held: +1 Constitution.",
-    "damage": "While held: +1 damage dealt.",
-    "filtered": "While held, if the card is tagged martial: +1 damage dealt.",
+    "attribute": "While held, +1 Constitution.",
+    "damage": "While held, +1 damage dealt.",
+    "filtered": "While held, +1 damage dealt if the card is tagged martial.",
     "busPrefix": "When "
   }
 }

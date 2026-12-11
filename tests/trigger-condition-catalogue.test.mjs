@@ -75,7 +75,10 @@ for (const testCase of fixture.cases)
         assert.deepEqual(JSON.parse(JSON.stringify(record)).triggers[FIRST].if, testCase.predicate);
         assert.equal(catalogue.CatalogueSentence(testCase.predicate), testCase.sentence);
         const row = rowOf(record);
-        assert.ok(row.previewText.includes(testCase.sentence), row.previewText);
+        assert.ok(
+            row.previewText.includes(testCase.preview ?? testCase.sentence),
+            row.previewText,
+        );
         assert.ok(row.conditions.some((item) => item.label && !item.isTagFilter));
     });
 }
@@ -104,7 +107,7 @@ test(titles.hosts, () =>
     for (const base of Object.values(fixture.hosts))
     {
         const row = rowOf(recordWith(base, sample.predicate));
-        assert.ok(row.previewText.includes(sample.sentence));
+        assert.ok(row.previewText.includes(sample.preview ?? sample.sentence));
     }
 });
 

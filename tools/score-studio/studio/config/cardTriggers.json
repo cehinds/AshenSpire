@@ -12,21 +12,14 @@
     "sentencePath": "cardTriggers.sentence",
     "passiveEvent": "passive",
     "words": {
-      "when": "when",
-      "whenHeld": "whenHeld",
       "once": "once",
       "limitPerCombat": "limitPerCombat",
       "oncePerTurn": "oncePerTurn",
       "limitPerTurn": "limitPerTurn",
       "oncePerTurnMaxCombat": "oncePerTurnMaxCombat",
       "limitPerTurnMaxCombat": "limitPerTurnMaxCombat",
-      "joiner": "joiner",
       "tagNegateFrom": "tagNegateFrom",
-      "tagNegateTo": "tagNegateTo",
-      "combinatorOr": "combinatorOr",
-      "combinatorAnd": "combinatorAnd",
-      "ifPrefix": "ifPrefix",
-      "chancePrefix": "chancePrefix"
+      "tagNegateTo": "tagNegateTo"
     },
     "camel": {
       "pattern": "([a-z0-9])([A-Z])",
@@ -36,10 +29,6 @@
     "patterns": {
       "vowelStart": {
         "pattern": "^[aeiou]",
-        "flags": "i"
-      },
-      "leadingIfClause": {
-        "pattern": "^,\\s*if\\s+",
         "flags": "i"
       }
     },

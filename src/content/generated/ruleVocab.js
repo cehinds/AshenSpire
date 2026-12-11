@@ -31,12 +31,14 @@ export const ruleVocab = {
     {
       "id": "poiseBroken",
       "words": "Poise is broken",
+      "when": "when Poise is broken",
       "source": "bus",
       "pickerOrder": 15
     },
     {
       "id": "blockBroken",
       "words": "Block is broken",
+      "when": "when Block is broken",
       "source": "bus",
       "pickerOrder": 14
     },
@@ -158,6 +160,7 @@ export const ruleVocab = {
     {
       "id": "attackEvaded",
       "words": "an attack is evaded",
+      "when": "when an attack is evaded",
       "source": "bus",
       "pickerOrder": 25
     },
@@ -174,6 +177,7 @@ export const ruleVocab = {
     {
       "id": "reflectTriggered",
       "words": "you reflect damage",
+      "when": "when you reflect damage",
       "source": "bus",
       "pickerOrder": 26
     },
@@ -190,6 +194,7 @@ export const ruleVocab = {
     {
       "id": "critHit",
       "words": "you land a critical hit",
+      "when": "when you land a critical hit",
       "source": "bus",
       "pickerOrder": 24
     },
@@ -212,24 +217,28 @@ export const ruleVocab = {
     {
       "id": "playerTurnStart",
       "words": "your turn starts",
+      "when": "at the start of your turn",
       "source": "bus",
       "pickerOrder": 1
     },
     {
       "id": "playerTurnEnd",
       "words": "your turn ends",
+      "when": "at the end of your turn",
       "source": "bus",
       "pickerOrder": 2
     },
     {
       "id": "enemyTurnStart",
       "words": "an enemy turn starts",
+      "when": "at the start of an enemy's turn",
       "source": "bus",
       "pickerOrder": 3
     },
     {
       "id": "enemyTurnEnd",
       "words": "an enemy turn ends",
+      "when": "at the end of an enemy's turn",
       "source": "bus",
       "pickerOrder": 4
     },
@@ -341,12 +350,14 @@ export const ruleVocab = {
     {
       "id": "cardDrawn",
       "words": "you draw a card",
+      "when": "when you draw a card",
       "source": "bus",
       "pickerOrder": 5
     },
     {
       "id": "cardPlayed",
       "words": "you play a card",
+      "when": "when you play a card",
       "source": "bus",
       "pickerOrder": 6
     },
@@ -373,18 +384,21 @@ export const ruleVocab = {
     {
       "id": "cardExhausted",
       "words": "a card is exhausted",
+      "when": "when a card is exhausted",
       "source": "bus",
       "pickerOrder": 7
     },
     {
       "id": "cardDiscarded",
       "words": "you discard a card",
+      "when": "when you discard a card",
       "source": "bus",
       "pickerOrder": 8
     },
     {
       "id": "deckShuffled",
       "words": "you shuffle your deck",
+      "when": "when you shuffle your deck",
       "source": "bus",
       "pickerOrder": 9
     },
@@ -396,6 +410,7 @@ export const ruleVocab = {
     {
       "id": "damageDealt",
       "words": "you deal damage",
+      "when": "when you deal damage",
       "source": "bus",
       "pickerOrder": 10,
       "cardIf": {
@@ -405,12 +420,14 @@ export const ruleVocab = {
     {
       "id": "blockGained",
       "words": "you gain Block",
+      "when": "when you gain Block",
       "source": "bus",
       "pickerOrder": 13
     },
     {
       "id": "hpLost",
       "words": "you take damage",
+      "when": "when you take damage",
       "source": "bus",
       "pickerOrder": 11,
       "cardIf": {
@@ -420,6 +437,7 @@ export const ruleVocab = {
     {
       "id": "healed",
       "words": "you heal",
+      "when": "when you heal",
       "source": "bus",
       "pickerOrder": 12,
       "cardIf": {
@@ -429,12 +447,14 @@ export const ruleVocab = {
     {
       "id": "statusApplied",
       "words": "a status is applied",
+      "when": "when a status is applied",
       "source": "bus",
       "pickerOrder": 16
     },
     {
       "id": "statusExpired",
       "words": "a status expires",
+      "when": "when a status expires",
       "source": "bus",
       "pickerOrder": 17
     },
@@ -451,30 +471,35 @@ export const ruleVocab = {
     {
       "id": "stanceEntered",
       "words": "you enter a stance",
+      "when": "when you enter a stance",
       "source": "bus",
       "pickerOrder": 18
     },
     {
       "id": "stanceExited",
       "words": "you leave a stance",
+      "when": "when you leave a stance",
       "source": "bus",
       "pickerOrder": 19
     },
     {
       "id": "enemySpawned",
       "words": "an enemy appears",
+      "when": "when an enemy appears",
       "source": "bus",
       "pickerOrder": 21
     },
     {
       "id": "enemyDied",
       "words": "an enemy dies",
+      "when": "when an enemy dies",
       "source": "bus",
       "pickerOrder": 20
     },
     {
       "id": "enemyStaggered",
       "words": "an enemy is staggered",
+      "when": "when an enemy is staggered",
       "source": "bus",
       "pickerOrder": 22
     },
@@ -521,12 +546,14 @@ export const ruleVocab = {
     {
       "id": "energySpent",
       "words": "you spend Stamina",
+      "when": "when you spend Stamina",
       "source": "bus",
       "pickerOrder": 27
     },
     {
       "id": "manaRestored",
       "words": "you restore Mana",
+      "when": "when you restore Mana",
       "source": "bus",
       "pickerOrder": 28
     },
@@ -599,6 +626,7 @@ export const ruleVocab = {
     {
       "id": "flaskUsed",
       "words": "you use a flask",
+      "when": "when you use a flask",
       "source": "bus",
       "pickerOrder": 23
     },
@@ -615,6 +643,7 @@ export const ruleVocab = {
     {
       "id": "passive",
       "words": "while it is held",
+      "when": "while held",
       "source": "passive",
       "pickerOrder": 29
     },
@@ -723,7 +752,8 @@ export const ruleVocab = {
       ],
       "required": [
         "stance"
-      ]
+      ],
+      "form": "if"
     },
     {
       "id": "atRange",
@@ -750,7 +780,8 @@ export const ruleVocab = {
       "required": [
         "of",
         "status"
-      ]
+      ],
+      "form": "if"
     },
     {
       "id": "hasBlock",
@@ -776,7 +807,8 @@ export const ruleVocab = {
       "required": [
         "of",
         "pct"
-      ]
+      ],
+      "form": "if"
     },
     {
       "id": "firstCardThisTurn",
@@ -810,7 +842,13 @@ export const ruleVocab = {
       ],
       "required": [
         "tag"
-      ]
+      ],
+      "form": "qualifier",
+      "qualifier": {
+        "cardPlayed": "tagged {tag}",
+        "cardDrawn": "tagged {tag}",
+        "cardDiscarded": "tagged {tag}"
+      }
     },
     {
       "id": "chain",
@@ -823,7 +861,11 @@ export const ruleVocab = {
       ],
       "required": [
         "family"
-      ]
+      ],
+      "form": "qualifier",
+      "qualifier": {
+        "cardPlayed": "of the same {family} as your last{value}{atLeast}"
+      }
     },
     {
       "id": "entityTagIs",
@@ -835,7 +877,11 @@ export const ruleVocab = {
       ],
       "required": [
         "tag"
-      ]
+      ],
+      "form": "qualifier",
+      "qualifier": {
+        "damageDealt": "to a target tagged {tag}"
+      }
     },
     {
       "id": "everyNthCardThisCombat",

@@ -24,6 +24,16 @@ export {
 export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
 
 export {
+    DurationPhrase,
+    JoinClauses,
+    OnceSentence,
+    PrefixText,
+    QualifierPhrase,
+    RecurringSentence,
+    SetCardTextWording,
+} from '../../src/model/cardTextGrammar.js';
+
+export {
     AttributeSenseLine,
     RuleGateOpen,
 } from '../../src/model/attributeEffectText.js';

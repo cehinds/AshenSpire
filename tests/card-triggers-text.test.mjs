@@ -49,7 +49,7 @@ test('once, limitPerCombat and limitPerTurn format cleanly without contradiction
     {
         assert.equal(
             TextFromEffects(withTrigger(entry.overrides)),
-            `${cases.watchText}${entry.expectedSuffix}`,
+            entry.expected,
             entry.label,
         );
     }

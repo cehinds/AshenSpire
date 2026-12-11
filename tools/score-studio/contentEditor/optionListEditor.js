@@ -1,65 +1,97 @@
-// The shared list editor: the rows that are on, each with a remove mark, and an Add dropdown
-// that offers the rows that are off. It only flips each row's flag; the values stay.
+// The shared list editor: the rows that are on, each with a remove mark, and a "+ Add" button
+// that opens a popup list of the rows that are off. It only flips each row's flag; values stay.
 import text from './optionListEditor.json' with { type: 'json' };
 import { CreateElement } from './dom.js';
 import { OptionListState, SetOptionActive } from './optionListModel.js';
 import { DomTag } from '../studio/kit/dom.js';
 
 const classes = text.classes;
-const noOption = text.empty;
 
-function removeMark(id, onRemove)
+function removeMark(words, onRemove)
 {
     return CreateElement(DomTag.Button, {
         className: classes.remove,
         text: text.removeMark,
-        title: [text.removeLabel, id].join(text.titleJoin),
-        on: { click: () => onRemove(id) },
+        title: [text.removeLabel, words.label].join(text.titleJoin),
+        on: { click: onRemove },
     });
 }
 
-function chip(id, onRemove)
+function chip(words, onRemove)
 {
     return CreateElement(
         DomTag.Span,
-        { className: classes.chip, text: id },
-        [removeMark(id, onRemove)],
-    );
-}
-
-function addOption(id)
-{
-    return CreateElement(DomTag.Option, { text: id, attributes: { value: id } });
-}
-
-function pickList(ids, onAdd)
-{
-    const placeholder = CreateElement(DomTag.Option, {
-        text: text.addPlaceholder,
-        attributes: { value: noOption },
-    });
-    const select = CreateElement(
-        DomTag.Select,
         {
-            className: classes.add,
-            title: text.addLabel,
-            on: { change: (event) => onAdd(event.target.value) },
+            className: classes.chip,
+            text: words.label,
+            title: words.note,
         },
-        [placeholder, ...ids.map(addOption)],
+        [removeMark(words, onRemove)],
     );
-    queueMicrotask(() => select.focus());
-
-    return select;
 }
 
-// The visible "+ Add" button opens the dropdown of the rows that are off.
-function addButton(ids, onAdd)
+function menuItem(words, onPick)
 {
-    const button = CreateElement(DomTag.Span, {
+    return CreateElement(DomTag.Button, {
+        className: classes.menuItem,
+        text: words.label,
+        title: words.note,
+        on: { click: onPick },
+    });
+}
+
+// Closes the popup on a click outside it or on Escape, then forgets both listeners.
+function closeOnOutside(menu, button)
+{
+    const close = () =>
+    {
+        menu.remove();
+        document.removeEventListener(text.events.click, onOutside, true);
+        document.removeEventListener(text.events.key, onKey, true);
+    };
+    const onOutside = (event) =>
+    {
+        if (!menu.contains(event.target) && event.target !== button)
+        {
+            close();
+        }
+    };
+    const onKey = (event) =>
+    {
+        if (event.key === text.escapeKey)
+        {
+            close();
+        }
+    };
+    document.addEventListener(text.events.click, onOutside, true);
+    document.addEventListener(text.events.key, onKey, true);
+
+    return close;
+}
+
+// The visible "+ Add" button opens a popup listing the rows that are off.
+function addButton(items, onAdd)
+{
+    let close = null;
+    const button = CreateElement(DomTag.Button, {
         className: classes.addButton,
         text: text.addButton,
         title: text.addLabel,
-        on: { click: () => button.replaceWith(pickList(ids, onAdd)) },
+    });
+    button.addEventListener(text.events.click, () =>
+    {
+        if (button.nextSibling?.classList?.contains(classes.menu))
+        {
+            close();
+            return;
+        }
+        const menu = CreateElement(
+            DomTag.Div,
+            { className: classes.menu },
+            items.map(({ id, words }) => menuItem(words, () => onAdd(id))),
+        );
+        button.after(menu);
+        close = closeOnOutside(menu, button);
     });
 
     return button;
@@ -75,19 +107,21 @@ export function RenderOptionListEditor({ store, file, kind, onChange })
     const state = OptionListState(store, file, kind);
     const flip = (id, active) =>
     {
-        if (id !== noOption && SetOptionActive(store, file, kind, id, active))
+        if (SetOptionActive(store, file, kind, id, active))
         {
             onChange();
         }
     };
+    const withWords = (id) => ({ id, words: state.words[id] });
+    const offItems = state.addable.map(withWords);
 
     return CreateElement(
         DomTag.Div,
         { className: classes.host },
         [
-            ...state.active.map((id) => chip(id, (removed) => flip(removed, false))),
-            state.addable.length
-                ? addButton(state.addable, (added) => flip(added, true))
+            ...state.active.map(withWords).map(({ id, words }) => chip(words, () => flip(id, false))),
+            offItems.length
+                ? addButton(offItems, (added) => flip(added, true))
                 : null,
         ],
     );
