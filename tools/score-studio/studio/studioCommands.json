@@ -24,6 +24,41 @@
         "draw",
         "discard"
       ]
+    },
+    "tileRecord": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "tileRecords": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "ids"
+      ],
+      "additionalProperties": false
     }
   },
   "commands": {
@@ -117,14 +152,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#edit",
       "description": "Opens the tile's record for editing.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -133,14 +171,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#duplicate",
       "description": "Makes a copy of the tile's record.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -149,14 +190,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#setActive",
       "description": "Makes the tile's record the active one, or clears it when it already is.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -165,14 +209,20 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#addToDeck",
       "description": "Adds the tile's card to a deck.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecords"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "ids": [
+              "strike",
+              "defend"
+            ]
+          }
         }
       ]
     },
@@ -181,14 +231,20 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#addToLoadout",
       "description": "Adds the tile's record to a loadout.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecords"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "ids": [
+              "strike",
+              "defend"
+            ]
+          }
         }
       ]
     },
@@ -197,14 +253,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#useArtFor",
       "description": "Uses the tile's box art for another record.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -213,14 +272,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#adjustArt",
       "description": "Opens the box art adjuster for the tile.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -229,14 +291,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#clearArt",
       "description": "Removes the tile's box art.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -245,14 +310,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#goToJson",
       "description": "Jumps to the tile's JSON in the code view.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -261,14 +329,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#peekJson",
       "description": "Shows the tile's JSON in a peek window.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -277,14 +348,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#goToCode",
       "description": "Jumps to the code that reads the tile's record.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -293,14 +367,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#findReferences",
       "description": "Lists where the tile's record is used.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -309,14 +386,20 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#toggleLocalDeploy",
       "description": "Turns local deploy on or off for the tile's record.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecords"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": false,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "ids": [
+              "strike",
+              "defend"
+            ]
+          }
         }
       ]
     },
@@ -325,14 +408,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#copyJson",
       "description": "Copies the tile's JSON to the clipboard.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -341,14 +427,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#exportJson",
       "description": "Saves the tile's JSON as a file.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "none",
       "agentSafe": false,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
@@ -357,14 +446,17 @@
       "handler": "tools/score-studio/studio/kit/tileActions.js#delete",
       "description": "Deletes the tile's record.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/tileRecord"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": false,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "strike"
+          }
         }
       ]
     },
