@@ -10,5 +10,9 @@
   "flowKeys": [
     "entry",
     "scenes"
+  ],
+  "$note_hostKeys": "game.json keys that tell hosts how to run the game (engine/host). resolveGameAuthor leaves them out of the rules profile and its hash.",
+  "hostKeys": [
+    "host"
   ]
 }

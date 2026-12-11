@@ -469,7 +469,7 @@
         {
             "id": "MG-F5.1.1",
             "story": "MG-F5.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -477,7 +477,7 @@
         {
             "id": "MG-F5.1.2",
             "story": "MG-F5.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -485,7 +485,7 @@
         {
             "id": "MG-F5.1.3",
             "story": "MG-F5.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -493,7 +493,7 @@
         {
             "id": "MG-F5.1.4",
             "story": "MG-F5.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -553,26 +553,29 @@
         {
             "id": "MG-F7.1.1",
             "story": "MG-F7.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "7418f764fb6",
+            "evidence": "PR #3516: tests/headless-host.test.mjs 9/9; npm run game -- run ashenspire tests/replays/ashenspire/one-card.json exits 0 on its stored hash",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F7.1.2",
             "story": "MG-F7.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "7418f764fb6",
+            "evidence": "PR #3516: tests/headless-host.test.mjs 9/9; npm run game -- run ashenspire tests/replays/ashenspire/one-card.json exits 0 on its stored hash",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F7.1.3",
             "story": "MG-F7.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "7418f764fb6",
+            "evidence": "PR #3516: tests/headless-host.test.mjs 9/9; npm run game -- run ashenspire tests/replays/ashenspire/one-card.json exits 0 on its stored hash",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F7.2.1",
@@ -601,7 +604,7 @@
         {
             "id": "MG-F7.3.1",
             "story": "MG-F7.3",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -609,7 +612,7 @@
         {
             "id": "MG-F7.3.2",
             "story": "MG-F7.3",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
