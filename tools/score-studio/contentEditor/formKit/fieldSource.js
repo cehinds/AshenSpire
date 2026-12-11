@@ -20,10 +20,10 @@ export function RegisterFieldSourceResolver(sectionId, resolver)
 /** The source of a field: the section's resolver, else the config's default label, else null. */
 export function FieldSource(ui, sectionId, entryKey, fieldPath)
 {
-    const resolver = resolvers.get(sectionId);
-    if (resolver)
+    const resolved = resolvers.get(sectionId)?.(sectionId, entryKey, fieldPath);
+    if (resolved)
     {
-        return resolver(sectionId, entryKey, fieldPath) ?? null;
+        return resolved;
     }
     const label = ui.formKit.source.defaultLabels[sectionId];
     return label === undefined
@@ -41,7 +41,9 @@ function isSet(value)
 /** True when the field holds its own value that differs from the inherited one. */
 export function OverridesSource(own, source)
 {
-    return isSet(own) && JSON.stringify(own) !== JSON.stringify(source.inherited);
+    return isSet(own)
+        && source.inherited !== undefined
+        && JSON.stringify(own) !== JSON.stringify(source.inherited);
 }
 
 function sourceTitle(ui, current, source)

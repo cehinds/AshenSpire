@@ -1,0 +1,20 @@
+{
+  "widths": [300, 470, 700],
+  "paneHeightPx": 600,
+  "viewport": { "width": 1280, "height": 800 },
+  "startPath": "tools/score-studio/",
+  "bootWaitMs": 12000,
+  "drawWaitMs": 800,
+  "rootSelector": ".card-preview-root",
+  "fitClass": "is-fit",
+  "modules": {
+    "state": "/tools/score-studio/studio/studioState.js",
+    "host": "/tools/score-studio/studio/gameRulesHost.js",
+    "reveal": "/tools/score-studio/studio/workspace/menus/rulesPaneReveal.js",
+    "pane": "/tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js"
+  },
+  "sectionId": "cardTextBox",
+  "message": "the Card preview is {scrollWidth}px wide in a {clientWidth}px pane at {width}px",
+  "summary": "Card preview fits its pane at {widths}",
+  "env": { "playwright": "PLAYWRIGHT_MODULE", "baseUrl": "BASE_URL", "chrome": "CHROME" }
+}
