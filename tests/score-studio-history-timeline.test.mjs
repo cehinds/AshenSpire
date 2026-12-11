@@ -88,3 +88,22 @@ test('the History pane is a feature that names its module, off until Settings tu
   assert.ok(wiring, 'the module is in the manifest');
   assert.equal(wiring.wiredByBoot, undefined, 'no registration step: the loader finds Create');
 });
+
+test('an entry takes the label the earlier state recorded for the change after it', () =>
+{
+  const labelled = { ...base, nextLabel: 'Moved Text box' };
+  const entries = BuildTimeline({
+    undoStack: [snap(labelled)],
+    redoStack: [],
+    current: snap(withCards),
+  });
+  assert.deepEqual(entries.map((entry) => entry.label), [null, 'Moved Text box']);
+  assert.deepEqual(entries.map((entry) => entry.areas), [[], ['cards']]);
+});
+
+test('the label key never counts as a changed area', () =>
+{
+  const before = snap({ ...base, nextLabel: 'one' });
+  const after = snap({ ...base, nextLabel: 'two' });
+  assert.deepEqual(ChangedAreas(before, after), []);
+});
