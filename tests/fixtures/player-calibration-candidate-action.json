@@ -1,0 +1,61 @@
+{
+  "candidate": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp",
+  "version": 1,
+  "reviewEvidence": "art/review-fixtures/reviewed-candidate.json",
+  "otherFile": "games/ashenspire/content/candidate-action-fixture.json",
+  "otherSaved": {
+    "note": "saved"
+  },
+  "unsavedNote": "unrelated unsaved change",
+  "zero": 0,
+  "unit": 1,
+  "lastIndex": -1,
+  "slash": "/",
+  "indent": 2,
+  "fileName": "reviewed-import.json",
+  "malformed": "{",
+  "annotationRole": "annotation",
+  "fullRole": "fullManifest",
+  "liteRole": "liteManifest",
+  "fileSelector": "input[data-player-candidate-import=\"{role}\"]",
+  "buttonSelector": "button[data-player-candidate-command=\"{command}\"]",
+  "statusSelector": "[role=status]",
+  "allControls": "input,select,textarea,button",
+  "closeEvent": "close",
+  "cancelEvent": "cancel",
+  "changeEvent": "change",
+  "clickEvent": "click",
+  "roles": [
+    "annotation",
+    "fullManifest",
+    "liteManifest"
+  ],
+  "titles": {
+    "stage": "actual dialog imports inspect readonly metadata then stage exactly one new key and no Save",
+    "cancel": "Cancel native cancel and native close retire inputs without mutating drafts: ",
+    "abort": "section Leave retires pending file completion without mutation or stale listeners",
+    "versions": "a newer file version wins and an older completion cannot replace inspected metadata",
+    "bounds": "oversized and malformed imports cannot enable Add or stage a key",
+    "race": "Add revalidates the latest dictionary and refuses a concurrently created key",
+    "latest": "Add stages on the latest live Root while preserving unrelated objects and edits",
+    "reentry": "committed state precedes synchronous MarkChanged section Leave and double Add",
+    "seam": "actual ContentSection creates owners before FormHead and aborts retired contexts",
+    "failedSeam": "a failed replacement render still retires the previous form owner",
+    "stale": "an already retired form does not create a dialog",
+    "rootAbort": "an owner retired by the live Root read cannot stage after validation",
+    "pendingCancel": "Cancel retires a pending read while the form signal is still current",
+    "hashClose": "close during actual asynchronous hashing cannot publish a late import",
+    "statusLeave": "status notification cannot force an old section to show the created key"
+  },
+  "modes": [
+    "cancel",
+    "nativeCancel",
+    "nativeClose"
+  ],
+  "reentryMode": "leave",
+  "fileFields": {
+    "name": "name",
+    "size": "size"
+  },
+  "scope": "candidate-action-fixture"
+}

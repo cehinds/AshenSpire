@@ -3,14 +3,34 @@
   "zero": 0,
   "unit": 1,
   "dimensions": 2,
-  "limits": { "depth": 48, "nodes": 50000, "stringLength": 65536, "entries": 4096 },
-  "types": { "object": "object", "string": "string", "number": "number" },
-  "jsonLeafTypes": ["string", "number", "boolean"],
-  "hazardKeys": ["__proto__", "constructor", "prototype"],
+  "limits": {
+    "depth": 48,
+    "nodes": 50000,
+    "stringLength": 65536,
+    "entries": 4096
+  },
+  "types": {
+    "object": "object",
+    "string": "string",
+    "number": "number"
+  },
+  "jsonLeafTypes": [
+    "string",
+    "number",
+    "boolean"
+  ],
+  "hazardKeys": [
+    "__proto__",
+    "constructor",
+    "prototype"
+  ],
   "pathSeparator": ".",
   "slash": "/",
   "rootPath": "",
-  "reservedSegments": [".", ".."],
+  "reservedSegments": [
+    ".",
+    ".."
+  ],
   "repositoryPathPattern": "^[A-Za-z0-9._/-]+$",
   "candidatePrefix": "assets-display/alternative/player-proportion-candidates/",
   "candidatePattern": "^assets-display/alternative/player-proportion-candidates/[A-Za-z0-9][A-Za-z0-9-]*\\.(?:webp|png)$",
@@ -19,7 +39,12 @@
   "replacementField": "replacesPath",
   "arrayLengthField": "length",
   "hashPattern": "^[a-f0-9]{64}$",
-  "envelopeFields": ["schemaVersion", "candidatePath", "reviewEvidence", "calibration"],
+  "envelopeFields": [
+    "schemaVersion",
+    "candidatePath",
+    "reviewEvidence",
+    "calibration"
+  ],
   "paths": {
     "input": "",
     "annotation": "annotation",
@@ -32,21 +57,66 @@
     "lite": "liteManifest"
   },
   "requiredTextPaths": [
-    ["reviewReason"],
-    ["rootMeaning"],
-    ["head", "confidence"]
+    [
+      "reviewReason"
+    ],
+    [
+      "rootMeaning"
+    ],
+    [
+      "head",
+      "confidence"
+    ]
   ],
   "provenancePaths": [
-    ["sourcePath"],
-    ["exportManifest"],
-    ["evidence"],
-    ["rasterVariants", "lite", "manifest"]
+    [
+      "sourcePath"
+    ],
+    [
+      "exportManifest"
+    ],
+    [
+      "evidence"
+    ],
+    [
+      "rasterVariants",
+      "lite",
+      "manifest"
+    ]
   ],
-  "hashPaths": [["sourceSha256"], ["headSourceSha256"]],
-  "sourceSizePaths": [["rawSourceNativeSize"], ["sourceNativeSize"]],
-  "recordSizePaths": [["sourceNativeSize"], ["logicalSize"]],
-  "nonnegativePaths": [["head", "uncertaintyNativePx"]],
-  "status": { "physicalVerification": "pending-source-endpoint" },
+  "hashPaths": [
+    [
+      "sourceSha256"
+    ],
+    [
+      "headSourceSha256"
+    ]
+  ],
+  "sourceSizePaths": [
+    [
+      "rawSourceNativeSize"
+    ],
+    [
+      "sourceNativeSize"
+    ]
+  ],
+  "recordSizePaths": [
+    [
+      "sourceNativeSize"
+    ],
+    [
+      "logicalSize"
+    ]
+  ],
+  "nonnegativePaths": [
+    [
+      "head",
+      "uncertaintyNativePx"
+    ]
+  ],
+  "status": {
+    "physicalVerification": "pending-source-endpoint"
+  },
   "codes": {
     "unsafe": "candidate-input-not-json-data",
     "envelope": "candidate-annotation-envelope-invalid",
@@ -58,5 +128,303 @@
     "source": "candidate-source-provenance-mismatch",
     "full": "candidate-full-export-mismatch",
     "lite": "candidate-lite-export-mismatch"
+  },
+  "ui": {
+    "file": "games/ashenspire/content/playerFrameCalibration.json",
+    "handler": "addReviewedPlayerCalibrationCandidate",
+    "accept": ".json,application/json",
+    "maxInputBytes": 262144,
+    "hashAlgorithm": "SHA-256",
+    "abortEvent": "abort",
+    "scope": "reviewed-player-candidate",
+    "roles": [
+      {
+        "key": "annotation",
+        "label": "Reviewed annotation JSON"
+      },
+      {
+        "key": "fullManifest",
+        "label": "Full export manifest JSON"
+      },
+      {
+        "key": "liteManifest",
+        "label": "Lite export manifest JSON"
+      }
+    ],
+    "roleAttribute": "data-player-candidate-import",
+    "commandAttribute": "data-player-candidate-command",
+    "commands": {
+      "add": "add",
+      "cancel": "cancel"
+    },
+    "statusRole": "status",
+    "attributes": {
+      "ariaLabel": "aria-label"
+    },
+    "classes": {
+      "dialog": "ce-conflict-dialog",
+      "imports": "ce-rows",
+      "actions": "ce-conflict-actions",
+      "inspection": "ce-form-body",
+      "status": "ce-status",
+      "error": "is-invalid"
+    },
+    "words": {
+      "title": "Add reviewed player calibration candidate",
+      "cancel": "Cancel",
+      "add": "Add candidate",
+      "waiting": "Choose all three JSON imports. Nothing is staged until Add.",
+      "loading": "Reading and checking imported JSON\u2026",
+      "ready": "Metadata checked. Add stages one record; attached source bytes remain unverified.",
+      "pending": "Metadata only: physical source verification is pending the normal authoring endpoint.",
+      "details": "Read-only provenance and raw original calibration reference",
+      "invalidFile": "Choose a JSON file with a valid bounded byte size.",
+      "tooLarge": "This JSON import exceeds the configured size limit.",
+      "readFailure": "Could not read, hash or parse this JSON import.",
+      "ownerMissing": "This action needs the current player calibration form.",
+      "staged": "Added {path}. Save writes the calibration; source verification remains pending.",
+      "addFailure": "Could not complete the add operation. Inspect the current draft before saving.",
+      "stale": "The form changed; this import cannot be added."
+    },
+    "problemMessages": {
+      "candidate-input-not-json-data": "The import must contain bounded JSON data only.",
+      "candidate-annotation-envelope-invalid": "Choose one complete supported reviewed annotation.",
+      "candidate-canonical-path-invalid": "The candidate needs a valid new canonical identity.",
+      "candidate-key-already-exists": "That candidate already exists; no record was overwritten.",
+      "candidate-original-reference-invalid": "The replaced identity must name an existing original calibration.",
+      "candidate-frame-metadata-invalid": "Frame geometry or full/lite identity is incomplete or inconsistent.",
+      "candidate-provenance-incomplete": "Required source and head provenance is incomplete.",
+      "candidate-source-provenance-mismatch": "Source provenance does not match the contributing export record.",
+      "candidate-full-export-mismatch": "The full manifest does not identify exactly one matching export.",
+      "candidate-lite-export-mismatch": "The lite manifest does not identify exactly one matching export."
+    },
+    "messageJoiner": " ",
+    "inspectionFields": [
+      {
+        "path": "annotation.candidatePath",
+        "label": "Canonical candidate ID",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.replacesPath",
+        "label": "Replaced original ID",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.scale",
+        "label": "Explicit uniform scale",
+        "type": "number",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.root",
+        "label": "Logical root",
+        "type": "list",
+        "readOnly": true,
+        "itemType": "number"
+      },
+      {
+        "path": "annotation.calibration.nativeReferenceSize",
+        "label": "Full reference size",
+        "type": "list",
+        "readOnly": true,
+        "itemType": "number"
+      },
+      {
+        "path": "annotation.calibration.logicalSize",
+        "label": "Logical size",
+        "type": "list",
+        "readOnly": true,
+        "itemType": "number"
+      },
+      {
+        "path": "annotation.calibration.sourceNativeSize",
+        "label": "Source reference size",
+        "type": "list",
+        "readOnly": true,
+        "itemType": "number"
+      },
+      {
+        "path": "annotation.calibration.head.point",
+        "label": "Head annotation point",
+        "type": "list",
+        "readOnly": true,
+        "itemType": "number"
+      },
+      {
+        "path": "annotation.calibration.head.nativeSize",
+        "label": "Head annotation reference size",
+        "type": "list",
+        "readOnly": true,
+        "itemType": "number"
+      },
+      {
+        "path": "annotation.calibration.authoredFrame.size",
+        "label": "Authored logical size",
+        "type": "list",
+        "readOnly": true,
+        "itemType": "number"
+      },
+      {
+        "path": "annotation.calibration.authoredFrame.bounds",
+        "label": "Authored conservative bounds",
+        "type": "list",
+        "readOnly": true,
+        "itemType": "number"
+      },
+      {
+        "path": "annotation.calibration.authoredFrame.drawOffset",
+        "label": "Authored draw offset",
+        "type": "list",
+        "readOnly": true,
+        "itemType": "number"
+      },
+      {
+        "path": "annotation.calibration.rasterVariants.lite.nativeSize",
+        "label": "Lite native size",
+        "type": "list",
+        "readOnly": true,
+        "itemType": "number"
+      },
+      {
+        "path": "annotation.calibration.rasterVariants.lite.logicalSize",
+        "label": "Lite logical size",
+        "type": "list",
+        "readOnly": true,
+        "itemType": "number"
+      },
+      {
+        "path": "annotation.calibration.headYLogical",
+        "label": "Logical head keepout Y",
+        "type": "number",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.head.uncertaintyNativePx",
+        "label": "Head annotation uncertainty",
+        "type": "number",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.sourcePath",
+        "label": "Source provenance path",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.sourceSha256",
+        "label": "Source SHA-256",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.headSourceSha256",
+        "label": "Head reference source SHA-256",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.exportManifest",
+        "label": "Declared full manifest path",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.exportSha256",
+        "label": "Full export SHA-256",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.rasterVariants.lite.path",
+        "label": "Lite canonical ID",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.rasterVariants.lite.sha256",
+        "label": "Lite SHA-256",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.rasterVariants.lite.manifest",
+        "label": "Declared lite manifest path",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.reviewEvidence",
+        "label": "Reviewed annotation evidence",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.rootMeaning",
+        "label": "Root provenance",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "annotation.calibration.reviewReason",
+        "label": "Source review reason",
+        "type": "text",
+        "readOnly": true
+      }
+    ],
+    "documentFields": [
+      {
+        "path": "documentNames.annotation",
+        "label": "Reviewed annotation JSON \u2014 file name",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "documentHashes.annotation",
+        "label": "Reviewed annotation JSON \u2014 imported text SHA-256",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "documentNames.fullManifest",
+        "label": "Full export manifest JSON \u2014 file name",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "documentHashes.fullManifest",
+        "label": "Full export manifest JSON \u2014 imported text SHA-256",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "documentNames.liteManifest",
+        "label": "Lite export manifest JSON \u2014 file name",
+        "type": "text",
+        "readOnly": true
+      },
+      {
+        "path": "documentHashes.liteManifest",
+        "label": "Lite export manifest JSON \u2014 imported text SHA-256",
+        "type": "text",
+        "readOnly": true
+      }
+    ],
+    "detailFields": [
+      {
+        "path": "annotation.calibration",
+        "label": "Exact imported reviewed record",
+        "type": "json",
+        "readOnly": true
+      },
+      {
+        "path": "originalCalibrationReference",
+        "label": "Original calibration reference (raw annotations only)",
+        "type": "json",
+        "readOnly": true
+      }
+    ]
   }
 }
