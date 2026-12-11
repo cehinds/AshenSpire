@@ -1,0 +1,22 @@
+{
+  "id": "handRuleRows",
+  "label": "Hand and draw rules",
+  "file": "games/ashenspire/packs/core/handRules.json",
+  "entries": [
+    {
+      "each": "rows"
+    }
+  ],
+  "fixedEntries": true,
+  "optionList": "handRuleRows",
+  "listValue": "{label}",
+  "fields": [
+    {
+      "path": "count",
+      "label": "Cards",
+      "type": "number",
+      "omitEmpty": true,
+      "hint": "How many cards this rule uses. Only Opening hand, Mulligan and Limit cards kept read it."
+    }
+  ]
+}

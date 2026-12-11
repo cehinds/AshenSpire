@@ -33,6 +33,11 @@
       "section": "derivedStats",
       "each": "rules",
       "kind": "statRows"
+    },
+    {
+      "section": "handRuleRows",
+      "each": "rows",
+      "kind": "handRuleRows"
     }
   ],
   "$note_entryGroups": "The list entries of a Game rules section that an off feature hides: the section, the group's each path and the kind of id its keys are.",
@@ -47,6 +52,11 @@
         "modeKey": "disable",
         "mode": "hidden"
       }
+    },
+    "handRuleRows": {
+      "file": "packs/core/handRules.json",
+      "rowsKey": "rows",
+      "flag": "active"
     },
     "$note_alwaysHidden": "A row whose catalog entry has this mode is retired: no list shows or offers it."
   }
