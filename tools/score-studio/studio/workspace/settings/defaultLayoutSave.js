@@ -3,15 +3,16 @@
 import config from '../config/layoutDefaults.json' with { type: 'json' };
 import { DocumentWithSetting, SetDefaultLayoutDocument } from './layoutDefaults.js';
 
-const HOST_MODULE = '../../gameRulesHost.js';
-const EDITOR_MODULE = '../../../contentEditor/contentEditor.js';
+// Loaded when used: the Game rules editor pulls in modules that import the Advanced settings.
+const loadHost = () => import(config.modules.host);
+const loadEditor = () => import(config.modules.editor);
 
 /** Makes the document the default layout and saves its file; resolves when the save is done. */
 export async function SaveDefaultLayout(document)
 {
     SetDefaultLayoutDocument(document);
-    const host = await import(HOST_MODULE);
-    const editor = await import(EDITOR_MODULE);
+    const host = await loadHost();
+    const editor = await loadEditor();
     await host.OpenGameRules();
     const store = await editor.ContentEditorStore();
     await store.Load(config.file);

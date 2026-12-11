@@ -1,28 +1,35 @@
 // The one place a Game rules form line decides its size: inline (label left, control right, one
 // width per control type) or wide (the whole row). The numbers live in contentEditorUi.json.
-const PERCENT_UNIT = 'cqw';
-const PIXEL_UNIT = 'px';
+import { FillTemplate } from '../../../../src/model/textTemplate.js';
 
-function clampValue(size)
+function withUnit(number, unit)
 {
-    const min = `${size.minPx}${PIXEL_UNIT}`;
-    const share = `${size.sharePercent}${PERCENT_UNIT}`;
-    const max = `${size.maxPx}${PIXEL_UNIT}`;
-    return `clamp(${min}, ${share}, ${max})`;
+    return `${number}${unit}`;
+}
+
+function clampValue(controlSizes, size)
+{
+    const { pixel, container } = controlSizes.units;
+    return FillTemplate(controlSizes.clampTemplate, {
+        min: withUnit(size.minPx, pixel),
+        share: withUnit(size.sharePercent, container),
+        max: withUnit(size.maxPx, pixel),
+    });
 }
 
 /** The CSS custom properties a form body needs: the shared height and one width per type. */
 export function ControlSizeVariables(ui)
 {
     const { controlSizes } = ui.formKit;
-    const variables = {
-        [controlSizes.variables.height]: `${controlSizes.heightPx}${PIXEL_UNIT}`,
+    const { variables, heightPx, units, widths } = controlSizes;
+    const result = {
+        [variables.height]: withUnit(heightPx, units.pixel),
     };
-    for (const [type, size] of Object.entries(controlSizes.widths))
+    for (const [type, size] of Object.entries(widths))
     {
-        variables[`${controlSizes.variables.widthPrefix}${type}`] = clampValue(size);
+        result[`${variables.widthPrefix}${type}`] = clampValue(controlSizes, size);
     }
-    return variables;
+    return result;
 }
 
 /** Puts the control sizes on a form body element, where its fields read them. */

@@ -3,7 +3,7 @@
 // layout as default and the Advanced settings rows write. Pure state; saving is in
 // defaultLayoutSave.js.
 import config from '../config/layoutDefaults.json' with { type: 'json' };
-import bundled from '../../../../../games/ashenspire/content/studio/defaultLayout.json'
+import bundled from '../../../../../games/ashenspire/studio/defaultLayout.json'
     with { type: 'json' };
 
 const { settings, hosts, valueTypes } = config;

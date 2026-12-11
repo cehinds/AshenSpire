@@ -50,13 +50,14 @@ test(titles.sizesFromConfig, () =>
 {
     const variables = ControlSizeVariables(UI_CONFIG);
     const heightName = controlSizes.variables.height;
-    assert.equal(variables[heightName], `${controlSizes.heightPx}px`);
+    const pixel = controlSizes.units.pixel;
+    assert.equal(variables[heightName], `${controlSizes.heightPx}${pixel}`);
     for (const [type, size] of Object.entries(controlSizes.widths))
     {
         const value = variables[`${controlSizes.variables.widthPrefix}${type}`];
-        assert.ok(value.includes(`${size.minPx}px`));
-        assert.ok(value.includes(`${size.sharePercent}`));
-        assert.ok(value.includes(`${size.maxPx}px`));
+        assert.ok(value.includes(`${size.minPx}${pixel}`));
+        assert.ok(value.includes(String(size.sharePercent)));
+        assert.ok(value.includes(`${size.maxPx}${pixel}`));
     }
 });
 
@@ -72,7 +73,7 @@ test(titles.wideFields, () =>
 
 test(titles.cssRules, () =>
 {
-    const text = readFileSync(join(REPO_ROOT, css.file), 'utf8');
+    const text = readFileSync(join(REPO_ROOT, css.file), cases.encoding);
     assert.ok(!text.includes(css.stackingRule));
     assert.ok(text.includes(css.bodyColumns));
     assert.ok(text.includes(css.heightVariable));

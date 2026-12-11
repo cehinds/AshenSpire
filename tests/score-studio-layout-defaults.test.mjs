@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import cases from './fixtures/score-studio-layout-defaults.json' with { type: 'json' };
-import defaultFile from '../games/ashenspire/content/studio/defaultLayout.json'
+import defaultFile from '../games/ashenspire/studio/defaultLayout.json'
     with { type: 'json' };
 import {
     DefaultLayoutDocument,
