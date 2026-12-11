@@ -32,6 +32,8 @@
       "countsAsStance": true,
       "frame": "",
       "sigil": "skill",
+      "showsCornerMarks": true,
+      "tint": "",
       "hidesFields": []
     },
     "types": [
@@ -164,8 +166,121 @@
       "types.{cardType}.scoringKind": "The kind this Card Type is scored as.",
       "flagDefaults.countsAsStance": "Whether playing a card of a category changes the stance.",
       "flagDefaults.frame": "The card frame a category draws; blank uses the type's own look.",
-      "flagDefaults.sigil": "The mark a category wears when neither its face word nor its engine type names one.",
+      "flagDefaults.sigil": "The mark a category wears when neither its face word nor its engine type names one. A category's own sigil is worn first; none prints the face word with no mark.",
+      "flagDefaults.showsCornerMarks": "Whether a category's cards show the small marks down the right edge (stance, trait and tag marks).",
+      "flagDefaults.tint": "A colour token that tints a category's card frame; blank keeps the normal frame.",
       "flagDefaults.hidesFields": "The card form fields a category hides besides cost and target."
+    }
+  },
+  "balanceCardSigils": {
+    "$note": "The marks cards wear in the footer and on the rail. Each card type picks one in Card categories; Game rules > Sigils edits them.",
+    "marks": [
+      {
+        "id": "attack",
+        "label": "Attack",
+        "help": "A direct attack.",
+        "solid": true,
+        "shape": "<path d=\"m3 2 7 3 15 18-3 3L6 10Zm26 0-7 3L7 23l3 3L26 10ZM3 22l7 7 2-2-7-7Zm19 5 2 2 7-7-2-2ZM2 29l2 2 4-4-2-2Zm22-2 4 4 2-2-4-4Z\"/>"
+      },
+      {
+        "id": "defense",
+        "label": "Defense",
+        "help": "Defensive stance: grant protection.",
+        "solid": true,
+        "shape": "<path d=\"M16 2 28 7v10c0 7-12 13-12 13S4 24 4 17V7Zm0 4v20c5-3 8-6 8-9V10Z\"/>"
+      },
+      {
+        "id": "stance",
+        "label": "Stance",
+        "help": "A combat stance: Attack, Smash, Sweep, Counter, Defend or Prepared.",
+        "solid": false,
+        "shape": "<path d=\"M5 28 16 3l11 25M10 18h12\"/>"
+      },
+      {
+        "id": "consumable",
+        "label": "Consumable",
+        "help": "A consumable item card.",
+        "solid": false,
+        "shape": "<path d=\"M11 3h10v7l5 8v11H6V18l5-8ZM11 20h10\"/>"
+      },
+      {
+        "id": "defend",
+        "label": "Defend",
+        "help": "Guard or other defensive support.",
+        "solid": true,
+        "shape": "<path d=\"M16 2 28 7v10c0 7-12 13-12 13S4 24 4 17V7Zm0 4v20c5-3 8-6 8-9V10Z\"/>"
+      },
+      {
+        "id": "evade",
+        "label": "Evade",
+        "help": "Evade: a defensive tag and status, not a stance.",
+        "solid": true,
+        "shape": "<path d=\"M7 2h13l-2 12 4 6 7 3 2 5-2 3H13L2 25l2-8Zm1 5-1 4 10 2 1-4ZM5 21l-1 3 10 5h14v-3H15Z\"/>"
+      },
+      {
+        "id": "counter",
+        "label": "Counter",
+        "help": "Prepare a reply to a qualifying incoming action. Inspect for its conditions.",
+        "solid": true,
+        "shape": "<path d=\"M15 2 26 6v3L7 28c-3-3-4-6-4-11V7Zm11 14v2c0 6-11 12-11 12l-4-2ZM28 2l2 1-1 6L12 26l-3-3ZM6 21l7 7-2 2-7-7ZM2 29l2 2 4-4-2-2Z\"/>"
+      },
+      {
+        "id": "sweep",
+        "label": "Sweep",
+        "help": "An attack across several targets.",
+        "solid": false,
+        "shape": "<path d=\"M4 23q12-24 24 0M4 23h24M24 18l4 5-4 5\"/>"
+      },
+      {
+        "id": "ranged",
+        "label": "Ranged",
+        "help": "An attack made at range.",
+        "solid": true,
+        "shape": "<path d=\"m30 2-5 14-4-5L10 22v6l-5 3v-6H0l4-6h6L20 9l-5-3Z\"/>"
+      },
+      {
+        "id": "smash",
+        "label": "Smash",
+        "help": "A heavy, forceful attack.",
+        "solid": true,
+        "shape": "<path d=\"M5 2h22v12H5Zm8 14h6v15h-6Z\"/>"
+      },
+      {
+        "id": "spell",
+        "label": "Spell",
+        "help": "A spell. Information identifies its school.",
+        "solid": true,
+        "shape": "<path d=\"m16 2 5 9 9 5-9 5-5 9-5-9-9-5 9-5Zm0 9-5 5 5 5 5-5Z\"/>"
+      },
+      {
+        "id": "power",
+        "label": "Power",
+        "help": "Cast once; its buff lasts for this combat. The paid card leaves play.",
+        "solid": false,
+        "shape": "<path d=\"M13 28V13H8L16 3l8 10h-5v15ZM4 16v6m-3-3h6m19 1v8m-4-4h8\"/>"
+      },
+      {
+        "id": "skill",
+        "label": "Skill",
+        "help": "Reusable utility or a buff. Inspect for its effects.",
+        "solid": false,
+        "shape": "<path d=\"M5 17v-5l4-4 4 4v3l5-8 5 3-4 7h7v5l-9 6H9Z\"/>"
+      },
+      {
+        "id": "status",
+        "label": "Status",
+        "help": "A status-effect card added to the deck, usually harmful.",
+        "solid": false,
+        "shape": "<path d=\"m16 3 13 25H3ZM16 11v7m0 5h.01\"/>"
+      }
+    ],
+    "$note_fields": {
+      "marks.{mark}.id": "The mark's id, stored by Card categories.",
+      "marks.{mark}.label": "The mark's name on hover and in the card's accessible label.",
+      "marks.{mark}.help": "What the mark means, shown in a card's inspection.",
+      "marks.{mark}.shape": "The SVG body drawn on a 32 by 32 grid.",
+      "marks.{mark}.solid": "True: filled; false: drawn as an outline.",
+      "marks.{mark}.color": "A design token name that colours the mark; blank keeps the text colour."
     }
   },
   "balanceCardUpgrades": {
@@ -429,7 +544,18 @@
       "tokenFormat": "{{name}}",
       "stanceFormat": "{stance} {tag}",
       "stanceSeparator": " ",
-      "chip": "<span class=\"text-chip text-chip-{kind}\"{tip}>{icon}{label}</span>",
+      "chip": "<span class=\"text-chip text-chip-{kind}\"{tip}{style}>{icon}{label}</span>",
+    "chipStyle": " style=\"color:var(--{color})\"",
+    "chipLook": {
+      "tag": {
+        "showsGlyph": false,
+        "color": ""
+      },
+      "stance": {
+        "showsGlyph": true,
+        "color": ""
+      }
+    },
       "chipTip": " data-tip=\"{tip}\"",
       "tipSpace": "&#32;",
       "tipSpaceFrom": " ",
@@ -471,6 +597,7 @@
       "prefixTags": "Cards with one of these tags start their text with the tag's token ({power}: ...), in this order. A token shows the tag's name and icon from the tag tree, with its description on hover.",
       "prefixFormat": "How a prefix token prints in front of the text.",
       "foldTags": "A tag that already says its trigger. A card with the tag and that event and condition drops the event words: {chain}: gain 1 Block. A condition limited to one stance puts that stance token first: {attack} {chain}: ...",
+      "tokens.chipLook.{kind}": "How a drawn tag or stance token looks in card text: showsGlyph puts its glyph or mark before the name; color is a design token name, blank keeps the card text colour. chipStyle is the style attribute a colour adds.",
       "tokens": "Where text tokens ({chain}, {attack}) are read from: stances from the stance module's list, tags from the tag tree by the last part of their id. tokenFormat writes a token, stanceFormat puts a stance token before a tag token. chip is the html of one drawn token and chipTip its hover tip; tipSpace stands for a space inside the tip so the card face never splits a sentence there.",
       "templates.folded": "The sentence for a card whose tag says its trigger.",
       "templates.recurring": "Sentence shapes, written in lower case: the finished sentence gets its capital and its full stop. Tokens: {prefix} the card's label such as 'Power: ' (only on the first sentence of its text), {duration} empty or a phrase plus a comma, {when} the event with its qualifiers, {effect} what happens, {if} empty or a trailing condition. Reorder the tokens to reorder the sentence.",

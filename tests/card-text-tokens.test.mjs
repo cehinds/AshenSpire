@@ -25,7 +25,9 @@ test(tagTitle, () =>
     const html = CardTextChips(fixture.tag.text);
 
     assert.ok(html.includes(fixture.tag.chipClass));
-    assert.ok(html.includes(`${fixture.tag.glyph}${fixture.tag.name}`));
+    assert.ok(html.includes(fixture.tag.name));
+    assert.ok(!html.includes(fixture.tag.glyph), fixture.tag.plainMessage);
+    assert.ok(!html.includes(fixture.tag.colorAttribute), fixture.tag.plainMessage);
     assert.ok(html.includes(fixture.tag.tipAttribute));
     assert.ok(html.includes(fixture.tag.encodedSpace));
     assert.ok(!html.includes(chainNode().blurb), fixture.tag.bareSpaceMessage);

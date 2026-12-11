@@ -223,6 +223,51 @@
       "hint": "The card frame the face draws, a key of the card type looks. Blank uses the type's own."
     },
     {
+      "path": "flags.sigil",
+      "label": "Footer mark",
+      "type": "select",
+      "from": {
+        "any": [
+          {
+            "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+            "path": "marks"
+          },
+          {
+            "options": [
+              "none"
+            ]
+          }
+        ]
+      },
+      "allowEmpty": true,
+      "optionWords": {
+        "none": "None (face word only)"
+      },
+      "hint": "The mark in the card footer. Blank follows the face word and engine type; none prints only the face word."
+    },
+    {
+      "path": "flags.showsCornerMarks",
+      "label": "Right-edge marks",
+      "type": "boolean",
+      "default": true,
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.showsCornerMarks"
+      },
+      "hint": "Off: the card face drops the small marks down its right edge."
+    },
+    {
+      "path": "flags.tint",
+      "label": "Frame tint",
+      "type": "select",
+      "from": {
+        "file": "content/config/ui/tokens.json",
+        "path": "color.palette"
+      },
+      "allowEmpty": true,
+      "hint": "A colour from the design tokens that tints the card face. Blank keeps the normal frame."
+    },
+    {
       "path": "flags.hidesFields",
       "label": "Hides form fields",
       "type": "list",

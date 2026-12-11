@@ -24,6 +24,7 @@
 
 // Effect DSL opcodes (SPEC §3.4).
 import { balanceRarities } from '../content/generated/balanceRarities.js';
+import treeColumns from './treeColumns.json' with { type: 'json' };
 import { NODE_TYPES, ANCHOR_KINDS } from './floorplan.js';
 import { ratingIds } from './ratingFormula.js';
 import { ClassCardField, ClassCardRefType } from './classCardField.js';
@@ -130,7 +131,7 @@ export const NODE_DOMAINS = Object.freeze([
 // would otherwise make its node a silent root. validate.js's "Unknown field"
 // discipline, for the seven tables.
 export const TREE_COLUMNS = Object.freeze({
-  nodes: ['id', 'parentId', 'label', 'color', 'glyph', 'visibility', 'priority', 'domain', 'aside', 'blurb'],
+  nodes: treeColumns.nodes,
   nodeRelations: ['sourceId', 'relation', 'targetId', 'precedence'],
   familyNodes: ['family', 'nodeId'],
   nodeTerms: ['nodeId', 'playerTermId', 'tooltipTermId', 'template'],

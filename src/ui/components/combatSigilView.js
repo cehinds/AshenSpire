@@ -1,12 +1,13 @@
 import { ACTION_SIGILS, SCHOOL_SIGILS, TRADITION_SIGILS, mirrorSigil } from '../../content/combatSigils.js';
 import { esc } from './tooltip.js';
 import { t } from '../strings.js';
+import { TokenColorStyle } from './tokenStyle.js';
 
 export function sigilHtml(id, kind = 'action', { tooltip = true } = {}) {
   const catalog = kind === 'school' ? SCHOOL_SIGILS : kind === 'tradition' ? TRADITION_SIGILS : ACTION_SIGILS;
   const mark = Object.hasOwn(catalog, id) ? catalog[id] : null;
   if (!mark) return '';
-  return `<span class="combat-sigil combat-sigil-${kind}" role="img" aria-label="${esc(mark.label)}" aria-description="${esc(mark.help)}"${tooltip ? ` title="${esc(mark.label + ': ' + mark.help)}"` : ''} data-sigil="${esc(id)}"><svg viewBox="0 0 32 32" fill="${mark.solid ? 'currentColor' : 'none'}" fill-rule="evenodd" stroke="${mark.solid ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${mark.shape}</svg></span>`;
+  return `<span class="combat-sigil combat-sigil-${kind}" role="img" aria-label="${esc(mark.label)}" aria-description="${esc(mark.help)}"${tooltip ? ` title="${esc(mark.label + ': ' + mark.help)}"` : ''}${TokenColorStyle(mark.color)} data-sigil="${esc(id)}"><svg viewBox="0 0 32 32" fill="${mark.solid ? 'currentColor' : 'none'}" fill-rule="evenodd" stroke="${mark.solid ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${mark.shape}</svg></span>`;
 }
 
 // Under spell traditions only an Arcane or Divine Spell wears its category mark; Shared and schoolless Spells wear the Spell mark alone.
@@ -179,12 +180,15 @@ export function cardSigilsHtml(identity, subOverrides = null) {
     + (identity.mirror ? ` data-mirror="${esc(identity.mirror)}"` : '')
     + (identity.stanceTag ? ` data-stance-tag="${esc(identity.stanceTag)}"` : '');
   const tagIcon = stanceTagIconHtml(identity, subOverrides);
+  const icons = identity.markHidden
+    ? ''
+    : `${action}${categoryIcon}${mirror}${tagIcon}`;
   const label = esc(bandLabel(identity, mark));
   const labelStyle = subOverrideStyle(subOverrides?.['tags.label']);
   const bandStyle = bandOverrideStyle(subOverrides?.tags);
   return `<div class="card-sigil-band" data-card-binding="tags"`
     + ` data-primary-sigil="${esc(identity.action)}"${attributes}${bandStyle}>`
-    + `${action}${categoryIcon}${mirror}${tagIcon}`
+    + icons
     + `<span class="card-type-name" data-sub-component="tags.label"${labelStyle} data-card-layer="8">${label}</span></div>`;
 }
 
@@ -201,6 +205,7 @@ function inspectionLabel(identity, kind, mark)
 export function sigilExplanationHtml(identity) {
   if (!identity) return '';
   const category = identity.traditions ? categoryMark(identity) : null;
+  if (identity.markHidden) return '';
   const identities = [['action', identity.action], ...(category ? [['tradition', category]] : []),
     ['mirror', identity.mirror], ['tag', identity.tagIcon], ['school', identity.school]];
   return `<div class="inspection-sigils">${identities.map(([kind, rawId]) => {

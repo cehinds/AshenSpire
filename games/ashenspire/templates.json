@@ -647,6 +647,23 @@
         }
       }
     },
+    "sigils": {
+      "$note": "Card marks. Score Studio Game rules > Sigils starts here.",
+      "files": [
+        "games/ashenspire/content/settings/cards.json#balanceCardSigils"
+      ],
+      "keyField": "id",
+      "copyOnCreate": true,
+      "templates": {
+        "sigilBase": {
+          "$note": "A blank mark: pick a shape from the icon library or paste path data.",
+          "label": "New mark",
+          "help": "",
+          "shape": "<path d=\"M16 3 29 28H3Z\"/>",
+          "solid": true
+        }
+      }
+    },
     "cardTypes": {
       "$note": "Card categories. Score Studio Game rules > Card categories starts here.",
       "files": [

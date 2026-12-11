@@ -1,7 +1,7 @@
 {
   "$note": "Tag and stance tokens in card text (tests/card-text-tokens.test.mjs): the text, and what each token must draw.",
   "titles": [
-    "a tag token draws its glyph and name, with its description as the tip",
+    "a tag token draws its plain name, with its description as the tip",
     "a stance token before a chain token draws the stance mark and name",
     "number tokens still fill through the one filler beside tag tokens",
     "an unknown token stays as written and the template check names it",
@@ -16,6 +16,8 @@
     "tipAttribute": "data-tip",
     "encodedSpace": "&#32;",
     "space": " ",
+    "colorAttribute": "style=",
+    "plainMessage": "a tag token reads as its plain name in the card text colour",
     "bareSpaceMessage": "the tip never carries a bare space"
   },
   "stance": {

@@ -21,6 +21,10 @@ import {
 } from './combatSigilView.js';
 import { fitIllustratedCards } from './illustratedCardFitter.js';
 import { esc } from './tooltip.js';
+import {
+  FaceTintAttribute,
+  FaceTintStyle,
+} from './tokenStyle.js';
 
 const CARD_CFG = balance.illustratedCard;
 const ART_CFG = CARD_CFG.artwork;
@@ -651,7 +655,8 @@ export function illustratedCardHtml(
     + ` data-cost-layout="${costLayout}" aria-label="${esc(model.name)}"`
     + ` data-design-width="${doc.width}" data-full-rules="${completeRules}"`
     + ` data-rules-hidden="${hasHiddenRules}" data-rules-overflow="${hasHiddenRules}"`
-    + ` style="--illustrated-ratio:${doc.width}/${doc.height}">`
+    + `${FaceTintAttribute(model.sigils?.tint)}`
+    + ` style="--illustrated-ratio:${doc.width}/${doc.height}${FaceTintStyle(model.sigils?.tint)}">`
     + `${layersHtml}${backdrops}${footerTrim}${railHtml}${rankHtml}</div>`;
 }
 

@@ -994,6 +994,9 @@
       "$include": "sections/cardTypes.json"
     },
     {
+      "$include": "sections/sigils.json"
+    },
+    {
       "$include": "sections/rarities.json"
     },
     {
@@ -2283,6 +2286,40 @@
           "label": "Prefix prints as",
           "type": "text",
           "hint": "{label} is the tag's label."
+        },
+        {
+          "path": "tokens.chipLook.tag.showsGlyph",
+          "label": "Tag token shows its mark",
+          "type": "boolean",
+          "hint": "On: a {token} in card text prints its glyph or mark before its name. Off: the name alone."
+        },
+        {
+          "path": "tokens.chipLook.tag.color",
+          "label": "Tag token colour",
+          "type": "select",
+          "from": {
+            "file": "content/config/ui/tokens.json",
+            "path": "color.palette"
+          },
+          "allowEmpty": true,
+          "hint": "A design token colour for the token's name. Blank keeps the card text colour."
+        },
+        {
+          "path": "tokens.chipLook.stance.showsGlyph",
+          "label": "Stance token shows its mark",
+          "type": "boolean",
+          "hint": "On: a {token} in card text prints its glyph or mark before its name. Off: the name alone."
+        },
+        {
+          "path": "tokens.chipLook.stance.color",
+          "label": "Stance token colour",
+          "type": "select",
+          "from": {
+            "file": "content/config/ui/tokens.json",
+            "path": "color.palette"
+          },
+          "allowEmpty": true,
+          "hint": "A design token colour for the token's name. Blank keeps the card text colour."
         },
         {
           "path": "tokens.stanceFormat",
