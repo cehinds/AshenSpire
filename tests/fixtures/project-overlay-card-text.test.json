@@ -14,5 +14,9 @@
     "manaAsWritten": true,
     "manaCost": 0
   },
-  "packText": "[]"
+  "packText": "[]",
+  "titles": {
+    "passesCheck": "a typed card text passes the deploy check",
+    "reachesCard": "a typed card text reaches the deployed card with its as-typed flag"
+  }
 }

@@ -7,11 +7,9 @@ import {
     MergedPackCardsText,
     PackCardDataProblem,
 } from '../tools/score-studio-pack-cards.mjs';
-import { ReadTestFixture } from './helpers/test-fixture.mjs';
+import { ReadOwnTestFixture } from './helpers/test-fixture.mjs';
 
-const FIXTURE_NAME = 'project-overlay-card-text.json';
-
-const cases = ReadTestFixture(FIXTURE_NAME);
+const cases = ReadOwnTestFixture(import.meta.url);
 
 function typedTextData()
 {
@@ -27,12 +25,12 @@ function typedTextData()
     };
 }
 
-test('a typed card text passes the deploy check', () =>
+test(cases.titles.passesCheck, () =>
 {
     assert.equal(PackCardDataProblem(typedTextData()), null);
 });
 
-test('a typed card text reaches the deployed card with its as-typed flag', () =>
+test(cases.titles.reachesCard, () =>
 {
     const deployed = JSON.parse(MergedPackCardsText(cases.packText, typedTextData()));
     const card = deployed.find((candidate) => candidate.id === cases.cardId);
