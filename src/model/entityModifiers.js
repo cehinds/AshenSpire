@@ -4,6 +4,7 @@ import { entityModifiers as config } from '../content/generated/entityModifiers.
 import { FeedModifiersOf } from './derivedStatFeeds.js';
 import { DynamicEntryModifiers } from '../engine/dynamicEntryHooks.js';
 import { ResolveModifierStack } from './modifierStack.js';
+import { PassiveDerivedChanges } from './passiveDerivedPools.js';
 
 export const MODIFIER_TARGET = Object.freeze(config.targets);
 export const MODIFIER_OP = Object.freeze(config.ops);
@@ -166,19 +167,23 @@ export function ApplyPoolModifiersToEntity(ctx, entity, predicateCheck = null)
     const baseSp = Number.isFinite(entity.maxStamina) ? entity.maxStamina - prior.stamina : null;
     const baseMp = Number.isFinite(entity.maxMana) ? entity.maxMana - prior.mana : null;
     const baseDraw = Number.isFinite(entity.drawPerTurn) ? entity.drawPerTurn - prior.draw : null;
+    // Attribute modifiers first, then the derived stats they feed, then the pool modifiers.
+    const stored = entity.attributes || {};
+    const effective = EffectiveEntityAttributes(ctx, entity, stored, predicateCheck);
+    const derived = PassiveDerivedChanges(ctx, entity, effective, config.derivedPoolStats);
 
     const nextHp = baseHp === null
         ? null
-        : Math.max(MIN_HP, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolHp, baseHp, predicateCheck)));
+        : Math.max(MIN_HP, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolHp, baseHp + (derived.hp ?? ZERO), predicateCheck)));
     const nextSp = baseSp === null
         ? null
-        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolStamina, baseSp, predicateCheck)));
+        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolStamina, baseSp + (derived.stamina ?? ZERO), predicateCheck)));
     const nextMp = baseMp === null
         ? null
-        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolMana, baseMp, predicateCheck)));
+        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolMana, baseMp + (derived.mana ?? ZERO), predicateCheck)));
     const nextDraw = baseDraw === null
         ? null
-        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolDraw, baseDraw, predicateCheck)));
+        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolDraw, baseDraw + (derived.draw ?? ZERO), predicateCheck)));
 
     const applied = {
         hp: nextHp === null ? ZERO : nextHp - baseHp,
