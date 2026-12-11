@@ -918,3 +918,37 @@ body.studio-body .ce-row > .ce-remove { opacity: 0; width: 20px; }
 body.studio-body .ce-row:hover > .ce-remove,
 body.studio-body .ce-row:focus-within > .ce-remove { opacity: 1; }
 body.studio-body .ce-row > input[type="number"].ce-control { text-align: right; }
+
+body.studio-body .ce-option-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+body.studio-body .ce-option-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px 0 6px;
+  border: 1px solid var(--st-border, var(--line));
+  border-radius: 4px;
+  font-family: var(--mono, monospace);
+  font-size: 11.5px;
+}
+body.studio-body .ce-option-remove {
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+body.studio-body .ce-option-add {
+  font-size: 11.5px;
+}
+body.studio-body .ce-option-list .add-link {
+  opacity: 1;
+  pointer-events: auto;
+  display: inline-block;
+  cursor: pointer;
+}

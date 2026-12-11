@@ -13,6 +13,7 @@ import {
 } from './contentIds.js';
 import stateConfig from './studioState.json' with { type: 'json' };
 import { UseProjectSessionSource } from './projectWriteGuard.js';
+import { UseProjectContent } from './features/offFeatureFilter.js';
 
 export const PATH_STORAGE_KEY = StorageKeys.studioPath;
 const DEFAULT_SANDBOX = Object.freeze({
@@ -140,3 +141,4 @@ export const StudioUi = {
 };
 
 UseProjectSessionSource(() => StudioUi.projectSession);
+UseProjectContent(() => state.gameContent);

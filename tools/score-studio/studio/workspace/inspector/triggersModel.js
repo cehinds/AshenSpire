@@ -28,6 +28,10 @@ import {
     UnwrapPredicate,
 } from '../../triggerWords.js';
 import { TriggerEffectRows } from '../../../engineAdapter.js';
+import {
+    OffFeatureKinds,
+    WithoutOffFeature,
+} from '../../features/offFeatureFilter.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import {
     EffectName,
@@ -89,8 +93,15 @@ const NO_ITEMS = [];
 /** The events the trigger picker offers, as { value, label }, in vocabulary picker order. */
 export function TriggerEventChoices()
 {
-    return EventVocabEntries()
-        .filter((entry) => entry.pickerOrder !== undefined)
+    const offered = EventVocabEntries()
+        .filter((entry) => entry.pickerOrder !== undefined);
+    const shown = WithoutOffFeature(
+        offered,
+        OffFeatureKinds.events,
+        (entry) => entry.id,
+    );
+
+    return [...shown]
         .sort((first, second) => first.pickerOrder - second.pickerOrder)
         .map((entry) => (
             {

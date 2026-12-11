@@ -26,6 +26,7 @@ import { LoadFieldChecks, RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
 import { FeaturePanels } from './mechanics/featurePanels.js';
+import { RenderOptionListEditor } from './optionListEditor.js';
 import { SectionActionButtons } from './sectionActions.js';
 import { SectionTemplates } from './sectionTemplates.js';
 import { SuggestionLists } from './suggestionLists.js';
@@ -295,7 +296,7 @@ export class ContentSection
             entry.key,
         ].join(SCOPE_JOIN);
         const scope = this.problems.Scope(scopeKey);
-        scope.SetHidden(this.visibility.Hidden(this.config.id));
+        scope.SetHidden(this.visibility.EffectivelyHidden(this.config.id));
         return scope;
     }
 
@@ -681,7 +682,7 @@ export class ContentSection
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
         this.priceControls = [];
-        const hidden = this.visibility.Hidden(this.config.id);
+        const hidden = this.visibility.EffectivelyHidden(this.config.id);
         const shown = entry.fields
             .filter((field) => !hidden.has(field.path))
             .filter((field) => FieldShown(field, entry.Read()));
@@ -711,6 +712,22 @@ export class ContentSection
         }
     }
 
+    // The on/off list editor for a section whose rows carry a flag, drawn above its form.
+    OptionList()
+    {
+        if (!this.config.optionList)
+        {
+            return null;
+        }
+
+        return RenderOptionListEditor({
+            store: this.store,
+            file: this.config.file,
+            kind: this.config.optionList,
+            onChange: () => this.Open(),
+        });
+    }
+
     RenderForm()
     {
         const entry = this.selected;
@@ -718,7 +735,7 @@ export class ContentSection
         if (!entry)
         {
             this.Leave();
-            this.panes.form.replaceChildren();
+            this.panes.form.replaceChildren(...[this.OptionList()].filter(Boolean));
             this.list.AttachForm(null, this.panes.formRow);
             return;
         }
@@ -733,6 +750,7 @@ export class ContentSection
             this.FormFields(entry),
         );
         const parts = [
+            this.OptionList(),
             this.FormHead(entry),
             this.formBody,
             this.panels?.Render(),

@@ -1,0 +1,53 @@
+{
+  "$note": "How Score Studio finds what an off feature owns. Kinds are the lists a feature's owns key may hold; each tag source reads rows that already name the feature they need.",
+  "gameFileEnding": "/game.json",
+  "textType": "string",
+  "kinds": {
+    "ops": "ops",
+    "events": "events",
+    "statuses": "statuses",
+    "fields": "fields",
+    "statRows": "statRows",
+    "stanceBonusKeys": "stanceBonusKeys",
+    "weaknessEffects": "weaknessEffects"
+  },
+  "fieldIdJoin": ":",
+  "tagSources": {
+    "ops": [
+      {
+        "source": "ruleActions",
+        "idKey": "id",
+        "featureKey": "requiresFeature"
+      }
+    ],
+    "statRows": [
+      {
+        "source": "derivedStatCatalog",
+        "idKey": "id",
+        "featureKey": "feature"
+      }
+    ]
+  },
+  "entryGroups": [
+    {
+      "section": "derivedStats",
+      "each": "rules",
+      "kind": "statRows"
+    }
+  ],
+  "$note_entryGroups": "The list entries of a Game rules section that an off feature hides: the section, the group's each path and the kind of id its keys are.",
+  "lists": {
+    "$note": "The kinds whose rows carry an on/off flag in a project file. A row that is off is hidden like an off feature's; the Game rules list editor flips the flag.",
+    "statRows": {
+      "file": "content/derivedStatRules.json",
+      "rowsKey": "rules",
+      "flag": "enabled",
+      "alwaysHidden": {
+        "source": "derivedStatCatalog",
+        "modeKey": "disable",
+        "mode": "hidden"
+      }
+    },
+    "$note_alwaysHidden": "A row whose catalog entry has this mode is retired: no list shows or offers it."
+  }
+}

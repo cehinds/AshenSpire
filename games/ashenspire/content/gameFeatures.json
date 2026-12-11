@@ -21,7 +21,8 @@
     "name": "name",
     "note": "$note",
     "contentKey": "contentKey",
-    "id": "id"
+    "id": "id",
+    "owns": "owns"
   },
   "separators": {
     "$note": "transition joins a scene and a transition name (title.newGame); path joins a problem path.",
@@ -543,7 +544,38 @@
       ],
       "files": [
         "games/ashenspire/content/settings/stagger.json"
-      ]
+      ],
+      "owns": {
+        "$note": "What Score Studio hides while Poise is off. Ops and stat rows come from requiresFeature and the stat catalog; the rest is listed here.",
+        "ops": [
+          "gainBarrier"
+        ],
+        "events": [
+          "poiseBroken",
+          "enemyStaggered",
+          "playerStaggered",
+          "persistentPoiseChanged",
+          "statusPoiseBreak",
+          "arcaneStagger",
+          "barrierBroken"
+        ],
+        "statuses": [
+          "staggered",
+          "barrier"
+        ],
+        "fields": [
+          "enemies:stats.poiseMax",
+          "mechanicsGuard:requiresPoise",
+          "weapons:piece.poiseThreshold",
+          "armour:piece.poiseThreshold"
+        ],
+        "stanceBonusKeys": [
+          "poiseDamageBonus"
+        ],
+        "weaknessEffects": [
+          "poise"
+        ]
+      }
     },
     {
       "id": "combatRatings",

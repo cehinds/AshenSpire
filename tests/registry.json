@@ -13088,6 +13088,18 @@
         "explicit enemy pool floors remain effective without equipment or relic bonuses": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): engine/kernel/gameConfig.js enemyAttributesFor still reads the removed FALLBACK_ATTRIBUTES (ReferenceError); fix needs an engine edit and a lock rebuild"
       }
     },
+    "tests/feature-ownership.test.mjs": {
+      "category": "run",
+      "$note": "The feature-ownership filter hides what an off feature owns and shows it again when the feature is on.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/feature-ownership-surfaces.test.mjs": {
+      "category": "run",
+      "$note": "Score Studio's pickers drop what a switched-off feature owns and show it again when it is on.",
+      "on": true,
+      "tests": {}
+    },
     "tests/feature-preview.test.mjs": {
       "category": "features",
       "$note": "",

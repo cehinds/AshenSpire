@@ -34,6 +34,8 @@ export { contentBundle } from '../../src/content/index.js';
 
 export { gameFeatures } from '../../src/content/generated/gameFeatures.js';
 
+export { derivedStatCatalog } from '../../src/content/generated/derivedStatCatalog.js';
+
 export {
     COMBINE_LABELS,
     ResolveModifierStack,

@@ -25,6 +25,11 @@ import {
     SyncReserveAndPhases,
 } from './enemiesModel.js';
 import ENEMIES_CFG from './enemiesSection.json' with { type: 'json' };
+import {
+    IsFieldHidden,
+    OffFeatureKinds,
+    WithoutOffFeature,
+} from '../studio/features/offFeatureFilter.js';
 
 const {
     defaults: DEFAULTS,
@@ -302,6 +307,28 @@ function buildTierControl(ctx)
     return El(TAGS.div, { className: classes.tierSeg }, buttons);
 }
 
+// The Poise numbers are not drawn while the project has Poise off; the saved value stays.
+function poiseShown()
+{
+    const owner = ENEMIES_CFG.poiseFieldOwner;
+
+    return !IsFieldHidden(owner.section, owner.path);
+}
+
+// The effects a weakness can name: those of switched-off features drop out, a saved one stays.
+function weaknessEffectOptions(config, savedEffect)
+{
+    const shown = WithoutOffFeature(
+        config.weaknessEffects,
+        OffFeatureKinds.weaknessEffects,
+        (effect) => effect,
+    );
+
+    return !savedEffect || shown.includes(savedEffect)
+        ? shown
+        : [...shown, savedEffect];
+}
+
 /** Builds the top Identity & Art hero block with portrait, stat pills, role toggle and art controls. */
 export function BuildIdentityHero(ctx)
 {
@@ -312,7 +339,9 @@ export function BuildIdentityHero(ctx)
     const pills = El(TAGS.div, { className: classes.pills }, [
         El(TAGS.span, { className: classes.pillTier, text: tierLabel }),
         El(TAGS.span, { className: classes.pill, text: FillTemplate(text.hpPill, { value: cr.effectiveHp }) }),
-        El(TAGS.span, { className: classes.pill, text: FillTemplate(text.poisePill, { value: sheet.stats?.poiseMax ?? NUMS.zero }) }),
+        ...(poiseShown()
+            ? [El(TAGS.span, { className: classes.pill, text: FillTemplate(text.poisePill, { value: sheet.stats?.poiseMax ?? NUMS.zero }) })]
+            : []),
         El(TAGS.span, { className: classes.pillCr, text: FillTemplate(text.crPill, { cr: cr.cr, band: cr.band }) }),
         El(TAGS.span, { className: classes.pill, text: FillTemplate(text.deckPill, { count: (sheet.deck || []).length }) }),
         ...(actLabels.length
@@ -582,7 +611,9 @@ export function BuildStatsCard(ctx)
     const topGrid = El(TAGS.div, { className: classes.grid }, [
         fieldBox(text.levelMin, lvMinInput, classes),
         fieldBox(text.levelMax, lvMaxInput, classes),
-        fieldBox(text.poiseMax, poiseInput, classes),
+        ...(poiseShown()
+            ? [fieldBox(text.poiseMax, poiseInput, classes)]
+            : []),
         fieldBox(text.hpOverride, hpInput, classes, { hint: text.hpOverrideHint }),
         fieldBox(text.spFloor, spFloorInput, classes),
         fieldBox(text.mpFloor, mpFloorInput, classes),
@@ -1346,7 +1377,7 @@ function buildWeaknessesBlock(ctx)
             },
         );
         const effSelect = selectControl(
-            config.weaknessEffects,
+            weaknessEffectOptions(config, item.effect),
             item.effect || DEFAULTS.weaknessEffect,
             (val) =>
             {
@@ -1373,7 +1404,7 @@ function buildWeaknessesBlock(ctx)
     {
         ensureArray(behaviour, KEYS.weaknesses).push({
             to: damageTypes[NUMS.zero] || DEFAULTS.weaknessTo,
-            effect: config.weaknessEffects[NUMS.zero],
+            effect: weaknessEffectOptions(config)[NUMS.zero],
         });
         onSheetChange(FLAGS.yes);
     });

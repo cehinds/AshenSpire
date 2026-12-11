@@ -245,6 +245,7 @@ export function statProjection(registries, run) {
   const derived = presentationRows(registries).filter((presentation) => (
     !RATING_ONLY.has(presentation.id)
     && snapshot.rules && snapshot.rules.rules && Object.hasOwn(snapshot.rules.rules, presentation.id)
+    && snapshot.rules.rules[presentation.id].enabled !== false
   )).map((presentation) => {
     const id = presentation.id;
     const poolField = { hp: 'maxHp', mana: 'maxMana', stamina: 'maxStamina' }[id];
