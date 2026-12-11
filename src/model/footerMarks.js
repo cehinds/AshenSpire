@@ -6,6 +6,7 @@ import { ExpandCustomTags } from './customTags.js';
 import {
     balanceCardSigils,
     balanceCardText,
+    balanceCardTypes,
     nodes,
 } from './effectConfig.js';
 import {
@@ -152,6 +153,7 @@ export function FooterMarkSignature()
         balanceCardSigils.marks,
         balanceCardText.foldTags,
         ActiveRailConfig(),
+        balanceCardTypes,
     ]);
 }
 
