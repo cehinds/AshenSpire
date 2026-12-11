@@ -229,6 +229,7 @@
   "liveList": {
     "name": "the live dispatch list names each workflow once and every one exists",
     "workflowFolder": ".github/workflows",
-    "encoding": "utf8"
+    "encoding": "utf8",
+    "inputPattern": "\\n\\s+{name}:"
   }
 }

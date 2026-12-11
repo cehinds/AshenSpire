@@ -254,7 +254,7 @@ export function DescribePlan(pullRequest, plan, config = CONFIG)
     {
         return FillText(config.messages.dryRunCall, {
             number: pullRequest.number,
-            command: call.join(' '),
+            command: call.join(config.gh.argumentSeparator),
         });
     });
 }

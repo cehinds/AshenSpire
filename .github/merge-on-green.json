@@ -114,6 +114,7 @@
   "gh": {
     "$note": "gh argument lists; {name} is filled from the values the code passes. dispatchInput is added once per input of a dispatched workflow.",
     "command": "gh",
+    "argumentSeparator": " ",
     "encoding": "utf8",
     "list": [
       "pr",

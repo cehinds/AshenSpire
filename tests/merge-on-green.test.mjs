@@ -108,7 +108,8 @@ test(fixture.liveList.name, () =>
         const block = dispatchBlock(text);
         for (const inputName of Object.keys(workflow.inputs ?? {}))
         {
-            assert.match(block, new RegExp(`\\n\\s+${inputName}:`), workflow.file);
+            const inputPattern = FillText(fixture.liveList.inputPattern, { name: inputName });
+            assert.match(block, new RegExp(inputPattern), workflow.file);
         }
     }
 });

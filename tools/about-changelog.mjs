@@ -19,6 +19,7 @@ import { catalogVersionScanText, versionTuple, compareVersions } from './buildve
 // The landing rule and the event's pull request number, from the modules that own them.
 import { pullFromEnv } from './receipts.mjs';
 import { landedSince } from './build-stamp.mjs';
+import SETTINGS from './about-changelog.json' with { type: 'json' };
 
 const SCRIPT = fileURLToPath(import.meta.url);
 const SCRIPT_ROOT = resolve(dirname(SCRIPT), '..');
@@ -28,8 +29,6 @@ const OWNER = resolve(ROOT, 'CHANGELOG.md');
 const GENERATED = resolve(ROOT, 'src/content/changelog.generated.js');
 const BUILD = resolve(ROOT, 'build/AshenSpire.html');
 const REPO = 'https://github.com/cehinds/AshenSpire';
-// Events that run on a branch tip rather than a pull request: --pending auto walks what landed.
-const BRANCH_EVENTS = Object.freeze(['push', 'workflow_dispatch']);
 const PHONE = Object.freeze({ tag: 'phone-390x844', width: 390, height: 844, mobile: true });
 const DESKTOP = Object.freeze({ tag: 'desktop-1200x730', width: 1200, height: 730, mobile: false });
 
@@ -1024,7 +1023,7 @@ export function sameRelease(release, current) {
 export function pendingPulls(spec, env = process.env, cwd = ROOT) {
   if (spec === null || spec === undefined) return [];
   if (spec === 'auto') {
-    if (BRANCH_EVENTS.includes(env.GITHUB_EVENT_NAME)) return landedSince({ cwd });
+    if (SETTINGS.branchEvents.includes(env.GITHUB_EVENT_NAME)) return landedSince({ cwd });
     const n = pullFromEnv(env);
     return n ? [n] : [];
   }
