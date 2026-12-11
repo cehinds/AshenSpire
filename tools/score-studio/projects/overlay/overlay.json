@@ -190,6 +190,11 @@
     },
     "$note_attributePointsKey": "A project character spends exactly the points its record sets: the game adds none by the tag budget.",
     "specialsKey": "classSpecials",
+    "classCard": {
+      "$note": "A project class's special card is a passive class card: held while the class is, never in a deck. The player's class row and an enemy of the same class carry it under these keys.",
+      "passiveKey": "specialCardPassive",
+      "enemyKey": "classCardId"
+    },
     "gearFile": "{gameRoot}/packs/core/gear.json",
     "outfitGearPrefix": "armor.",
     "order": 1000,

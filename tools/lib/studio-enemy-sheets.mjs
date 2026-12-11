@@ -60,6 +60,10 @@ export function StudioEnemySheet(record, context)
         hydrated,
     );
     sheet.behaviour[context.attributePointsKey] = AttributePoints(record.attributes);
+    if (context.special)
+    {
+        sheet.behaviour[context.classCardKey] = context.special;
+    }
     // A presentation key the record leaves empty is left out, as the stock sheets leave it.
     sheet.behaviour.presentation = Object.fromEntries(
         Object.entries(sheet.behaviour.presentation).filter(([, value]) => Boolean(value)),

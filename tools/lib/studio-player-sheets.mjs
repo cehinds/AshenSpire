@@ -128,6 +128,7 @@ export function StudioPlayerSheet(record, classRow, context)
         presentation: PresentationOf(record, words),
         player: {
             specialCardId: special,
+            ...(special ? { [words.classCard.passiveKey]: true } : {}),
             description: record.description || classRow.description,
         },
     };

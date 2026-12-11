@@ -18,6 +18,10 @@ import {
 } from './project-overlay-files.mjs';
 import { ActEnemyRow } from './lib/enemy-act-row.mjs';
 import {
+    ClassCardAttributeBonus,
+    EnemyClassCardRow,
+} from '../engine/kernel/classCardBonus.js';
+import {
     EnemyTier,
     StudioEnemySheet,
 } from './lib/studio-enemy-sheets.mjs';
@@ -36,22 +40,27 @@ function readRows(context, file)
 }
 
 // The deck the project built for the enemy's class, else the class's own opening list.
-function classDeck(context, record, classRow, sheets)
+function classDeck(context, record, classRow, sheets, special)
 {
     const { words } = sheets;
     const own = (context.payload.customDecks ?? [])
         .find((deck) => deck[words.customDeckClassKey] === record.classId);
     if (own)
     {
-        return own[words.customDeckCardsKey].map((card) => ({ [words.cardKey]: card }));
+        const copies = own[sheets.copiesField] ?? {};
+
+        return own[words.customDeckCardsKey]
+            .filter((card) => card !== special)
+            .flatMap((card) => Array(copies[card] ?? 1).fill({ [words.cardKey]: card }));
     }
     const file = ExpandGameTokens(sheets.starterDeckFile, context.config.gameId);
     const decks = readRows(context, file)[words.deckKey] ?? {};
     return decks[classRow.id] ?? [];
 }
 
-function addActRow(context, record, deck, sheets)
+function addActRow(context, record, deck, sheets, special)
 {
+    const classCardKey = sheets.classCard.enemyKey;
     const words = sheets.enemy;
     const { act } = words;
     const gameId = context.config.gameId;
@@ -69,6 +78,10 @@ function addActRow(context, record, deck, sheets)
         rules,
         act,
         art,
+        ClassCardAttributeBonus(
+            EnemyClassCardRow({ [classCardKey]: special }),
+            (cardId) => cardRows.find((card) => card.id === cardId),
+        ),
     );
     WriteOverlayFile(context, file, JSON.stringify([...kept, row], null, jsonIndent) + lineEnd);
     return row;
@@ -143,18 +156,21 @@ export function ApplyEnemy(context, record, classRow, sheets, parts)
     const deck = classDeck(context, record, classRow, {
         words,
         starterDeckFile: sheets.starterDeckFile,
-    }).map((entry) => entry[words.cardKey]);
+        copiesField: sheets.projectDeck.copiesField,
+    }, parts.special).map((entry) => entry[words.cardKey]);
     const sheet = StudioEnemySheet(record, {
         words,
         gear: parts.gear,
         enemyTag: parts.enemyTag,
         attributePointsKey: sheets.attributePointsKey,
+        classCardKey: sheets.classCard.enemyKey,
+        special: parts.special,
         order: sheets.order,
         deck,
     });
     const file = ExpandGameTokens(sheets.sheetFile, context.config.gameId)
         .replace(sheets.idToken, record.id);
     WriteOverlayFile(context, file, JSON.stringify(sheet, null, jsonIndent) + lineEnd);
-    const actRow = addActRow(context, record, deck, sheets);
+    const actRow = addActRow(context, record, deck, sheets, parts.special);
     addTagging(context, record, addEncounter(context, record, words), words, actRow);
 }

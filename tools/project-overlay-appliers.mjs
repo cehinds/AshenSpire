@@ -51,7 +51,10 @@ import characterWords from './score-studio/studio/workspace/character/characterC
 import { ExpandGameTokens } from './project-overlay-config.mjs';
 import { ApplyCreationFromLoadout } from './project-overlay-creation.mjs';
 import { BlankHiddenClassFields } from './project-overlay-hidden.mjs';
-import { ApplyProjectDeck } from './project-overlay-deck.mjs';
+import {
+    ApplyProjectDeck,
+    ClassSpecialOf,
+} from './project-overlay-deck.mjs';
 import {
     ApplyRemovals,
     RenameRecordId,
@@ -227,17 +230,15 @@ function adoptClassId(context, classRow, record)
     }
 }
 
-function writeSheet(context, record, classRow)
+function writeSheet(context, record, classRow, special)
 {
     const words = context.config.characterSheets;
     const gameId = context.config.gameId;
     const { tagPrefixes } = characterWords;
-    const deckFile = ExpandGameTokens(words.starterDeckFile, gameId);
-    const specials = readRows(context, deckFile)[words.specialsKey] ?? {};
     const gearFile = ExpandGameTokens(words.gearFile, gameId);
     const sheet = StudioPlayerSheet(record, classRow, {
         words,
-        special: specials[record.id],
+        special,
         gearIds: new Set(readRows(context, gearFile).map((piece) => piece.id)),
         classTag: tagPrefixes.classPrefix + record.id,
         order: words.order,
@@ -265,9 +266,10 @@ function applyCharacterSheets(context)
         }
         adoptClassId(context, classRow, record);
         ApplyCreationFromLoadout(context, record);
-        ApplyProjectDeck(context, record);
+        const special = ClassSpecialOf(context, record, classRow);
+        ApplyProjectDeck(context, record, special);
         const blanked = BlankHiddenClassFields(context, record);
-        writeSheet(context, record, blanked ?? classRow);
+        writeSheet(context, record, blanked ?? classRow, special);
     }
     applyEnemies(context, classesFile);
 }
@@ -283,6 +285,7 @@ function applyEnemies(context, classesFile)
         const classRow = ClassRowOf(record, classRows, context.payload.customClasses);
         ApplyEnemy(context, record, classRow, words, {
             gear: GearRows(record.loadout, words, gearIds),
+            special: ClassSpecialOf(context, record, classRow),
             presentation: PresentationOf(record, words),
             enemyTag: characterWords.tagPrefixes.enemy,
         });
