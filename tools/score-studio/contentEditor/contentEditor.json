@@ -2816,6 +2816,17 @@
           "hint": "How the rules text lines up across the box. Default keeps the layer's own."
         },
         {
+          "path": "rules.textBox.lineWrap",
+          "label": "Line wrapping",
+          "type": "select",
+          "options": [
+            "wrap",
+            "balance",
+            "pretty"
+          ],
+          "hint": "wrap: a line breaks only when the next word will not fit the full width. balance evens the lines out, which breaks them early. pretty avoids a lone last word."
+        },
+        {
           "path": "rules.textBox.anchor",
           "label": "Anchor (text point)",
           "type": "anchorPicker",
@@ -2876,6 +2887,30 @@
           "label": "Edge clearance (px)",
           "type": "number",
           "hint": "Pixels kept clear between the text and the box edge on every side so a line is not clipped. 0 puts the first line on the edge. 1 is today's look."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules",
+          "label": "Position and size",
+          "type": "layerGeometry",
+          "hint": "Where the rules text layer sits. Fit it to the parchment with an inset, or set x, y, width and height. Blank keeps the card layout.",
+          "fitTargets": [
+            "panel"
+          ],
+          "rectKeys": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "sides": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "units": [
+            "cqw"
+          ]
         },
         {
           "path": "rules.textBox.padding",

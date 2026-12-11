@@ -8,6 +8,7 @@ import { SetActionSigilPreview } from '../content/combatSigils.js';
 import { SetFooterMarkPreview } from '../model/footerMarks.js';
 import { SetRailMarkBoxPreview } from '../model/cardIconRailConfig.js';
 import { SetRulesTextBoxPreview } from '../ui/components/rulesTextBox.js';
+import { SetTextRulesPreview } from '../ui/components/textRules.js';
 import { SetHandPin } from '../ui/components/handFeel.js';
 import { SetHandTune } from '../ui/components/handTune.js';
 
@@ -19,6 +20,7 @@ const OBJECT_TYPE = 'object';
 
 const setters = {
     rulesTextBox: SetRulesTextBoxPreview,
+    textRules: SetTextRulesPreview,
     actionSigils: SetActionSigilPreview,
     footerMarks: (footer) => SetFooterMarkPreview({ footer }),
     railMarkBox: SetRailMarkBoxPreview,

@@ -11,6 +11,7 @@ import { El } from '../kit/el.js';
 import {
     FooterMarkSignature,
     RulesTextBoxSignature,
+    TextRulesSignature,
 } from '../../../engineAdapter.js';
 
 const { classes, kinds, limits, revisionSeparator } = gallery;
@@ -31,6 +32,7 @@ function faceKey(entry)
 function faceSignature(entry)
 {
     return `${HistoryRevision()}${revisionSeparator}${RulesTextBoxSignature()}`
+        + `${revisionSeparator}${TextRulesSignature()}`
         + `${revisionSeparator}${FooterMarkSignature()}`
         + `${revisionSeparator}${JSON.stringify(entry.def)}`;
 }

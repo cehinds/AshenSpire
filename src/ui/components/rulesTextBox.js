@@ -151,6 +151,10 @@ export function RulesTextBoxStyle(
   {
     declarations.push(declaration(css, names.justify, justify));
   }
+  if (textBox.lineWrap)
+  {
+    declarations.push(declaration(css, names.lineWrap, textBox.lineWrap));
+  }
 
   return declarations
     .map(written => css.separator + written)

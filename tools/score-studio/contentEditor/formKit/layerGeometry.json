@@ -1,0 +1,29 @@
+{
+  "$note": "The layerGeometry field (layerGeometry.js): where a face layer sits. Fit it to another layer with an inset on each side, or set x, y, w, h by hand. A field names its fitTargets (layer ids), sides and units.",
+  "classes": {
+    "wrap": "ce-layer-geometry",
+    "row": "ce-grouped-child",
+    "rowLabel": "ce-grouped-child-label"
+  },
+  "words": {
+    "none": "none",
+    "fitLabel": "Fit to layer",
+    "fitHint": "Fill this layer, pulled in by the inset below. None uses the x, y, w, h below.",
+    "insetLabel": "Inset",
+    "rectHint": "In card units of 360 by 540. Blank keeps the card layout value.",
+    "default": "layout"
+  },
+  "rectLabels": {
+    "x": "X",
+    "y": "Y",
+    "w": "Width",
+    "h": "Height"
+  },
+  "keys": {
+    "fitTo": "fitTo",
+    "inset": "inset"
+  },
+  "blank": "",
+  "pathJoin": ".",
+  "classJoin": " "
+}
