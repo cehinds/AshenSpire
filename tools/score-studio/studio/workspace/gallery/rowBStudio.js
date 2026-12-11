@@ -12,6 +12,8 @@ import { ViewsFor } from '../../galleryToolbarModel.js';
 import { StepHistory, UndoLast } from '../../history.js';
 import { StudioUi, state } from '../../studioState.js';
 import { ClassIdOfName } from './rowBEntries.js';
+import { RenderCardsGrid } from '../../cardGallery.js';
+import { RenderItemsGrid } from '../../itemsGallery.js';
 
 const { filter: filterConfig, studioFilters } = rowB;
 const CARD_KIND = toolbarConfig.tileKinds.card;
@@ -120,6 +122,13 @@ export function HistoryAvailable()
 export function UndoChange()
 {
     UndoLast();
+}
+
+/** Draws the card and item grids again, so the Reload button asks for every picture again. */
+export function RedrawGalleryGrids()
+{
+    RenderCardsGrid();
+    RenderItemsGrid();
 }
 
 /** Redoes the change last undone. */
