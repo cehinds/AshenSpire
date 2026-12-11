@@ -1,0 +1,35 @@
+{
+  "$note": "Cases for the card views rules: which part of which view the generated style hides.",
+  "partIds": {
+    "reminder": "reminder",
+    "rank": "rank",
+    "art": "art"
+  },
+  "selectors": {
+    "reminder": "[data-face-kind=\"reminder\"]",
+    "rank": ".card-rank"
+  },
+  "views": {
+    "hand": "hand",
+    "reward": "reward",
+    "handSelected": "handSelected"
+  },
+  "states": {
+    "hide": "hide",
+    "show": "show",
+    "inherit": "inherit"
+  },
+  "narrowWidthPx": 90,
+  "narrowQuery": "@container (width < 90px)",
+  "selectedLevel": "focus",
+  "emptyCss": "",
+  "titles": {
+    "shipped": "the shipped views add no rule, so every card looks as it did",
+    "hideOne": "a hide on one view hides the part in that view only",
+    "inherit": "inherit takes the default, and a view can show what the default hides",
+    "narrow": "a part hides below its minimum width, and a view minimum wins over the default",
+    "level": "a view with a level leaves the same mount's other cards to the plain view",
+    "tag": "a screen tags its holder with the mount attribute",
+    "live": "a changed balance entry rewrites the style element"
+  }
+}
