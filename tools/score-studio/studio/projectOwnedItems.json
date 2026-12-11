@@ -1,0 +1,56 @@
+{
+  "$note": "The equipment a project's own game content holds that the built-in roster does not: where its rows live, how a row becomes an armament or armour piece, and the entry flag.",
+  "files": {
+    "weapons": "games/ashenspire/content/weapons.csv",
+    "armour": "games/ashenspire/content/outfits.csv",
+    "gear": "games/ashenspire/packs/core/gear.json",
+    "packages": "games/ashenspire/content/weaponCardPackages.json",
+    "types": "games/ashenspire/content/equipmentTypes.json"
+  },
+  "ownedFlag": "projectOwned",
+  "listDelimiter": "|",
+  "pieceKeySeparator": ".",
+  "emptyText": "",
+  "textType": "string",
+  "contentJoin": "\u0000",
+  "weaponNumberColumns": [
+    "scale",
+    "dropWeight",
+    "poiseThreshold",
+    "weight",
+    "weaponArtManaCost",
+    "uniqueSkillStaminaCost"
+  ],
+  "armourNumberColumns": [
+    "poiseThreshold"
+  ],
+  "weaponKinds": {
+    "weapon": "armaments",
+    "shield": "armaments",
+    "staff": "armaments"
+  },
+  "armourKind": "armor",
+  "emptyList": [],
+  "tagFamilies": {
+    "weapon": "armament",
+    "armour": "armour"
+  },
+  "gearFields": {
+    "triggers": "triggers",
+    "modifiers": "modifiers",
+    "tags": "tags",
+    "source": "source",
+    "sourceId": "id"
+  },
+  "typeFields": {
+    "weaponItems": "items",
+    "armourItems": "armourItems"
+  },
+  "packageFields": {
+    "weaponId": "weaponId",
+    "package": "package",
+    "target": "weaponCardPackage"
+  },
+  "armourGearField": "gearGroup",
+  "weaponGearField": "gearType"
+}
