@@ -1,21 +1,15 @@
 // Which mark a card's trait tag draws down the right edge: a sigil from the Sigils list, or the
 // tag's own glyph. A tag that folds into a trigger (Chain) may pick its mark by the stance.
-import { ExpandCustomTags } from './customTags.js';
 import { TagFold } from './cardTextGrammar.js';
+import { ExpandCustomTags } from './customTags.js';
 import {
     balanceCardSigils,
     balanceCardText,
     nodes,
 } from './effectConfig.js';
+import words from './railMarks.json' with { type: 'json' };
 
-const GLYPH_MARK = 'glyph';
-const LEGACY_GLYPH_MARK = 'true';
-const ANY_STANCE_KEY = 'any';
 const BLANK = '';
-const ALL_PREDICATE = 'all';
-const ANY_PREDICATE = 'any';
-const NOT_PREDICATE = 'not';
-const PREDICATE_LIST = 'preds';
 
 /** The mark kinds a tag can name: its own glyph, or a sigil id. */
 export const RailMarkKind = Object.freeze({
@@ -32,7 +26,7 @@ function sigilKnown(sigilId)
 function markOf(value)
 {
     const named = String(value ?? BLANK);
-    if (named === GLYPH_MARK || named === LEGACY_GLYPH_MARK)
+    if (words.glyphMarks.includes(named))
     {
         return { kind: RailMarkKind.glyph };
     }
@@ -47,13 +41,12 @@ function markOf(value)
 // The conditions a trigger holds that are not negated, joined groups opened.
 function plainPredicates(condition)
 {
-    if (!condition || condition.p === NOT_PREDICATE)
+    if (!condition || condition.p === words.notPredicate)
     {
         return [];
     }
-    const joined = [ALL_PREDICATE, ANY_PREDICATE].includes(condition.p);
-    return joined
-        ? (condition[PREDICATE_LIST] || []).flatMap(plainPredicates)
+    return words.joinPredicates.includes(condition.p)
+        ? (condition[words.predicateList] || []).flatMap(plainPredicates)
         : [condition];
 }
 
@@ -78,7 +71,7 @@ function stanceMark(def, tagId)
     {
         return null;
     }
-    const key = foldedStance(def, tagId) || ANY_STANCE_KEY;
+    const key = foldedStance(def, tagId) || words.anyStanceKey;
     return markOf(stanceMarks[key]);
 }
 
