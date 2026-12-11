@@ -4,6 +4,7 @@
 import { ContentApi } from './contentApi.js';
 import { ConflictChoice } from './conflictDialog.js';
 import { WithDraftedNames } from './draftedFolder.js';
+import { ReadDraftedText } from './draftedText.js';
 import { ParseKeyedPath, ReadKeyText } from './keyedPath.js';
 import { KeyedPathOf, LoadSettingsMap } from './settingsAlias.js';
 
@@ -42,8 +43,17 @@ export class OfflineContentApi extends ContentApi
         const path = await this.keyed(oldPath);
         if (this.drafts.Has(path))
         {
-            return this.drafts.Read(path);
+            return ReadDraftedText(
+                this.drafts,
+                path,
+                () => this.fetchGameText(path),
+            );
         }
+        return this.fetchGameText(path);
+    }
+
+    async fetchGameText(path)
+    {
         const target = ParseKeyedPath(path);
         const response = await fetch(
             new URL(`${REPO_ROOT_FROM_HERE}${target.file}`, import.meta.url),
@@ -159,9 +169,15 @@ export class DraftedContentApi extends ContentApi
 
     async ReadFile(path)
     {
-        return this.drafts.Has(path)
-            ? this.drafts.Read(path)
-            : super.ReadFile(path);
+        if (!this.drafts.Has(path))
+        {
+            return super.ReadFile(path);
+        }
+        return ReadDraftedText(
+            this.drafts,
+            path,
+            () => super.ReadFile(path),
+        );
     }
 
     async ListFolder(folder)

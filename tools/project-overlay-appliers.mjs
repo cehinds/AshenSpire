@@ -19,7 +19,7 @@ import {
     OverlayWords,
 } from './project-overlay-config.mjs';
 import { AssertWritable } from './lib/overlayRoots.mjs';
-import { MergedDraftText } from '../src/model/draftMerge.js';
+import { MergedFileText } from './score-studio/contentEditor/draftedText.js';
 import {
     ParseKeyedPath,
 } from './score-studio/contentEditor/keyedPath.js';
@@ -127,11 +127,11 @@ function applyOneDraft(context, path, text)
     {
         context.warnings.push(OverlayMessage(OverlayMessageKeys.draftBaseMoved, { path }));
     }
-    const written = MergedDraftText(
+    const written = MergedFileText(
+        path,
         text,
         base,
         current,
-        jsonIndent,
     );
     if (!target.exists)
     {
