@@ -118,6 +118,7 @@ import {
     RunGuardStackOpcode as runGuardStackOpcode,
     GainPoiseOrWard as gainPoiseOrWard,
 } from './actions/actionDefenses.js';
+import { ComposeHandlers } from './effectCompose.js';
 import {
     DrawCards as drawCards,
     DiscardFromHand as discardFromHand,
@@ -246,6 +247,7 @@ export function executeAction(ctx, action) {
 }
 
 export const OPCODE_HANDLERS = Object.freeze({
+    ...ComposeHandlers(executeAction),
     grantRollMode: (ctx, action, eff) => {
       if (ctx.combatExpansionVersion !== 2 || eff.roll !== 'evade') throw new Error('Unsupported next-roll mode');
       for (const target of resolveTargets(ctx, action, eff.target)) target.nextEvadeMode = { advantage: !!eff.advantage, disadvantage: !!eff.disadvantage };

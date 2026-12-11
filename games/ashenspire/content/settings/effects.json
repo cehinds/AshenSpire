@@ -305,6 +305,46 @@
       "$note": "How a hit reads against the target's Block (the guardOutcome condition).",
       "brokenOutcome": "broken",
       "$note_brokenOutcome": "The outcome word for a hit that took the Block to nothing and still hurt; any other word means the Block held."
+    },
+    "compose": {
+      "$note": "How composed effects run (src/engine/effectCompose.js): if/else, for each, repeat, chance and choose one. A trigger or card effect list may nest these to any depth below maxDepth.",
+      "maxDepth": 6,
+      "$note_maxDepth": "The most nested composed effects one effect may open.",
+      "maxRepeat": 20,
+      "$note_maxRepeat": "The most times a repeat effect runs its list.",
+      "maxEach": 20,
+      "$note_maxEach": "The most cards or targets a for-each effect visits.",
+      "chanceStream": "misc",
+      "$note_chanceStream": "The random stream a chance effect rolls on.",
+      "chanceScale": 100,
+      "$note_chanceScale": "A chance effect rolls from 0 up to this number; its pct is read against it.",
+      "sources": {
+        "handCards": {
+          "kind": "cards",
+          "pile": "hand"
+        },
+        "drawCards": {
+          "kind": "cards",
+          "pile": "draw"
+        },
+        "discardCards": {
+          "kind": "cards",
+          "pile": "discard"
+        },
+        "exhaustCards": {
+          "kind": "cards",
+          "pile": "exhaust"
+        },
+        "livingEnemies": {
+          "kind": "targets",
+          "target": "allEnemies"
+        },
+        "$note": "What a for-each effect can walk over: a pile of cards, or a set of targets."
+      },
+      "messages": {
+        "tooDeep": "Composed effects nest deeper than the rules allow.",
+        "unknownSource": "A for-each effect names a source the rules do not list."
+      }
     }
   }
 }

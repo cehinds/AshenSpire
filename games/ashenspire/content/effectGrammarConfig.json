@@ -205,7 +205,8 @@
     "toFloorPct",
     "breakBlock",
     "breakPoise",
-    "blockBreak"
+    "blockBreak",
+    "times"
   ],
   "taggedEffectOps": [
     "damage",
@@ -756,6 +757,30 @@
     "traitBonusPct": "'traitBonus' requires a numeric pct",
     "percentMaxHpPct": "'percentMaxHp' requires a numeric pct",
     "danglingStatKey": "Dangling reference: unknown stat id '{key}' (not an attribute or a row of the derived-stat table)",
-    "statOfPer": "'statOf' per must be a number"
+    "statOfPer": "'statOf' per must be a number",
+    "optionShape": "Each option needs an id, a name and a list of effects",
+    "optionsNonEmpty": "Choose one needs at least one option"
+  },
+  "nested": {
+    "$note": "Effects that hold other effects: the lists of effects, the conditions they read, and the options of a choose-one effect.",
+    "effectLists": [
+      "then",
+      "else",
+      "do"
+    ],
+    "predicates": [
+      "when",
+      "where"
+    ],
+    "optionsField": "options",
+    "optionEffectsField": "do",
+    "optionIdField": "id",
+    "optionNameField": "name",
+    "pathSeparator": ".",
+    "chooseOneOp": "chooseOne",
+    "messageKeys": {
+      "optionShape": "optionShape",
+      "optionsNonEmpty": "optionsNonEmpty"
+    }
   }
 }
