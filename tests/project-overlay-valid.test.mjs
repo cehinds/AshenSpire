@@ -62,6 +62,45 @@ test(fixture.names.template, async () =>
     assert.deepEqual(relicErrors, []);
 });
 
+function completed(drafts)
+{
+    const done = fixture.snapshotCompletions;
+    const text = drafts[done.taggingFile]
+        ?? readFileSync(join(ROOT, done.taggingFile), fixture.encoding);
+    const held = new Set(text.split(done.lineBreak));
+    const missing = done.tagRows.filter((row) => !held.has(row));
+    const withTags = text.replace(/\n*$/, done.lineBreak) + missing.join(done.lineBreak);
+    const routes = drafts[done.routesDraft]
+        ? JSON.parse(drafts[done.routesDraft])
+        : JSON.parse(readFileSync(join(ROOT, done.routesFile), fixture.encoding))[done.routesKey];
+    const creation = JSON.parse(drafts[done.creationDraft]);
+    return {
+        ...drafts,
+        [done.taggingFile]: withTags + done.lineBreak,
+        [done.routesDraft]: JSON.stringify({ ...routes, ...done.routesValues }),
+        [done.creationDraft]: JSON.stringify({ ...creation, ...done.creationValues }),
+    };
+}
+
+test(fixture.names.snapshotValid, async (context) =>
+{
+    const path = join(ROOT, fixture.snapshotFile);
+    if (!existsSync(path))
+    {
+        context.skip(fixture.snapshotSkip);
+        return;
+    }
+    const { snapshot } = JSON.parse(readFileSync(path, fixture.encoding));
+    const payload = {};
+    for (const field of fixture.overlayFields.filter((name) => name in snapshot))
+    {
+        payload[field] = snapshot[field];
+    }
+    payload.gameContent = completed(snapshot.gameContent);
+    const errors = await validationErrors(fixture.snapshotValidId, payload);
+    assert.deepEqual(errors, []);
+});
+
 test(fixture.names.snapshot, async (context) =>
 {
     const path = join(ROOT, fixture.snapshotFile);

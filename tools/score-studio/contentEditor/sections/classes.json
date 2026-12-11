@@ -276,7 +276,8 @@
       "family": "class",
       "objectId": "{id}",
       "tags": [
-        "classification.class"
+        "classification.class",
+        "oathKept"
       ]
     },
     {

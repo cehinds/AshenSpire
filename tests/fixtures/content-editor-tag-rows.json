@@ -56,6 +56,12 @@
           "",
           "qaClassBaseline",
           "classification.startingKit"
+        ],
+        [
+          "class",
+          "",
+          "qaClass",
+          "oathKept"
         ]
       ]
     },

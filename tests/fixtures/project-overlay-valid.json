@@ -3,7 +3,8 @@
   "names": {
     "fixture": "removing a class and two characters leaves the content valid",
     "snapshot": "the real project snapshot leaves no reference to a removed record",
-    "template": "a relic that extends a content template builds valid in the overlay"
+    "template": "a relic that extends a content template builds valid in the overlay",
+    "snapshotValid": "the real project snapshot builds an overlay the content validation accepts"
   },
   "rootStep": "..",
   "encoding": "utf8",
@@ -62,5 +63,33 @@
       "name": "Template Relic"
     },
     "errorPathPrefix": "relics."
-  }
+  },
+  "snapshotCompletions": {
+    "$note": "What a project made in Studio holds once its settings and tag rows are written: added only where the snapshot lacks them, so a snapshot that has them is tested as saved.",
+    "taggingFile": "games/ashenspire/content/tagging.csv",
+    "tagRows": [
+      "class,,warrior,classification.class",
+      "class,,warrior,oathKept",
+      "startingKit,,warriorBaseline,classification.startingKit",
+      "relic,,martialAdept,classification.relic",
+      "armament,,ashGreatSword,classification.armament",
+      "armament,,ashGreatSword,item:blade",
+      "armour,warrior,default,classification.armour",
+      "armour,warrior,default,item:armor",
+      "armour,warrior,fullPlate,classification.armour",
+      "armour,warrior,fullPlate,item:armor"
+    ],
+    "lineBreak": "\n",
+    "routesDraft": "games/ashenspire/content/settings/routes.json#balanceEndless",
+    "routesFile": "games/ashenspire/content/settings/routes.json",
+    "routesKey": "balanceEndless",
+    "routesValues": {
+      "skipUnusedSeats": true
+    },
+    "creationDraft": "games/ashenspire/content/characterCreation.json",
+    "creationValues": {
+      "minimumChoices": 1
+    }
+  },
+  "snapshotValidId": "valid-snapshot-full-test"
 }
