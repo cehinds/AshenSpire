@@ -41,5 +41,6 @@
     },
     "events": {
         "change": "change"
-    }
+    },
+    "gridSelector": ".card-preview-grid"
 }

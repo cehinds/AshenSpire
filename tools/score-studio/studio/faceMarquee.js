@@ -24,7 +24,7 @@ function rectHolds(rect, x, y)
 
 function hostAt(x, y)
 {
-    return [...document.querySelectorAll(config.hosts.join(','))]
+    return [...document.querySelectorAll(config.hosts.join(config.hostSeparator))]
         .find((host) => rectHolds(host.getBoundingClientRect(), x, y)) ?? null;
 }
 

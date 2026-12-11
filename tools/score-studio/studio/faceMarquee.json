@@ -32,5 +32,6 @@
             "click": "click"
         }
     },
-    "primaryButton": 0
+    "primaryButton": 0,
+    "hostSeparator": ","
 }

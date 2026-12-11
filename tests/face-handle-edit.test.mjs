@@ -50,7 +50,7 @@ function applyWrites(fit, now)
     SetFieldValue(draft, FIXTURE.fitPath, structuredClone(fit));
     FitWrites(fit, InsetStart(fit), FIXTURE.rect, now).forEach(([path, value]) =>
     {
-        SetFieldValue(draft, [FIXTURE.fitPath, path].join('.'), value);
+        SetFieldValue(draft, [FIXTURE.fitPath, path].join(FIXTURE.join), value);
     });
     return GetFieldValue(draft, FIXTURE.fitPath);
 }
@@ -71,7 +71,7 @@ test(FIXTURE.boxMove.explicitTitle, () => withGrid(() =>
     const written = applyWrites(FIXTURE.explicit, now);
     for (const [key, value] of Object.entries(FIXTURE.boxMove.explicitExpected))
     {
-        assert.ok(Math.abs(written[key] - value) < 0.01, `${key} ${written[key]} ${value}`);
+        assert.ok(Math.abs(written[key] - value) < FIXTURE.tolerance, [key, written[key], value].join(FIXTURE.join));
     }
 }));
 
@@ -139,7 +139,7 @@ test(FIXTURE.groupMove.title, () => withGrid(() =>
     const textRule = {};
     const boxNow = {};
     const sessions = [
-        { Move: (delta, options) => ApplyDrag(adapter, '', group.mark.start, delta, options) },
+        { Move: (delta, options) => ApplyDrag(adapter, FIXTURE.wholeGroup, group.mark.start, delta, options) },
         {
             Move: (delta) =>
             {
@@ -190,11 +190,11 @@ function pickedIds(area, mode)
 test(FIXTURE.marquee.title, () =>
 {
     const marquee = FIXTURE.marquee;
-    assert.deepEqual(pickedIds(marquee.touchArea, 'touch'), marquee.touchExpected);
-    assert.deepEqual(pickedIds(marquee.insideArea, 'inside'), marquee.insideExpected);
-    assert.deepEqual(pickedIds(marquee.marginArea, 'touch'), marquee.marginExpected);
-    assert.deepEqual(pickedIds(marquee.emptyArea, 'touch'), []);
-    assert.deepEqual(pickedIds(marquee.partialArea, 'inside'), marquee.partialInsideExpected);
+    assert.deepEqual(pickedIds(marquee.touchArea, FIXTURE.modes.touch), marquee.touchExpected);
+    assert.deepEqual(pickedIds(marquee.insideArea, FIXTURE.modes.inside), marquee.insideExpected);
+    assert.deepEqual(pickedIds(marquee.marginArea, FIXTURE.modes.touch), marquee.marginExpected);
+    assert.deepEqual(pickedIds(marquee.emptyArea, FIXTURE.modes.touch), []);
+    assert.deepEqual(pickedIds(marquee.partialArea, FIXTURE.modes.inside), marquee.partialInsideExpected);
 });
 
 test(FIXTURE.refresh.title, () =>
@@ -214,7 +214,7 @@ test(FIXTURE.refresh.title, () =>
         request(refresh.section);
     }
     timers.shift().callback();
-    now += refresh.windowMs / 3;
+    now += refresh.windowMs / refresh.partOfWindow;
     request(refresh.section);
     assert.ok(timers[0].wait > 0 && timers[0].wait < refresh.windowMs);
     timers.shift().callback();

@@ -45,7 +45,7 @@ function gridInput()
 
 function paintGrid(host)
 {
-    host.querySelector(`.${classes.grid}`)?.remove();
+    host.querySelector(config.gridSelector)?.remove();
     const settings = SnapSettings();
     const face = host.querySelector(config.faceSelector);
     if (!settings.showGrid || !face)
