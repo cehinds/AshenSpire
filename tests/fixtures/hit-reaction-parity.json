@@ -1462,7 +1462,8 @@
     "gates": "a gate that is on removes only the kinds that name it",
     "catalog": "every block kind has defaults for its params and a known combine mode",
     "unknown": "a block of an unknown kind is ignored",
-    "bodyFrames": "the offset and scale blocks become the keyframe stops the fixed CSS keyframes had"
+    "bodyFrames": "the offset and scale blocks become the keyframe stops the fixed CSS keyframes had",
+    "floaterLook": "the floater block gives the number its colour and size multiplier"
   },
   "sideKey": "side",
   "semantics": {
@@ -1711,6 +1712,28 @@
           "y": 1
         }
       ]
+    }
+  ],
+  "floaterLook": [
+    {
+      "blocks": {},
+      "expect": {
+        "tint": "",
+        "scale": 1
+      }
+    },
+    {
+      "blocks": {
+        "floater": {
+          "size": "auto",
+          "color": "#ffd34d",
+          "scale": 1.5
+        }
+      },
+      "expect": {
+        "tint": "#ffd34d",
+        "scale": 1.5
+      }
     }
   ]
 }

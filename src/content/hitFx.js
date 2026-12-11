@@ -8,6 +8,7 @@ const PERCENT = /(-?[\d.]+)%/g;
 const NO_SQUASH = 1;
 
 export const SQUASH_CLASS = squashClass;
+export const FLOATER_SCALE_VAR = combatFeel.hitFxInternals.cssVars.floaterScale;
 export const BODY_CLASS = combatFeel.hitFxInternals.bodyClass;
 export const BODY_ANIM_VAR = combatFeel.hitFxInternals.cssVars.bodyAnim;
 

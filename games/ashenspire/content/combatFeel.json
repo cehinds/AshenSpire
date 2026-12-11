@@ -178,7 +178,8 @@
       "knockbackPlayer": "--hit-knock-player",
       "knockbackEnemyHeavy": "--hit-knock-enemy-heavy",
       "knockbackPlayerHeavy": "--hit-knock-player-heavy",
-      "bodyAnim": "--hit-body-anim"
+      "bodyAnim": "--hit-body-anim",
+      "floaterScale": "--floater-scale"
     },
     "squashClass": "hit-squash",
     "percentScale": 100,

@@ -17,9 +17,9 @@ import { sfx } from './sfx.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
 import { BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
-import { BODY_ANIM_VAR, BODY_CLASS, SQUASH_CLASS } from '../content/hitFx.js';
+import { BODY_ANIM_VAR, BODY_CLASS, FLOATER_SCALE_VAR, SQUASH_CLASS } from '../content/hitFx.js';
 import { hitBodyAnimationName } from './hitBodyKeyframes.js';
-import { hitFloaterClass, hitReactionCssVars, hitReactionSquashes, hitSoundCues } from '../content/hitReactions.js';
+import { hitFloaterClass, hitFloaterLook, hitReactionCssVars, hitReactionSquashes, hitSoundCues } from '../content/hitReactions.js';
 import { gatedHit } from './hitReactionGates.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';
@@ -405,7 +405,7 @@ export function combatReadoutLayer(layer, create = true) {
  * comes (a damage number's turn is at once). `onSpawn` runs when it joins the layer, so its sound plays with it.
  * There are no side lanes and no jitter, so a caller passes no placement.
  */
-export function floatNum(layer, anchor, text, cls, tint, { onSpawn = null, immediate: forceImmediate = false } = {}) {
+export function floatNum(layer, anchor, text, cls, tint, { onSpawn = null, immediate: forceImmediate = false, scale = 1 } = {}) {
   // Floater policy (owner, 2026-11-07): only HP damage and Defeated show. A hidden number's sound still plays.
   if (!floaterNumberShown(cls)) {
     if (typeof onSpawn === 'function') { try { onSpawn(); } catch { /* a sound must not stop the beat */ } }
@@ -422,6 +422,7 @@ export function floatNum(layer, anchor, text, cls, tint, { onSpawn = null, immed
   el.dataset.uiParentComponent = UI.damageFeedback;
   el.textContent = text;
   if (tint) el.style.color = tint; // #61: proc floats carry their row's tint
+  if (scale !== 1) el.style.setProperty(FLOATER_SCALE_VAR, String(scale));
   const life = floaterLifeMs();
   el.style.setProperty('--float-ms', `${life}ms`);
   // The number outlives its animation by a beat, as it always has.
@@ -1883,7 +1884,9 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           if (parts.damage) {
             // The tier is the hit's share of the target's max HP when the screen can say it.
             const autoClass = e.targetBroken ? 'dmg crit' : dmgClass(parts.residual, maxHpOf(ctx, e.targetId));
-            floatNum(ctx.layer, anchor, parts.damage.text, hitFloaterClass(reactionFor(e, parts, ctx), autoClass));
+            const reaction = reactionFor(e, parts, ctx);
+            const look = hitFloaterLook(reaction);
+            floatNum(ctx.layer, anchor, parts.damage.text, hitFloaterClass(reaction, autoClass), look.tint, { scale: look.scale });
           }
         },
       };

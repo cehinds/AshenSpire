@@ -769,7 +769,7 @@
 /* Punchy number: snap in with an overshoot, settle, then rise and fade. */
 @keyframes num-pop {
   0% { scale: 0.4; }
-  40% { scale: var(--pop, 1.3); }
+  40% { scale: calc(var(--pop, 1.3) * var(--floater-scale, 1)); }
   100% { scale: 1; }
 }
 @keyframes num-life {

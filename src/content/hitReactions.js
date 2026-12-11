@@ -49,6 +49,20 @@ export function hitFloaterClass(reaction, autoClass)
 }
 
 /**
+ * hitFloaterLook(reaction) → the colour and size multiplier the damage number takes from its block.
+ * @param {object} reaction A gated reaction.
+ * @returns {{ tint: string, scale: number }} An empty tint keeps the number's own colour.
+ */
+export function hitFloaterLook(reaction)
+{
+    const floater = reaction.blocks.floater;
+    return {
+        tint: floater?.color ?? '',
+        scale: floater?.scale ?? 1,
+    };
+}
+
+/**
  * hitSoundCues(reaction) → the cues to play, with null standing for the hit's own tier sound.
  * @param {object} reaction A gated reaction.
  * @returns {Array<string|null>} One entry per sound block.
