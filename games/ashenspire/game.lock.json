@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:591d400217c4a2c90f9d28fed0312c76d1b0ef6c8eaaaecbbc76a12f8b674be6",
+      "hash": "sha256:6432a0001ae08713a6e4071a733abdad6735851c95df64149a604f38a6739020",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -726,7 +726,7 @@
       "runtimeHash": "sha256:730673a043207b1428c4a0dca58dbd375bdc257e504a41353f55384d455dde91"
     },
     "core": {
-      "hash": "sha256:591d400217c4a2c90f9d28fed0312c76d1b0ef6c8eaaaecbbc76a12f8b674be6",
+      "hash": "sha256:6432a0001ae08713a6e4071a733abdad6735851c95df64149a604f38a6739020",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
