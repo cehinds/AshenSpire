@@ -59,6 +59,87 @@
         "ids"
       ],
       "additionalProperties": false
+    },
+    "explorerFolderRow": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "explorerRow": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "file": {
+          "$ref": "#/defs/explorerFile"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "explorerFile": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "explorerFileRow": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "file": {
+          "$ref": "#/defs/explorerFile"
+        }
+      },
+      "required": [
+        "key",
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "contentArg": {
+      "type": "object",
+      "properties": {
+        "arg": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arg"
+      ],
+      "additionalProperties": false
     }
   },
   "commands": {
@@ -2504,7 +2585,8 @@
       "handler": "tools/score-studio/studio/quickActions.js#undo",
       "description": "Undoes the last Studio change.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2520,7 +2602,8 @@
       "handler": "tools/score-studio/studio/quickActions.js#redo",
       "description": "Redoes the change that was undone.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2536,7 +2619,8 @@
       "handler": "tools/score-studio/studio/quickActions.js#newCard",
       "description": "Starts a new card from the top bar.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -2552,7 +2636,8 @@
       "handler": "tools/score-studio/studio/quickActions.js#save",
       "description": "Saves the Studio project.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2568,7 +2653,8 @@
       "handler": "tools/score-studio/studio/quickActions.js#play",
       "description": "Shows the Play view.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2584,7 +2670,8 @@
       "handler": "tools/score-studio/studio/quickActions.js#content",
       "description": "Opens the Content window.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2600,7 +2687,8 @@
       "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#build",
       "description": "Checks the open file, or runs the rules build for rules files.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2616,7 +2704,8 @@
       "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#findFiles",
       "description": "Moves focus to the Solution Explorer search box.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2632,7 +2721,8 @@
       "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#wrap",
       "description": "Turns line wrapping on or off in the code view.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2648,7 +2738,8 @@
       "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#find",
       "description": "Opens find in the code view.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2664,7 +2755,8 @@
       "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#goToLine",
       "description": "Asks for a line number and jumps to it.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2680,7 +2772,8 @@
       "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#format",
       "description": "Formats the open JSON file.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2696,7 +2789,8 @@
       "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#bookmark",
       "description": "Adds or removes a bookmark on the current line.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2712,7 +2806,8 @@
       "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#prevBookmark",
       "description": "Jumps to the previous bookmark.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2728,7 +2823,8 @@
       "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#nextBookmark",
       "description": "Jumps to the next bookmark.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2744,7 +2840,8 @@
       "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#compare",
       "description": "Shows the open file's changes against the saved copy.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2760,14 +2857,16 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#newCard",
       "description": "Creates a new card from a folder row.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFolderRow"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards"
+          }
         }
       ]
     },
@@ -2776,14 +2875,16 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#newDeck",
       "description": "Creates a new deck from a folder row.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFolderRow"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards"
+          }
         }
       ]
     },
@@ -2792,14 +2893,16 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#newLoadout",
       "description": "Creates a new loadout from a folder row.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFolderRow"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards"
+          }
         }
       ]
     },
@@ -2808,14 +2911,16 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#newClass",
       "description": "Creates a new class from a folder row.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFolderRow"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards"
+          }
         }
       ]
     },
@@ -2824,14 +2929,16 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#newItem",
       "description": "Creates a new item from a folder row.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFolderRow"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards"
+          }
         }
       ]
     },
@@ -2840,14 +2947,16 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#toggleFold",
       "description": "Folds or unfolds a folder row.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFolderRow"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards"
+          }
         }
       ]
     },
@@ -2856,14 +2965,21 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#openInCode",
       "description": "Opens a row's file in the code view.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerRow"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards/strike.json",
+            "file": {
+              "kind": "card",
+              "ref": "strike",
+              "path": "cards/strike.json"
+            }
+          }
         }
       ]
     },
@@ -2872,14 +2988,21 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#showInGallery",
       "description": "Shows a record's tile in the gallery.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFileRow"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards/strike.json",
+            "file": {
+              "kind": "card",
+              "ref": "strike",
+              "path": "cards/strike.json"
+            }
+          }
         }
       ]
     },
@@ -2888,14 +3011,21 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#peekJson",
       "description": "Shows a record's JSON in a peek window.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFileRow"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards/strike.json",
+            "file": {
+              "kind": "card",
+              "ref": "strike",
+              "path": "cards/strike.json"
+            }
+          }
         }
       ]
     },
@@ -2904,14 +3034,21 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#goToCode",
       "description": "Jumps to the code that reads a record.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFileRow"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards/strike.json",
+            "file": {
+              "kind": "card",
+              "ref": "strike",
+              "path": "cards/strike.json"
+            }
+          }
         }
       ]
     },
@@ -2920,14 +3057,21 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#findReferences",
       "description": "Lists where a record is used.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFileRow"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards/strike.json",
+            "file": {
+              "kind": "card",
+              "ref": "strike",
+              "path": "cards/strike.json"
+            }
+          }
         }
       ]
     },
@@ -2936,14 +3080,21 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#rename",
       "description": "Renames a record.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFileRow"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards/strike.json",
+            "file": {
+              "kind": "card",
+              "ref": "strike",
+              "path": "cards/strike.json"
+            }
+          }
         }
       ]
     },
@@ -2952,14 +3103,21 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#duplicate",
       "description": "Makes a copy of a record.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFileRow"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards/strike.json",
+            "file": {
+              "kind": "card",
+              "ref": "strike",
+              "path": "cards/strike.json"
+            }
+          }
         }
       ]
     },
@@ -2968,14 +3126,21 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#delete",
       "description": "Deletes a record.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFileRow"
       },
       "result": {},
       "undo": "snapshot",
       "agentSafe": false,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards/strike.json",
+            "file": {
+              "kind": "card",
+              "ref": "strike",
+              "path": "cards/strike.json"
+            }
+          }
         }
       ]
     },
@@ -2984,14 +3149,21 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#copyPath",
       "description": "Copies a row's path to the clipboard.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerRow"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards/strike.json",
+            "file": {
+              "kind": "card",
+              "ref": "strike",
+              "path": "cards/strike.json"
+            }
+          }
         }
       ]
     },
@@ -3000,14 +3172,21 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#copyName",
       "description": "Copies a record's name to the clipboard.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFileRow"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards/strike.json",
+            "file": {
+              "kind": "card",
+              "ref": "strike",
+              "path": "cards/strike.json"
+            }
+          }
         }
       ]
     },
@@ -3016,14 +3195,21 @@
       "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#showInGit",
       "description": "Shows a saved file in the Git view.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/explorerFileRow"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "cards/strike.json",
+            "file": {
+              "kind": "card",
+              "ref": "strike",
+              "path": "cards/strike.json"
+            }
+          }
         }
       ]
     },
@@ -3032,14 +3218,16 @@
       "handler": "tools/score-studio/studio/workspace/menus/contentMenuActions.js#browseKind",
       "description": "Opens the gallery on a kind of content.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/contentArg"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "arg": "card"
+          }
         }
       ]
     },
@@ -3048,7 +3236,8 @@
       "handler": "tools/score-studio/studio/workspace/menus/contentMenuActions.js#newLoadout",
       "description": "Creates a new loadout and shows it.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -3064,14 +3253,16 @@
       "handler": "tools/score-studio/studio/workspace/menus/contentMenuActions.js#openPane",
       "description": "Opens a pane by name.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/contentArg"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "arg": "card"
+          }
         }
       ]
     },
@@ -3080,14 +3271,16 @@
       "handler": "tools/score-studio/studio/workspace/menus/contentMenuActions.js#rulesSection",
       "description": "Jumps to a section of the Game rules.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/contentArg"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "arg": "card"
+          }
         }
       ]
     }
