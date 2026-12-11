@@ -230,8 +230,9 @@
       "hint": "Card form fields this category hides, besides cost and target which the flags above hide.",
       "from": {
         "options": [
-          "rarity",
-          "timing"
+          "class",
+          "school",
+          "rarity"
         ]
       }
     }

@@ -5,7 +5,10 @@
     "unknown": "a card of no known category keeps the defaults",
     "fallback": "a card with no card type is read by its engine type",
     "places": "each place flag keeps a card out of its own place only",
-    "playable": "a category that is not playable is never played"
+    "playable": "a category that is not playable is never played",
+    "cost": "a category with no cost prints no cost gem",
+    "form": "a category hides the form fields its flags and hide list name",
+    "shown": "the shown ids drop the hidden ones and keep their order"
   },
   "registry": {
     "flagDefaults": {
@@ -14,7 +17,9 @@
       "entersHand": true,
       "entersRewards": true,
       "entersShops": true,
-      "zone": "hand"
+      "zone": "hand",
+      "hasCost": true,
+      "hasTarget": true
     },
     "types": [
       {
@@ -34,6 +39,16 @@
           "entersShops": false,
           "playable": false
         }
+      },
+      {
+        "id": "epsilon",
+        "flags": {
+          "hasCost": false,
+          "hasTarget": false,
+          "hidesFields": [
+            "rarity"
+          ]
+        }
       }
     ]
   },
@@ -49,6 +64,8 @@
     "entersHand": true,
     "entersRewards": true,
     "entersShops": true,
+    "hasCost": true,
+    "hasTarget": true,
     "zone": "strip"
   },
   "unknownCard": {
@@ -62,5 +79,29 @@
     "hand": false,
     "rewards": true,
     "shops": false
+  },
+  "costlessCard": {
+    "cardType": "epsilon"
+  },
+  "expectedHidden": [
+    "spCost",
+    "mpCost",
+    "hpCost",
+    "costRule",
+    "target",
+    "rarity"
+  ],
+  "shownCase": {
+    "all": [
+      "class",
+      "rarity",
+      "target",
+      "spCost",
+      "type"
+    ],
+    "shown": [
+      "class",
+      "type"
+    ]
   }
 }
