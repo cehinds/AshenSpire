@@ -161,6 +161,7 @@
   "folderChip": {
     "$note": "Shown in place of a pack row's state chip when the chosen folder lacks that pack's zip.",
     "stateId": "absent",
+    "zipToken": "{zip}",
     "label": "Not in folder",
     "hint": "The folder has no {zip}."
   }

@@ -26,7 +26,6 @@ import {
     OpenMenuAnchor,
 } from './studio/workspace/kit/menu.js';
 import { StudioText } from './studioText.js';
-import { FillTemplate } from '../../src/model/textTemplate.js';
 
 const { http } = sources;
 const {
@@ -156,7 +155,10 @@ function stateChipOf(pack, session)
         return {
             id: sources.folderChip.stateId,
             label: sources.folderChip.label,
-            hint: FillTemplate(sources.folderChip.hint, { zip: session.found[pack.id].zip }),
+            hint: sources.folderChip.hint.replace(
+                sources.folderChip.zipToken,
+                session.found[pack.id].zip,
+            ),
         };
     }
     return {
