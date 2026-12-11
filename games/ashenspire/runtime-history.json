@@ -193,7 +193,8 @@
     { "hash": "sha256:49afd82b5ab9448c24df9ae1bd63109f1cc925d3a97d89eb6c27a0bae956e4dc", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:cdecfd769ea21020631bc0468ed960c9eb8f2629be61ed8f125d180503050815", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:8bec758963bd63b2c82aeec48fdde3e851350e988aefb132702a2a901622c6bf", "note": "Added by the game-config build when the runtime hash moved." },
-    { "hash": "sha256:faec30e153de133a9d7b7c103a6eb3028e51187a375927759672255d7dbaba6b", "note": "Added by the game-config build when the runtime hash moved." }
+    { "hash": "sha256:faec30e153de133a9d7b7c103a6eb3028e51187a375927759672255d7dbaba6b", "note": "Added by the game-config build when the runtime hash moved." },
+    { "hash": "sha256:2edad3eccaa8e5a570fccef3365ad947796159a979dfcef17420ecb800cf7852", "note": "Added by the game-config build when the runtime hash moved." }
   ],
   "hostRuntimes": [
     { "hash": "sha256:5311c2f843c0f42ef94e4b8ab0f4050400fdbc383c4c2395ef14bb563453801d", "note": "The canonical Wisdom, Intelligence and Recurring registry additions." },
@@ -292,7 +293,8 @@
     { "hash": "sha256:cdecfd769ea21020631bc0468ed960c9eb8f2629be61ed8f125d180503050815", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:8bec758963bd63b2c82aeec48fdde3e851350e988aefb132702a2a901622c6bf", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:faec30e153de133a9d7b7c103a6eb3028e51187a375927759672255d7dbaba6b", "note": "Added by the game-config build when the runtime hash moved." },
-    { "hash": "sha256:2edad3eccaa8e5a570fccef3365ad947796159a979dfcef17420ecb800cf7852", "note": "Added by the game-config build when the runtime hash moved." }
+    { "hash": "sha256:2edad3eccaa8e5a570fccef3365ad947796159a979dfcef17420ecb800cf7852", "note": "Added by the game-config build when the runtime hash moved." },
+    { "hash": "sha256:8dd545f29c426dcf1458af45ed8c019adf131cb9db127119d857647883c56b70", "note": "Added by the game-config build when the runtime hash moved." }
   ],
   "featureModels": {
     "afterimage": { "modelVersion": 1, "modelHash": "sha256:3618da77a07b95d852e4adcb4ff614390df34ec6ab60d36cb0890ee6c836f643" },

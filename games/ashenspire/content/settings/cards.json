@@ -113,7 +113,11 @@
         "baseType": "curse",
         "maneuver": "",
         "stance": "",
-        "scoringKind": "curse"
+        "scoringKind": "curse",
+        "flags": {
+          "entersRewards": false,
+          "entersShops": false
+        }
       },
       {
         "id": "status",
@@ -122,7 +126,11 @@
         "baseType": "status",
         "maneuver": "",
         "stance": "",
-        "scoringKind": "status"
+        "scoringKind": "status",
+        "flags": {
+          "entersRewards": false,
+          "entersShops": false
+        }
       },
       {
         "id": "classCard",
