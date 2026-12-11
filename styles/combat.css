@@ -413,7 +413,7 @@
   /* --float-lift raises an earlier floater one line per newer floater showing (ui/fx.js liftFloaters): one column per combatant. */
   translate: -50% calc(var(--float-lift, 0px) * -1);
   transition: translate var(--floater-shift-ms, 220ms) ease-out;
-  position: absolute; font-family: var(--font-display); font-weight: 800; font-size: var(--floater-font, 2.8rem);
+  position: absolute; font-family: var(--font-display); font-weight: 800; font-size: calc(var(--floater-font, 2.8rem) * var(--floater-scale, 1));
   color: var(--parchment);
   /* A 1px dark outline keeps numbers legible over any sprite. */
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
@@ -646,6 +646,8 @@
 .player .sprite.hitflash > :first-child { animation-name: hit-player, hit-tint; }
 .enemy .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-enemy-heavy, hit-tint; }
 .player .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-player-heavy, hit-tint; }
+/* The reaction's own offset and scale stops (ui/hitBodyKeyframes.js) replace the fixed keyframes above. */
+.sprite.hitflash.hit-body > :first-child { animation-name: var(--hit-body-anim), hit-tint; }
 /* The tint is its own animation so its length (hitFlash.tintEnd) can come from config; it is
    one constant filter (no interpolation through hue-rotate), already on screen while hit-stop
    holds the animation at 0%. combatFeel.json picks the filter (red or white). */
@@ -663,7 +665,7 @@
 }
 @keyframes hit-player {
   0%, 100% { transform: none; }
-  30% { transform: translateX(calc(var(--hit-knock-player, 13px) * -1)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
+  30% { transform: translateX(var(--hit-knock-player, -13px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
 }
 @keyframes hit-enemy-heavy {
   0% { transform: none; }
@@ -672,7 +674,7 @@
 }
 @keyframes hit-player-heavy {
   0%, 100% { transform: none; }
-  30% { transform: translateX(calc(var(--hit-knock-player-heavy, 26px) * -1)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
+  30% { transform: translateX(var(--hit-knock-player-heavy, -26px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
 }
 
 /* Attack impact: a slashing arc sweeping across the victim. */
@@ -710,6 +712,21 @@
   from { transform: scale(0.5); opacity: 0; }
   40% { opacity: 1; }
   to { transform: scale(1.5); opacity: 0; }
+}
+
+/* Pieces a hit's particles block throws (ui/hitParticles.js; numbers come from the block). */
+.hit-particle {
+  position: absolute; pointer-events: none;
+  width: var(--particle-size, 6px); height: var(--particle-size, 6px);
+  margin: calc(var(--particle-size, 6px) / -2) 0 0 calc(var(--particle-size, 6px) / -2);
+  background: var(--particle-color, white);
+  animation: particle-fly var(--particle-ms, 320ms) ease-out forwards;
+}
+.hit-particle-spark { border-radius: 50%; box-shadow: 0 0 6px var(--particle-color, white); }
+.hit-particle-shard { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+@keyframes particle-fly {
+  from { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(var(--particle-dx, 0), var(--particle-dy, 0)) scale(0.4); opacity: 0; }
 }
 
 /* Stagger: the figure teeters. */
@@ -767,7 +784,8 @@
 }
 
 @keyframes float-up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-42px); } }
-/* Punchy number: snap in with an overshoot, settle, then rise and fade. */
+/* Punchy number: snap in with an overshoot, settle, then rise and fade. The Damage number block's
+   size multiplier is on the base font-size, so it holds for the number's whole life. */
 @keyframes num-pop {
   0% { scale: 0.4; }
   40% { scale: var(--pop, 1.3); }
@@ -2231,14 +2249,15 @@ body.motion-idle-off .combat-pose-aura svg { animation: none; opacity: .28; }
 /* Effects off keeps the recoil (motionHit) and drops the red tint the same keyframes carry. */
 @keyframes hitflash-notint { 0%, 100% { transform: none; } 30% { transform: translateX(4px) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } }
 @keyframes hit-enemy-notint { 0% { transform: none; } 20%, 45% { transform: translateX(var(--hit-knock-enemy, 22px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } 100% { transform: none; } }
-@keyframes hit-player-notint { 0%, 100% { transform: none; } 30% { transform: translateX(calc(var(--hit-knock-player, 13px) * -1)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } }
+@keyframes hit-player-notint { 0%, 100% { transform: none; } 30% { transform: translateX(var(--hit-knock-player, -13px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } }
 @keyframes hit-enemy-heavy-notint { 0% { transform: none; } 20%, 45% { transform: translateX(var(--hit-knock-enemy-heavy, 34px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } 100% { transform: none; } }
-@keyframes hit-player-heavy-notint { 0%, 100% { transform: none; } 30% { transform: translateX(calc(var(--hit-knock-player-heavy, 26px) * -1)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } }
+@keyframes hit-player-heavy-notint { 0%, 100% { transform: none; } 30% { transform: translateX(var(--hit-knock-player-heavy, -26px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } }
 :root[data-effects='off'] .sprite.hitflash > :first-child { animation-name: hitflash-notint; }
 :root[data-effects='off'] .enemy .sprite.hitflash > :first-child { animation-name: hit-enemy-notint; }
 :root[data-effects='off'] .player .sprite.hitflash > :first-child { animation-name: hit-player-notint; }
 :root[data-effects='off'] .enemy .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-enemy-heavy-notint; }
 :root[data-effects='off'] .player .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-player-heavy-notint; }
+:root[data-effects='off'] .hitflash.sprite.hit-body > :first-child { animation-name: var(--hit-body-anim); }
 :root[data-effects='off'] .player .sprite.wobble:not(.hitflash) > .alternative-card-stage:first-child,
 :root[data-effects='off'] .player .sprite.hitflash > .alternative-card-stage[data-still]:first-child,
 :root[data-effects='off'] .player .sprite.hitflash.hit-heavy > .alternative-card-stage[data-still]:first-child { animation-name: none; }

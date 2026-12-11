@@ -577,7 +577,7 @@ File header (was the comment block at the top of src/content/seats.js): THE SEAT
 
 ## Combat feel (games/ashenspire/content/combatFeel.json)
 
-File header (was the comment block at the top of src/content/combatFeel.js): how hard a hit feels, as data (SPEC §7.4, D51). The key-to-export map: `bigHitShare` → `BIG_HIT_SHARE`, `hugeHitShare` → `HUGE_HIT_SHARE`, `shakeMaxPx` → `SHAKE_MAX_PX`, `shakeFloorPx` → `SHAKE_FLOOR_PX`, `shakeSteps` → `SHAKE_STEPS`, `shakeStepsHp` → `SHAKE_STEPS_HP`, `hitStop` → `HIT_STOP`. src/content/combatFeel.js freezes the three tables (arrays and rows) and keeps `shakePxFor`, `hitStopMsFor` and `combatFeelIssues`.
+File header (was the comment block at the top of src/content/combatFeel.js): how hard a hit feels, as data (SPEC §7.4, D51). The key-to-export map: `bigHitShare` → `BIG_HIT_SHARE`, `hugeHitShare` → `HUGE_HIT_SHARE`, `shakeMaxPx` → `SHAKE_MAX_PX`, `shakeFloorPx` → `SHAKE_FLOOR_PX`, `shakeSteps` → `SHAKE_STEPS`, `shakeStepsHp` → `SHAKE_STEPS_HP`, `hitStop` → `HIT_STOP`. src/content/combatFeel.js freezes the three tables (arrays and rows) and keeps `shakePxFor`, `hitStopMsFor` and `CombatFeelIssues`.
 
 - **`shakeSteps`** — every hit that costs its target HP shakes the screen, scaled by the SHARE of the target's max HP it cost after Block (owner, 2026-10-18, Fix A). A hit takes the largest step whose `minShare` it reaches; a hit under the first step shakes `shakeFloorPx`, so every hit that costs HP still shakes. Never over `shakeMaxPx` (10 px, from 35% of max HP).
 - **`shakeStepsHp`** — the 2026-10-05 rule (1-4 px by absolute HP, 1/6/10/15); a hit whose target's max HP is unknown falls back to it.

@@ -1,0 +1,55 @@
+{
+  "$note": "tests/hit-particles-phase.test.mjs: a paced hit spawns its particles at contact, before the damage number.",
+  "title": "a paced hit throws its particles at contact, no later than its damage number",
+  "tag": "div",
+  "figureClass": "sprite",
+  "mockedApis": [
+    "setTimeout",
+    "Date"
+  ],
+  "clockMethod": "now",
+  "clock": 10000,
+  "steps": 4000,
+  "stepMs": 1,
+  "speed": "normal",
+  "combatSpeed": 1,
+  "actorId": "enemy",
+  "maxHp": 50,
+  "impactMs": 100,
+  "totalMs": 800,
+  "events": [
+    {
+      "type": "enemyMoveStarted",
+      "sourceId": "enemy",
+      "kind": "attack"
+    },
+    {
+      "type": "damageDealt",
+      "sourceId": "enemy",
+      "targetId": "player",
+      "amount": 20
+    }
+  ],
+  "rules": [
+    {
+      "id": "spray",
+      "when": {
+        "event": "damageDealt"
+      },
+      "ms": 220,
+      "blocks": [
+        {
+          "kind": "particles"
+        }
+      ]
+    }
+  ],
+  "event": "damageDealt",
+  "side": "player",
+  "hp": 20,
+  "particleSelector": ".hit-particle",
+  "numberSelector": ".float-num",
+  "never": -1,
+  "message": "both appeared",
+  "orderMessage": "the particles were not after the number"
+}

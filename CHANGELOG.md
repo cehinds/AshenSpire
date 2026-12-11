@@ -34,6 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-11
 
+- **Review branch tests green again** ([#3507](https://github.com/cehinds/AshenSpire/pull/3507), `0.7.5.802`). Stale test data re-pointed after recent merges; no game change.
+- **Hit effects are built from blocks in Score Studio** ([#3502](https://github.com/cehinds/AshenSpire/pull/3502), `0.7.5.800`). Each hit effect is a rule of flash, squash, push, shake, pause, particle, number and sound blocks, so a new effect such as a frost hit can be made and previewed in Studio; today's hits look the same.
+- **The build bot keeps the game build summary up to date** ([#3503](https://github.com/cehinds/AshenSpire/pull/3503), `0.7.5.798`). After each merge it regenerates the summary with the other build files, so the review checks no longer fail on a stale one. Nothing in the game changes.
 - **Every command now declares what it takes and how to undo it** ([#3481](https://github.com/cehinds/AshenSpire/pull/3481), `0.7.5.796`). The game's UI commands and Score Studio's commands are listed with checked inputs, undo and agent safety, and a new command bus runs them. Nothing in the game changes.
 - **Ctrl+S saves Game rules edits in the Studio dock** ([#3495](https://github.com/cehinds/AshenSpire/pull/3495), `0.7.5.794`). Ctrl+S and File > Save now save unsaved Game rules edits and no longer also say "No Studio changes since the last Save".
 - **Effects is on by default** ([#3500](https://github.com/cehinds/AshenSpire/pull/3500), `0.7.5.794`). A new player now sees combat flash tint, screen shake and sparks until they turn Effects off, and Score Studio's Settings defaults section sets that default. A choice already saved stays as it was.

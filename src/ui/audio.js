@@ -27,7 +27,7 @@ export const AUDIO_DEFAULTS = balance.ui.audio;
 // the factor; noise bursts are unaffected. The hold-confirmation phrase is
 // exempt: its notes sit exactly where the score puts them (see isPhrase).
 export const sfxVariance = { spread: SFX_PITCH_SPREAD, rng: Math.random };
-const pitchFactor = () => 1 + (sfxVariance.rng() * 2 * sfxVariance.spread - sfxVariance.spread);
+const pitchFactor = (spread = sfxVariance.spread) => 1 + (sfxVariance.rng() * 2 * spread - spread);
 
 // The hold-confirmation phrase (holdTick ×3 then holdCommit, see
 // components/holdbeat.js) is one authored line, not a stream of events:
@@ -145,8 +145,11 @@ export function initAudio(settings = {}) {
   // on #46). Own-property reads only — an inherited key is a missing entry.
   const own = (table, id) => (Object.prototype.hasOwnProperty.call(table, id) ? table[id] : undefined);
 
-  function sfx(id) {
-    if (state.muted || state.sfxVol <= 0) return;
+  // A cue handed a gain of 0 or less is silent; a ramp to 0 would throw, so it plays nothing.
+  const isSilentCue = (options) => options?.gain !== undefined && !(options.gain > 0);
+
+  function sfx(id, options) {
+    if (state.muted || state.sfxVol <= 0 || isSilentCue(options)) return;
     resume();
     // A CUE THAT ARRIVES AFTER THE THING IT REPORTS IS A LIE, SO IT IS DROPPED.
     //
@@ -190,7 +193,7 @@ export function initAudio(settings = {}) {
     if (gate.voices + layers > gate.max) return;
     gate.lastAt.set(id, at);
     if (cached && playCachedSample(sample, sfxBus)) return;
-    synthSfx(id);
+    synthSfx(id, options);
     if (sample) warmSample(sample);
   }
 
@@ -199,7 +202,7 @@ export function initAudio(settings = {}) {
   // `k` is the cue's pitch factor: synthSfx draws it once per cue so the
   // intervals inside a cue (holdCommit's octave, the victory arpeggio) hold
   // while the whole cue transposes; a lone tone() draws its own.
-  function tone({ type = 'sine', freq, to, t0 = 0, dur, peak = 0.6, bus = sfxBus, k = pitchFactor() }) {
+  function tone({ type = 'sine', freq, to, t0 = 0, dur, peak = 0.6, bus = sfxBus, k = pitchFactor(), gain = 1 }) {
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.type = type;
@@ -207,7 +210,7 @@ export function initAudio(settings = {}) {
     o.frequency.setValueAtTime(freq * k, start);
     if (to != null) o.frequency.exponentialRampToValueAtTime(Math.max(1, to * k), start + dur);
     g.gain.setValueAtTime(0.0001, start);
-    g.gain.exponentialRampToValueAtTime(peak, start + Math.min(0.02, dur * 0.3));
+    g.gain.exponentialRampToValueAtTime(peak * gain, start + Math.min(0.02, dur * 0.3));
     g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     o.connect(g).connect(bus);
     holdVoice(o);
@@ -224,7 +227,7 @@ export function initAudio(settings = {}) {
     };
   }
 
-  function noise({ dur, peak = 0.5, t0 = 0, hp = 400, lp = 6000, bus = sfxBus }) {
+  function noise({ dur, peak = 0.5, t0 = 0, hp = 400, lp = 6000, bus = sfxBus, gain = 1 }) {
     const frames = Math.max(1, Math.floor(ctx.sampleRate * dur));
     const buf = ctx.createBuffer(1, frames, ctx.sampleRate);
     const d = buf.getChannelData(0);
@@ -239,7 +242,7 @@ export function initAudio(settings = {}) {
     lpF.frequency.value = lp;
     const g = ctx.createGain();
     const start = now() + t0;
-    g.gain.setValueAtTime(peak, start);
+    g.gain.setValueAtTime(peak * gain, start);
     g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     src.connect(hpF).connect(lpF).connect(g).connect(bus);
     holdVoice(src);
@@ -256,7 +259,7 @@ export function initAudio(settings = {}) {
   // combat, and a warning nobody can read is the same silence in a new coat).
   const warnedFallback = new Set();
 
-  function synthSfx(id) {
+  function synthSfx(id, options) {
     const { recipe, fellBack } = resolveRecipe(id);
     if (fellBack && !warnedFallback.has(id)) {
       // THE FALLBACK NAMES ITSELF (Sunna's finding at #66): music() has warned
@@ -280,10 +283,11 @@ export function initAudio(settings = {}) {
     }
     // One draw per cue keeps its layers in tune with each other. The hold
     // phrase draws none: its notes sit exactly on the score's pitch.
-    const k = isPhrase(id) ? 1 : pitchFactor();
+    const k = isPhrase(id) ? 1 : pitchFactor(options?.pitchSpread);
+    const gain = options?.gain ?? 1;
     for (const { kind, ...params } of recipe) {
-      if (kind === 'noise') noise(params);
-      else tone({ ...params, k });
+      if (kind === 'noise') noise({ ...params, gain });
+      else tone({ ...params, k, gain });
     }
   }
 
