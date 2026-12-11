@@ -301,6 +301,18 @@ export function SigilTypeOf(
     return marked ?? faceWord;
 }
 
+// The Card Type's own face word rides on the identity so the footer prints it under the mark.
+function withTypeLabel(identity, def)
+{
+    const typeLabel = storedFaceLabel(def);
+    return typeLabel
+        ? freeze({
+            ...identity,
+            typeLabel,
+        })
+        : identity;
+}
+
 /** The same profile-aware type identity for a card face and compact list rows. */
 export function CardPresentationSigils(
     def,
@@ -319,10 +331,13 @@ export function CardPresentationSigils(
     const stanceSubject = presentationRules?.gameProfile
         ? presentationRules
         : registries;
-    const identity = TriangleCardSigils(
-        cardSigilIdentity(SigilTypeOf(def, combatCardType(def)), profile),
+    const identity = withTypeLabel(
+        TriangleCardSigils(
+            cardSigilIdentity(SigilTypeOf(def, combatCardType(def)), profile),
+            def,
+            stanceSubject,
+        ),
         def,
-        stanceSubject,
     );
     if (
         presentationRules && !SpellTraditionsActive(presentationRules)

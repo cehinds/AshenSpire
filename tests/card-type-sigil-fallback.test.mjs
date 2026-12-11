@@ -8,6 +8,7 @@ import {
     SigilTypeOf,
     combatCardType,
 } from '../src/model/playingCard.js';
+import { cardSigilsHtml } from '../src/ui/components/combatSigilView.js';
 import fixture from './fixtures/card-type-sigil-fallback.json' with { type: 'json' };
 
 test(fixture.title, () =>
@@ -32,6 +33,9 @@ test('the shipped class card type renders without an unknown-type error', () =>
         cardType: fixture.realCardType,
     };
     const sigils = CardPresentationSigils(def, { registries });
+    const bandHtml = cardSigilsHtml(sigils);
     assert.ok(sigils.action);
-    assert.equal(combatCardType(def), 'Class card');
+    assert.equal(combatCardType(def), fixture.realFaceWord);
+    assert.ok(bandHtml.includes(`>${fixture.realFaceWord}</span>`));
+    assert.ok(!bandHtml.includes(fixture.forbiddenText));
 });

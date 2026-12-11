@@ -61,5 +61,7 @@
       }
     ]
   },
-  "realCardType": "classCard"
+  "realCardType": "classCard",
+  "realFaceWord": "Class card",
+  "forbiddenText": "Unknown primary card type"
 }
