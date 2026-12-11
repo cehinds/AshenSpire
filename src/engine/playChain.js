@@ -53,6 +53,24 @@ export function GroupValue(tags, family)
 }
 
 /**
+ * How many plays just before now, unbroken, share the candidate's group in `family` (the run
+ * length a chain has built); 0 when the candidate has no group or `value` names another one.
+ */
+export function ChainLength(player, candidateTags, family, value)
+{
+    const now = GroupValue(candidateTags, family);
+    if (now === null || (value !== undefined && value !== now))
+    {
+        return FIRST;
+    }
+    const log = [...logOf(player)].reverse();
+    const broken = log.findIndex((tags) => GroupValue(tags, family) !== now);
+    return broken === -1
+        ? log.length
+        : broken;
+}
+
+/**
  * Whether a card with `candidateTags` continues the chain: the previous play and this one share
  * a group in `family`, and, when `value` is given, that group is `value`.
  */

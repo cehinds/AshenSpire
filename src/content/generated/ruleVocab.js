@@ -808,11 +808,12 @@ export const ruleVocab = {
     },
     {
       "id": "chain",
-      "words": "the card shares a group with the card played just before it",
+      "words": "the card continues a run of plays in the same group",
       "handler": "chain",
       "fields": [
         "family",
-        "value"
+        "value",
+        "atLeast"
       ],
       "required": [
         "family"

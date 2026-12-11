@@ -3656,7 +3656,7 @@
       "max": 100
     },
     "tests/play-chain.test.mjs": {
-      "max": 10
+      "max": 11
     },
     "tests/player-action-glyph-reuse.test.mjs": {
       "max": 62

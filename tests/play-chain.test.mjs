@@ -43,7 +43,7 @@ function ref(cardId, index)
     };
 }
 
-function startFight()
+function startFight(watchId = fixture.watchId)
 {
     const registries = withFixture();
     const deck = Array.from({ length: fixture.deckSize }, (_, index) => ref(firstCard.id, index));
@@ -57,7 +57,7 @@ function startFight()
             deck,
         },
     });
-    combat.piles.hand = [ref(fixture.watchId, fixture.watchId)];
+    combat.piles.hand = [ref(watchId, watchId)];
     combat.player.block = fixture.firstCard;
     return combat;
 }
@@ -129,4 +129,12 @@ test('a turn power is dropped when the next turn starts', () =>
     assert.equal(combat.player[stateKey].length, 1);
     dispatch(combat, { type: fixture.commands.endTurn });
     assert.equal(combat.player[stateKey].length, 0);
+});
+
+test('atLeast makes the trigger wait for a longer run', () =>
+{
+    const { watchId, plays, expectBlock } = fixture.runScenario;
+    const combat = startFight(watchId);
+    plays.forEach((cardId, index) => playCard(combat, cardId, index));
+    assert.equal(combat.player.block, expectBlock);
 });

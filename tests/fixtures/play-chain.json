@@ -184,6 +184,49 @@
         }
       ],
       "powerDuration": "turn"
+    },
+    {
+      "id": "fixture.chain.watchRun",
+      "name": "fixture.chain.watch",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "tags": [
+        "camp:physical",
+        "maneuver:defend",
+        "classification.skill"
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "chain",
+            "family": "maneuver:",
+            "atLeast": 2
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 10
+            }
+          ]
+        }
+      ]
     }
   ],
   "scenarios": [
@@ -305,5 +348,14 @@
     "stateKey": "powers",
     "moverBlock": 1,
     "triggerBlock": 10
+  },
+  "runScenario": {
+    "watchId": "fixture.chain.watchRun",
+    "plays": [
+      "fixture.chain.smash",
+      "fixture.chain.smash",
+      "fixture.chain.smash"
+    ],
+    "expectBlock": 13
   }
 }

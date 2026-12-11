@@ -18,7 +18,9 @@ import { PileHolders, ReadValueSource, ValueEntity } from './valueSources.js';
 import { CompareNumbers } from '../model/compareOperators.js';
 import { PILES } from '../model/schemas.js';
 import { conditionMacroTrees } from '../model/ruleVocab.js';
-import { ChainHolds, LastPlayTags } from './playChain.js';
+import { ChainLength } from './playChain.js';
+
+const MIN_CHAIN_RUN = 1;
 
 const COMBAT_STANCE_ALIASES = Object.freeze({ prepared: 'casting', defense: 'defend' });
 const IDLE_STANCE = 'idle';
@@ -387,7 +389,8 @@ function playedTags(pctx)
 function chain(ctx, pred, pctx)
 {
     const owner = pctx.owner || ctx.player;
-    return ChainHolds(LastPlayTags(owner), playedTags(pctx), pred.family, pred.value);
+    const run = ChainLength(owner, playedTags(pctx), pred.family, pred.value);
+    return run >= (pred.atLeast ?? MIN_CHAIN_RUN);
 }
 
 function entityTagIs(ctx, pred, pctx)
