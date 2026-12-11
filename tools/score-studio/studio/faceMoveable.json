@@ -25,7 +25,24 @@
             "sw",
             "s",
             "se"
-        ]
+        ],
+        "snapDirections": {
+            "top": true,
+            "left": true,
+            "bottom": true,
+            "right": true,
+            "center": true,
+            "middle": true
+        },
+        "elementSnapDirections": {
+            "top": true,
+            "left": true,
+            "bottom": true,
+            "right": true,
+            "center": true,
+            "middle": true
+        },
+        "snapGap": false
     },
     "minSizePx": 12,
     "centre": [
@@ -50,5 +67,6 @@
     "observed": {
         "childList": true,
         "subtree": true
-    }
+    },
+    "guidelineSelector": ".ic-layer"
 }
