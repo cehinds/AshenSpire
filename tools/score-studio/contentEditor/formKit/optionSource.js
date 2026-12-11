@@ -83,7 +83,7 @@ function sectionFileSource(source, sections)
     {
         return {
             folder: section.folder,
-            key: section.keyField || DEFAULT_KEY,
+            key: source.key ?? section.keyField ?? DEFAULT_KEY,
             prefix: source.prefix,
             suffix: source.suffix,
             whereSet: source.whereSet,
@@ -102,7 +102,7 @@ function sectionFileSource(source, sections)
     return {
         file: section.file,
         path: group?.each || '',
-        key: section.keyField || DEFAULT_KEY,
+        key: source.key ?? section.keyField ?? DEFAULT_KEY,
         prefix: source.prefix,
         suffix: source.suffix,
         whereSet: source.whereSet,
@@ -407,6 +407,13 @@ export function SourceOptions(named, context)
     return withAffixes(resolved.options || [], resolved);
 }
 
+// A union lists each value once, the first member's item winning.
+function uniqueItems(items)
+{
+    const seen = new Set();
+    return items.filter(({ value }) => !seen.has(value) && seen.add(value));
+}
+
 // Keep the source record when a control shows the display name beside its stored ID.
 export function SourceItems(named, context)
 {
@@ -423,7 +430,11 @@ export function SourceItems(named, context)
         }
         return [];
     }
-    const isFile = Boolean(resolved?.file) && !isUnion(resolved);
+    if (isUnion(resolved))
+    {
+        return uniqueItems(resolved[ANY_KEY].flatMap((member) => SourceItems(member, context)));
+    }
+    const isFile = Boolean(resolved?.file);
     const recordRows = IsRecordSource(resolved)
         ? RecordSourceRows(resolved)
         : null;

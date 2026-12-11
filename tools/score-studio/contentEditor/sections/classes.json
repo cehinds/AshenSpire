@@ -63,6 +63,23 @@
     },
     "relics": {
       "section": "relics"
+    },
+    "cards": {
+      "$note": "Every game card plus the open project's custom cards, listed by id and shown by name.",
+      "any": [
+        {
+          "file": "{gameRoot}/packs/core/cards.json"
+        },
+        {
+          "records": "customCards"
+        }
+      ],
+      "labelField": "name"
+    },
+    "armourNames": {
+      "$note": "The names of the Armour section's records.",
+      "section": "armour",
+      "key": "name"
     }
   },
   "fields": [
@@ -123,17 +140,26 @@
     {
       "path": "class.startingSignatureCard",
       "label": "Signature card",
-      "type": "text"
+      "type": "select",
+      "from": {
+        "sourceRef": "cards"
+      }
     },
     {
       "path": "class.abilityCard",
       "label": "Ability card",
-      "type": "text"
+      "type": "select",
+      "from": {
+        "sourceRef": "cards"
+      }
     },
     {
       "path": "special.value",
       "label": "Class special card",
-      "type": "text"
+      "type": "select",
+      "from": {
+        "sourceRef": "cards"
+      }
     },
     {
       "path": "class.cardPool",
@@ -185,7 +211,10 @@
     {
       "path": "outfit.name",
       "label": "Starting armour",
-      "type": "text"
+      "type": "select",
+      "from": {
+        "sourceRef": "armourNames"
+      }
     },
     {
       "path": "unlock.member",

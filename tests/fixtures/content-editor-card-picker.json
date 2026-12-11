@@ -1,0 +1,30 @@
+{
+  "$note": "The Classes card fields list game cards and the open project's custom cards by name.",
+  "titles": {
+    "union": "a union source lists each value once, with the item of the first member that has it",
+    "fields": "the Classes card and armour fields are pickers over named sources"
+  },
+  "file": "cards.json",
+  "text": "[{\"id\":\"core.strike\",\"name\":\"Strike\"},{\"id\":\"core.guard\",\"name\":\"Guard\"}]",
+  "recordsName": "customCardsTest",
+  "records": [
+    { "id": "studio.martial", "name": "Martial Cut" },
+    { "id": "core.guard", "name": "Guard Again" }
+  ],
+  "source": {
+    "labelField": "name",
+    "any": [
+      { "file": "cards.json" },
+      { "records": "customCardsTest" }
+    ]
+  },
+  "expected": [
+    { "value": "core.strike", "name": "Strike" },
+    { "value": "core.guard", "name": "Guard" },
+    { "value": "studio.martial", "name": "Martial Cut" }
+  ],
+  "sectionId": "classes",
+  "pickerPaths": ["class.startingSignatureCard", "class.abilityCard", "special.value", "outfit.name"],
+  "pickerType": "select",
+  "pickerSourceKey": "sourceRef"
+}

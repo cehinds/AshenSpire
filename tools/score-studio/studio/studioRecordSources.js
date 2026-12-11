@@ -5,6 +5,7 @@ import { ApprovedStanceList } from './stanceTags.js';
 import { state } from './studioState.js';
 
 const DECKS_SOURCE = 'decks';
+const CUSTOM_CARDS_SOURCE = 'customCards';
 const STANCES_SOURCE = stancesSectionConfig.id;
 const NO_DECKS = [];
 
@@ -12,5 +13,6 @@ const NO_DECKS = [];
 export function RegisterStudioRecordSources()
 {
     RegisterRecordSource(DECKS_SOURCE, () => state.customDecks || NO_DECKS);
+    RegisterRecordSource(CUSTOM_CARDS_SOURCE, () => (state.cards || NO_DECKS).filter((card) => card._custom));
     RegisterRecordSource(STANCES_SOURCE, () => ApprovedStanceList());
 }
