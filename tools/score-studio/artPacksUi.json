@@ -40,5 +40,6 @@
     "loadFailed": "loadFailed"
   },
   "textSeparator": ".",
-  "classSeparator": " "
+  "classSeparator": " ",
+  "choiceName": "art-pack"
 }

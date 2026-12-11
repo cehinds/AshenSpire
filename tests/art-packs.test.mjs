@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     mkdtempSync,
+    readFileSync,
     rmSync,
     writeFileSync,
 } from 'node:fs';
@@ -66,6 +67,21 @@ test(fixture.names.config, () =>
         assert.ok(Array.isArray(kind.fields), kind.id);
     }
     assert.ok(PinnedRelease(root).tag);
+});
+
+test(fixture.names.uiConfig, () =>
+{
+    for (const [kindId, flag] of Object.entries(fixture.flags))
+    {
+        const kind = sources.kinds.find((entry) => entry.id === kindId);
+        assert.equal(kind[flag], true, kindId);
+        const others = sources.kinds.filter((entry) => entry.id !== kindId);
+        assert.ok(others.every((entry) => !entry[flag]), flag);
+    }
+    const dialogs = JSON.parse(readFileSync(join(root, fixture.dialogsPath), fixture.encoding));
+    assert.ok(dialogs.sizes.list.some((size) => size.selector === fixture.dialogClass));
+    const banner = JSON.parse(readFileSync(join(root, fixture.bannerPath), fixture.encoding));
+    assert.ok(banner.requiredPacks.every((pack) => fixture.packIds.includes(pack)));
 });
 
 test(fixture.names.kindsMatchBuilders, () => inTempFolder((folder) =>

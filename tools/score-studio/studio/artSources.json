@@ -1,5 +1,5 @@
 {
-  "$note": "Where Score Studio gets the art packs: the source kinds it offers and the packs. Read by tools/art-packs.mjs (server) and tools/score-studio/artPacksUi.js (dialog). A kind id names the argument builder in art-packs.mjs.",
+  "$note": "Where Score Studio gets the art packs: the source kinds it offers and the packs. Read by tools/art-packs.mjs (server) and tools/score-studio/artPacksUi.js (dialog). A kind id names the argument builder in art-packs.mjs. Kind flags: showsPin shows the pinned repo and tag, onePack takes a single pack, prefillPin starts its fields from the pin (field ids repo and tag).",
   "defaultSource": "pinned",
   "fetchTool": "tools/fetch-art.mjs",
   "kinds": [
@@ -7,7 +7,8 @@
       "id": "pinned",
       "label": "Pinned release",
       "hint": "The release art-release.json names. Downloaded and checked against its sha256.",
-      "fields": []
+      "fields": [],
+      "showsPin": true
     },
     {
       "id": "localZip",
@@ -19,7 +20,8 @@
           "label": "Zip path",
           "placeholder": "C:\\art\\light-assets.zip"
         }
-      ]
+      ],
+      "onePack": true
     },
     {
       "id": "otherRelease",
@@ -36,7 +38,8 @@
           "label": "Tag",
           "placeholder": "release tag"
         }
-      ]
+      ],
+      "prefillPin": true
     }
   ],
   "packs": [

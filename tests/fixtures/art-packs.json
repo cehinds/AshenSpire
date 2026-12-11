@@ -1,6 +1,7 @@
 {
   "$note": "Words and values for tests/art-packs.test.mjs.",
   "names": {
+    "uiConfig": "the dialog flags, size entry and banner packs agree with the source config",
     "config": "the art source config lists the three kinds and the three packs",
     "kindsMatchBuilders": "every source kind builds arguments, and none builds a shell string",
     "pinned": "the pinned source passes the chosen packs to fetch-art",
@@ -18,6 +19,11 @@
   "pathSeparator": "/",
   "parentFolder": "..",
   "stringType": "string",
+  "encoding": "utf8",
+  "flags": { "pinned": "showsPin", "localZip": "onePack", "otherRelease": "prefillPin" },
+  "dialogClass": ".art-packs-dialog",
+  "bannerPath": "tools/score-studio/studio/artBanner.json",
+  "dialogsPath": "tools/score-studio/studio/workspace/config/dialogs.json",
   "queryMarker": "?",
   "kindIds": ["pinned", "localZip", "otherRelease"],
   "packIds": ["high", "light", "common"],

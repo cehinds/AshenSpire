@@ -1,8 +1,9 @@
 // File > Art packs…: choose where the art packs come from and fetch them. One dense row per pack
-// (checkbox, name, state chip, tag), a source picker, and a Fetch button in the head. Progress and
+// (choice, name, state chip, tag), a source picker, and a Fetch button in the head. Progress and
 // the result go to the console, which the Output pane collects. Words: studioText/artPacks.json.
 import ui from './artPacksUi.json' with { type: 'json' };
 import sources from './studio/artSources.json' with { type: 'json' };
+import kit from './studio/workspace/config/kit.json' with { type: 'json' };
 import {
     DialogValues,
     Render,
@@ -17,8 +18,13 @@ import {
     DomEvent,
     DomTag,
     InputType,
+    KeyName,
 } from './studio/kit/dom.js';
 import { ChoiceChip } from './studio/workspace/inspector/choiceChip.js';
+import {
+    CloseMenu,
+    OpenMenuAnchor,
+} from './studio/workspace/kit/menu.js';
 import { StudioText } from './studioText.js';
 
 const { http } = sources;
@@ -76,7 +82,39 @@ function newSession(states)
         source: sources.defaultSource,
         fields: {},
         selected: new Set(wanted),
+        onChange: () => undefined,
     };
+}
+
+// A source that takes one pack keeps the first ticked one; one that edits the pin starts from it.
+function applySource(session, source)
+{
+    session.source = source;
+    const kind = kindOf(session);
+    if (kind.onePack && session.selected.size > 1)
+    {
+        session.selected = new Set([...session.selected].slice(0, 1));
+    }
+    if (kind.prefillPin)
+    {
+        kind.fields.forEach((field) =>
+        {
+            session.fields[field.id] ??= session.states[field.id];
+        });
+    }
+}
+
+function canFetch(session)
+{
+    const kind = kindOf(session);
+    const packCount = session.selected.size;
+    const packsReady = kind.onePack
+        ? packCount === 1
+        : packCount > 0;
+    const fieldsReady = kind.fields.every(
+        (field) => (session.fields[field.id] ?? '').trim() !== '',
+    );
+    return packsReady && fieldsReady;
 }
 
 function buildRequest(session)
@@ -92,35 +130,57 @@ function buildRequest(session)
     };
 }
 
+function selectPack(session, packId, checked, single)
+{
+    if (single)
+    {
+        session.selected = new Set([packId]);
+        return;
+    }
+    if (checked)
+    {
+        session.selected.add(packId);
+        return;
+    }
+    session.selected.delete(packId);
+}
+
+// A span whose full text shows on hover when the row cuts it short.
+function textSpan(className, content)
+{
+    return Render({
+        tag: DomTag.Span,
+        className,
+        textContent: content,
+        title: content,
+    });
+}
+
 function renderPackRow(pack, session)
 {
     const label = sources.packs.find((entry) => entry.id === pack.id).label;
     const state = sources.states[pack.state];
+    const single = Boolean(kindOf(session).onePack);
     const box = Render({
         tag: DomTag.Input,
-        type: InputType.checkbox,
+        type: single
+            ? InputType.radio
+            : InputType.checkbox,
+        name: ui.choiceName,
         checked: session.selected.has(pack.id),
         title: text(words.packHover, { label }),
     });
     box.addEventListener(DomEvent.Change, () =>
     {
-        if (box.checked)
-        {
-            session.selected.add(pack.id);
-            return;
-        }
-        session.selected.delete(pack.id);
+        selectPack(session, pack.id, box.checked, single);
+        session.onChange();
     });
     return Render({
         tag: DomTag.Div,
         className: classes.row,
     }, [
         box,
-        Render({
-            tag: DomTag.Span,
-            className: classes.name,
-            textContent: label,
-        }),
+        textSpan(classes.name, label),
         Render({
             tag: DomTag.Span,
             className: [classes.state, classes.stateIs + pack.state].join(ui.classSeparator),
@@ -130,11 +190,7 @@ function renderPackRow(pack, session)
                 dir: pack.dir,
             }),
         }),
-        Render({
-            tag: DomTag.Span,
-            className: classes.tag,
-            textContent: pack.tag,
-        }),
+        textSpan(classes.tag, pack.tag),
     ]);
 }
 
@@ -146,27 +202,23 @@ function renderSourceRow(session, redraw)
         tip: text(words.sourceHover),
         onPick: (value) =>
         {
-            session.source = value;
+            applySource(session, value);
             redraw();
         },
     });
     chip.type = InputType.button;
+    const cells = [
+        textSpan(classes.name, text(words.sourceLabel)),
+        chip,
+    ];
+    if (kindOf(session).showsPin)
+    {
+        cells.push(textSpan(classes.tag, text(words.release, session.states)));
+    }
     return Render({
         tag: DomTag.Div,
         className: classes.row,
-    }, [
-        Render({
-            tag: DomTag.Span,
-            className: classes.name,
-            textContent: text(words.sourceLabel),
-        }),
-        chip,
-        Render({
-            tag: DomTag.Span,
-            className: classes.tag,
-            textContent: text(words.release, session.states),
-        }),
-    ]);
+    }, cells);
 }
 
 function renderFieldRow(field, session)
@@ -182,16 +234,13 @@ function renderFieldRow(field, session)
     input.addEventListener(DomEvent.Input, () =>
     {
         session.fields[field.id] = input.value;
+        session.onChange();
     });
     return Render({
         tag: DomTag.Div,
         className: classes.row,
     }, [
-        Render({
-            tag: DomTag.Span,
-            className: classes.name,
-            textContent: field.label,
-        }),
+        textSpan(classes.name, field.label),
         input,
     ]);
 }
@@ -207,19 +256,23 @@ function renderBody(session, redraw)
 
 function renderHead()
 {
-    const fetchButton = RenderButton({
+    const button = RenderButton({
         label: text(words.fetch),
         value: DialogValues.ok,
         primary: true,
     });
-    fetchButton.title = text(words.fetchHover);
-    return Render({
+    button.title = text(words.fetchHover);
+    const head = Render({
         tag: DomTag.Div,
         className: classes.head,
     }, [
         RenderHeading(text(words.heading)),
-        fetchButton,
+        button,
     ]);
+    return {
+        head,
+        button,
+    };
 }
 
 function showRefusal(message)
@@ -242,6 +295,56 @@ function logLines(lines, level)
     lines.forEach((line) => console[level](line));
 }
 
+function focusablesOf(dialog)
+{
+    return [...dialog.querySelectorAll(kit.modal.focusableSelector)]
+        .filter((node) => !node.disabled);
+}
+
+// Tab wraps at either end, so the focus stays in the dialog.
+function wrapTab(dialog, event)
+{
+    const focusables = focusablesOf(dialog);
+    if (focusables.length === 0)
+    {
+        return;
+    }
+    const first = focusables[0];
+    const last = focusables.at(-1);
+    const leaving = event.shiftKey
+        ? document.activeElement === first
+        : document.activeElement === last;
+    if (!leaving)
+    {
+        return;
+    }
+    event.preventDefault();
+    const target = event.shiftKey
+        ? last
+        : first;
+    target.focus();
+}
+
+// Escape closes an open picker first, then the dialog.
+function onDialogKey(dialog, event)
+{
+    if (event.key === KeyName.Escape)
+    {
+        event.preventDefault();
+        if (OpenMenuAnchor())
+        {
+            CloseMenu();
+            return;
+        }
+        dialog.close(DialogValues.cancel);
+        return;
+    }
+    if (event.key === KeyName.Tab)
+    {
+        wrapTab(dialog, event);
+    }
+}
+
 export class ArtPacksUi
 {
     #toast;
@@ -261,10 +364,20 @@ export class ArtPacksUi
         }
         const session = newSession(states);
         const body = Render({ tag: DomTag.Div });
-        const redraw = () => body.replaceChildren(...renderBody(session, redraw));
+        const { head, button } = renderHead();
+        const sync = () =>
+        {
+            button.disabled = !canFetch(session);
+        };
+        const redraw = () =>
+        {
+            body.replaceChildren(...renderBody(session, redraw));
+            sync();
+        };
+        session.onChange = sync;
         redraw();
         const dialog = RenderDialog([
-            renderHead(),
+            head,
             body,
             RenderActions([
                 RenderButton({
@@ -275,6 +388,7 @@ export class ArtPacksUi
             ]),
         ]);
         dialog.classList.add(classes.dialog);
+        dialog.addEventListener(DomEvent.KeyDown, (event) => onDialogKey(dialog, event));
         const result = await ShowDialog(dialog);
         if (result.value === DialogValues.ok)
         {
