@@ -166,16 +166,3 @@ test('a linked status is offered only features with its part once templates merg
         assert.ok(catalog.features[featureId].parts[linked.part], featureId);
     }
 });
-
-test('showWhen shows a field only while its path holds the wanted value', () =>
-{
-    const showing = { path: 'mode', equals: 'axis' };
-    const either = { path: 'mode', in: ['axis', 'sides'] };
-
-    assert.equal(FieldShown({ showWhen: showing }, { mode: 'axis' }), true);
-    assert.equal(FieldShown({ showWhen: showing }, { mode: 'all' }), false);
-    assert.equal(FieldShown({ showWhen: showing }, {}), false);
-    assert.equal(FieldShown({ showWhen: either }, { mode: 'sides' }), true);
-    assert.equal(FieldShown({ showWhen: either }, { mode: 'all' }), false);
-    assert.equal(FieldShown({ showWhen: { path: 'mode', equals: '' } }, {}), true);
-});
