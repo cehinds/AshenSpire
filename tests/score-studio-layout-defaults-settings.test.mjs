@@ -2,11 +2,11 @@
 // change is kept for the next Game rules open and the next fresh layout.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import cases from './fixtures/score-studio-layout-defaults.json' with { type: 'json' };
 import { withKitDom } from './helpers/dom.mjs';
 import { MemoryStorage } from './helpers/studioStorage.mjs';
 
-globalThis.location ??= { hostname: 'localhost', search: '' };
+globalThis.location ??= cases.location;
 globalThis.localStorage ??= MemoryStorage();
 const { CreateAdvancedSettings } = await import('../tools/score-studio/advancedSettings.js');
 const {
@@ -14,11 +14,7 @@ const {
     SolutionExplorerCollapsed,
 } = await import('../tools/score-studio/studio/workspace/settings/layoutDefaults.js');
 
-const cases = JSON.parse(readFileSync(
-    new URL('./fixtures/score-studio-layout-defaults.json', import.meta.url),
-    'utf8',
-));
-const { rows, hostValues } = cases;
+const { rows, hostValues, titles } = cases;
 
 function openSettings(dom)
 {
@@ -28,13 +24,17 @@ function openSettings(dom)
         const node = create(tag);
         if (tag === rows.dialogTag)
         {
-            node.showModal = () => { node.open = true; };
+            node.showModal = () =>
+            {
+                node.open = true;
+            };
         }
         return node;
     };
     CreateAdvancedSettings({
         adapter: null,
-        toast() {},
+        toast()
+        {},
     }).open();
     return dom.document.getElementById(rows.bodyId);
 }
@@ -44,30 +44,30 @@ function change(dom, node)
     node.dispatchEvent(new dom.Event(rows.changeEvent, { bubbles: true }));
 }
 
-test('Advanced settings shows the Game rules home and the explorer fold as chosen', () =>
+test(titles.rowsShown, () =>
 {
     globalThis.localStorage = MemoryStorage();
     withKitDom((dom) =>
     {
         const body = openSettings(dom);
-        const host = body.querySelector(`#${rows.hostId}`);
+        const host = body.querySelector(rows.hostId);
         const chosen = host.children.find((option) => option.selected);
         assert.equal(chosen.value, hostValues.inspector);
-        assert.equal(host.children.length, 2);
-        assert.equal(body.querySelector(`#${rows.explorerId}`).checked, true);
+        assert.equal(host.children.length, cases.optionCount);
+        assert.equal(body.querySelector(rows.explorerId).checked, true);
     });
 });
 
-test('changing a row keeps the choice for the next open and the next fresh layout', () =>
+test(titles.rowsChange, () =>
 {
     globalThis.localStorage = MemoryStorage();
     withKitDom((dom) =>
     {
         const body = openSettings(dom);
-        const host = body.querySelector(`#${rows.hostId}`);
+        const host = body.querySelector(rows.hostId);
         host.value = hostValues.document;
         change(dom, host);
-        const explorer = body.querySelector(`#${rows.explorerId}`);
+        const explorer = body.querySelector(rows.explorerId);
         explorer.checked = false;
         change(dom, explorer);
         assert.equal(GameRulesInInspector(), false);

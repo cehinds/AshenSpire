@@ -15,8 +15,8 @@
   "unreadableStored": "{not json",
   "wrongTypeExplorer": "yes",
   "rows": {
-    "hostId": "advanced-gameRulesHost",
-    "explorerId": "advanced-solutionExplorerCollapsed",
+    "hostId": "#advanced-gameRulesHost",
+    "explorerId": "#advanced-solutionExplorerCollapsed",
     "bodyId": "advanced-settings-body",
     "changeEvent": "change",
     "dialogTag": "dialog"
@@ -35,5 +35,22 @@
     "inspectorConfig": "tools/score-studio/studio/workspace/config/inspector.json",
     "viewId": "rules",
     "layoutConfig": "tools/score-studio/studio/workspace/config/layoutDefaults.json"
+  },
+  "titles": {
+    "fresh": "a fresh Studio shows Game rules in the Inspector and folds Solution Explorer",
+    "document": "the document choice brings the Game rules tab back",
+    "unfolded": "an unfolded explorer choice gives a fresh layout the open dock",
+    "onlyDefault": "only the default built-in layout takes the explorer choice",
+    "invalid": "a value the setting does not allow, or unreadable storage, keeps the default",
+    "routing": "only the Game rules reveal opens the Game rules pane, so every opener follows the setting",
+    "returns": "the Game rules Inspector view gives way to a newly selected card",
+    "rowsShown": "Advanced settings shows the Game rules home and the explorer fold as chosen",
+    "rowsChange": "changing a row keeps the choice for the next open and the next fresh layout"
+  },
+  "encoding": "utf8",
+  "optionCount": 2,
+  "location": {
+    "hostname": "localhost",
+    "search": ""
   }
 }

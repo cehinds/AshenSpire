@@ -35,6 +35,10 @@
   },
   "advanced": {
     "$note": "The Advanced settings modal. A row's scope is desktop (needs the desktop app, reads getInfo) or studio (a Studio control that exists on the page). type: choice, path, toggle, text, readout, action, layoutChoice, layoutToggle or features (one box for each Studio feature).",
+    "layoutRowTypes": {
+      "layoutChoice": "layoutChoice",
+      "layoutToggle": "layoutToggle"
+    },
     "dialogId": "advanced-settings-modal",
     "bodyId": "advanced-settings-body",
     "rows": [

@@ -3,21 +3,20 @@
 import config from '../config/layoutDefaults.json' with { type: 'json' };
 import { ReadStored, WriteStored } from '../panels/panelsStorage.js';
 
-const { settings, hosts } = config;
-const BOOLEAN_TYPE = 'boolean';
+const { settings, hosts, valueTypes } = config;
 
 function isValid(name, value)
 {
     const spec = settings[name];
     return spec.options
         ? spec.options.includes(value)
-        : typeof value === BOOLEAN_TYPE;
+        : typeof value === valueTypes.boolean;
 }
 
 function storedChoices()
 {
     const stored = ReadStored(config.storageKey);
-    return stored !== null && typeof stored === 'object'
+    return stored !== null && typeof stored === valueTypes.object
         ? stored
         : {};
 }

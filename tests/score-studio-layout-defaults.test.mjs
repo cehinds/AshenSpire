@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import cases from './fixtures/score-studio-layout-defaults.json' with { type: 'json' };
 import { MemoryStorage } from './helpers/studioStorage.mjs';
 import {
     GameRulesInInspector,
@@ -17,11 +18,7 @@ import {
     FreshStart,
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
 
-const cases = JSON.parse(readFileSync(
-    new URL('./fixtures/score-studio-layout-defaults.json', import.meta.url),
-    'utf8',
-));
-const { settings, hostValues } = cases;
+const { settings, hostValues, titles, routing } = cases;
 
 function freshStorage()
 {
@@ -34,7 +31,27 @@ function freshAutoHide()
     return FreshStart(null, [], null).panels.autoHide;
 }
 
-test('a fresh Studio shows Game rules in the Inspector and folds Solution Explorer', () =>
+function readJson(path)
+{
+    return JSON.parse(readFileSync(path, cases.encoding));
+}
+
+function sourceFiles(folder)
+{
+    return readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
+    {
+        const path = join(folder, entry.name);
+        if (entry.isDirectory())
+        {
+            return sourceFiles(path);
+        }
+        return path.endsWith(routing.extension)
+            ? [path]
+            : [];
+    });
+}
+
+test(titles.fresh, () =>
 {
     freshStorage();
     assert.equal(LayoutDefault(settings.host), hostValues.inspector);
@@ -43,7 +60,7 @@ test('a fresh Studio shows Game rules in the Inspector and folds Solution Explor
     assert.equal(freshAutoHide()[cases.dockSide], true);
 });
 
-test('the document choice brings the Game rules tab back', () =>
+test(titles.document, () =>
 {
     freshStorage();
     assert.equal(SetLayoutDefault(settings.host, hostValues.document), true);
@@ -54,7 +71,7 @@ test('the document choice brings the Game rules tab back', () =>
     ]);
 });
 
-test('an unfolded explorer choice gives a fresh layout the open dock', () =>
+test(titles.unfolded, () =>
 {
     freshStorage();
     SetLayoutDefault(settings.explorer, false);
@@ -62,7 +79,7 @@ test('an unfolded explorer choice gives a fresh layout the open dock', () =>
     assert.equal(freshAutoHide()[cases.dockSide], false);
 });
 
-test('only the default built-in layout takes the explorer choice', () =>
+test(titles.onlyDefault, () =>
 {
     freshStorage();
     SetLayoutDefault(settings.explorer, false);
@@ -76,7 +93,7 @@ test('only the default built-in layout takes the explorer choice', () =>
     );
 });
 
-test('a value the setting does not allow, or unreadable storage, keeps the default', () =>
+test(titles.invalid, () =>
 {
     const storage = freshStorage();
     assert.equal(SetLayoutDefault(settings.host, hostValues.unknown), false);
@@ -86,40 +103,25 @@ test('a value the setting does not allow, or unreadable storage, keeps the defau
     assert.equal(SolutionExplorerCollapsed(), true);
 });
 
-function sourceFiles(folder)
+test(titles.routing, () =>
 {
-    return readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
-    {
-        const path = join(folder, entry.name);
-        if (entry.isDirectory())
-        {
-            return sourceFiles(path);
-        }
-        return path.endsWith(cases.routing.extension)
-            ? [path]
-            : [];
-    });
-}
-
-test('only the Game rules reveal opens the Game rules pane, so every opener follows the setting', () =>
-{
-    const root = join(process.cwd(), cases.routing.sourceRoot);
-    const allowed = cases.routing.allowedFiles.map((file) => join(root, file));
+    const root = join(process.cwd(), routing.sourceRoot);
+    const allowed = routing.allowedFiles.map((file) => join(root, file));
     const offenders = sourceFiles(root)
         .filter((file) => !allowed.includes(file))
         .filter((file) =>
         {
-            const text = readFileSync(file, 'utf8');
-            return cases.routing.paneKeyPatterns.some((pattern) => text.includes(pattern));
+            const text = readFileSync(file, cases.encoding);
+            return routing.paneKeyPatterns.some((pattern) => text.includes(pattern));
         });
     assert.deepEqual(offenders, []);
 });
 
-test('the Game rules Inspector view gives way to a newly selected card', () =>
+test(titles.returns, () =>
 {
-    const inspector = JSON.parse(readFileSync(cases.routing.inspectorConfig, 'utf8'));
-    const layout = JSON.parse(readFileSync(cases.routing.layoutConfig, 'utf8'));
-    const view = inspector.views.list.find((listed) => listed.id === cases.routing.viewId);
+    const inspector = readJson(routing.inspectorConfig);
+    const layout = readJson(routing.layoutConfig);
+    const view = inspector.views.list.find((listed) => listed.id === routing.viewId);
     assert.equal(view.returnsOnSelect, true);
     assert.equal(layout.inspectorView, view.id);
     assert.equal(layout.inspectorPane, inspector.ids.properties);

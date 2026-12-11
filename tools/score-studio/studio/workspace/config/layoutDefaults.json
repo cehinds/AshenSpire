@@ -16,6 +16,11 @@
   },
   "hostSetting": "gameRulesHost",
   "explorerSetting": "solutionExplorerCollapsed",
+  "$note_valueTypes": "The typeof names a stored choice is checked against.",
+  "valueTypes": {
+    "boolean": "boolean",
+    "object": "object"
+  },
   "hosts": {
     "inspector": "inspector",
     "document": "document"
