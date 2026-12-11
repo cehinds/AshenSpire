@@ -5,6 +5,7 @@ import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { BlockListRenderer } from './formKit/blockList.js';
 import { ColorTextRenderer } from './formKit/colorText.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
+import { TriStateRenderer } from './formKit/triState.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
 import { ModifiersFieldRenderer } from './formKit/modifiersField.js';
@@ -37,6 +38,7 @@ const RENDERER_TYPES = {
     featureRules: FeatureRulesRenderer,
     blockList: BlockListRenderer,
     colorText: ColorTextRenderer,
+    triState: TriStateRenderer,
     choiceLines: ChoiceLinesRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
     pairGrid: PairGridRenderer,

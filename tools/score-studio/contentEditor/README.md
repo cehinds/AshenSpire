@@ -78,6 +78,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `reorder: true` adds up and down buttons; `labelled: true` draws each block as a card with param labels.
   - `colorText` is a colour input (picker and text) for `#rrggbb` and CSS colours.
   - Mechanics rules (`featureRules`) use the same block rows for their steps.
+- `triState` (`formKit/triState.js`): Any, Yes or No for a condition; Yes writes `true`, No `false`, Any removes the key.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.

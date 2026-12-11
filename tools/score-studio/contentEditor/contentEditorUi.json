@@ -163,6 +163,9 @@
     "$note": "Words and class names of the shared form kit (formKit/): dropdowns, tokens and field problems.",
     "text": {
       "emptyChoice": "(none)",
+      "triAny": "Any",
+      "triYes": "Yes",
+      "triNo": "No",
       "notInList": "{value} is not in the list.",
       "notNumberOrToken": "Type a number or pick a value from the list.",
       "unknownToken": "{value} is not one of the values you can use here.",
