@@ -17,9 +17,8 @@ const NO_DECKS = [];
 // The player characters the project authored: not stock, not enemies.
 function projectPlayers()
 {
-    return (state.characterOverrides || NO_DECKS).filter((record) => !record.builtin
-        && !record.enemy
-        && (record.tags || NO_DECKS).includes(names.playerTag));
+    return (state.characterOverrides || NO_DECKS)
+        .filter((record) => !record.builtin && !record.enemy);
 }
 
 /** Registers the readers of Studio's own records; safe to call more than once. */
