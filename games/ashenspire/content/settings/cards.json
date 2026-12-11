@@ -32,6 +32,8 @@
       "countsAsStance": true,
       "frame": "",
       "sigil": "skill",
+      "showsCornerMarks": true,
+      "tint": "",
       "hidesFields": []
     },
     "types": [
@@ -164,7 +166,9 @@
       "types.{cardType}.scoringKind": "The kind this Card Type is scored as.",
       "flagDefaults.countsAsStance": "Whether playing a card of a category changes the stance.",
       "flagDefaults.frame": "The card frame a category draws; blank uses the type's own look.",
-      "flagDefaults.sigil": "The mark a category wears when neither its face word nor its engine type names one.",
+      "flagDefaults.sigil": "The mark a category wears when neither its face word nor its engine type names one. A category's own sigil is worn first; none prints the face word with no mark.",
+      "flagDefaults.showsCornerMarks": "Whether a category's cards show the small marks down the right edge (stance, trait and tag marks).",
+      "flagDefaults.tint": "A colour token that tints a category's card frame; blank keeps the normal frame.",
       "flagDefaults.hidesFields": "The card form fields a category hides besides cost and target."
     }
   },

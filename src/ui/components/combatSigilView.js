@@ -179,12 +179,15 @@ export function cardSigilsHtml(identity, subOverrides = null) {
     + (identity.mirror ? ` data-mirror="${esc(identity.mirror)}"` : '')
     + (identity.stanceTag ? ` data-stance-tag="${esc(identity.stanceTag)}"` : '');
   const tagIcon = stanceTagIconHtml(identity, subOverrides);
+  const icons = identity.markHidden
+    ? ''
+    : `${action}${categoryIcon}${mirror}${tagIcon}`;
   const label = esc(bandLabel(identity, mark));
   const labelStyle = subOverrideStyle(subOverrides?.['tags.label']);
   const bandStyle = bandOverrideStyle(subOverrides?.tags);
   return `<div class="card-sigil-band" data-card-binding="tags"`
     + ` data-primary-sigil="${esc(identity.action)}"${attributes}${bandStyle}>`
-    + `${action}${categoryIcon}${mirror}${tagIcon}`
+    + `${icons}`
     + `<span class="card-type-name" data-sub-component="tags.label"${labelStyle} data-card-layer="8">${label}</span></div>`;
 }
 
@@ -201,6 +204,7 @@ function inspectionLabel(identity, kind, mark)
 export function sigilExplanationHtml(identity) {
   if (!identity) return '';
   const category = identity.traditions ? categoryMark(identity) : null;
+  if (identity.markHidden) return '';
   const identities = [['action', identity.action], ...(category ? [['tradition', category]] : []),
     ['mirror', identity.mirror], ['tag', identity.tagIcon], ['school', identity.school]];
   return `<div class="inspection-sigils">${identities.map(([kind, rawId]) => {
