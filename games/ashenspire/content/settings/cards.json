@@ -108,6 +108,22 @@
         "maneuver": "",
         "stance": "",
         "scoringKind": "status"
+      },
+      {
+        "id": "passive",
+        "name": "Passive",
+        "faceLabel": "Passive",
+        "baseType": "skill",
+        "maneuver": "",
+        "stance": "",
+        "scoringKind": "skill",
+        "passive": true,
+        "hides": [
+          "cost",
+          "target",
+          "rarity",
+          "timing"
+        ]
       }
     ],
     "$note": {
