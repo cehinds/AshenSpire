@@ -1,0 +1,14 @@
+{
+  "$note": "Words pathField.js reads: its element classes and the text keys of the Browse button (text is in studioText/pathField.json).",
+  "textBase": "pathField",
+  "classes": {
+    "wrap": "path-field",
+    "input": "path-field-input",
+    "browse": "path-field-browse"
+  },
+  "words": {
+    "browse": "browse",
+    "browseHover": "browseHover"
+  },
+  "textSeparator": "."
+}

@@ -49,6 +49,7 @@ import characterInspectorText from './studioText/characterInspector.json' with {
 import spriteStudioText from './studioText/spriteStudio.json' with { type: 'json' };
 import backdropStudioText from './studioText/backdropStudio.json' with { type: 'json' };
 import artPacksText from './studioText/artPacks.json' with { type: 'json' };
+import pathFieldText from './studioText/pathField.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -98,6 +99,7 @@ const STUDIO_TEXT = Object.freeze(
         spriteStudio: spriteStudioText,
         backdropStudio: backdropStudioText,
         artPacks: artPacksText,
+        pathField: pathFieldText,
     },
 );
 
