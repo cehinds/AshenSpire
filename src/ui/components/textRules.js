@@ -266,7 +266,11 @@ function collectParts(face, textRules, wording, identity)
       if (text && text !== element)
       {
         const parts = byText.get(text) ?? [];
-        parts.push({ element, anchor: fields[placement.field] });
+        parts.push({
+          element,
+          anchor: fields[placement.field],
+          section: section.id,
+        });
         byText.set(text, parts);
       }
     });
@@ -286,7 +290,13 @@ export function ApplyTextRules(face, textRules = RulesInForce(), wording = CardW
 
   byText.forEach((parts, text) =>
   {
-    PlaceParts(text, parts, textRules.placement ?? SHIPPED.placement, setStyles);
+    PlaceParts(
+      text,
+      parts,
+      textRules.placement ?? SHIPPED.placement,
+      setStyles,
+      textRules.flow ?? SHIPPED.flow,
+    );
   });
 }
 

@@ -8794,6 +8794,20 @@
         "the wheel steps the value only while the box is focused": true
       }
     },
+    "tests/layers-model.test.mjs": {
+      "category": "content",
+      "$note": "The Layers panel's pure rules: order, reorder, drop, solo, range, search and opacity.",
+      "on": true,
+      "tests": {
+        "rows list the highest stacking number first, unset ones by catalog position": true,
+        "moving a layer up, down, to the front or to the back renumbers its siblings": true,
+        "dropping a layer before or after another gives the new order as numbers": true,
+        "solo hides every other layer and a second solo gives each back what it was": true,
+        "a range runs between two rows in the shown order, either way round": true,
+        "search keeps matching rows and their parents; a folded parent hides its children": true,
+        "opacity converts to and from a percent and stays between none and full": true
+      }
+    },
     "tests/card-views-layer-style.test.mjs": {
       "category": "content",
       "$note": "A card view part's own opacity, blend mode and stacking number become style rules.",

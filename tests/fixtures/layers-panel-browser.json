@@ -1,0 +1,68 @@
+{
+  "viewport": {
+    "width": 1500,
+    "height": 950
+  },
+  "startPath": "tools/score-studio/",
+  "bootWaitMs": 9000,
+  "settleMs": 800,
+  "waitRowMs": 15000,
+  "selectors": {
+    "row": ".layers-host .layers-row",
+    "panel": ".layers-host .layers-panel",
+    "eye": ".layers-eye",
+    "lock": ".layers-lock",
+    "footerSelect": ".layers-host .layers-footer select",
+    "footerNumber": ".layers-host .layers-footer input",
+    "active": ".layers-host .layers-row.active",
+    "list": ".layers-host .layers-list"
+  },
+  "rowName": "Effect",
+  "otherRowName": "Title",
+  "lockRowName": "Rank badge",
+  "modules": {
+    "state": "/tools/score-studio/studio/studioState.js",
+    "host": "/tools/score-studio/studio/gameRulesHost.js",
+    "reveal": "/tools/score-studio/studio/workspace/menus/rulesPaneReveal.js",
+    "actions": "/tools/score-studio/studio/workspace/layers/layersActions.js",
+    "history": "/tools/score-studio/studio/history.js",
+    "selection": "/tools/score-studio/studio/faceSelection.js"
+  },
+  "sectionId": "cardTextBox",
+  "partId": "effect",
+  "otherPartId": "title",
+  "lockPartId": "rank",
+  "states": {
+    "hide": "hide",
+    "show": "show"
+  },
+  "blend": "multiply",
+  "normalBlend": "normal",
+  "opacityText": "50",
+  "opacityValue": 0.5,
+  "shortcut": "Control+]",
+  "shortcutShift": "Control+Shift+[",
+  "modifier": "Alt",
+  "blurKey": "Tab",
+  "titles": {
+    "eye": "the eye hides a layer in every view and undo brings it back",
+    "solo": "Alt on the eye solos a layer and Alt again restores the rest",
+    "z": "a reorder writes stacking numbers to the part and undo restores them",
+    "lock": "a locked layer cannot be selected from its row and unlock allows it",
+    "style": "opacity and blend mode are written to the part and undo restores each"
+  },
+  "messages": {
+    "eye": "eye state",
+    "solo": "solo state",
+    "z": "z",
+    "lock": "lock",
+    "style": "style"
+  },
+  "env": {
+    "playwright": "PLAYWRIGHT_MODULE",
+    "baseUrl": "BASE_URL",
+    "chrome": "CHROME"
+  },
+  "defaultPlaywright": "playwright",
+  "summary": "Layers panel eye, solo, reorder, lock, opacity and blend all write and undo"
+}

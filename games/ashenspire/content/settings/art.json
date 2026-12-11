@@ -857,7 +857,7 @@
         },
         "edgeClearancePx": 1,
         "layerFit": {
-          "$note": "Where a face layer sits. fitTo names a layer to fill, pulled in by the inset (percent of card width on each side); with no fitTo, any x, y, w, h set below replace the card layout rectangle (card units of 360 by 540). Blank keeps the layout rectangle.",
+          "$note": "Where a face layer sits. fitTo names a layer to fill, pulled in by the inset (percent of card width on each side); with no fitTo, any x, y, w, h set below replace the card layout rectangle (card units of 360 by 540). Blank keeps the layout rectangle. Each layer may also hold a frame (x, y, w, h in percent of the card) and a pin (to a layer id, with an offset per edge in card widths); a pinned edge sits at the same edge of that layer less the offset, and an unpinned edge uses the frame. card is the card layout size in card units.",
           "rectKeys": [
             "x",
             "y",
@@ -878,8 +878,27 @@
               "x": "",
               "y": "",
               "w": "",
-              "h": ""
+              "h": "",
+              "frame": {
+                "x": "",
+                "y": "",
+                "w": "",
+                "h": ""
+              },
+              "pin": {
+                "to": "",
+                "edges": {
+                  "top": "",
+                  "right": "",
+                  "bottom": "",
+                  "left": ""
+                }
+              }
             }
+          },
+          "card": {
+            "w": 360,
+            "h": 540
           }
         },
         "lineWrap": "wrap",
@@ -964,7 +983,8 @@
       "sigilFooter.fallbackPanelTopRatio": "Where the rank badge treats the panel top when the card face has no panel layer, as a share of card height.",
       "rankText.minFontPx": "The smallest the rank text shrinks to, in pixels.",
       "rankText.maxFontPx": "The largest the rank text grows to, in pixels.",
-      "rankText.heightDivisor": "The rank box height is divided by this to size its text. A larger number makes smaller text."
+      "rankText.heightDivisor": "The rank box height is divided by this to size its text. A larger number makes smaller text.",
+      "migrationLog": "Settings an automatic migration dropped, with the value each had, so nothing is lost silently. For example a text line offset, which the flow replaces."
     },
     "textRules": {
       "$note": {
@@ -1278,7 +1298,19 @@
         "afterStyle": "marginBottom",
         "spacerValue": "auto",
         "middleGroup": "middle",
-        "bottomGroup": "bottom"
+        "bottomGroup": "bottom",
+        "detach": {
+          "$note": "The styles a detached line is drawn with: absolutely placed at its frame, in percent of the text box, with no margin.",
+          "unit": "%",
+          "positionStyle": "position",
+          "positionValue": "absolute",
+          "xStyle": "left",
+          "yStyle": "top",
+          "wStyle": "width",
+          "hStyle": "height",
+          "marginStyle": "margin",
+          "marginValue": "0"
+        }
       },
       "exclusive": [
         [
@@ -1323,8 +1355,14 @@
         ],
         "migrateLayerPx": 12.25,
         "snapStep": 0.5
+      },
+      "flow": {
+        "$note": "The text lines (keyword line, effect, reminder) as a stack in the rules text box. order lists section ids top to bottom, and a section left out follows in document order; detached holds a frame { x, y, w, h } in percent of the text box for each line that leaves the stack and sits where its frame puts it. The gap between lines is rules.textBox.partGap.",
+        "order": [],
+        "detached": {}
       }
-    }
+    },
+    "migrationLog": []
   },
   "balanceStaminaOrb": {
     "radius": 37.5,
@@ -1820,7 +1858,9 @@
       "rule": "{selector} { {declaration} }",
       "narrow": "{query} { {rule} }",
       "noteKey": "$note",
-      "styleTag": "style"
+      "styleTag": "style",
+      "openers": "([",
+      "closers": ")]"
     },
     "$note": {
       "mountAttribute": "The attribute a screen puts on the element that holds its cards. Its value is the view's mount.",

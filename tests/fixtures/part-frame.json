@@ -1,0 +1,156 @@
+{
+  "titles": [
+    "a pinned edge write equals the pointer delta in card widths",
+    "an unpinned edge write changes the frame and keeps the other edges",
+    "a pinned rectangle sits at the target's edges less the offsets",
+    "an older fit becomes a frame and pin that resolve to the same rectangle",
+    "moving a whole part keeps its size",
+    "an older layer fit migrates to a frame and pin and drops text line offsets into a log"
+  ],
+  "card": {
+    "w": 360,
+    "h": 540
+  },
+  "target": {
+    "x": 20,
+    "y": 100,
+    "w": 320,
+    "h": 300
+  },
+  "layer": {
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 10
+  },
+  "pinnedPart": {
+    "frame": {
+      "x": "",
+      "y": "",
+      "w": "",
+      "h": ""
+    },
+    "pin": {
+      "to": "panel",
+      "edges": {
+        "top": 7,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      }
+    }
+  },
+  "freePart": {
+    "frame": {
+      "x": 10,
+      "y": 20,
+      "w": 50,
+      "h": 30
+    },
+    "pin": {
+      "to": "",
+      "edges": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    }
+  },
+  "currentPercent": {
+    "x": 10,
+    "y": 20,
+    "w": 50,
+    "h": 30
+  },
+  "pinnedDeltaX": 2,
+  "pinnedDeltaY": 3,
+  "expectedLeftOffset": 5,
+  "expectedBottomOffset": -1.5,
+  "expectedTopOffset": 11.5,
+  "freeEdgeDelta": 5,
+  "expectedFrame": {
+    "x": 15,
+    "y": 20,
+    "w": 45,
+    "h": 30
+  },
+  "expectedRect": {
+    "x": 30.8,
+    "y": 125.2,
+    "w": 298.4,
+    "h": 264
+  },
+  "oldFit": {
+    "fitTo": "panel",
+    "inset": {
+      "unit": "cqw",
+      "all": 3,
+      "top": 7,
+      "right": "",
+      "bottom": "",
+      "left": ""
+    },
+    "x": "",
+    "y": "",
+    "w": "",
+    "h": ""
+  },
+  "moveDelta": {
+    "x": 4,
+    "y": 2
+  },
+  "tolerance": 0.001,
+  "art": {
+    "rules": {
+      "textBox": {
+        "layerFit": {
+          "layers": {
+            "rules": {
+              "fitTo": "panel",
+              "inset": {
+                "unit": "cqw",
+                "all": 3,
+                "top": 7,
+                "right": "",
+                "bottom": "",
+                "left": ""
+              },
+              "x": "",
+              "y": "",
+              "w": "",
+              "h": ""
+            }
+          }
+        }
+      }
+    },
+    "textRules": {
+      "rules": [
+        {
+          "name": "Reminder",
+          "offsetYCqw": 2
+        },
+        {
+          "name": "Effect",
+          "offsetYCqw": ""
+        }
+      ]
+    }
+  },
+  "migrateUnits": {
+    "card": {
+      "w": 360,
+      "h": 540
+    },
+    "offsetKey": "offsetYCqw",
+    "logKey": "migrationLog"
+  },
+  "expectedLog": [
+    {
+      "rule": "Reminder",
+      "offsetYCqw": 2
+    }
+  ],
+  "blank": ""
+}

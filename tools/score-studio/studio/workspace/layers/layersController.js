@@ -1,0 +1,273 @@
+// Keeps the Layers panel alive across Inspector redraws: one root node, redrawn from a fresh
+// model when the card, the content or the face selection changes.
+import config from './layers.json' with { type: 'json' };
+import { DomTag } from '../../kit/dom.js';
+import { ContextMenu } from '../../kit/contextMenu.js';
+import { FaceMenuItemsFor, RunFaceMenuAction } from '../../faceContextMenu.js';
+import { El } from '../kit/el.js';
+import { BarNode, FooterNode } from './layersControls.js';
+import { BuildLayerModel } from './layersRows.js';
+import { RowIsSelected, UseLockedParts } from './layersFace.js';
+import {
+    DropRow,
+    EyeClick,
+    FooterHandlers,
+    LockClick,
+    MoveRow,
+    RenameInPlace,
+    SelectedRows,
+    SelectRow,
+} from './layersHandlers.js';
+import { ListNode, PanelState } from './layersPanel.js';
+import { InspectedCard } from '../inspector/inspectorState.js';
+import { HeightOf, ResizeHandle, StyleRoot } from './layersHeight.js';
+
+const { classes, events, attributes, menu: menuConfig, moves, shortcuts, retry } = config;
+const roots = new Map();
+let current = null;
+let timer = 0;
+let retries = 0;
+let menu = null;
+const layerActionIds = new Set(menuConfig.layerItems.map((item) => item.action));
+
+function afterAction(work)
+{
+    Promise.resolve(work).then(() => Redraw(true));
+}
+
+function singleSelected()
+{
+    const rows = SelectedRows(current.model);
+    return rows.length === 1
+        ? rows[0]
+        : null;
+}
+
+const handlers = {
+    rename: (row, node) => RenameInPlace(row, node, () => Redraw(true)),
+    eye: (row, event) => afterAction(EyeClick(current.model, row, event)),
+    lock: (row) => afterAction(LockClick(current.model, row)),
+    fold: (row) =>
+    {
+        if (PanelState.folded.has(row.key))
+        {
+            PanelState.folded.delete(row.key);
+        }
+        else
+        {
+            PanelState.folded.add(row.key);
+        }
+        Draw();
+    },
+};
+
+function layerAction(action)
+{
+    const row = singleSelected() ?? SelectedRows(current.model)[0];
+    if (!row)
+    {
+        return;
+    }
+    if (moves[action])
+    {
+        afterAction(MoveRow(current.model, row, moves[action]));
+    }
+    if (action === config.actions.hide)
+    {
+        afterAction(EyeClick(current.model, row, {}));
+    }
+    if (action === config.actions.lock)
+    {
+        afterAction(LockClick(current.model, row));
+    }
+}
+
+function openMenu(event)
+{
+    const rowNode = event.target.closest(`[${attributes.key}]`);
+    const row = current?.model.rows.find((shown) => shown.key === rowNode?.dataset.layerKey);
+    if (!row)
+    {
+        return;
+    }
+    event.preventDefault();
+    const entry = row.entries?.[0];
+    const faceItems = entry
+        ? [...FaceMenuItemsFor(entry, [entry]), { separator: true }]
+        : [];
+    menu ??= new ContextMenu({
+        doc: document,
+        resolve: () => null,
+        run: (action, args) => (layerActionIds.has(action)
+            ? layerAction(action)
+            : RunFaceMenuAction(action, args, { entry, parts: [entry] })),
+    });
+    menu.Open({
+        x: event.clientX,
+        y: event.clientY,
+        items: [...faceItems, ...menuConfig.layerItems],
+        context: { layer: true },
+        layer: document.body,
+    });
+}
+
+function shortcutFor(event)
+{
+    return Object.entries(shortcuts)
+        .filter(([, shortcut]) => typeof shortcut === config.tags.objectType)
+        .find(([id, shortcut]) => (event.key === shortcut.key
+            || config.shortcutAliases[id]?.includes(event.key))
+            && event.shiftKey === shortcut.shift)?.[0];
+}
+
+function onKey(event)
+{
+    const modified = config.keys.toggle.some((key) => event[key]);
+    const action = modified && current
+        ? shortcutFor(event)
+        : null;
+    if (!action)
+    {
+        return;
+    }
+    event.preventDefault();
+    layerAction(action);
+}
+
+function bindDrag(list)
+{
+    const keyOf = (event) => event.target.closest(`[${attributes.key}]`)?.dataset.layerKey;
+    list.addEventListener(events.dragstart, (event) =>
+    {
+        event.dataTransfer.setData(config.dragType, keyOf(event));
+        event.dataTransfer.effectAllowed = config.dragEffect;
+    });
+    list.addEventListener(events.dragover, (event) => event.preventDefault());
+    list.addEventListener(events.drop, (event) =>
+    {
+        event.preventDefault();
+        const target = event.target.closest(`[${attributes.key}]`);
+        const box = target?.getBoundingClientRect();
+        const after = box && event.clientY > box.top + box.height * config.dropHalf;
+        afterAction(DropRow(
+            current.model,
+            event.dataTransfer.getData(config.dragType),
+            keyOf(event),
+            after,
+        ));
+    });
+}
+
+function listNode()
+{
+    const list = ListNode(current.model, handlers);
+    list.addEventListener(events.click, (event) =>
+    {
+        const rowNode = event.target.closest(`[${attributes.key}]`);
+        const row = current.model.rows.find((shown) => shown.key === rowNode?.dataset.layerKey);
+        if (row && !event.target.closest(config.tags.button))
+        {
+            SelectRow(current.model, row, event);
+            Draw();
+        }
+    });
+    list.addEventListener(events.contextmenu, openMenu);
+    bindDrag(list);
+    return list;
+}
+
+function drawRoot(root)
+{
+    const list = listNode();
+    root.replaceChildren(
+        BarNode(PanelState, () => Redraw(true)),
+        list,
+        ResizeHandle(root),
+        FooterNode(singleSelected(), FooterHandlers(current.model)),
+    );
+}
+
+function Draw()
+{
+    if (current?.model)
+    {
+        roots.forEach(drawRoot);
+    }
+}
+
+function syncSelectionFromFace()
+{
+    if (!current)
+    {
+        return;
+    }
+    PanelState.selected = new Set(current.model.rows.filter(RowIsSelected).map((row) => row.key));
+    Draw();
+}
+
+/** Rebuilds the model from the files and the face, then draws. */
+export async function Redraw(reload)
+{
+    current.card = InspectedCard() ?? current.card;
+    if (!roots.size || !current?.card || (!reload && current.model))
+    {
+        return;
+    }
+    const model = await BuildLayerModel(current.card, PanelState.viewChoice);
+    if (!model)
+    {
+        return;
+    }
+    current.model = model;
+    UseLockedParts(model.rows);
+    Draw();
+    if (!model.face && retries < retry.max)
+    {
+        retries += 1;
+        clearTimeout(timer);
+        timer = setTimeout(() => Redraw(true), retry.delayMs);
+    }
+}
+
+function scheduleRedraw()
+{
+    clearTimeout(timer);
+    timer = setTimeout(() => Redraw(true), events.refreshMs);
+}
+
+function createRoot()
+{
+    const node = El(DomTag.Div, classes.root);
+    node.tabIndex = 0;
+    StyleRoot(node, HeightOf());
+    node.addEventListener(events.keydown, onKey);
+    return node;
+}
+
+function listenOnce()
+{
+    if (roots.size === 1)
+    {
+        window.addEventListener(events.selection, syncSelectionFromFace);
+        window.addEventListener(events.sync, scheduleRedraw);
+    }
+}
+
+/** The panel's root named `place` for this card, drawn; the caller puts it in the page. */
+export function MountLayers(card, place)
+{
+    if (!roots.has(place))
+    {
+        roots.set(place, createRoot());
+        listenOnce();
+    }
+    retries = 0;
+    current = {
+        card,
+        model: current?.card === card
+            ? current.model
+            : null,
+    };
+    Redraw(true);
+    return roots.get(place);
+}

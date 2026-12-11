@@ -109,7 +109,7 @@
     "inspectedKind": "record",
     "columns": 1,
     "labelWidth": 110,
-    "paneOrder": ["E2", "E3", "E4", "E5", "E6"],
+    "paneOrder": ["E1", "E2", "E3", "E4", "E5", "E6"],
     "hiddenAttribute": "data-record-hidden",
     "kindLabelClasses": "ctl val ghost",
     "hiddenMenuActions": ["edit"]
@@ -117,6 +117,7 @@
   "ids": {
     "$note": "Pane ids the inspector fills.",
     "properties": "D",
+    "layers": "E1",
     "basics": "E2",
     "effects": "E3",
     "tags": "E4",

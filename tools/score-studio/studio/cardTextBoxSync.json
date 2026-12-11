@@ -12,7 +12,15 @@
   "sectionId": "cardTextBox",
   "migrate": {
     "file": "games/ashenspire/content/settings/art.json",
-    "rootKey": "balanceIllustratedCard"
+    "rootKey": "balanceIllustratedCard",
+    "frames": {
+      "card": {
+        "w": 360,
+        "h": 540
+      },
+      "offsetKey": "offsetYCqw",
+      "logKey": "migrationLog"
+    }
   },
   "keyJoin": "#",
   "indent": 2,
