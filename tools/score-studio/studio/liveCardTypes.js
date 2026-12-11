@@ -1,6 +1,6 @@
 // The card categories the Studio shows: the open Game rules draft when it holds one, else the
 // shipped registry, so a category made in Game rules is in the card Type picker at once.
-import { balance } from '../../../src/content/balance.js';
+import { shippedBalance } from '../engineAdapter.js';
 import config from './liveCardTypes.json' with { type: 'json' };
 
 let liveRegistry = null;
@@ -35,7 +35,7 @@ export function ApplyCardTypesDraft(raw)
 /** The card categories registry: flag defaults and the type rows. */
 export function CardTypeRegistry()
 {
-    return liveRegistry ?? balance.cardTypes;
+    return liveRegistry ?? shippedBalance.cardTypes;
 }
 
 /** The card category rows, in the order Game rules lists them. */
