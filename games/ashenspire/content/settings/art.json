@@ -646,7 +646,8 @@
             "anchorShiftX": "--ic-rules-anchor-shift-x",
             "anchorShiftY": "--ic-rules-anchor-shift-y",
             "anchorRoomWidth": "--ic-rules-anchor-room-width",
-            "anchorRoomHeight": "--ic-rules-anchor-room-height"
+            "anchorRoomHeight": "--ic-rules-anchor-room-height",
+            "lineWrap": "--ic-rules-wrap"
           },
           "quote": "'",
           "escape": "\\",
@@ -876,7 +877,8 @@
               "h": ""
             }
           }
-        }
+        },
+        "lineWrap": "wrap"
       }
     },
     "sigilFooter": {

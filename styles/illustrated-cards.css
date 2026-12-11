@@ -216,7 +216,7 @@
 /* Owner, 2026-11-17: rules lines break evenly, so no word stands alone above the last line, and a word never splits;
    a word too wide for the box shrinks the font instead (illustratedCardFitter.js). */
 :root .illustrated-card-face .ic-text[data-card-binding="rules"],
-:root .illustrated-card-face .ic-text[data-card-binding="rules"] .face-line {text-wrap:balance;overflow-wrap:normal;word-break:normal;}
+:root .illustrated-card-face .ic-text[data-card-binding="rules"] .face-line {text-wrap:var(--ic-rules-wrap,balance);overflow-wrap:normal;word-break:normal;}
 /* Whole clauses wrap together within one three-line effect budget. */
 :root .illustrated-card .ic-text[data-face-lines="true"][data-card-binding="rules"] {white-space:normal;}
 :root .illustrated-card .ic-text[data-face-lines="true"][data-card-binding="rules"] .face-line {display:inline;white-space:normal;}
