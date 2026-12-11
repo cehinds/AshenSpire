@@ -228,5 +228,7 @@
       }
     ]
   },
-  "overflowSelector": ".ic-text[data-text-overflow]"
+  "overflowSelector": ".ic-text[data-text-overflow]",
+  "overflowAttribute": "data-text-overflow",
+  "warningSelector": ".ce-part-warning"
 }
