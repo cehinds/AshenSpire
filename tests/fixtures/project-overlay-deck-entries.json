@@ -1,0 +1,328 @@
+{
+  "$note": "A character's deployed deck holds every entry its Studio deck shows, copies merged by card id, and never a card whose category bars decks (tests/project-overlay-deck-entries.test.mjs).",
+  "names": {
+    "entries": "the sheet's deck holds the class and custom entries, merged by card id, with Studio's count",
+    "barred": "a card whose category bars decks is never in the deployed deck, even when a stale deck names it",
+    "sheet": "the character sheet's deck is the entries and its derived size is Studio's count"
+  },
+  "rootStep": "..",
+  "encoding": "utf8",
+  "projectId": "deck-entries-test",
+  "gameFolder": "games/ashenspire",
+  "deckFile": "packs/core/starterDeck.json",
+  "classDecksKey": "classDecks",
+  "sheetFile": "packs/core/characters/addedKnight.json",
+  "characterId": "addedKnight",
+  "barredCard": "custom.fx_vigor",
+  "payload": {
+    "characterOverrides": [
+      {
+        "id": "addedKnight",
+        "name": "Added Knight",
+        "builtin": false,
+        "enemy": false,
+        "classId": "reaver",
+        "level": 1,
+        "description": "",
+        "tags": [
+          "character.player"
+        ],
+        "attributes": {
+          "might": 0,
+          "agility": 0,
+          "constitution": 1,
+          "mind": 0
+        },
+        "presentation": {
+          "art": "",
+          "size": "medium"
+        },
+        "loadout": {
+          "mainHand": "straightSword",
+          "offHand": "",
+          "armor": "",
+          "relics": [],
+          "startingRelic": "forsakenMedallion",
+          "kitRelic": ""
+        },
+        "deck": {
+          "deckId": "deck_stale",
+          "entries": [
+            {
+              "cardId": "custom.fx_strike",
+              "copies": 4,
+              "source": "class"
+            },
+            {
+              "cardId": "custom.fx_defend",
+              "copies": 3,
+              "source": "class"
+            },
+            {
+              "cardId": "custom.fx_smash",
+              "copies": 1,
+              "source": "class"
+            },
+            {
+              "cardId": "custom.fx_grit",
+              "copies": 1,
+              "source": "custom"
+            },
+            {
+              "cardId": "custom.fx_grit",
+              "copies": 1,
+              "source": "custom"
+            },
+            {
+              "cardId": "custom.fx_grant",
+              "copies": 1,
+              "source": "weapon"
+            }
+          ]
+        }
+      }
+    ],
+    "customDecks": [
+      {
+        "id": "deck_stale",
+        "name": "Stale",
+        "assignedClassId": "reaver",
+        "cardIds": [
+          "custom.fx_strike",
+          "custom.fx_vigor"
+        ],
+        "copies": {
+          "custom.fx_strike": 4,
+          "custom.fx_vigor": 2
+        }
+      }
+    ],
+    "customCards": [
+      {
+        "type": "attack",
+        "icon": "skill",
+        "damageSchool": "physical",
+        "tags": [
+          "camp:physical",
+          "maneuver:attack",
+          "targeting:single",
+          "targeting.enemy",
+          "martial",
+          "classification.attack"
+        ],
+        "rarity": "common",
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 0,
+        "costRule": "fixed",
+        "keywords": [],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 3
+          }
+        ],
+        "_custom": true,
+        "kindIds": [
+          "classification.attack"
+        ],
+        "textTemplate": "Deal {damage} damage.",
+        "cardType": "attack",
+        "id": "custom.fx_strike",
+        "name": "Strike"
+      },
+      {
+        "type": "attack",
+        "icon": "skill",
+        "damageSchool": "physical",
+        "tags": [
+          "camp:physical",
+          "maneuver:attack",
+          "targeting:single",
+          "targeting.enemy",
+          "martial",
+          "classification.attack"
+        ],
+        "rarity": "common",
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 0,
+        "costRule": "fixed",
+        "keywords": [],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 3
+          }
+        ],
+        "_custom": true,
+        "kindIds": [
+          "classification.attack"
+        ],
+        "textTemplate": "Deal {damage} damage.",
+        "cardType": "attack",
+        "id": "custom.fx_defend",
+        "name": "Defend"
+      },
+      {
+        "type": "attack",
+        "icon": "skill",
+        "damageSchool": "physical",
+        "tags": [
+          "camp:physical",
+          "maneuver:attack",
+          "targeting:single",
+          "targeting.enemy",
+          "martial",
+          "classification.attack"
+        ],
+        "rarity": "common",
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 0,
+        "costRule": "fixed",
+        "keywords": [],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 3
+          }
+        ],
+        "_custom": true,
+        "kindIds": [
+          "classification.attack"
+        ],
+        "textTemplate": "Deal {damage} damage.",
+        "cardType": "attack",
+        "id": "custom.fx_smash",
+        "name": "Smash"
+      },
+      {
+        "type": "attack",
+        "icon": "skill",
+        "damageSchool": "physical",
+        "tags": [
+          "camp:physical",
+          "maneuver:attack",
+          "targeting:single",
+          "targeting.enemy",
+          "martial",
+          "classification.attack"
+        ],
+        "rarity": "common",
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 0,
+        "costRule": "fixed",
+        "keywords": [],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 3
+          }
+        ],
+        "_custom": true,
+        "kindIds": [
+          "classification.attack"
+        ],
+        "textTemplate": "Deal {damage} damage.",
+        "cardType": "attack",
+        "id": "custom.fx_grit",
+        "name": "Grit"
+      },
+      {
+        "type": "attack",
+        "icon": "skill",
+        "damageSchool": "physical",
+        "tags": [
+          "camp:physical",
+          "maneuver:attack",
+          "targeting:single",
+          "targeting.enemy",
+          "martial",
+          "classification.attack"
+        ],
+        "rarity": "common",
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 0,
+        "costRule": "fixed",
+        "keywords": [],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 3
+          }
+        ],
+        "_custom": true,
+        "kindIds": [
+          "classification.attack"
+        ],
+        "textTemplate": "Deal {damage} damage.",
+        "cardType": "attack",
+        "id": "custom.fx_grant",
+        "name": "Grant"
+      },
+      {
+        "type": "skill",
+        "icon": "skill",
+        "damageSchool": "physical",
+        "tags": [
+          "camp:physical",
+          "maneuver:attack",
+          "targeting:single",
+          "targeting.enemy",
+          "martial",
+          "classification.attack"
+        ],
+        "rarity": "common",
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 0,
+        "costRule": "fixed",
+        "keywords": [],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 3
+          }
+        ],
+        "_custom": true,
+        "kindIds": [
+          "classification.attack"
+        ],
+        "textTemplate": "Deal {damage} damage.",
+        "cardType": "classCard",
+        "id": "custom.fx_vigor",
+        "name": "Vigor"
+      }
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "card": "custom.fx_strike",
+        "copies": 4
+      },
+      {
+        "card": "custom.fx_defend",
+        "copies": 3
+      },
+      {
+        "card": "custom.fx_smash",
+        "copies": 1
+      },
+      {
+        "card": "custom.fx_grit",
+        "copies": 2
+      }
+    ],
+    "deckSize": 10
+  }
+}
