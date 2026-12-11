@@ -24,6 +24,7 @@ import {
 import fixture from './fixtures/single-fight-play.json' with { type: 'json' };
 import { BuildProjectOverlay } from '../tools/project-overlay.mjs';
 import { OverlayFolders } from '../tools/project-overlay-config.mjs';
+import overlayRegistry from '../tools/score-studio/projects/overlay/overlay.json' with { type: 'json' };
 import {
     WithModeSetting,
     WithStartMode,
@@ -60,6 +61,18 @@ function keptGame()
     {
         return WithModeSetting(REGISTRY, current, fixture.startMode, settingId, value);
     }, started);
+}
+
+// The browser sends only the snapshot fields the overlay registry names, so the test does too.
+function browserPayload(payload)
+{
+    const fields = overlayRegistry.payload.value.flatMap((row) => row.fields);
+
+    return Object.fromEntries(
+        [...new Set(fields)]
+            .filter((field) => payload[field] !== undefined)
+            .map((field) => [field, payload[field]]),
+    );
 }
 
 function copyTree(from, to)
@@ -291,7 +304,7 @@ test(fixture.title, { skip: snapshot ? false : fixture.skip, timeout: fixture.ti
             root: ROOT,
             projectId: fixture.projectId,
             payload: {
-                ...payload,
+                ...browserPayload(payload),
                 gameContent: {
                     ...payload.gameContent,
                     [fixture.gameFile]: JSON.stringify(keptGame(), null, fixture.jsonIndent)

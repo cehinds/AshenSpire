@@ -113,7 +113,8 @@
       {
         "id": "characterSheets",
         "fields": [
-          "characterOverrides"
+          "characterOverrides",
+          "gameRulesLayout"
         ],
         "applier": "characterSheets"
       },
