@@ -313,6 +313,16 @@ class ContentEditor
         this.EmitContentSync();
     }
 
+    EmitSectionShown(sectionId)
+    {
+        if (typeof window === 'undefined' || typeof CustomEvent === 'undefined')
+        {
+            return;
+        }
+        const detail = { sectionId };
+        window.dispatchEvent(new CustomEvent(this.ui.sectionEvent, { detail }));
+    }
+
     EmitContentSync()
     {
         if (typeof window === 'undefined' || typeof CustomEvent === 'undefined')
@@ -504,6 +514,7 @@ class ContentEditor
         this.panes.optionBar.replaceChildren();
         this.SyncImpactVisibility(sectionId);
         this.toolbar.ShowSection(sectionId, this.current.filterText);
+        this.EmitSectionShown(sectionId);
         return this.Run(async () =>
         {
             this.SetStatus(this.text.loading);

@@ -19,10 +19,16 @@
     "solutionExplorerCollapsed": {
       "path": ["panels", "autoHide", "left"],
       "fallback": true
+    },
+    "cardPreviewEnabled": {
+      "path": ["cardPreview", "enabled"],
+      "fallback": true
     }
   },
   "hostSetting": "gameRulesHost",
   "explorerSetting": "solutionExplorerCollapsed",
+  "cardPreviewSetting": "cardPreviewEnabled",
+  "cardPreviewSectionsPath": ["cardPreview", "sections"],
   "valueTypes": {
     "$note": "The typeof name a yes/no setting is checked against.",
     "boolean": "boolean"

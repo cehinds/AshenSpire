@@ -84,6 +84,11 @@
       "label": "Solution Explorer folded",
       "hint": "A fresh or reset layout starts with Solution Explorer folded to its edge tab. A saved layout keeps its own."
     },
+    "cardPreviewEnabled": {
+      "$note": "The row's label and hover hint.",
+      "label": "Card preview with card sections",
+      "hint": "Opens a large card in the Document area while a Game rules section that changes the card face is shown."
+    },
     "features": {
       "$note": "The row's label and hover hint.",
       "label": "Features",

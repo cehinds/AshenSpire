@@ -49,6 +49,7 @@ import { InspectedItemSectionTitle } from './itemTitles.js';
 import { SetTitleOverride } from '../panels/panelsContext.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { GalleryKind } from '../../../workingContext.js';
+import { RedrawCardPreview } from '../cardPreview/cardPreviewFollow.js';
 
 const { selectors, ids } = inspector;
 const SizedClass = sections.classes.sized;
@@ -248,6 +249,7 @@ function follow(kind, shownKey, options)
 function onCardEdited(options)
 {
     follow(GalleryKind.Cards, InspectedCard()?.id, options);
+    RedrawCardPreview();
 }
 
 // The item counterpart: selecting equipment (or editing it) makes it the one inspected.

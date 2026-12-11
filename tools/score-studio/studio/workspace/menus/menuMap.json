@@ -85,6 +85,7 @@
       { "head": "workspaceTopbar.menus.heads.otherWindows" },
       { "action": "pane", "arg": "J" },
       { "action": "pane", "arg": "X:rules" },
+      { "action": "pane", "arg": "X:cardPreview" },
       { "action": "pane", "arg": "X:sprites" },
       { "action": "pane", "arg": "X:backdrops" },
       { "action": "pane", "arg": "X:attributes" },

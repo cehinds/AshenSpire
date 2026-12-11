@@ -18,10 +18,9 @@
     "empty": "card-preview-empty"
   },
   "text": {
-    "add": "workspaceCardPreview.add",
-    "pick": "workspaceCardPreview.pick",
-    "remove": "workspaceCardPreview.remove",
-    "empty": "workspaceCardPreview.empty"
+    "add": "workspaceHosted.cardPreview.add",
+    "remove": "workspaceHosted.cardPreview.remove",
+    "empty": "workspaceHosted.cardPreview.empty"
   },
   "faceWidthPx": 340,
   "faceWidthVariable": "--card-preview-width"

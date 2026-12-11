@@ -77,6 +77,21 @@ export function GameRulesInInspector()
     return LayoutDefault(config.hostSetting) === hosts.inspector;
 }
 
+/** True when a Game rules section that changes the card face opens the Card preview. */
+export function CardPreviewEnabled()
+{
+    return LayoutDefault(config.cardPreviewSetting);
+}
+
+/** The Game rules section ids that open the Card preview. */
+export function CardPreviewSections()
+{
+    const listed = readPath(current, config.cardPreviewSectionsPath);
+    return Array.isArray(listed)
+        ? [...listed]
+        : [];
+}
+
 /** True when the default layout folds the left dock, Solution Explorer's, to its edge tab. */
 export function SolutionExplorerCollapsed()
 {
