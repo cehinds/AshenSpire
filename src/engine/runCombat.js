@@ -208,8 +208,11 @@ export function createRunCombat({
         : levelValue
     ),
   );
-  const effectiveHpMult = hpMult * progScale.hpMult;
-  const effectiveDamageMult = enemyDamageMult * progScale.damageMult;
+  // A fight that opts out of scaling ignores the seat tier multipliers its caller passes too.
+  const callerHpMult = scaled ? hpMult : levelsConfig.defaultHpMult;
+  const callerDamageMult = scaled ? enemyDamageMult : levelsConfig.defaultDamageMult;
+  const effectiveHpMult = callerHpMult * progScale.hpMult;
+  const effectiveDamageMult = callerDamageMult * progScale.damageMult;
   const combat = createCombat({
     ...(knowledgeRun ? { knowledge: { rules: run.enemyKnowledgeRules, encounter: knowledgeRun.enemyKnowledgeState.currentEncounter,
       bankable: knowledgeRun.enemyKnowledgeState.bankable, profiles: { player: mergeEnemyKnowledge(knowledgeRun.enemyKnowledgeState.pending, enemyKnowledgeProfile) } } } : {}),
