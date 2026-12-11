@@ -1,13 +1,33 @@
 // A saved balance file rebuilds the generated modules and the save lists what changed.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readdirSync,
+    readFileSync,
+    rmSync,
+    statSync,
+    writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import {
+    dirname,
+    join,
+    posix,
+} from 'node:path';
 import { after, test } from 'node:test';
 import { NeedsRebuild, RebuildAfterSave } from '../tools/content-editor-build.mjs';
+import { IsEditableContentPath, OWNER_TOOLS, REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
+import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
+import { ResolveIncludes } from '../tools/score-studio/contentEditor/jsonIncludes.js';
 
-const cases = JSON.parse(readFileSync(new URL('./fixtures/content-editor-rebuild.json', import.meta.url), 'utf8'));
+const casesUrl = new URL('./fixtures/content-editor-rebuild.json', import.meta.url);
+const cases = JSON.parse(readFileSync(casesUrl, 'utf8'));
 const root = mkdtempSync(join(tmpdir(), 'content-editor-rebuild-'));
+const studioOwnPatterns = cases.studioOwnFiles.patterns.map((pattern) => new RegExp(pattern));
+const BACKSLASH = /\\/g;
+const KEY_MARK = '#';
 
 function put(path, text)
 {
@@ -15,11 +35,65 @@ function put(path, text)
     writeFileSync(join(root, path), text);
 }
 
+function readRepoJson(path)
+{
+    return JSON.parse(readFileSync(join(REPO_ROOT, path), 'utf8'));
+}
+
+function isFolder(path)
+{
+    const absolute = join(REPO_ROOT, path);
+    return existsSync(absolute) && statSync(absolute).isDirectory();
+}
+
+// A folder target saves each of its files; a file target saves itself.
+function filesUnder(path)
+{
+    if (!isFolder(path))
+    {
+        return [path];
+    }
+    return readdirSync(join(REPO_ROOT, path), { recursive: true })
+        .map((name) => posix.join(path, name.replace(BACKSLASH, posix.sep)))
+        .filter((file) => cases.editor.extensions.some((extension) => file.endsWith(extension)));
+}
+
+function studioSections()
+{
+    const { folder, configFile } = cases.editor;
+    const loadJson = (path) => readRepoJson(`${folder}${path}`);
+    return ResolveSections(ResolveIncludes(loadJson(configFile), loadJson));
+}
+
+function sectionFiles()
+{
+    return studioSections().flatMap((section) => cases.editor.targetKeys
+        .map((key) => section[key])
+        .filter(Boolean)
+        .flatMap((target) => filesUnder(target.split(KEY_MARK)[0])));
+}
+
+function editableFiles()
+{
+    const listed = OWNER_TOOLS.editableFiles;
+    const rooted = OWNER_TOOLS.editableRoots.flatMap((path) => filesUnder(path));
+    return [...listed, ...rooted].filter((path) => IsEditableContentPath(path));
+}
+
+function uncovered(paths)
+{
+    return [...new Set(paths)].filter((path) =>
+    {
+        const studioOwn = studioOwnPatterns.some((pattern) => pattern.test(path));
+        return !studioOwn && !NeedsRebuild(path);
+    });
+}
+
 put(cases.generatedFile, cases.generatedBefore);
 put(cases.untouchedFile, cases.generatedBefore);
 after(() => rmSync(root, { recursive: true, force: true }));
 
-test('balance files rebuild and other files do not', () =>
+test('game files rebuild and Studio own files do not', () =>
 {
     for (const path of cases.rebuildPaths)
     {
@@ -29,6 +103,18 @@ test('balance files rebuild and other files do not', () =>
     {
         assert.equal(NeedsRebuild(path), false, path);
     }
+});
+
+test('every file a Studio section saves rebuilds the game modules that read it', () =>
+{
+    const files = sectionFiles();
+    assert.ok(files.length > 0);
+    assert.deepEqual(uncovered(files), []);
+});
+
+test('every editable game file has a rebuild rule', () =>
+{
+    assert.deepEqual(uncovered(editableFiles()), []);
 });
 
 test('the save lists only the generated files the build changed', () =>
@@ -48,11 +134,11 @@ test('a failed build is reported and the save is not lost', () =>
 {
     const failing = (steps, cwd, log) =>
     {
-        log('boom');
+        log(cases.failureText);
         return { ok: false };
     };
     const result = RebuildAfterSave(root, cases.rebuildPaths[1], failing);
-    assert.ok(result.error.includes('boom'));
+    assert.ok(result.error.includes(cases.failureText));
 });
 
 test('a path that needs no rebuild runs nothing', () =>
@@ -74,20 +160,21 @@ test('a missing generated folder or a throwing build is reported, not thrown', (
     const bare = mkdtempSync(join(tmpdir(), 'content-editor-bare-'));
     const throwing = () =>
     {
-        throw new Error('spawn failed');
+        throw new Error(cases.throwText);
     };
-    const step = [{ label: 'Build content tables', args: [] }];
-    const result = RebuildAfterSave(bare, cases.rebuildPaths[0], throwing, step);
+    const result = RebuildAfterSave(
+        bare,
+        cases.rebuildPaths[0],
+        throwing,
+        [cases.missingStep],
+    );
     rmSync(bare, { recursive: true, force: true });
-    assert.ok(result.error.includes('spawn failed'));
+    assert.ok(result.error.includes(cases.throwText));
 });
 
 test('pack deck and reward saves trigger game-pack rebuild steps', () =>
 {
-    for (const packPath of [
-        'games/ashenspire/packs/core/starterDeck.json',
-        'games/ashenspire/packs/core/rewards.json',
-    ])
+    for (const packPath of cases.packSteps.paths)
     {
         assert.equal(NeedsRebuild(packPath), true, packPath);
         const ran = [];
@@ -97,11 +184,6 @@ test('pack deck and reward saves trigger game-pack rebuild steps', () =>
             return { ok: true };
         });
         assert.equal(result.error, null);
-        assert.deepEqual(ran, [
-            'Build game packs',
-            'Build combat power table',
-            'Build level lists',
-            'Build game summary',
-        ]);
+        assert.deepEqual(ran, cases.packSteps.labels);
     }
 });

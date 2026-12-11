@@ -1634,7 +1634,7 @@
       "max": 8
     },
     "tests/content-editor-rebuild.test.mjs": {
-      "max": 25
+      "max": 18
     },
     "tests/content-editor-save-policy.test.mjs": {
       "max": 24
