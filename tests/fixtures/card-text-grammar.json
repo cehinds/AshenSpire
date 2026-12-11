@@ -1,0 +1,208 @@
+{
+  "$note": "Inputs and expected sentences for tests/card-text-grammar.test.mjs. Each case is the parts a trigger gives the grammar and the text it must read as.",
+  "sentences": [
+    {
+      "label": "recurring with a folded qualifier (Grit)",
+      "kind": "recurring",
+      "parts": {
+        "eventId": "cardPlayed",
+        "qualifiers": [
+          "of the same stance as your last"
+        ],
+        "effects": [
+          "Gain 1 Block."
+        ]
+      },
+      "expected": "When you play a card of the same stance as your last, gain 1 Block."
+    },
+    {
+      "label": "recurring with a trailing if",
+      "kind": "recurring",
+      "parts": {
+        "eventId": "playerTurnEnd",
+        "ifClauses": [
+          "you are in Defend stance"
+        ],
+        "effects": [
+          "Gain 1 Block."
+        ]
+      },
+      "expected": "At the end of your turn, gain 1 Block if you are in Defend stance."
+    },
+    {
+      "label": "two if clauses joined with or",
+      "kind": "recurring",
+      "parts": {
+        "eventId": "hpLost",
+        "ifClauses": [
+          "you are in Defend stance",
+          "you have Block"
+        ],
+        "ifJoin": "any",
+        "effects": [
+          "Gain 1 Block."
+        ]
+      },
+      "expected": "When you take damage, gain 1 Block if you are in Defend stance or you have Block."
+    },
+    {
+      "label": "a duration leads and the event drops its capital",
+      "kind": "recurring",
+      "parts": {
+        "eventId": "hpLost",
+        "duration": "once per turn",
+        "effects": [
+          "Gain 1 Block."
+        ]
+      },
+      "expected": "Once per turn, when you take damage, gain 1 Block."
+    },
+    {
+      "label": "three effects read as a list",
+      "kind": "recurring",
+      "parts": {
+        "eventId": "cardDrawn",
+        "effects": [
+          "Gain 1 Block.",
+          "Draw 1.",
+          "Gain 2 MP."
+        ]
+      },
+      "expected": "When you draw a card, gain 1 Block, draw 1 and gain 2 MP."
+    },
+    {
+      "label": "a chance wraps the effect",
+      "kind": "recurring",
+      "parts": {
+        "eventId": "damageDealt",
+        "chancePct": 50,
+        "effects": [
+          "Draw 1."
+        ]
+      },
+      "expected": "When you deal damage, 50% chance to draw 1."
+    },
+    {
+      "label": "an event with no phrase reads from its vocabulary words",
+      "kind": "recurring",
+      "parts": {
+        "eventId": "someNewEvent",
+        "eventWords": "something happens",
+        "effects": [
+          "Draw 1."
+        ]
+      },
+      "expected": "When something happens, draw 1."
+    },
+    {
+      "label": "a one-shot effect",
+      "kind": "once",
+      "parts": {
+        "effects": [
+          "Gain 1 MP."
+        ]
+      },
+      "expected": "Gain 1 MP."
+    },
+    {
+      "label": "a prefix leads and the capital follows it",
+      "kind": "recurring",
+      "parts": {
+        "prefix": "Power: ",
+        "eventId": "playerTurnEnd",
+        "effects": [
+          "Gain 1 Block."
+        ]
+      },
+      "expected": "Power: At the end of your turn, gain 1 Block."
+    },
+    {
+      "label": "a prefix with a duration",
+      "kind": "recurring",
+      "parts": {
+        "prefix": "Power: ",
+        "eventId": "hpLost",
+        "duration": "once per turn",
+        "effects": [
+          "Gain 1 Block."
+        ]
+      },
+      "expected": "Power: Once per turn, when you take damage, gain 1 Block."
+    },
+    {
+      "label": "a one-shot power",
+      "kind": "once",
+      "parts": {
+        "prefix": "Power: ",
+        "effects": [
+          "Gain 1 MP."
+        ]
+      },
+      "expected": "Power: Gain 1 MP."
+    }
+  ],
+  "prefixes": [
+    {
+      "label": "a power card leads with its label",
+      "tags": [
+        "trait:power"
+      ],
+      "text": "Gain 1 MP.",
+      "expected": "Power: Gain 1 MP."
+    },
+    {
+      "label": "another card is left alone",
+      "tags": [
+        "attack"
+      ],
+      "text": "Gain 1 MP.",
+      "expected": "Gain 1 MP."
+    },
+    {
+      "label": "a power with no text prints no label",
+      "tags": [
+        "trait:power"
+      ],
+      "text": "",
+      "expected": ""
+    }
+  ],
+  "qualifiers": [
+    {
+      "label": "a chain folds into a card play",
+      "condition": "chain",
+      "event": "cardPlayed",
+      "tokens": {
+        "family": "stance",
+        "value": "",
+        "atLeast": ""
+      },
+      "expected": "of the same stance as your last"
+    },
+    {
+      "label": "a chain run length stays in the phrase",
+      "condition": "chain",
+      "event": "cardPlayed",
+      "tokens": {
+        "family": "stance",
+        "value": "",
+        "atLeast": ", 3 or more in a row"
+      },
+      "expected": "of the same stance as your last, 3 or more in a row"
+    },
+    {
+      "label": "a chain has no phrase for another event",
+      "condition": "chain",
+      "event": "hpLost",
+      "tokens": {
+        "family": "stance"
+      }
+    },
+    {
+      "label": "a stance condition always reads as an if",
+      "condition": "inStance",
+      "event": "cardPlayed",
+      "tokens": {}
+    }
+  ]
+}

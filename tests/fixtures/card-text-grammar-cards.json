@@ -1,0 +1,50 @@
+{
+  "$note": "Cards and the text Studio writes for them (tests/card-text-grammar-studio.test.mjs).",
+  "base": {
+    "id": "fixture.grit",
+    "type": "skill",
+    "tags": ["trait:power"],
+    "keywords": [],
+    "effects": []
+  },
+  "block": { "op": "block", "target": "self", "amount": 1 },
+  "cases": [
+    {
+      "label": "Grit: a trigger plus a qualifier condition",
+      "trigger": { "on": "cardPlayed", "if": { "p": "chain", "family": "maneuver:" } },
+      "expected": "Power: When you play a card of the same stance as your last, gain 1 Block."
+    },
+    {
+      "label": "end of turn plus an if condition",
+      "trigger": { "on": "playerTurnEnd", "if": { "p": "inStance", "stance": "defend" } },
+      "expected": "Power: At the end of your turn, gain 1 Block if you are in Defend stance."
+    },
+    {
+      "label": "a duration leads",
+      "trigger": { "on": "hpLost", "limitPerTurn": 1 },
+      "expected": "Power: Once per turn, when you take damage, gain 1 Block."
+    },
+    {
+      "label": "a non-power trigger card has no prefix",
+      "tags": [],
+      "trigger": { "on": "hpLost" },
+      "expected": "When you take damage, gain 1 Block."
+    },
+    {
+      "label": "a one-shot power",
+      "effects": [{ "op": "block", "target": "self", "amount": 3 }],
+      "expected": "Power: Gain {block} Block."
+    }
+  ],
+  "edit": {
+    "$note": "Editing a phrase in the Event wording section changes what Grit reads.",
+    "file": "events",
+    "eventId": "cardPlayed",
+    "when": "whenever you play a card",
+    "expected": "Power: Whenever you play a card of the same stance as your last, gain 1 Block."
+  },
+  "override": {
+    "$note": "A card with its own text keeps it: Studio does not write over it and the face prints it.",
+    "text": "Gain 1 Block when you chain a stance."
+  }
+}

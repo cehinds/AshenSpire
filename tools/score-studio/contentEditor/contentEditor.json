@@ -2254,6 +2254,138 @@
       ]
     },
     {
+      "id": "cardWording",
+      "label": "Card wording",
+      "file": "games/ashenspire/content/settings/cards.json#balanceCardText",
+      "entries": [
+        {
+          "path": "",
+          "label": "Card wording"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "prefixTags",
+          "label": "Prefix tags",
+          "type": "list",
+          "itemType": "text",
+          "suggest": {
+            "file": "games/ashenspire/content/nodes.csv"
+          },
+          "hint": "A card with one of these tags starts its text with the tag's label, such as Power."
+        },
+        {
+          "path": "prefixFormat",
+          "label": "Prefix prints as",
+          "type": "text",
+          "hint": "{label} is the tag's label."
+        },
+        {
+          "path": "templates",
+          "label": "Sentence order",
+          "type": "map",
+          "valueType": "wording",
+          "fixedKeys": true,
+          "preview": false,
+          "hint": "Write the order of a sentence with {prefix} {duration} {when} {effect} {if}. Keep each {token} as it is."
+        },
+        {
+          "path": "durations",
+          "label": "Frequency words",
+          "type": "map",
+          "valueType": "wording",
+          "fixedKeys": true,
+          "preview": false,
+          "hint": "How often a trigger may fire, said before the event."
+        },
+        {
+          "path": "parts",
+          "label": "Joining words",
+          "type": "map",
+          "valueType": "wording",
+          "fixedKeys": true,
+          "preview": false,
+          "hint": "The small words the sentences are joined with."
+        },
+        {
+          "path": "eventDefault",
+          "label": "Event with no phrase",
+          "type": "text",
+          "hint": "{words} is the event's vocabulary words."
+        }
+      ]
+    },
+    {
+      "id": "eventWording",
+      "label": "Event wording",
+      "file": "games/ashenspire/rules/vocab/events.json",
+      "entries": [
+        {
+          "each": "entries"
+        }
+      ],
+      "keyField": "id",
+      "labelField": "words",
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "when",
+          "label": "Card text says",
+          "type": "text",
+          "omitEmpty": true,
+          "hint": "The words that open a trigger sentence, lower case: 'when you play a card'. Empty reads 'when' plus the event's words."
+        }
+      ]
+    },
+    {
+      "id": "conditionWording",
+      "label": "Condition wording",
+      "file": "games/ashenspire/rules/vocab/conditions.json",
+      "entries": [
+        {
+          "each": "entries"
+        }
+      ],
+      "keyField": "id",
+      "labelField": "words",
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "form",
+          "label": "Reads as",
+          "type": "select",
+          "options": [
+            "if",
+            "qualifier"
+          ],
+          "omitEmpty": true,
+          "hint": "qualifier folds into the event ('when you play a card of the same stance as your last'). if trails the effect ('gain 1 Block if ...')."
+        },
+        {
+          "path": "qualifier",
+          "label": "Qualifier by event",
+          "type": "map",
+          "valueType": "text",
+          "omitEmpty": true,
+          "keySuggest": {
+            "file": "games/ashenspire/rules/vocab/events.json",
+            "path": "entries"
+          },
+          "hint": "For each event, the words that follow it. Events with none read as an if."
+        }
+      ]
+    },
+    {
       "id": "classLevelBonus",
       "label": "Class level bonus",
       "file": "games/ashenspire/content/settings/progression.json#balanceClassLevelBonus",

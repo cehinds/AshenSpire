@@ -1,5 +1,5 @@
 {
-  "$note": "Every condition a rule can test. fields: the parameters it accepts besides p. handler: the engine handler that answers it. flags.combinator: it joins other conditions. macros: named condition trees other rules reference as { p: 'macro', id }. required: the fields a rule must give, checked for every use.",
+  "$note": "Every condition a rule can test. fields: the parameters it accepts besides p. handler: the engine handler that answers it. flags.combinator: it joins other conditions. macros: named condition trees other rules reference as { p: 'macro', id }. required: the fields a rule must give, checked for every use. form: 'qualifier' folds the condition into the trigger's event for the events named under qualifier ('when you play a card of the same stance as your last'); 'if' (or no form) trails the effect ('gain 1 Block if you are in Defend stance'). A negated condition, one inside an OR, and an event with no qualifier phrase read as 'if'.",
   "entries": [
     {
       "id": "turnMetric",
@@ -86,7 +86,8 @@
       ],
       "required": [
         "stance"
-      ]
+      ],
+      "form": "if"
     },
     {
       "id": "atRange",
@@ -113,7 +114,8 @@
       "required": [
         "of",
         "status"
-      ]
+      ],
+      "form": "if"
     },
     {
       "id": "hasBlock",
@@ -139,7 +141,8 @@
       "required": [
         "of",
         "pct"
-      ]
+      ],
+      "form": "if"
     },
     {
       "id": "firstCardThisTurn",
@@ -173,7 +176,13 @@
       ],
       "required": [
         "tag"
-      ]
+      ],
+      "form": "qualifier",
+      "qualifier": {
+        "cardPlayed": "tagged {tag}",
+        "cardDrawn": "tagged {tag}",
+        "cardDiscarded": "tagged {tag}"
+      }
     },
     {
       "id": "chain",
@@ -186,7 +195,11 @@
       ],
       "required": [
         "family"
-      ]
+      ],
+      "form": "qualifier",
+      "qualifier": {
+        "cardPlayed": "of the same {family} as your last{value}{atLeast}"
+      }
     },
     {
       "id": "entityTagIs",
@@ -198,7 +211,11 @@
       ],
       "required": [
         "tag"
-      ]
+      ],
+      "form": "qualifier",
+      "qualifier": {
+        "damageDealt": "to a target tagged {tag}"
+      }
     },
     {
       "id": "everyNthCardThisCombat",

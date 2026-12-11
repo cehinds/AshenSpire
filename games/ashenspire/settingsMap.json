@@ -14,6 +14,7 @@
       "balanceCustomTags",
       "balanceTagMechanics",
       "balanceBlockBreakFace",
+      "balanceCardText",
       "balanceMana"
     ],
     "art": [

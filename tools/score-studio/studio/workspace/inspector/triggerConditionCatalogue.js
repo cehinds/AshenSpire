@@ -240,6 +240,19 @@ function sentenceToken(entry, param, predicate)
         : shown;
 }
 
+/** The {tokens} a catalogue predicate's phrases fill from, or undefined for any other. */
+export function CatalogueTokens(predicate)
+{
+    const entry = CatalogueEntryFor(predicate?.p);
+    if (!entry)
+    {
+        return undefined;
+    }
+    return Object.fromEntries(
+        entry.params.map((param) => [param.key, sentenceToken(entry, param, predicate)]),
+    );
+}
+
 /** The sentence words for a predicate the catalogue authors, or undefined for any other. */
 export function CatalogueSentence(predicate)
 {
@@ -248,10 +261,7 @@ export function CatalogueSentence(predicate)
     {
         return undefined;
     }
-    const tokens = Object.fromEntries(
-        entry.params.map((param) => [param.key, sentenceToken(entry, param, predicate)]),
-    );
-    return CatalogueWord(entry.id, keys.sentence, tokens);
+    return CatalogueWord(entry.id, keys.sentence, CatalogueTokens(predicate));
 }
 
 /** A plain label for a predicate the catalogue authors: its name, then each value it holds. */

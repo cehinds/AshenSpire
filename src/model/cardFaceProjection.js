@@ -3,6 +3,7 @@
 // not promote this budget: every ordinary face owes the same three lines.
 import { effectiveD20Percent } from './d20Chance.js';
 import { SplitAfter } from './splitAfter.js';
+import { SplitPrefix } from './cardTextGrammar.js';
 
 export const FACE_EFFECT_LINES = 3;
 const COST_CLAUSE_KIND = 'cost';
@@ -16,7 +17,8 @@ const COMPACT_BUDGET = { clauses: FACE_EFFECT_CLAUSES, characters: FACE_EFFECT_C
 
 const plain = html => html.replace(/<[^>]*>/g, '').replace(/&(?:amp|lt|gt|quot|#39);/g, 'x');
 const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-const shorten = html => html.replace(/At the end of your turn, if this is in your hand, lose (\d+ HP)/g, 'In hand: lose $1')
+// `keepOpeners`: a line behind a tag prefix ("Power: ...") keeps its trigger sentence whole.
+const shortenLine = (html, keepOpeners) => html.replace(/At the end of your turn, if this is in your hand, lose (\d+ HP)/g, 'In hand: lose $1')
   // Triggers read as "On <event>: <effect>" so a whole trigger fits five words.
   .replace(/^(?:When|Whenever) you lose HP, (?:gain (\d+ )|(?=\w))/, (match, gain) => `On HP loss: ${gain ? '+' + gain : ''}`)
   .replace(/^(?:When|Whenever) you play an? (\w+)(?:,|:) (?:gain (\d+ )|(?=\w))/, (match, type, gain) => `On ${type}: ${gain ? '+' + gain : ''}`)
@@ -25,8 +27,8 @@ const shorten = html => html.replace(/At the end of your turn, if this is in you
   .replace(/^(?:When|Whenever) you heal, (?:gain (\d+ )|(?=\w))/, (match, gain) => `On heal: ${gain ? '+' + gain : ''}`)
   .replace(/^(?:When|Whenever) an enemy dies, /, 'On kill: ')
   .replace(/to ALL\b/g, 'to all')
-  .replace(/At the start of your turn, /g, 'Turn start: ')
-  .replace(/At the end of your turn, /g, 'Turn end: ')
+  .replace(/At the start of your turn, /g, match => keepOpeners ? match : 'Turn start: ')
+  .replace(/At the end of your turn, /g, match => keepOpeners ? match : 'Turn end: ')
   .replace(/Whenever /g, 'When ').replace(/to the selected enemy/g, 'to target')
   .replace(/to ALL enemies/g, 'to all').replace(/to all enemies/g, 'to all').replace(/to a random enemy/g, 'to random enemy')
   .replace(/\b(Retreat|Close) (<span[^>]*>\d+<\/span>|\d+) bands? (?:away from|toward) (?:target|attacker)/g, '$1 $2 band')
@@ -45,6 +47,10 @@ const shorten = html => html.replace(/At the end of your turn, if this is in you
   .replace(/^(?:Deal )?((?:<span[^>]*>)?\d+(?:<\/span>)?) ([A-Za-z]+), ((?:<span[^>]*>)?\d+(?:<\/span>)?) ([A-Za-z]+) damage/, '$1 $2 + $3 $4')
   .replace(/^Remove all (\w+(?:, all \w+)+)/, (match, list) => 'Remove ' + list.replace(/all /g, ''))
   .replace(/^Your attacks apply (\d+ \w+) per stack/, 'Attacks: +$1 per stack').replace(/\(maximum (\d+)\)/g, '(max $1)').replace(/\.\s*$/, '').trim();
+const shorten = html => {
+  const { prefix, rest } = SplitPrefix(html);
+  return prefix + shortenLine(rest, Boolean(prefix));
+};
 // A downside is never hidden or dropped for another line: it is listed first and kept (owner review, 2026-10-31).
 const COST_RE = /\b(?:take \d+ damage|lose \d+ HP|exhaust|one play per combat|discard|ethereal|cannot|unplayable)\b/i;
 // What a summary must never lose from the full text, by kind: a cost or downside, a discard, something consumed, a cap or

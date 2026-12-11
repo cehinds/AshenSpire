@@ -99,7 +99,10 @@
       "equipmentRules": "Equipment & gear rules…",
       "playerClassesRules": "Player classes rules…",
       "classUnlocksRules": "Class unlocks rules…",
-      "fightSetupsRules": "Fight setups…"
+      "fightSetupsRules": "Fight setups…",
+      "cardWordingRules": "Card wording…",
+      "eventWordingRules": "Event wording…",
+      "conditionWordingRules": "Condition wording…"
     },
     "window": {
       "$note": "The Window menu's own rows.",

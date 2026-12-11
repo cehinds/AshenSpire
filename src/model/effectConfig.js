@@ -4,3 +4,5 @@ export { balanceCombatRules } from '../content/generated/balanceCombatRules.js';
 export { effectGrammarConfig } from '../content/generated/effectGrammarConfig.js';
 export { entityModifiers } from '../content/generated/entityModifiers.js';
 export { recipeRules } from '../content/generated/recipeRules.js';
+export { balanceCardText } from '../content/generated/balanceCardText.js';
+export { nodes } from '../content/generated/nodes.js';
