@@ -4,11 +4,13 @@
 import { effectiveD20Percent } from './d20Chance.js';
 import { SplitAfter } from './splitAfter.js';
 import { SplitFaceBlocks, SplitPrefix } from './cardTextGrammar.js';
+import { balanceCardText } from './effectConfig.js';
 
 export const FACE_EFFECT_LINES = 3;
 // The keyword line and the reminder lines print on their own lines and never count against the clause budget.
-export const KEYWORD_CLAUSE_KIND = 'keyword';
-export const REMINDER_CLAUSE_KIND = 'reminder';
+export const KEYWORD_CLAUSE_KIND = balanceCardText.faceKinds.keyword;
+export const REMINDER_CLAUSE_KIND = balanceCardText.faceKinds.reminder;
+const NO_HTML = '';
 export const UNBUDGETED_CLAUSE_KINDS = [KEYWORD_CLAUSE_KIND, REMINDER_CLAUSE_KIND];
 let openersKept = false;
 const COST_CLAUSE_KIND = 'cost';
@@ -196,7 +198,7 @@ function withChance(html, effects, registries) {
  * before the face-line slice that bounds the compact face.
  */
 export function cardFaceProjection(def, opts = {}) {
-  const { keyword, body, reminders } = SplitFaceBlocks(opts.authoredHtml || '');
+  const { keyword, body, reminders } = SplitFaceBlocks(opts.authoredHtml || NO_HTML);
   if (!keyword && !reminders.length) return bodyFaceProjection(def, opts);
   openersKept = Boolean(keyword);
   try {

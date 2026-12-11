@@ -133,7 +133,8 @@
     "a folded chain card says its stance and its repeat, with the number bound to the card",
     "a typed number token in a trigger-only card does not warn",
     "Grit prints Power, then Attack Chain, with its reminder shown or hidden by wording",
-    "the face prints the keyword line first and the reminder last, outside the clause budget"
+    "the face prints the keyword line first and the reminder last, outside the clause budget",
+    "the content editor names a section file with its key and holds only that value"
   ],
   "chain": {
     "$note": "Grit with the chain tag: block in a trigger, shown as the face reads it.",

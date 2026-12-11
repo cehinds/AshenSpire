@@ -107,6 +107,7 @@
       { "command": "menu-card-templates", "icon": "▤" },
       { "command": "btn-subclass-lists" },
       { "action": "rulesSection", "arg": "cardWording", "labelKey": "workspaceTopbar.menus.items.cardWordingRules" },
+      { "action": "rulesSection", "arg": "cardTextBox", "labelKey": "workspaceTopbar.menus.items.cardTextBoxRules" },
       { "action": "rulesSection", "arg": "eventWording", "labelKey": "workspaceTopbar.menus.items.eventWordingRules" },
       { "action": "rulesSection", "arg": "conditionWording", "labelKey": "workspaceTopbar.menus.items.conditionWordingRules" },
       { "head": "workspaceTopbar.menus.heads.deck" },

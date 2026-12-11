@@ -5,6 +5,7 @@ import { InstallCode } from './code/codeInstall.js';
 import { InstallDebug } from './debug/debugInstall.js';
 import { InstallExplorer } from './explorer/explorerInstall.js';
 import { InstallCardWordingSync } from '../cardWordingSync.js';
+import { InstallCardTextBoxSync } from '../cardTextBoxSync.js';
 import { InstallNavigation } from './nav/navActions.js';
 import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
 import { InstallRowB, RestoreRowBSearch } from './gallery/rowB.js';
@@ -65,6 +66,7 @@ export function InitWorkspace()
     InstallHosted();
     InstallExplorer();
     InstallCardWordingSync();
+    InstallCardTextBoxSync();
     InstallCode();
     InstallNavigation();
     RedrawPanels();

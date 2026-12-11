@@ -27,16 +27,22 @@ export const WordingFiles = Object.fromEntries(
     ]),
 );
 
+// The content editor names a section's file "path#key" and holds only that key's value.
 function parsedFile(changed, source)
 {
-    const found = changed.find((file) => file.path === source.path);
+    const keyed = `${source.path}${SECTION_FILE_SEPARATOR}${source.key}`;
+    const found = changed.find((file) => file.path === source.path || file.path === keyed);
     if (!found)
     {
         return undefined;
     }
     try
     {
-        return JSON.parse(found.text)[source.key];
+        const parsed = JSON.parse(found.text);
+
+        return found.path === keyed
+            ? parsed
+            : parsed[source.key];
     }
     catch
     {

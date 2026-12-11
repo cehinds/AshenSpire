@@ -3,6 +3,7 @@ import {setData,setStyle} from '../domWrite.js';
 import {layoutMetrics} from '../layoutMetrics.js';
 import {uiConfig} from '../../config/generated/ui.js';
 import {FACE_BUDGET} from '../../model/cardFaceBudget.js';
+import {RulesFontScale,RulesTextBoxSignature} from './rulesTextBox.js';
 // Tunables live in content/config/ui/components/card.json (components.rulesFace.rulesText).
 const FACE_TEXT=uiConfig.components.card.components?.rulesFace?.rulesText||{};
 const RULES_MIN_PX=Number(FACE_TEXT.minPx)||6;
@@ -115,7 +116,7 @@ function fitSignature(face, width) {
   const { fontSize, zoom } = layoutMetrics();
   const texts = [...face.querySelectorAll('.ic-text[data-auto-fit="true"]')]
     .map(text => `${text.dataset.maxLines}|${text.dataset.minFont}|${text.dataset.maxFont}|${text.dataset.cardBinding}`);
-  return [width, fontEpoch, fontSize, zoom, isPhoneLayout() ? 'phone' : '', surfaceRulesReduction(face), face.className, face.parentElement?.className, face.dataset.designWidth,
+  return [width, fontEpoch, fontSize, zoom, isPhoneLayout() ? 'phone' : '', surfaceRulesReduction(face), face.className, face.parentElement?.className, RulesTextBoxSignature(), face.dataset.designWidth,
     face.dataset.fullRules, face.dataset.cardLayoutId, face.querySelector('[data-face-overflow="true"]') ? 1 : 0,
     face.textContent, texts.join(',')].join('\u0001');
 }
@@ -230,7 +231,7 @@ export function fitIllustratedCards(cards) {
       // floor (rulesText.minPx). They used to stop at eleven on-screen pixels
       // and then overflow the parchment on a phone-sized card (owner 2026-11-04).
       row.fontReduction=rules?fontReduction:0;
-      row.low=rules?Math.max(1,RULES_MIN_PX-row.fontReduction)/zoom:Number(text.dataset.minFont)*scale;
+      row.low=rules?Math.max(1,RULES_MIN_PX*RulesFontScale()-row.fontReduction)/zoom:Number(text.dataset.minFont)*scale;
       row.high=Math.max(row.low,Number(text.dataset.maxFont)*scale-row.fontReduction/zoom);
       texts.push(row);
     }

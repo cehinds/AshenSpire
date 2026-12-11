@@ -25,6 +25,7 @@ export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
 
 export { TextTokenEntry } from '../../src/model/cardTextTokens.js';
 export { CardTextWords } from '../../src/ui/components/cardTextChips.js';
+export { RulesTextBoxSignature, SetRulesTextBoxPreview } from '../../src/ui/components/rulesTextBox.js';
 
 export {
     DurationPhrase,

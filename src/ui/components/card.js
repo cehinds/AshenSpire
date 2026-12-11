@@ -53,6 +53,7 @@ import { armsAsCoreCounter } from '../../model/profileStance.js';
 import { WitherFaceCount, CostGrowthFaceText, CardRuleRiderLines, cardFaceLines } from '../../model/cardFaceText.js';
 import { cardFaceProjection, FACE_EFFECT_LINES, UNBUDGETED_CLAUSE_KINDS } from '../../model/cardFaceProjection.js';
 import { PlainBlockBreaks } from '../../model/cardTextGrammar.js';
+import { balanceCardText } from '../../model/effectConfig.js';
 import { roomyBudgetFor } from '../../model/cardFaceBudget.js';
 import { evadeGrantOnlyCard, CounterStacksForCard, FixCoreCounterStacks } from '../../model/fixCoreMechanics.js';
 import { wardReadsAsPoise, wardOffCardText } from '../../model/wardOffCardText.js';
@@ -1201,10 +1202,13 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
   return html;
 }
 
+const TRAILING_STOP = /\.$/;
+const SENTENCE_STOP = balanceCardText.parts.sentenceEnd;
+
 // A clause prints as a sentence; the keyword and reminder lines print as they are written.
 function faceClauseText(line)
 {
   return UNBUDGETED_CLAUSE_KINDS.includes(line.kind)
     ? CardTextChips(line.html)
-    : `${CardTextChips(line.html.replace(/\.$/, ''))}.`;
+    : CardTextChips(line.html.replace(TRAILING_STOP, '')) + SENTENCE_STOP;
 }

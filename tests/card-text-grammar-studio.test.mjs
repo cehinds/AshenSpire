@@ -28,6 +28,7 @@ const [
     seventhTitle,
     eighthTitle,
     ninthTitle,
+    tenthTitle,
 ] = fixture.titles;
 
 function cardFor(entry)
@@ -188,4 +189,15 @@ test(ninthTitle, () =>
         face.clauses.filter((clause) => clause.kind === 'effect').map((clause) => clause.html),
         line.clauses,
     );
+});
+
+test(tenthTitle, () =>
+{
+    const { settings } = WordingFiles;
+    const keyed = {
+        path: `${settings.path}#${settings.key}`,
+        text: JSON.stringify(fixture.chain.reminderOff),
+    };
+
+    assert.deepEqual(WordingFromFiles([keyed]), { settings: fixture.chain.reminderOff });
 });

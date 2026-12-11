@@ -10,6 +10,7 @@ function withAlignments(settings)
 {
     return {
         alignments: fixture.alignments,
+        css: balance.illustratedCard.rules.textBox.css,
         ...settings,
     };
 }

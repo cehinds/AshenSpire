@@ -421,7 +421,8 @@ export function SplitFaceBlocks(text)
 {
     const { reminder, keywordLine } = settings();
     const { blockBreak } = keywordLine;
-    const [opening, closing] = reminder.format.split('{text}');
+    const [opening, closing] = fill(reminder.format, { text: codes().sentinel })
+        .split(codes().sentinel);
     const { prefix, rest } = SplitPrefix(text);
     const reminders = [];
     let body = rest;

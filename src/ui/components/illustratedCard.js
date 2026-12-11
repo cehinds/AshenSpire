@@ -41,7 +41,6 @@ const SIGIL_CFG = CARD_CFG.sigilFooter;
 const RANK_CFG = CARD_CFG.rankText;
 const FACE_LINE_RE = /class="face-line"/;
 const FACE_LINE_GLOBAL_RE = /class="face-line"/g;
-const UNBUDGETED_LINE_RE = new RegExp(`data-face-kind="(?:${UNBUDGETED_CLAUSE_KINDS.join('|')})"`);
 const FACE_LINE_OPEN_RE = /<span class="face-line"([^>]*)>/g;
 const FACE_LINE_TAG_RE = /<span class="face-line"/g;
 const SIMPLE_ART_STYLE = ' style="position:relative;display:block;width:100%;'
@@ -204,11 +203,11 @@ function prepareRulesMarkup(rules, completeRules)
   const faceRules = FACE_LINE_RE.test(rules);
   let faceLineCount = 0;
   const renderedRules = faceRules && !completeRules
-    ? rules.replace(FACE_LINE_OPEN_RE, (_match, attrs) =>
+    ? rules.replace(FACE_LINE_OPEN_RE, (match, attrs) =>
     {
-      if (UNBUDGETED_LINE_RE.test(attrs))
+      if (UNBUDGETED_CLAUSE_KINDS.some(kind => attrs.includes(kind)))
       {
-        return `<span class="face-line"${attrs}>`;
+        return match;
       }
       const overflow = faceLineCount++ >= RULES_CFG.maxCompactLines;
       const flag = overflow ? ' data-face-overflow="true"' : '';
@@ -666,7 +665,7 @@ export function illustratedCardHtml(
     + ` data-design-width="${doc.width}" data-full-rules="${completeRules}"`
     + ` data-rules-hidden="${hasHiddenRules}" data-rules-overflow="${hasHiddenRules}"`
     + `${FaceTintAttribute(model.sigils?.tint)}`
-    + ` style="--illustrated-ratio:${doc.width}/${doc.height};${RulesTextBoxStyle()}`
+    + ` style="--illustrated-ratio:${doc.width}/${doc.height}${RulesTextBoxStyle()}`
     + `${FaceTintStyle(model.sigils?.tint)}">`
     + `${layersHtml}${backdrops}${footerTrim}${railHtml}${rankHtml}</div>`;
 }
