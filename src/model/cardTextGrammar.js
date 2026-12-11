@@ -294,18 +294,34 @@ function linesOf(text, charsPerLine)
     return Math.ceil(printedLength(text) / charsPerLine);
 }
 
+/** The most lines a face may take with its reminder, or null when the reminder is not by room. */
+export function ReminderLineBudget()
+{
+    const { fill, fills, maxLines } = settings().reminder;
+
+    return fill === fills.whenRoom
+        ? maxLines
+        : null;
+}
+
 /**
  * Whether a face keeps its reminder lines: always, never, or only when the keyword line, the
  * ability and the reminder together take no more than reminder.maxLines lines.
  * @param {string[]} blocks The keyword line and each ability line, as plain text.
  * @param {string[]} reminders Each reminder line, as plain text.
+ * @param {boolean} measured True where the face is measured after it is drawn (the fit then
+ *   drops a reminder that goes over); the character estimate is the fallback where it is not.
  */
-export function KeepReminders(blocks, reminders)
+export function KeepReminders(blocks, reminders, measured = false)
 {
     const { fill, fills, maxLines, charsPerLine } = settings().reminder;
     if (fill !== fills.whenRoom)
     {
         return fill === fills.always;
+    }
+    if (measured)
+    {
+        return true;
     }
     const lines = [...blocks, ...reminders]
         .reduce((total, text) => total + linesOf(text, charsPerLine), FIRST);

@@ -13,6 +13,7 @@ export const REMINDER_CLAUSE_KIND = balanceCardText.faceKinds.reminder;
 const NO_HTML = '';
 export const UNBUDGETED_CLAUSE_KINDS = [KEYWORD_CLAUSE_KIND, REMINDER_CLAUSE_KIND];
 let openersKept = false;
+const MISSING = typeof undefined;
 const COST_CLAUSE_KIND = 'cost';
 const EFFECT_CLAUSE_KIND = 'effect';
 // Owner, 2026-10-31: one to three lines, at most five words per line. A line
@@ -213,7 +214,7 @@ export function cardFaceProjection(def, opts = {}) {
 function withKeywordClauses(projection, keyword, reminders) {
   const lead = keyword ? [{ kind: KEYWORD_CLAUSE_KIND, html: keyword }] : [];
   const blocks = [keyword, ...projection.clauses.map(clause => clause.html)].filter(Boolean);
-  const kept = KeepReminders(blocks.map(plain), reminders.map(plain))
+  const kept = KeepReminders(blocks.map(plain), reminders.map(plain), typeof document !== MISSING)
     ? reminders
     : [];
   const tail = kept.map(html => ({ kind: REMINDER_CLAUSE_KIND, html }));

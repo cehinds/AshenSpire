@@ -480,7 +480,7 @@ function buildTextLayerBody(layer, context)
     : '';
   const faceLinesAttr = faceRules && isRules ? ' data-face-lines="true"' : '';
   return `<div class="ic-text" data-card-binding="${esc(layer.bind || layer.id)}"`
-    + ` data-min-font="${layer.minFontSize || baseFontSize}"`
+    + ` data-min-font="${isRules ? baseFontSize : layer.minFontSize || baseFontSize}"`
     + ` data-max-font="${layer.maxFontSize || baseFontSize}"`
     + ` data-auto-fit="${layer.autoFit === true}" data-max-lines="${layer.maxLines || 1}"`
     + `${faceLinesAttr} style="${font}${clamp}${outline}">${text}</div>`;

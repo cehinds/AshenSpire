@@ -8,6 +8,7 @@ const TEXT_BOX = balance.illustratedCard.rules.textBox;
 const NO_PADDING = 0;
 const NOTHING = '';
 const NEUTRAL_SCALE = 1;
+const PERCENT = balance.illustratedCard.clips.percentScale;
 
 // Studio sets this while it previews an unsaved edit; null means the shipped settings.
 let previewTextBox = null;
@@ -89,5 +90,93 @@ export function RulesTextBoxStyle(
 /** One string that changes whenever a text box setting does, for caches keyed on how a face looks. */
 export function RulesTextBoxSignature()
 {
-  return RulesTextBoxStyle() + (previewTextBox || TEXT_BOX).css.separator + RulesFontScale();
+  const textBox = previewTextBox || TEXT_BOX;
+
+  return RulesTextBoxStyle() + textBox.css.separator + JSON.stringify(textBox);
+}
+
+function positive(value)
+{
+  const amount = Number(value);
+
+  return amount > NO_PADDING
+    ? amount
+    : null;
+}
+
+function smallest(values)
+{
+  const found = values.filter((value) => value !== null);
+
+  return found.length
+    ? Math.min(...found)
+    : null;
+}
+
+function clampTo(size, floor, ceiling)
+{
+  const raised = floor === null
+    ? size
+    : Math.max(size, floor);
+
+  return ceiling === null
+    ? raised
+    : Math.min(raised, Math.max(ceiling, floor ?? ceiling));
+}
+
+// A card-width share and an absolute pixel size, each blank when not set.
+function inCardWidths(cqw, width)
+{
+  const amount = positive(cqw);
+
+  return amount === null
+    ? null
+    : amount * width / PERCENT;
+}
+
+function clampFloor(textBox, width)
+{
+  const sizes = [inCardWidths(textBox.clampMinCqw, width), positive(textBox.clampMinPx)];
+  const found = sizes.filter((size) => size !== null);
+
+  return found.length
+    ? Math.max(...found)
+    : null;
+}
+
+function clampCeiling(textBox, width)
+{
+  return smallest([inCardWidths(textBox.clampMaxCqw, width), positive(textBox.clampMaxPx)]);
+}
+
+/**
+ * The font sizes a rules text may take on a card, by the text box mode and clamp.
+ * @param {{base: number, top: number, width: number}} card The base size, the largest authored
+ *   size (both in px at this card width) and the card's width in px.
+ * @param {object} textBox The text box settings.
+ * @returns {{low: number, high: number, min: number|null}} The fit's bounds, and the clamp's own
+ *   floor so a later step never goes under it.
+ */
+export function RulesFontBounds(card, textBox = previewTextBox || TEXT_BOX)
+{
+  const { base, top, width } = card;
+  const minScale = positive(textBox.minScale) ?? NEUTRAL_SCALE;
+  const fixedSize = inCardWidths(textBox.fixedCqw, width) ?? base;
+  const isFixed = textBox.mode === textBox.modes?.fixed;
+  const maxScale = positive(textBox.maxScale) ?? NEUTRAL_SCALE;
+  const high = isFixed
+    ? fixedSize
+    : top * maxScale;
+  const low = (isFixed
+    ? fixedSize
+    : base) * minScale;
+  const floor = clampFloor(textBox, width);
+  const ceiling = clampCeiling(textBox, width);
+  const bounded = clampTo(high, floor, ceiling);
+
+  return {
+    low: Math.min(clampTo(low, floor, ceiling), bounded),
+    high: bounded,
+    min: floor,
+  };
 }

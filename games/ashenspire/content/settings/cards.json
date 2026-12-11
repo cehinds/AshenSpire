@@ -631,6 +631,11 @@
       },
       "maxLines": 5,
       "charsPerLine": 22,
+      "dom": {
+        "selector": "[data-face-kind=\"reminder\"]",
+        "flag": "reminderDropped",
+        "flagValue": "true"
+      },
       "show": {
         "default": true,
         "byCardType": {}
@@ -657,6 +662,7 @@
       "prefixTags": "Cards with one of these tags start their text with the tag's token ({power}: ...), in this order. A token shows the tag's name and icon from the tag tree, with its description on hover.",
       "keywordLine": "The keyword line, the first line of a card's text, as in Magic. {keywords} are the card's prefix tags in prefixTags order, joined by separator. blockBreak ends the line; it also separates the ability line and the reminder line.",
       "reminder": "Reminder text, an italic line of parentheses after the ability, as in Magic. format wraps a tag's text ({text}); fill is always, whenRoom (the reminder is left off a card whose keyword line, ability and reminder would take more than maxLines lines, counting charsPerLine characters to a line) or never; show.default turns it on or off for every card and show.byCardType overrides it for a card type; texts holds one short line per tag id.",
+      "reminder.dom": "How a face marks a reminder it dropped for lack of room: selector finds the reminder text, flag is the face data attribute set to flagValue. The stylesheet hides a reminder under that flag (styles/illustrated-cards.css), so change a name here and there together.",
       "keywordRule": "A thin line under the keyword line, drawn only when the card has one and text follows. show turns it on or off; color is any CSS colour (currentColor is the card text colour); width is box (as wide as the text box) or text (as wide as the keyword line itself); the line always sits under the last wrapped line of the keyword line; thicknessCqw and marginCqw are its thickness and the space above and below it, in card widths (cqw).",
       "keywordLine.foldPlacement": "Where a tag that says its trigger goes: keywordLine puts it in the keyword line (Power, Attack Chain / Gain 1 Block.), abilityLine leads the ability (Power / Attack Chain: Gain 1 Block.). foldPlacements names the two choices; keywordTemplate is the sentence shape for the keyword line, template for the ability line.",
       "faceKinds": "The face line kinds the keyword line and the reminder line print as. The stylesheet picks them by these names (data-face-kind), so change a name here and in styles/illustrated-cards.css together.",

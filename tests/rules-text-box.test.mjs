@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RulesFontScale, RulesTextBoxStyle } from '../src/ui/components/rulesTextBox.js';
+import { RulesFontBounds, RulesFontScale, RulesTextBoxStyle } from '../src/ui/components/rulesTextBox.js';
 import { balanceCardText } from '../src/model/effectConfig.js';
 import { balance } from '../src/content/balance.js';
 import fixture from './fixtures/rules-text-box.json' with { type: 'json' };
 
-const [shippedTitle, centeredTitle, unreadableTitle, ruleTitle] = fixture.titles;
+const [shippedTitle, centeredTitle, unreadableTitle, ruleTitle, boundsTitle, ratioTitle] = fixture.titles;
 
 function withAlignments(settings)
 {
@@ -49,4 +49,28 @@ test(ruleTitle, () =>
     {
         assert.equal(RulesTextBoxStyle(shipped, faceStyle, entry.settings), entry.style);
     }
+});
+
+test(boundsTitle, () =>
+{
+    for (const entry of fixture.bounds)
+    {
+        const settings = { modes: fixture.modes, ...entry.settings };
+        const { low, high } = RulesFontBounds(entry.card, settings);
+
+        assert.deepEqual({ low, high }, entry.expected, entry.label);
+    }
+});
+
+test(ratioTitle, () =>
+{
+    const settings = { modes: fixture.modes, ...fixture.ratio.settings };
+    const ratios = fixture.ratio.widths.map((width) =>
+    {
+        const size = width * fixture.ratio.perWidth;
+
+        return RulesFontBounds({ base: size, top: size, width }, settings).high / width;
+    });
+
+    assert.equal(ratios[0], ratios[1]);
 });

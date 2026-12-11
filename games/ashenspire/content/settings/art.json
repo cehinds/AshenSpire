@@ -583,6 +583,18 @@
         "paddingTopCqw": 0,
         "paddingBottomCqw": 0,
         "fontScale": 1,
+        "mode": "auto",
+        "modes": {
+          "fixed": "fixed",
+          "auto": "auto"
+        },
+        "fixedCqw": "",
+        "minScale": 0.5,
+        "maxScale": 1,
+        "clampMinCqw": "",
+        "clampMaxCqw": "",
+        "clampMinPx": "",
+        "clampMaxPx": "",
         "alignments": {
           "top": "flex-start",
           "center": "center",
@@ -610,7 +622,15 @@
           "verticalAlign": "Where the rules text sits in its parchment box: default (today's look), top, center or bottom.",
           "paddingTopCqw": "Space kept above the rules text, in card widths out of 100. The font fit works inside what is left.",
           "paddingBottomCqw": "Space kept below the rules text, in card widths out of 100.",
-          "fontScale": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line."
+          "fontScale": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line.",
+          "mode": "auto: the text grows or shrinks to fit its box between minScale and maxScale of its base size. fixed: one size, fixedCqw, shrunk only if it would overflow.",
+          "fixedCqw": "The size in fixed mode, in card widths out of 100. Blank keeps the authored size.",
+          "minScale": "In auto mode, the smallest the text shrinks to, as a share of its base size.",
+          "maxScale": "In auto mode, the largest the text grows to, as a share of its base size. 1 never grows past today's size.",
+          "clampMinCqw": "The smallest size in card widths out of 100. Blank for none.",
+          "clampMaxCqw": "The largest size in card widths out of 100. Blank for none.",
+          "clampMinPx": "An absolute smallest size in pixels, for readability on small screens. Blank for none.",
+          "clampMaxPx": "An absolute largest size in pixels. Blank for none."
         }
       }
     },

@@ -2731,6 +2731,58 @@
           "label": "Text size",
           "type": "number",
           "hint": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line."
+        },
+        {
+          "path": "rules.textBox.mode",
+          "label": "Text size mode",
+          "type": "select",
+          "options": [
+            "auto",
+            "fixed"
+          ],
+          "hint": "auto: the text grows or shrinks to fit its box between the min and max scale. fixed: one size, shrunk only if it would overflow."
+        },
+        {
+          "path": "rules.textBox.fixedCqw",
+          "label": "Fixed size",
+          "type": "number",
+          "hint": "The size in fixed mode, in card widths out of 100. Blank keeps the authored size."
+        },
+        {
+          "path": "rules.textBox.minScale",
+          "label": "Smallest scale",
+          "type": "number",
+          "hint": "Auto: the smallest the text shrinks to, as a share of its base size, such as 0.5."
+        },
+        {
+          "path": "rules.textBox.maxScale",
+          "label": "Largest scale",
+          "type": "number",
+          "hint": "Auto: the largest the text grows to, as a share of its base size. 1 never grows past the authored size."
+        },
+        {
+          "path": "rules.textBox.clampMinCqw",
+          "label": "Clamp min (cqw)",
+          "type": "number",
+          "hint": "The smallest size in card widths out of 100. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMaxCqw",
+          "label": "Clamp max (cqw)",
+          "type": "number",
+          "hint": "The largest size in card widths out of 100. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMinPx",
+          "label": "Clamp min (px)",
+          "type": "number",
+          "hint": "An absolute smallest size in pixels, for readability on small screens. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMaxPx",
+          "label": "Clamp max (px)",
+          "type": "number",
+          "hint": "An absolute largest size in pixels. Blank for none."
         }
       ]
     },
