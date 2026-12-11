@@ -34,6 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-11
 
+- **Ctrl+S saves Game rules edits in the Studio dock** ([#3495](https://github.com/cehinds/AshenSpire/pull/3495), `0.7.5.794`). Ctrl+S and File > Save now save unsaved Game rules edits and no longer also say "No Studio changes since the last Save".
+- **Effects is on by default** ([#3500](https://github.com/cehinds/AshenSpire/pull/3500), `0.7.5.794`). A new player now sees combat flash tint, screen shake and sparks until they turn Effects off, and Score Studio's Settings defaults section sets that default. A choice already saved stays as it was.
+- **Hits flash white and squash, and only big hits shake the screen** ([#3497](https://github.com/cehinds/AshenSpire/pull/3497), `0.7.5.794`). A struck figure flashes solid white and squashes at impact, and the screen shakes only for a big hit or a hit on a broken target. Flash colour, squash, push-back distance and the shake cutoff are set in Score Studio under Combat feel.
 - **Pull requests no longer collide on the changelog** ([#3490](https://github.com/cehinds/AshenSpire/pull/3490), `0.7.5.792`). Each one adds its own changelog note file, and the build bot writes it into the changelog after merge. Nothing in the game changes.
 
 ## 2026-12-10
