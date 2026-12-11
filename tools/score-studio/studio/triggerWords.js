@@ -8,6 +8,7 @@ import {
     JoinClauses,
     QualifierPhrase,
     RecurringSentence,
+    TagFold,
 } from '../engineAdapter.js';
 import { ProjectEffectsLikeCard } from '../../../src/model/cardMechanicalProjection.js';
 import { tokenRe } from '../../../src/model/tokens.js';
@@ -414,7 +415,7 @@ function qualifierPhrase(eventId, inner, negated, combinator)
  * A trigger's conditions split by how they read: qualifiers fold into the event, the rest
  * trail the effect. The event's own preset condition is skipped.
  */
-export function TriggerConditionParts(trigger)
+export function TriggerConditionParts(trigger, fold = null)
 {
     const combinator = IfCombinator(trigger);
     const parts = {
@@ -427,6 +428,10 @@ export function TriggerConditionParts(trigger)
         .forEach((predicate) =>
         {
             const { negated, inner } = UnwrapPredicate(predicate);
+            if (fold && inner === fold.predicate)
+            {
+                return;
+            }
             const qualifier = qualifierPhrase(trigger.on, inner, negated, combinator);
             if (qualifier)
             {
@@ -449,17 +454,29 @@ export function TriggerFilterWords(trigger)
     return JoinClauses(ifClauses, ifJoin);
 }
 
+/** The tag a trigger already says for a card ({chain}), or null; see the grammar's foldTags. */
+export function TriggerFold(def, trigger)
+{
+    const plain = IfPredicates(trigger)
+        .map(UnwrapPredicate)
+        .filter(({ negated }) => !negated)
+        .map(({ inner }) => inner);
+
+    return TagFold(def.tags, trigger.on, plain);
+}
+
 /** A trigger's sentence from its event, conditions, chance, effect clauses, limit and prefix. */
-export function TriggerSentence(trigger, effectClauses, prefix = text.noArea)
+export function TriggerSentence(trigger, effectClauses, prefix = text.noArea, fold = null)
 {
     const hasChance = Number.isFinite(trigger?.chance)
         && trigger.chance > ZERO_CHANCE
         && trigger.chance < FULL_CHANCE_RATIO;
     return RecurringSentence({
         prefix,
+        folded: Boolean(fold),
         eventId: trigger.on,
         eventWords: TriggerEventPhrase(trigger.on),
-        ...TriggerConditionParts(trigger),
+        ...TriggerConditionParts(trigger, fold),
         duration: TriggerLimitWords(trigger),
         effects: effectClauses,
         chancePct: hasChance
@@ -469,7 +486,7 @@ export function TriggerSentence(trigger, effectClauses, prefix = text.noArea)
 }
 
 /** One sentence per trigger a card carries, its own and its custom tags'. */
-export function TriggerSentences(def, clauseOf, prefix = text.noArea)
+export function TriggerSentences(def, clauseOf, prefix = text.noArea, fold = null)
 {
     return (ExpandCustomTags(def).triggers || []).map((trigger, index) =>
     {
@@ -481,6 +498,9 @@ export function TriggerSentences(def, clauseOf, prefix = text.noArea)
             index === FIRST_INDEX
                 ? prefix
                 : text.noArea,
+            index === FIRST_INDEX
+                ? fold
+                : null,
         );
     });
 }

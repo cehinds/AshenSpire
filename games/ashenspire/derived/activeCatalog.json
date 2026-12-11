@@ -460,6 +460,7 @@
       "tradition:divine",
       "trait",
       "trait:adequateReach",
+      "trait:chain",
       "trait:closing",
       "trait:conductive",
       "trait:counterstrike",
@@ -1006,6 +1007,7 @@
       ],
       "trait": [
         "trait:adequateReach",
+        "trait:chain",
         "trait:closing",
         "trait:conductive",
         "trait:counterstrike",

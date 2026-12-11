@@ -11,7 +11,7 @@ import { TokenLabel } from './cardText.js';
 import { AttributeLabel, CardLabel, StanceLabel } from './dynamicChoices.js';
 import { TargetLabel } from './featureDefaults.js';
 import { ExpandCustomTags } from '../../../src/model/customTags.js';
-import { TriggerSentences } from './triggerWords.js';
+import { TriggerFold, TriggerSentences } from './triggerWords.js';
 import {
     OnceSentence,
     PrefixText,
@@ -314,15 +314,23 @@ export function TextFromEffects(def)
     {
         return SubclassCardText(def.effects || [], def.keywords || []);
     }
-    const prefix = PrefixText(def.tags);
-    const hasTriggers = (ExpandCustomTags(def).triggers || []).length > 0;
-    if (prefix && !hasTriggers && (def.effects || []).length)
+    const [firstTrigger] = ExpandCustomTags(def).triggers || [];
+    const clauses = plainClauses(def);
+    const leadsText = clauses.length === 0;
+    const fold = firstTrigger && leadsText
+        ? TriggerFold(def, firstTrigger)
+        : null;
+    const prefix = PrefixText(
+        def.tags,
+        fold && fold.stance
+            ? { [fold.tag]: fold.stance }
+            : {},
+    );
+    if (prefix && !firstTrigger && (def.effects || []).length)
     {
         return onlyEffectsSentence(def, prefix).join(CLAUSE_SEPARATOR);
     }
-    const clauses = plainClauses(def);
-    const leadsText = clauses.length === 0;
-    clauses.push(...TriggerSentences(def, effectClause, leadsText ? prefix : ''));
+    clauses.push(...TriggerSentences(def, effectClause, leadsText ? prefix : '', fold));
     const text = clauses.join(CLAUSE_SEPARATOR);
     if (!text)
     {

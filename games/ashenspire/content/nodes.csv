@@ -499,6 +499,7 @@ trait:insulated,trait,Insulated,9FC3E8,◇,,,,,Insulated combat interaction.
 ramp.momentum,card,Momentum,9FC3E8,◇,,,,,"+N damage or Block for each earlier play of this card this combat."
 trait:mental,trait,Mental,9FC3E8,◇,,,,,Mental combat interaction.
 trait:projectile,trait,Projectile,9FC3E8,◇,,,,,Projectile combat interaction.
+trait:chain,trait,Chain,C9A227,⛓,,,,,Fires when you play a card of the same stance as your last.
 trait:persistent,trait,Persistent,9FC3E8,◇,,,,,Granted Precision survives the end of its owner's turn.
 trait:power,trait,Power,C9A227,★,,,,,"Exhausts when played. Its triggers stay in play for the fight, or the turn, and fire each time their condition holds."
 trait:reaction,trait,Reaction,9FC3E8,◇,,,,,"Can be played on the enemy's turn, before its action lands."
