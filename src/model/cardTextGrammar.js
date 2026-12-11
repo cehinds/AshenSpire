@@ -12,6 +12,7 @@ const FIRST = 0;
 const REST = 1;
 const NONE = '';
 const LAST_STEP = 1;
+const NOT_FOUND = -1;
 const BLANK = Object.freeze({ missing: NONE });
 
 let wording = {};
@@ -29,6 +30,12 @@ export function SetCardTextWording(lists = {})
 function codes()
 {
     return settings().codes;
+}
+
+/** The card wording in force: the shipped one, or the one Studio is editing. */
+export function CardWordingSettings()
+{
+    return settings();
 }
 
 function settings()
@@ -170,20 +177,37 @@ function tagLead(tag, stance)
         : token;
 }
 
-// The keyword line for these tags: "Power, Chain" and the break that ends it.
-function keywordLineOf(tags)
+// The keyword line for these tags: "Power, Attack Chain" and the break that ends it;
+// `stances` names the stance a tag is led by.
+function keywordLineOf(tags, stances = {})
 {
     const { keywordLine } = settings();
     const keywords = tags
-        .map((tag) => tagLead(tag))
+        .map((tag) => tagLead(tag, stances[tag]))
         .join(keywordLine.separator);
 
     return fill(keywordLine.format, { keywords }) + keywordLine.blockBreak;
 }
 
-// Every keyword line the prefix tags can print, longest first, so a line is read whole.
-function possibleKeywordLines()
+// Each way the folded tags can be led: none by a stance, or any by one.
+function stanceVariants(foldedTags)
 {
+    const { sentinel } = codes();
+    let variants = [{}];
+    for (const tag of foldedTags)
+    {
+        variants = variants.concat(variants.map((variant) => ({ ...variant, [tag]: sentinel })));
+    }
+
+    return variants;
+}
+
+// Every keyword line the prefix tags can print, as the pieces around a stance token, so that
+// a line is read whole whatever stance a folded tag is led by.
+function keywordLinePieces()
+{
+    const folded = (tag) => Boolean(settings().foldTags?.[tag]);
+    const anyStance = tokenOf(codes().sentinel);
     let subsets = [[]];
     for (const tag of settings().prefixTags)
     {
@@ -192,8 +216,37 @@ function possibleKeywordLines()
 
     return subsets
         .filter((subset) => subset.length)
-        .map(keywordLineOf)
-        .sort((first, second) => second.length - first.length);
+        .flatMap((subset) => stanceVariants(subset.filter(folded))
+            .map((stances) => keywordLineOf(subset, stances).split(anyStance)));
+}
+
+// How much of the text the pieces read, with a token of any name between them; -1 for none.
+function readPieces(text, pieces)
+{
+    const [open, close] = tokenOf(codes().sentinel).split(codes().sentinel);
+    let at = FIRST;
+    for (const [index, piece] of pieces.entries())
+    {
+        if (!text.startsWith(piece, at))
+        {
+            return NOT_FOUND;
+        }
+        at += piece.length;
+        if (index === pieces.length - LAST_STEP)
+        {
+            continue;
+        }
+        const closing = text.startsWith(open, at)
+            ? text.indexOf(close, at + open.length)
+            : NOT_FOUND;
+        if (closing === NOT_FOUND)
+        {
+            return NOT_FOUND;
+        }
+        at = closing + close.length;
+    }
+
+    return at;
 }
 
 /** The label of the first prefix tag a card has ("Power"), or '' for none. */
@@ -210,13 +263,14 @@ export function PrefixLabel(tags)
  * The keyword line a card's tags earn as printed ("{power}, {chain}" and a break), or '' for none.
  * @param {string[]} tags The card's tags.
  * @param {string[]} skip Tags the sentence says itself (a folded tag).
+ * @param {object} stances The stance a tag is led by, by tag id ("Attack Chain").
  */
-export function PrefixText(tags, skip = [])
+export function PrefixText(tags, skip = [], stances = {})
 {
     const printed = heldPrefixTags(tags).filter((tag) => !skip.includes(tag));
 
     return printed.length
-        ? keywordLineOf(printed)
+        ? keywordLineOf(printed, stances)
         : NONE;
 }
 
@@ -258,7 +312,9 @@ export function WithPrefix(tags, text)
 /** Splits the keyword line off a text: { prefix: '{power}\n', rest } or { prefix: '', rest }. */
 export function SplitPrefix(text)
 {
-    const prefix = possibleKeywordLines().find((line) => text.startsWith(line)) ?? NONE;
+    const reads = keywordLinePieces().map((pieces) => readPieces(text, pieces));
+    const longest = Math.max(FIRST, ...reads);
+    const prefix = text.slice(FIRST, longest);
 
     return {
         prefix,
@@ -317,6 +373,38 @@ export function JoinClauses(clauses, join)
     );
 }
 
+function foldedInKeywordLine()
+{
+    const { foldPlacement, foldPlacements } = settings().keywordLine;
+
+    return foldPlacement === foldPlacements.keyword;
+}
+
+function foldTemplate(rule)
+{
+    return foldedInKeywordLine()
+        ? rule?.keywordTemplate
+        : rule?.template;
+}
+
+/**
+ * What a folded tag changes in the keyword line: the tag it leaves to the sentence and the
+ * stance it is led by there. Where it goes is the wording's keywordLine.foldPlacement.
+ * @param {{tag: string, stance: string}|null} fold The folded tag, or none.
+ * @returns {{skip: string[], stances: object}} The PrefixText arguments.
+ */
+export function FoldKeywordParts(fold)
+{
+    if (!fold)
+    {
+        return { skip: [], stances: {} };
+    }
+
+    return foldedInKeywordLine()
+        ? { skip: [], stances: { [fold.tag]: fold.stance || undefined } }
+        : { skip: [fold.tag], stances: {} };
+}
+
 /**
  * A trigger sentence: "Once per turn, at the end of your turn, gain 1 Block if you are in Defend."
  * @param {object} parts prefix, fold ({tag, stance} of a tag that says its trigger), eventId,
@@ -334,7 +422,7 @@ export function RecurringSentence(parts)
         : {};
 
     return sentence(
-        rule?.template ?? settings().templates.recurring,
+        foldTemplate(rule) ?? settings().templates.recurring,
         {
             ...foldTokens,
             duration: durationText(parts),

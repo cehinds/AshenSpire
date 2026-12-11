@@ -32,6 +32,7 @@ export {
     JoinClauses,
     OnceSentence,
     PrefixText,
+    FoldKeywordParts,
     QualifierPhrase,
     ReminderText,
     RecurringSentence,

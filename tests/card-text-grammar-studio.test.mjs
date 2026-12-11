@@ -29,7 +29,11 @@ const [
     eighthTitle,
     ninthTitle,
     tenthTitle,
+    eleventhTitle,
+    twelfthTitle,
 ] = fixture.titles;
+
+const FIRST = 0;
 
 function cardFor(entry)
 {
@@ -200,4 +204,46 @@ test(tenthTitle, () =>
     };
 
     assert.deepEqual(WordingFromFiles([keyed]), { settings: fixture.chain.reminderOff });
+});
+
+test(eleventhTitle, () =>
+{
+    const { chain } = fixture;
+    const wording = {
+        keywordLine: {
+            ...balanceCardText.keywordLine,
+            foldPlacement: chain.abilityPlacement,
+        },
+    };
+
+    for (const entry of chain.abilityLine)
+    {
+        assert.equal(chainWith(entry, wording), entry.expected, entry.label);
+    }
+    const { blockBreak } = balanceCardText.keywordLine;
+    try
+    {
+        SetCardTextWording({ settings: { ...balanceCardText, ...wording } });
+        const text = TextFromEffects(chainCard(chain.abilityLine[0]));
+        const keywordLine = text.slice(FIRST, text.indexOf(blockBreak) + blockBreak.length);
+
+        assert.equal(SplitPrefix(text).prefix, keywordLine);
+    }
+    finally
+    {
+        SetCardTextWording();
+    }
+});
+
+test(twelfthTitle, () =>
+{
+    const [, line] = fixture.faceLines;
+    const face = cardFaceProjection(fixture.base, { authoredHtml: line.text });
+    const keywords = face.clauses.filter((clause) => clause.kind === fixture.chain.keywordKind);
+
+    assert.equal(keywords.length, 1);
+    for (const token of fixture.chain.keywordTokens)
+    {
+        assert.ok(keywords[0].html.includes(token), token);
+    }
 });

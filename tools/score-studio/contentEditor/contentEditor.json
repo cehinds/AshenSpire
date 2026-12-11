@@ -2321,6 +2321,30 @@
           "hint": "Font style of the reminder line on the card face, such as italic."
         },
         {
+          "path": "keywordRule.show",
+          "label": "Line under the keyword line",
+          "type": "boolean",
+          "hint": "On draws a thin line between the keyword line and the ability, only when the card has a keyword line and text after it."
+        },
+        {
+          "path": "keywordRule.color",
+          "label": "Keyword line colour",
+          "type": "text",
+          "hint": "Any CSS colour, or currentColor for the card text colour."
+        },
+        {
+          "path": "keywordRule.thicknessCqw",
+          "label": "Keyword line thickness",
+          "type": "number",
+          "hint": "Card widths out of 100, such as 0.25."
+        },
+        {
+          "path": "keywordRule.marginCqw",
+          "label": "Keyword line space",
+          "type": "number",
+          "hint": "Card widths out of 100 kept above and below the line."
+        },
+        {
           "path": "reminder.show.default",
           "label": "Show reminder text",
           "type": "boolean",
@@ -2394,9 +2418,25 @@
         },
         {
           "path": "foldTags.trait:chain.template",
-          "label": "Chain sentence",
+          "label": "Chain sentence in the ability line",
           "type": "text",
-          "hint": "A card with the Chain tag and its trigger reads this, such as Attack Chain: Gain 1 Block. {prefix} the keyword line, {lead} the stance and Chain, {effect} what happens, {stancePlural} the plural for reminders."
+          "hint": "Used when the folded tag goes in the ability line, such as Attack Chain: Gain 1 Block. {prefix} the keyword line, {lead} the stance and Chain, {effect} what happens, {stancePlural} the plural for reminders."
+        },
+        {
+          "path": "foldTags.trait:chain.keywordTemplate",
+          "label": "Chain sentence with the tag in the keyword line",
+          "type": "text",
+          "hint": "Used when the folded tag goes in the keyword line, such as Gain 1 Block. after Power, Attack Chain. The same tokens as the ability line sentence."
+        },
+        {
+          "path": "keywordLine.foldPlacement",
+          "label": "Folded keyword goes in",
+          "type": "select",
+          "options": [
+            "keywordLine",
+            "abilityLine"
+          ],
+          "hint": "keywordLine: Power, Attack Chain then Gain 1 Block. abilityLine: Power, then Attack Chain: Gain 1 Block."
         },
         {
           "path": "foldTags.trait:chain.capitalEffect",
