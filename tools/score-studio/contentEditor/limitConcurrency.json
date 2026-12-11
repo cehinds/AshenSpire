@@ -1,0 +1,4 @@
+{
+  "$note": "How many content reads run at once when a folder could not be bundled into one request.",
+  "concurrency": 6
+}
