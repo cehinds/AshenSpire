@@ -1,0 +1,9 @@
+{
+  "$note": "Data for the noBrokenImages check test in tests/qa-sandbox.test.mjs.",
+  "title": "noBrokenImages passes when none are broken or the art is absent, and fails otherwise",
+  "check": { "kind": "noBrokenImages", "requiresPath": "assets" },
+  "skippedFacts": { "skipped": true },
+  "skippedDetail": "skipped",
+  "cleanFacts": { "total": 2, "broken": [] },
+  "brokenFacts": { "total": 2, "broken": ["a.webp"] }
+}

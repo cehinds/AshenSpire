@@ -8,6 +8,7 @@ import { ResolveSpecIncludes } from '../tools/lib/acceptanceSpecIncludes.mjs';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import BROKEN_IMAGES from './fixtures/qa-sandbox-broken-images.json' with { type: 'json' };
 
 const scene = (extra = {}) => ({ name: 's', url: '?shot=combat', success: [{ kind: 'visible', label: 'v', selector: '.x' }], ...extra });
 const spec = (extra = {}) => ({ request: 'make it so', viewports: [{ name: 'desktop', width: 1280, height: 800 }], scenes: [scene()], ...extra });
@@ -100,12 +101,12 @@ test('the shipped example spec is valid', async () => {
   assert.deepEqual(validateSpec(ex), []);
 });
 
-test('noBrokenImages passes when none are broken or the art is absent, and fails otherwise', () => {
-  const check = { kind: 'noBrokenImages', requiresPath: 'assets' };
-  assert.equal(evaluateCheck(check, { skipped: true }).holds, true);
-  assert.match(evaluateCheck(check, { skipped: true }).detail, /skipped/);
-  assert.equal(evaluateCheck(check, { total: 2, broken: [] }).holds, true);
-  assert.equal(evaluateCheck(check, { total: 2, broken: ['a.webp'] }).holds, false);
+test(BROKEN_IMAGES.title, () => {
+  const check = BROKEN_IMAGES.check;
+  assert.equal(evaluateCheck(check, BROKEN_IMAGES.skippedFacts).holds, true);
+  assert.match(evaluateCheck(check, BROKEN_IMAGES.skippedFacts).detail, new RegExp(BROKEN_IMAGES.skippedDetail));
+  assert.equal(evaluateCheck(check, BROKEN_IMAGES.cleanFacts).holds, true);
+  assert.equal(evaluateCheck(check, BROKEN_IMAGES.brokenFacts).holds, false);
 });
 
 test('consoleErrors ignores listed noise', () => {
