@@ -8,11 +8,14 @@ import {
     ResolveTextRule,
     RuleForSections,
     RulesInForce,
+    NarrowRuleIndex,
     ScaleAfter,
+    SharedRuleInfo,
     UnscaledSize,
 } from '../../engineAdapter.js';
 import { FacePartById } from '../faceSelection.js';
 import { OpenFileRoot } from './contentRoot.js';
+import { OnlyThisCardType } from './sharedRule.js';
 import config from './textDriver.json' with { type: 'json' };
 
 const { fields } = config;
@@ -22,17 +25,32 @@ function cardTypeOf(element)
     return element.closest(config.faceSelector)?.dataset[config.cardTypeKey] ?? config.blank;
 }
 
-// The rule a write goes to: the governing one, or a new rule for this section and card type.
-function ruleToWrite(draft, sectionId, cardType)
+function pushRule(draft, sectionId, cardType)
 {
-    const index = GoverningRuleIndex(draft, sectionId, cardType);
-    if (index >= 0)
-    {
-        return draft[config.rulesListKey][index];
-    }
     const rule = RuleForSections(draft, [sectionId], [cardType].filter(Boolean));
     draft[config.rulesListKey].push(rule);
     return rule;
+}
+
+// The rule a write goes to: the governing one; a narrow rule for this section and card type when
+// the governing one is shared and the switch says so; or a new rule when only global governs.
+function ruleToWrite(draft, scope)
+{
+    const { sectionId, cardType, selectedIds } = scope;
+    const index = GoverningRuleIndex(draft, sectionId, cardType);
+    if (index < 0)
+    {
+        return pushRule(draft, sectionId, cardType);
+    }
+    const shared = SharedRuleInfo(draft, sectionId, cardType, selectedIds);
+    if (!shared || !OnlyThisCardType())
+    {
+        return draft[config.rulesListKey][index];
+    }
+    const narrow = NarrowRuleIndex(draft, sectionId, cardType);
+    return narrow >= 0
+        ? draft[config.rulesListKey][narrow]
+        : pushRule(draft, sectionId, cardType);
 }
 
 function canScale(sectionId)
@@ -47,17 +65,22 @@ export const TextDriver = {
     Handles: (entry) => FacePartById(entry.partId)?.kind === config.textPartKind
         && entry.partId !== config.boxPartId,
     CanScale: (entry) => Boolean(canScale(entry.partId)),
-    async Begin(entry, element)
+    async Begin(entry, element, context)
     {
         const file = await OpenFileRoot(config.file, config.rootPath, config.section);
         const draft = file.root()[config.rulesKey];
         const cardType = cardTypeOf(element);
+        const scope = {
+            sectionId: entry.partId,
+            cardType,
+            selectedIds: context?.selectedIds ?? [entry.partId],
+        };
         const current = ResolveTextRule(entry.partId, cardType, draft);
         const startScale = NumberOr(current[fields.scale], UnscaledSize);
         const startOffset = NumberOr(current[fields.offsetY], 0);
         const write = (values) =>
         {
-            Object.assign(ruleToWrite(draft, entry.partId, cardType), values);
+            Object.assign(ruleToWrite(draft, scope), values);
             file.changed();
         };
         return {

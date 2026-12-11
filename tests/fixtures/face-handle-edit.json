@@ -262,5 +262,70 @@
             "L": 6,
             "T": 11.5
         }
+    },
+    "sharedRule": {
+        "title": "a rule that also governs other sections or card types is shared, and a narrow rule for this card type is found",
+        "cardType": "skill",
+        "selected": [
+            "reminder"
+        ],
+        "rules": [
+            {
+                "targets": {
+                    "sections": [
+                        "keyword",
+                        "ability",
+                        "reminder"
+                    ],
+                    "cardTypes": [
+                        "skill"
+                    ]
+                }
+            },
+            {
+                "targets": {
+                    "sections": [
+                        "reminder"
+                    ],
+                    "cardTypes": []
+                }
+            },
+            {
+                "targets": {
+                    "sections": [
+                        "reminder"
+                    ],
+                    "cardTypes": [
+                        "skill"
+                    ]
+                }
+            },
+            {
+                "targets": {
+                    "sections": [
+                        "reminder"
+                    ],
+                    "cardTypes": [
+                        "skill",
+                        "attack"
+                    ]
+                }
+            }
+        ],
+        "sharedIndexes": [
+            0,
+            1,
+            3
+        ],
+        "notSharedIndex": 2,
+        "narrowIndex": 2,
+        "labelSections": [
+            "keyword",
+            "reminder"
+        ],
+        "labels": [
+            "Keyword line",
+            "Reminder"
+        ]
     }
 }
