@@ -184,6 +184,20 @@ function choiceText(index)
         .replace(tokens.summary, RuleSummary(index));
 }
 
+// One governing rule is shown by name; several different ones read as each part's own.
+function shownChoice(entries)
+{
+    if (forcedRule > config.none)
+    {
+        return String(forcedRule);
+    }
+    const { rules } = governing(entries);
+
+    return rules.length === config.one
+        ? String(rules[config.zero])
+        : values.own;
+}
+
 function appliesToSelect(entries)
 {
     const select = element(tags.select, classes.select);
@@ -199,9 +213,7 @@ function appliesToSelect(entries)
         option.value = value;
         select.append(option);
     });
-    select.value = forcedRule > config.none
-        ? String(forcedRule)
-        : values.own;
+    select.value = shownChoice(entries);
     select.addEventListener(config.changeEvent, () => chooseRule(select.value, entries));
 
     return select;

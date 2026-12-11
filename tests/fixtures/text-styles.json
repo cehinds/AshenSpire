@@ -18,6 +18,7 @@
   "unnamedName": "Keyword line, Effect",
   "empty": {},
   "emptyName": "Style 3",
+  "emptyIndex": 2,
   "named": { "label": "Flavor", "targets": { "sections": ["keyword"] } },
   "namedName": "Flavor",
   "summary": {
@@ -51,19 +52,19 @@
       "targets": { "sections": "sections", "cardTypes": "cardTypes", "cardIds": "cardIds" },
       "rules": [
         { "label": "section", "targets": { "sections": ["ability"], "cardTypes": [], "cardIds": [] } },
-        { "label": "card", "targets": { "sections": ["ability"], "cardTypes": [], "cardIds": ["core.strike"] } },
+        { "label": "card", "targets": { "sections": ["ability"], "cardTypes": [], "cardIds": ["sample.cardA"] } },
         { "label": "type", "targets": { "sections": ["ability"], "cardTypes": ["attack"], "cardIds": [] } },
-        { "label": "other", "targets": { "sections": ["ability"], "cardTypes": [], "cardIds": ["core.other"] } }
+        { "label": "other", "targets": { "sections": ["ability"], "cardTypes": [], "cardIds": ["sample.cardB"] } }
       ]
     },
     "section": "ability",
     "cardType": "attack",
-    "cardId": "core.strike",
+    "cardId": "sample.cardA",
     "governing": 1,
     "withoutId": 2,
     "withoutType": 0,
     "unmatchedType": "skill",
-    "unmatchedId": "core.none",
+    "unmatchedId": "sample.cardC",
     "matching": ["section", "type", "card"]
   }
 }

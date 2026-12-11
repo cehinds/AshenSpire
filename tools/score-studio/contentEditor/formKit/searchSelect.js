@@ -8,7 +8,8 @@ import { FieldRenderer } from '../fieldRenderer.js';
 import {
     FillWords,
     FilterOptions,
-    InSourceOrder,
+    ListIdsOf,
+    ListValue,
     PointFromIds,
     PointIds,
     PointOptions,
@@ -96,7 +97,7 @@ export class SearchSelectRenderer extends FieldRenderer
         {
             context.onChange(isPoint
                 ? PointFromIds(value ?? {}, next)
-                : InSourceOrder(next, ids));
+                : ListValue(next, ids, Boolean(field.multi)));
             context.refresh();
         };
 
@@ -125,9 +126,7 @@ export class SearchSelectRenderer extends FieldRenderer
 
     ListIds(value)
     {
-        return Array.isArray(value)
-            ? value
-            : [];
+        return ListIdsOf(value);
     }
 
     Button(model, session)

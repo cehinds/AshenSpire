@@ -28,6 +28,30 @@ export function InSourceOrder(chosen, ids)
     ];
 }
 
+/** The chosen ids a stored value holds: a list, or one id a single choice saved as text. */
+export function ListIdsOf(value)
+{
+    if (Array.isArray(value))
+    {
+        return value;
+    }
+
+    return typeof value === words.stringType && value !== words.blank
+        ? [value]
+        : [];
+}
+
+/** What a list field stores: the ids in source order when many, the one id (or blank) when not. */
+export function ListValue(chosen, ids, multi)
+{
+    if (multi)
+    {
+        return InSourceOrder(chosen, ids);
+    }
+
+    return chosen[FIRST] ?? words.blank;
+}
+
 /** The options whose label or hint holds the typed words, in any letter case. */
 export function FilterOptions(options, query)
 {

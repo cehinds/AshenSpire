@@ -11,7 +11,7 @@ const { specificity } = fixture;
 test(nameTitle, () =>
 {
     assert.equal(StyleName(fixture.unnamed, 0, fixture.context), fixture.unnamedName);
-    assert.equal(StyleName(fixture.empty, 2, fixture.context), fixture.emptyName);
+    assert.equal(StyleName(fixture.empty, fixture.emptyIndex, fixture.context), fixture.emptyName);
     assert.equal(StyleName(fixture.named, 0, fixture.context), fixture.namedName);
 });
 

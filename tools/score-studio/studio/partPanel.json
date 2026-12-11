@@ -116,5 +116,6 @@
     "cardTypes": "cardTypes",
     "cardIds": "cardIds"
   },
-  "cardIdKey": "cardId"
+  "cardIdKey": "cardId",
+  "zero": 0
 }
