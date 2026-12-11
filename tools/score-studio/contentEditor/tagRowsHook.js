@@ -35,6 +35,34 @@ function tagRowsOf(spec, tokens)
     ));
 }
 
+/** Whether the tagging file already holds a row under each spec's family and object id. */
+export async function RowsOf({
+    section,
+    store,
+    tokens,
+})
+{
+    const held = [];
+    for (const spec of section.tagRows ?? [])
+    {
+        const table = await store.Load(spec.file);
+        const objectId = FillTemplate(
+            spec.objectId,
+            tokens,
+        );
+        held.push(rowsHold(
+            table,
+            {
+                [COLUMNS.family]: spec.family,
+                [COLUMNS.objectId]: objectId,
+            },
+        ));
+    }
+    return {
+        held: held.some(Boolean),
+    };
+}
+
 /** Writes the section's `tagRows` for the new record into each tagging file; Save keeps them. */
 export async function WriteTagRows({
     section,

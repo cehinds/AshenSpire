@@ -8,6 +8,7 @@ import { OpenContentApi } from './offlineContentApi.js';
 import { LoadContentConfig } from './contentConfig.js';
 import { ContentSection } from './contentSection.js';
 import { ContentStore } from './contentStore.js';
+import { BackfillRows } from './tagRowsBackfill.js';
 import { El } from './dom.js';
 import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
@@ -605,6 +606,24 @@ class ContentEditor
         });
     }
 
+    /** Writes the tagging rows and unlock entries a project record was made without. */
+    async BackfillRows()
+    {
+        try
+        {
+            return await BackfillRows({
+                sections: this.config.sections,
+                fieldSets: this.config.fieldSets,
+                store: this.store,
+            });
+        }
+        catch (error)
+        {
+            console.error(error);
+            return 0;
+        }
+    }
+
     Check()
     {
         return this.Run(async () =>
@@ -679,6 +698,7 @@ async function openEditorFor(
         panel.replaceChildren();
         const editor = new ContentEditor(panel, config);
         await editor.AdoptDrafts(drafts);
+        await editor.BackfillRows();
         await editor.ShowSection(initialSectionId(config));
         openEditor = editor;
         editor.shipPanel.Resume();

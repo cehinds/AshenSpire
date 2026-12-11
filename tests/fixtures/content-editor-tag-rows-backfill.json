@@ -1,0 +1,94 @@
+{
+  "$note": "Records made without their tagging rows are filled on open; shipped records are left alone.",
+  "encoding": "utf8",
+  "extension": ".json",
+  "taggingFile": "games/ashenspire/content/tagging.csv",
+  "columns": [
+    "family",
+    "scope",
+    "objectId",
+    "tagId"
+  ],
+  "cases": [
+    {
+      "title": "a armour made without tagging rows is backfilled once",
+      "sectionId": "armour",
+      "kindId": "armour",
+      "templateId": "heavyArmour",
+      "id": "qaPlate",
+      "name": "Qa Plate",
+      "values": {
+        "classId": "reaver"
+      },
+      "rows": [
+        [
+          "armour",
+          "reaver",
+          "qaPlate",
+          "classification.armour"
+        ],
+        [
+          "armour",
+          "reaver",
+          "qaPlate",
+          "item:armor"
+        ]
+      ]
+    },
+    {
+      "title": "a class made without tagging rows is backfilled once",
+      "sectionId": "classes",
+      "kindId": "classes",
+      "templateId": "martialClass",
+      "id": "qaClass",
+      "name": "Qa Class",
+      "values": {},
+      "rows": [
+        [
+          "class",
+          "",
+          "qaClass",
+          "classification.class"
+        ],
+        [
+          "startingKit",
+          "",
+          "qaClassBaseline",
+          "classification.startingKit"
+        ],
+        [
+          "class",
+          "",
+          "qaClass",
+          "oathKept"
+        ]
+      ]
+    },
+    {
+      "title": "a weapon made without tagging rows is backfilled once",
+      "sectionId": "weapons",
+      "kindId": "weapons",
+      "templateId": "weaponBase",
+      "id": "qaBlade",
+      "name": "Qa Blade",
+      "values": {},
+      "rows": [
+        [
+          "armament",
+          "",
+          "qaBlade",
+          "classification.armament"
+        ],
+        [
+          "armament",
+          "",
+          "qaBlade",
+          "item:blade"
+        ]
+      ]
+    }
+  ],
+  "shipped": {
+    "title": "shipped records are not changed by a backfill"
+  }
+}
