@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-11
 
+- **Score Studio's hit reaction preview ships on the Pages site** ([#3512](https://github.com/cehinds/AshenSpire/pull/3512), `0.7.5.808`). Its module was missing from the published Studio.
 - **Lightning hits crack** ([#3510](https://github.com/cehinds/AshenSpire/pull/3510), `0.7.5.806`). A lightning hit flashes pale yellow, jolts sideways, throws yellow sparks and shows a bigger yellow damage number.
 - **MG maintenance after wave 4** ([#3509](https://github.com/cehinds/AshenSpire/pull/3509), `0.7.5.804`). Studio workflow checks pass again and the MG queue holds slices that must wait.
 - **Review branch tests green again** ([#3507](https://github.com/cehinds/AshenSpire/pull/3507), `0.7.5.802`). Stale test data re-pointed after recent merges; no game change.

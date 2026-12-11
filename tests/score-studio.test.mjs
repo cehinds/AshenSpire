@@ -12,6 +12,7 @@ import { ScoreCard, BaseFace } from '../src/model/combatPower.js';
 import { readStudioConfig, saveStudioScoring, saveStudioArtLayers } from '../tools/score-studio-save.mjs';
 import { StudioSourcePaths } from './helpers/score-studio-source.mjs';
 import { StudioText } from '../tools/score-studio/studioText.js';
+import pagesSiteConfig from '../tools/pages-site.json' with { type: 'json' };
 
 test('activeScoring: validates config, activates override for ScoreCard, and cleanly reverts', () => {
   ClearCustomScoring();
@@ -82,9 +83,7 @@ test('pages-site publishScoreStudio extracts every module tree transitively impo
   const markup = readFileSync(join(root, preview), 'utf8');
   const previewModule = resolve(dirname(join(root, preview)), markup.match(/<script type="module" src="([^"]+)"/)[1]);
   const previewStyles = resolve(dirname(join(root, preview)), markup.match(/rel="stylesheet" href="([^"]+)"/)[1]);
-  const timings = pagesSrc.match(/const SCORE_STUDIO_TIMING_FILES = \[([^\]]+)\]/);
-  assert.ok(timings);
-  const timingFiles = [...timings[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+  const timingFiles = pagesSiteConfig.scoreStudioTimingFiles;
   for (const path of [join(root, preview), previewModule, previewStyles]) {
     assert.ok(timingFiles.includes(relative(root, path).replaceAll('\\', '/')), 'Published Studio includes ' + path);
   }
