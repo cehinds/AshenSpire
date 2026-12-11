@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **Effects is on by default** ([#3500](https://github.com/cehinds/AshenSpire/pull/3500), `0.7.5.788`). A new player now sees combat flash tint, screen shake and sparks until they turn Effects off, and Score Studio's Settings defaults section sets that default. A choice already saved stays as it was.
+- **Effects is on by default** ([#3500](https://github.com/cehinds/AshenSpire/pull/3500), `0.7.5.790`). A new player now sees combat flash tint, screen shake and sparks until they turn Effects off, and Score Studio's Settings defaults section sets that default. A choice already saved stays as it was.
+- **Split files keep their mechanic owners** ([#3499](https://github.com/cehinds/AshenSpire/pull/3499), `0.7.5.790`). A setting chooses whether a mechanic whose code moved into a split file keeps its old owner or names the new file. Nothing in the game changes.
 - **Studio saves keep the shared enemy level cards** ([#3486](https://github.com/cehinds/AshenSpire/pull/3486), `0.7.5.788`). Saving a card in Score Studio no longer wipes the player cards that enemies borrow as they level. Nothing in the game changes.
 - **Game rules sections read from settings files in tests too** ([#3496](https://github.com/cehinds/AshenSpire/pull/3496), `0.7.5.786`). A Studio test now reads keyed settings sections the way Studio does, and the art catalog summary matches the current art pack. Nothing in the game changes.
 - **The engine can run real-time games in fixed steps** ([#3479](https://github.com/cehinds/AshenSpire/pull/3479), `0.7.5.784`). Rules can now wait for timers and react on every step, and turn games keep their turn settings in a new turns module. Nothing in the game changes.
