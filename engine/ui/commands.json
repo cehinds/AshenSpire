@@ -805,7 +805,8 @@
       "handler": "src/ui/screens/rest.js#mountRest.onLevelUp",
       "description": "Apply a level-up at the rest site.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -821,7 +822,8 @@
       "handler": "src/ui/screens/rest.js#mountRest.onReallocate",
       "description": "Reallocate stat points at the rest site.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -837,7 +839,8 @@
       "handler": "src/ui/screens/prologue.js#mountPrologue",
       "description": "Advance the prologue to the next scene.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -853,14 +856,26 @@
       "handler": "src/ui/screens/prologue.js#mountPrologue",
       "description": "Finish the prologue.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "reason": {
+            "enum": [
+              "completed",
+              "skipped",
+              "preview"
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "reason": "completed"
+          }
         }
       ]
     },
@@ -869,14 +884,22 @@
       "handler": "src/ui/screens/rest.js#mountRest.onDone",
       "description": "Leave the rest site.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "message": "Rested: +5 HP."
+          }
         }
       ]
     },
@@ -885,7 +908,8 @@
       "handler": "src/ui/screens/rest.js#mountRest",
       "description": "Rest at a camp to heal.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -901,14 +925,25 @@
       "handler": "src/ui/screens/reward.js#MountRewards.onAllocateStat",
       "description": "Spend a stat point from the reward screen.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "attributeId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "attributeId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "attributeId": "strength"
+          }
         }
       ]
     },
@@ -917,14 +952,29 @@
       "handler": "src/ui/screens/reward.js#MountRewards",
       "description": "Claim the chosen reward offer.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "instanceId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "index": 0
+          }
         }
       ]
     },
@@ -933,7 +983,8 @@
       "handler": "src/ui/screens/reward.js#MountRewards.onDone",
       "description": "Finish the reward screen.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -949,14 +1000,25 @@
       "handler": "src/ui/screens/reward.js#MountRewards",
       "description": "Skip a reward offer.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "key": "offer-1"
+          }
         }
       ]
     },
@@ -1231,14 +1293,26 @@
       "handler": "src/ui/screens/shop.js#mountConfiguredShop.onTake",
       "description": "Buy a shop offer.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "index": 0
+          }
         }
       ]
     },
@@ -1247,7 +1321,8 @@
       "handler": "src/ui/screens/shop.js#mountConfiguredShop.onLeave",
       "description": "Leave the shop.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1263,7 +1338,8 @@
       "handler": "src/ui/screens/blacksmith.js#mountBlacksmith.onLeave",
       "description": "Leave the blacksmith.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1279,14 +1355,16 @@
       "handler": "src/ui/screens/blacksmith.js#mountBlacksmith",
       "description": "Upgrade a card at the blacksmith.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/cardInstanceRef"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "instanceId": "card-1"
+          }
         }
       ]
     },
