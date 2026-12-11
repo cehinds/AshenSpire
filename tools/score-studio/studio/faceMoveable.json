@@ -1,0 +1,54 @@
+{
+    "$note": "Moveable on the selected box part of a Card preview face: move and resize with live preview, the options Moveable offers, and the keys. The fit stays frozen while a gesture runs and the part is written once on release.",
+    "library": "moveable",
+    "faceSelector": ".illustrated-card-face",
+    "driverPart": "rules",
+    "options": {
+        "draggable": true,
+        "resizable": true,
+        "keepRatio": false,
+        "edge": false,
+        "dragArea": true,
+        "useResizeObserver": true,
+        "useMutationObserver": true,
+        "origin": false,
+        "throttleDrag": 0,
+        "throttleResize": 0,
+        "snappable": true,
+        "snapThreshold": 5,
+        "renderDirections": [
+            "nw",
+            "n",
+            "ne",
+            "w",
+            "e",
+            "sw",
+            "s",
+            "se"
+        ]
+    },
+    "minSizePx": 12,
+    "centre": [
+        0,
+        0
+    ],
+    "cancelKey": "Escape",
+    "keyEvent": "keydown",
+    "px": "{value}px",
+    "valueToken": "{value}",
+    "actions": {
+        "move": "move",
+        "resize": "resize"
+    },
+    "controlSelector": ".moveable-control-box",
+    "styleKeys": [
+        "transform",
+        "width",
+        "height"
+    ],
+    "rootSelector": "#tab-card-preview",
+    "observed": {
+        "childList": true,
+        "subtree": true
+    }
+}

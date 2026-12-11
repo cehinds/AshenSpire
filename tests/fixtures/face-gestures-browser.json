@@ -19,7 +19,7 @@
     "frameBudgetMs": 17.5,
     "dragSteps": 20,
     "checkpoints": 5,
-    "snapOffKey": "Alt",
+    "snapOffKey": "Control",
     "undoKey": "Control+z",
     "modules": {
         "state": "/tools/score-studio/studio/studioState.js",
@@ -31,22 +31,22 @@
     "selectors": {
         "layer": "#tab-card-preview .ic-layer[data-component=\"rules\"]",
         "text": "#tab-card-preview .ic-layer[data-component=\"rules\"] .ic-text[data-card-binding=\"rules\"]",
-        "frame": ".face-sel-move",
+        "frame": ".face-sel-selected",
         "outline": ".face-sel-selected",
-        "handle": ".face-sel-handle[data-corner=\"se\"]",
+        "handle": ".moveable-control.moveable-se",
         "textNodes": ".ic-text *"
     },
     "gestures": [
         {
             "name": "move down",
-            "grab": "frame",
+            "grab": "layer",
             "dx": 0,
             "dy": 40,
             "keepsSize": true
         },
         {
             "name": "move sideways",
-            "grab": "frame",
+            "grab": "layer",
             "dx": 30,
             "dy": 0,
             "keepsSize": true

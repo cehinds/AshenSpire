@@ -527,6 +527,9 @@
     "tools/score-studio/studio/faceMarquee.js": {
       "max": 0
     },
+    "tools/score-studio/studio/faceMoveable.js": {
+      "max": 6
+    },
     "tools/score-studio/studio/faceRulesText.js": {
       "max": 4
     },
@@ -1480,6 +1483,9 @@
     },
     "tools/score-studio/studio/upgradeSection.js": {
       "max": 8
+    },
+    "tools/score-studio/studio/vendorLoader.js": {
+      "max": 0
     },
     "tools/score-studio/studio/views.js": {
       "max": 1

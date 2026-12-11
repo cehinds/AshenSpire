@@ -115,7 +115,7 @@ function handledEntries(entries)
             ...item,
             element: item.element && frameElementFor(item.entry, item.element),
         }))
-        .filter((item) => item.driver && item.element);
+        .filter((item) => item.driver && item.element && !item.driver.Hosted);
     const faceKey = withDrivers[0]?.entry.faceKey;
     return withDrivers.filter((item) => item.entry.faceKey === faceKey);
 }
