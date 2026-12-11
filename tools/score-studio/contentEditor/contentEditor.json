@@ -2254,79 +2254,6 @@
       ]
     },
     {
-      "id": "handRules",
-      "label": "Hand rules",
-      "file": "games/ashenspire/content/settings/cards.json#balanceHandRules",
-      "entries": [
-        {
-          "path": "",
-          "label": "Hand rules"
-        }
-      ],
-      "fixedEntries": true,
-      "lockedKeys": [
-        "$note"
-      ],
-      "fields": [
-        {
-          "path": "drawMode",
-          "label": "Draw mode",
-          "type": "select",
-          "options": [
-            "fill",
-            "fixed"
-          ],
-          "hint": "fill: draw up to the hand size. fixed: draw the Draw / turn row."
-        },
-        {
-          "path": "reshuffle",
-          "label": "Reshuffle when empty",
-          "type": "boolean",
-          "hint": "Shuffle the discard pile into the draw pile when it runs out."
-        },
-        {
-          "path": "overflow",
-          "label": "Over hand size",
-          "type": "select",
-          "options": [
-            "keep",
-            "discard"
-          ],
-          "hint": "keep: cards stay and block draws. discard: extra cards go at turn end."
-        },
-        {
-          "path": "retain",
-          "label": "Keep unplayed cards",
-          "type": "boolean",
-          "hint": "On: every unplayed card stays. Off: only Retain cards stay."
-        },
-        {
-          "path": "shuffleHand",
-          "label": "Shuffle hand back",
-          "type": "boolean",
-          "hint": "At turn end, unplayed cards go back into the draw pile. Off: they are discarded."
-        },
-        {
-          "path": "promptDiscard",
-          "label": "Offer discards",
-          "type": "boolean",
-          "hint": "While cards are kept, pause at turn end to discard some."
-        },
-        {
-          "path": "discardLimit",
-          "label": "Discard limit",
-          "type": "number",
-          "hint": "Most cards the player may discard by choice at turn end."
-        },
-        {
-          "path": "replaceDiscards",
-          "label": "Replace discards",
-          "type": "boolean",
-          "hint": "Chosen discards add to the next fixed draw."
-        }
-      ]
-    },
-    {
       "id": "cardWording",
       "label": "Card wording",
       "file": "games/ashenspire/content/settings/cards.json#balanceCardText",
@@ -2573,7 +2500,7 @@
       "$include": "sections/derivedStats.json"
     },
     {
-      "$include": "sections/handRuleRows.json"
+      "$include": "sections/handRules.json"
     },
     {
       "$include": "sections/coreStats.json"

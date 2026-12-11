@@ -8,7 +8,7 @@ import { projectGameCard } from '../model/gameProfile.js';
 import { handDrawCount, handRow, scaledCards } from '../model/handRules.js';
 import { resolveCard } from '../model/registries.js';
 import { orderedReturn } from '../model/deckRules.js';
-import { ProfileHandRules, DRAW_MODE } from '../model/profileHandRules.js';
+import { ProfileHandRules, ProfileDrawCount } from '../model/profileHandRules.js';
 
 const CARD_FATE = Object.freeze({
     keep: 'keep',
@@ -35,13 +35,6 @@ const FIRST_TURN = 1;
 const EXPANSION_VERSION_RETAINS = 2;
 const LEGACY_DRAW_FLOOR = 1;
 const PROFILE_DRAW_FLOOR = 0;
-
-// How many cards a draw mode deals: the Draw stat, the room left in the hand, or both.
-const DRAW_COUNT_BY_MODE = Object.freeze({
-    [DRAW_MODE.fill]: (drawStat, room) => room,
-    [DRAW_MODE.fixed]: (drawStat, room) => Math.min(drawStat, room),
-    [DRAW_MODE.uncapped]: drawStat => drawStat,
-});
 
 function emitCardDiscarded(
     combat,
@@ -298,14 +291,11 @@ function profileTurnDraw(combat, opening)
     }
     const room = Math.max(0, combat.handMax - combat.piles.hand.length);
     const drawStat = combat.drawPerTurn ?? combat.player.drawPerTurn;
-    const isOpeningDraw = opening && rules.openingHand !== null;
-    const wanted = isOpeningDraw
-        ? rules.openingHand
-        : drawStat;
-    const countFor = isOpeningDraw
-        ? DRAW_COUNT_BY_MODE[DRAW_MODE.fixed]
-        : DRAW_COUNT_BY_MODE[rules.drawMode];
-    return countFor(wanted, room);
+    return ProfileDrawCount(rules, {
+        drawStat,
+        room,
+        opening,
+    });
 }
 
 /** The fewest cards a turn start draws: a configured hand may already be full, so zero. */

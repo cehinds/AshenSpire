@@ -55,7 +55,6 @@
       "active": true
     }
   },
-  "handBase": 4,
   "handAttribute": "mind",
   "handPointsPerIncrease": 1,
   "turnPolicy": "multiCard",

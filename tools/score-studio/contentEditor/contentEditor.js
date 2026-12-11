@@ -203,6 +203,7 @@ class ContentEditor
                 },
             }),
             newBar: El(DomTag.Div, { className: classes.newBar }),
+            optionBar: El(DomTag.Div, { className: classes.optionBar }),
             form,
             formRow,
             scroller: El(
@@ -247,6 +248,7 @@ class ContentEditor
             { className: this.classes.root },
             [
                 this.toolbar.element,
+                this.panes.optionBar,
                 body,
                 this.panes.suggestions,
             ],
@@ -499,6 +501,7 @@ class ContentEditor
         }
         // The last section's New row would add to that section, so it goes until this one loads.
         this.panes.newBar.replaceChildren();
+        this.panes.optionBar.replaceChildren();
         this.SyncImpactVisibility(sectionId);
         this.toolbar.ShowSection(sectionId, this.current.filterText);
         return this.Run(async () =>

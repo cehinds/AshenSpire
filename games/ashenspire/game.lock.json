@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:47611bceff036b4ecf6ce6b7a5fe97ac7cc0664dde8d5f30ba72e49c2ce7a88c",
+      "hash": "sha256:229747887bb0c533d810f0d80c36d25db4b1b711e796be4e447f87313d04d989",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -76,7 +76,7 @@
           "path": "engine/modules/cards/defaults.json",
           "id": "cards",
           "version": "1.0.0",
-          "hash": "sha256:4a728f4d657d5d715b32c7a4c0d0eeb17d446f265ff3010e94d64ec2024a2e7e"
+          "hash": "sha256:ce9c02223d3ed4c2a82f8494b1d6e498c72a90bd05db33471eb9346481a84d94"
         },
         {
           "path": "engine/modules/cards/module.json",
@@ -88,7 +88,7 @@
           "path": "engine/modules/cards/settings.schema.json",
           "id": "cards",
           "version": "1.0.0",
-          "hash": "sha256:65d3df2539e8c2726d909021c846a468870b381db2e5784815592208b55dcaf3"
+          "hash": "sha256:e3c3404284b41a134381d743d2af4deab0fa29ac2f04c907b3af3f36b697af0b"
         },
         {
           "path": "engine/modules/characters/defaults.json",
@@ -738,7 +738,7 @@
       "runtimeHash": "sha256:a931d3453742cec1164d69cb1b0e724bff7da63fd6d859360d1780e18ce0a925"
     },
     "core": {
-      "hash": "sha256:47611bceff036b4ecf6ce6b7a5fe97ac7cc0664dde8d5f30ba72e49c2ce7a88c",
+      "hash": "sha256:229747887bb0c533d810f0d80c36d25db4b1b711e796be4e447f87313d04d989",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -812,7 +812,7 @@
           "path": "engine/modules/cards/defaults.json",
           "id": "cards",
           "version": "1.0.0",
-          "hash": "sha256:4a728f4d657d5d715b32c7a4c0d0eeb17d446f265ff3010e94d64ec2024a2e7e"
+          "hash": "sha256:ce9c02223d3ed4c2a82f8494b1d6e498c72a90bd05db33471eb9346481a84d94"
         },
         {
           "path": "engine/modules/cards/module.json",
@@ -824,7 +824,7 @@
           "path": "engine/modules/cards/settings.schema.json",
           "id": "cards",
           "version": "1.0.0",
-          "hash": "sha256:65d3df2539e8c2726d909021c846a468870b381db2e5784815592208b55dcaf3"
+          "hash": "sha256:e3c3404284b41a134381d743d2af4deab0fa29ac2f04c907b3af3f36b697af0b"
         },
         {
           "path": "engine/modules/characters/defaults.json",

@@ -342,6 +342,7 @@
     "remove": "s-btn s-btn-sm ce-remove",
     "invalid": "is-invalid",
     "newBar": "ce-new-bar",
+    "optionBar": "ce-option-bar",
     "newButton": "s-btn s-btn-sm ce-new",
     "newRow": "ce-new-row",
     "templateLabel": "ce-template-label",
