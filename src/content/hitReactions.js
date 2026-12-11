@@ -32,7 +32,10 @@ export function resolveHit({ type = hitEvent, hurtsPlayer = true, hp = 1, ...res
 }
 
 const SIZE_PLACEHOLDER = /\{size\}/;
-const { auto, floaterClass } = HIT_REACTION_CATALOG.vocab;
+const { auto, floaterClass, semitonesPerOctave, octaveRatio } = HIT_REACTION_CATALOG.vocab;
+
+// A pitch that moves by this many semitones changes by this fraction of its frequency.
+const semitoneFraction = (semitones) => octaveRatio ** (semitones / semitonesPerOctave) - 1;
 
 /**
  * hitFloaterClass(reaction, autoClass) → the damage number's classes: autoClass for size auto.
@@ -49,17 +52,38 @@ export function hitFloaterClass(reaction, autoClass)
 }
 
 /**
- * hitSoundCues(reaction) → the cues to play, with null standing for the hit's own tier sound.
+ * hitFloaterLook(reaction) → the colour and size multiplier the damage number takes from its block.
  * @param {object} reaction A gated reaction.
- * @returns {Array<string|null>} One entry per sound block.
+ * @returns {{ tint: string, scale: number }} An empty tint keeps the number's own colour.
+ */
+export function hitFloaterLook(reaction)
+{
+    const floater = reaction.blocks.floater;
+    return {
+        tint: floater?.color ?? '',
+        scale: floater?.scale ?? 1,
+    };
+}
+
+/**
+ * hitSoundCues(reaction) → what to play, with a null cue standing for the hit's own tier sound.
+ * @param {object} reaction A gated reaction.
+ * @returns {Array<{ cue: string|null, options: object }>} One entry per sound block; `options`
+ *   holds the gain and, as a fraction of the pitch, the spread (left out when it is 0).
  */
 export function hitSoundCues(reaction)
 {
-    return (reaction.blocks.sound ?? []).map(
-        (block) => block.cue === auto
+    return (reaction.blocks.sound ?? []).map((block) => ({
+        cue: block.cue === auto
             ? null
             : block.cue,
-    );
+        options: {
+            gain: block.gain,
+            ...(block.pitchSpread > 0
+                ? { pitchSpread: semitoneFraction(block.pitchSpread) }
+                : {}),
+        },
+    }));
 }
 
 /**

@@ -16,7 +16,8 @@
 //
 // THE RULE, and it is bounded on purpose: every merged pull request that is on
 // this branch AND NOT YET on the promotion target must be named by
-// some receipt in CHANGELOG.md. The bound is what makes this affordable and
+// some receipt in CHANGELOG.md or in a fragment build-stamp has not folded yet.
+// The bound is what makes this affordable and
 // what makes it meaningful — the question is never "has every merge in history
 // got a receipt" (they have not, and the file's own header says which stretch
 // is deliberately unreconstructed). The question is "is this promotion
@@ -39,29 +40,23 @@
 //     any merge but the pull request `--pr` names. History is not re-derived
 //     here; tools/about-changelog.mjs owns the file's shape and order (and
 //     rejects only a stamp AHEAD of the committed build), this its coverage.
-//
-// WHAT `--pr` DOES CHECK ON THE STAMP. #1315's receipt read `0.7.1.518` while
-// its merge commit shipped box 519, and every gate was green. The stamp is
-// judged by its kind (stampVerdict below):
-//   · exact: the receipt carries this tree's release and ordinal. PASS.
-//   · any build in this release, BELOW or ABOVE the box. PASS with a NOTE. A pull
-//     request cannot know the box it will merge at (every merge into dev moves
-//     it), so the build-stamp workflow re-points its stamp to the real build
-//     right after the merge (tools/build-stamp.mjs). Skew is expected here.
-//   · no stamp, prose, a malformed stamp, or another release. FAIL: nothing
-//     after the merge would read that as a build.
-// On `pull_request` the tree is GitHub's merge of the head into the base.
 //   · direct landings that name no pull request. A receipt names a pull
 //     request; a commit that has none cannot be named by one, and the file's
 //     header already records that class rather than hiding it.
+//
+// WHAT `--pr` CHECKS. The pull request's own receipt must be a fragment,
+// changelog.d/<N>.md: one-line receipt bullets linking #N. A fragment carries no stamp
+// the gate reads, because build-stamp folds it into CHANGELOG.md with the real build
+// after the merge (tools/changelog-fragments.mjs). A receipt written straight into
+// CHANGELOG.md FAILS: it conflicts with every other open pull request after each merge.
+// stampVerdict below still judges a stamp for callers that read CHANGELOG.md receipts.
 //
 // Usage
 //   node tools/receipts.mjs --check              origin/test..HEAD (the promotion)
 //   node tools/receipts.mjs --check --since dev  any other range
 //   node tools/receipts.mjs --check --pr <N>     a pull request head: its OWN
 //                                                number must carry a receipt
-//                                                naming a build of this release
-//                                                (a skewed build is a note)
+//                                                fragment in changelog.d/
 //   node tools/receipts.mjs --check --pr auto    the same, N read from the
 //                                                Actions event (GITHUB_EVENT_PATH,
 //                                                then GITHUB_REF refs/pull/N/merge)
@@ -74,15 +69,22 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve as pathResolve } from 'node:path';
 import { versionTuple, compareVersions } from './buildversion.mjs';
+import {
+    FillText,
+    FragmentConfig,
+    FragmentCorpus,
+    FragmentReceipts,
+    ListFragments,
+    ParserVerdict,
+} from './changelog-fragments.mjs';
 
-// `--root <dir>` reads CHANGELOG.md and buildordinal.json from <dir> instead, so a
+// `--root <dir>` reads CHANGELOG.md and changelog.d/ from <dir> instead, so a
 // caller can check a pull request tree with this tool's own copy (pr-restamp does).
 const rootAt = process.argv.indexOf('--root');
 const ROOT = rootAt >= 0 && process.argv[rootAt + 1]
   ? pathResolve(process.argv[rootAt + 1])
   : join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHANGELOG = join(ROOT, 'CHANGELOG.md');
-const BUILDORDINAL = join(ROOT, 'buildordinal.json');
 
 // The one shape a receipt is required to carry. It is the shape every receipt
 // in the file already uses, and it is the shape the in-game projection reads.
@@ -90,6 +92,9 @@ const RECEIPT_REF = /\/pull\/(\d+)\)/g;
 const MERGE_SUBJECT = /^Merge pull request #(\d+)\s/;
 const MERGE_PR_SUBJECT = /^Merge PR #(\d+):/;
 const SQUASH_SUBJECT = /\(#(\d+)\)\s*$/;
+const SAY = FragmentConfig.receipts;
+const FRAGMENT_FILES = FragmentConfig.files;
+const FRAGMENT_EXIT = FragmentConfig.exit;
 
 // Which pull request, if any, a commit landed. An entry is a subject string (a
 // merge commit, the original shape) or { subject, firstParent } where
@@ -185,12 +190,54 @@ export function stampVerdict(pull, changelogText, box) {
   return { kind: 'repoint', reason: `#${pull}'s receipt is stamped \`${stamp}\`, ${side} the committed box \`${expected}\`` };
 }
 
-function readBox() {
-  try {
-    const box = JSON.parse(readFileSync(BUILDORDINAL, 'utf8'));
-    if (typeof box.release === 'string' && Number.isInteger(box.ordinal)) return box;
-  } catch { /* reported by the caller */ }
-  return null;
+// CHANGELOG.md and every unfolded fragment, as one text for the reference scan.
+export function ReceiptCorpus(root = ROOT)
+{
+    const changelog = readFileSync(join(root, FRAGMENT_FILES.changelog), FRAGMENT_FILES.encoding);
+    return [
+        changelog,
+        FragmentCorpus(root),
+    ].join(FragmentConfig.format.newline);
+}
+
+function sayLines(lines, values)
+{
+    [lines].flat().forEach((line) => console.log(FillText(line, values)));
+}
+
+// The pull request's own fragment, judged: null when no fragment names it, else the exit.
+// A fragment carries no stamp the gate reads: build-stamp writes the real one on fold.
+function checkOwnFragment(pull)
+{
+    const own = ListFragments(ROOT)
+        .map((fragment) =>
+        {
+            return {
+                fragment,
+                receipt: FragmentReceipts(fragment),
+            };
+        })
+        .filter(({ receipt }) => receipt.pulls.includes(pull));
+    if (!own.length)
+    {
+        return null;
+    }
+    const problems = own.flatMap(({ receipt }) => receipt.problems);
+    if (problems.length)
+    {
+        problems.forEach((problem) => sayLines(FragmentConfig.text.fail, { problem }));
+        sayLines(['', SAY.malformed], { pull });
+        return FRAGMENT_EXIT.finding;
+    }
+    const reason = ParserVerdict(ROOT);
+    if (reason !== null)
+    {
+        sayLines([SAY.refused, '', SAY.refusedVerdict], { pull, reason });
+        return FRAGMENT_EXIT.finding;
+    }
+    own.forEach(({ fragment }) => sayLines(SAY.pass, { pull, file: fragment.name }));
+    sayLines([SAY.foldNote, '', SAY.ok], { pull });
+    return FRAGMENT_EXIT.green;
 }
 
 function checkPull(prArg) {
@@ -205,47 +252,18 @@ function checkPull(prArg) {
     console.error('receipts: HARNESS COULD NOT RUN — CHANGELOG.md yielded no pull-request references at all.');
     return 2;
   }
-  console.log('receipts — this pull request is named by a receipt in CHANGELOG.md');
-  console.log(`  pull request  #${pull}`);
-  console.log('');
-  if (!ownReceipt(pull, changelog)) {
-    console.log(`  FAIL  #${pull} carries no receipt in CHANGELOG.md`);
-    console.log('');
-    console.log('  Add one at the top of the newest date group, naming this pull request and');
-    console.log('  the build ordinal, then: node tools/about-changelog.mjs --write');
-    console.log('');
-    console.log(`receipts: FAIL — pull request #${pull} carries no receipt`);
-    return 1;
-  }
-  console.log(`  PASS  #${pull} has a receipt`);
-  const box = readBox();
-  if (!box) {
-    console.error('receipts: HARNESS COULD NOT RUN — buildordinal.json is missing or has no release and integer ordinal.');
-    return 2;
-  }
-  const verdict = stampVerdict(pull, changelog, box);
-  if (verdict?.kind === 'fail') {
-    console.log(`  FAIL  ${verdict.reason}`);
-    console.log('');
-    console.log('  Stamp the receipt with buildordinal.json as it stands on this branch:');
-    console.log('  node tools/launch.mjs --build-only, then the release and ordinal it shows.');
-    console.log('  The stamp need not match after merge; build-stamp re-points it.');
-    console.log('');
-    console.log(`receipts: FAIL — pull request #${pull}'s receipt does not name a build of this release`);
-    return 1;
-  }
-  if (verdict) {
-    console.log(`  NOTE  ${verdict.reason}`);
-    console.log('        build-stamp re-points it after merge');
-    console.log(`  PASS  #${pull}'s receipt names a build of this release`);
-    console.log('');
-    console.log('receipts: OK — 2 checks passed');
-    return 0;
-  }
-  console.log(`  PASS  #${pull}'s receipt is stamped \`${box.release}.${box.ordinal}\`, the committed box`);
-  console.log('');
-  console.log('receipts: OK — 2 checks passed');
-  return 0;
+  sayLines([SAY.header, SAY.pullLine, ''], { pull });
+  const fragmentVerdict = checkOwnFragment(pull);
+  if (fragmentVerdict !== null) return fragmentVerdict;
+  const values = {
+    pull,
+    dir: FRAGMENT_FILES.fragmentDir,
+    url: SAY.pullUrl,
+  };
+  sayLines(ownReceipt(pull, changelog)
+    ? SAY.inChangelog
+    : SAY.missing, values);
+  return FRAGMENT_EXIT.finding;
 }
 
 function git(args, cwd = ROOT) {
@@ -353,7 +371,8 @@ function check(sinceArg) {
     bound = since ? `${since}..HEAD` : 'the last 40 merges (no promotion target fetched)';
   }
 
-  const changelog = readFileSync(CHANGELOG, 'utf8');
+  // A merge not yet folded by build-stamp still has its receipt in changelog.d/.
+  const changelog = ReceiptCorpus();
   const { receipted, merged, missing } = unreceipted(rangeSubjects(since), changelog);
 
   // THE FLOOR THAT KEEPS THIS TOOL HONEST. If the reference syntax in

@@ -17,8 +17,10 @@ import { sfx } from './sfx.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
 import { BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
-import { SQUASH_CLASS } from '../content/hitFx.js';
-import { hitFloaterClass, hitReactionCssVars, hitReactionSquashes, hitSoundCues } from '../content/hitReactions.js';
+import { BODY_ANIM_VAR, BODY_CLASS, FLOATER_SCALE_VAR, SQUASH_CLASS } from '../content/hitFx.js';
+import { hitBodyAnimationName } from './hitBodyKeyframes.js';
+import { clearHitParticles, spawnHitParticles } from './hitParticles.js';
+import { hitFloaterClass, hitFloaterLook, hitReactionCssVars, hitReactionSquashes, hitSoundCues } from '../content/hitReactions.js';
 import { gatedHit } from './hitReactionGates.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';
@@ -404,7 +406,7 @@ export function combatReadoutLayer(layer, create = true) {
  * comes (a damage number's turn is at once). `onSpawn` runs when it joins the layer, so its sound plays with it.
  * There are no side lanes and no jitter, so a caller passes no placement.
  */
-export function floatNum(layer, anchor, text, cls, tint, { onSpawn = null, immediate: forceImmediate = false } = {}) {
+export function floatNum(layer, anchor, text, cls, tint, { onSpawn = null, immediate: forceImmediate = false, scale = 1 } = {}) {
   // Floater policy (owner, 2026-11-07): only HP damage and Defeated show. A hidden number's sound still plays.
   if (!floaterNumberShown(cls)) {
     if (typeof onSpawn === 'function') { try { onSpawn(); } catch { /* a sound must not stop the beat */ } }
@@ -421,6 +423,7 @@ export function floatNum(layer, anchor, text, cls, tint, { onSpawn = null, immed
   el.dataset.uiParentComponent = UI.damageFeedback;
   el.textContent = text;
   if (tint) el.style.color = tint; // #61: proc floats carry their row's tint
+  if (scale !== 1) el.style.setProperty(FLOATER_SCALE_VAR, String(scale));
   const life = floaterLifeMs();
   el.style.setProperty('--float-ms', `${life}ms`);
   // The number outlives its animation by a beat, as it always has.
@@ -747,6 +750,7 @@ const liveCallouts = (layer, forId) => [...(layer.children || [])]
 
 /** A click-skip ends every callout in the layer. */
 export function clearCallouts(layer) {
+  clearHitParticles(layer);
   layer = combatReadoutLayer(layer, false);
   for (const node of [...(layer?.children || [])]) if (node.dataset?.calloutFor !== undefined) node.remove();
   dropWaitingFloaters(layer);
@@ -931,6 +935,9 @@ function applyHitFxVars(el, reaction)
     el.style.setProperty(name, value);
   }
   el.classList.toggle(SQUASH_CLASS, hitReactionSquashes(reaction));
+  const bodyName = hitBodyAnimationName(reaction);
+  el.style.setProperty(BODY_ANIM_VAR, bodyName);
+  el.classList.toggle(BODY_CLASS, bodyName !== '');
 }
 // The target's max HP when the screen can say it, else 0.
 function maxHpOf(ctx, targetId) {
@@ -1514,11 +1521,11 @@ export function playTimeline(events, ctx, done) {
 const hurtsPlayer = (e) => e.targetPlayerId != null || e.targetId === 'player';
 
 /** The HP half of an attack: `playerHurt` on the player, else `hit_<tier>`. */
-export function playHitSound(e) {
+export function playHitSound(e, options) {
   const { residual } = guardHitFloatParts(e);
   if (residual <= 0) return;
-  if (hurtsPlayer(e)) sfx.play('playerHurt');
-  else sfx.play(`hit_${hitTierFor(residual)}`);
+  if (hurtsPlayer(e)) sfx.play('playerHurt', options);
+  else sfx.play(`hit_${hitTierFor(residual)}`, options);
 }
 
 /**
@@ -1819,8 +1826,8 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
       const hitSounds = (ctx) => {
         if (parts.guard) sfx.play('block');
         if (!parts.damage) return;
-        for (const cue of hitSoundCues(reactionFor(e, parts, ctx))) {
-          if (cue === null) playHitSound(e); else sfx.play(cue);
+        for (const { cue, options } of hitSoundCues(reactionFor(e, parts, ctx))) {
+          if (cue === null) playHitSound(e, options); else sfx.play(cue, options);
         }
       };
       return {
@@ -1879,7 +1886,10 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           if (parts.damage) {
             // The tier is the hit's share of the target's max HP when the screen can say it.
             const autoClass = e.targetBroken ? 'dmg crit' : dmgClass(parts.residual, maxHpOf(ctx, e.targetId));
-            floatNum(ctx.layer, anchor, parts.damage.text, hitFloaterClass(reactionFor(e, parts, ctx), autoClass));
+            const reaction = reactionFor(e, parts, ctx);
+            const look = hitFloaterLook(reaction);
+            floatNum(ctx.layer, anchor, parts.damage.text, hitFloaterClass(reaction, autoClass), look.tint, { scale: look.scale });
+            spawnHitParticles(ctx.layer, anchor, reaction, anchorLocalBox);
           }
         },
       };

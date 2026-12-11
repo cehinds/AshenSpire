@@ -276,12 +276,15 @@
     }
   ],
   "changelog": {
-    "file": "CHANGELOG.md",
-    "projectionArgs": [
-      "tools/about-changelog.mjs",
-      "--write"
+    "$note": "A pull request's receipt is its own fragment file; build-stamp folds it into CHANGELOG.md after merge.",
+    "fragmentDir": "changelog.d",
+    "fragmentExtension": ".md",
+    "fragmentPath": "{dir}/{pull}{extension}",
+    "newline": "\n",
+    "checkArgs": [
+      "tools/changelog-fragments.mjs",
+      "--check"
     ],
-    "generatedModule": "src/content/changelog.generated.js",
     "buildOrdinalFile": "buildordinal.json"
   },
   "play": {

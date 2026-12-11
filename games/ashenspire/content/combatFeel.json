@@ -92,6 +92,14 @@
           "dx": 22,
           "peak": 0.2,
           "holdTo": 0.45
+        },
+        {
+          "kind": "scale",
+          "x": 1.12,
+          "y": 0.88,
+          "origin": "50% 100%",
+          "peak": 0.2,
+          "holdTo": 0.45
         }
       ]
     },
@@ -129,6 +137,14 @@
           "dx": 34,
           "peak": 0.2,
           "holdTo": 0.45
+        },
+        {
+          "kind": "scale",
+          "x": 1.12,
+          "y": 0.88,
+          "origin": "50% 100%",
+          "peak": 0.2,
+          "holdTo": 0.45
         }
       ]
     },
@@ -161,10 +177,31 @@
       "knockbackEnemy": "--hit-knock-enemy",
       "knockbackPlayer": "--hit-knock-player",
       "knockbackEnemyHeavy": "--hit-knock-enemy-heavy",
-      "knockbackPlayerHeavy": "--hit-knock-player-heavy"
+      "knockbackPlayerHeavy": "--hit-knock-player-heavy",
+      "bodyAnim": "--hit-body-anim",
+      "floaterScale": "--floater-scale"
     },
     "squashClass": "hit-squash",
     "percentScale": 100,
-    "pxUnit": "px"
+    "pxUnit": "px",
+    "bodyClass": "hit-body",
+    "particle": {
+      "tag": "div",
+      "className": "hit-particle",
+      "shapeClass": "hit-particle-{shape}",
+      "selector": ".hit-particle",
+      "victimSelector": ".enemy",
+      "originX": 0.5,
+      "originY": 0.4,
+      "pxUnit": "px",
+      "msUnit": "ms",
+      "cssVars": {
+        "dx": "--particle-dx",
+        "dy": "--particle-dy",
+        "ms": "--particle-ms",
+        "size": "--particle-size",
+        "color": "--particle-color"
+      }
+    }
   }
 }

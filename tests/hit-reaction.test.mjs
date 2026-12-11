@@ -5,11 +5,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { uiConfig } from '../src/config/generated/ui.js';
 import {
+  bodyKeyframes,
   ReactionEvent,
   resolveReaction,
   sampleBodyTrack,
   withoutGatedKinds,
 } from '../src/model/hitReaction.js';
+import { particleOffsets } from '../src/model/hitParticles.js';
+import { hitFloaterLook, hitSoundCues } from '../src/content/hitReactions.js';
 import { resizeBox } from '../src/content/hitFx.js';
 import { reactionsFromLegacy } from '../tools/hit-reaction-legacy.mjs';
 import fixture from './fixtures/hit-reaction-parity.json' with { type: 'json' };
@@ -98,5 +101,39 @@ test(titles.catalog, () => {
     {
       assert.ok(gate in catalog.gates);
     }
+  }
+});
+
+test(titles.bodyFrames, () => {
+  for (const row of fixture.bodyFrames)
+  {
+    const resolved = resolveReaction(hitEvent(row.event), authored.reactions, catalog);
+    assert.deepEqual(bodyKeyframes(resolved), row.stops, JSON.stringify(row.event));
+  }
+});
+
+test(titles.floaterLook, () => {
+  for (const row of fixture.floaterLook)
+  {
+    assert.deepEqual(hitFloaterLook({ blocks: row.blocks }), row.expect);
+  }
+});
+
+test(titles.soundCues, () => {
+  for (const row of fixture.soundCues)
+  {
+    assert.deepEqual(hitSoundCues({ blocks: row.blocks }), row.expect);
+  }
+});
+
+test(titles.particles, () => {
+  const { rounding, randomValue } = fixture.particles;
+  const round = (value) => Math.round(value * rounding) / rounding + 0;
+  for (const row of fixture.particles.cases)
+  {
+    const offsets = particleOffsets(row.block, row.enemy, catalog, () => randomValue);
+    assert.equal(offsets.length, row.count, row.name);
+    assert.equal(round(offsets[0].dx), row.dx, row.name);
+    assert.equal(round(offsets[0].dy), row.dy, row.name);
   }
 });

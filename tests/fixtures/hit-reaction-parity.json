@@ -1461,7 +1461,11 @@
     "semantics": "rules apply top to bottom: single kinds take the last, stack kinds add up, replace starts over",
     "gates": "a gate that is on removes only the kinds that name it",
     "catalog": "every block kind has defaults for its params and a known combine mode",
-    "unknown": "a block of an unknown kind is ignored"
+    "unknown": "a block of an unknown kind is ignored",
+    "bodyFrames": "the offset and scale blocks become the keyframe stops the fixed CSS keyframes had",
+    "floaterLook": "the floater block gives the number its colour and size multiplier",
+    "soundCues": "the sound block gives the cue, the gain and the pitch spread as a fraction",
+    "particles": "particle pieces fly away from the attacker or at a set angle, capped by the catalog"
   },
   "sideKey": "side",
   "semantics": {
@@ -1640,5 +1644,213 @@
     "unknownKind": "nothing"
   },
   "maskOpacity": 1,
-  "defaultKey": "default"
+  "defaultKey": "default",
+  "bodyFrames": [
+    {
+      "event": {
+        "side": "enemy",
+        "hp": 5,
+        "maxHp": 100,
+        "crit": false
+      },
+      "stops": [
+        {
+          "share": 0,
+          "dx": 0,
+          "dy": 0,
+          "x": 1,
+          "y": 1
+        },
+        {
+          "share": 0.2,
+          "dx": 22,
+          "dy": 0,
+          "x": 1.12,
+          "y": 0.88
+        },
+        {
+          "share": 0.45,
+          "dx": 22,
+          "dy": 0,
+          "x": 1.12,
+          "y": 0.88
+        },
+        {
+          "share": 1,
+          "dx": 0,
+          "dy": 0,
+          "x": 1,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "event": {
+        "side": "player",
+        "hp": 5,
+        "maxHp": 100,
+        "crit": false
+      },
+      "stops": [
+        {
+          "share": 0,
+          "dx": 0,
+          "dy": 0,
+          "x": 1,
+          "y": 1
+        },
+        {
+          "share": 0.3,
+          "dx": -13,
+          "dy": 0,
+          "x": 1.12,
+          "y": 0.88
+        },
+        {
+          "share": 1,
+          "dx": 0,
+          "dy": 0,
+          "x": 1,
+          "y": 1
+        }
+      ]
+    }
+  ],
+  "floaterLook": [
+    {
+      "blocks": {},
+      "expect": {
+        "tint": "",
+        "scale": 1
+      }
+    },
+    {
+      "blocks": {
+        "floater": {
+          "size": "auto",
+          "color": "#ffd34d",
+          "scale": 1.5
+        }
+      },
+      "expect": {
+        "tint": "#ffd34d",
+        "scale": 1.5
+      }
+    }
+  ],
+  "soundCues": [
+    {
+      "blocks": {
+        "sound": [
+          {
+            "cue": "auto",
+            "gain": 1,
+            "pitchSpread": 0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "cue": null,
+          "options": {
+            "gain": 1
+          }
+        }
+      ]
+    },
+    {
+      "blocks": {
+        "sound": [
+          {
+            "cue": "block",
+            "gain": 0.5,
+            "pitchSpread": 12
+          }
+        ]
+      },
+      "expect": [
+        {
+          "cue": "block",
+          "options": {
+            "gain": 0.5,
+            "pitchSpread": 1
+          }
+        }
+      ]
+    }
+  ],
+  "particles": {
+    "rounding": 1000,
+    "randomValue": 0,
+    "cases": [
+      {
+        "name": "enemy away",
+        "block": {
+          "count": 3,
+          "angleDeg": "away",
+          "spreadDeg": 0,
+          "lifeMs": 300,
+          "distancePx": 40,
+          "sizePx": 6,
+          "color": "#fff",
+          "shape": "spark"
+        },
+        "enemy": true,
+        "count": 3,
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "name": "player away",
+        "block": {
+          "count": 3,
+          "angleDeg": "away",
+          "spreadDeg": 0,
+          "lifeMs": 300,
+          "distancePx": 40,
+          "sizePx": 6,
+          "color": "#fff",
+          "shape": "spark"
+        },
+        "enemy": false,
+        "count": 3,
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "name": "straight up",
+        "block": {
+          "count": 3,
+          "angleDeg": 90,
+          "spreadDeg": 0,
+          "lifeMs": 300,
+          "distancePx": 40,
+          "sizePx": 6,
+          "color": "#fff",
+          "shape": "spark"
+        },
+        "enemy": true,
+        "count": 3,
+        "dx": 0,
+        "dy": -40
+      },
+      {
+        "name": "capped",
+        "block": {
+          "count": 500,
+          "angleDeg": "away",
+          "spreadDeg": 0,
+          "lifeMs": 300,
+          "distancePx": 40,
+          "sizePx": 6,
+          "color": "#fff",
+          "shape": "spark"
+        },
+        "enemy": true,
+        "count": 40,
+        "dx": 40,
+        "dy": 0
+      }
+    ]
+  }
 }

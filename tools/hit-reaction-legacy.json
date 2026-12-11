@@ -6,36 +6,70 @@
       "when": {
         "event": "damageDealt"
       },
-      "ms": { "$from": "hitFlash.ms" },
+      "ms": {
+        "$from": "hitFlash.ms"
+      },
       "blocks": [
         {
           "kind": "flash",
-          "color": { "$from": "hitFlash.maskColors.{hitFlash.style}" },
-          "opacity": { "$from": "hitFlash.maskOpacity.{hitFlash.style}" },
-          "filter": { "$from": "hitFlash.filters.{hitFlash.style}" },
-          "to": { "$from": "hitFlash.tintEnd" }
+          "color": {
+            "$from": "hitFlash.maskColors.{hitFlash.style}"
+          },
+          "opacity": {
+            "$from": "hitFlash.maskOpacity.{hitFlash.style}"
+          },
+          "filter": {
+            "$from": "hitFlash.filters.{hitFlash.style}"
+          },
+          "to": {
+            "$from": "hitFlash.tintEnd"
+          }
         },
         {
           "kind": "scale",
-          "x": { "$from": "squash.scaleX" },
-          "y": { "$from": "squash.scaleY" },
-          "origin": { "$from": "squash.origin" }
+          "x": {
+            "$from": "squash.scaleX"
+          },
+          "y": {
+            "$from": "squash.scaleY"
+          },
+          "origin": {
+            "$from": "squash.origin"
+          }
         },
         {
           "kind": "shake",
-          "steps": { "$from": "shakeSteps" },
-          "hpSteps": { "$from": "shakeStepsHp" },
-          "floorPx": { "$from": "shakeFloorPx" },
-          "maxPx": { "$from": "shakeMaxPx" },
-          "minShare": { "$from": "shakeMinShare" },
+          "steps": {
+            "$from": "shakeSteps"
+          },
+          "hpSteps": {
+            "$from": "shakeStepsHp"
+          },
+          "floorPx": {
+            "$from": "shakeFloorPx"
+          },
+          "maxPx": {
+            "$from": "shakeMaxPx"
+          },
+          "minShare": {
+            "$from": "shakeMinShare"
+          },
           "critAlways": true
         },
         {
           "kind": "hitStop",
-          "minHp": { "$from": "hitStop.minHp" },
-          "ms": { "$from": "hitStop.ms" },
-          "hugeShare": { "$from": "hitStop.hugeShare" },
-          "hugeMs": { "$from": "hitStop.hugeMs" }
+          "minHp": {
+            "$from": "hitStop.minHp"
+          },
+          "ms": {
+            "$from": "hitStop.ms"
+          },
+          "hugeShare": {
+            "$from": "hitStop.hugeShare"
+          },
+          "hugeMs": {
+            "$from": "hitStop.hugeMs"
+          }
         },
         {
           "kind": "floater",
@@ -55,7 +89,23 @@
       "blocks": [
         {
           "kind": "offset",
-          "dx": { "$from": "knockbackPx.enemy" },
+          "dx": {
+            "$from": "knockbackPx.enemy"
+          },
+          "peak": 0.2,
+          "holdTo": 0.45
+        },
+        {
+          "kind": "scale",
+          "x": {
+            "$from": "squash.scaleX"
+          },
+          "y": {
+            "$from": "squash.scaleY"
+          },
+          "origin": {
+            "$from": "squash.origin"
+          },
           "peak": 0.2,
           "holdTo": 0.45
         }
@@ -69,7 +119,10 @@
       "blocks": [
         {
           "kind": "offset",
-          "dx": { "$from": "knockbackPx.player", "scale": -1 },
+          "dx": {
+            "$from": "knockbackPx.player",
+            "scale": -1
+          },
           "peak": 0.3,
           "holdTo": 0.3
         }
@@ -78,21 +131,43 @@
     {
       "id": "heavy",
       "when": {
-        "minHp": { "$from": "hitFlash.heavyMinHp" }
+        "minHp": {
+          "$from": "hitFlash.heavyMinHp"
+        }
       },
-      "ms": { "$from": "hitFlash.heavyMs" },
+      "ms": {
+        "$from": "hitFlash.heavyMs"
+      },
       "blocks": []
     },
     {
       "id": "heavyEnemyRecoil",
       "when": {
         "side": "enemy",
-        "minHp": { "$from": "hitFlash.heavyMinHp" }
+        "minHp": {
+          "$from": "hitFlash.heavyMinHp"
+        }
       },
       "blocks": [
         {
           "kind": "offset",
-          "dx": { "$from": "knockbackPx.enemyHeavy" },
+          "dx": {
+            "$from": "knockbackPx.enemyHeavy"
+          },
+          "peak": 0.2,
+          "holdTo": 0.45
+        },
+        {
+          "kind": "scale",
+          "x": {
+            "$from": "squash.scaleX"
+          },
+          "y": {
+            "$from": "squash.scaleY"
+          },
+          "origin": {
+            "$from": "squash.origin"
+          },
           "peak": 0.2,
           "holdTo": 0.45
         }
@@ -102,12 +177,17 @@
       "id": "heavyPlayerRecoil",
       "when": {
         "side": "player",
-        "minHp": { "$from": "hitFlash.heavyMinHp" }
+        "minHp": {
+          "$from": "hitFlash.heavyMinHp"
+        }
       },
       "blocks": [
         {
           "kind": "offset",
-          "dx": { "$from": "knockbackPx.playerHeavy", "scale": -1 },
+          "dx": {
+            "$from": "knockbackPx.playerHeavy",
+            "scale": -1
+          },
           "peak": 0.3,
           "holdTo": 0.3
         }
