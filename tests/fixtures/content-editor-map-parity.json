@@ -29,6 +29,10 @@
         "smash"
       ],
       "sampleKeyB": []
+    },
+    "wording": {
+      "first": "One line",
+      "second": "card:ember-strike"
     }
   },
   "drawn": {
@@ -540,6 +544,234 @@
         }
       ]
     },
+    ".sections.cardWording.fields.durations": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "first",
+              "children": []
+            },
+            {
+              "tag": "div",
+              "attributes": {
+                "class": "ce-wording"
+              },
+              "children": [
+                {
+                  "tag": "input",
+                  "attributes": {
+                    "class": "ce-control",
+                    "type": "text",
+                    "aria-label": "Frequency words"
+                  },
+                  "value": "One line",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "second",
+              "children": []
+            },
+            {
+              "tag": "div",
+              "attributes": {
+                "class": "ce-wording"
+              },
+              "children": [
+                {
+                  "tag": "input",
+                  "attributes": {
+                    "class": "ce-control",
+                    "type": "text",
+                    "aria-label": "Frequency words"
+                  },
+                  "value": "card:ember-strike",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    ".sections.cardWording.fields.parts": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "first",
+              "children": []
+            },
+            {
+              "tag": "div",
+              "attributes": {
+                "class": "ce-wording"
+              },
+              "children": [
+                {
+                  "tag": "input",
+                  "attributes": {
+                    "class": "ce-control",
+                    "type": "text",
+                    "aria-label": "Joining words"
+                  },
+                  "value": "One line",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "second",
+              "children": []
+            },
+            {
+              "tag": "div",
+              "attributes": {
+                "class": "ce-wording"
+              },
+              "children": [
+                {
+                  "tag": "input",
+                  "attributes": {
+                    "class": "ce-control",
+                    "type": "text",
+                    "aria-label": "Joining words"
+                  },
+                  "value": "card:ember-strike",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    ".sections.cardWording.fields.templates": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "first",
+              "children": []
+            },
+            {
+              "tag": "div",
+              "attributes": {
+                "class": "ce-wording"
+              },
+              "children": [
+                {
+                  "tag": "input",
+                  "attributes": {
+                    "class": "ce-control",
+                    "type": "text",
+                    "aria-label": "Sentence order"
+                  },
+                  "value": "One line",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "second",
+              "children": []
+            },
+            {
+              "tag": "div",
+              "attributes": {
+                "class": "ce-wording"
+              },
+              "children": [
+                {
+                  "tag": "input",
+                  "attributes": {
+                    "class": "ce-control",
+                    "type": "text",
+                    "aria-label": "Sentence order"
+                  },
+                  "value": "card:ember-strike",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     ".sections.classLevelBonus.fields.attributeByClass": {
       "tag": "div",
       "attributes": {
@@ -605,6 +837,86 @@
                   "children": []
                 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    ".sections.conditionWording.fields.qualifier": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control ce-key",
+                "type": "text",
+                "list": ""
+              },
+              "value": "first",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "text"
+              },
+              "value": "One line",
+              "children": []
+            },
+            {
+              "tag": "button",
+              "attributes": {
+                "class": "s-btn s-btn-sm ce-remove",
+                "type": "button"
+              },
+              "text": "×",
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control ce-key",
+                "type": "text",
+                "list": ""
+              },
+              "value": "second",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "text"
+              },
+              "value": "card:ember-strike",
+              "children": []
+            },
+            {
+              "tag": "button",
+              "attributes": {
+                "class": "s-btn s-btn-sm ce-remove",
+                "type": "button"
+              },
+              "text": "×",
+              "children": []
             }
           ]
         }

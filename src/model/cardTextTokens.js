@@ -68,6 +68,12 @@ export function TextTokenEntry(name, subject = null)
     return stanceEntry(name, subject) ?? tagEntry(name);
 }
 
+/** One field of a stance's list row (a per-stance wording override), or undefined. */
+export function StanceField(name, field, subject = null)
+{
+    return stanceRows(subject).find((candidate) => candidate.id === name)?.[field];
+}
+
 /** The token a tag id is written as in text: trait:chain is {chain}. */
 export function TagTokenName(tagId)
 {

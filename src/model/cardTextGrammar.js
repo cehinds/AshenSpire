@@ -6,7 +6,7 @@
 import { balanceCardText, nodes } from './effectConfig.js';
 import { FillTemplate } from './textTemplate.js';
 import { VOCAB_KINDS, VocabEntry } from './ruleVocab.js';
-import { TagTokenName } from './cardTextTokens.js';
+import { StanceField, TagTokenName, TextTokenEntry } from './cardTextTokens.js';
 
 const FIRST = 0;
 const REST = 1;
@@ -157,18 +157,22 @@ function heldPrefixTags(tags)
     return settings().prefixTags.filter((tag) => held.has(tag));
 }
 
-// A tag prints as its token, led by a stance token when the card's condition names one.
-function prefixTextOf(tag, stance)
+// A tag as written in text, led by a stance token when one is given ("{attack} {chain}").
+function tagLead(tag, stance)
 {
     const token = tokenOf(TagTokenName(tag));
-    const label = stance
+
+    return stance
         ? fill(settings().tokens.stanceFormat, {
             stance: tokenOf(stance),
             tag: token,
         })
         : token;
+}
 
-    return fill(settings().prefixFormat, { label });
+function prefixTextOf(tag)
+{
+    return fill(settings().prefixFormat, { label: tagLead(tag) });
 }
 
 /** The label of the first prefix tag a card has ("Power"), or '' for none. */
@@ -184,12 +188,13 @@ export function PrefixLabel(tags)
 /**
  * The prefix a card's tags earn as printed ("{power}: {chain}: "), or '' for none.
  * @param {string[]} tags The card's tags.
- * @param {object} stances Tag id to the stance id its condition is limited to.
+ * @param {string[]} skip Tags the sentence says itself (a folded tag).
  */
-export function PrefixText(tags, stances = {})
+export function PrefixText(tags, skip = [])
 {
     return heldPrefixTags(tags)
-        .map((tag) => prefixTextOf(tag, stances[tag]))
+        .filter((tag) => !skip.includes(tag))
+        .map(prefixTextOf)
         .join(NONE);
 }
 
@@ -201,27 +206,13 @@ export function WithPrefix(tags, text)
         : text;
 }
 
-// A prefix as printed: an optional stance token, then the tag's own prefix.
 function leadingPrefix(text)
 {
-    for (const tag of settings().prefixTags)
-    {
-        const prefix = prefixTextOf(tag);
-        const at = text.indexOf(prefix);
-        const lead = text.slice(FIRST, Math.max(at, FIRST));
-        if (at === FIRST || (at > FIRST && isStanceLead(lead)))
-        {
-            return text.slice(FIRST, at + prefix.length);
-        }
-    }
+    const found = settings().prefixTags
+        .map(prefixTextOf)
+        .find((prefix) => text.startsWith(prefix));
 
-    return NONE;
-}
-
-// One token and the separator after it: what is left once the token's text is taken out.
-function isStanceLead(lead)
-{
-    return FillTemplate(lead, {}, { resolve: () => NONE }) === settings().tokens.stanceSeparator;
+    return found ?? NONE;
 }
 
 /** Splits leading prefixes off a line: { prefix: '{power}: ', rest } or { prefix: '', rest }. */
@@ -294,24 +285,31 @@ export function JoinClauses(clauses, join)
 
 /**
  * A trigger sentence: "Once per turn, at the end of your turn, gain 1 Block if you are in Defend."
- * @param {object} parts prefix, eventId, eventWords, qualifiers, ifClauses, ifJoin, duration,
- *   effects, chancePct.
+ * @param {object} parts prefix, fold ({tag, stance} of a tag that says its trigger), eventId,
+ *   eventWords, qualifiers, ifClauses, ifJoin, duration, effects, chancePct.
  * @returns {string} The sentence with its capital and full stop.
  */
 export function RecurringSentence(parts)
 {
+    const rule = settings().foldTags?.[parts.fold?.tag];
+    const foldTokens = rule
+        ? {
+            lead: tagLead(parts.fold.tag, parts.fold.stance),
+            stancePlural: stancePlural(parts.fold.stance, rule),
+        }
+        : {};
+
     return sentence(
-        parts.folded
-            ? settings().templates.folded
-            : settings().templates.recurring,
+        rule?.template ?? settings().templates.recurring,
         {
+            ...foldTokens,
             duration: durationText(parts),
             when: whenText(parts),
             effect: effectText(parts),
             if: ifText(parts),
         },
         parts.prefix,
-        !parts.folded,
+        !rule,
     );
 }
 
@@ -326,6 +324,19 @@ export function OnceSentence(parts)
         },
         parts.prefix,
     );
+}
+
+// "Attacks" from the stance's name and the plural format, unless its list row words it itself;
+// a fold limited to no stance reads the rule's own word.
+function stancePlural(stance, rule)
+{
+    if (!stance)
+    {
+        return rule.anyPlural;
+    }
+
+    return StanceField(stance, rule.pluralField)
+        ?? fill(rule.pluralFormat, { label: TextTokenEntry(stance)?.label ?? stance });
 }
 
 function foldMatches(rule, eventId, predicate)

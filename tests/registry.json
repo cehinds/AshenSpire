@@ -4923,6 +4923,12 @@
         "ApplyCardTypeMigration preserves tags across direct tag, tagging rows, and effect filters": true
       }
     },
+    "tests/card-type-sigil-fallback.test.mjs": {
+      "category": "cards",
+      "$note": "A card type defined only in config renders with its own face word and a mark from config.",
+      "on": true,
+      "tests": {}
+    },
     "tests/card-upgrade-batch-operation.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -18124,10 +18130,7 @@
       "category": "tooling",
       "$note": "A card whose text was typed by hand in Studio keeps every field it was saved with when the",
       "on": true,
-      "tests": {
-        "a typed card text passes the deploy check": true,
-        "a typed card text reaches the deployed card with its as-typed flag": true
-      }
+      "tests": {}
     },
     "tests/project-overlay-config.test.mjs": {
       "category": "tooling",
@@ -21784,6 +21787,12 @@
         "ReadNumberFields applies card and item override rules from studioSettings.json": true
       }
     },
+    "tests/score-studio-one-tag-list.test.mjs": {
+      "category": "tooling",
+      "$note": "One tag list (owner, 2026-12-11): the card tag picker reads the tag tree the Tags section",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-option-list.test.mjs": {
       "category": "tooling",
       "$note": "kit/optionList builds <option> and <optgroup> lists consistently across Score Studio.",
@@ -22287,7 +22296,7 @@
     },
     "tests/score-studio-tag-create.test.mjs": {
       "category": "tooling",
-      "$note": "The tag picker's Create tag: the dialog's start, the Master tags entry it writes, what it",
+      "$note": "The tag picker's Create tag: the dialog's start, the tag tree row it writes, what it",
       "on": true,
       "tests": {}
     },
@@ -22636,6 +22645,12 @@
         "leaving the page is blocked only while a Code file has edits not applied": true,
         "edits know the record text they began from, and a changed record is stale": true
       }
+    },
+    "tests/score-studio-workspace-gallery-card-type.test.mjs": {
+      "category": "tooling",
+      "$note": "A card tile's second line names the Card Type and shows CP only for a card a deck can hold.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-workspace-gallery-layout.test.mjs": {
       "category": "tooling",

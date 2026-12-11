@@ -2288,7 +2288,25 @@
           "path": "tokens.stanceFormat",
           "label": "Stance with a tag",
           "type": "text",
-          "hint": "How a tag limited to one stance prints, such as Chain Attack. {tag} is the tag, {stance} the stance."
+          "hint": "How a tag limited to one stance prints, such as Attack Chain. {tag} is the tag, {stance} the stance."
+        },
+        {
+          "path": "foldTags.trait:chain.template",
+          "label": "Chain sentence",
+          "type": "text",
+          "hint": "A card with the Chain tag and its trigger reads this. {prefix} other tags, {lead} the stance and Chain, {stancePlural} the plural, {effect} what happens."
+        },
+        {
+          "path": "foldTags.trait:chain.pluralFormat",
+          "label": "Stance plural",
+          "type": "text",
+          "hint": "Makes a stance plural. {label} is the stance's name. A stance row with a plural field uses that instead."
+        },
+        {
+          "path": "foldTags.trait:chain.anyPlural",
+          "label": "Any stance plural",
+          "type": "text",
+          "hint": "Said when the chain names no stance, such as plays."
         },
         {
           "path": "templates",

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './helpers/fixtureChainTag.mjs';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { nodes } from '../src/model/effectConfig.js';
 import { TextTokenEntry } from '../src/model/cardTextTokens.js';
