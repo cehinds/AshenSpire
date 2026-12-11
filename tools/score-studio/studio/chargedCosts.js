@@ -37,6 +37,7 @@ function referenceCombat(registries, reference, classId)
         classId,
         seed: reference.seed,
         profileMeta: UNLOCK_META,
+        ignoreClassLocks: true,
     });
     return CreateRunCombat({
         registries,

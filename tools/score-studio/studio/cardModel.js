@@ -152,10 +152,11 @@ function createReferenceRun(classId)
         classId,
         seed: ReferenceCombat.seed,
         profileMeta: UNLOCK_META,
+        ignoreClassLocks: true,
     });
 }
 
-// A class the profile locks cannot start a run, so its cards are measured as the first open class.
+// A class the registry lacks is measured as the first class that can start a run.
 function createOpenReferenceRun(wantedClass)
 {
     const candidates = [wantedClass, ...studioRegistries.classes.ids()];

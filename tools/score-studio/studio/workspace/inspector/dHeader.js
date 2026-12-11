@@ -183,13 +183,27 @@ const headObserver = typeof ResizeObserver === 'undefined'
         FitDHead(entry.target);
     }));
 
+// A card whose identity cannot be measured still gets its header, so the inspector draws.
+function identityOrEmpty(card)
+{
+    try
+    {
+        return card
+            ? identityOf(card)
+            : El(DomTag.Div, classes.dCard);
+    }
+    catch (error)
+    {
+        console.error(card?.id, error);
+        return El(DomTag.Div, classes.dCard);
+    }
+}
+
 function cardParts(head)
 {
     const card = InspectedCard();
     return {
-        identity: card
-            ? identityOf(card)
-            : El(DomTag.Div, classes.dCard),
+        identity: identityOrEmpty(card),
         right: rightOf(card, head),
     };
 }

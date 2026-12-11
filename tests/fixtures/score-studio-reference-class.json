@@ -1,14 +1,15 @@
 {
-  "$note": "A card of a class the profile locks is measured under the first open class.",
+  "$note": "The reference run measures a card whatever the profile unlocks; the game keeps its class lock.",
   "lockedCardClass": "starseer",
-  "openClass": "reaver",
-  "openCardClass": "reaver",
+  "unknownCardClass": "noSuchClass",
+  "seed": "reference",
   "location": {
     "pathname": "/",
     "search": ""
   },
   "titles": {
-    "fallback": "a locked class falls back to an open one for the reference run",
-    "open": "an open class keeps its own reference run"
+    "measured": "a card of a class the profile locks is measured under its own class",
+    "unknown": "a card of an unknown class is measured under a class that exists",
+    "gate": "a run still refuses a locked class unless it is a measurement"
   }
 }

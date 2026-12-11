@@ -118,6 +118,7 @@ export function ChargedCosts(card, fight)
         classId: fightClassId(card, fight),
         seed: fight.seed,
         profileMeta: UNLOCK_META,
+        ignoreClassLocks: true,
     });
     const combat = CreateRunCombat({
         registries: fightRegistries,

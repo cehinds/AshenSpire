@@ -8,7 +8,7 @@ globalThis.location ??= fixture.location;
 await import('../tools/score-studio/studio/cardEdit.js');
 const { UNLOCK_META, studioRegistries } = await import('../tools/score-studio/studio/studioCore.js');
 const { RefContextFor, ResetRefContexts } = await import('../tools/score-studio/studio/cardModel.js');
-
+const { createRunState } = await import('../src/model/state.js');
 
 function withNoCompletedRuns(run)
 {
@@ -27,21 +27,30 @@ function withNoCompletedRuns(run)
     }
 }
 
-test(fixture.titles.fallback, () =>
+test(fixture.titles.gate, () =>
 {
-    assert.ok(studioRegistries.classes.has(fixture.lockedCardClass));
+    withNoCompletedRuns(() => assert.throws(() => createRunState({
+        registries: studioRegistries,
+        classId: fixture.lockedCardClass,
+        seed: fixture.seed,
+        profileMeta: UNLOCK_META,
+    })));
+});
+
+test(fixture.titles.measured, () =>
+{
     const context = withNoCompletedRuns(() => RefContextFor({
         class: fixture.lockedCardClass,
         tags: [],
     }));
-    assert.equal(context.cls, fixture.openClass);
+    assert.equal(context.cls, fixture.lockedCardClass);
 });
 
-test(fixture.titles.open, () =>
+test(fixture.titles.unknown, () =>
 {
     const context = withNoCompletedRuns(() => RefContextFor({
-        class: fixture.openCardClass,
+        class: fixture.unknownCardClass,
         tags: [],
     }));
-    assert.equal(context.cls, fixture.openCardClass);
+    assert.ok(studioRegistries.classes.has(context.cls));
 });
