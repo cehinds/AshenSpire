@@ -9329,7 +9329,7 @@
       },
       "playPoseOn": {
         "__function": "playPoseOn",
-        "length": 3
+        "length": 4
       },
       "poseFrame": {
         "__function": "poseFrame",

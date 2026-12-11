@@ -25096,7 +25096,6 @@
       "on": true,
       "tests": {}
     },
-
     "tests/studio-cost-pins.test.mjs": {
       "category": "general",
       "$note": "An SP or MP typed into Studio's card editor is the price Studio shows and the game charges.",

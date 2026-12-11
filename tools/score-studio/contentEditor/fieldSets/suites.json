@@ -8,6 +8,26 @@
     }
   ],
   "suite.cardLimitsRespected": [],
+  "suite.testsNameNoCards": [
+    {
+      "path": "criteria.allowlistCeiling.files",
+      "label": "Allowlist files",
+      "type": "number",
+      "hint": "Must equal the allowlist's file count; lower it with each removal."
+    },
+    {
+      "path": "criteria.allowlistCeiling.ids",
+      "label": "Allowlist ids",
+      "type": "number",
+      "hint": "Must equal the allowlist's id count; lower it with each removal."
+    },
+    {
+      "path": "criteria.scanFolders",
+      "label": "Scanned folders",
+      "type": "list",
+      "itemType": "text"
+    }
+  ],
   "suite.toolsIndexed": [],
   "suite.literalRatchet": [],
   "suite.contentFilesValid": [
