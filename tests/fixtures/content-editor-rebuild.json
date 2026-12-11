@@ -5,15 +5,67 @@
     "games/ashenspire/content/settings/other.json#balanceOther",
     "games/ashenspire/content/combatFeel.json",
     "games/ashenspire/content/sfxHitTiers.json",
-    "games/ashenspire/content/sfxVariance.json"
+    "games/ashenspire/content/sfxVariance.json",
+    "games/ashenspire/content/scoring.json",
+    "games/ashenspire/content/statuses.json",
+    "games/ashenspire/content/uiStrings.csv",
+    "games/ashenspire/content/features/defense/example.json",
+    "games/ashenspire/packs/core/routes.json",
+    "games/ashenspire/bundles/core/bundle.json",
+    "games/ashenspire/studio/fightSetups.json",
+    "content/config/ui/tokens.json"
   ],
   "otherPaths": [
-    "games/ashenspire/content/statuses.json",
-    "games/ashenspire/packs/core/routes.json",
-    "games/ashenspire/content/balance/nested.json"
+    "tools/score-studio/studio/config/studioSettings.json",
+    "tools/score-studio/studioText/example.json",
+    "tests/registry.json"
   ],
+  "studioOwnFiles": {
+    "$note": "Files Studio saves that no game build reads: Studio's own settings, words and test list. Every other Studio-saveable file must match a contentApi.json rebuild rule.",
+    "patterns": [
+      "^tools/score-studio/",
+      "^tests/registry\\.json$"
+    ]
+  },
+  "editor": {
+    "$note": "Where the Game content tab's config lives, the section keys that name a saved file or folder, and the extensions a folder section saves.",
+    "folder": "tools/score-studio/contentEditor/",
+    "configFile": "contentEditor.json",
+    "targetKeys": [
+      "file",
+      "folder",
+      "filesIn"
+    ],
+    "extensions": [
+      ".json",
+      ".csv"
+    ]
+  },
+  "contentBuildInputs": {
+    "$note": "content-build compiles each debug-config source into a generated module, so a Studio save of one must run this step.",
+    "debugConfig": "tools/debug-config.json",
+    "stepLabel": "Build content tables"
+  },
+  "packSteps": {
+    "paths": [
+      "games/ashenspire/packs/core/starterDeck.json",
+      "games/ashenspire/packs/core/rewards.json"
+    ],
+    "labels": [
+      "Build game packs",
+      "Build combat power table",
+      "Build level lists",
+      "Build game summary"
+    ]
+  },
+  "missingStep": {
+    "label": "Build content tables",
+    "args": []
+  },
   "generatedFile": "src/content/generated/balanceExample.js",
   "generatedBefore": "export const before = 1;\n",
   "generatedAfter": "export const after = 2;\n",
-  "untouchedFile": "src/content/generated/untouched.js"
+  "untouchedFile": "src/content/generated/untouched.js",
+  "failureText": "boom",
+  "throwText": "spawn failed"
 }

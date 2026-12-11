@@ -181,6 +181,36 @@
         "stepLabels": [
           "Build game packs"
         ]
+      },
+      {
+        "$note": "Any other authored content file: its tables, then everything built from them, in the order serve --watch runs.",
+        "pathPattern": "^games/[^/]+/content/.+\\.(json|csv)(#.*)?$",
+        "stepLabels": [
+          "Build content tables",
+          "Build enemy level cards",
+          "Build game packs",
+          "Build combat power table",
+          "Build level lists"
+        ]
+      },
+      {
+        "$note": "Any other game file (packs, bundles, modules, Studio fixtures): content-build also compiles the base cards and saved fight setups, then the game packs and the tables that read them.",
+        "pathPattern": "^games/[^/]+/.+\\.(json|csv)$",
+        "stepLabels": [
+          "Build content tables",
+          "Build enemy level cards",
+          "Build game packs",
+          "Build combat power table",
+          "Build level lists"
+        ]
+      },
+      {
+        "$note": "Interface config: the generated interface module and the token styles that read it.",
+        "pathPattern": "^content/config/.+\\.json$",
+        "stepLabels": [
+          "Build interface config",
+          "Build token styles"
+        ]
       }
     ],
     "generatedFolder": "src/content/generated",
