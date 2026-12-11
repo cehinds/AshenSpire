@@ -354,6 +354,7 @@ function enemyPhase(combat)
             presentIntent(combat, enemy, def, next.moveId);
             // The UI's "?" row (SPEC §4.6a): this follow-up's own read, rolled once by presentIntent, and what became of it.
             // No move id: a failed read must leave nothing about the move in state.
+            let resolved = false;
             const traced = { read: perceptionRead(combat, enemy), outcome: 'played' };
             ((combat.followTrace ||= {})[enemy.id] ||= []).push(traced);
             const move = expandedEnemyMove(enemy, def.moves[next.moveId], next.moveId, combat);
@@ -365,10 +366,12 @@ function enemyPhase(combat)
             }
             else
             {
-                traced.outcome = executeMovePayload(combat, enemy, move, next.moveId) || 'played';
+                const refusal = executeMovePayload(combat, enemy, move, next.moveId);
+                traced.outcome = refusal || 'played';
+                resolved = !refusal;
             }
             drainQueue(combat);
-            if (traced.outcome === 'played')
+            if (resolved)
             {
                 recordEnemyPlay(combat, enemy, move, next.moveId);
             }

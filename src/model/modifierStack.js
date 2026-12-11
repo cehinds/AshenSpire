@@ -40,7 +40,7 @@ function priorityOf(rule)
 function amountOf(rule, readAmount)
 {
     const raw = rule.delta ?? rule.amount ?? rule.value;
-    return readAmount && raw !== null && typeof raw === 'object'
+    return readAmount && Object(raw) === raw
         ? Number(readAmount(raw))
         : Number(raw);
 }
