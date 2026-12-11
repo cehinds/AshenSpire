@@ -1,0 +1,14 @@
+{
+  "$note": "The bundled content reads: a folder in one request, several named files in one request, and a repeat answered 304.",
+  "folder": "games/ashenspire/packs/core/characters",
+  "sampleName": "reaver.json",
+  "files": [
+    "games/ashenspire/packs/core/characters/reaver.json",
+    "games/ashenspire/packs/core/characters/noSuchFile.json"
+  ],
+  "missingFile": "games/ashenspire/packs/core/characters/noSuchFile.json",
+  "okStatus": 200,
+  "notModifiedStatus": 304,
+  "etagHeader": "ETag",
+  "matchHeader": "if-none-match"
+}

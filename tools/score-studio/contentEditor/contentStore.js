@@ -79,6 +79,7 @@ export class ContentStore
     async FolderFiles(folder, sectionFilter = null)
     {
         const listed = await this.api.ListFolder(folder);
+        await this.api.PrimeFolder?.(folder);
         const names = new Set([
             ...listed,
             ...this.NewNamesIn(folder),

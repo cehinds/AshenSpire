@@ -22,9 +22,11 @@ export class ImpactSources
 
     async LoadAll()
     {
-        for (const subject of this.subjects)
+        const listed = await Promise.all(this.subjects.map((subject) => this.SubjectPaths(subject)));
+        await this.store.api.PrimeFiles?.(listed.flat());
+        for (const [index, subject] of this.subjects.entries())
         {
-            const paths = await this.SubjectPaths(subject);
+            const paths = listed[index];
             await Promise.all(paths.map((path) => this.store.Load(path)));
             this.paths.set(subject.id, paths);
         }

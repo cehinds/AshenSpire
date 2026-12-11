@@ -26,6 +26,15 @@ export class OfflineContentApi extends ContentApi
         this.isOffline = true;
     }
 
+    // The web Studio has no editor server to bundle a folder; its files read one by one.
+    async PrimeFolder()
+    {
+    }
+
+    async PrimeFiles()
+    {
+    }
+
     // Without the editor server there is no owner check to ask.
     async ValidateFile()
     {

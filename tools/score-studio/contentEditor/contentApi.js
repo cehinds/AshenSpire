@@ -8,6 +8,7 @@ const METHOD_PUT = 'PUT';
 const METHOD_POST = 'POST';
 const EMPTY_BODY = '{}';
 const SINCE_PARAMETER = 'since';
+const PATH_PARAMETER = 'path';
 
 let refusalOfWrites = () => null;
 
@@ -33,6 +34,7 @@ export class ContentApi
         this.routes = apiConfig.routes;
         this.hashAlgorithm = apiConfig.hash.web;
         this.noServer = apiConfig.messages.noServer;
+        this.folderTexts = new Map();
     }
 
     async Request(url, options = {})
@@ -57,11 +59,48 @@ export class ContentApi
         return body;
     }
 
-    /** The text of one repo file. */
+    /** The text of one repo file; a file its folder already brought in is not asked for again. */
     async ReadFile(path)
     {
+        if (this.folderTexts.has(path))
+        {
+            const text = this.folderTexts.get(path);
+            this.folderTexts.delete(path);
+            return text;
+        }
         const body = await this.Request(`${this.routes.file}?path=${encodeURIComponent(path)}`);
         return body.text;
+    }
+
+    /** Fetches every file of a folder in one request, so the reads that follow cost nothing. */
+    async PrimeFolder(folder)
+    {
+        const body = await this.Request(`${this.routes.folder}?folder=${encodeURIComponent(folder)}`)
+            .catch(() => ({ texts: {} }));
+        Object.entries(body.texts).forEach(([name, text]) =>
+        {
+            this.folderTexts.set(`${folder}/${name}`, text);
+        });
+    }
+
+    /** Fetches several files in one request; one that cannot be read is left to its own read. */
+    async PrimeFiles(paths)
+    {
+        const wanted = paths.filter((path) => !this.folderTexts.has(path));
+        if (wanted.length === 0)
+        {
+            return;
+        }
+        const query = wanted.map((path) => `${PATH_PARAMETER}=${encodeURIComponent(path)}`).join('&');
+        const body = await this.Request(`${this.routes.files}?${query}`)
+            .catch(() => ({ texts: {} }));
+        Object.entries(body.texts).forEach(([path, text]) =>
+        {
+            if (typeof text === 'string')
+            {
+                this.folderTexts.set(path, text);
+            }
+        });
     }
 
     /** The editable *.json names in one repo folder. */
@@ -101,6 +140,7 @@ export class ContentApi
     )
     {
         assertWritesAllowed();
+        this.folderTexts.delete(path);
         const body = create
             ? {
                 path,
