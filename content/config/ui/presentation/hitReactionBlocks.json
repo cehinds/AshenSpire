@@ -30,6 +30,17 @@
           "minHp",
           "px"
         ]
+      },
+      "keyframes": {
+        "$note": "Text templates for the body keyframes a picture figure plays. {name}, {frames}, {percent}, {transform}, {dx}, {dy}, {x} and {y} are filled in.",
+        "sheetTag": "style",
+        "namePrefix": "hit-body-",
+        "rule": "@keyframes {name} { {frames} }",
+        "frame": "{percent}% { transform: {transform}; }",
+        "transform": "translate({dx}px, {dy}px) scale({x}, {y})",
+        "rest": "none",
+        "frameJoin": " ",
+        "percentScale": 100
       }
     },
     "issues": {
@@ -164,6 +175,14 @@
             "type": "share",
             "label": "Peak at",
             "hint": "How far into the reaction the stretch is greatest, on a canvas figure.",
+            "min": 0.05,
+            "max": 0.95,
+            "default": 0.3
+          },
+          "holdTo": {
+            "type": "share",
+            "label": "Hold until",
+            "hint": "How far into the reaction the stretch holds before it springs back.",
             "min": 0.05,
             "max": 0.95,
             "default": 0.3

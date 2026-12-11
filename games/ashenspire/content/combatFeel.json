@@ -92,6 +92,14 @@
           "dx": 22,
           "peak": 0.2,
           "holdTo": 0.45
+        },
+        {
+          "kind": "scale",
+          "x": 1.12,
+          "y": 0.88,
+          "origin": "50% 100%",
+          "peak": 0.2,
+          "holdTo": 0.45
         }
       ]
     },
@@ -129,6 +137,14 @@
           "dx": 34,
           "peak": 0.2,
           "holdTo": 0.45
+        },
+        {
+          "kind": "scale",
+          "x": 1.12,
+          "y": 0.88,
+          "origin": "50% 100%",
+          "peak": 0.2,
+          "holdTo": 0.45
         }
       ]
     },
@@ -155,13 +171,8 @@
     "cssVars": {
       "tintFilter": "--hit-tint-filter",
       "tintEnd": "--hit-tint-end",
-      "squashX": "--hit-squash-x",
-      "squashY": "--hit-squash-y",
       "squashOrigin": "--hit-squash-origin",
-      "knockbackEnemy": "--hit-knock-enemy",
-      "knockbackPlayer": "--hit-knock-player",
-      "knockbackEnemyHeavy": "--hit-knock-enemy-heavy",
-      "knockbackPlayerHeavy": "--hit-knock-player-heavy"
+      "bodyAnim": "--hit-body-anim"
     },
     "squashClass": "hit-squash",
     "percentScale": 100,
