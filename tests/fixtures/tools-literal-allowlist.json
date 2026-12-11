@@ -3385,6 +3385,9 @@
     "tests/literal-asset-references.test.mjs": {
       "max": 73
     },
+    "tests/live-config.test.mjs": {
+      "max": 12
+    },
     "tests/loadout-split.test.mjs": {
       "max": 27
     },

@@ -18,6 +18,9 @@ import { StartFightSession } from './fightSession.js';
 import { DomEvent } from '../kit/dom.js';
 
 const { toGame, toStudio, modes, causeRef } = protocol;
+
+/** The live Game rules messages (configChanged, debugOption, configEdit) and the debug option names. */
+export const LiveConfigMessages = protocol.liveConfig;
 const NO_COUNT = 0;
 const state = {
     ready: false,

@@ -5279,9 +5279,15 @@ body.reduced-motion button.primary, body.reduced-motion .as-btn.primary { transi
 :root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card.gp-focus {
   z-index: 51 !important;
 }
-:root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card:is(.selected,.inspection-selected) {
-  transform: translateY(calc(-1 * var(--hand-selection-lift))) !important;
-  z-index: 50 !important;
+:root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card:is(.selected,.inspection-selected,[data-hand-pin='selected']) {
+  /* The hand feel settings (balance.handFeel) reach these as variables on .hand (handFeel.js). */
+  --hand-selected-rise: calc(var(--hand-selection-lift) + var(--hand-extra-lift-heights, 0) * var(--hand-card-height));
+  transform: translateY(calc(-1 * var(--hand-selected-rise))) scale(var(--hand-selected-scale, 1)) !important;
+  z-index: var(--hand-selected-z, 50) !important;
+}
+:root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card:is(:hover,[data-hand-pin='hover']):not(.selected):not(.inspection-selected):not([data-hand-pin='selected']) {
+  transform: rotate(var(--hand-card-angle)) scale(var(--hand-hover-scale, 1)) !important;
+  z-index: var(--hand-hover-z, auto) !important;
 }
 :root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card > .art {
   width: 100%; height: auto; margin: 0;
@@ -5672,8 +5678,12 @@ button[data-button-size] {
   transform-origin: calc(var(--hand-card-width) / 2) calc(var(--hand-card-height) / 2);
   transform: rotate(calc(-1 * var(--hand-card-angle))) translateY(calc(-1 * var(--hand-card-arc)));
 }
-:root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card:is(.selected,.inspection-selected) > .hand-hit-lane {
-  transform: translateY(calc(var(--hand-selection-lift) - var(--hand-card-arc)));
+:root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card:is(.selected,.inspection-selected,[data-hand-pin='selected']) > .hand-hit-lane {
+  /* The lane stays where the resting card was, whatever the card's scale and rise. */
+  transform: translateY(calc((var(--hand-selected-rise) - var(--hand-card-arc)) / var(--hand-selected-scale, 1))) scale(calc(1 / var(--hand-selected-scale, 1)));
+}
+:root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card:is(:hover,[data-hand-pin='hover']):not(.selected):not(.inspection-selected):not([data-hand-pin='selected']) > .hand-hit-lane {
+  transform: rotate(calc(-1 * var(--hand-card-angle))) translateY(calc(-1 * var(--hand-card-arc) / var(--hand-hover-scale, 1))) scale(calc(1 / var(--hand-hover-scale, 1)));
 }
 
 /* ═══ W1 WORKSPACE — W1f Compendium, W1g Profile ═══════════════════════════ */
@@ -7010,7 +7020,7 @@ body.reduced-motion .as-toast { transition: none; }
 
 /* A play leaves the hand's other cards in place; when the gap closes (hand.js, behavior.hand.playSettle) they ease over. */
 @media (prefers-reduced-motion: no-preference) {
-  :root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card { transition: left .22s ease-out; }
+  :root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card { transition: left .22s ease-out, transform var(--hand-transform-ms, 0ms) ease-out; }
 }
 
 /* Owner 2026-11-06: the Armory's Inventory section (usable items only, e.g. skill books) is compact rows under the slot rows;
