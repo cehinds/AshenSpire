@@ -22,6 +22,8 @@ import {
 
 const {
     args: flags,
+    events,
+    keys,
     limits,
     messages,
     patterns,
@@ -29,13 +31,13 @@ const {
 const repoPattern = new RegExp(patterns.repo);
 const tagPattern = new RegExp(patterns.tag);
 const nulPattern = new RegExp(patterns.nulCharacter);
-const posixSeparator = '/';
+const { posixSeparator } = limits;
 const packIds = sources.packs.map((pack) => pack.id);
 // The states config lists them in this order.
 const [verifiedState, missingState, staleState] = Object.keys(sources.states);
 const NO_ITEMS = 0;
 const ONE_ITEM = 1;
-const DEFAULT_STATUS = 400;
+const DEFAULT_STATUS = sources.http.badRequest;
 const CONFLICT_STATUS = sources.http.conflict;
 let running = false;
 
@@ -102,19 +104,19 @@ function checkedPacks(asked)
         : [];
     if (list.length === NO_ITEMS)
     {
-        throw ArtPackError('noPacks');
+        throw ArtPackError(keys.noPacks);
     }
     const unknown = list.find((pack) => !packIds.includes(pack));
     if (unknown !== undefined)
     {
-        throw ArtPackError('unknownPack', { pack: String(unknown) });
+        throw ArtPackError(keys.unknownPack, { pack: String(unknown) });
     }
     return packIds.filter((pack) => list.includes(pack));
 }
 
 function checkedZipPath(zipPath)
 {
-    const text = typeof zipPath === 'string'
+    const text = typeof zipPath === sources.types.string
         ? zipPath
         : '';
     const shaped = text.length > 0
@@ -124,7 +126,7 @@ function checkedZipPath(zipPath)
         && text.toLowerCase().endsWith(limits.zipExtension);
     if (!shaped || !existsSync(text) || !statSync(text).isFile())
     {
-        throw ArtPackError('zipPathInvalid');
+        throw ArtPackError(keys.zipPathInvalid);
     }
     return text;
 }
@@ -141,7 +143,7 @@ function localZipArgs(request, packs)
 {
     if (packs.length !== ONE_ITEM)
     {
-        throw ArtPackError('zipNeedsOnePack');
+        throw ArtPackError(keys.zipNeedsOnePack);
     }
     return [
         flags.fromFlag,
@@ -155,16 +157,16 @@ function otherReleaseArgs(request, packs, root)
 {
     if (!repoPattern.test(request.repo ?? ''))
     {
-        throw ArtPackError('repoInvalid');
+        throw ArtPackError(keys.repoInvalid);
     }
     if (!tagPattern.test(request.tag ?? ''))
     {
-        throw ArtPackError('tagInvalid');
+        throw ArtPackError(keys.tagInvalid);
     }
     const pin = PinnedRelease(root);
     if (request.repo !== pin.repo || request.tag !== pin.tag)
     {
-        throw ArtPackError('unpinnedRelease', {
+        throw ArtPackError(keys.unpinnedRelease, {
             repo: request.repo,
             tag: request.tag,
             pinRepo: pin.repo,
@@ -190,7 +192,7 @@ export function BuildFetchArgs(request, { root })
     const known = sources.kinds.some((kind) => kind.id === source);
     if (!known || !Object.hasOwn(ArgumentBuilders, source))
     {
-        throw ArtPackError('unknownSource', { source: String(source) });
+        throw ArtPackError(keys.unknownSource, { source: String(source) });
     }
     const packs = checkedPacks(request.packs);
     return [
@@ -217,9 +219,9 @@ export function RunFetchTool(args, { root })
                 .split(sources.http.newline)
                 .filter(Boolean));
         };
-        child.stdout.on('data', collect);
-        child.stderr.on('data', collect);
-        child.on('error', (error) =>
+        child.stdout.on(events.data, collect);
+        child.stderr.on(events.data, collect);
+        child.on(events.error, (error) =>
         {
             lines.push(error.message);
             resolveRun({
@@ -227,7 +229,7 @@ export function RunFetchTool(args, { root })
                 lines,
             });
         });
-        child.on('close', (code) => resolveRun({
+        child.on(events.close, (code) => resolveRun({
             code: code ?? -1,
             lines,
         }));
@@ -243,7 +245,7 @@ export async function FetchArtPacks(request, context)
     const args = BuildFetchArgs(request, context);
     if (running)
     {
-        throw ArtPackError('busy', {}, CONFLICT_STATUS);
+        throw ArtPackError(keys.busy, {}, CONFLICT_STATUS);
     }
     running = true;
     try

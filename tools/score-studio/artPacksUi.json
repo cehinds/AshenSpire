@@ -18,5 +18,27 @@
   "logLevels": {
     "info": "info",
     "error": "error"
-  }
+  },
+  "words": {
+    "menuLabel": "menuLabel",
+    "heading": "heading",
+    "fetch": "fetch",
+    "fetchHover": "fetchHover",
+    "close": "close",
+    "ok": "ok",
+    "sourceLabel": "sourceLabel",
+    "sourceHover": "sourceHover",
+    "release": "release",
+    "packHover": "packHover",
+    "stateHover": "stateHover",
+    "refusedHeading": "refusedHeading",
+    "started": "started",
+    "finished": "finished",
+    "failed": "failed",
+    "doneToast": "doneToast",
+    "failedToast": "failedToast",
+    "loadFailed": "loadFailed"
+  },
+  "textSeparator": ".",
+  "classSeparator": " "
 }

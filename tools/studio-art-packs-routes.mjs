@@ -11,6 +11,7 @@ import { IsLocalEditorRequest } from './studio-deploy-routes.mjs';
 
 const {
     http,
+    keys,
     limits,
     messages,
 } = sources;
@@ -49,7 +50,7 @@ async function readJsonBody(req)
         size += chunk.length;
         if (size > limits.bodyBytes)
         {
-            throw ArtPackError('bodyTooLarge', {}, http.tooLarge);
+            throw ArtPackError(keys.bodyTooLarge, {}, http.tooLarge);
         }
         chunks.push(chunk);
     }
@@ -67,7 +68,7 @@ async function postFetch(req, res, context)
 {
     if (req.method !== http.post || !isLocalJsonPost(req))
     {
-        throw ArtPackError('sendJsonPost', {}, http.methodNotAllowed);
+        throw ArtPackError(keys.sendJsonPost, {}, http.methodNotAllowed);
     }
     const request = await readJsonBody(req);
     const result = await FetchArtPacks(request, context);
@@ -81,7 +82,7 @@ function getStates(req, res, context)
 {
     if (req.method !== http.get)
     {
-        throw ArtPackError('methodNotAllowed', {}, http.methodNotAllowed);
+        throw ArtPackError(keys.methodNotAllowed, {}, http.methodNotAllowed);
     }
     reply(res, http.ok, {
         ok: true,
@@ -97,7 +98,7 @@ export async function HandleArtPacksRequest(req, res, urlPath, context)
 {
     if (!IsLocalEditorRequest(req, context.editorWrite))
     {
-        replyError(res, ArtPackError('needsEditorWrite', {}, http.forbidden));
+        replyError(res, ArtPackError(keys.needsEditorWrite, {}, http.forbidden));
         return;
     }
     try

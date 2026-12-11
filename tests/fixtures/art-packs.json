@@ -16,6 +16,9 @@
     "foreignOrigin": "the fetch route refuses a post from another origin"
   },
   "pathSeparator": "/",
+  "parentFolder": "..",
+  "stringType": "string",
+  "queryMarker": "?",
   "kindIds": ["pinned", "localZip", "otherRelease"],
   "packIds": ["high", "light", "common"],
   "stateIds": ["verified", "missing", "stale"],

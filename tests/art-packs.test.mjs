@@ -26,7 +26,8 @@ import {
     HandleArtPacksRequest,
 } from '../tools/studio-art-packs-routes.mjs';
 
-const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const [pinnedKind, zipKind, releaseKind] = fixture.kindIds;
+const root = resolve(fileURLToPath(new URL(fixture.parentFolder, import.meta.url)));
 
 function inTempFolder(run)
 {
@@ -90,7 +91,7 @@ test(fixture.names.kindsMatchBuilders, () => inTempFolder((folder) =>
             source: id,
             ...requests[id],
         });
-        assert.ok(args.every((arg) => typeof arg === 'string'), id);
+        assert.ok(args.every((arg) => typeof arg === fixture.stringType), id);
         assert.ok(args[0].endsWith(sources.fetchTool.split(fixture.pathSeparator).at(-1)), id);
     }
 }));
@@ -98,7 +99,7 @@ test(fixture.names.kindsMatchBuilders, () => inTempFolder((folder) =>
 test(fixture.names.pinned, () =>
 {
     assert.deepEqual(toolArguments({
-        source: fixture.kindIds[0],
+        source: pinnedKind,
         packs: fixture.pinnedPacks,
     }), [
         fixture.packFlag,
@@ -111,7 +112,7 @@ test(fixture.names.localZip, () => inTempFolder((folder) =>
     const zip = join(folder, fixture.zipName);
     writeFileSync(zip, fixture.zipBytes);
     assert.deepEqual(toolArguments({
-        source: fixture.kindIds[1],
+        source: zipKind,
         packs: fixture.onePack,
         zipPath: zip,
     }), [
@@ -135,13 +136,13 @@ test(fixture.names.zipRefused, () => inTempFolder((folder) =>
     for (const zipPath of paths)
     {
         assert.throws(() => build({
-            source: fixture.kindIds[1],
+            source: zipKind,
             packs: fixture.onePack,
             zipPath,
         }), { message: sources.messages.zipPathInvalid });
     }
     assert.throws(() => build({
-        source: fixture.kindIds[1],
+        source: zipKind,
         packs: fixture.pinnedPacks,
         zipPath: text,
     }), { message: sources.messages.zipNeedsOnePack });
@@ -151,7 +152,7 @@ test(fixture.names.otherPinned, () =>
 {
     const pin = PinnedRelease(root);
     assert.deepEqual(toolArguments({
-        source: fixture.kindIds[2],
+        source: releaseKind,
         packs: fixture.onePack,
         repo: pin.repo,
         tag: pin.tag,
@@ -164,20 +165,20 @@ test(fixture.names.otherPinned, () =>
 test(fixture.names.otherRefused, () =>
 {
     assert.throws(() => build({
-        source: fixture.kindIds[2],
+        source: releaseKind,
         packs: fixture.onePack,
         repo: fixture.otherRepo,
         tag: fixture.otherTag,
     }), (error) => error.message.includes(fixture.explainsPin)
         && error.message.includes(fixture.otherTag));
     assert.throws(() => build({
-        source: fixture.kindIds[2],
+        source: releaseKind,
         packs: fixture.onePack,
         repo: fixture.badRepo,
         tag: fixture.otherTag,
     }), { message: sources.messages.repoInvalid });
     assert.throws(() => build({
-        source: fixture.kindIds[2],
+        source: releaseKind,
         packs: fixture.onePack,
         repo: fixture.otherRepo,
         tag: fixture.badTag,
@@ -191,11 +192,11 @@ test(fixture.names.validation, () =>
         packs: fixture.onePack,
     }), /./);
     assert.throws(() => build({
-        source: fixture.kindIds[0],
+        source: pinnedKind,
         packs: [fixture.unknownPack],
     }), /./);
     assert.throws(() => build({
-        source: fixture.kindIds[0],
+        source: pinnedKind,
         packs: [],
     }), { message: sources.messages.noPacks });
 });
@@ -231,7 +232,7 @@ function withServer(run)
         };
         const server = createServer((req, res) =>
         {
-            const urlPath = req.url.split('?')[0];
+            const urlPath = req.url.split(fixture.queryMarker)[0];
             HandleArtPacksRequest(req, res, urlPath, context);
         });
         await new Promise((started) => server.listen(0, fixture.loopback, started));
@@ -278,7 +279,7 @@ test(fixture.names.statesHttp, withServer(async ({ base }) =>
 test(fixture.names.fetchRoute, withServer(async ({ base, calls }) =>
 {
     const response = await post(base, {
-        source: fixture.kindIds[0],
+        source: pinnedKind,
         packs: fixture.pinnedPacks,
     });
     assert.equal(response.status, fixture.status.ok);
@@ -294,7 +295,7 @@ test(fixture.names.fetchRoute, withServer(async ({ base, calls }) =>
 test(fixture.names.refusedRoute, withServer(async ({ base, calls }) =>
 {
     const response = await post(base, {
-        source: fixture.kindIds[2],
+        source: releaseKind,
         packs: fixture.onePack,
         repo: fixture.otherRepo,
         tag: fixture.otherTag,
@@ -308,7 +309,7 @@ test(fixture.names.refusedRoute, withServer(async ({ base, calls }) =>
 test(fixture.names.foreignOrigin, withServer(async ({ base, calls }) =>
 {
     const response = await post(base, {
-        source: fixture.kindIds[0],
+        source: pinnedKind,
         packs: fixture.onePack,
     }, fixture.foreignOrigin);
     assert.equal(response.status, fixture.status.methodNotAllowed);

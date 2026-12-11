@@ -72,7 +72,8 @@
     "maxPathLength": 1024,
     "fetchTimeoutMs": 1800000,
     "bodyBytes": 16384,
-    "packSeparator": ","
+    "packSeparator": ",",
+    "posixSeparator": "/"
   },
   "patterns": {
     "$note": "Owner/name and tag shapes, the same as fetch-art's own checks.",
@@ -126,5 +127,30 @@
     "busy": "An art fetch is already running.",
     "started": "Fetching art packs ({packs}) from {source}.",
     "finished": "Art fetch finished with code {code}."
+  },
+  "keys": {
+    "needsEditorWrite": "needsEditorWrite",
+    "sendJsonPost": "sendJsonPost",
+    "methodNotAllowed": "methodNotAllowed",
+    "bodyTooLarge": "bodyTooLarge",
+    "unknownSource": "unknownSource",
+    "noPacks": "noPacks",
+    "unknownPack": "unknownPack",
+    "zipNeedsOnePack": "zipNeedsOnePack",
+    "zipPathInvalid": "zipPathInvalid",
+    "repoInvalid": "repoInvalid",
+    "tagInvalid": "tagInvalid",
+    "unpinnedRelease": "unpinnedRelease",
+    "busy": "busy",
+    "started": "started",
+    "finished": "finished"
+  },
+  "events": {
+    "data": "data",
+    "error": "error",
+    "close": "close"
+  },
+  "types": {
+    "string": "string"
   }
 }

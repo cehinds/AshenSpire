@@ -22,7 +22,10 @@ import { ChoiceChip } from './studio/workspace/inspector/choiceChip.js';
 import { StudioText } from './studioText.js';
 
 const { http } = sources;
-const { classes } = ui;
+const {
+    classes,
+    words,
+} = ui;
 const [verifiedState] = Object.keys(sources.states);
 const sourceChoices = sources.kinds.map((kind) => (
     {
@@ -34,7 +37,7 @@ const sourceChoices = sources.kinds.map((kind) => (
 
 function text(key, tokens)
 {
-    return StudioText(`${ui.textBase}.${key}`, tokens);
+    return StudioText([ui.textBase, key].join(ui.textSeparator), tokens);
 }
 
 function postOptions(body)
@@ -97,7 +100,7 @@ function renderPackRow(pack, session)
         tag: DomTag.Input,
         type: InputType.checkbox,
         checked: session.selected.has(pack.id),
-        title: text('packHover', { label }),
+        title: text(words.packHover, { label }),
     });
     box.addEventListener(DomEvent.Change, () =>
     {
@@ -120,9 +123,9 @@ function renderPackRow(pack, session)
         }),
         Render({
             tag: DomTag.Span,
-            className: `${classes.state} ${classes.stateIs}${pack.state}`,
+            className: [classes.state, classes.stateIs + pack.state].join(ui.classSeparator),
             textContent: state.label,
-            title: text('stateHover', {
+            title: text(words.stateHover, {
                 hint: state.hint,
                 dir: pack.dir,
             }),
@@ -140,7 +143,7 @@ function renderSourceRow(session, redraw)
     const chip = ChoiceChip({
         choices: sourceChoices,
         current: session.source,
-        tip: text('sourceHover'),
+        tip: text(words.sourceHover),
         onPick: (value) =>
         {
             session.source = value;
@@ -155,13 +158,13 @@ function renderSourceRow(session, redraw)
         Render({
             tag: DomTag.Span,
             className: classes.name,
-            textContent: text('sourceLabel'),
+            textContent: text(words.sourceLabel),
         }),
         chip,
         Render({
             tag: DomTag.Span,
             className: classes.tag,
-            textContent: text('release', session.states),
+            textContent: text(words.release, session.states),
         }),
     ]);
 }
@@ -205,16 +208,16 @@ function renderBody(session, redraw)
 function renderHead()
 {
     const fetchButton = RenderButton({
-        label: text('fetch'),
+        label: text(words.fetch),
         value: DialogValues.ok,
         primary: true,
     });
-    fetchButton.title = text('fetchHover');
+    fetchButton.title = text(words.fetchHover);
     return Render({
         tag: DomTag.Div,
         className: classes.head,
     }, [
-        RenderHeading(text('heading')),
+        RenderHeading(text(words.heading)),
         fetchButton,
     ]);
 }
@@ -222,11 +225,11 @@ function renderHead()
 function showRefusal(message)
 {
     return ShowDialog(RenderDialog([
-        RenderHeading(text('refusedHeading')),
+        RenderHeading(text(words.refusedHeading)),
         RenderNote(message),
         RenderActions([
             RenderButton({
-                label: text('ok'),
+                label: text(words.ok),
                 value: DialogValues.ok,
                 primary: true,
             }),
@@ -265,7 +268,7 @@ export class ArtPacksUi
             body,
             RenderActions([
                 RenderButton({
-                    label: text('close'),
+                    label: text(words.close),
                     value: DialogValues.cancel,
                     validates: false,
                 }),
@@ -292,7 +295,7 @@ export class ArtPacksUi
         }
         catch (error)
         {
-            this.#toast(text('loadFailed', { message: error.message }));
+            this.#toast(text(words.loadFailed, { message: error.message }));
             return null;
         }
     }
@@ -300,7 +303,7 @@ export class ArtPacksUi
     async #fetch(session)
     {
         const request = buildRequest(session);
-        console[ui.logLevels.info](text('started', {
+        console[ui.logLevels.info](text(words.started, {
             packs: request[ui.request.packs].join(sources.limits.packSeparator),
             source: kindOf(session).label,
         }));
@@ -325,16 +328,16 @@ export class ArtPacksUi
         logLines(body.lines, body.ok
             ? ui.logLevels.info
             : ui.logLevels.error);
-        console[ui.logLevels.info](text('finished', { summary: body.summary }));
+        console[ui.logLevels.info](text(words.finished, { summary: body.summary }));
         this.#toast(text(body.ok
-            ? 'doneToast'
-            : 'failedToast'));
+            ? words.doneToast
+            : words.failedToast));
     }
 
     async #fail(message)
     {
-        console[ui.logLevels.error](text('failed', { message }));
-        this.#toast(text('failedToast'));
+        console[ui.logLevels.error](text(words.failed, { message }));
+        this.#toast(text(words.failedToast));
         await showRefusal(message);
     }
 }
