@@ -20,5 +20,20 @@
     "bodyId": "advanced-settings-body",
     "changeEvent": "change",
     "dialogTag": "dialog"
+  },
+  "routing": {
+    "sourceRoot": "tools/score-studio/studio",
+    "extension": ".js",
+    "paneId": "X:rules",
+    "paneKeyPatterns": [
+      "panes.rules",
+      "rulesPaneId"
+    ],
+    "allowedFiles": [
+      "workspace/menus/rulesPaneReveal.js"
+    ],
+    "inspectorConfig": "tools/score-studio/studio/workspace/config/inspector.json",
+    "viewId": "rules",
+    "layoutConfig": "tools/score-studio/studio/workspace/config/layoutDefaults.json"
   }
 }

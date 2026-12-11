@@ -2,7 +2,8 @@
 // folded on a fresh layout; the document choice and an unfolded explorer bring today's layout back.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { MemoryStorage } from './helpers/studioStorage.mjs';
 import {
     GameRulesInInspector,
@@ -83,4 +84,43 @@ test('a value the setting does not allow, or unreadable storage, keeps the defau
     storage.setItem(cases.storageKey, cases.unreadableStored);
     assert.equal(LayoutDefault(settings.host), hostValues.inspector);
     assert.equal(SolutionExplorerCollapsed(), true);
+});
+
+function sourceFiles(folder)
+{
+    return readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
+    {
+        const path = join(folder, entry.name);
+        if (entry.isDirectory())
+        {
+            return sourceFiles(path);
+        }
+        return path.endsWith(cases.routing.extension)
+            ? [path]
+            : [];
+    });
+}
+
+test('only the Game rules reveal opens the Game rules pane, so every opener follows the setting', () =>
+{
+    const root = join(process.cwd(), cases.routing.sourceRoot);
+    const allowed = cases.routing.allowedFiles.map((file) => join(root, file));
+    const offenders = sourceFiles(root)
+        .filter((file) => !allowed.includes(file))
+        .filter((file) =>
+        {
+            const text = readFileSync(file, 'utf8');
+            return cases.routing.paneKeyPatterns.some((pattern) => text.includes(pattern));
+        });
+    assert.deepEqual(offenders, []);
+});
+
+test('the Game rules Inspector view gives way to a newly selected card', () =>
+{
+    const inspector = JSON.parse(readFileSync(cases.routing.inspectorConfig, 'utf8'));
+    const layout = JSON.parse(readFileSync(cases.routing.layoutConfig, 'utf8'));
+    const view = inspector.views.list.find((listed) => listed.id === cases.routing.viewId);
+    assert.equal(view.returnsOnSelect, true);
+    assert.equal(layout.inspectorView, view.id);
+    assert.equal(layout.inspectorPane, inspector.ids.properties);
 });
