@@ -585,27 +585,27 @@
       "tokenFormat": "{{name}}",
       "stanceFormat": "{stance} {tag}",
       "chip": "<span class=\"text-chip text-chip-{kind}\"{tip}{style}>{icon}{label}</span>",
-    "chipStyle": " style=\"color:var(--{color})\"",
-    "chipLook": {
-      "tag": {
-        "showsGlyph": false,
-        "color": ""
+      "chipStyle": " style=\"color:var(--{color})\"",
+      "chipLook": {
+        "tag": {
+          "showsGlyph": false,
+          "color": ""
+        },
+        "stance": {
+          "showsGlyph": true,
+          "color": ""
+        }
       },
-      "stance": {
-        "showsGlyph": true,
-        "color": ""
-      }
-    },
-    "keywordChipLook": {
-      "tag": {
-        "showsGlyph": false,
-        "color": ""
+      "keywordChipLook": {
+        "tag": {
+          "showsGlyph": false,
+          "color": ""
+        },
+        "stance": {
+          "showsGlyph": false,
+          "color": ""
+        }
       },
-      "stance": {
-        "showsGlyph": false,
-        "color": ""
-      }
-    },
       "chipTip": " data-tip=\"{tip}\"",
       "tipSpace": "&#32;",
       "tipSpaceFrom": " ",
@@ -667,13 +667,19 @@
       },
       "maxLines": 5,
       "charsPerLine": 22,
+      "dom": {
+        "selector": "[data-face-kind=\"reminder\"]",
+        "flag": "reminderDropped",
+        "flagValue": "true"
+      },
       "show": {
         "default": true,
         "byCardType": {}
       },
       "texts": {
         "trait:chain": "Triggers when you play the same stance twice in a row."
-      }
+      },
+      "sizeScale": 1
     },
     "faceKinds": {
       "keyword": "keyword",
@@ -693,6 +699,7 @@
       "prefixTags": "Cards with one of these tags start their text with the tag's token ({power}: ...), in this order. A token shows the tag's name and icon from the tag tree, with its description on hover.",
       "keywordLine": "The keyword line, the first line of a card's text, as in Magic. {keywords} are the card's prefix tags in prefixTags order, joined by separator. blockBreak ends the line; it also separates the ability line and the reminder line.",
       "reminder": "Reminder text, an italic line of parentheses after the ability, as in Magic. format wraps a tag's text ({text}); fill is always, whenRoom (the reminder is left off a card whose keyword line, ability and reminder would take more than maxLines lines, counting charsPerLine characters to a line) or never; show.default turns it on or off for every card and show.byCardType overrides it for a card type; texts holds one short line per tag id.",
+      "reminder.dom": "How a face marks a reminder it dropped for lack of room: selector finds the reminder text, flag is the face data attribute set to flagValue. The stylesheet hides a reminder under that flag (styles/illustrated-cards.css), so change a name here and there together.",
       "keywordRule": "A thin line under the keyword line, drawn only when the card has one and text follows. show turns it on or off; color is any CSS colour (currentColor is the card text colour); width is box (as wide as the text box) or text (as wide as the keyword line itself); the line always sits under the last wrapped line of the keyword line; thicknessCqw and marginCqw are its thickness and the space above and below it, in card widths (cqw).",
       "keywordLine.foldPlacement": "Where a tag that says its trigger goes: keywordLine puts it in the keyword line (Power, Attack Chain / Gain 1 Block.), abilityLine leads the ability (Power / Attack Chain: Gain 1 Block.). foldPlacements names the two choices; keywordTemplate is the sentence shape for the keyword line, template for the ability line.",
       "faceKinds": "The face line kinds the keyword line and the reminder line print as. The stylesheet picks them by these names (data-face-kind), so change a name here and in styles/illustrated-cards.css together.",
@@ -714,7 +721,24 @@
       "parts.effectLast": "Joins the last effect.",
       "durations.once": "How often a trigger may fire, said before the event.",
       "codes": "Words the grammar compares with: a condition form in the rule vocabulary (qualifier or if), the combinator that means or, and a private marker used while a sentence is built. Change the vocabulary and these together, never alone.",
-      "eventDefault": "The words of an event that has no 'when' phrase; {words} is its vocabulary words."
+      "eventDefault": "The words of an event that has no 'when' phrase; {words} is its vocabulary words.",
+      "abilityJoin": "Whether the ability text starts on the keyword line: never (own line), whenTight (only when the text would not fit the box, or would lose its reminder) or always. joiner is printed between them. The stylesheet reads dom.flag on the face (styles/illustrated-cards.css), so change a name here and there together.",
+      "reminder.sizeScale": "The reminder text size as a multiple of the rules text size. 1 is the same size."
+    },
+    "abilityJoin": {
+      "mode": "whenTight",
+      "modes": {
+        "never": "never",
+        "whenTight": "whenTight",
+        "always": "always"
+      },
+      "joiner": ": ",
+      "dom": {
+        "keywordSelector": "[data-face-kind=\"keyword\"]",
+        "effectSelector": "[data-face-kind=\"effect\"]",
+        "flag": "abilityJoined",
+        "flagValue": "true"
+      }
     }
   }
 }
