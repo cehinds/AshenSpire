@@ -1,0 +1,69 @@
+{
+  "sourcePath": "tools/score-studio/studio/workspace/sprites/spriteStudioStore.js",
+  "sourceConfigPath": "../tools/score-studio/studio/workspace/sprites/spriteSourcePreviewConfig.json",
+  "encoding": "utf8",
+  "importPattern": "^import[\\s\\S]*?;\\r?\\n",
+  "exportPattern": "^export ",
+  "patternFlags": "gm",
+  "empty": "",
+  "expose": ";globalThis.api={SpriteStudioState,CurrentSpriteRigTable,ActorRigOf,StockActorRigOf,ActiveSpriteGroup,SpriteGroupSelection,SetSpritePreviewSource,ClearSpritePreviewSource,SelectSpriteActor,PatchSpriteUi,PatchSpritePlaybackFrame,MutateActorRig,ApplyCalibrationToClassDefault,UndoSpriteStudio,RedoSpriteStudio,ResetActorRig,SubscribeSpriteStudio};",
+  "actor": "fixture-actor",
+  "otherActor": "fixture-other-actor",
+  "classId": "fixture-class",
+  "otherClass": "fixture-other-class",
+  "attack": "attack",
+  "sweep": "sweep",
+  "held": "stance-offensive",
+  "offensive": "offensive",
+  "invalid": "not-a-valid-choice",
+  "starter": "starter",
+  "raw": "raw",
+  "profile": "configured:fixture",
+  "otherProfile": "configured:other",
+  "actorGroup": "actor-group",
+  "classGroup": "class-group",
+  "zero": 0,
+  "one": 1,
+  "two": 2,
+  "scale": 1.2,
+  "changedScale": 1.4,
+  "zoom": 2,
+  "status": "pending",
+  "blob": "blob:fixture-resource-only",
+  "metadataNames": ["sourceContext", "defaultAliases", "groupOrigin", "resources", "blob:"],
+  "profiles": {
+    "fixture-class": [{"id":"starter"},{"id":"raw"},{"id":"configured:fixture"}],
+    "fixture-other-actor": [{"id":"starter"},{"id":"configured:other"}]
+  },
+  "groups": {
+    "attack": {
+      "label": "Mapped attack",
+      "triggers": ["attack"],
+      "frames": [{"file":"assets/canonical-mapped-held.webp","durationMs":100,"scale":1}]
+    },
+    "sweep": {
+      "label": "Mapped sweep",
+      "triggers": ["sweep"],
+      "frames": [{"file":"assets/canonical-mapped-sweep.webp","durationMs":120,"scale":1}]
+    },
+    "stance-offensive": {
+      "label": "Mapped held",
+      "triggers": ["offensive"],
+      "frames": [{"file":"assets/canonical-mapped-held.webp","durationMs":100,"scale":1}]
+    }
+  },
+  "aliases": {"attack":["stance-offensive"],"sweep":["sweep-contact"],"stance-offensive":["stance-offensive"]},
+  "stock": {"version":1,"actors":{},"classes":{}},
+  "titles": {
+    "scalar": "actor-only edits keep mapped virtual files out of authored JSON",
+    "materialize": "same-value deliberate edit materializes only its chosen virtual group",
+    "explicit": "raw actor and class membership wins even when explicit files equal mapped defaults",
+    "inheritance": "inherited explicit groups survive scalar mutation and apply-to-class",
+    "history": "apply, undo, redo and reset preserve explicit membership without serializing virtual defaults",
+    "owner": "source install is nonnotifying and retired owner clear cannot remove a replacement",
+    "profiles": "profile and origin choices validate against the active class and reset on actor switch",
+    "revision": "explicit playback intent bumps revision even at the same value while internal ticks and redraws do not",
+    "authoring": "authoring mutations, history and reset stop playback and advance its revision",
+    "lineup": "lineup and active selections share provenance with separate stock comparison membership"
+  }
+}

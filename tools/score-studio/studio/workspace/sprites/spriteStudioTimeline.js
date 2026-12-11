@@ -15,6 +15,8 @@ import { ReadImageFileAsDataUrl } from '../character/characterUiHelpers.js';
 import { MutateActorRig, PatchSpriteUi } from './spriteStudioStore.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
 import textKeys from './spriteStudioTextKeys.json' with { type: 'json' };
+import { FramePlacement } from './spriteGameContent.js';
+import { SpriteFrameQuery } from './spriteSourceSelection.js';
 
 const {
     attributes,
@@ -26,6 +28,40 @@ const {
     strings,
 } = config;
 const { timeline: tKeys } = textKeys;
+const ZERO = config.defaults.frameIndex;
+
+function mutateGroup(actorId, groupId, selection, mutator)
+{
+    if (selection.isCurrent?.() === false)
+    {
+        return;
+    }
+    MutateActorRig(mutator, actorId, {
+        materializeGroupId: groupId,
+        classId: selection.classId || actorId,
+    });
+}
+
+function frameThumbnail(frame, index, selection)
+{
+    const model = FramePlacement(SpriteFrameQuery(selection, frame, index));
+    if (model?.preparedDefault)
+    {
+        const canvas = El(DomTag.Canvas, classes.frameImg);
+        const image = model.image;
+        if (image?.naturalWidth && image.naturalHeight)
+        {
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+            canvas.getContext(config.stage.twoD)?.drawImage(image, ZERO, ZERO);
+        }
+        return canvas;
+    }
+    const image = El(DomTag.Image, classes.frameImg);
+    image.src = frame.file;
+    image.alt = String(index + config.defaults.combatScale);
+    return image;
+}
 
 function textOf(subKey, tokens)
 {
@@ -65,7 +101,7 @@ function parseDroppedSprite(dataTransfer)
     }
 }
 
-async function resolveDroppedImage(dataTransfer, actorId, slot)
+async function resolveDroppedImage(dataTransfer, actorId, slot, isCurrent)
 {
     const sprite = parseDroppedSprite(dataTransfer);
     if (sprite?.file)
@@ -81,6 +117,10 @@ async function resolveDroppedImage(dataTransfer, actorId, slot)
         return null;
     }
     const dataUrl = await ReadImageFileAsDataUrl(file);
+    if (isCurrent?.() === false)
+    {
+        return null;
+    }
     const uploaded = await UploadCharacterArt({
         characterId: actorId,
         slot,
@@ -121,7 +161,7 @@ function buildDurationBar(frames, activeIndex)
     return bar;
 }
 
-function wireFrameDragDrop(card, actorId, groupId, index)
+function wireFrameDragDrop(card, actorId, groupId, index, selection)
 {
     card.draggable = true;
     card.addEventListener(DomEvent.DragStart, (event) =>
@@ -137,6 +177,10 @@ function wireFrameDragDrop(card, actorId, groupId, index)
     card.addEventListener(DomEvent.Drop, async (event) =>
     {
         event.preventDefault();
+        if (selection.isCurrent?.() === false)
+        {
+            return;
+        }
         card.classList.remove(classes.dropHover);
         const fromRaw = event.dataTransfer?.getData(dragMime.frameIndex);
         if (fromRaw !== strings.empty && fromRaw !== undefined)
@@ -144,7 +188,7 @@ function wireFrameDragDrop(card, actorId, groupId, index)
             const fromIndex = Number(fromRaw);
             if (Number.isInteger(fromIndex) && fromIndex !== index)
             {
-                MutateActorRig((rig) =>
+                mutateGroup(actorId, groupId, selection, (rig) =>
                 {
                     const list = rig.groups[groupId]?.frames;
                     if (!list || !list[fromIndex])
@@ -163,12 +207,13 @@ function wireFrameDragDrop(card, actorId, groupId, index)
             event.dataTransfer,
             actorId,
             [groupId, index].join(separators.underscore),
+            selection.isCurrent,
         );
-        if (!dropped?.file)
+        if (selection.isCurrent?.() === false || !dropped?.file)
         {
             return;
         }
-        MutateActorRig((rig) =>
+        mutateGroup(actorId, groupId, selection, (rig) =>
         {
             const target = rig.groups[groupId]?.frames?.[index];
             if (target)
@@ -176,14 +221,17 @@ function wireFrameDragDrop(card, actorId, groupId, index)
                 target.file = dropped.file;
             }
         });
-        WorkspaceToast(textOf(tKeys.replacedToast, {
-            index: index + 1,
-            label: dropped.label,
-        }), null);
+        WorkspaceToast(
+            textOf(tKeys.replacedToast, {
+                index: index + 1,
+                label: dropped.label,
+            }),
+            null,
+        );
     });
 }
 
-function buildFrameCard(actorId, groupId, frame, index, activeIndex)
+function buildFrameCard(actorId, groupId, frame, index, activeIndex, selection)
 {
     const card = El(DomTag.Div, classes.frameCard);
     card.dataset[attributes.frameIndex] = String(index);
@@ -193,9 +241,7 @@ function buildFrameCard(actorId, groupId, frame, index, activeIndex)
         frameIndex: index,
         playing: false,
     }));
-    const img = El(DomTag.Image, classes.frameImg);
-    img.src = frame.file;
-    img.alt = String(index + 1);
+    const img = frameThumbnail(frame, index, selection);
     const msInput = El(DomTag.Input, classes.input);
     msInput.type = InputType.number;
     msInput.min = String(limits.minFrameMs);
@@ -210,7 +256,7 @@ function buildFrameCard(actorId, groupId, frame, index, activeIndex)
             limits.minFrameMs,
             Math.min(limits.maxFrameMs, Number(msInput.value) || limits.defaultFrameMs),
         );
-        MutateActorRig((rig) =>
+        mutateGroup(actorId, groupId, selection, (rig) =>
         {
             const target = rig.groups[groupId]?.frames?.[index];
             if (target)
@@ -222,7 +268,7 @@ function buildFrameCard(actorId, groupId, frame, index, activeIndex)
     const tools = El(DomTag.Div, classes.frameTools);
     const contactBtn = btn(glyphs.contact, classes.iconBtn, () =>
     {
-        MutateActorRig((rig) =>
+        mutateGroup(actorId, groupId, selection, (rig) =>
         {
             const target = rig.groups[groupId]?.frames?.[index];
             if (target)
@@ -234,7 +280,7 @@ function buildFrameCard(actorId, groupId, frame, index, activeIndex)
     contactBtn.classList.toggle(classes.active, Boolean(frame.isContact));
     const dupBtn = btn(glyphs.copy, classes.iconBtn, () =>
     {
-        MutateActorRig((rig) =>
+        mutateGroup(actorId, groupId, selection, (rig) =>
         {
             const list = rig.groups[groupId]?.frames;
             if (list?.[index])
@@ -245,7 +291,7 @@ function buildFrameCard(actorId, groupId, frame, index, activeIndex)
     }, textOf(tKeys.duplicateTip));
     const rmBtn = btn(glyphs.remove, classes.iconBtn, () =>
     {
-        MutateActorRig((rig) =>
+        mutateGroup(actorId, groupId, selection, (rig) =>
         {
             const list = rig.groups[groupId]?.frames;
             if (list && list.length > 1)
@@ -256,21 +302,34 @@ function buildFrameCard(actorId, groupId, frame, index, activeIndex)
     }, textOf(tKeys.removeTip));
     tools.append(contactBtn, dupBtn, rmBtn);
     card.append(img, msInput, tools);
-    wireFrameDragDrop(card, actorId, groupId, index);
+    wireFrameDragDrop(card, actorId, groupId, index, selection);
     return card;
 }
 
 /** Builds the complete interactive Drag-and-Drop Timeline for the active animation group. */
-export function BuildSpriteTimeline(actorId, groupId, group, activeIndex)
+export function BuildSpriteTimeline(actorId, groupId, group, activeIndex, selection = {})
 {
+    let disposed = false;
+    const originalCurrent = selection.isCurrent;
+    selection = { ...selection, isCurrent: () => !disposed && originalCurrent?.() !== false };
     const wrap = El(DomTag.Div, classes.timelineWrap);
+    wrap.Dispose = () =>
+    {
+        disposed = true;
+    };
     const head = El(DomTag.Div, classes.panelHead);
     head.append(El(DomTag.Span, classes.panelTitle, textOf(tKeys.title)));
     const frames = group?.frames ?? [];
     const strip = El(DomTag.Div, classes.timelineStrip);
     frames.forEach((frame, idx) =>
     {
-        strip.append(buildFrameCard(actorId, groupId, frame, idx, activeIndex));
+        strip.append(
+            buildFrameCard(actorId, groupId, frame, idx, activeIndex, {
+                ...selection,
+                groupId,
+                group,
+            }),
+        );
     });
     const addZone = El(DomTag.Div, classes.frameDropZone, textOf(tKeys.dropAdd));
     addZone.addEventListener(DomEvent.DragOver, (event) =>
@@ -282,17 +341,22 @@ export function BuildSpriteTimeline(actorId, groupId, group, activeIndex)
     addZone.addEventListener(DomEvent.Drop, async (event) =>
     {
         event.preventDefault();
+        if (!selection.isCurrent())
+        {
+            return;
+        }
         addZone.classList.remove(classes.dropHover);
         const dropped = await resolveDroppedImage(
             event.dataTransfer,
             actorId,
             [groupId, frames.length].join(separators.underscore),
+            selection.isCurrent,
         );
-        if (!dropped?.file)
+        if (!selection.isCurrent() || !dropped?.file)
         {
             return;
         }
-        MutateActorRig((rig) =>
+        mutateGroup(actorId, groupId, selection, (rig) =>
         {
             rig.groups[groupId]?.frames?.push({
                 file: dropped.file,

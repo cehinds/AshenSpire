@@ -1,0 +1,29 @@
+{
+  "textPrefix": "sources",
+  "text": {
+    "profile": "profile",
+    "origin": "origin",
+    "rawReady": "rawReady",
+    "held": "held",
+    "pair": "pair",
+    "none": "none",
+    "refresh": "refresh",
+    "preparing": "preparing",
+    "generic": "generic",
+    "bank": "bank",
+    "rasterReady": "rasterReady",
+    "rasterUnavailable": "rasterUnavailable",
+    "rasterWaiting": "rasterWaiting"
+  },
+  "attributes": {
+    "profileId": "spriteProfileId",
+    "origin": "spriteOriginStance",
+    "weaponProfile": "spriteWeaponProfile",
+    "smashProfile": "spriteSmashProfile",
+    "mode": "spriteSourceMode",
+    "phase": "spriteSourcePhase",
+    "groupOrigin": "spriteGroupOrigin",
+    "raster": "spriteRasterState"
+  },
+  "rasterStates": { "ready": "ready", "unavailable": "unavailable", "waiting": "waiting" }
+}

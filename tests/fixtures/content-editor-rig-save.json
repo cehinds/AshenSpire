@@ -1,0 +1,63 @@
+{
+  "title": "rig Saves compile current defaults and report generated ESM without a file watcher",
+  "repository": "../",
+  "encoding": "utf8",
+  "hash": "sha256",
+  "hashEncoding": "hex",
+  "temporaryPrefix": "ashenspire-real-rig-save-",
+  "copyFolders": [
+    "tools",
+    "src",
+    "engine",
+    "content",
+    "games",
+    "styles"
+  ],
+  "copyFiles": [
+    "package.json",
+    "index.html",
+    "art-manifest.json",
+    "art-release.json"
+  ],
+  "excludedNames": [
+    "node_modules",
+    ".git",
+    ".art-cache",
+    "build",
+    "dist"
+  ],
+  "source": "games/ashenspire/content/spriteRigOverrides.json",
+  "generated": "src/content/generated/spriteRigOverrides.js",
+  "compiler": "tools/content-build.mjs",
+  "actor": "fixture-save-actor",
+  "rig": {
+    "combatScale": 1.2,
+    "anchorX": 7,
+    "anchorY": -3,
+    "groups": {
+      "fixture-attack": {
+        "poseScale": 0.9,
+        "triggers": [
+          "attack"
+        ],
+        "frames": [
+          {
+            "file": "fixture/rig-save.webp",
+            "durationMs": 125,
+            "scale": 1,
+            "offsetX": 0,
+            "offsetY": 0
+          }
+        ]
+      }
+    }
+  },
+  "secondAnchor": 19,
+  "indent": 2,
+  "newline": "\n",
+  "cacheKey": "rig-save-revision",
+  "exportName": "spriteRigOverrides",
+  "zero": 0,
+  "one": 1,
+  "missingGeneratedMessage": "real Save must name the regenerated rig module in its rebuilt receipt"
+}

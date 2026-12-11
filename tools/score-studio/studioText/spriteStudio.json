@@ -1,5 +1,25 @@
 {
   "$note": "Localized words for Score Studio Sprite & Animation Studio V2 (tools/score-studio/studio/workspace/sprites/*.js).",
+  "sources": {
+    "profile": "Profile pair",
+    "origin": "Start / return",
+    "rawReady": "Raw Ready",
+    "held": "Held: {stance}",
+    "starter": "Starter defaults",
+    "raw": "Raw / base",
+    "configured": "Configured: {weapon}",
+    "pair": "Weapon: {weapon} · Smash: {smash}",
+    "none": "none",
+    "refresh": "Refresh sources",
+    "preparing": "Preparing sources",
+    "generic": "Original actor preview",
+    "pinned-release": "Pinned release assets",
+    "local-authoring": "Local authoring assets (unpublished)",
+    "bank": "{mode} · {phase} · selected: {selected} · blocked: {blocked}",
+    "rasterReady": "Raster ready: {file}",
+    "rasterUnavailable": "Selected raster is preparing or unavailable",
+    "rasterWaiting": "Raster ready; waiting for the rest of this clip"
+  },
   "toolbar": {
     "actorLabel": "Actor / Rig",
     "actorPlaceholder": "Search classes & enemies…",

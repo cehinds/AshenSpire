@@ -1,0 +1,10 @@
+export function sampleSequence(sequence, elapsed, duration, { reduced = false } = {}) {
+  const base = sequence.durations.reduce((sum, ms) => sum + ms, 0);
+  if (reduced || duration <= 0) return { index: sequence.hold ? sequence.poses.length-1 : 0, x: 0, progress: 1, finished: true };
+  const progress = Math.max(0, Math.min(1, elapsed / duration));
+  let index = 0, boundary = sequence.durations[0];
+  while (index < sequence.poses.length-1 && progress * base >= boundary) boundary += sequence.durations[++index];
+  const phase = (progress * base - boundary + sequence.durations[index]) / sequence.durations[index];
+  const x = sequence.travel[index] + ((sequence.travel[index+1] ?? 0)-sequence.travel[index]) * Math.max(0,Math.min(1,phase));
+  return { index, x: progress === 1 ? 0 : x, progress, finished: progress === 1 };
+}

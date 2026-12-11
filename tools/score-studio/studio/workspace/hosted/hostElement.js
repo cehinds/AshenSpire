@@ -122,6 +122,20 @@ export function IsHosting(key)
  */
 export function HostElement(key, element, body, options = {})
 {
+    const current = records.get(key);
+    if (current?.created && options.created && current.element === element)
+    {
+        current.body = body;
+        if (current.persistent)
+        {
+            SeatPersistent(element, body);
+        }
+        else
+        {
+            body.append(element);
+        }
+        return;
+    }
     discardCreated(key);
     const home = rememberHome(element);
     const previous = [...records.entries()]

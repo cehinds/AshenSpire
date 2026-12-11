@@ -1,0 +1,130 @@
+{
+  "titles": {
+    "pane": "actual Sprite Studio pane waits, borrows one bank, drags and closes without stale owners",
+    "lifecycle": "actual profile changes, saved refresh and close-mid-gesture retire only their own session",
+    "authoring": "actual timeline edits materialize only deliberate groups and raw Gallery drag keeps its file",
+    "failure": "actual pane paint failure releases playback and disposed pending image callbacks stay inert",
+    "cancel": "cancelled pointer and changed selection retire a gesture without committing its draft",
+    "drop": "a closed timeline ignores delayed file reads and selection changes before an async drop completes",
+    "inheritance": "actor scalar controls retain enemy class inheritance without materializing virtual groups",
+    "ready": "explicit playback waits for each distinct frame instead of rechecking the active file",
+    "bundle": "production compiler accepts the captured context and its extracted Down export"
+  },
+  "empty": "",
+  "canvas": "canvas",
+  "div": "div",
+  "url": "http://localhost/",
+  "panePath": "../tools/score-studio/studio/workspace/sprites/spriteStudioPane.js",
+  "encoding": "utf8",
+  "jsonSuffix": ".json",
+  "jsonOptions": {
+    "with": {
+      "type": "json"
+    }
+  },
+  "importPattern": "^import\\s+([\\s\\S]*?)\\s+from\\s+['\"]([^'\"]+)['\"](?:\\s+with\\s*\\{[^}]*\\})?;\\r?\\n",
+  "exportPattern": "^export ",
+  "patternFlags": "gm",
+  "exposePane": ";globalThis.api={DrawSpriteStudioPane};",
+  "navigationStubs": {
+    "../hosted/revealPane.js": [
+      "RevealPane"
+    ],
+    "../character/characterCodeNav.js": [
+      "OpenCodeLocation"
+    ],
+    "../kit/toast.js": [
+      "WorkspaceToast"
+    ]
+  },
+  "draw": "drawImage",
+  "load": "load",
+  "change": "change",
+  "dragstart": "dragstart",
+  "drop": "drop",
+  "input": "input",
+  "image": "img",
+  "profileSelector": "[data-sprite-profile-id]",
+  "pairSelector": "[data-sprite-weapon-profile]",
+  "statusSelector": "[data-sprite-raster-state]",
+  "sourceModeSelector": "[data-sprite-source-mode]",
+  "pointerdown": "pointerdown",
+  "pointermove": "pointermove",
+  "pointerup": "pointerup",
+  "pointercancel": "pointercancel",
+  "stageSelector": ".spriteStudioStageCanvas",
+  "globals": [
+    "document",
+    "window",
+    "Image",
+    "localStorage",
+    "location",
+    "Event",
+    "CustomEvent",
+    "getComputedStyle",
+    "requestAnimationFrame",
+    "cancelAnimationFrame",
+    "addEventListener",
+    "removeEventListener",
+    "setTimeout",
+    "clearTimeout",
+    "performance"
+  ],
+  "box": {
+    "left": 0,
+    "top": 0,
+    "width": 960,
+    "height": 560
+  },
+  "start": {
+    "clientX": 480,
+    "clientY": 480
+  },
+  "move": {
+    "clientX": 520,
+    "clientY": 470
+  },
+  "half": 0.5,
+  "zoom": 1.3,
+  "speed": 2,
+  "uiFiles": [
+    "test/source-rules.json"
+  ],
+  "saveText": "new saved source text",
+  "paintError": "injected actual canvas draw failure",
+  "pendingPath": "fixtures/pending-source-consumer-image.webp",
+  "heldGroup": "stance-offensive",
+  "keyDown": "keydown",
+  "keyRight": "ArrowRight",
+  "enemy": "fixture-source-enemy",
+  "enemyDefault": {
+    "combatScale": 1.4,
+    "anchorX": 13,
+    "anchorY": -8,
+    "groups": {
+      "fixture-held": {
+        "frames": [
+          {
+            "file": "fixture-enemy-ready.webp",
+            "durationMs": 100
+          }
+        ]
+      }
+    }
+  },
+  "enemyArt": {
+    "poses": [
+      "ready"
+    ]
+  },
+  "fileName": "delayed-drop.png",
+  "fileData": "data:image/png;base64,fixture",
+  "FileReader": "FileReader",
+  "fetch": "fetch",
+  "pendingReadyPath": "fixtures/second-pending-consumer-image.webp",
+  "contextPath": "src/ui/models/OriginalPlayerSourceContext.js",
+  "contextFile": "../src/ui/models/OriginalPlayerSourceContext.js",
+  "downExport": "OriginalPlayerDefeatedFrame",
+  "compilePrefix": "(function(require,exports){\n",
+  "compileSuffix": "\n})"
+}

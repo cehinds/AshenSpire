@@ -1,0 +1,16 @@
+{
+  "contentKind": "spritePlayerSources",
+  "uiFields": { "profile": "previewProfileId", "origin": "previewOriginStance" },
+  "groupOrigins": { "virtual": "virtual", "actor": "actor", "class": "class" },
+  "playbackBoundaryKeys": [
+    "playing",
+    "frameIndex",
+    "groupId",
+    "previewProfileId",
+    "previewOriginStance",
+    "compareStock",
+    "viewMode"
+  ],
+  "textPrefix": "sources",
+  "contentSyncEvent": "studio:game-content-sync"
+}
