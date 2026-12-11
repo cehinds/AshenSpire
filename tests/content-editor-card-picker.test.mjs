@@ -41,3 +41,15 @@ test(fixture.titles.fields, () =>
         assert.ok(field.from, path);
     }
 });
+
+test(fixture.titles.stored, () =>
+{
+    const stored = fixture.storedCards;
+    RegisterRecordSource(stored.recordsName, () => stored.customRecords);
+    const store = { Root: () => stored.cards };
+    const sections = ResolveSections(EDITOR_CONFIG);
+    const section = sections.find((entry) => entry.id === fixture.sectionId);
+    const field = section.fields.find((candidate) => candidate.path === stored.fieldPath);
+    const values = SourceItems(field.from, { store, sections }).map(({ value }) => value);
+    assert.deepEqual(values, stored.expected);
+});

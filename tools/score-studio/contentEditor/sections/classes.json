@@ -65,10 +65,11 @@
       "section": "relics"
     },
     "cards": {
-      "$note": "Every game card plus the open project's custom cards, listed by id and shown by name.",
+      "$note": "Every game card plus the open project's custom cards, listed by id and shown by name. The classes file stores a game card without its core. namespace, so the picker lists and writes it that way.",
       "any": [
         {
-          "file": "{gameRoot}/packs/core/cards.json"
+          "file": "{gameRoot}/packs/core/cards.json",
+          "dropPrefix": "core."
         },
         {
           "records": "customCards"
