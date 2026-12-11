@@ -7,7 +7,7 @@ const cache = new WeakMap();
 
 function isRecord(value)
 {
-    return value !== null && typeof value === 'object';
+    return value instanceof Object;
 }
 
 /** Whether per-level growth applies. Only an explicit false turns it off. */
@@ -28,7 +28,7 @@ function zeroed(value)
     }
     return Object.fromEntries(Object.entries(value).map(([key, entry]) =>
     {
-        const isGrowthTerm = config.keys.includes(key) && typeof entry === 'number';
+        const isGrowthTerm = config.keys.includes(key) && Number.isFinite(entry);
         return [
             key,
             isGrowthTerm
