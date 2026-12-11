@@ -23,5 +23,11 @@
   },
   "name": "Two handed",
   "text": "+{amount} Might.",
-  "blank": "   "
+  "blank": "   ",
+  "location": {
+    "pathname": "/",
+    "search": "",
+    "href": "http://localhost/"
+  },
+  "rowId": "fixture.modifier.row"
 }

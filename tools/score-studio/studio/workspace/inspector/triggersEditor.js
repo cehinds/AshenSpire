@@ -986,7 +986,7 @@ function advancedTextField(binding, row, control, labelId, tipId, current)
 {
     const field = El(DomTag.Span, triggerClasses.advField);
     const input = El(DomTag.Input, triggerClasses.advText);
-    input.type = 'text';
+    input.type = advancedControls.textInputType;
     input.value = current;
     input.title = advWord(tipId);
     input.setAttribute(DomAttr.ariaLabel, advWord(labelId));

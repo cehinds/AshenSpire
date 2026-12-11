@@ -869,6 +869,7 @@
       "priority": { "field": "priority", "min": -10, "max": 10 },
       "highlight": { "field": "highlight" },
       "name": { "field": "name" },
+      "textInputType": "text",
       "text": { "field": "textTemplate" }
     },
     "fallbackRecordId": "record",

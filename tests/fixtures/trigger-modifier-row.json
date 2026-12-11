@@ -29,5 +29,11 @@
     "attributeModifies": "attribute",
     "attributeId": "constitution",
     "damageModifies": "calc.outgoingDamage"
-  }
+  },
+  "location": {
+    "pathname": "/",
+    "search": "",
+    "href": "http://localhost/"
+  },
+  "rowId": "fixture.modifier.row"
 }

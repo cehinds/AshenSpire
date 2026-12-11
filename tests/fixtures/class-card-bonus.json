@@ -1,10 +1,4 @@
 {
-  "titles": {
-    "effects": "a class card's changeAttribute effects count while its class is held",
-    "category": "a class card whose category is active while its class is held counts its passive trigger",
-    "ungated": "a card whose category is not held with its class ignores passive triggers",
-    "conditional": "a conditional passive trigger is not counted as a flat attribute point"
-  },
   "classRow": {
     "specialCardPassive": "vigor"
   },
@@ -88,14 +82,30 @@
       ]
     }
   },
-  "expected": {
-    "legacy": {
-      "constitution": 1
+  "scenarios": [
+    {
+      "title": "a class card's changeAttribute effects count while its class is held",
+      "card": "legacy",
+      "expected": {
+        "constitution": 1
+      }
     },
-    "passive": {
-      "constitution": 2
+    {
+      "title": "a class card whose category is active while its class is held counts its passive trigger",
+      "card": "passive",
+      "expected": {
+        "constitution": 2
+      }
     },
-    "plainPassive": {},
-    "conditional": {}
-  }
+    {
+      "title": "a card whose category is not held with its class ignores passive triggers",
+      "card": "plainPassive",
+      "expected": {}
+    },
+    {
+      "title": "a conditional passive trigger is not counted as a flat attribute point",
+      "card": "conditional",
+      "expected": {}
+    }
+  ]
 }

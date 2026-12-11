@@ -5,29 +5,17 @@ import assert from 'node:assert/strict';
 import { ClassCardAttributeBonus } from '../engine/kernel/classCardBonus.js';
 import fixture from './fixtures/class-card-bonus.json' with { type: 'json' };
 
-function bonusOf(cardName)
+function bonusOf(scenario)
 {
-    const card = fixture.cards[cardName];
+    const card = fixture.cards[scenario.card];
 
     return ClassCardAttributeBonus(fixture.classRow, () => card, fixture.cardTypes);
 }
 
-test(fixture.titles.effects, () =>
+for (const scenario of fixture.scenarios)
 {
-    assert.deepEqual(bonusOf('legacy'), fixture.expected.legacy);
-});
-
-test(fixture.titles.category, () =>
-{
-    assert.deepEqual(bonusOf('passive'), fixture.expected.passive);
-});
-
-test(fixture.titles.ungated, () =>
-{
-    assert.deepEqual(bonusOf('plainPassive'), fixture.expected.plainPassive);
-});
-
-test(fixture.titles.conditional, () =>
-{
-    assert.deepEqual(bonusOf('conditional'), fixture.expected.conditional);
-});
+    test(scenario.title, () =>
+    {
+        assert.deepEqual(bonusOf(scenario), scenario.expected);
+    });
+}

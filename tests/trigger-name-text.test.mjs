@@ -1,4 +1,4 @@
-// The Advanced drawer's trigger name and card text: what a weapon or armour card prints.
+// The Advanced drawer name and card text of a trigger: what a weapon or armour card prints.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fixture from './fixtures/trigger-name-text.json' with { type: 'json' };
@@ -9,11 +9,7 @@ globalThis.localStorage ??= {
     setItem: (key, value) => store.set(key, String(value)),
     removeItem: key => store.delete(key),
 };
-globalThis.location ??= {
-    pathname: '/',
-    search: '',
-    href: 'http://localhost/',
-};
+globalThis.location ??= fixture.location;
 await import('../tools/score-studio/studio/cardEdit.js');
 const model = await import('../tools/score-studio/studio/workspace/inspector/triggersModel.js');
 const edits = await import('../tools/score-studio/studio/workspace/inspector/triggersEdits.js');

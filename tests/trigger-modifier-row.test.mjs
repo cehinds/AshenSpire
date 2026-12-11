@@ -9,18 +9,14 @@ globalThis.localStorage ??= {
     setItem: (key, value) => store.set(key, String(value)),
     removeItem: key => store.delete(key),
 };
-globalThis.location ??= {
-    pathname: '/',
-    search: '',
-    href: 'http://localhost/',
-};
+globalThis.location ??= fixture.location;
 await import('../tools/score-studio/studio/cardEdit.js');
 const model = await import('../tools/score-studio/studio/workspace/inspector/triggersModel.js');
 
 function firstPart(trigger)
 {
     const [row] = model.TriggerRows({
-        id: 'fixture.modifier.row',
+        id: fixture.rowId,
         tags: [],
         triggers: [trigger],
     });

@@ -22,5 +22,5 @@ test(fixture.titles.partial, () =>
 {
     const lines = equipmentModLines(fixture.registries, fixture.weapon);
 
-    assert.ok(!lines.some((line) => line.startsWith('Hidden')));
+    assert.ok(!lines.some((line) => line.startsWith(fixture.hiddenName)));
 });
