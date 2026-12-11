@@ -1,0 +1,31 @@
+{
+  "$note": "tests/hit-reaction-hold.test.mjs: a reaction with a Hit stop block, played the way the Studio preview plays it.",
+  "title": "a Hit stop block freezes the hit figure when the caller asks for the reaction hold",
+  "titleOff": "without the caller's hold flag the figure is not frozen",
+  "holdMs": 90,
+  "reactionMs": 220,
+  "clock": 10000,
+  "stepMs": 1,
+  "steps": 400,
+  "heldClass": "hit-stop",
+  "figureClass": "sprite",
+  "event": {
+    "type": "damageDealt",
+    "sourceId": "player",
+    "targetId": "enemy-1",
+    "amount": 8
+  },
+  "maxHp": 40,
+  "reaction": {
+    "ms": 220,
+    "blocks": {
+      "hitStop": {
+        "kind": "hitStop",
+        "holdMs": 90
+      }
+    },
+    "gated": {}
+  },
+  "message": "the figure was frozen",
+  "offMessage": "the figure was never frozen"
+}

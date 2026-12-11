@@ -1851,7 +1851,7 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           // The victim flashes + recoils as its reaction's blocks say, and the screen shakes. A held
           // hit (hit-stop) starts the recoil held and runs it that much longer, so it still plays.
           const reaction = reactionFor(e, parts, ctx);
-          const held = hitStop;
+          const held = hitStop || (ctx.holdReaction ? reactionHoldMs(e, ctx) : 0);
           flash(anchor, 'hitflash', reaction.ms, held, reaction);
           // An animated figure recoils in its own art as well as in CSS, and holds
           // it as long as the flash it belongs to.

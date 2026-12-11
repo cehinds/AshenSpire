@@ -111,6 +111,7 @@ export function CreateHitReactionPlayer({ stage, layer, actors })
             maxHpFor: () => shown.maxHp,
             figureAnimations: false,
             reactionOverride: () => reaction,
+            holdReaction: true,
         };
         await new Promise((done) =>
         {
