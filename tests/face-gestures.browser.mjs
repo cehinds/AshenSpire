@@ -88,6 +88,63 @@ function checkPreview(gesture, step, start, now, pointer, grab)
     });
 }
 
+// Between the press and the release the page keeps its nodes and each frame stays short.
+function startRecording()
+{
+    const record = {
+        mutations: 0,
+        sample: [],
+        gaps: [],
+        last: performance.now(),
+        running: true,
+    };
+    record.observer = new MutationObserver((list) =>
+    {
+        const lists = list.filter((entry) => entry.type === 'childList');
+        record.mutations += lists.length;
+        lists.slice(0, 6).forEach((entry) => record.sample.push(`${entry.target.className || entry.target.tagName}+${entry.addedNodes.length}-${entry.removedNodes.length}`));
+    });
+    record.observer.observe(document, { subtree: true, childList: true });
+    const tick = (now) =>
+    {
+        record.gaps.push(now - record.last);
+        record.last = now;
+        if (record.running)
+        {
+            requestAnimationFrame(tick);
+        }
+    };
+    requestAnimationFrame(tick);
+    window.__recording = record;
+}
+
+function stopRecording()
+{
+    const record = window.__recording;
+    record.running = false;
+    record.observer.disconnect();
+    const sorted = record.gaps.slice(1).sort((first, second) => first - second);
+    return {
+        mutations: record.mutations,
+        sample: record.sample.slice(0, 8).join(' | '),
+        p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0,
+        frames: sorted.length,
+    };
+}
+
+function checkRecorded(gesture, recorded)
+{
+    assert.equal(recorded.mutations, 0, Fill(messages.mutations, {
+        gesture: gesture.name,
+        count: `${recorded.mutations} (${recorded.sample})`,
+    }));
+    assert.ok(recorded.p95 <= cases.frameBudgetMs, Fill(messages.frames, {
+        gesture: gesture.name,
+        p95: recorded.p95.toFixed(1),
+        budget: cases.frameBudgetMs,
+    }));
+}
+
 async function drag(page, gesture, start)
 {
     const target = await rectOf(page, selectors[gesture.grab]);
@@ -98,6 +155,7 @@ async function drag(page, gesture, start)
     await page.keyboard.down(cases.snapOffKey);
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();
+    await page.evaluate(startRecording);
     const perStep = Math.max(1, Math.floor(cases.dragSteps / cases.checkpoints));
     let preview = start;
     for (let step = 1; step <= cases.checkpoints; step += 1)
@@ -111,6 +169,8 @@ async function drag(page, gesture, start)
         preview = await rectOf(page, selectors.layer);
         checkPreview(gesture.name, step, start, preview, pointer, gesture.grab);
     }
+    const recorded = await page.evaluate(stopRecording);
+    checkRecorded(gesture, recorded);
     await page.mouse.up();
     await page.keyboard.up(cases.snapOffKey);
     await page.waitForTimeout(cases.settleMs);

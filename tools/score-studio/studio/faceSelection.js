@@ -413,7 +413,10 @@ function updateLabel(box, labelText)
     {
         label.textContent = labelText;
     }
-    box.append(label);
+    if (label.parentNode !== box)
+    {
+        box.append(label);
+    }
 }
 
 function drawBox(key, element, classes, labelText)

@@ -13,6 +13,7 @@
     "settleMs": 1500,
     "tolerancePx": 1,
     "keptTolerancePx": 0.5,
+    "frameBudgetMs": 17.5,
     "dragSteps": 20,
     "checkpoints": 5,
     "snapOffKey": "Alt",
@@ -45,6 +46,8 @@
         "undo": "{gesture}: Ctrl+Z left {rect}, expected {start}",
         "clipped": "{gesture}: text reaches {right} past the box edge {edge}",
         "kept": "{gesture}: {what} changed size or font while moving",
+        "mutations": "{gesture}: {count} nodes were added or removed before the release",
+        "frames": "{gesture}: frame time p95 {p95} ms is over {budget} ms",
         "passed": "face gestures: {count} gestures passed"
     }
 }
