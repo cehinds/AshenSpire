@@ -1,0 +1,14 @@
+{
+    "$note": "Folder contents and failure counts for the overlay swap tests.",
+    "liveFiles": { "live.txt": "old", "stale.txt": "gone" },
+    "nextFiles": { "live.txt": "new", "added.txt": "added" },
+    "failureCode": "EPERM",
+    "otherCode": "ENOENT",
+    "failuresBeforeSuccess": 2,
+    "settings": {
+        "retryCodes": ["EPERM", "EBUSY", "EACCES"],
+        "retryDelaysMs": [1, 1, 1],
+        "removeRetries": 1,
+        "removeRetryDelayMs": 1
+    }
+}
