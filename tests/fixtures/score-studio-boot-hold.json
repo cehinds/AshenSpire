@@ -3,6 +3,14 @@
   "title": "the stock gallery and docks stay hidden until the workspace is marked ready",
   "css": "tools/score-studio/studio/workspace/bootState.css",
   "notReady": ".frame:not([data-workspace-ready=\"true\"])",
-  "held": ["#grid-holder", "#zone-left", "#zone-right", "#zone-bottom"],
-  "hiding": "visibility: hidden"
+  "held": [
+    "#grid-holder",
+    "#zone-left",
+    "#zone-right",
+    "#zone-bottom"
+  ],
+  "hiding": "visibility: hidden",
+  "encoding": "utf8",
+  "parent": "../",
+  "blockEnd": "}"
 }

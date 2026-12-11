@@ -6,10 +6,10 @@ import fixture from './fixtures/score-studio-boot-hold.json' with { type: 'json'
 
 test(fixture.title, () =>
 {
-    const css = readFileSync(new URL(`../${fixture.css}`, import.meta.url), 'utf8');
+    const css = readFileSync(new URL(`${fixture.parent}${fixture.css}`, import.meta.url), fixture.encoding);
     const rule = css.slice(css.indexOf(fixture.notReady));
     assert.ok(rule.startsWith(fixture.notReady));
-    const block = rule.slice(0, rule.indexOf('}'));
+    const block = rule.slice(0, rule.indexOf(fixture.blockEnd));
     fixture.held.forEach((selector) => assert.ok(block.includes(selector), selector));
     assert.ok(block.includes(fixture.hiding));
 });
