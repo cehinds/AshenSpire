@@ -15,6 +15,13 @@ import {
     PartAtPoint,
     SelectedFaceParts,
 } from './faceSelection.js';
+import {
+    NodePool,
+    OnLayoutChange,
+    SetNodeRect,
+    SetNodeStyle,
+    WatchElements,
+} from './overlayNodes.js';
 import { SelectModes } from './selectionModes.js';
 import { SetFitFrozen } from './fitFreeze.js';
 import { IsTextEntry } from './shortcuts.js';
@@ -32,7 +39,9 @@ import config from './faceHandles.json' with { type: 'json' };
 
 let layer = null;
 let handled = [];
-let painting = false;
+let nodes = null;
+let requestPaint = () => {};
+const handlesOwner = Symbol(config.classes.layer);
 let notice = null;
 let chip = null;
 let chipText = config.blank;
@@ -44,10 +53,14 @@ function fill(template, value)
 
 function place(node, left, top)
 {
-    Object.assign(node.style, {
-        left: fill(config.dom.pixels, left),
-        top: fill(config.dom.pixels, top),
-    });
+    SetNodeStyle(node, config.dom.leftProperty, fill(config.dom.pixels, left));
+    SetNodeStyle(node, config.dom.topProperty, fill(config.dom.pixels, top));
+}
+
+function handleNodes()
+{
+    nodes ??= NodePool(layerElement(), createHandleNode);
+    return nodes;
 }
 
 function layerElement()
@@ -59,15 +72,6 @@ function layerElement()
         document.body.append(layer);
     }
     return layer;
-}
-
-function positionBox(node, rect)
-{
-    place(node, rect.left, rect.top);
-    Object.assign(node.style, {
-        width: fill(config.dom.pixels, rect.width),
-        height: fill(config.dom.pixels, rect.height),
-    });
 }
 
 function unionRect(rects)
@@ -285,9 +289,12 @@ async function beginGesture(event, handle)
         if (handle)
         {
             applyResize(sessions, handle, track.pixelDelta, scope, moveEvent);
-            return;
         }
-        applyMove(sessions, track.pixelDelta, scope, moveEvent);
+        else
+        {
+            applyMove(sessions, track.pixelDelta, scope, moveEvent);
+        }
+        drawFrame();
     };
     const finish = (cancelled, upEvent) =>
     {
@@ -322,45 +329,50 @@ async function beginGesture(event, handle)
     window.addEventListener(config.dom.events.key, onKey, true);
 }
 
-function handleNode(handle, rect, vector, cursor)
+function createHandleNode(key)
 {
     const node = document.createElement(config.dom.tag);
-    node.className = config.classes.handle;
-    node.dataset[config.handleAttribute] = handle;
-    node.style.cursor = cursor;
+    const isMove = key === config.moveKey;
+    node.className = isMove
+        ? config.classes.move
+        : config.classes.handle;
+    if (!isMove)
+    {
+        node.dataset[config.handleAttribute] = key;
+        node.style.cursor = config.cornerCursors[key] ?? config.edgeCursors[key];
+    }
+    node.addEventListener(
+        config.dom.events.down,
+        (event) => beginGesture(event, isMove ? null : key),
+    );
+    return node;
+}
+
+function placeHandle(key, rect, vector)
+{
+    const node = handleNodes().Node(key);
     const [signX, signY] = vector;
     place(
         node,
         rect.left + rect.width * (signX + 1) / config.cornerAxes,
         rect.top + rect.height * (signY + 1) / config.cornerAxes,
     );
-    node.addEventListener(config.dom.events.down, (event) => beginGesture(event, handle));
-    return node;
 }
 
 function paintHandles(rect, resizable, edges)
 {
-    const target = layerElement();
-    const move = document.createElement(config.dom.tag);
-    move.className = config.classes.move;
-    positionBox(move, rect);
-    move.addEventListener(config.dom.events.down, (event) => beginGesture(event, null));
-    target.append(move);
-    if (!resizable)
+    const keys = [config.moveKey];
+    SetNodeRect(handleNodes().Node(config.moveKey), rect);
+    const vectors = {
+        ...(resizable ? config.corners : {}),
+        ...(resizable && edges ? config.edgeHandles : {}),
+    };
+    Object.entries(vectors).forEach(([key, vector]) =>
     {
-        return;
-    }
-    Object.entries(config.corners).forEach(([handle, vector]) =>
-    {
-        target.append(handleNode(handle, rect, vector, config.cornerCursors[handle]));
+        keys.push(key);
+        placeHandle(key, rect, vector);
     });
-    if (edges)
-    {
-        Object.entries(config.edgeHandles).forEach(([handle, vector]) =>
-        {
-            target.append(handleNode(handle, rect, vector, config.edgeCursors[handle]));
-        });
-    }
+    handleNodes().Keep(keys);
 }
 
 // The notice depends on the draft rules, so it is worked out again when the selection or a
@@ -396,31 +408,32 @@ function paintChip(rect)
 
 function paint()
 {
-    painting = false;
-    layerElement().replaceChildren();
+    drawFrame();
+}
+
+// Redraws the frame and chip from where the parts are now; false when nothing is selected.
+function drawFrame()
+{
     handled = handledEntries(SelectedFaceParts());
+    WatchElements(handlesOwner, handled.map((item) => item.element));
     if (!handled.length)
     {
         notice = null;
+        handleNodes().Keep([]);
         paintChip(null);
-        return;
+        return false;
     }
     const single = handled.length === config.single;
     const resizable = handled.some((item) => CanResize(item.entry, item.driver));
     const edges = single && handled[0].driver.Edges;
     paintHandles(groupRect(handled), resizable, edges);
     paintChip(groupRect(handled));
-    schedulePaint();
+    return true;
 }
 
 function schedulePaint()
 {
-    if (painting)
-    {
-        return;
-    }
-    painting = true;
-    requestAnimationFrame(paint);
+    requestPaint();
 }
 
 function onWheel(event)
@@ -492,6 +505,7 @@ async function nudge(items, cqwDelta)
 /** Starts drawing handles on the selection; later calls do nothing more. */
 export function InstallFaceHandles()
 {
+    requestPaint = OnLayoutChange(paint);
     OnFaceSelectionChange(() =>
     {
         schedulePaint();

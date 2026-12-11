@@ -3,6 +3,13 @@
 // can be selected is the parts list in faceSelection.json. Other modules (the mark handles,
 // the text components) listen for changes and edit what is selected; this module only selects.
 import { SelectionAfter } from './selectionModes.js';
+import {
+    NodePool,
+    OnLayoutChange,
+    SetNodeRect,
+    SetNodeStyle,
+    WatchElements,
+} from './overlayNodes.js';
 import config from './faceSelection.json' with { type: 'json' };
 
 const selectableParts = config.parts.slice();
@@ -11,7 +18,9 @@ let selection = [];
 let hovered = null;
 let openSection = null;
 let overlay = null;
-let scheduled = false;
+let boxes = null;
+const selectionOwner = Symbol(config.dom.hoverKey);
+let requestPaint = () => {};
 
 function fill(template, value)
 {
@@ -372,70 +381,80 @@ function ensureOverlay()
         fill(config.dom.varTemplate, config.accentVariable),
     );
     document.body.append(overlay);
+    boxes = NodePool(overlay, createBox);
     return overlay;
 }
 
-function boxFor(element, classes, labelText)
+function createBox()
 {
-    const rect = element.getBoundingClientRect();
-    const box = document.createElement(config.dom.overlayTag);
-    box.className = classes;
-    Object.assign(box.style, {
-        left: fill(config.dom.pixels, rect.left),
-        top: fill(config.dom.pixels, rect.top),
-        width: fill(config.dom.pixels, rect.width),
-        height: fill(config.dom.pixels, rect.height),
-    });
-    if (labelText)
+    return document.createElement(config.dom.overlayTag);
+}
+
+function updateLabel(box, labelText)
+{
+    const existing = box.querySelector(`.${config.classes.label}`);
+    if (!labelText)
     {
-        const label = document.createElement(config.dom.labelTag);
-        label.className = config.classes.label;
-        label.textContent = labelText;
-        label.style.top = fill(config.dom.negativePixels, config.labelGapPx);
-        box.append(label);
+        existing?.remove();
+        return;
     }
-    return box;
+    const label = existing ?? document.createElement(config.dom.labelTag);
+    label.className = config.classes.label;
+    SetNodeStyle(label, config.dom.topProperty, fill(config.dom.negativePixels, config.labelGapPx));
+    if (label.textContent !== labelText)
+    {
+        label.textContent = labelText;
+    }
+    box.append(label);
+}
+
+function drawBox(key, element, classes, labelText)
+{
+    const box = boxes.Node(key);
+    if (box.className !== classes)
+    {
+        box.className = classes;
+    }
+    SetNodeRect(box, element.getBoundingClientRect());
+    updateLabel(box, labelText);
 }
 
 function paint()
 {
-    scheduled = false;
-    const layer = ensureOverlay();
-    layer.replaceChildren();
-    selection.forEach((entry) =>
+    ensureOverlay();
+    const keys = [];
+    selection.forEach((entry, index) =>
     {
         const element = FaceElementOf(entry);
         if (element)
         {
             entry.element = element;
-            layer.append(boxFor(element, config.classes.selected, config.blank));
+            const key = fill(config.dom.selectedKey, index);
+            keys.push(key);
+            drawBox(key, element, config.classes.selected, config.blank);
         }
     });
     if (hovered?.element?.isConnected)
     {
+        keys.push(config.dom.hoverKey);
         const part = FacePartById(hovered.partId);
-        layer.append(boxFor(hovered.element, config.classes.hover, part.label));
+        drawBox(config.dom.hoverKey, hovered.element, config.classes.hover, part.label);
     }
-    if (selection.length)
-    {
-        schedulePaint();
-    }
+    boxes.Keep(keys);
+    WatchElements(selectionOwner, selection.map((entry) => entry.element).filter(Boolean));
 }
 
+// A paint happens when the selection or hover changes, and when the face is measured again.
 function schedulePaint()
 {
-    if (scheduled)
-    {
-        return;
-    }
-    scheduled = true;
-    requestAnimationFrame(paint);
+    requestPaint();
 }
 
 /** Starts the hover, click and Esc handling; openSectionById(sectionId) shows a Game rules section. */
 export function InstallFaceSelection(openSectionById)
 {
     openSection = openSectionById ?? null;
+    requestPaint = OnLayoutChange(paint);
     document.addEventListener(config.dom.domEvents.click, onClick, true);
     document.addEventListener(config.dom.domEvents.move, onMove, true);
     document.addEventListener(config.dom.domEvents.key, onKey, true);

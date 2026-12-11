@@ -99,7 +99,10 @@
     "varTemplate": "var({value})",
     "pixels": "{value}px",
     "negativePixels": "-{value}px",
-    "valueToken": "{value}"
+    "valueToken": "{value}",
+    "topProperty": "top",
+    "selectedKey": "selected:{value}",
+    "hoverKey": "hover"
   },
   "accentVariable": "--accent",
   "hostSeparator": ",",
