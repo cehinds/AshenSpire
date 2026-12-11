@@ -6,7 +6,8 @@
   "pathSeparator": "/",
   "pathFields": [
     "file",
-    "folder"
+    "folder",
+    "registryFile"
   ],
   "types": {
     "text": "string",
