@@ -143,10 +143,14 @@ function listedResults(
 {
     const tracked = new Set(files);
     const atticPath = `${folder}${ATTIC_FOLDER}${PATH_SEPARATOR}`;
-    const exists = name =>
+    const existsUnder = (base, name) =>
         name.endsWith(PATH_SEPARATOR)
-            ? files.some(file => file.startsWith(`${folder}${name}`))
-            : tracked.has(`${folder}${name}`);
+            ? files.some(file => file.startsWith(`${base}${name}`))
+            : tracked.has(`${base}${name}`);
+    const exists = name => existsUnder(
+        folder,
+        name,
+    );
     return [
         ...[...listed.main].sort().map(name =>
             result(
@@ -158,7 +162,10 @@ function listedResults(
         ...[...listed.attic].sort().map(name =>
             result(
                 `${readmePath}${NAME_SEPARATOR}${name}`,
-                tracked.has(`${atticPath}${name}`),
+                existsUnder(
+                    atticPath,
+                    name,
+                ),
                 `README Attic row names \`${name}\`, which is not tracked under ${atticPath}`,
             )
         ),

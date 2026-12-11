@@ -6437,7 +6437,7 @@
       "max": 42
     },
     "tools/game-config.mjs": {
-      "max": 136
+      "max": 135
     },
     "tools/gate-scenario.mjs": {
       "max": 18

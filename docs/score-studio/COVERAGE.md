@@ -62,7 +62,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Area | Sources | Kinds | Full | Partial | Raw | None | By source | By kind |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Settings & menus | 17 | 7 | 0 | 0 | 0 | 17 | 0% | 0% |
-| Game modules | 37 | 5 | 0 | 3 | 0 | 34 | 4% | 30% |
+| Game modules | 36 | 5 | 0 | 3 | 0 | 33 | 4% | 30% |
 | UI look | 64 | 11 | 3 | 0 | 0 | 61 | 5% | 18% |
 | Cards | 50 | 11 | 19 | 7 | 0 | 24 | 45% | 41% |
 | Combat rules & mechanics | 162 | 10 | 116 | 13 | 0 | 33 | 76% | 35% |
@@ -74,7 +74,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Items & equipment | 30 | 5 | 2 | 2 | 0 | 26 | 10% | 30% |
 | Audio | 27 | 4 | 4 | 0 | 0 | 23 | 15% | 25% |
 | Text | 13 | 3 | 1 | 0 | 0 | 12 | 8% | 33% |
-| All scored areas | 614 | 87 | 155 | 103 | 0 | 356 | 34% | 25% |
+| All scored areas | 613 | 87 | 155 | 103 | 0 | 355 | 34% | 25% |
 
 ### Settings & menus
 
@@ -96,7 +96,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | `games/ashenspire/bundles/core/bundle.json` | Partial: Game content > Stance rules (modules.stances only) | Settings of the other 29 modules (turn actions, HP scale by tier, formation, intent, rewards, routes...) have no form. | Modules pane: each module's settings drawn from its settings.schema.json, module default shown beside it (defaultFrom). | L |
 | `engine/modules/characters/defaults.json` | Partial: Game content > Enemy levels (enemyLevelScaling only) | Other character module defaults have no form. | Modules pane (G2). | M |
 | `games/ashenspire/modules/stances/defaults.json` | Partial: Game content > Stance rules shows these as defaults | Edits land in the bundle, not here; that is the intended design. | Modules pane (G2). | S |
-| `engine/modules/advanced-ui/defaults.json`, `engine/modules/animation/defaults.json`, `engine/modules/art/defaults.json` (+29 more) | None: no section | Module defaults are the base every game overrides; no form shows them. engine/modules/enemies/defaults.json ai.lowHp* and smashIntoBlockBias are declared but no runtime code reads them. | Modules pane (G2) shows each default beside the game's value; edits go to the bundle. | M |
+| `engine/modules/advanced-ui/defaults.json`, `engine/modules/animation/defaults.json`, `engine/modules/art/defaults.json` (+28 more) | None: no section | Module defaults are the base every game overrides; no form shows them. engine/modules/enemies/defaults.json ai.lowHp* and smashIntoBlockBias are declared but no runtime code reads them. | Modules pane (G2) shows each default beside the game's value; edits go to the bundle. | M |
 
 ### UI look
 
@@ -240,7 +240,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/modules/stances/fields.json`, `engine/modules/advanced-ui/module.json`, `engine/modules/advanced-ui/settings.schema.json` (+64 more) | Internal: module manifest or schema | - | The schemas drive the Modules pane form (G2). | - |
+| `games/ashenspire/modules/stances/fields.json`, `engine/modules/advanced-ui/module.json`, `engine/modules/advanced-ui/settings.schema.json` (+62 more) | Internal: module manifest or schema | - | The schemas drive the Modules pane form (G2). | - |
 | `games/ashenspire/content/features/methods.json`, `games/ashenspire/content/features/methods.json` | Internal: method vocabulary the Mechanics rules pick from | - | - | - |
 | `games/ashenspire/content/combatScaling.json`, `games/ashenspire/content/simpleCombatFlags.json`, `games/ashenspire/content/combatScaling.json` (+1 more) | Internal: engine vocabulary the model reads | - | The names the engine looks rules up by; the rules themselves are edited in Stat formulas and System modules. | - |
 | `games/ashenspire/ui/screens/armoury.json`, `games/ashenspire/ui/screens/combat.json`, `games/ashenspire/ui/screens/creation.json` (+40 more) | Internal: validated by ui-validate.mjs; the game does not read them | They describe components and screens but drive nothing; title.json has drifted from the real menu. | Owner decision: make the runtime read them (then a Views pane) or retire them. | L |

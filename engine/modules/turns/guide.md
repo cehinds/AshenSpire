@@ -8,6 +8,6 @@ Settings:
 - `turnPolicy`: the turn policy the game declares; `oneActionFallback` is the one known today.
 - `baselineActions`: actions every side can always take, in order of preference.
 
-The defaults are the turn policy that `engine/foundation/foundation.json` held.
-The foundation keeps its copy for one release, so saved game profiles still load.
-`tests/turns-module.test.mjs` holds the two copies equal until the foundation copy goes.
+These defaults are the only source of the game profile's foundation turn policy.
+`tools/game-config.mjs` adds them to the fallback descriptor in `engine/kernel/kernel.json`.
+Saved profiles carry their own copy, so they load unchanged.
