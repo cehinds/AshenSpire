@@ -52,10 +52,11 @@ test(fixture.titles.none, () =>
         gameProfile: fixture.ratingsOffProfile,
     };
 
-    assert.equal(lineOf('might', source), fixture.attributes.might);
+    assert.equal(lineOf(fixture.cases.none, source), fixture.attributes[fixture.cases.none]);
 });
 
 test(fixture.titles.disabled, () =>
 {
-    assert.ok(!lineOf('agility', { derivedStatRules: fixture.table }).includes('Stamina'));
+    assert.ok(!lineOf(fixture.cases.disabled.attribute, { derivedStatRules: fixture.table })
+        .includes(fixture.cases.disabled.absent));
 });

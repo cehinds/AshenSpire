@@ -90,5 +90,12 @@
     "cadence": {
       "mind": "Spirit. Grants +1 Mana per 4 points."
     }
+  },
+  "cases": {
+    "none": "might",
+    "disabled": {
+      "attribute": "agility",
+      "absent": "Stamina"
+    }
   }
 }

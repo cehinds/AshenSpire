@@ -13,16 +13,11 @@ import {
 } from './simpleCombatFlags.js';
 
 const config = attributeMigrationConfig.effectText;
+const TOKENS = config.tokens;
 const GATE_READERS = Object.freeze({
     combatRatings: CombatRatingsEnabled,
     poise: PoiseEnabled,
 });
-const FLAVOUR_TOKEN = '{flavour}';
-const EFFECTS_TOKEN = '{effects}';
-const AMOUNT_TOKEN = '{amount}';
-const STAT_TOKEN = '{stat}';
-const POINTS_TOKEN = '{points}';
-const NEGATIVE_SIGN = '-';
 const NO_TEXT = '';
 
 function isGateOpen(statId, source)
@@ -35,7 +30,7 @@ function isGateOpen(statId, source)
 function signed(amount)
 {
     return amount < 0
-        ? NEGATIVE_SIGN + Math.abs(amount)
+        ? config.negativeSign + Math.abs(amount)
         : config.positivePrefix + amount;
 }
 
@@ -51,14 +46,14 @@ function effectText(statLabel, weight)
     if (!isFraction)
     {
         return config.everyPoint
-            .replace(AMOUNT_TOKEN, signed(weight))
-            .replace(STAT_TOKEN, statLabel);
+            .replace(TOKENS.amount, signed(weight))
+            .replace(TOKENS.stat, statLabel);
     }
 
     return config.everyPoints
-        .replace(AMOUNT_TOKEN, signed(Math.sign(weight)))
-        .replace(STAT_TOKEN, statLabel)
-        .replace(POINTS_TOKEN, String(Math.round(inverse)));
+        .replace(TOKENS.amount, signed(Math.sign(weight)))
+        .replace(TOKENS.stat, statLabel)
+        .replace(TOKENS.points, String(Math.round(inverse)));
 }
 
 function weightOf(row, attributeId)
@@ -132,7 +127,7 @@ export function AttributeSenseLine(attribute, source = null)
     }
 
     return config.withEffects
-        .replace(FLAVOUR_TOKEN, flavour)
-        .replace(EFFECTS_TOKEN, effects.join(config.effectSeparator))
+        .replace(TOKENS.flavour, flavour)
+        .replace(TOKENS.effects, effects.join(config.effectSeparator))
         .trim();
 }
