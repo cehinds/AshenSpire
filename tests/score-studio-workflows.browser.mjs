@@ -503,7 +503,6 @@ function buildWorkflows(
                     'Tools > Open combat simulator',
                 );
                 metrics.SwitchView('Panel: Playtest sandbox');
-                await Pause(400);
                 const activeTab = await page.locator(PLAYTEST_TAB).first().innerText();
                 assert.ok(activeTab.includes('Playtest'), `Playtest tab active, got: ${activeTab}`);
                 assert.ok(
