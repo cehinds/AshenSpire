@@ -12,6 +12,11 @@ const DEFEND = 'core.defend';
 const STRIKE_COPIES = 6;
 const ENEMY_ID = 'wanderingSoldier';
 const FIGHT_SEED = 311;
+const DEFAULT_ATTRIBUTES = Object.freeze({
+    intelligence: 1,
+    strength: 2,
+    dexterity: 1,
+});
 
 export function DeckOf(size, cardAt = null)
 {
@@ -42,6 +47,7 @@ export function ProfileFight({
     deck = DeckOf(14),
     drawPerTurn = 2,
     seed = FIGHT_SEED,
+    attributes = DEFAULT_ATTRIBUTES,
 } = {})
 {
     const gameProfile = HandRuleProfile(rows);
@@ -63,11 +69,7 @@ export function ProfileFight({
             energyMax: 10,
             drawPerTurn,
             poiseMax: 4,
-            attributes: {
-                intelligence: 1,
-                strength: 2,
-                dexterity: 1,
-            },
+            attributes,
             deck,
         },
     });

@@ -120,3 +120,34 @@ export function ProfileHandRules(ctx)
     }
     return rulesByModule.get(cards);
 }
+
+/**
+ * Whether a draw stops once the hand holds its hand size. A legacy fight with hand rules always
+ * stops; a configured fight stops unless its Overdraw row discards the extra cards.
+ * @param {object} ctx The combat.
+ * @returns {boolean} True when a full hand ends the draw.
+ */
+export function DrawStopsAtHandMax(ctx)
+{
+    const rules = ProfileHandRules(ctx);
+    if (rules)
+    {
+        return rules.overdraw === OVERDRAW.skip;
+    }
+    return Boolean(ctx.handRules);
+}
+
+/**
+ * Whether an empty draw pile takes the discard pile back in.
+ * @param {object} ctx The combat.
+ * @returns {boolean} True when the discard may be reshuffled into the draw pile.
+ */
+export function ReshuffleOnEmpty(ctx)
+{
+    const rules = ProfileHandRules(ctx);
+    if (rules)
+    {
+        return rules.reshuffle;
+    }
+    return ctx.handRules?.reshuffle !== false;
+}

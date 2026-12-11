@@ -1,0 +1,43 @@
+{
+  "$note": "A full hand of 3 and a draw of 2: what the draw pile, hand and discard pile hold after.",
+  "cases": [
+    {
+      "name": "overdraw on discards the cards drawn into a full hand",
+      "rows": [],
+      "drawPileBefore": 6,
+      "discardBefore": 0,
+      "draws": 2,
+      "expected": { "hand": 3, "draw": 4, "discard": 2 }
+    },
+    {
+      "name": "overdraw off stops the draw at a full hand and keeps the cards in the draw pile",
+      "rows": [
+        { "id": "overdrawDiscards", "active": false }
+      ],
+      "drawPileBefore": 6,
+      "discardBefore": 0,
+      "draws": 2,
+      "expected": { "hand": 3, "draw": 6, "discard": 0 }
+    },
+    {
+      "name": "reshuffle when empty on brings the discard pile in",
+      "rows": [],
+      "drawPileBefore": 0,
+      "discardBefore": 4,
+      "draws": 1,
+      "handBefore": 0,
+      "expected": { "hand": 1, "draw": 3, "discard": 0 }
+    },
+    {
+      "name": "reshuffle when empty off ends the draw at an empty draw pile",
+      "rows": [
+        { "id": "reshuffleWhenEmpty", "active": false }
+      ],
+      "drawPileBefore": 0,
+      "discardBefore": 4,
+      "draws": 1,
+      "handBefore": 0,
+      "expected": { "hand": 0, "draw": 0, "discard": 4 }
+    }
+  ]
+}
