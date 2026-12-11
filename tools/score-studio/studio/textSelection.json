@@ -1,0 +1,48 @@
+{
+  "$note": "Select-to-edit for the text sections of a card face, read by studio/textSelection.js: which Text layout controls a selected section jumps to, the classes that show it, and the words on the + Rule button.",
+  "rulesPath": "textRules.rules",
+  "faceSelector": ".illustrated-card-face",
+  "cardTypeKey": "cardType",
+  "blank": "",
+  "globalPaths": [
+    "textRules.global.fontFamily",
+    "textRules.global.fontWeight",
+    "textRules.global.italic",
+    "textRules.global.caps",
+    "textRules.global.sizeScale",
+    "textRules.global.letterSpacingEm",
+    "textRules.global.colorToken"
+  ],
+  "selectors": {
+    "fieldTemplate": "[data-field-path=\"{path}\"]",
+    "ruleRow": ".ce-object-row",
+    "chip": ".ce-multi-chip",
+    "add": ".ce-add, .ce-add-head",
+    "control": "input, select"
+  },
+  "attributes": {
+    "chipId": "data-id"
+  },
+  "classes": {
+    "governing": "ce-rule-governing",
+    "chipSelected": "ce-multi-chip-selected",
+    "globalGoverning": "ce-global-governing",
+    "newRule": "s-btn s-btn-sm ce-new-rule"
+  },
+  "words": {
+    "newRule": "+ Rule for {label}",
+    "newRuleHint": "Add a rule that targets {label}, then edit its typography.",
+    "joiner": ", "
+  },
+  "reopenMs": 250,
+  "waitMs": 150,
+  "waitTries": 12,
+  "scroll": {
+    "block": "center"
+  },
+  "buttonType": "button",
+  "buttonTag": "button",
+  "template": "{path}",
+  "labelToken": "{label}",
+  "pathToken": "{path}"
+}

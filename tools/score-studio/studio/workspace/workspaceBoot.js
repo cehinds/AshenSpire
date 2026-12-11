@@ -8,6 +8,7 @@ import { InstallCardWordingSync } from '../cardWordingSync.js';
 import { InstallCardTextBoxSync } from '../cardTextBoxSync.js';
 import { InstallFooterMarksSync } from '../footerMarksSync.js';
 import { InstallFaceSelection } from '../faceSelection.js';
+import { InstallTextSelection } from '../textSelection.js';
 import { InstallFaceHandles } from '../faceHandles.js';
 import { ShowGameRulesSection } from '../gameRulesHost.js';
 import { InstallLiveConfigSync } from '../playDebug/liveConfigSync.js';
@@ -77,6 +78,7 @@ export function InitWorkspace()
     InstallCardTextBoxSync();
     InstallFooterMarksSync();
     InstallFaceSelection(ShowGameRulesSection);
+    InstallTextSelection();
     InstallFaceHandles();
     InstallLiveConfigSync();
     InstallLiveConfigEdit();

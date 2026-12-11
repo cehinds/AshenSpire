@@ -934,7 +934,8 @@
         "options": "The choices behind each select: font families (css is the value written), weights and the on, off and inherit words.",
         "legacy": "Older Card wording keys that still apply, below any rule: the section, the rule field, the wording group and key, and the words they map to.",
         "targets": "Which keys of a rule name its sections and card types.",
-        "fit": "Per-rule fit settings: a rule's fit holds any text box fit field (mode, clamp, boundedBy, lineHeight, horizontalAlign, verticalAlign, anchor, anchorAt, padding, margin) and applies to the section named here for the card types the rule names. The most specific rule wins a field and a blank field inherits the text box. grouped lists the fields whose all value resets every side."
+        "fit": "Per-rule fit settings: a rule's fit holds any text box fit field (mode, clamp, boundedBy, lineHeight, horizontalAlign, verticalAlign, anchor, anchorAt, padding, margin) and applies to the section named here for the card types the rule names. The most specific rule wins a field and a blank field inherits the text box. grouped lists the fields whose all value resets every side.",
+        "parts": "How the text sections become selectable parts on a card in Score Studio: the Game rules section a click opens and the kind of part."
       },
       "global": {
         "fontFamily": "",
@@ -1131,6 +1132,10 @@
           "padding",
           "margin"
         ]
+      },
+      "parts": {
+        "panelSection": "cardTextBox",
+        "kind": "text"
       }
     }
   },

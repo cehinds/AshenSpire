@@ -1,6 +1,9 @@
 {
   "$note": "Words, class names and sizes of the Score Studio Game content tab. Sections live in contentEditor.json.",
   "stylesheet": "contentEditor.css",
+  "attributes": {
+    "fieldPath": "data-field-path"
+  },
   "text": {
     "search": "Search",
     "notSaved": "Not saved",

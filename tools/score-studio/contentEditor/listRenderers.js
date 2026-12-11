@@ -1,5 +1,6 @@
 import { Button, CreateElement } from './dom.js';
 import { GetFieldValue, SetFieldValue } from './fieldPaths.js';
+import { TakePendingItem } from './pendingItem.js';
 import { FieldRenderer, NUMBER_TYPE } from './fieldRenderer.js';
 import { ChildPath } from './formKit/fieldProblems.js';
 import { IsTagsField, TagChipsControl } from './formKit/tagChipsField.js';
@@ -312,7 +313,7 @@ export class ObjectsRenderer extends FieldRenderer
                 this,
                 context,
                 items,
-                () => ({}),
+                () => TakePendingItem(context.path) ?? {},
             ),
             createListExtraActions(
                 this,

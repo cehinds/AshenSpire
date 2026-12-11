@@ -150,7 +150,10 @@ export function RenderField(
     const head = control.headAction
         ? El(DomTag.Div, { className: ui.classes.fieldHead }, [label, control.headAction])
         : label;
-    return El(DomTag.Div, { className }, [
+    return El(DomTag.Div, {
+        className,
+        attributes: { [ui.attributes.fieldPath]: context.path },
+    }, [
         head,
         wrapControl(control),
         line,

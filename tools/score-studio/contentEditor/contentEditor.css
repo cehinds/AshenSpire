@@ -1024,3 +1024,8 @@ body.studio-body .ce-grouped-child { display: flex; align-items: center; justify
 body.studio-body .ce-grouped-child-label { font-size: 11px; opacity: 0.85; }
 body.studio-body .ce-grouped-child input { width: 64px; text-align: right; }
 body.studio-body .ce-grouped-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ce-selection-color, var(--studio-accent, #d6bd85)); }
+/* Select-on-card: the rule and the chips that govern the selected text part. */
+body.studio-body .ce-rule-governing { outline: 2px solid var(--ce-selection-color, var(--studio-accent, #d6bd85)); outline-offset: 2px; }
+body.studio-body .ce-multi-chip-selected { background: var(--ce-selection-color, var(--studio-accent, #d6bd85)); color: var(--studio-bg, #111); }
+body.studio-body .ce-global-governing { box-shadow: -2px 0 0 var(--ce-selection-color, var(--studio-accent, #d6bd85)); }
+body.studio-body .ce-new-rule { display: block; width: 100%; margin: 4px 0; white-space: normal; }
