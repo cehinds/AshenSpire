@@ -127,6 +127,10 @@ import {
   ArtPackEndpointPaths,
   HandleArtPacksRequest,
 } from './studio-art-packs-routes.mjs';
+import {
+  ChooseFolderEndpoint,
+  HandleChooseFolderRequest,
+} from './studio-choose-folder.mjs';
 import { ResolvePathAlias } from './lib/gamePaths.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -690,6 +694,11 @@ export function serve({
       if (ArtPackEndpointPaths.includes(urlPath))
       {
         await HandleArtPacksRequest(req, res, urlPath, { root: rootResolved, editorWrite });
+        return;
+      }
+      if (urlPath === ChooseFolderEndpoint)
+      {
+        await HandleChooseFolderRequest(req, res, { editorWrite });
         return;
       }
       if (urlPath === ProjectOverlayEndpoint)
