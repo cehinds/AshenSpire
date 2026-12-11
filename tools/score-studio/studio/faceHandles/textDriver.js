@@ -65,11 +65,20 @@ export const TextDriver = {
             {
                 write({ [fields.offsetY]: OffsetAfter(startOffset, delta.y, options?.snapOff) });
             },
-            Scale: (factor, options) =>
+            Scale: (factor, options, shift) =>
             {
+                const values = {};
                 if (canScale(entry.partId))
                 {
-                    write({ [fields.scale]: ScaleAfter(startScale, factor, options?.snapOff) });
+                    values[fields.scale] = ScaleAfter(startScale, factor, options?.snapOff);
+                }
+                if (shift)
+                {
+                    values[fields.offsetY] = OffsetAfter(startOffset, shift.y, true);
+                }
+                if (Object.keys(values).length)
+                {
+                    write(values);
                 }
             },
         };

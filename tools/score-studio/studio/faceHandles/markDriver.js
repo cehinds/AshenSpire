@@ -62,9 +62,13 @@ export const MarkDriver = {
         const startSize = box[MarkBoxKeys.size];
         return {
             Move: (delta, options) => ApplyDrag(adapter, markId, box, delta, options),
-            Scale: (factor, options) =>
+            Scale: (factor, options, shift) =>
             {
                 ApplyResize(adapter, markId, startSize, startSize * (factor - 1), options);
+                if (shift)
+                {
+                    ApplyDrag(adapter, markId, box, shift, { snapOff: true });
+                }
             },
         };
     },

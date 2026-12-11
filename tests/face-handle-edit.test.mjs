@@ -10,8 +10,9 @@ import {
     InsetStart,
     RectAfterMove,
     RectAfterResize,
+    RectAfterShift,
 } from '../src/model/boxHandleEdit.js';
-import { MoveSessions } from '../src/model/groupGesture.js';
+import { MoveSessions, ScaleShift, ScaleSessions } from '../src/model/groupGesture.js';
 import { ApplyDrag } from '../src/model/markBoxEdit.js';
 import { MarqueePicks } from '../src/model/marqueeSelect.js';
 import {
@@ -219,4 +220,21 @@ test(FIXTURE.refresh.title, () =>
     assert.ok(timers[0].wait > 0 && timers[0].wait < refresh.windowMs);
     timers.shift().callback();
     assert.equal(ran.length, refresh.expectedRuns);
+});
+
+test(FIXTURE.groupScale.title, () =>
+{
+    const scale = FIXTURE.groupScale;
+    const shifts = scale.parts.map((part) => ScaleShift(part, scale.anchor, scale.factor));
+    assert.deepEqual(shifts, scale.shifts);
+    const seen = [];
+    const sessions = scale.parts.map(() => ({
+        Scale: (factor, options, shift) => seen.push({ factor, shift }),
+    }));
+    ScaleSessions(sessions, scale.factor, scale.snapOff, shifts);
+    assert.deepEqual(seen.map((entry) => entry.shift), scale.shifts);
+    assert.ok(seen.every((entry) => entry.factor === scale.factor));
+    const moved = RectAfterShift(FIXTURE.rect, shifts[0]);
+    assert.equal(moved.L, scale.boxShifted.L);
+    assert.equal(moved.T, scale.boxShifted.T);
 });

@@ -2,7 +2,7 @@
 // Shift-scroll to resize. One part gets its own handles; several parts get one box around them,
 // and a move or scale applies the same delta or factor to each, written to its own field. The
 // drivers (faceHandles/drivers.js) know the fields; this module only draws and tracks the drag.
-import { MoveSessions, ScaleSessions } from '../engineAdapter.js';
+import { MoveSessions, ScaleShift, ScaleSessions } from '../engineAdapter.js';
 import {
     FaceElementOf,
     OnFaceSelectionChange,
@@ -105,6 +105,7 @@ async function beginSessions(items)
 {
     return Promise.all(items.map(async (item) => ({
         ...item,
+        startRect: item.element.getBoundingClientRect(),
         session: await item.driver.Begin(item.entry, item.element),
     })));
 }
@@ -122,6 +123,27 @@ function applyMove(sessions, pixelDelta, scope, event)
     MoveSessions(sessions.map((item) => item.session), corner, delta, event[config.snapOffKey]);
 }
 
+// With several parts each also moves, so the group scales about its top left like a design tool.
+function scaleGroup(sessions, factor, scope, snapOff)
+{
+    const shifts = sessions.length === config.single
+        ? []
+        : sessions.map((item) => ScaleShift(
+            cqwCorner(item.startRect, scope),
+            cqwCorner(scope.start, scope),
+            factor,
+        ));
+    ScaleSessions(sessions.map((item) => item.session), factor, snapOff, shifts);
+}
+
+function cqwCorner(rect, scope)
+{
+    return {
+        left: rect.left / scope.perCqw,
+        top: rect.top / scope.perCqw,
+    };
+}
+
 function applyResize(sessions, handle, pixelDelta, scope, event)
 {
     const options = { snapOff: event[config.snapOffKey] };
@@ -135,7 +157,7 @@ function applyResize(sessions, handle, pixelDelta, scope, event)
         return;
     }
     const factor = factorFor(handle, pixelDelta, scope.start);
-    ScaleSessions(sessions.map((item) => item.session), factor, options.snapOff);
+    scaleGroup(sessions, factor, scope, options.snapOff);
 }
 
 async function beginGesture(event, handle)
@@ -264,7 +286,10 @@ async function scaleByNotch(items, event)
     const factor = event.deltaY > 0
         ? 1 / (1 + config.wheelFactor)
         : 1 + config.wheelFactor;
-    ScaleSessions(sessions.map((item) => item.session), factor, event[config.snapOffKey]);
+    scaleGroup(sessions, factor, {
+        ...faceUnit(items),
+        start: groupRect(items),
+    }, event[config.snapOffKey]);
 }
 
 /** Starts drawing handles on the selection; later calls do nothing more. */

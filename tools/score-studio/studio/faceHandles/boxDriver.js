@@ -8,6 +8,7 @@ import {
     RectAfterMove,
     RectAfterResize,
     RectAfterScale,
+    RectAfterShift,
 } from '../../engineAdapter.js';
 import { OpenFileRoot } from './contentRoot.js';
 import config from './boxDriver.json' with { type: 'json' };
@@ -51,7 +52,11 @@ export const BoxDriver = {
             {
                 write(RectAfterResize(rect, handle, delta, options?.snapOff));
             },
-            Scale: (factor, options) => write(RectAfterScale(rect, factor, options?.snapOff)),
+            Scale: (factor, options, shift) =>
+            {
+                const scaled = RectAfterScale(rect, factor, options?.snapOff);
+                write(shift ? RectAfterShift(scaled, shift) : scaled);
+            },
         };
     },
 };

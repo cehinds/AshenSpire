@@ -229,5 +229,38 @@
         "touch": "touch",
         "inside": "inside"
     },
-    "messageTemplate": "{key} {value}"
+    "messageTemplate": "{key} {value}",
+    "groupScale": {
+        "title": "a group scale moves each part away from the group's anchor by its distance times the growth",
+        "anchor": {
+            "left": 2,
+            "top": 3
+        },
+        "parts": [
+            {
+                "left": 10,
+                "top": 20
+            },
+            {
+                "left": 2,
+                "top": 3
+            }
+        ],
+        "factor": 1.5,
+        "shifts": [
+            {
+                "x": 4,
+                "y": 8.5
+            },
+            {
+                "x": 0,
+                "y": 0
+            }
+        ],
+        "snapOff": true,
+        "boxShifted": {
+            "L": 6,
+            "T": 11.5
+        }
+    }
 }

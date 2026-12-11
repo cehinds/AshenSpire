@@ -82,6 +82,17 @@ export function RectAfterScale(rect, factor, snapOff)
     return RectAfterResize(rect, words.scaleHandle, delta, snapOff);
 }
 
+/** The rectangle moved by a shift, as a group scale places a part relative to its anchor. */
+export function RectAfterShift(rect, shift)
+{
+    return {
+        L: rect.L + shift.x,
+        T: rect.T + shift.y,
+        R: rect.R + shift.x,
+        B: rect.B + shift.y,
+    };
+}
+
 function insetWrites(start, rect, now)
 {
     const next = {

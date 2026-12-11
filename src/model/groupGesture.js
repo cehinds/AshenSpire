@@ -24,8 +24,27 @@ export function MoveSessions(sessions, corner, delta, snapOff)
     sessions.forEach((session) => session.Move(snapped, { snapOff: true }));
 }
 
-/** Scales every session by the same factor. */
-export function ScaleSessions(sessions, factor, snapOff)
+/**
+ * How far a part moves when the group it sits in is scaled about the group's top left, in the
+ * unit of its corner (cqw): its distance from the anchor times the growth.
+ */
+export function ScaleShift(partCorner, anchor, factor)
 {
-    sessions.forEach((session) => session.Scale(factor, { snapOff }));
+    return {
+        x: (partCorner.left - anchor.left) * (factor - 1),
+        y: (partCorner.top - anchor.top) * (factor - 1),
+    };
+}
+
+/**
+ * Scales every session by the same factor; with several, each also moves by its shift so the
+ * parts keep their places relative to the group's anchor.
+ * @param {{Scale: Function}[]} sessions One per part.
+ * @param {number} factor The scale factor.
+ * @param {boolean} snapOff True to skip snapping.
+ * @param {{x: number, y: number}[]} shifts One per session, or none for a single part.
+ */
+export function ScaleSessions(sessions, factor, snapOff, shifts = [])
+{
+    sessions.forEach((session, index) => session.Scale(factor, { snapOff }, shifts[index]));
 }
