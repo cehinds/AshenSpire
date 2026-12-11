@@ -2,7 +2,7 @@
 // typed name matches none, so the card Tags picker and the condition picker act alike.
 import { StudioText } from '../../../studioText.js';
 import words from './tagPickerSource.json' with { type: 'json' };
-import { CreateMasterTag } from './tagCreateFlow.js';
+import { CreateTagNode } from './tagCreateFlow.js';
 import { TagChoices } from './triggerTagChoices.js';
 
 /** { value, label, hint } per active tag, the one list the condition pickers draw from. */
@@ -14,7 +14,7 @@ export function TagPickerChoices()
 /** Opens the Create tag dialog for the typed text, worded for `context`; resolves to the new tag's id, or null. */
 export async function CreateTagFromText(text, context)
 {
-    const created = await CreateMasterTag(text, context);
+    const created = await CreateTagNode(text, context);
     return created?.id ?? null;
 }
 

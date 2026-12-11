@@ -1,5 +1,6 @@
-// Create tag from the picker: a dialog for the tag's fields, then the tag is written to Master
-// tags through the Game rules store (so Save and the project-safety checks apply), then lives.
+// Create tag from the picker: a dialog for the tag's fields, then the tag is written as a row of
+// the tag tree (nodes.csv) through the Game rules store, so Save and the project-safety checks
+// apply and the Tags section lists it.
 import kit from '../config/kit.json' with { type: 'json' };
 import tagCreate from '../config/tagCreate.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -7,16 +8,17 @@ import {
     ContentEditorStore,
     RedrawContentSection,
 } from '../../../contentEditor/contentEditor.js';
-import { MasterTagCatalog, UseCustomTagsConfig } from '../../activeTags.js';
+import { MasterTagCatalog } from '../../activeTags.js';
 import { OpenGameRules } from '../../gameRulesHost.js';
 import { FormModal, Modal } from '../kit/modal.js';
 import { FeatureEdits } from './featureEdits.js';
 import {
-    AddMasterTag,
+    AddTagNode,
+    FullTagId,
     GroupChoices,
     InitialValues,
-    MasterTagFrom,
-    MasterTagsTarget,
+    TagNodeFrom,
+    TagTreeTarget,
     TagProblem,
     WeightOf,
 } from './tagCreateModel.js';
@@ -96,18 +98,16 @@ async function askUntilValid(typedText, existingIds, context)
     }
 }
 
-function publishTag(root)
+function publishTag()
 {
-    UseCustomTagsConfig(root);
-    window.dispatchEvent(new Event(MasterTagsTarget.eventName));
-    RedrawContentSection(MasterTagsTarget.sectionId);
+    RedrawContentSection(TagTreeTarget.sectionId);
 }
 
 /**
- * Asks for the new tag's fields, writes it to Master tags and stages its weight.
- * Resolves to the created entry, or null when the dialog was cancelled.
+ * Asks for the new tag's fields, writes it to the tag tree and stages its weight.
+ * Resolves to the created tag's { id }, or null when the dialog was cancelled.
  */
-export async function CreateMasterTag(typedText, context = tagCreate.defaultNoteContext)
+export async function CreateTagNode(typedText, context = tagCreate.defaultNoteContext)
 {
     const store = await openStore();
     if (!store)
@@ -119,18 +119,20 @@ export async function CreateMasterTag(typedText, context = tagCreate.defaultNote
         });
         return null;
     }
-    const root = await store.Load(MasterTagsTarget.file);
-    const existingIds = MasterTagCatalog(root).map((entry) => entry.id);
+    await store.Load(TagTreeTarget.file);
+    const existingIds = MasterTagCatalog().map((entry) => entry.id);
     const values = await askUntilValid(typedText, existingIds, context);
     if (!values)
     {
         return null;
     }
-    const entry = MasterTagFrom(values);
-    publishTag(await AddMasterTag(store, entry));
+    const record = TagNodeFrom(values);
+    await AddTagNode(store, record);
+    publishTag();
+    const id = FullTagId(values);
     if (WeightOf(values) !== NO_WEIGHT)
     {
-        FeatureEdits.setTagWeight(entry.id, WeightOf(values));
+        FeatureEdits.setTagWeight(id, WeightOf(values));
     }
-    return entry;
+    return { id };
 }

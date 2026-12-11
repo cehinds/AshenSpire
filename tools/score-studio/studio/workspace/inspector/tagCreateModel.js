@@ -1,22 +1,24 @@
-// The Create tag dialog's model: the dialog's values become a Master tags entry, and the entry
-// is added to the open Master tags file. No DOM, so a node test loads it.
+// The Create tag dialog's model: the dialog's values become a row of the tag tree (nodes.csv, the
+// one tag list the Tags section edits), added to the open file. No DOM, so a node test loads it.
 import { FillTemplate } from '../../../../../engine/foundation/textTemplate.js';
 import tagCreate from '../config/tagCreate.json' with { type: 'json' };
 import masterTags from '../../../contentEditor/customTags.json' with { type: 'json' };
-import masterTagsSection from '../../../contentEditor/sections/customTags.json'
-    with { type: 'json' };
+import tagTreeSection from '../../../contentEditor/sections/tags.json' with { type: 'json' };
+import nodeColumns from '../../draftTagNodes.json' with { type: 'json' };
+import { InsertCsvRow } from '../../../contentEditor/csvRecords.js';
+import { ActiveCustomTags } from '../../../../../src/model/customTags.js';
 
-const { idPrefixes, text: masterWords, save } = masterTags;
+const { idPrefixes, text: masterWords } = masterTags;
+const { columns } = nodeColumns;
 const IDLE = '';
 const BLANKS = new RegExp(tagCreate.idBlanks, tagCreate.idBlanksFlags);
 const NONE = 0;
 const FIRST = 0;
 
-/** The Master tags file and section the dialog writes to. */
-export const MasterTagsTarget = Object.freeze({
-    file: masterTagsSection.file,
-    sectionId: masterTagsSection.id,
-    eventName: masterTags.eventName,
+/** The tag tree file and section the dialog writes to. */
+export const TagTreeTarget = Object.freeze({
+    file: tagTreeSection.file,
+    sectionId: tagTreeSection.id,
 });
 
 /** The category choices, each { value, label }, as the Master tags dialog lists them. */
@@ -55,20 +57,22 @@ export function FullTagId(values)
     return `${values.group}${String(values.id ?? IDLE).replace(BLANKS, IDLE)}`;
 }
 
-/** The Master tags entry the values describe; empty optional keys stay out. */
-export function MasterTagFrom(values)
+/**
+ * The tag tree row the values describe. A category with its own root files the tag under it; the
+ * rest take the parent node and chip Studio-made tags wear (the custom tags config).
+ */
+export function TagNodeFrom(values)
 {
     const id = FullTagId(values);
-    const entry = {
-        id,
-        name: String(values.name ?? IDLE).trim() || String(values.id).trim(),
-        blurb: String(values.blurb ?? IDLE).trim(),
-        ...structuredClone(tagCreate.entry),
+    const { parentNode, chip } = ActiveCustomTags();
+    return {
+        [columns.id]: id,
+        [columns.parent]: tagCreate.groupParents[values.group] ?? parentNode,
+        [columns.label]: String(values.name ?? IDLE).trim() || String(values.id).trim(),
+        [columns.color]: chip?.color ?? IDLE,
+        [columns.glyph]: chip?.glyph ?? IDLE,
+        [columns.blurb]: String(values.blurb ?? IDLE).trim(),
     };
-    save.dropWhenEmpty
-        .filter((key) => entry[key] === IDLE || entry[key]?.length === NONE)
-        .forEach((key) => delete entry[key]);
-    return entry;
 }
 
 /** The words for what is wrong with the values, or an empty string when they can be saved. */
@@ -93,17 +97,15 @@ export function WeightOf(values)
         : tagCreate.defaultWeight;
 }
 
-/** Adds the entry to the Master tags file the store holds; returns the file's value. */
-export async function AddMasterTag(store, entry)
+/** Adds the row to the tag tree file the store holds; returns the file's table. */
+export async function AddTagNode(store, record)
 {
-    const root = await store.Load(MasterTagsTarget.file);
-    root.tags = Array.isArray(root.tags)
-        ? root.tags
-        : [];
-    root.disabledTags = Array.isArray(root.disabledTags)
-        ? root.disabledTags
-        : [];
-    root.tags.push(entry);
-    store.MarkChanged(MasterTagsTarget.file);
-    return root;
+    const table = await store.Load(TagTreeTarget.file);
+    InsertCsvRow(
+        table,
+        record,
+        undefined,
+    );
+    store.MarkChanged(TagTreeTarget.file);
+    return table;
 }

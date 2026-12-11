@@ -1,11 +1,11 @@
 {
-  "$note": "Cases for the picker's Create tag: what the dialog starts with, the Master tags entry it writes, what it refuses and what the picker offers. The root is the Master tags file's shape, with one entry that Create must leave alone.",
+  "$note": "Cases for the picker's Create tag: what the dialog starts with, the tag tree row it writes, what it refuses and what the picker offers. The tree is the nodes.csv table's shape, with one row that Create must leave alone. A null parentId expect means the custom tags parent node.",
   "names": {
     "initial": "the dialog starts with the category the typed text carries",
-    "entries": "the values make a Master tags entry with empty optional keys left out",
+    "entries": "the values make a tag tree row under the category's root, or the custom tags parent",
     "problems": "an empty or used id is refused in the Master tags words",
     "weights": "the weight typed is a number, else the default",
-    "adding": "adding writes one entry to the Master tags file and keeps the others",
+    "adding": "adding writes one row to the tag tree file and keeps the others",
     "offers": "the picker offers Create for a typed name no tag has",
     "words": "no-match words do not claim the card holds every match"
   },
@@ -16,19 +16,6 @@
   },
   "cardWords": "already on the card",
   "tokenPattern": "\\{text\\}",
-  "root": {
-    "tags": [
-      {
-        "id": "custom:sweepSmash",
-        "name": "Sweep Smash",
-        "enabled": true,
-        "members": ["maneuver:sweep"],
-        "effects": [],
-        "triggers": []
-      }
-    ],
-    "disabledTags": ["school:fire"]
-  },
   "initial": [
     {
       "typed": "martial",
@@ -63,10 +50,9 @@
       },
       "expect": {
         "id": "martial",
-        "name": "martial",
-        "enabled": true,
-        "members": [],
-        "effects": []
+        "parentId": null,
+        "label": "martial",
+        "blurb": ""
       }
     },
     {
@@ -79,11 +65,24 @@
       },
       "expect": {
         "id": "custom:warcry",
-        "name": "War cry",
-        "blurb": "Shouts first.",
-        "enabled": true,
-        "members": [],
-        "effects": []
+        "parentId": null,
+        "label": "War cry",
+        "blurb": "Shouts first."
+      }
+    },
+    {
+      "values": {
+        "group": "trait:",
+        "id": "chain",
+        "name": "Chain",
+        "blurb": "Fires on a repeat stance.",
+        "weight": "0"
+      },
+      "expect": {
+        "id": "trait:chain",
+        "parentId": "trait",
+        "label": "Chain",
+        "blurb": "Fires on a repeat stance."
       }
     }
   ],
@@ -101,7 +100,9 @@
         "group": "custom:",
         "id": "sweepSmash"
       },
-      "existing": ["custom:sweepSmash"],
+      "existing": [
+        "custom:sweepSmash"
+      ],
       "expect": "Another custom tag already uses \"custom:sweepSmash\"."
     },
     {
@@ -109,7 +110,9 @@
         "group": "",
         "id": "martial"
       },
-      "existing": ["custom:sweepSmash"],
+      "existing": [
+        "custom:sweepSmash"
+      ],
       "expect": ""
     }
   ],
@@ -128,7 +131,10 @@
     }
   ],
   "offers": {
-    "candidates": ["martial-arts", "school:fire"],
+    "candidates": [
+      "martial-arts",
+      "school:fire"
+    ],
     "cases": [
       {
         "query": "martial",
@@ -146,6 +152,34 @@
         "query": "   ",
         "expect": ""
       }
+    ]
+  },
+  "tree": {
+    "columns": [
+      "id",
+      "parentId",
+      "label",
+      "color",
+      "glyph",
+      "visibility",
+      "priority",
+      "domain",
+      "aside",
+      "blurb"
+    ],
+    "rows": [
+      [
+        "trait",
+        "",
+        "Combat traits",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Inspection details."
+      ]
     ]
   }
 }

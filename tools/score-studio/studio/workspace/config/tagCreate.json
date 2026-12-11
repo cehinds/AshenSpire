@@ -1,5 +1,5 @@
 {
-  "$note": "The Create tag dialog of the tag picker: the fields it asks for, the Master tags entry it writes and what stays out of the file when empty. Words are studioText keys under textRoot. The category choices and the empty/duplicate messages come from contentEditor/customTags.json, the Master tags authority.",
+  "$note": "The Create tag dialog of the tag picker: the fields it asks for and the tag tree row it writes (nodes.csv, the one tag list). Words are studioText keys under textRoot. The category choices and the empty/duplicate messages come from contentEditor/customTags.json.",
   "textRoot": "workspaceInspector.tags.create",
   "defaultGroup": "",
   "defaultWeight": 0,
@@ -52,10 +52,12 @@
       "tip": "weightTip"
     }
   ],
-  "entry": {
-    "enabled": true,
-    "members": [],
-    "effects": [],
-    "triggers": []
+  "groupParents": {
+    "$note": "The tag tree root each category files its tags under; any other category uses the custom tags parent node.",
+    "school:": "school",
+    "camp:": "camp",
+    "maneuver:": "maneuver",
+    "range:": "range",
+    "trait:": "trait"
   }
 }

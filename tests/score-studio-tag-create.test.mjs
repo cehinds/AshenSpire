@@ -1,4 +1,4 @@
-// The tag picker's Create tag: the dialog's start, the Master tags entry it writes, what it
+// The tag picker's Create tag: the dialog's start, the tag tree row it writes, what it
 // refuses and what the picker offers. The cases and every name live in the JSON fixture.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,6 +15,7 @@ globalThis.localStorage ??= {
 globalThis.location ??= cases.location;
 // cardEdit.js first: the Studio modules import each other in a ring that starts there.
 await import('../tools/score-studio/studio/cardEdit.js');
+const { ActiveCustomTags } = await import('../src/model/customTags.js');
 const model = await import(
     '../tools/score-studio/studio/workspace/inspector/tagCreateModel.js'
 );
@@ -28,13 +29,14 @@ function fakeStore()
         loaded: [],
         changed: [],
     };
-    const root = structuredClone(cases.root);
+    const table = structuredClone(cases.tree);
     return {
         calls,
+        table,
         Load: async (path) =>
         {
             calls.loaded.push(path);
-            return root;
+            return table;
         },
         MarkChanged: (path) => calls.changed.push(path),
     };
@@ -52,9 +54,16 @@ test(cases.names.initial, () =>
 
 test(cases.names.entries, () =>
 {
+    const { parentNode, chip } = ActiveCustomTags();
     for (const row of cases.entries)
     {
-        assert.deepEqual(model.MasterTagFrom(row.values), row.expect);
+        const node = model.TagNodeFrom(row.values);
+        assert.equal(node.id, row.expect.id);
+        assert.equal(node.parentId, row.expect.parentId ?? parentNode);
+        assert.equal(node.label, row.expect.label);
+        assert.equal(node.blurb, row.expect.blurb);
+        assert.equal(node.color, chip.color);
+        assert.equal(node.glyph, chip.glyph);
     }
 });
 
@@ -77,13 +86,15 @@ test(cases.names.weights, () =>
 test(cases.names.adding, async () =>
 {
     const holder = fakeStore();
-    const before = structuredClone(cases.root);
-    const entry = model.MasterTagFrom(cases.entries[0].values);
-    const root = await model.AddMasterTag(holder, entry);
-    assert.deepEqual(holder.calls.loaded, [model.MasterTagsTarget.file]);
-    assert.deepEqual(holder.calls.changed, [model.MasterTagsTarget.file]);
-    assert.deepEqual(root.tags, [...before.tags, entry]);
-    assert.deepEqual(root.disabledTags, before.disabledTags);
+    const before = structuredClone(cases.tree.rows);
+    const record = model.TagNodeFrom(cases.entries[2].values);
+    const table = await model.AddTagNode(holder, record);
+    assert.deepEqual(holder.calls.loaded, [model.TagTreeTarget.file]);
+    assert.deepEqual(holder.calls.changed, [model.TagTreeTarget.file]);
+    assert.deepEqual(table.rows.slice(0, before.length), before);
+    const added = table.rows.at(-1);
+    assert.equal(added[table.columns.indexOf('id')], cases.entries[2].expect.id);
+    assert.equal(added[table.columns.indexOf('parentId')], cases.entries[2].expect.parentId);
 });
 
 test(cases.names.offers, () =>
