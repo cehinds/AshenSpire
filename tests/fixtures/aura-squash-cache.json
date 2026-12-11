@@ -1,0 +1,14 @@
+{
+  "$note": "A still aura drawn through a hit squash: the base box, the squash stretches, and the expected cache use.",
+  "title": "a squashed still aura reuses the bitmap of its unsquashed base box",
+  "image": { "name": "body" },
+  "aura": ["ready", "bulwark", [], false],
+  "base": { "x": 128, "y": 16, "width": 512, "height": 512 },
+  "stretches": [1, 1.04, 1.12, 1.06],
+  "expect": {
+    "surfaces": 1,
+    "surfacesMessage": "every squash frame blits the one baked bitmap",
+    "scaledArgs": 5,
+    "scaledMessage": "a squashed frame scales the bitmap"
+  }
+}
