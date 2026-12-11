@@ -61,7 +61,7 @@ function scoreOf(card)
 test('a carrier card text gains the tag trigger sentence from the words file', () =>
 {
     useTag([tagTrigger]);
-    assert.match(TextFromEffects(carrier), /Gain \{block\} Block\. When you play a card: Gain 3 Block\.$/);
+    assert.match(TextFromEffects(carrier), /Gain \{block\} Block\. When you play a card, gain 3 Block\.$/);
     useTag([]);
     assert.equal(TextFromEffects(carrier), 'Gain {block} Block.');
 });
@@ -83,6 +83,6 @@ test('the tag tooltip says what the tag triggers do', async () =>
     state.scoring ??= GetActiveScoring();
     useTag([tagTrigger]);
     const described = DescribeFeature('tag', TAG_ID);
-    assert.match(described.does, /When you play a card: Gain 3 Block\./);
+    assert.match(described.does, /When you play a card, gain 3 Block\./);
     SetActiveCustomTags(null);
 });

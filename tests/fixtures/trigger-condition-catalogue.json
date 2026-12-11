@@ -8,7 +8,8 @@
         "p": "chain",
         "family": "maneuver:"
       },
-      "sentence": "this card continues a run of the same stance"
+      "sentence": "this card continues a run of the same stance",
+      "preview": "of the same stance as your last"
     },
     {
       "name": "chain with a value and a run length",
@@ -18,7 +19,8 @@
         "value": "smash",
         "atLeast": 3
       },
-      "sentence": "this card continues a run of the same stance (Smash), 3 or more in a row"
+      "sentence": "this card continues a run of the same stance (Smash), 3 or more in a row",
+      "preview": "of the same stance as your last (Smash), 3 or more in a row"
     },
     {
       "name": "guard broken",

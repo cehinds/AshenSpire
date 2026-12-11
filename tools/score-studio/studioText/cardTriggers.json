@@ -1,24 +1,11 @@
 {
-  "$note": "Words of the card Triggers section and of the sentences its triggers add to the card text. {event} is an event phrase below, {effects} the effect clauses, {count}, {turn}, {combat} are numbers.",
+  "$note": "Words of the card Triggers section and of the sentences its triggers add to the card text. ",
   "sentence": {
-    "$note": "One sentence per trigger: the when-clause, then the non-contradictory frequency tail.",
-    "when": "When {event}{filters}: {effects}",
-    "whenHeld": "While held{filters}: {effects}",
-    "once": "Once per combat.",
-    "limitPerCombat": "Up to {count} times per combat.",
-    "oncePerTurn": "Once per turn.",
-    "limitPerTurn": "Up to {count} times per turn.",
-    "oncePerTurnMaxCombat": "Once per turn, up to {combat} times per combat.",
-    "limitPerTurnMaxCombat": "Up to {turn} times per turn, up to {combat} times per combat.",
-    "joiner": " ",
-    "filterCard": ", if the card is tagged {tag}",
-    "filterTarget": ", if the target is tagged {tag}",
+    "$note": "Words of the tag filters on a trigger. The sentence shapes, event phrases and frequency words are in src/model/cardTextGrammar.json.",
+    "filterCard": "the card is tagged {tag}",
+    "filterTarget": "the target is tagged {tag}",
     "tagNegateFrom": " is tagged ",
-    "tagNegateTo": " is not tagged ",
-    "ifPrefix": ", if {clauses}",
-    "combinatorAnd": " and ",
-    "combinatorOr": " or ",
-    "chancePrefix": "{pct}% chance: {effects}"
+    "tagNegateTo": " is not tagged "
   },
   "conditions": {
     "$note": "Auto-text phrases for non-tag IF predicates on card triggers.",

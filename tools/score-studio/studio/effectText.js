@@ -10,7 +10,12 @@ import { Capitalise } from './studioCore.js';
 import { TokenLabel } from './cardText.js';
 import { AttributeLabel, CardLabel, StanceLabel } from './dynamicChoices.js';
 import { TargetLabel } from './featureDefaults.js';
+import { ExpandCustomTags } from '../../../src/model/customTags.js';
 import { TriggerSentences } from './triggerWords.js';
+import {
+    OnceSentence,
+    PrefixText,
+} from '../engineAdapter.js';
 
 const SUBCLASS_PREFIX = effectConfig.subclassPrefix;
 const AREA_TAG = effectConfig.areaTag;
@@ -270,12 +275,9 @@ export function TagTriggerSentences(tagId)
         : [];
 }
 
-export function TextFromEffects(def)
+// The effect lines of a card: its own effects, then its keywords.
+function plainClauses(def)
 {
-    if (def.id?.startsWith(SUBCLASS_PREFIX))
-    {
-        return SubclassCardText(def.effects || [], def.keywords || []);
-    }
     const area = (def.tags || []).includes(AREA_TAG)
         ? clauseText.areaSuffix()
         : '';
@@ -286,6 +288,47 @@ export function TextFromEffects(def)
     {
         clauses.push(clauseText.keywordTemplate({ keyword: Capitalise(keyword) }));
     }
-    clauses.push(...TriggerSentences(def, effectClause));
-    return clauses.join(CLAUSE_SEPARATOR) || clauseText.noEffect();
+    return clauses;
+}
+
+// A tagged card with effects and no trigger reads as one sentence behind its prefix.
+function onlyEffectsSentence(def, prefix)
+{
+    const effectClauses = numberRepeatedTokens(
+        (def.effects || []).map(effect => effectClause(effect, '')),
+    );
+    const keywords = (def.keywords || [])
+        .map(keyword => clauseText.keywordTemplate({ keyword: Capitalise(keyword) }));
+    return [
+        OnceSentence({
+            prefix,
+            effects: effectClauses,
+        }),
+        ...keywords,
+    ];
+}
+
+export function TextFromEffects(def)
+{
+    if (def.id?.startsWith(SUBCLASS_PREFIX))
+    {
+        return SubclassCardText(def.effects || [], def.keywords || []);
+    }
+    const prefix = PrefixText(def.tags);
+    const hasTriggers = (ExpandCustomTags(def).triggers || []).length > 0;
+    if (prefix && !hasTriggers && (def.effects || []).length)
+    {
+        return onlyEffectsSentence(def, prefix).join(CLAUSE_SEPARATOR);
+    }
+    const clauses = plainClauses(def);
+    const leadsText = clauses.length === 0;
+    clauses.push(...TriggerSentences(def, effectClause, leadsText ? prefix : ''));
+    const text = clauses.join(CLAUSE_SEPARATOR);
+    if (!text)
+    {
+        return clauseText.noEffect();
+    }
+    return leadsText
+        ? text
+        : prefix + text;
 }
