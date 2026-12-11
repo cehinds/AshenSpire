@@ -4,6 +4,11 @@ import words from './cardCategory.json' with { type: 'json' };
 
 const FLAG_OFF = false;
 
+/** The places a card category can keep a card out of, by the name callers pass. */
+export const CardPlaces = Object.freeze(
+    Object.fromEntries(Object.keys(words.placeFlags).map((place) => [place, place])),
+);
+
 function categoryIdOf(card)
 {
     return card?.[words.typeField] ?? card?.[words.fallbackTypeField];

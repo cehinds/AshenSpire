@@ -3,6 +3,7 @@
 import { moveCards } from '../cardZones.js';
 import { orderedReturn } from '../../model/deckRules.js';
 import { EvalNum as evalNum } from './actionTargets.js';
+import { CardEntersPlace, CardPlaces } from '../../model/cardPlaces.js';
 
 
 // ---------------------------------------------------------------------------
@@ -25,6 +26,11 @@ function drawCards(ctx, n) {
       else reshuffleDiscardIntoDraw(ctx);
     }
     const card = ctx.piles.draw.shift();
+    if (!CardEntersPlace(ctx.registries, card.cardId, CardPlaces.hand)) {
+      ctx.piles.exhaust.push(card);
+      i--;
+      continue;
+    }
     if (ctx.piles.hand.length >= ctx.handMax) {
       ctx.piles.discard.push(card);
       ctx.emit('cardDiscarded', { cardInstanceId: card.instanceId, cardId: card.cardId, reason: 'handFull' });

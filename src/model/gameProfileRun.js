@@ -13,6 +13,7 @@ import { AttributeIdsOf } from './attributeIds.js';
 import { MigrateRetiredAllocation, MigrateRetiredRuleRows } from './attributes.js';
 import { attributeRules } from '../content/generated/attributeRules.js';
 import { CombatRatingsEnabled, CONTENT_KEYS, POISE_RATING_ID } from './simpleCombatFlags.js';
+import { CardEntersPlace, CardPlaces } from './cardPlaces.js';
 export const isConfiguredRun =(subject) => (subject?.gameProfile || subject)?.foundation?.mode === 'configured';
 // A profile pinned before the four-attribute change carries its class allocations on retired seats.
 export function gameProfileAttributes(subject, classId)
@@ -180,7 +181,8 @@ export function initializeGameProfileRun(registries, run, { profileMeta = {} } =
     return;
   }
   for (const id of ids) if (!registries.cards.has(id)) throw new Error(`starterDeck: unknown card '${id}'`);
-  run.deck = ids.map((cardId, i) => ({ instanceId: `gp${i + 1}`, cardId, upgraded: false }));
+  const dealt = ids.filter(id => CardEntersPlace(registries, id, CardPlaces.deck));
+  run.deck = dealt.map((cardId, i) => ({ instanceId: `gp${i + 1}`, cardId, upgraded: false }));
   run.sideboard = [];
   run.equipmentAttackSlotCount = 0;
   run.skills = {};
