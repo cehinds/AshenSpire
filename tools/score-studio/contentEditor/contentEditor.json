@@ -2890,15 +2890,15 @@
         },
         {
           "path": "rules.textBox.boxGrow.withBadge",
-          "label": "Room above, card with a rank badge",
+          "label": "Room above (badge)",
           "type": "number",
-          "hint": "How far the parchment and text box grow upward to make room for the rank badge, as a share of their height. Only a card that shows the badge gets it."
+          "hint": "Room above, for a card with a rank badge: how far the parchment and text box grow upward to make room for the rank badge, as a share of their height. Only a card that shows the badge gets it."
         },
         {
           "path": "rules.textBox.boxGrow.withoutBadge",
-          "label": "Room above, card without a badge",
+          "label": "Room above (no badge)",
           "type": "number",
-          "hint": "Growth for every card with no rank badge. 0 means the text box starts where the layout puts it."
+          "hint": "Room above, for a card without a badge: growth for every card with no rank badge. 0 means the text box starts where the layout puts it."
         },
         {
           "path": "rules.textBox.edgeClearancePx",
@@ -3029,7 +3029,7 @@
         },
         {
           "path": "textRules.global.letterSpacingEm",
-          "label": "Global letter spacing (em)",
+          "label": "Letter spacing (em)",
           "type": "number",
           "hint": "Extra space between letters in em, such as 0.05. Blank inherits."
         },
@@ -3324,6 +3324,18 @@
           ]
         }
       ]
+    },
+    {
+      "id": "textPart",
+      "label": "Selected text",
+      "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+      "entries": [
+        {
+          "path": "",
+          "label": "Selected text"
+        }
+      ],
+      "fields": []
     },
     {
       "id": "handFeel",

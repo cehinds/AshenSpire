@@ -6,6 +6,7 @@ import { SearchSelectRenderer } from './formKit/searchSelect.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { AttributeWeightsRenderer } from './formKit/attributeWeights.js';
 import { BoxModelRenderer } from './formKit/boxModel.js';
+import { HeadingRenderer } from './formKit/heading.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { SigilShapeRenderer } from './formKit/sigilShape.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
@@ -42,6 +43,7 @@ const RENDERER_TYPES = {
     featureRules: FeatureRulesRenderer,
     choiceLines: ChoiceLinesRenderer,
     boxModel: BoxModelRenderer,
+    heading: HeadingRenderer,
     searchSelect: SearchSelectRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
     attributeWeights: AttributeWeightsRenderer,

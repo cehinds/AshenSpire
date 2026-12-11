@@ -1,0 +1,288 @@
+// The part panel: selecting text parts on a card shows only their settings in the Inspector, in
+// Typography, Position and Spacing groups, written to the rules that govern those parts (once
+// per rule). "Applies to" picks one rule for all of them, or a new rule.
+import config from './partPanel.json' with { type: 'json' };
+import { OnFaceSelectionChange } from './faceSelection.js';
+import {
+    GoverningRuleIndex,
+    GoverningRules,
+    PanelFields,
+    RuleForSections,
+    RulesInForce,
+    TextPartsOf,
+} from '../engineAdapter.js';
+import { RuleLabel } from './textRuleSource.js';
+import { ShowGameRulesSection } from './gameRulesHost.js';
+import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
+import {
+    ContentEditorStore,
+    RedrawContentSection,
+    SectionFieldChildren,
+    SetSectionFields,
+} from '../contentEditor/contentEditor.js';
+
+const { words, tokens, classes, selectors, values, tags } = config;
+let showAll = () => {};
+let selected = [];
+let forcedRule = config.none;
+let selectionKey = config.blank;
+
+function element(tag, className, text)
+{
+    const node = document.createElement(tag);
+    node.className = className ?? config.blank;
+    node.textContent = text ?? config.blank;
+
+    return node;
+}
+
+function cardTypeOf(entry)
+{
+    const face = entry.element?.closest(config.faceSelector);
+
+    return face?.dataset[config.cardTypeKey] ?? config.blank;
+}
+
+function fill(template, token, value)
+{
+    return template.replace(token, value);
+}
+
+function labelOfPart(partId)
+{
+    return RulesInForce().sections.find((section) => section.id === partId)?.label ?? partId;
+}
+
+function textEntries(entries)
+{
+    const ids = TextPartsOf(RulesInForce()).map((part) => part.id);
+
+    return entries.filter((entry) => ids.includes(entry.partId));
+}
+
+function governing(entries)
+{
+    const textRules = RulesInForce();
+
+    return GoverningRules(entries, (entry) =>
+    {
+        return GoverningRuleIndex(textRules, entry.partId, cardTypeOf(entry));
+    });
+}
+
+function ruleIndexes(entries)
+{
+    const found = governing(entries);
+
+    return forcedRule > config.none
+        ? [forcedRule]
+        : found.rules;
+}
+
+function buildFields(entries)
+{
+    const textRules = RulesInForce();
+
+    return PanelFields({
+        ruleFields: SectionFieldChildren(config.fullSection, config.rulesField),
+        groups: config.groups,
+        rulesPath: config.rulesField,
+        indexes: ruleIndexes(entries),
+        rules: textRules.rules,
+        words,
+        pathJoin: config.pathJoin,
+    });
+}
+
+async function artRoot()
+{
+    const store = await ContentEditorStore();
+    await store.Load(config.artFile);
+
+    return {
+        store,
+        root: store.Root(config.artFile),
+    };
+}
+
+async function writeRules(change)
+{
+    const { store, root } = await artRoot();
+    const textRules = root[config.textRulesKey];
+    const result = change(textRules[config.rulesKey]);
+    store.MarkChanged(config.artFile);
+    RedrawContentSection(config.fullSection);
+
+    return result;
+}
+
+function addSections(rule, sectionIds)
+{
+    const targets = rule[config.targetsKey] ?? {};
+    const current = targets[config.sectionsKey] ?? [];
+    rule[config.targetsKey] = {
+        ...targets,
+        [config.sectionsKey]: [...new Set([...current, ...sectionIds])],
+    };
+}
+
+async function chooseRule(choice, entries)
+{
+    const ids = entries.map((entry) => entry.partId);
+    if (choice === values.own)
+    {
+        forcedRule = config.none;
+    }
+    else if (choice === values.new)
+    {
+        forcedRule = await writeRules((rules) =>
+        {
+            rules.push(RuleForSections(RulesInForce(), ids, []));
+
+            return rules.length - config.one;
+        });
+    }
+    else
+    {
+        forcedRule = Number(choice);
+        await writeRules((rules) => addSections(rules[forcedRule], ids));
+    }
+    await present(entries);
+}
+
+function appliesToSelect(entries)
+{
+    const select = element(tags.select, classes.select);
+    const rules = RulesInForce().rules;
+    const choices = [
+        [values.own, words.own],
+        ...rules.map((rule, index) => [String(index), RuleLabel(index)]),
+        [values.new, words.newRule],
+    ];
+    choices.forEach(([value, label]) =>
+    {
+        const option = element(tags.option, config.blank, label);
+        option.value = value;
+        select.append(option);
+    });
+    select.value = forcedRule > config.none
+        ? String(forcedRule)
+        : values.own;
+    select.addEventListener(config.changeEvent, () => chooseRule(select.value, entries));
+
+    return select;
+}
+
+function chipRow(entries)
+{
+    const row = element(tags.div, classes.chips);
+    entries.forEach((entry) => row.append(element(tags.span, classes.chip, labelOfPart(entry.partId))));
+
+    return row;
+}
+
+function headLine(entries)
+{
+    const text = entries.length > config.one
+        ? fill(words.selected, tokens.count, entries.length)
+        : fill(words.oneSelected, tokens.part, labelOfPart(entries[0].partId));
+
+    return element(tags.div, classes.row, text);
+}
+
+function noRuleBlock(entries)
+{
+    const names = entries.map((entry) => labelOfPart(entry.partId)).join(words.joiner);
+    const button = element(tags.button, classes.button, fill(words.createRule, tokens.parts, names));
+    button.type = config.buttonType;
+    button.addEventListener(config.clickEvent, () => chooseRule(values.new, entries));
+
+    return [element(tags.div, classes.note, words.noRule), button];
+}
+
+function allSettingsButton()
+{
+    const button = element(tags.button, classes.button, words.allSettings);
+    button.type = config.buttonType;
+    button.addEventListener(config.clickEvent, () => showAll(selected));
+
+    return button;
+}
+
+function buildHead(entries)
+{
+    const head = element(tags.div, classes.head);
+    const applies = element(tags.div, classes.row, words.appliesTo);
+    applies.append(appliesToSelect(entries));
+    head.append(headLine(entries));
+    if (entries.length > config.one)
+    {
+        head.append(chipRow(entries));
+    }
+    head.append(applies);
+    if (!ruleIndexes(entries).length)
+    {
+        head.append(...noRuleBlock(entries));
+    }
+    head.append(allSettingsButton());
+
+    return head;
+}
+
+function showHead(entries)
+{
+    const body = document.querySelector(selectors.formBody);
+    if (!body?.parentElement)
+    {
+        return;
+    }
+    body.parentElement.querySelector(selectors.head)?.remove();
+    body.before(buildHead(entries));
+}
+
+async function present(entries)
+{
+    selected = entries;
+    SetSectionFields(config.section, buildFields(entries));
+    RevealRulesPane();
+    await ShowGameRulesSection(config.section);
+    showHead(entries);
+}
+
+function onSelection(entries)
+{
+    const texts = textEntries(entries);
+    if (!texts.length)
+    {
+        return;
+    }
+    const key = texts.map((entry) => entry.partId).join(config.blank);
+    if (key !== selectionKey)
+    {
+        forcedRule = config.none;
+        selectionKey = key;
+    }
+    present(texts);
+}
+
+function onSync()
+{
+    if (selected.length)
+    {
+        setTimeout(() => showHead(selected), config.settleMs);
+    }
+}
+
+/** True when the panel owns the selection (text parts are selected). */
+export function PartPanelShowing()
+{
+    return selected.length > 0;
+}
+
+/** Starts following the card selection; later calls add nothing. */
+export function InstallPartPanel(hooks)
+{
+    showAll = hooks.showAll;
+    OnFaceSelectionChange(onSelection);
+    window.addEventListener(config.events.sync, onSync);
+}

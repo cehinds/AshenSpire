@@ -367,8 +367,9 @@ class ContentEditor
     // Sections owned by a feature that is off leave the picker and the all-rules search.
     HideSections(sectionIds)
     {
-        this.toolbar.sectionSearch.SetHidden(sectionIds);
-        this.rulesIndex.SetHidden(sectionIds);
+        const hidden = [...sectionIds, ...(this.ui.panelOnlySections ?? [])];
+        this.toolbar.sectionSearch.SetHidden(hidden);
+        this.rulesIndex.SetHidden(hidden);
     }
 
     async SyncHiddenSections()
@@ -771,6 +772,28 @@ export async function ShowContentSection(panel, sectionId, entryKey)
     }
     await openEditor.OpenSectionEntry(sectionId, entryKey);
     return true;
+}
+
+/** Gives a section new fields, as a panel does for what is selected; false when absent. */
+export function SetSectionFields(sectionId, fields)
+{
+    const sectionConfig = openEditor?.SectionConfig(sectionId);
+    if (!sectionConfig)
+    {
+        return false;
+    }
+    sectionConfig.fields = fields;
+
+    return true;
+}
+
+/** The fields a section's list field names (such as a rule's sub-fields), cloned; or []. */
+export function SectionFieldChildren(sectionId, fieldPath)
+{
+    const fields = openEditor?.SectionConfig(sectionId)?.fields ?? [];
+    const found = fields.find((field) => field.path === fieldPath);
+
+    return structuredClone(found?.fields ?? []);
 }
 
 /** Shows a section and opens its New row; false when the section is absent or has no templates. */

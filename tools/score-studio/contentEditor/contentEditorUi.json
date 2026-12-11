@@ -1,6 +1,7 @@
 {
   "$note": "Words, class names and sizes of the Score Studio Game content tab. Sections live in contentEditor.json.",
   "stylesheet": "contentEditor.css",
+  "panelOnlySections": ["textPart"],
   "attributes": {
     "fieldPath": "data-field-path"
   },
@@ -222,6 +223,25 @@
       "allByDefault": true,
       "allText": "allChoice",
       "optionHint": "optionHint"
+    },
+    "source": {
+      "$note": "Where a field's value comes from and how to put it back. defaultLabels names the source of a section's fields when it has no resolver of its own (sectionId: label). A field that holds its own value shows a dot; the dot's menu and a right-click offer Reset to inherited.",
+      "titleTemplate": "{title} (Source: {source})",
+      "dotTipTemplate": "Differs from {source}. Click or right-click to reset.",
+      "glyph": "●",
+      "dotTag": "button",
+      "dotType": "button",
+      "contextEvent": "contextmenu",
+      "labelSelector": ".ce-label",
+      "resetIcon": "↺",
+      "resetLabel": "Reset to inherited",
+      "resetTip": "Clear this field so it takes its inherited value.",
+      "classes": {
+        "dot": "ce-override-dot"
+      },
+      "defaultLabels": {
+        "cardTextBox": "Global"
+      }
     },
     "advanced": {
       "$note": "The folded Advanced group at the end of a form: fields with advanced: true in the section config sit in it. Open or folded is one choice for every form, started from the default layout file (formAdvanced.open).",
