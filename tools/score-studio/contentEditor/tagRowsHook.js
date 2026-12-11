@@ -35,7 +35,7 @@ function tagRowsOf(spec, tokens)
     ));
 }
 
-/** Whether the tagging file already holds a row under each spec's family and object id. */
+/** Whether the tagging file already holds a row under each spec's family, scope and object id. */
 export async function RowsOf({
     section,
     store,
@@ -46,15 +46,13 @@ export async function RowsOf({
     for (const spec of section.tagRows ?? [])
     {
         const table = await store.Load(spec.file);
-        const objectId = FillTemplate(
-            spec.objectId,
-            tokens,
-        );
+        const [row] = tagRowsOf(spec, tokens);
         held.push(rowsHold(
             table,
             {
-                [COLUMNS.family]: spec.family,
-                [COLUMNS.objectId]: objectId,
+                [COLUMNS.family]: row[COLUMNS.family],
+                [COLUMNS.scope]: row[COLUMNS.scope],
+                [COLUMNS.objectId]: row[COLUMNS.objectId],
             },
         ));
     }

@@ -78,7 +78,7 @@ for (const made of fixture.cases)
         await store.Load(fixture.taggingFile);
         assert.equal(holds(store, made.rows[0]), false);
         const written = await BackfillRows(context);
-        assert.equal(written, 1);
+        assert.equal(written, made.written);
         for (const wanted of made.rows)
         {
             assert.equal(holds(store, wanted), true, wanted.join());

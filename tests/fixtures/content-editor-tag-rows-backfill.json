@@ -33,7 +33,8 @@
           "qaPlate",
           "item:armor"
         ]
-      ]
+      ],
+      "written": 1
     },
     {
       "title": "a class made without tagging rows is backfilled once",
@@ -62,7 +63,8 @@
           "qaClass",
           "oathKept"
         ]
-      ]
+      ],
+      "written": 2
     },
     {
       "title": "a weapon made without tagging rows is backfilled once",
@@ -85,7 +87,34 @@
           "qaBlade",
           "item:blade"
         ]
-      ]
+      ],
+      "written": 1
+    },
+    {
+      "title": "an armour piece sharing its id with other classes pieces is backfilled for its own class",
+      "sectionId": "armour",
+      "kindId": "armour",
+      "templateId": "heavyArmour",
+      "id": "default",
+      "name": "Qa Default",
+      "values": {
+        "classId": "qaClass"
+      },
+      "rows": [
+        [
+          "armour",
+          "qaClass",
+          "default",
+          "classification.armour"
+        ],
+        [
+          "armour",
+          "qaClass",
+          "default",
+          "item:armor"
+        ]
+      ],
+      "written": 1
     }
   ],
   "shipped": {
