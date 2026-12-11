@@ -646,7 +646,9 @@
             "anchorShiftX": "--ic-rules-anchor-shift-x",
             "anchorShiftY": "--ic-rules-anchor-shift-y",
             "anchorRoomWidth": "--ic-rules-anchor-room-width",
-            "anchorRoomHeight": "--ic-rules-anchor-room-height"
+            "anchorRoomHeight": "--ic-rules-anchor-room-height",
+            "lineWrap": "--ic-rules-wrap",
+            "partGap": "--ic-rules-part-gap"
           },
           "quote": "'",
           "escape": "\\",
@@ -850,7 +852,35 @@
           "withBadge": 0.3,
           "withoutBadge": 0
         },
-        "edgeClearancePx": 1
+        "edgeClearancePx": 1,
+        "layerFit": {
+          "$note": "Where a face layer sits. fitTo names a layer to fill, pulled in by the inset (percent of card width on each side); with no fitTo, any x, y, w, h set below replace the card layout rectangle (card units of 360 by 540). Blank keeps the layout rectangle.",
+          "rectKeys": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "layers": {
+            "rules": {
+              "fitTo": "",
+              "inset": {
+                "unit": "cqw",
+                "all": "",
+                "top": "",
+                "right": "",
+                "bottom": "",
+                "left": ""
+              },
+              "x": "",
+              "y": "",
+              "w": "",
+              "h": ""
+            }
+          }
+        },
+        "lineWrap": "wrap",
+        "partGap": 1
       }
     },
     "sigilFooter": {
@@ -983,9 +1013,9 @@
         {
           "id": "ability",
           "label": "Effect",
-          "note": "The ability text: what the card does.",
+          "note": "The ability text: every line of what the card does, such as damage, block or a status.",
           "active": true,
-          "selector": ".ic-text[data-card-binding=\"rules\"] .face-line[data-face-kind=\"effect\"]",
+          "selector": ".ic-text[data-card-binding=\"rules\"] .face-line:not([data-face-kind=\"keyword\"]):not([data-face-kind=\"reminder\"])",
           "scalesSize": true
         },
         {
@@ -1053,6 +1083,9 @@
         "colorToken": {
           "css": "color",
           "template": "var(--{value})"
+        },
+        "sitsIn": {
+          "placement": true
         }
       },
       "options": {
@@ -1136,6 +1169,26 @@
       "parts": {
         "panelSection": "cardTextBox",
         "kind": "text"
+      },
+      "placement": {
+        "$note": "Where a part sits inside the rules text box. A rule sets sitsIn to top, middle, bottom or flow (the default, parts stack as they always did). Parts anchored apart sit at their anchors while there is room, and push each other, never overlapping, as text grows; the gap between parts (textBox.partGap) is never squeezed out.",
+        "field": "sitsIn",
+        "groups": [
+          "top",
+          "middle",
+          "bottom"
+        ],
+        "flowGroup": "top",
+        "flow": "flow",
+        "textSelector": ".ic-text[data-card-binding=\"rules\"]",
+        "textAttribute": "data-part-anchors",
+        "attributeValue": "true",
+        "orderStyle": "order",
+        "beforeStyle": "marginTop",
+        "afterStyle": "marginBottom",
+        "spacerValue": "auto",
+        "middleGroup": "middle",
+        "bottomGroup": "bottom"
       }
     }
   },

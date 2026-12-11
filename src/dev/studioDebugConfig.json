@@ -5,6 +5,10 @@
       {
         "path": ["rules", "textBox"],
         "apply": "rulesTextBox"
+      },
+      {
+        "path": ["textRules"],
+        "apply": "textRules"
       }
     ],
     "cardSigils": [

@@ -8716,8 +8716,21 @@
         "a number field is one inline row, label and control side by side": true,
         "control sizes come from the form kit config, one variable per type": true,
         "the label keeps its share first and a narrow form stacks, from config": true,
+        "a select sizes to its content, a number box to its typical characters and a text box to its share, each clamped": true,
+        "changing a Form rows setting re-lays an open form and a bad value is refused": true,
         "wide types, multiline text and layout wide take the whole row": true,
         "the stylesheet keeps rows on one line at any panel width": true
+      }
+    },
+    "tests/panel-header-collapse.test.mjs": {
+      "category": "content",
+      "$note": "The shared dock-panel header fit: whole parts hide from the end of a priority list, actions move to the menu, data parts go to the tooltip.",
+      "on": true,
+      "tests": {
+        "a header hides whole parts from the end of its priority list until it fits": true,
+        "a hidden action part is listed for the menu and a hidden data part for the tooltip": true,
+        "the parts a header never hides stay at any width": true,
+        "every header config lists unique parts and keeps its menu first and its never-hide parts listed": true
       }
     },
     "tests/content-editor-entry-menu.test.mjs": {

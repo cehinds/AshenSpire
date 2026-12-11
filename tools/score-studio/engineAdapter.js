@@ -26,7 +26,11 @@ export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
 export { TextTokenEntry } from '../../src/model/cardTextTokens.js';
 export { CardTextWords } from '../../src/ui/components/cardTextChips.js';
 export { RulesTextBoxSignature, SetRulesTextBoxPreview } from '../../src/ui/components/rulesTextBox.js';
-export { RulesInForce, SetTextRulesPreview } from '../../src/ui/components/textRules.js';
+export {
+    RulesInForce,
+    SetTextRulesPreview,
+    TextRulesSignature,
+} from '../../src/ui/components/textRules.js';
 export {
     GoverningRuleIndex,
     RuleForSections,
@@ -41,6 +45,12 @@ export {
     SetAllSides,
     SetOneSide,
 } from '../../src/model/groupedSides.js';
+export {
+    CommitAll,
+    CommitSide,
+    ParseSide,
+    SideShown,
+} from '../../src/model/boxModel.js';
 export {
     FooterMarkSignature,
     SetFooterMarkPreview,

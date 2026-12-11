@@ -2,10 +2,10 @@
 import { El } from './dom.js';
 import { DomTag } from '../studio/kit/dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
-import { AnchorPickerRenderer } from './formKit/anchorPicker.js';
+import { SearchSelectRenderer } from './formKit/searchSelect.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { AttributeWeightsRenderer } from './formKit/attributeWeights.js';
-import { GroupedSidesRenderer } from './formKit/groupedSides.js';
+import { BoxModelRenderer } from './formKit/boxModel.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { SigilShapeRenderer } from './formKit/sigilShape.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
@@ -13,7 +13,6 @@ import { SelectRenderer } from './formKit/sourceSelect.js';
 import { FieldLayoutClass, FieldTitle } from './formKit/controlSizes.js';
 import { ModifiersFieldRenderer } from './formKit/modifiersField.js';
 import { ReactionGrantsFieldRenderer } from './formKit/reactionGrantsField.js';
-import { MultiSelectRenderer } from './formKit/multiSelect.js';
 import { PairGridRenderer } from './formKit/pairGrid.js';
 import { TriggersFieldRenderer } from './formKit/triggersField.js';
 import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js';
@@ -42,9 +41,8 @@ const RENDERER_TYPES = {
     featureParts: FeaturePartsRenderer,
     featureRules: FeatureRulesRenderer,
     choiceLines: ChoiceLinesRenderer,
-    groupedSides: GroupedSidesRenderer,
-    anchorPicker: AnchorPickerRenderer,
-    multiSelect: MultiSelectRenderer,
+    boxModel: BoxModelRenderer,
+    searchSelect: SearchSelectRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
     attributeWeights: AttributeWeightsRenderer,
     pairGrid: PairGridRenderer,

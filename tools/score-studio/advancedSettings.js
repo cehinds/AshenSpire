@@ -21,10 +21,14 @@ import {
 } from './desktopDialogs.js';
 import { StudioText } from './studioText.js';
 import {
+    FormRowSettings,
     LayoutDefault,
     LayoutDefaultOptions,
 } from './studio/workspace/settings/layoutDefaults.js';
-import { ChangeLayoutDefault } from './studio/workspace/settings/defaultLayoutSave.js';
+import {
+    ChangeFormRow,
+    ChangeLayoutDefault,
+} from './studio/workspace/settings/defaultLayoutSave.js';
 import featureTable from './studio/features/features.json' with { type: 'json' };
 import {
     DescribeFeature,
@@ -121,6 +125,43 @@ function layoutToggleRow(row, toast)
     box.checked = LayoutDefault(row.setting);
     box.addEventListener(DomEvent.Change, () => changeLayoutDefault(row, box.checked, toast));
     return createRow(row, [box]);
+}
+
+// One number box per Form rows setting; a change re-lays every open Game rules form at once.
+function formRowInput(row, setting, toast)
+{
+    const input = document.createElement(DomTag.Input);
+    input.type = row.inputType;
+    input.id = `${FIELD_ID_PREFIX}${row.id}-${setting.id}`;
+    input.min = setting.min;
+    input.max = setting.max;
+    input.step = setting.step;
+    input.value = setting.value;
+    input.addEventListener(DomEvent.Change, async () =>
+    {
+        const saved = await ChangeFormRow(setting.id, Number(input.value)).catch((error) =>
+        {
+            toast(FailureMessage(error));
+            return false;
+        });
+        if (!saved)
+        {
+            input.value = setting.value;
+        }
+    });
+    return input;
+}
+
+function formRowRows(row, toast)
+{
+    const rows = FormRowSettings().map((setting) => createRow(
+        {
+            labelKey: `${row.labelKeyPrefix}${setting.id}.label`,
+            hintKey: `${row.labelKeyPrefix}${setting.id}.hint`,
+        },
+        [formRowInput(row, setting, toast)],
+    ));
+    return [heading(row.headingKey), ...rows];
 }
 
 function readoutRow(row)
@@ -361,6 +402,7 @@ export function CreateAdvancedSettings({
     };
     const ROW_LIST_BUILDERS = {
         [RowType.features]: featureRows,
+        [RowType.formRows]: (row) => formRowRows(row, toast),
     };
 
     function render()
