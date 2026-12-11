@@ -761,6 +761,8 @@ export const SCHEMAS = Object.freeze({
     reactionGrants: opt(arr(any)),
     eventTriggers: opt(triggersNode),
     disabled: opt(bool),
+    // A curse relic is held like any relic; the flag only marks it for the Studio and rewards.
+    curse: opt(bool),
     // Item property ids (games/ashenspire/content/itemProperties.json) the relic always
     // holds: deck rules such as a lower minimum or unlimited Basics
     // (model/itemPicks.js ItemPropertyIds reads them for `relic/<id>`).
