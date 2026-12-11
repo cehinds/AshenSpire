@@ -8,7 +8,7 @@ import {
     resolvedRuleRow,
     statRowValue,
 } from '../../../../../src/model/derivedStats.js';
-import { gameProfileStatOptions } from '../../../../../src/model/gameProfileRun.js';
+import { gameProfileStatOptions, PoiseEnabled } from '../../../../../src/model/gameProfileRun.js';
 import { studioRegistries as defaultRegistries } from '../../studioCore.js';
 
 const {
@@ -284,8 +284,20 @@ function poiseEntryFor(
     resolved,
     context,
     gearPoise,
+    registries,
 )
 {
+    if (!PoiseEnabled(registries))
+    {
+        return {
+            id: statIds.poise,
+            base: ciNums.zero,
+            attrBonus: ciNums.zero,
+            levelBonus: ciNums.zero,
+            gearBonus: ciNums.zero,
+            total: ciNums.zero,
+        };
+    }
     const enemyPoise = hydrated?.enemy
         ? numeric(hydrated.enemyProfile?.poiseMax)
         : ciNums.zero;
@@ -314,6 +326,7 @@ function buildPoolsAndSecondary({
     resolved,
     context,
     bonuses,
+    registries,
 })
 {
     const hp = safeDerive(
@@ -367,6 +380,7 @@ function buildPoolsAndSecondary({
             resolved,
             context,
             bonuses.poise,
+            registries,
         ),
         ward: buildEntry(statIds.ward, ward, bonuses.ward),
         openingHand: buildEntry(statIds.openingHand, opening, bonuses.openingHand),
@@ -409,6 +423,7 @@ export function ComputeCharacterDerivedStats(hydrated, registries = defaultRegis
                 resolved,
                 context,
                 bonuses,
+                registries,
             }),
             ...combatScalingStats({
                 resolved,

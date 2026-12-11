@@ -291,7 +291,7 @@ function hydrateEnemyProfile(
     return {
         tier,
         size,
-        poiseMax: Number(custom.poiseMax ?? baseEnemy.poiseMax) || defaults.poiseMax,
+        poiseMax: Number(custom.poiseMax ?? baseEnemy.poiseMax) || ciNums.zero,
         equipmentSp: Number(custom.equipmentSp ?? baseEnemy.equipmentSp) || ciNums.zero,
         equipmentPower: Number(custom.equipmentPower ?? baseEnemy.equipmentPower) || ciNums.zero,
         moves: hydrateEnemyMoves(raw, override),

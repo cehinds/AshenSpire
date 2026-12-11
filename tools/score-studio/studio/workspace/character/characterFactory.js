@@ -71,7 +71,7 @@ function defaultEnemyProfileFor(base)
     return cloneJson(base?.enemyProfile ?? {
         tier: base?.tier ?? strings.empty,
         size: strings.defaultSize,
-        poiseMax: defaults.poiseMax,
+        poiseMax: ciNums.zero,
         equipmentSp: ciNums.zero,
         equipmentPower: ciNums.zero,
         moves: [],

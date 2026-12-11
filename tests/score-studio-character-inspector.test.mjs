@@ -6,6 +6,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import poiseFixture from './fixtures/score-studio-character-poise.json' with { type: 'json' };
 
 const STORE = new Map();
 globalThis.localStorage ??= {
@@ -500,4 +501,19 @@ test('LoadNaturalSize and PlaceBoxArt keep path-based CharacterBoxArt valid afte
     {
         globalThis.Image = prevImage;
     }
+});
+
+
+test(poiseFixture.titles.derived, () =>
+{
+    const { byId } = ComputeCharacterDerivedStats(poiseFixture.character, syntheticRegistries());
+    assert.equal(byId.poise.total, poiseFixture.expectedPoise);
+});
+
+test(poiseFixture.titles.off, () =>
+{
+    const regs = syntheticRegistries();
+    regs.gameProfile = poiseFixture.profileOff;
+    const { byId } = ComputeCharacterDerivedStats(poiseFixture.character, regs);
+    assert.equal(byId.poise.total, 0);
 });

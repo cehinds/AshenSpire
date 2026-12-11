@@ -1,5 +1,7 @@
 import { gameProfileEquipmentReceipt, gameProfileEffectiveAttributes } from './gameProfileGear.js';
 export { gameProfileEquipmentReceipt, gameProfileEffectiveAttributes };
+import { PoiseEnabled } from './simpleCombatFlags.js';
+export { PoiseEnabled };
 import { DYNAMIC_ATTRIBUTE_RULESET_VERSION, deriveStat } from './derivedStats.js';
 // Profile-selected run policies. Legacy profiles never enter these branches.
 import { gameModule, gameContent } from './gameProfile.js';

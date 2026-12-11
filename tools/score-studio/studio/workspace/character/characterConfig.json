@@ -566,7 +566,6 @@
     "redoStep": 1,
     "attrMin": 0,
     "attrMax": 30,
-    "poiseMax": 12,
     "frameMs": 140,
     "tempo": 1,
     "reach": 1,
