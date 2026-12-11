@@ -1,6 +1,7 @@
 // What a combining effect (if/else, for each, repeat, chance, choose one) adds to its row: the
 // buttons for its condition and its source, and under it a block per list of effects it holds,
 // drawn with the same effect rows, so a nested effect moves, copies and goes like any other.
+import WORD_KEYS from './triggerComposeWordKeys.json' with { type: 'json' };
 import { RankFeatureChoices } from '../../addFeatureSearch.js';
 import { COMPOSE_SOURCES } from '../../../engineAdapter.js';
 import { DomTag } from '../../kit/dom.js';
@@ -28,7 +29,7 @@ function conditionButton(binding, row, part, condition)
 {
     const button = ValueButton(
         [condition.label, condition.text].join(SPACE),
-        ComposeWord('conditionTip'),
+        ComposeWord(WORD_KEYS.conditionTip),
         (anchor) => OpenConditionPicker(
             anchor,
             (predicate) => binding.edit((def) => SetEffectCondition(
@@ -48,7 +49,7 @@ function clearButton(binding, row, part, condition)
 {
     const button = ValueButton(
         glyphs.remove,
-        ComposeWord('conditionTip'),
+        ComposeWord(WORD_KEYS.conditionTip),
         () => binding.edit((def) => SetEffectCondition(
             def,
             row.index,
@@ -71,7 +72,7 @@ function sourceButton(binding, row, part)
     ));
     const button = ValueButton(
         part.overText,
-        ComposeWord('overTip'),
+        ComposeWord(WORD_KEYS.overTip),
         (anchor) => pick(
             anchor,
             choices,
@@ -112,8 +113,8 @@ export function ComposeControls(binding, row, part)
 function addEffectIn(binding, row, child)
 {
     const button = ValueButton(
-        ComposeWord('addEffect'),
-        ComposeWord('addEffectTip'),
+        ComposeWord(WORD_KEYS.addEffect),
+        ComposeWord(WORD_KEYS.addEffectTip),
         (anchor) =>
         {
             const choices = TriggerEffectChoices();
@@ -151,7 +152,7 @@ function childBlock(binding, row, child, renderRow)
     }
     else
     {
-        list.append(MutedLine(ComposeWord('empty')));
+        list.append(MutedLine(ComposeWord(WORD_KEYS.empty)));
     }
     block.append(head, list);
     return block;
