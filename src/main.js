@@ -105,6 +105,7 @@ import { PoseHandFromDeck } from './dev/poseHand.js';
 import { createLocationVisit, arriveAt, leaveLocation } from './engine/locations.js';
 import { CAMP_LOCATION } from './model/locations.js';
 import { mountTitle, focusTitleDefault } from './ui/screens/title.js';
+import { TitleHiddenActions } from './model/gameFeatures/titleActions.js';
 import { refreshHudQuickSettings } from './ui/components/hudQuickSettings.js';
 import { InitUiLayoutRuntime } from './ui/uiLayoutRuntime.js';
 import { mountProfileNotice } from './ui/screens/profileNotice.js';
@@ -1305,6 +1306,7 @@ function showTitle({ skipStartup = false, focusDefault = false, focusCursor = tr
     onSettingsChange: persistSettingsChange,
     onCollapse: showCollapsedTitle,
     onQuit: quitGame,
+    hiddenActions: TitleHiddenActions(),
     artNotice: drawArtNotice,
   });
   if (focusDefault) focusTitleDefault(app, { showCursor: focusCursor });
