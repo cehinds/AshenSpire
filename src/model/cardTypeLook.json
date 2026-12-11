@@ -1,0 +1,14 @@
+{
+  "$note": "The names cardTypeLook.js reads: the sigil flag's value for no mark, the Card Type flags it looks up, and the identity keys it sets.",
+  "noSigil": "none",
+  "flags": {
+    "sigil": "sigil",
+    "cornerMarks": "showsCornerMarks",
+    "tint": "tint"
+  },
+  "identityKeys": {
+    "markHidden": "markHidden",
+    "cornerMarksHidden": "cornerMarksHidden",
+    "tint": "tint"
+  }
+}

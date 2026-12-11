@@ -7038,6 +7038,5 @@ body.reduced-motion .as-toast { transition: none; }
 
 /* A tag or stance token in card text: its glyph or mark, its name, the description on hover. */
 .text-chip { display: inline; font-weight: 600; cursor: help; white-space: nowrap; }
-.text-chip-tag { color: var(--gold); }
 .text-chip .combat-sigil { width: 1em; height: 1em; display: inline-block; vertical-align: -.15em; margin-right: .15em; }
 .text-chip .combat-sigil svg { width: 100%; height: 100%; }

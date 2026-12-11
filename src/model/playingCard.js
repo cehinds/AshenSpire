@@ -1,5 +1,9 @@
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
 import { balanceCardTypes } from '../content/generated/balanceCardTypes.js';
+import {
+    CardTypeLook,
+    ChosenSigil,
+} from './cardTypeLook.js';
 import { CardChargeRules } from './chargedCost.js';
 import { t } from './strings.js';
 import { projectGameCard } from './gameProfile.js';
@@ -295,8 +299,10 @@ export function SigilTypeOf(
 )
 {
     const row = cardTypes.types.find(type => type.id === def.cardType);
+    const chosen = ChosenSigil(row);
     const marked = firstMarkedType(
         [
+            chosen,
             faceWord,
             row?.baseType,
             cardTypes.flagDefaults.sigil,
@@ -324,6 +330,19 @@ function withTypeLabel(identity, def)
     });
 }
 
+export { CardTypeLook };
+
+function withTypeLook(identity, def)
+{
+    const look = CardTypeLook(
+        storedTypeRow(def),
+        balanceCardTypes.flagDefaults,
+    );
+    return Object.keys(look).length
+        ? freeze({ ...identity, ...look })
+        : identity;
+}
+
 /** The same profile-aware type identity for a card face and compact list rows. */
 export function CardPresentationSigils(
     def,
@@ -342,11 +361,14 @@ export function CardPresentationSigils(
     const stanceSubject = presentationRules?.gameProfile
         ? presentationRules
         : registries;
-    const identity = withTypeLabel(
-        TriangleCardSigils(
-            cardSigilIdentity(SigilTypeOf(def, combatCardType(def)), profile),
+    const identity = withTypeLook(
+        withTypeLabel(
+            TriangleCardSigils(
+                cardSigilIdentity(SigilTypeOf(def, combatCardType(def)), profile),
+                def,
+                stanceSubject,
+            ),
             def,
-            stanceSubject,
         ),
         def,
     );

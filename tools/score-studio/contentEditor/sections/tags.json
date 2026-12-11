@@ -84,6 +84,16 @@
       "hint": "Roots only: the framework domain every tag under this root belongs to."
     },
     {
+      "path": "railSigil",
+      "label": "Right-edge mark",
+      "type": "select",
+      "options": [
+        "true"
+      ],
+      "allowEmpty": true,
+      "hint": "true: a card with this trait tag shows its mark down the card's right edge."
+    },
+    {
       "path": "aside",
       "label": "Aside",
       "type": "select",

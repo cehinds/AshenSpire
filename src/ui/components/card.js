@@ -319,7 +319,9 @@ export function renderCard(registries, ref, opts = {}) {
       || def.defenseRulesVersion === 2 || def.minCombatExpansionVersion === 2;
     model = { ...rawModel, ...(expanded ? { faceType: combatCardType(def) } : {}),
       tags: [...rawModel.tags, ...combatTags.filter(tag => !rawModel.tags.some(existing => existing.id === tag.id))] };
-    model.sideTags = cardSideTags(model, def, registries, opts.preview || null, opts.rules || null);
+    model.sideTags = model.sigils.cornerMarksHidden
+      ? []
+      : cardSideTags(model, def, registries, opts.preview || null, opts.rules || null);
     // The combat hand's range chip (opts.range), by the same rule the deck editor uses.
     model.range = opts.range ? combatCardRange(def, opts.maxRange) : null;
     damageWords = model.tags.filter(tag => tag.id.startsWith('damage:')).map(tag => tag.label);

@@ -83,10 +83,13 @@ export function TagTokenName(tagId)
 /** The chip wording: the html of a drawn token, its tip attribute and the tip's space entity. */
 export function TextChipWording()
 {
-    const { chip, chipTip, tipSpace, tipSpaceFrom, sigilKind, kinds } = tokenSettings();
+    const { chip, chipStyle, chipLook, chipTip, tipSpace, tipSpaceFrom, sigilKind, kinds } =
+        tokenSettings();
 
     return {
         chip,
+        chipStyle,
+        chipLook,
         chipTip,
         tipSpace,
         tipSpaceFrom,

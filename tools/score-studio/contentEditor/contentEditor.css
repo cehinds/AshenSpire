@@ -981,3 +981,9 @@ body.studio-body .ce-option-menu-item {
   cursor: pointer;
 }
 body.studio-body .ce-option-menu-item:hover { background: var(--st-hover, rgba(255,255,255,.08)); }
+
+/* The Sigils section's shape field: a footer-size preview beside the shape text and a library search. */
+body.studio-body .ce-sigil-shape { display: grid; grid-template-columns: 24px 1fr; gap: var(--studio-gap-1); align-items: start; }
+body.studio-body .ce-sigil-preview { width: 24px; height: 24px; color: var(--st-text); }
+body.studio-body .ce-sigil-preview svg { display: block; width: 100%; height: 100%; }
+body.studio-body .ce-sigil-shape .ce-sigil-search { grid-column: 2; }
