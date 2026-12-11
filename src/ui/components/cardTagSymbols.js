@@ -2,6 +2,7 @@ import { constantFormulaValue } from '../../model/formulas.js';
 import { cardArtElement } from '../cardArtComposition.js';
 import { t, UiFullText } from '../strings.js';
 import { ActiveRailConfig } from '../../model/cardIconRailConfig.js';
+import { nodes } from '../../model/effectConfig.js';
 import { cardBonusTags } from '../../model/cardBonusTags.js';
 import { coreSmashHelp } from '../../model/smashClause.js';
 import {
@@ -17,8 +18,16 @@ export const cardRangeChipHtml = CardRangeChipHtml;
 export const cardTagRailHtml = CardTagRailHtml;
 export const hasTagSymbol = HasTagSymbol;
 
-// Traits that have a symbol on the card rail; other traits stay in the inspection list.
-const SYMBOL_TRAITS = new Set(['flux', 'impact', 'reaction', 'counterstrike']);
+const TRAIT_PREFIX = 'trait:';
+const RAIL_SIGIL_ON = 'true';
+
+// Traits with a symbol on the card rail are the tag tree's railSigil nodes; other traits stay
+// in the inspection list.
+const symbolTraits = () => new Set(
+  nodes
+    .filter(node => node.id.startsWith(TRAIT_PREFIX) && String(node.railSigil) === RAIL_SIGIL_ON)
+    .map(node => node.id.slice(TRAIT_PREFIX.length)),
+);
 
 function carriesHealthDamage(def) {
   const visited = new Set();
@@ -121,8 +130,9 @@ export function cardSideTags(model, def = {}, registries = null, preview = null,
   // when the five-symbol cap is full, statuses drop first. A numbered trait
   // (Flux 1, Impact 2) takes its value from the card's traitValues.
   const traitIds = new Set();
+  const railTraits = symbolTraits();
   for (const tag of tags) {
-    if (!tag.id.startsWith('trait:') || !SYMBOL_TRAITS.has(tag.id.slice(6)) || traitIds.has(tag.id)) continue;
+    if (!tag.id.startsWith('trait:') || !railTraits.has(tag.id.slice(6)) || traitIds.has(tag.id)) continue;
     if (selected.length >= limit) break;
     traitIds.add(tag.id);
     const key = tag.id.slice(6);

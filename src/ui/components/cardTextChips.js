@@ -20,9 +20,26 @@ function tipAttribute(tip, wording)
 
 function iconHtml(entry, wording)
 {
+    if (!wording.chipLook[entry.kind]?.showsGlyph)
+    {
+        return NONE;
+    }
+
     return entry.kind === wording.stanceKind
         ? sigilHtml(entry.icon, wording.sigilKind, { tooltip: false })
         : esc(entry.glyph);
+}
+
+function styleAttribute(entry, wording)
+{
+    const color = wording.chipLook[entry.kind]?.color;
+
+    return color
+        ? FillTemplate(
+            wording.chipStyle,
+            { color: esc(color) },
+        )
+        : NONE;
 }
 
 function chipHtml(entry)
@@ -34,6 +51,7 @@ function chipHtml(entry)
         {
             kind: entry.kind,
             tip: tipAttribute(entry.tip, wording),
+            style: styleAttribute(entry, wording),
             icon: iconHtml(entry, wording),
             label: esc(entry.label),
         },

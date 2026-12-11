@@ -130,7 +130,7 @@ export const NODE_DOMAINS = Object.freeze([
 // would otherwise make its node a silent root. validate.js's "Unknown field"
 // discipline, for the seven tables.
 export const TREE_COLUMNS = Object.freeze({
-  nodes: ['id', 'parentId', 'label', 'color', 'glyph', 'visibility', 'priority', 'domain', 'aside', 'blurb'],
+  nodes: ['id', 'parentId', 'label', 'color', 'glyph', 'visibility', 'priority', 'domain', 'aside', 'blurb', 'railSigil'],
   nodeRelations: ['sourceId', 'relation', 'targetId', 'precedence'],
   familyNodes: ['family', 'nodeId'],
   nodeTerms: ['nodeId', 'playerTermId', 'tooltipTermId', 'template'],
