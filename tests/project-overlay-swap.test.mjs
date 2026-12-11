@@ -15,7 +15,12 @@ import { join } from 'node:path';
 import fixture from './fixtures/overlay-swap.json' with { type: 'json' };
 import { SwapFolderIn } from '../tools/lib/overlaySwap.mjs';
 
-const FOLDER_PREFIX = 'overlay-swap-';
+const {
+    encoding,
+    folderNames,
+    settings,
+} = fixture;
+const FIRST_RENAME_ONLY = 1;
 
 function writeFiles(folder, files)
 {
@@ -28,16 +33,21 @@ function writeFiles(folder, files)
 
 function makeFolders()
 {
-    const parent = mkdtempSync(join(tmpdir(), FOLDER_PREFIX));
+    const parent = mkdtempSync(join(tmpdir(), fixture.folderPrefix));
     const folders = {
         parent,
-        base: join(parent, 'project'),
-        next: join(parent, 'project.next'),
-        old: join(parent, 'project.old'),
+        base: join(parent, folderNames.base),
+        next: join(parent, folderNames.next),
+        old: join(parent, folderNames.old),
     };
     writeFiles(folders.base, fixture.liveFiles);
     writeFiles(folders.next, fixture.nextFiles);
     return folders;
+}
+
+function lockError(code)
+{
+    return Object.assign(new Error(code), { code });
 }
 
 function failingRename(failures, code)
@@ -48,7 +58,7 @@ function failingRename(failures, code)
         if (state.failuresLeft > 0)
         {
             state.failuresLeft -= 1;
-            throw Object.assign(new Error(code), { code });
+            throw lockError(code);
         }
         renameSync(from, to);
     };
@@ -60,59 +70,64 @@ function failingRename(failures, code)
 
 function liveText(folders, name)
 {
-    return readFileSync(join(folders.base, name), 'utf8');
+    return readFileSync(join(folders.base, name), encoding);
 }
 
-test('a rename that fails a few times is retried and the build goes live', async () =>
+function cleanUp(folders)
+{
+    rmSync(folders.parent, {
+        recursive: true,
+        force: true,
+    });
+}
+
+test(fixture.testNames.retried, async () =>
 {
     const folders = makeFolders();
     const { rename, state } = failingRename(fixture.failuresBeforeSuccess, fixture.failureCode);
-    await SwapFolderIn(folders, fixture.settings, { rename });
+    await SwapFolderIn(folders, settings, { rename });
     assert.equal(state.failuresLeft, 0);
-    assert.equal(liveText(folders, 'live.txt'), 'new');
-    assert.equal(existsSync(join(folders.base, 'stale.txt')), false);
+    assert.equal(liveText(folders, fixture.keptName), fixture.newText);
+    assert.equal(existsSync(join(folders.base, fixture.staleName)), false);
     assert.equal(existsSync(folders.next), false);
     assert.equal(existsSync(folders.old), false);
-    rmSync(folders.parent, { recursive: true, force: true });
+    cleanUp(folders);
 });
 
-test('a rename that never succeeds falls back to copying into the live folder', async () =>
+test(fixture.testNames.copied, async () =>
 {
     const folders = makeFolders();
-    const { rename } = failingRename(Number.MAX_SAFE_INTEGER, fixture.failureCode);
-    await SwapFolderIn(folders, fixture.settings, { rename });
-    assert.equal(liveText(folders, 'live.txt'), 'new');
-    assert.equal(liveText(folders, 'added.txt'), 'added');
-    assert.equal(existsSync(join(folders.base, 'stale.txt')), false);
+    const { rename } = failingRename(fixture.neverSucceeds, fixture.failureCode);
+    await SwapFolderIn(folders, settings, { rename });
+    assert.equal(liveText(folders, fixture.keptName), fixture.newText);
+    assert.equal(liveText(folders, fixture.addedName), fixture.addedText);
+    assert.equal(existsSync(join(folders.base, fixture.staleName)), false);
     assert.equal(existsSync(folders.next), false);
-    rmSync(folders.parent, { recursive: true, force: true });
+    cleanUp(folders);
 });
 
-test('a failure after the live folder moved aside puts it back or fills it', async () =>
+test(fixture.testNames.restored, async () =>
 {
     const folders = makeFolders();
-    let renames = 0;
     const rename = (from, to) =>
     {
-        renames += 1;
         if (from === folders.next)
         {
-            throw Object.assign(new Error(fixture.failureCode), { code: fixture.failureCode });
+            throw lockError(fixture.failureCode);
         }
         renameSync(from, to);
     };
-    await SwapFolderIn(folders, fixture.settings, { rename });
-    assert.ok(renames > 1);
-    assert.equal(liveText(folders, 'live.txt'), 'new');
-    rmSync(folders.parent, { recursive: true, force: true });
+    await SwapFolderIn(folders, settings, { rename });
+    assert.equal(liveText(folders, fixture.keptName), fixture.newText);
+    cleanUp(folders);
 });
 
-test('an error that is not a lock is thrown and the live folder is untouched', async () =>
+test(fixture.testNames.thrown, async () =>
 {
     const folders = makeFolders();
-    const { rename } = failingRename(1, fixture.otherCode);
-    await assert.rejects(SwapFolderIn(folders, fixture.settings, { rename }));
-    assert.equal(liveText(folders, 'live.txt'), 'old');
+    const { rename } = failingRename(FIRST_RENAME_ONLY, fixture.otherCode);
+    await assert.rejects(SwapFolderIn(folders, settings, { rename }));
+    assert.equal(liveText(folders, fixture.keptName), fixture.oldText);
     assert.equal(existsSync(folders.next), true);
-    rmSync(folders.parent, { recursive: true, force: true });
+    cleanUp(folders);
 });

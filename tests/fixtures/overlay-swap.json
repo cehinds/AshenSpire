@@ -1,10 +1,31 @@
 {
-    "$note": "Folder contents and failure counts for the overlay swap tests.",
+    "$note": "Folder contents, names and failure counts for the overlay swap tests.",
+    "testNames": {
+        "retried": "a rename that fails a few times is retried and the build goes live",
+        "copied": "a rename that never succeeds falls back to copying into the live folder",
+        "restored": "a failed rename-in after the live folder moved aside leaves a live folder",
+        "thrown": "an error that is not a lock is thrown and the live folder is untouched"
+    },
+    "encoding": "utf8",
+    "folderPrefix": "overlay-swap-",
+    "folderNames": {
+        "base": "project",
+        "next": "project.next",
+        "old": "project.old"
+    },
+    "oldText": "old",
+    "newText": "new",
+    "addedText": "added",
+    "keptName": "live.txt",
+    "staleName": "stale.txt",
+    "addedName": "added.txt",
     "liveFiles": { "live.txt": "old", "stale.txt": "gone" },
     "nextFiles": { "live.txt": "new", "added.txt": "added" },
     "failureCode": "EPERM",
     "otherCode": "ENOENT",
     "failuresBeforeSuccess": 2,
+    "neverSucceeds": 1000000,
+    "singleFailure": 2,
     "settings": {
         "retryCodes": ["EPERM", "EBUSY", "EACCES"],
         "retryDelaysMs": [1, 1, 1],
