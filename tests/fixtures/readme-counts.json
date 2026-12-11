@@ -16,16 +16,12 @@
         "tools-top-level": "2",
         "tools-subfolders": "2",
         "attic-tools": "1",
-        "attic-tools-unit": "1 file",
-        "files-lib": "3 files",
-        "files-scenarios": "1 file"
+        "attic-tools-unit": "1 file"
     },
     "fileCounters": [
         "tools-top-level",
         "attic-tools",
-        "attic-tools-unit",
-        "files-lib",
-        "files-scenarios"
+        "attic-tools-unit"
     ],
     "folderCounters": [
         "tools-subfolders"
