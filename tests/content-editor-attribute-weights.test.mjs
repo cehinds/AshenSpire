@@ -21,10 +21,9 @@ import { SourceItems } from '../tools/score-studio/contentEditor/formKit/optionS
 import { FieldProblems } from '../tools/score-studio/contentEditor/formKit/fieldProblems.js';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { installDom } from './helpers/dom.mjs';
-import { ReadTestFixture } from './helpers/test-fixture.mjs';
+import FIXTURE from './fixtures/content-editor-attribute-weights.json' with { type: 'json' };
 
-const FIXTURE = ReadTestFixture('content-editor-attribute-weights.json');
-const REPO_ROOT = fileURLToPath(new URL('../', import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL(FIXTURE.repoRoot, import.meta.url));
 const SECTIONS = ResolveSections(EDITOR_CONFIG);
 const SECTION = SECTIONS.find((section) => section.id === FIXTURE.sectionId);
 const FIELD = SECTION.fields.find((field) => field.type === FIXTURE.fieldType);
@@ -205,7 +204,7 @@ test(FIXTURE.titles.clear, async () =>
     const label = attributes.find((attribute) => attribute.id === clear.attribute).label;
     const before = structuredClone(entry.Read());
     assert.equal(Object.hasOwn(before, clear.attribute), true);
-    withDom(() => typeInto(inputOf(drawLines(store, entry), label), ''));
+    withDom(() => typeInto(inputOf(drawLines(store, entry), label), FIXTURE.clearText));
     const { [clear.attribute]: removed, ...rest } = before;
     assert.deepEqual(entry.Read(), rest);
 });

@@ -51,6 +51,7 @@
     },
     {
       "type": "attributeWeights",
+      "lineType": "number",
       "label": "Attribute weights",
       "from": {
         "file": "games/ashenspire/content/attributes.json"

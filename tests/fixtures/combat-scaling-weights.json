@@ -7,17 +7,38 @@
   },
   "classId": "reaver",
   "seed": 5,
-  "damageCard": "strike",
-  "blockCard": "defend",
-  "attributes": { "might": 2, "agility": 1 },
+  "attributes": {
+    "might": 2,
+    "agility": 1
+  },
   "weights": {
-    "damage": { "might": 1 },
-    "block": { "agility": 1 }
+    "damage": {
+      "might": 1
+    },
+    "block": {
+      "agility": 1
+    }
   },
   "unweighted": {
-    "damage": { "base": 0 },
-    "block": { "base": 0 }
+    "damage": {
+      "base": 0
+    },
+    "block": {
+      "base": 0
+    }
   },
   "extraDamage": 2,
-  "extraBlock": 1
+  "extraBlock": 1,
+  "playAction": "playCard",
+  "cardPick": {
+    "rarity": "starter",
+    "damage": {
+      "type": "attack",
+      "op": "damage"
+    },
+    "block": {
+      "type": "skill",
+      "op": "block"
+    }
+  }
 }

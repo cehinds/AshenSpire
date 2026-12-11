@@ -49,5 +49,7 @@
       "root": "rules",
       "row": "stamina"
     }
-  ]
+  ],
+  "clearText": "",
+  "repoRoot": "../"
 }

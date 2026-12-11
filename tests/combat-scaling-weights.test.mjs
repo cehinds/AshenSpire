@@ -9,6 +9,20 @@ import { applyGameProfileToContent, bindGameProfileRegistries } from '../src/mod
 import { dispatch } from '../src/engine/combat.js';
 import { fight, play, profile } from './elementFixture.mjs';
 
+// The first starter card of the wanted type whose only effect is the wanted op.
+function starterCard(pick)
+{
+    const found = Object.values(contentBundle.cards).find((card) =>
+    {
+        return card.rarity === spec.cardPick.rarity
+            && card.type === pick.type
+            && card.effects?.length === 1
+            && card.effects[0].op === pick.op;
+    });
+    assert.ok(found, pick.op);
+    return found.id;
+}
+
 function registriesWith(scaling)
 {
     const table = structuredClone(contentBundle.derivedStatRules);
@@ -37,7 +51,7 @@ function strikeHit(scaling)
         seed: spec.seed,
         attributes: spec.attributes,
     });
-    return play(combat, spec.damageCard, enemy.id).lost[enemy.id];
+    return play(combat, starterCard(spec.cardPick.damage), enemy.id).lost[enemy.id];
 }
 
 function defendBlock(scaling)
@@ -49,10 +63,10 @@ function defendBlock(scaling)
         attributes: spec.attributes,
     });
     const hand = combat.piles.hand[0];
-    hand.cardId = spec.blockCard;
+    hand.cardId = starterCard(spec.cardPick.block);
     player.block = 0;
     dispatch(combat, {
-        type: 'playCard',
+        type: spec.playAction,
         cardInstanceId: hand.instanceId,
         targetId: player.id,
     });

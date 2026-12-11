@@ -2,7 +2,6 @@
 // entry itself (`rules.stamina.agility`); an emptied line removes the key instead of writing 0.
 import { FeatureLinesRenderer } from '../mechanics/featureLineRenderers.js';
 
-const NUMBER_TYPE = 'number';
 const NO_HINT = '';
 
 function weightLine(entry, field, row)
@@ -10,7 +9,7 @@ function weightLine(entry, field, row)
     const item = entry.item || {};
     const id = entry.value;
     return {
-        type: NUMBER_TYPE,
+        type: field.lineType,
         relativePath: id,
         label: item[field.labelKey] || id,
         hint: item[field.hintKey] || NO_HINT,
