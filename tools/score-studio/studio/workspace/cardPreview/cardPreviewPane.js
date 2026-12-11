@@ -7,10 +7,11 @@ import { state } from '../../studioState.js';
 import { DomEvent, DomTag, InputType } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { CardPreviewZoom } from '../settings/layoutDefaults.js';
+import { StressCardIds } from './cardPreviewStress.js';
 import { CardWidth, IsFitZoom, ZoomOption } from './cardPreviewFit.js';
 import { MountViewSwitcher } from './cardPreviewViewSwitcher.js';
 
-const { classes, text, zoom } = config;
+const { classes, text, zoom, stress } = config;
 const extraIds = [];
 let lastShownId = null;
 let fitObserver = null;
@@ -60,6 +61,35 @@ function faceSlot(card, removable)
         slot.append(remove);
     }
     return slot;
+}
+
+function stressIsOn()
+{
+    return storage()?.getItem(stress.storageKey) === stress.on;
+}
+
+function stressToggle()
+{
+    const label = El(DomTag.Label, classes.stressToggle, StudioText(text.stress));
+    label.title = StudioText(text.stressTip);
+    const box = El(DomTag.Input);
+    box.type = InputType.checkbox;
+    box.checked = stressIsOn();
+    box.addEventListener(DomEvent.Change, () =>
+    {
+        storage()?.setItem(stress.storageKey, box.checked ? stress.on : String());
+        DrawCardPreview();
+    });
+    label.prepend(box);
+    return label;
+}
+
+// The selected card, then the stress cards if on, then the ones picked by hand; at most the cap.
+function shownCards(main)
+{
+    const stressIds = stressIsOn() ? StressCardIds() : [];
+    const ids = [...new Set([...stressIds, ...extraIds])].filter((id) => id !== main.id);
+    return [main, ...ids.map(cardById).filter(Boolean)].slice(0, config.maxCards);
 }
 
 function zoomPicker()
@@ -145,8 +175,7 @@ export function DrawCardPreview()
     const cards = El(DomTag.Div, classes.cards);
     if (main)
     {
-        const shown = [main, ...extraIds.map(cardById).filter(Boolean)];
-        shown.forEach((card, index) => cards.append(faceSlot(card, index > 0)));
+        shownCards(main).forEach((card) => cards.append(faceSlot(card, extraIds.includes(card.id))));
     }
     else
     {
@@ -154,8 +183,8 @@ export function DrawCardPreview()
     }
     const bar = El(DomTag.Div, classes.bar);
     const viewSlot = El(DomTag.Div, classes.viewSlot);
-    bar.append(viewSlot, zoomPicker());
-    if (main && extraIds.length + 1 < config.maxCards)
+    bar.append(viewSlot, stressToggle(), zoomPicker());
+    if (main && shownCards(main).length < config.maxCards)
     {
         bar.append(addPicker());
     }

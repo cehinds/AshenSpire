@@ -10,6 +10,7 @@ import {
     CardWidth,
     FitWidth,
     IsFitZoom,
+    PickStressIds,
 } from '../tools/score-studio/studio/workspace/cardPreview/cardPreviewFit.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 
@@ -61,4 +62,11 @@ test(titles.samePipeline, () =>
         const text = readFileSync(join(REPO_ROOT, file), cases.encoding);
         assert.ok(text.includes(cases.builder), file);
     });
+});
+
+test(titles.stress, () =>
+{
+    assert.deepEqual(PickStressIds(cases.stressLengths), cases.stressExpected);
+    assert.deepEqual(PickStressIds(cases.stressSingle), cases.stressSingleExpected);
+    assert.deepEqual(PickStressIds([]), []);
 });

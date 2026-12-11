@@ -9,3 +9,4 @@
 .card-preview-title { color: var(--st-muted, #9aa); font-weight: 600; }
 .card-preview-face { width: var(--card-preview-width, 340px); }
 .card-preview-empty { color: var(--st-muted, #9aa); padding: 24px; }
+.card-preview-stress { display: inline-flex; align-items: center; gap: 4px; color: var(--st-muted, #9aa); }

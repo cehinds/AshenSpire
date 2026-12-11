@@ -1493,6 +1493,9 @@
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewStress.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewViewSwitcher.js": {
       "max": 0
     },

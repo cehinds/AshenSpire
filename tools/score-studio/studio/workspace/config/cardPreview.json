@@ -5,7 +5,7 @@
   "sectionEvent": "studio:game-rules-section",
   "syncEvent": "studio:game-content-sync",
   "redrawDelayMs": 120,
-  "maxCards": 2,
+  "maxCards": 3,
   "classes": {
     "root": "card-preview-root",
     "bar": "card-preview-bar",
@@ -20,13 +20,16 @@
     "zoom": "card-preview-zoom",
     "fitMode": "is-fit",
     "zoomMode": "is-zoomed",
-    "tools": "card-preview-tools"
+    "tools": "card-preview-tools",
+    "stressToggle": "card-preview-stress"
   },
   "text": {
     "add": "workspaceHosted.cardPreview.add",
     "remove": "workspaceHosted.cardPreview.remove",
     "empty": "workspaceHosted.cardPreview.empty",
-    "zoomTip": "workspaceHosted.cardPreview.zoomTip"
+    "zoomTip": "workspaceHosted.cardPreview.zoomTip",
+    "stress": "workspaceHosted.cardPreview.stress",
+    "stressTip": "workspaceHosted.cardPreview.stressTip"
   },
   "faceWidthVariable": "--card-preview-width",
   "fit": {
@@ -66,5 +69,11 @@
   },
   "units": {
     "pixel": "px"
+  },
+  "stress": {
+    "$note": "The Stress cards toggle pins the project's shortest-text and longest-text cards beside the selected one; ignoreBelow skips cards that print no rules text. The last choice is kept in the browser under storageKey; it starts off.",
+    "ignoreBelow": 0,
+    "storageKey": "studio.cardPreview.stress",
+    "on": "on"
   }
 }
