@@ -41,6 +41,11 @@
     "codeMissing": "{file} could not be opened.",
     "codeNoFile": "This entry has no JSON file to open.",
     "loadJson": "Load JSON",
+    "deleteEntry": "Delete…",
+    "deleteEntryTip": "Remove this entry. Refused while other entries still use it.",
+    "deleteConfirmTitle": "Delete {name}?",
+    "deleteConfirmText": "It is removed until Save writes the file. Anything that still uses it stops the delete.",
+    "deleteConfirm": "Delete",
     "loadJsonTitle": "Replace this entry from a JSON file",
     "loadedJson": "Loaded {file} into {name}. Save to keep it.",
     "loadJsonError": "Could not load JSON: {error}",
@@ -150,6 +155,7 @@
   "glyphs": {
     "load": "⭳",
     "export": "⭱",
+    "remove": "×",
     "code": "</>",
     "checked": "✓",
     "unchecked": "",
@@ -256,6 +262,16 @@
         "inline": "is-inline",
         "wide": "is-wide"
       }
+    },
+    "entryMenu": {
+      "$note": "The rows of an entry header's one ⋮ menu, in order. action names what the row does: loadJson, exportJson, code (the </> rows), sectionActions (the section's own buttons) or delete. text and tip are keys of the content editor's words (text) or of whereUsed; glyph is a key of glyphs.",
+      "items": [
+        { "id": "loadJson", "action": "loadJson", "text": "loadJson", "tip": "loadJsonTitle", "glyph": "load" },
+        { "id": "exportJson", "action": "exportJson", "text": "exportJson", "tip": "exportJsonTitle", "glyph": "export" },
+        { "id": "code", "action": "code" },
+        { "id": "sectionActions", "action": "sectionActions" },
+        { "id": "delete", "action": "delete", "text": "deleteEntry", "tip": "deleteEntryTip", "glyph": "remove" }
+      ]
     },
     "classes": {
       "problem": "ce-problem",

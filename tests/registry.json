@@ -8719,6 +8719,16 @@
         "the stylesheet keeps rows on one line at any panel width": true
       }
     },
+    "tests/content-editor-entry-menu.test.mjs": {
+      "category": "content",
+      "$note": "Game rules entry header: every action is a row of one menu built from config, and the entry name shows once.",
+      "on": true,
+      "tests": {
+        "the entry menu lists Import, Export, Code and Delete from config": true,
+        "the entry header builds no icon buttons outside the menu": true,
+        "an entry key that only repeats the name in another case is left out": true
+      }
+    },
     "tests/content-editor-inherited-field.test.mjs": {
       "category": "content",
       "$note": "Form lines of templated entries: inherited values are greyed and locked with Override; own",

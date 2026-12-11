@@ -4,9 +4,9 @@ import { ChargeEntryFields } from './chargedCostField.js';
 import { LoadEntries } from './contentEntries.js';
 import { ValueOrDefault } from './defaultFrom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
-import { Button, CreateElement } from './dom.js';
+import { CreateElement } from './dom.js';
 import { EntryList } from './entryList.js';
-import { CodeMenuButton, IconButton } from './entryHead.js';
+import { CodeMenuEntries, IconButton } from './entryHead.js';
 import { BindMenu } from '../studio/workspace/kit/menu.js';
 import {
     CloneJson,
@@ -33,7 +33,8 @@ import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
 import { FeaturePanels } from './mechanics/featurePanels.js';
 import { RenderOptionListEditor } from './optionListEditor.js';
-import { SectionActionButtons } from './sectionActions.js';
+import { SectionActionRows } from './sectionActions.js';
+import { Modal } from '../studio/workspace/kit/modal.js';
 import { SectionTemplates } from './sectionTemplates.js';
 import { SuggestionLists } from './suggestionLists.js';
 import { UsersSummary } from './whereUsedPanel.js';
@@ -267,25 +268,6 @@ export class ContentSection
         this.setStatus(FillTemplate(text.deleted, words));
     }
 
-    DeleteButton(entry)
-    {
-        if (!entry.Remove)
-        {
-            return null;
-        }
-        const { delete: label, deleteTitle } = this.whereUsed.text;
-        const onDelete = () => this.Delete(entry).catch((error) =>
-        {
-            this.setStatus(error.message, true);
-        });
-        return Button(
-            label,
-            this.whereUsed.classes.delete,
-            onDelete,
-            deleteTitle,
-        );
-    }
-
     Select(entry)
     {
         this.selected = entry;
@@ -428,11 +410,9 @@ export class ContentSection
         this.RenderForm();
     }
 
-    LoadJsonButton(entry)
+    LoadJsonInput(entry)
     {
         const {
-            loadJson,
-            loadJsonTitle,
             loadedJson,
             loadJsonError,
         } = this.ui.text;
@@ -471,22 +451,8 @@ export class ContentSection
                 },
             },
         });
-        const loadButton = IconButton(
-            this.classes.iconButton,
-            this.ui.glyphs.load,
-            loadJson,
-            () => fileInput.click(),
-            loadJsonTitle,
-        );
         this.loadJsonInput = fileInput;
-        return CreateElement(
-            DomTag.Span,
-            {},
-            [
-                loadButton,
-                fileInput,
-            ],
-        );
+        return fileInput;
     }
 
     ExportFileName(entry)
@@ -531,21 +497,6 @@ export class ContentSection
         this.loadJsonInput?.click();
     }
 
-    ExportJsonButton(entry)
-    {
-        const {
-            exportJson,
-            exportJsonTitle,
-        } = this.ui.text;
-        return IconButton(
-            this.classes.iconButton,
-            this.ui.glyphs.export,
-            exportJson,
-            () => this.ExportJson(entry),
-            exportJsonTitle,
-        );
-    }
-
     // What a section action's handler receives: the entry, its section and the open store.
     ActionContext(entry)
     {
@@ -556,18 +507,6 @@ export class ContentSection
             setStatus: (text, isError) => this.setStatus?.(text, isError),
             reload: () => this.Open(),
         };
-    }
-
-    CodeButton(entry)
-    {
-        return CodeMenuButton({
-            ui: this.ui,
-            config: this.config,
-            entry,
-            isJsonShown: () => this.showJson,
-            onToggleJson: () => this.ToggleJson(),
-            setStatus: (text, isError) => this.setStatus?.(text, isError),
-        });
     }
 
     /** The rows of the ⋮ menu of the entry's header; a section with none shows no ⋮. */
@@ -583,6 +522,7 @@ export class ContentSection
             ? this.panes.headerHost.MenuEntries()
             : [];
         return [
+            ...this.EntryMenuEntries(entry),
             ...this.ChooseFieldsEntries(entry),
             ...this.MoreMenuEntries(entry),
             ...hosted,
@@ -621,6 +561,72 @@ export class ContentSection
         this.RenderForm();
     }
 
+    // The one ⋮ menu: its rows come from formKit.entryMenu in the editor's config.
+    EntryMenuEntries(entry)
+    {
+        const rows = {
+            loadJson: (item) => [this.EntryMenuRow(item, () => this.loadJsonInput?.click())],
+            exportJson: (item) => [this.EntryMenuRow(item, () => this.ExportJson(entry))],
+            code: () => this.CodeRows(entry),
+            sectionActions: () => this.SectionActionRows(entry),
+            delete: (item) => this.DeleteRows(item, entry),
+        };
+        return this.ui.formKit.entryMenu.items.flatMap((item) => rows[item.action](item));
+    }
+
+    EntryMenuRow(item, run)
+    {
+        const label = this.ui.text[item.text];
+        return {
+            icon: this.ui.glyphs[item.glyph],
+            label,
+            tip: this.ui.text[item.tip] ?? label,
+            run,
+        };
+    }
+
+    CodeRows(entry)
+    {
+        return CodeMenuEntries({
+            ui: this.ui,
+            config: this.config,
+            entry,
+            isJsonShown: this.showJson,
+            onToggleJson: () => this.ToggleJson(),
+            setStatus: (text, isError) => this.setStatus?.(text, isError),
+        });
+    }
+
+    SectionActionRows(entry)
+    {
+        return SectionActionRows(this.config.actions, this.ActionContext(entry));
+    }
+
+    DeleteRows(item, entry)
+    {
+        if (!entry.Remove)
+        {
+            return [];
+        }
+        return [this.EntryMenuRow(item, () => this.ConfirmDelete(entry))];
+    }
+
+    async ConfirmDelete(entry)
+    {
+        const { text } = this.ui;
+        const confirmed = await Modal({
+            title: FillTemplate(text.deleteConfirmTitle, { name: entry.Label() }),
+            text: text.deleteConfirmText,
+            confirm: text.deleteConfirm,
+            danger: true,
+        });
+        if (!confirmed)
+        {
+            return;
+        }
+        this.Delete(entry).catch((error) => this.setStatus(error.message, true));
+    }
+
     MoreButton(entry)
     {
         if (!this.AllMoreEntries(entry).length)
@@ -639,12 +645,8 @@ export class ContentSection
     // The icons sit in the open entry's accordion header, right of its title.
     HeaderIcons(entry)
     {
-        return [
-            this.LoadJsonButton(entry),
-            this.ExportJsonButton(entry),
-            this.CodeButton(entry),
-            this.MoreButton(entry),
-        ].filter(Boolean);
+        this.LoadJsonInput(entry);
+        return [this.MoreButton(entry)].filter(Boolean);
     }
 
     FormHead(entry)
@@ -658,12 +660,6 @@ export class ContentSection
         const rest = [
             ...this.templates.HeadLines(entry),
             this.limitsHost,
-            ...SectionActionButtons(
-                this.config.actions,
-                this.classes.loadJson,
-                this.ActionContext(entry),
-            ),
-            this.DeleteButton(entry),
         ].filter(Boolean);
         const inRow = slot
             ? rest

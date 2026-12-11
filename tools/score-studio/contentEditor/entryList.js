@@ -180,7 +180,7 @@ export class EntryList
     // A key that only repeats the title is left out; any other key shows muted after the title.
     KeySpan(entry)
     {
-        if (entry.key === entry.Label())
+        if (String(entry.key).toLowerCase() === String(entry.Label()).toLowerCase())
         {
             return null;
         }
