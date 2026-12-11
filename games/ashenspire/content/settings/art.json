@@ -680,7 +680,10 @@
           "anchorAt": "Where in the box the anchor is pinned: y is top, middle or bottom (or a percent in yPercent), x is left, center or right (or xPercent). Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre makes it grow upward. The text fits in the room that is left.",
           "anchoring": "How anchor and anchorAt read: the axes, the percent each name means, which edge each name is (start, middle or end), the percent keys, the face attributes the stylesheet reads, and the CSS variable each value goes to.",
           "boxGrow": "How far the parchment and its text box grow upward, as a share of their height, to leave room for the rank badge. withBadge applies only to a card that shows the badge; withoutBadge (0) is every other card, so a space above of 0 means no gap from the box edge to the text.",
-          "edgeClearancePx": "Pixels kept clear between the rules text and its box edge on every side, so a line is never clipped. 0 puts the text on the edge."
+          "edgeClearancePx": "Pixels kept clear between the rules text and its box edge on every side, so a line is never clipped. 0 puts the text on the edge.",
+          "fitBehaviour": "How the rules text fits its box. shrink: it keeps its set size and only gets smaller when it would overflow, down to minSizePt. fixed: one size, never changed, overflow clips. grow: it may also grow up to maxSizePt, as the older scale settings did.",
+          "minSizePt": "The smallest the rules text may shrink to, in the project size unit. Blank uses minScale of the set size.",
+          "maxSizePt": "The largest the rules text may grow to when fit behaviour is grow. Blank uses maxScale of the set size."
         },
         "boundedBy": "textBox",
         "boundSources": {
@@ -880,7 +883,15 @@
           }
         },
         "lineWrap": "wrap",
-        "partGap": 1
+        "partGap": 1,
+        "fitBehaviour": "shrink",
+        "fitBehaviours": {
+          "shrink": "shrink",
+          "fixed": "fixed",
+          "grow": "grow"
+        },
+        "minSizePt": "",
+        "maxSizePt": ""
       }
     },
     "sigilFooter": {
@@ -974,7 +985,8 @@
         "caps": "inherit",
         "sizeScale": "",
         "letterSpacingEm": "",
-        "colorToken": ""
+        "colorToken": "",
+        "sizePt": ""
       },
       "rules": [
         {
@@ -985,7 +997,8 @@
             ],
             "cardTypes": [],
             "cardIds": []
-          }
+          },
+          "sizePt": ""
         },
         {
           "label": "Rules text",
@@ -995,7 +1008,8 @@
             ],
             "cardTypes": [],
             "cardIds": []
-          }
+          },
+          "sizePt": ""
         },
         {
           "label": "Keyword",
@@ -1005,7 +1019,8 @@
             ],
             "cardTypes": [],
             "cardIds": []
-          }
+          },
+          "sizePt": ""
         },
         {
           "label": "Effect",
@@ -1015,7 +1030,8 @@
             ],
             "cardTypes": [],
             "cardIds": []
-          }
+          },
+          "sizePt": ""
         },
         {
           "label": "Reminder",
@@ -1025,7 +1041,8 @@
             ],
             "cardTypes": [],
             "cardIds": []
-          }
+          },
+          "sizePt": ""
         },
         {
           "label": "Footer label",
@@ -1035,7 +1052,8 @@
             ],
             "cardTypes": [],
             "cardIds": []
-          }
+          },
+          "sizePt": ""
         }
       ],
       "targets": {
@@ -1152,6 +1170,11 @@
         },
         "sitsIn": {
           "placement": true
+        },
+        "sizePt": {
+          "css": "fontSize",
+          "size": true,
+          "template": "calc(1em * {value})"
         }
       },
       "options": {
@@ -1256,6 +1279,48 @@
         "spacerValue": "auto",
         "middleGroup": "middle",
         "bottomGroup": "bottom"
+      },
+      "exclusive": [
+        [
+          "sizeScale",
+          "sizePt"
+        ]
+      ],
+      "sizeUnits": {
+        "$note": "How sizes are written. A size is stored in the project unit (pt or px) and never as a multiple. designWidthPx is the card width a pt or px size is measured at; the standard list fills the size dropdowns.",
+        "unit": "pt",
+        "units": {
+          "pt": {
+            "label": "pt",
+            "pxPer": 1.3333333333333333
+          },
+          "px": {
+            "label": "px",
+            "pxPer": 1
+          }
+        },
+        "designWidthPx": 360,
+        "roundTo": 0.01,
+        "baseSelector": ".ic-text",
+        "baseKey": "maxFont",
+        "standard": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          14,
+          16,
+          18,
+          20,
+          24,
+          28,
+          32,
+          36,
+          48
+        ]
       }
     }
   },

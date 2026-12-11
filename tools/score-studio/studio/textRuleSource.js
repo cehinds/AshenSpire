@@ -103,12 +103,21 @@ export function TextFieldSource(sectionId, entryKey, fieldPath)
         return null;
     }
     const isGlobal = group === global;
+    const ruleNumber = Number(index);
+    if (!isGlobal && !textRules.rules[ruleNumber])
+    {
+        return null;
+    }
     const key = isGlobal
         ? [index, ...rest].join(join)
         : rest.join(join);
+    if (!key)
+    {
+        return null;
+    }
     const own = isGlobal
         ? textRules.global[key]
-        : textRules.rules[Number(index)]?.[key];
+        : textRules.rules[ruleNumber]?.[key];
     const inherited = isGlobal
         ? undefined
         : textRules.global[key];
@@ -116,7 +125,7 @@ export function TextFieldSource(sectionId, entryKey, fieldPath)
     return {
         label: isGlobal
             ? words.global
-            : labelOf(textRules, Number(index)),
+            : labelOf(textRules, ruleNumber),
         inherited,
         value: own,
     };

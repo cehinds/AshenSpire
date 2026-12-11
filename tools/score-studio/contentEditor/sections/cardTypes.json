@@ -225,7 +225,7 @@
     {
       "path": "flags.sigil",
       "label": "Footer mark",
-      "type": "select",
+      "type": "searchSelect",
       "from": {
         "any": [
           {
@@ -243,7 +243,11 @@
       "optionWords": {
         "none": "None (face word only)"
       },
-      "hint": "The mark in the card footer. Blank follows the face word and engine type; none prints only the face word."
+      "hint": "The mark in the card footer. Blank follows the face word and engine type; none prints only the face word.",
+      "iconFrom": "shape",
+      "labelKey": "label",
+      "hintKey": "help",
+      "offLabel": "None"
     },
     {
       "path": "flags.showsCornerMarks",

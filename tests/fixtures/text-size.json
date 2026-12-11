@@ -1,0 +1,33 @@
+{
+  "titles": [
+    "a size in pt is the pixels it means at the design width",
+    "a multiple becomes the size that renders the same px",
+    "a rule that already has a size is not migrated again",
+    "an older text box that grew keeps grow, one that only shrank keeps shrink",
+    "a size on a card is scaled from the design width"
+  ],
+  "units": {
+    "unit": "pt",
+    "units": {
+      "pt": { "label": "pt", "pxPer": 1.3333333333333333 },
+      "px": { "label": "px", "pxPer": 1 }
+    },
+    "designWidthPx": 360,
+    "roundTo": 0.01
+  },
+  "twelvePt": 12,
+  "twelvePtDesignPx": 16,
+  "basePx": 20,
+  "scale": 1.15,
+  "toleranceDesignPx": 0.05,
+  "ownerRules": {
+    "global": { "sizeScale": 0.9, "sizePt": "" },
+    "rules": [{ "sizeScale": 1.15, "sizePt": "" }, { "sizeScale": "", "sizePt": 11 }]
+  },
+  "already": 11,
+  "behaviours": { "shrink": "shrink", "fixed": "fixed", "grow": "grow" },
+  "growing": { "maxScale": 1.2 },
+  "shrinking": { "maxScale": 1 },
+  "cardWidthPx": 180,
+  "cardPx": 8
+}

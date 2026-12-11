@@ -1092,3 +1092,5 @@ body.studio-body .ce-override-dot {
   cursor: pointer;
   font-size: 10px;
 }
+
+body.studio-body .ce-search-icon { width: 16px; height: 16px; flex: none; fill: currentColor; margin-right: 6px; vertical-align: -3px; }

@@ -86,7 +86,7 @@
     {
       "path": "railSigil",
       "label": "Right-edge mark",
-      "type": "select",
+      "type": "searchSelect",
       "from": {
         "any": [
           {
@@ -104,18 +104,26 @@
         "glyph": "The tag's own glyph"
       },
       "allowEmpty": true,
-      "hint": "A card with this trait tag shows a mark down the card's right edge: the tag's own glyph, or a sigil from Game rules > Sigils. Blank: no mark."
+      "hint": "A card with this trait tag shows a mark down the card's right edge: the tag's own glyph, or a sigil from Game rules > Sigils. Blank: no mark.",
+      "iconFrom": "shape",
+      "labelKey": "label",
+      "hintKey": "help",
+      "offLabel": "None"
     },
     {
       "path": "footerSigil",
       "label": "Footer mark",
-      "type": "select",
+      "type": "searchSelect",
       "from": {
         "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
         "path": "marks"
       },
       "allowEmpty": true,
-      "hint": "A card with this trait tag shows this sigil in the card footer, before its category mark. Blank: no mark. Sigils come from Game rules > Sigils."
+      "hint": "A card with this trait tag shows this sigil in the card footer, before its category mark. Blank: no mark. Sigils come from Game rules > Sigils.",
+      "iconFrom": "shape",
+      "labelKey": "label",
+      "hintKey": "help",
+      "offLabel": "None"
     },
     {
       "path": "aside",

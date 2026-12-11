@@ -4,6 +4,7 @@ import {
     FilterOptions,
     ListIdsOf,
     ListValue,
+    OptionsOfEntries,
     PointFromIds,
     PointIds,
     PointOptions,
@@ -12,9 +13,21 @@ import {
     ValueText,
 } from '../tools/score-studio/contentEditor/formKit/searchSelectModel.js';
 import fixture from './fixtures/search-select.json' with { type: 'json' };
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import editor from '../tools/score-studio/contentEditor/contentEditor.json' with { type: 'json' };
 
-const [filterTitle, toggleTitle, stepTitle, pointTitle, listTitle, textTitle, savedTitle] = fixture.titles;
+const [
+    filterTitle,
+    toggleTitle,
+    stepTitle,
+    pointTitle,
+    listTitle,
+    textTitle,
+    savedTitle,
+    iconTitle,
+    sigilTitle,
+] = fixture.titles;
 const idsOf = (options) => options.map((option) => option.id);
 
 test(filterTitle, () =>
@@ -85,4 +98,44 @@ test(savedTitle, () =>
     assert.deepEqual(ListIdsOf(saved.blank), saved.none);
     assert.equal(ListValue(chosen, ids, false), saved.value);
     assert.equal(ListValue(saved.none, ids, false), saved.blank);
+});
+
+test(iconTitle, () =>
+{
+    const options = OptionsOfEntries(fixture.iconEntries, fixture.iconField);
+
+    assert.deepEqual(options.map((option) => option.icon), fixture.expectedIcons);
+    assert.deepEqual(options.map((option) => option.label), fixture.expectedLabels);
+});
+
+function sigilFields(node, found = [])
+{
+    if (Array.isArray(node))
+    {
+        node.forEach((item) => sigilFields(item, found));
+    }
+    else if (node && typeof node === fixture.objectType)
+    {
+        if (node.path && JSON.stringify(node.from ?? {}).includes(fixture.sigilSource))
+        {
+            found.push(node);
+        }
+        Object.values(node).forEach((item) => sigilFields(item, found));
+    }
+
+    return found;
+}
+
+test(sigilTitle, () =>
+{
+    const base = fileURLToPath(new URL(fixture.editorFolder, import.meta.url));
+    const fields = fixture.sectionFiles.flatMap((file) =>
+        sigilFields(JSON.parse(readFileSync(base + file, fixture.encoding))));
+
+    assert.ok(fields.length > 0);
+    fields.filter((field) => !fixture.skipTypes.includes(field.type)).forEach((field) =>
+    {
+        assert.equal(field.type, fixture.iconType, field.path);
+        assert.ok(field.iconFrom, field.path);
+    });
 });

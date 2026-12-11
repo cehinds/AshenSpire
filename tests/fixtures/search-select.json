@@ -6,7 +6,9 @@
     "a point is chosen and cleared as an { x, y } pair and keeps other keys",
     "the nine points of the rows and columns are listed with their labels",
     "the closed button shows the off word, the names, or a count",
-    "a single choice saved as text shows its option, and is written back as text"
+    "a single choice saved as text shows its option, and is written back as text",
+    "each option of an icon field carries the icon markup of its source entry",
+    "every field that reads the sigils list is an icon search select"
   ],
   "options": [
     {
@@ -197,5 +199,48 @@
       "panel"
     ],
     "none": []
-  }
+  },
+  "iconField": {
+    "labelKey": "label",
+    "hintKey": "help",
+    "iconFrom": "shape",
+    "optionWords": {
+      "none": "No mark"
+    }
+  },
+  "iconEntries": [
+    {
+      "value": "markA",
+      "item": {
+        "label": "Mark A",
+        "help": "First",
+        "shape": "<path d=\"a\"/>"
+      }
+    },
+    {
+      "value": "none"
+    }
+  ],
+  "expectedIcons": [
+    "<path d=\"a\"/>",
+    ""
+  ],
+  "expectedLabels": [
+    "Mark A",
+    "No mark"
+  ],
+  "sigilSource": "balanceCardSigils",
+  "iconType": "searchSelect",
+  "sectionFiles": [
+    "contentEditor.json",
+    "sections/cardTypeDefaults.json",
+    "sections/cardTypes.json",
+    "sections/tags.json"
+  ],
+  "skipTypes": [
+    "map"
+  ],
+  "editorFolder": "../tools/score-studio/contentEditor/",
+  "encoding": "utf8",
+  "objectType": "object"
 }

@@ -5,7 +5,9 @@
     "one edit is written to every governing rule through alsoWrites",
     "no rule means no fields, and each group gets one heading",
     "a view row shows the shared state, or mixed where the parts differ",
-    "setting a view state writes it for each part and inherit removes the key"
+    "setting a view state writes it for each part and inherit removes the key",
+    "a mark part is never a text part and has its own section",
+    "the part panel is never in a section that is not its own"
   ],
   "entries": [
     {
@@ -153,5 +155,11 @@
       "partB": "show"
     },
     "expectedCleared": {}
-  }
+  },
+  "markKind": "mark",
+  "panelSection": "textPart",
+  "cardCategoriesSection": "cardTypes",
+  "panelSource": "../tools/score-studio/studio/partPanel.js",
+  "encoding": "utf8",
+  "guardText": "shownSection !== config.section"
 }

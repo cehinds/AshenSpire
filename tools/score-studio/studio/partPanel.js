@@ -29,6 +29,8 @@ let showAll = () => {};
 let selected = [];
 let forcedRule = config.none;
 let selectionKey = config.blank;
+let shownSection = config.blank;
+let markEntries = [];
 
 function element(tag, className, text)
 {
@@ -326,7 +328,7 @@ async function showVisibility(entries)
 {
     const body = document.querySelector(selectors.formBody);
     const ids = viewPartIds(entries);
-    if (!body?.parentElement || !ids.length)
+    if (!body?.parentElement || !ids.length || shownSection !== config.section)
     {
         return;
     }
@@ -348,13 +350,34 @@ async function showVisibility(entries)
 function showHead(entries)
 {
     const body = document.querySelector(selectors.formBody);
-    if (!body?.parentElement)
+    if (!body?.parentElement || shownSection !== config.section)
     {
         return;
     }
     body.parentElement.querySelector(selectors.head)?.remove();
     body.before(buildHead(entries));
     showVisibility(entries);
+}
+
+// A selected mark opens its own section; this names the mark and links to its sigil or tag.
+function showMarkHead()
+{
+    const [entry] = markEntries;
+    const mark = config.marks[entry?.partId];
+    const body = document.querySelector(selectors.formBody);
+    if (!mark || !body?.parentElement || mark.section !== shownSection)
+    {
+        return;
+    }
+    const head = element(tags.div, classes.head);
+    head.classList.add(classes.mark);
+    const named = fill(words.markLine, tokens.label, mark.label);
+    head.append(element(tags.div, classes.row, fill(named, tokens.id, entry.markId)));
+    const edit = element(tags.button, classes.button, mark.editLabel);
+    edit.addEventListener(config.clickEvent, () => ShowGameRulesSection(mark.editSection, entry.markId));
+    head.append(edit);
+    body.parentElement.querySelector(selectors.mark)?.remove();
+    body.before(head);
 }
 
 async function present(entries)
@@ -369,8 +392,12 @@ async function present(entries)
 function onSelection(entries)
 {
     const texts = textEntries(entries);
+    markEntries = entries.filter((entry) => config.marks[entry.partId]);
     if (!texts.length)
     {
+        selected = [];
+        selectionKey = config.blank;
+
         return;
     }
     const key = texts.map((entry) => entry.partId).join(config.blank);
@@ -407,5 +434,10 @@ export function InstallPartPanel(hooks)
 {
     showAll = hooks.showAll;
     OnFaceSelectionChange(onSelection);
+    window.addEventListener(config.events.section, (event) =>
+    {
+        shownSection = event.detail?.sectionId ?? config.blank;
+        setTimeout(showMarkHead, config.settleMs);
+    });
     window.addEventListener(config.events.sync, onSync);
 }

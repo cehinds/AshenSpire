@@ -1,0 +1,10 @@
+{
+  "$note": "The sizeSelect field (sizeSelect.js): a searchSelect over the standard text sizes that also takes any typed number, such as 10.5. A blank size means none; the unit comes from textRules.sizeUnits.",
+  "numberPattern": "^\\d+(\\.\\d+)?$",
+  "unitTemplate": "{size} {unit}",
+  "tokens": {
+    "size": "size",
+    "unit": "unit"
+  },
+  "typeHint": "Press Enter to use the typed size."
+}
