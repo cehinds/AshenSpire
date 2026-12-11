@@ -4,7 +4,7 @@ const EMPTY_ROWS = Object.freeze({});
 
 function isPlainRow(row)
 {
-    return row !== null && typeof row === 'object';
+    return Object(row) === row;
 }
 
 function rowEntries(rows)

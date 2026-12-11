@@ -1,6 +1,7 @@
 // The shared list editor: the rows that are on, each with a remove mark, and an Add dropdown
 // that offers the rows that are off. It only flips each row's flag; the values stay.
 import text from './optionListEditor.json' with { type: 'json' };
+import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { CreateElement } from './dom.js';
 import { OptionListState, SetOptionActive } from './optionListModel.js';
 import { DomTag } from '../studio/kit/dom.js';
@@ -13,7 +14,7 @@ function removeMark(id, onRemove)
     return CreateElement(DomTag.Button, {
         className: classes.remove,
         text: text.removeMark,
-        title: `${text.removeLabel} ${id}`,
+        title: FillTemplate(text.removeTitle, { id }),
         on: { click: () => onRemove(id) },
     });
 }
@@ -55,12 +56,12 @@ function pickList(ids, onAdd)
 // The visible "+ Add" button opens the dropdown of the rows that are off.
 function addButton(ids, onAdd)
 {
-    const button = CreateElement(DomTag.Button, {
+    const button = CreateElement(DomTag.Span, {
         className: classes.addButton,
         text: text.addButton,
         title: text.addLabel,
+        on: { click: () => button.replaceWith(pickList(ids, onAdd)) },
     });
-    button.addEventListener('click', () => button.replaceWith(pickList(ids, onAdd)));
 
     return button;
 }
