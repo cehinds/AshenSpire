@@ -170,6 +170,7 @@ export function createCombat({
     enemyLevelSteps = [],
     enemyRows = [],
     hpMult = 1,
+    enemyScaling = true,
     enemyStatuses = [],
     playerStatuses = [],
     // Called with the combat after the start statuses settle and before the first intents roll.
@@ -607,12 +608,12 @@ export function createCombat({
                         : effectiveMaxHp;
                 }
                 // An enemy still on its rolled HP gains enemyLevelScaling.hpPerStep per floor step (owner, 2026-11-20), after hpMult; no RNG is drawn.
-                else if (Number.isFinite(hpStepScale) && hpStepScale !== 1)
+                else if (enemyScaling && Number.isFinite(hpStepScale) && hpStepScale !== 1)
                 {
                     enemy.hp = enemy.maxHp = Math.max(1, Math.round(enemy.maxHp * hpStepScale));
                 }
                 // Then its tier's HP scale (enemies.hpScaleByTier), on the level HP or the rolled range alike.
-                if (Number.isFinite(hpScale) && hpScale !== 1)
+                if (enemyScaling && Number.isFinite(hpScale) && hpScale !== 1)
                 {
                     enemy.hp = enemy.maxHp = Math.max(1, Math.round(enemy.maxHp * hpScale));
                 }

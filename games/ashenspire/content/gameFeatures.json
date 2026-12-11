@@ -72,7 +72,11 @@
           "enemySetting": "enemy",
           "victoryResult": "victory",
           "victoryTransition": "won",
-          "defeatTransition": "lost"
+          "defeatTransition": "lost",
+          "fields": {
+            "$note": "Fields the opened encounter carries. scaling false: the enemy keeps its own sheet values, with no floor or progression scale.",
+            "scaling": false
+          }
         },
         "needs": [
           "title",
