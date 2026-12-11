@@ -296,3 +296,118 @@ export function sampleBodyTrack(resolved, progress)
         ...offsetTrack(blocks.offset, progress, easePower),
     };
 }
+
+const PLACEHOLDER = /\{(\w+)\}/g;
+
+function fill(text, values)
+{
+    return text.replace(PLACEHOLDER, (match, key) => values[key]);
+}
+
+function inRange(value, param)
+{
+    const aboveMin = !Number.isFinite(param.min) || value >= param.min;
+    const belowMax = !Number.isFinite(param.max) || value <= param.max;
+    return Number.isFinite(value) && aboveMin && belowMax;
+}
+
+const isText = (value) => String(value) === value;
+
+function isRows(value, type, vocab)
+{
+    return Array.isArray(value)
+        && value.every((row) => vocab.rowFields[type].every((field) => Number.isFinite(row[field])));
+}
+
+const TYPE_CHECKS = {
+    number: inRange,
+    share: inRange,
+    text: isText,
+    color: isText,
+    boolean: (value) => value === true || value === false,
+    angleOrAway: (value, param, vocab) => value === vocab.away || Number.isFinite(value),
+    stepsByShare: (value, param, vocab) => isRows(value, param.type, vocab),
+    stepsByHp: (value, param, vocab) => isRows(value, param.type, vocab),
+};
+
+function valueIssue(rule, block, name, catalog)
+{
+    const param = catalog.kinds[block.kind].params[name];
+    if (!param)
+    {
+        return fill(catalog.issues.param, {
+            rule: rule.id,
+            kind: block.kind,
+            param: name,
+        });
+    }
+    if (TYPE_CHECKS[param.type](block[name], param, catalog.vocab))
+    {
+        return null;
+    }
+    const range = Number.isFinite(param.min)
+        ? fill(catalog.issues.range, param)
+        : '';
+    return fill(catalog.issues.value, {
+        rule: rule.id,
+        kind: block.kind,
+        param: name,
+        type: param.type,
+        range,
+    });
+}
+
+function blockIssues(rule, block, catalog)
+{
+    if (!catalog.kinds[block.kind])
+    {
+        return [fill(catalog.issues.kind, {
+            rule: rule.id,
+            kind: block.kind,
+        })];
+    }
+    const names = Object.keys(block).filter((name) => name !== catalog.vocab.kindKey);
+    const found = names.map((name) => valueIssue(rule, block, name, catalog));
+    const ordering = (catalog.kinds[block.kind].atLeast ?? [])
+        .filter((check) => block[check.param] < block[check.than])
+        .map((check) => fill(catalog.issues[check.issue], {
+            rule: rule.id,
+            kind: block.kind,
+            ...check,
+        }));
+    return [
+        ...found,
+        ...ordering,
+    ];
+}
+
+function ruleIssues(rule, catalog)
+{
+    const blocks = Array.isArray(rule.blocks)
+        ? rule.blocks
+        : null;
+    const msIssue = rule.ms !== undefined && !(rule.ms > 0)
+        ? fill(catalog.issues.ruleMs, { rule: rule.id })
+        : null;
+    if (!blocks)
+    {
+        return [fill(catalog.issues.ruleBlocks, { rule: rule.id })];
+    }
+    return [
+        msIssue,
+        ...blocks.flatMap((block) => blockIssues(rule, block, catalog)),
+    ];
+}
+
+/**
+ * hitReactionIssues(reactions, catalog) → the problems in the authored rules; [] is valid.
+ * @param {object[]} reactions The ordered rules.
+ * @param {object} catalog The block kinds, vocab and issue texts.
+ * @returns {string[]} One sentence per problem, each naming its rule and block.
+ */
+export function hitReactionIssues(reactions, catalog)
+{
+    return reactions
+        .flatMap((rule) => ruleIssues(rule, catalog))
+        .filter(Boolean);
+}

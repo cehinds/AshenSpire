@@ -18,7 +18,29 @@
         "enemy": "enemy"
       },
       "auto": "auto",
-      "floaterClass": "dmg {size}"
+      "floaterClass": "dmg {size}",
+      "away": "away",
+      "kindKey": "kind",
+      "rowFields": {
+        "stepsByShare": [
+          "minShare",
+          "px"
+        ],
+        "stepsByHp": [
+          "minHp",
+          "px"
+        ]
+      }
+    },
+    "issues": {
+      "$note": "The problems combatFeelIssues names. {rule} is the rule id, {kind} and {param} the block kind and setting.",
+      "ruleBlocks": "reactions[{rule}] needs a blocks list",
+      "ruleMs": "reactions[{rule}].ms must be a number above 0",
+      "kind": "reactions[{rule}] has a block of unknown kind {kind}",
+      "param": "reactions[{rule}] {kind} has an unknown setting {param}",
+      "value": "reactions[{rule}] {kind}.{param} must be a {type}{range}",
+      "range": " from {min} to {max}",
+      "hugeMs": "reactions[{rule}] {kind}.{param} must be at least {kind}.{than}"
     },
     "gates": {
       "fx:flash": {
@@ -287,7 +309,14 @@
             "max": 1000,
             "default": 120
           }
-        }
+        },
+        "atLeast": [
+          {
+            "param": "hugeMs",
+            "than": "ms",
+            "issue": "hugeMs"
+          }
+        ]
       },
       "particles": {
         "label": "Particles",

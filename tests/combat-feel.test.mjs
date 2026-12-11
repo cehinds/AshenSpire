@@ -9,7 +9,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SHAKE_STEPS, SHAKE_STEPS_HP, SHAKE_MAX_PX, SHAKE_FLOOR_PX, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_STOP, shakePxFor, hitStopMsFor, combatFeelIssues, hitShakePx } from '../src/content/combatFeel.js';
+import { BIG_HIT_SHARE, HUGE_HIT_SHARE, combatFeelIssues } from '../src/content/combatFeel.js';
+import { resolveHit } from '../src/content/hitReactions.js';
 import { BIG_HIT_SHARE as fxBigHitShare, HUGE_HIT_SHARE as fxHugeHitShare, ANIM_SPEEDS, playTimeline, setAnimSpeed, dmgClass, guardHitFloatParts } from '../src/ui/fx.js';
 import { registerStage } from '../src/ui/services/PoseAnimator.js';
 import { playReaverAttack, REAVER_ATTACK } from '../src/ui/reaverAttack.js';
@@ -22,86 +23,15 @@ setCombatPacing({ combatSpeed: 1 }); // these timings are authored at x1; the sh
 
 const src = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('the shipped table is valid, and tops out at 10 px from 35% of max HP', () => {
+test('the shipped reactions are valid and the damage-number shares are the authored ones', () => {
   assert.deepEqual(combatFeelIssues(), []);
-  const top = SHAKE_STEPS.at(-1);
-  assert.deepEqual({ minShare: top.minShare, px: top.px }, { minShare: 0.35, px: 10 });
-  assert.equal(SHAKE_MAX_PX, 10);
-  assert.equal(SHAKE_FLOOR_PX, 1);
   assert.equal(BIG_HIT_SHARE, 0.20);
   assert.equal(HUGE_HIT_SHARE, 0.35);
-  assert.equal(SHAKE_STEPS_HP.at(-1).px, 4, 'the 2026-10-05 absolute steps stay as the no-max-HP fallback');
 });
 
 test('fx still exports the two hit shares it re-exports from combatFeel', () => {
   assert.equal(fxBigHitShare, BIG_HIT_SHARE);
   assert.equal(fxHugeHitShare, HUGE_HIT_SHARE);
-});
-
-test('a hit shakes by its share of the target max HP: 1/2/4/7/10 px at 1/2/8/20/35%', () => {
-  assert.equal(shakePxFor(0, 100), 0, 'a fully blocked hit does not shake');
-  assert.equal(shakePxFor(-3, 100), 0);
-  assert.equal(shakePxFor(1, 100), 1, '1% shakes the floor');
-  assert.equal(shakePxFor(2, 100), 2);
-  assert.equal(shakePxFor(7, 100), 2, 'just under 8% stays on the step below');
-  assert.equal(shakePxFor(8, 100), 4);
-  assert.equal(shakePxFor(19, 100), 4);
-  assert.equal(shakePxFor(20, 100), 7);
-  assert.equal(shakePxFor(34, 100), 7);
-  assert.equal(shakePxFor(35, 100), 10);
-  for (const step of SHAKE_STEPS) assert.equal(shakePxFor(step.minShare * 1000, 1000), step.px, `${step.minShare} of max HP reaches its own step`);
-  assert.equal(shakePxFor(999, 100), SHAKE_MAX_PX, 'never over the cap');
-  assert.equal(shakePxFor(5, 4), SHAKE_MAX_PX, 'a hit bigger than the whole max HP still stops at the cap');
-});
-
-test('with no known max HP the absolute-HP steps decide, as before', () => {
-  assert.equal(shakePxFor(0), 0);
-  for (const [i, step] of SHAKE_STEPS_HP.entries()) {
-    assert.equal(shakePxFor(step.minHp), step.px, `${step.minHp} HP reaches its own step`);
-    if (step.minHp > 1) assert.equal(shakePxFor(step.minHp - 1), i ? SHAKE_STEPS_HP[i - 1].px : 0);
-  }
-  assert.equal(shakePxFor(999, 0), 4);
-  assert.equal(shakePxFor(15, NaN), 4);
-  assert.equal(shakePxFor(15, -5), 4);
-});
-
-test('the hit-stop starts at its floor and doubles on a huge hit', () => {
-  assert.equal(hitStopMsFor(HIT_STOP.minHp - 1, 100), 0, `${HIT_STOP.minHp - 1} HP: no hold`);
-  assert.equal(hitStopMsFor(HIT_STOP.minHp, 100), HIT_STOP.ms, `${HIT_STOP.minHp} HP of 100: ${HIT_STOP.ms} ms`);
-  assert.equal(hitStopMsFor(34, 100), 60, '34% is not yet huge');
-  assert.equal(hitStopMsFor(35, 100), 120, '35% of max HP: 120 ms');
-  assert.equal(hitStopMsFor(60, 100), 120);
-  assert.equal(hitStopMsFor(2, 4), 120, 'a huge share of a tiny target holds the long stop; the HP floor does not gate it');
-  assert.equal(hitStopMsFor(5, 12), 120, '5 of 12 HP (41.7%) is huge: 120 ms, though 5 is under the 6 HP floor');
-  assert.equal(hitStopMsFor(5, 100), 0, '5 of 100 HP: under the floor and not huge: no hold');
-  assert.equal(hitStopMsFor(6, 100), 60, '6 of 100 HP: the floor: 60 ms');
-  assert.equal(hitStopMsFor(6, 10), 120, 'a hit of 6 HP that is 60% of a small target is huge');
-  assert.equal(hitStopMsFor(35), 60, 'unknown max HP: the plain hold');
-  assert.deepEqual({ ...HIT_STOP }, { minHp: 6, ms: 60, hugeShare: 0.35, hugeMs: 120 });
-});
-
-test('overriding each row changes the answer (D1)', () => {
-  assert.equal(shakePxFor(3, 100, [{ minShare: 0.02, px: 3 }]), 3);
-  assert.equal(shakePxFor(3, 100, [{ minShare: 0.05, px: 3 }]), SHAKE_FLOOR_PX, 'under the first step: the floor');
-  assert.equal(shakePxFor(3, 100, [{ minShare: 0.01, px: 30 }]), SHAKE_MAX_PX, 'the cap holds over a mistyped row');
-  assert.equal(shakePxFor(3, 0, SHAKE_STEPS, [{ minHp: 2, px: 3 }]), 3);
-  assert.equal(shakePxFor(3, 0, SHAKE_STEPS, [{ minHp: 5, px: 3 }]), 0);
-  assert.equal(hitStopMsFor(6, 100, { minHp: 6, ms: 0, hugeShare: 0.35, hugeMs: 120 }), 0, 'ms 0 turns the hit-stop off');
-  assert.equal(hitStopMsFor(4, 100, { minHp: 3, ms: 90, hugeShare: 0.35, hugeMs: 150 }), 90);
-  assert.equal(hitStopMsFor(50, 100, { minHp: 6, ms: 60, hugeShare: 0.5, hugeMs: 200 }), 200);
-});
-
-test('a malformed table is refused, naming its row', () => {
-  assert.match(combatFeelIssues([{ minShare: 0, px: 1 }]).join(), /SHAKE_STEPS\[0\]\.minShare/);
-  assert.match(combatFeelIssues([{ minShare: 1.5, px: 1 }]).join(), /SHAKE_STEPS\[0\]\.minShare/);
-  assert.match(combatFeelIssues([{ minShare: 0.1, px: 11 }]).join(), /SHAKE_STEPS\[0\]\.px/);
-  assert.match(combatFeelIssues([{ minShare: 0.2, px: 3 }, { minShare: 0.1, px: 5 }]).join(), /SHAKE_STEPS\[1\]\.minShare must rise/, 'a falling share');
-  assert.match(combatFeelIssues([{ minShare: 0.1, px: 5 }, { minShare: 0.2, px: 3 }]).join(), /SHAKE_STEPS\[1\]\.px must rise/, 'a falling amplitude');
-  assert.match(combatFeelIssues(SHAKE_STEPS, HIT_STOP, [{ minHp: 0, px: 1 }]).join(), /SHAKE_STEPS_HP\[0\]\.minHp/);
-  assert.match(combatFeelIssues(SHAKE_STEPS, { ...HIT_STOP, ms: -1 }).join(), /HIT_STOP\.ms/);
-  assert.match(combatFeelIssues(SHAKE_STEPS, { ...HIT_STOP, hugeMs: 30 }).join(), /HIT_STOP\.hugeMs/, 'hugeMs under ms');
-  assert.match(combatFeelIssues(SHAKE_STEPS, { ...HIT_STOP, hugeShare: 0 }).join(), /HIT_STOP\.hugeShare/);
-  assert.match(combatFeelIssues(SHAKE_STEPS, { ...HIT_STOP, hugeShare: 1.2 }).join(), /HIT_STOP\.hugeShare/);
 });
 
 test('fx shakes every HP hit by its HP and holds the figures on paced playback only', () => {
@@ -117,7 +47,7 @@ test('fx shakes every HP hit by its HP and holds the figures on paced playback o
   // which has no actor swing and no hit-stop.
   assert.equal(ANIM_SPEEDS.instant, null);
   const fast = fx.slice(fx.indexOf('export function animateEvents'), fx.indexOf('export function groupBeats'));
-  assert.doesNotMatch(fast, /hit-stop|hitStopMsFor/, 'the instant path never holds');
+  assert.doesNotMatch(fast, /hit-stop|reactionHoldMs/, 'the instant path never holds');
 });
 
 test('rear reactions tint and knock back in the canvas, not through CSS filters', () => {
@@ -256,7 +186,7 @@ test('skipping after the first multi-hit number does not replay its damage hapti
 const TARGET_MAX_HP = 100;
 for (const [amount, ms, px] of [[35, 120, '10px'], [6, 60, '2px']]) {
   // A hit under shakeMinShare is silent; the gate is data, so the expectation follows it.
-  const expectedShakes = hitShakePx(amount, TARGET_MAX_HP) > 0 ? [px] : [];
+  const expectedShakes = resolveHit({ hurtsPlayer: false, hp: amount, maxHp: TARGET_MAX_HP }).blocks.shake.px > 0 ? [px] : [];
   test(`with the target max HP 100 known, a ${amount} HP hit holds ${ms} ms and shakes ${px}`, (t) => {
     drive(t, ({ start, tick, holds, combatEl }) => {
       const shakes = [];

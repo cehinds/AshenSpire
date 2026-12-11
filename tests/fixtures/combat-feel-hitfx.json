@@ -1,222 +1,15 @@
 {
-  "defaults": {
-    "hitFlash": {
-      "style": "red",
-      "ms": 220,
-      "heavyMs": 380,
-      "tintEnd": 0.45,
-      "redFilter": "sepia(1) saturate(8) hue-rotate(315deg)"
-    }
-  },
-  "badFlashes": [
-    {
-      "label": "unknown style",
-      "change": {
-        "style": "green"
-      },
-      "mention": "hitFlash.style",
-      "title": "hitFxIssues names a bad hit flash: unknown style"
-    },
-    {
-      "label": "zero ms",
-      "change": {
-        "ms": 0
-      },
-      "mention": "hitFlash.ms",
-      "title": "hitFxIssues names a bad hit flash: zero ms"
-    },
-    {
-      "label": "heavy shorter than normal",
-      "change": {
-        "heavyMs": 100
-      },
-      "mention": "heavyMs",
-      "title": "hitFxIssues names a bad hit flash: heavy shorter than normal"
-    },
-    {
-      "label": "tint longer than the flash",
-      "change": {
-        "tintEnd": 1.5
-      },
-      "mention": "tintEnd",
-      "title": "hitFxIssues names a bad hit flash: tint longer than the flash"
-    },
-    {
-      "label": "no heavy threshold",
-      "change": {
-        "heavyMinHp": 0
-      },
-      "mention": "heavyMinHp",
-      "title": "hitFxIssues names a bad hit flash: no heavy threshold"
-    },
-    {
-      "label": "no mask opacity",
-      "change": {
-        "maskOpacity": {}
-      },
-      "mention": "maskOpacity",
-      "title": "hitFxIssues names a bad hit flash: no mask opacity"
-    }
-  ],
-  "badSquashes": [
-    {
-      "label": "too wide",
-      "change": {
-        "scaleX": 2
-      },
-      "mention": "squash.scaleX",
-      "title": "hitFxIssues names a bad squash: too wide"
-    },
-    {
-      "label": "too flat",
-      "change": {
-        "scaleY": 0.2
-      },
-      "mention": "squash.scaleY",
-      "title": "hitFxIssues names a bad squash: too flat"
-    },
-    {
-      "label": "no origin",
-      "change": {
-        "origin": ""
-      },
-      "mention": "squash.origin",
-      "title": "hitFxIssues names a bad squash: no origin"
-    }
-  ],
-  "squash": {
-    "vars": {
-      "--hit-squash-x": "1.12",
-      "--hit-squash-y": "0.88",
-      "--hit-squash-origin": "50% 100%"
-    },
-    "scaleX": 1.12,
-    "scaleY": 0.88
-  },
-  "badKnockbacks": [
-    {
-      "label": "negative",
-      "change": {
-        "enemy": -1
-      },
-      "mention": "knockbackPx.enemy",
-      "title": "hitFxIssues names a bad knock-back: negative"
-    },
-    {
-      "label": "huge",
-      "change": {
-        "playerHeavy": 900
-      },
-      "mention": "knockbackPx.playerHeavy",
-      "title": "hitFxIssues names a bad knock-back: huge"
-    },
-    {
-      "label": "not a number",
-      "change": {
-        "player": null
-      },
-      "mention": "knockbackPx.player",
-      "title": "hitFxIssues names a bad knock-back: not a number"
-    }
-  ],
-  "knockbackVars": {
-    "--hit-knock-enemy": "22px",
-    "--hit-knock-player": "13px",
-    "--hit-knock-enemy-heavy": "34px",
-    "--hit-knock-player-heavy": "26px"
-  },
-  "shakeGate": [
-    {
-      "label": "gate off: a 1% hit shakes",
-      "minShare": 0,
-      "hpLost": 1,
-      "maxHp": 100,
-      "crit": false,
-      "shakes": true,
-      "title": "shake gate: gate off: a 1% hit shakes"
-    },
-    {
-      "label": "under the share: no shake",
-      "minShare": 0.2,
-      "hpLost": 19,
-      "maxHp": 100,
-      "crit": false,
-      "shakes": false,
-      "title": "shake gate: under the share: no shake"
-    },
-    {
-      "label": "at the share: shakes",
-      "minShare": 0.2,
-      "hpLost": 20,
-      "maxHp": 100,
-      "crit": false,
-      "shakes": true,
-      "title": "shake gate: at the share: shakes"
-    },
-    {
-      "label": "a crit under the share still shakes",
-      "minShare": 0.2,
-      "hpLost": 2,
-      "maxHp": 100,
-      "crit": true,
-      "shakes": true,
-      "title": "shake gate: a crit under the share still shakes"
-    },
-    {
-      "label": "unknown max HP falls back to shaking",
-      "minShare": 0.2,
-      "hpLost": 2,
-      "maxHp": 0,
-      "crit": false,
-      "shakes": true,
-      "title": "shake gate: unknown max HP falls back to shaking"
-    },
-    {
-      "label": "a hit that cost no HP never shakes",
-      "minShare": 0,
-      "hpLost": 0,
-      "maxHp": 100,
-      "crit": true,
-      "shakes": false,
-      "title": "shake gate: a hit that cost no HP never shakes"
-    }
-  ],
-  "badShares": [
-    {
-      "label": "negative",
-      "value": -0.1,
-      "title": "hitFxIssues names a bad shakeMinShare: negative",
-      "mention": "shakeMinShare"
-    },
-    {
-      "label": "over one",
-      "value": 1.5,
-      "title": "hitFxIssues names a bad shakeMinShare: over one",
-      "mention": "shakeMinShare"
-    },
-    {
-      "label": "not a number",
-      "value": null,
-      "title": "hitFxIssues names a bad shakeMinShare: not a number",
-      "mention": "shakeMinShare"
-    }
-  ],
   "titles": {
-    "flash": "the hit flash is the authored row, valid, and combatFeelIssues includes it",
-    "filters": "the red style is today's filter, and the white style swaps only the filter",
-    "squash": "the shipped squash is the authored row, and a squash writes its scales and origin as custom properties",
-    "knockback": "the shipped knock-back is the old fixed distances, written as px custom properties",
-    "gate": "the shipped shake gate is the authored share, and a gate of 0 shakes every HP hit",
-    "gated": "a gated hit is silent, and a hit over the gate keeps its step",
     "css": "every hit keyframe carries the squash, and Reduced motion turns it off",
-    "mask": "the player's canvas tint follows hitFlash.style and keeps Reduce flashes",
-    "maskBad": "hitFxIssues names a style with no canvas tint colour",
-    "recoil": "the canvas recoil follows knockbackPx.player and playerHeavy, and zero means no recoil",
+    "signed": "the CSS reads a signed push, so a rule's dx is the direction",
+    "mask": "the player's canvas tint reads the sampled track",
+    "stageUses": "the stage draws the recoil, squash and tint from the sampled track",
+    "heavy": "the stage gets the resolved reaction explicitly, not from timings",
     "squashBox": "the canvas squash leaves a 1 by 1 box alone and squashes toward the origin otherwise",
-    "stageUses": "the stage draws the recoil and squash from the config",
-    "tint": "the canvas tint honours hitFlash.tintEnd like the CSS tint",
-    "heavy": "heavy is chosen by HP from config, and the stage gets it explicitly, not from timings",
-    "opacity": "the canvas tint opacity follows hitFlash.maskOpacity, so white is solid"
+    "cssVars": "a resolved reaction writes its push, tint and squash as custom properties",
+    "squashes": "only a reaction that changes the size carries the squash class",
+    "opacity": "the canvas tint opacity is the flash block's",
+    "bad": "combatFeelIssues names a bad reaction"
   },
   "paths": {
     "css": "../styles/combat.css",
@@ -225,36 +18,29 @@
   },
   "encoding": "utf8",
   "joiner": " | ",
-  "styles": {
-    "red": "red",
-    "white": "white"
-  },
-  "flashVarNames": {
-    "filter": "--hit-tint-filter",
-    "end": "--hit-tint-end"
-  },
-  "gateSample": {
-    "hpLost": 1,
-    "maxHp": 100,
-    "crit": false,
-    "minShare": 0,
-    "unknownMax": {
-      "hpLost": 7,
-      "maxHp": 0
-    }
-  },
   "cssPatterns": {
     "squash": "scale\\(var\\(--hit-squash-x, 1\\), var\\(--hit-squash-y, 1\\)\\)",
     "reduced": "\\.reduced-motion \\.sprite\\.hitflash > :first-child \\{ --hit-squash-x: 1; --hit-squash-y: 1; \\}",
     "frames": "@keyframes hit[\\w-]*(?<!tint) \\{[\\s\\S]*?\\n\\}|@keyframes hit[\\w-]*-notint \\{[^\\n]*\\}",
     "minFrames": 5,
-    "globalFlag": "g"
+    "globalFlag": "g",
+    "signed": "var\\(--hit-knock-player, -13px\\)"
   },
   "maskPatterns": {
     "color": "maskCtx\\.fillStyle=track\\.tint;",
-    "reduce": "tintOff=!track\\|\\|track\\.tint===null",
-    "unknownStyle": "green",
-    "badMention": "hitFlash.maskColors"
+    "reduce": "tintOff=!track\\|\\|track\\.tint===null"
+  },
+  "canvasPatterns": {
+    "recoil": "sampleBodyTrack\\(flashReaction,reactionProgress\\)",
+    "squash": "resizeBox\\(normalized, track\\)",
+    "tint": "track\\.tint===null",
+    "opacity": "globalAlpha=flash>0\\?track\\.opacity:0"
+  },
+  "heavyPatterns": {
+    "fx": "reactionFor\\(e, parts, ctx\\)",
+    "pass": "playPoseOn\\(anchor, 'hit', reaction\\.ms, \\{ reaction \\}\\)",
+    "stage": "flashReaction=reaction\\|\\|gatedHit\\(\\)",
+    "noTimings": "ms>=HIT_FLASH"
   },
   "canvas": {
     "box": {
@@ -263,9 +49,6 @@
       "width": 100,
       "height": 200
     },
-    "fullWeight": 1,
-    "noWeight": 0,
-    "peak": 0.3,
     "flat": {
       "scaleX": 1,
       "scaleY": 1,
@@ -281,59 +64,217 @@
       "top": 120,
       "width": 150,
       "height": 100
+    }
+  },
+  "cssVarCases": [
+    {
+      "label": "a heavy hit on an enemy",
+      "hit": {
+        "hurtsPlayer": false,
+        "hp": 40,
+        "maxHp": 100
+      },
+      "vars": {
+        "--hit-knock-enemy": "34px",
+        "--hit-knock-enemy-heavy": "34px",
+        "--hit-knock-player": "34px",
+        "--hit-knock-player-heavy": "34px",
+        "--hit-tint-filter": "brightness(0) invert(1)",
+        "--hit-tint-end": "0.45",
+        "--hit-squash-x": "1.12",
+        "--hit-squash-y": "0.88",
+        "--hit-squash-origin": "50% 100%"
+      },
+      "squashes": true
     },
-    "zeroKnock": {
-      "enemy": 0,
-      "player": 0,
-      "enemyHeavy": 0,
-      "playerHeavy": 0
+    {
+      "label": "a light hit on the player",
+      "hit": {
+        "hurtsPlayer": true,
+        "hp": 1,
+        "maxHp": 100
+      },
+      "vars": {
+        "--hit-knock-enemy": "-13px",
+        "--hit-knock-enemy-heavy": "-13px",
+        "--hit-knock-player": "-13px",
+        "--hit-knock-player-heavy": "-13px",
+        "--hit-tint-filter": "brightness(0) invert(1)",
+        "--hit-tint-end": "0.45",
+        "--hit-squash-x": "1.12",
+        "--hit-squash-y": "0.88",
+        "--hit-squash-origin": "50% 100%"
+      },
+      "squashes": true
     }
-  },
-  "canvasPatterns": {
-    "recoil": "sampleBodyTrack\\(flashReaction,reactionProgress\\)",
-    "squash": "resizeBox\\(normalized, track\\)",
-    "reduced": "track \\? resizeBox",
-    "tint": "track\\.tint===null",
-    "opacity": "globalAlpha=flash>0\\?track\\.opacity:0"
-  },
-  "tint": {
-    "before": 0.2,
-    "after": 0.9,
-    "flash": {
-      "style": "red",
-      "ms": 220,
-      "heavyMs": 380,
-      "tintEnd": 0.5,
-      "filters": {},
-      "maskColors": {}
-    }
-  },
-  "equalMs": {
-    "ms": 300,
-    "heavyMs": 300,
-    "hp": 1
-  },
-  "heavyPatterns": {
-    "fx": "reactionFor\\(e, parts, ctx\\)",
-    "pass": "playPoseOn\\(anchor, 'hit', reaction\\.ms, \\{ reaction \\}\\)",
-    "stage": "flashReaction=reaction\\|\\|gatedHit\\(\\)",
-    "noTimings": "ms>=HIT_FLASH"
+  ],
+  "plainBlocks": {
+    "label": "no scale block",
+    "squashes": false
   },
   "opacity": {
-    "solid": 1,
-    "flash": {
-      "style": "white",
-      "maskOpacity": {
-        "red": 0.5,
-        "white": 1
-      }
+    "solid": 1
+  },
+  "badReactions": [
+    {
+      "label": "unknown kind",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "wobble"
+            }
+          ]
+        }
+      ],
+      "mention": "wobble"
     },
-    "red": {
-      "style": "red",
-      "maskOpacity": {
-        "red": 0.5,
-        "white": 1
-      }
+    {
+      "label": "unknown setting",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "flash",
+              "glow": 1
+            }
+          ]
+        }
+      ],
+      "mention": "glow"
+    },
+    {
+      "label": "tint longer than the reaction",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "flash",
+              "to": 1.5
+            }
+          ]
+        }
+      ],
+      "mention": "flash.to"
+    },
+    {
+      "label": "too wide",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "scale",
+              "x": 2
+            }
+          ]
+        }
+      ],
+      "mention": "scale.x"
+    },
+    {
+      "label": "too flat",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "scale",
+              "y": 0.2
+            }
+          ]
+        }
+      ],
+      "mention": "scale.y"
+    },
+    {
+      "label": "a huge push",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "offset",
+              "dx": 900
+            }
+          ]
+        }
+      ],
+      "mention": "offset.dx"
+    },
+    {
+      "label": "no blocks list",
+      "reactions": [
+        {
+          "id": "x"
+        }
+      ],
+      "mention": "blocks list"
+    },
+    {
+      "label": "zero time",
+      "reactions": [
+        {
+          "id": "x",
+          "ms": 0,
+          "blocks": []
+        }
+      ],
+      "mention": "ms"
+    },
+    {
+      "label": "huge freeze under the plain one",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "hitStop",
+              "ms": 60,
+              "hugeMs": 30
+            }
+          ]
+        }
+      ],
+      "mention": "hitStop.hugeMs"
+    },
+    {
+      "label": "shake rows that are not numbers",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "shake",
+              "steps": [
+                {
+                  "minShare": "a",
+                  "px": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mention": "shake.steps"
+    },
+    {
+      "label": "a share over one",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "shake",
+              "minShare": 1.5
+            }
+          ]
+        }
+      ],
+      "mention": "shake.minShare"
     }
-  }
+  ]
 }

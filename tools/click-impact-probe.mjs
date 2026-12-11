@@ -411,11 +411,11 @@ async function main() {
         if (c == null) return null;
         const up = window.__impact.ups.filter((t) => t > ${mark} && t < Math.min(c, f ?? Infinity)).pop();
         if (up == null) return null;
-        const { hitStopMsFor } = await import('/src/content/combatFeel.js');
+        const { resolveHit } = await import('/src/content/hitReactions.js');
         const { groupBeats, guardHitFloatParts } = await import('/src/ui/fx.js');
         const beat = groupBeats(window.__combat.eventLog.slice(window.__impact.logIndex)).find(beat => beat.events.some(e => e.type === 'cardPlayed' && e.cardInstanceId === ${JSON.stringify(picked.instanceId)}));
         const maxHpOf = e => (e.targetId === 'player' ? window.__combat.player : window.__combat.enemies.find(enemy => enemy.id === e.targetId))?.maxHp || 0;
-        const holdMs = (beat?.events || []).filter(e => e.type === 'damageDealt').reduce((sum, e) => sum + hitStopMsFor(guardHitFloatParts(e).residual, maxHpOf(e)) * window.__impactTiming.scale, 0);
+        const holdMs = (beat?.events || []).filter(e => e.type === 'damageDealt').reduce((sum, e) => sum + (resolveHit({ type: e.type, hurtsPlayer: e.targetId === 'player', hp: guardHitFloatParts(e).residual, maxHp: maxHpOf(e), crit: Boolean(e.targetBroken) }).blocks.hitStop?.holdMs || 0) * window.__impactTiming.scale, 0);
         const hpDamage = (beat?.events || []).some(e => e.type === 'damageDealt' && guardHitFloatParts(e).residual > 0);
         return { up, contact: c, number: f ?? null, hpDamage, receipts: (beat?.events || []).map(({ type }) => ({ type })), timing: window.__impactTiming, holdMs,
           clip: window.__impact.clips.find(clip => clip.at > ${mark}),

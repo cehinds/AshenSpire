@@ -5,8 +5,9 @@ import { createAlternativeCardStage } from '../src/ui/alternativeCardStage.js';
 import { setAnimSpeed } from '../src/ui/fx.js';
 import { resolveCombatAnimation } from '../src/model/combatAnimation.js';
 import { playerHurtFrames } from '../src/content/playerHurtFrames.js';
-import { HIT_FLASH, hitFlashMaskColor } from '../src/content/hitFx.js';
-const HIT_MASK = hitFlashMaskColor();
+import { resolveHit } from '../src/content/hitReactions.js';
+const HIT_FLASH = resolveHit().blocks.flash;
+const HIT_MASK = HIT_FLASH.color;
 
 test('class stage owns travel, hit flashing, interruption, pause and disposal', async () => {
   const dom=rewardDom(), raf=new Map(), paints=[], contexts=[], readbacks=[];
@@ -169,7 +170,7 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
       for(let i=0;i<7;i++){
         stage.play('hit');paints.length=0;step(20+40*i);
         assert.match(stage.currentArt.image.url,/HURT\.webp$/,label+' frame '+(i+1)+' paints the hurt pose');
-        assert.equal(paints.some(p=>p.fill===HIT_MASK),tinted&&[1,3,5].includes(i)&&(20+40*i)/CLIP_MS<HIT_FLASH.tintEnd,label+' frame '+(i+1)+' red mask');
+        assert.equal(paints.some(p=>p.fill===HIT_MASK),tinted&&[1,3,5].includes(i)&&(20+40*i)/CLIP_MS<HIT_FLASH.to,label+' frame '+(i+1)+' red mask');
         step(300-(20+40*i));
       }
     };
