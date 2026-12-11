@@ -1,6 +1,7 @@
 {
   "formatVersion": 1,
   "core": "ashen.core@2.0.0",
+  "engine": ">=2 <3",
   "modules": {},
   "entry": "title",
   "scenes": {

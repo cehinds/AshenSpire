@@ -186,7 +186,10 @@ function withoutFlow(game)
 {
     const rules = { ...game };
 
-    profileContract.flowKeys.forEach((key) =>
+    [
+        ...profileContract.flowKeys,
+        ...profileContract.pinKeys,
+    ].forEach((key) =>
     {
         delete rules[key];
     });

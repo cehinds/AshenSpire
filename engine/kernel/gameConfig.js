@@ -905,9 +905,14 @@ function verifyRewardGroups(modules, content) {
 export function resolveGameAuthor(author, catalog) {
   const source = dataClone(author);
   if (!record(source)) fail('$', 'expected author object');
-  // The flow (entry, scenes) belongs to engine/core/scenes, not the rules profile or its hash.
+  // The flow (entry, scenes) belongs to engine/core/scenes and the pins (engine) to the build,
+  // not the rules profile or its hash.
   const flowKeys = catalog.contracts?.flowKeys ?? [];
-  for (const key of flowKeys) delete source[key];
+  const pinKeys = catalog.contracts?.pinKeys ?? [];
+  for (const key of [...flowKeys, ...pinKeys])
+  {
+    delete source[key];
+  }
   for (const key of Object.keys(source)) if (!['formatVersion','core','modules'].includes(key)) fail(`$/${key}`, 'unknown author property');
   if (source.formatVersion !== 1) fail('$/formatVersion', 'expected 1');
   if (!record(source.modules)) fail('$/modules', 'expected module map');
