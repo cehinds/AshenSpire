@@ -50,3 +50,14 @@ test('each plain map field draws the same tree as before the newer options', () 
         );
     }
 });
+
+test(FIXTURE.titles.headAdd, () =>
+{
+    const { field } = plainMapFields()[0];
+    const value = structuredClone(FIXTURE.valuesByType[field.valueType]);
+    WithMapControl(field, value, (control) =>
+    {
+        assert.ok(control.headAction);
+        assert.equal(control.headAction.className, FIXTURE.addHeadClass);
+    });
+});

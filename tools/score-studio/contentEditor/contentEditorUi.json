@@ -332,6 +332,8 @@
     "mapGroup": "ce-map-group",
     "mapNote": "ce-map-note",
     "add": "s-btn s-btn-sm ce-add",
+    "addHead": "ce-add-head",
+    "fieldHead": "ce-field-head",
     "clear": "s-btn s-btn-sm ce-clear",
     "loadJson": "s-btn s-btn-sm ce-load-json",
     "iconButton": "s-btn s-btn-sm ce-icon-btn",

@@ -113,8 +113,11 @@ export function RenderField(
         `${ui.classes.fieldTypePrefix}${field.type}`,
         field.lineClass,
     ].filter(Boolean).join(CLASS_SEPARATOR);
+    const head = control.headAction
+        ? El('div', { className: ui.classes.fieldHead }, [label, control.headAction])
+        : label;
     return El('div', { className }, [
-        label,
+        head,
         wrapControl(control),
         line,
     ]);

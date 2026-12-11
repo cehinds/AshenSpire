@@ -339,15 +339,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -390,15 +381,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -477,15 +459,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -564,15 +537,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -723,15 +687,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -812,15 +767,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -899,15 +845,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -1000,15 +937,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -1101,15 +1029,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -1153,15 +1072,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -1254,15 +1164,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -1341,15 +1242,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -1428,15 +1320,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -1517,15 +1400,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "tag": "button",
-          "attributes": {
-            "class": "s-btn s-btn-sm ce-add",
-            "type": "button"
-          },
-          "text": "+ Add",
-          "children": []
         }
       ]
     },
@@ -1601,5 +1475,9 @@
         }
       ]
     }
-  }
+  },
+  "titles": {
+    "headAdd": "a map list hands its Add to the field head"
+  },
+  "addHeadClass": "ce-add-head"
 }
