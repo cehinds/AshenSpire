@@ -13,5 +13,19 @@
     "cardTypeKey": "cardType",
     "blank": "",
     "textPartKind": "text",
-    "boxPartId": "rules"
+    "boxPartId": "rules",
+    "reset": {
+        "position": "position",
+        "size": "size"
+    },
+    "styleFields": [
+        "sizeScale",
+        "offsetYCqw",
+        "fontFamily",
+        "fontWeight",
+        "italic",
+        "caps",
+        "letterSpacingEm",
+        "colorToken"
+    ]
 }

@@ -13,6 +13,7 @@ import { InstallFaceSelection } from '../faceSelection.js';
 import { InstallTextSelection } from '../textSelection.js';
 import { InstallFaceHandles } from '../faceHandles.js';
 import { InstallContentUndo } from '../contentUndo.js';
+import { InstallFaceContextMenu } from '../faceContextMenu.js';
 import { InstallFaceMarquee } from '../faceMarquee.js';
 import { ShowGameRulesSection } from '../gameRulesHost.js';
 import { InstallLiveConfigSync } from '../playDebug/liveConfigSync.js';
@@ -87,6 +88,7 @@ export function InitWorkspace()
     InstallTextSelection();
     InstallFaceHandles();
     InstallContentUndo();
+    InstallFaceContextMenu();
     InstallFaceMarquee();
     InstallLiveConfigSync();
     InstallLiveConfigEdit();

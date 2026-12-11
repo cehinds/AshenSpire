@@ -64,3 +64,20 @@ export const BoxDriver = {
         };
     },
 };
+
+/** Clears the text box's fit so it returns to its card layout rectangle; true when done. */
+export async function ResetBox(entry)
+{
+    const box = config.parts[entry.partId];
+    if (!box)
+    {
+        return false;
+    }
+    const file = await OpenFileRoot(box.file, config.rootPath, box.section);
+    config.resetPaths.forEach((path) =>
+    {
+        SetFieldValue(file.root(), [box.path, path].join(config.pathJoin), config.blank);
+    });
+    file.changed();
+    return true;
+}

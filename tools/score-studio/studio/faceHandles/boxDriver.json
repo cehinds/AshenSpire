@@ -11,5 +11,16 @@
     "cqwPerFace": 100,
     "faceSelector": ".illustrated-card-face",
     "pathJoin": ".",
-    "rootPath": ""
+    "rootPath": "",
+    "resetPaths": [
+        "inset.top",
+        "inset.right",
+        "inset.bottom",
+        "inset.left",
+        "x",
+        "y",
+        "w",
+        "h"
+    ],
+    "blank": ""
 }
