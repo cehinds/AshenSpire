@@ -29,7 +29,7 @@ import { FieldDiffers } from '../../fieldReset.js';
 import { ShownWeightEntry } from '../../fieldWeightEdit.js';
 import { WeightKey } from '../../weightRows.js';
 import fieldMenuData from '../../fieldMenuData.json' with { type: 'json' };
-import { balance } from '../../../../../src/content/balance.js';
+import { gameBalance as balance } from '../../../engineAdapter.js';
 
 const { basics } = inspector;
 const FIELD_TEXT = 'workspaceInspector.fields';

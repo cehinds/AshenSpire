@@ -3,7 +3,7 @@
 // lowest priority first, then in the configured order of the modes. The result carries a
 // step per modifier so Studio can print "Smash 8 +1 Great sword +1 Grit = 10". Modes, their
 // order and the default priority live in games/ashenspire/content/entityModifiers.json.
-import { entityModifiers as config } from '../content/generated/entityModifiers.js';
+import { entityModifiers as config } from './effectConfig.js';
 
 const { stacking } = config;
 const FIELDS = stacking.fields;

@@ -3,7 +3,7 @@
 // the bundle's recipes have been expanded (validate.js).
 import { SCHEMAS } from '../schemas.js';
 import { RECIPE_COLLECTION, RecipeRowProblems } from '../recipes.js';
-import { effectGrammarConfig } from '../../content/generated/effectGrammarConfig.js';
+import { effectGrammarConfig } from '../effectConfig.js';
 import { walkSchema } from './schemaWalk.js';
 
 const { nested: NESTED } = effectGrammarConfig;

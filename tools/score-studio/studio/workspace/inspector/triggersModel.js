@@ -26,7 +26,7 @@ import {
     TriggerEventPhrase,
     UnwrapPredicate,
 } from '../../triggerWords.js';
-import { TriggerEffectRows } from '../../../../../src/model/triggerVocabulary.js';
+import { TriggerEffectRows } from '../../../engineAdapter.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import {
     EffectName,

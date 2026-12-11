@@ -7,7 +7,7 @@ import {
     RECIPE_FIELDS,
     RECIPE_KINDS,
     RecipeIndex,
-} from '../../../src/model/recipes.js';
+} from '../engineAdapter.js';
 
 const BODY_FIELD = {
     [RECIPE_KINDS.trigger]: RECIPE_FIELDS.trigger,

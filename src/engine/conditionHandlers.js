@@ -19,7 +19,7 @@ import { CompareNumbers } from '../model/compareOperators.js';
 import { PILES } from '../model/schemas.js';
 import { conditionMacroTrees } from '../model/ruleVocab.js';
 import { ChainLength } from './playChain.js';
-import { balanceCombatRules } from '../content/generated/balanceCombatRules.js';
+import { balanceCombatRules } from '../model/effectConfig.js';
 
 const NO_BLOCK = 0;
 

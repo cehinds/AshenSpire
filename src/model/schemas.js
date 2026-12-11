@@ -29,7 +29,7 @@ import { ratingIds } from './ratingFormula.js';
 import { ClassCardField, ClassCardRefType } from './classCardField.js';
 import { VOCAB_KINDS, VocabEntries, VocabIds, VocabIdsWhere } from './ruleVocab.js';
 import { RECIPE_KINDS } from './recipes.js';
-import { balanceCombatRules } from '../content/generated/balanceCombatRules.js';
+import { balanceCombatRules } from './effectConfig.js';
 
 /** Presentation schools carried explicitly by equipment-bound card profiles. */
 export const DAMAGE_SCHOOLS = Object.freeze(['physical', 'magic', 'arcane', 'holy', 'fire']);

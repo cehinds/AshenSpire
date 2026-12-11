@@ -3,8 +3,10 @@
 // it replaces a trigger row {recipe} or an effect {op: recipe} by the recipe's own rows, so the
 // engine, the validator and Studio all read the same expanded lists. Names, carrier fields and
 // messages live in content/recipeRules.json.
-import { recipeRules as rules } from '../content/generated/recipeRules.js';
-import { effectGrammarConfig } from '../content/generated/effectGrammarConfig.js';
+import {
+    effectGrammarConfig,
+    recipeRules as rules,
+} from './effectConfig.js';
 
 const { fields: FIELDS, kinds: KINDS } = rules;
 const { nested: NESTED } = effectGrammarConfig;

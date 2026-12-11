@@ -13,7 +13,7 @@
 import { equipmentRequirementReceipt } from './loadout.js';
 import { pieceWeight } from './statProjection.js';
 import { gameModule } from './gameProfile.js';
-import { balanceCombatRules } from '../content/generated/balanceCombatRules.js';
+import { balanceCombatRules } from './effectConfig.js';
 
 const WEAPON_ARTS = balanceCombatRules.weaponArts;
 

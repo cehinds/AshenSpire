@@ -2,7 +2,7 @@
 // card's tile and its score stay in step. The inspected card may be a locked one, so each edit
 // names its card and the selection is lent to Studio for that one call.
 import inspector from '../config/inspector.json' with { type: 'json' };
-import { balance } from '../../../../../src/content/balance.js';
+import { gameBalance as balance } from '../../../engineAdapter.js';
 import { state } from '../../studioState.js';
 import { SelectStudioCard } from '../../cardGallery.js';
 import { SelectionOptions } from '../../../workingContext.js';

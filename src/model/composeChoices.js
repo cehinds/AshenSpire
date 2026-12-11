@@ -1,8 +1,10 @@
 // A card that holds a choose-one effect asks the player which option to play before it plays,
 // the same way a card of named modes does. The chosen option's effects replace the choose-one
 // effect, so the engine only ever runs plain effects. Names come from the effect grammar config.
-import { effectGrammarConfig } from '../content/generated/effectGrammarConfig.js';
-import { balanceCombatRules } from '../content/generated/balanceCombatRules.js';
+import {
+    balanceCombatRules,
+    effectGrammarConfig,
+} from './effectConfig.js';
 
 const { nested: NESTED } = effectGrammarConfig;
 const FIRST = 0;

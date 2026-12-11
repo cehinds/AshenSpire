@@ -2,7 +2,7 @@
 // buttons for its condition and its source, and under it a block per list of effects it holds,
 // drawn with the same effect rows, so a nested effect moves, copies and goes like any other.
 import { RankFeatureChoices } from '../../addFeatureSearch.js';
-import { COMPOSE_SOURCES } from '../../../../../src/model/composeChoices.js';
+import { COMPOSE_SOURCES } from '../../../engineAdapter.js';
 import { DomTag } from '../../kit/dom.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
