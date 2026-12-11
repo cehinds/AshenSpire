@@ -1,6 +1,11 @@
 // The card rail's sigil marks: a tag whose right-edge mark names a Sigils list entry draws that
 // sigil's shape, in its colour token, filled or as an outline.
 import { ACTION_SIGILS } from '../../content/combatSigils.js';
+import {
+    MarkBoxDeclarations,
+    MarkBoxKeys,
+    ResolveMarkBox,
+} from '../../model/markBoxEdit.js';
 import { RailMarkKind } from '../../model/railMarks.js';
 import { FillTemplate } from '../../model/textTemplate.js';
 import { TokenColorValue } from './tokenStyle.js';
@@ -58,4 +63,25 @@ export function RailSvgAttributes(outlined, fit)
 export function RailAlignment(align)
 {
     return settings.alignments[align] ?? align;
+}
+
+/** The style attribute that gives one rail mark its own size and offset, or none when it has none. */
+export function RailMarkStyleAttribute(tagId, config)
+{
+    const override = config.markBox?.[MarkBoxKeys.overrides]?.[tagId];
+    if (!override)
+    {
+        return '';
+    }
+    const group = {
+        [MarkBoxKeys.size]: config.sizeCqw,
+        [MarkBoxKeys.offsetX]: settings.noOffset,
+        [MarkBoxKeys.offsetY]: settings.noOffset,
+    };
+    const box = ResolveMarkBox(group, override);
+    const declarations = MarkBoxDeclarations(box, settings.sizeVariable, settings.unit);
+    return FillTemplate(
+        settings.styleAttribute,
+        { declarations: declarations.join(settings.separator) },
+    );
 }

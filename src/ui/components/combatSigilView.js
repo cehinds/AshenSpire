@@ -3,6 +3,7 @@ import { esc } from './tooltip.js';
 import { t } from '../strings.js';
 import { TokenColorStyle } from './tokenStyle.js';
 import {
+  FooterMarkDeclarations,
   FooterMarkLabels,
   FooterMarkOrder,
   FooterTagMarkIds,
@@ -10,6 +11,7 @@ import {
 import {
   FooterBoxStyle,
   FooterFitAttribute,
+  WithDeclarations as withDeclarations,
 } from './footerMarkBox.js';
 import footerWords from './footerMarkBox.json' with { type: 'json' };
 import { FillTemplate } from '../../model/textTemplate.js';
@@ -120,7 +122,7 @@ const iconHtml = (inner, className = '', attributes = '', subId = '', subStyle =
   + `${subStyle} data-card-layer="7">${inner}</span>`;
 
 // Under the stance triangle a tag with a look (Counter, Sweep) wears its own mark.
-function stanceTagIconHtml(identity, subOverrides)
+function stanceTagIconHtml(identity, subOverrides, boxFor)
 {
   if (!identity.tagIcon)
   {
@@ -134,7 +136,7 @@ function stanceTagIconHtml(identity, subOverrides)
     ' card-tag-icon',
     attributes,
     'tags.tag',
-    subOverrideStyle(subOverrides?.['tags.tag']),
+    withDeclarations(subOverrideStyle(subOverrides?.['tags.tag']), boxFor(identity.tagIcon)),
   );
 }
 
@@ -175,27 +177,32 @@ function footerTagMarkIds(identity, category)
   return FooterTagMarkIds(identity.tagSigils, ownMarkIds(identity, category));
 }
 
-function tagMarkHtml(sigilId, subOverrides, fit)
+function tagMarkHtml(sigilId, subOverrides, fit, boxFor)
 {
   return iconHtml(
     sigilHtml(sigilId, footerWords.kinds.action, { tooltip: false, fit }),
     footerWords.tagMark.className,
     FillTemplate(footerWords.tagMark.attribute, { id: esc(sigilId) }),
     footerWords.tagMark.subComponent,
-    subOverrideStyle(subOverrides?.[footerWords.tagMark.subComponent]),
+    withDeclarations(
+      subOverrideStyle(subOverrides?.[footerWords.tagMark.subComponent]),
+      boxFor(sigilId),
+    ),
   );
 }
 
 // The marks of the footer in the order it draws them, each as html.
 function footerIcons(identity, category, subOverrides, fit)
 {
+  const count = ownMarkIds(identity, category).length + footerTagMarkIds(identity, category).length;
+  const boxFor = id => FooterMarkDeclarations(id, count);
   const sigil = (id, kind = footerWords.kinds.action) => sigilHtml(id, kind, { tooltip: false, fit });
   const action = iconHtml(
     sigil(identity.action),
     '',
     '',
     'tags.action',
-    subOverrideStyle(subOverrides?.['tags.action']),
+    withDeclarations(subOverrideStyle(subOverrides?.['tags.action']), boxFor(identity.action)),
   );
   const categoryIcon = category
     ? iconHtml(
@@ -203,7 +210,7 @@ function footerIcons(identity, category, subOverrides, fit)
       ' card-tradition-icon',
       ` data-tradition="${esc(category)}"`,
       'tags.tradition',
-      subOverrideStyle(subOverrides?.['tags.tradition']),
+      withDeclarations(subOverrideStyle(subOverrides?.['tags.tradition']), boxFor(category)),
     )
     : '';
   const mirror = identity.mirror
@@ -212,17 +219,20 @@ function footerIcons(identity, category, subOverrides, fit)
       ' card-mirror-icon',
       '',
       'tags.mirror',
-      subOverrideStyle(subOverrides?.['tags.mirror']),
+      withDeclarations(
+        subOverrideStyle(subOverrides?.['tags.mirror']),
+        boxFor(mirrorSigil(identity.mirror).id),
+      ),
     )
     : '';
   const own = [
     action,
     categoryIcon,
     mirror,
-    stanceTagIconHtml(identity, subOverrides),
+    stanceTagIconHtml(identity, subOverrides, boxFor),
   ].filter(Boolean);
   const tagMarks = footerTagMarkIds(identity, category)
-    .map(sigilId => tagMarkHtml(sigilId, subOverrides, fit));
+    .map(sigilId => tagMarkHtml(sigilId, subOverrides, fit, boxFor));
   return FooterMarkOrder(tagMarks, own);
 }
 

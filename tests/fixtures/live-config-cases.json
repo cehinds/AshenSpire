@@ -1,0 +1,28 @@
+{
+  "$note": "Cases for the live Game rules settings: what the hand feel settings are today, a changed section, and a Tune in place edit coming back.",
+  "settingsKey": "games/ashenspire/content/settings/art.json#balanceHandFeel",
+  "balanceName": "handFeel",
+  "defaults": {
+    "hoverScale": 1,
+    "selectedScale": 1,
+    "extraLiftCardHeights": 0,
+    "transformMs": 0,
+    "hoverZ": "auto",
+    "selectedZ": 50
+  },
+  "change": {
+    "selectedScale": 1.3,
+    "extraLiftCardHeights": 0.05
+  },
+  "badKeys": ["notASetting", "games/x.json#notBalance", "games/x.json#balanceNoSuchEntry"],
+  "tuneEdit": {
+    "path": ["selectedScale"],
+    "value": 1.3
+  },
+  "missingPath": ["no", "such", "field"],
+  "syncFiles": [
+    { "path": "games/a.json#balanceOne", "text": "{\"x\":1}" },
+    { "path": "games/a.json#balanceTwo", "text": "{\"y\":2}" },
+    { "path": "/content/nodes.csv", "text": "id\n1" }
+  ]
+}

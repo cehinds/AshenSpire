@@ -43,6 +43,18 @@
       "hint": "How a mark's shape fits its box. Meet keeps the whole shape; every mark gets the same box."
     },
     {
+      "path": "offsetXCqw",
+      "label": "Move across",
+      "type": "number",
+      "hint": "Moves every footer mark sideways, in cqw (1 = a hundredth of the card width). Drag the marks on the card face to set it."
+    },
+    {
+      "path": "offsetYCqw",
+      "label": "Move down",
+      "type": "number",
+      "hint": "Moves every footer mark down (negative: up), in cqw. Drag the marks on the card face to set it."
+    },
+    {
       "path": "markBox.byMarkCount.1.sizeCqw",
       "label": "1 mark · Size",
       "type": "number",

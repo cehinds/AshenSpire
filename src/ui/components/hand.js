@@ -2,6 +2,7 @@ import { CanvasRect } from '../viewViewport.js';
 import { desktopHandLayout } from '../models/DesktopCombatFooter.js';
 import { handLayout, responsiveHandLayout, handGeometryKey, reconcileHandOrder, moveHandInstance, holdPlaySlots, HAND_PLAY_SETTLE } from '../models/HandLayout.js';
 import { mountHandInspectionOverlay } from './handInspectionOverlay.js';
+import { ApplyHandFeel, InstallHandFeel } from './handFeel.js';
 // src/ui/components/hand.js — THE hand strip. One renderer.
 //
 // The hand was rendered twice until 2026-08-15 (combat.js's template and a
@@ -210,6 +211,8 @@ export function mountHand(handEl, { registries, wireCard = null, animateArrival 
       const geometryKey = handGeometryKey({ width: clientWidth, height: clientHeight, zoom: rectZoom, fontSize, left: rect.left });
       if (handEl.dataset.handGeometry !== geometryKey) handEl.dataset.handGeometry = geometryKey;
       setVar(handEl, '--hand-selection-lift', plan.lift + 'px');
+      InstallHandFeel();
+      ApplyHandFeel(handEl);
       cards.forEach((el, i) => {
         const slot = plan.cards[i];
         setVar(el, '--hand-card-width', plan.cardWidth + 'px');

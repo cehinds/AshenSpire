@@ -13,8 +13,7 @@
   ],
   "railFile": "games/ashenspire/content/settings/art.json#balanceCardIconRail",
   "railPath": [
-    "base",
-    "markBox"
+    "base"
   ],
   "blank": "",
   "marksPath": [
@@ -24,5 +23,7 @@
   "foldPath": [
     "foldTags"
   ],
-  "foldField": "railSigils"
+  "foldField": "railSigils",
+  "cardTypesFile": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+  "wholeFile": []
 }

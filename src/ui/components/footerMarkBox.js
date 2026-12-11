@@ -65,3 +65,17 @@ export function SigilDrawn(node)
     const iconId = node.dataset?.[settings.paint.iconIdKey] ?? settings.blank;
     return settings.paint.sigilPrefixes.some((prefix) => iconId.startsWith(prefix));
 }
+
+/** A mark's own declarations joined into the style attribute it has, or one made for them. */
+export function WithDeclarations(styleAttribute, declarations)
+{
+    const joined = declarations.join(settings.separator);
+    if (!styleAttribute)
+    {
+        return FillTemplate(settings.styleAttribute, { declarations: joined });
+    }
+    return styleAttribute.replace(
+        new RegExp(settings.closingQuote),
+        settings.separator + joined + settings.quote,
+    );
+}

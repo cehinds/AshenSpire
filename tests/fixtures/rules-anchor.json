@@ -1,0 +1,171 @@
+{
+  "$note": "Cases for the rules text anchor: the block's point, the box point, and the placement they give.",
+  "titles": [
+    "top, middle and bottom of the text at the box centre pin and shift as asked",
+    "a typed percent beats a named point and sets the room beyond it",
+    "an unset anchor leaves the text, the style and the face alone",
+    "the room left sets the height the fit measures against"
+  ],
+  "centre": [
+    {
+      "anchor": {
+        "y": "top"
+      },
+      "at": {
+        "y": "middle"
+      },
+      "y": {
+        "at": 50,
+        "shift": 0,
+        "share": 0.5
+      }
+    },
+    {
+      "anchor": {
+        "y": "middle"
+      },
+      "at": {
+        "y": "middle"
+      },
+      "y": {
+        "at": 50,
+        "shift": -50,
+        "share": 1
+      }
+    },
+    {
+      "anchor": {
+        "y": "bottom"
+      },
+      "at": {
+        "y": "middle"
+      },
+      "y": {
+        "at": 50,
+        "shift": -100,
+        "share": 0.5
+      }
+    },
+    {
+      "anchor": {
+        "x": "left"
+      },
+      "at": {
+        "x": "center"
+      },
+      "x": {
+        "at": 50,
+        "shift": 0,
+        "share": 0.5
+      }
+    },
+    {
+      "anchor": {
+        "x": "center"
+      },
+      "at": {
+        "x": "center"
+      },
+      "x": {
+        "at": 50,
+        "shift": -50,
+        "share": 1
+      }
+    },
+    {
+      "anchor": {
+        "x": "right"
+      },
+      "at": {
+        "x": "center"
+      },
+      "x": {
+        "at": 50,
+        "shift": -100,
+        "share": 0.5
+      }
+    }
+  ],
+  "percent": [
+    {
+      "anchor": {
+        "y": "top"
+      },
+      "at": {
+        "y": "bottom",
+        "yPercent": 25
+      },
+      "y": {
+        "at": 25,
+        "shift": 0,
+        "share": 0.75
+      }
+    },
+    {
+      "anchor": {
+        "y": "bottom"
+      },
+      "at": {
+        "yPercent": 25
+      },
+      "y": {
+        "at": 25,
+        "shift": -100,
+        "share": 0.25
+      }
+    },
+    {
+      "anchor": {
+        "y": "middle"
+      },
+      "at": {
+        "yPercent": 10
+      },
+      "y": {
+        "at": 10,
+        "shift": -50,
+        "share": 0.2
+      }
+    }
+  ],
+  "unset": [
+    {
+      "anchor": {},
+      "at": {
+        "y": "middle"
+      }
+    },
+    {
+      "anchor": {
+        "y": "top"
+      },
+      "at": {}
+    },
+    {
+      "anchor": {
+        "y": "sideways"
+      },
+      "at": {
+        "y": "middle"
+      }
+    }
+  ],
+  "fit": {
+    "boxHeight": 200,
+    "faceHeight": 400,
+    "anchor": {
+      "y": "top"
+    },
+    "at": {
+      "y": "middle"
+    },
+    "heights": {
+      "textBox": 100,
+      "card": 200
+    },
+    "bounds": [
+      "textBox",
+      "card"
+    ]
+  }
+}

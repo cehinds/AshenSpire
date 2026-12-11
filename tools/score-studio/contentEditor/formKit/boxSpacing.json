@@ -1,0 +1,50 @@
+{
+  "$note": "The boxSpacing field (boxSpacing.js): its classes, the keys each mode shows and the words on its inputs.",
+  "classes": {
+    "wrap": "ce-box-spacing",
+    "mode": "ce-box-spacing-mode",
+    "value": "ce-box-spacing-value"
+  },
+  "modes": [
+    "all",
+    "axis",
+    "sides"
+  ],
+  "defaultMode": "sides",
+  "modeKeys": {
+    "all": [
+      "all"
+    ],
+    "axis": [
+      "x",
+      "y"
+    ],
+    "sides": [
+      "top",
+      "right",
+      "bottom",
+      "left"
+    ]
+  },
+  "words": {
+    "all": "All",
+    "x": "Left, right",
+    "y": "Top, bottom",
+    "top": "Top",
+    "right": "Right",
+    "bottom": "Bottom",
+    "left": "Left",
+    "modeHint": "all: one value for every side. axis: one for left and right, one for top and bottom. sides: one per side.",
+    "valueHint": "A blank keeps the value inherited from global (0 for global itself)."
+  },
+  "unitKey": "unit",
+  "modeKey": "mode",
+  "numberType": "number",
+  "blank": "",
+  "classJoin": " ",
+  "hintJoin": ". ",
+  "input": {
+    "min": "0",
+    "step": "any"
+  }
+}

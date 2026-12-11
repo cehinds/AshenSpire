@@ -926,6 +926,9 @@
     "tools/score-studio/studio/playDebug/fightSession.js": {
       "max": 0
     },
+    "tools/score-studio/studio/playDebug/handTuneControls.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/playDebug/liveEditActions.js": {
       "max": 16
     },

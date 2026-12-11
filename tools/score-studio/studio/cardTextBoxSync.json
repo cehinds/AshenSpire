@@ -5,5 +5,8 @@
   "path": [
     "rules",
     "textBox"
+  ],
+  "rulesPath": [
+    "textRules"
   ]
 }
