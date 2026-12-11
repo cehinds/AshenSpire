@@ -35,6 +35,7 @@ export const relicTokens = relicTokens_;
 export const computeTokenBindings = computeTokenBindings_;
 export const cardTokenEffects = cardTokenEffects_;
 export const extractTemplateTokens = extractTemplateTokens_;
+import { ExpandBundleRecipes, RECIPE_COLLECTION } from './recipes.js';
 import { deckRulesTableProblems as deckRulesTableProblems_ } from './validate/deckRulesTable.js';
 export const deckRulesTableProblems = deckRulesTableProblems_;
 import { rootProblems } from './validate/root.js';
@@ -131,7 +132,9 @@ export function validateContent(bundle, options = {}) {
 
 function collectContentProblems(bundle, errors = [], options = {}) {
   const err = (path, msg) => errors.push({ path, msg });
-  const b = bundle || {};
+  const expansion = ExpandBundleRecipes(bundle || {});
+  expansion.problems.forEach((message) => err(RECIPE_COLLECTION, message));
+  const b = expansion.bundle;
   const warnings = [];
   const ctx = { bundle, warnings };
   // A validator whose feature is off in options.game is skipped; no game file gates nothing.

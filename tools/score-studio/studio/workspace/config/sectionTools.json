@@ -4,7 +4,7 @@
     "$note": "Each card section keeps its own history of the card keys it edits; Undo steps it back, Apply keeps it as the section's saved state.",
     "historyMax": 50,
     "keys": {
-      "E2": ["class", "cardType", "type", "rarity", "staminaCost", "cost", "manaCost", "costRule", "tags", "damageSchool", "magicShare"],
+      "E2": ["class", "cardType", "type", "rarity", "staminaCost", "cost", "manaCost", "costRule", "powerDuration", "tags", "damageSchool", "magicShare"],
       "E3": ["effects"],
       "E4": ["tags", "keywords"],
       "E6": ["triggers"],
@@ -55,8 +55,8 @@
     "$note": "What each section can show. ordered sections let the pencil move a part up or down; the others only show or hide it. all lists the parts in their default order; shown the ones on by default.",
     "E2": {
       "ordered": true,
-      "all": ["class", "school", "type", "rarity", "target", "spCost", "mpCost", "hpCost", "costRule"],
-      "shown": ["class", "school", "type", "rarity", "target", "spCost", "mpCost"]
+      "all": ["class", "school", "type", "rarity", "target", "spCost", "mpCost", "hpCost", "costRule", "powerDuration"],
+      "shown": ["class", "school", "type", "rarity", "target", "spCost", "mpCost", "powerDuration"]
     },
     "E3": {
       "ordered": false,

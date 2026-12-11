@@ -21,6 +21,42 @@
     "min": "min",
     "max": "max"
   },
+  "stacking": {
+    "$note": "How every modifier on one stat or card is combined, in one place (src/model/modifierStack.js). A modifier says how it combines (combine) and when (priority). Lower priorities resolve first; inside one priority the modes resolve in the order listed in modes.",
+    "defaultMode": "add",
+    "defaultPriority": 0,
+    "$note_defaultPriority": "The priority of a modifier that names none.",
+    "modes": [
+      "replace",
+      "add",
+      "multiply",
+      "max",
+      "min"
+    ],
+    "$note_modes": "The combine modes in resolution order: replace sets the value, add and multiply change it, max keeps the larger of the value and the amount, min the smaller.",
+    "legacyOps": {
+      "set": "replace",
+      "add": "add",
+      "mul": "multiply",
+      "min": "max",
+      "max": "min"
+    },
+    "$note_legacyOps": "The older op words a modifier may still carry, and the combine mode each stands for.",
+    "labels": {
+      "replace": "=",
+      "add": "+",
+      "multiply": "×",
+      "max": "at least",
+      "min": "at most"
+    },
+    "$note_labels": "The sign Studio prints before a step of the breakdown.",
+    "fields": {
+      "combine": "combine",
+      "priority": "priority",
+      "legacyOp": "op",
+      "source": "source"
+    }
+  },
   "tagPrefixes": [
     "camp:",
     "classification."

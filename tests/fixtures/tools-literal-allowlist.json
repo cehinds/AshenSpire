@@ -4715,7 +4715,7 @@
       "max": 85
     },
     "tests/score-studio-workspace-inspector-triggers.test.mjs": {
-      "max": 267
+      "max": 265
     },
     "tests/score-studio-workspace-inspector.test.mjs": {
       "max": 124

@@ -26,6 +26,7 @@ import {
     TriggerEventPhrase,
     UnwrapPredicate,
 } from '../../triggerWords.js';
+import { TriggerEffectRows } from '../../../engineAdapter.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import {
     EffectName,
@@ -76,6 +77,13 @@ const CHANCE_FULL_RATIO = 1;
 const MIN_STACKS_DEFAULT = conditionRanges.minStacks.default;
 const UNTARGETED_EVENTS = new Set(triggersSection.untargetedEvents);
 const OBJECT_TYPE = text.types.object;
+const COMPOSE = triggersSection.compose;
+const COMPOSE_ARGUMENTS = new Map(
+    TriggerEffectRows()
+        .filter((entry) => COMPOSE.ops.includes(entry.id))
+        .map((entry) => [entry.id, entry.arguments]),
+);
+const NO_ITEMS = [];
 
 /** The events the trigger picker offers, as { value, label }, in vocabulary picker order. */
 export function TriggerEventChoices()
@@ -100,6 +108,11 @@ function signedText(value)
 
 function countFieldFor(effect)
 {
+    const composeCount = COMPOSE.countFields[effect.op];
+    if (composeCount)
+    {
+        return { field: composeCount, signed: false, rangeKey: composeCount };
+    }
     if (effect.op === effects.statusOp)
     {
         return { field: effects.stacksField, signed: false, rangeKey: effects.stacksField };
@@ -180,7 +193,93 @@ function exhaustModeOf(effect)
         : exhaustModes.hand;
 }
 
-function effectPart(effect, doIndex)
+export function ComposeWord(wordId, wordTokens)
+{
+    return StudioText(
+        [triggersSection.textPath, COMPOSE.textPath, wordId].join(pathSeparator),
+        wordTokens,
+    );
+}
+
+function pathOf(parentPath, position)
+{
+    return parentPath === undefined
+        ? position
+        : [parentPath, position].join(pathSeparator);
+}
+
+function argumentsOfType(effect, type)
+{
+    return (COMPOSE_ARGUMENTS.get(effect.op) ?? NO_ITEMS)
+        .filter((argument) => argument.type === type && argument.name !== COMPOSE.ifField);
+}
+
+function partsOf(list, parentPath)
+{
+    return list.map((effect, position) => effectPart(
+        effect,
+        pathOf(parentPath, position),
+        {
+            position,
+            siblings: list.length,
+        },
+    ));
+}
+
+function childList(effect, doIndex, key, label, list)
+{
+    const listPath = [doIndex, ...key].join(pathSeparator);
+    return {
+        listPath,
+        label,
+        parts: partsOf(list ?? NO_ITEMS, listPath),
+    };
+}
+
+function optionChildren(effect, doIndex)
+{
+    return (effect[COMPOSE.optionsField] ?? NO_ITEMS).map((option, at) => childList(
+        effect,
+        doIndex,
+        [COMPOSE.optionsField, at, COMPOSE.listField],
+        option[COMPOSE.optionNameField] ?? option[COMPOSE.optionIdField],
+        option[COMPOSE.listField],
+    ));
+}
+
+// The lists of effects a combining effect holds: its own named lists, or one per option.
+function childrenOf(effect, doIndex)
+{
+    const lists = argumentsOfType(effect, COMPOSE.listType);
+    return lists.flatMap((argument) => (
+        argument.name === COMPOSE.optionsField
+            ? optionChildren(effect, doIndex)
+            : [childList(
+                effect,
+                doIndex,
+                [argument.name],
+                ComposeWord(COMPOSE.listWords[argument.name]),
+                effect[argument.name],
+            )]
+    ));
+}
+
+function conditionFieldsOf(effect)
+{
+    return argumentsOfType(effect, COMPOSE.conditionType).map((argument) => (
+        {
+            field: argument.name,
+            required: argument.required,
+            label: ComposeWord(COMPOSE.conditionWords[argument.name]),
+            predicate: effect[argument.name] ?? null,
+            text: effect[argument.name]
+                ? conditionLabel(effect[argument.name])
+                : ComposeWord(COMPOSE.noCondition),
+        }
+    ));
+}
+
+function effectPart(effect, doIndex, place = {})
 {
     const isStatus = effect.op === effects.statusOp;
     const isExhaustSelf = effect.op === EXHAUST_OP && effect.self === true;
@@ -196,6 +295,16 @@ function effectPart(effect, doIndex)
         : effectDefaults.hits;
     return {
         doIndex,
+        position: place.position ?? doIndex,
+        siblings: place.siblings,
+        children: childrenOf(effect, doIndex),
+        conditions: conditionFieldsOf(effect),
+        over: effect.op === COMPOSE.overOp
+            ? (effect[COMPOSE.overField] ?? '')
+            : null,
+        overText: effect.op === COMPOSE.overOp
+            ? ComposeWord([COMPOSE.sourceWords, effect[COMPOSE.overField]].join(pathSeparator))
+            : '',
         op: effect.op,
         featureValue: featureValueOf(effect),
         id: isStatus
@@ -557,7 +666,7 @@ function rowOf(def, trigger, index)
         index,
         eventId: trigger.on,
         eventText: Capitalise(TriggerEventPhrase(trigger.on)),
-        effects: (trigger.do || []).map(effectPart),
+        effects: partsOf(trigger.do || [], undefined),
         filters: filtersOf(trigger),
         conditions: conditionsOf(trigger),
         combinator: IfCombinator(trigger),

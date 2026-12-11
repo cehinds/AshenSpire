@@ -1,6 +1,7 @@
 import { baseCardDefinitions, baseCardTagging, baseCardRewardIds, baseCardStatuses, baseCardStatusRules } from './generated/baseCards.js';
 import { contentTemplates } from './generated/contentTemplates.js';
 import { featureCatalog } from './generated/featureCatalog.js';
+import { recipes as recipeFile } from './generated/recipes.js';
 import { scoring as shippedScoring } from './generated/scoring.js';
 import { EXTENDS_KEY, ExtendsResolver } from '../config/extendsMerge.js';
 // src/content/index.js — the content bundle (shape: ENGINE-API §1)
@@ -138,6 +139,7 @@ export const coreContentBundle = {
   classes: classes.map(row => ({ ...row, cardPool: [...row.cardPool, ...baseCardRewardIds] })),
   mapConfigs,
   scripts,
+  recipes: recipeFile.recipes,
   // SFX recipes ride the bundle so validateContent rules on them at boot and
   // in tests (#46); the audio engine imports the same table from content/sfx.js.
   sfx: SFX_RECIPES,

@@ -1113,6 +1113,18 @@ export const ruleVocab = {
       "scope": "formula"
     },
     {
+      "id": "chainLength",
+      "words": "the plays in the current chain",
+      "handler": "chainLength",
+      "scope": "formula"
+    },
+    {
+      "id": "cardsInHand",
+      "words": "the cards in hand",
+      "handler": "cardsInHand",
+      "scope": "formula"
+    },
+    {
       "id": "metric",
       "words": "a combat count",
       "handler": "metric",
@@ -1742,7 +1754,9 @@ export const ruleVocab = {
         "allowed": [
           "modifies",
           "attribute",
-          "amount"
+          "amount",
+          "combine",
+          "priority"
         ],
         "required": [
           "modifies",
@@ -1756,6 +1770,118 @@ export const ruleVocab = {
       "tags": [
         "stat",
         "buff"
+      ]
+    },
+    {
+      "id": "ifElse",
+      "words": "if this holds, do these, else those",
+      "scope": "combat",
+      "handler": "ifElse",
+      "spec": {
+        "allowed": [
+          "when",
+          "then",
+          "else"
+        ],
+        "required": [
+          "when",
+          "then"
+        ],
+        "refs": {}
+      },
+      "category": "compose",
+      "tags": [
+        "compose"
+      ]
+    },
+    {
+      "id": "forEach",
+      "words": "for each",
+      "scope": "combat",
+      "handler": "forEach",
+      "spec": {
+        "allowed": [
+          "over",
+          "where",
+          "limit",
+          "do"
+        ],
+        "required": [
+          "over",
+          "do"
+        ],
+        "refs": {}
+      },
+      "category": "compose",
+      "tags": [
+        "compose"
+      ]
+    },
+    {
+      "id": "repeat",
+      "words": "repeat",
+      "scope": "combat",
+      "handler": "repeat",
+      "spec": {
+        "allowed": [
+          "times",
+          "do"
+        ],
+        "required": [
+          "times",
+          "do"
+        ],
+        "refs": {}
+      },
+      "category": "compose",
+      "tags": [
+        "compose"
+      ]
+    },
+    {
+      "id": "chance",
+      "words": "with a chance",
+      "scope": "combat",
+      "handler": "chance",
+      "spec": {
+        "allowed": [
+          "pct",
+          "do",
+          "else"
+        ],
+        "required": [
+          "pct",
+          "do"
+        ],
+        "refs": {}
+      },
+      "category": "compose",
+      "tags": [
+        "compose"
+      ]
+    },
+    {
+      "id": "chooseOne",
+      "words": "choose one",
+      "scope": "combat",
+      "handler": "chooseOne",
+      "spec": {
+        "allowed": [
+          "options"
+        ],
+        "required": [
+          "options"
+        ],
+        "refs": {}
+      },
+      "refusedInTriggers": [
+        {
+          "field": "options"
+        }
+      ],
+      "category": "compose",
+      "tags": [
+        "compose"
       ]
     },
     {

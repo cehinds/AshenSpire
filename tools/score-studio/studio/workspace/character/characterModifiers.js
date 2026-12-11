@@ -4,6 +4,7 @@
 import {
     MODIFIER_TARGET,
     PassiveModifiersOf,
+    ResolveModifierStack,
     StatModifierTarget,
 } from '../../../engineAdapter.js';
 
@@ -20,10 +21,11 @@ const POOL_KEYS = Object.freeze(
 function carrierModifiers(definition)
 {
     const triggers = definition?.triggers ?? definition?.eventTriggers;
+    const source = definition?.name ?? definition?.id;
     return [
         ...(definition?.modifiers ?? []),
         ...PassiveModifiersOf(triggers),
-    ];
+    ].map((modifier) => ({ source, ...modifier }));
 }
 
 function gearRow(registries, pieceId)
@@ -67,17 +69,22 @@ export function LoadoutModifiers(hydrated, registries)
         .filter((modifier) => !modifier.if);
 }
 
-/** The attributes with every stat modifier added. */
+/** One attribute's base resolved through the stack: { base, value, steps }. */
+export function AttributeStack(modifiers, attributeId, base)
+{
+    return ResolveModifierStack(modifiers, StatModifierTarget(attributeId), Number(base) || NONE);
+}
+
+/** The attributes with every stat modifier resolved by the stack. */
 export function EffectiveAttributes(attributes, modifiers)
 {
     const result = { ...attributes };
-    for (const modifier of modifiers)
+    const ids = new Set(modifiers
+        .filter((modifier) => modifier.target?.startsWith(STAT_PREFIX))
+        .map((modifier) => modifier.target.slice(STAT_PREFIX.length)));
+    for (const id of ids)
     {
-        if (modifier.target?.startsWith(STAT_PREFIX))
-        {
-            const id = modifier.target.slice(STAT_PREFIX.length);
-            result[id] = (Number(result[id]) || NONE) + (Number(modifier.amount) || NONE);
-        }
+        result[id] = AttributeStack(modifiers, id, result[id]).value;
     }
     return result;
 }

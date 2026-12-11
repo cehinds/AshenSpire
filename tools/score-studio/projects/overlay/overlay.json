@@ -20,6 +20,15 @@
       "engine/modules/"
     ]
   },
+  "fingerprint": {
+    "$note": "How the overlay tells it was built from an older copy of the game. The repo's shadowed folders are hashed when the overlay is built and kept in stampFile; an overlay whose hash differs from the repo's now is stale and is not served. The hash is reused for cacheMs.",
+    "stampFile": "base.json",
+    "stampField": "baseFingerprint",
+    "algorithm": "sha1",
+    "digest": "hex",
+    "separator": "\u0000",
+    "cacheMs": 1500
+  },
   "outputPrefixes": {
     "$note": "Repo-relative prefixes the rebuilt modules are written to under out/, at the same paths they have in the repository.",
     "value": [
@@ -1096,6 +1105,7 @@
       "warnings": "warnings",
       "projectId": "projectId",
       "active": "active",
+      "stale": "stale",
       "message": "message"
     },
     "extensionDot": ".",

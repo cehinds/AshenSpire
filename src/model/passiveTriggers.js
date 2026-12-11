@@ -21,11 +21,24 @@ function targetOf(effect)
         : effect.modifies;
 }
 
+// A modifier that names no combine mode keeps the older add op, so existing carriers read as before.
+function stackingOf(effect)
+{
+    return {
+        ...(effect.combine
+            ? { combine: effect.combine }
+            : { op: ADD_OPERATOR }),
+        ...(effect.priority === undefined
+            ? {}
+            : { priority: effect.priority }),
+    };
+}
+
 function modifierOf(trigger, effect)
 {
     return {
         target: targetOf(effect),
-        op: ADD_OPERATOR,
+        ...stackingOf(effect),
         amount: effect.amount,
         ...(trigger.if
             ? { if: trigger.if }

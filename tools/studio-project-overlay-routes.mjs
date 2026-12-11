@@ -25,6 +25,7 @@ import {
     OverlayWords,
 } from './project-overlay-config.mjs';
 import { BuildProjectOverlay } from './project-overlay.mjs';
+import { OverlayIsStale } from './lib/overlayFingerprint.mjs';
 import { IsLocalEditorRequest } from './studio-deploy-routes.mjs';
 
 const {
@@ -150,11 +151,20 @@ function deleteOverlay(res, context)
     });
 }
 
+// An overlay built from an older copy of the game would mix old rules into the new code.
+function overlayIsStale(root, projectId)
+{
+    const { base } = OverlayFolders(root, projectId);
+    return OverlayIsStale(root, base, OverlayConfig().shadowPrefixes);
+}
+
 function getOverlay(res, context)
 {
+    const active = ActiveOverlayProject(context.root);
     reply(res, http.ok, {
         [replyKeys.ok]: true,
-        [replyKeys.active]: ActiveOverlayProject(context.root),
+        [replyKeys.active]: active,
+        [replyKeys.stale]: Boolean(active) && overlayIsStale(context.root, active),
     });
 }
 
@@ -277,6 +287,10 @@ export function ServeProjectOverlay(req, res, urlPath, context)
         return false;
     }
     if (!IsLocalEditorRequest(req, context.editorWrite))
+    {
+        return false;
+    }
+    if (overlayIsStale(context.root, projectId))
     {
         return false;
     }

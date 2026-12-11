@@ -5210,6 +5210,12 @@
         "new keys win, and a module with neither states 0": true
       }
     },
+    "tests/character-breakdown.test.mjs": {
+      "category": "general",
+      "$note": "Studio prints the modifier breakdown from the shared stack resolver.",
+      "on": true,
+      "tests": {}
+    },
     "tests/character-progression.test.mjs": {
       "category": "run",
       "$note": "the Armoury's two climbs, read as",
@@ -11452,6 +11458,18 @@
         "Score Studio contentEditor exposes playerClasses and classUnlocks with expanded gameRoot and rebuild triggers": true
       }
     },
+    "tests/effect-compose-editor.test.mjs": {
+      "category": "general",
+      "$note": "The Studio Triggers editor nests effects: model and path edits.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/effect-compose.test.mjs": {
+      "category": "general",
+      "$note": "Composed effects authored only from blocks: if/else, for each, repeat, chance, choose one, nested.",
+      "on": true,
+      "tests": {}
+    },
     "tests/effect-count-keywords.test.mjs": {
       "category": "general",
       "$note": "countKeywords: each distinct keyword adds one effect to the effect-count score.",
@@ -11459,6 +11477,12 @@
       "tests": {
         "keywords add to the effect count only while countKeywords is on": true
       }
+    },
+    "tests/effect-recipes.test.mjs": {
+      "category": "general",
+      "$note": "Recipes: Grit, matchups, Blight, Great sword authored as named recipes.",
+      "on": true,
+      "tests": {}
     },
     "tests/effect-scales-neutral.test.mjs": {
       "category": "general",
@@ -11469,6 +11493,12 @@
         "a disabled multiplier reads as 1 while additive weights keep their value": true,
         "an explicit 0 on a disabled multiplier stays 0": true
       }
+    },
+    "tests/effect-stacking.test.mjs": {
+      "category": "general",
+      "$note": "Modifiers in mixed combine modes resolve by priority then mode order, with a breakdown.",
+      "on": true,
+      "tests": {}
     },
     "tests/effects-fx-guards.test.mjs": {
       "category": "art",
@@ -26157,6 +26187,12 @@
         "an add moves its feature to the front": true,
         "the recent list keeps only its limit": true
       }
+    },
+    "tests/studio-recipe-edits.test.mjs": {
+      "category": "general",
+      "$note": "Studio saves, attaches and detaches recipes over the shared resolver.",
+      "on": true,
+      "tests": {}
     },
     "tests/studio-replay-watchdog.test.mjs": {
       "category": "general",

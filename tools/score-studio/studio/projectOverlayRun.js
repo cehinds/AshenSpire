@@ -21,15 +21,6 @@ SetPlayExtraQuery(() => (activeProjectId
     ? { [overlayRegistry.words.saveNamespaceParam]: activeProjectId }
     : {}));
 
-/** Learns which project's overlay the server plays now, for the game's address. */
-export async function SyncProjectOverlay()
-{
-    const answer = await GetProjectOverlay();
-    activeProjectId = answer.ok
-        ? answer.data.active
-        : null;
-}
-
 /** Posts the project's rules to the overlay route; true when the overlay is on. */
 export async function BuildProjectOverlayForPlay()
 {
@@ -45,6 +36,25 @@ export async function BuildProjectOverlayForPlay()
         ? StudioUi.projectSession.Id
         : activeProjectId;
     return answer.ok;
+}
+
+/**
+ * Learns which project's overlay the server plays now, for the game's address. An overlay the
+ * server found built from an older copy of the game is built again from the open project.
+ */
+export async function SyncProjectOverlay()
+{
+    const answer = await GetProjectOverlay();
+    activeProjectId = answer.ok
+        ? answer.data.active
+        : null;
+    const staleOverlayIsOpen = answer.ok
+        && answer.data.stale
+        && activeProjectId === StudioUi.projectSession.Id;
+    if (staleOverlayIsOpen)
+    {
+        await BuildProjectOverlayForPlay();
+    }
 }
 
 /** Switches the overlay off; true when the server answered or has no overlay route to answer. */
