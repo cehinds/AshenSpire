@@ -38,7 +38,7 @@
           "you are in Defend stance",
           "you have Block"
         ],
-        "ifJoin": "or",
+        "ifJoin": "any",
         "effects": [
           "Gain 1 Block."
         ]

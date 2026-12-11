@@ -1,8 +1,11 @@
 // The one place a card's rule text is assembled from its parts: prefix tag, duration, event,
-// qualifier conditions, effect and trailing condition. The words and shapes are in
-// cardTextGrammar.json; the game and Studio read them through here.
+// qualifier conditions, effect and trailing condition. It reads the shared lists and does not
+// own any: event phrases (`when`) and condition forms (`form`, `qualifier`) sit on the rule
+// vocabulary entries, the prefix label on the tag tree, and the sentence shapes in
+// the card text settings (cards.json, balanceCardText).
+import { balanceCardText, nodes } from './effectConfig.js';
 import { FillTemplate } from './textTemplate.js';
-import shippedGrammar from './cardTextGrammar.json' with { type: 'json' };
+import { VOCAB_KINDS, VocabEntry } from './ruleVocab.js';
 
 const FIRST = 0;
 const REST = 1;
@@ -10,22 +13,30 @@ const NONE = '';
 const LAST_STEP = 1;
 const FORM_QUALIFIER = 'qualifier';
 const FORM_IF = 'if';
-const JOIN_OR = 'or';
+const JOIN_ANY = 'any';
 const SENTINEL = '\u0001';
 const BLANK = Object.freeze({ missing: NONE });
 
-let activeGrammar = shippedGrammar;
+let wording = {};
 
-/** Swaps the grammar the readers use (Studio does this as its wording is edited); none restores it. */
-export function SetCardTextGrammar(grammar = shippedGrammar)
+/**
+ * Swaps lists in for the shipped ones while Studio edits them; none restores the shipped lists.
+ * @param {object} lists Any of `settings` (balanceCardText), `events` and `conditions`
+ *   (vocabulary entries by id).
+ */
+export function SetCardTextWording(lists = {})
 {
-    activeGrammar = grammar;
+    wording = lists;
 }
 
-/** The grammar in use now. */
-export function CardTextGrammar()
+function settings()
 {
-    return activeGrammar;
+    return wording.settings ?? balanceCardText;
+}
+
+function vocabEntry(kind, id)
+{
+    return wording[kind]?.[id] ?? VocabEntry(kind, id);
 }
 
 function fill(template, tokens)
@@ -43,49 +54,50 @@ function lowerFirst(text)
     return text.slice(FIRST, REST).toLowerCase() + text.slice(REST);
 }
 
-function withoutSentenceEnd(text, grammar)
+function withoutSentenceEnd(text)
 {
-    const end = grammar.parts.sentenceEnd;
+    const end = settings().parts.sentenceEnd;
 
     return text.endsWith(end)
         ? text.slice(FIRST, -end.length)
         : text;
 }
 
-function joinList(items, grammar)
+function joinList(items)
 {
+    const { parts } = settings();
     if (items.length <= REST)
     {
         return items.join(NONE);
     }
-    const head = items.slice(FIRST, -LAST_STEP).join(grammar.parts.effectBetween);
+    const head = items.slice(FIRST, -LAST_STEP).join(parts.effectBetween);
 
-    return head + grammar.parts.effectLast + items.at(-LAST_STEP);
+    return head + parts.effectLast + items.at(-LAST_STEP);
 }
 
-function effectText(parts, grammar)
+function effectText(parts)
 {
     const effects = parts.effects
-        .map((effect) => withoutSentenceEnd(effect, grammar))
+        .map(withoutSentenceEnd)
         .map(lowerFirst);
-    const joined = joinList(effects, grammar);
+    const joined = joinList(effects);
     const chance = parts.chancePct;
 
     return chance
-        ? fill(grammar.parts.chance, { pct: chance, effect: joined })
+        ? fill(settings().parts.chance, { pct: chance, effect: joined })
         : joined;
 }
 
-function whenText(parts, grammar)
+function whenText(parts)
 {
-    const event = EventPhrase(parts.eventId, parts.eventWords, grammar);
+    const event = EventPhrase(parts.eventId, parts.eventWords);
     const qualifiers = (parts.qualifiers ?? [])
-        .map((text) => fill(grammar.parts.qualifier, { text }));
+        .map((text) => fill(settings().parts.qualifier, { text }));
 
     return event + qualifiers.join(NONE);
 }
 
-function ifText(parts, grammar)
+function ifText(parts)
 {
     const clauses = parts.ifClauses ?? [];
     if (!clauses.length)
@@ -93,13 +105,13 @@ function ifText(parts, grammar)
         return NONE;
     }
 
-    return fill(grammar.parts.if, { clauses: JoinClauses(clauses, parts.ifJoin, grammar) });
+    return fill(settings().parts.if, { clauses: JoinClauses(clauses, parts.ifJoin) });
 }
 
-function durationText(parts, grammar)
+function durationText(parts)
 {
     return parts.duration
-        ? fill(grammar.parts.duration, { text: parts.duration })
+        ? fill(settings().parts.duration, { text: parts.duration })
         : NONE;
 }
 
@@ -122,40 +134,55 @@ function sentence(template, tokens, prefixText = NONE)
         : prefixText + upperFirst(after);
 }
 
-/** The label a card's tags earn ("Power"), or '' for none. */
-export function PrefixLabel(tags, grammar = activeGrammar)
+function tagLabel(tag)
+{
+    return nodes.find((node) => node.id === tag)?.label ?? tag;
+}
+
+/** The label a card's tags earn from the listed prefix tags ("Power"), or '' for none. */
+export function PrefixLabel(tags)
 {
     const held = new Set(tags ?? []);
-    const found = Object.keys(grammar.prefix.tags).find((tag) => held.has(tag));
+    const found = settings().prefixTags.find((tag) => held.has(tag));
 
     return found
-        ? grammar.prefix.tags[found]
+        ? tagLabel(found)
         : NONE;
 }
 
-/** Every prefix the grammar prints, such as "Power: ", for readers that must recognise one. */
-export function PrefixTexts(grammar = activeGrammar)
+function prefixTextOf(label)
 {
-    return Object.values(grammar.prefix.tags)
-        .map((label) => fill(grammar.prefix.format, { label }));
+    return fill(settings().prefixFormat, { label });
+}
+
+/** Every prefix the card text can start with, such as "Power: ", for readers that must spot one. */
+export function PrefixTexts()
+{
+    return settings().prefixTags.map((tag) => prefixTextOf(tagLabel(tag)));
+}
+
+/** The prefix a card's tags earn as printed ("Power: "), or '' for none. */
+export function PrefixText(tags)
+{
+    const label = PrefixLabel(tags);
+
+    return label
+        ? prefixTextOf(label)
+        : NONE;
 }
 
 /** The text with its tag prefix in front; unchanged when the card earns none or has no text. */
-export function WithPrefix(tags, text, grammar = activeGrammar)
+export function WithPrefix(tags, text)
 {
-    const label = PrefixLabel(tags, grammar);
-    if (!label || !text)
-    {
-        return text;
-    }
-
-    return fill(grammar.prefix.format, { label }) + text;
+    return text
+        ? PrefixText(tags) + text
+        : text;
 }
 
 /** Splits a leading prefix off a line: { prefix: 'Power: ', rest } or { prefix: '', rest }. */
-export function SplitPrefix(text, grammar = activeGrammar)
+export function SplitPrefix(text)
 {
-    const prefix = PrefixTexts(grammar).find((candidate) => text.startsWith(candidate)) ?? NONE;
+    const prefix = PrefixTexts().find((candidate) => text.startsWith(candidate)) ?? NONE;
 
     return {
         prefix,
@@ -163,23 +190,23 @@ export function SplitPrefix(text, grammar = activeGrammar)
     };
 }
 
-/** The lower-case phrase an event reads as; an event with no entry reads from its words. */
-export function EventPhrase(eventId, eventWords, grammar = activeGrammar)
+/** The lower-case phrase an event reads as; an event with no `when` reads from its words. */
+export function EventPhrase(eventId, eventWords)
 {
-    return grammar.events.phrases[eventId]
-        ?? fill(grammar.events.eventDefault, { words: eventWords ?? eventId });
+    return vocabEntry(VOCAB_KINDS.events, eventId)?.when
+        ?? fill(settings().eventDefault, { words: eventWords ?? eventId });
 }
 
-/** The phrase of a frequency ("once per turn"); `id` is a key of the durations. */
-export function DurationPhrase(id, tokens, grammar = activeGrammar)
+/** The phrase of a frequency ("once per turn"); `id` is a key of balanceCardText.durations. */
+export function DurationPhrase(id, tokens)
 {
-    return fill(grammar.durations[id], tokens);
+    return fill(settings().durations[id], tokens);
 }
 
 /** 'qualifier' or 'if': which way a condition reads, by its predicate id. */
-export function ConditionForm(conditionId, grammar = activeGrammar)
+export function ConditionForm(conditionId)
 {
-    return grammar.conditions[conditionId]?.form ?? FORM_IF;
+    return vocabEntry(VOCAB_KINDS.conditions, conditionId)?.form ?? FORM_IF;
 }
 
 /**
@@ -187,65 +214,61 @@ export function ConditionForm(conditionId, grammar = activeGrammar)
  * @param {string} conditionId The predicate id.
  * @param {string} eventId The trigger's event.
  * @param {object} tokens What the phrase's {tokens} read.
- * @param {object} grammar The grammar.
  * @returns {string | undefined} The phrase.
  */
-export function QualifierPhrase(
-    conditionId,
-    eventId,
-    tokens,
-    grammar = activeGrammar,
-)
+export function QualifierPhrase(conditionId, eventId, tokens)
 {
-    if (ConditionForm(conditionId, grammar) !== FORM_QUALIFIER)
+    if (ConditionForm(conditionId) !== FORM_QUALIFIER)
     {
         return undefined;
     }
-    const phrase = grammar.conditions[conditionId].qualifier?.[eventId];
+    const phrase = vocabEntry(VOCAB_KINDS.conditions, conditionId).qualifier?.[eventId];
 
     return phrase === undefined
         ? undefined
         : fill(phrase, tokens);
 }
 
-/** Joins condition clauses with "and" (the default) or "or". */
-export function JoinClauses(clauses, join, grammar = activeGrammar)
+/** Joins condition clauses with "and" (the default) or "or" when `join` is "any". */
+export function JoinClauses(clauses, join)
 {
+    const { parts } = settings();
+
     return clauses.join(
-        join === JOIN_OR
-            ? grammar.parts.joinOr
-            : grammar.parts.joinAnd,
+        join === JOIN_ANY
+            ? parts.joinOr
+            : parts.joinAnd,
     );
 }
 
 /**
  * A trigger sentence: "Once per turn, at the end of your turn, gain 1 Block if you are in Defend."
- * @param {object} parts eventId, eventWords, qualifiers, ifClauses, ifJoin, duration, effects, chancePct.
- * @param {object} grammar The grammar.
+ * @param {object} parts prefix, eventId, eventWords, qualifiers, ifClauses, ifJoin, duration,
+ *   effects, chancePct.
  * @returns {string} The sentence with its capital and full stop.
  */
-export function RecurringSentence(parts, grammar = activeGrammar)
+export function RecurringSentence(parts)
 {
     return sentence(
-        grammar.templates.recurring,
+        settings().templates.recurring,
         {
-            duration: durationText(parts, grammar),
-            when: whenText(parts, grammar),
-            effect: effectText(parts, grammar),
-            if: ifText(parts, grammar),
+            duration: durationText(parts),
+            when: whenText(parts),
+            effect: effectText(parts),
+            if: ifText(parts),
         },
         parts.prefix,
     );
 }
 
 /** A sentence for an effect with no trigger: "Gain 1 MP." */
-export function OnceSentence(parts, grammar = activeGrammar)
+export function OnceSentence(parts)
 {
     return sentence(
-        grammar.templates.once,
+        settings().templates.once,
         {
-            effect: effectText(parts, grammar),
-            if: ifText(parts, grammar),
+            effect: effectText(parts),
+            if: ifText(parts),
         },
         parts.prefix,
     );
