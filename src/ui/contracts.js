@@ -140,12 +140,13 @@
 /**
  * @callback CueSink
  * @param {string} cueId
+ * @param {{ gain?: number, pitchSpread?: number }} [options] Volume multiplier and pitch spread (fraction).
  * @returns {unknown}
  */
 
 /**
  * @typedef {object} FeedbackChannel
- * @property {(cueId: string) => void} play
+ * @property {(cueId: string, options?: { gain?: number, pitchSpread?: number }) => void} play
  * @property {CueSink | null} sink
  * @property {string[]} recent
  * @property {() => boolean} [enabled]

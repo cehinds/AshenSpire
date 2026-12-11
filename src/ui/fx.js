@@ -1519,11 +1519,11 @@ export function playTimeline(events, ctx, done) {
 const hurtsPlayer = (e) => e.targetPlayerId != null || e.targetId === 'player';
 
 /** The HP half of an attack: `playerHurt` on the player, else `hit_<tier>`. */
-export function playHitSound(e) {
+export function playHitSound(e, options) {
   const { residual } = guardHitFloatParts(e);
   if (residual <= 0) return;
-  if (hurtsPlayer(e)) sfx.play('playerHurt');
-  else sfx.play(`hit_${hitTierFor(residual)}`);
+  if (hurtsPlayer(e)) sfx.play('playerHurt', options);
+  else sfx.play(`hit_${hitTierFor(residual)}`, options);
 }
 
 /**
@@ -1824,8 +1824,8 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
       const hitSounds = (ctx) => {
         if (parts.guard) sfx.play('block');
         if (!parts.damage) return;
-        for (const cue of hitSoundCues(reactionFor(e, parts, ctx))) {
-          if (cue === null) playHitSound(e); else sfx.play(cue);
+        for (const { cue, options } of hitSoundCues(reactionFor(e, parts, ctx))) {
+          if (cue === null) playHitSound(e, options); else sfx.play(cue, options);
         }
       };
       return {

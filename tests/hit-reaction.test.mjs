@@ -11,7 +11,7 @@ import {
   sampleBodyTrack,
   withoutGatedKinds,
 } from '../src/model/hitReaction.js';
-import { hitFloaterLook } from '../src/content/hitReactions.js';
+import { hitFloaterLook, hitSoundCues } from '../src/content/hitReactions.js';
 import { resizeBox } from '../src/content/hitFx.js';
 import { reactionsFromLegacy } from '../tools/hit-reaction-legacy.mjs';
 import fixture from './fixtures/hit-reaction-parity.json' with { type: 'json' };
@@ -115,5 +115,12 @@ test(titles.floaterLook, () => {
   for (const row of fixture.floaterLook)
   {
     assert.deepEqual(hitFloaterLook({ blocks: row.blocks }), row.expect);
+  }
+});
+
+test(titles.soundCues, () => {
+  for (const row of fixture.soundCues)
+  {
+    assert.deepEqual(hitSoundCues({ blocks: row.blocks }), row.expect);
   }
 });

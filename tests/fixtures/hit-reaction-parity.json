@@ -1463,7 +1463,8 @@
     "catalog": "every block kind has defaults for its params and a known combine mode",
     "unknown": "a block of an unknown kind is ignored",
     "bodyFrames": "the offset and scale blocks become the keyframe stops the fixed CSS keyframes had",
-    "floaterLook": "the floater block gives the number its colour and size multiplier"
+    "floaterLook": "the floater block gives the number its colour and size multiplier",
+    "soundCues": "the sound block gives the cue, the gain and the pitch spread as a fraction"
   },
   "sideKey": "side",
   "semantics": {
@@ -1734,6 +1735,47 @@
         "tint": "#ffd34d",
         "scale": 1.5
       }
+    }
+  ],
+  "soundCues": [
+    {
+      "blocks": {
+        "sound": [
+          {
+            "cue": "auto",
+            "gain": 1,
+            "pitchSpread": 0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "cue": null,
+          "options": {
+            "gain": 1
+          }
+        }
+      ]
+    },
+    {
+      "blocks": {
+        "sound": [
+          {
+            "cue": "block",
+            "gain": 0.5,
+            "pitchSpread": 12
+          }
+        ]
+      },
+      "expect": [
+        {
+          "cue": "block",
+          "options": {
+            "gain": 0.5,
+            "pitchSpread": 1
+          }
+        }
+      ]
     }
   ]
 }

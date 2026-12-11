@@ -42,7 +42,9 @@
         "frameJoin": " ",
         "percentScale": 100,
         "digits": 2
-      }
+      },
+      "semitonesPerOctave": 12,
+      "octaveRatio": 2
     },
     "issues": {
       "$note": "The problems combatFeelIssues names. {rule} is the rule id, {kind} and {param} the block kind and setting.",
