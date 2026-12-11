@@ -9,8 +9,9 @@ import { CreateFromTemplate } from './newEntry.js';
 import { CreateJoined } from './joinedCreate.js';
 import { TemplateHeadLines } from './templateHead.js';
 import { TemplatePicker } from './templatePicker.js';
+import joinConfig from './joinConfig.json' with { type: 'json' };
 
-const ID_PART = 'id';
+const ID_PART = joinConfig.tokens.id;
 
 export class SectionTemplates
 {

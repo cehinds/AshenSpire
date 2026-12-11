@@ -13,7 +13,9 @@ import {
 const ID_TOKEN = config.idToken;
 const SHAPES = config.shapes;
 const NO_FIELDS = [];
-const OBJECT_TYPE = 'object';
+const OBJECT_TYPE = config.types.object;
+const SYMBOL_TYPE = config.types.symbol;
+const PROBLEM_KEYS = config.problemKeys;
 
 function problem(key, tokens)
 {
@@ -27,7 +29,7 @@ export function CheckJoin(section)
     if (!homes?.[primary])
     {
         throw problem(
-            'unknownPrimary',
+            PROBLEM_KEYS.unknownPrimary,
             {
                 section: section.id,
                 home: primary,
@@ -39,7 +41,7 @@ export function CheckJoin(section)
         if (!IsKnownShape(definition.shape))
         {
             throw problem(
-                'unknownShape',
+                PROBLEM_KEYS.unknownShape,
                 {
                     home,
                     shape: definition.shape,
@@ -66,11 +68,11 @@ function joinFields(fields)
 
 function homeView(slot)
 {
-    const keyed = (key) => typeof key !== 'symbol' && slot.Keys().includes(key);
+    const keyed = (key) => typeof key !== SYMBOL_TYPE && slot.Keys().includes(key);
     return new Proxy(
         {},
         {
-            get: (target, key) => typeof key === 'symbol'
+            get: (target, key) => typeof key === SYMBOL_TYPE
                 ? undefined
                 : slot.Get(key),
             set: (target, key, value) =>

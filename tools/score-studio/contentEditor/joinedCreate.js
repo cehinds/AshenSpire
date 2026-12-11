@@ -9,9 +9,9 @@ import { SlotsFor } from './joinedEntries.js';
 const NO_PREFIX = '';
 const ID_FIELD = config.tokens.id;
 const NAME_FIELD = config.tokens.name;
-const TEXT_TYPE = 'string';
-const OBJECT_TYPE = 'object';
-const PART_SEPARATOR = '\u0000';
+const TEXT_TYPE = config.types.text;
+const OBJECT_TYPE = config.types.object;
+const PART_SEPARATOR = config.partSeparator;
 
 function fillDeep(value, tokens)
 {
@@ -26,7 +26,7 @@ function fillDeep(value, tokens)
     {
         return value.map((item) => fillDeep(item, tokens));
     }
-    if (value === null || typeof value !== 'object')
+    if (value === null || typeof value !== OBJECT_TYPE)
     {
         return value;
     }

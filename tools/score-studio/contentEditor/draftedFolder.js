@@ -1,6 +1,8 @@
 // The files of a folder that exist only as workspace drafts (a new class sheet, say), so a section
 // lists them beside the files the game already has.
-const FOLDER_SEPARATOR = '/';
+import joinConfig from './joinConfig.json' with { type: 'json' };
+
+const FOLDER_SEPARATOR = joinConfig.folderSeparator;
 
 /** The file names directly in `folder` among the drafted paths. */
 export function DraftedNamesIn(drafts, folder)

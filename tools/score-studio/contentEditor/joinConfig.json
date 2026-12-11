@@ -30,5 +30,15 @@
     "unknownShape": "Join home \"{home}\" names the unknown shape \"{shape}\".",
     "missingPart": "Fill in the {part} of the new record.",
     "unknownPrimary": "Join section \"{section}\" names the missing primary home \"{home}\"."
+  },
+  "types": {
+    "text": "string",
+    "object": "object",
+    "symbol": "symbol"
+  },
+  "partSeparator": "\u0000",
+  "problemKeys": {
+    "unknownPrimary": "unknownPrimary",
+    "unknownShape": "unknownShape"
   }
 }
