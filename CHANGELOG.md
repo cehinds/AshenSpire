@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-11
 
+- **Art intake and PR preview cleanup start again** ([#3524](https://github.com/cehinds/AshenSpire/pull/3524), `0.7.5.818`). An Actions policy re-allows the trigger GitHub began blocking; no change for players.
 - **Engine cleanup: the foundation folder and the parked multiplayer module are gone, and the tools README counts are generated** ([#3519](https://github.com/cehinds/AshenSpire/pull/3519), `0.7.5.816`). Nothing changes in play; turn policy now comes from the turns module.
 - **Score Studio writes stay inside a configured allowlist** ([#3518](https://github.com/cehinds/AshenSpire/pull/3518), `0.7.5.814`). Studio and agent saves can no longer reach files outside the folders the game and Studio list, and only this computer can call them.
 - **Studio's Effects tab fills its pane** ([#3521](https://github.com/cehinds/AshenSpire/pull/3521), `0.7.5.812`). The timing editor no longer sits in a tiny box, and its link is an Open in tab button.
