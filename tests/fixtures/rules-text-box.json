@@ -34,7 +34,8 @@
     "an unreadable setting falls back to the old look",
     "the keyword rule writes its variables when on and none when off",
     "auto and fixed mode and the clamp give the expected size bounds",
-    "the same card at two widths keeps the same size to width ratio"
+    "the same card at two widths keeps the same size to width ratio",
+    "none, the text box and the card bound a long card to different heights"
   ],
   "rule": {
     "off": {
@@ -200,5 +201,36 @@
       200,
       400
     ]
+  },
+  "boundedBy": {
+    "heights": {
+      "face": 300,
+      "layer": 100,
+      "panel": 150
+    },
+    "cases": [
+      {
+        "by": "none",
+        "expected": "Infinity"
+      },
+      {
+        "by": "textBox",
+        "expected": 100
+      },
+      {
+        "by": "card",
+        "expected": 300
+      },
+      {
+        "by": "panel",
+        "expected": 150
+      }
+    ],
+    "atTextBox": {
+      "none": false,
+      "textBox": true,
+      "card": false,
+      "panel": false
+    }
   }
 }

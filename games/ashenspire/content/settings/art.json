@@ -630,7 +630,47 @@
           "clampMinCqw": "The smallest size in card widths out of 100. Blank for none.",
           "clampMaxCqw": "The largest size in card widths out of 100. Blank for none.",
           "clampMinPx": "An absolute smallest size in pixels, for readability on small screens. Blank for none.",
-          "clampMaxPx": "An absolute largest size in pixels. Blank for none."
+          "clampMaxPx": "An absolute largest size in pixels. Blank for none.",
+          "boundedBy": "What limits the text size: textBox (the parchment box, today), card (the whole face), panel or art (that face layer) or none (only the mode and clamp). Where the text may leave the box, it is not clipped.",
+          "bounds": "The face areas boundedBy can name. source layer is the text box, face the whole card, component a face layer by its component name (boundSelector finds it), none no limit. Add an area here and to the Bounded by field.",
+          "boundStyle": "The text element style while it is limited by the text box (it clips there) or by a larger area (it does not)."
+        },
+        "boundedBy": "textBox",
+        "boundSources": {
+          "none": "none",
+          "layer": "layer",
+          "face": "face",
+          "component": "component"
+        },
+        "bounds": {
+          "none": {
+            "source": "none"
+          },
+          "textBox": {
+            "source": "layer"
+          },
+          "card": {
+            "source": "face"
+          },
+          "panel": {
+            "source": "component",
+            "component": "panel"
+          },
+          "art": {
+            "source": "component",
+            "component": "art"
+          }
+        },
+        "boundSelector": "[data-component=\"{component}\"]",
+        "boundStyle": {
+          "atTextBox": {
+            "maxHeight": "100%",
+            "overflow": ""
+          },
+          "beyondTextBox": {
+            "maxHeight": "none",
+            "overflow": "visible"
+          }
         }
       }
     },

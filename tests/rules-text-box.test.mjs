@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RulesFontBounds, RulesFontScale, RulesTextBoxStyle } from '../src/ui/components/rulesTextBox.js';
+import { BoundsAtTextBox, RulesBoundHeight, RulesFontBounds, RulesFontScale, RulesTextBoxStyle } from '../src/ui/components/rulesTextBox.js';
 import { balanceCardText } from '../src/model/effectConfig.js';
 import { balance } from '../src/content/balance.js';
 import fixture from './fixtures/rules-text-box.json' with { type: 'json' };
 
-const [shippedTitle, centeredTitle, unreadableTitle, ruleTitle, boundsTitle, ratioTitle] = fixture.titles;
+const [shippedTitle, centeredTitle, unreadableTitle, ruleTitle, boundsTitle, ratioTitle, boundedTitle] = fixture.titles;
 
 function withAlignments(settings)
 {
@@ -73,4 +73,25 @@ test(ratioTitle, () =>
     });
 
     assert.equal(ratios[0], ratios[1]);
+});
+
+test(boundedTitle, () =>
+{
+    const shipped = balance.illustratedCard.rules.textBox;
+    const { heights, cases, atTextBox } = fixture.boundedBy;
+    const panel = { clientHeight: heights.panel };
+    const row = {
+        face: {
+            clientHeight: heights.face,
+            querySelector: () => panel,
+        },
+    };
+
+    for (const { by, expected } of cases)
+    {
+        const settings = { ...shipped, boundedBy: by };
+
+        assert.equal(String(RulesBoundHeight(row, heights.layer, settings)), String(expected), by);
+        assert.equal(BoundsAtTextBox(settings), atTextBox[by], by);
+    }
 });

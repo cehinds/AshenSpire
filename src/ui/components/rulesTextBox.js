@@ -180,3 +180,53 @@ export function RulesFontBounds(card, textBox = previewTextBox || TEXT_BOX)
     min: floor,
   };
 }
+
+function boundSettings(textBox)
+{
+  return textBox.bounds[textBox.boundedBy] ?? {};
+}
+
+/** True when the fit's limit is the text box itself, which clips its text; other limits do not. */
+export function BoundsAtTextBox(textBox = previewTextBox || TEXT_BOX)
+{
+  const { source } = boundSettings(textBox);
+
+  return source === undefined || source === textBox.boundSources.layer;
+}
+
+/**
+ * The height the fit measures the rules text against, by what the text box is bounded by.
+ * @param {{face: Element, layer: Element}} row The face and the text's own layer.
+ * @param {number} boxHeight The text box's inner height, used when it is the bound.
+ * @param {object} textBox The text box settings.
+ * @returns {number} The height in px; Infinity when nothing bounds the text.
+ */
+export function RulesBoundHeight(row, boxHeight, textBox = previewTextBox || TEXT_BOX)
+{
+  const bound = boundSettings(textBox);
+  const { source, component } = bound;
+  const { boundSources } = textBox;
+  if (source === boundSources.none)
+  {
+    return Infinity;
+  }
+  if (source === boundSources.face)
+  {
+    return row.face.clientHeight;
+  }
+  if (source !== boundSources.component)
+  {
+    return boxHeight;
+  }
+  const selector = FillTemplate(textBox.boundSelector, { component });
+
+  return row.face.querySelector(selector)?.clientHeight ?? boxHeight;
+}
+
+/** The style declarations for the rules text, by whether the text box itself bounds it. */
+export function RulesBoundStyle(textBox = previewTextBox || TEXT_BOX)
+{
+  return BoundsAtTextBox(textBox)
+    ? textBox.boundStyle.atTextBox
+    : textBox.boundStyle.beyondTextBox;
+}

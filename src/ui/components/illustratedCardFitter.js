@@ -3,7 +3,7 @@ import {setData,setStyle} from '../domWrite.js';
 import {layoutMetrics} from '../layoutMetrics.js';
 import {uiConfig} from '../../config/generated/ui.js';
 import {FACE_BUDGET} from '../../model/cardFaceBudget.js';
-import {RulesFontBounds,RulesTextBoxSignature} from './rulesTextBox.js';
+import {RulesFontBounds,RulesTextBoxSignature,RulesBoundHeight,BoundsAtTextBox,RulesBoundStyle} from './rulesTextBox.js';
 import {ReminderOverBudget,MarkReminderDropped,ClearReminderDropped,ReminderDropFlag} from './reminderDrop.js';
 // Tunables live in content/config/ui/components/card.json (components.rulesFace.rulesText).
 const FACE_TEXT=uiConfig.components.card.components?.rulesFace?.rulesText||{};
@@ -258,6 +258,9 @@ export function fitIllustratedCards(cards,afterDrop=false) {
     row.layer.style.height=Math.max(1,row.rankHeight-row.rankInset)/row.faceHeight*100+'%';
   }
   for(const row of texts)row.boxHeight=row.layer.clientHeight-layerPadding(row.layer);
+  // What bounds the rules text (the parchment, the card, a face layer or nothing) sets the height it fits.
+  const atBox=BoundsAtTextBox();
+  for(const row of texts)if(row.rules&&!atBox){row.boxHeight=RulesBoundHeight(row,row.boxHeight);row.lines=Infinity;}
   // The roomy reading below keeps its own floor; the rules size bounds above follow the card width.
   // THE ROOMY READING, IF IT FITS. Each roomy-capable row tries its fuller text at the floor font in three phases (write
   // them all, read them all, put back the ones that did not fit) so a hand costs two layouts, not two per card.
@@ -362,7 +365,7 @@ export function fitIllustratedCards(cards,afterDrop=false) {
       ||row.text.scrollWidth>row.text.clientWidth+1);
   }
   for(const row of rules){
-    setStyle(row.text,'maxHeight','100%');
+    for(const [name,value] of Object.entries(RulesBoundStyle()))setStyle(row.text,name,value);
     setStyle(row.layer,'justifyContent',row.overflow?'flex-start':'');
     setData(row.text,'rulesComplete',String(!row.overflow));
     setData(row.face,'rulesOverflow',String(row.overflow));
