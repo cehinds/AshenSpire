@@ -1,0 +1,6 @@
+{
+    "type": "object",
+    "description": "The transform module takes no settings; physics-lite holds the world bounds and units.",
+    "additionalProperties": false,
+    "properties": {}
+}
