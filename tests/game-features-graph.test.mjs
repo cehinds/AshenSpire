@@ -2,7 +2,6 @@
 // fight start mode, and the switch round trip. Cases are in tests/fixtures/game-features/.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
     EffectiveGame,
     HiddenMenuActions,
@@ -18,19 +17,31 @@ import { SingleFightPlan } from '../engine/core/features/singleFight.js';
 import { FeatureProblems } from '../engine/core/features/featureProblems.js';
 import { SceneGraphErrors } from '../engine/core/scenes/sceneGraph.js';
 import {
+    ReadJson,
     REGISTRY,
     realGame,
+    WORDS,
 } from './helpers/gameFeaturesFixture.mjs';
 
-const CASES_URL = new URL('./fixtures/game-features/graph-cases.json', import.meta.url);
-const TRANSITION_SEPARATOR = '.';
-const START_MODE_KEY = 'startMode';
-const { cases } = JSON.parse(readFileSync(CASES_URL, 'utf8'));
+const { ids, keys, expect } = WORDS;
+const { cases } = ReadJson(WORDS.paths.graphCases);
 const stock = realGame();
+const FIGHT = {
+    [keys.character]: ids.ashenKnight,
+    [keys.enemy]: ids.mirrorKnight,
+};
 
-function switchedOff(game, ids, startMode)
+function withFeatures(game, features)
 {
-    const off = ids.reduce((current, id) =>
+    return {
+        ...game,
+        [keys.features]: features,
+    };
+}
+
+function switchedOff(game, offIds, startMode)
+{
+    const off = offIds.reduce((current, id) =>
     {
         return WithFeatureSwitched(REGISTRY, current, id, false);
     }, game);
@@ -38,29 +49,28 @@ function switchedOff(game, ids, startMode)
     {
         return off;
     }
-    return {
-        ...off,
-        features: {
-            ...off.features,
-            [START_MODE_KEY]: startMode,
-        },
-    };
+
+    return withFeatures(off, {
+        ...off[keys.features],
+        [keys.startMode]: startMode,
+    });
 }
 
 function transitionOf(effective, key)
 {
-    const [sceneId, name] = key.split(TRANSITION_SEPARATOR);
+    const [sceneId, name] = key.split(WORDS.dot);
 
-    return effective.scenes[sceneId]?.transitions?.[name];
+    return effective[keys.scenes][sceneId]?.[keys.transitions]?.[name];
 }
 
 function checkShape(effective, expected)
 {
+    const scenes = effective[keys.scenes];
     for (const sceneId of expected.absentScenes ?? [])
     {
-        assert.equal(effective.scenes[sceneId], undefined, `scene ${sceneId}`);
+        assert.equal(scenes[sceneId], undefined, sceneId);
     }
-    for (const [key, target] of Object.entries(expected.transitions ?? {}))
+    for (const [key, target] of Object.entries(expected[keys.transitions] ?? {}))
     {
         assert.equal(transitionOf(effective, key) ?? null, target, key);
     }
@@ -68,9 +78,9 @@ function checkShape(effective, expected)
     {
         assert.equal(transitionOf(effective, key), undefined, key);
     }
-    if (expected.scenes)
+    if (expected[keys.scenes])
     {
-        assert.deepEqual(Object.keys(effective.scenes).sort(), [...expected.scenes].sort());
+        assert.deepEqual(Object.keys(scenes).sort(), [...expected[keys.scenes]].sort());
     }
 }
 
@@ -80,20 +90,20 @@ function checkModules(effective, expected)
     {
         if (rule === null)
         {
-            assert.equal(effective.scenes[sceneId], undefined, sceneId);
+            assert.equal(effective[keys.scenes][sceneId], undefined, sceneId);
             continue;
         }
-        const listed = effective.scenes[sceneId].modules;
-        rule.has.forEach((id) => assert.ok(listed.includes(id), `${sceneId} has ${id}`));
-        rule.lacks.forEach((id) => assert.ok(!listed.includes(id), `${sceneId} lacks ${id}`));
+        const listed = effective[keys.scenes][sceneId][keys.modules];
+        rule.has.forEach((id) => assert.ok(listed.includes(id), id));
+        rule.lacks.forEach((id) => assert.ok(!listed.includes(id), id));
     }
     for (const [moduleId, settings] of Object.entries(expected.moduleSettings ?? {}))
     {
-        assert.deepEqual(effective.modules[moduleId], settings, moduleId);
+        assert.deepEqual(effective[keys.modules][moduleId], settings, moduleId);
     }
 }
 
-test('a game file with no switches is its own effective game', () =>
+test(WORDS.titles.graph1, () =>
 {
     assert.equal(EffectiveGame(REGISTRY, stock), stock);
     assert.deepEqual(HiddenMenuActions(REGISTRY, stock), []);
@@ -115,9 +125,9 @@ for (const scenario of cases)
     });
 }
 
-test('switching a feature off and on again returns the game file unchanged', () =>
+test(WORDS.titles.graph2, () =>
 {
-    for (const id of ['poise', 'shops', 'rewards', 'continueSave', 'quests'])
+    for (const id of expect.roundTrip)
     {
         const off = WithFeatureSwitched(REGISTRY, stock, id, false);
         assert.notDeepEqual(off, stock, id);
@@ -125,52 +135,61 @@ test('switching a feature off and on again returns the game file unchanged', () 
     }
 });
 
-test('the features that need a feature follow it off, and what it needs follows it on', () =>
+test(WORDS.titles.graph3, () =>
 {
-    assert.deepEqual(DependentsOf(REGISTRY, 'map').sort(), ['events', 'quests']);
-    assert.deepEqual(RequirementsOf(REGISTRY, 'quests').sort(), ['events', 'map']);
-    const plan = SwitchPlan(REGISTRY, stock, 'map', false);
-    assert.deepEqual(plan.follow.sort(), ['events', 'quests']);
-    const off = WithFeatureSwitched(REGISTRY, stock, 'map', false);
-    assert.equal(IsFeatureOn(REGISTRY, off, 'quests'), false);
-    const back = WithFeatureSwitched(REGISTRY, off, 'quests', true);
-    assert.equal(IsFeatureOn(REGISTRY, back, 'map'), true);
+    assert.deepEqual(DependentsOf(REGISTRY, ids.map).sort(), expect.mapDependents);
+    assert.deepEqual(RequirementsOf(REGISTRY, ids.quests).sort(), expect.questsRequirements);
+    const plan = SwitchPlan(REGISTRY, stock, ids.map, false);
+    assert.deepEqual(plan.follow.sort(), expect.mapDependents);
+    const off = WithFeatureSwitched(REGISTRY, stock, ids.map, false);
+    assert.equal(IsFeatureOn(REGISTRY, off, ids.quests), false);
+    const back = WithFeatureSwitched(REGISTRY, off, ids.quests, true);
+    assert.equal(IsFeatureOn(REGISTRY, back, ids.map), true);
     assert.deepEqual(back, stock);
 });
 
-test('a locked feature cannot be switched off', () =>
+test(WORDS.titles.graph4, () =>
 {
-    assert.deepEqual(WithFeatureSwitched(REGISTRY, stock, 'combat', false), stock);
-    assert.equal(IsFeatureOn(REGISTRY, stock, 'combat'), true);
+    assert.deepEqual(WithFeatureSwitched(REGISTRY, stock, ids.combat, false), stock);
+    assert.equal(IsFeatureOn(REGISTRY, stock, ids.combat), true);
 });
 
-test('the single fight plan reads the configured fight, and a campaign has none', () =>
+test(WORDS.titles.graph5, () =>
 {
     assert.equal(SingleFightPlan(REGISTRY, stock), null);
-    const fight = { character: 'ashenKnight', enemy: 'mirrorKnight' };
-    const game = {
-        ...switchedOff(stock, [], 'singleFight'),
-        features: { startMode: 'singleFight', singleFight: fight },
-    };
-    assert.deepEqual(SingleFightPlan(REGISTRY, game), { scene: 'combat', settings: fight });
+    const game = withFeatures(stock, {
+        [keys.startMode]: keys.singleFight,
+        [keys.singleFight]: FIGHT,
+    });
+    const plan = SingleFightPlan(REGISTRY, game);
+    assert.deepEqual(plan.settings, FIGHT);
+    assert.equal(plan.scene, ids.combat);
 });
 
-test('a single fight needs a character and an enemy that exist', () =>
+test(WORDS.titles.graph6, () =>
 {
     const content = {
-        classes: [{ id: 'ashenKnight' }],
-        enemies: [{ id: 'mirrorKnight' }],
+        [keys.classes]: [{ [keys.id]: ids.ashenKnight }],
+        [keys.enemies]: [{ [keys.id]: ids.mirrorKnight }],
     };
     const make = (fight) =>
     {
-        return {
-            ...stock,
-            features: { startMode: 'singleFight', singleFight: fight },
-        };
+        return withFeatures(stock, {
+            [keys.startMode]: keys.singleFight,
+            [keys.singleFight]: fight,
+        });
     };
-    assert.deepEqual(FeatureProblems(REGISTRY, make({ character: 'ashenKnight', enemy: 'mirrorKnight' }), content), []);
-    const missing = FeatureProblems(REGISTRY, make({ character: 'ashenKnight' }), content);
-    assert.deepEqual(missing.map((entry) => entry.path), ['game.features.singleFight.enemy']);
-    const unknown = FeatureProblems(REGISTRY, make({ character: 'nobody', enemy: 'nobody' }), content);
-    assert.equal(unknown.length, 2);
+    assert.deepEqual(FeatureProblems(REGISTRY, make(FIGHT), content), []);
+    const missing = FeatureProblems(
+        REGISTRY,
+        make({ [keys.character]: ids.ashenKnight }),
+        content,
+    );
+    assert.deepEqual(missing.map((entry) => entry[keys.path]), [expect.missingEnemyPath]);
+    const nobody = {
+        [keys.character]: ids.nobody,
+        [keys.enemy]: ids.nobody,
+    };
+    const unknown = FeatureProblems(REGISTRY, make(nobody), content);
+    assert.equal(unknown.length, expect.unknownFightProblems);
 });

@@ -38,6 +38,9 @@ export function NormalizeRegistry(raw)
     return Object.freeze({
         stateKey: raw.stateKey,
         problemRoot: raw.problemRoot,
+        keys: raw.keys,
+        separators: raw.separators,
+        notePrefix: raw.notePrefix,
         enabledKey: raw.enabledKey,
         startModeKey: raw.startModeKey,
         startModes: raw.startModes,
@@ -73,7 +76,9 @@ export function IsFeatureOn(registry, game, featureId)
     }
     const stored = FeatureSwitches(registry, game)[registry.enabledKey]?.[featureId];
 
-    return typeof stored === 'boolean'
+    const isSwitch = stored === true || stored === false;
+
+    return isSwitch
         ? stored
         : feature.default;
 }

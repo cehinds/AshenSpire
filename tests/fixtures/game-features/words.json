@@ -1,0 +1,109 @@
+{
+  "$note": "Names, paths and expected values the game features tests read, so the tests hold no literals.",
+  "encoding": "utf8",
+  "newline": "\n",
+  "dot": ".",
+  "noteSymbol": "ashenspire.balance.note",
+  "empty": "",
+  "namePrefix": "The ",
+  "paths": {
+    "game": "../../games/ashenspire/game.json",
+    "modulesFolder": "../../games/ashenspire/modules/",
+    "doc": "../../docs/score-studio/FEATURES.md",
+    "repoRoot": "../../",
+    "flags": "../../games/ashenspire/content/simpleCombatFlags.json",
+    "editorFolder": "../../tools/score-studio/contentEditor/",
+    "editorFile": "contentEditor.json",
+    "graphCases": "../fixtures/game-features/graph-cases.json",
+    "plants": "../fixtures/game-features/validation-plants.json"
+  },
+  "keys": {
+    "scenes": "scenes",
+    "transitions": "transitions",
+    "modules": "modules",
+    "sections": "sections",
+    "files": "files",
+    "flags": "flags",
+    "features": "features",
+    "startMode": "startMode",
+    "singleFight": "singleFight",
+    "enabled": "enabled",
+    "settings": "settings",
+    "classes": "classes",
+    "enemies": "enemies",
+    "character": "character",
+    "enemy": "enemy",
+    "id": "id",
+    "path": "path"
+  },
+  "ids": {
+    "poise": "poise",
+    "shops": "shops",
+    "rewards": "rewards",
+    "continueSave": "continueSave",
+    "quests": "quests",
+    "map": "map",
+    "events": "events",
+    "combat": "combat",
+    "title": "title",
+    "notAFeature": "notAFeature",
+    "ashenKnight": "ashenKnight",
+    "mirrorKnight": "mirrorKnight",
+    "nobody": "nobody"
+  },
+  "expect": {
+    "roundTrip": [
+      "poise",
+      "shops",
+      "rewards",
+      "continueSave",
+      "quests"
+    ],
+    "mapDependents": [
+      "events",
+      "quests"
+    ],
+    "questsRequirements": [
+      "events",
+      "map"
+    ],
+    "mapGatedValidators": [
+      "mapBalanceProblems",
+      "questProblems",
+      "seatProblems"
+    ],
+    "entryProblemPath": "game.features.entry",
+    "unknownProblemPaths": [
+      "game.features.enabled.notAFeature",
+      "game.features.enabled.combat"
+    ],
+    "missingEnemyPath": "game.features.singleFight.enemy",
+    "unknownFightProblems": 2
+  },
+  "titles": {
+    "registry1": "feature ids are unique and every requirement is a feature",
+    "registry2": "every feature has a name and a one line note",
+    "registry3": "every scene a feature names is a scene of game.json, and every scene has an owner",
+    "registry4": "every transition a feature names exists",
+    "registry5": "every pass-through names a transition of a scene its feature owns",
+    "registry6": "every module folder of the game belongs to a feature",
+    "registry7": "every module a scene lists belongs to a feature",
+    "registry8": "every section exists in Score Studio and has one owner",
+    "registry9": "every file exists",
+    "registry10": "every flag names a module and a setting the game reads",
+    "registry11": "the survey doc lists every feature by name",
+    "validation1": "the stock game file validates the same with and without the game file",
+    "validation2": "every validator a feature lists is one validation can gate",
+    "validation3": "each feature that is off leaves stock content valid",
+    "validation4": "a feature that is off gates exactly its validators",
+    "validation5": "a planted bad value shows while its feature is on and is skipped while it is off",
+    "validation6": "a feature switch that names no feature is a validation problem",
+    "validation7": "a game whose opening scene is off is a validation problem",
+    "graph1": "a game file with no switches is its own effective game",
+    "graph2": "switching a feature off and on again returns the game file unchanged",
+    "graph3": "the features that need a feature follow it off, and what it needs follows it on",
+    "graph4": "a locked feature cannot be switched off",
+    "graph5": "the single fight plan reads the configured fight, and a campaign has none",
+    "graph6": "a single fight needs a character and an enemy that exist"
+  }
+}

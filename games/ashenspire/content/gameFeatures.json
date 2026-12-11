@@ -6,6 +6,27 @@
   "$note_problemRoot": "What a problem path starts with, before the state key.",
   "enabledKey": "enabled",
   "startModeKey": "startMode",
+  "keys": {
+    "$note": "The game file and feature field names the code reads by name.",
+    "scenes": "scenes",
+    "modules": "modules",
+    "transitions": "transitions",
+    "entry": "entry",
+    "sections": "sections",
+    "validators": "validators",
+    "menuActions": "menuActions",
+    "files": "files",
+    "flags": "flags",
+    "name": "name",
+    "contentKey": "contentKey",
+    "id": "id"
+  },
+  "separators": {
+    "$note": "transition joins a scene and a transition name (title.newGame); path joins a problem path.",
+    "transition": ".",
+    "path": "."
+  },
+  "notePrefix": "$",
   "listKeys": [
     "scenes",
     "transitions",

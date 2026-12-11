@@ -73,6 +73,7 @@ const FEATURE_GATED_CHECKS = {
   mapBalanceProblems,
 };
 export const GATEABLE_VALIDATOR_IDS = Object.keys(FEATURE_GATED_CHECKS);
+const GATE_IDS = new Map(Object.entries(FEATURE_GATED_CHECKS).map(([id, check]) => [check, id]));
 
 /**
  * The template-token grammar, in ONE place. `{block}`, `{bleed}`, `{damage.2}`.
@@ -138,34 +139,34 @@ function collectContentProblems(bundle, errors = [], options = {}) {
     ? NormalizeRegistry(options.featureRegistry)
     : null;
   const gated = new Set(registry ? GatedValidatorIds(registry, options.game) : []);
-  const gate = (id) => {
-    if (!gated.has(id)) FEATURE_GATED_CHECKS[id](b, err, ctx);
+  const gate = (check) => {
+    if (!gated.has(GATE_IDS.get(check))) check(b, err, ctx);
   };
   rootProblems(b, err, ctx);
 
-  gate('questProblems');
+  gate(questProblems);
 
   idSetProblems(b, err, ctx);
 
   cardCostProblems(b, err, ctx);
   balanceRowProblems(b, err, ctx);
-  gate('rewardScheduleProblems');
+  gate(rewardScheduleProblems);
 
-  gate('progressionProblems');
-  gate('SaveUpgradePolicyProblems');
-  gate('classTreeProblems');
+  gate(progressionProblems);
+  gate(SaveUpgradePolicyProblems);
+  gate(classTreeProblems);
 
   tagContextProblems(b, err, ctx);
-  gate('equipmentProblems');
+  gate(equipmentProblems);
 
   schemaWalkProblems(b, err, ctx);
 
   hudResourceProblems(b, err, ctx);
 
-  gate('seatProblems');
+  gate(seatProblems);
   uiHoldProblems(b, err, ctx);
   handOverlapProblems(b, err, ctx);
-  gate('mapBalanceProblems');
+  gate(mapBalanceProblems);
 
   entityCrossProblems(b, err, ctx);
 

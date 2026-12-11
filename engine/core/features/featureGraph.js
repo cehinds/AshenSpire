@@ -6,13 +6,6 @@ import {
     StartModeId,
 } from './featureState.js';
 
-const SCENES_KEY = 'scenes';
-const MODULES_KEY = 'modules';
-const TRANSITIONS_KEY = 'transitions';
-const ENTRY_KEY = 'entry';
-const TRANSITION_SEPARATOR = '.';
-const NOTE_PREFIX = '$';
-
 function offFeatures(registry, game)
 {
     return DisabledFeatureIds(registry, game).map((featureId) =>
@@ -54,25 +47,25 @@ function onlyOffIds(registry, game, key)
 /** The Game rules section ids that stay hidden while their features are off. */
 export function HiddenSectionIds(registry, game)
 {
-    return onlyOffIds(registry, game, 'sections');
+    return onlyOffIds(registry, game, registry.keys.sections);
 }
 
 /** The validator ids content validation skips while their features are off. */
 export function GatedValidatorIds(registry, game)
 {
-    return onlyOffIds(registry, game, 'validators');
+    return onlyOffIds(registry, game, registry.keys.validators);
 }
 
 /** The title entries (data-title-action) that stay hidden while their features are off. */
 export function HiddenMenuActions(registry, game)
 {
-    return onlyOffIds(registry, game, 'menuActions');
+    return onlyOffIds(registry, game, registry.keys.menuActions);
 }
 
 /** The content file paths of features that are off; their data stays, nothing reads it. */
 export function IdleFilePaths(registry, game)
 {
-    return onlyOffIds(registry, game, 'files');
+    return onlyOffIds(registry, game, registry.keys.files);
 }
 
 function passThroughOf(registry, game)
@@ -94,7 +87,7 @@ function landingScene(sceneId, context)
             return current;
         }
         const transition = context.passThrough[current];
-        const next = context.scenes[current]?.[TRANSITIONS_KEY]?.[transition];
+        const next = context.scenes[current]?.[context.keys.transitions]?.[transition];
         if (!next)
         {
             return null;
@@ -108,9 +101,9 @@ function landingScene(sceneId, context)
 function rewiredTransitions(scene, context)
 {
     const result = {};
-    for (const [name, target] of Object.entries(scene[TRANSITIONS_KEY] ?? {}))
+    for (const [name, target] of Object.entries(scene[context.keys.transitions] ?? {}))
     {
-        const landing = name.startsWith(NOTE_PREFIX)
+        const landing = name.startsWith(context.notePrefix)
             ? target
             : landingScene(target, context);
         if (landing)
@@ -122,16 +115,16 @@ function rewiredTransitions(scene, context)
     return result;
 }
 
-function prunedModules(scene, offModules)
+function prunedModules(scene, offModules, key)
 {
-    if (!scene[MODULES_KEY])
+    if (!scene[key])
     {
         return scene;
     }
 
     return {
         ...scene,
-        [MODULES_KEY]: scene[MODULES_KEY].filter((moduleId) =>
+        [key]: scene[key].filter((moduleId) =>
         {
             return !offModules.has(moduleId);
         }),
@@ -140,16 +133,19 @@ function prunedModules(scene, offModules)
 
 function prunedScenes(registry, game)
 {
-    const scenes = game[SCENES_KEY] ?? {};
+    const { keys, separators } = registry;
+    const scenes = game[keys.scenes] ?? {};
     const off = offFeatures(registry, game);
     const context = {
         scenes,
-        removed: new Set(collect(off, 'scenes')),
+        removed: new Set(collect(off, keys.scenes)),
         passThrough: passThroughOf(registry, game),
         stepLimit: Object.keys(scenes).length,
+        keys,
+        notePrefix: registry.notePrefix,
     };
-    const offModules = new Set(onlyOffIds(registry, game, 'modules'));
-    const dropped = new Set(collect(off, 'transitions'));
+    const offModules = new Set(onlyOffIds(registry, game, keys.modules));
+    const dropped = new Set(collect(off, keys.transitions));
     const result = {};
     for (const [sceneId, scene] of Object.entries(scenes))
     {
@@ -157,18 +153,18 @@ function prunedScenes(registry, game)
         {
             continue;
         }
-        const kept = prunedModules(scene, offModules);
+        const kept = prunedModules(scene, offModules, keys.modules);
         const transitions = rewiredTransitions(kept, context);
         for (const name of Object.keys(transitions))
         {
-            if (dropped.has(sceneId + TRANSITION_SEPARATOR + name))
+            if (dropped.has(sceneId + separators.transition + name))
             {
                 delete transitions[name];
             }
         }
         result[sceneId] = {
             ...kept,
-            [TRANSITIONS_KEY]: transitions,
+            [keys.transitions]: transitions,
         };
     }
 
@@ -177,7 +173,7 @@ function prunedScenes(registry, game)
 
 function moduleWithFlag(current, flag)
 {
-    const settings = typeof current === 'object' && current !== null
+    const settings = current && Object(current) === current
         ? current
         : {};
 
@@ -189,8 +185,8 @@ function moduleWithFlag(current, flag)
 
 function withFlags(registry, game)
 {
-    const flags = collect(offFeatures(registry, game), 'flags');
-    const modules = { ...game[MODULES_KEY] };
+    const flags = collect(offFeatures(registry, game), registry.keys.flags);
+    const modules = { ...game[registry.keys.modules] };
     for (const flag of flags)
     {
         if (modules[flag.module] !== false)
@@ -218,7 +214,7 @@ function withStartMode(registry, game, scenes)
             : rewrite.to;
         if (result[rewrite.scene] && result[target])
         {
-            result[rewrite.scene][TRANSITIONS_KEY][rewrite.transition] = target;
+            result[rewrite.scene][registry.keys.transitions][rewrite.transition] = target;
         }
     }
 
@@ -227,13 +223,14 @@ function withStartMode(registry, game, scenes)
 
 function entryOf(registry, game, scenes)
 {
-    if (scenes[game[ENTRY_KEY]])
+    const entryKey = registry.keys.entry;
+    if (scenes[game[entryKey]])
     {
-        return game[ENTRY_KEY];
+        return game[entryKey];
     }
     const mode = registry.startModes.modes[StartModeId(registry, game)];
 
-    return mode?.scene ?? game[ENTRY_KEY];
+    return mode?.scene ?? game[entryKey];
 }
 
 /**
@@ -250,8 +247,8 @@ export function EffectiveGame(registry, game)
 
     return {
         ...game,
-        [MODULES_KEY]: withFlags(registry, game),
-        [SCENES_KEY]: scenes,
-        [ENTRY_KEY]: entryOf(registry, game, scenes),
+        [registry.keys.modules]: withFlags(registry, game),
+        [registry.keys.scenes]: scenes,
+        [registry.keys.entry]: entryOf(registry, game, scenes),
     };
 }

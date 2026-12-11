@@ -8,12 +8,6 @@ import {
     StartModeId,
 } from './featureState.js';
 
-const PATH_SEPARATOR = '.';
-const ENTRY_KEY = 'entry';
-const NAME_KEY = 'name';
-const CONTENT_KEY = 'contentKey';
-const ID_KEY = 'id';
-
 function problem(path, template, values)
 {
     return {
@@ -24,7 +18,7 @@ function problem(path, template, values)
 
 function pathOf(registry, ...parts)
 {
-    return [registry.problemRoot, registry.stateKey, ...parts].join(PATH_SEPARATOR);
+    return [registry.problemRoot, registry.stateKey, ...parts].join(registry.separators.path);
 }
 
 function switchProblems(registry, game)
@@ -67,7 +61,7 @@ function modeProblems(registry, game)
         {
             return problem(path, messages.modeNeeds, {
                 id: modeId,
-                what: registry.byId.get(featureId)[NAME_KEY],
+                what: registry.byId.get(featureId)[registry.keys.name],
             });
         });
 }
@@ -81,12 +75,12 @@ function fightValueProblems(registry, game, content, settingId)
     const path = pathOf(registry, mode.settingsKey, settingId);
     if (!chosen)
     {
-        return [problem(path, messages.noFightValue, { what: setting[NAME_KEY] })];
+        return [problem(path, messages.noFightValue, { what: setting[registry.keys.name] })];
     }
-    const known = content?.[setting[CONTENT_KEY]];
+    const known = content?.[setting[registry.keys.contentKey]];
     const found = !Array.isArray(known) || known.some((item) =>
     {
-        return item[ID_KEY] === chosen;
+        return item[registry.keys.id] === chosen;
     });
 
     return found
@@ -111,7 +105,7 @@ function fightProblems(registry, game, content)
 function entryProblems(registry, game)
 {
     const effective = EffectiveGame(registry, game);
-    const entry = effective[ENTRY_KEY];
+    const entry = effective[registry.keys.entry];
     if (!effective.scenes || effective.scenes[entry])
     {
         return [];
@@ -119,7 +113,7 @@ function entryProblems(registry, game)
 
     return [
         problem(
-            pathOf(registry, ENTRY_KEY),
+            pathOf(registry, registry.keys.entry),
             registry.messages.noEntry,
             { id: entry },
         ),

@@ -2,7 +2,6 @@
 // feature on, validates exactly as before.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { contentBundle } from '../src/content/index.js';
 import {
     GATEABLE_VALIDATOR_IDS,
@@ -12,27 +11,26 @@ import { WithFeatureSwitched } from '../engine/core/features/featureState.js';
 import { GatedValidatorIds } from '../engine/core/features/featureGraph.js';
 import {
     RAW_REGISTRY,
+    ReadJson,
     REGISTRY,
     realGame,
+    WORDS,
 } from './helpers/gameFeaturesFixture.mjs';
 
-const PLANTS_URL = new URL('./fixtures/game-features/validation-plants.json', import.meta.url);
-const PATH_SEPARATOR = '.';
-const ENTRY_FEATURE_ID = 'title';
-const ENTRY_PROBLEM_PATH = 'game.features.entry';
-const { plants } = JSON.parse(readFileSync(PLANTS_URL, 'utf8'));
+const { ids, keys, expect } = WORDS;
+const { plants } = ReadJson(WORDS.paths.plants);
 const game = realGame();
 
 function withValueAt(bundle, path, value)
 {
-    const keys = path.split(PATH_SEPARATOR);
-    const last = keys.pop();
+    const steps = path.split(WORDS.dot);
+    const last = steps.pop();
     const copy = { ...bundle };
     let cursor = copy;
-    for (const key of keys)
+    for (const step of steps)
     {
-        cursor[key] = { ...cursor[key] };
-        cursor = cursor[key];
+        cursor[step] = { ...cursor[step] };
+        cursor = cursor[step];
     }
     cursor[last] = value;
 
@@ -41,21 +39,30 @@ function withValueAt(bundle, path, value)
 
 function errorPaths(bundle, gameFile)
 {
-    return validateContent(bundle, { game: gameFile, featureRegistry: RAW_REGISTRY }).errors.map((error) =>
+    const options = {
+        game: gameFile,
+        featureRegistry: RAW_REGISTRY,
+    };
+
+    return validateContent(bundle, options).errors.map((error) =>
     {
-        return error.path;
+        return error[keys.path];
     });
 }
 
-test('the stock game file validates the same with and without the game file', () =>
+test(WORDS.titles.validation1, () =>
 {
+    const options = {
+        game,
+        featureRegistry: RAW_REGISTRY,
+    };
     assert.deepEqual(
-        validateContent(contentBundle, { game, featureRegistry: RAW_REGISTRY }).errors,
+        validateContent(contentBundle, options).errors,
         validateContent(contentBundle).errors,
     );
 });
 
-test('every validator a feature lists is one validation can gate', () =>
+test(WORDS.titles.validation2, () =>
 {
     const listed = REGISTRY.features.flatMap((feature) =>
     {
@@ -64,11 +71,11 @@ test('every validator a feature lists is one validation can gate', () =>
     assert.deepEqual([...listed].sort(), [...GATEABLE_VALIDATOR_IDS].sort());
 });
 
-test('each feature that is off leaves stock content valid', () =>
+test(WORDS.titles.validation3, () =>
 {
     const switchable = REGISTRY.features.filter((entry) =>
     {
-        return !entry.locked && entry.id !== ENTRY_FEATURE_ID;
+        return !entry.locked && entry.id !== ids.title;
     });
     for (const feature of switchable)
     {
@@ -77,40 +84,43 @@ test('each feature that is off leaves stock content valid', () =>
     }
 });
 
-test('a feature that is off gates exactly its validators', () =>
+test(WORDS.titles.validation4, () =>
 {
-    const off = WithFeatureSwitched(REGISTRY, game, 'map', false);
-    assert.deepEqual(GatedValidatorIds(REGISTRY, off).sort(), [
-        'mapBalanceProblems',
-        'questProblems',
-        'seatProblems',
-    ]);
+    const off = WithFeatureSwitched(REGISTRY, game, ids.map, false);
+    assert.deepEqual(GatedValidatorIds(REGISTRY, off).sort(), expect.mapGatedValidators);
 });
 
-test('a planted bad value shows while its feature is on and is skipped while it is off', () =>
+test(WORDS.titles.validation5, () =>
 {
     for (const plant of plants)
     {
         const bundle = withValueAt(contentBundle, plant.set, plant.value);
-        assert.ok(errorPaths(bundle, game).includes(plant.errorPath), `${plant.feature} on`);
+        assert.ok(errorPaths(bundle, game).includes(plant.errorPath), plant.feature);
         const off = WithFeatureSwitched(REGISTRY, game, plant.feature, false);
-        assert.ok(!errorPaths(bundle, off).includes(plant.errorPath), `${plant.feature} off`);
+        assert.ok(!errorPaths(bundle, off).includes(plant.errorPath), plant.feature);
     }
 });
 
-test('a feature switch that names no feature is a validation problem', () =>
+test(WORDS.titles.validation6, () =>
 {
     const bad = {
         ...game,
-        features: { enabled: { notAFeature: false, combat: false } },
+        [keys.features]: {
+            [keys.enabled]: {
+                [ids.notAFeature]: false,
+                [ids.combat]: false,
+            },
+        },
     };
     const paths = errorPaths(contentBundle, bad);
-    assert.ok(paths.includes('game.features.enabled.notAFeature'));
-    assert.ok(paths.includes('game.features.enabled.combat'));
+    for (const path of expect.unknownProblemPaths)
+    {
+        assert.ok(paths.includes(path), path);
+    }
 });
 
-test('a game whose opening scene is off is a validation problem', () =>
+test(WORDS.titles.validation7, () =>
 {
-    const off = WithFeatureSwitched(REGISTRY, game, ENTRY_FEATURE_ID, false);
-    assert.deepEqual(errorPaths(contentBundle, off), [ENTRY_PROBLEM_PATH]);
+    const off = WithFeatureSwitched(REGISTRY, game, ids.title, false);
+    assert.deepEqual(errorPaths(contentBundle, off), [expect.entryProblemPath]);
 });

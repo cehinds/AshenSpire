@@ -4,21 +4,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     existsSync,
-    readFileSync,
     readdirSync,
 } from 'node:fs';
 import {
+    FileUrl,
+    ReadJson,
+    ReadText,
     REGISTRY,
-    SECTION_IDS_PATH,
     sectionIds,
+    WORDS,
 } from './helpers/gameFeaturesFixture.mjs';
 
-const GAME_PATH = new URL('../games/ashenspire/game.json', import.meta.url);
-const MODULES_PATH = new URL('../games/ashenspire/modules/', import.meta.url);
-const DOC_PATH = new URL('../docs/score-studio/FEATURES.md', import.meta.url);
-const REPO_ROOT = new URL('../', import.meta.url);
-const NOTE_KEY = Symbol.for('ashenspire.balance.note');
-const game = JSON.parse(readFileSync(GAME_PATH, 'utf8'));
+const NOTE_KEY = Symbol.for(WORDS.noteSymbol);
+const { keys, paths } = WORDS;
+const game = ReadJson(paths.game);
 const features = REGISTRY.features;
 
 function claimed(key)
@@ -29,7 +28,7 @@ function claimed(key)
     });
 }
 
-test('feature ids are unique and every requirement is a feature', () =>
+test(WORDS.titles.registry1, () =>
 {
     const ids = features.map((feature) =>
     {
@@ -40,58 +39,58 @@ test('feature ids are unique and every requirement is a feature', () =>
     {
         for (const required of feature.requires)
         {
-            assert.ok(ids.includes(required), `${feature.id} requires ${required}`);
+            assert.ok(ids.includes(required), feature.id);
         }
     }
 });
 
-test('every feature has a name and a one line note', () =>
+test(WORDS.titles.registry2, () =>
 {
     for (const feature of features)
     {
-        assert.ok(feature.name, `${feature.id} name`);
-        assert.ok(feature[NOTE_KEY], `${feature.id} note`);
-        assert.ok(!feature[NOTE_KEY].includes('\n'));
+        assert.ok(feature.name, feature.id);
+        assert.ok(feature[NOTE_KEY], feature.id);
+        assert.ok(!feature[NOTE_KEY].includes(WORDS.newline), feature.id);
     }
 });
 
-test('every scene a feature names is a scene of game.json, and every scene has an owner', () =>
+test(WORDS.titles.registry3, () =>
 {
     const sceneIds = Object.keys(game.scenes);
-    for (const sceneId of claimed('scenes'))
+    for (const sceneId of claimed(keys.scenes))
     {
-        assert.ok(sceneIds.includes(sceneId), `scene ${sceneId}`);
+        assert.ok(sceneIds.includes(sceneId), sceneId);
     }
     for (const sceneId of sceneIds)
     {
-        assert.ok(claimed('scenes').includes(sceneId), `${sceneId} has no feature`);
+        assert.ok(claimed(keys.scenes).includes(sceneId), sceneId);
     }
 });
 
-test('every transition a feature names exists', () =>
+test(WORDS.titles.registry4, () =>
 {
-    for (const key of claimed('transitions'))
+    for (const key of claimed(keys.transitions))
     {
-        const [sceneId, name] = key.split('.');
+        const [sceneId, name] = key.split(WORDS.dot);
         assert.ok(game.scenes[sceneId]?.transitions?.[name], key);
     }
 });
 
-test('every pass-through names a transition of a scene its feature owns', () =>
+test(WORDS.titles.registry5, () =>
 {
     for (const feature of features)
     {
         for (const [sceneId, name] of Object.entries(feature.passThrough))
         {
-            assert.ok(feature.scenes.includes(sceneId), `${feature.id} ${sceneId}`);
-            assert.ok(game.scenes[sceneId].transitions[name], `${feature.id} ${name}`);
+            assert.ok(feature.scenes.includes(sceneId), feature.id);
+            assert.ok(game.scenes[sceneId].transitions[name], feature.id);
         }
     }
 });
 
-test('every module under games/ashenspire/modules belongs to a feature', () =>
+test(WORDS.titles.registry6, () =>
 {
-    const folders = readdirSync(MODULES_PATH, { withFileTypes: true })
+    const folders = readdirSync(FileUrl(paths.modulesFolder), { withFileTypes: true })
         .filter((entry) =>
         {
             return entry.isDirectory();
@@ -102,60 +101,59 @@ test('every module under games/ashenspire/modules belongs to a feature', () =>
         });
     for (const folder of folders)
     {
-        assert.ok(claimed('modules').includes(folder), `${folder} has no feature`);
+        assert.ok(claimed(keys.modules).includes(folder), folder);
     }
 });
 
-test('every module a scene lists belongs to a feature', () =>
+test(WORDS.titles.registry7, () =>
 {
     for (const scene of Object.values(game.scenes))
     {
         for (const moduleId of scene.modules ?? [])
         {
-            assert.ok(claimed('modules').includes(moduleId), moduleId);
+            assert.ok(claimed(keys.modules).includes(moduleId), moduleId);
         }
     }
 });
 
-test('every section exists in Score Studio and has one owner', () =>
+test(WORDS.titles.registry8, () =>
 {
     const known = sectionIds();
-    const owned = claimed('sections');
-    assert.ok(known.length > 0, SECTION_IDS_PATH);
+    const owned = claimed(keys.sections);
+    assert.ok(known.length > 0);
     for (const sectionId of owned)
     {
-        assert.ok(known.includes(sectionId), `section ${sectionId}`);
+        assert.ok(known.includes(sectionId), sectionId);
     }
     assert.equal(new Set(owned).size, owned.length);
 });
 
-test('every file exists', () =>
+test(WORDS.titles.registry9, () =>
 {
-    for (const path of claimed('files'))
+    for (const path of claimed(keys.files))
     {
-        assert.ok(existsSync(new URL(path, REPO_ROOT)), path);
+        assert.ok(existsSync(FileUrl(paths.repoRoot + path)), path);
     }
 });
 
-test('every flag names a module and a setting the game reads', () =>
+test(WORDS.titles.registry10, () =>
 {
-    const flagsPath = new URL('../games/ashenspire/content/simpleCombatFlags.json', import.meta.url);
-    const flags = JSON.parse(readFileSync(flagsPath, 'utf8'));
+    const flags = ReadJson(paths.flags);
     const settings = Object.values(flags.settings);
     const modules = Object.values(flags.modules);
-    for (const flag of claimed('flags'))
+    for (const flag of claimed(keys.flags))
     {
         assert.ok(modules.includes(flag.module), flag.module);
         assert.ok(settings.includes(flag.setting), flag.setting);
     }
 });
 
-test('the survey doc lists every feature by name', () =>
+test(WORDS.titles.registry11, () =>
 {
-    const doc = readFileSync(DOC_PATH, 'utf8');
+    const doc = ReadText(paths.doc);
     for (const feature of features)
     {
-        const bare = feature.name.replace(/^The /, '');
+        const bare = feature.name.replace(WORDS.namePrefix, WORDS.empty);
         assert.ok(doc.includes(feature.id) || doc.includes(bare), feature.id);
     }
 });
