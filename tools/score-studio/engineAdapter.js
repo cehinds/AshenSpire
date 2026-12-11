@@ -27,6 +27,15 @@ export { TextTokenEntry } from '../../src/model/cardTextTokens.js';
 export { CardTextWords } from '../../src/ui/components/cardTextChips.js';
 export { RulesTextBoxSignature, SetRulesTextBoxPreview } from '../../src/ui/components/rulesTextBox.js';
 export { SetTextRulesPreview } from '../../src/ui/components/textRules.js';
+export { FillTemplate } from '../../src/model/textTemplate.js';
+export {
+    EffectiveSides,
+    HasOverrides,
+    HeaderOf,
+    NormalizeGrouped,
+    SetAllSides,
+    SetOneSide,
+} from '../../src/model/groupedSides.js';
 export {
     FooterMarkSignature,
     SetFooterMarkPreview,

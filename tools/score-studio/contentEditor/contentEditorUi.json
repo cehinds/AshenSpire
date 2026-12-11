@@ -213,6 +213,49 @@
       "allText": "allChoice",
       "optionHint": "optionHint"
     },
+    "controlSizes": {
+      "$note": "Every Game rules form line is one row: label left, control right. All controls share one height; a control's width comes from its type here, as clamp(minPx, share % of the form, maxPx), so panels of any width stay aligned. Types in wideTypes, a multiline text, and any field with layout 'wide' in its section config take the whole row under the label.",
+      "heightPx": 28,
+      "units": {
+        "pixel": "px",
+        "container": "cqw"
+      },
+      "clampTemplate": "clamp({min}, {share}, {max})",
+      "variables": {
+        "height": "--ce-control-height",
+        "widthPrefix": "--ce-control-width-"
+      },
+      "widths": {
+        "number": { "minPx": 64, "sharePercent": 16, "maxPx": 96 },
+        "numberOrToken": { "minPx": 96, "sharePercent": 30, "maxPx": 180 },
+        "text": { "minPx": 120, "sharePercent": 50, "maxPx": 280 },
+        "select": { "minPx": 120, "sharePercent": 50, "maxPx": 280 }
+      },
+      "wideLayout": "wide",
+      "wideTypes": [
+        "wording",
+        "list",
+        "objects",
+        "map",
+        "json",
+        "featureValues",
+        "featureParts",
+        "featureRules",
+        "choiceLines",
+        "allExceptOnly",
+        "attributeWeights",
+        "pairGrid",
+        "tagArt",
+        "sigilShape",
+        "modifiers",
+        "reactionGrants",
+        "triggers"
+      ],
+      "classes": {
+        "inline": "is-inline",
+        "wide": "is-wide"
+      }
+    },
     "classes": {
       "problem": "ce-problem",
       "hasProblem": "has-problem",

@@ -4999,6 +4999,9 @@
     "tests/shop-ranked-offers.test.mjs": {
       "max": 39
     },
+    "tests/shot-class.test.mjs": {
+      "max": 9
+    },
     "tests/shot-match.test.mjs": {
       "max": 23
     },

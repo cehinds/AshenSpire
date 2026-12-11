@@ -28,6 +28,8 @@ import {
     SetPanels,
     SetSavedLayouts,
 } from '../panels/panelsStore.js';
+import { DefaultLayoutDocument } from '../settings/layoutDefaults.js';
+import { SaveDefaultLayout } from '../settings/defaultLayoutSave.js';
 import { PlaceGame } from '../topbar/runMenu.js';
 import {
     LayoutFitsLibrary,
@@ -118,6 +120,38 @@ export async function SaveLayoutAs()
     SetSavedLayouts(UpsertSavedLayout(GetSavedLayouts(), entry));
     SetLayoutName(name);
     Say(MESSAGE_SAVED, { title: name });
+}
+
+/** After a confirm, writes the arranged workspace to the default layout file. */
+export async function SaveLayoutAsDefault()
+{
+    if (!PanelsReloadSafely(GetPanels()))
+    {
+        return;
+    }
+    const confirmed = await Modal({
+        title: LayoutText(LayoutWords.saveDefaultTitle),
+        text: LayoutText(LayoutWords.saveDefaultText),
+        confirm: LayoutText(LayoutWords.saveDefaultConfirm),
+    });
+    if (!confirmed)
+    {
+        return;
+    }
+    const { panels, folded } = SavedLayoutEntry('', GetPanels(), [...GetFoldedKeys()]);
+    try
+    {
+        await SaveDefaultLayout({
+            ...DefaultLayoutDocument(),
+            panels,
+            folded,
+        });
+        WorkspaceToast(LayoutText(LayoutWords.defaultSaved), null);
+    }
+    catch (error)
+    {
+        WorkspaceToast(LayoutText(LayoutWords.defaultFailed, { error: error.message }), null);
+    }
 }
 
 /** Puts every panel back to the default layout (the chosen one, else the built-in). */

@@ -13,6 +13,7 @@ import { ShowGameRulesSection } from '../gameRulesHost.js';
 import { InstallLiveConfigSync } from '../playDebug/liveConfigSync.js';
 import { InstallLiveConfigEdit } from '../playDebug/liveConfigEditInstall.js';
 import { InstallHandTuneControls } from '../playDebug/handTuneControls.js';
+import { InstallLaunchRefused } from '../playDebug/launchRefused.js';
 import { InstallNavigation } from './nav/navActions.js';
 import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
 import { InstallRowB, RestoreRowBSearch } from './gallery/rowB.js';
@@ -80,6 +81,7 @@ export function InitWorkspace()
     InstallLiveConfigSync();
     InstallLiveConfigEdit();
     InstallHandTuneControls();
+    InstallLaunchRefused();
     InstallCode();
     InstallNavigation();
     RedrawPanels();

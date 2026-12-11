@@ -4,7 +4,7 @@
 import { El } from '../dom.js';
 import { FieldRenderer } from '../fieldRenderer.js';
 import { DomTag } from '../../studio/kit/dom.js';
-import { FillTemplate } from '../../../../src/model/textTemplate.js';
+import { FillTemplate } from '../../engineAdapter.js';
 import words from './anchorPicker.json' with { type: 'json' };
 
 const { classes, keys } = words;

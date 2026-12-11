@@ -3,7 +3,7 @@
 // Pure: nothing here touches the store, the page or a toast.
 import { StudioText } from '../../../studioText.js';
 import layoutDefaults from '../config/layoutDefaults.json' with { type: 'json' };
-import { SolutionExplorerCollapsed } from '../settings/layoutDefaults.js';
+import { DefaultLayoutDocument } from '../settings/layoutDefaults.js';
 import { MoveTo, HomeTarget } from './panelsModelMove.js';
 import { Detach } from './panelsModel.js';
 import { GroupById, WellGroupOf } from './panelsModelWell.js';
@@ -78,29 +78,23 @@ export function PresetLetterOf(panels)
     return match || LayoutConfig.unmatchedPresetLetter;
 }
 
-// The default layout folds Solution Explorer to its edge tab while that choice is on.
-function withExplorerFold(recipe)
+// The default layout is the game file's whole arrangement, so it holds panels and folds, not a
+// recipe on the raw default.
+function defaultLayoutRecipe()
 {
-    const fold = layoutDefaults.explorerFold;
-    if (recipe.id !== fold.layoutId || !SolutionExplorerCollapsed())
-    {
-        return recipe;
-    }
+    const { panels, folded } = DefaultLayoutDocument();
     return {
-        ...recipe,
-        autoHide: {
-            ...recipe.autoHide,
-            ...fold.autoHide,
-        },
+        id: layoutDefaults.layoutId,
+        panels,
+        folded,
     };
 }
 
 /** The built-in layouts with their words: { id, name, note, hide, open, autoHide, gameWhere }. */
 export function BuiltInLayouts()
 {
-    return LayoutConfig.layouts.list.map((listed) =>
+    return [defaultLayoutRecipe(), ...LayoutConfig.layouts.list].map((recipe) =>
     {
-        const recipe = withExplorerFold(listed);
         const textKey = `${LAYOUT_TEXT_PREFIX}${recipe.id}`;
         return {
             ...ClonePlain(recipe),

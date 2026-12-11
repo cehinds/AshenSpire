@@ -8708,6 +8708,17 @@
         "each Tag conflicts edit saves only its own value": true
       }
     },
+    "tests/content-editor-control-sizes.test.mjs": {
+      "category": "content",
+      "$note": "Game rules form lines: one row per field, label left and control right, one height and a per-type width from config; full-width rows only for wide types or layout wide.",
+      "on": true,
+      "tests": {
+        "a number field is one inline row, label and control side by side": true,
+        "control sizes come from the form kit config, one variable per type": true,
+        "wide types, multiline text and layout wide take the whole row": true,
+        "the stylesheet keeps rows on one line at any panel width": true
+      }
+    },
     "tests/content-editor-inherited-field.test.mjs": {
       "category": "content",
       "$note": "Form lines of templated entries: inherited values are greyed and locked with Override; own",
@@ -24374,6 +24385,18 @@
         "the data holds the owner numbers: 20% Rank 1, 5% Rank 2": true,
         "over many offer slots about 20% arrive at Rank 1 and 5% at Rank 2, the same every time asked": true,
         "a ranked card offer costs +25% per rank, keeps its rank on a revisit, and the bought card is ranked": true
+      }
+    },
+    "tests/shot-class.test.mjs": {
+      "category": "art",
+      "$note": "The quick fight opens with a class the project has open, not the stock class.",
+      "on": true,
+      "tests": {
+        "a project where the stock class is locked opens with its starting class": true,
+        "a class the address names is used when the profile has it open": true,
+        "a project with no class open gives none, so Studio can say so": true,
+        "a run with no profile keeps the stock class": true,
+        "the refusal reaches the host page as a launch message": true
       }
     },
     "tests/shot-match.test.mjs": {

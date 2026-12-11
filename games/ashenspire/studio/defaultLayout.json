@@ -1,0 +1,103 @@
+{
+  "$note": "The default workspace layout Studio starts with and Window > Reset to default layout restores. Window > Save layout as default writes it from the arranged workspace; File > Advanced settings edits gameRulesHost and the left dock fold (panels.autoHide.left). A layout saved in a browser overrides it there.",
+  "gameRulesHost": "inspector",
+  "$note_gameRulesHost": "inspector shows Game rules in the Inspector panel; document opens it as its own tab.",
+  "panels": {
+    "tree": {
+      "P": [
+        "D"
+      ],
+      "D": [
+        "E2",
+        "E3",
+        "E4",
+        "E6",
+        "E5"
+      ]
+    },
+    "zones": {
+      "left": [
+        "U"
+      ],
+      "right": [
+        "P"
+      ],
+      "bottom": [
+        "L",
+        "OUT"
+      ],
+      "center": [
+        "C:character",
+        "C:loadout",
+        "C:deck",
+        "C:class",
+        "C:card",
+        "C:item"
+      ]
+    },
+    "floats": {},
+    "knownKinds": [
+      "character",
+      "loadout",
+      "deck",
+      "class",
+      "card",
+      "item"
+    ],
+    "toolbars": {
+      "top": [
+        [
+          "selection",
+          "history",
+          "codeTools",
+          "search",
+          "view",
+          "filter"
+        ]
+      ],
+      "bottom": [],
+      "left": [],
+      "right": [],
+      "panes": {},
+      "floats": {}
+    },
+    "autoHide": {
+      "left": true,
+      "right": false,
+      "bottom": false
+    },
+    "paneHidden": {
+      "left": [],
+      "right": [],
+      "bottom": []
+    },
+    "paneHome": {},
+    "splitDir": {},
+    "dockTitles": {},
+    "dockHome": {},
+    "sectionPanes": {},
+    "sizes": {
+      "left": 440,
+      "right": 440,
+      "bottom": 0.36
+    },
+    "userSized": {
+      "left": false,
+      "right": false
+    },
+    "tabs": {},
+    "flex": {},
+    "well": {
+      "root": {
+        "type": "group",
+        "id": "g1",
+        "tabs": [
+          "gallery",
+          "K"
+        ],
+        "active": "gallery"
+      }
+    }
+  },
+  "folded": []
+}

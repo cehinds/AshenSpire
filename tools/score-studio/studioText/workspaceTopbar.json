@@ -101,7 +101,7 @@
       "classUnlocksRules": "Class unlocks rules…",
       "fightSetupsRules": "Fight setups…",
       "cardWordingRules": "Card wording…",
-      "cardTextBoxRules": "Card text box…",
+      "cardTextBoxRules": "Text layout…",
       "eventWordingRules": "Event wording…",
       "conditionWordingRules": "Condition wording…"
     },
@@ -110,7 +110,7 @@
       "gallery": "Gallery (C)",
       "galleryTip": "The gallery tab in C.",
       "paneTip": "Show or hide this panel; it comes back where it sat.",
-      "resetLayout": "Reset layout",
+      "resetLayout": "Reset to default layout",
       "resetLayoutTip": "Go back to the default layout. Manage layouts picks which one that is.",
       "manageLayouts": "Manage layouts…",
       "manageLayoutsTip": "Rename, copy, reorder, delete, export or import layouts, and pick the default.",
@@ -125,7 +125,14 @@
       "overwriteTitle": "Replace layout",
       "overwriteText": "{name} already exists. Replace it with this arrangement?",
       "overwriteConfirm": "Replace",
-      "layoutReset": "Layout reset."
+      "layoutReset": "Layout reset.",
+      "saveDefault": "Save layout as default",
+      "saveDefaultTip": "Write this arrangement to the default layout file, so a fresh Studio starts with it.",
+      "saveDefaultTitle": "Save as default layout",
+      "saveDefaultText": "Writes where every pane is, its size, tabs and folds to the default layout file. A fresh Studio and Reset to default layout use it. It shows in Changes.",
+      "saveDefaultConfirm": "Save as default",
+      "defaultSaved": "Default layout saved.",
+      "defaultFailed": "The default layout was not saved: {error}"
     },
     "layoutManager": {
       "$note": "Window > Manage layouts. {name} is a layout's name.",

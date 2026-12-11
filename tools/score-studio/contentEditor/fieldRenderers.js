@@ -5,11 +5,12 @@ import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
 import { AnchorPickerRenderer } from './formKit/anchorPicker.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { AttributeWeightsRenderer } from './formKit/attributeWeights.js';
-import { BoxSpacingRenderer } from './formKit/boxSpacing.js';
+import { GroupedSidesRenderer } from './formKit/groupedSides.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { SigilShapeRenderer } from './formKit/sigilShape.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
+import { FieldLayoutClass } from './formKit/controlSizes.js';
 import { ModifiersFieldRenderer } from './formKit/modifiersField.js';
 import { ReactionGrantsFieldRenderer } from './formKit/reactionGrantsField.js';
 import { MultiSelectRenderer } from './formKit/multiSelect.js';
@@ -41,7 +42,7 @@ const RENDERER_TYPES = {
     featureParts: FeaturePartsRenderer,
     featureRules: FeatureRulesRenderer,
     choiceLines: ChoiceLinesRenderer,
-    boxSpacing: BoxSpacingRenderer,
+    groupedSides: GroupedSidesRenderer,
     anchorPicker: AnchorPickerRenderer,
     multiSelect: MultiSelectRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
@@ -139,6 +140,7 @@ export function RenderField(
     const className = [
         ui.classes.field,
         `${ui.classes.fieldTypePrefix}${field.type}`,
+        FieldLayoutClass(ui, field),
         field.lineClass,
     ].filter(Boolean).join(CLASS_SEPARATOR);
     if (field.type === BOOLEAN_TYPE)

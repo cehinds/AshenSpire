@@ -20,6 +20,7 @@ import {
     LayoutWords,
     ResetLayout,
     SaveLayoutAs,
+    SaveLayoutAsDefault,
 } from './layoutActions.js';
 import { OpenLayoutManager } from './layoutManager.js';
 
@@ -77,6 +78,12 @@ export function LayoutRows()
             label: LayoutText(LayoutWords.saveLayout),
             tip: LayoutText(LayoutWords.saveLayoutTip),
             run: SaveLayoutAs,
+        },
+        {
+            icon: glyphs.save,
+            label: LayoutText(LayoutWords.saveDefault),
+            tip: LayoutText(LayoutWords.saveDefaultTip),
+            run: SaveLayoutAsDefault,
         },
         {
             icon: glyphs.manage,
