@@ -26,6 +26,12 @@ export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
 export { TextTokenEntry } from '../../src/model/cardTextTokens.js';
 export { CardTextWords } from '../../src/ui/components/cardTextChips.js';
 export { RulesTextBoxSignature, SetRulesTextBoxPreview } from '../../src/ui/components/rulesTextBox.js';
+export {
+    FooterMarkSignature,
+    SetFooterMarkPreview,
+} from '../../src/model/footerMarks.js';
+export { SetActionSigilPreview } from '../../src/content/combatSigils.js';
+export { SetRailMarkBoxPreview } from '../../src/model/cardIconRailConfig.js';
 
 export {
     DurationPhrase,

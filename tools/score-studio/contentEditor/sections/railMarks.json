@@ -1,0 +1,36 @@
+{
+  "id": "railMarks",
+  "label": "Right-edge marks",
+  "file": "games/ashenspire/content/settings/art.json#balanceCardIconRail",
+  "entries": [
+    {
+      "path": "base.markBox",
+      "label": "Right-edge marks"
+    }
+  ],
+  "fixedEntries": true,
+  "fields": [
+    {
+      "path": "align",
+      "label": "Mark alignment",
+      "type": "select",
+      "options": [
+        "start",
+        "center",
+        "end"
+      ],
+      "hint": "How every mark down the card's right edge sits in its box, up and down. Center puts sigil, glyph and chain marks on one line."
+    },
+    {
+      "path": "fit",
+      "label": "Mark fit",
+      "type": "select",
+      "options": [
+        "xMidYMid meet",
+        "xMidYMid slice",
+        "none"
+      ],
+      "hint": "How a mark's shape fits its box. The box size is Rail size in the card icons view."
+    }
+  ]
+}

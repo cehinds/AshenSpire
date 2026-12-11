@@ -1,6 +1,7 @@
 import {assetUrl} from '../assetmap.js';
 import {cardLayoutDocument,cardPartNodes} from './cardLayout.js';
 import {Cq,CqStyle} from '../cqCompat.js';
+import {PaintFooterMarks} from './footerMarkBox.js';
 
 function imageNode(href,fit){const img=document.createElement('img');img.src=assetUrl(href);img.alt='';img.setAttribute('aria-hidden','true');Object.assign(img.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:fit||'contain'});return img;}
 function paint(node,visual){
@@ -34,6 +35,7 @@ export function applyCardAppearance(face,doc=cardLayoutDocument(face.dataset.car
     const text=node.matches('.ic-text')?node:node.querySelector('.ic-text');
     if(text&&component){Object.assign(text.style,CqStyle(component.style||{}));if(component.text){const t=component.text;text.dataset.minFont=t.minFontSize??t.fontSize??text.dataset.minFont;text.dataset.maxFont=t.maxFontSize??t.fontSize??text.dataset.maxFont;if(t.fontSize)text.style.fontSize=Cq(t.fontSize/3.6+'cqw');}}
   }
+  PaintFooterMarks(face,doc,paint);
   if(doc.components?.['tag-rail'])paint(face.querySelector('.card-tag-rail'),doc.components['tag-rail']);
   if(doc.components?.['rank-group'])paint(face.querySelector('.card-rank'),doc.components['rank-group']);
   if(doc.components?.['footer-band'])paint(face.querySelector('.card-sigil-band'),doc.components['footer-band']);

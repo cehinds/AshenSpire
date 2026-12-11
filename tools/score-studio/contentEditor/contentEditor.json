@@ -1000,6 +1000,12 @@
       "$include": "sections/sigils.json"
     },
     {
+      "$include": "sections/footerMarks.json"
+    },
+    {
+      "$include": "sections/railMarks.json"
+    },
+    {
       "$include": "sections/rarities.json"
     },
     {

@@ -1,0 +1,28 @@
+{
+  "$note": "How Studio follows edits to footer and rail marks: the content editor's sync event, the files its sections edit, and where each value sits in its file.",
+  "syncEvent": "studio:game-content-sync",
+  "tagFile": "/content/nodes.csv",
+  "idColumn": "id",
+  "tagMarkColumns": [
+    "footerSigil",
+    "railSigil"
+  ],
+  "footerFile": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+  "footerPath": [
+    "footer"
+  ],
+  "railFile": "games/ashenspire/content/settings/art.json#balanceCardIconRail",
+  "railPath": [
+    "base",
+    "markBox"
+  ],
+  "blank": "",
+  "marksPath": [
+    "marks"
+  ],
+  "textFile": "games/ashenspire/content/settings/cards.json#balanceCardText",
+  "foldPath": [
+    "foldTags"
+  ],
+  "foldField": "railSigils"
+}

@@ -52,10 +52,10 @@ function mark(label, shape, help, solid = false, color = '')
   );
 }
 
-// The action marks are rows of balanceCardSigils (Studio's Sigils section), in list order.
-export const ACTION_SIGILS = Object.freeze(
-  Object.fromEntries(
-    balanceCardSigils.marks.map(row => [
+function sigilCatalog(marks)
+{
+  return Object.fromEntries(
+    marks.map(row => [
       row.id.toLowerCase(),
       mark(
         row.label,
@@ -65,8 +65,22 @@ export const ACTION_SIGILS = Object.freeze(
         row.color,
       ),
     ]),
-  ),
-);
+  );
+}
+
+// The action marks are rows of balanceCardSigils (Studio's Sigils section), in list order.
+export const ACTION_SIGILS = sigilCatalog(balanceCardSigils.marks);
+
+/** Studio follows the Sigils section: the marks it holds replace the shipped list. */
+export function SetActionSigilPreview(marks)
+{
+  balanceCardSigils.marks.splice(0, balanceCardSigils.marks.length, ...marks);
+  for (const id of Object.keys(ACTION_SIGILS))
+  {
+    delete ACTION_SIGILS[id];
+  }
+  Object.assign(ACTION_SIGILS, sigilCatalog(marks));
+}
 export const SCHOOL_SIGILS = Object.freeze(
 {
   frost: mark(
