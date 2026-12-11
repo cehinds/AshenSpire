@@ -1,0 +1,304 @@
+// `searchSelect`: one select-like button. Open, it shows a search box, an Enabled toggle and one
+// toggle row per option; arrows, Enter and Esc work, and a press outside closes it. A field is a
+// `multi` choice or a single one, over a source (`from`, labelKey, hintKey) or a point
+// (`columns` and `rows`, stored as { x, y }).
+import { DomEvent, DomTag, KeyName } from '../../studio/kit/dom.js';
+import { El } from '../dom.js';
+import { FieldRenderer } from '../fieldRenderer.js';
+import {
+    FillWords,
+    FilterOptions,
+    InSourceOrder,
+    PointFromIds,
+    PointIds,
+    PointOptions,
+    StepActive,
+    ToggleIds,
+    ValueText,
+} from './searchSelectModel.js';
+import words from './searchSelect.json' with { type: 'json' };
+
+const { classes, attributes } = words;
+const FIRST = 0;
+const ONE = 1;
+const PRESS_OPTIONS = { capture: true };
+// Per field path: whether its panel is open, what was typed, and which row is active.
+const sessions = new Map();
+const enabledEmpty = new Set();
+
+function sessionFor(path)
+{
+    if (!sessions.has(path))
+    {
+        sessions.set(path, {
+            open: false,
+            query: words.blank,
+            active: words.none,
+        });
+    }
+
+    return sessions.get(path);
+}
+
+function joinClasses(...names)
+{
+    return names.filter(Boolean).join(words.classJoin);
+}
+
+export class SearchSelectRenderer extends FieldRenderer
+{
+    Control(field, value, context)
+    {
+        const model = this.Model(field, value, context);
+        const session = sessionFor(context.path);
+        const wrap = El(DomTag.Div, { className: classes.wrap }, [this.Button(model, session)]);
+        if (session.open)
+        {
+            const panel = this.Panel(model, session, wrap);
+            wrap.append(panel);
+            this.Place(wrap, panel);
+            this.ListenOutside(wrap, session, context);
+        }
+
+        return wrap;
+    }
+
+    Model(field, value, context)
+    {
+        const isPoint = Boolean(field.columns);
+        const options = isPoint
+            ? PointOptions(field)
+            : this.SourceOptions(field, context);
+        const ids = options.map((option) => option.id);
+        const chosen = isPoint
+            ? PointIds(value)
+            : this.ListIds(value);
+        const write = (next) =>
+        {
+            context.onChange(isPoint
+                ? PointFromIds(value ?? {}, next)
+                : InSourceOrder(next, ids));
+            context.refresh();
+        };
+
+        return {
+            field,
+            options,
+            chosen,
+            write,
+            context,
+            multi: Boolean(field.multi),
+        };
+    }
+
+    SourceOptions(field, context)
+    {
+        if (field.options)
+        {
+            return field.options;
+        }
+        return context.items(field.from).map((entry) => ({
+            id: entry.value,
+            label: entry.item?.[field.labelKey] || entry.value,
+            hint: entry.item?.[field.hintKey] || words.blank,
+        }));
+    }
+
+    ListIds(value)
+    {
+        return Array.isArray(value)
+            ? value
+            : [];
+    }
+
+    Button(model, session)
+    {
+        const text = ValueText(model.options, model.chosen, model.field.offLabel);
+        const button = El(DomTag.Button, {
+            className: classes.button,
+            text: FillWords(words.words.buttonTemplate, {
+                text,
+                caret: words.words.caret,
+            }),
+            attributes: {
+                [attributes.type]: attributes.button,
+                [attributes.expanded]: String(session.open),
+            },
+            on: {
+                click: () =>
+                {
+                    session.open = !session.open;
+                    model.context.refresh();
+                },
+            },
+        });
+
+        return button;
+    }
+
+    Panel(model, session, wrap)
+    {
+        const enabled = this.IsEnabled(model);
+        const list = El(DomTag.Div, {
+            className: classes.list,
+            attributes: { [attributes.role]: attributes.listbox },
+        });
+        const search = this.Search(model, session, list, enabled);
+        const panel = El(DomTag.Div, { className: classes.panel }, [
+            search,
+            this.EnabledRow(model, session, enabled),
+            list,
+        ]);
+        this.FillList(model, session, list, enabled);
+        panel.addEventListener(DomEvent.KeyDown, (event) => this.OnKey(event, model, session, list));
+        queueMicrotask(() => search.focus());
+
+        return panel;
+    }
+
+    IsEnabled(model)
+    {
+        return model.chosen.length > FIRST || enabledEmpty.has(model.context.path);
+    }
+
+    Search(model, session, list, enabled)
+    {
+        const input = El(DomTag.Input, {
+            className: classes.search,
+            attributes: {
+                [attributes.type]: attributes.search,
+                [attributes.placeholder]: words.words.search,
+            },
+        });
+        input.value = session.query;
+        input.addEventListener(DomEvent.Input, () =>
+        {
+            session.query = input.value;
+            session.active = words.none;
+            this.FillList(model, session, list, this.IsEnabled(model));
+        });
+
+        return input;
+    }
+
+    EnabledRow(model, session, enabled)
+    {
+        return this.Row({
+            label: words.words.enabled,
+            hint: words.words.enabledHint,
+            on: enabled,
+            className: classes.enabledRow,
+            pick: () =>
+            {
+                if (enabled)
+                {
+                    enabledEmpty.delete(model.context.path);
+                    model.write([]);
+
+                    return;
+                }
+                enabledEmpty.add(model.context.path);
+                model.context.refresh();
+            },
+        });
+    }
+
+    FillList(model, session, list, enabled)
+    {
+        const shown = FilterOptions(model.options, session.query);
+        const rows = shown.map((option, index) => this.Row({
+            label: option.label,
+            hint: option.hint,
+            on: model.chosen.includes(option.id),
+            className: joinClasses(
+                classes.optionRow,
+                index === session.active && classes.active,
+                !enabled && classes.dim,
+            ),
+            pick: () => enabled && model.write(ToggleIds(model.chosen, option.id, model.multi)),
+        }));
+        list.replaceChildren(...(rows.length
+            ? rows
+            : [El(DomTag.Div, { className: classes.empty, text: words.words.empty })]));
+        model.shown = shown;
+    }
+
+    Row({ label, hint, on, className, pick })
+    {
+        const mark = El(DomTag.Span, {
+            className: classes.mark,
+            text: on
+                ? words.words.on
+                : words.words.off,
+        });
+
+        return El(DomTag.Div, {
+            className: joinClasses(className, on && classes.chosen),
+            title: hint,
+            attributes: {
+                [attributes.role]: attributes.option,
+                [attributes.checked]: String(on),
+            },
+            on: { click: pick },
+        }, [mark, El(DomTag.Span, { text: label })]);
+    }
+
+    OnKey(event, model, session, list)
+    {
+        const count = model.shown?.length ?? FIRST;
+        const step = {
+            [KeyName.ArrowDown]: ONE,
+            [KeyName.ArrowUp]: -ONE,
+        }[event.key];
+        if (step)
+        {
+            event.preventDefault();
+            session.active = StepActive(session.active, step, count);
+            this.FillList(model, session, list, this.IsEnabled(model));
+
+            return;
+        }
+        if (event.key === KeyName.Enter && model.shown?.[session.active])
+        {
+            event.preventDefault();
+            const option = model.shown[session.active];
+            if (this.IsEnabled(model))
+            {
+                model.write(ToggleIds(model.chosen, option.id, model.multi));
+            }
+
+            return;
+        }
+        if (event.key === KeyName.Escape)
+        {
+            session.open = false;
+            model.context.refresh();
+        }
+    }
+
+    Place(wrap, panel)
+    {
+        const box = wrap.getBoundingClientRect();
+        Object.assign(panel.style, {
+            position: words.placement.position,
+            left: box.left + words.pixels,
+            top: box.bottom + words.panelGapPx + words.pixels,
+            minWidth: box.width + words.pixels,
+        });
+    }
+
+    ListenOutside(wrap, session, context)
+    {
+        const close = (event) =>
+        {
+            if (wrap.contains(event.target))
+            {
+                return;
+            }
+            document.removeEventListener(DomEvent.PointerDown, close, PRESS_OPTIONS);
+            session.open = false;
+            context.refresh();
+        };
+        document.addEventListener(DomEvent.PointerDown, close, PRESS_OPTIONS);
+    }
+}

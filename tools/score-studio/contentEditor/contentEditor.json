@@ -2733,7 +2733,7 @@
           "path": "rules.textBox.fixedCqw",
           "label": "Fixed size",
           "type": "number",
-          "hint": "The size in fixed mode, in card widths out of 100. Blank keeps the authored size."
+          "hint": "The size in fixed mode, in % of card width. Blank keeps the authored size."
         },
         {
           "path": "rules.textBox.minScale",
@@ -2749,15 +2749,15 @@
         },
         {
           "path": "rules.textBox.clampMinCqw",
-          "label": "Clamp min (cqw)",
+          "label": "Clamp min (%)",
           "type": "number",
-          "hint": "The smallest size in card widths out of 100. Blank for none."
+          "hint": "The smallest size in % of card width. Blank for none."
         },
         {
           "path": "rules.textBox.clampMaxCqw",
-          "label": "Clamp max (cqw)",
+          "label": "Clamp max (%)",
           "type": "number",
-          "hint": "The largest size in card widths out of 100. Blank for none."
+          "hint": "The largest size in % of card width. Blank for none."
         },
         {
           "path": "rules.textBox.clampMinPx",
@@ -2827,9 +2827,15 @@
           "hint": "wrap: a line breaks only when the next word will not fit the full width. balance evens the lines out, which breaks them early. pretty avoids a lone last word."
         },
         {
+          "path": "rules.textBox.partGap",
+          "label": "Gap between parts",
+          "type": "number",
+          "hint": "The smallest space, in % of card width, kept between parts that sit in different places in the box. Only used when a rule sets Sits in box."
+        },
+        {
           "path": "rules.textBox.anchor",
           "label": "Anchor (text point)",
-          "type": "anchorPicker",
+          "type": "searchSelect",
           "rows": [
             "top",
             "middle",
@@ -2840,12 +2846,13 @@
             "center",
             "right"
           ],
-          "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below."
+          "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below.",
+          "offLabel": "Off"
         },
         {
           "path": "rules.textBox.anchorAt",
           "label": "Anchor at (box point)",
-          "type": "anchorPicker",
+          "type": "searchSelect",
           "rows": [
             "top",
             "middle",
@@ -2856,7 +2863,8 @@
             "center",
             "right"
           ],
-          "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward."
+          "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward.",
+          "offLabel": "Off"
         },
         {
           "path": "rules.textBox.anchorAt.yPercent",
@@ -2889,102 +2897,75 @@
           "hint": "Pixels kept clear between the text and the box edge on every side so a line is not clipped. 0 puts the first line on the edge. 1 is today's look."
         },
         {
-          "path": "rules.textBox.layerFit.layers.rules",
-          "label": "Position and size",
-          "type": "layerGeometry",
-          "hint": "Where the rules text layer sits. Fit it to the parchment with an inset, or set x, y, width and height. Blank keeps the card layout.",
-          "fitTargets": [
-            "panel"
+          "path": "rules.textBox.layerFit.layers.rules.fitTo",
+          "label": "Fit to layer",
+          "type": "searchSelect",
+          "offLabel": "None",
+          "options": [
+            {
+              "id": "panel",
+              "label": "Parchment (panel)",
+              "hint": "Fill the parchment, pulled in by the inset."
+            }
           ],
-          "rectKeys": [
-            "x",
-            "y",
-            "w",
-            "h"
-          ],
-          "sides": [
-            "top",
-            "right",
-            "bottom",
-            "left"
-          ],
-          "units": [
-            "cqw"
-          ]
+          "hint": "Fill this layer, pulled in by the inset below. None uses the x, y, width and height below."
         },
         {
-          "path": "rules.textBox.padding",
-          "label": "Padding",
-          "type": "groupedSides",
-          "units": [
-            "cqw"
-          ],
-          "legacy": {
-            "top": "rules.textBox.paddingTopCqw",
-            "bottom": "rules.textBox.paddingBottomCqw"
-          },
-          "hint": "Space kept inside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
+          "path": "rules.textBox",
+          "label": "Spacing",
+          "type": "boxModel",
           "sides": [
             "top",
             "right",
             "bottom",
             "left"
           ],
-          "modeKeys": {
-            "all": {
-              "top": "all",
-              "right": "all",
-              "bottom": "all",
-              "left": "all"
+          "layers": [
+            {
+              "id": "margin",
+              "label": "margin",
+              "path": "margin",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 14%, transparent)"
             },
-            "axis": {
-              "top": "y",
-              "right": "x",
-              "bottom": "y",
-              "left": "x"
+            {
+              "id": "padding",
+              "label": "padding",
+              "path": "padding",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 26%, transparent)"
             },
-            "sides": {
-              "top": "top",
-              "right": "right",
-              "bottom": "bottom",
-              "left": "left"
+            {
+              "id": "inset",
+              "label": "inset",
+              "path": "layerFit.layers.rules.inset",
+              "showWhen": "layerFit.layers.rules.fitTo",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 40%, transparent)"
             }
-          }
+          ],
+          "hint": "Margin, padding and the inset from the layer it fits to, in % of card width. Click a value to edit it; click a box name to set all four sides."
         },
         {
-          "path": "rules.textBox.margin",
-          "label": "Margin",
-          "type": "groupedSides",
-          "units": [
-            "cqw"
-          ],
-          "hint": "Space kept outside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
-          "sides": [
-            "top",
-            "right",
-            "bottom",
-            "left"
-          ],
-          "modeKeys": {
-            "all": {
-              "top": "all",
-              "right": "all",
-              "bottom": "all",
-              "left": "all"
-            },
-            "axis": {
-              "top": "y",
-              "right": "x",
-              "bottom": "y",
-              "left": "x"
-            },
-            "sides": {
-              "top": "top",
-              "right": "right",
-              "bottom": "bottom",
-              "left": "left"
-            }
-          }
+          "path": "rules.textBox.layerFit.layers.rules.x",
+          "label": "Position X",
+          "type": "number",
+          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.y",
+          "label": "Position Y",
+          "type": "number",
+          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.w",
+          "label": "Width",
+          "type": "number",
+          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.h",
+          "label": "Height",
+          "type": "number",
+          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
         },
         {
           "path": "textRules.global.fontFamily",
@@ -3062,7 +3043,7 @@
             {
               "path": "targets.sections",
               "label": "Sections",
-              "type": "multiSelect",
+              "type": "searchSelect",
               "from": {
                 "file": "games/ashenspire/content/settings/art.json",
                 "path": "balanceIllustratedCard.textRules.sections",
@@ -3075,19 +3056,23 @@
               },
               "labelKey": "label",
               "hintKey": "note",
-              "hint": "The text sections this rule applies to."
+              "hint": "The text sections this rule applies to.",
+              "multi": true,
+              "offLabel": "All"
             },
             {
               "path": "targets.cardTypes",
               "label": "Card types",
-              "type": "multiSelect",
+              "type": "searchSelect",
               "from": {
                 "file": "games/ashenspire/content/settings/cards.json",
                 "path": "balanceCardTypes.types",
                 "key": "id"
               },
               "labelKey": "id",
-              "hint": "Only these card types. Blank is every type; naming types makes the rule more specific than a section-only rule."
+              "hint": "Only these card types. Blank is every type; naming types makes the rule more specific than a section-only rule.",
+              "multi": true,
+              "offLabel": "All"
             },
             {
               "path": "fontFamily",
@@ -3151,6 +3136,19 @@
               "hint": "A colour token name such as gold or card-ink, written as var(--name). Blank inherits."
             },
             {
+              "path": "sitsIn",
+              "label": "Sits in box",
+              "type": "select",
+              "options": [
+                "",
+                "flow",
+                "top",
+                "middle",
+                "bottom"
+              ],
+              "hint": "Where this part sits in the rules box: top, middle or bottom, or flow (today's stacking). Parts keep their gaps and push each other instead of overlapping. Blank is flow."
+            },
+            {
               "path": "fit.mode",
               "label": "Fit: text size mode",
               "type": "select",
@@ -3164,7 +3162,7 @@
               "path": "fit.fixedCqw",
               "label": "Fit: fixed size",
               "type": "number",
-              "hint": "The size in fixed mode, in card widths out of 100. Blank keeps the authored size."
+              "hint": "The size in fixed mode, in % of card width. Blank keeps the authored size."
             },
             {
               "path": "fit.minScale",
@@ -3180,15 +3178,15 @@
             },
             {
               "path": "fit.clampMinCqw",
-              "label": "Fit: clamp min (cqw)",
+              "label": "Fit: clamp min (%)",
               "type": "number",
-              "hint": "The smallest size in card widths out of 100. Blank for none."
+              "hint": "The smallest size in % of card width. Blank for none."
             },
             {
               "path": "fit.clampMaxCqw",
-              "label": "Fit: clamp max (cqw)",
+              "label": "Fit: clamp max (%)",
               "type": "number",
-              "hint": "The largest size in card widths out of 100. Blank for none."
+              "hint": "The largest size in % of card width. Blank for none."
             },
             {
               "path": "fit.clampMinPx",
@@ -3249,7 +3247,7 @@
             {
               "path": "fit.anchor",
               "label": "Fit: anchor (text point)",
-              "type": "anchorPicker",
+              "type": "searchSelect",
               "rows": [
                 "top",
                 "middle",
@@ -3260,12 +3258,13 @@
                 "center",
                 "right"
               ],
-              "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below."
+              "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below.",
+              "offLabel": "Off"
             },
             {
               "path": "fit.anchorAt",
               "label": "Fit: anchor at (box point)",
-              "type": "anchorPicker",
+              "type": "searchSelect",
               "rows": [
                 "top",
                 "middle",
@@ -3276,81 +3275,34 @@
                 "center",
                 "right"
               ],
-              "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward."
+              "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward.",
+              "offLabel": "Off"
             },
             {
-              "path": "fit.padding",
-              "label": "Fit: padding",
-              "type": "groupedSides",
-              "units": [
-                "cqw"
-              ],
-              "legacy": {
-                "top": "rules.textBox.paddingTopCqw",
-                "bottom": "rules.textBox.paddingBottomCqw"
-              },
-              "hint": "Space kept inside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
+              "path": "fit",
+              "label": "Fit spacing",
+              "type": "boxModel",
               "sides": [
                 "top",
                 "right",
                 "bottom",
                 "left"
               ],
-              "modeKeys": {
-                "all": {
-                  "top": "all",
-                  "right": "all",
-                  "bottom": "all",
-                  "left": "all"
+              "layers": [
+                {
+                  "id": "margin",
+                  "label": "margin",
+                  "path": "margin",
+                  "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 14%, transparent)"
                 },
-                "axis": {
-                  "top": "y",
-                  "right": "x",
-                  "bottom": "y",
-                  "left": "x"
-                },
-                "sides": {
-                  "top": "top",
-                  "right": "right",
-                  "bottom": "bottom",
-                  "left": "left"
+                {
+                  "id": "padding",
+                  "label": "padding",
+                  "path": "padding",
+                  "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 26%, transparent)"
                 }
-              }
-            },
-            {
-              "path": "fit.margin",
-              "label": "Fit: margin",
-              "type": "groupedSides",
-              "units": [
-                "cqw"
               ],
-              "hint": "Space kept outside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
-              "sides": [
-                "top",
-                "right",
-                "bottom",
-                "left"
-              ],
-              "modeKeys": {
-                "all": {
-                  "top": "all",
-                  "right": "all",
-                  "bottom": "all",
-                  "left": "all"
-                },
-                "axis": {
-                  "top": "y",
-                  "right": "x",
-                  "bottom": "y",
-                  "left": "x"
-                },
-                "sides": {
-                  "top": "top",
-                  "right": "right",
-                  "bottom": "bottom",
-                  "left": "left"
-                }
-              }
+              "hint": "Padding and margin for this rule, in % of card width. Blank sides follow the global values."
             }
           ]
         }

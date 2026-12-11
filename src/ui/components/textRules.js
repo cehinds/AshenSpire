@@ -4,6 +4,8 @@
 import { balance } from '../../content/balance.js';
 import { CardWordingSettings } from '../../model/cardTextGrammar.js';
 import { FillTemplate } from '../../model/textTemplate.js';
+import { FillMissing } from '../../model/fillMissing.js';
+import { PlaceParts } from './partPlacement.js';
 
 const SHIPPED = balance.illustratedCard.textRules;
 const NOTHING = '';
@@ -16,7 +18,9 @@ let previewRules = null;
 /** Studio hands in the rules it is editing, or null to go back to the game's. */
 export function SetTextRulesPreview(textRules)
 {
-  previewRules = textRules || null;
+  previewRules = textRules
+    ? FillMissing(SHIPPED, textRules)
+    : null;
 }
 
 /** The rules in force: the ones Studio is previewing, else the game's. */
@@ -182,7 +186,7 @@ function writeStyles(element, fields, section, textRules)
   for (const [name, value] of Object.entries(fields))
   {
     const field = textRules.fields[name];
-    if (!field || isBlank(value, textRules.inherit))
+    if (!field?.css || isBlank(value, textRules.inherit))
     {
       continue;
     }
@@ -194,21 +198,41 @@ function writeStyles(element, fields, section, textRules)
   }
 }
 
-/** Writes each section's resolved typography onto its elements on one card face. */
-export function ApplyTextRules(face, textRules = RulesInForce(), wording = CardWordingSettings())
+// Each rules text element with the parts inside it that a section's rule reached, in order.
+function collectParts(face, textRules, wording, cardType)
 {
-  const cardType = face.dataset.cardType ?? NOTHING;
-
+  const placement = textRules.placement ?? SHIPPED.placement;
+  const byText = new Map();
   for (const section of activeSections(textRules))
   {
     const fields = ResolveTextRule(section.id, cardType, textRules, wording);
-
     face.querySelectorAll(section.selector).forEach((element) =>
     {
       restoreStyles(element);
       writeStyles(element, fields, section, textRules);
+      const text = element.closest(placement.textSelector);
+      if (text && text !== element)
+      {
+        const parts = byText.get(text) ?? [];
+        parts.push({ element, anchor: fields[placement.field] });
+        byText.set(text, parts);
+      }
     });
   }
+
+  return byText;
+}
+
+/** Writes each section's resolved typography onto its elements on one card face. */
+export function ApplyTextRules(face, textRules = RulesInForce(), wording = CardWordingSettings())
+{
+  const cardType = face.dataset.cardType ?? NOTHING;
+  const byText = collectParts(face, textRules, wording, cardType);
+
+  byText.forEach((parts, text) =>
+  {
+    PlaceParts(text, parts, textRules.placement ?? SHIPPED.placement, setStyles);
+  });
 }
 
 /** One string that changes whenever a rule, or an older key it reads, does. */

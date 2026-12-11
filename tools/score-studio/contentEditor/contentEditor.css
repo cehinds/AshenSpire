@@ -228,7 +228,7 @@ body.studio-body .ce-control {
 }
 body.studio-body .ce-field > .ce-control { width: 100%; }
 /* Inline lines: the control takes its type's configured width, right-aligned on the label's row. */
-body.studio-body .ce-field.is-inline > :is(.ce-control, .ce-inherit-cell, .ce-grouped) {
+body.studio-body .ce-field.is-inline > :is(.ce-control, .ce-inherit-cell) {
   width: var(--ce-control-width, 100%);
   min-width: var(--ce-control-min, 0);
   max-width: var(--ce-control-max, 100%);
@@ -254,13 +254,13 @@ body.studio-body .ce-field-select {
   --ce-control-min: var(--ce-control-min-select);
   --ce-control-max: var(--ce-control-max-select);
 }
-body.studio-body .ce-field-groupedSides {
-  --ce-control-width: var(--ce-control-width-groupedSides);
-  --ce-control-min: var(--ce-control-min-groupedSides);
-  --ce-control-max: var(--ce-control-max-groupedSides);
+body.studio-body .ce-field-searchSelect {
+  --ce-control-width: var(--ce-control-width-searchSelect);
+  --ce-control-min: var(--ce-control-min-searchSelect);
+  --ce-control-max: var(--ce-control-max-searchSelect);
 }
 body.studio-body .ce-form-body.is-stacked { grid-template-columns: minmax(0, 1fr); }
-body.studio-body .ce-form-body.is-stacked .ce-field.is-inline > :is(.ce-control, .ce-inherit-cell, .ce-grouped) {
+body.studio-body .ce-form-body.is-stacked .ce-field.is-inline > :is(.ce-control, .ce-inherit-cell) {
   width: 100%;
   max-width: none;
   justify-self: stretch;
@@ -1033,29 +1033,37 @@ body.studio-body .ce-sigil-preview svg { display: block; width: 100%; height: 10
 body.studio-body .ce-sigil-shape .ce-sigil-search { grid-column: 2; }
 
 /* The anchor picker: a 3x3 grid of points and an Off button. */
-body.studio-body .ce-anchor-picker { display: grid; grid-template-columns: repeat(3, 18px) auto; gap: 2px; align-items: center; }
-body.studio-body .ce-anchor-cell { width: 18px; height: 18px; padding: 0; line-height: 1; font-size: 9px; border: 1px solid var(--studio-border, #555); background: transparent; color: inherit; cursor: pointer; }
-body.studio-body .ce-anchor-cell-selected { background: var(--studio-accent, #d6bd85); color: #000; }
-body.studio-body .ce-anchor-clear { grid-column: 4; grid-row: 1; margin-left: var(--studio-gap-1); font-size: 11px; }
 
 /* The multi-select: chosen chips (the selected-outline colour, from the design tokens) and an add dropdown. */
-body.studio-body .ce-multi-select { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
-body.studio-body .ce-multi-chip { display: inline-flex; align-items: center; gap: 3px; padding: 0 4px; border: 1px solid var(--ce-selection-color, var(--studio-accent, #d6bd85)); border-radius: 3px; font-size: 11px; background: color-mix(in srgb, var(--ce-selection-color, var(--studio-accent, #d6bd85)) 18%, transparent); }
-body.studio-body .ce-multi-chip-remove { padding: 0 2px; border: 0; background: transparent; color: inherit; cursor: pointer; }
-body.studio-body .ce-multi-add { width: auto; }
 /* Grouped sides: a header value for every side, a fold of one row per side, a dot when any side overrides. */
-body.studio-body .ce-grouped { display: flex; flex-direction: column; gap: 2px; width: 100%; }
-body.studio-body .ce-grouped-header { display: flex; align-items: center; gap: 4px; }
-body.studio-body .ce-grouped-header input { flex: 1 1 0; min-width: 0; height: var(--ce-control-height, 28px); text-align: right; }
-body.studio-body .ce-grouped-fold { padding: 0 2px; border: 0; background: transparent; color: inherit; cursor: pointer; }
-body.studio-body .ce-grouped-children { display: flex; flex-direction: column; gap: 2px; padding-left: 8px; border-left: 2px solid var(--studio-border, #3a3a3a); }
-body.studio-body .ce-grouped-child { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-body.studio-body .ce-grouped-child-label { font-size: 11px; opacity: 0.85; }
-body.studio-body .ce-grouped-child input { width: var(--ce-control-width-number, 64px); height: var(--ce-control-height, 28px); text-align: right; }
-body.studio-body .ce-grouped-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ce-selection-color, var(--studio-accent, #d6bd85)); }
 /* Select-on-card: the rule and the chips that govern the selected text part. */
 body.studio-body .ce-rule-governing { outline: 2px solid var(--ce-selection-color, var(--studio-accent, #d6bd85)); outline-offset: 2px; }
 body.studio-body .ce-multi-chip-selected { background: var(--ce-selection-color, var(--studio-accent, #d6bd85)); color: var(--studio-bg, #111); }
 body.studio-body .ce-global-governing { box-shadow: -2px 0 0 var(--ce-selection-color, var(--studio-accent, #d6bd85)); }
 body.studio-body .ce-new-rule { display: block; width: 100%; margin: 4px 0; white-space: normal; }
 .ce-layer-geometry { display: flex; flex-direction: column; gap: 4px; }
+body.studio-body .ce-search-select { position: relative; }
+body.studio-body .ce-search-button { width: 100%; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.studio-body .ce-search-panel { z-index: 60; display: flex; flex-direction: column; gap: 2px; padding: 4px; max-width: 92vw; background: var(--st-panel, #1c1c20); border: 1px solid var(--st-border, #444); border-radius: 4px; box-shadow: 0 4px 14px rgb(0 0 0 / 40%); }
+body.studio-body .ce-search-list { max-height: 240px; overflow: auto; display: flex; flex-direction: column; }
+body.studio-body .ce-search-row { display: flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 4px; cursor: pointer; font-size: 12px; }
+body.studio-body .ce-search-row:hover, body.studio-body .ce-search-row.is-active { background: color-mix(in srgb, var(--st-accent, #d6bd85) 22%, transparent); }
+body.studio-body .ce-search-row.is-dim { opacity: 0.45; }
+body.studio-body .ce-search-enabled { border-bottom: 1px solid var(--st-border, #444); margin-bottom: 2px; }
+body.studio-body .ce-search-mark { width: 14px; text-align: center; }
+body.studio-body .ce-search-empty { padding: 4px; opacity: 0.6; font-size: 12px; }
+body.studio-body .ce-box-model { position: relative; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; padding-top: 12px; }
+body.studio-body .ce-box { display: grid; grid-template-columns: var(--ce-band) minmax(0, 1fr) var(--ce-band); grid-template-rows: var(--ce-band) auto var(--ce-band); width: 100%; box-sizing: border-box; border: 1px dashed var(--st-border, #555); border-radius: 3px; background: var(--ce-box-tint, transparent); }
+body.studio-body .ce-box.is-hovered { outline: 1px solid var(--st-accent, #d6bd85); }
+body.studio-body .ce-box > * { min-width: 0; box-sizing: border-box; }
+body.studio-body .ce-box-label { grid-row: 1; grid-column: 1 / span 2; align-self: start; justify-self: start; padding: 1px 0 0 3px; border: 0; background: transparent; color: inherit; font-size: 9px; line-height: 1; opacity: 0.75; cursor: pointer; white-space: nowrap; z-index: 1; }
+body.studio-body .ce-box-side, body.studio-body input.ce-box-input { display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font-size: 11px; text-align: center; cursor: pointer; }
+body.studio-body input.ce-box-input { width: 100%; height: 100%; border: 1px solid var(--st-accent, #d6bd85); background: var(--st-panel, #1c1c20); cursor: text; }
+body.studio-body .ce-box-side.is-inherited { opacity: 0.45; }
+body.studio-body .ce-box-top { grid-row: 1; grid-column: 2; }
+body.studio-body .ce-box-bottom { grid-row: 3; grid-column: 2; }
+body.studio-body .ce-box-left { grid-row: 2; grid-column: 1; }
+body.studio-body .ce-box-right { grid-row: 2; grid-column: 3; }
+body.studio-body .ce-box > .ce-box, body.studio-body .ce-box > .ce-box-core { grid-row: 2; grid-column: 2; }
+body.studio-body .ce-box-core { display: flex; align-items: center; justify-content: center; min-width: var(--ce-core-width); min-height: var(--ce-core-height); font-size: 11px; white-space: nowrap; border: 1px solid var(--st-border, #555); background: var(--st-panel, #1c1c20); }
+body.studio-body .ce-box-unit { position: absolute; right: 2px; top: -2px; font-size: 10px; opacity: 0.6; pointer-events: none; }

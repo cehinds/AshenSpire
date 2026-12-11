@@ -6,6 +6,7 @@ import { ResolveSpacing } from './boxSpacing.js';
 import { CurrentTextBox } from './rulesTextBox.js';
 
 const PERCENT = balance.illustratedCard.clips.percentScale;
+const CURRENT_KEYS = balance.illustratedCard.rules.textBox.layerFit.rectKeys;
 
 /** The fit set for one layer id, or null. */
 export function LayerFitFor(layerId)
@@ -37,6 +38,6 @@ export function FittedLayer(layer, base, fit, docWidth)
 
     return {
         ...layer,
-        ...ExplicitRect(layer, fit, textBox.layerFit.rectKeys),
+        ...ExplicitRect(layer, fit, textBox.layerFit.rectKeys ?? CURRENT_KEYS),
     };
 }

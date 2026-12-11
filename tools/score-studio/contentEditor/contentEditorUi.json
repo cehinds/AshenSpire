@@ -258,19 +258,16 @@
           "sharePercent": 50,
           "maxPx": 280
         },
-        "groupedSides": {
-          "minPx": 96,
-          "sharePercent": 30,
-          "maxPx": 140
-        },
         "select": {
           "minPx": 72,
           "maxPx": 220,
           "content": true
-        }
+        },
+        "searchSelect": { "minPx": 72, "maxPx": 220, "content": true }
       },
       "wideLayout": "wide",
       "wideTypes": [
+        "boxModel",
         "wording",
         "list",
         "objects",

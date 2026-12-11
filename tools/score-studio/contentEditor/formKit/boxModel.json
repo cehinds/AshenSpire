@@ -1,0 +1,68 @@
+{
+  "$note": "The boxModel field (boxModel.js): nested boxes, outer to inner, one per layer the field names, each with a label and a value on every side. A field names its layers (id, label, path in its value, tint, and an optional showWhen path that must hold a value), its sides and its units.",
+  "classes": {
+    "wrap": "ce-box-model",
+    "box": "ce-box",
+    "label": "ce-box-label",
+    "side": "ce-box-side",
+    "inherited": "is-inherited",
+    "input": "ce-box-input",
+    "core": "ce-box-core",
+    "unit": "ce-box-unit",
+    "hover": "is-hovered"
+  },
+  "sidePlaces": {
+    "top": "ce-box-top",
+    "right": "ce-box-right",
+    "bottom": "ce-box-bottom",
+    "left": "ce-box-left"
+  },
+  "words": {
+    "core": "text box",
+    "labelHint": "Click to set all four sides.",
+    "sideHint": "Click to type a value; blank follows the box value.",
+    "blankShown": "0"
+  },
+  "keys": {
+    "all": "all",
+    "mode": "mode",
+    "editAll": "all"
+  },
+  "events": {
+    "hover": "studio:box-hover"
+  },
+  "inputType": "number",
+  "keysNames": {
+    "commit": "Enter",
+    "cancel": "Escape"
+  },
+  "attributes": {
+    "type": "type",
+    "step": "step",
+    "min": "min",
+    "tint": "--ce-box-tint",
+    "layer": "data-layer"
+  },
+  "step": "any",
+  "min": "0",
+  "separator": "|",
+  "blank": "",
+  "attrValues": {
+    "button": "button"
+  },
+  "classJoin": " ",
+  "geometry": {
+    "bandPx": 24,
+    "minBandPx": 16,
+    "coreWidthPx": 72,
+    "coreHeightPx": 32,
+    "narrowBelowPx": 300
+  },
+  "vars": {
+    "band": "--ce-band",
+    "coreWidth": "--ce-core-width",
+    "coreHeight": "--ce-core-height"
+  },
+  "pixels": "px",
+  "unitText": "%"
+}
