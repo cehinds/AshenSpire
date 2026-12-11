@@ -6,7 +6,7 @@
         "#inspector-card-preview"
     ],
     "faceSelector": ".illustrated-card-face",
-    "ignoreSelector": ".face-sel-handle, .face-sel-move",
+    "ignoreSelector": ".face-sel-handle, .face-sel-move, .moveable-control-box, .moveable-area",
     "minDragPx": 4,
     "modifiers": {
         "add": [

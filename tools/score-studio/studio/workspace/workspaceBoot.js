@@ -12,6 +12,7 @@ import { InstallCardViewsSync } from '../cardViewsSync.js';
 import { InstallFaceSelection } from '../faceSelection.js';
 import { InstallTextSelection } from '../textSelection.js';
 import { InstallFaceHandles } from '../faceHandles.js';
+import { InstallFaceMoveable } from '../faceMoveable.js';
 import { InstallContentUndo } from '../contentUndo.js';
 import { InstallFaceContextMenu } from '../faceContextMenu.js';
 import { InstallLayersHost } from './layers/layersHost.js';
@@ -96,6 +97,7 @@ export function InitWorkspace()
     InstallFaceSelection(ShowGameRulesSection);
     InstallTextSelection();
     InstallFaceHandles();
+    InstallFaceMoveable();
     InstallContentUndo();
     InstallFaceContextMenu();
     InstallLayersHost();

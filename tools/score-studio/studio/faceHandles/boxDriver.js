@@ -88,8 +88,41 @@ async function commitEdges(partId, part, current, deltas)
     });
 }
 
+/** The layer element a box part's outline and handles surround. */
+export function BoxLayerOf(element, entry)
+{
+    return element.closest(config.parts[entry.partId].layerSelector) ?? element;
+}
+
+function rectToCqw(rect, face)
+{
+    const scale = config.cqwPerFace / face.width;
+    return {
+        L: (rect.left - face.left) * scale,
+        T: (rect.top - face.top) * scale,
+        R: (rect.right - face.left) * scale,
+        B: (rect.bottom - face.top) * scale,
+    };
+}
+
+/** Writes a box part's moved or resized rectangle once: each moved edge through the frame API. */
+export async function CommitBoxRect(entry, face, startRect, endRect)
+{
+    const faceRect = face.getBoundingClientRect();
+    const part = ResolvePartFrame(face, entry.partId);
+    const current = {
+        x: (startRect.left - faceRect.left) / faceRect.width * config.cqwPerFace,
+        y: (startRect.top - faceRect.top) / faceRect.height * config.cqwPerFace,
+        w: startRect.width / faceRect.width * config.cqwPerFace,
+        h: startRect.height / faceRect.height * config.cqwPerFace,
+    };
+    const deltas = edgeDeltas(rectToCqw(startRect, faceRect), rectToCqw(endRect, faceRect), faceRect);
+    await commitEdges(entry.partId, part, current, deltas);
+}
+
 /** The driver for the text box part. */
 export const BoxDriver = {
+    Hosted: true,
     Corners: true,
     Edges: true,
     FreezesFit: true,
