@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ExplicitRect, InsetRect } from '../src/model/layerFit.js';
-
 import fixture from './fixtures/layer-fit.json' with { type: 'json' };
+
+const [insetTitle, emptyTitle, explicitTitle] = fixture.titles;
 
 function assertRect(actual, expected)
 {
@@ -12,17 +13,17 @@ function assertRect(actual, expected)
     }
 }
 
-test('an inset pulls the rectangle in from each side', () =>
+test(insetTitle, () =>
 {
     assertRect(InsetRect(fixture.source, fixture.sides, fixture.scale), fixture.expectedInset);
 });
 
-test('an inset that leaves nothing gives no rectangle', () =>
+test(emptyTitle, () =>
 {
     assert.equal(InsetRect(fixture.source, fixture.tooLargeSides, fixture.scale), null);
 });
 
-test('explicit values replace the layer and blanks keep it', () =>
+test(explicitTitle, () =>
 {
     assertRect(
         ExplicitRect(fixture.layer, fixture.fit, fixture.rectKeys),

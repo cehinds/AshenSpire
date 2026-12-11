@@ -48,5 +48,10 @@
     "w": 246,
     "h": 20
   },
-  "tolerance": 1e-9
+  "tolerance": 1e-9,
+  "titles": [
+    "an inset pulls the rectangle in from each side",
+    "an inset that leaves nothing gives no rectangle",
+    "explicit values replace the layer and blanks keep it"
+  ]
 }
