@@ -7,6 +7,58 @@
         "configured"
       ]
     },
+    "handRules": {
+      "type": "object",
+      "properties": {
+        "$note": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "enum": [
+                  "refillHand",
+                  "drawAmount",
+                  "overdrawDiscards",
+                  "openingHand",
+                  "mulligan",
+                  "retainHand",
+                  "retainCap",
+                  "shuffleHandBack",
+                  "reshuffleWhenEmpty",
+                  "reshuffleEveryRound"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "$note": {
+                "type": "string"
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "additionalProperties": false
+    },
     "roundShuffle": {
       "enum": [
         "entireDeck"
@@ -73,8 +125,6 @@
   },
   "required": [
     "mode",
-    "roundShuffle",
-    "retainHand",
     "handBase",
     "handAttribute",
     "handPointsPerIncrease",
