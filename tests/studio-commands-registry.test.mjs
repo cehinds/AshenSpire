@@ -227,3 +227,19 @@ test(NAME.handlers, () =>
         }
     }
 });
+
+test(NAME.closedParams, () =>
+{
+    const defs = REGISTRY.defs ?? {};
+
+    for (const [key, entry] of Object.entries(REGISTRY.commands))
+    {
+        const schema = ResolveRefs(entry.params, defs);
+
+        assert.equal(
+            schema.additionalProperties,
+            fixture.closedValue,
+            problem(key, MESSAGE.openParams),
+        );
+    }
+});
