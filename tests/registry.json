@@ -18044,7 +18044,7 @@
     },
     "tests/project-strike-damage.test.mjs": {
       "category": "tooling",
-      "$note": "The single fight played headless from the real Ash n Sword snapshot: the player and the enemy",
+      "$note": "The single fight played headless from the real Ash n Sword snapshot under the project's own",
       "on": true,
       "tests": {}
     },
