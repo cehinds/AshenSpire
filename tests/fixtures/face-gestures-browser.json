@@ -36,7 +36,8 @@
         "layer": "#tab-card-preview .ic-layer[data-component=\"rules\"]",
         "handle": ".moveable-control.moveable-se",
         "controlBox": ".moveable-control-box",
-        "area": ".moveable-area"
+        "area": ".moveable-area",
+        "face": ".card"
     },
     "messages": {
         "moveSize": "move changed the size: {before} to {after}",
@@ -46,6 +47,7 @@
         "undo": "Ctrl+Z did not restore the rect: {expected} then {actual}",
         "pageErrors": "page errors: {errors}",
         "noHandles": "clicking the Rules text box showed no Moveable handles",
-        "passed": "face gestures: smoke passed"
+        "passed": "face gestures: smoke passed",
+        "blocked": "a click on the Rules box never reaches the card"
     }
 }

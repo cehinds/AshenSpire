@@ -53,7 +53,14 @@ async function openRules(page)
 async function clickBox(page)
 {
     const box = await rectOf(page, selectors.layer);
-    await page.mouse.click(box.left + box.width / 2, box.top + box.height / 2);
+    const point = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    const reached = await page.evaluate(([x, y, face]) =>
+    {
+        return Boolean(document.elementFromPoint(x, y)?.closest(face));
+    }, [point.x, point.y, selectors.face]);
+    const covered = await page.locator(selectors.controlBox).count();
+    assert.ok(reached || covered > 0, messages.blocked);
+    await page.mouse.click(point.x, point.y);
     await page.waitForTimeout(cases.settleMs);
     const handles = await page.locator(selectors.controlBox).count();
     assert.ok(handles > 0, messages.noHandles);
