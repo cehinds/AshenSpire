@@ -249,6 +249,7 @@
       "path": "flags.showsCornerMarks",
       "label": "Right-edge marks",
       "type": "boolean",
+      "default": true,
       "defaultFrom": {
         "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
         "path": "flagDefaults.showsCornerMarks"

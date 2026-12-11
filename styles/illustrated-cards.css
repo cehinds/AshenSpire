@@ -173,3 +173,11 @@
 /* Playtest 2026-11-17 item 39: on a phone the rules text runs 2pt smaller and shows in full (no line clamp). */
 :root[data-form-factor="mobile"] { --ic-rules-shrink:2pt; }
 :root[data-form-factor="mobile"] .illustrated-card .ic-text[data-card-binding="rules"] { display:block !important; -webkit-line-clamp:unset !important; overflow:visible; }
+
+/* A Card Type's frame tint (Card categories > Frame tint): its colour token, blended as colour over the face. */
+:root { --face-tint-strength: .85; --face-tint-layer: 12; --face-tint-radius: 4cqw; }
+:root .illustrated-card-face[data-face-tint]::after {
+  content:''; position:absolute; inset:0; z-index:var(--face-tint-layer); pointer-events:none;
+  border-radius:var(--face-tint-radius); background:var(--face-tint);
+  mix-blend-mode:color; opacity:var(--face-tint-strength);
+}
