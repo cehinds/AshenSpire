@@ -1,5 +1,5 @@
 {
-    "$note": "How the text box layer is found on a face, the card size the part frame API measures in, and what Reset clears. The edit rules are in src/model/boxHandleEdit.json.",
+    "$note": "How the text box layer is found on a face, the card size the part frame API measures in, and what Reset clears. The edit rules are in src/model/boxHandleEdit.json. bounds is the face in percent; resizeLimits are the smallest width and height in percent.",
     "parts": {
         "rules": {
             "layerSelector": ".ic-layer[data-component='rules']"
@@ -20,5 +20,17 @@
     },
     "percent": "%",
     "styleAttribute": "style",
-    "blank": ""
+    "blank": "",
+    "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+    },
+    "resizeLimits": {
+        "minW": 5,
+        "minH": 3
+    },
+    "east": "e",
+    "south": "s"
 }
