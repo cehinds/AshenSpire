@@ -111,19 +111,19 @@
         "applier": "packCards"
       },
       {
+        "id": "characterSheets",
+        "fields": [
+          "characterOverrides"
+        ],
+        "applier": "characterSheets"
+      },
+      {
         "id": "removed",
         "fields": [
           "removedRecords",
           "removedCardIds"
         ],
         "applier": "removals"
-      },
-      {
-        "id": "characterSheets",
-        "fields": [
-          "characterOverrides"
-        ],
-        "applier": "characterSheets"
       },
       {
         "id": "lists",
