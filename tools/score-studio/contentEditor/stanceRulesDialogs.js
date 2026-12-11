@@ -802,13 +802,16 @@ export class StanceRulesDialogs
             OffFeatureKinds.stanceBonusKeys,
             this.fields.bonusesSkipKeys,
         );
-        const shownEntries = Object.entries(this.model.BonusRows()[draft.bonusKey] ?? {})
+        const row = this.model.BonusRows()[draft.bonusKey];
+        const shownEntries = Object.entries(row ?? {})
             .filter(([key]) => !skip.includes(key));
         if (shownEntries.length === 0)
         {
             return [El(DomTag.Paragraph, {
                 className: this.classes.empty,
-                text: this.text.bonusesNone,
+                text: row
+                    ? this.text.bonusesNoNumbers
+                    : this.text.bonusesNone,
             })];
         }
         const rows = shownEntries.map(([key, value]) =>

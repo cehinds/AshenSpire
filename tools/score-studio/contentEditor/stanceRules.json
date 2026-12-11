@@ -132,6 +132,7 @@
     "templateSave": "Save template",
     "bonusesTitle": "Bonus numbers",
     "bonusesNone": "No bonus row. Pick a bonus row above to edit its numbers.",
+    "bonusesNoNumbers": "This bonus row has no numbers to show.",
     "bonusNone": "(none)",
     "searchBonusRow": "Search bonus rows…",
     "bonusRowTip": "Pick a stanceBenefits bonus row",
