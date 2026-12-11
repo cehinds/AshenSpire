@@ -119,6 +119,13 @@
         "applier": "removals"
       },
       {
+        "id": "characterSheets",
+        "fields": [
+          "characterOverrides"
+        ],
+        "applier": "characterSheets"
+      },
+      {
         "id": "lists",
         "fields": [
           "customDecks",
@@ -144,6 +151,34 @@
           }
         ]
       }
+    ]
+  },
+  "characterSheets": {
+    "$note": "How a project's own player characters (snapshot characterOverrides) become sheets in the copy, the shape the stock sheets have. Every value comes from the character record, its class row or the starter deck file; nothing here is a rule default.",
+    "sheetFile": "{gameRoot}/packs/core/characters/{id}.json",
+    "classesFile": "{gameRoot}/content/classes.json",
+    "starterDeckFile": "{gameRoot}/packs/core/starterDeck.json",
+    "classKind": "class",
+    "idToken": "{id}",
+    "specialsKey": "classSpecials",
+    "gearFile": "{gameRoot}/packs/core/gear.json",
+    "outfitGearPrefix": "armor.",
+    "order": 1000,
+    "$note_order": "Sheets sort by order then id; a project's own sheets follow the stock ones.",
+    "gearSlots": {
+      "mainHand": "mainHand",
+      "offHand": "offHand",
+      "armor": "armor"
+    },
+    "relicSlotPrefix": "relic",
+    "typeSeparator": ":",
+    "space": " ",
+    "spaceReplacement": "_",
+    "presentationKeys": [
+      "art",
+      "size",
+      "tint",
+      "artFaces"
     ]
   },
   "removals": {
@@ -260,10 +295,8 @@
       "minimum": {
         "$note": "At least count rows of file must keep the tag that tools/score-studio/studio/workspace/character/characterConfig.json names at tagPrefixes.player.",
         "count": 1,
-        "$note_alsoCounts": "A class row counts too: the character-sheets build step makes its player sheet.",
-        "alsoCounts": [
-          "{gameRoot}/content/classes.json"
-        ],
+        "$note_alsoCountsFrom": "A player character the project authored counts too: the overlay writes its sheet.",
+        "alsoCountsFrom": "characterOverrides",
         "file": "{gameRoot}/packs/core/characters.json",
         "listField": "tags",
         "valueFrom": {
@@ -358,7 +391,7 @@
     "$note": "The build tools the overlay runs, in order. {sourceRoot} and {outRoot} become the overlay's source and out folders inside an argument; {gameRoot} the game folder. A step with whenDrafted runs only when the project drafts one of those files.",
     "value": [
       {
-        "$note": "Rebuilds the character sheets' rows in the copy when the project drafts a class file, so a drafted class reaches characters.json. whenDrafted lists the drafted files that switch the step on.",
+        "$note": "Rebuilds the character sheets' rows in the copy when the project drafts a class file or authors a character, so a drafted class reaches characters.json. whenDrafted lists the drafted files that switch the step on.",
         "tool": "tools/character-sheets.mjs",
         "args": [
           "--write",
@@ -367,6 +400,9 @@
         ],
         "whenDrafted": [
           "{gameRoot}/content/classes.json"
+        ],
+        "whenPayload": [
+          "characterOverrides"
         ]
       },
       {
@@ -516,6 +552,7 @@
     "draftCannotCreate": "A drafted file may not be created here: {path}.",
     "draftBaseMoved": "The game file changed since the draft was taken: {path}.",
     "unknownRemovalKind": "The project removes a record kind the overlay does not know: {kind}.",
+    "characterNoClass": "The project's character {id} plays a class the project does not have.",
     "tooFewRemain": "Removing these leaves fewer than {count} {kind} records.",
     "buildFailed": "The overlay build failed: {message}",
     "contentBuilt": "content-build (overlay): {count} modules built.",

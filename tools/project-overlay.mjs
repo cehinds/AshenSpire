@@ -109,12 +109,13 @@ function draftedFiles(payload)
 
 function stepIsDue(step, payload)
 {
+    const hasPayload = (step.whenPayload ?? []).some((field) => payload[field]?.length);
     if (!step.whenDrafted?.length)
     {
-        return true;
+        return !step.whenPayload?.length || hasPayload;
     }
     const drafted = draftedFiles(payload);
-    return step.whenDrafted.some((file) => drafted.includes(file));
+    return hasPayload || step.whenDrafted.some((file) => drafted.includes(file));
 }
 
 function tailOf(text)

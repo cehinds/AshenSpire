@@ -153,8 +153,8 @@ function minimumProblem(context, kindName, kind, documents)
         ? valueFromFile(context, minimum.valueFrom)
         : null;
     const hasWanted = (row) => wanted === null || row[minimum.listField]?.includes(wanted);
-    const remaining = document.filter(hasWanted);
-    return remaining.length < minimum.count
+    const authored = (context.payload[minimum.alsoCountsFrom] ?? []).filter(hasWanted);
+    return document.filter(hasWanted).length + authored.length < minimum.count
         ? OverlayError(OverlayMessageKeys.tooFewRemain, {
             count: minimum.count,
             kind: kindName,
@@ -225,6 +225,79 @@ export function ApplyRemovals(context)
     if (problems.length)
     {
         throw problems[0];
+    }
+    for (const [file, document] of documents)
+    {
+        WriteOverlayFile(context, file, JSON.stringify(document, null, jsonIndent) + lineEnd);
+    }
+}
+
+// Each action renames the id a removal action would drop; the same places hold a record's id.
+const RenameActions = Object.freeze({
+    dropKeys(node, change)
+    {
+        if (node && change.from in node)
+        {
+            node[change.to] = node[change.from];
+            delete node[change.from];
+        }
+    },
+    pruneIds(node, change)
+    {
+        if (Array.isArray(node))
+        {
+            node.forEach((value, index) =>
+            {
+                node[index] = value === change.from
+                    ? change.to
+                    : value;
+            });
+        }
+    },
+    dropRows(node, change, place)
+    {
+        const rows = Array.isArray(node)
+            ? node
+            : [];
+        for (const row of rows.filter((candidate) => candidate?.[place.field] === change.from))
+        {
+            row[place.field] = change.to;
+        }
+    },
+});
+
+/**
+ * Renames a record id everywhere the registry's removals list it, so the copy's references follow.
+ * @param {object} context The assembly context.
+ * @param {string} kindName The record kind (a key of the registry's removals).
+ * @param {{ from: string, to: string }} change The old and new id.
+ * @returns {void}
+ */
+export function RenameRecordId(context, kindName, change)
+{
+    const kind = context.config.removals[kindName];
+    const places = [
+        ...kind.files.map((file) => ({
+            file: file.path,
+            at: removal.rootPath,
+            action: removal.dropRowsAction,
+            field: file.idKey,
+        })),
+        ...kind.references,
+    ].filter((place) => RenameActions[place.action]);
+    const documents = new Map();
+    for (const place of places)
+    {
+        const document = documents.get(place.file) ?? readDocument(context, place.file);
+        if (document === null)
+        {
+            continue;
+        }
+        documents.set(place.file, document);
+        for (const node of nodesAt(document, pathSegments(place.at)))
+        {
+            RenameActions[place.action](node, change, place);
+        }
     }
     for (const [file, document] of documents)
     {

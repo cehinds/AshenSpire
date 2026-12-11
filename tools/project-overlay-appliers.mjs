@@ -38,7 +38,17 @@ import {
     PackCardDataProblem,
     PackResourceVariantsPath,
 } from './score-studio-pack-cards.mjs';
-import { ApplyRemovals } from './project-overlay-removals.mjs';
+import {
+    AuthoredPlayers,
+    ClassRowOf,
+    StudioPlayerSheet,
+} from './lib/studio-player-sheets.mjs';
+import characterWords from './score-studio/studio/workspace/character/characterConfig.json' with { type: 'json' };
+import { ExpandGameTokens } from './project-overlay-config.mjs';
+import {
+    ApplyRemovals,
+    RenameRecordId,
+} from './project-overlay-removals.mjs';
 import {
     ReadOverlayFile,
     SourceFilePath,
@@ -185,10 +195,73 @@ function applyReplaceKeys(context, group)
     }
 }
 
+function readRows(context, file)
+{
+    const text = ReadOverlayFile(context, file);
+    return text === null
+        ? []
+        : JSON.parse(text);
+}
+
+// The game's class id is its character's id, so the class row and every place that names the
+// class follow the character.
+function adoptClassId(context, classRow, record)
+{
+    if (classRow.id !== record.id)
+    {
+        RenameRecordId(context, context.config.characterSheets.classKind, {
+            from: classRow.id,
+            to: record.id,
+        });
+    }
+}
+
+function writeSheet(context, record, classRow)
+{
+    const words = context.config.characterSheets;
+    const gameId = context.config.gameId;
+    const { tagPrefixes } = characterWords;
+    const deckFile = ExpandGameTokens(words.starterDeckFile, gameId);
+    const specials = readRows(context, deckFile)[words.specialsKey] ?? {};
+    const gearFile = ExpandGameTokens(words.gearFile, gameId);
+    const sheet = StudioPlayerSheet(record, classRow, {
+        words,
+        special: specials[record.id],
+        gearIds: new Set(readRows(context, gearFile).map((piece) => piece.id)),
+        classTag: tagPrefixes.classPrefix + record.id,
+        order: words.order,
+    });
+    const file = ExpandGameTokens(words.sheetFile, gameId).replace(words.idToken, record.id);
+    WriteOverlayFile(context, file, JSON.stringify(sheet, null, jsonIndent) + lineEnd);
+}
+
+function applyCharacterSheets(context)
+{
+    const words = context.config.characterSheets;
+    const gameId = context.config.gameId;
+    const classesFile = ExpandGameTokens(words.classesFile, gameId);
+    const players = AuthoredPlayers(
+        context.payload.characterOverrides,
+        characterWords.tagPrefixes.player,
+    );
+    for (const record of players)
+    {
+        const classRows = readRows(context, classesFile);
+        const classRow = ClassRowOf(record, classRows, context.payload.customClasses);
+        if (!classRow)
+        {
+            throw OverlayError(OverlayMessageKeys.characterNoClass, { id: record.id });
+        }
+        adoptClassId(context, classRow, record);
+        writeSheet(context, record, classRow);
+    }
+}
+
 /** The closed set of appliers a registry payload row may name. */
 export const OverlayAppliers = Object.freeze({
     fileDrafts: applyFileDrafts,
     packCards: applyPackCards,
     replaceKeys: applyReplaceKeys,
     removals: ApplyRemovals,
+    characterSheets: applyCharacterSheets,
 });
