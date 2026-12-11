@@ -633,7 +633,10 @@
           "clampMaxPx": "An absolute largest size in pixels. Blank for none.",
           "boundedBy": "What limits the text size: textBox (the parchment box, today), card (the whole face), panel or art (that face layer) or none (only the mode and clamp). Where the text may leave the box, it is not clipped.",
           "bounds": "The face areas boundedBy can name. source layer is the text box, face the whole card, component a face layer by its component name (boundSelector finds it), none no limit. Add an area here and to the Bounded by field.",
-          "boundStyle": "The text element style while it is limited by the text box (it clips there) or by a larger area (it does not)."
+          "boundStyle": "The text element style while it is limited by the text box (it clips there) or by a larger area (it does not).",
+          "lineHeight": "The rules line height as a multiple of the font size. Blank keeps the fit's own (1.05 on a card face).",
+          "horizontalAlign": "How the rules text lines up across the box: default (the layer's own), left, center, right or justify.",
+          "horizontalAlignments": "The text-align value each horizontal alignment writes. An alignment not listed (default) keeps the layer's own."
         },
         "boundedBy": "textBox",
         "boundSources": {
@@ -671,6 +674,14 @@
             "maxHeight": "none",
             "overflow": "visible"
           }
+        },
+        "lineHeight": "",
+        "horizontalAlign": "default",
+        "horizontalAlignments": {
+          "left": "left",
+          "center": "center",
+          "right": "right",
+          "justify": "justify"
         }
       }
     },

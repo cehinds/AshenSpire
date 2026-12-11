@@ -230,3 +230,15 @@ export function RulesBoundStyle(textBox = previewTextBox || TEXT_BOX)
     ? textBox.boundStyle.atTextBox
     : textBox.boundStyle.beyondTextBox;
 }
+
+/** The rules line height: the setting when it is a positive number, else the fit's own. */
+export function RulesLineHeight(fallback, textBox = previewTextBox || TEXT_BOX)
+{
+  return positive(textBox.lineHeight) ?? fallback;
+}
+
+/** The rules text-align: the horizontal setting when it names one, else the layer's own. */
+export function RulesTextAlign(fallback, textBox = previewTextBox || TEXT_BOX)
+{
+  return textBox.horizontalAlignments?.[textBox.horizontalAlign] ?? fallback;
+}

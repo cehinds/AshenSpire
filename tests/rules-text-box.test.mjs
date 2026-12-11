@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BoundsAtTextBox, RulesBoundHeight, RulesFontBounds, RulesFontScale, RulesTextBoxStyle } from '../src/ui/components/rulesTextBox.js';
+import { BoundsAtTextBox, RulesBoundHeight, RulesFontBounds, RulesFontScale, RulesLineHeight, RulesTextAlign, RulesTextBoxStyle } from '../src/ui/components/rulesTextBox.js';
 import { balanceCardText } from '../src/model/effectConfig.js';
 import { balance } from '../src/content/balance.js';
 import fixture from './fixtures/rules-text-box.json' with { type: 'json' };
 
-const [shippedTitle, centeredTitle, unreadableTitle, ruleTitle, boundsTitle, ratioTitle, boundedTitle] = fixture.titles;
+const [shippedTitle, centeredTitle, unreadableTitle, ruleTitle, boundsTitle, ratioTitle, boundedTitle, layoutTitle] = fixture.titles;
 
 function withAlignments(settings)
 {
@@ -93,5 +93,22 @@ test(boundedTitle, () =>
 
         assert.equal(String(RulesBoundHeight(row, heights.layer, settings)), String(expected), by);
         assert.equal(BoundsAtTextBox(settings), atTextBox[by], by);
+    }
+});
+
+test(layoutTitle, () =>
+{
+    const shipped = balance.illustratedCard.rules.textBox;
+    const { lineHeight, align } = fixture.layout;
+
+    assert.equal(RulesLineHeight(lineHeight.fallback, shipped), lineHeight.fallback);
+    assert.equal(RulesLineHeight(lineHeight.fallback, { lineHeight: lineHeight.set }), lineHeight.set);
+    assert.equal(RulesLineHeight(lineHeight.fallback, { lineHeight: lineHeight.blank }), lineHeight.fallback);
+    assert.equal(RulesLineHeight(lineHeight.fallback, { lineHeight: lineHeight.zero }), lineHeight.fallback);
+    for (const [by, expected] of Object.entries(align.cases))
+    {
+        const settings = { ...shipped, horizontalAlign: by };
+
+        assert.equal(RulesTextAlign(align.fallback, settings), expected, by);
     }
 });

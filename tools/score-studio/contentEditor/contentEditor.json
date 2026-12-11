@@ -2796,6 +2796,25 @@
             "none"
           ],
           "hint": "What limits the text size: the text box (today), the whole card, the panel or art layer, or none (only the mode and clamp; text may overflow). The list is rules.textBox.bounds in art.json."
+        },
+        {
+          "path": "rules.textBox.lineHeight",
+          "label": "Line height",
+          "type": "number",
+          "hint": "The rules line height as a multiple of the font size, such as 1.1. Blank keeps the fit's own."
+        },
+        {
+          "path": "rules.textBox.horizontalAlign",
+          "label": "Align across",
+          "type": "select",
+          "options": [
+            "default",
+            "left",
+            "center",
+            "right",
+            "justify"
+          ],
+          "hint": "How the rules text lines up across the box. Default keeps the layer's own."
         }
       ]
     },

@@ -3,7 +3,7 @@ import {setData,setStyle} from '../domWrite.js';
 import {layoutMetrics} from '../layoutMetrics.js';
 import {uiConfig} from '../../config/generated/ui.js';
 import {FACE_BUDGET} from '../../model/cardFaceBudget.js';
-import {RulesFontBounds,RulesTextBoxSignature,RulesBoundHeight,BoundsAtTextBox,RulesBoundStyle} from './rulesTextBox.js';
+import {RulesFontBounds,RulesTextBoxSignature,RulesBoundHeight,BoundsAtTextBox,RulesBoundStyle,RulesLineHeight} from './rulesTextBox.js';
 import {ReminderOverBudget,MarkReminderDropped,ClearReminderDropped,ReminderDropFlag} from './reminderDrop.js';
 // Tunables live in content/config/ui/components/card.json (components.rulesFace.rulesText).
 const FACE_TEXT=uiConfig.components.card.components?.rulesFace?.rulesText||{};
@@ -197,7 +197,7 @@ export function fitIllustratedCards(cards,afterDrop=false) {
       const fullRules=face.dataset.fullRules==='true';
       const expandedHandRules=rules&&Number(text.dataset.maxLines)>3;
       // Rules on a face hold at most RULES_BOX_LINES rendered lines (owner, 2026-11-17); a complete-rules face reads as long as it is.
-      const row={face,text,layer,scale,rules,bounded,clauses,signature:signatures[i],textIndex:textIndex++,fullRules,lineHeight:rules&&!fullRules?1.05:1.25,compact:rules&&!fullRules&&!expandedHandRules,
+      const row={face,text,layer,scale,rules,bounded,clauses,signature:signatures[i],textIndex:textIndex++,fullRules,lineHeight:rules?RulesLineHeight(!fullRules?1.05:1.25):1.25,compact:rules&&!fullRules&&!expandedHandRules,
         lines:rules?(fullRules?Infinity:RULES_BOX_LINES):Number(text.dataset.maxLines)||1,pad:rules?RULES_PADDING_PX/zoom:0,
         hasHiddenLines:Boolean(face.querySelector('[data-face-overflow="true"]')),
         hasHiddenRules:face.dataset.rulesHidden==='true',hasRoomy};

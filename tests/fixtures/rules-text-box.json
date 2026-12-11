@@ -35,7 +35,8 @@
     "the keyword rule writes its variables when on and none when off",
     "auto and fixed mode and the clamp give the expected size bounds",
     "the same card at two widths keeps the same size to width ratio",
-    "none, the text box and the card bound a long card to different heights"
+    "none, the text box and the card bound a long card to different heights",
+    "line height and horizontal alignment override the fit and the layer, and a blank keeps them"
   ],
   "rule": {
     "off": {
@@ -231,6 +232,23 @@
       "textBox": true,
       "card": false,
       "panel": false
+    }
+  },
+  "layout": {
+    "lineHeight": {
+      "fallback": 1.05,
+      "set": 1.3,
+      "blank": "",
+      "zero": 0
+    },
+    "align": {
+      "fallback": "center",
+      "cases": {
+        "right": "right",
+        "justify": "justify",
+        "default": "center",
+        "sideways": "center"
+      }
     }
   }
 }
