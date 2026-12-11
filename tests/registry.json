@@ -11416,6 +11416,12 @@
         "Score Studio contentEditor exposes playerClasses and classUnlocks with expanded gameRoot and rebuild triggers": true
       }
     },
+    "tests/effect-compose-editor.test.mjs": {
+      "category": "general",
+      "$note": "The Studio Triggers editor nests effects: model and path edits.",
+      "on": true,
+      "tests": {}
+    },
     "tests/effect-compose.test.mjs": {
       "category": "general",
       "$note": "Composed effects authored only from blocks: if/else, for each, repeat, chance, choose one, nested.",

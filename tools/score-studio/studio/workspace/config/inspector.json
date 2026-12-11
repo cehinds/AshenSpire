@@ -554,7 +554,9 @@
       "count": { "min": 1, "max": 10, "whole": true },
       "hits": { "min": 1, "max": 10, "whole": true },
       "bands": { "min": -3, "max": 3, "whole": true },
-      "limit": { "min": 1, "max": 99, "whole": true }
+      "limit": { "min": 1, "max": 99, "whole": true },
+      "times": { "min": 1, "max": 20, "whole": true },
+      "pct": { "min": 1, "max": 100, "whole": true }
     },
     "countValues": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
     "signedCountValues": [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10],
@@ -590,6 +592,10 @@
       {
         "id": "stances",
         "ops": ["enterStance"]
+      },
+      {
+        "id": "compose",
+        "ops": ["ifElse", "forEach", "repeat", "chance", "chooseOne"]
       },
       {
         "id": "utility",
@@ -910,6 +916,32 @@
       "fallbackEnemyTarget": "randomEnemy",
       "attributeField": "attribute",
       "stanceField": "stance"
+    },
+    "compose": {
+      "$note": "The effects that hold other effects (if/else, for each, repeat, chance, choose one): which ops they are, the argument types that make a nested list or a condition, and the words the editor prints for them.",
+      "ops": ["ifElse", "forEach", "repeat", "chance", "chooseOne"],
+      "countFields": { "repeat": "times", "chance": "pct" },
+      "ifField": "if",
+      "listType": "effects",
+      "conditionType": "predicate",
+      "optionsField": "options",
+      "optionNameField": "name",
+      "optionIdField": "id",
+      "listField": "do",
+      "overOp": "forEach",
+      "overField": "over",
+      "textPath": "compose",
+      "listWords": { "then": "then", "else": "else", "do": "do" },
+      "conditionWords": { "when": "when", "where": "where" },
+      "noCondition": "noCondition",
+      "sourceWords": "sources",
+      "classes": {
+        "group": "trigger-effect-group",
+        "children": "trigger-effect-children",
+        "child": "trigger-effect-child",
+        "childHead": "trigger-effect-child-head",
+        "childLabel": "trigger-effect-child-label"
+      }
     },
     "classes": {
       "block": "trigger-block",

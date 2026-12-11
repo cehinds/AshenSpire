@@ -13,6 +13,7 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { StatusChoices, TargetChoices } from './effectsViewModel.js';
+import { ComposeChildren, ComposeControls } from './triggerComposeBlocks.js';
 import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { ValueButton } from './inspectorUi.js';
 import { RuleActionOptions, RulePickerIds } from './ruleLinkAction.js';
@@ -550,6 +551,7 @@ function paramControls(binding, row, part)
     {
         nodes.push(randomToggleButton(binding, row, part));
     }
+    nodes.push(...ComposeControls(binding, row, part));
     return nodes;
 }
 
@@ -564,7 +566,7 @@ export function TriggerEffectRowNode(binding, row, part, totalEffects)
         ...paramControls(binding, row, part),
     );
     const actions = El(DomTag.Div, triggerClasses.rowActions);
-    if (totalEffects > 1)
+    if ((part.siblings ?? totalEffects) > 1)
     {
         actions.append(
             actionIconButton(
@@ -572,14 +574,14 @@ export function TriggerEffectRowNode(binding, row, part, totalEffects)
                 triggerWords(wordIds.moveUpTip),
                 () => binding.edit((def) => MoveTriggerEffect(def, row.index, part.doIndex, -1)),
                 '',
-                part.doIndex === 0,
+                part.position === 0,
             ),
             actionIconButton(
                 MOVE_DOWN_GLYPH,
                 triggerWords(wordIds.moveDownTip),
                 () => binding.edit((def) => MoveTriggerEffect(def, row.index, part.doIndex, 1)),
                 '',
-                part.doIndex === totalEffects - 1,
+                part.position === (part.siblings ?? totalEffects) - 1,
             ),
         );
     }
@@ -601,5 +603,12 @@ export function TriggerEffectRowNode(binding, row, part, totalEffects)
         ),
     );
     line.append(controls, actions);
-    return line;
+    const nested = ComposeChildren(binding, row, part, TriggerEffectRowNode);
+    if (!nested)
+    {
+        return line;
+    }
+    const group = El(DomTag.Div, triggersSection.compose.classes.group);
+    group.append(line, nested);
+    return group;
 }

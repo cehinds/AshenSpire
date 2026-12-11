@@ -22,6 +22,10 @@ export function TargetLabel(target)
 
 export function IsTargetlessOp(op)
 {
+    if (newFeature.targetlessOps.includes(op))
+    {
+        return true;
+    }
     const params = opsCatalog.ops[op]?.params;
     return Boolean(params && !Object.hasOwn(params, newFeature.targetParam));
 }

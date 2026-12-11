@@ -286,5 +286,4 @@ export function ExpandLoose(index, triggers)
     return ExpandTriggers(index ?? new Map(), triggers, context);
 }
 
-export const RECIPE_FIELDS = Object.freeze({ ...FIELDS });
 export const RECIPE_KINDS = Object.freeze({ ...KINDS });
