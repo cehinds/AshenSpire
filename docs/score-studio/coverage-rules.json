@@ -199,12 +199,6 @@
       ]
     },
     {
-      "root": "engine/foundation",
-      "extensions": [
-        ".json"
-      ]
-    },
-    {
       "root": "engine/kernel",
       "extensions": [
         ".json"
@@ -1737,7 +1731,6 @@
       "id": "engineInternals",
       "match": [
         "engine/contracts/*.json",
-        "engine/foundation/*.json",
         "engine/kernel/*.json",
         "engine/runtime/*.json",
         "games/ashenspire/packs/*/pack.json",

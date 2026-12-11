@@ -53,10 +53,10 @@
     ]
   },
   "files": {
-    "engine/foundation/textTemplate.js": {
+    "engine/runtime/textTemplate.js": {
       "max": 2
     },
-    "engine/foundation/valuePath.js": {
+    "engine/runtime/valuePath.js": {
       "max": 2
     },
     "engine/kernel/gameConfig.js": {
