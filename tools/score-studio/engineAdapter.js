@@ -62,6 +62,12 @@ export {
     MarkBoxKeys,
     ResolveMarkBox,
 } from '../../src/model/markBoxEdit.js';
+export {
+    OnSnapChange,
+    SetSnapSettings,
+    SnapSettings,
+    SnapToGrid,
+} from '../../src/model/snapGrid.js';
 
 export {
     DurationPhrase,

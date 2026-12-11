@@ -1,0 +1,10 @@
+{
+    "$note": "The shared snap setting: a value rounds to the grid, a guide within the threshold wins, off and Alt skip the grid, and a change reaches listeners.",
+    "title": "the shared snap rounds to the grid, bypasses on off or Alt, and tells listeners",
+    "grid": 2,
+    "value": 5.4,
+    "onGrid": 6,
+    "guide": 5,
+    "unsnapped": 5.4,
+    "listenerChanges": { "enabled": false, "showGrid": true }
+}
