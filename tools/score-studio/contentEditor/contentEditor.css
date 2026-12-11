@@ -1094,3 +1094,14 @@ body.studio-body .ce-override-dot {
 }
 
 body.studio-body .ce-search-icon { width: 16px; height: 16px; flex: none; fill: currentColor; margin-right: 6px; vertical-align: -3px; }
+
+body.studio-body .ce-part-warning { padding: 4px 6px; border: 1px solid var(--st-danger, red); border-radius: 3px; color: var(--st-danger, red); font-size: 11px; }
+body.studio-body .ce-pin-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+body.studio-body .ce-pin-box { position: relative; width: 40px; height: 40px; border: 1px solid var(--st-border, #444); border-radius: 3px; }
+body.studio-body .ce-pin-box.is-disabled { opacity: 0.4; }
+body.studio-body .ce-pin-bar { position: absolute; padding: 0; border: 0; border-radius: 2px; background: var(--st-border, #444); cursor: pointer; }
+body.studio-body .ce-pin-bar.is-pinned { background: var(--st-danger, red); }
+body.studio-body .ce-pin-bar[data-pin-edge="top"] { top: 2px; left: 12px; right: 12px; height: 6px; }
+body.studio-body .ce-pin-bar[data-pin-edge="bottom"] { bottom: 2px; left: 12px; right: 12px; height: 6px; }
+body.studio-body .ce-pin-bar[data-pin-edge="left"] { left: 2px; top: 12px; bottom: 12px; width: 6px; }
+body.studio-body .ce-pin-bar[data-pin-edge="right"] { right: 2px; top: 12px; bottom: 12px; width: 6px; }

@@ -66,7 +66,8 @@
     "visibilityHint": "Whether each card view shows the selected parts.",
     "markLine": "{label}: {id}",
     "detach": "Detach from the text flow",
-    "attach": "Attach to the text flow"
+    "attach": "Attach to the text flow",
+    "overflow": "The text does not fit its box. Make the box bigger, set a line to auto scale, or shorten the text."
   },
   "tokens": {
     "count": "{count}",
@@ -86,7 +87,8 @@
     "button": "s-btn s-btn-sm",
     "note": "ce-part-note",
     "visible": "ce-part-visibility",
-    "mark": "ce-part-mark"
+    "mark": "ce-part-mark",
+    "warning": "ce-part-warning"
   },
   "selectors": {
     "formBody": ".ce-form-body",
@@ -225,5 +227,6 @@
         ]
       }
     ]
-  }
+  },
+  "overflowSelector": ".ic-text[data-text-overflow]"
 }

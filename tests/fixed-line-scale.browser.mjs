@@ -109,6 +109,7 @@ async function sizesFor(page, setting)
     };
 }
 
+let exitCode = 0;
 try
 {
     const page = await browser.newPage({ viewport: cases.viewport });
@@ -119,8 +120,14 @@ try
     assert.ok(Math.abs(fixed.before - fixed.after) < cases.tolerancePx, Fill(cases.message, fixed));
     console.log(cases.summary);
 }
+catch (failure)
+{
+    console.error(failure);
+    exitCode = 1;
+}
 finally
 {
     await browser.close();
     await server?.close?.();
 }
+process.exit(exitCode);
