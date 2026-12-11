@@ -131,6 +131,17 @@ export function WithoutOffFeature(items, kind, idOf)
     return WithoutHiddenIds(items, OpenProjectHidden(kind), idOf);
 }
 
+/**
+ * A surface's own skip list plus what the open project hides for the kind.
+ * @param {string} kind The kind of id the list holds.
+ * @param {string[]} configured The ids the surface already skips.
+ * @returns {string[]} The ids to skip.
+ */
+export function SkippedWithOffFeature(kind, configured = [])
+{
+    return [...configured, ...OpenProjectHidden(kind)];
+}
+
 /** The id a form field answers to: its section and its path. */
 export function FieldOwnerId(sectionId, fieldPath)
 {

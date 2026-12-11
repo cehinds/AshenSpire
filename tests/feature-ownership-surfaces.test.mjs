@@ -1,6 +1,7 @@
 // Score Studio's surfaces hide what a switched-off feature owns and show it again when the
 // feature is on. Cases are in tests/fixtures/feature-ownership/surfaces.json.
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { MemoryStorage } from './helpers/studioStorage.mjs';
 import surfaces from './fixtures/feature-ownership/surfaces.json' with { type: 'json' };
@@ -12,6 +13,9 @@ await import('../tools/score-studio/studio/cardFaceBuild.js');
 const { state } = await import('../tools/score-studio/studio/studioState.js');
 const { TriggerEffectChoices, CardEffectChoices } = await import(
     '../tools/score-studio/studio/workspace/inspector/triggerEffectChoices.js'
+);
+const { OffFeatureKinds, SkippedWithOffFeature } = await import(
+    '../tools/score-studio/studio/features/offFeatureFilter.js'
 );
 const { TriggerEventChoices } = await import(
     '../tools/score-studio/studio/workspace/inspector/triggersModel.js'
@@ -62,4 +66,36 @@ test(surfaces.titles.cardEffects, () =>
 test(surfaces.titles.events, () =>
 {
     assertHides(TriggerEventChoices, surfaces.events.hidden, surfaces.stillShown.events);
+});
+
+function readJson(path)
+{
+    return JSON.parse(readFileSync(new URL(path, import.meta.url), surfaces.encoding));
+}
+
+function shownBonusKeys(rows)
+{
+    const skipped = SkippedWithOffFeature(
+        OffFeatureKinds.stanceBonusKeys,
+        surfaces.stanceBonus.configuredSkip,
+    );
+
+    return Object.values(rows)
+        .filter((row) => row && typeof row === typeof surfaces)
+        .flatMap((row) => Object.keys(row))
+        .filter((key) => !skipped.includes(key));
+}
+
+test(surfaces.titles.stanceBonus, () =>
+{
+    const content = readJson(surfaces.stanceBonus.file);
+    const rows = surfaces.stanceBonus.rowsPath.reduce((node, key) => node[key], content);
+    withPoiseOn();
+    const before = shownBonusKeys(rows);
+    surfaces.stanceBonus.hidden.forEach((key) => assert.ok(before.includes(key), key));
+    withPoiseOff();
+    const after = shownBonusKeys(rows);
+    surfaces.stanceBonus.hidden.forEach((key) => assert.ok(!after.includes(key), key));
+    surfaces.stanceBonus.stillShown.forEach((key) => assert.ok(after.includes(key), key));
+    withPoiseOn();
 });

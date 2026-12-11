@@ -4,6 +4,10 @@
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { UniqueStanceId } from '../../../src/model/stanceList.js';
 import {
+    OffFeatureKinds,
+    SkippedWithOffFeature,
+} from '../studio/features/offFeatureFilter.js';
+import {
     BonusRowPicker,
     CombatEffectsEditor,
     RelatedTagsEditor,
@@ -795,7 +799,10 @@ export class StanceRulesDialogs
     {
         this.bonusEdits = new Map();
         const row = this.model.BonusRows()[draft.bonusKey];
-        const skip = this.fields.bonusesSkipKeys || [];
+        const skip = SkippedWithOffFeature(
+            OffFeatureKinds.stanceBonusKeys,
+            this.fields.bonusesSkipKeys,
+        );
         if (!row)
         {
             return [El(DomTag.Paragraph, {
