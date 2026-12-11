@@ -15,6 +15,8 @@ import { CreateFromTemplate } from './newEntry.js';
 import { CreateJoined } from './joinedCreate.js';
 import { TemplateHeadLines } from './templateHead.js';
 import { TemplatePicker } from './templatePicker.js';
+import { KeyPartEntries } from './keyParts.js';
+import { RecordSourceRows } from './formKit/recordSources.js';
 import joinConfig from './joinConfig.json' with { type: 'json' };
 
 const ID_PART = joinConfig.tokens.id;
@@ -46,9 +48,36 @@ export class SectionTemplates
             host,
             ui,
             idPrefix: config.idPrefix,
-            keyParts: (config.join?.keyParts ?? []).filter((part) => part !== ID_PART),
+            keyParts: KeyPartEntries(config.join?.keyParts).filter((part) => part.name !== ID_PART),
+            withName: Boolean(config.join),
+            partChoices: (part) => this.PartChoices(part),
+            partDefault: (part) => this.PartDefault(part),
             onCreate: (templateId, id, values) => this.Create(templateId, id, values),
         });
+    }
+
+    // The records of the section a key part names, as { value, label } for the New row's picker.
+    PartChoices(part)
+    {
+        return this.hooks.partChoices(part.source).map(({ value }) => (
+            {
+                value,
+                label: value,
+            }
+        ));
+    }
+
+    // The open project's own record for a part, when its config names where to look and it exists.
+    PartDefault(part)
+    {
+        if (!part.defaultFrom)
+        {
+            return undefined;
+        }
+        const listed = this.PartChoices(part).map((choice) => choice.value);
+        return RecordSourceRows(part.defaultFrom)
+            .map((row) => row.id)
+            .find((id) => listed.includes(id));
     }
 
     async Load(entries)

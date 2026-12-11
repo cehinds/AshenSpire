@@ -64,6 +64,8 @@
       "pickerLabel": "Template",
       "idPlaceholder": "New id",
       "prefixedIdPlaceholder": "New id after {prefix}",
+      "namePlaceholder": "Name (optional)",
+      "nameTitle": "Shown to players. Left empty, it is made from the id.",
       "create": "Create",
       "createTitle": "Add the entry. Save writes it to the file.",
       "cancel": "Cancel",

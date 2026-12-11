@@ -236,7 +236,7 @@
       "classId": "red"
     },
     "key": "red:gamma",
-    "csvRow": "gamma,red,gamma,melee,3",
+    "csvRow": "gamma,red,Gamma,melee,3",
     "gear": {
       "id": "red:gamma",
       "tags": [

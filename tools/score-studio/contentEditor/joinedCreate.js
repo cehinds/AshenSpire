@@ -4,6 +4,8 @@ import config from './joinConfig.json' with { type: 'json' };
 import { FillTemplate } from '../../../engine/foundation/textTemplate.js';
 import { GetFieldValue } from './fieldPaths.js';
 import { HomeKeys } from './joinShapes.js';
+import { KeyPartEntries } from './keyParts.js';
+import { NameFromId } from './nameFromId.js';
 import { SlotsFor } from './joinedEntries.js';
 
 const NO_PREFIX = '';
@@ -123,7 +125,8 @@ export async function CreateJoined({
     const newId = typed
         ? `${section.idPrefix ?? NO_PREFIX}${typed}`
         : typed;
-    const missingPart = (join.keyParts ?? [])
+    const missingPart = KeyPartEntries(join.keyParts)
+        .map((part) => part.name)
         .filter((part) => part !== ID_FIELD)
         .find((part) => !String(values[part] ?? NO_PREFIX).trim());
     if (missingPart)
@@ -135,7 +138,7 @@ export async function CreateJoined({
             ),
         };
     }
-    const name = values[NAME_FIELD] ?? newId;
+    const name = String(values[NAME_FIELD] ?? NO_PREFIX).trim() || NameFromId(typed);
     const tokens = {
         ...values,
         [NAME_FIELD]: name,

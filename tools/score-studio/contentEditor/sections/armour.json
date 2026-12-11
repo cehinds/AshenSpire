@@ -16,7 +16,13 @@
     "primary": "piece",
     "key": "{classId}:{id}",
     "keyParts": [
-      "classId",
+      {
+        "name": "classId",
+        "source": "classes",
+        "defaultFrom": {
+          "records": "projectClasses"
+        }
+      },
       "id"
     ],
     "homes": {

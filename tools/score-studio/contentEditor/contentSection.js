@@ -139,6 +139,7 @@ export class ContentSection
                 entriesOf: () => this.entries,
                 onCreated: (key) => this.ShowCreated(key),
                 onOverridden: () => this.RenderForm(),
+                partChoices: (section) => this.suggestions.Items({ section }, {}),
             },
         });
     }

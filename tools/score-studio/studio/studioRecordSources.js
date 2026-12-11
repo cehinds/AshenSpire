@@ -3,9 +3,11 @@ import stancesSectionConfig from '../contentEditor/sections/stances.json' with {
 import { RegisterRecordSource } from '../contentEditor/formKit/recordSources.js';
 import { ApprovedStanceList } from './stanceTags.js';
 import { state } from './studioState.js';
+import names from './studioRecordSources.json' with { type: 'json' };
 
-const DECKS_SOURCE = 'decks';
-const CUSTOM_CARDS_SOURCE = 'customCards';
+const DECKS_SOURCE = names.decks;
+const CUSTOM_CARDS_SOURCE = names.customCards;
+const PROJECT_CLASSES_SOURCE = names.projectClasses;
 const STANCES_SOURCE = stancesSectionConfig.id;
 const NO_DECKS = [];
 
@@ -13,6 +15,7 @@ const NO_DECKS = [];
 export function RegisterStudioRecordSources()
 {
     RegisterRecordSource(DECKS_SOURCE, () => state.customDecks || NO_DECKS);
+    RegisterRecordSource(PROJECT_CLASSES_SOURCE, () => state.customClasses || NO_DECKS);
     RegisterRecordSource(CUSTOM_CARDS_SOURCE, () => (state.cards || NO_DECKS).filter((card) => card._custom));
     RegisterRecordSource(STANCES_SOURCE, () => ApprovedStanceList());
 }
