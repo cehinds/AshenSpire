@@ -1,0 +1,43 @@
+{
+  "$note": "Tag and stance tokens in card text (tests/card-text-tokens.test.mjs): the text, and what each token must draw.",
+  "titles": [
+    "a tag token draws its glyph and name, with its description as the tip",
+    "a stance token before a chain token draws the stance mark and name",
+    "number tokens still fill through the one filler beside tag tokens",
+    "an unknown token stays as written and the template check names it",
+    "a tag description edit changes the chip's tip"
+  ],
+  "tag": {
+    "text": "{power}: {chain}: gain 1 Block.",
+    "chainId": "trait:chain",
+    "glyph": "⛓",
+    "name": "Chain",
+    "chipClass": "text-chip-tag",
+    "tipAttribute": "data-tip",
+    "encodedSpace": "&#32;",
+    "space": " ",
+    "bareSpaceMessage": "the tip never carries a bare space"
+  },
+  "stance": {
+    "text": "{attack} {chain}: gain 1 Block.",
+    "name": "Attack",
+    "chipClass": "text-chip-stance",
+    "sigilMarker": "data-sigil"
+  },
+  "numbers": {
+    "text": "{chain}: gain {block} Block.",
+    "values": {
+      "block": 3
+    },
+    "contains": "3 Block"
+  },
+  "unknown": {
+    "text": "{nope}: gain 1 Block.",
+    "token": "{nope}",
+    "errorPart": "does not bind",
+    "path": "textTemplate"
+  },
+  "edit": {
+    "description": "A run of one stance."
+  }
+}

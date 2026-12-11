@@ -4752,23 +4752,13 @@
       "category": "cards",
       "$note": "",
       "on": true,
-      "tests": {
-        "each card reads the way its fixture says": true,
-        "the trigger editor sentence is the card text without its prefix": true,
-        "editing a phrase in the Event wording section changes the generated text": true,
-        "a card with its own text keeps it and the face prints it": true
-      }
+      "tests": {}
     },
     "tests/card-text-grammar.test.mjs": {
       "category": "cards",
       "$note": "",
       "on": true,
-      "tests": {
-        "each trigger sentence reads the way its fixture says": true,
-        "a tag prefix leads the text only for the tags the grammar lists": true,
-        "a prefix is split back off a line": true,
-        "a condition folds into an event only where the grammar has a phrase": true
-      }
+      "tests": {}
     },
     "tests/card-text-links.test.mjs": {
       "category": "cards",
@@ -4779,6 +4769,12 @@
         "HasLinks is true only when a segment links to a row": true,
         "editing a linked row through the helper changes only that cell and marks the file": true
       }
+    },
+    "tests/card-text-tokens.test.mjs": {
+      "category": "cards",
+      "$note": "",
+      "on": true,
+      "tests": {}
     },
     "tests/card-tooltip-every-card.test.mjs": {
       "category": "cards",
@@ -4806,8 +4802,7 @@
       "tests": {
         "a trigger sentence reads \"On <event>:\" on the face, a tag filter after it": true,
         "the older comma forms keep their shortening": true,
-        "cards with structured triggers keep every trigger effect and limit clause in order": true,
-        "a Power line keeps its trigger sentence whole on the face": true
+        "cards with structured triggers keep every trigger effect and limit clause in order": true
       }
     },
     "tests/card-trigger-range-envelope.test.mjs": {
@@ -8677,6 +8672,12 @@
     "tests/content-editor-gear-sections.test.mjs": {
       "category": "content",
       "$note": "The Armour (composite class + id key) and Classes sections over the real game files: a new",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-hand-rules.test.mjs": {
+      "category": "content",
+      "$note": "The Hand rules Game rules section: its rows come from the Core pack's handRules file, the list",
       "on": true,
       "tests": {}
     },
@@ -17976,6 +17977,54 @@
         "progressive choices retain the supplied list when a profile has no ordered rules": true
       }
     },
+    "tests/profile-hand-draw-count.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-draw.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-endturn.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-enemy-burden.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-mulligan.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-overdraw.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-parity.test.mjs": {
+      "category": "run",
+      "$note": "The stock game's hand, turn by turn, equals what the engine dealt before the hand rules list.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-rules.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/profile-storage-owner.test.mjs": {
       "category": "features",
       "$note": "",
@@ -18070,6 +18119,15 @@
       "$note": "BuildProjectOverlay copies the shadowed folders, applies a project's edits to the copy, runs the",
       "on": true,
       "tests": {}
+    },
+    "tests/project-overlay-card-text.test.mjs": {
+      "category": "tooling",
+      "$note": "A card whose text was typed by hand in Studio keeps every field it was saved with when the",
+      "on": true,
+      "tests": {
+        "a typed card text passes the deploy check": true,
+        "a typed card text reaches the deployed card with its as-typed flag": true
+      }
     },
     "tests/project-overlay-config.test.mjs": {
       "category": "tooling",
