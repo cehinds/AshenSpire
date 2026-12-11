@@ -133,6 +133,7 @@ import {
 } from './studio-choose-folder.mjs';
 import { ResolvePathAlias } from './lib/gamePaths.mjs';
 import { SendConditional } from './serve-conditional.mjs';
+import { ReplyWithVersion, StudioVersionPath } from './studio-version.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -217,6 +218,7 @@ const largeStudioPayloadPaths = Object.freeze([
 const largeStudioPayloadBytes = 4 * 1024 * 1024;
 const studioPayloadBytes = 1048576;
 const studioApiPaths = Object.freeze([
+  StudioVersionPath,
   '/__studio/config',
   '/__studio/scoring',
   '/__studio/art-layers',
@@ -726,6 +728,7 @@ export function serve({
           res.end(JSON.stringify(value));
         };
         if (!local || !safeHost) { reply(403, { ok: false, error: 'Score Studio API is localhost-only.' }); return; }
+        if (urlPath === StudioVersionPath) { ReplyWithVersion(res, rootResolved); return; }
         if (urlPath === '/__studio/config') {
           if (req.method !== HttpGet) { reply(405, { ok: false, error: 'Method not allowed on /__studio/config.' }); return; }
           try {
