@@ -1,0 +1,35 @@
+{
+  "$note": "Request budgets for Score Studio, counted in a real browser. A stage that goes over its number fails the test, so a change that brings the request flood back is caught.",
+  "startPath": "tools/score-studio/",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "bootSettleMs": 22000,
+  "idleMs": 15000,
+  "reloadSettleMs": 8000,
+  "reloadButtonSelector": ".gal-reload:visible",
+  "projectsPrefix": "/__studio/projects",
+  "missingStatus": 404,
+  "budgets": {
+    "$note": "bootRequests counts every request from page load to the end of the settle wait. Static files answer 304 on a repeat load, so they still count.",
+    "bootRequests": 3600,
+    "bootMissing": 400,
+    "bootRepeatedMissingUrls": 20,
+    "bootProjectsRequests": 2,
+    "idleRequests": 0,
+    "reloadRequests": 400,
+    "reloadMissing": 400,
+    "reloadRepeatedMissingUrls": 0
+  },
+  "messages": {
+    "over": "{stage}: {value} {what}, the budget is {limit}",
+    "summary": "Studio network budget held: boot {boot}, idle {idle}, Gallery reload {reload}"
+  },
+  "env": {
+    "playwright": "PLAYWRIGHT_MODULE",
+    "baseUrl": "BASE_URL",
+    "chrome": "CHROME"
+  },
+  "defaultPlaywright": "playwright"
+}
