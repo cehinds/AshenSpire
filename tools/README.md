@@ -17,7 +17,7 @@ So does every top-level subfolder, and every `tools/attic/` tool (in the Attic s
 A row names its tool backticked in the first column, and every such name must still be tracked.
 Add the row in the same change that adds, moves or deletes a tool.
 
-## Tools something references (<!-- count:tools-top-level -->329<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->20<!-- /count --> subfolders)
+## Tools something references (<!-- count:tools-top-level -->330<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->21<!-- /count --> subfolders)
 
 | Tool | What it does (its header comment) | Who calls it |
 | --- | --- | --- |
@@ -41,6 +41,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `score-studio/` | Interactive Score Studio: procedural card art grid, weights editor, Art & Layers stack, and live combat sandbox (`npm run studio`). | npm studio; tools serve, score-studio-save |
 | `studio-mockup-parity/` | The parts of studio-mockup-parity.mjs: page readers, box and style compare, pixel diff, report. | tools studio-mockup-parity |
 | `workspace-dev/` | The Studio workspace dev loop: focused tests, mockup parity check, labels, literal register, merge (`npm run ws:*`). | npm ws:test, ws:check, ws:labels, ws:register, ws:merge |
+| `versioning/` | The parts of contract-diff.mjs and the build's engine pin: range checks, contract diff, game build version and their config. | tools build-game, contract-diff; tests build-game, contract-diff |
 | `about-changelog.mjs` | Focused contract for #189. CHANGELOG.md is authored; the generated browser | wf sync-dev-to-alternative-dev, build-stamp, ci +2; tests build-stamp, check-order-pending; tools build-stamp, plantsites-baseline.json, pr-restamp +1; docs .claude/skills/finish/SKILL.md, DEVELOPER.md, docs/FINISH.md +11; other src/content/changelog.generated.js, src/content/changelog.js +1 |
 | `actionreach.mjs` | actionreach — is the way OUT of a screen on screen when the screen | tools flaskbox, mapreach, menufit +2 |
 | `active-catalog.mjs` | Scans authored JSON/CSV sources to build and verify the active catalog (`games/ashenspire/derived/activeCatalog.json`). | tests enemies-section-and-card-text; tools active-catalog.json |
@@ -124,6 +125,8 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `combat-power-report.mjs` | Combat-power table (2026-11-21): measures every Core card and item in a neutral fight, scores it with src/model/combatPower.js and writes src/content/generated/combatPower.js. | npm combat-power, combat-power:check; tests combat-power, core-starting-decks |
 | `concept-cutout.mjs` | concept-cutout — turn the four class concept paintings into the | tools component-refs, painted-poses, pose-cutout +2; docs CREDITS.md, asset-data/classes/SUCCESSOR-CONTRACT.md, docs/ART-REPO-PLAN.md +4; other asset-data/classes/rejected-inputs.json, asset-data/sprites/class-sprites.manifest.json +2 |
 | `config-build.mjs` | config-build — compile content/config/**.json into | wf sync-dev-to-alternative-dev; tests build-lock, deck-editor-costs, engine-export +3; tools content-build, engine-export, launch +1; docs DEVELOPER.md, content/config/README.md, docs/COMPONENT-MODEL-ARCHITECTURE.md +8; other package.json, src/config/generated/ui.js +14 |
+| `contract-diff.mjs` | contract-diff — `--check [--base=<ref>]` fails when an engine contract changes in a breaking way without a major bump. | tests contract-diff; docs docs/versioning.md |
+| `merge-on-green.mjs` | merge-on-green — merges a labelled pull request into dev once its fast checks pass. | wf merge-on-green; tests merge-on-green; other .github/merge-on-green.json |
 | `content-editor-check.mjs`, `content-editor-config.mjs`, `content-editor-error.mjs`, `content-editor-files.mjs`, `content-editor-gate.mjs`, `content-editor-hash.mjs`, `content-editor-path-lock.mjs`, `content-editor-request.mjs`, `content-editor-save.mjs` | Score Studio Game content tab server side: /__content/ read, write and check routes (localhost, --editor-write only), configured by score-studio/contentEditor/contentApi.json. | tools serve; tests content-editor-save, content-editor-fields, content-editor-config |
 | `content-editor-build.mjs` | After a balance file is saved, rebuilds the generated modules the game reads from it. | tools content-editor-save; tests content-editor-save |
 | `content-editor-changes.mjs` | Score Studio change list: each content file changed since dev, one row per changed field. | tools content-editor-save; tests content-editor-ship |
@@ -235,7 +238,6 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `markhome.mjs` | markhome — card text marks may not be keyed to one of their two | tests run-node |
 | `measure-classes.mjs` | measure-classes — instrumented per-class win-rate measurement | tests run-node-lanes, sim-parity, simbot-decisions +1; docs docs/balance-sims/starseerkit-decision.md, docs/balance-sims/sweep-bleed-threshold.md, docs/FINISH.md, docs/RELEASE-CHECKLIST.md; other src/engine/runCombat.js |
 | `measure.mjs` | tools/measure.mjs — measured counts against budgets, so a performance PR can show before/after numbers instead of an argument. | tests perf-tools |
-| `merge-on-green.mjs` | merge-on-green — MERGES A LABELLED PULL REQUEST INTO DEV ONCE ITS FAST CHECKS PASS. | wf merge-on-green; tests merge-on-green; other .github/merge-on-green.json; docs CONTRIBUTING.md |
 | `mechanics-browser.mjs` | Compile authored calculation mechanics into the browser graph. | tests mechanics-bindings; tools content-build; docs engine/mechanics/combat.accuracy/guide.md, engine/mechanics/combat.actionCosts/guide.md, engine/mechanics/combat.perception/guide.md +4; other src/content/generated/fixCoreProtection.js |
 | `mechanics-generate.mjs` | mechanics-generate — one mechanic folder per behaviour tag and per status. | tests mechanics; docs engine/mechanics/README.md; other engine/contracts/mechanic.schema.json |
 | `menufit.mjs` | menufit — the two surfaces a player manages a RUN from: the Armoury | tools mapreach, plantsites-baseline.json, release-shots +1; other src/ui/screens/equipment.js |

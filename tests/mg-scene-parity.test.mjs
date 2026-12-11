@@ -190,6 +190,7 @@ function withoutFlow(game)
         ...profileContract.flowKeys,
         ...profileContract.hostKeys,
         ...profileContract.toolKeys,
+        ...profileContract.pinKeys,
     ];
 
     profileKeys.forEach((key) =>
