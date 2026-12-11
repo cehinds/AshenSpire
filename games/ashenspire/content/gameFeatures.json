@@ -463,6 +463,19 @@
       ]
     },
     {
+      "id": "weaponTypeDefaults",
+      "name": "Weapon type defaults",
+      "$note": "The mods, poise and look a weapon or armour type gives every piece of it. Off: a piece has only what its own row lists.",
+      "default": true,
+      "flags": [
+        {
+          "module": "gear",
+          "setting": "weaponTypeDefaults",
+          "off": false
+        }
+      ]
+    },
+    {
       "id": "deckView",
       "name": "Deck screen",
       "$note": "The screen that lists the deck.",

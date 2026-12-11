@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:705b0f85188ee633f0c8900549dad585d3d3f1a7421ad1fb8b61ddcaa88bdc0e",
+      "hash": "sha256:625951824813f4e3ad0c41e956eb52c08d0eef1fa9cc8a1e0caf308135ec8025",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -232,7 +232,7 @@
           "path": "engine/modules/gear/settings.schema.json",
           "id": "gear",
           "version": "1.0.0",
-          "hash": "sha256:78b1bf33576b110494a17ea0213a16fd9d526cfc83f409681005d0c461007ad1"
+          "hash": "sha256:f27ada9df2b725d11aa924ae425ec19d2ee6268b782df352f28881d04b8c5118"
         },
         {
           "path": "engine/modules/intent/defaults.json",
@@ -732,7 +732,7 @@
       "runtimeHash": "sha256:23e1215004ebb3a2c18981ae9dcb439fddca2abdc898e890f7e8fe9a2830e6d4"
     },
     "core": {
-      "hash": "sha256:705b0f85188ee633f0c8900549dad585d3d3f1a7421ad1fb8b61ddcaa88bdc0e",
+      "hash": "sha256:625951824813f4e3ad0c41e956eb52c08d0eef1fa9cc8a1e0caf308135ec8025",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -962,7 +962,7 @@
           "path": "engine/modules/gear/settings.schema.json",
           "id": "gear",
           "version": "1.0.0",
-          "hash": "sha256:78b1bf33576b110494a17ea0213a16fd9d526cfc83f409681005d0c461007ad1"
+          "hash": "sha256:f27ada9df2b725d11aa924ae425ec19d2ee6268b782df352f28881d04b8c5118"
         },
         {
           "path": "engine/modules/intent/defaults.json",

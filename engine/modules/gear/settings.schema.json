@@ -2,6 +2,7 @@
   "type": "object",
   "properties": {
     "typeEffectsVersion": { "type": "integer", "enum": [1] },
+    "weaponTypeDefaults": { "type": "boolean", "description": "False: a weapon or armour carries only the mods its own row lists, not its type or group defaults. Absent: on." },
     "mode": {
       "enum": [
         "legacy",

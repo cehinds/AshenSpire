@@ -2,7 +2,7 @@ import { gameModule, gameContent } from './gameProfile.js';
 import { resolveGearItem, upgradeTierBonus } from '../../engine/kernel/gameConfig.js';
 import { parseMod } from './loadout.js';
 import { GearIdOf } from './gearIds.js';
-import { GearTypeEffectsEnabled, GearVocabularyEnabled, GearPieceMods, GearModText, GearTypeRow } from './gearEffects.js';
+import { GearTypeEffectsEnabled, GearTypeDefaultsEnabled, GearVocabularyEnabled, GearPieceMods, GearModText, GearTypeRow } from './gearEffects.js';
 import { pieceWeight } from './statProjection.js';
 import { balance } from '../content/balance.js';
 import { ItemRankOf, ItemRankBadge } from './itemRank.js';
@@ -72,11 +72,11 @@ export function equipmentCardModel(registries, piece) {
     const effect = GearEffectText(registries, receipt.values, labels, piece.blurb);
     bonuses = armor || piece.kind === 'shield' ? [field(effect.text, effect.text, effect.explanation)] : [];
   }
-  const typeEffects = GearTypeEffectsEnabled(registries), typeRow = typeEffects ? GearTypeRow(piece) : null;
+  const typeEffects = GearTypeEffectsEnabled(registries), typeRow = GearTypeDefaultsEnabled(registries) ? GearTypeRow(piece) : null;
   if (typeEffects) {
     // Keep resolved item stats, then show the same type/group and signature rules the runtime reads.
     // A pool mod replaced by a nonzero configured pool is already represented by that receipt.
-    const rules = GearPieceMods(piece).flatMap((raw, index) => {
+    const rules = GearPieceMods(piece, GearTypeDefaultsEnabled(registries)).flatMap((raw, index) => {
       const mod = parseMod(raw), spec = mod && registries.equipment.modFields[mod.field];
       if (!spec) return [];
       const pool = {maxHp:'hp',maxMana:'mp',maxStamina:'sp'}[spec.apply];
