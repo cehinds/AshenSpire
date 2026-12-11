@@ -12,6 +12,7 @@ import { createRegistries } from '../../../src/model/registries.js';
 import * as Profile from '../../../src/model/gameProfile.js';
 import { SetCustomManeuvers } from '../../../src/model/combatCardProfile.js';
 import { StanceListEngineKeys } from '../../../src/model/stanceList.js';
+import { WithDraftTagNodes } from './draftTagNodes.js';
 import coreConfig from './studioCore.json' with { type: 'json' };
 
 const HTML_SPECIAL_CHARACTERS = /[&<>"']/g;
@@ -218,6 +219,11 @@ export const studioRegistries = {
         all: () => (studioSystemOverrides.attributes
             ? studioSystemOverrides.attributes
             : registries.attributes.all()),
+    },
+    // The built tag tree plus the tags the open project drafted, so every reader sees one list.
+    get tags()
+    {
+        return WithDraftTagNodes(registries.tags);
     },
     get derivedStatRules()
     {

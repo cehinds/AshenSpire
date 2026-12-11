@@ -16,6 +16,7 @@ import { SaveDraft } from './draft.js';
 import { PopulateAddFeatureDropdown } from './addFeatureList.js';
 import { RegisterFightSetupActions } from './fightSetupActions.js';
 import { HIDDEN_FIELDS_KEY } from '../contentEditor/fieldVisibility.js';
+import { DraftTagNodesPath } from './draftTagNodes.js';
 import { RegisterStudioRecordSources } from './studioRecordSources.js';
 import { SyncAllViews } from './views.js';
 import {
@@ -97,6 +98,17 @@ function wireCustomTagsRefresh()
     window.addEventListener(stanceRulesConfig.eventName, onRulesChanged);
 }
 
+// A change to the tag tree reaches every tag list the way a change to Master tags does.
+function refreshTagLists(path)
+{
+    if (!path.endsWith(DraftTagNodesPath))
+    {
+        return;
+    }
+    PopulateAddFeatureDropdown();
+    SyncAllViews();
+}
+
 const workspaceFiles = Object.freeze({
     Has: path => Object.hasOwn(state.gameContent, path),
     Paths: () => Object.keys(state.gameContent),
@@ -122,6 +134,7 @@ const workspaceFiles = Object.freeze({
             PopulateAddFeatureDropdown();
             SyncAllViews();
         }
+        refreshTagLists(path);
         SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
     Read: path => state.gameContent[path],
@@ -149,6 +162,7 @@ const workspaceFiles = Object.freeze({
             PopulateAddFeatureDropdown();
             SyncAllViews();
         }
+        refreshTagLists(path);
         SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
 });

@@ -2,9 +2,21 @@
   "$note": "The tag picker draws one tag list: the tag tree's draft rows reach its options, and its Create rows show the typed text. Every name and case is here.",
   "titles": {
     "createRows": "the Create rows show the typed text, not the {text} placeholder",
-    "reader": "a tag added to the draft tag tree is read as a tag"
+    "reader": "a tag added to the draft tag tree is read as a tag",
+    "picker": "the card tag picker and the trigger tag picker list a tag added to the draft tag tree",
+    "noDraft": "with no draft tree the pickers list only the built tags"
   },
-  "location": { "pathname": "/", "search": "", "href": "http://localhost/" },
+  "location": {
+    "pathname": "/",
+    "search": "",
+    "href": "http://localhost/"
+  },
   "typedText": "chain",
-  "placeholder": "{text}"
+  "placeholder": "{text}",
+  "nodesPath": "games/ashenspire/content/nodes.csv",
+  "nodesCsv": "# the tag tree\nid,parentId,label,color,glyph,visibility,priority,domain,aside,blurb\ntrait,,Combat traits,,,,,,,Inspection details.\ntrait:chain,trait,Chain,C9A227,⛓,,,,,Fires when you play a card of the same stance as your last.\n",
+  "draftedId": "trait:chain",
+  "draftedLabel": "Chain",
+  "pickerValue": "tag:trait:chain",
+  "rootId": "trait"
 }

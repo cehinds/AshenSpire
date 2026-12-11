@@ -22,3 +22,41 @@ test(fixture.titles.createRows, () =>
         assert.ok(!words.label.includes(fixture.placeholder), words.label);
     });
 });
+
+const { state } = await import('../tools/score-studio/studio/studioState.js');
+const { DraftTagNodes } = await import('../tools/score-studio/studio/draftTagNodes.js');
+const { studioRegistries } = await import('../tools/score-studio/studio/studioCore.js');
+const { TagOptions } = await import('../tools/score-studio/studio/addFeatureList.js');
+const { TagChoices } = await import(
+    '../tools/score-studio/studio/workspace/inspector/triggerTagChoices.js'
+);
+
+function draftTheTree()
+{
+    state.gameContent = { [fixture.nodesPath]: fixture.nodesCsv };
+}
+
+test(fixture.titles.reader, () =>
+{
+    draftTheTree();
+    const ids = DraftTagNodes().map((tag) => tag.id);
+    assert.deepEqual(ids, [fixture.draftedId]);
+    assert.ok(!ids.includes(fixture.rootId));
+    assert.ok(studioRegistries.tags.some((tag) => tag.id === fixture.draftedId));
+});
+
+test(fixture.titles.picker, () =>
+{
+    draftTheTree();
+    const labelled = TagOptions().find(([value]) => value === fixture.pickerValue);
+    assert.ok(labelled, 'the card tag picker lists the drafted tag');
+    assert.ok(labelled[1].includes(fixture.draftedLabel));
+    assert.ok(TagChoices().some((choice) => choice.value === fixture.draftedId));
+});
+
+test(fixture.titles.noDraft, () =>
+{
+    state.gameContent = {};
+    assert.ok(!studioRegistries.tags.some((tag) => tag.id === fixture.draftedId));
+    assert.ok(!TagOptions().some(([value]) => value === fixture.pickerValue));
+});
