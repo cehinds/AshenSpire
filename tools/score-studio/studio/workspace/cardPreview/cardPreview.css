@@ -17,3 +17,8 @@
 .card-preview-face { position: relative; --card-preview-grid-line: rgba(120, 200, 255, 0.35); }
 .card-preview-grid { position: absolute; inset: 0; pointer-events: none; }
 .card-preview-stress { display: inline-flex; align-items: center; gap: 4px; color: var(--st-muted, #9aa); }
+.card-preview-layers { font-size: 12px; margin: 0 8px; }
+.card-preview-layers-list { display: flex; flex-direction: column; max-height: 132px; overflow: auto; }
+.card-preview-layers-row { text-align: left; padding: 1px 6px 1px calc(6px + var(--layer-depth, 0) * 14px); background: none; border: 0; color: inherit; cursor: pointer; }
+.card-preview-layers-row:hover { background: rgba(127, 127, 127, 0.18); }
+.card-preview-layers-row.is-selected { background: var(--accent, #5b8cff); color: #fff; }

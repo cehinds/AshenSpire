@@ -104,5 +104,7 @@
   "accentVariable": "--accent",
   "hostSeparator": ",",
   "single": 1,
-  "ignoreSelector": ".face-sel-chip, .face-sel-handle, .face-sel-move"
+  "ignoreSelector": ".face-sel-chip, .face-sel-handle, .face-sel-move",
+  "before": -1,
+  "after": 1
 }

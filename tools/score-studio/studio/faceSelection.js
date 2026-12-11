@@ -145,6 +145,60 @@ export function PartAtPoint(x, y)
         : null;
 }
 
+/** Every selectable part on a face as { entry, element, depth }, in document order. */
+export function PartsOnFace(face)
+{
+    const found = [];
+    allParts().forEach((part) =>
+    {
+        face.querySelectorAll(part.selector).forEach((element) =>
+        {
+            found.push({
+                entry: entryFor(part, element),
+                element,
+            });
+        });
+    });
+    found.sort((left, right) => left.element.compareDocumentPosition(right.element)
+        & Node.DOCUMENT_POSITION_FOLLOWING
+        ? config.before
+        : config.after);
+    return found.map((item) => ({
+        ...item,
+        depth: found.filter((other) => other !== item && other.element.contains(item.element))
+            .length,
+    }));
+}
+
+/** Every selectable part whose box holds the point, the innermost (smallest) first. */
+export function PartsAtPoint(x, y)
+{
+    return [...document.querySelectorAll(config.faceSelector)]
+        .filter((face) => rectHolds(face, x, y))
+        .flatMap((face) => PartsOnFace(face))
+        .filter((item) => rectHolds(item.element, x, y))
+        .sort((left, right) => areaOf(left.element) - areaOf(right.element));
+}
+
+/** The entry that contains this one on its face (the closest enclosing part), or null. */
+export function ParentPartOf(entry)
+{
+    const face = faceOf(entry.element);
+    if (!face)
+    {
+        return null;
+    }
+    const items = PartsOnFace(face);
+    const own = items.find((item) => item.element === entry.element);
+    if (!own)
+    {
+        return null;
+    }
+    const parents = items.filter((item) => item !== own && item.element.contains(own.element));
+    return parents.sort((left, right) => areaOf(left.element) - areaOf(right.element))[0]
+        ?.entry ?? null;
+}
+
 /** The part definition a selected entry names. */
 export function FacePartById(partId)
 {
@@ -216,6 +270,12 @@ export function ClearFaceSelection()
         return;
     }
     SetFaceSelection([]);
+}
+
+/** True when two entries name the same part on the same face. */
+export function SameFaceEntry(left, right)
+{
+    return sameEntry(left, right);
 }
 
 export function FaceElementOf(entry)
