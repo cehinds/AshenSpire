@@ -231,7 +231,7 @@
       "rowPercent": 100,
       "labelMinPercent": 55,
       "$note_labelMinPercent": "A label keeps at least this share of the row; a control's share is capped at the rest, and it shrinks to its own minPx before the label gives way.",
-      "stackBelowPx": 300,
+      "stackBelowPx": 240,
       "$note_stackBelowPx": "Below this form width a row stacks, the label above its control. It is the only stacked case.",
       "titleJoin": ": ",
       "variables": {
