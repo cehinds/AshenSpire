@@ -7,7 +7,9 @@
     "origin": "a post from another origin is refused",
     "traversal": "a path that climbs out of the overlay is not served",
     "failed": "a failed build leaves the active project as it was",
-    "studio": "a request from a Score Studio page gets the repository's file, not the overlay's"
+    "studio": "a request from a Score Studio page gets the repository's file, not the overlay's",
+    "stale": "an overlay built before the game files changed is not served and reports itself stale",
+    "fresh": "an overlay built from the game files as they are reports itself not stale"
   },
   "tempPrefix": "overlay-routes-",
   "encoding": "utf8",
@@ -22,6 +24,9 @@
   "otherOrigin": "http://example.test",
   "modulePath": "/src/content/generated/overlayProbe.js",
   "moduleRelative": "src/content/generated/overlayProbe.js",
+  "gameFileRelative": "games/ashenspire/content/settings/probe.json",
+  "gameFileBefore": "{\"before\": 1}",
+  "gameFileAfter": "{\"after\": 2}",
   "moduleText": "export default 1;\n",
   "traversalPath": "/src/content/generated/..%2f..%2f..%2fpackage.json",
   "fallthroughStatus": 404,

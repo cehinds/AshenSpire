@@ -15,7 +15,15 @@ import {
     join,
 } from 'node:path';
 import fixture from './fixtures/project-overlay-routes.json' with { type: 'json' };
-import { OverlayFolders } from '../tools/project-overlay-config.mjs';
+import {
+    OverlayConfig,
+    OverlayFolders,
+} from '../tools/project-overlay-config.mjs';
+import {
+    ForgetShadowFingerprints,
+    ShadowFingerprint,
+    WriteOverlayStamp,
+} from '../tools/lib/overlayFingerprint.mjs';
 import {
     ActiveOverlayProject,
     HandleProjectOverlayRequest,
@@ -30,8 +38,26 @@ function stubBuild(root)
         const file = join(OverlayFolders(root, options.projectId).out, fixture.moduleRelative);
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, fixture.moduleText, fixture.encoding);
+        const folders = OverlayFolders(root, options.projectId);
+        const copiedFrom = ShadowFingerprint(root, OverlayConfig().shadowPrefixes);
+        WriteOverlayStamp(folders.base, copiedFrom);
         return { warnings: [] };
     };
+}
+
+function writeGameFile(root, text)
+{
+    const file = join(root, fixture.gameFileRelative);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text, fixture.encoding);
+    ForgetShadowFingerprints();
+}
+
+function getOverlay(base)
+{
+    const headers = { [fixture.headers.origin]: base };
+    return fetch(`${base}${ProjectOverlayEndpoint}`, { headers })
+        .then((answer) => answer.json());
 }
 
 function failingBuild()
@@ -199,4 +225,23 @@ test(fixture.names.studio, withServer(stubBuild, async ({ base }) =>
         headers: { [fixture.headers.referer]: fixture.gameReferer },
     });
     assert.equal(fromGame.status, fixture.okStatus);
+}));
+
+test(fixture.names.stale, withServer(stubBuild, async ({ base, root }) =>
+{
+    writeGameFile(root, fixture.gameFileBefore);
+    await postOverlay(base);
+    writeGameFile(root, fixture.gameFileAfter);
+    const served = await fetch(`${base}${fixture.modulePath}`);
+    assert.equal(served.status, fixture.fallthroughStatus);
+    assert.equal((await getOverlay(base)).stale, true);
+}));
+
+test(fixture.names.fresh, withServer(stubBuild, async ({ base, root }) =>
+{
+    writeGameFile(root, fixture.gameFileBefore);
+    await postOverlay(base);
+    assert.equal((await getOverlay(base)).stale, false);
+    const served = await fetch(`${base}${fixture.modulePath}`);
+    assert.equal(served.status, fixture.okStatus);
 }));
