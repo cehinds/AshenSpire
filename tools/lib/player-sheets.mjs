@@ -6,51 +6,22 @@ import sideTables from './characterSheets.json' with { type: 'json' };
 // Keys the sheet carries into its row as they are, listed in characterSheets.json.
 const PASS_KEYS = Object.freeze(sideTables.playerRowKeys.keys);
 
+const SHEET_WORDS = sideTables.playerSheet;
+
 export const PLAYER_SHEET_KEYS = Object.freeze([
-  'id',
-  'order',
-  'name',
-  'tags',
-  'stats',
-  'derived',
-  'equipment',
-  'relics',
-  'deck',
-  'presentation',
-  'player',
-  'keyOrder',
+  ...SHEET_WORDS.sheetKeys,
   ...PASS_KEYS,
 ]);
-export const PLAYER_STATS_KEYS = Object.freeze([
-  'attributes',
-  'attributePriority',
-  'level',
-]);
-const REQUIRED_KEYS = Object.freeze([
-  'id',
-  'name',
-  'tags',
-  'stats',
-  'equipment',
-  'relics',
-  'deck',
-  'presentation',
-  'player',
-]);
-const SLOT_KEYS = Object.freeze([
-  'slot',
-  'ref',
-]);
-const DECK_SOURCE_KEYS = Object.freeze([
-  'card',
-  'pool',
-]);
+export const PLAYER_STATS_KEYS = Object.freeze(SHEET_WORDS.statsKeys);
+const REQUIRED_KEYS = Object.freeze(SHEET_WORDS.requiredKeys);
+const SLOT_KEYS = Object.freeze(SHEET_WORDS.slotKeys);
+const DECK_SOURCE_KEYS = Object.freeze(SHEET_WORDS.deckSourceKeys);
 const DECK_ENTRY_KEYS = Object.freeze([
   ...DECK_SOURCE_KEYS,
-  'copies',
+  SHEET_WORDS.copiesKey,
 ]);
-const GEAR_TYPE = 'gear';
-const RELIC_TYPE = 'relic';
+const GEAR_TYPE = SHEET_WORDS.gearType;
+const RELIC_TYPE = SHEET_WORDS.relicType;
 
 function statsOf(row)
 {
@@ -144,8 +115,8 @@ export function ToRow(sheet, { bare, rowName, inOrder })
   return inOrder(row, sheet.keyOrder?.row);
 }
 
-const CARD_KEY = 'card';
-const POOL_KEY = 'pool';
+const CARD_KEY = SHEET_WORDS.cardKey;
+const POOL_KEY = SHEET_WORDS.poolKey;
 
 // A card id or a pool id must exist in the tables the catalog holds for the player side.
 function deckIdProblems(entry, at, catalog)

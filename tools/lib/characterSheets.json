@@ -8,14 +8,75 @@
     ]
   },
   "enemy": {
-    "relics": { "file": "{pack}/enemyRelics.json", "shape": "list" }
+    "relics": {
+      "file": "{pack}/enemyRelics.json",
+      "shape": "list"
+    }
   },
   "player": {
-    "relics": { "file": "games/ashenspire/content/relics.json", "shape": "list" },
+    "relics": {
+      "file": "games/ashenspire/content/relics.json",
+      "shape": "list"
+    },
     "cards": [
-      { "file": "{pack}/cards.json", "shape": "list" },
-      { "file": "games/ashenspire/packs/base-cards/cards.json", "shape": "cards" }
+      {
+        "file": "{pack}/cards.json",
+        "shape": "list"
+      },
+      {
+        "file": "games/ashenspire/packs/base-cards/cards.json",
+        "shape": "cards"
+      }
     ],
-    "pools": { "file": "{pack}/cardPools.json", "shape": "keys" }
+    "pools": {
+      "file": "{pack}/cardPools.json",
+      "shape": "keys"
+    }
+  },
+  "playerSheet": {
+    "$note": "The keys and reference types a player sheet is checked against (tools/lib/player-sheets.mjs).",
+    "sheetKeys": [
+      "id",
+      "order",
+      "name",
+      "tags",
+      "stats",
+      "derived",
+      "equipment",
+      "relics",
+      "deck",
+      "presentation",
+      "player",
+      "keyOrder"
+    ],
+    "statsKeys": [
+      "attributes",
+      "attributePriority",
+      "level"
+    ],
+    "requiredKeys": [
+      "id",
+      "name",
+      "tags",
+      "stats",
+      "equipment",
+      "relics",
+      "deck",
+      "presentation",
+      "player"
+    ],
+    "slotKeys": [
+      "slot",
+      "ref"
+    ],
+    "deckSourceKeys": [
+      "card",
+      "pool"
+    ],
+    "copiesKey": "copies",
+    "gearType": "gear",
+    "relicType": "relic",
+    "cardKey": "card",
+    "poolKey": "pool"
   }
 }
