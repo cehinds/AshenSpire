@@ -1,0 +1,73 @@
+{
+  "title": "a card type made only in config gets a mark and keeps its own face word",
+  "cases": [
+    {
+      "cardType": "fixtureNamedByEngineType",
+      "faceWord": "Fixture relic",
+      "action": "skill"
+    },
+    {
+      "cardType": "fixtureNamedByNothing",
+      "faceWord": "Fixture oddity",
+      "action": "skill"
+    },
+    {
+      "cardType": "fixtureNamedByFaceWord",
+      "faceWord": "Power",
+      "action": "power"
+    }
+  ],
+  "card": {
+    "id": "fixture.typed",
+    "name": "Fixture card",
+    "type": "skill",
+    "rarity": "common",
+    "tags": [
+      "camp:physical"
+    ],
+    "effects": []
+  },
+  "registry": {
+    "flagDefaults": {
+      "sigil": "skill"
+    },
+    "types": [
+      {
+        "id": "fixtureNamedByEngineType",
+        "name": "Fixture relic",
+        "faceLabel": "Fixture relic",
+        "baseType": "skill",
+        "maneuver": "",
+        "stance": "",
+        "scoringKind": "skill"
+      },
+      {
+        "id": "fixtureNamedByNothing",
+        "name": "Fixture oddity",
+        "faceLabel": "Fixture oddity",
+        "baseType": "auto",
+        "maneuver": "",
+        "stance": "",
+        "scoringKind": "skill"
+      },
+      {
+        "id": "fixtureNamedByFaceWord",
+        "name": "Fixture face",
+        "faceLabel": "Power",
+        "baseType": "auto",
+        "maneuver": "",
+        "stance": "",
+        "scoringKind": "power"
+      }
+    ]
+  },
+  "realCardType": "classCard",
+  "realFaceWord": "Class card",
+  "forbiddenText": "Unknown primary card type",
+  "realTitle": "the shipped class card type renders without an unknown-type error",
+  "bandWord": {
+    "before": ">",
+    "after": "</span>"
+  },
+  "noSeparator": ""
+}

@@ -237,6 +237,14 @@ function mirroredBasicId(action, mirrors)
     : null;
 }
 
+/** The first name that has an action mark, ignoring case; undefined when none does. */
+export function firstMarkedType(names)
+{
+  return names
+    .filter(Boolean)
+    .find(name => Object.hasOwn(ACTION_SIGILS, name.toLowerCase()));
+}
+
 export function cardSigilIdentity(primaryType, profile)
 {
   const action = primaryType.toLowerCase();

@@ -82,6 +82,8 @@
   "textKeys": {
     "$note": "Text keys the gallery's rows and tiles read that are not built from a kind id.",
     "classSeparator": "workspaceGallery.meta.classSeparator",
+    "cardMeta": "workspaceGallery.meta.card",
+    "cardMetaUnscored": "workspaceGallery.meta.cardUnscored",
     "classBuiltIn": "workspaceGallery.meta.classBuiltIn",
     "classCustom": "workspaceGallery.meta.classCustom",
     "activeBadge": "workspaceGallery.badge.active",

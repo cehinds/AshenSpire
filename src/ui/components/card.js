@@ -323,7 +323,7 @@ export function renderCard(registries, ref, opts = {}) {
     model.range = opts.range ? combatCardRange(def, opts.maxRange) : null;
     damageWords = model.tags.filter(tag => tag.id.startsWith('damage:')).map(tag => tag.label);
     accessibleLabel = [model.name, model.sigils.stanceLabel || model.sigils.displayLabel
-      || ACTION_SIGILS[model.sigils.action].label,
+      || model.sigils.typeLabel || ACTION_SIGILS[model.sigils.action].label,
       model.sigils.mirror && mirrorSigil(model.sigils.mirror).mark.label,
       model.sigils.tagLabel,
       model.sigils.school && `${SCHOOL_SIGILS[model.sigils.school].label} school`,
