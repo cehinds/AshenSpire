@@ -29,8 +29,15 @@ function faceOf(element)
 
 function faceKeyOf(face)
 {
-    const host = face.closest(config.faceKeyHosts.join(config.hostSeparator));
-    return host?.dataset?.[config.faceKeyAttribute] ?? config.faceKeyFallback;
+    for (const host of config.faceKeyHosts)
+    {
+        const found = face.closest(host.selector)?.dataset?.[host.attribute];
+        if (found)
+        {
+            return found;
+        }
+    }
+    return config.faceKeyFallback;
 }
 
 function markIdOf(part, element)

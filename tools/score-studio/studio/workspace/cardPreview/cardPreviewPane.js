@@ -6,6 +6,10 @@ import { CardFaceStage } from '../../cardGalleryTiles.js';
 import { state } from '../../studioState.js';
 import { DomEvent, DomTag, InputType } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
+import {
+    PaintPreviewGrid,
+    SnapToolbar,
+} from './snapToolbar.js';
 
 const { classes, text } = config;
 const extraIds = [];
@@ -29,6 +33,7 @@ function faceSlot(card, removable)
     const slot = El(DomTag.Div, classes.slot);
     slot.append(El(DomTag.Div, classes.title, card.name));
     const face = El(DomTag.Div, classes.face);
+    face.dataset[config.faceKeyDataset] = config.faceKeyPrefix + card.id;
     face.style.setProperty(config.faceWidthVariable, config.faceWidth);
     face.append(CardFaceStage(card));
     slot.append(face);
@@ -93,9 +98,11 @@ export function DrawCardPreview()
         cards.append(El(DomTag.Div, classes.empty, StudioText(text.empty)));
     }
     const bar = El(DomTag.Div, classes.bar);
+    bar.append(SnapToolbar(root));
     if (main && extraIds.length + 1 < config.maxCards)
     {
         bar.append(addPicker());
     }
     root.replaceChildren(bar, cards);
+    PaintPreviewGrid(root);
 }

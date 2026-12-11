@@ -22,6 +22,8 @@
     "remove": "workspaceHosted.cardPreview.remove",
     "empty": "workspaceHosted.cardPreview.empty"
   },
+  "faceKeyDataset": "faceKey",
+  "faceKeyPrefix": "preview:",
   "faceWidth": "340px",
   "faceWidthVariable": "--card-preview-width"
 }

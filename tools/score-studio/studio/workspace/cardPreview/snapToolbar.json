@@ -1,0 +1,45 @@
+{
+    "$note": "The snap toolbar at the top of the Card preview tab: its words, classes and the grid overlay it draws over each preview card. The values it edits are the shared snap settings (src/model/snapGrid.json).",
+    "words": {
+        "snap": "Snap",
+        "snapHint": "Round drags to the grid and pull them to guides. Hold Alt to drag freely.",
+        "grid": "Grid (cqw)",
+        "gridHint": "Grid size in cqw, 1 cqw being 1 percent of the card width.",
+        "showGrid": "Show grid",
+        "showGridHint": "Draw the grid over the cards."
+    },
+    "classes": {
+        "toolbar": "card-preview-snap",
+        "label": "card-preview-snap-item",
+        "number": "card-preview-snap-grid",
+        "grid": "card-preview-grid"
+    },
+    "attributes": {
+        "step": "step",
+        "min": "min",
+        "title": "title"
+    },
+    "keys": {
+        "enabled": "enabled",
+        "grid": "gridCqw",
+        "showGrid": "showGrid"
+    },
+    "faceSelector": ".illustrated-card-face",
+    "step": 0.1,
+    "min": 0.1,
+    "faceHostSelector": ".card-preview-face",
+    "gridTemplate": "linear-gradient(to right, var(--card-preview-grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--card-preview-grid-line) 1px, transparent 1px)",
+    "sizeTemplate": "{size}px {size}px",
+    "sizeToken": "{size}",
+    "cqwPerFace": 100,
+    "tag": "div",
+    "labelTag": "label",
+    "inputTag": "input",
+    "types": {
+        "checkbox": "checkbox",
+        "number": "number"
+    },
+    "events": {
+        "change": "change"
+    }
+}

@@ -6,3 +6,9 @@
 .card-preview-title { color: var(--st-muted, #9aa); font-weight: 600; }
 .card-preview-face { width: var(--card-preview-width, 340px); }
 .card-preview-empty { color: var(--st-muted, #9aa); padding: 24px; }
+.card-preview-bar { align-items: center; justify-content: space-between; gap: 12px; }
+.card-preview-snap { display: flex; align-items: center; gap: 12px; }
+.card-preview-snap-item { display: inline-flex; align-items: center; gap: 4px; }
+.card-preview-snap-grid { width: 56px; }
+.card-preview-face { position: relative; --card-preview-grid-line: rgba(120, 200, 255, 0.35); }
+.card-preview-grid { position: absolute; inset: 0; pointer-events: none; }
