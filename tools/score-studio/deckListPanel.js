@@ -8,7 +8,10 @@ import {
 import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { CreateDeckSelectionBar } from './deckSelectionBar.js';
 import barTable from './deckSelectionBar.json' with { type: 'json' };
-import { CopiesOf } from './deckCopies.js';
+import {
+    CopiesOf,
+    SetCopies,
+} from './deckCopies.js';
 import sortTable from './deckSort.json' with { type: 'json' };
 import {
     CompareCards,
@@ -34,6 +37,12 @@ import {
 } from './studio/kit/dom.js';
 
 const RESET_TIP_KEY = 'gallery.deckRules.resetTip';
+// How far one stepper click moves a card's copies, and the fewest a held card has.
+const CopyStep = Object.freeze({
+    Fewer: -1,
+    More: 1,
+});
+const MIN_COPIES = 1;
 
 // Class names the panel, its groups and rows carry.
 const DeckListClass = Object.freeze(
@@ -56,6 +65,8 @@ const DeckListClass = Object.freeze(
         MemberBody: 'deck-member-body',
         Expanded: 'is-expanded',
         Copies: 'deck-member-copies',
+        Stepper: 'deck-member-stepper',
+        Step: 's-btn s-btn-sm deck-member-step',
     },
 );
 // The first line the card face draws is its main effect.
@@ -524,7 +535,12 @@ export function initDeckListPanel(ctx)
             row.append(RenderRuleChips(document, cardBreaks, classLabel));
         }
         const copies = CopiesOf(deck, card.id);
-        if (copies > 1)
+        const editable = deck.kind !== DeckDefault.AllKind && !deck.readOnly;
+        if (editable)
+        {
+            row.append(renderStepper(card, deck, copies));
+        }
+        else if (copies > 1)
         {
             row.append(renderCopies(copies));
         }
@@ -539,6 +555,43 @@ export function initDeckListPanel(ctx)
             row.append(expandedBody);
         }
         return row;
+    }
+    function renderStepButton(card, deck, copies, change)
+    {
+        const button = document.createElement(DomTag.Button);
+        button.type = InputType.button;
+        button.className = DeckListClass.Step;
+        const labelKey = change === CopyStep.More
+            ? 'gallery.deckList.copiesMoreLabel'
+            : 'gallery.deckList.copiesFewerLabel';
+        const textKey = change === CopyStep.More
+            ? 'gallery.deckList.copiesMore'
+            : 'gallery.deckList.copiesFewer';
+        button.textContent = StudioText(textKey);
+        button.setAttribute(
+            DomAttr.ariaLabel,
+            StudioText(labelKey, { card: card.name, deck: deck.name }),
+        );
+        button.disabled = copies + change < MIN_COPIES;
+        button.addEventListener(DomEvent.Click, () =>
+        {
+            ctx.mutateDeck?.(
+                deck.id,
+                (decks, id) => SetCopies(decks, id, card.id, copies + change),
+            );
+        });
+        return button;
+    }
+    function renderStepper(card, deck, copies)
+    {
+        const stepper = document.createElement(DomTag.Span);
+        stepper.className = DeckListClass.Stepper;
+        stepper.append(
+            renderStepButton(card, deck, copies, CopyStep.Fewer),
+            renderCopies(copies),
+            renderStepButton(card, deck, copies, CopyStep.More),
+        );
+        return stepper;
     }
     function renderRemove(card, deck)
     {

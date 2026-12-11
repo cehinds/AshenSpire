@@ -5,7 +5,9 @@
     "keepOthers": "removing one card keeps the copy counts of the others",
     "copyList": "a copy of a deck keeps its copy counts",
     "setCopies": "the stepper sets a card's copies and never goes below one",
-    "setOther": "the stepper leaves other cards and other decks alone"
+    "setOther": "the stepper leaves other cards and other decks alone",
+    "stepper": "the deck row stepper adds and removes one copy per click",
+    "log": "the log names the cards it added a copy of"
   },
   "deckId": "deck_a",
   "otherDeckId": "deck_b",
@@ -43,5 +45,24 @@
     "down": 2,
     "floor": 0,
     "oversize": 12
-  }
+  },
+  "cards": [
+    {
+      "id": "fx.strike",
+      "name": "Strike",
+      "class": "colorless",
+      "type": "attack"
+    },
+    {
+      "id": "fx.guard",
+      "name": "Guard",
+      "class": "colorless",
+      "type": "defend"
+    }
+  ],
+  "stepper": {
+    "afterMore": 5,
+    "afterFewer": 3
+  },
+  "logText": "Added a copy of Strike, Guard in A."
 }
