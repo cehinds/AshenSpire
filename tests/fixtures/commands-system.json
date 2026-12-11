@@ -1,0 +1,143 @@
+{
+    "$note": "Data for tests/commands-system.test.mjs: the bus's built-in system commands (engine/commands/systemCommands.json) and the bus edges that make engine/commands reach full line coverage.",
+    "testName": {
+        "builtIn": "a bus with no registry has exactly the system commands",
+        "listCommands": "system.listCommands lists every command as { id, scope, description, agentSafe }",
+        "describe": "system.describe returns the full v2 entry, and null for an unknown id",
+        "listQueries": "system.listQueries returns the queries the host gave the bus",
+        "mechanicQueries": "MechanicQueries lists every query the shipped mechanic interfaces declare",
+        "getState": "system.getState reads a string or key path, returns a copy, and null when missing",
+        "hostState": "system.getState returns a host object it cannot copy as it is",
+        "agentSafe": "an agent runs every system command without confirmation",
+        "examples": "every system command example passes its params schema",
+        "noInverse": "an inverse command that returns no inverse fails and is not undoable",
+        "undoFailed": "undo fails and keeps the record when the inverse command is refused",
+        "redoFailed": "redo fails and keeps the record when the command fails the second time",
+        "registerErrors": "Register refuses a bad entry, a duplicate id and an unknown handler",
+        "refErrors": "a reference cycle or an unknown reference throws",
+        "unknownFormat": "a registry of an unknown format is refused"
+    },
+    "repoRootFromTests": "..",
+    "fileEncoding": "utf8",
+    "mechanicsDir": "engine/mechanics",
+    "interfaceFile": "interface.json",
+    "agentCaller": {
+        "caller": "agent"
+    },
+    "state": {
+        "globals": {
+            "grid": {
+                "width": 2
+            }
+        },
+        "entities": {
+            "player": {
+                "hp": 10
+            }
+        }
+    },
+    "stringPath": "globals.grid",
+    "keyPath": [
+        "entities",
+        "player"
+    ],
+    "missingPath": "globals.nothing.here",
+    "hostPath": "host",
+    "queries": [
+        {
+            "id": "status.bleed.stacks",
+            "params": {},
+            "returns": "integer"
+        }
+    ],
+    "unknownId": "system.nothing",
+    "unknownFormat": "ashen.commands@0",
+    "cyclicDefs": {
+        "loop": {
+            "$ref": "#/defs/loop"
+        }
+    },
+    "cyclicSchema": {
+        "$ref": "#/defs/loop"
+    },
+    "unknownRefSchema": {
+        "$ref": "#/defs/missing"
+    },
+    "badEntry": {
+        "scope": "nowhere"
+    },
+    "unknownHandler": "missing",
+    "registry": {
+        "format": "ashen.commands@2",
+        "commands": {
+            "edge.noInverse": {
+                "scope": "game",
+                "handler": "noInverse",
+                "description": "Is undo inverse but returns no inverse command.",
+                "params": {
+                    "type": "object",
+                    "additionalProperties": false
+                },
+                "result": {},
+                "undo": "inverse",
+                "agentSafe": true,
+                "examples": [
+                    {
+                        "params": {}
+                    }
+                ]
+            },
+            "edge.badInverse": {
+                "scope": "game",
+                "handler": "badInverse",
+                "description": "Returns an inverse command the bus does not know.",
+                "params": {
+                    "type": "object",
+                    "additionalProperties": false
+                },
+                "result": {},
+                "undo": "inverse",
+                "agentSafe": true,
+                "examples": [
+                    {
+                        "params": {}
+                    }
+                ]
+            },
+            "edge.flaky": {
+                "scope": "game",
+                "handler": "flaky",
+                "description": "Returns an inverse command the first time only.",
+                "params": {
+                    "type": "object",
+                    "additionalProperties": false
+                },
+                "result": {},
+                "undo": "inverse",
+                "agentSafe": true,
+                "examples": [
+                    {
+                        "params": {}
+                    }
+                ]
+            },
+            "edge.noop": {
+                "scope": "game",
+                "handler": "noop",
+                "description": "Does nothing; the inverse of edge.flaky.",
+                "params": {
+                    "type": "object",
+                    "additionalProperties": false
+                },
+                "result": {},
+                "undo": "none",
+                "agentSafe": true,
+                "examples": [
+                    {
+                        "params": {}
+                    }
+                ]
+            }
+        }
+    }
+}

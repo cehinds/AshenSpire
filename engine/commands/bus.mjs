@@ -4,6 +4,7 @@ import config from './commandsConfig.json' with { type: 'json' };
 import schemaV2 from '../contracts/commands.v2.schema.json' with { type: 'json' };
 import { HashState } from '../runtime/stateHash.js';
 import { CommandMessage, ResolveRefs, SchemaErrors } from './schemaCheck.js';
+import { SystemCommandEntries, SystemHandlers } from './systemCommands.js';
 import { LoadCommandRegistry } from './upgrade.js';
 
 const MESSAGES = config.messages;
@@ -319,9 +320,23 @@ function stepForward(bus, record)
         : ran.record;
 }
 
+function registerAll(bus, entries)
+{
+    for (const [commandId, entry] of entries)
+    {
+        Register(
+            bus,
+            commandId,
+            entry,
+        );
+    }
+}
+
 /**
- * Makes a bus from a command registry and the handlers its entries name.
- * @param {object} options registry (v1 or v2), handlers, state, mode, hashParams and logLimit.
+ * Makes a bus from a command registry and the handlers its entries name; every bus also has
+ * the built-in system commands (systemCommands.json).
+ * @param {object} options registry (v1 or v2), handlers, state, queries, mode, hashParams and
+ * logLimit.
  * @returns {object} The bus; Dispatch, Undo and Redo change it in place.
  */
 export function CreateBus(options)
@@ -329,8 +344,9 @@ export function CreateBus(options)
     const bus = {
         registry: new Map(),
         defs: {},
-        handlers: options.handlers ?? {},
+        handlers: {},
         state: options.state,
+        queries: structuredClone(options.queries ?? []),
         mode: options.mode ?? config.defaultMode,
         undoStack: [],
         redoStack: [],
@@ -340,6 +356,12 @@ export function CreateBus(options)
         logLimit: options.logLimit ?? config.unlimitedLog,
     };
 
+    bus.handlers = {
+        ...options.handlers,
+        ...SystemHandlers(bus),
+    };
+    registerAll(bus, SystemCommandEntries());
+
     if (!options.registry)
     {
         return bus;
@@ -348,14 +370,7 @@ export function CreateBus(options)
     const registry = LoadCommandRegistry(options.registry);
 
     bus.defs = registry.defs ?? {};
-    for (const [commandId, entry] of Object.entries(registry.commands))
-    {
-        Register(
-            bus,
-            commandId,
-            entry,
-        );
-    }
+    registerAll(bus, Object.entries(registry.commands));
 
     return bus;
 }
