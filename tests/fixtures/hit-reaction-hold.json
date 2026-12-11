@@ -27,5 +27,12 @@
     "gated": {}
   },
   "message": "the figure was frozen",
-  "offMessage": "the figure was never frozen"
+  "offMessage": "the figure was never frozen",
+  "tag": "div",
+  "speed": "normal",
+  "mockedApis": [
+    "setTimeout",
+    "Date"
+  ],
+  "clockMethod": "now"
 }

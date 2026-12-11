@@ -9,13 +9,13 @@ import cases from './fixtures/hit-reaction-hold.json' with { type: 'json' };
 function wasFrozen(t, holdReaction)
 {
     let frozen = false;
-    t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: cases.clock });
-    t.mock.method(globalThis.performance, 'now', () => Date.now());
+    t.mock.timers.enable({ apis: cases.mockedApis, now: cases.clock });
+    t.mock.method(globalThis.performance, cases.clockMethod, () => Date.now());
     withKitDom((dom) =>
     {
-        const figure = dom.document.createElement('div');
-        const layer = dom.document.createElement('div');
-        const combatEl = dom.document.createElement('div');
+        const figure = dom.document.createElement(cases.tag);
+        const layer = dom.document.createElement(cases.tag);
+        const combatEl = dom.document.createElement(cases.tag);
         figure.className = cases.figureClass;
         const oldSink = haptic.sink;
         haptic.sink = () => {};
@@ -41,7 +41,7 @@ function wasFrozen(t, holdReaction)
         finally
         {
             haptic.sink = oldSink;
-            setAnimSpeed('normal');
+            setAnimSpeed(cases.speed);
         }
     });
     t.mock.timers.reset();
