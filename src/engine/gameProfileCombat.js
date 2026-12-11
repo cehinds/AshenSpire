@@ -95,6 +95,7 @@ import {
     ForcePoiseShare,
 } from './elementIdentity.js';
 import { ProfileHandSize as profileHandSize } from '../model/profileHandSize.js';
+import { EvalModifierAmount } from './actions/actionTargets.js';
 export { profileHandSize };
 
 const BLOCK_STAGE_ID = 'block';
@@ -1173,6 +1174,7 @@ function profileDamageReceiptCore(
         matchingHitWeaknesses,
         weaknessLabel,
         evalPredicate: ctx?.evalPredicate,
+        evalAmount: (amount, reading) => EvalModifierAmount(ctx, amount, reading),
     });
     base = offense.base;
     let { raw } = offense;

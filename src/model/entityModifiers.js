@@ -101,9 +101,15 @@ export function CollectEntityModifiers(ctx, entity)
 }
 
 /** Evaluates a list of modifiers targeting `target` over `baseValue`, gating optional `if` clauses. */
-export function EvaluateModifiers(modifiers, target, baseValue = ZERO, predicateCheck = null)
+export function EvaluateModifiers(
+    modifiers,
+    target,
+    baseValue = ZERO,
+    predicateCheck = null,
+    readAmount = null,
+)
 {
-    return ResolveModifierStack(modifiers, target, baseValue, predicateCheck).value;
+    return ResolveModifierStack(modifiers, target, baseValue, predicateCheck, readAmount).value;
 }
 
 /** The same resolution with its steps: { base, value, steps } for a breakdown. */
@@ -113,14 +119,21 @@ export function ResolveEntityModifiers(ctx, entity, target, baseValue = ZERO, pr
 }
 
 /** Applies all matching entity modifiers for `target` onto `baseValue`. */
-export function ApplyEntityModifiers(ctx, entity, target, baseValue = ZERO, predicateCheck = null)
+export function ApplyEntityModifiers(
+    ctx,
+    entity,
+    target,
+    baseValue = ZERO,
+    predicateCheck = null,
+    readAmount = null,
+)
 {
     const modifiers = CollectEntityModifiers(ctx, entity);
     if (!modifiers.length)
     {
         return baseValue;
     }
-    return EvaluateModifiers(modifiers, target, baseValue, predicateCheck);
+    return EvaluateModifiers(modifiers, target, baseValue, predicateCheck, readAmount);
 }
 
 /** Net additive delta of matching entity modifiers for `target`. */

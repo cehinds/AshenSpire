@@ -70,7 +70,11 @@ import { creditKnowledgeImpact } from '../enemyKnowledge.js';
 import * as Control from '../combatStatusControl.js';
 import { silencedStacks, combatProfileFor } from '../../model/combatCardProfile.js';
 import { syncWardMaximum, syncPoiseMaximum } from '../combatPools.js';
-import { LivingEnemies as livingEnemies, ResolveTargets as resolveTargets } from './actionTargets.js';
+import {
+  EvalModifierAmount,
+  LivingEnemies as livingEnemies,
+  ResolveTargets as resolveTargets,
+} from './actionTargets.js';
 import {
     SeatOf as seatOf,
     ApplyLoseHp as applyLoseHp,
@@ -130,7 +134,14 @@ function computeAttackDamage(ctx, source, target, base, attackTags, carrier = nu
   const ratingDmg = !CombatRatingsEnabled(ctx) || carrier?.skipRatingBonus ? 0 : Ratings.cardRatingBonus(ctx, source, carrier, 'damage', base);
   const ratedBase = carrier?.skipRatingBonus
     ? base
-    : ApplyEntityModifiers(ctx, source, MODIFIER_TARGET.outgoingDamage, base + ratingDmg + scalingDmg, offenseCheck);
+    : ApplyEntityModifiers(
+      ctx,
+      source,
+      MODIFIER_TARGET.outgoingDamage,
+      base + ratingDmg + scalingDmg,
+      offenseCheck,
+      (amount) => EvalModifierAmount(ctx, amount, { owner: source, target, card: carrier, cardTags }),
+    );
   let dmg = ratedBase * stanceEffectiveness(ctx, source, carrier);
   const school = carrier && carrier.damageSchool;
   if (source && source.kind === 'player' && school) {

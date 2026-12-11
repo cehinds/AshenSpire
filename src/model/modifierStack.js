@@ -36,9 +36,13 @@ function priorityOf(rule)
     return rule[FIELDS.priority] ?? stacking.defaultPriority;
 }
 
-function amountOf(rule)
+// A formula amount is read through `readAmount` (the combat's reader); without one it is no number.
+function amountOf(rule, readAmount)
 {
-    return Number(rule.delta ?? rule.amount ?? rule.value);
+    const raw = rule.delta ?? rule.amount ?? rule.value;
+    return readAmount && raw !== null && typeof raw === 'object'
+        ? Number(readAmount(raw))
+        : Number(raw);
 }
 
 function compareRules(first, second)
@@ -48,7 +52,7 @@ function compareRules(first, second)
         || (first.index - second.index);
 }
 
-function liveRules(modifiers, target, predicateCheck)
+function liveRules(modifiers, target, predicateCheck, readAmount)
 {
     return (modifiers || [])
         .map((rule, index) => (
@@ -60,13 +64,13 @@ function liveRules(modifiers, target, predicateCheck)
         ))
         .filter(({ rule }) => rule && rule.target === target)
         .filter(({ rule }) => !rule.if || (predicateCheck && predicateCheck(rule.if)))
-        .filter(({ rule }) => Number.isFinite(amountOf(rule)))
+        .filter(({ rule }) => Number.isFinite(amountOf(rule, readAmount)))
         .sort(compareRules);
 }
 
-function stepOf({ rule, mode }, before)
+function stepOf({ rule, mode }, before, readAmount)
 {
-    const amount = amountOf(rule);
+    const amount = amountOf(rule, readAmount);
     return {
         mode,
         amount,
@@ -81,13 +85,19 @@ function stepOf({ rule, mode }, before)
  * Resolves the modifiers aimed at `target` over `base`: { base, value, steps }, one step per
  * modifier that applied ({ mode, amount, priority, source, before, after }).
  */
-export function ResolveModifierStack(modifiers, target, base, predicateCheck = null)
+export function ResolveModifierStack(
+    modifiers,
+    target,
+    base,
+    predicateCheck = null,
+    readAmount = null,
+)
 {
     const steps = [];
     let value = base;
-    for (const live of liveRules(modifiers, target, predicateCheck))
+    for (const live of liveRules(modifiers, target, predicateCheck, readAmount))
     {
-        const step = stepOf(live, value);
+        const step = stepOf(live, value, readAmount);
         steps.push(step);
         value = step.after;
     }

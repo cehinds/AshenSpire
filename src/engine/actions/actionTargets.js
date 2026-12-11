@@ -147,6 +147,13 @@ function evalRaw(ctx, action, value, dflt, target) {
   return v;
 }
 
+/** A formula amount read for a modifier: `owner` is the one hitting, `card` the move or card played. */
+export function EvalModifierAmount(ctx, amount, { owner, target, card, cardTags })
+{
+  const action = { source: owner, owner, card, meta: { event: { cardTags } } };
+  return evalNum(ctx, action, amount, 0, target);
+}
+
 export const LivingEnemies = livingEnemies;
 export const ResolveTargets = resolveTargets;
 export const FormulaCtxFor = formulaCtxFor;
