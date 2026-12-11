@@ -4,6 +4,12 @@
   "modifiersField": "modifiers",
   "playerKind": "player",
   "etherealKeyword": "ethereal",
+  "derivedPoolStats": [
+    "hp",
+    "stamina",
+    "mana",
+    "draw"
+  ],
   "targets": {
     "poolHp": "pool.hp",
     "poolStamina": "pool.stamina",

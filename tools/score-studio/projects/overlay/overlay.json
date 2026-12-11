@@ -184,7 +184,27 @@
       "deckKey": "classDecks",
       "cardKey": "card",
       "copiesKey": "copies",
-      "defaultCopies": 1
+      "defaultCopies": 1,
+      "entries": {
+        "$note": "The cards a character's deck shows in Studio (its record's deck entries, whatever their source) are its opening deck, copies merged by card id. A record with no entries uses the assigned deck above. A source listed in skippedSources is dealt another way (a weapon grants its own cards), so it is not written here.",
+        "listKey": "entries",
+        "cardKey": "cardId",
+        "copiesKey": "copies",
+        "sourceKey": "source",
+        "skippedSources": [
+          "weapon"
+        ]
+      },
+      "category": {
+        "$note": "A card whose category bars decks never lands in a deployed deck, even if a stale copies map names it. The category's flags are read from the card types setting in the copy, the card's category from its own row.",
+        "settingStem": "balanceCardTypes",
+        "place": "deck",
+        "customCardsField": "customCards",
+        "cardFiles": [
+          "{gameRoot}/packs/core/cards.json"
+        ],
+        "idKey": "id"
+      }
     },
     "hiddenClassFields": {
       "$note": "A class field the project hid in Choose fields is removed from its class row, so the template row it was cloned from does not leak into the game. Only fields the class schema allows to be absent are listed.",

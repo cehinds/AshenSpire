@@ -371,7 +371,7 @@ async function withOpenedFight(run, tweak = (payload) => payload)
         });
         tempDir = builtTree(folders);
         const modules = await loadModules(tempDir);
-        await run(modules, openFight(modules));
+        await run(modules, openFight(modules), payload);
     }
     finally
     {
@@ -520,4 +520,59 @@ test(strike.titles.enemyRelic, fightOptions, async () =>
             strike.messages.enemyRelic,
         );
     }, withEnemyRelic);
+});
+
+function withRows(payload, file, change)
+{
+    return {
+        ...payload,
+        gameContent: {
+            ...payload.gameContent,
+            [file]: JSON.stringify(JSON.parse(payload.gameContent[file]).map(change)),
+        },
+    };
+}
+
+function withEffectivePools(payload)
+{
+    const spec = strike.effectivePools;
+    const withWeapon = withRows(payload, spec.weapon.file, (row) =>
+    {
+        return row.id === spec.weapon.id
+            ? { ...row, triggers: [...row.triggers, ...spec.weapon.triggers] }
+            : row;
+    });
+    const withRelic = withRows(withWeapon, spec.relic.file, (row) =>
+    {
+        return row.id === spec.relic.id
+            ? { ...row, eventTriggers: spec.relic.triggers }
+            : row;
+    });
+
+    return withRelic;
+}
+
+test(strike.titles.effectivePools, fightOptions, async () =>
+{
+    await withOpenedFight((modules, opened, payload) =>
+    {
+        const { combat, registries } = opened;
+        const records = Object.fromEntries(payload.characterOverrides.map((record) =>
+        {
+            return [record.id, record];
+        }));
+        const fighters = [
+            [combat.player, records[fixture.fight.character]],
+            [combat.enemies[0], records[fixture.fight.enemy]],
+        ];
+        for (const [fighter, record] of fighters)
+        {
+            assert.equal(fighter.maxStamina, strike.effectivePools.expectedStamina, strike.messages.effectivePools);
+            assert.equal(
+                studioStats(modules, registries, record).stamina,
+                fighter.maxStamina,
+                strike.messages.effectiveParity,
+            );
+        }
+    }, withEffectivePools);
 });
