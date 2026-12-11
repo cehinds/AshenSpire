@@ -59,10 +59,10 @@ export class SectionTemplates
     // The records of the section a key part names, as { value, label } for the New row's picker.
     PartChoices(part)
     {
-        return this.hooks.partChoices(part.source).map(({ value }) => (
+        return this.hooks.partChoices(part.source).map(({ value, item }) => (
             {
                 value,
-                label: value,
+                label: item?.name || value,
             }
         ));
     }

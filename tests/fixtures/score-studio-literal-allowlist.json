@@ -1100,6 +1100,9 @@
     "tools/score-studio/studio/projectOverlayRun.js": {
       "max": 0
     },
+    "tools/score-studio/studio/projectOwnClasses.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/projectWriteGuard.js": {
       "max": 0
     },

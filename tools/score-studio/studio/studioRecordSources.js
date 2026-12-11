@@ -3,6 +3,7 @@ import stancesSectionConfig from '../contentEditor/sections/stances.json' with {
 import { RegisterStudioTagChips } from './tagChipsControl.js';
 import { RegisterRecordSource } from '../contentEditor/formKit/recordSources.js';
 import { ApprovedStanceList } from './stanceTags.js';
+import { ProjectOwnClasses } from './projectOwnClasses.js';
 import { state } from './studioState.js';
 import names from './studioRecordSources.json' with { type: 'json' };
 
@@ -17,7 +18,7 @@ export function RegisterStudioRecordSources()
 {
     RegisterStudioTagChips();
     RegisterRecordSource(DECKS_SOURCE, () => state.customDecks || NO_DECKS);
-    RegisterRecordSource(PROJECT_CLASSES_SOURCE, () => state.customClasses || NO_DECKS);
+    RegisterRecordSource(PROJECT_CLASSES_SOURCE, ProjectOwnClasses);
     RegisterRecordSource(CUSTOM_CARDS_SOURCE, () => (state.cards || NO_DECKS).filter((card) => card._custom));
     RegisterRecordSource(STANCES_SOURCE, () => ApprovedStanceList());
 }
