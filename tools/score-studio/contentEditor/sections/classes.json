@@ -65,11 +65,35 @@
       "section": "relics"
     },
     "cards": {
-      "$note": "Every game card plus the open project's custom cards, listed by id and shown by name. The classes file stores a game card without its core. namespace, so the picker lists and writes it that way.",
+      "$note": "Every card a class can name, listed by the bare id the classes file stores: the pack's cards without their core. namespace, the class card files, and the project's custom cards. Shown by name.",
       "any": [
         {
           "file": "{gameRoot}/packs/core/cards.json",
           "dropPrefix": "core."
+        },
+        {
+          "file": "{gameRoot}/content/cards/armamentCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/colorlessCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/combatExpansionNewCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/corruptedCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/heraldCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/reaverCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/rogueCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/starseerCards.json"
         },
         {
           "records": "customCards"
@@ -81,6 +105,18 @@
       "$note": "The names of the Armour section's records.",
       "section": "armour",
       "key": "name"
+    },
+    "packCards": {
+      "$note": "The pack's cards by the namespaced id the starter deck file stores, plus the project's custom cards. Shown by name.",
+      "any": [
+        {
+          "file": "{gameRoot}/packs/core/cards.json"
+        },
+        {
+          "records": "customCards"
+        }
+      ],
+      "labelField": "name"
     }
   },
   "fields": [
@@ -146,7 +182,10 @@
       "type": "select",
       "from": {
         "sourceRef": "cards"
-      }
+      },
+      "acceptForms": [
+        "core."
+      ]
     },
     {
       "path": "class.abilityCard",
@@ -154,15 +193,21 @@
       "type": "select",
       "from": {
         "sourceRef": "cards"
-      }
+      },
+      "acceptForms": [
+        "core."
+      ]
     },
     {
       "path": "special.value",
       "label": "Class special card",
       "type": "select",
       "from": {
-        "sourceRef": "cards"
-      }
+        "sourceRef": "packCards"
+      },
+      "acceptForms": [
+        "core."
+      ]
     },
     {
       "path": "class.cardPool",

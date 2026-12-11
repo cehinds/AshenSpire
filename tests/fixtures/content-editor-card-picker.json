@@ -76,7 +76,8 @@
       "alpha",
       "custom.beta",
       "studio.gamma"
-    ]
+    ],
+    "packFile": "packs/core/cards.json"
   },
   "blankPath": "class.kitRelic",
   "blankText": "None"

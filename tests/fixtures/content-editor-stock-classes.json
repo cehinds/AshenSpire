@@ -1,0 +1,28 @@
+{
+  "$note": "Every stock class opens with no problem on its card pickers.",
+  "title": "each stock class's card pickers accept the ids its files store",
+  "encoding": "utf8",
+  "sectionId": "classes",
+  "recordsName": "customCards",
+  "classesFile": "games/ashenspire/content/classes.json",
+  "starterFile": "games/ashenspire/packs/core/starterDeck.json",
+  "specialsKey": "classSpecials",
+  "fields": [
+    {
+      "path": "class.startingSignatureCard",
+      "storedKey": "startingSignatureCard"
+    },
+    {
+      "path": "class.abilityCard",
+      "storedKey": "abilityCard"
+    },
+    {
+      "path": "special.value",
+      "specialOf": true
+    }
+  ],
+  "scopeKey": "stock",
+  "tag": "div",
+  "classCount": 4,
+  "joiner": " "
+}

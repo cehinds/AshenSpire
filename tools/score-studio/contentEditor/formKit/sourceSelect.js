@@ -19,8 +19,8 @@ export class SelectRenderer extends FieldRenderer
 {
     Control(field, value, context)
     {
-        const current = FormatFieldInput(value);
         const listed = this.Listed(field, context);
+        const current = this.ListedForm(field, listed, FormatFieldInput(value));
         const known = listed.includes(current) || current === EMPTY_VALUE;
         const choices = known
             ? listed
@@ -56,6 +56,24 @@ export class SelectRenderer extends FieldRenderer
             context,
         });
         return select;
+    }
+
+    // A field's `acceptForms` are prefixes a stored id may carry or lack; the listed form is shown,
+    // and the file keeps its own form until the field is changed.
+    ListedForm(field, listed, stored)
+    {
+        if (listed.includes(stored))
+        {
+            return stored;
+        }
+        const forms = field.acceptForms || [];
+        const alternatives = forms.flatMap((prefix) => [
+            `${prefix}${stored}`,
+            stored.startsWith(prefix)
+                ? stored.slice(prefix.length)
+                : stored,
+        ]);
+        return alternatives.find((form) => listed.includes(form)) ?? stored;
     }
 
     // `optionLabels` is a dot path in the edited entry to a { value: shown name } map; a source
