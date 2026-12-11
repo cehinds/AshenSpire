@@ -21,7 +21,7 @@ import {
 } from './combatSigilView.js';
 import { fitIllustratedCards } from './illustratedCardFitter.js';
 import { UNBUDGETED_CLAUSE_KINDS } from '../../model/cardFaceProjection.js';
-import { RulesAnchorAttributes, RulesFontScale, RulesTextAlign, RulesTextBoxStyle } from './rulesTextBox.js';
+import { RulesFaceAttributes, RulesFontScale, RulesTextAlign, RulesTextBoxStyle } from './rulesTextBox.js';
 import { esc } from './tooltip.js';
 import {
   FaceTintAttribute,
@@ -668,7 +668,7 @@ export function illustratedCardHtml(
     + ` data-cost-layout="${costLayout}" aria-label="${esc(model.name)}"`
     + ` data-design-width="${doc.width}" data-full-rules="${completeRules}"`
     + ` data-rules-hidden="${hasHiddenRules}" data-rules-overflow="${hasHiddenRules}"`
-    + `${FaceTintAttribute(model.sigils?.tint)}${RulesAnchorAttributes()}`
+    + `${FaceTintAttribute(model.sigils?.tint)}${RulesFaceAttributes(model.type?.id)}`
     + ` style="--illustrated-ratio:${doc.width}/${doc.height}${RulesTextBoxStyle()}`
     + `${FaceTintStyle(model.sigils?.tint)}">`
     + `${layersHtml}${backdrops}${footerTrim}${railHtml}${rankHtml}</div>`;

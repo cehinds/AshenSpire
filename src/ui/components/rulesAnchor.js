@@ -4,7 +4,6 @@
 const NOTHING = '';
 const NO_SHARE = 0;
 const WHOLE = 1;
-const HALF_TURNS = 2;
 
 function percentOf(value)
 {
@@ -35,10 +34,11 @@ function pinnedAt(textBox, axis)
 // How much of the box lies beyond the pinned point, 0 to 1, for a block hanging from that edge.
 function roomShare(kind, at, whole, kinds)
 {
+  const nearest = Math.min(at, whole - at);
   const room = {
     [kinds.start]: whole - at,
     [kinds.end]: at,
-    [kinds.middle]: HALF_TURNS * Math.min(at, whole - at),
+    [kinds.middle]: nearest + nearest,
   }[kind];
 
   return Math.min(Math.max(room / whole, NO_SHARE), WHOLE);

@@ -634,14 +634,11 @@
             "padTop": "--ic-rules-pad-top",
             "padBottom": "--ic-rules-pad-bottom",
             "justify": "--ic-rules-justify",
-            "keywordWeight": "--ic-keyword-weight",
-            "reminderStyle": "--ic-reminder-style",
             "ruleWidth": "--ic-keyword-rule-width",
             "ruleColor": "--ic-keyword-rule-color",
             "ruleGap": "--ic-keyword-rule-gap",
             "ruleSpan": "--ic-keyword-rule-span",
             "abilityJoiner": "--ic-ability-joiner",
-            "reminderScale": "--ic-reminder-scale",
             "padLeft": "--ic-rules-pad-left",
             "padRight": "--ic-rules-pad-right",
             "marginTop": "--ic-rules-margin-top",
@@ -852,7 +849,8 @@
               "shift": "anchorShiftY",
               "room": "anchorRoomHeight"
             }
-          }
+          },
+          "attributeTemplate": " {name}=\"{value}\""
         }
       }
     },
@@ -927,6 +925,205 @@
       "rankText.minFontPx": "The smallest the rank text shrinks to, in pixels.",
       "rankText.maxFontPx": "The largest the rank text grows to, in pixels.",
       "rankText.heightDivisor": "The rank box height is divided by this to size its text. A larger number makes smaller text."
+    },
+    "textRules": {
+      "$note": {
+        "global": "Typography every text section starts from. A blank field changes nothing; each rule below overrides only the fields it sets.",
+        "rules": "Each rule sets typography for the sections it targets, and for the card types it names (blank is every type). The most specific rule that matches wins a field: a rule naming a section and a card type beats a section-only rule, and either beats global. Among equals the lower one in the list wins.",
+        "sections": "The text sections a rule can target. selector finds the section on a card face; active false takes it off the lists; scalesSize says whether a size multiplier can resize it.",
+        "fields": "How each rule field reaches the element: the style it writes, and for a choice the style each choice writes. unit is added to a number.",
+        "options": "The choices behind each select: font families (css is the value written), weights and the on, off and inherit words.",
+        "legacy": "Older Card wording keys that still apply, below any rule: the section, the rule field, the wording group and key, and the words they map to.",
+        "targets": "Which keys of a rule name its sections and card types."
+      },
+      "global": {
+        "fontFamily": "",
+        "fontWeight": "",
+        "italic": "inherit",
+        "caps": "inherit",
+        "sizeScale": "",
+        "letterSpacingEm": "",
+        "colorToken": ""
+      },
+      "rules": [],
+      "targets": {
+        "sections": "sections",
+        "cardTypes": "cardTypes"
+      },
+      "inherit": {
+        "italic": "inherit",
+        "caps": "inherit"
+      },
+      "sections": [
+        {
+          "id": "title",
+          "label": "Title",
+          "note": "The card name.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"name\"]",
+          "scalesSize": false
+        },
+        {
+          "id": "rules",
+          "label": "Rules text box",
+          "note": "The whole rules text.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"rules\"]",
+          "scalesSize": false
+        },
+        {
+          "id": "keyword",
+          "label": "Keyword line",
+          "note": "The keywords line, such as Power, Attack Chain.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"rules\"] .face-line[data-face-kind=\"keyword\"]",
+          "scalesSize": true
+        },
+        {
+          "id": "ability",
+          "label": "Effect",
+          "note": "The ability text: what the card does.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"rules\"] .face-line[data-face-kind=\"effect\"]",
+          "scalesSize": true
+        },
+        {
+          "id": "reminder",
+          "label": "Reminder",
+          "note": "The keyword description in brackets.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"rules\"] .face-line[data-face-kind=\"reminder\"]",
+          "scalesSize": true
+        },
+        {
+          "id": "tags",
+          "label": "Footer label",
+          "note": "The type line at the foot of the card.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"tags\"]",
+          "scalesSize": false
+        }
+      ],
+      "fields": {
+        "fontFamily": {
+          "css": "fontFamily"
+        },
+        "fontWeight": {
+          "css": "fontWeight"
+        },
+        "italic": {
+          "css": "fontStyle",
+          "choices": {
+            "on": "italic",
+            "off": "normal"
+          }
+        },
+        "caps": {
+          "css": "textTransform",
+          "choices": {
+            "none": "none",
+            "uppercase": "uppercase",
+            "capitalize": "capitalize",
+            "small-caps": "none"
+          },
+          "alsoCss": {
+            "small-caps": {
+              "fontVariant": "small-caps"
+            },
+            "none": {
+              "fontVariant": "normal"
+            },
+            "uppercase": {
+              "fontVariant": "normal"
+            },
+            "capitalize": {
+              "fontVariant": "normal"
+            }
+          }
+        },
+        "sizeScale": {
+          "css": "fontSize",
+          "template": "calc(1em * {value})"
+        },
+        "letterSpacingEm": {
+          "css": "letterSpacing",
+          "unit": "em"
+        },
+        "colorToken": {
+          "css": "color",
+          "template": "var(--{value})"
+        }
+      },
+      "options": {
+        "fontFamilies": [
+          {
+            "id": "body",
+            "label": "Body",
+            "css": "var(--font-body)"
+          },
+          {
+            "id": "display",
+            "label": "Display",
+            "css": "var(--font-display)"
+          },
+          {
+            "id": "serif",
+            "label": "Serif (Georgia)",
+            "css": "Georgia, serif"
+          },
+          {
+            "id": "mono",
+            "label": "Monospace",
+            "css": "ui-monospace, monospace"
+          }
+        ],
+        "weights": [
+          "400",
+          "500",
+          "600",
+          "700",
+          "800"
+        ],
+        "italic": [
+          "inherit",
+          "on",
+          "off"
+        ],
+        "caps": [
+          "inherit",
+          "none",
+          "uppercase",
+          "small-caps",
+          "capitalize"
+        ]
+      },
+      "legacy": [
+        {
+          "section": "keyword",
+          "field": "fontWeight",
+          "from": "faceStyle",
+          "key": "keywordWeight"
+        },
+        {
+          "section": "reminder",
+          "field": "italic",
+          "from": "faceStyle",
+          "key": "reminderStyle",
+          "words": {
+            "italic": "on",
+            "normal": "off"
+          }
+        },
+        {
+          "section": "reminder",
+          "field": "sizeScale",
+          "from": "reminder",
+          "key": "sizeScale"
+        }
+      ],
+      "familyField": "fontFamily",
+      "sizeStyle": "fontSize",
+      "cardTypeAttribute": "data-card-type"
     }
   },
   "balanceStaminaOrb": {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AnchorPlacement } from '../src/ui/components/rulesAnchor.js';
 import {
-    RulesAnchorAttributes,
+    RulesFaceAttributes,
     RulesBoundHeight,
     RulesTextBoxStyle,
 } from '../src/ui/components/rulesTextBox.js';
@@ -45,13 +45,13 @@ test(unsetTitle, () =>
 {
     const plain = RulesTextBoxStyle(shipped);
 
-    assert.equal(RulesAnchorAttributes(shipped), NOTHING);
+    assert.equal(RulesFaceAttributes(undefined, shipped), NOTHING);
     for (const { anchor, at } of fixture.unset)
     {
         const settings = anchored(anchor, at);
 
         assert.deepEqual(AnchorPlacement(settings, whole), { x: null, y: null });
-        assert.equal(RulesAnchorAttributes(settings), NOTHING);
+        assert.equal(RulesFaceAttributes(undefined, settings), NOTHING);
         assert.equal(RulesTextBoxStyle(settings), plain);
     }
 });

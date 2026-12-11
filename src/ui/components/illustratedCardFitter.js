@@ -3,6 +3,7 @@ import {setData,setStyle} from '../domWrite.js';
 import {layoutMetrics} from '../layoutMetrics.js';
 import {uiConfig} from '../../config/generated/ui.js';
 import {FACE_BUDGET} from '../../model/cardFaceBudget.js';
+import {ApplyTextRules,TextRulesSignature} from './textRules.js';
 import {RulesFontBounds,RulesTextBoxSignature,RulesBoundHeight,BoundsAtTextBox,RulesBoundStyle,RulesLineHeight} from './rulesTextBox.js';
 import {CanJoin,ClearJoined,JoinFlag,JoinsAlways,JoinsWhenTight,MarkJoined} from './abilityJoin.js';
 import {ReminderOverBudget,MarkReminderDropped,ClearReminderDropped,ReminderDropFlag} from './reminderDrop.js';
@@ -117,7 +118,7 @@ function fitSignature(face, width) {
   const { fontSize, zoom } = layoutMetrics();
   const texts = [...face.querySelectorAll('.ic-text[data-auto-fit="true"]')]
     .map(text => `${text.dataset.maxLines}|${text.dataset.minFont}|${text.dataset.maxFont}|${text.dataset.cardBinding}`);
-  return [width, fontEpoch, fontSize, zoom, isPhoneLayout() ? 'phone' : '', surfaceRulesReduction(face), face.className, face.parentElement?.className, RulesTextBoxSignature(), face.dataset.designWidth,
+  return [width, fontEpoch, fontSize, zoom, isPhoneLayout() ? 'phone' : '', surfaceRulesReduction(face), face.className, face.parentElement?.className, RulesTextBoxSignature(), TextRulesSignature(), face.dataset.cardType, face.dataset.designWidth,
     face.dataset.fullRules, ReminderDropFlag(face), JoinFlag(face), face.dataset.cardLayoutId, face.querySelector('[data-face-overflow="true"]') ? 1 : 0,
     face.textContent, texts.join(',')].join('\u0001');
 }
@@ -185,6 +186,7 @@ export function fitIllustratedCards(cards,afterDrop=false) {
     if(!widths[i])return;
     if(fitSignatures.get(face)===signatures[i]){skipped.add(face);return;}
     resetCardLayout(face);
+    ApplyTextRules(face);
     if(!afterDrop){ClearReminderDropped(face);ClearJoined(face);if(JoinsAlways()&&CanJoin(face))MarkJoined(face);}
     const scale=widths[i]/Number(face.dataset.designWidth);
     const fontReduction=rulesFontReduction(phoneShrink,surfaceRulesReduction(face));

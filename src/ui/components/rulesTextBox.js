@@ -72,16 +72,24 @@ function anchorDeclarations(textBox)
     });
 }
 
-/** The face attributes that tell the stylesheet which axes are anchored. */
-export function RulesAnchorAttributes(textBox = previewTextBox || TEXT_BOX)
+/** The face attributes: which axes are anchored (the stylesheet reads them), and the card type. */
+export function RulesFaceAttributes(cardType, textBox = previewTextBox || TEXT_BOX)
 {
   const { anchoring } = textBox;
   const placement = AnchorPlacement(textBox, PERCENT);
-
-  return anchoring.axes
+  const typeName = balance.illustratedCard.textRules.cardTypeAttribute;
+  const written = anchoring.axes
     .filter((axis) => placement[axis])
-    .map((axis) => ` ${anchoring.attributes[axis]}="${anchoring.attributeValue}"`)
-    .join(NOTHING);
+    .map((axis) => FillTemplate(anchoring.attributeTemplate, {
+      name: anchoring.attributes[axis],
+      value: anchoring.attributeValue,
+    }));
+  if (cardType)
+  {
+    written.push(FillTemplate(anchoring.attributeTemplate, { name: typeName, value: cardType }));
+  }
+
+  return written.join(NOTHING);
 }
 
 // The line under the keyword line: nothing is written when it is off, so the stylesheet draws none.
@@ -120,7 +128,6 @@ export function RulesFontScale(textBox = previewTextBox || TEXT_BOX)
 /** The face style declarations for the rules text box, each after the separator so it appends to a style. */
 export function RulesTextBoxStyle(
   textBox = previewTextBox || TEXT_BOX,
-  lineStyle = CardWordingSettings().faceStyle,
   rule = CardWordingSettings().keywordRule,
   wording = CardWordingSettings(),
 )
@@ -131,11 +138,8 @@ export function RulesTextBoxStyle(
   const declarations = [
     ...textBox.spacing.kinds.flatMap((kind) => spacingDeclarations(textBox, kind)),
     ...anchorDeclarations(textBox),
-    declaration(css, names.keywordWeight, lineStyle.keywordWeight),
-    declaration(css, names.reminderStyle, lineStyle.reminderStyle),
     ...ruleDeclarations(css, rule),
     declaration(css, names.abilityJoiner, cssString(css, wording.abilityJoin?.joiner ?? NOTHING)),
-    declaration(css, names.reminderScale, wording.reminder.sizeScale ?? NEUTRAL_SCALE),
   ];
   if (justify)
   {
