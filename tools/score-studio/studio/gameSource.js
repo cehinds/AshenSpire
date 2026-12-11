@@ -1,6 +1,6 @@
 // The one seam between Score Studio and the game it edits: Studio asks for content by kind, and
 // the game's own content map says where each kind lives. Nothing here names a game.
-import { FillTemplate } from '../../../engine/foundation/textTemplate.js';
+import { FillTemplate } from '../../../engine/runtime/textTemplate.js';
 import { AppSetting } from './workspace/settings/appSettings.js';
 import config from './gameSource.json' with { type: 'json' };
 

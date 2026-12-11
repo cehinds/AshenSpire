@@ -53,12 +53,6 @@
     ]
   },
   "files": {
-    "engine/foundation/textTemplate.js": {
-      "max": 2
-    },
-    "engine/foundation/valuePath.js": {
-      "max": 2
-    },
     "engine/kernel/gameConfig.js": {
       "max": 649
     },
@@ -88,6 +82,12 @@
     },
     "engine/runtime/interpreter.mjs": {
       "max": 44
+    },
+    "engine/runtime/textTemplate.js": {
+      "max": 2
+    },
+    "engine/runtime/valuePath.js": {
+      "max": 2
     },
     "src/buildversion.js": {
       "max": 19

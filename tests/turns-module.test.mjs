@@ -10,6 +10,7 @@ import fixture from './fixtures/turns-module.json' with { type: 'json' };
 import switchFiles from '../engine/core/switches/switchFiles.json' with { type: 'json' };
 import { LoadSwitches } from '../engine/core/switches/switches.js';
 import { validateGameSchema } from '../engine/kernel/gameConfig.js';
+import { gameProfileCatalog } from '../src/content/generated/gameProfiles.js';
 
 const NAME = fixture.testName;
 const REPO_ROOT = fileURLToPath(new URL(fixture.repoRootFromTests, import.meta.url));
@@ -59,13 +60,19 @@ test(NAME.defaults, () =>
 test(NAME.foundation, () =>
 {
     const defaults = moduleFile(MANIFEST.defaults);
-    const foundation = readJson(fixture.foundationPath);
+    const descriptor = readJson(fixture.kernelPath)[fixture.kernelFoundationKey];
+    const profileFoundation = gameProfileCatalog.foundation;
 
     fixture.extractedKeys.forEach((key) =>
     {
+        assert.equal(
+            Object.hasOwn(descriptor, key),
+            false,
+            key,
+        );
         assert.deepEqual(
+            profileFoundation[key],
             defaults[key],
-            foundation[key],
             key,
         );
     });
