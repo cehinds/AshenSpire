@@ -16,6 +16,7 @@ import { EffectFaceScale } from './features/statusFace.js';
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
 import { CardChargeRules } from './chargedCost.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
+import { gameProfileAttributes } from './gameProfileRun.js';
 import { CONTENT_KEYS } from './simpleCombatFlags.js';
 
 const probeScopes = new WeakMap();
@@ -270,16 +271,19 @@ function PreferredReferenceClassId(def, scoreReference)
     : scoreReference.martialClass;
 }
 
-// A project that dropped the preferred class still gets a run: its first class with attributes.
-function ReferenceClassId(def, scoreReference, profile)
+// A project that dropped the preferred class still gets a run: its first class the profile gives
+// attributes to, read through the same door the run's creation uses.
+function ReferenceClassId(def, scoreReference, registries)
 {
   const preferred = PreferredReferenceClassId(def, scoreReference);
-  const attributes = Profile.gameContent(profile, CONTENT_KEYS.classAttributes);
-  if (!attributes || attributes[preferred])
+  const profile = registries.gameProfile;
+  if (gameProfileAttributes(profile, preferred))
   {
     return preferred;
   }
-  return Object.keys(attributes)[0] ?? preferred;
+  const authored = Object.keys(Profile.gameContent(profile, CONTENT_KEYS.classAttributes) ?? {});
+  const candidates = [...registries.classes.all().map((row) => row.id), ...authored];
+  return candidates.find((id) => gameProfileAttributes(profile, id)) ?? preferred;
 }
 
 // A neutral run on the registry's own profile, never the player's progressed state.
@@ -297,7 +301,7 @@ export function CardScoreReferenceContext(def, { registries } = {})
   }
   const { references } = entry;
   const scoreReference = CardUpgradeRules(registries).scoreReference;
-  const classId = ReferenceClassId(def, scoreReference, profile);
+  const classId = ReferenceClassId(def, scoreReference, registries);
   if (!references.has(classId))
   {
     const rules = State.createRunState({

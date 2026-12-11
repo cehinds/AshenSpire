@@ -18048,6 +18048,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/project-trigger-preview.test.mjs": {
+      "category": "tooling",
+      "$note": "The reference run behind a trigger's text preview always uses a class the project kept.",
+      "on": true,
+      "tests": {}
+    },
     "tests/prologue-editor-defaults.test.mjs": {
       "category": "run",
       "$note": "",
