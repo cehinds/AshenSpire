@@ -47,6 +47,7 @@ export function mountTitle(app, {
   onSettingsChange,
   onCollapse,
   onQuit,
+  hiddenActions = [], // title entries (data-title-action) a switched-off feature hides
   onCompendium,
   onBestiary,
   reopen = null, // 'new' | 'load' — re-open that door after a remount (a delete returns to where it was)
@@ -117,7 +118,7 @@ export function mountTitle(app, {
         ...(continueSlot == null ? [] : [entry('Load Game', 'load', { id: 'load-game' })]),
         entry('Settings', 'settings', { id: 'settings' }),
         entry('Exit', 'quit', { id: 'quit-game' }),
-      ],
+      ].filter((item) => !hiddenActions.includes(item.attrs.dataset.titleAction)),
       attrs: { 'data-component': UI.titleBrandLockup },
     });
     const quick = menu.querySelector('#quick-start');

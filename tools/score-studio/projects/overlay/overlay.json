@@ -1104,6 +1104,9 @@
     "profileEntry": "src/model/gameProfile.js",
     "profileId": "default",
     "$note_profile": "The game boots the bundle with its game profile applied (the profile's own and project cards), so the check applies the same profile.",
+    "gameFile": "{gameRoot}/game.json",
+    "featureRegistryEntry": "src/content/generated/gameFeatures.js",
+    "featureRegistryExport": "gameFeatures",
     "tempPrefix": "overlay-validate-",
     "argumentIndex": 2
   }

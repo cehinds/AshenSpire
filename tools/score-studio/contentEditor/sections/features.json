@@ -1,0 +1,16 @@
+{
+  "id": "features",
+  "kind": "features",
+  "label": "Features",
+  "config": "features.json",
+  "file": "{gameRoot}/game.json",
+  "registryFile": "{gameRoot}/content/gameFeatures.json",
+  "fightSources": {
+    "character": {
+      "file": "{gameRoot}/content/classes.json"
+    },
+    "enemy": {
+      "section": "enemies"
+    }
+  }
+}

@@ -30,6 +30,10 @@ import { StanceRulesSection } from './stanceRulesSection.js';
 import { CustomTagsSection } from './customTagsSection.js';
 import { WordingSection } from './wordingSection.js';
 import { EnemiesSection } from './enemiesSection.js';
+import {
+    FeaturesSection,
+    ReadHiddenSections,
+} from './featuresSection.js';
 import { SCORING_FILE_PATH, SCORING_FILE_SAVED_EVENT } from '../studio/scoringFileEvent.js';
 import { DomTag, DomEvent } from '../studio/kit/dom.js';
 
@@ -47,6 +51,7 @@ const SECTION_KINDS = {
     customTags: CustomTagsSection,
     wording: WordingSection,
     enemies: EnemiesSection,
+    features: FeaturesSection,
 };
 
 let openEditor = null;
@@ -342,6 +347,25 @@ class ContentEditor
         };
     }
 
+    // Sections owned by a feature that is off leave the picker and the all-rules search.
+    HideSections(sectionIds)
+    {
+        this.toolbar.sectionSearch.SetHidden(sectionIds);
+        this.rulesIndex.SetHidden(sectionIds);
+    }
+
+    async SyncHiddenSections()
+    {
+        const featuresConfig = this.config.sections.find((section) =>
+        {
+            return SECTION_KINDS[section.kind] === FeaturesSection;
+        });
+        if (featuresConfig)
+        {
+            this.HideSections(await ReadHiddenSections(this.store, featuresConfig));
+        }
+    }
+
     SectionConfig(sectionId)
     {
         return this.config.sections.find((candidate) => candidate.id === sectionId);
@@ -368,6 +392,7 @@ class ContentEditor
                     return this.OpenSectionEntry(targetSectionId, entryKey);
                 },
                 problems: this.problems,
+                onSectionsHidden: (ids) => this.HideSections(ids),
                 sections: this.config.sections,
                 visibility: this.visibility,
             });
@@ -699,6 +724,7 @@ async function openEditorFor(
         const editor = new ContentEditor(panel, config);
         await editor.AdoptDrafts(drafts);
         await editor.BackfillRows();
+        await editor.SyncHiddenSections();
         await editor.ShowSection(initialSectionId(config));
         openEditor = editor;
         editor.shipPanel.Resume();

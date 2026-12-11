@@ -105,6 +105,11 @@ import { PoseHandFromDeck } from './dev/poseHand.js';
 import { createLocationVisit, arriveAt, leaveLocation } from './engine/locations.js';
 import { CAMP_LOCATION } from './model/locations.js';
 import { mountTitle, focusTitleDefault } from './ui/screens/title.js';
+import { HiddenMenuActions } from '../engine/core/features/featureGraph.js';
+import { NormalizeRegistry } from '../engine/core/features/featureState.js';
+import { SingleFightExit, SingleFightPlan } from '../engine/core/features/singleFight.js';
+import { gameFeatures } from './content/generated/gameFeatures.js';
+import { gameProfileAuthors } from './content/generated/gameProfiles.js';
 import { refreshHudQuickSettings } from './ui/components/hudQuickSettings.js';
 import { InitUiLayoutRuntime } from './ui/uiLayoutRuntime.js';
 import { mountProfileNotice } from './ui/screens/profileNotice.js';
@@ -244,6 +249,11 @@ function reportContentValidationFailure(errors) {
   }
 }
 
+// The game file's start mode: a single fight, or null for the full flow. Read once from the
+// compiled game file; nothing else in this file knows which features are on.
+const featureRegistry = NormalizeRegistry(gameFeatures);
+const singleFight = SingleFightPlan(featureRegistry, gameProfileAuthors.default);
+
 const profileQuery = new URLSearchParams(location.search);
 const askedGameProfile = profileQuery.get('gameProfile') || profileQuery.get('wb.gameProfile') || globalThis.__ASHEN_GAME_PROFILE_PREVIEW__ || 'default';
 // An unknown, malformed or retired ?gameProfile= falls back to the default profile; it never stops boot.
@@ -267,7 +277,7 @@ let registries;
 let xpCombat = null;
 
 const cachedContentValidation = createContentValidationCache((gameProfile, configuration, configured) => {
-  const result = validateContent(configured);
+  const result = validateContent(configured, { game: gameProfileAuthors.default, featureRegistry: gameFeatures });
   const structuralProblems = isConfiguredRun(gameProfile) ? [] : advancedConfigStructuralProblems(contentBundle, configuration?.overrides || configuration);
   return { result, structuralProblems };
 });
@@ -846,6 +856,7 @@ function beginPreparedRun({ classId, seedString, customization, custom, starting
 // player asked to be in the climb now, so this climb does not queue the opening.
 // It records nothing as seen — the next ordinary climb still plays it.
 function startClimb({ skipOpening = false } = {}) {
+  if (singleFight) return enterSingleFight();
   // A dealt deck (Sealed, Draft, with any picks) was never stamped: give its
   // cards their equipment faces now, as the load door and every later restamp
   // do, so the first fight plays the same cards a reload would. A pool deck is
@@ -858,6 +869,29 @@ function startClimb({ skipOpening = false } = {}) {
   persist();
   if (pendingPrologueScene(run) !== null) return showPrologue();
   showMap();
+}
+
+// The single fight start mode: the configured enemy's encounter is put in the registry, then the
+// fight opens at once. No map, reward or other scene is entered.
+function enterSingleFight() {
+  const { encounter } = singleFight;
+  if (!registries.encounters.has(encounter.id)) registries.encounters.Replace(encounter);
+  persist();
+  enterCombat(null, encounter.id);
+}
+
+// Where a finished single fight goes: the game file's own transition from combat, which the
+// start mode points at the opening scene.
+function singleFightExit(result) {
+  if (!singleFight) return null;
+  const exit = SingleFightExit(singleFight, result);
+  return exit === gameProfileAuthors.default[featureRegistry.keys.entry] ? exit : null;
+}
+
+function endSingleFight(combat) {
+  if (xpCombat === combat) xpCombat = null;
+  saves.clearRun(activeSlot);
+  showTitle();
 }
 
 function showPrologue() {
@@ -1305,6 +1339,7 @@ function showTitle({ skipStartup = false, focusDefault = false, focusCursor = tr
     onSettingsChange: persistSettingsChange,
     onCollapse: showCollapsedTitle,
     onQuit: quitGame,
+    hiddenActions: HiddenMenuActions(NormalizeRegistry(gameFeatures), gameProfileAuthors.default),
     artNotice: drawArtNotice,
   });
   if (focusDefault) focusTitleDefault(app, { showCursor: focusCursor });
@@ -1838,6 +1873,9 @@ async function showFinishedRun(victory) {
 
 function showCustomize(slot = 1, catalog = false) {
   rebuildRegistries(saves.loadMeta().settings || {}, selectedGameProfile);
+  if (singleFight) {
+    return startRunInSlot({ classId: singleFight.classId, seedString: randomSeedString(), gameProfile: selectedGameProfile }, slot);
+  }
   if (isConfiguredRun(selectedGameProfile) && !gameModule(selectedGameProfile, 'class-selection')) {
     const classes = gameContent(selectedGameProfile, 'classes');
     const defaultClass = classes.find(row => !IsClassDisabled(selectedGameProfile, row.id)) || classes[0];
@@ -2427,6 +2465,7 @@ async function onCombatEnd(result, combat, enc) {
   // are then installed synchronously before the next durable checkpoint.
   if (result === 'victory') await victoryBeat(app.querySelector('.combat'), { title: victoryTitle(enc), ms: registries.balance.ui.victoryBeat.ms });
   if (!owned()) return;
+  if (singleFightExit(result)) return endSingleFight(combat);
   // A repeated callback for the same terminal combat cannot pay progression
   // twice. Reloads resume the persisted reward receipt after this settlement.
   if (configuredSkillProgression(run)) {

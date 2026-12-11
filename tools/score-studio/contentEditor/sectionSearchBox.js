@@ -150,6 +150,7 @@ export class SectionSearchBox
     })
     {
         this.sections = sections;
+        this.hiddenIds = new Set();
         this.onSection = onSection;
         this.onFilter = onFilter;
         this.getEntries = getEntries;
@@ -235,6 +236,20 @@ export class SectionSearchBox
         ]);
 
         this.ShowSection(this.currentSectionId);
+    }
+
+    /** Leaves these section ids out of the menu (a switched-off feature owns them). */
+    SetHidden(sectionIds)
+    {
+        this.hiddenIds = new Set(sectionIds);
+    }
+
+    VisibleSections()
+    {
+        return this.sections.filter((section) =>
+        {
+            return !this.hiddenIds.has(section.id);
+        });
     }
 
     CurrentSection()
@@ -358,7 +373,7 @@ export class SectionSearchBox
     {
         const query = this.showAll ? '' : this.input.value;
         const { sections, entries } = FilterSuggestions(
-            this.sections,
+            this.VisibleSections(),
             this.getEntries(),
             query,
             { showAllSections: this.showAll },

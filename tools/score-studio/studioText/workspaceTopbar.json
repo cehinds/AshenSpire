@@ -83,6 +83,7 @@
     "items": {
       "$note": "Menu row labels for workspace-backed actions and entries without a Studio command yet.",
       "newLoadout": "New loadout",
+      "features": "Features…",
       "newWeapon": "New weapon",
       "newArmour": "New armour",
       "newRelic": "New relic",

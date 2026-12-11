@@ -54,9 +54,27 @@ import { seatProblems } from './validate/seats.js';
 import { uiHoldProblems } from './validate/uiHolds.js';
 import { handOverlapProblems } from './validate/handOverlap.js';
 import { mapBalanceProblems } from './validate/mapBalance.js';
-import { entityCrossProblems } from './validate/entityCross.js';
+import { cardClassProblems, entityCrossProblems } from './validate/entityCross.js';
 import { thresholdProcProblems } from './validate/thresholdProcs.js';
 import { scriptBudgetProblems } from './validate/scriptBudget.js';
+import { GatedValidatorIds } from '../../engine/core/features/featureGraph.js';
+import { FeatureProblems } from '../../engine/core/features/featureProblems.js';
+import { NormalizeRegistry } from '../../engine/core/features/featureState.js';
+
+// The validators a feature can switch off, by the id gameFeatures.json lists them under.
+const FEATURE_GATED_CHECKS = {
+  questProblems,
+  rewardScheduleProblems,
+  progressionProblems,
+  SaveUpgradePolicyProblems,
+  classTreeProblems,
+  equipmentProblems,
+  seatProblems,
+  mapBalanceProblems,
+  cardClassProblems,
+};
+export const GATEABLE_VALIDATOR_IDS = Object.keys(FEATURE_GATED_CHECKS);
+const GATE_IDS = new Map(Object.entries(FEATURE_GATED_CHECKS).map(([id, check]) => [check, id]));
 
 /**
  * The template-token grammar, in ONE place. `{block}`, `{bleed}`, `{damage.2}`.
@@ -116,37 +134,51 @@ function collectContentProblems(bundle, errors = [], options = {}) {
   const b = bundle || {};
   const warnings = [];
   const ctx = { bundle, warnings };
+  // A validator whose feature is off in options.game is skipped; no game file gates nothing.
+  // options.featureRegistry is the game's gameFeatures.json.
+  const registry = options.game && options.featureRegistry
+    ? NormalizeRegistry(options.featureRegistry)
+    : null;
+  const gated = new Set(registry ? GatedValidatorIds(registry, options.game) : []);
+  const gate = (check) => {
+    if (!gated.has(GATE_IDS.get(check))) check(b, err, ctx);
+  };
   rootProblems(b, err, ctx);
 
-  questProblems(b, err, ctx);
+  gate(questProblems);
 
   idSetProblems(b, err, ctx);
 
   cardCostProblems(b, err, ctx);
   balanceRowProblems(b, err, ctx);
-  rewardScheduleProblems(b, err, ctx);
+  gate(rewardScheduleProblems);
 
-  progressionProblems(b, err, ctx);
-  SaveUpgradePolicyProblems(b, err);
-  classTreeProblems(b, err, ctx);
+  gate(progressionProblems);
+  gate(SaveUpgradePolicyProblems);
+  gate(classTreeProblems);
 
   tagContextProblems(b, err, ctx);
-  equipmentProblems(b, err, ctx);
+  gate(equipmentProblems);
 
   schemaWalkProblems(b, err, ctx);
 
   hudResourceProblems(b, err, ctx);
 
-  seatProblems(b, err, ctx);
+  gate(seatProblems);
   uiHoldProblems(b, err, ctx);
   handOverlapProblems(b, err, ctx);
-  mapBalanceProblems(b, err, ctx);
+  gate(mapBalanceProblems);
 
+  gate(cardClassProblems);
   entityCrossProblems(b, err, ctx);
 
   thresholdProcProblems(b, err, ctx);
 
   scriptBudgetProblems(b, err, ctx);
+
+  if (registry) {
+    for (const problem of FeatureProblems(registry, options.game, b)) err(problem.path, problem.msg);
+  }
 
   const { scriptReport } = ctx;
   return {
