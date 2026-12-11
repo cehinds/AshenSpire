@@ -1,5 +1,5 @@
 {
-  "id": "handRuleRows",
+  "id": "handRules",
   "label": "Hand and draw rules",
   "file": "games/ashenspire/packs/core/handRules.json",
   "entries": [
@@ -8,7 +8,7 @@
     }
   ],
   "fixedEntries": true,
-  "optionList": "handRuleRows",
+  "optionList": "handRules",
   "listValue": "{label}",
   "fields": [
     {

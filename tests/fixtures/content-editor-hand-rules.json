@@ -5,8 +5,8 @@
     "list": "the list editor offers the off hand rules, and turning one on or off flips only its flag",
     "edit": "editing a counted hand rule changes only its count"
   },
-  "sectionId": "handRuleRows",
-  "kind": "handRuleRows",
+  "sectionId": "handRules",
+  "kind": "handRules",
   "file": "games/ashenspire/packs/core/handRules.json",
   "flag": "active",
   "activeKeys": [
