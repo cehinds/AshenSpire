@@ -873,8 +873,16 @@ function startClimb({ skipOpening = false } = {}) {
 
 // The single fight start mode: the configured enemy's encounter is put in the registry, then the
 // fight opens at once. No map, reward or other scene is entered.
+// An enemy sits in one pool (its size follows it), so the fight takes the pool its own encounter has.
+function singleFightEncounter(plan) {
+  const [enemyId] = plan.encounter.enemies;
+  const own = registries.encounters.all()
+    .find((row) => row.id !== plan.encounter.id && row.enemies.includes(enemyId));
+  return own ? { ...plan.encounter, pool: own.pool } : plan.encounter;
+}
+
 function enterSingleFight() {
-  const { encounter } = singleFight;
+  const encounter = singleFightEncounter(singleFight);
   if (!registries.encounters.has(encounter.id)) registries.encounters.Replace(encounter);
   persist();
   enterCombat(null, encounter.id);
