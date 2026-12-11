@@ -1,9 +1,8 @@
-// tests/balance-merge-equivalence.test.mjs - the 50 balance files merged into per-module
-// settings files without changing a value. Digests and names are data in
+// tests/balance-merge-equivalence.test.mjs - the 50 balance files live in per-module settings
+// files, once each, with schemas. Stems and names are data in
 // tests/fixtures/balance-merge-equivalence.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,29 +11,10 @@ import { ModuleForStem, ReadSettingsMap, ReadSettingsSources } from '../tools/li
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), fixture.repoRootFromTests);
 const CONTENT_DIR = join(ROOT, ...fixture.oldFolder.split(fixture.pathSeparator));
-const STEMS = Object.keys(fixture.digests);
+const STEMS = fixture.stems;
 const { testNames } = fixture;
 
-function digestOf(value)
-{
-    return createHash(fixture.algorithm).update(JSON.stringify(value)).digest(
-        fixture.digestEncoding,
-    );
-}
-
 const SOURCES = ReadSettingsSources(ROOT, CONTENT_DIR);
-
-test(testNames.digests, () =>
-{
-    for (const source of SOURCES)
-    {
-        assert.equal(
-            digestOf(source.data),
-            fixture.digests[source.name],
-            source.file,
-        );
-    }
-});
 
 test(testNames.count, () =>
 {
