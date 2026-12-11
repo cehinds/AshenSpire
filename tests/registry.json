@@ -8766,6 +8766,16 @@
         "a section with no source draws no tag and no dot": true
       }
     },
+    "tests/card-preview-snapshot.test.mjs": {
+      "category": "content",
+      "$note": "The Card preview's Before side renders under the saved content and restores the draft look after.",
+      "on": true,
+      "tests": {
+        "the saved content is the baseline each content sync reports, by file path": true,
+        "a render under the snapshot sees the saved look and the draft look comes back after it": true,
+        "the draft look comes back when the render throws": true
+      }
+    },
     "tests/content-editor-entry-menu.test.mjs": {
       "category": "content",
       "$note": "Game rules entry header: every action is a row of one menu built from config, and the entry name shows once.",

@@ -26,7 +26,8 @@
     "fitMode": "is-fit",
     "zoomMode": "is-zoomed",
     "tools": "card-preview-tools",
-    "stressToggle": "card-preview-stress"
+    "stressToggle": "card-preview-stress",
+    "compareToggle": "card-preview-compare"
   },
   "text": {
     "add": "workspaceHosted.cardPreview.add",
@@ -34,7 +35,11 @@
     "empty": "workspaceHosted.cardPreview.empty",
     "zoomTip": "workspaceHosted.cardPreview.zoomTip",
     "stress": "workspaceHosted.cardPreview.stress",
-    "stressTip": "workspaceHosted.cardPreview.stressTip"
+    "stressTip": "workspaceHosted.cardPreview.stressTip",
+    "compare": "workspaceHosted.cardPreview.compare",
+    "compareTip": "workspaceHosted.cardPreview.compareTip",
+    "saved": "workspaceHosted.cardPreview.saved",
+    "draft": "workspaceHosted.cardPreview.draft"
   },
   "faceKeyDataset": "faceKey",
   "faceKeyPrefix": "preview:",
@@ -72,7 +77,9 @@
     "percentOf": 100
   },
   "selectors": {
-    "face": ".card-preview-face"
+    "face": ".card-preview-face",
+    "card": ".card",
+    "stage": ".studio-card-stage"
   },
   "units": {
     "pixel": "px"
@@ -81,6 +88,11 @@
     "$note": "The Stress cards toggle pins the project's shortest-text and longest-text cards beside the selected one; ignoreBelow skips cards that print no rules text. The last choice is kept in the browser under storageKey; it starts off.",
     "ignoreBelow": 0,
     "storageKey": "studio.cardPreview.stress",
+    "on": "on"
+  },
+  "compare": {
+    "$note": "The Before / after toggle shows the selected card as last saved next to the draft. The last choice is kept in the browser under storageKey; it starts off.",
+    "storageKey": "studio.cardPreview.compare",
     "on": "on"
   }
 }

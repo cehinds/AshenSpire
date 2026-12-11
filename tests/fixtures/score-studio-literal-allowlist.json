@@ -491,6 +491,27 @@
     "tools/score-studio/studio/faceHandles.js": {
       "max": 0
     },
+    "tools/score-studio/studio/faceHandles/boxDriver.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/faceHandles/contentRoot.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/faceHandles/drivers.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/faceHandles/markDriver.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/faceHandles/refreshThrottle.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/faceHandles/textDriver.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/faceMarquee.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/faceRulesText.js": {
       "max": 4
     },
@@ -941,6 +962,9 @@
     "tools/score-studio/studio/paneNameDialog.js": {
       "max": 0
     },
+    "tools/score-studio/studio/partPanel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/playDebug/bossKeep.js": {
       "max": 0
     },
@@ -1262,6 +1286,9 @@
     "tools/score-studio/studio/sections.js": {
       "max": 0
     },
+    "tools/score-studio/studio/selectionModes.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/shortcuts.js": {
       "max": 0
     },
@@ -1338,6 +1365,9 @@
       "max": 0
     },
     "tools/score-studio/studio/tagWeightRows.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/textRuleSource.js": {
       "max": 0
     },
     "tools/score-studio/studio/textSelection.js": {
@@ -1499,7 +1529,16 @@
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewViewSwitcher.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/cardPreview/configSnapshot.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/configSnapshotTexts.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/cardPreview/previewViews.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/snapToolbar.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/character/characterArtUpload.js": {
