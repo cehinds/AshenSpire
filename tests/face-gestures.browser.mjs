@@ -102,7 +102,7 @@ function startRecording()
     {
         const lists = list.filter((entry) => entry.type === 'childList');
         record.mutations += lists.length;
-        lists.slice(0, 6).forEach((entry) => record.sample.push(`${entry.target.className || entry.target.tagName}+${entry.addedNodes.length}-${entry.removedNodes.length}`));
+        lists.slice(0, 6).forEach((entry) => record.sample.push(`${entry.target.className || entry.target.tagName}+${[...entry.addedNodes].map((node) => node.className || node.nodeName)}-${[...entry.removedNodes].map((node) => node.className || node.nodeName)}`));
     });
     record.observer.observe(document, { subtree: true, childList: true });
     const tick = (now) =>
@@ -248,8 +248,33 @@ function checkKept(gesture, before, after)
     });
 }
 
+// Sets a field of the open art draft, as the part panel does, so a gesture runs in that state.
+async function setDraft(page, edit)
+{
+    await page.evaluate(async (change) =>
+    {
+        const editor = await import(change.module);
+        const store = await editor.ContentEditorStore();
+        const root = store.Root(change.file);
+        const parent = change.path.slice(0, -1).reduce((node, key) => node[key], root);
+        parent[change.path.at(-1)] = change.value;
+        store.MarkChanged(change.file);
+    }, edit);
+    await page.waitForTimeout(cases.settleMs);
+}
+
+function checkFont(gesture, before, after)
+{
+    const same = before.sizes.every((size, index) => size.font === after.sizes[index]?.font);
+    assert.ok(same, Fill(messages.font, { gesture: gesture.name }));
+}
+
 async function runGesture(page, gesture)
 {
+    if (gesture.draft)
+    {
+        await setDraft(page, { ...cases.draftFile, ...gesture.draft });
+    }
     const start = await rectOf(page, selectors.layer);
     const before = await looks(page);
     const preview = await drag(page, gesture, start);
@@ -257,6 +282,10 @@ async function runGesture(page, gesture)
     if (gesture.keepsSize)
     {
         checkKept(gesture, before, await looks(page));
+    }
+    if (gesture.keepsFont)
+    {
+        checkFont(gesture, before, await looks(page));
     }
     await page.keyboard.press(cases.undoKey);
     await page.waitForTimeout(cases.settleMs);
@@ -281,6 +310,7 @@ try
     {
         await runGesture(page, gesture);
     }
+    await setDraft(page, { ...cases.draftFile, ...cases.restoreDraft });
     console.log(Fill(messages.passed, { count: cases.gestures.length }));
 }
 catch (error)

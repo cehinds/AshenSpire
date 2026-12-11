@@ -6,7 +6,10 @@
         "chrome": "CHROME_PATH"
     },
     "defaultPlaywright": "playwright-core",
-    "viewport": { "width": 1600, "height": 1000 },
+    "viewport": {
+        "width": 1600,
+        "height": 1000
+    },
     "deviceScaleFactor": 1.25,
     "startPath": "tools/score-studio/",
     "bootWaitMs": 12000,
@@ -34,9 +37,41 @@
         "textNodes": ".ic-text *"
     },
     "gestures": [
-        { "name": "move down", "grab": "frame", "dx": 0, "dy": 40, "keepsSize": true },
-        { "name": "move sideways", "grab": "frame", "dx": 30, "dy": 0, "keepsSize": true },
-        { "name": "resize corner", "grab": "handle", "dx": 30, "dy": 30 }
+        {
+            "name": "move down",
+            "grab": "frame",
+            "dx": 0,
+            "dy": 40,
+            "keepsSize": true
+        },
+        {
+            "name": "move sideways",
+            "grab": "frame",
+            "dx": 30,
+            "dy": 0,
+            "keepsSize": true
+        },
+        {
+            "name": "resize corner",
+            "grab": "handle",
+            "dx": 30,
+            "dy": 30
+        },
+        {
+            "name": "resize with auto scale off",
+            "grab": "handle",
+            "dx": -30,
+            "dy": -20,
+            "keepsFont": true,
+            "draft": {
+                "path": [
+                    "rules",
+                    "textBox",
+                    "autoScale"
+                ],
+                "value": false
+            }
+        }
     ],
     "messages": {
         "preview": "{gesture}: at step {step} the element moved {moved} (pointer {pointer}) in {axis}",
@@ -48,6 +83,19 @@
         "kept": "{gesture}: {what} changed size or font while moving",
         "mutations": "{gesture}: {count} nodes were added or removed before the release",
         "frames": "{gesture}: frame time p95 {p95} ms is over {budget} ms",
-        "passed": "face gestures: {count} gestures passed"
+        "passed": "face gestures: {count} gestures passed",
+        "font": "{gesture}: the text size changed while auto scale is off"
+    },
+    "draftFile": {
+        "module": "/tools/score-studio/contentEditor/contentEditor.js",
+        "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard"
+    },
+    "restoreDraft": {
+        "path": [
+            "rules",
+            "textBox",
+            "autoScale"
+        ],
+        "value": true
     }
 }

@@ -15,6 +15,7 @@ import {
     PartAtPoint,
     SelectedFaceParts,
     SetFrameResolver,
+    SuspendFaceHover,
 } from './faceSelection.js';
 import {
     NodePool,
@@ -294,6 +295,7 @@ async function beginGesture(event, handle)
         ...faceUnit(items),
         start: groupRect(items),
     };
+    SuspendFaceHover(true);
     const sessions = await beginSessions(items.filter(canDrag));
     const origin = {
         x: event.clientX,
@@ -356,6 +358,7 @@ async function beginGesture(event, handle)
             flushMove();
         }
         waiting = null;
+        SuspendFaceHover(false);
         window.removeEventListener(config.dom.events.move, move, true);
         window.removeEventListener(config.dom.events.up, stop, true);
         window.removeEventListener(config.dom.events.key, onKey, true);
