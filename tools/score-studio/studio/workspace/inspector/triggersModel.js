@@ -13,6 +13,7 @@ import {
     StanceLabel,
 } from '../../dynamicChoices.js';
 import { TriggerPreviewSentence } from '../../effectText.js';
+import { CatalogueSummary } from './triggerConditionCatalogue.js';
 import { IsTargetDropped, IsTargetlessOp } from '../../featureDefaults.js';
 import { Capitalise } from '../../studioCore.js';
 import {
@@ -441,6 +442,11 @@ function conditionLabel(predicate)
     if (predicate.p === conditionPredicates.everyNthCardThisCombat && Number.isFinite(predicate.n))
     {
         return chipLabelWord(chipLabelIds.everyNth, { n: predicate.n });
+    }
+    const catalogueSummary = CatalogueSummary(predicate);
+    if (catalogueSummary)
+    {
+        return catalogueSummary;
     }
     const vocab = ConditionVocabWords(predicate.p);
     return Capitalise(vocab || predicate.p);

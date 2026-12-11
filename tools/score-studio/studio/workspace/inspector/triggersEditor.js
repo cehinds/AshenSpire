@@ -31,6 +31,8 @@ import {
     triggerSubWord,
     triggerWords,
 } from './triggerConditionPicker.js';
+import { CatalogueEntryFor } from './triggerConditionCatalogue.js';
+import { CatalogueChipNodes } from './triggerConditionParams.js';
 import { TriggerEffectRowNode } from './triggerEffectRow.js';
 import {
     AddConditionPredicate,
@@ -613,7 +615,28 @@ function chipBodyNodes(binding, row, item)
             ),
         ];
     }
+    const catalogueEntry = CatalogueEntryFor(inner?.p);
+    if (catalogueEntry)
+    {
+        return CatalogueChipNodes(
+            catalogueEntry,
+            inner,
+            catalogueChipBuild(binding, row, item),
+        );
+    }
     return [El(DomTag.Span, triggerClasses.chipLabel, item.label)];
+}
+
+function catalogueChipBuild(binding, row, item)
+{
+    return {
+        label: (text) => El(DomTag.Span, triggerClasses.chipLabel, text),
+        prefix: (text) => El(DomTag.Span, triggerClasses.chipPrefix, text),
+        button: chipParamButton,
+        change: (patch) => binding.edit(
+            (def) => UpdateIfPredicateField(def, row.index, item.position, patch),
+        ),
+    };
 }
 
 function conditionChip(binding, row, item)

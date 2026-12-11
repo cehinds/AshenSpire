@@ -843,7 +843,8 @@
     "cardTypes": ["attack", "skill", "power"],
     "conditionPrefixes": {
       "preset": "preset:",
-      "builder": "builder:"
+      "builder": "builder:",
+      "catalogue": "catalogue:"
     },
     "conditionPredicates": {
       "hasStatus": "hasStatus",

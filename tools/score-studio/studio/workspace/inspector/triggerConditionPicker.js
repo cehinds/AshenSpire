@@ -7,6 +7,13 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import { ValuePicker } from '../kit/valuePicker.js';
 import { StatusChoices } from './effectsViewModel.js';
 import { RuleActionOptions, RulePickerIds } from './ruleLinkAction.js';
+import {
+    BlankPredicate,
+    CatalogueEntries,
+    CatalogueWord,
+    PickerGroupId,
+} from './triggerConditionCatalogue.js';
+import { AskEntryParams } from './triggerConditionParams.js';
 
 const { triggersSection } = inspector;
 const {
@@ -21,6 +28,8 @@ const {
     conditionRanges,
     conditionPredicates,
 } = triggersSection;
+
+const CATALOGUE_LABEL_PART = 'label';
 
 export function triggerWords(wordId, wordTokens)
 {
@@ -96,7 +105,26 @@ function conditionPickerChoices()
             group: paramGroup,
         }
     ));
-    return [...builders, ...presets];
+    const catalogueRows = CatalogueEntries().map((entry) => (
+        {
+            value: `${conditionPrefixes.catalogue}${entry.id}`,
+            label: CatalogueWord(entry.id, CATALOGUE_LABEL_PART),
+            group: triggerSubWord(
+                subPaths.conditionGroups,
+                entry.group || PickerGroupId,
+            ),
+        }
+    ));
+    return [...builders, ...catalogueRows, ...presets];
+}
+
+function handleCatalogueEntry(anchor, onPredicate, entryId)
+{
+    const entry = CatalogueEntries().find((candidate) => candidate.id === entryId);
+    if (entry)
+    {
+        AskEntryParams(anchor, entry, BlankPredicate(entry), onPredicate);
+    }
 }
 
 function handleConditionBuilder(anchor, onPredicate, builderId)
@@ -203,6 +231,15 @@ export function OpenConditionPicker(anchor, onPredicate)
                     anchor,
                     onPredicate,
                     pickedValue.slice(conditionPrefixes.builder.length),
+                );
+                return;
+            }
+            if (pickedValue.startsWith(conditionPrefixes.catalogue))
+            {
+                handleCatalogueEntry(
+                    anchor,
+                    onPredicate,
+                    pickedValue.slice(conditionPrefixes.catalogue.length),
                 );
                 return;
             }
