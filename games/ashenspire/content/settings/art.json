@@ -1820,7 +1820,9 @@
       "rule": "{selector} { {declaration} }",
       "narrow": "{query} { {rule} }",
       "noteKey": "$note",
-      "styleTag": "style"
+      "styleTag": "style",
+      "openers": "([",
+      "closers": ")]"
     },
     "$note": {
       "mountAttribute": "The attribute a screen puts on the element that holds its cards. Its value is the view's mount.",
