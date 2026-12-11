@@ -48,3 +48,13 @@ export function CardIsPlayable(cardTypes, card)
 {
     return CardCategoryFlags(cardTypes, card)[words.playFlag] !== FLAG_OFF;
 }
+
+/**
+ * @param {object} cardTypes The card types registry.
+ * @param {object | undefined} card The card row.
+ * @returns {boolean} False when the card's category has no cost, so its face prints none.
+ */
+export function CardHasCost(cardTypes, card)
+{
+    return CardCategoryFlags(cardTypes, card)[words.costFlag] !== FLAG_OFF;
+}

@@ -12,5 +12,8 @@
     "rewards": "entersRewards",
     "shops": "entersShops"
   },
-  "playFlag": "playable"
+  "playFlag": "playable",
+  "costFlag": "hasCost",
+  "targetFlag": "hasTarget",
+  "hidesFieldsFlag": "hidesFields"
 }

@@ -1,3 +1,4 @@
+import { CardHasCost } from '../../../engine/kernel/cardCategory.js';
 import { ChannelLabel } from '../../model/damageChannels.js';
 import { StatusFaceScale, StatusFaceWord } from '../../model/features/statusFace.js';
 import { FaceCostProfile } from '../../model/faceCosts.js';
@@ -392,10 +393,12 @@ export function renderCard(registries, ref, opts = {}) {
   // no skill at all, which reads as "no action cost printed" — i.e. unknown — not
   // as "free". Only the SECONDARY pools elide at zero: a card that spends no
   // stamina and no mana should not print two empty rails.
-  const costRows = [
+  const printedCostRows = [
     ['stamina', 'cost stamina-cost', 'skill', cost, true],
     ['mana', 'mana-cost', 'MP', manaCost, false],
   ].filter(([, , , value, keepZero]) => value != null && (keepZero || value !== 0));
+  // A category with no cost (card category flags) prints no cost gem.
+  const costRows = CardHasCost(opts.cardTypes ?? registries.balance?.cardTypes, def) ? printedCostRows : [];
   el.dataset.wireframe = 'WC1';
   // THE SAME THREE LEVELS THE EQUIPMENT FACE USES, and deliberately the same
   // vocabulary rather than a second one shaped like it. dev unified these two
