@@ -1,0 +1,54 @@
+{
+  "$note": "Names and words the Combat feel buttons test uses: a small rule list the Duplicate and move buttons edit, and the status words they say.",
+  "rulesFile": "games/ashenspire/content/combatFeel.json",
+  "rulesKey": "reactions",
+  "buttonClass": "test-button",
+  "clickEvent": "click",
+  "rules": [
+    {
+      "id": "first"
+    },
+    {
+      "id": "second"
+    },
+    {
+      "id": "secondCopy"
+    }
+  ],
+  "entryIndex": 1,
+  "lastIndex": 2,
+  "afterDuplicate": [
+    "first",
+    "second",
+    "secondCopy2",
+    "secondCopy"
+  ],
+  "afterMoveUp": [
+    "second",
+    "first",
+    "secondCopy"
+  ],
+  "afterMoveDown": [
+    "first",
+    "secondCopy",
+    "second"
+  ],
+  "unchanged": [
+    "first",
+    "second",
+    "secondCopy"
+  ],
+  "edgeStatus": "secondCopy is already at the bottom.",
+  "titles": {
+    "duplicate": "Duplicate adds a copy with a free id just below the rule and reloads",
+    "up": "Earlier swaps the rule with the one above it",
+    "down": "Later swaps the rule with the one below it",
+    "edge": "Later on the last rule changes nothing and says so"
+  },
+  "handlers": {
+    "duplicate": "hitReactionDuplicate",
+    "up": "hitReactionMoveUp",
+    "down": "hitReactionMoveDown"
+  },
+  "host": "localhost"
+}
