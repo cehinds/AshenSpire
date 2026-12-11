@@ -1,0 +1,23 @@
+{
+  "$note": "The stock default weakness of a project enemy follows the project's feature switch (tests/project-overlay-default-weakness.test.mjs). The payload is the enemy case of project-overlay-deck.json.",
+  "titles": {
+    "on": "a project enemy with no weakness gets the stock default weakness",
+    "off": "with the default enemy weakness switched off the enemy has no weakness"
+  },
+  "projectId": "default-weakness-test",
+  "rootStep": "..",
+  "encoding": "utf8",
+  "gameFolder": "games/ashenspire",
+  "gameFile": "games/ashenspire/game.json",
+  "featureId": "enemyDefaultWeakness",
+  "weaknessKey": "weaknesses",
+  "jsonIndent": 2,
+  "off": {
+    "formatVersion": 1,
+    "features": {
+      "enabled": {
+        "enemyDefaultWeakness": false
+      }
+    }
+  }
+}

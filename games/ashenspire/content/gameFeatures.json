@@ -476,6 +476,12 @@
       ]
     },
     {
+      "id": "enemyDefaultWeakness",
+      "name": "Default enemy weakness",
+      "$note": "The weakness a project enemy gets when its sheet lists none. Off: such an enemy has no weakness.",
+      "default": true
+    },
+    {
       "id": "deckView",
       "name": "Deck screen",
       "$note": "The screen that lists the deck.",

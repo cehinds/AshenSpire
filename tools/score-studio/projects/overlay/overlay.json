@@ -355,6 +355,8 @@
           }
         },
         "cardsFile": "{gameRoot}/packs/core/cards.json",
+        "gameFile": "{gameRoot}/game.json",
+        "defaultWeaknessFeature": "enemyDefaultWeakness",
         "defaultWeaknesses": [
           {
             "to": "blunt",

@@ -3835,6 +3835,24 @@
         "with the hit roll off, a card prints no Entry Precision line and no Precision chip": true
       }
     },
+    "tests/card-category-flags.test.mjs": {
+      "category": "cards",
+      "$note": "Card categories are rows of the card types registry; a type that states no flags behaves as",
+      "on": true,
+      "tests": {}
+    },
+    "tests/card-category-form.test.mjs": {
+      "category": "cards",
+      "$note": "A card category hides the card form fields its flags and hide list name.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/card-category-guards.test.mjs": {
+      "category": "cards",
+      "$note": "The deck, hand, draw and play guards read a card's category flags, never a category name.",
+      "on": true,
+      "tests": {}
+    },
     "tests/card-choice-mode-cost-ui.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -5525,6 +5543,12 @@
         "class bonus obeys rarity unlocks and sends excess copies to the sideboard": true,
         "legacy frozen book definitions with no odds grant XP without bonuses": true
       }
+    },
+    "tests/class-card-bonus.test.mjs": {
+      "category": "cards",
+      "$note": "The attribute points a class card gives while its class is held: its effects, and the passive",
+      "on": true,
+      "tests": {}
     },
     "tests/class-level-bonus.test.mjs": {
       "category": "cards",
@@ -12627,6 +12651,12 @@
         "Score Studio item roster, weight examples, and itemArtLayers persistence work end-to-end": true
       }
     },
+    "tests/equipment-trigger-lines.test.mjs": {
+      "category": "gear",
+      "$note": "Weapon and armour card text comes from the piece's named triggers.",
+      "on": true,
+      "tests": {}
+    },
     "tests/equipmentCard.test.mjs": {
       "category": "gear",
       "$note": "",
@@ -17922,6 +17952,18 @@
       "on": true,
       "tests": {}
     },
+    "tests/project-overlay-deck.test.mjs": {
+      "category": "tooling",
+      "$note": "A project character's opening deck is the deck assigned to its record, with the copies the deck",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-default-weakness.test.mjs": {
+      "category": "tooling",
+      "$note": "A project enemy that lists no weakness gets the stock default only while its feature is on.",
+      "on": true,
+      "tests": {}
+    },
     "tests/project-overlay-draftable.test.mjs": {
       "category": "tooling",
       "$note": "A project can draft any file Studio's Game rules sections and settings write; the overlay's",
@@ -17953,14 +17995,20 @@
       "tests": {}
     },
     "tests/project-overlay-stale-draft.test.mjs": {
-      "category": "general",
-      "$note": "A project's stale rules draft still gets sections the game added since.",
+      "category": "tooling",
+      "$note": "A project's draft of a rules block was made against an older game. The overlay lays the project's",
       "on": true,
       "tests": {}
     },
     "tests/project-overlay-valid.test.mjs": {
       "category": "tooling",
       "$note": "A project that removes records builds an overlay the game's content validation accepts: what a",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-strike-damage.test.mjs": {
+      "category": "tooling",
+      "$note": "The single fight played headless from the real Ash n Sword snapshot: the player and the enemy",
       "on": true,
       "tests": {}
     },
@@ -20305,6 +20353,12 @@
         "a numbered import name stays within the name limit": true
       }
     },
+    "tests/score-studio-card-type-name.test.mjs": {
+      "category": "tooling",
+      "$note": "The gallery subtitle names a card by its Card Type, not its base type.",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-character-inspector.test.mjs": {
       "category": "tooling",
       "$note": "Unit tests for the unified Character Inspector models: custom character factory, live derived",
@@ -20442,6 +20496,12 @@
         "a deck filter whose loadout was deleted falls back to All and tells the gallery": true
       },
       "reason": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): imports studioState.js, which reads localStorage at load; Node 24 has none and the test installs no stub"
+    },
+    "tests/score-studio-deck-copies.test.mjs": {
+      "category": "tooling",
+      "$note": "Deck copy counts: re-adding a removed card, copying a deck and the copies stepper.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-deck-file.test.mjs": {
       "category": "tooling",
@@ -20976,6 +21036,12 @@
         "a pane that cannot be revealed (the dock is off) reads as off, not as revealed": true,
         "every view the Window menu opens is a view feature, and none of them can throw": true
       }
+    },
+    "tests/score-studio-features-characters.test.mjs": {
+      "category": "tooling",
+      "$note": "The Features panel's character suggestions come from the project's own player characters.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-features-kit.test.mjs": {
       "category": "tooling",
@@ -24315,6 +24381,12 @@
         "a restored version-1 fight routes the arcane-exposure effect to Poise": true
       }
     },
+    "tests/single-fight-play.test.mjs": {
+      "category": "general",
+      "$note": "The single fight played headless from the real Ash n Sword snapshot: the player and the enemy",
+      "on": true,
+      "tests": {}
+    },
     "tests/site-revisit.test.mjs": {
       "category": "tooling",
       "$note": "Trader and Blacksmith re-entry (owner, 2026-11-18): like a rest site, a shop node you left and still stand on re-opens, until you",
@@ -25793,6 +25865,12 @@
         "without the server, one file is downloaded and the draft stays": true
       }
     },
+    "tests/studio-live-card-types.test.mjs": {
+      "category": "general",
+      "$note": "The card Type picker reads the card categories of the open Game rules draft.",
+      "on": true,
+      "tests": {}
+    },
     "tests/studio-master-tags-sync.test.mjs": {
       "category": "general",
       "$note": "Master tags active/inactive state and live propagation across generators, pool form,",
@@ -26668,6 +26746,18 @@
     "tests/trigger-amount-preview.test.mjs": {
       "category": "general",
       "$note": "The calculator's amount for an attribute action: a stored formula runs through the shared",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-modifier-row.test.mjs": {
+      "category": "general",
+      "$note": "The Triggers editor row of a modifier effect: which number it changes, and the attribute.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-name-text.test.mjs": {
+      "category": "general",
+      "$note": "The Advanced drawer name and card text of a trigger: what a weapon or armour card prints.",
       "on": true,
       "tests": {}
     },
@@ -27907,6 +27997,12 @@
         "representative armaments hold the owner table": true,
         "weaponRangeOf refuses a def with no range or an unknown one": true
       }
+    },
+    "tests/weapon-type-defaults.test.mjs": {
+      "category": "gear",
+      "$note": "A project may switch the weapon type defaults off, so a weapon keeps only its own mods.",
+      "on": true,
+      "tests": {}
     },
     "tests/web-meta.test.mjs": {
       "category": "tooling",
