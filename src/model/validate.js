@@ -57,6 +57,21 @@ import { mapBalanceProblems } from './validate/mapBalance.js';
 import { entityCrossProblems } from './validate/entityCross.js';
 import { thresholdProcProblems } from './validate/thresholdProcs.js';
 import { scriptBudgetProblems } from './validate/scriptBudget.js';
+import { GatedValidatorIds } from './gameFeatures/featureGraph.js';
+import { FeatureProblems } from './gameFeatures/featureProblems.js';
+
+// The validators a feature can switch off, by the id gameFeatures.json lists them under.
+const FEATURE_GATED_CHECKS = {
+  questProblems,
+  rewardScheduleProblems,
+  progressionProblems,
+  SaveUpgradePolicyProblems,
+  classTreeProblems,
+  equipmentProblems,
+  seatProblems,
+  mapBalanceProblems,
+};
+export const GATEABLE_VALIDATOR_IDS = Object.keys(FEATURE_GATED_CHECKS);
 
 /**
  * The template-token grammar, in ONE place. `{block}`, `{bleed}`, `{damage.2}`.
@@ -116,37 +131,46 @@ function collectContentProblems(bundle, errors = [], options = {}) {
   const b = bundle || {};
   const warnings = [];
   const ctx = { bundle, warnings };
+  // A validator whose feature is off in options.game is skipped; no game file gates nothing.
+  const gated = new Set(options.game ? GatedValidatorIds(options.game) : []);
+  const gate = (id) => {
+    if (!gated.has(id)) FEATURE_GATED_CHECKS[id](b, err, ctx);
+  };
   rootProblems(b, err, ctx);
 
-  questProblems(b, err, ctx);
+  gate('questProblems');
 
   idSetProblems(b, err, ctx);
 
   cardCostProblems(b, err, ctx);
   balanceRowProblems(b, err, ctx);
-  rewardScheduleProblems(b, err, ctx);
+  gate('rewardScheduleProblems');
 
-  progressionProblems(b, err, ctx);
-  SaveUpgradePolicyProblems(b, err);
-  classTreeProblems(b, err, ctx);
+  gate('progressionProblems');
+  gate('SaveUpgradePolicyProblems');
+  gate('classTreeProblems');
 
   tagContextProblems(b, err, ctx);
-  equipmentProblems(b, err, ctx);
+  gate('equipmentProblems');
 
   schemaWalkProblems(b, err, ctx);
 
   hudResourceProblems(b, err, ctx);
 
-  seatProblems(b, err, ctx);
+  gate('seatProblems');
   uiHoldProblems(b, err, ctx);
   handOverlapProblems(b, err, ctx);
-  mapBalanceProblems(b, err, ctx);
+  gate('mapBalanceProblems');
 
   entityCrossProblems(b, err, ctx);
 
   thresholdProcProblems(b, err, ctx);
 
   scriptBudgetProblems(b, err, ctx);
+
+  if (options.game) {
+    for (const problem of FeatureProblems(options.game, b)) err(problem.path, problem.msg);
+  }
 
   const { scriptReport } = ctx;
   return {
