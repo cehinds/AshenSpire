@@ -1,6 +1,6 @@
 // The one place a Game rules form line decides its size: inline (label left, control right, one
 // width per control type) or wide (the whole row). The numbers live in contentEditorUi.json.
-import { FillTemplate } from '../../../../src/model/textTemplate.js';
+import { FillTemplate } from '../../engineAdapter.js';
 
 function withUnit(number, unit)
 {
@@ -23,7 +23,7 @@ function clampValue(controlSizes, size)
 // Below the configured width a row stacks; watched here because CSS cannot read the config.
 function watchStacking(element, controlSizes)
 {
-    if (typeof ResizeObserver === 'undefined')
+    if (!globalThis.ResizeObserver)
     {
         return;
     }

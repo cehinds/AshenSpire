@@ -3,10 +3,11 @@
 // layout as default and the Advanced settings rows write. Pure state; saving is in
 // defaultLayoutSave.js.
 import config from '../config/layoutDefaults.json' with { type: 'json' };
-import bundled from '../../../../../games/ashenspire/studio/defaultLayout.json'
-    with { type: 'json' };
+import kindsConfig from '../kinds/kinds.json' with { type: 'json' };
+import { ImportJsonFromKindsFolder } from '../kinds/kindRegistry.js';
 
 const { settings, hosts, valueTypes } = config;
+const bundled = await ImportJsonFromKindsFolder(config.fileFromKinds);
 let current = structuredClone(bundled);
 
 function readPath(document, path)
@@ -33,6 +34,25 @@ function cloneWithValue(document, path, value)
     }, copy);
     parent[lastKey] = value;
     return copy;
+}
+
+/** The repo path of the default layout file, as the Game rules save names it. */
+export function DefaultLayoutFile()
+{
+    const { separator, parent, here } = config.path;
+    const parts = kindsConfig.folder.split(separator).filter((part) => part && part !== parent);
+    for (const step of config.fileFromKinds.split(separator))
+    {
+        if (step === parent)
+        {
+            parts.pop();
+        }
+        else if (step !== here)
+        {
+            parts.push(step);
+        }
+    }
+    return parts.join(separator);
 }
 
 /** A copy of the default layout document: { gameRulesHost, panels, folded }. */
