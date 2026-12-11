@@ -46,7 +46,10 @@ const CLASSIFICATION_ATTACH = {
 };
 const ATTACH_TO_MODEL = { card: 'card', status: 'entity', character: 'entity', entity: 'entity', gear: 'entity', relic: 'run', run: 'run', combat: 'combat', map: 'run', none: 'none' };
 
-const read = path => normalizeLfText(readFileSync(join(ROOT, path), 'utf8'));
+const TEXT_ENCODING = 'utf8';
+const MANIFEST_FILE = 'mechanic.json';
+const read = path => normalizeLfText(readFileSync(join(ROOT, path), TEXT_ENCODING));
+const readManifest = path => JSON.parse(readFileSync(path, TEXT_ENCODING));
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const ascii = text => String(text ?? '')
   .replace(/[‒-―−]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/×/g, 'x').replace(/…/g, '...')
@@ -92,8 +95,8 @@ const splitOwnerSettings = {
   splitFrom: JSON.parse(read(SPLIT_OWNER_SETTINGS.splitFromConfig)).splitFrom,
 };
 const committedOwner = slug => {
-  const path = join(OUT, slug, 'mechanic.json');
-  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')).legacy : undefined;
+  const path = join(OUT, slug, MANIFEST_FILE);
+  return existsSync(path) ? readManifest(path).legacy : undefined;
 };
 const ownerFor = (tag, found) => SplitOwner(found, committedOwner(slugOf(tag)), splitOwnerSettings);
 const esc = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -203,12 +206,12 @@ for (const folder of featureFolders) {
 }
 function featureFolderGone(name)
 {
-  const manifestPath = join(OUT, name, 'mechanic.json');
+  const manifestPath = join(OUT, name, MANIFEST_FILE);
   if (featureSlugs.has(name) || !existsSync(manifestPath))
   {
     return false;
   }
-  return IsFeatureManifest(JSON.parse(readFileSync(manifestPath, 'utf8')));
+  return IsFeatureManifest(readManifest(manifestPath));
 }
 const removalCandidates = existsSync(OUT)
   ? readdirSync(OUT).filter(featureFolderGone)
@@ -219,10 +222,10 @@ for (const entry of planned) {
   if (seen.has(slug)) throw new Error(`slug collision: ${entry.tag} and ${seen.get(slug)}`);
   seen.set(slug, entry.tag);
   const dir = join(OUT, slug);
-  const manifestPath = join(dir, 'mechanic.json');
-  if (existsSync(manifestPath) && JSON.parse(readFileSync(manifestPath, 'utf8')).authored === true) continue;
+  const manifestPath = join(dir, MANIFEST_FILE);
+  if (existsSync(manifestPath) && readManifest(manifestPath).authored === true) continue;
   const built = describe(entry);
-  const always = { 'mechanic.json': json(built.manifest), 'model.schema.json': json(built.model), 'interface.json': json(built.iface), 'guide.md': built.guide };
+  const always = { [MANIFEST_FILE]: json(built.manifest), 'model.schema.json': json(built.model), 'interface.json': json(built.iface), 'guide.md': built.guide };
   const once = { 'service.json': json(built.service), 'cases.json': json(built.cases) };
   for (const [name, content] of Object.entries(always)) writes.set(join(dir, name), content);
   for (const [name, content] of Object.entries(once)) if (!existsSync(join(dir, name))) writes.set(join(dir, name), content);
@@ -233,15 +236,15 @@ const removals = removalCandidates.filter(name => !seen.has(name));
 
 // ---- index: every folder, including hand-authored ones -------------------------
 function manifestOf(slug) {
-  const planPath = join(OUT, slug, 'mechanic.json');
-  return writes.has(planPath) ? JSON.parse(writes.get(planPath)) : JSON.parse(readFileSync(planPath, 'utf8'));
+  const planPath = join(OUT, slug, MANIFEST_FILE);
+  return writes.has(planPath) ? JSON.parse(writes.get(planPath)) : readManifest(planPath);
 }
 const folders = new Set([...seen.keys()]);
 if (existsSync(OUT))
 {
   for (const name of readdirSync(OUT))
   {
-    const kept = existsSync(join(OUT, name, 'mechanic.json')) && !removals.includes(name);
+    const kept = existsSync(join(OUT, name, MANIFEST_FILE)) && !removals.includes(name);
     if (kept)
     {
       folders.add(name);
@@ -261,7 +264,7 @@ writes.set(join(OUT, 'index.json'), json(index));
 
 // ---- apply ---------------------------------------------------------------------
 const check = process.argv.includes('--check');
-const changed = [...writes].filter(([path, content]) => !existsSync(path) || !sameLfCanonicalText(readFileSync(path, 'utf8'), content));
+const changed = [...writes].filter(([path, content]) => !existsSync(path) || !sameLfCanonicalText(readFileSync(path, TEXT_ENCODING), content));
 if (check) {
   if (changed.length || removals.length) {
     const changes = `${changed.length} file(s) would change`;
