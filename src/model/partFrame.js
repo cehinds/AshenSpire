@@ -12,6 +12,12 @@ function isSet(value)
         && Number.isFinite(Number(value));
 }
 
+/** True when any of a frame's values is set. */
+export function FrameSet(frame)
+{
+    return KEYS.some((key) => isSet(frame?.[key]));
+}
+
 /** True when the pin holds a target and the edge has an offset. */
 export function EdgePinned(pin, edge)
 {

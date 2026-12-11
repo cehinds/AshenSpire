@@ -857,7 +857,7 @@
         },
         "edgeClearancePx": 1,
         "layerFit": {
-          "$note": "Where a face layer sits. fitTo names a layer to fill, pulled in by the inset (percent of card width on each side); with no fitTo, any x, y, w, h set below replace the card layout rectangle (card units of 360 by 540). Blank keeps the layout rectangle.",
+          "$note": "Where a face layer sits. fitTo names a layer to fill, pulled in by the inset (percent of card width on each side); with no fitTo, any x, y, w, h set below replace the card layout rectangle (card units of 360 by 540). Blank keeps the layout rectangle. Each layer may also hold a frame (x, y, w, h in percent of the card) and a pin (to a layer id, with an offset per edge in card widths); a pinned edge sits at the same edge of that layer less the offset, and an unpinned edge uses the frame. card is the card layout size in card units.",
           "rectKeys": [
             "x",
             "y",
@@ -878,8 +878,27 @@
               "x": "",
               "y": "",
               "w": "",
-              "h": ""
+              "h": "",
+              "frame": {
+                "x": "",
+                "y": "",
+                "w": "",
+                "h": ""
+              },
+              "pin": {
+                "to": "",
+                "edges": {
+                  "top": "",
+                  "right": "",
+                  "bottom": "",
+                  "left": ""
+                }
+              }
             }
+          },
+          "card": {
+            "w": 360,
+            "h": 540
           }
         },
         "lineWrap": "wrap",
