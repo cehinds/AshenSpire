@@ -21,6 +21,23 @@
     "identifier": {
       "type": "string",
       "minLength": 1
+    },
+    "equipSlotRef": {
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "$ref": "#/defs/identifier"
+        },
+        "setIndex": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "slotId",
+        "setIndex"
+      ],
+      "additionalProperties": false
     }
   },
   "commands": {
@@ -46,7 +63,8 @@
       "handler": "src/ui/screens/equipment.js#mountEquipment",
       "description": "Close the armoury.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -62,14 +80,22 @@
       "handler": "src/ui/screens/map.js#mountMap.onArmoury",
       "description": "Open the armoury from the HUD (combat and map pass onArmoury).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "view": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "view": "grid"
+          }
         }
       ]
     },
@@ -346,14 +372,36 @@
       "handler": "src/ui/screens/equipment.js#mountEquipment",
       "description": "Equip a piece of gear.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "$ref": "#/defs/identifier"
+          },
+          "setIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pieceId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "slotId",
+          "setIndex",
+          "pieceId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "slotId": "weapon",
+            "setIndex": 0,
+            "pieceId": "sword"
+          }
         }
       ]
     },
@@ -362,14 +410,17 @@
       "handler": "src/ui/screens/equipment.js#mountEquipment",
       "description": "Unequip a piece of gear.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/equipSlotRef"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "slotId": "weapon",
+            "setIndex": 0
+          }
         }
       ]
     },
