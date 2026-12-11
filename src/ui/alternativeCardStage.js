@@ -1,7 +1,7 @@
 import { COMBAT_BODY_LANDMARKS } from '../content/combatBodyLandmarks.js';
 import { bodyPlacement, bodyResize } from './models/CombatBodyModel.js';
 import { selectedWeaponSequence, selectedWeaponSequenceTiming } from '../model/selectedWeaponSequences.js';
-import { sampleSequence, hitFlashOpacity, HURT_CLIP_MIN_MS } from '../model/alternativeCardAnimation.js';
+import { sampleSequence, HURT_CLIP_MIN_MS } from '../model/alternativeCardAnimation.js';
 import { alternativeArtUrl } from './alternativeArt.js';
 import { auraFilter } from './combatAura.js';
 import { createAlternativeAuraRenderer } from './alternativeAuraRenderer.js';
@@ -221,7 +221,8 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     }
     // Reduce flashes suppresses the tint (SPEC §7.4); its colour follows hitFlash.style; the knock-back stays.
     const tintOff=!track||track.tint===null;
-    const flash=tintOff?0:hitFlashOpacity('hurt',flashElapsed,{reduced,duration:flashMs});
+    // The tint holds steady until the flash block's `to` share; no strobe gaps.
+    const flash=tintOff||reduced?0:1;
     if (flash) {
       if(mask.width!==dimensions[0])mask.width=dimensions[0];
       if(mask.height!==dimensions[1])mask.height=dimensions[1];

@@ -8,6 +8,8 @@ import { playerHurtFrames } from '../src/content/playerHurtFrames.js';
 import { resolveHit } from '../src/content/hitReactions.js';
 const HIT_FLASH = resolveHit().blocks.flash;
 const HIT_MASK = HIT_FLASH.color;
+// The tint mask copies the pose into its own canvas at the origin; body draws never sit there.
+const isMaskCopy = (paint) => paint.args[1] === 0 && paint.args[2] === 0;
 
 test('class stage owns travel, hit flashing, interruption, pause and disposal', async () => {
   const dom=rewardDom(), raf=new Map(), paints=[], contexts=[], readbacks=[];
@@ -153,24 +155,24 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     const reactionBody={...stage.currentArt};stage.setStance(null);
     assert.equal(stage.currentArt.left,reactionBody.left,'same stance preserves the in-progress reaction position');
     assert.match(stage.currentArt.image.url,/greatsword-outfits\/reaver\/HURT\.webp$/,'the clip paints the registered hurt pose');
-    assert.ok(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1]<hurtX-10,'the body is knocked left at the 30% peak');
+    assert.ok(paints.filter(p=>p.args?.[0]===stage.currentArt.image&&!isMaskCopy(p)).at(-1).args[1]<hurtX-10,'the body is knocked left at the 30% peak');
     assert.ok(stage.currentArt.left<hurtX-10,'HUD ink source follows the knock-back');
-    step(220);assert.equal(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1],guardedDraw.left,'the knock-back returns to the normalized guarded rest');
+    step(220);assert.equal(paints.filter(p=>p.args?.[0]===stage.currentArt.image&&!isMaskCopy(p)).at(-1).args[1],guardedDraw.left,'the knock-back returns to the normalized guarded rest');
     assert.deepEqual({left:stage.currentArt.left,width:stage.currentArt.width,height:stage.currentArt.height},guardedDraw);
     assert.deepEqual(stage.currentArt.body,guardedBody,'the reaction restores the same semantic head and supporting feet');
     // Hit-stop: a held reaction freezes at impact with its tint showing.
     stage.play('hit',380);assert.equal(stage.hold(100),true,'a running reaction accepts a hold');
-    paints.length=0;step(50);assert.equal(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1],hurtX,'a held hit freezes the knock-back at impact');
-    assert.ok(!paints.some(p=>p.fill===HIT_MASK),'hit-stop freezes on untinted frame 1');
-    step(50);step(100);assert.ok(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1]<hurtX,'the knock-back resumes once the hold ends');
+    paints.length=0;step(50);assert.equal(paints.filter(p=>p.args?.[0]===stage.currentArt.image&&!isMaskCopy(p)).at(-1).args[1],hurtX,'a held hit freezes the knock-back at impact');
+    assert.ok(paints.some(p=>p.fill===HIT_MASK),'hit-stop freezes at impact with the tint on');
+    step(50);step(100);assert.ok(paints.filter(p=>p.args?.[0]===stage.currentArt.image&&!isMaskCopy(p)).at(-1).args[1]<hurtX,'the knock-back resumes once the hold ends');
     step(280);assert.equal(raf.size,0,'the held reaction ends after its own 380 ms of motion');
-    // Hurt clip: seven 40 ms frames of the hurt pose, red on frames 2, 4 and 6 only.
+    // Hurt clip: seven 40 ms frames of the hurt pose, tinted until hitFlash.tintEnd of the reaction.
     const CLIP_MS=280;
     const clipFrames=(label,tinted=true)=>{
       for(let i=0;i<7;i++){
         stage.play('hit');paints.length=0;step(20+40*i);
         assert.match(stage.currentArt.image.url,/HURT\.webp$/,label+' frame '+(i+1)+' paints the hurt pose');
-        assert.equal(paints.some(p=>p.fill===HIT_MASK),tinted&&[1,3,5].includes(i)&&(20+40*i)/CLIP_MS<HIT_FLASH.to,label+' frame '+(i+1)+' red mask');
+        assert.equal(paints.some(p=>p.fill===HIT_MASK),tinted&&(20+40*i)/CLIP_MS<HIT_FLASH.to,label+' frame '+(i+1)+' red mask');
         step(300-(20+40*i));
       }
     };
