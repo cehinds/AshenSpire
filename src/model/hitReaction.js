@@ -156,7 +156,7 @@ export function ReactionEvent(fields)
 }
 
 /**
- * resolveReaction(event, reactions, catalog) → the reaction one hit plays.
+ * ResolveReaction(event, reactions, catalog) → the reaction one hit plays.
  * Every rule whose `when` holds applies top to bottom; a single kind keeps the last block, a
  * stack kind adds up, and a rule with `replace` drops what came before it.
  * @param {object} event A ReactionEvent.
@@ -165,7 +165,7 @@ export function ReactionEvent(fields)
  * @returns {{ ms: number, easePower: number, blocks: object }} Blocks by kind, with the shake
  *   `px` and the hit-stop `holdMs` worked out for this hit.
  */
-export function resolveReaction(event, reactions, catalog)
+export function ResolveReaction(event, reactions, catalog)
 {
     let ms = catalog.defaults.ms;
     let blocks = {};
@@ -196,13 +196,13 @@ export function resolveReaction(event, reactions, catalog)
 }
 
 /**
- * withoutGatedKinds(resolved, catalog, isGateOn) → the reaction minus every kind a gate switches off.
- * @param {object} resolved A resolveReaction result.
+ * WithoutGatedKinds(resolved, catalog, isGateOn) → the reaction minus every kind a gate switches off.
+ * @param {object} resolved A ResolveReaction result.
  * @param {object} catalog The block kinds.
  * @param {function(string): boolean} isGateOn Whether a gate name is on (its setting blocks it).
  * @returns {object} The same reaction with the blocked kinds moved from `blocks` to `gated`.
  */
-export function withoutGatedKinds(resolved, catalog, isGateOn)
+export function WithoutGatedKinds(resolved, catalog, isGateOn)
 {
     const entries = Object.entries(resolved.blocks);
     const isOpen = ([kind]) => !catalog.kinds[kind].gates.some(isGateOn);
@@ -283,12 +283,12 @@ function tintTrack(block, progress)
 }
 
 /**
- * sampleBodyTrack(resolved, progress) → how the figure's body looks at this 0..1 point of the reaction.
- * @param {object} resolved A resolveReaction result (gated or not).
+ * SampleBodyTrack(resolved, progress) → how the figure's body looks at this 0..1 point of the reaction.
+ * @param {object} resolved A ResolveReaction result (gated or not).
  * @param {number} progress How far into the reaction, 0 to 1.
  * @returns {object} { tint, filter, scaleX, scaleY, origin, dx, dy }; a missing block is "no change".
  */
-export function sampleBodyTrack(resolved, progress)
+export function SampleBodyTrack(resolved, progress)
 {
     const { blocks, easePower } = resolved;
     return {
@@ -333,11 +333,11 @@ function stopsOf(offset, scale)
 }
 
 /**
- * bodyKeyframes(resolved) → the offset and scale blocks as CSS keyframe stops, [] when neither moves.
+ * BodyKeyframes(resolved) → the offset and scale blocks as CSS keyframe stops, [] when neither moves.
  * @param {object} resolved A gated reaction.
  * @returns {{ share: number, dx: number, dy: number, x: number, y: number }[]} One row per stop.
  */
-export function bodyKeyframes(resolved)
+export function BodyKeyframes(resolved)
 {
     const { offset } = resolved.blocks;
     const scale = placeableScale(resolved.blocks.scale)
@@ -367,7 +367,7 @@ export function bodyKeyframes(resolved)
 
 const PLACEHOLDER = /\{(\w+)\}/g;
 
-export function fillTemplate(text, values)
+export function FillTemplate(text, values)
 {
     return text.replace(PLACEHOLDER, (match, key) => values[key]);
 }
@@ -404,7 +404,7 @@ function valueIssue(rule, block, name, catalog)
     const param = catalog.kinds[block.kind].params[name];
     if (!param)
     {
-        return fillTemplate(catalog.issues.param, {
+        return FillTemplate(catalog.issues.param, {
             rule: rule.id,
             kind: block.kind,
             param: name,
@@ -415,9 +415,9 @@ function valueIssue(rule, block, name, catalog)
         return null;
     }
     const range = Number.isFinite(param.min)
-        ? fillTemplate(catalog.issues.range, param)
+        ? FillTemplate(catalog.issues.range, param)
         : '';
-    return fillTemplate(catalog.issues.value, {
+    return FillTemplate(catalog.issues.value, {
         rule: rule.id,
         kind: block.kind,
         param: name,
@@ -430,7 +430,7 @@ function blockIssues(rule, block, catalog)
 {
     if (!catalog.kinds[block.kind])
     {
-        return [fillTemplate(catalog.issues.kind, {
+        return [FillTemplate(catalog.issues.kind, {
             rule: rule.id,
             kind: block.kind,
         })];
@@ -439,7 +439,7 @@ function blockIssues(rule, block, catalog)
     const found = names.map((name) => valueIssue(rule, block, name, catalog));
     const ordering = (catalog.kinds[block.kind].atLeast ?? [])
         .filter((check) => block[check.param] < block[check.than])
-        .map((check) => fillTemplate(catalog.issues[check.issue], {
+        .map((check) => FillTemplate(catalog.issues[check.issue], {
             rule: rule.id,
             kind: block.kind,
             ...check,
@@ -456,11 +456,11 @@ function ruleIssues(rule, catalog)
         ? rule.blocks
         : null;
     const msIssue = rule.ms !== undefined && !(rule.ms > 0)
-        ? fillTemplate(catalog.issues.ruleMs, { rule: rule.id })
+        ? FillTemplate(catalog.issues.ruleMs, { rule: rule.id })
         : null;
     if (!blocks)
     {
-        return [fillTemplate(catalog.issues.ruleBlocks, { rule: rule.id })];
+        return [FillTemplate(catalog.issues.ruleBlocks, { rule: rule.id })];
     }
     return [
         msIssue,
@@ -469,12 +469,12 @@ function ruleIssues(rule, catalog)
 }
 
 /**
- * hitReactionIssues(reactions, catalog) → the problems in the authored rules; [] is valid.
+ * HitReactionIssues(reactions, catalog) → the problems in the authored rules; [] is valid.
  * @param {object[]} reactions The ordered rules.
  * @param {object} catalog The block kinds, vocab and issue texts.
  * @returns {string[]} One sentence per problem, each naming its rule and block.
  */
-export function hitReactionIssues(reactions, catalog)
+export function HitReactionIssues(reactions, catalog)
 {
     return reactions
         .flatMap((rule) => ruleIssues(rule, catalog))

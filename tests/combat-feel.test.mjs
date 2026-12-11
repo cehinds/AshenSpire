@@ -9,8 +9,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BIG_HIT_SHARE, HUGE_HIT_SHARE, combatFeelIssues } from '../src/content/combatFeel.js';
-import { resolveHit } from '../src/content/hitReactions.js';
+import { BIG_HIT_SHARE, HUGE_HIT_SHARE, CombatFeelIssues } from '../src/content/combatFeel.js';
+import { ResolveHit } from '../src/content/hitReactions.js';
 import { BIG_HIT_SHARE as fxBigHitShare, HUGE_HIT_SHARE as fxHugeHitShare, ANIM_SPEEDS, playTimeline, setAnimSpeed, dmgClass, guardHitFloatParts } from '../src/ui/fx.js';
 import { registerStage } from '../src/ui/services/PoseAnimator.js';
 import { playReaverAttack, REAVER_ATTACK } from '../src/ui/reaverAttack.js';
@@ -24,7 +24,7 @@ setCombatPacing({ combatSpeed: 1 }); // these timings are authored at x1; the sh
 const src = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('the shipped reactions are valid and the damage-number shares are the authored ones', () => {
-  assert.deepEqual(combatFeelIssues(), []);
+  assert.deepEqual(CombatFeelIssues(), []);
   assert.equal(BIG_HIT_SHARE, 0.20);
   assert.equal(HUGE_HIT_SHARE, 0.35);
 });
@@ -187,7 +187,7 @@ test('skipping after the first multi-hit number does not replay its damage hapti
 const TARGET_MAX_HP = 100;
 for (const [amount, ms, px] of [[35, 120, '10px'], [6, 60, '2px']]) {
   // A hit under shakeMinShare is silent; the gate is data, so the expectation follows it.
-  const expectedShakes = resolveHit({ hurtsPlayer: false, hp: amount, maxHp: TARGET_MAX_HP }).blocks.shake.px > 0 ? [px] : [];
+  const expectedShakes = ResolveHit({ hurtsPlayer: false, hp: amount, maxHp: TARGET_MAX_HP }).blocks.shake.px > 0 ? [px] : [];
   test(`with the target max HP 100 known, a ${amount} HP hit holds ${ms} ms and shakes ${px}`, (t) => {
     drive(t, ({ start, tick, holds, combatEl }) => {
       const shakes = [];

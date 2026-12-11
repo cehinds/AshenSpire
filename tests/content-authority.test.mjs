@@ -384,7 +384,7 @@ test('combatFeel: the damage-number shares deep-equal their authored JSON, and t
   const a = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/combatFeel.json'), 'utf8'));
   const m = combatFeelModule;
   assert.deepStrictEqual([m.BIG_HIT_SHARE, m.HUGE_HIT_SHARE], [a.bigHitShare, a.hugeHitShare]);
-  assert.deepStrictEqual(m.combatFeelIssues(), []);
+  assert.deepStrictEqual(m.CombatFeelIssues(), []);
 });
 
 import * as musicModule from '../src/content/music.js';

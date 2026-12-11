@@ -6,9 +6,9 @@ import { alternativeArtUrl } from './alternativeArt.js';
 import { auraFilter } from './combatAura.js';
 import { createAlternativeAuraRenderer } from './alternativeAuraRenderer.js';
 import { reducedMotionRequested } from './motion.js';
-import { resizeBox } from '../content/hitFx.js';
-import { sampleBodyTrack } from '../model/hitReaction.js';
-import { gatedHit } from './hitReactionGates.js';
+import { ResizeBox } from '../content/hitFx.js';
+import { SampleBodyTrack } from '../model/hitReaction.js';
+import { GatedHit } from './hitReactionGates.js';
 import { liteRendering, FxOff, motionOff } from './performance.js';
 import { DEFEATED_ART } from '../content/defeatedArt.js';
 import {
@@ -191,7 +191,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     const frame=images.has(pose)?frames[pose]:frames.ready;
     const place=clipping?hurtPlacement:{dx:0,dy:0,scale:1};
     const reactionProgress=flashElapsed/flashMs;
-    const track=flashAt!==null?sampleBodyTrack(flashReaction,reactionProgress):null;
+    const track=flashAt!==null?SampleBodyTrack(flashReaction,reactionProgress):null;
     const bodyX=x+(track?track.dx:0);
     const offset=!clipping&&frame?.drawOffset ? frame.drawOffset : [128,0];
     const dimensions=!clipping&&frame?.drawOffset ? frame.size : [512,512];
@@ -214,7 +214,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       : heldRegistration && !bodyReaction ? bodyPlacement(authored, landmarks, bodyHeight, 480+topPadding, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale)
         : readyBody ? bodyResize(authored, landmarks, bodyHeight, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale) : authored;
     // The reaction's blocks carry their own gates, so a squash that Reduced motion blocks is already absent.
-    const drawn = track ? resizeBox(normalized, track) : normalized;
+    const drawn = track ? ResizeBox(normalized, track) : normalized;
     const {left,top,width,height} = drawn;
     const body = normalized.body || (landmarks ? {
       headY: top + landmarks.headY * height / landmarks.height,
@@ -272,7 +272,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   function endReaction() { if(flashAt===null&&!bodyReaction)return false;flashAt=null;bodyReaction=null;flashElapsed=0;holdUntil=0;if(!playing)pose=restPose();paint();return true; }
   function settleStage({reaction=false}={}) { if(reaction){flashAt=null;bodyReaction=null;flashElapsed=0;holdUntil=0;} settle(); }
   // Instant drops pacing and hit-stop but keeps fixed-duration effects, so the hurt clip still plays.
-  function hit(ms=220,reaction=null) { if (still || motionOff('hit')) return false;flashAt=performance.now();flashMs=Math.max(HURT_CLIP_MIN_MS,ms>0?ms:220);flashReaction=reaction||gatedHit();flashElapsed=0;wake();return true; }
+  function hit(ms=220,reaction=null) { if (still || motionOff('hit')) return false;flashAt=performance.now();flashMs=Math.max(HURT_CLIP_MIN_MS,ms>0?ms:220);flashReaction=reaction||GatedHit();flashElapsed=0;wake();return true; }
   const ready=preload();
   // Registered before the return below, so dispose can always remove it.
   const onVisualRefresh = () => { if (!disposed) paint(performance.now(), true); };

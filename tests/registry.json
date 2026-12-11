@@ -1815,7 +1815,8 @@
         "the selected turning Sweep aura retains both horizontal margins at the original logical size": true,
         "opt-in fixed phase reuse preserves pixels, filter and materialization with four bounded entries": true,
         "a context whose filter already reads back as the requested value is not assigned again": true,
-        "a still (Effects off) aura rasterizes once per artwork + glow and never reads pixels back": true
+        "a still (Effects off) aura rasterizes once per artwork + glow and never reads pixels back": true,
+        "a squashed still aura reuses the bitmap of its unsquashed base box": true
       }
     },
     "tests/alternative-backdrop-floor.test.mjs": {

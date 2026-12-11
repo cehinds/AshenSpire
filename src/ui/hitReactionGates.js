@@ -3,8 +3,8 @@
 // reads are in content/config/ui/presentation/hitReactionBlocks.json gates.
 import { effectsOff, FxOff, motionOff } from './performance.js';
 import { reducedMotionRequested } from './motion.js';
-import { HIT_REACTION_CATALOG, resolveHit } from '../content/hitReactions.js';
-import { withoutGatedKinds } from '../model/hitReaction.js';
+import { HIT_REACTION_CATALOG, ResolveHit } from '../content/hitReactions.js';
+import { WithoutGatedKinds } from '../model/hitReaction.js';
 
 const bodyHasClass = (name) => globalThis.document?.body?.classList.contains(name) === true;
 
@@ -17,32 +17,32 @@ const GATE_SOURCES = {
 };
 
 /**
- * gateIsOn(name) → whether the player's settings block the kinds behind this gate.
+ * GateIsOn(name) → whether the player's settings block the kinds behind this gate.
  * @param {string} name A gate name from the block catalog.
  * @returns {boolean} True when the gate blocks.
  */
-export function gateIsOn(name)
+export function GateIsOn(name)
 {
     const gate = HIT_REACTION_CATALOG.gates[name];
     return GATE_SOURCES[gate.source](gate.arg);
 }
 
 /**
- * gatedReaction(resolved) → the reaction without the kinds the current settings switch off.
- * @param {object} resolved A resolveReaction result.
+ * GatedReaction(resolved) → the reaction without the kinds the current settings switch off.
+ * @param {object} resolved A ResolveReaction result.
  * @returns {object} The gated reaction.
  */
-export function gatedReaction(resolved)
+export function GatedReaction(resolved)
 {
-    return withoutGatedKinds(resolved, HIT_REACTION_CATALOG, gateIsOn);
+    return WithoutGatedKinds(resolved, HIT_REACTION_CATALOG, GateIsOn);
 }
 
 /**
- * gatedHit(hit?) → the reaction one hit plays under the current settings.
- * @param {object} hit See resolveHit.
+ * GatedHit(hit?) → the reaction one hit plays under the current settings.
+ * @param {object} hit See ResolveHit.
  * @returns {object} The gated reaction.
  */
-export function gatedHit(hit)
+export function GatedHit(hit)
 {
-    return gatedReaction(resolveHit(hit));
+    return GatedReaction(ResolveHit(hit));
 }

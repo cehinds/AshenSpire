@@ -18,10 +18,10 @@ import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
 import { BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
 import { BODY_ANIM_VAR, BODY_CLASS, FLOATER_SCALE_VAR, SQUASH_CLASS } from '../content/hitFx.js';
-import { hitBodyAnimationName } from './hitBodyKeyframes.js';
-import { clearHitParticles, spawnHitParticles } from './hitParticles.js';
-import { hitFloaterClass, hitFloaterLook, hitReactionCssVars, hitReactionSquashes, hitSoundCues } from '../content/hitReactions.js';
-import { gatedHit } from './hitReactionGates.js';
+import { HitBodyAnimationName } from './hitBodyKeyframes.js';
+import { ClearHitParticles, SpawnHitParticles } from './hitParticles.js';
+import { HitFloaterClass, HitFloaterLook, HitReactionCssVars, HitReactionSquashes, HitSoundCues } from '../content/hitReactions.js';
+import { GatedHit } from './hitReactionGates.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './components/uiComponents.js';
@@ -750,7 +750,7 @@ const liveCallouts = (layer, forId) => [...(layer.children || [])]
 
 /** A click-skip ends every callout in the layer. */
 export function clearCallouts(layer) {
-  clearHitParticles(layer);
+  ClearHitParticles(layer);
   layer = combatReadoutLayer(layer, false);
   for (const node of [...(layer?.children || [])]) if (node.dataset?.calloutFor !== undefined) node.remove();
   dropWaitingFloaters(layer);
@@ -930,12 +930,12 @@ const MOTION_FLASH = new Set(['act-attack', 'act-move', 'hitflash', 'hit-heavy',
 // The hit keyframes read these custom properties; the config is their one source.
 function applyHitFxVars(el, reaction)
 {
-  for (const [name, value] of Object.entries(hitReactionCssVars(reaction)))
+  for (const [name, value] of Object.entries(HitReactionCssVars(reaction)))
   {
     el.style.setProperty(name, value);
   }
-  el.classList.toggle(SQUASH_CLASS, hitReactionSquashes(reaction));
-  const bodyName = hitBodyAnimationName(reaction);
+  el.classList.toggle(SQUASH_CLASS, HitReactionSquashes(reaction));
+  const bodyName = HitBodyAnimationName(reaction);
   el.style.setProperty(BODY_ANIM_VAR, bodyName);
   el.classList.toggle(BODY_CLASS, bodyName !== '');
 }
@@ -945,7 +945,7 @@ function maxHpOf(ctx, targetId) {
 }
 // The reaction one damage event plays under the player's settings.
 function reactionFor(e, parts, ctx) {
-  return gatedHit({
+  return GatedHit({
     type: e.type,
     hurtsPlayer: hurtsPlayer(e),
     hp: parts.residual,
@@ -969,7 +969,7 @@ function flash(el, cls, ms = 300, pauseMs = 0, reaction = null) {
     clearTimeout(timers.get('hit-heavy')?.id); timers.delete('hit-heavy');
     el.classList.remove('hit-heavy');
     el.style.setProperty('--hurt-duration', `${ms}ms`);
-    applyHitFxVars(el, reaction ?? gatedHit());
+    applyHitFxVars(el, reaction ?? GatedHit());
   }
   // The flush that restarts a running animation is only needed when the class is already on.
   if (el.classList.contains(cls)) {
@@ -1826,7 +1826,7 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
       const hitSounds = (ctx) => {
         if (parts.guard) sfx.play('block');
         if (!parts.damage) return;
-        for (const { cue, options } of hitSoundCues(reactionFor(e, parts, ctx))) {
+        for (const { cue, options } of HitSoundCues(reactionFor(e, parts, ctx))) {
           if (cue === null) playHitSound(e, options); else sfx.play(cue, options);
         }
       };
@@ -1887,9 +1887,9 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
             // The tier is the hit's share of the target's max HP when the screen can say it.
             const autoClass = e.targetBroken ? 'dmg crit' : dmgClass(parts.residual, maxHpOf(ctx, e.targetId));
             const reaction = reactionFor(e, parts, ctx);
-            const look = hitFloaterLook(reaction);
-            floatNum(ctx.layer, anchor, parts.damage.text, hitFloaterClass(reaction, autoClass), look.tint, { scale: look.scale });
-            spawnHitParticles(ctx.layer, anchor, reaction, anchorLocalBox);
+            const look = HitFloaterLook(reaction);
+            floatNum(ctx.layer, anchor, parts.damage.text, HitFloaterClass(reaction, autoClass), look.tint, { scale: look.scale });
+            SpawnHitParticles(ctx.layer, anchor, reaction, anchorLocalBox);
           }
         },
       };

@@ -1,6 +1,6 @@
 // src/ui/hitBodyKeyframes.js — writes a hit reaction's offset and scale blocks as CSS keyframes.
 // The texts come from the catalog's vocab.keyframes; one rule is written per distinct motion.
-import { bodyKeyframes, fillTemplate } from '../model/hitReaction.js';
+import { BodyKeyframes, FillTemplate } from '../model/hitReaction.js';
 import { HIT_REACTION_CATALOG } from '../content/hitReactions.js';
 
 const templates = HIT_REACTION_CATALOG.vocab.keyframes;
@@ -14,13 +14,13 @@ function percentText(share)
 
 function frameText(stop)
 {
-    const transform = fillTemplate(templates.transform, {
+    const transform = FillTemplate(templates.transform, {
         dx: stop.dx,
         dy: stop.dy,
         x: stop.x,
         y: stop.y,
     });
-    return fillTemplate(templates.frame, {
+    return FillTemplate(templates.frame, {
         percent: percentText(stop.share),
         transform,
     });
@@ -41,7 +41,7 @@ function nameFor(frames)
     if (!written.has(frames))
     {
         const name = `${templates.namePrefix}${written.size}`;
-        ensureSheet().appendChild(document.createTextNode(fillTemplate(templates.rule, {
+        ensureSheet().appendChild(document.createTextNode(FillTemplate(templates.rule, {
             name,
             frames,
         })));
@@ -51,12 +51,12 @@ function nameFor(frames)
 }
 
 /**
- * hitBodyAnimationName(reaction) → the keyframes name for the reaction's body motion, or ''
+ * HitBodyAnimationName(reaction) → the keyframes name for the reaction's body motion, or ''
  * when the reaction moves nothing.
  */
-export function hitBodyAnimationName(reaction)
+export function HitBodyAnimationName(reaction)
 {
-    const stops = bodyKeyframes(reaction);
+    const stops = BodyKeyframes(reaction);
     if (stops.length === 0)
     {
         return '';

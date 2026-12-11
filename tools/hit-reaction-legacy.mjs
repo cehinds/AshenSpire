@@ -42,11 +42,11 @@ function fill(feel, node)
 }
 
 /**
- * reactionsFromLegacy(feel) → the reaction rules that play the fixed hit-feel keys unchanged.
+ * ReactionsFromLegacy(feel) → the reaction rules that play the fixed hit-feel keys unchanged.
  * @param {object} feel The old combatFeel.json rows (hitFlash, squash, knockbackPx, shake*, hitStop).
  * @returns {object[]} The ordered rules.
  */
-export function reactionsFromLegacy(feel)
+export function ReactionsFromLegacy(feel)
 {
     return fill(feel, template.rules);
 }

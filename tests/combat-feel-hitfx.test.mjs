@@ -4,14 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { resizeBox } from '../src/content/hitFx.js';
-import { combatFeelIssues } from '../src/content/combatFeel.js';
+import { ResizeBox } from '../src/content/hitFx.js';
+import { CombatFeelIssues } from '../src/content/combatFeel.js';
 import {
-  hitReactionCssVars,
-  hitReactionSquashes,
-  resolveHit,
+  HitReactionCssVars,
+  HitReactionSquashes,
+  ResolveHit,
 } from '../src/content/hitReactions.js';
-import { sampleBodyTrack, withoutGatedKinds } from '../src/model/hitReaction.js';
+import { SampleBodyTrack, WithoutGatedKinds } from '../src/model/hitReaction.js';
 import { HIT_REACTION_CATALOG } from '../src/content/hitReactions.js';
 import cases from './fixtures/combat-feel-hitfx.json' with { type: 'json' };
 
@@ -36,15 +36,15 @@ test(titles.signed, () => {
 test(titles.cssVars, () => {
   for (const row of cases.cssVarCases)
   {
-    const reaction = withoutGatedKinds(resolveHit(row.hit), HIT_REACTION_CATALOG, () => false);
-    assert.deepEqual(hitReactionCssVars(reaction), row.vars, row.label);
-    assert.equal(hitReactionSquashes(reaction), row.squashes, row.label);
+    const reaction = WithoutGatedKinds(ResolveHit(row.hit), HIT_REACTION_CATALOG, () => false);
+    assert.deepEqual(HitReactionCssVars(reaction), row.vars, row.label);
+    assert.equal(HitReactionSquashes(reaction), row.squashes, row.label);
   }
 });
 
 test(titles.squashes, () => {
   const reaction = { blocks: {} };
-  assert.equal(hitReactionSquashes(reaction), cases.plainBlocks.squashes);
+  assert.equal(HitReactionSquashes(reaction), cases.plainBlocks.squashes);
 });
 
 test(titles.mask, () => {
@@ -58,13 +58,13 @@ test(titles.opacity, () => {
 
 test(titles.squashBox, () => {
   const { box, flat, squash, expectedBox } = cases.canvas;
-  assert.deepEqual(resizeBox(box, flat), box);
-  assert.deepEqual(resizeBox(box, squash), expectedBox);
+  assert.deepEqual(ResizeBox(box, flat), box);
+  assert.deepEqual(ResizeBox(box, squash), expectedBox);
 });
 
 test(titles.badOrigin, () => {
-  assert.deepEqual(resizeBox(cases.canvas.box, cases.canvas.badOrigin), cases.canvas.box);
-  const track = sampleBodyTrack(cases.canvas.badOriginReaction, cases.canvas.probe);
+  assert.deepEqual(ResizeBox(cases.canvas.box, cases.canvas.badOrigin), cases.canvas.box);
+  const track = SampleBodyTrack(cases.canvas.badOriginReaction, cases.canvas.probe);
   assert.equal(track.scaleX, 1);
   assert.equal(track.scaleY, 1);
 });
@@ -83,7 +83,7 @@ test(titles.heavy, () => {
 for (const bad of cases.badReactions)
 {
   test([titles.bad, bad.label].join(cases.joiner), () => {
-    const issues = combatFeelIssues(bad.reactions);
+    const issues = CombatFeelIssues(bad.reactions);
     assert.ok(issues.some((issue) => issue.includes(bad.mention)), issueText(issues));
   });
 }

@@ -3,7 +3,7 @@
 // content/config/ui/presentation/hitReactionBlocks.json.
 import { combatFeel } from './generated/combatFeel.js';
 import { uiConfig } from '../config/generated/ui.js';
-import { ReactionEvent, resolveReaction } from '../model/hitReaction.js';
+import { ReactionEvent, ResolveReaction } from '../model/hitReaction.js';
 
 export const HIT_REACTION_CATALOG = uiConfig.presentation.hitReactionBlocks.components;
 
@@ -13,11 +13,11 @@ const { hitEvent, sides } = HIT_REACTION_CATALOG.vocab;
 const { cssVars, pxUnit } = combatFeel.hitFxInternals;
 
 /**
- * resolveHit(hit?) → the reaction one hit plays, before the player's settings gate it.
+ * ResolveHit(hit?) → the reaction one hit plays, before the player's settings gate it.
  * @param {object} hit { type, hurtsPlayer, hp, maxHp, crit, blocked, damageType, palette }.
- * @returns {object} The resolveReaction result.
+ * @returns {object} The ResolveReaction result.
  */
-export function resolveHit({ type = hitEvent, hurtsPlayer = true, hp = 1, ...rest } = {})
+export function ResolveHit({ type = hitEvent, hurtsPlayer = true, hp = 1, ...rest } = {})
 {
     const side = hurtsPlayer
         ? sides.player
@@ -28,7 +28,7 @@ export function resolveHit({ type = hitEvent, hurtsPlayer = true, hp = 1, ...res
         side,
         hp,
     });
-    return resolveReaction(event, HIT_REACTIONS, HIT_REACTION_CATALOG);
+    return ResolveReaction(event, HIT_REACTIONS, HIT_REACTION_CATALOG);
 }
 
 const SIZE_PLACEHOLDER = /\{size\}/;
@@ -38,12 +38,12 @@ const { auto, floaterClass, semitonesPerOctave, octaveRatio } = HIT_REACTION_CAT
 const semitoneFraction = (semitones) => octaveRatio ** (semitones / semitonesPerOctave) - 1;
 
 /**
- * hitFloaterClass(reaction, autoClass) → the damage number's classes: autoClass for size auto.
+ * HitFloaterClass(reaction, autoClass) → the damage number's classes: autoClass for size auto.
  * @param {object} reaction A gated reaction.
  * @param {string} autoClass The classes the hit's own size would give.
  * @returns {string} The classes to float the number with.
  */
-export function hitFloaterClass(reaction, autoClass)
+export function HitFloaterClass(reaction, autoClass)
 {
     const size = reaction.blocks.floater?.size ?? auto;
     return size === auto
@@ -52,11 +52,11 @@ export function hitFloaterClass(reaction, autoClass)
 }
 
 /**
- * hitFloaterLook(reaction) → the colour and size multiplier the damage number takes from its block.
+ * HitFloaterLook(reaction) → the colour and size multiplier the damage number takes from its block.
  * @param {object} reaction A gated reaction.
  * @returns {{ tint: string, scale: number }} An empty tint keeps the number's own colour.
  */
-export function hitFloaterLook(reaction)
+export function HitFloaterLook(reaction)
 {
     const floater = reaction.blocks.floater;
     return {
@@ -66,12 +66,12 @@ export function hitFloaterLook(reaction)
 }
 
 /**
- * hitSoundCues(reaction) → what to play, with a null cue standing for the hit's own tier sound.
+ * HitSoundCues(reaction) → what to play, with a null cue standing for the hit's own tier sound.
  * @param {object} reaction A gated reaction.
  * @returns {Array<{ cue: string|null, options: object }>} One entry per sound block; `options`
  *   holds the gain and, as a fraction of the pitch, the spread (left out when it is 0).
  */
-export function hitSoundCues(reaction)
+export function HitSoundCues(reaction)
 {
     return (reaction.blocks.sound ?? []).map((block) => ({
         cue: block.cue === auto
@@ -87,11 +87,11 @@ export function hitSoundCues(reaction)
 }
 
 /**
- * hitReactionCssVars(reaction) → the custom properties the hit keyframes read, as { name: value }.
+ * HitReactionCssVars(reaction) → the custom properties the hit keyframes read, as { name: value }.
  * @param {object} reaction A gated reaction.
  * @returns {object} CSS variable names to values.
  */
-export function hitReactionCssVars(reaction)
+export function HitReactionCssVars(reaction)
 {
     const { scale, offset } = reaction.blocks;
     const flash = reaction.blocks.flash ?? reaction.gated?.flash;
@@ -113,11 +113,11 @@ export function hitReactionCssVars(reaction)
 }
 
 /**
- * hitReactionSquashes(reaction) → whether the reaction changes the figure's size at all.
+ * HitReactionSquashes(reaction) → whether the reaction changes the figure's size at all.
  * @param {object} reaction A gated reaction.
  * @returns {boolean} False for a missing block or a 1 by 1 one.
  */
-export function hitReactionSquashes(reaction)
+export function HitReactionSquashes(reaction)
 {
     const { scale } = reaction.blocks;
     return Boolean(scale) && (scale.x !== 1 || scale.y !== 1);

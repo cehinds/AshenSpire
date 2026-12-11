@@ -21,8 +21,8 @@ function originFractions(origin)
   return { across, down };
 }
 
-/** resizeBox(box, { scaleX, scaleY, origin }) → the box { left, top, width, height } scaled toward the pivot. */
-export function resizeBox(box, { scaleX, scaleY, origin })
+/** ResizeBox(box, { scaleX, scaleY, origin }) → the box { left, top, width, height } scaled toward the pivot. */
+export function ResizeBox(box, { scaleX, scaleY, origin })
 {
   if (scaleX === NO_SQUASH && scaleY === NO_SQUASH)
   {

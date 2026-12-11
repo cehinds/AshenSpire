@@ -5,22 +5,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { uiConfig } from '../src/config/generated/ui.js';
 import {
-  bodyKeyframes,
+  BodyKeyframes,
   ReactionEvent,
-  resolveReaction,
-  sampleBodyTrack,
-  withoutGatedKinds,
+  ResolveReaction,
+  SampleBodyTrack,
+  WithoutGatedKinds,
 } from '../src/model/hitReaction.js';
-import { particleOffsets } from '../src/model/hitParticles.js';
-import { hitFloaterLook, hitSoundCues } from '../src/content/hitReactions.js';
-import { resizeBox } from '../src/content/hitFx.js';
-import { reactionsFromLegacy } from '../tools/hit-reaction-legacy.mjs';
+import { ParticleOffsets } from '../src/model/hitParticles.js';
+import { HitFloaterLook, HitSoundCues } from '../src/content/hitReactions.js';
+import { ResizeBox } from '../src/content/hitFx.js';
+import { ReactionsFromLegacy } from '../tools/hit-reaction-legacy.mjs';
 import fixture from './fixtures/hit-reaction-parity.json' with { type: 'json' };
 import authored from '../games/ashenspire/content/combatFeel.json' with { type: 'json' };
 
 const { titles, semantics } = fixture;
 const catalog = uiConfig.presentation.hitReactionBlocks.components;
-const migrated = reactionsFromLegacy(fixture.legacy);
+const migrated = ReactionsFromLegacy(fixture.legacy);
 const hitEvent = (fields) => ReactionEvent({ event: fixture.eventName, ...fields });
 const pxOf = (resolved) => resolved.blocks.shake?.px ?? 0;
 const holdOf = (resolved) => resolved.blocks.hitStop?.holdMs ?? 0;
@@ -32,7 +32,7 @@ test(titles.rules, () => {
 test(titles.parity, () => {
   for (const row of fixture.events)
   {
-    const resolved = resolveReaction(hitEvent(row), migrated, catalog);
+    const resolved = ResolveReaction(hitEvent(row), migrated, catalog);
     const label = JSON.stringify(row);
     assert.equal(resolved.ms, row.expect.ms, label);
     assert.equal(pxOf(resolved), row.expect.shakePx, label);
@@ -50,9 +50,9 @@ test(titles.track, () => {
       maxHp: row.maxHp,
       crit: false,
     });
-    const track = sampleBodyTrack(resolveReaction(probe, migrated, catalog), row.progress);
+    const track = SampleBodyTrack(ResolveReaction(probe, migrated, catalog), row.progress);
     assert.ok(track.dx === row.dx, JSON.stringify(row));
-    assert.deepEqual(resizeBox(fixture.box, track), row.squashBox, JSON.stringify(row));
+    assert.deepEqual(ResizeBox(fixture.box, track), row.squashBox, JSON.stringify(row));
     assert.equal(track.tint !== null, row.tintActive, JSON.stringify(row));
     assert.ok(track.tint === null || track.tint === fixture.maskColor);
     assert.equal(track.opacity, row.tintActive ? fixture.maskOpacity : 0);
@@ -62,7 +62,7 @@ test(titles.track, () => {
 test(titles.semantics, () => {
   for (const row of semantics.cases)
   {
-    const resolved = resolveReaction(hitEvent(row.event), semantics.reactions, catalog);
+    const resolved = ResolveReaction(hitEvent(row.event), semantics.reactions, catalog);
     const { blocks } = resolved;
     assert.equal(resolved.ms, row.ms, row.label);
     assert.deepEqual((blocks.particles ?? []).map((block) => block.count), row.particles, row.label);
@@ -73,13 +73,13 @@ test(titles.semantics, () => {
 });
 
 test(titles.unknown, () => {
-  const resolved = resolveReaction(hitEvent(semantics.cases.at(-1).event), semantics.reactions, catalog);
+  const resolved = ResolveReaction(hitEvent(semantics.cases.at(-1).event), semantics.reactions, catalog);
   assert.equal(Object.keys(resolved.blocks).includes(semantics.unknownKind), false);
 });
 
 test(titles.gates, () => {
-  const resolved = resolveReaction(hitEvent(semantics.cases[0].event), semantics.gatedReactions, catalog);
-  const gated = withoutGatedKinds(resolved, catalog, (name) => semantics.gatesOn.includes(name));
+  const resolved = ResolveReaction(hitEvent(semantics.cases[0].event), semantics.gatedReactions, catalog);
+  const gated = WithoutGatedKinds(resolved, catalog, (name) => semantics.gatesOn.includes(name));
   assert.deepEqual(Object.keys(gated.blocks).sort(), [...semantics.gatedKept].sort());
   for (const kind of semantics.gatedRemoved)
   {
@@ -107,22 +107,22 @@ test(titles.catalog, () => {
 test(titles.bodyFrames, () => {
   for (const row of fixture.bodyFrames)
   {
-    const resolved = resolveReaction(hitEvent(row.event), authored.reactions, catalog);
-    assert.deepEqual(bodyKeyframes(resolved), row.stops, JSON.stringify(row.event));
+    const resolved = ResolveReaction(hitEvent(row.event), authored.reactions, catalog);
+    assert.deepEqual(BodyKeyframes(resolved), row.stops, JSON.stringify(row.event));
   }
 });
 
 test(titles.floaterLook, () => {
   for (const row of fixture.floaterLook)
   {
-    assert.deepEqual(hitFloaterLook({ blocks: row.blocks }), row.expect);
+    assert.deepEqual(HitFloaterLook({ blocks: row.blocks }), row.expect);
   }
 });
 
 test(titles.soundCues, () => {
   for (const row of fixture.soundCues)
   {
-    assert.deepEqual(hitSoundCues({ blocks: row.blocks }), row.expect);
+    assert.deepEqual(HitSoundCues({ blocks: row.blocks }), row.expect);
   }
 });
 
@@ -131,7 +131,7 @@ test(titles.particles, () => {
   const round = (value) => Math.round(value * rounding) / rounding + 0;
   for (const row of fixture.particles.cases)
   {
-    const offsets = particleOffsets(row.block, row.enemy, catalog, () => randomValue);
+    const offsets = ParticleOffsets(row.block, row.enemy, catalog, () => randomValue);
     assert.equal(offsets.length, row.count, row.name);
     assert.equal(round(offsets[0].dx), row.dx, row.name);
     assert.equal(round(offsets[0].dy), row.dy, row.name);

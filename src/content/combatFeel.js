@@ -5,18 +5,18 @@
 // src/content/generated/combatFeel.js. This file keeps the two damage-number shares.
 import { combatFeel } from './generated/combatFeel.js';
 import { HIT_REACTION_CATALOG, HIT_REACTIONS } from './hitReactions.js';
-import { hitReactionIssues } from '../model/hitReaction.js';
+import { HitReactionIssues } from '../model/hitReaction.js';
 
 export const BIG_HIT_SHARE = combatFeel.bigHitShare;
 export const HUGE_HIT_SHARE = combatFeel.hugeHitShare;
 
 /**
- * combatFeelIssues(reactions?, catalog?) → a list of problems, each naming its rule; [] is valid.
+ * CombatFeelIssues(reactions?, catalog?) → a list of problems, each naming its rule; [] is valid.
  * @param {object[]} reactions The hit reaction rules.
  * @param {object} catalog The block kinds.
  * @returns {string[]} The problems.
  */
-export function combatFeelIssues(reactions = HIT_REACTIONS, catalog = HIT_REACTION_CATALOG)
+export function CombatFeelIssues(reactions = HIT_REACTIONS, catalog = HIT_REACTION_CATALOG)
 {
-    return hitReactionIssues(reactions, catalog);
+    return HitReactionIssues(reactions, catalog);
 }

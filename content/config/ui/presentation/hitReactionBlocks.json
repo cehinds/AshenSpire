@@ -54,7 +54,7 @@
       }
     },
     "issues": {
-      "$note": "The problems combatFeelIssues names. {rule} is the rule id, {kind} and {param} the block kind and setting.",
+      "$note": "The problems CombatFeelIssues names. {rule} is the rule id, {kind} and {param} the block kind and setting.",
       "ruleBlocks": "reactions[{rule}] needs a blocks list",
       "ruleMs": "reactions[{rule}].ms must be a number above 0",
       "kind": "reactions[{rule}] has a block of unknown kind {kind}",

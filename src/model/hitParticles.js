@@ -2,7 +2,7 @@
 // The numbers it needs live in the hit reaction catalog (vocab.particles and the count limit).
 
 /**
- * particleOffsets(block, victimIsEnemy, catalog, random) → { dx, dy } in px for each piece.
+ * ParticleOffsets(block, victimIsEnemy, catalog, random) → { dx, dy } in px for each piece.
  * The fan is split into one slot per piece; each piece flies at a random angle inside its slot.
  * "away" flies from the attacker: right from an enemy, left from the player.
  * @param {object} block A particles block.
@@ -11,7 +11,7 @@
  * @param {() => number} random A 0 to 1 source.
  * @returns {{ dx: number, dy: number }[]} One row per piece, at most the catalog's count limit.
  */
-export function particleOffsets(block, victimIsEnemy, catalog, random)
+export function ParticleOffsets(block, victimIsEnemy, catalog, random)
 {
     const { away, particles } = catalog.vocab;
     const limit = catalog.kinds.particles.params.count.max;

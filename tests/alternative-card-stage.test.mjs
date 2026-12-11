@@ -5,8 +5,8 @@ import { createAlternativeCardStage } from '../src/ui/alternativeCardStage.js';
 import { setAnimSpeed } from '../src/ui/fx.js';
 import { resolveCombatAnimation } from '../src/model/combatAnimation.js';
 import { playerHurtFrames } from '../src/content/playerHurtFrames.js';
-import { resolveHit } from '../src/content/hitReactions.js';
-const HIT_FLASH = resolveHit().blocks.flash;
+import { ResolveHit } from '../src/content/hitReactions.js';
+const HIT_FLASH = ResolveHit().blocks.flash;
 const HIT_MASK = HIT_FLASH.color;
 // The tint mask copies the pose into its own canvas at the origin; body draws never sit there.
 const isMaskCopy = (paint) => paint.args[1] === 0 && paint.args[2] === 0;

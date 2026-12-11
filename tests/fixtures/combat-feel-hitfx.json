@@ -9,7 +9,7 @@
     "cssVars": "a resolved reaction writes its push, tint and squash as custom properties",
     "squashes": "only a reaction that changes the size carries the squash class",
     "opacity": "the canvas tint opacity is the flash block's",
-    "bad": "combatFeelIssues names a bad reaction",
+    "bad": "CombatFeelIssues names a bad reaction",
     "badOrigin": "an unplaceable pivot draws the box unsquashed"
   },
   "paths": {
@@ -32,15 +32,15 @@
     "reduce": "tintOff=!track\\|\\|track\\.tint===null"
   },
   "canvasPatterns": {
-    "recoil": "sampleBodyTrack\\(flashReaction,reactionProgress\\)",
-    "squash": "resizeBox\\(normalized, track\\)",
+    "recoil": "SampleBodyTrack\\(flashReaction,reactionProgress\\)",
+    "squash": "ResizeBox\\(normalized, track\\)",
     "tint": "track\\.tint===null",
     "opacity": "globalAlpha=flash>0\\?track\\.opacity:0"
   },
   "heavyPatterns": {
     "fx": "reactionFor\\(e, parts, ctx\\)",
     "pass": "playPoseOn\\(anchor, 'hit', reaction\\.ms, \\{ reaction \\}\\)",
-    "stage": "flashReaction=reaction\\|\\|gatedHit\\(\\)",
+    "stage": "flashReaction=reaction\\|\\|GatedHit\\(\\)",
     "noTimings": "ms>=HIT_FLASH"
   },
   "canvas": {
