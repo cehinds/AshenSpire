@@ -8,9 +8,9 @@
     }
   },
   "templates": {
-    "$note": "Sentence shapes, written in lower case: the finished sentence gets its capital and its full stop. {duration} is empty or a phrase plus a comma, {when} the event with its qualifiers, {effect} what happens, {if} empty or a trailing condition. Reorder the tokens to reorder the sentence.",
-    "recurring": "{duration}{when}, {effect}{if}.",
-    "once": "{effect}{if}."
+    "$note": "Sentence shapes, written in lower case: the finished sentence gets its capital and its full stop. Tokens: {prefix} the card's label such as 'Power: ' (only on the first sentence of its text), {duration} empty or a phrase plus a comma, {when} the event with its qualifiers, {effect} what happens, {if} empty or a trailing condition. Reorder the tokens to reorder the sentence.",
+    "recurring": "{prefix}{duration}{when}, {effect}{if}.",
+    "once": "{prefix}{effect}{if}."
   },
   "parts": {
     "$note": "The small pieces the templates use.",
