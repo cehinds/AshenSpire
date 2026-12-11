@@ -12,7 +12,6 @@ import { moveToSideboard } from '../src/model/deckRules.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
-import { gameFeatures } from '../src/content/generated/gameFeatures.js';
 import { createSaveManager, createMemoryStorage } from '../src/engine/save.js';
 
 const meta = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
@@ -55,17 +54,6 @@ test('the shipped default configured profile (empty modules) and the Core preset
 
 test('a profile that sets the equipment weaponArts flag off lends no arts', () => {
   const off = world({ equipment: { weaponArts: false } });
-  const run = start('reaver', off);
-  equip(run, 'katana', off); stampDeck(off, run);
-  assert.deepEqual(arts(run), []);
-});
-
-test('the Weapon arts feature, switched off by its own flags, lends no arts', () => {
-  const feature = gameFeatures.features.find((row) => row.id === 'weaponArts');
-  assert.equal(feature.default, true);
-  const modules = {};
-  for (const flag of feature.flags) modules[flag.module] = { ...modules[flag.module], [flag.setting]: flag.off };
-  const off = world(modules);
   const run = start('reaver', off);
   equip(run, 'katana', off); stampDeck(off, run);
   assert.deepEqual(arts(run), []);

@@ -31,42 +31,6 @@
     ]
   },
   "files": {
-    "src/engine/actions.js": {
-      "max": 165
-    },
-    "src/engine/actions/actionTargets.js": {
-      "max": 27
-    },
-    "src/engine/cardTriggers.js": {
-      "max": 7
-    },
-    "src/engine/combat/combatPlay.js": {
-      "max": 64
-    },
-    "src/engine/combat/combatTurn.js": {
-      "max": 47
-    },
-    "src/engine/conditionHandlers.js": {
-      "max": 47
-    },
-    "src/engine/dynamicEntryHooks.js": {
-      "max": 3
-    },
-    "src/engine/powers.js": {
-      "max": 1
-    },
-    "src/engine/properties.js": {
-      "max": 54
-    },
-    "src/model/equipmentCompare.js": {
-      "max": 43
-    },
-    "src/model/passiveTriggers.js": {
-      "max": 5
-    },
-    "src/model/schemas.js": {
-      "max": 335
-    },
     "tests/a3-lean-retune.test.mjs": {
       "max": 56
     },
@@ -1955,7 +1919,7 @@
       "max": 27
     },
     "tests/core-weapon-arts.test.mjs": {
-      "max": 100
+      "max": 96
     },
     "tests/core2-action-policy.test.mjs": {
       "max": 15
@@ -2462,7 +2426,7 @@
       "max": 151
     },
     "tests/equipment-compare.test.mjs": {
-      "max": 58
+      "max": 55
     },
     "tests/equipment-rework-studio.test.mjs": {
       "max": 145
@@ -4751,7 +4715,7 @@
       "max": 85
     },
     "tests/score-studio-workspace-inspector-triggers.test.mjs": {
-      "max": 265
+      "max": 267
     },
     "tests/score-studio-workspace-inspector.test.mjs": {
       "max": 124
@@ -5853,6 +5817,9 @@
     },
     "tests/way-in-fresh-profile.test.mjs": {
       "max": 56
+    },
+    "tests/weapon-arts-feature.test.mjs": {
+      "max": 13
     },
     "tests/weapon-damage-types.test.mjs": {
       "max": 226
@@ -7338,9 +7305,6 @@
     },
     "tools/score-studio/rebalanceSession.js": {
       "max": 19
-    },
-    "tools/score-studio/studio/workspace/character/characterModifiers.js": {
-      "max": 3
     },
     "tools/score-studio/studioBundleUi.js": {
       "max": 15

@@ -27841,6 +27841,17 @@
         "pressing Enter on a node shows Entering before the screen is built": true
       }
     },
+    "tests/weapon-arts-feature.test.mjs": {
+      "category": "gear",
+      "$note": "The Weapon arts feature (games/ashenspire/content/gameFeatures.json): on by default; its own",
+      "on": true,
+      "tests": {
+        "the Weapon arts feature is on by default": true,
+        "with the feature on a worn weapon adds its art card": true,
+        "with the feature off a worn weapon adds no art card": true,
+        "with the feature off the weapon card shows no art line": true
+      }
+    },
     "tests/weapon-damage-types.test.mjs": {
       "category": "gear",
       "$note": "Owner decision #19 (docs/design/rebalance-owner-decisions.md): weapon cards",

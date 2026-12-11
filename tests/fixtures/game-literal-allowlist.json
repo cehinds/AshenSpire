@@ -336,7 +336,7 @@
       "max": 81
     },
     "src/engine/actions.js": {
-      "max": 485
+      "max": 486
     },
     "src/engine/actmap.js": {
       "max": 215
@@ -441,7 +441,7 @@
       "max": 17
     },
     "src/engine/conditionHandlers.js": {
-      "max": 45
+      "max": 47
     },
     "src/engine/contest.js": {
       "max": 11
@@ -529,6 +529,9 @@
     },
     "src/engine/normalPreview.js": {
       "max": 6
+    },
+    "src/engine/powers.js": {
+      "max": 1
     },
     "src/engine/profileStorageOwner.js": {
       "max": 8
@@ -1128,7 +1131,7 @@
       "max": 58
     },
     "src/model/equipmentCompare.js": {
-      "max": 42
+      "max": 43
     },
     "src/model/equipmentPresentation.js": {
       "max": 37
@@ -1409,6 +1412,9 @@
     "src/model/paintedOutfitArt.js": {
       "max": 10
     },
+    "src/model/passiveTriggers.js": {
+      "max": 5
+    },
     "src/model/pathRegistry.js": {
       "max": 3
     },
@@ -1575,7 +1581,7 @@
       "max": 25
     },
     "src/model/schemas.js": {
-      "max": 334
+      "max": 335
     },
     "src/model/scoringLayers.js": {
       "max": 7
