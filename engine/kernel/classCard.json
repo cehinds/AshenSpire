@@ -1,0 +1,10 @@
+{
+  "$note": "A class card is a class's special card held as a passive: never dealt, its attribute effects count while the class is held, as a relic's do. A class row names it in the passive field; an enemy of that class carries its id in enemyCardId.",
+  "passiveField": "specialCardPassive",
+  "refType": "cards",
+  "enemyCardId": "classCardId",
+  "effects": "effects",
+  "op": "changeAttribute",
+  "attribute": "attribute",
+  "amount": "amount"
+}

@@ -18,6 +18,18 @@
     }
   },
   "balanceCardTypes": {
+    "$note_flags": "A category's behaviour flags. A type that states none keeps the defaults, which are how every card has always behaved; a category states only the flags it changes. Engine code reads the flags, never a category name.",
+    "flagDefaults": {
+      "playable": true,
+      "hasCost": true,
+      "hasTarget": true,
+      "entersDeck": true,
+      "entersHand": true,
+      "entersRewards": true,
+      "entersShops": true,
+      "activeWhile": "played",
+      "zone": "hand"
+    },
     "types": [
       {
         "id": "attack",
@@ -108,6 +120,26 @@
         "maneuver": "",
         "stance": "",
         "scoringKind": "status"
+      },
+      {
+        "id": "classCard",
+        "name": "Class card",
+        "faceLabel": "Class card",
+        "baseType": "skill",
+        "maneuver": "",
+        "stance": "",
+        "scoringKind": "skill",
+        "flags": {
+          "playable": false,
+          "hasCost": false,
+          "hasTarget": false,
+          "entersDeck": false,
+          "entersHand": false,
+          "entersRewards": false,
+          "entersShops": false,
+          "activeWhile": "classHeld",
+          "zone": "passiveStrip"
+        }
       }
     ],
     "$note": {

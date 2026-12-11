@@ -105,7 +105,8 @@ import { PoseHandFromDeck } from './dev/poseHand.js';
 import { createLocationVisit, arriveAt, leaveLocation } from './engine/locations.js';
 import { CAMP_LOCATION } from './model/locations.js';
 import { mountTitle, focusTitleDefault } from './ui/screens/title.js';
-import { HiddenMenuActions } from '../engine/core/features/featureGraph.js';
+import { HiddenHudParts, HiddenMenuActions } from '../engine/core/features/featureGraph.js';
+import { SetFeatureHiddenHudParts } from './ui/models/HudVisibilityModel.js';
 import { NormalizeRegistry } from '../engine/core/features/featureState.js';
 import { SingleFightExit, SingleFightPlan } from '../engine/core/features/singleFight.js';
 import { gameFeatures } from './content/generated/gameFeatures.js';
@@ -253,6 +254,7 @@ function reportContentValidationFailure(errors) {
 // compiled game file; nothing else in this file knows which features are on.
 const featureRegistry = NormalizeRegistry(gameFeatures);
 const singleFight = SingleFightPlan(featureRegistry, gameProfileAuthors.default);
+SetFeatureHiddenHudParts(HiddenHudParts(featureRegistry, gameProfileAuthors.default));
 
 const profileQuery = new URLSearchParams(location.search);
 const askedGameProfile = profileQuery.get('gameProfile') || profileQuery.get('wb.gameProfile') || globalThis.__ASHEN_GAME_PROFILE_PREVIEW__ || 'default';
@@ -873,11 +875,20 @@ function startClimb({ skipOpening = false } = {}) {
 
 // The single fight start mode: the configured enemy's encounter is put in the registry, then the
 // fight opens at once. No map, reward or other scene is entered.
+// An enemy sits in one pool (its size follows it), so the fight takes the pool its own encounter has.
+function singleFightEncounter(plan) {
+  const [enemyId] = plan.encounter.enemies;
+  const own = registries.encounters.all()
+    .find((row) => row.id !== plan.encounter.id && row.enemies.includes(enemyId));
+  return own ? { ...plan.encounter, pool: own.pool } : plan.encounter;
+}
+
 function enterSingleFight() {
-  const { encounter } = singleFight;
+  const encounter = singleFightEncounter(singleFight);
   if (!registries.encounters.has(encounter.id)) registries.encounters.Replace(encounter);
   persist();
-  enterCombat(null, encounter.id);
+  // No map node: the combat save needs a node id, and the encounter's own id stands in.
+  enterCombat(encounter.id, encounter.id);
 }
 
 // Where a finished single fight goes: the game file's own transition from combat, which the

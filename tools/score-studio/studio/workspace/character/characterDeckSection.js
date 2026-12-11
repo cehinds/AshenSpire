@@ -9,6 +9,7 @@ import { state } from '../../studioState.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { OpenRecordJson } from '../nav/navCode.js';
+import { CardPickerItem } from './characterCardPicker.js';
 import { PatchCharacter } from './characterModel.js';
 import {
     ActionButton,
@@ -90,7 +91,8 @@ function assignDeckToCharacter(characterId, deckId)
     const counts = new Map();
     for (const cardId of deck.cardIds ?? [])
     {
-        counts.set(cardId, (counts.get(cardId) ?? 0) + 1);
+        const stated = deck.copies?.[cardId];
+        counts.set(cardId, stated ?? (counts.get(cardId) ?? 0) + 1);
     }
     PatchCharacter(characterId, (draft) =>
     {
@@ -306,11 +308,7 @@ export function BuildDeckSection(character)
         label: deck.name || deck.id,
         badge: String((deck.cardIds ?? []).length),
     }));
-    const cardItems = state.cards.map((card) => ({
-        id: card.id,
-        label: card.name || card.id,
-        badge: card.type || strings.empty,
-    }));
+    const cardItems = state.cards.map(CardPickerItem);
     const controls = El(DomTag.Div, classes.fieldGrid);
     const assignField = El(DomTag.Div, classes.field);
     assignField.append(

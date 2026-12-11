@@ -15,6 +15,7 @@
     "sections": "sections",
     "validators": "validators",
     "menuActions": "menuActions",
+    "hudParts": "hudParts",
     "files": "files",
     "flags": "flags",
     "name": "name",
@@ -34,6 +35,7 @@
     "modules",
     "flags",
     "menuActions",
+    "hudParts",
     "sections",
     "files",
     "validators",
@@ -72,7 +74,11 @@
           "enemySetting": "enemy",
           "victoryResult": "victory",
           "victoryTransition": "won",
-          "defeatTransition": "lost"
+          "defeatTransition": "lost",
+          "fields": {
+            "$note": "Fields the opened encounter carries. scaling false: the enemy keeps its own sheet values, with no floor or progression scale.",
+            "scaling": false
+          }
         },
         "needs": [
           "title",
@@ -295,6 +301,9 @@
       "scenes": [
         "reward"
       ],
+      "hudParts": [
+        "hudShowCurrency"
+      ],
       "passThrough": {
         "reward": "done"
       },
@@ -319,6 +328,9 @@
       "default": true,
       "scenes": [
         "shop"
+      ],
+      "hudParts": [
+        "hudShowCurrency"
       ],
       "passThrough": {
         "shop": "leave"
@@ -361,6 +373,9 @@
       "name": "Flasks and healing",
       "$note": "Flasks the player carries and drinks.",
       "default": true,
+      "hudParts": [
+        "hudShowPotions"
+      ],
       "sections": [
         "flasks"
       ],

@@ -6,6 +6,7 @@ import { ClassLevelAttributeBonus } from './classLevelBonus.js';
 import { GearIdOf } from './gearIds.js';
 import { GearSummary, GearTypeEffectsEnabled } from './gearEffects.js';
 import { AttributeIdsOf, DefaultAttributeIds } from './attributeIds.js';
+import { ClassCardAttributeBonus } from '../../engine/kernel/classCardBonus.js';
 const BASE_STATS = ['hp','mp','sp','poise','ward','evasion','precision'];
 // A single resolved-value path. Points are never also granted as raw bonuses.
 export function gameProfileEquipmentReceipt(registries, run) {
@@ -50,5 +51,7 @@ export function gameProfileEffectiveAttributes(registries, run, attributes = run
   const deck = DeckAttributeBonuses(run.deck);
   // The class bonus of every odd character level (model/classLevelBonus.js).
   const level = ClassLevelAttributeBonus(run);
-  return Object.fromEntries(Object.entries(attributes || {}).map(([id,value])=>[id,value+(gear.totals[id] || 0)+(deck[id] || 0)+(level[id] || 0)]));
+  // The class card is a passive: it counts while the class is worn.
+  const classCard = run.classUnequipped ? {} : ClassCardAttributeBonus(registries?.classes?.get?.(run.class), id => registries?.cards?.get?.(id));
+  return Object.fromEntries(Object.entries(attributes || {}).map(([id,value])=>[id,value+(gear.totals[id] || 0)+(deck[id] || 0)+(level[id] || 0)+(classCard[id] || 0)]));
 }

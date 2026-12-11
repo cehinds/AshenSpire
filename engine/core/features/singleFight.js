@@ -40,6 +40,7 @@ export function SingleFightPlan(registry, game)
         defeatScene: transitions[encounter.defeatTransition] ?? null,
         classId: settings[encounter.characterSetting],
         encounter: {
+            ...encounter.fields,
             id: encounter.id,
             pool: encounter.pool,
             enemies: [settings[encounter.enemySetting]],

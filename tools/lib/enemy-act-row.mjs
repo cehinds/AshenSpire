@@ -94,6 +94,15 @@ function derived(rules, statId, record)
     ).value;
 }
 
+// A class card's points count toward the pools the enemy's class gives it.
+function AddedPoints(attributes, bonus)
+{
+    const own = attributes ?? {};
+
+    return Object.fromEntries(Object.keys({ ...own, ...bonus })
+        .map((id) => [id, (own[id] ?? 0) + (bonus[id] ?? 0)]));
+}
+
 function weaknessesOf(record, words)
 {
     const own = record.enemyProfile?.weaknesses ?? [];
@@ -122,15 +131,19 @@ function arcaneExposureOf(record, words)
  * @param {string} art The enemy's art key.
  * @returns {object} The row.
  */
-export function ActEnemyRow(record, cards, rules, words, art)
+export function ActEnemyRow(record, cards, rules, words, art, classBonus = {})
 {
-    const hitPoints = derived(rules, words.hpRule, record);
+    const counted = {
+        ...record,
+        attributes: AddedPoints(record.attributes, classBonus),
+    };
+    const hitPoints = derived(rules, words.hpRule, counted);
     const authoredPoise = Number(record.enemyProfile?.poiseMax) || 0;
     return {
         id: record.id,
         name: record.name,
         hp: [hitPoints, hitPoints],
-        poiseMax: authoredPoise || derived(rules, words.poiseRule, record),
+        poiseMax: authoredPoise || derived(rules, words.poiseRule, counted),
         levelProfile: { ...record.levelProfile },
         attributes: { ...record.attributes },
         equipmentSp: Number(record.enemyProfile?.equipmentSp) || 0,

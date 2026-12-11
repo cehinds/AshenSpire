@@ -52,10 +52,12 @@
       "player",
       "keyOrder"
     ],
+    "attributePointsKey": "attributePoints",
     "statsKeys": [
       "attributes",
       "attributePriority",
-      "level"
+      "level",
+      "attributePoints"
     ],
     "requiredKeys": [
       "id",

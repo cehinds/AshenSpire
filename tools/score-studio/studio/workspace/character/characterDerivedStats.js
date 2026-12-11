@@ -9,6 +9,8 @@ import {
     statRowValue,
 } from '../../../../../src/model/derivedStats.js';
 import { gameProfileStatOptions, PoiseEnabled } from '../../../../../src/model/gameProfileRun.js';
+import { ClassCardAttributeBonus } from '../../../../../engine/kernel/classCardBonus.js';
+import { ClassCardRowFor, ProjectCustomClasses } from './characterClassCard.js';
 import { studioRegistries as defaultRegistries } from '../../studioCore.js';
 
 const {
@@ -48,6 +50,16 @@ function resolveRules(registries, classId, activeAttrIds)
             attributeIds: activeAttrIds,
         };
     return resolveDerivedStatRules(source, options);
+}
+
+// The class card is a passive: its attribute points count while the class is held.
+function withClassCard(hydrated, classDef, registries)
+{
+    const attributes = hydrated?.attributes ?? {};
+    const classRow = ClassCardRowFor(hydrated, classDef, registries, ProjectCustomClasses());
+    const bonus = ClassCardAttributeBonus(classRow, (cardId) => registries?.cards?.get?.(cardId));
+    return Object.fromEntries([...new Set([...Object.keys(attributes), ...Object.keys(bonus)])]
+        .map((id) => [id, numeric(attributes[id]) + numeric(bonus[id])]));
 }
 
 function emptyBonuses()
@@ -395,11 +407,11 @@ function buildPoolsAndSecondary({
  */
 export function ComputeCharacterDerivedStats(hydrated, registries = defaultRegistries)
 {
-    const attributes = hydrated?.attributes ?? {};
     const level = Math.max(defaults.minLevel, numeric(hydrated?.level, defaults.level));
     const classDef = hydrated?.classId && registries?.classes?.has?.(hydrated.classId)
         ? registries.classes.get(hydrated.classId)
         : null;
+    const attributes = withClassCard(hydrated, classDef, registries);
     const activeAttrIds = [...new Set([
         ...ActiveAttributeIds(registries),
         ...Object.keys(attributes),
