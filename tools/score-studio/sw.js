@@ -40,6 +40,41 @@ async function stamped(response)
 }
 
 // Workbox broadcast-update: tell the open tabs when a refreshed file differs from the cached one.
+// Workbox precache revision: one version request per page load; a new version drops cached code.
+async function dropCodeWhenVersionChanged()
+{
+  try
+  {
+    const origin = self.location.origin;
+    const fresh = await fetch(origin + config.versionPath, { cache: config.noStoreMode });
+    if (!fresh.ok)
+    {
+      return;
+    }
+    const version = await fresh.text();
+    const cache = await caches.open(config.cacheName);
+    const key = origin + config.versionKey;
+    const seen = await cache.match(key);
+    if (seen && (await seen.text()) !== version)
+    {
+      const keys = await cache.keys();
+      const code = keys.filter((entry) => hasExtension(entry.url, config.codeExtensions));
+      await Promise.all(code.map((entry) => cache.delete(entry)));
+    }
+    await cache.put(key, new Response(version));
+  }
+  catch
+  {
+    // No version (no git, server down): the cached code stays, and the update toast still works.
+  }
+}
+
+function hasExtension(url, extensions)
+{
+  const path = new URL(url).pathname;
+  return extensions.some((extension) => path.endsWith(extension));
+}
+
 let updatePending = false;
 
 async function announceUpdate(request, cached, response)
@@ -150,6 +185,11 @@ self.addEventListener(config.events.fetch, (event) =>
         {
             event.waitUntil(forgetData());
         }
+        return;
+    }
+    if (event.request.mode === config.navigateMode)
+    {
+        event.respondWith(dropCodeWhenVersionChanged().then(() => fetch(event.request)));
         return;
     }
     if (isCacheable(url))

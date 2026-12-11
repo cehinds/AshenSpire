@@ -42,5 +42,12 @@
     "durationMs": 60000
   },
   "revalidateConcurrency": 6,
-  "helloMessage": "hello"
+  "helloMessage": "hello",
+  "versionPath": "/__studio/version",
+  "versionKey": "/__studio/version-seen",
+  "$note_versionKey": "Cache Storage entry holding the version the cached code was fetched under.",
+  "codeExtensions": [".js", ".mjs", ".css", ".json", ".html"],
+  "$note_codeExtensions": "A new version drops these; pictures stay cached.",
+  "navigateMode": "navigate",
+  "noStoreMode": "no-store"
 }
