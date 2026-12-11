@@ -358,7 +358,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 
 ## Attic — unreferenced tools moved to tools/attic/ (owner, 2026-10-17) (155 files)
 
-These 155 tools were moved to `tools/attic/`, not deleted: no tracked file outside the tool names it (no workflow, test, launch, doc or tool). A tool is brought back by `git mv tools/attic/<name> tools/<name>` plus a row in the table above. Nothing in CI runs from `tools/attic/`.
+These 155 tools were moved to `tools/attic/`, not deleted: no tracked file outside the tool names it (no workflow, test, launch, doc or tool). A tool is brought back by `git mv tools/attic/<name> tools/<name>` plus a row in the table above. Nothing in CI runs from `tools/attic/`. Epic MG reviewed the attic (MG-F14.2): it replaced none of these tools, so none was deleted.
 
 | Tool | First header-comment line | Who named it before the move |
 | --- | --- | --- |
@@ -512,6 +512,7 @@ These 155 tools were moved to `tools/attic/`, not deleted: no tracked file outsi
 | `uprightsetting.mjs` | uprightsetting — BOTH EDGES OF HIS AMENDMENT TO THE UPRIGHT GATE. |
 | `viewport-units.mjs` | viewport-units — Law 2's detector for viewport-constrained UI CSS. |
 | `weightclass-census.mjs` | weightclass-census — the Weight Class A/B evidence instrument. | docs docs/framework-migration-checklist.md; other content/framework/mechanics.json, src/framework/data/mechanics.js |
+| `modules/multiplayer/` | The `multiplayer` engine module, parked until it has a design (MG-F14.2); `git mv` it back to `engine/modules/` to restore it. | (none; no bundle selected it) |
 | `stance-combat-qa.mjs` | Actual-screen screenshot QA for the stance/accuracy HUD. All UI is rendered | docs docs/STANCE-COMBAT-QA.md |
 | `ward-to-block-card-text.mjs` | (no header comment) | (none; its workflow was deleted in #2712) |
 | `ward-to-block-cards-qa.mjs` | Capture five production card surfaces before and after opening their real inspector. | (none; its workflow was deleted in #2712) |
