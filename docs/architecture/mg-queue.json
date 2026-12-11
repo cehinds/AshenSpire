@@ -1,5 +1,5 @@
 {
-    "session": 17,
+    "session": 18,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -451,7 +451,7 @@
         {
             "id": "MG-F4.2.1",
             "story": "MG-F4.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -459,7 +459,7 @@
         {
             "id": "MG-F4.2.2",
             "story": "MG-F4.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -529,7 +529,8 @@
             "status": "blocked",
             "commit": null,
             "evidence": null,
-            "kind": "task"
+            "kind": "task",
+            "note": "src/main.js is in the overCap list (tests/fixtures/layering-file-cap.json); the thin boot takes it under 1,500 lines."
         },
         {
             "id": "MG-F6.2.2",
@@ -550,7 +551,7 @@
         {
             "id": "MG-F7.1.1",
             "story": "MG-F7.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -558,7 +559,7 @@
         {
             "id": "MG-F7.1.2",
             "story": "MG-F7.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -566,7 +567,7 @@
         {
             "id": "MG-F7.1.3",
             "story": "MG-F7.1",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -881,26 +882,30 @@
         {
             "id": "MG-F12.3.1",
             "story": "MG-F12.3",
-            "status": "ready",
+            "status": "blocked",
             "commit": null,
             "evidence": null,
-            "kind": "task"
+            "kind": "task",
+            "hold": "Held until M5 (main session, 2026-12-10).",
+            "note": "Removes the 4 src/framework entries in tests/layering.test.mjs KNOWN_INVERSIONS, and flips splitOwners.keep in tools/lib/mechanics-delegates.json (re-points mechanic owners)."
         },
         {
             "id": "MG-F12.3.2",
             "story": "MG-F12.3",
-            "status": "ready",
+            "status": "blocked",
             "commit": null,
             "evidence": null,
-            "kind": "task"
+            "kind": "task",
+            "hold": "Held until M5 (main session, 2026-12-10)."
         },
         {
             "id": "MG-F12.3.3",
             "story": "MG-F12.3",
-            "status": "ready",
+            "status": "blocked",
             "commit": null,
             "evidence": null,
-            "kind": "task"
+            "kind": "task",
+            "hold": "Held until M5 (main session, 2026-12-10)."
         },
         {
             "id": "MG-F13.1.1",
@@ -956,10 +961,14 @@
         {
             "id": "MG-F13.2.4",
             "story": "MG-F13.2",
-            "status": "ready",
+            "status": "blocked",
             "commit": null,
             "evidence": null,
-            "kind": "task"
+            "kind": "task",
+            "blockedBy": [
+                "MG-F14.1"
+            ],
+            "note": "Owns the 9 UI files in tests/fixtures/layering-file-cap.json overCap: src/ui/screens/{combat,customize,equipment,reward,settings}.js, src/ui/components/{battlefieldStage,gameProfileOffers,mapboard}.js, src/ui/fx.js; each splits as its screen moves to a scene view (MG-F14.1)."
         },
         {
             "id": "MG-F13.3.1",
@@ -967,7 +976,8 @@
             "status": "blocked",
             "commit": null,
             "evidence": null,
-            "kind": "task"
+            "kind": "task",
+            "note": "src/engine/save.js is in the overCap list (tests/fixtures/layering-file-cap.json); save v2 takes it under 1,500 lines."
         },
         {
             "id": "MG-F13.3.2",
@@ -1004,7 +1014,7 @@
         {
             "id": "MG-F14.2.1",
             "story": "MG-F14.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -1012,7 +1022,7 @@
         {
             "id": "MG-F14.2.2",
             "story": "MG-F14.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -1020,7 +1030,7 @@
         {
             "id": "MG-F14.2.3",
             "story": "MG-F14.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -1028,7 +1038,7 @@
         {
             "id": "MG-F14.2.4",
             "story": "MG-F14.2",
-            "status": "blocked",
+            "status": "ready",
             "commit": null,
             "evidence": null,
             "kind": "task"
@@ -1081,6 +1091,55 @@
             "evidence": "npm run test:all: 42/6794 discovered red, 40 environmental (art packs unfetched, Linux bash path), 2 fixed (build.summary, editor-config CSV read); selftests 45, 52 red, queued; 2 merged worktrees removed; no legacy path qualifies",
             "kind": "maintenance",
             "doneSession": 10
+        },
+        {
+            "id": "MG-F13.2.5",
+            "story": "MG-F13.2",
+            "status": "ready",
+            "commit": null,
+            "evidence": null,
+            "kind": "cleanup",
+            "createdSession": 18,
+            "note": "Clear the 13 non-framework KNOWN_INVERSIONS in tests/layering.test.mjs: engine/runtime -> src/model/formulas.js (2; move formulas.js below engine/) and src/content -> src/model (11; projections move into src/model, the rest move down)."
+        },
+        {
+            "id": "MG-F13.2.6",
+            "story": "MG-F13.2",
+            "status": "ready",
+            "commit": null,
+            "evidence": null,
+            "kind": "cleanup",
+            "createdSession": 18,
+            "note": "Split the 8 non-UI overCap files in tests/fixtures/layering-file-cap.json: src/model/{advancedConfig,attributeMigration,cardFaceText,cardGenerator,playingCard,state}.js, src/engine/gameProfileCombat.js, src/content/generated/ruleVocab.js (generated: split its generator output)."
+        },
+        {
+            "id": "MG-F8.2.4",
+            "story": "MG-F8.2",
+            "status": "ready",
+            "commit": null,
+            "evidence": null,
+            "kind": "cleanup",
+            "createdSession": 18,
+            "note": "Give every command a params schema: 152 of 167 commands in tools/score-studio/studio/studioCommands.json and all 59 in engine/ui/commands.json are {type: object}. Tile actions take {kind, id(s)} payloads, so read each handler; then close each schema (additionalProperties: false) and make tests/studio-commands-registry.test.mjs require it."
+        },
+        {
+            "id": "MG-F4.1.ops",
+            "story": null,
+            "status": "ready",
+            "commit": null,
+            "evidence": null,
+            "kind": "cleanup",
+            "createdSession": 18,
+            "note": "Move the grid module ops (engine/modules/grid, 4 ops) into a module ops file in the MG-F2.2 format."
+        },
+        {
+            "id": "MG-MAINT-18",
+            "story": null,
+            "status": "done",
+            "commit": "0152e360a73",
+            "evidence": "test:all: 45/6973 discovered red: 9 fixed in #3507, rest local-env (art packs unfetched, Windows bash path); selftests 45 (375 broken imports), 52 still red; Studio workflows 14/14; ~40 merged worktrees removed; no legacy path qualifies",
+            "kind": "maintenance",
+            "doneSession": 18
         }
     ]
 }
