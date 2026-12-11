@@ -50,5 +50,13 @@
   },
   "markClass": "combat-sigil",
   "iconClass": "card-action-icon",
-  "chosenAction": "smash"
+  "chosenAction": "smash",
+  "tint": {
+    "token": "silver",
+    "attribute": " data-face-tint=\"silver\"",
+    "style": ";--face-tint:var(--silver)",
+    "camel": "lineSoft",
+    "camelStyle": ";--face-tint:var(--line-soft)",
+    "title": "a tint draws its attribute and token variable; no tint draws nothing"
+  }
 }

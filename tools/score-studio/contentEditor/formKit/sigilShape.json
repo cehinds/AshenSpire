@@ -12,17 +12,26 @@
     "pathHint": "SVG path data (M5 2h22...) or SVG shapes. Path data is wrapped as a path."
   },
   "svg": {
-    "namespace": "http://www.w3.org/2000/svg",
-    "viewBox": "0 0 32 32",
-    "pathOpen": "<path d=\"",
-    "pathClose": "\"/>",
     "markupStart": "<",
     "quote": "\"",
+    "pathMarkup": "<path d=\"{data}\"/>",
     "safeMarkup": "^(?:<\\/?(?:path|circle|rect|g|ellipse|polygon|polyline|line)\\b[^<>]*>)+$",
     "unsafeAttribute": "\\son\\w+\\s*=|javascript:",
-    "solidFill": "currentColor",
-    "outlineFill": "none",
-    "strokeWidth": "2",
-    "rows": 3
+    "regexFlags": "i",
+    "previewMarkup": "<svg viewBox=\"0 0 32 32\" fill=\"{fill}\" fill-rule=\"evenodd\" stroke=\"{stroke}\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{markup}</svg>",
+    "filled": "currentColor",
+    "outline": "none",
+    "rows": "3"
+  },
+  "inputTypes": {
+    "search": "search"
+  },
+  "entryKeys": {
+    "solid": "solid"
+  },
+  "classSeparator": " ",
+  "placeholder": {
+    "open": "{",
+    "close": "}"
   }
 }

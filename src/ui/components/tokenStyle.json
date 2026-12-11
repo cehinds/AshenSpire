@@ -1,0 +1,10 @@
+{
+  "$note": "How a design token name becomes a custom property and a style attribute (tokenStyle.js).",
+  "upperCase": "[A-Z]",
+  "upperFlags": "g",
+  "separator": "-",
+  "variable": "var(--{name})",
+  "colorStyle": " style=\"color:{variable}\"",
+  "tintAttribute": " data-face-tint=\"{tint}\"",
+  "tintStyle": ";--face-tint:{variable}"
+}

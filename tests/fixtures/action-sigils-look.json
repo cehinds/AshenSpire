@@ -1,6 +1,7 @@
 {
   "title": "the action marks are the same marks as before, in the same order",
   "colorTitle": "a mark with no colour token keeps the text colour",
-  "plainId": "attack",
-  "styleText": "style="
+  "plainId": "sigil:attack",
+  "styleText": "style=",
+  "idPrefix": "sigil:"
 }

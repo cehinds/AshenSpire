@@ -21,6 +21,10 @@ import {
 } from './combatSigilView.js';
 import { fitIllustratedCards } from './illustratedCardFitter.js';
 import { esc } from './tooltip.js';
+import {
+  FaceTintAttribute,
+  FaceTintStyle,
+} from './tokenStyle.js';
 
 const CARD_CFG = balance.illustratedCard;
 const ART_CFG = CARD_CFG.artwork;
@@ -39,19 +43,6 @@ const FACE_LINE_OPEN_RE = /<span class="face-line"([^>]*)>/g;
 const FACE_LINE_TAG_RE = /<span class="face-line"/g;
 const SIMPLE_ART_STYLE = ' style="position:relative;display:block;width:100%;'
   + 'height:100%;overflow:hidden;isolation:isolate"';
-
-const UPPER_CASE = /[A-Z]/g;
-const TINT_ATTRIBUTE = ' data-face-tint="';
-const TINT_VARIABLE = ';--face-tint:var(--';
-
-// The Card Type's tint names a shared colour token; the stylesheet paints the face with it.
-const tokenName = tint => tint.replace(UPPER_CASE, letter => `-${letter.toLowerCase()}`);
-const tintAttributes = tint => tint
-  ? `${TINT_ATTRIBUTE}${esc(tint)}"`
-  : '';
-const tintStyle = tint => tint
-  ? `${TINT_VARIABLE}${esc(tokenName(tint))})`
-  : '';
 
 export const CARD_LAYERS = Object.freeze({ ...CARD_CFG.layers });
 
@@ -664,8 +655,8 @@ export function illustratedCardHtml(
     + ` data-cost-layout="${costLayout}" aria-label="${esc(model.name)}"`
     + ` data-design-width="${doc.width}" data-full-rules="${completeRules}"`
     + ` data-rules-hidden="${hasHiddenRules}" data-rules-overflow="${hasHiddenRules}"`
-    + `${tintAttributes(model.sigils?.tint)}`
-    + ` style="--illustrated-ratio:${doc.width}/${doc.height}${tintStyle(model.sigils?.tint)}">`
+    + `${FaceTintAttribute(model.sigils?.tint)}`
+    + ` style="--illustrated-ratio:${doc.width}/${doc.height}${FaceTintStyle(model.sigils?.tint)}">`
     + `${layersHtml}${backdrops}${footerTrim}${railHtml}${rankHtml}</div>`;
 }
 

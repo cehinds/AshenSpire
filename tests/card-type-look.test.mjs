@@ -5,6 +5,10 @@ import {
     CardTypeLook,
     SigilTypeOf,
 } from '../src/model/playingCard.js';
+import {
+    FaceTintAttribute,
+    FaceTintStyle,
+} from '../src/ui/components/tokenStyle.js';
 import { cardSigilsHtml } from '../src/ui/components/combatSigilView.js';
 import fixture from './fixtures/card-type-look.json' with { type: 'json' };
 
@@ -42,4 +46,13 @@ test(fixture.defaultsTitle, () =>
     };
     const chosen = SigilTypeOf(def, fixture.chosenRow.faceLabel, registry);
     assert.equal(chosen.toLowerCase(), fixture.chosenAction);
+});
+
+test(fixture.tint.title, () =>
+{
+    assert.equal(FaceTintAttribute(fixture.tint.token), fixture.tint.attribute);
+    assert.equal(FaceTintStyle(fixture.tint.token), fixture.tint.style);
+    assert.equal(FaceTintStyle(fixture.tint.camel), fixture.tint.camelStyle);
+    assert.equal(FaceTintAttribute(''), '');
+    assert.equal(FaceTintStyle(''), '');
 });

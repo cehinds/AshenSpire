@@ -6,12 +6,14 @@ import { sigilHtml } from '../src/ui/components/combatSigilView.js';
 import baseline from './fixtures/action-sigils-baseline.json' with { type: 'json' };
 import look from './fixtures/action-sigils-look.json' with { type: 'json' };
 
+const bare = id => id.slice(look.idPrefix.length);
+
 test(look.title, () =>
 {
-    assert.deepEqual(Object.keys(ACTION_SIGILS), baseline.map(row => row.id));
+    assert.deepEqual(Object.keys(ACTION_SIGILS), baseline.map(row => bare(row.id)));
     for (const row of baseline)
     {
-        const found = ACTION_SIGILS[row.id];
+        const found = ACTION_SIGILS[bare(row.id)];
         assert.equal(found.label, row.label, row.id);
         assert.equal(found.help, row.help, row.id);
         assert.equal(found.shape, row.shape, row.id);
@@ -21,5 +23,5 @@ test(look.title, () =>
 
 test(look.colorTitle, () =>
 {
-    assert.ok(!sigilHtml(look.plainId).includes(look.styleText));
+    assert.ok(!sigilHtml(bare(look.plainId)).includes(look.styleText));
 });

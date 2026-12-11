@@ -1,17 +1,29 @@
 // `sigilShape` draws the shape of a card mark: a textarea of SVG shapes, a footer-size preview,
 // and a search over the icon library whose pick fills the shape. Pasted path data is wrapped as
 // a path, and anything that is not plain shapes is refused and never written.
-import { DomEvent, DomTag } from '../../studio/kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+} from '../../studio/kit/dom.js';
 import { El } from '../dom.js';
-import { ModuleSourceValue } from './moduleSource.js';
 import { TextRenderer } from '../scalarRenderers.js';
+import { ModuleSourceValue } from './moduleSource.js';
 import words from './sigilShape.json' with { type: 'json' };
 
 const { classes, svg } = words;
-const SAFE_MARKUP = new RegExp(svg.safeMarkup, 'i');
-const UNSAFE_ATTRIBUTE = new RegExp(svg.unsafeAttribute, 'i');
-const LIST_TYPE = 'list';
-const SEARCH_TYPE = 'search';
+const PLACEHOLDER = (name) => words.placeholder.open + name + words.placeholder.close;
+
+// Fills each {name} of a template with its value.
+function fillTemplate(template, values)
+{
+    return Object.entries(values).reduce(
+        (text, [name, value]) => text.replaceAll(PLACEHOLDER(name), value),
+        template,
+    );
+}
+
+const SAFE_MARKUP = new RegExp(svg.safeMarkup, svg.regexFlags);
+const UNSAFE_ATTRIBUTE = new RegExp(svg.unsafeAttribute, svg.regexFlags);
 
 /** The markup a pasted shape means: path data becomes a path, shapes stay as written. */
 export function SigilMarkup(text)
@@ -21,7 +33,10 @@ export function SigilMarkup(text)
     {
         return trimmed;
     }
-    return `${svg.pathOpen}${trimmed.replaceAll(svg.quote, '')}${svg.pathClose}`;
+    return fillTemplate(
+        svg.pathMarkup,
+        { data: trimmed.replaceAll(svg.quote, '') },
+    );
 }
 
 /** True when the markup is plain SVG shapes with no script hooks. */
@@ -32,15 +47,18 @@ export function IsSafeSigilMarkup(markup)
 
 function previewHtml(markup, solid)
 {
-    const fill = solid
-        ? svg.solidFill
-        : svg.outlineFill;
-    const stroke = solid
-        ? svg.outlineFill
-        : svg.solidFill;
-    return `<svg viewBox="${svg.viewBox}" fill="${fill}" fill-rule="evenodd" stroke="${stroke}"`
-        + ` stroke-width="${svg.strokeWidth}" stroke-linecap="round" stroke-linejoin="round">`
-        + `${markup}</svg>`;
+    return fillTemplate(
+        svg.previewMarkup,
+        {
+            markup,
+            fill: solid
+                ? svg.filled
+                : svg.outline,
+            stroke: solid
+                ? svg.outline
+                : svg.filled,
+        },
+    );
 }
 
 export class SigilShapeRenderer extends TextRenderer
@@ -48,12 +66,12 @@ export class SigilShapeRenderer extends TextRenderer
     Control(field, value, context)
     {
         const area = super.Control({ ...field, multiline: true }, value, context);
-        area.rows = svg.rows;
+        area.rows = Number(svg.rows);
         area.title = words.words.pathHint;
         const preview = El(DomTag.Span, { className: classes.preview });
         const refresh = (markup) =>
         {
-            const solid = context.entryValue?.()?.solid === true;
+            const solid = context.entryValue?.()?.[words.entryKeys.solid] === true;
             preview.innerHTML = previewHtml(markup, solid);
         };
         refresh(String(value ?? ''));
@@ -79,9 +97,9 @@ export class SigilShapeRenderer extends TextRenderer
     Search(field, area, context, refresh)
     {
         const search = El(DomTag.Input, {
-            className: this.classes.control + ' ' + classes.search,
+            className: [this.classes.control, classes.search].join(words.classSeparator),
             attributes: {
-                type: SEARCH_TYPE,
+                type: words.inputTypes.search,
                 list: context.listId(field.suggest),
                 placeholder: words.words.searchPlaceholder,
                 title: words.words.searchHint,
