@@ -12631,6 +12631,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/equipment-card-named-triggers.test.mjs": {
+      "category": "gear",
+      "$note": "An item card shows the lines its triggers name, and the weapon art only while that feature is on.",
+      "on": true,
+      "tests": {}
+    },
     "tests/equipment-compare.test.mjs": {
       "category": "gear",
       "$note": "The Replace comparison model: equipped on the left (before), candidate on the",
