@@ -261,10 +261,14 @@ export function combatCardDamageLabel(def, preview = null, registries = null, in
 
 // The footer word comes from the Card Type stored on the card (cardType, a row of
 // balanceCardTypes); a card without one keeps the word its tags read as.
+function storedTypeRow(def)
+{
+    return balanceCardTypes.types.find(type => type.id === def.cardType);
+}
+
 function storedFaceLabel(def)
 {
-    const row = balanceCardTypes.types.find(type => type.id === def.cardType);
-    return row?.faceLabel;
+    return storedTypeRow(def)?.faceLabel;
 }
 
 export function combatCardType(def)
@@ -302,15 +306,22 @@ export function SigilTypeOf(
 }
 
 // The Card Type's own face word rides on the identity so the footer prints it under the mark.
+// A type that links no stance has no stance word to print instead.
 function withTypeLabel(identity, def)
 {
-    const typeLabel = storedFaceLabel(def);
-    return typeLabel
-        ? freeze({
-            ...identity,
-            typeLabel,
-        })
-        : identity;
+    const row = storedTypeRow(def);
+    if (!row?.faceLabel)
+    {
+        return identity;
+    }
+    const { stanceLabel: _unused, ...withoutStanceWord } = identity;
+    const kept = row.stance
+        ? identity
+        : withoutStanceWord;
+    return freeze({
+        ...kept,
+        typeLabel: row.faceLabel,
+    });
 }
 
 /** The same profile-aware type identity for a card face and compact list rows. */
