@@ -10,6 +10,7 @@ import { LoadEntries } from '../tools/score-studio/contentEditor/contentEntries.
 import { EntryTemplates } from '../tools/score-studio/contentEditor/entryTemplates.js';
 import { CreateJoined } from '../tools/score-studio/contentEditor/joinedCreate.js';
 import { CsvRecord } from '../tools/score-studio/contentEditor/csvRecords.js';
+import { GetFieldValue } from '../tools/score-studio/contentEditor/fieldPaths.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { ExpandedSections, EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
@@ -115,6 +116,10 @@ test(fixture.titles.heavy, async () =>
     const gear = rootOf(opened, section, fixture.homes.gear).find((item) => item.id === armour.gearId);
     assert.equal(gear.name, armour.gearName);
     assert.deepEqual(gear.tags, armour.gearTags);
+    const reloaded = await LoadEntries(section, NO_FIELD_SETS, opened.store);
+    const entry = reloaded.find((candidate) => candidate.key === armour.key);
+    const tagsField = section.fields.find((field) => field.kind === fixture.tagsKind);
+    assert.deepEqual(GetFieldValue(entry.Read(), tagsField.path), armour.gearTags);
 });
 
 test(fixture.titles.needsClass, async () =>

@@ -10,7 +10,7 @@ import { MemoryStorage } from './helpers/studioStorage.mjs';
 globalThis.localStorage ??= MemoryStorage();
 globalThis.location ??= fixture.location;
 const { IsTagsField, TagChipsControl } = await import(fixture.lightModule);
-const { RegisterStudioTagChips } = await import(fixture.module);
+const { AddTagOnce, RegisterStudioTagChips } = await import(fixture.module);
 RegisterStudioTagChips();
 
 test(fixture.titles.marked, () =>
@@ -43,4 +43,12 @@ test(fixture.titles.chips, () =>
     {
         restore();
     }
+});
+
+test(fixture.titles.once, () =>
+{
+    const items = [...fixture.items];
+    assert.equal(AddTagOnce(items, fixture.items[0], (mutate) => mutate()), false);
+    assert.equal(AddTagOnce(items, fixture.fresh, (mutate) => mutate()), true);
+    assert.deepEqual(items, [...fixture.items, fixture.fresh]);
 });

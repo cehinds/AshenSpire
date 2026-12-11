@@ -45,13 +45,24 @@ function openPicker(anchor, items, addTag)
     );
 }
 
+/** Adds the tag unless the list already has it; true when it was added. */
+export function AddTagOnce(items, tag, change)
+{
+    if (items.includes(tag))
+    {
+        return false;
+    }
+    change(() => items.push(tag));
+    return true;
+}
+
 /**
  * The control: `change(mutate)` applies a change to the items and redraws, as the list renderer's
  * Change does for its rows.
  */
 function tagChipsControl(items, change)
 {
-    const addTag = (tag) => change(() => items.push(tag));
+    const addTag = (tag) => AddTagOnce(items, tag, change);
     const add = AddLink(
         wordsFor(words.keys.add),
         wordsFor(words.keys.addTip),

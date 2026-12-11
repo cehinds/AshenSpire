@@ -2,7 +2,8 @@
   "$note": "String-list fields marked kind tags draw chips: a chip per tag, a remove on each, an Add link.",
   "titles": {
     "marked": "the Weapons and Armour tag fields are marked as tags",
-    "chips": "a tags list draws a chip per tag and removing one edits the list"
+    "chips": "a tags list draws a chip per tag and removing one edits the list",
+    "once": "adding a tag the list already has changes nothing"
   },
   "sections": [
     "weapons",
@@ -31,5 +32,6 @@
   "location": {
     "search": ""
   },
-  "lightModule": "../tools/score-studio/contentEditor/formKit/tagChipsField.js"
+  "lightModule": "../tools/score-studio/contentEditor/formKit/tagChipsField.js",
+  "fresh": "plate"
 }

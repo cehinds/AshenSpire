@@ -53,5 +53,6 @@
     "kit": "kit",
     "creation": "creation",
     "outfit": "outfit"
-  }
+  },
+  "tagsKind": "tags"
 }
