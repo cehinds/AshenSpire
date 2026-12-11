@@ -1,0 +1,23 @@
+{
+  "$note": "Wording for the effect part of an attribute's description, generated from the live rules (src/model/attributeEffectText.js). The flavour stays authored in attributes.json.",
+  "withEffects": "{flavour} Grants {effects}.",
+  "effectSeparator": ", ",
+  "everyPoint": "{amount} {stat} per point",
+  "everyPoints": "{amount} {stat} per {points} points",
+  "positivePrefix": "+",
+  "ignoredStats": [
+    "energy"
+  ],
+  "ruleGates": {
+    "ar": "combatRatings",
+    "dr": "combatRatings",
+    "pr": "combatRatings",
+    "ward": "combatRatings",
+    "poise": "poise"
+  },
+  "scalingLabels": {
+    "damage": "Damage",
+    "block": "Block"
+  },
+  "wholeTolerance": 1e-9
+}
