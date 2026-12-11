@@ -98,7 +98,8 @@ A pull request does not commit `buildordinal.json`, and does not edit
 its own, `changelog.d/<N>.md` (see *Receipts* below). After a push to `dev`, the
 `build-stamp.yml` workflow folds every fragment into `CHANGELOG.md` and deletes it,
 rebuilds the merged tree, re-points the receipts of the pull requests that landed,
-regenerates `src/content/changelog.generated.js`, and commits those files to `dev` as
+regenerates `src/content/changelog.generated.js` and `games/ashenspire/build.summary.json`
+(`node tools/build-game.mjs`), and commits those files to `dev` as
 `build: stamp <release>.<ordinal> [build-stamp]`. On a pull request and on `dev`, `dev-preview.yml` tolerates a
 rebuild that changes only those two derived files; test, release and main still
 require the rebuild to change nothing. Promotion from `dev` to `review` (and so on to `test`) waits for
@@ -141,7 +142,7 @@ Any workflow can be started by hand on any branch (Actions → *Run workflow*).
 | `worker-check.yml` → sanity: receipts self-test (`tools/receipts.mjs --selftest`) | yes | — | — | — |
 | `receipts.yml` → receipts: selftest; a PR runs `--check --pr auto`, a push to `dev` the range to `origin/test` | — | yes | — | — |
 | `dev-preview.yml` → preview: build, standalone artifact, fast gates | — | yes | yes (the build runs again) | yes (the build runs again) |
-| `build-stamp.yml` → stamp: fold the `changelog.d/` fragments, rebuild the merged tree, re-point the landed receipts, commit `buildordinal.json`, `CHANGELOG.md`, the generated module and the deleted fragments as `[build-stamp]`, then dispatch `dev-preview` for that commit | — | yes (push to `dev` only; not on a pull request) | — | — |
+| `build-stamp.yml` → stamp: fold the `changelog.d/` fragments, rebuild the merged tree, re-point the landed receipts, commit `buildordinal.json`, `CHANGELOG.md`, the generated module, the game build summary and the deleted fragments as `[build-stamp]`, then dispatch `dev-preview` for that commit | — | yes (push to `dev` only; not on a pull request) | — | — |
 | `tests.yml` → core: engine suite, each tool's verdict, CHANGELOG order (no browser) | — | yes | — | — |
 | `tests.yml` → discovered tests, eight shards, `--no-slow` (`SLOW_DISCOVERED` in `tests/run-node-lanes.mjs`; this includes `tests/readme-sync.test.mjs`); runs on push to `review` only (owner, 2026-11-27), no column here | — | — | — | — |
 | `quick-start.yml` → Quick start input budget; ordered Core2 stages retain four 500 ms waits and half-rate sprites. `tools/click-impact-probe.mjs` reports raw latency and gates median contact/first-number overhead at 400/750 ms after declared waits, the active authored clip and receipt-derived hit-stop. Requires a real hostile contact and at least three numeric readouts; optional reactions use the real Back control. | — | yes | yes | only when release differs from test |

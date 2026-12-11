@@ -143,10 +143,15 @@ jobs:
             # no pending-PR exemption applies after the bot has stamped the tree.
             node tools/about-changelog.mjs --check-order
 
-            # Only the three derived files and the folded receipt fragments (deleted from
-            # changelog.d/), never the built HTML or anything else the build wrote.
+            # The game build summary goes stale whenever content lands on dev; it is no input
+            # to the box, so regenerating it after the stamp cannot move the box.
+            node tools/build-game.mjs
+
+            # Only the derived files, the folded receipt fragments (deleted from changelog.d/)
+            # and the build summary, never the built HTML or anything else the build wrote.
             git add -- buildordinal.json CHANGELOG.md src/content/changelog.generated.js
             git add -A -- changelog.d
+            git add -- games/ashenspire/build.summary.json
             if git diff --cached --quiet; then
               echo "origin/$REF_NAME already carries the stamp for this build."
               # A RERUN OF A RUN WHOSE PUSH SUCCEEDED BUT WHOSE DISPATCH FAILED lands here:
