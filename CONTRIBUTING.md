@@ -232,7 +232,12 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
      commit pinned to the head it judged, as soon as that head's fast checks
      (`core suite`, `receipts`, `preview`, `stage decision`, `quick start input
      count (real browser)`) have all passed. A failed check leaves it open for
-     you to fix; a conflict gets one comment per head commit. The lists live in
+     you to fix; a conflict gets one comment per head commit. It merges with
+     `GITHUB_TOKEN` (no secret to create). A merge made with that token starts
+     no push workflows, so the bot then dispatches each workflow that runs on a
+     push to `dev` (build-stamp, architecture-sync and the rest). GitHub does not
+     let that token merge a change under `.github/workflows/`, so such a PR gets
+     one comment and you merge it yourself. The lists live in
      `.github/merge-on-green.json`. The bot does not promote: the session, or
      the main session, still promotes `dev` → `review` as below.
    - Wait for `architecture-sync` to settle: every push to `dev` starts a

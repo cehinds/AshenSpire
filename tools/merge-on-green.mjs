@@ -3,14 +3,16 @@
 //
 // Run by .github/workflows/merge-on-green.yml. Lists the open pull requests into dev that carry
 // the merge-on-green label and merges each one whose head commit has every required check run
-// passed, with a merge commit pinned to that head. A conflicting head gets one comment.
-// Lists, names, gh arguments and words live in .github/merge-on-green.json.
+// passed, with a merge commit pinned to that head, then dispatches the dev push workflows
+// (a GITHUB_TOKEN merge starts none). A conflicting head, or one that changes a workflow file,
+// gets one comment. Lists, names, gh arguments and words live in .github/merge-on-green.json.
 //
 // Usage
 //   node tools/merge-on-green.mjs             decide and act on every labelled pull request
-//   node tools/merge-on-green.mjs --dry-run   decide and print, merge and comment nothing
+//   node tools/merge-on-green.mjs --dry-run   decide and print the gh calls, run none
 //
-// Exit 0 when every merge it tried succeeded (or there was nothing to do), 1 when one failed.
+// gh reads its token from GH_TOKEN. Exit 0 when every merge and dispatch it tried succeeded (or
+// there was nothing to do), 1 when one failed.
 
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -105,6 +107,17 @@ function checksVerdict(checkRuns, config)
         : verdict(config.verdicts.wait, problems[0].reason, problems[0]);
 }
 
+// The first changed file a person must merge, or null when the bot may merge every one.
+function manualPath(pullRequest, config)
+{
+    const files = pullRequest.files ?? [];
+    const prefixes = config.manualPathPrefixes.prefixes;
+    const match = files.find(file => prefixes.some(prefix => file.path.startsWith(prefix)));
+    return match
+        ? match.path
+        : null;
+}
+
 // The skip verdict for a pull request the bot must leave alone, or null when it is in scope.
 function scopeVerdict(pullRequest, config)
 {
@@ -128,7 +141,7 @@ function scopeVerdict(pullRequest, config)
 
 /**
  * Decides what the merge bot does with one pull request.
- * @param {object} pullRequest The gh pr list fields for the pull request.
+ * @param {object} pullRequest The gh pr list fields for the pull request, files included.
  * @param {object[]} checkRuns The check runs on its head commit: name, status, conclusion.
  * @param {object} config The merge bot config.
  * @returns {{verdict: string, reason: string}} The verdict word and why.
@@ -145,6 +158,12 @@ export function DecidePullRequest(pullRequest, checkRuns, config = CONFIG)
         return verdict(config.verdicts.conflict, config.reasons.conflict);
     }
 
+    const path = manualPath(pullRequest, config);
+    if (path)
+    {
+        return verdict(config.verdicts.manual, config.reasons.manualPath, { path });
+    }
+
     const checksProblem = checksVerdict(checkRuns, config);
     if (checksProblem)
     {
@@ -157,16 +176,97 @@ export function DecidePullRequest(pullRequest, checkRuns, config = CONFIG)
     return verdict(config.verdicts.merge, config.reasons.green);
 }
 
-function runGh(argumentTemplates, values, token)
+function fillArguments(templates, values)
 {
-    const ghArguments = argumentTemplates.map(template => FillText(template, values));
-    return execFileSync(CONFIG.gh.command, ghArguments, {
-        encoding: CONFIG.gh.encoding,
-        env: {
-            ...process.env,
-            [CONFIG.environment.ghToken]: token,
-        },
+    return templates.map(template => FillText(template, values));
+}
+
+function inputArguments(inputs, config)
+{
+    const entries = Object.entries(inputs ?? {});
+    return entries.flatMap(([key, value]) =>
+    {
+        return fillArguments(config.gh.dispatchInput, { key, value });
     });
+}
+
+/**
+ * The gh workflow run calls that stand in for the push a GITHUB_TOKEN merge does not announce.
+ * @param {string} repo The owner/name repository.
+ * @param {object} config The merge bot config.
+ * @returns {{workflow: string, ref: string, arguments: string[]}[]} One call per workflow.
+ */
+export function DispatchCalls(repo, config = CONFIG)
+{
+    const dispatch = config.dispatchAfterMerge;
+    return dispatch.workflows.map(workflow =>
+    {
+        const values = {
+            repo,
+            workflow: workflow.file,
+            ref: dispatch.ref,
+        };
+        return {
+            workflow: workflow.file,
+            ref: dispatch.ref,
+            arguments: [
+                ...fillArguments(config.gh.dispatch, values),
+                ...inputArguments(workflow.inputs, config),
+            ],
+        };
+    });
+}
+
+/**
+ * The gh calls a merge verdict makes, in order: the merge, then each dispatch.
+ * @param {object} pullRequest The pull request to merge.
+ * @param {string} repo The owner/name repository.
+ * @param {object} config The merge bot config.
+ * @returns {{merge: string[], dispatches: object[]}} The merge arguments and the dispatch calls.
+ */
+export function MergePlan(pullRequest, repo, config = CONFIG)
+{
+    const values = {
+        repo,
+        number: pullRequest.number,
+        sha: pullRequest.headRefOid,
+    };
+    return {
+        merge: fillArguments(config.gh.merge, values),
+        dispatches: DispatchCalls(repo, config),
+    };
+}
+
+/**
+ * The lines a dry run prints for a merge plan, one per gh call in the order they would run.
+ * @param {object} pullRequest The pull request the plan merges.
+ * @param {{merge: string[], dispatches: object[]}} plan The plan from MergePlan.
+ * @param {object} config The merge bot config.
+ * @returns {string[]} The log lines.
+ */
+export function DescribePlan(pullRequest, plan, config = CONFIG)
+{
+    const calls = [
+        plan.merge,
+        ...plan.dispatches.map(dispatch => dispatch.arguments),
+    ];
+    return calls.map(call =>
+    {
+        return FillText(config.messages.dryRunCall, {
+            number: pullRequest.number,
+            command: call.join(config.gh.argumentSeparator),
+        });
+    });
+}
+
+function runGh(ghArguments)
+{
+    return execFileSync(CONFIG.gh.command, ghArguments, { encoding: CONFIG.gh.encoding });
+}
+
+function callGh(argumentTemplates, values)
+{
+    return runGh(fillArguments(argumentTemplates, values));
 }
 
 function parseJsonLines(output)
@@ -182,43 +282,84 @@ function log(template, values = {})
     console.log(FillText(template, values));
 }
 
-function postConflictComment(context, pullRequest)
+// Runs one gh call; a failure is logged, fails the job at the end, and returns false.
+function runLogged(ghArguments, messages, values)
+{
+    try
+    {
+        runGh(ghArguments);
+        log(messages.success, values);
+        return true;
+    }
+    catch (error)
+    {
+        log(messages.failure, {
+            ...values,
+            error: error.message,
+        });
+        process.exitCode = CONFIG.exit.callFailed;
+        return false;
+    }
+}
+
+function postNotice(context, pullRequest, verdictWord, commentTemplate)
 {
     const values = {
         repo: context.repo,
         number: pullRequest.number,
         sha: pullRequest.headRefOid,
+        verdict: verdictWord,
     };
-    const marker = FillText(CONFIG.messages.conflictMarker, values);
-    const bodies = JSON.parse(runGh(CONFIG.gh.comments, values, context.readToken));
+    const marker = FillText(CONFIG.messages.commentMarker, values);
+    const bodies = JSON.parse(callGh(CONFIG.gh.comments, values));
     if (bodies.some(body => body.includes(marker)))
     {
         log(CONFIG.messages.alreadyCommented, values);
         return;
     }
 
-    const body = FillText(CONFIG.messages.conflictComment, { marker });
-    runGh(CONFIG.gh.comment, { ...values, body }, context.readToken);
+    const body = FillText(commentTemplate, { marker });
+    callGh(CONFIG.gh.comment, {
+        ...values,
+        body,
+    });
     log(CONFIG.messages.commented, values);
 }
 
-function mergePullRequest(context, pullRequest)
+function mergeAndDispatch(context, pullRequest)
 {
+    const plan = MergePlan(pullRequest, context.repo);
+    if (context.dryRun)
+    {
+        DescribePlan(pullRequest, plan).forEach(line => console.log(line));
+        return;
+    }
+
     const values = {
-        repo: context.repo,
         number: pullRequest.number,
         sha: pullRequest.headRefOid,
     };
-    try
+    const mergeMessages = {
+        success: CONFIG.messages.merged,
+        failure: CONFIG.messages.mergeFailed,
+    };
+    if (!runLogged(plan.merge, mergeMessages, values))
     {
-        runGh(CONFIG.gh.merge, values, context.mergeToken);
-        log(CONFIG.messages.merged, values);
+        return;
     }
-    catch (error)
+
+    const dispatchMessages = {
+        success: CONFIG.messages.dispatched,
+        failure: CONFIG.messages.dispatchFailed,
+    };
+    plan.dispatches.forEach(dispatch =>
     {
-        log(CONFIG.messages.mergeFailed, { ...values, error: error.message });
-        process.exitCode = CONFIG.exit.mergeFailed;
-    }
+        runLogged(dispatch.arguments, dispatchMessages, {
+            ...values,
+            workflow: dispatch.workflow,
+            ref: dispatch.ref,
+        });
+    });
 }
 
 function actOn(context, pullRequest, decision)
@@ -228,18 +369,21 @@ function actOn(context, pullRequest, decision)
         ...decision,
     };
     log(CONFIG.messages.decision, values);
+    if (decision.verdict === CONFIG.verdicts.merge)
+    {
+        mergeAndDispatch(context, pullRequest);
+        return;
+    }
     if (context.dryRun)
     {
         log(CONFIG.messages.dryRun, values);
         return;
     }
-    if (decision.verdict === CONFIG.verdicts.merge)
+
+    const commentTemplate = CONFIG.messages.comments[decision.verdict];
+    if (commentTemplate)
     {
-        mergePullRequest(context, pullRequest);
-    }
-    if (decision.verdict === CONFIG.verdicts.conflict)
-    {
-        postConflictComment(context, pullRequest);
+        postNotice(context, pullRequest, decision.verdict, commentTemplate);
     }
 }
 
@@ -270,7 +414,7 @@ function settleMergeability(context, pullRequest)
             return settled;
         }
         sleep(CONFIG.mergeableRefresh.delayMilliseconds);
-        const fresh = JSON.parse(runGh(CONFIG.gh.mergeability, values, context.readToken));
+        const fresh = JSON.parse(callGh(CONFIG.gh.mergeability, values));
         settled = {
             ...settled,
             ...fresh,
@@ -285,7 +429,7 @@ function handlePullRequest(context, pullRequest)
         repo: context.repo,
         sha: pullRequest.headRefOid,
     };
-    const checkRuns = parseJsonLines(runGh(CONFIG.gh.checkRuns, values, context.readToken));
+    const checkRuns = parseJsonLines(callGh(CONFIG.gh.checkRuns, values));
     const firstDecision = DecidePullRequest(pullRequest, checkRuns);
     const needsMergeability = firstDecision.reason === CONFIG.reasons.unknownMergeable;
     const settled = needsMergeability
@@ -296,12 +440,8 @@ function handlePullRequest(context, pullRequest)
 
 function readContext(argv, environment)
 {
-    const names = CONFIG.environment;
-    const mergeToken = environment[names.mergeToken];
     return {
-        mergeToken,
-        readToken: environment[names.readToken] || mergeToken,
-        repo: environment[names.repository],
+        repo: environment[CONFIG.environment.repository],
         dryRun: argv.slice(CONFIG.flags.firstArgument).includes(CONFIG.flags.dryRun),
     };
 }
@@ -309,18 +449,12 @@ function readContext(argv, environment)
 function main()
 {
     const context = readContext(process.argv, process.env);
-    if (!context.mergeToken)
-    {
-        log(CONFIG.messages.noToken);
-        return;
-    }
-
     const listValues = {
         repo: context.repo,
         base: CONFIG.baseBranch,
         label: CONFIG.label,
     };
-    const pullRequests = JSON.parse(runGh(CONFIG.gh.list, listValues, context.readToken));
+    const pullRequests = JSON.parse(callGh(CONFIG.gh.list, listValues));
     if (pullRequests.length === 0)
     {
         log(CONFIG.messages.noPullRequests);
