@@ -29,6 +29,9 @@ import { configureArmamentKitPreview, ConfigureArmourPreview } from './armamentK
 import { mountDeckEditor } from './../ui/screens/deckEditor.js';
 import { OpenSiteRecord, markRestLeft } from './../model/restRevisit.js';
 import { FillRankUpCandidateSlots } from './rankUpShotPose.js';
+import { ResolveShotClass } from './shotClass.js';
+import { ReportLaunchRefused } from './studioDebugLaunch.js';
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 
 const TREASURE_REWARD_SOURCE = 'treasure';
 
@@ -66,7 +69,17 @@ export function createShotStates(ctx) {
     // NOT a fresh location.search read, which the note up there forbids, for the
     // reason it gives: that const IS the gate's reach.
     const shotClass = shotParams.get('shotClass');
-    newRun({ classId: ctx.getRegistries().classes.all().some(c => c.id === shotClass) ? shotClass : 'reaver', seedString: shotParams.get('shotSeed') || 'SHOWCASE', slot: 1 });
+    const classId = ResolveShotClass({
+      requested: shotClass,
+      classIds: ctx.getRegistries().classes.all().map(c => c.id),
+      gameProfile: ctx.getRegistries().gameProfile,
+      meta: shotMeta,
+    });
+    if (!classId) {
+      ReportLaunchRefused(window, protocol.launch.reasons.noStartingClass);
+      return;
+    }
+    newRun({ classId, seedString: shotParams.get('shotSeed') || 'SHOWCASE', slot: 1 });
     const run = ctx.getRun();
     // `?shotDeckAdd=<cardId>[,<cardId>]` — in-memory QA fixture: known cards join the deck (e.g. a spell with a Mana
     // badge for the card-upgrade picker). An unknown id is ignored.
@@ -538,6 +551,8 @@ export function createShotStates(ctx) {
       const shotDeck = (shotParams.get('shotDeck') || '').split(',').filter(id => ctx.getRegistries().cards.has(id));
       if (shotDeck.length) run.deck = shotDeck.map((cardId, index) => ({ instanceId: `shot${index + 1}`, cardId, upgraded: false }));
       const g = run.mapGraph;
+      // A single-fight project opens its own fight when the run starts and has no map to pick from.
+      if (!g) return;
       // A seeded start can resolve to an event. This fixture promises combat,
       // so select an actual fight and enter through the production fight door.
       const isFight = node => ['monster', 'fight', 'elite'].includes(node.type) || node.resolved?.kind === 'fight';
