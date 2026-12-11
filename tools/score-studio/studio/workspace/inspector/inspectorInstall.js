@@ -20,7 +20,12 @@ import { FillEffectsSection } from './effectsSection.js';
 export { ChoiceChip } from './choiceChip.js';
 export { ConditionNodes } from './conditionTree.js';
 import { RenderDHeader } from './dHeader.js';
-import { IsPropertiesView, ReleaseUndrawnView, RenderDView } from './dViews.js';
+import {
+    IsPropertiesView,
+    ReleaseUndrawnView,
+    RenderDView,
+    ReturnToPropertiesOnSelect,
+} from './dViews.js';
 import {
     InspectedCard,
     InspectedItem,
@@ -228,6 +233,10 @@ function follow(kind, shownKey, options)
     const kindChanged = ShowInspectedKind(kind);
     const keyChanged = shownKey !== shownKeys[kind];
     shownKeys[kind] = shownKey;
+    if (kindChanged || keyChanged)
+    {
+        ReturnToPropertiesOnSelect();
+    }
     // Another view redraws only when what it shows changes, so editing inside it is not
     // interrupted.
     if (kindChanged || IsPropertiesView() || keyChanged)

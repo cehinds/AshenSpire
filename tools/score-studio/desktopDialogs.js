@@ -56,7 +56,11 @@ export function CreateSelect(id, options, onChange)
     select.id = id;
     for (const option of options)
     {
-        select.append(new Option(option.label, option.value, false, option.selected));
+        const choice = document.createElement(DomTag.Option);
+        choice.textContent = option.label;
+        choice.value = option.value;
+        choice.selected = Boolean(option.selected);
+        select.append(choice);
     }
     select.addEventListener(DomEvent.Change, () => onChange(select.value));
     return select;

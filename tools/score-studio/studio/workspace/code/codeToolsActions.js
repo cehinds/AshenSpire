@@ -5,6 +5,7 @@ import viewTools from './codeViewTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { RevealPane } from '../hosted/revealPane.js';
 import { Modal } from '../kit/modal.js';
+import { RevealRulesPane } from '../menus/rulesPaneReveal.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { OnCodeChange } from './codeState.js';
 import {
@@ -55,7 +56,7 @@ function runValidateOrRules()
 {
     if (!ActiveCodeInfo().hasFile)
     {
-        RevealPane(panes.rules);
+        RevealRulesPane();
         return;
     }
     withCodeShown(() =>

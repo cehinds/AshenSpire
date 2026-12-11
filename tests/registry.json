@@ -21710,6 +21710,29 @@
         "a class row counts the decks and loadouts that name it and lists their names": true
       }
     },
+    "tests/score-studio-layout-defaults-settings.test.mjs": {
+      "category": "tooling",
+      "$note": "The two layout defaults in File > Advanced settings: each row shows the choice kept and a change is kept.",
+      "on": true,
+      "tests": {
+        "Advanced settings shows the Game rules home and the explorer fold as chosen": true,
+        "changing a row keeps the choice for the next open and the next fresh layout": true
+      }
+    },
+    "tests/score-studio-layout-defaults.test.mjs": {
+      "category": "tooling",
+      "$note": "The Studio layout defaults: Game rules in the Inspector, Solution Explorer folded on a fresh layout, and the choices that undo them.",
+      "on": true,
+      "tests": {
+        "a fresh Studio shows Game rules in the Inspector and folds Solution Explorer": true,
+        "the document choice brings the Game rules tab back": true,
+        "an unfolded explorer choice gives a fresh layout the open dock": true,
+        "only the default built-in layout takes the explorer choice": true,
+        "a value the setting does not allow, or unreadable storage, keeps the default": true,
+        "only the Game rules reveal opens the Game rules pane, so every opener follows the setting": true,
+        "the Game rules Inspector view gives way to a newly selected card": true
+      }
+    },
     "tests/score-studio-lazy-render.test.mjs": {
       "category": "tooling",
       "$note": "",
