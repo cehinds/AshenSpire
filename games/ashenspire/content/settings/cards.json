@@ -564,6 +564,7 @@
         ],
         "stanceField": "value",
         "template": "{prefix}{lead}: {effect}.",
+        "keywordTemplate": "{prefix}{effect}.",
         "capitalEffect": true,
         "pluralFormat": "{label}s",
         "pluralField": "plural",
@@ -626,7 +627,18 @@
       "format": "{keywords}",
       "separator": ", ",
       "blockBreak": "\n",
-      "plainBreak": " "
+      "plainBreak": " ",
+      "foldPlacement": "keywordLine",
+      "foldPlacements": {
+        "keyword": "keywordLine",
+        "ability": "abilityLine"
+      }
+    },
+    "keywordRule": {
+      "show": true,
+      "color": "currentColor",
+      "thicknessCqw": 0.25,
+      "marginCqw": 0.8
     },
     "reminder": {
       "format": "({text})",
@@ -656,6 +668,8 @@
       "prefixTags": "Cards with one of these tags start their text with the tag's token ({power}: ...), in this order. A token shows the tag's name and icon from the tag tree, with its description on hover.",
       "keywordLine": "The keyword line, the first line of a card's text, as in Magic. {keywords} are the card's prefix tags in prefixTags order, joined by separator. blockBreak ends the line; it also separates the ability line and the reminder line.",
       "reminder": "Reminder text, an italic line of parentheses after the ability, as in Magic. format wraps a tag's text ({text}); show.default turns it on or off for every card and show.byCardType overrides it for a card type; texts holds one short line per tag id.",
+      "keywordRule": "A thin line under the keyword line, drawn only when the card has one and text follows. show turns it on or off; color is any CSS colour (currentColor is the card text colour); thicknessCqw and marginCqw are its thickness and the space above and below it, in card widths (cqw).",
+      "keywordLine.foldPlacement": "Where a tag that says its trigger goes: keywordLine puts it in the keyword line (Power, Attack Chain / Gain 1 Block.), abilityLine leads the ability (Power / Attack Chain: Gain 1 Block.). foldPlacements names the two choices; keywordTemplate is the sentence shape for the keyword line, template for the ability line.",
       "faceKinds": "The face line kinds the keyword line and the reminder line print as. The stylesheet picks them by these names (data-face-kind), so change a name here and in styles/illustrated-cards.css together.",
       "faceStyle": "How the keyword line and the reminder line look on the card face: keywordWeight is a font weight, reminderStyle a font style.",
       "foldTags": "A tag that already says its trigger. A card with the tag and that event and condition says it with the tag's own template instead of the event words: {prefix} the other prefix tags, {lead} the tag token (led by the stance token when the condition names one stance, in the order of tokens.stanceFormat), {stancePlural} the stance's name made plural by pluralFormat ({label}s) unless its stance list row has a field named pluralField, or anyPlural when no stance is named, {effect} what happens. capitalEffect starts the effect with a capital. Example: Attack Chain: Gain 1 Block. {stancePlural} stays available for reminder wording.",

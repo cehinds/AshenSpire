@@ -15,6 +15,7 @@ import { TriggerFold, TriggerSentences } from './triggerWords.js';
 import {
     OnceSentence,
     PrefixText,
+    FoldKeywordParts,
     ReminderText,
 } from '../engineAdapter.js';
 
@@ -322,12 +323,8 @@ export function TextFromEffects(def)
     const fold = firstTrigger && leadsText
         ? TriggerFold(def, firstTrigger)
         : null;
-    const prefix = PrefixText(
-        def.tags,
-        fold
-            ? [fold.tag]
-            : [],
-    );
+    const { skip, stances } = FoldKeywordParts(fold);
+    const prefix = PrefixText(def.tags, skip, stances);
     if (prefix && !firstTrigger && (def.effects || []).length)
     {
         return onlyEffectsSentence(def, prefix).join(CLAUSE_SEPARATOR)

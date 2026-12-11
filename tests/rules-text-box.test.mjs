@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RulesFontScale, RulesTextBoxStyle } from '../src/ui/components/rulesTextBox.js';
+import { balanceCardText } from '../src/model/effectConfig.js';
 import { balance } from '../src/content/balance.js';
 import fixture from './fixtures/rules-text-box.json' with { type: 'json' };
 
-const [shippedTitle, centeredTitle, unreadableTitle] = fixture.titles;
+const [shippedTitle, centeredTitle, unreadableTitle, ruleTitle] = fixture.titles;
 
 function withAlignments(settings)
 {
@@ -37,4 +38,15 @@ test(unreadableTitle, () =>
 
     assert.equal(RulesTextBoxStyle(settings), fixture.unreadable.style);
     assert.equal(RulesFontScale(settings), fixture.unreadable.scale);
+});
+
+test(ruleTitle, () =>
+{
+    const shipped = balance.illustratedCard.rules.textBox;
+    const { faceStyle } = balanceCardText;
+
+    for (const entry of Object.values(fixture.rule))
+    {
+        assert.equal(RulesTextBoxStyle(shipped, faceStyle, entry.settings), entry.style);
+    }
 });

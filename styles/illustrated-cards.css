@@ -87,6 +87,13 @@
   font-weight: var(--ic-keyword-weight, 700);
 }
 
+/* The rule under the keyword line; the variables are only set when it is on (card wording, keywordRule). */
+:root .illustrated-card .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='keyword']:not(:last-child) {
+  border-bottom: var(--ic-keyword-rule-width, 0) solid var(--ic-keyword-rule-color, currentColor);
+  padding-bottom: var(--ic-keyword-rule-gap, 0);
+  margin-bottom: var(--ic-keyword-rule-gap, 0);
+}
+
 :root .illustrated-card .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='reminder'] {
   display: block;
   font-style: var(--ic-reminder-style, italic);

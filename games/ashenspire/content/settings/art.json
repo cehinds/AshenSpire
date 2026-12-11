@@ -603,7 +603,10 @@
             "padBottom": "--ic-rules-pad-bottom",
             "justify": "--ic-rules-justify",
             "keywordWeight": "--ic-keyword-weight",
-            "reminderStyle": "--ic-reminder-style"
+            "reminderStyle": "--ic-reminder-style",
+            "ruleWidth": "--ic-keyword-rule-width",
+            "ruleColor": "--ic-keyword-rule-color",
+            "ruleGap": "--ic-keyword-rule-gap"
           }
         },
         "$note": {

@@ -77,7 +77,7 @@
           "family": "maneuver:"
         }
       },
-      "expected": "{power}\n{chain}: Gain {block} Block.\n(Triggers when you play the same stance twice in a row.)"
+      "expected": "{power}, {chain}\nGain {block} Block.\n(Triggers when you play the same stance twice in a row.)"
     },
     {
       "label": "a chain of one stance puts the stance token first",
@@ -93,7 +93,7 @@
           "value": "attack"
         }
       },
-      "expected": "{power}\n{attack} {chain}: Gain {block} Block.\n(Triggers when you play the same stance twice in a row.)"
+      "expected": "{power}, {attack} {chain}\nGain {block} Block.\n(Triggers when you play the same stance twice in a row.)"
     },
     {
       "label": "a chain with a run length keeps its words",
@@ -134,7 +134,9 @@
     "a typed number token in a trigger-only card does not warn",
     "Grit prints Power, then Attack Chain, with its reminder shown or hidden by wording",
     "the face prints the keyword line first and the reminder last, outside the clause budget",
-    "the content editor names a section file with its key and holds only that value"
+    "the content editor names a section file with its key and holds only that value",
+    "Grit keeps Attack Chain in the ability line when wording says abilityLine",
+    "all of Grit keywords sit in one keyword line element"
   ],
   "chain": {
     "$note": "Grit with the chain tag: block in a trigger, shown as the face reads it.",
@@ -155,26 +157,26 @@
         "label": "one stance, block 1",
         "stance": true,
         "amount": 1,
-        "expected": "Power\nAttack Chain: Gain 1 Block.\n(Triggers when you play the same stance twice in a row.)"
+        "expected": "Power, Attack Chain\nGain 1 Block.\n(Triggers when you play the same stance twice in a row.)"
       },
       {
         "label": "no stance, block 1",
         "stance": false,
         "amount": 1,
-        "expected": "Power\nChain: Gain 1 Block.\n(Triggers when you play the same stance twice in a row.)"
+        "expected": "Power, Chain\nGain 1 Block.\n(Triggers when you play the same stance twice in a row.)"
       },
       {
         "label": "one stance, block 2",
         "stance": true,
         "amount": 2,
-        "expected": "Power\nAttack Chain: Gain 2 Block.\n(Triggers when you play the same stance twice in a row.)"
+        "expected": "Power, Attack Chain\nGain 2 Block.\n(Triggers when you play the same stance twice in a row.)"
       }
     ],
-    "typed": "{power}\n{chain}: Gain {block} Block.",
+    "typed": "{power}, {chain}\nGain {block} Block.",
     "noReminder": [
       {
         "label": "one stance, block 1, reminders off",
-        "expected": "Power\nAttack Chain: Gain 1 Block."
+        "expected": "Power, Attack Chain\nGain 1 Block."
       }
     ],
     "reminderOff": {
@@ -202,7 +204,33 @@
       "reminder"
     ],
     "effectKind": "effect",
-    "keyedSeparator": "#"
+    "keyedSeparator": "#",
+    "abilityLine": [
+      {
+        "label": "one stance, block 1",
+        "stance": true,
+        "amount": 1,
+        "expected": "Power\nAttack Chain: Gain 1 Block.\n(Triggers when you play the same stance twice in a row.)"
+      },
+      {
+        "label": "no stance, block 1",
+        "stance": false,
+        "amount": 1,
+        "expected": "Power\nChain: Gain 1 Block.\n(Triggers when you play the same stance twice in a row.)"
+      },
+      {
+        "label": "one stance, block 2",
+        "stance": true,
+        "amount": 2,
+        "expected": "Power\nAttack Chain: Gain 2 Block.\n(Triggers when you play the same stance twice in a row.)"
+      }
+    ],
+    "abilityPlacement": "abilityLine",
+    "keywordTokens": [
+      "{power}",
+      "{attack} {chain}"
+    ],
+    "keywordKind": "keyword"
   },
   "faceLines": [
     {
@@ -213,10 +241,10 @@
       ]
     },
     {
-      "text": "{power}\n{attack} {chain}: Gain 1 Block.\n(Triggers when you play the same stance twice in a row.)",
-      "keyword": "{power}",
+      "text": "{power}, {attack} {chain}\nGain 1 Block.\n(Triggers when you play the same stance twice in a row.)",
+      "keyword": "{power}, {attack} {chain}",
       "clauses": [
-        "{attack} {chain}: Gain 1 Block"
+        "Gain 1 Block"
       ],
       "reminders": [
         "(Triggers when you play the same stance twice in a row.)"
