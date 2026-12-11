@@ -1,5 +1,5 @@
 {
-    "session": 18,
+    "session": 19,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -666,26 +666,29 @@
         {
             "id": "MG-F8.2.1",
             "story": "MG-F8.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "10e51c73d8f",
+            "evidence": "npm run test:commands 34/34, engine/commands 100% lines; commands-doc --check 239; studio 167/167, ui 59/59, engine 9/9 params closed (#3515)",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F8.2.2",
             "story": "MG-F8.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "10e51c73d8f",
+            "evidence": "npm run test:commands 34/34, engine/commands 100% lines; commands-doc --check 239; studio 167/167, ui 59/59, engine 9/9 params closed (#3515)",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F8.2.3",
             "story": "MG-F8.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "10e51c73d8f",
+            "evidence": "npm run test:commands 34/34, engine/commands 100% lines; commands-doc --check 239; studio 167/167, ui 59/59, engine 9/9 params closed (#3515)",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F8.3.1",
@@ -1115,12 +1118,13 @@
         {
             "id": "MG-F8.2.4",
             "story": "MG-F8.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "10e51c73d8f",
+            "evidence": "npm run test:commands 34/34, engine/commands 100% lines; commands-doc --check 239; studio 167/167, ui 59/59, engine 9/9 params closed (#3515)",
             "kind": "cleanup",
             "createdSession": 18,
-            "note": "Give every command a params schema: 152 of 167 commands in tools/score-studio/studio/studioCommands.json and all 59 in engine/ui/commands.json are {type: object}. Tile actions take {kind, id(s)} payloads, so read each handler; then close each schema (additionalProperties: false) and make tests/studio-commands-registry.test.mjs require it."
+            "note": "Give every command a params schema: 152 of 167 commands in tools/score-studio/studio/studioCommands.json and all 59 in engine/ui/commands.json are {type: object}. Tile actions take {kind, id(s)} payloads, so read each handler; then close each schema (additionalProperties: false) and make tests/studio-commands-registry.test.mjs require it.",
+            "doneSession": 19
         },
         {
             "id": "MG-F4.1.ops",
