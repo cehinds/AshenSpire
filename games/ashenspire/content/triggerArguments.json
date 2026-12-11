@@ -166,6 +166,34 @@
     },
     "priority": {
       "type": "integer"
+    },
+    "then": {
+      "type": "effects"
+    },
+    "else": {
+      "type": "effects"
+    },
+    "do": {
+      "type": "effects"
+    },
+    "options": {
+      "type": "effects"
+    },
+    "when": {
+      "type": "predicate"
+    },
+    "where": {
+      "type": "predicate"
+    },
+    "over": {
+      "type": "enum",
+      "source": "composeSources"
+    },
+    "limit": {
+      "type": "integer"
+    },
+    "times": {
+      "type": "integer"
     }
   },
   "optionSources": {
@@ -303,6 +331,12 @@
       "words": "how it combines",
       "module": "src/model/modifierStack.js",
       "export": "COMBINE_MODES",
+      "studioEditable": false
+    },
+    "composeSources": {
+      "words": "what it walks over",
+      "module": "src/model/composeChoices.js",
+      "export": "COMPOSE_SOURCES",
       "studioEditable": false
     }
   },

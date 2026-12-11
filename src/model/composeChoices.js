@@ -2,10 +2,15 @@
 // the same way a card of named modes does. The chosen option's effects replace the choose-one
 // effect, so the engine only ever runs plain effects. Names come from the effect grammar config.
 import { effectGrammarConfig } from '../content/generated/effectGrammarConfig.js';
+import { balanceCombatRules } from '../content/generated/balanceCombatRules.js';
 
 const { nested: NESTED } = effectGrammarConfig;
 const FIRST = 0;
 const NONE = [];
+const SOURCE_ROWS = balanceCombatRules.compose.sources;
+
+/** The ids a for-each effect can walk over (combatRules.compose.sources). */
+export const COMPOSE_SOURCES = Object.keys(SOURCE_ROWS).filter(id => SOURCE_ROWS[id] instanceof Object);
 
 function isChooseOne(effect)
 {
