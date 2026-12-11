@@ -1054,7 +1054,8 @@
       "$note": "How a build step runs: the node binary runs the tool from the repository root.",
       "tailLines": 20,
       "lineSplit": "\\r?\\n",
-      "lineJoin": "\n"
+      "lineJoin": "\n",
+      "queueKeySeparator": "|"
     },
     "emptyText": "",
     "csvWords": {

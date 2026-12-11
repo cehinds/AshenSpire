@@ -241,7 +241,10 @@ async function buildOverlayNow(options)
  */
 export function BuildProjectOverlay(options)
 {
-    const queueKey = `${options.root}|${options.projectId}`;
+    const queueKey = [
+        options.root,
+        options.projectId,
+    ].join(build.queueKeySeparator);
     const previous = buildQueues.get(queueKey) ?? Promise.resolve();
     const run = previous.then(() => buildOverlayNow(options));
     const settled = run.catch(() => undefined);
