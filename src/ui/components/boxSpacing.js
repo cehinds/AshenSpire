@@ -1,5 +1,8 @@
-// Padding and margin as the text box settings store them: a mode (all, axis or sides) and the
-// values that mode reads. A blank side inherits; an old save's paddingTopCqw keys still read.
+// Padding and margin as the text box settings store them: one `all` every side inherits and a
+// value per side that overrides it. A blank side inherits; an older save's mode and its
+// paddingTopCqw keys still read.
+import { NormalizeGrouped } from '../../model/groupedSides.js';
+
 const NO_SPACE = 0;
 const NOTHING = '';
 
@@ -39,29 +42,27 @@ export function SpacingOf(textBox, kind)
     return [side, textBox[key]];
   }));
 
-  return {
-    mode: spacing.modes.sides,
-    ...sides,
-  };
+  return sides;
 }
 
 /**
  * The four sides of one spacing, each a number in the spacing's unit.
- * @param {object} spacing The stored { mode, unit, all, x, y, top, right, bottom, left }.
- * @param {object} config The textBox.spacing settings (modes, sides, modeKeys).
+ * @param {object} spacing The stored { unit, all, top, right, bottom, left }; an older save's
+ *   mode with x and y still reads.
+ * @param {object} config The textBox.spacing settings (sides, allKey, modeKey, modeKeys).
  * @param {object} inherited The sides a blank one falls back to; none means zero.
  * @returns {{top: number, right: number, bottom: number, left: number}} The values.
  */
 export function ResolveSpacing(spacing, config, inherited = {})
 {
-  const mode = spacing?.mode ?? config.defaultMode;
-  const keys = config.modeKeys[mode] ?? config.modeKeys[config.defaultMode];
+  const grouped = NormalizeGrouped(spacing, config);
+  const shared = amount(grouped[config.allKey]);
 
   return Object.fromEntries(config.sides.map((side) =>
   {
-    const own = amount(spacing?.[keys[side]]);
+    const own = amount(grouped[side]);
 
-    return [side, own ?? inherited[side] ?? NO_SPACE];
+    return [side, own ?? shared ?? inherited[side] ?? NO_SPACE];
   }));
 }
 

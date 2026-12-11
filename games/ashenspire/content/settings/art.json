@@ -589,22 +589,16 @@
       "textBox": {
         "verticalAlign": "default",
         "padding": {
-          "mode": "sides",
           "unit": "cqw",
-          "all": "",
-          "x": "",
-          "y": "",
-          "top": 0,
+          "all": 0,
+          "top": "",
           "right": "",
-          "bottom": 0,
+          "bottom": "",
           "left": ""
         },
         "margin": {
-          "mode": "sides",
           "unit": "cqw",
           "all": "",
-          "x": "",
-          "y": "",
           "top": "",
           "right": "",
           "bottom": "",
@@ -677,9 +671,9 @@
           "lineHeight": "The rules line height as a multiple of the font size. Blank keeps the fit's own (1.05 on a card face).",
           "horizontalAlign": "How the rules text lines up across the box: default (the layer's own), left, center, right or justify.",
           "horizontalAlignments": "The text-align value each horizontal alignment writes. An alignment not listed (default) keeps the layer's own.",
-          "padding": "Space kept inside the rules text box. mode all uses one value for every side, axis one for left and right (x) and one for top and bottom (y), sides one per side. A blank side keeps the value it inherits (0 for the box itself). The unit is cqw: card widths out of 100. The font fit works inside what is left. Old saved paddingTopCqw and paddingBottomCqw still read as top and bottom.",
+          "padding": "Space kept inside the rules text box. all is the value every side takes; a side set here overrides it and a blank side inherits all (then global, then 0). The unit is cqw: card widths out of 100. The font fit works inside what is left. Old saved modes (all, axis, sides) and paddingTopCqw and paddingBottomCqw still read.",
           "margin": "Space kept outside the rules text box, set the same way as padding.",
-          "spacing": "How padding and margin read: the mode names, each mode's side-to-value key, the sides, the legacy keys older saves used, and the default mode and unit.",
+          "spacing": "How padding and margin read: the sides, the key every side inherits, the older mode key with the key each side read in each older mode, the legacy keys older saves used, and the default unit.",
           "anchor": "Which point of the rules text block is pinned: y is top, middle or bottom of the block, x is left, center or right. Blank keeps the text where it is (today). Needs anchorAt on the same axis.",
           "anchorAt": "Where in the box the anchor is pinned: y is top, middle or bottom (or a percent in yPercent), x is left, center or right (or xPercent). Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre makes it grow upward. The text fits in the room that is left.",
           "anchoring": "How anchor and anchorAt read: the axes, the percent each name means, which edge each name is (start, middle or end), the percent keys, the face attributes the stylesheet reads, and the CSS variable each value goes to.",
@@ -732,11 +726,6 @@
           "justify": "justify"
         },
         "spacing": {
-          "modes": {
-            "all": "all",
-            "axis": "axis",
-            "sides": "sides"
-          },
           "sides": [
             "top",
             "right",
@@ -769,7 +758,6 @@
               "bottom": "paddingBottomCqw"
             }
           },
-          "defaultMode": "sides",
           "defaultUnit": "cqw",
           "kinds": [
             "padding",
@@ -795,7 +783,9 @@
               "bottom"
             ],
             "margin": []
-          }
+          },
+          "allKey": "all",
+          "modeKey": "mode"
         },
         "anchor": {
           "x": "",
@@ -1274,11 +1264,18 @@
       },
       "liftHandle": {
         "cursor": "ns-resize",
-        "style": { "left": "50%", "top": "-9px", "marginLeft": "-9px" }
+        "style": {
+          "left": "50%",
+          "top": "-9px",
+          "marginLeft": "-9px"
+        }
       },
       "scaleHandle": {
         "cursor": "nwse-resize",
-        "style": { "right": "-9px", "bottom": "-9px" }
+        "style": {
+          "right": "-9px",
+          "bottom": "-9px"
+        }
       },
       "shown": "block",
       "hidden": "none"

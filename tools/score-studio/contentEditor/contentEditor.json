@@ -2880,7 +2880,7 @@
         {
           "path": "rules.textBox.padding",
           "label": "Padding",
-          "type": "boxSpacing",
+          "type": "groupedSides",
           "units": [
             "cqw"
           ],
@@ -2888,16 +2888,68 @@
             "top": "rules.textBox.paddingTopCqw",
             "bottom": "rules.textBox.paddingBottomCqw"
           },
-          "hint": "Space kept free inside the rules text box, in card widths out of 100 (cqw). all: one value for every side; axis: left and right, top and bottom; sides: one each. A blank side inherits. 0 is today's look."
+          "hint": "Space kept inside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
+          "sides": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "modeKeys": {
+            "all": {
+              "top": "all",
+              "right": "all",
+              "bottom": "all",
+              "left": "all"
+            },
+            "axis": {
+              "top": "y",
+              "right": "x",
+              "bottom": "y",
+              "left": "x"
+            },
+            "sides": {
+              "top": "top",
+              "right": "right",
+              "bottom": "bottom",
+              "left": "left"
+            }
+          }
         },
         {
           "path": "rules.textBox.margin",
           "label": "Margin",
-          "type": "boxSpacing",
+          "type": "groupedSides",
           "units": [
             "cqw"
           ],
-          "hint": "Space kept free outside the rules text box, set the same way as padding."
+          "hint": "Space kept outside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
+          "sides": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "modeKeys": {
+            "all": {
+              "top": "all",
+              "right": "all",
+              "bottom": "all",
+              "left": "all"
+            },
+            "axis": {
+              "top": "y",
+              "right": "x",
+              "bottom": "y",
+              "left": "x"
+            },
+            "sides": {
+              "top": "top",
+              "right": "right",
+              "bottom": "bottom",
+              "left": "left"
+            }
+          }
         },
         {
           "path": "textRules.global.fontFamily",
