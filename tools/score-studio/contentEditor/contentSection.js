@@ -328,10 +328,10 @@ export class ContentSection
         }
     }
 
-    // Drops the drawn form's own field problems; the form that replaces it reports its own.
+    // Drops the drawn form's field problems, stored ones too; the next form reports its own.
     Leave()
     {
-        this.formScope?.ResetInput();
+        this.formScope?.ResetFields();
         this.formScope = null;
     }
 
