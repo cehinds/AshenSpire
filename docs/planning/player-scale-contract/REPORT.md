@@ -1,5 +1,8 @@
 # Player scale correction — second pass in progress
 
+Starseer's held Guard now uses the actual Studio-saved0.77 family value, reducing the former0.84 enlargement while preserving all finite Guard frames, roots, head metadata and185 frame records. Four fresh G default cases independently qualify; all24 native frames/geometry match the reviewed trial. Core168/0, placement/runtime80/0, sandbox56/0 and shipped12/12 pass on build757. Current24-sample encoded delivery matches source/PTS24/24; mask/strict20/24 retains four thin blue-fringe failures without waiver. [Exact validation](VALIDATION.md) and the external `STAR-GUARD077-G-ADOPTION-PROOF-INDEX.md` preserve the pose/weapon limits.
+
+
 Combat default-source integration now has actual browser proof and passing final required gates: core168/0, focused64/0, compiler/identity44/0 and sandbox56/0. Build756 and shipped aliases verify. The new default path, whole-set failure fallback, active-clock/tier freeze and explicit old-file/reset API are exercised through real gameplay and an isolated actual Studio Save. [Exact contract and limits](SOURCE-PREPARATION.md) and [validation](VALIDATION.md) distinguish inherited extra version-scan findings from passing required checks.
 
 The overall task remains incomplete. Studio default/profile/raw-held gallery/reset parity is still open; task candidate preferences remain disabled on v31, the qualified Starseer0.77 trial is queued for adoption, mapped Reaver V/combined Evade and the remaining playback matrix still need completion, and Herald Smash art remains blocked. This is a combat code checkpoint, not an art release or live Dev deployment.

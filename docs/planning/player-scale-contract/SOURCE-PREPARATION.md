@@ -68,3 +68,8 @@ The added all-tree `buildversion --check` is separately RED on SIX `referenceVer
 The new JSON compiler configuration is now explicitly owned by build identity. The existing identity test observed its omission failing before the minimal fix; an independent mutation of only its factory text changes the digest. Build756/file+staticHTTP boots are exact final-artifact proof. SourceHTTP755 is reused only under the recorded identity/stamp-only delta, with runtime source and compiler emission unchanged. The two test-only literal relocations and config identity owner have explicit SHA deltas; no retrospective old32/old31 identity claim is made. Final receipts: `PHASE2-SLICE-A-FINAL32-GATE-PROOF.json`, `PHASE2-SLICE-A-FINAL32-IDENTITY-INDEPENDENT-REVIEW.json`, and `SOURCEA-FINAL756-PROOF-INDEX.md`.
 
 This closes the combat integration unit. Studio raw-held gallery, matching profile/default provider, non-restarting preview clocks and honest effective-source/reset UI remain open, as do broader source adoption, remaining native/encoded matrices, the incoming Reaver V replacement and blocked Herald Smash art. The isolated Starseer0.77 value is queued for its own real-UI adoption after this checkpoint.
+
+
+## Subsequent pinned-data correction
+
+The separately reviewed Starseer held-defensive0.77 value is now actually UI-authored in G and fully checked. This is one calibration-family leaf for one inherited path; it changes no source set, profile, pin, frame geometry or executable. Four fresh G Guard cases and current encoded samples have their own evidence/gates in [validation](VALIDATION.md). They do not retrospectively alter the SourceA code checkpoint proof or close Studio parity and the remaining mapped-source matrix.

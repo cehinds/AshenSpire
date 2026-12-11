@@ -142,7 +142,7 @@
       ]
     },
     "starseer.held-defensive": {
-      "scale": 0.84,
+      "scale": 0.77,
       "confidence": "moderate-head-low-limbs",
       "features": [
         "rear-crown-or-hood-depth",
