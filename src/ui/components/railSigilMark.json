@@ -10,5 +10,10 @@
     "start": "flex-start",
     "center": "center",
     "end": "flex-end"
-  }
+  },
+  "sizeVariable": "--rail-size",
+  "unit": "cqw",
+  "styleAttribute": " style=\"{declarations}\"",
+  "separator": ";",
+  "noOffset": 0
 }

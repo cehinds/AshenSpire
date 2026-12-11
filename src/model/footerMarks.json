@@ -12,5 +12,9 @@
     "footerSigil",
     "railSigil"
   ],
-  "railBoxField": "markBox"
+  "railBoxField": "markBox",
+  "markSizeVariable": "--footer-mark-size",
+  "units": {
+    "cqw": "cqw"
+  }
 }

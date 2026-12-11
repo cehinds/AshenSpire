@@ -5,6 +5,7 @@ import config from './footerMarksSync.json' with { type: 'json' };
 import { ParseCsvTable } from '../contentEditor/csvText.js';
 import {
     SetActionSigilPreview,
+    SetCardTypesPreview,
     SetFooterMarkPreview,
     SetRailMarkBoxPreview,
 } from '../engineAdapter.js';
@@ -68,7 +69,8 @@ function applyTexts(texts)
     const tagMarks = tagMarksIn(texts);
     const foldRailSigils = foldRailSigilsIn(texts);
     const railBox = jsonValueIn(texts, config.railFile, config.railPath);
-    if (!marks && !footer && !tagMarks && !foldRailSigils && !railBox)
+    const cardTypes = jsonValueIn(texts, config.cardTypesFile, config.wholeFile);
+    if (!marks && !footer && !tagMarks && !foldRailSigils && !railBox && !cardTypes)
     {
         return false;
     }
@@ -85,6 +87,7 @@ function applyTexts(texts)
     {
         SetRailMarkBoxPreview(railBox);
     }
+    SetCardTypesPreview(cardTypes);
     return true;
 }
 

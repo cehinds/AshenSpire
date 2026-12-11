@@ -39,10 +39,11 @@ export function ActiveRailConfig()
   return ResolveRailConfig(previewDocument || balance.cardIconRail);
 }
 
-/** Studio hands in the rail's mark box settings as the content editor holds them. */
-export function SetRailMarkBoxPreview(markBox)
+/** Studio hands in the rail's base settings (box, size, gap, placement) as the editor holds them. */
+export function SetRailMarkBoxPreview(base)
 {
-  balance.cardIconRail.base.markBox = markBox;
+  const { markBox, sizeCqw, gapCqw, placement } = base;
+  Object.assign(balance.cardIconRail.base, { markBox, sizeCqw, gapCqw, placement });
 }
 
 /** Studio hands in the document it is editing, or null to go back to the game's. */
