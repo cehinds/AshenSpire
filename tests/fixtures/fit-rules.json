@@ -13,22 +13,70 @@
     "minScale": 0.5,
     "lineHeight": "",
     "boundedBy": "textBox",
-    "padding": { "unit": "cqw", "all": "", "top": 2, "right": "", "bottom": 2, "left": "" },
-    "anchor": { "x": "", "y": "" }
+    "padding": {
+      "unit": "cqw",
+      "all": "",
+      "top": 2,
+      "right": "",
+      "bottom": 2,
+      "left": ""
+    },
+    "anchor": {
+      "x": "",
+      "y": ""
+    }
   },
-  "inherit": { "italic": "inherit", "caps": "inherit" },
+  "inherit": {
+    "italic": "inherit",
+    "caps": "inherit"
+  },
   "rules": [
     {
-      "targets": { "sections": ["rules"], "cardTypes": [] },
-      "fit": { "mode": "fixed", "lineHeight": 1.4, "padding": { "all": 5 } }
+      "targets": {
+        "sections": [
+          "rules"
+        ],
+        "cardTypes": []
+      },
+      "fit": {
+        "mode": "fixed",
+        "lineHeight": 1.4,
+        "padding": {
+          "all": 5
+        }
+      }
     },
     {
-      "targets": { "sections": ["rules"], "cardTypes": ["power"] },
-      "fit": { "mode": "", "lineHeight": 1.1, "anchor": { "y": "top" }, "boundedBy": "card" }
+      "targets": {
+        "sections": [
+          "rules"
+        ],
+        "cardTypes": [
+          "power"
+        ]
+      },
+      "fit": {
+        "mode": "",
+        "lineHeight": 1.1,
+        "anchor": {
+          "y": "top"
+        },
+        "boundedBy": "card"
+      }
     },
     {
-      "targets": { "sections": ["keyword"], "cardTypes": ["power"] },
-      "fit": { "mode": "auto", "lineHeight": 9 }
+      "targets": {
+        "sections": [
+          "keyword"
+        ],
+        "cardTypes": [
+          "power"
+        ]
+      },
+      "fit": {
+        "mode": "auto",
+        "lineHeight": 9
+      }
     }
   ],
   "types": {
@@ -36,16 +84,32 @@
       "mode": "fixed",
       "lineHeight": 1.4,
       "boundedBy": "textBox",
-      "padding": { "all": 5, "top": "", "right": "", "bottom": "", "left": "" },
-      "anchor": { "x": "", "y": "" }
+      "padding": {
+        "all": 5,
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      },
+      "anchor": {
+        "x": "",
+        "y": ""
+      }
     },
     "power": {
       "mode": "fixed",
       "lineHeight": 1.1,
       "boundedBy": "card",
-      "anchor": { "x": "", "y": "top" }
+      "anchor": {
+        "x": "",
+        "y": "top"
+      }
     }
   },
   "none": "curse",
-  "noRules": []
+  "noRules": [],
+  "cardTypes": {
+    "attack": "attack",
+    "power": "power"
+  }
 }

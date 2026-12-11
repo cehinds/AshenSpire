@@ -4,6 +4,7 @@ import { FitSettingsFor } from '../src/ui/components/fitRules.js';
 import { balance } from '../src/content/balance.js';
 import fixture from './fixtures/fit-rules.json' with { type: 'json' };
 
+const { attack: ATTACK, power: POWER } = fixture.cardTypes;
 const shipped = balance.illustratedCard.textRules;
 const [overrideTitle, specificTitle, allTitle, noneTitle] = fixture.titles;
 const base = {
@@ -31,7 +32,7 @@ function subset(settings, expected)
 
 test(overrideTitle, () =>
 {
-    const attack = settingsOf('attack');
+    const attack = settingsOf(ATTACK);
 
     assert.equal(attack.mode, fixture.types.attack.mode);
     assert.equal(settingsOf(fixture.none).mode, fixture.types.attack.mode);
@@ -40,14 +41,14 @@ test(overrideTitle, () =>
 
 test(specificTitle, () =>
 {
-    const power = settingsOf('power');
+    const power = settingsOf(POWER);
 
     assert.deepEqual(subset(power, fixture.types.power), fixture.types.power);
 });
 
 test(allTitle, () =>
 {
-    const attack = settingsOf('attack');
+    const attack = settingsOf(ATTACK);
 
     assert.equal(attack.padding.all, fixture.types.attack.padding.all);
     assert.equal(attack.padding.top, fixture.types.attack.padding.top);
@@ -56,5 +57,5 @@ test(allTitle, () =>
 
 test(noneTitle, () =>
 {
-    assert.deepEqual(settingsOf('attack', fixture.noRules), base);
+    assert.deepEqual(settingsOf(ATTACK, fixture.noRules), base);
 });

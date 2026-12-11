@@ -16,7 +16,7 @@ function isBlank(value, inherit)
 
 function isGroup(value)
 {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
+  return value instanceof Object && !Array.isArray(value);
 }
 
 // A rule that sets a group's all value starts every side over, so it wins on every side.
