@@ -173,7 +173,7 @@ test(eighthTitle, () =>
     assert.equal(chainWith(entry, {}), entry.expected);
     assert.equal(chainWith(entry, fixture.chain.reminderOff), plainEntry.expected);
     assert.equal(chainWith(entry, fixture.chain.reminderOffByType), plainEntry.expected);
-    assert.match(TextFromEffects(chainCard(entry)), /\{block\}/);
+    assert.ok(TextFromEffects(chainCard(entry)).includes(fixture.chain.blockToken));
 });
 
 test(ninthTitle, () =>
@@ -182,11 +182,11 @@ test(ninthTitle, () =>
     const face = cardFaceProjection(fixture.base, { authoredHtml: line.text });
     const kinds = face.clauses.map((clause) => clause.kind);
 
-    assert.deepEqual(kinds, ['keyword', 'effect', 'reminder']);
+    assert.deepEqual(kinds, fixture.chain.faceKinds);
     assert.equal(face.clauses[0].html, line.keyword);
     assert.deepEqual(face.clauses.at(-1).html, line.reminders[0]);
     assert.deepEqual(
-        face.clauses.filter((clause) => clause.kind === 'effect').map((clause) => clause.html),
+        face.clauses.filter((clause) => clause.kind === fixture.chain.effectKind).map((clause) => clause.html),
         line.clauses,
     );
 });
@@ -195,7 +195,7 @@ test(tenthTitle, () =>
 {
     const { settings } = WordingFiles;
     const keyed = {
-        path: `${settings.path}#${settings.key}`,
+        path: [settings.path, settings.key].join(fixture.chain.keyedSeparator),
         text: JSON.stringify(fixture.chain.reminderOff),
     };
 

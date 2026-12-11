@@ -194,7 +194,15 @@
           }
         }
       }
-    }
+    },
+    "blockToken": "{block}",
+    "faceKinds": [
+      "keyword",
+      "effect",
+      "reminder"
+    ],
+    "effectKind": "effect",
+    "keyedSeparator": "#"
   },
   "faceLines": [
     {
