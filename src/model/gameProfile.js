@@ -133,6 +133,11 @@ export function gameModule(subject, moduleId)
         ? NeutralEffects(rule)
         : rule;
 }
+/** The shipped default settings of a module, for reading a profile saved before a setting existed. */
+export function GameModuleDefaults(moduleId)
+{
+    return gameProfileCatalog.modules?.[moduleId]?.defaults;
+}
 export function gameContent(subject, key)
 {
     return subjectProfile(subject)?.content?.[key];

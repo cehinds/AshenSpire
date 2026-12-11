@@ -364,6 +364,13 @@
       }
     },
     {
+      "content": "handRules",
+      "module": "cards",
+      "settings": {
+        "rows": "handRules"
+      }
+    },
+    {
       "content": "stats",
       "module": "stats",
       "settings": {

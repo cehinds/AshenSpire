@@ -23,6 +23,7 @@
     "enemyCards": "enemyCards.json",
     "enemyRelics": "enemyRelics.json",
     "enemyLevelCards": "enemyLevelCards.json",
-    "gear": "gear.json"
+    "gear": "gear.json",
+    "handRules": "handRules.json"
   }
 }

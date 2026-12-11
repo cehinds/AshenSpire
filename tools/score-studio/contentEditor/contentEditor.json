@@ -2573,6 +2573,9 @@
       "$include": "sections/derivedStats.json"
     },
     {
+      "$include": "sections/handRuleRows.json"
+    },
+    {
       "$include": "sections/coreStats.json"
     },
     {

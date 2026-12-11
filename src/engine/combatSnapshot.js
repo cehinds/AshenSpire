@@ -101,6 +101,7 @@ export function serializeCombatSnapshot(combat) {
       ...(combat.reactionResume ? { reactionResume: { ...combat.reactionResume, queue: combat.reactionResume.queue.map(({ source, owner, target, ...action }) => ({ ...action, sourceId: source?.id, ownerId: owner?.id, targetId: target?.id })) } } : {}) } : {}),
     ...([1, 2].includes(combat.breakMeterVersion) ? { breakMeterVersion: combat.breakMeterVersion } : {}),
     ...(combat.handRules ? { handRules: combat.handRules, pendingDiscardDraw: combat.pendingDiscardDraw || 0 } : {}),
+    ...(combat.mulliganUsed ? { mulliganUsed: true } : {}),
     ...(combat.orderedDraw ? { orderedDraw: combat.orderedDraw } : {}),
     equipmentProfileRuleSnapshot: combat.equipmentProfileRuleSnapshot,
     equipmentAttackSlotCount: combat.equipmentAttackSlotCount,
@@ -255,6 +256,7 @@ export function restoreCombatSnapshot({
     // rated by the one calculation, like every other. `combatSnapshotProblems`
     // still tolerates the field on disk, so an older save still loads.
     ...(saved.handRules ? { handRules: saved.handRules, pendingDiscardDraw: saved.pendingDiscardDraw || 0 } : {}),
+    ...(saved.mulliganUsed ? { mulliganUsed: true } : {}),
     // Absent on a snapshot written before Play in deck order: that fight shuffles.
     orderedDraw: saved.orderedDraw || null,
     equipmentProfileRuleSnapshot: saved.equipmentProfileRuleSnapshot,

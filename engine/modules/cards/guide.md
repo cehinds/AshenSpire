@@ -33,8 +33,8 @@ That object is only meaningful when the module is supported by the selected bund
 
 Settings live in `engine/modules/cards/settings.schema.json`; shipped defaults are in `defaults.json`. Every listed setting is required after resolution unless the schema marks it otherwise.
 - `/mode` (type enum; default `"configured"`; allowed "legacy", "configured"): Selects configured host adapter behavior.
-- `/roundShuffle` (type enum; default `"entireDeck"`; allowed "entireDeck"): Core reshuffles the full deck at round end.
-- `/retainHand` (type enum; default `false`; allowed false): Core does not retain the hand across the boundary.
+- `/handRules` (type object, one entry per row id): the hand and draw rules as an on/off list. Each row has `label`, `$note`, `active` and, for Opening hand, Mulligan and Limit cards kept, a `count`. The core game's rows are `games/ashenspire/packs/core/handRules.json`, whose `$note` states how the rows combine. An author lists only the rows it changes.
+- `/roundShuffle` and `/retainHand` (optional, retired): a profile saved before the list still carries them; the `reshuffleEveryRound` and `retainHand` rows replace them and nothing reads them.
 - `/handBase` (type integer; default `4`; range 0..1000000): Base hand before INT; hand = handBase + floor(INT / handPointsPerIncrease). Core (owner, 2026-11-18): 5 + floor(INT / 4).
 - `/handPointsPerIncrease` (type integer; default `1`; range 1..1000): Attribute points for each +1 card of the opening hand and the turn draw. Core sets 4.
 - `/handAttribute` (type enum; default `"intelligence"`; allowed "intelligence"): Attribute added to handBase.

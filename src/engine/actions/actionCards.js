@@ -4,6 +4,7 @@ import { moveCards } from '../cardZones.js';
 import { orderedReturn } from '../../model/deckRules.js';
 import { EvalNum as evalNum } from './actionTargets.js';
 import { CardEntersPlace, CardPlaces } from '../../model/cardPlaces.js';
+import { DrawStopsAtHandMax, ReshuffleOnEmpty } from '../../model/profileHandRules.js';
 
 
 // ---------------------------------------------------------------------------
@@ -16,9 +17,9 @@ import { CardEntersPlace, CardPlaces } from '../../model/cardPlaces.js';
  */
 function drawCards(ctx, n) {
   for (let i = 0; i < n; i++) {
-    if (ctx.handRules && ctx.piles.hand.length >= ctx.handMax) return;
+    if (DrawStopsAtHandMax(ctx) && ctx.piles.hand.length >= ctx.handMax) return;
     if (ctx.piles.draw.length === 0) {
-      if (ctx.handRules?.reshuffle === false) return;
+      if (!ReshuffleOnEmpty(ctx)) return;
       if (ctx.piles.discard.length === 0) return;
       // Play in deck order (SPEC §14.1) returns the discard in deck order and
       // rolls nothing; the `shuffleDiscardIntoDraw` effect still shuffles.
