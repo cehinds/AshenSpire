@@ -23,8 +23,10 @@ import { ResolveSections } from '../tools/score-studio/contentEditor/contentConf
 import { ResolveIncludes } from '../tools/score-studio/contentEditor/jsonIncludes.js';
 
 const TEXT_ENCODING = 'utf8';
-const casesUrl = new URL('./fixtures/content-editor-rebuild.json', import.meta.url);
-const cases = JSON.parse(readFileSync(casesUrl, TEXT_ENCODING));
+const cases = JSON.parse(readFileSync(
+    new URL('./fixtures/content-editor-rebuild.json', import.meta.url),
+    TEXT_ENCODING,
+));
 const root = mkdtempSync(join(tmpdir(), 'content-editor-rebuild-'));
 const studioOwnPatterns = cases.studioOwnFiles.patterns.map((pattern) => new RegExp(pattern));
 const BACKSLASH = /\\/g;
