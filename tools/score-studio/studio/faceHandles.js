@@ -16,6 +16,7 @@ import {
     SelectedFaceParts,
 } from './faceSelection.js';
 import { SelectModes } from './selectionModes.js';
+import { IsTextEntry } from './shortcuts.js';
 import {
     BeginContentGesture,
     CancelContentGesture,
@@ -446,6 +447,40 @@ async function scaleByNotch(items, event)
     scaleGroup(sessions, factor, scope, event[config.snapOffKey]);
 }
 
+function onArrowKey(event)
+{
+    const direction = config.arrows[event.key];
+    if (!direction || !handled.length || IsTextEntry(event.target))
+    {
+        return;
+    }
+    event.preventDefault();
+    const step = event[config.fineKey]
+        ? config.nudgeBigCqw
+        : config.nudgeCqw;
+    nudge(handled.slice(), {
+        x: direction[0] * step,
+        y: direction[1] * step,
+    });
+}
+
+// A nudge is a move of a fixed distance; a run of key presses is one undo step.
+async function nudge(items, cqwDelta)
+{
+    const scope = {
+        ...faceUnit(items),
+        start: groupRect(items),
+    };
+    const partIds = items.map((item) => item.entry.partId);
+    ContentGestureBurst(GestureLabel(config.actions.move, partIds));
+    const sessions = await beginSessions(items);
+    const pixelDelta = {
+        x: cqwDelta.x * scope.perCqw,
+        y: cqwDelta.y * scope.perCqw,
+    };
+    applyMove(sessions, pixelDelta, scope, { [config.snapOffKey]: true });
+}
+
 /** Starts drawing handles on the selection; later calls do nothing more. */
 export function InstallFaceHandles()
 {
@@ -454,6 +489,7 @@ export function InstallFaceHandles()
         schedulePaint();
         refreshNotice();
     });
+    document.addEventListener(config.dom.events.key, onArrowKey);
     document.addEventListener(config.dom.events.wheel, onWheel, {
         capture: true,
         passive: false,

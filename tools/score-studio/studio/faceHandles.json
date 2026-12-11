@@ -86,5 +86,25 @@
     "move": "move",
     "resize": "resize",
     "scale": "scale"
-  }
+  },
+  "arrows": {
+    "ArrowLeft": [
+      -1,
+      0
+    ],
+    "ArrowRight": [
+      1,
+      0
+    ],
+    "ArrowUp": [
+      0,
+      -1
+    ],
+    "ArrowDown": [
+      0,
+      1
+    ]
+  },
+  "nudgeCqw": 0.1,
+  "nudgeBigCqw": 1
 }
