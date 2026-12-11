@@ -118,6 +118,26 @@
             "ashenspire",
             "script.json",
             "--fast"
+        ],
+        [
+            "run",
+            "ashenspire",
+            "script.json",
+            "--seed",
+            "not-a-number"
+        ],
+        [
+            "run",
+            "ashenspire",
+            "script.json",
+            "--seed",
+            "1.5"
+        ],
+        [
+            "run",
+            "ashenspire",
+            "script.json",
+            "--out"
         ]
     ]
 }

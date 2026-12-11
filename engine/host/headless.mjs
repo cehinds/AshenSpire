@@ -11,9 +11,16 @@ const CLI = config.cli;
 const FLAG_READERS = {
     [CLI.seed]: (parsed, value) =>
     {
+        const seed = Number(value);
+
+        if (!Number.isSafeInteger(seed))
+        {
+            return null;
+        }
+
         return {
             ...parsed,
-            seed: Number(value),
+            seed,
         };
     },
     [CLI.out]: (parsed, value) =>
@@ -41,8 +48,9 @@ function readFlags(flagWords)
     for (let wordIndex = 0; wordIndex < flagWords.length; wordIndex += 1)
     {
         const reader = FLAG_READERS[flagWords[wordIndex]];
+        const value = flagWords[wordIndex + 1];
 
-        if (!reader)
+        if (!reader || value === undefined)
         {
             return null;
         }
@@ -50,8 +58,13 @@ function readFlags(flagWords)
         wordIndex += 1;
         parsed = reader(
             parsed,
-            flagWords[wordIndex],
+            value,
         );
+
+        if (!parsed)
+        {
+            return null;
+        }
     }
 
     return parsed;
@@ -60,7 +73,8 @@ function readFlags(flagWords)
 /**
  * Reads the command line: the run verb, game, script path and flags.
  * @param {string[]} words The arguments after the script name.
- * @returns {object|null} gameId, scriptPath, seed, out and confirm; null when the words are wrong.
+ * @returns {object|null} gameId, scriptPath, seed, out and confirm; null when the words are wrong,
+ *     a flag lacks its value, or the seed is not a whole number.
  */
 export function ParseArguments(words)
 {
