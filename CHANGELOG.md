@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-11
+
+- **Pull requests no longer collide on the changelog** ([#3490](https://github.com/cehinds/AshenSpire/pull/3490), `0.7.5.792`). Each one adds its own changelog note file, and the build bot writes it into the changelog after merge. Nothing in the game changes.
+
 ## 2026-12-10
 
 - **Split files keep their mechanic owners** ([#3499](https://github.com/cehinds/AshenSpire/pull/3499), `0.7.5.790`). A setting chooses whether a mechanic whose code moved into a split file keeps its old owner or names the new file. Nothing in the game changes.
