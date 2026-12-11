@@ -106,9 +106,11 @@ function resolveOf(ctx, pctx, of)
         case 'enemy':
         case 'target':
             return pctx.target || null;
+        case 'attacker':
+            return [ctx.player, ...ctx.enemies].find(entity => entity.id === pctx.event?.sourceId) || null;
         default:
             throw new Error(
-                `Predicate 'of' ref '${of}' is not resolvable (use self/owner/player/enemy/target)`,
+                `Predicate 'of' ref '${of}' is not resolvable (use self/owner/player/enemy/target/attacker)`,
             );
     }
 }
@@ -432,12 +434,14 @@ function guardOutcome(ctx, pred, pctx)
     {
         return false;
     }
-    const hadBlock = event.blocked + event.blockRemaining > NO_BLOCK;
-    const broke = hadBlock && event.blockRemaining === NO_BLOCK && event.hpRemoved > NO_BLOCK;
+    const blockLeft = event.blockRemaining ?? pctx.target?.block ?? NO_BLOCK;
+    const healthLost = event.hpRemoved ?? event.hpLoss ?? NO_BLOCK;
+    const hadBlock = event.blocked + blockLeft > NO_BLOCK;
     if (!hadBlock)
     {
         return false;
     }
+    const broke = blockLeft === NO_BLOCK && healthLost > NO_BLOCK;
     return (pred.outcome === effectGrammarConfig.guardOutcomeBroken) === broke;
 }
 

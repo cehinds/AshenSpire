@@ -444,7 +444,6 @@ function doPlayCard(
         manaSpent: manaCost,
         staminaSpent: staminaCost,
     });
-    RecordPlay(combat, p, [...(cardRef.tags || []), ...(derivedTags || [])]);
     QueueItemSkillPlayed(combat, p, def); // W25 step 6: the first skill each turn draws
     const gearStrengthGrants = QueueGearCardPlayed(combat, p, def, cardRef); // owner, 2026-11-18: what playing a card grants (gear play grants)
     if (gearStrengthGrants.length)
@@ -493,6 +492,8 @@ function doPlayCard(
         });
     }
     drainQueue(combat);
+    // Recorded once its own effects have resolved, so a chain reads only the plays before it.
+    RecordPlay(combat, p, [...(cardRef.tags || []), ...(derivedTags || [])]);
     // An enemy reaction window on this card's own root: it resolves when the root resumes.
     if (Reactions.deferRootPlay(combat))
     {

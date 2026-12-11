@@ -24914,6 +24914,16 @@
         "a duplicated tag stays off until it has a maneuver, and writes no undefined key": true
       }
     },
+    "tests/stance-matchup-rules.test.mjs": {
+      "category": "combat",
+      "$note": "The owner's three stance matchup bonuses, authored only as trigger parts (conditions, the",
+      "on": true,
+      "tests": {
+        "Smash against Defend, guard ${name}: ${row.status} stacks ${row.stacks}": true,
+        "Attack ${name}: each successive attack adds the authored steps": true,
+        "Defend against Attack, guard held: the attacker is weakened": true
+      }
+    },
     "tests/stance-paced-hud.test.mjs": {
       "category": "combat",
       "$note": "",

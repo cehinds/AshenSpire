@@ -4,6 +4,7 @@ import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
+import { resolveGameProfile } from '../src/model/gameProfile.js';
 
 export function CardRef(cardId, index)
 {
@@ -65,6 +66,10 @@ export function StartFixtureFight(fixture, handIds, relicIds = [], playerOverrid
             deck,
         },
     });
+    if (fixture.profile)
+    {
+        combat.gameProfile = resolveGameProfile(fixture.profile);
+    }
     combat.piles.hand = handIds.map(cardId => CardRef(cardId, cardId));
     return combat;
 }

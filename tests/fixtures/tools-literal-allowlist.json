@@ -5206,6 +5206,9 @@
     "tests/stance-list.test.mjs": {
       "max": 21
     },
+    "tests/stance-matchup-rules.test.mjs": {
+      "max": 8
+    },
     "tests/stance-paced-hud.test.mjs": {
       "max": 43
     },

@@ -278,7 +278,8 @@
     "owner",
     "player",
     "enemy",
-    "target"
+    "target",
+    "attacker"
   ],
   "hasStatusExtraOf": [
     "allEnemies"
