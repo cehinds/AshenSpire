@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
+- **Split files keep their mechanic owners** ([#3499](https://github.com/cehinds/AshenSpire/pull/3499), `0.7.5.784`). A setting chooses whether a mechanic whose code moved into a split file keeps its old owner or names the new file. Nothing in the game changes.
 - **Game rules sections read from settings files in tests too** ([#3496](https://github.com/cehinds/AshenSpire/pull/3496), `0.7.5.784`). A Studio test now reads keyed settings sections the way Studio does, and the art catalog summary matches the current art pack. Nothing in the game changes.
 - **The engine can run real-time games in fixed steps** ([#3479](https://github.com/cehinds/AshenSpire/pull/3479), `0.7.5.784`). Rules can now wait for timers and react on every step, and turn games keep their turn settings in a new turns module. Nothing in the game changes.
 - **Score Studio can edit screen shake, hit stop and hit sounds** ([#3494](https://github.com/cehinds/AshenSpire/pull/3494), `0.7.5.782`). Game rules now has Combat feel, Hit sounds and Hit sound pitch sections, including how much each sound's pitch wanders. Nothing in the game changes.
