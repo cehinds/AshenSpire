@@ -27,6 +27,8 @@ import { ProjectEnemyContent } from './enemyProjection.js';
 import { ApplyEnemyHpOverrides } from './enemyHpOverride.js';
 import { CardTraditionTags, SpellTraditionsActive } from './spellTraditions.js';
 import { effectScales } from '../content/generated/effectScales.js';
+import { WithoutLevelGrowth } from '../../engine/kernel/levelGrowth.js';
+import { PerLevelGrowthEnabled } from './simpleCombatFlags.js';
 import {
     ApplyFeatureReplacement,
     BuildActiveFeatureManifest,
@@ -391,6 +393,22 @@ function projectWeaponArtResources(bundle, profile)
 // replaces them (turnGrant and the rest) stays switched off. Existing saves never carry the key, so presence alone already pins them.
 // `bundle` is the caller's private clone (cloneLegacy) and every replaced piece is a new object, so neither the base content nor the
 // frozen profile snapshot is written to.
+function projectLevelGrowth(bundle, profile)
+{
+    if (PerLevelGrowthEnabled(profile))
+    {
+        return;
+    }
+    bundle.derivedStatRules = WithoutLevelGrowth(bundle.derivedStatRules);
+    if (bundle.balance?.levels)
+    {
+        bundle.balance = {
+            ...bundle.balance,
+            levels: WithoutLevelGrowth(bundle.balance.levels),
+        };
+    }
+}
+
 function projectGearSignatures(bundle, profile)
 {
     if (gameModule(profile, 'gear')?.typeEffectsVersion !== 1 || !bundle.equipment)
@@ -486,6 +504,7 @@ export function applyGameProfileToContent(baseBundle, profileOrAuthor = 'default
             ),
         ];
     }
+    projectLevelGrowth(bundle, profile);
     projectWeaponArtResources(bundle, profile);
     projectGearSignatures(bundle, profile);
     if (gameModule(profile, 'class-selection'))

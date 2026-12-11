@@ -1,6 +1,7 @@
 import { rewardGroupProblems } from './rewardPolicy.js';
 import { RouteFloorTypeProblems } from './routeFloorTypes.js';
 import { ClassCardAttributeBonus, EnemyClassCardRow } from './classCardBonus.js';
+import { GatedByLevelGrowth } from './levelGrowth.js';
 // Pure, host-neutral configuration resolution. No runtime code is evaluated.
 export class GameConfigError extends Error {
   constructor(path, message) { super(`${path}: ${message}`); this.name = 'GameConfigError'; this.path = path; }
@@ -703,6 +704,9 @@ export function deckCopyLimit(cardId, row, content = {}, settings = {}, gearSett
 // A missing module leaves its field null, and that feature is off.
 export function characterSettings(modules) {
   if (!modules.enemies && !modules.characters) return null;
+  return GatedByLevelGrowth(modules, () => characterSettingsView(modules));
+}
+function characterSettingsView(modules) {
   return { ...(modules.enemies || {}), ...(modules.characters || {}),
     healRules: modules['heal-rules'] || null, stagger: modules.stagger || null, visibility: modules['enemy-visibility'] || null,
     equipment: modules['enemy-relics']?.equipment || null, variance: modules['attribute-variance'] || null,

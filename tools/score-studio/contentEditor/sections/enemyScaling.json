@@ -1,0 +1,47 @@
+{
+  "id": "enemyScaling",
+  "label": "Enemy scaling",
+  "file": "games/ashenspire/content/settings/progression.json#balanceLevels",
+  "entries": [
+    {
+      "each": "enemyScaling",
+      "keyPrefix": "enemy: ",
+      "skipKeys": [
+        "$note"
+      ]
+    }
+  ],
+  "fixedEntries": true,
+  "listValue": "per level {perLevel}",
+  "fields": [
+    {
+      "path": "perLevel",
+      "label": "Per level",
+      "type": "number",
+      "hint": "How much of this stat an enemy gains for each enemy level above the first. Needs per-level growth switched on."
+    },
+    {
+      "path": "rounding",
+      "label": "Rounding",
+      "type": "select",
+      "options": [
+        "floor",
+        "round",
+        "ceil"
+      ],
+      "hint": "How the scaled amount rounds to a whole number."
+    },
+    {
+      "path": "min",
+      "label": "Minimum",
+      "type": "number",
+      "hint": "The lowest amount enemy scaling may produce."
+    },
+    {
+      "path": "max",
+      "label": "Maximum",
+      "type": "number",
+      "hint": "The highest amount enemy scaling may produce."
+    }
+  ]
+}

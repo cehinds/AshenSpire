@@ -49,6 +49,17 @@
       "type": "number",
       "omitEmpty": true,
       "hint": "Points subtracted from an attribute before its weight applies."
+    },
+    {
+      "type": "attributeWeights",
+      "lineType": "number",
+      "label": "Attribute weights",
+      "from": {
+        "file": "games/ashenspire/content/attributes.json"
+      },
+      "labelKey": "label",
+      "hintKey": "sense",
+      "hint": "What each attribute point adds to this stat. Empty means the attribute adds nothing."
     }
   ]
 }
