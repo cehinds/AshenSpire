@@ -1791,7 +1791,8 @@
       "handler": "tools/score-studio/studio/paneActionHandlers.js#save",
       "description": "Saves the active card to the pack.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1807,7 +1808,8 @@
       "handler": "tools/score-studio/studio/paneActionHandlers.js#duplicate",
       "description": "Makes a copy of the active card.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -1823,7 +1825,8 @@
       "handler": "tools/score-studio/studio/paneActionHandlers.js#delete",
       "description": "Deletes the active card after asking.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -1844,7 +1847,11 @@
           "id": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -1867,7 +1874,11 @@
           "id": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -1885,7 +1896,8 @@
       "handler": "tools/score-studio/studio/paneActionHandlers.js#saveTemplate",
       "description": "Saves the active card as a template.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1901,7 +1913,8 @@
       "handler": "tools/score-studio/studio/paneActionHandlers.js#newFromTemplate",
       "description": "Opens the picker to start a new card from a template.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -1925,7 +1938,8 @@
         },
         "required": [
           "id"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -1933,7 +1947,7 @@
       "examples": [
         {
           "params": {
-            "id": "blank"
+            "id": "warrior_starter"
           }
         }
       ]
@@ -1943,7 +1957,8 @@
       "handler": "tools/score-studio/studio/paneActionHandlers.js#reset",
       "description": "Puts the active card back to its game values.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -1959,7 +1974,8 @@
       "handler": "tools/score-studio/studio/paneActionHandlers.js#rebalance",
       "description": "Opens the balance tool for the active card.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1975,7 +1991,8 @@
       "handler": "tools/score-studio/studio/paneActionHandlers.js#viewJson",
       "description": "Shows the active card's JSON.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2005,7 +2022,8 @@
         "required": [
           "targetId",
           "value"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "inverse",
@@ -2042,7 +2060,8 @@
           "targetId",
           "status",
           "stacks"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "inverse",
@@ -2074,7 +2093,8 @@
         "required": [
           "targetId",
           "status"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "inverse",
@@ -2105,7 +2125,8 @@
         "required": [
           "targetId",
           "moveId"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2124,7 +2145,8 @@
       "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#swapDeck",
       "description": "Swaps the enemy deck during the fight (not built yet).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2148,7 +2170,8 @@
         },
         "required": [
           "targetId"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2174,7 +2197,8 @@
         },
         "required": [
           "cardInstanceId"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "inverse",
@@ -2200,7 +2224,8 @@
         },
         "required": [
           "cardInstanceId"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2226,7 +2251,8 @@
         },
         "required": [
           "cardInstanceId"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2252,7 +2278,8 @@
         },
         "required": [
           "cardInstanceId"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2278,7 +2305,8 @@
         },
         "required": [
           "cardInstanceId"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2308,7 +2336,8 @@
         "required": [
           "cardId",
           "pile"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2337,7 +2366,8 @@
         },
         "required": [
           "amount"
-        ]
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2355,7 +2385,8 @@
       "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#refill",
       "description": "Refills the player's energy, mana and stamina.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2371,7 +2402,8 @@
       "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#healPlayer",
       "description": "Heals the player to full.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2387,7 +2419,8 @@
       "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#skipTurn",
       "description": "Ends the player's turn at once.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2403,7 +2436,8 @@
       "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#winFight",
       "description": "Ends the fight as a win.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2419,7 +2453,8 @@
       "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#loseFight",
       "description": "Ends the fight as a loss.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2435,7 +2470,8 @@
       "handler": "tools/score-studio/studio/playDebug/playSandboxBar.js#restartHere",
       "description": "Restarts the fight from the current point.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -2451,7 +2487,8 @@
       "handler": "tools/score-studio/studio/playDebug/playSandboxBar.js#saveSetup",
       "description": "Saves the current fight as a setup.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
