@@ -5,11 +5,11 @@
     "fields": "the Classes card and armour fields are pickers over named sources"
   },
   "file": "cards.json",
-  "text": "[{\"id\":\"core.strike\",\"name\":\"Strike\"},{\"id\":\"core.guard\",\"name\":\"Guard\"}]",
+  "text": "[{\"id\":\"sample.alpha\",\"name\":\"Strike\"},{\"id\":\"sample.beta\",\"name\":\"Guard\"}]",
   "recordsName": "customCardsTest",
   "records": [
     { "id": "studio.martial", "name": "Martial Cut" },
-    { "id": "core.guard", "name": "Guard Again" }
+    { "id": "sample.beta", "name": "Guard Again" }
   ],
   "source": {
     "labelField": "name",
@@ -19,8 +19,8 @@
     ]
   },
   "expected": [
-    { "value": "core.strike", "name": "Strike" },
-    { "value": "core.guard", "name": "Guard" },
+    { "value": "sample.alpha", "name": "Strike" },
+    { "value": "sample.beta", "name": "Guard" },
     { "value": "studio.martial", "name": "Martial Cut" }
   ],
   "sectionId": "classes",

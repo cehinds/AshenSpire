@@ -1,18 +1,8 @@
-// A string-list field marked `kind: tags` as the card inspector draws tags: a chip per tag with a
-// × on hover, and + Add opening the shared tag picker (with its Create tag row).
-import inspector from '../../studio/workspace/config/inspector.json' with { type: 'json' };
-import { StudioText } from '../../studioText.js';
-import { DomAttr, DomEvent, DomTag } from '../../studio/kit/dom.js';
-import { El } from '../../studio/workspace/kit/el.js';
-import { ValuePicker } from '../../studio/workspace/kit/valuePicker.js';
-import { AddLink } from '../../studio/workspace/inspector/inspectorUi.js';
-import {
-    TagCreateRow,
-    TagPickerChoices,
-} from '../../studio/workspace/inspector/tagPickerSource.js';
+// A string-list field marked `kind: tags` is drawn as tag chips. The control itself needs Studio's
+// pickers, so the host registers it; without one the list renderer draws its plain rows.
 import words from './tagChipsField.json' with { type: 'json' };
 
-const { classes, glyphs } = inspector;
+let control = null;
 
 /** True for a list field that asks for tag chips. */
 export function IsTagsField(field)
@@ -20,54 +10,14 @@ export function IsTagsField(field)
     return field.kind === words.kind;
 }
 
-function wordsFor(key, tokens)
+/** Registers `draw(items, change)`, which returns the chips control. */
+export function RegisterTagChips(draw)
 {
-    return StudioText(words.textKeys[key], tokens);
+    control = draw;
 }
 
-function chipOf(tag, onRemove)
-{
-    const chip = El(DomTag.Span, classes.chip, tag);
-    const remove = El(DomTag.Button, classes.remove, glyphs.remove);
-    remove.setAttribute(DomAttr.ariaLabel, wordsFor(words.keys.removeLabel, { name: tag }));
-    remove.addEventListener(DomEvent.Click, onRemove);
-    chip.append(remove);
-    return chip;
-}
-
-function openPicker(anchor, items, addTag)
-{
-    const free = TagPickerChoices().filter((choice) => !items.includes(choice.value));
-    ValuePicker(
-        anchor,
-        free,
-        null,
-        addTag,
-        {
-            placeholder: wordsFor(words.keys.search),
-            create: TagCreateRow(addTag),
-        },
-    );
-}
-
-/**
- * The control: `change(mutate)` applies a change to the items and redraws, as the list renderer's
- * Change does for its rows.
- */
+/** The chips control for the items, or null when the host registered none. */
 export function TagChipsControl(items, change)
 {
-    const addTag = (tag) => change(() => items.push(tag));
-    const add = AddLink(
-        wordsFor(words.keys.add),
-        wordsFor(words.keys.addTip),
-        (anchor) => openPicker(anchor, items, addTag),
-    );
-    const chips = El(DomTag.Div, classes.chips);
-    items.forEach((tag, index) =>
-    {
-        chips.append(chipOf(tag, () => change(() => items.splice(index, 1))));
-    });
-    const head = El(words.headTag, words.emptyOwn);
-    head.append(chips, add);
-    return head;
+    return control?.(items, change) ?? null;
 }

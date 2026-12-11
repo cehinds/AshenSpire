@@ -1244,6 +1244,9 @@
     "tools/score-studio/studio/studioUis.js": {
       "max": 18
     },
+    "tools/score-studio/studio/tagChipsControl.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/tagListModel.js": {
       "max": 0
     },

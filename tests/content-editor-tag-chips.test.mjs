@@ -9,7 +9,9 @@ import { MemoryStorage } from './helpers/studioStorage.mjs';
 
 globalThis.localStorage ??= MemoryStorage();
 globalThis.location ??= fixture.location;
-const { IsTagsField, TagChipsControl } = await import(fixture.module);
+const { IsTagsField, TagChipsControl } = await import(fixture.lightModule);
+const { RegisterStudioTagChips } = await import(fixture.module);
+RegisterStudioTagChips();
 
 test(fixture.titles.marked, () =>
 {

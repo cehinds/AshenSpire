@@ -200,12 +200,15 @@ export class ListRenderer extends FieldRenderer
     {
         const context = listContext(field, fieldContext);
         const items = listItems(value);
-        if (IsTagsField(field))
-        {
-            return TagChipsControl(
+        const chips = IsTagsField(field)
+            ? TagChipsControl(
                 items,
                 (mutate) => this.Change(context, items, mutate),
-            );
+            )
+            : null;
+        if (chips)
+        {
+            return chips;
         }
         const rows = items.map((item, index) =>
         {
