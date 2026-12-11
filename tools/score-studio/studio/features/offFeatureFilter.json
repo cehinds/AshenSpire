@@ -47,6 +47,11 @@
       "file": "content/derivedStatRules.json",
       "rowsKey": "rules",
       "flag": "enabled",
+      "labels": {
+        "block": "presentation",
+        "labelKey": "label",
+        "noteKey": "sense"
+      },
       "alwaysHidden": {
         "source": "derivedStatCatalog",
         "modeKey": "disable",
@@ -56,7 +61,11 @@
     "handRules": {
       "file": "packs/core/handRules.json",
       "rowsKey": "rows",
-      "flag": "active"
+      "flag": "active",
+      "labels": {
+        "labelKey": "label",
+        "noteKey": "$note"
+      }
     },
     "$note_alwaysHidden": "A row whose catalog entry has this mode is retired: no list shows or offers it."
   }

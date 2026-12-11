@@ -3,7 +3,8 @@
   "titles": {
     "entries": "Hand and draw rules lists the rows that are on and leaves the off rows to the Add control",
     "list": "the list editor offers the off hand rules, and turning one on or off flips only its flag",
-    "edit": "editing a counted hand rule changes only its count"
+    "edit": "editing a counted hand rule changes only its count",
+    "words": "a chip and an Add option carry the row's label and note, not its id"
   },
   "sectionId": "handRules",
   "kind": "handRules",
@@ -22,5 +23,10 @@
     "path": "count",
     "value": 5
   },
-  "repoRoot": "../"
+  "repoRoot": "../",
+  "words": {
+    "id": "retainHand",
+    "label": "Keep the hand at end of turn",
+    "noteStart": "The whole hand stays"
+  }
 }

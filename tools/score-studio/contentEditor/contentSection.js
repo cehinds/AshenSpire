@@ -712,20 +712,21 @@ export class ContentSection
         }
     }
 
-    // The on/off list editor for a section whose rows carry a flag, drawn above its form.
-    OptionList()
+    // The on/off list editor for a section whose rows carry a flag, drawn in the bar under the
+    // toolbar so it shows with every row folded.
+    ShowOptionList()
     {
         if (!this.config.optionList)
         {
-            return null;
+            return;
         }
 
-        return RenderOptionListEditor({
+        this.panes.optionBar.replaceChildren(RenderOptionListEditor({
             store: this.store,
             file: this.config.file,
             kind: this.config.optionList,
             onChange: () => this.Open(),
-        });
+        }));
     }
 
     RenderForm()
@@ -735,7 +736,8 @@ export class ContentSection
         if (!entry)
         {
             this.Leave();
-            this.panes.form.replaceChildren(...[this.OptionList()].filter(Boolean));
+            this.ShowOptionList();
+            this.panes.form.replaceChildren();
             this.list.AttachForm(null, this.panes.formRow);
             return;
         }
@@ -750,11 +752,11 @@ export class ContentSection
             this.FormFields(entry),
         );
         const parts = [
-            this.OptionList(),
             this.FormHead(entry),
             this.formBody,
             this.panels?.Render(),
         ];
+        this.ShowOptionList();
         this.panes.form.replaceChildren(...parts.filter(Boolean));
         this.list.AttachForm(entry, this.panes.formRow);
         this.panes.scroller.scrollTop = scrollTop;

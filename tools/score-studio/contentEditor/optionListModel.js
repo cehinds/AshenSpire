@@ -15,6 +15,21 @@ function rowsOf(store, source, file)
     return store.Root(file)?.[source.rowsKey];
 }
 
+// A row's words: its own label and note, or those in a named block of the file (stat rows).
+function wordsOf(root, source, id)
+{
+    const labels = source.labels ?? {};
+    const holder = labels.block
+        ? root?.[labels.block]
+        : root?.[source.rowsKey];
+    const entry = holder?.[id];
+
+    return {
+        label: entry?.[labels.labelKey] ?? id,
+        note: entry?.[labels.noteKey] ?? '',
+    };
+}
+
 function withoutFeatureHidden(ids, kind)
 {
     const hidden = OpenProjectFeatureHidden(kind);
@@ -27,16 +42,21 @@ function withoutFeatureHidden(ids, kind)
  * @param {object} store The content store.
  * @param {string} file The list's file in the project.
  * @param {string} kind The list's kind in offFeatureFilter.json.
- * @returns {{active: string[], addable: string[]}} The ids to show and to offer.
+ * @returns {{active: string[], addable: string[], words: object}} The ids to show and to offer,
+ *   and each id's label and note.
  */
 export function OptionListState(store, file, kind)
 {
     const source = OptionListSource(kind);
     const rows = rowsOf(store, source, file);
+    const active = withoutFeatureHidden(ActiveRowIds(rows, source.flag), kind);
+    const addable = withoutFeatureHidden(InactiveRowIds(rows, source.flag), kind);
+    const root = store.Root(file);
 
     return {
-        active: withoutFeatureHidden(ActiveRowIds(rows, source.flag), kind),
-        addable: withoutFeatureHidden(InactiveRowIds(rows, source.flag), kind),
+        active,
+        addable,
+        words: Object.fromEntries([...active, ...addable].map((id) => [id, wordsOf(root, source, id)])),
     };
 }
 

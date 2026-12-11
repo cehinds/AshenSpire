@@ -94,3 +94,12 @@ test(FIXTURE.titles.edit, async () =>
         },
     });
 });
+
+test(FIXTURE.titles.words, async () =>
+{
+    const store = await openStore();
+    const state = OptionListState(store, FIXTURE.file, FIXTURE.kind);
+    const words = state.words[FIXTURE.words.id];
+    assert.equal(words.label, FIXTURE.words.label);
+    assert.ok(words.note.startsWith(FIXTURE.words.noteStart));
+});

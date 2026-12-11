@@ -1,17 +1,21 @@
 {
   "$note": "Words and class names for the Game rules list editor that turns a list's rows on and off.",
-  "addPlaceholder": "Add...",
   "removeMark": "\u00d7",
   "addLabel": "Add a row to the list",
-  "empty": "",
   "classes": {
     "host": "ce-option-list",
     "chip": "ce-option-chip",
     "remove": "ce-option-remove",
-    "add": "ce-option-add",
-    "addButton": "add-link"
+    "addButton": "ce-option-add-button",
+    "menu": "ce-option-menu",
+    "menuItem": "ce-option-menu-item"
   },
   "addButton": "+ ADD",
   "removeLabel": "Remove",
-  "titleJoin": " "
+  "titleJoin": " ",
+  "escapeKey": "Escape",
+  "events": {
+    "click": "click",
+    "key": "keydown"
+  }
 }
