@@ -628,47 +628,51 @@
 /* Hit reaction: the victim flashes AND recoils away from the blow — enemies are
    knocked right (struck from the player's side), the player left. A heavy hit
    (≥15, the top screen-shake step) recoils further with a tilt. */
-.sprite.hitflash > :first-child { animation: hitflash var(--hurt-duration, 220ms) linear; }
+.sprite.hitflash > :first-child {
+  animation:
+    hitflash var(--hurt-duration, 220ms) linear,
+    hit-tint calc(var(--hurt-duration, 220ms) * var(--hit-tint-end, 0.45)) linear;
+}
+/* The squash pivots on config's origin; only a figure that actually squashes carries the class. */
+.sprite.hitflash.hit-squash > :first-child { transform-origin: var(--hit-squash-origin); }
+/* Reduced motion: no squash, the recoil stays. */
+.reduced-motion .sprite.hitflash > :first-child { --hit-squash-x: 1; --hit-squash-y: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .sprite.hitflash > :first-child { --hit-squash-x: 1; --hit-squash-y: 1; }
+}
 /* Pause the recoil layer alone; descendant action clips have their own clocks. */
 .sprite.hitflash.hit-stop > :first-child { animation-play-state: paused !important; }
-.enemy .sprite.hitflash > :first-child { animation-name: hit-enemy; }
-.player .sprite.hitflash > :first-child { animation-name: hit-player; }
-.enemy .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-enemy-heavy; }
-.player .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-player-heavy; }
-/* The red tint is stepped (no interpolation through hue-rotate) and runs from
-   impact through 45%, so it is already on screen while hit-stop holds the
-   animation at 0%. */
+.enemy .sprite.hitflash > :first-child { animation-name: hit-enemy, hit-tint; }
+.player .sprite.hitflash > :first-child { animation-name: hit-player, hit-tint; }
+.enemy .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-enemy-heavy, hit-tint; }
+.player .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-player-heavy, hit-tint; }
+/* The tint is its own animation so its length (hitFlash.tintEnd) can come from config; it is
+   one constant filter (no interpolation through hue-rotate), already on screen while hit-stop
+   holds the animation at 0%. combatFeel.json picks the filter (red or white). */
+@keyframes hit-tint {
+  0%, 100% { filter: var(--hit-tint-filter, sepia(1) saturate(8) hue-rotate(315deg)); }
+}
 @keyframes hitflash {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
-  45%, 100% { filter: none; }
   0%, 100% { transform: none; }
-  30% { transform: translateX(4px); }
+  30% { transform: translateX(4px) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
 }
 @keyframes hit-enemy {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
-  45%, 100% { filter: none; }
   0% { transform: none; }
-  20%, 45% { transform: translateX(22px); }
+  20%, 45% { transform: translateX(var(--hit-knock-enemy, 22px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
   100% { transform: none; }
 }
 @keyframes hit-player {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
-  45%, 100% { filter: none; }
   0%, 100% { transform: none; }
-  30% { transform: translateX(-13px); }
+  30% { transform: translateX(calc(var(--hit-knock-player, 13px) * -1)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
 }
 @keyframes hit-enemy-heavy {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
-  45%, 100% { filter: none; }
   0% { transform: none; }
-  20%, 45% { transform: translateX(34px); }
+  20%, 45% { transform: translateX(var(--hit-knock-enemy-heavy, 34px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
   100% { transform: none; }
 }
 @keyframes hit-player-heavy {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
-  45%, 100% { filter: none; }
   0%, 100% { transform: none; }
-  30% { transform: translateX(-26px); }
+  30% { transform: translateX(calc(var(--hit-knock-player-heavy, 26px) * -1)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
 }
 
 /* Attack impact: a slashing arc sweeping across the victim. */
@@ -727,13 +731,16 @@
 }
 /* A stagger (broken Poise/Ward) has no canvas reaction: tint the root in a
    single step (never interpolating hue-rotate), with no transform. */
-.player .sprite.wobble:not(.hitflash) > .alternative-card-stage:first-child,
-.player .sprite.hitflash > .alternative-card-stage[data-still]:first-child,
-.player .sprite.hitflash.hit-heavy > .alternative-card-stage[data-still]:first-child {
+.player .sprite.wobble:not(.hitflash) > .alternative-card-stage:first-child {
   animation-name: rear-stagger-flash;
 }
+/* A still (Rendered) stage takes only the tint, for the configured hitFlash.tintEnd share. */
+.player .sprite.hitflash > .alternative-card-stage[data-still]:first-child,
+.player .sprite.hitflash.hit-heavy > .alternative-card-stage[data-still]:first-child {
+  animation: hit-tint calc(var(--hurt-duration, 220ms) * var(--hit-tint-end, 0.45)) linear;
+}
 @keyframes rear-stagger-flash {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
+  0%, 44.99% { filter: var(--hit-tint-filter, sepia(1) saturate(8) hue-rotate(315deg)); }
   45%, 100% { filter: none; }
 }
 .relic.proc { animation: relicProc 300ms ease-out; }
@@ -2222,11 +2229,11 @@ body.motion-defeat-off .combatant.down { transition: none; animation: none; }
 /* Idle motion: the pose aura holds still too (pose swaps are gated in ui/services/PoseAnimator.js). */
 body.motion-idle-off .combat-pose-aura svg { animation: none; opacity: .28; }
 /* Effects off keeps the recoil (motionHit) and drops the red tint the same keyframes carry. */
-@keyframes hitflash-notint { 0%, 100% { transform: none; } 30% { transform: translateX(4px); } }
-@keyframes hit-enemy-notint { 0% { transform: none; } 20%, 45% { transform: translateX(22px); } 100% { transform: none; } }
-@keyframes hit-player-notint { 0%, 100% { transform: none; } 30% { transform: translateX(-13px); } }
-@keyframes hit-enemy-heavy-notint { 0% { transform: none; } 20%, 45% { transform: translateX(34px); } 100% { transform: none; } }
-@keyframes hit-player-heavy-notint { 0%, 100% { transform: none; } 30% { transform: translateX(-26px); } }
+@keyframes hitflash-notint { 0%, 100% { transform: none; } 30% { transform: translateX(4px) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } }
+@keyframes hit-enemy-notint { 0% { transform: none; } 20%, 45% { transform: translateX(var(--hit-knock-enemy, 22px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } 100% { transform: none; } }
+@keyframes hit-player-notint { 0%, 100% { transform: none; } 30% { transform: translateX(calc(var(--hit-knock-player, 13px) * -1)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } }
+@keyframes hit-enemy-heavy-notint { 0% { transform: none; } 20%, 45% { transform: translateX(var(--hit-knock-enemy-heavy, 34px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } 100% { transform: none; } }
+@keyframes hit-player-heavy-notint { 0%, 100% { transform: none; } 30% { transform: translateX(calc(var(--hit-knock-player-heavy, 26px) * -1)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } }
 :root[data-effects='off'] .sprite.hitflash > :first-child { animation-name: hitflash-notint; }
 :root[data-effects='off'] .enemy .sprite.hitflash > :first-child { animation-name: hit-enemy-notint; }
 :root[data-effects='off'] .player .sprite.hitflash > :first-child { animation-name: hit-player-notint; }

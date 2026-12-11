@@ -1,0 +1,66 @@
+{
+  "request": "Hits flash pure white and squash the figure. (The shake gate, which needs Effects on, is proved in the browser and in tests/combat-feel-hitfx.test.mjs: a small hit does not shake; a big hit or a hit on a broken target does.)",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "enemy turn hits the player",
+      "url": "?shot=combat&shotSeed=4",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "button.end-turn"
+        },
+        {
+          "wait": {
+            "ms": 4500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "style",
+          "label": "The player flash is solid white",
+          "selector": ".combatant.player .sprite",
+          "prop": "--hit-tint-filter",
+          "equals": "brightness(0) invert(1)"
+        },
+        {
+          "kind": "style",
+          "label": "The figure squashes wider",
+          "selector": ".combatant.player .sprite",
+          "prop": "--hit-squash-x",
+          "equals": "1.12"
+        },
+        {
+          "kind": "style",
+          "label": "The figure squashes shorter",
+          "selector": ".combatant.player .sprite",
+          "prop": "--hit-squash-y",
+          "equals": "0.88"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}
