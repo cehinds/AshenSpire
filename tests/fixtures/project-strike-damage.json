@@ -6,7 +6,8 @@
     "smashHit": "Smash deals its card number plus the Great sword trait and nothing else",
     "might": "the Two handed trigger adds its Might while the sword is held",
     "enemySmash": "the enemy's Smash intent and hit include the gear passive it holds, as the player's does",
-    "enemyRelic": "a character-built enemy holds its loadout relic: its max SP and an attribute move as the relic says"
+    "enemyRelic": "a character-built enemy holds its loadout relic: its max SP and an attribute move as the relic says",
+    "effectivePools": "max SP prices the attributes gear and relics give, then the relic's SP change, for the player and the enemy"
   },
   "strikeCase": {
     "card": "Strike",
@@ -42,7 +43,9 @@
     "enemyIntent": "the enemy's Smash intent leaves out the gear passive",
     "enemyHit": "the enemy's Smash hit leaves out the gear passive",
     "enemyNever": "the enemy never planned Smash",
-    "enemyRelic": "the enemy's loadout relic did not apply"
+    "enemyRelic": "the enemy's loadout relic did not apply",
+    "effectivePools": "a pool left out an attribute or pool modifier that combat counts",
+    "effectiveParity": "Studio's pools differ from the fight's"
   },
   "enemySmash": {
     "moveId": "smash",
@@ -86,5 +89,43 @@
         ]
       }
     ]
+  },
+  "effectivePools": {
+    "weapon": {
+      "file": "games/ashenspire/packs/core/gear.json",
+      "id": "ashGreatSword",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "target": "enemy",
+              "amount": 1,
+              "modifies": "attribute",
+              "attribute": "agility"
+            }
+          ]
+        }
+      ]
+    },
+    "relic": {
+      "file": "games/ashenspire/content/relics.json",
+      "id": "martialAdept",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "target": "enemy",
+              "amount": -1,
+              "modifies": "pool.stamina"
+            }
+          ]
+        }
+      ]
+    },
+    "expectedStamina": 3
   }
 }
