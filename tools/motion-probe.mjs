@@ -73,6 +73,8 @@
 // not measure on-screen pixels.
 
 import { pointerTargetExpression } from './pointer-target.mjs';
+import fixedRestData from './motion-probe-fixed-rest.json' with { type: 'json' };
+import { formationKey as formationKeyOf } from '../src/model/relayoutGate.js';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -600,14 +602,32 @@ const show = (a) => `${a.kind} ${a.name} on ${a.target} (${a.active === 'Infinit
 // stationary wrapper cannot vouch for a blank or independently moving canvas.
 // Pixels are read at the first and last sample of each rest window only;
 // transient internal painting between those samples remains outside this gate.
-async function fixedRest({ evaluate }, label, baseline = []) {
-  const samples = await evaluate(`(async () => {
+async function fixedRest({ evaluate }, label, baseline = [])
+{
+    const samples = await evaluate(`(async () => {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const MOVE = ['translate','transform','scale','rotate','top','bottom','left','right','inset','marginTop','marginBottom','marginLeft','marginRight','offsetDistance'];
     const measure = (pixels = false) => [...document.querySelectorAll('.combatant:not(.dead):not(.down)')].flatMap((frame,i) => {
       const stage = frame.querySelector('.sprite .alternative-card-stage');
       if (!stage) return [];
       const canvas = stage.querySelector('canvas');
+      const field = frame.closest('.field');
+      const formation = field ? { playerCell: field.dataset.playerCell,
+        occupancy: field.dataset.formationOccupancy, rangeRanks: field.dataset.rangeRanks,
+        policy: field.dataset.formationPolicy,
+        frames: [...field.querySelectorAll('.combatant[data-ui-component="combatant-frame"]')]
+          .map(node => ({ eid: node.dataset.eid, dead: node.classList.contains('dead') })) } : null;
+      const viewport = { width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio,
+        formFactor: document.documentElement?.dataset?.formFactor,
+        appearance: document.documentElement?.dataset?.displayAppearance,
+        preset: document.documentElement?.dataset?.viewPreset,
+        viewWidth: document.documentElement?.dataset?.viewWidth ?? null,
+        viewHeight: document.documentElement?.dataset?.viewHeight ?? null,
+        viewScale: document.documentElement?.dataset?.viewScale ?? null,
+        viewLeft: document.documentElement?.dataset?.viewLeft ?? null,
+        viewTop: document.documentElement?.dataset?.viewTop ?? null,
+        visual: globalThis.visualViewport ? { width: visualViewport.width, height: visualViewport.height,
+          scale: visualViewport.scale, left: visualViewport.offsetLeft, top: visualViewport.offsetTop } : null };
       let alpha = 1, visible = !!canvas, displacing = false;
       for (let el = canvas; el; el = el.parentElement) {
         const style = getComputedStyle(el);
@@ -628,34 +648,117 @@ async function fixedRest({ evaluate }, label, baseline = []) {
       }
       return [{ id: frame.dataset.eid || 'actor-'+i,
         who: (frame.classList.contains('player') ? 'player' : 'enemy')+'#'+i,
-        visible,painted,fingerprint,displacing,pose:stage.dataset.pose,rest:stage.dataset.rest,stance:stage.dataset.stance,
+        visible,painted,fingerprint,displacing,formation,viewport,
+        pose:stage.dataset.pose,rest:stage.dataset.rest,stance:stage.dataset.stance,
         bounds:[s.left,s.top,s.width,s.height,c?.left,c?.top,c?.width,c?.height] }];
     });
     const out = [measure(true)];
     for (let i=0;i<20;i++) { await new Promise(r => requestAnimationFrame(r)); out.push(measure(i===19)); }
     return out;
   })()`);
-  const first = samples[0];
-  check(first.length > 0, `${label}-FIXED-BOARD`, 'the Default appearance has an authored rear canvas');
-  for (const owner of first) {
-    const previous = baseline.find(value => value.id === owner.id);
-    const final = samples.at(-1).find(value => value.id === owner.id);
-    const geometry = (a,b) => a.bounds.every((value,index) => Number.isFinite(value)
-      && Number.isFinite(b.bounds[index]) && Math.abs(value-b.bounds[index]) <= .05);
-    const stable = samples.every(frame => {
-      const current = frame.find(value => value.id === owner.id);
-      return current && current.visible && !current.displacing && geometry(owner,current)
-        && current.pose === owner.pose && current.rest === owner.rest && current.stance === owner.stance;
-    });
-    const resting = owner.pose === 'ready' || owner.pose === 'guard-brace' || owner.pose?.startsWith('stance-');
-    const pixelsStable = final?.painted && final.fingerprint === owner.fingerprint;
-    const detail = !owner.painted || !final?.painted ? 'canvas has no painted pixels' : !owner.visible ? 'no visible figure image to animate'
-      : !resting || !stable || !pixelsStable || previous && !geometry(previous,owner) ? 'fixed rest anchor, scale, pose or painted pixels changed'
-        : 'painted canvas holds its fixed rest anchor, scale and pose across twenty frames';
-    check(owner.painted && owner.visible && pixelsStable && resting && stable && (!previous || geometry(previous,owner)),
-      `${label} ${owner.who}`, detail);
-  }
-  return first;
+    const first = samples[0];
+    check(
+        first.length > 0,
+        `${label}-FIXED-BOARD`,
+        'the Default appearance has an authored rear canvas',
+    );
+    for (const owner of first)
+    {
+        const previous = baseline.find(value => value.id === owner.id);
+        const final = samples.at(-1).find(value => value.id === owner.id);
+        const near = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= .05;
+        const geometry = (a, b) => a.bounds.every((value, index) => near(value, b.bounds[index]));
+        const valid = value =>
+            Boolean(
+                value?.formation && value.viewport
+                    && fixedRestData.formationFields.every(key =>
+                        typeof value.formation[key] === fixedRestData.types.string
+                    )
+                    && Array.isArray(value.formation.frames) && value.formation.frames.length > 0
+                    && value.formation.frames.every(frame =>
+                        typeof frame.eid === fixedRestData.types.string && frame.eid.length > 0
+                        && typeof frame.dead === fixedRestData.types.boolean
+                    )
+                    && fixedRestData.viewportFields.every(key => value.viewport[key] != null)
+                    && Number.isFinite(value.viewport.width)
+                    && Number.isFinite(value.viewport.height)
+                    && Number.isFinite(value.viewport.pixelRatio),
+            );
+        const sameViewport = (a, b) => JSON.stringify(a.viewport) === JSON.stringify(b.viewport);
+        const sameFormation = (a, b) => formationKeyOf(a.formation) === formationKeyOf(b.formation);
+        const contextStable = valid(owner) && samples.every(frame =>
+        {
+            const current = frame.find(value => value.id === owner.id);
+            return valid(current) && sameViewport(owner, current) && sameFormation(owner, current);
+        });
+        const formationChanged = previous && valid(previous) && valid(owner)
+            && !sameFormation(previous, owner);
+        const paired = !previous || valid(previous) && valid(owner) && sameViewport(previous, owner)
+                && (formationChanged
+                    ? fixedRestData.sizeIndices.every(index =>
+                        near(previous.bounds[index], owner.bounds[index])
+                    )
+                        && fixedRestData.positionPairs.every(([stage, canvas]) =>
+                            near(
+                                previous.bounds[canvas] - previous.bounds[stage],
+                                owner.bounds[canvas] - owner.bounds[stage],
+                            )
+                        )
+                    : geometry(previous, owner));
+        const stable = samples.every(frame =>
+        {
+            const current = frame.find(value => value.id === owner.id);
+            return current && current.visible && !current.displacing && geometry(owner, current)
+                && current.pose === owner.pose && current.rest === owner.rest
+                && current.stance === owner.stance;
+        });
+        const resting = owner.pose === 'ready' || owner.pose === 'guard-brace'
+            || owner.pose?.startsWith('stance-');
+        const pixelsStable = final?.painted && final.fingerprint === owner.fingerprint;
+        let detail = !owner.painted || !final?.painted
+            ? 'canvas has no painted pixels'
+            : !owner.visible
+            ? 'no visible figure image to animate'
+            : !resting || !stable || !pixelsStable || !paired
+            ? 'fixed rest anchor, scale, pose or painted pixels changed'
+            : 'painted canvas holds its fixed rest anchor, scale and pose across twenty frames';
+        if (!valid(owner) || previous && !valid(previous))
+        {
+            detail = fixedRestData.details.missing;
+        }
+        else if (previous && !sameViewport(previous, owner))
+        {
+            detail = fixedRestData.details.viewport;
+        }
+        else if (!contextStable)
+        {
+            detail = fixedRestData.details.within;
+        }
+        if (formationChanged)
+        {
+            const differences = Object.fromEntries(
+                [...fixedRestData.formationFields, fixedRestData.framesField]
+                    .filter(key =>
+                        JSON.stringify(previous.formation[key])
+                        !== JSON.stringify(owner.formation[key])
+                    )
+                    .map(
+                        key => [key, {
+                            before: previous.formation[key],
+                            after: owner.formation[key],
+                        }],
+                    ),
+            );
+            detail += fixedRestData.details.change + JSON.stringify(differences);
+        }
+        check(
+            owner.painted && owner.visible && pixelsStable && resting && stable && contextStable
+                && paired,
+            `${label} ${owner.who}`,
+            detail,
+        );
+    }
+    return first;
 }
 
 // Every living combatant retains loaded, visible, stationary figure art at rest.
