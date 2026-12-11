@@ -23,7 +23,7 @@ function registriesDisabling(canonical, classId)
     };
 }
 
-test(fixture.title, () =>
+test(fixture.titles.disabled, () =>
 {
     const canonical = CardScoreReferenceContext(fixture.card).registries;
     const registries = registriesDisabling(canonical, fixture.card.class);
@@ -31,4 +31,26 @@ test(fixture.title, () =>
     const reference = CardScoreReferenceContext(fixture.card, { registries });
 
     assert.equal(reference.rules.class, fixture.card.class);
+});
+
+test(fixture.titles.missing, () =>
+{
+    const canonical = CardScoreReferenceContext(fixture.card).registries;
+    const { gameProfile } = canonical;
+    const attributes = { ...gameProfile.content[fixture.attributesKey] };
+    delete attributes[fixture.card.class];
+    const registries = {
+        ...canonical,
+        gameProfile: {
+            ...gameProfile,
+            content: {
+                ...gameProfile.content,
+                [fixture.attributesKey]: attributes,
+            },
+        },
+    };
+
+    const reference = CardScoreReferenceContext(fixture.card, { registries });
+
+    assert.ok(Object.keys(attributes).includes(reference.rules.class));
 });
