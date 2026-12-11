@@ -1326,7 +1326,7 @@
         ]
       ],
       "sizeUnits": {
-        "$note": "How sizes are written. A size is stored in the project unit (pt or px) and never as a multiple. designWidthPx is the card width a pt or px size is measured at; the standard list fills the size dropdowns. migrateLayerPx is the rules text size, in design px, that an older size multiple scales when it becomes a size (12.25 px is 9.2 pt, about what a full card draws). snapStep is the step a dragged scale handle snaps a size to.",
+        "$note": "How sizes are written. A size is stored in the project unit (pt or px) and never as a multiple. designWidthPx is the card width a pt or px size is measured at; the standard list fills the size dropdowns. migrateLayerPx is the rules text size, in design px, that an older size multiple scales when it becomes a size (12.25 px is 9.2 pt, about what a full card draws). snapStep is the step a dragged scale handle snaps a size to. A line set not to auto scale is written as fixedTemplate in card widths (cardWidthCqw is the whole card), so the box fit leaves it alone.",
         "unit": "pt",
         "units": {
           "pt": {
@@ -1361,7 +1361,9 @@
           48
         ],
         "migrateLayerPx": 12.25,
-        "snapStep": 0.5
+        "snapStep": 0.5,
+        "cardWidthCqw": 100,
+        "fixedTemplate": "{value}cqw"
       },
       "flow": {
         "$note": "The text lines (keyword line, effect, reminder) as a stack in the rules text box. order lists section ids top to bottom, and a section left out follows in document order; detached holds a frame { x, y, w, h } in percent of the text box for each line that leaves the stack and sits where its frame puts it. The gap between lines is rules.textBox.partGap.",

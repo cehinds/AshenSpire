@@ -117,6 +117,12 @@ function ruleDeclarations(css, rule)
 }
 
 /** The text box settings in force: the ones Studio is previewing, else the game's. */
+/** True while Score Studio is previewing a text box it is editing. */
+export function InEditorPreview()
+{
+  return Boolean(previewTextBox);
+}
+
 export function CurrentTextBox()
 {
   return previewTextBox || TEXT_BOX;
