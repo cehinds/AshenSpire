@@ -6,9 +6,10 @@ name: build-stamp
 # matched to it: any other merge into dev moves the box, so a matched receipt
 # went stale the moment a neighbour landed (CONTRIBUTING.md, *Keep it mergeable*).
 # Instead, this workflow runs after each push to dev. It rebuilds the merged
-# tree (which writes the box), re-points the receipts of the pull requests that
-# landed in that push (tools/build-stamp.mjs), regenerates the changelog module,
-# and pushes the three files back to dev.
+# tree (which writes the box), folds each landed pull request's receipt fragment
+# (changelog.d/<N>.md) into CHANGELOG.md and deletes it, re-points the receipts of
+# the pull requests that landed in that push (tools/build-stamp.mjs), regenerates the
+# changelog module, and pushes those files back to dev.
 #
 # THE STAMPED COMMIT GETS NO NEW dev CI. A push made with GITHUB_TOKEN does not
 # start other workflows, exactly as architecture-sync's commit does not. So the
@@ -46,8 +47,9 @@ concurrency:
   group: build-stamp-${{ github.ref }}
   cancel-in-progress: false
 
-# The routine commits only buildordinal.json, CHANGELOG.md and the generated
-# changelog module. A GITHUB_TOKEN push cannot retrigger workflows.
+# The routine commits only buildordinal.json, CHANGELOG.md, the generated
+# changelog module and the deletion of folded changelog.d/ fragments. A GITHUB_TOKEN
+# push cannot retrigger workflows.
 permissions:
   contents: write
   # Dispatching dev-preview for the stamped tip (below). GITHUB_TOKEN may start a
@@ -141,8 +143,10 @@ jobs:
             # no pending-PR exemption applies after the bot has stamped the tree.
             node tools/about-changelog.mjs --check-order
 
-            # Only the three derived files, never the built HTML or anything else the build wrote.
+            # Only the three derived files and the folded receipt fragments (deleted from
+            # changelog.d/), never the built HTML or anything else the build wrote.
             git add -- buildordinal.json CHANGELOG.md src/content/changelog.generated.js
+            git add -A -- changelog.d
             if git diff --cached --quiet; then
               echo "origin/$REF_NAME already carries the stamp for this build."
               # A RERUN OF A RUN WHOSE PUSH SUCCEEDED BUT WHOSE DISPATCH FAILED lands here:

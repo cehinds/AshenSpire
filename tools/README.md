@@ -157,7 +157,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `enemy-back-motion-normalize.py` | Conservative grid-aware export. Never redraw, mask or overwrite master artwork. | (none) |
 | `enemy-back-normalize.py` | Mechanical proposal export: fixed cells, one scale, no inferred pixels. | (none) |
 | `enemy-decks-convert.mjs` | Re-runnable conversion: legacy weighted 'moves' enemies (src/content/enemies/act1-3.js) -> enemies-module | docs docs/plans/enemy-decks.md, engine/modules/characters/guide.md, engine/modules/enemies/guide.md |
-| `enemy-level-cards.mjs` | Generate or check deterministic Core enemy level-card lists. | tests enemy-level-cards; docs plans/enemy-level-scaling.md |
+| `enemy-level-cards.mjs` | Generate or check deterministic Core enemy level-card lists. | tests enemy-level-cards; tools enemy-level-cards.config.json; docs plans/enemy-level-scaling.md |
 | `enemy-level-content.mjs` | Focused inert-content gate for issue #238. | tests content-validators; docs docs/FINISH.md |
 | `enemy-roster-table.mjs` | tools/enemy-roster-table.mjs - read-only markdown roster of Core enemies (default: the 32 Codex enemies). | tests alternative-art, gear-module; docs docs/content/codex-art-buildout-2026-11-18.md |
 | `character-sheets.mjs` | tools/character-sheets.mjs - one editable sheet per Core character, players and enemies (owner request 2026-11-01). | tests character-sheets; tools jev; docs CONTRIBUTING.md, DEVELOPER.md, games/ashenspire/packs/core/characters/_reference.md; other games/ashenspire/packs/core/characters/_reference.json, games/ashenspire/packs/core/characters/ashRevenant.json, games/ashenspire/packs/core/characters/ashheartDragon.json +31 |
@@ -259,7 +259,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `pose-ship.mjs` | pose-ship — publish a subset of the pose sprites into assets/. | tests run-node; docs CREDITS.md, docs/design/player-components-2026-10-03/SOURCE-CREDITS.md, docs/design/player-polish-asset-kit-2026-10-02/CANONICAL-CREDITS.md; other asset-data/poses/pose-sprites.manifest.json, src/content/poseSprites.js |
 | `pose-sprites.mjs` | pose-sprites — turn a folder of pose renders into shipped-shape sprites. | tools painted-poses, pose-ship; docs CREDITS.md, docs/design/player-components-2026-10-03/SOURCE-CREDITS.md, docs/design/player-polish-asset-kit-2026-10-02/CANONICAL-CREDITS.md |
 | `poses-blender.py` | tools/poses-blender.py — low-poly class figures with REAL LIMBS, rendered in every combat position, in every tint. | (none) |
-| `pr-restamp.mjs` | pr-restamp — KEEPS AN OPEN PULL REQUEST MERGEABLE AFTER EACH dev BUILD STAMP. | wf pr-restamp; tests pr-restamp; docs CONTRIBUTING.md, DEVELOPER.md |
+| `pr-restamp.mjs` | pr-restamp — merges a CHANGELOG receipt into dev's copy; its workflow is retired (receipts are changelog.d fragments). | tests pr-restamp; docs DEVELOPER.md |
 | `profile-durability-probe.mjs` | profile-loss-e444d77 — Sten, 2026-08-06. | tests engine.test.js, run-node; tools buildversion, plantsites-baseline.json, saveroundtrip; docs docs/FINISH.md; other src/engine/save.js |
 | `profile-first-run.mjs` | profile-first-run — Viki, 2026-08-08 (M7). | tests engine.test.js; tools browser |
 | `prologue-editor-save.mjs` | A local authoring bridge for the opening editor. Only the final journey | tests prologue-editor-defaults; tools displayfirst, serve |

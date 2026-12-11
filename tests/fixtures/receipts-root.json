@@ -1,0 +1,62 @@
+{
+  "$note": "Fixture for tests/receipts-root.test.mjs: tools/receipts.mjs --root reads CHANGELOG.md and changelog.d/ from the given tree. {name} is filled by the test.",
+  "names": {
+    "passes": "--root reads the fragment from the given tree: an unstamped fragment passes",
+    "malformed": "--root: a malformed fragment fails",
+    "parserRefuses": "--root: a fragment the changelog parser refuses fails before merge",
+    "inChangelog": "--root: a receipt written into CHANGELOG.md fails as not a fragment",
+    "ownTree": "--root does not look at the tool checkout: a number only it names is not found"
+  },
+  "tools": {
+    "receipts": "receipts.mjs",
+    "verdict": "verdict.mjs",
+    "fromTests": [
+      "..",
+      "tools"
+    ]
+  },
+  "ownPull": "987654",
+  "checkoutOnlyPull": "1930",
+  "url": "https://github.com/cehinds/AshenSpire/pull/",
+  "link": "[#{pull}]({url}{pull})",
+  "otherReceipt": "- **Other** ([#1]({url}1), `0.7.1.5`).",
+  "changelog": "# Changelog\n\n## 2026-10-13\n\n{receipt}\n",
+  "box": {
+    "release": "0.7.1",
+    "ordinal": 5
+  },
+  "fragments": {
+    "good": "- **Fixture** ({link}). Prose.\n",
+    "noBullet": "Fixture prose that links {link} but is no bullet\n",
+    "noBold": "- Fixture with no bold summary ({link}). Prose.\n"
+  },
+  "changelogReceipt": "- **Fixture** ({link}, `0.7.1.5`). Prose.",
+  "expect": {
+    "pass": "PASS  #{pull} has a receipt in changelog.d/{pull}.md",
+    "refused": "about-changelog refuses the folded receipt",
+    "inChangelog": "receipt is in CHANGELOG.md, not in changelog.d/{pull}.md",
+    "missing": "#{pull} carries no receipt fragment"
+  },
+  "files": {
+    "changelog": "CHANGELOG.md",
+    "box": "buildordinal.json",
+    "fragmentDir": "changelog.d",
+    "fragmentFile": "{pull}.md",
+    "scratchPrefix": "receipts-root-",
+    "encoding": "utf8"
+  },
+  "args": {
+    "check": [
+      "--check",
+      "--pr",
+      "{pull}",
+      "--root",
+      "{dir}"
+    ],
+    "verdictSeparator": "--"
+  },
+  "exit": {
+    "pass": 0,
+    "fail": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$note": "Which attribute a player card leans on when tools/enemy-level-cards.mjs fits shared level cards to an enemy's attributePriority. Ids must exist in attributesFile; spells take their tradition's attribute from spellTraditionsFile.",
+  "attributesFile": "games/ashenspire/content/attributes.json",
+  "spellTraditionsFile": "games/ashenspire/content/spellTraditions.json",
+  "physicalAttribute": "might",
+  "blockAttribute": "agility",
+  "physicalSchool": "physical",
+  "spellTag": "camp:spell",
+  "traditionTagPrefix": "tradition:"
+}

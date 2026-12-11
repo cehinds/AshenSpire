@@ -32,7 +32,8 @@ import { PlanFeatureFolders, IsFeatureManifest } from './lib/featureMechanicFold
 import { normalizeLfText, sameLfCanonicalText } from './working-tree-text.mjs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CANONICAL_MECHANIC_DELEGATES, createMechanicReader } from './lib/mechanics-readers.mjs';
+import { CANONICAL_MECHANIC_DELEGATES, SPLIT_OWNER_SETTINGS, createMechanicReader } from './lib/mechanics-readers.mjs';
+import { SplitOwner } from './lib/splitOwners.mjs';
 import { ModuleFolders } from './lib/gamePaths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -45,7 +46,10 @@ const CLASSIFICATION_ATTACH = {
 };
 const ATTACH_TO_MODEL = { card: 'card', status: 'entity', character: 'entity', entity: 'entity', gear: 'entity', relic: 'run', run: 'run', combat: 'combat', map: 'run', none: 'none' };
 
-const read = path => normalizeLfText(readFileSync(join(ROOT, path), 'utf8'));
+const TEXT_ENCODING = 'utf8';
+const MANIFEST_FILE = 'mechanic.json';
+const read = path => normalizeLfText(readFileSync(join(ROOT, path), TEXT_ENCODING));
+const readManifest = path => JSON.parse(readFileSync(path, TEXT_ENCODING));
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const ascii = text => String(text ?? '')
   .replace(/[‒-―−]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/×/g, 'x').replace(/…/g, '...')
@@ -85,6 +89,16 @@ const sources = ['src/engine', 'src/model'].flatMap(listJs).filter(file => !NOT_
 // each implementation at its validated wrapper's source position, so extraction
 // cannot let a later same-file reader or an earlier model file steal ownership.
 const findReader = createMechanicReader(sources, CANONICAL_MECHANIC_DELEGATES);
+// A reader that only moved into a split part keeps the committed owner when splitOwners.keep is on.
+const splitOwnerSettings = {
+  keep: SPLIT_OWNER_SETTINGS.keep,
+  splitFrom: JSON.parse(read(SPLIT_OWNER_SETTINGS.splitFromConfig)).splitFrom,
+};
+const committedOwner = slug => {
+  const path = join(OUT, slug, MANIFEST_FILE);
+  return existsSync(path) ? readManifest(path).legacy : undefined;
+};
+const ownerFor = (tag, found) => SplitOwner(found, committedOwner(slugOf(tag)), splitOwnerSettings);
 const esc = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const quotedPatterns = name => [new RegExp(`['"\`]${esc(name)}['"\`]`)];
 
@@ -135,13 +149,13 @@ function describe(entry) {
   let portability, legacy;
   if (status) {
     portability = 'legacy';
-    const reader = findReader([...quotedPatterns(status.id), new RegExp(`\\bstatuses\\??\\.${esc(status.id)}\\b`)]);
+    const reader = ownerFor(tag, findReader([...quotedPatterns(status.id), new RegExp(`\\bstatuses\\??\\.${esc(status.id)}\\b`)]));
     legacy = reader || { file: 'src/content/statuses.js', source: authoredStatusIds.has(status.id) ? 'games/ashenspire/content/statuses.json' : 'src/content/combatStatusRules.js' };
   } else if (family === 'classification' || family === 'fx' || /visual identity|presentation only/i.test(node.blurb)) {
     portability = 'data';
   } else {
     const bare = tag.split(/[:.]/).pop();
-    const reader = findReader(quotedPatterns(tag)) || (BARE_FALLBACK_SKIP.has(family) ? null : findReader(quotedPatterns(bare)));
+    const reader = ownerFor(tag, findReader(quotedPatterns(tag)) || (BARE_FALLBACK_SKIP.has(family) ? null : findReader(quotedPatterns(bare))));
     if (reader) { portability = 'legacy'; legacy = reader; } else portability = 'data';
   }
 
@@ -192,12 +206,12 @@ for (const folder of featureFolders) {
 }
 function featureFolderGone(name)
 {
-  const manifestPath = join(OUT, name, 'mechanic.json');
+  const manifestPath = join(OUT, name, MANIFEST_FILE);
   if (featureSlugs.has(name) || !existsSync(manifestPath))
   {
     return false;
   }
-  return IsFeatureManifest(JSON.parse(readFileSync(manifestPath, 'utf8')));
+  return IsFeatureManifest(readManifest(manifestPath));
 }
 const removalCandidates = existsSync(OUT)
   ? readdirSync(OUT).filter(featureFolderGone)
@@ -208,10 +222,10 @@ for (const entry of planned) {
   if (seen.has(slug)) throw new Error(`slug collision: ${entry.tag} and ${seen.get(slug)}`);
   seen.set(slug, entry.tag);
   const dir = join(OUT, slug);
-  const manifestPath = join(dir, 'mechanic.json');
-  if (existsSync(manifestPath) && JSON.parse(readFileSync(manifestPath, 'utf8')).authored === true) continue;
+  const manifestPath = join(dir, MANIFEST_FILE);
+  if (existsSync(manifestPath) && readManifest(manifestPath).authored === true) continue;
   const built = describe(entry);
-  const always = { 'mechanic.json': json(built.manifest), 'model.schema.json': json(built.model), 'interface.json': json(built.iface), 'guide.md': built.guide };
+  const always = { [MANIFEST_FILE]: json(built.manifest), 'model.schema.json': json(built.model), 'interface.json': json(built.iface), 'guide.md': built.guide };
   const once = { 'service.json': json(built.service), 'cases.json': json(built.cases) };
   for (const [name, content] of Object.entries(always)) writes.set(join(dir, name), content);
   for (const [name, content] of Object.entries(once)) if (!existsSync(join(dir, name))) writes.set(join(dir, name), content);
@@ -222,15 +236,15 @@ const removals = removalCandidates.filter(name => !seen.has(name));
 
 // ---- index: every folder, including hand-authored ones -------------------------
 function manifestOf(slug) {
-  const planPath = join(OUT, slug, 'mechanic.json');
-  return writes.has(planPath) ? JSON.parse(writes.get(planPath)) : JSON.parse(readFileSync(planPath, 'utf8'));
+  const planPath = join(OUT, slug, MANIFEST_FILE);
+  return writes.has(planPath) ? JSON.parse(writes.get(planPath)) : readManifest(planPath);
 }
 const folders = new Set([...seen.keys()]);
 if (existsSync(OUT))
 {
   for (const name of readdirSync(OUT))
   {
-    const kept = existsSync(join(OUT, name, 'mechanic.json')) && !removals.includes(name);
+    const kept = existsSync(join(OUT, name, MANIFEST_FILE)) && !removals.includes(name);
     if (kept)
     {
       folders.add(name);
@@ -250,7 +264,7 @@ writes.set(join(OUT, 'index.json'), json(index));
 
 // ---- apply ---------------------------------------------------------------------
 const check = process.argv.includes('--check');
-const changed = [...writes].filter(([path, content]) => !existsSync(path) || !sameLfCanonicalText(readFileSync(path, 'utf8'), content));
+const changed = [...writes].filter(([path, content]) => !existsSync(path) || !sameLfCanonicalText(readFileSync(path, TEXT_ENCODING), content));
 if (check) {
   if (changed.length || removals.length) {
     const changes = `${changed.length} file(s) would change`;
