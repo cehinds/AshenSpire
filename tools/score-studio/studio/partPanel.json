@@ -43,21 +43,27 @@
     "headingSuffix": "heading",
     "headingType": "heading",
     "appliesTo": "Applies to",
-    "own": "Each part's own rule",
+    "own": "Each part's own style",
     "global": "Global",
-    "newRule": "+ New rule for these parts",
+    "newRule": "+ New style from this part",
     "allSettings": "All text settings",
     "selected": "{count} parts selected",
     "oneSelected": "{part}",
     "hidden": "{count} settings hidden (not shared by every part)",
-    "noRule": "Only the global settings apply to this part. Create a rule to change it alone.",
-    "createRule": "Create a rule for {parts}",
-    "joiner": ", "
+    "noRule": "Only the global settings apply to this part. Create a style to change it alone.",
+    "createRule": "Create a style for {parts}",
+    "joiner": ", ",
+    "choiceTemplate": "{name} · {summary}",
+    "noName": "Style",
+    "visibility": "Visibility",
+    "visibilityHint": "Whether each card view shows the selected parts."
   },
   "tokens": {
     "count": "{count}",
     "part": "{part}",
-    "parts": "{parts}"
+    "parts": "{parts}",
+    "name": "{name}",
+    "summary": "{summary}"
   },
   "classes": {
     "head": "ce-part-head",
@@ -66,11 +72,13 @@
     "row": "ce-part-row",
     "select": "ce-control",
     "button": "s-btn s-btn-sm",
-    "note": "ce-part-note"
+    "note": "ce-part-note",
+    "visible": "ce-part-visibility"
   },
   "selectors": {
     "formBody": ".ce-form-body",
-    "head": ".ce-part-head"
+    "head": ".ce-part-head",
+    "visible": ".ce-part-visibility"
   },
   "values": {
     "own": "",
@@ -95,5 +103,43 @@
   "blank": "",
   "cardTypeKey": "cardType",
   "faceSelector": ".illustrated-card-face",
-  "pathJoin": "."
+  "pathJoin": ".",
+  "copyFields": [
+    "fontFamily",
+    "fontWeight",
+    "italic",
+    "caps",
+    "sizeScale",
+    "letterSpacingEm",
+    "colorToken",
+    "sitsIn"
+  ],
+  "targets": {
+    "holder": "targets",
+    "sections": "sections",
+    "cardTypes": "cardTypes",
+    "cardIds": "cardIds"
+  },
+  "cardIdKey": "cardId",
+  "zero": 0,
+  "visibility": {
+    "file": "games/ashenspire/content/settings/art.json",
+    "viewsKey": "views",
+    "statesKey": "states",
+    "partMap": {
+      "title": "title",
+      "keyword": "keyword",
+      "ability": "effect",
+      "reminder": "reminder",
+      "tags": "footerLabel"
+    },
+    "states": [
+      "show",
+      "hide",
+      "inherit"
+    ],
+    "inherit": "inherit",
+    "mixed": "mixed",
+    "rootKey": "balanceCardViews"
+  }
 }

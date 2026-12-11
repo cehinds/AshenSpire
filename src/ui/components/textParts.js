@@ -30,9 +30,9 @@ export function TextPartsOf(textRules)
  * @param {string} cardType A card type id, or blank.
  * @returns {number} The rule's index in textRules.rules, or -1 when only global applies.
  */
-export function GoverningRuleIndex(textRules, sectionId, cardType)
+export function GoverningRuleIndex(textRules, sectionId, cardType, cardId = '')
 {
-  const matching = MatchingRules(sectionId, cardType, textRules);
+  const matching = MatchingRules(sectionId, cardType, textRules, cardId);
   const governing = matching.at(-1);
 
   return textRules.rules.indexOf(governing);

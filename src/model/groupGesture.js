@@ -3,6 +3,14 @@
 import { SnapToGrid } from './snapGrid.js';
 import words from './groupGesture.json' with { type: 'json' };
 
+// An axis that did not move stays exactly where it was.
+function snappedDelta(start, delta, snapOff)
+{
+    return delta === 0
+        ? 0
+        : SnapToGrid(start + delta, [], snapOff) - start;
+}
+
 /**
  * Moves every session by a drag.
  * @param {{Move: Function}[]} sessions One per part: Move(delta, options) writes its own field.
@@ -18,8 +26,8 @@ export function MoveSessions(sessions, corner, delta, snapOff)
         return;
     }
     const snapped = {
-        x: SnapToGrid(corner.left + delta.x, [], snapOff) - corner.left,
-        y: SnapToGrid(corner.top + delta.y, [], snapOff) - corner.top,
+        x: snappedDelta(corner.left, delta.x, snapOff),
+        y: snappedDelta(corner.top, delta.y, snapOff),
     };
     sessions.forEach((session) => session.Move(snapped, { snapOff: true }));
 }

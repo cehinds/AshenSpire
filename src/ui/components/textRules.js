@@ -11,6 +11,7 @@ const SHIPPED = balance.illustratedCard.textRules;
 const NOTHING = '';
 const FIRST_RANK = 1;
 const TYPE_BONUS = FIRST_RANK;
+const ID_BONUS = TYPE_BONUS + FIRST_RANK;
 
 // Studio sets this while it previews unsaved rules; null means the shipped rules.
 let previewRules = null;
@@ -44,25 +45,29 @@ function targetsOf(rule, textRules)
   return {
     sections: rule.targets?.[names.sections] ?? [],
     cardTypes: rule.targets?.[names.cardTypes] ?? [],
+    cardIds: rule.targets?.[names.cardIds] ?? [],
   };
 }
 
-// A rule matches a section, and a card type when it names any; the rank is its specificity.
-function rankOf(rule, section, cardType, textRules)
+// A rule matches a section; naming card types or card ids narrows it, and the rank is its
+// specificity: a card id beats a card type, which beats a section.
+function rankOf(rule, section, context, textRules)
 {
   const targets = targetsOf(rule, textRules);
   if (!targets.sections.includes(section))
   {
     return 0;
   }
-  if (!targets.cardTypes.length)
+  const typeMiss = targets.cardTypes.length && !targets.cardTypes.includes(context.cardType);
+  const idMiss = targets.cardIds.length && !targets.cardIds.includes(context.cardId);
+  if (typeMiss || idMiss)
   {
-    return FIRST_RANK;
+    return 0;
   }
 
-  return targets.cardTypes.includes(cardType)
-    ? FIRST_RANK + TYPE_BONUS
-    : 0;
+  return FIRST_RANK
+    + (targets.cardTypes.length ? TYPE_BONUS : 0)
+    + (targets.cardIds.length ? ID_BONUS : 0);
 }
 
 // Older Card wording keys, read as a rule of their own that sits below every explicit one.
@@ -98,10 +103,12 @@ function overlay(base, layer, inherit)
  * @param {object} textRules The rules.
  * @returns {object[]} The matching rules; among equals the one lower in the list comes later.
  */
-export function MatchingRules(section, cardType, textRules = RulesInForce())
+export function MatchingRules(section, cardType, textRules = RulesInForce(), cardId = NOTHING)
 {
+  const context = { cardType, cardId };
+
   return textRules.rules
-    .map((rule, index) => ({ rule, index, rank: rankOf(rule, section, cardType, textRules) }))
+    .map((rule, index) => ({ rule, index, rank: rankOf(rule, section, context, textRules) }))
     .filter((entry) => entry.rank > 0)
     .sort((first, second) => first.rank - second.rank || first.index - second.index)
     .map((entry) => entry.rule);
@@ -116,10 +123,16 @@ export function MatchingRules(section, cardType, textRules = RulesInForce())
  * @returns {object} Field name to value, global first, then the older keys, then each matching
  *   rule from least to most specific; a blank field never overrides.
  */
-export function ResolveTextRule(section, cardType, textRules = RulesInForce(), wording = null)
+export function ResolveTextRule(
+  section,
+  cardType,
+  textRules = RulesInForce(),
+  wording = null,
+  cardId = NOTHING,
+)
 {
   const { inherit } = textRules;
-  const matching = MatchingRules(section, cardType, textRules);
+  const matching = MatchingRules(section, cardType, textRules, cardId);
   const legacy = overlay(textRules.global, legacyFields(section, textRules, wording), inherit);
 
   return matching.reduce((fields, entry) => overlay(fields, entry, inherit), legacy);
@@ -199,18 +212,18 @@ function writeStyles(element, fields, section, textRules)
 }
 
 // Each rules text element with the parts inside it that a section's rule reached, in order.
-function collectParts(face, textRules, wording, cardType)
+function collectParts(face, textRules, wording, identity)
 {
   const placement = textRules.placement ?? SHIPPED.placement;
   const byText = new Map();
   for (const section of activeSections(textRules))
   {
-    const fields = ResolveTextRule(section.id, cardType, textRules, wording);
+    const fields = ResolveTextRule(section.id, identity.cardType, textRules, wording, identity.cardId);
     face.querySelectorAll(section.selector).forEach((element) =>
     {
       restoreStyles(element);
       writeStyles(element, fields, section, textRules);
-      const text = element.closest(placement.textSelector);
+      const text = element.closest?.(placement.textSelector);
       if (text && text !== element)
       {
         const parts = byText.get(text) ?? [];
@@ -226,8 +239,11 @@ function collectParts(face, textRules, wording, cardType)
 /** Writes each section's resolved typography onto its elements on one card face. */
 export function ApplyTextRules(face, textRules = RulesInForce(), wording = CardWordingSettings())
 {
-  const cardType = face.dataset.cardType ?? NOTHING;
-  const byText = collectParts(face, textRules, wording, cardType);
+  const identity = {
+    cardType: face.dataset.cardType ?? NOTHING,
+    cardId: face.dataset.cardId ?? NOTHING,
+  };
+  const byText = collectParts(face, textRules, wording, identity);
 
   byText.forEach((parts, text) =>
   {

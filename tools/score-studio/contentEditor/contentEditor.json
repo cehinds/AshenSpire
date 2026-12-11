@@ -3041,15 +3041,15 @@
         },
         {
           "path": "textRules.rules",
-          "label": "Rules",
+          "label": "Styles",
           "type": "objects",
-          "hint": "Each rule sets typography for the sections it targets (and the card types it names; blank is all). Its Fit fields, for the Rules text box, set the size mode, clamp, bounds, line height, alignment, anchor, padding and margin. The most specific rule wins a field; a blank field inherits.",
+          "hint": "Each style is a named look for text: set typography for the sections it targets, narrowed to card types or to single cards. Specificity: a card beats a card type, which beats a section, which beats global. A blank field inherits.",
           "fields": [
             {
               "path": "label",
-              "label": "Rule",
+              "label": "Style name",
               "type": "text",
-              "hint": "A name for this rule."
+              "hint": "The style name, such as Effect or Flavor. Blank names it after its sections."
             },
             {
               "path": "targets.sections",
@@ -3082,6 +3082,19 @@
               },
               "labelKey": "id",
               "hint": "Only these card types. Blank is every type; naming types makes the rule more specific than a section-only rule.",
+              "multi": true,
+              "offLabel": "All"
+            },
+            {
+              "path": "targets.cardIds",
+              "label": "Cards",
+              "type": "searchSelect",
+              "from": {
+                "file": "games/ashenspire/packs/core/cards.json",
+                "key": "id"
+              },
+              "labelKey": "name",
+              "hint": "Only these cards. Blank is every card; naming cards makes the style more specific than a card type.",
               "multi": true,
               "offLabel": "All"
             },

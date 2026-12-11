@@ -13,7 +13,7 @@ import {
 import { ShowGameRulesSection } from './gameRulesHost.js';
 import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
 import { SetPendingItem } from '../contentEditor/pendingItem.js';
-import { InstallPartPanel } from './partPanel.js';
+import { InstallPartPanel, PartPanelSection } from './partPanel.js';
 
 const { selectors, classes, words } = config;
 let shown = [];
@@ -168,6 +168,10 @@ function showAllSettings(entries)
 /** Makes the card's text sections selectable and wires selecting one to Text layout. */
 export function InstallTextSelection()
 {
-    RegisterFaceParts(TextPartsOf(RulesInForce()));
+    // A click opens the part panel, not the whole Text layout form.
+    RegisterFaceParts(TextPartsOf(RulesInForce()).map((part) => ({
+        ...part,
+        section: PartPanelSection(),
+    })));
     InstallPartPanel({ showAll: showAllSettings });
 }

@@ -81,6 +81,22 @@ test(FIXTURE.boxMove.explicitTitle, () => withGrid(() =>
     }
 }));
 
+test(FIXTURE.verticalMove.title, () => withGrid(() =>
+{
+    const now = RectAfterMove(FIXTURE.rect, FIXTURE.verticalMove.delta, false);
+    const written = applyWrites(FIXTURE.fitTo, now);
+    const start = FIXTURE.fitTo.inset;
+    assert.equal(written.inset.left, start.left);
+    assert.equal(written.inset.right, start.right);
+    assert.ok(
+        Math.abs((written.inset.top - start.top) + (written.inset.bottom - start.bottom))
+            < FIXTURE.verticalMove.tolerance,
+    );
+    assert.ok(
+        Math.abs((now.B - now.T) - (FIXTURE.rect.B - FIXTURE.rect.T)) < FIXTURE.verticalMove.tolerance,
+    );
+}));
+
 test(FIXTURE.boxMove.altTitle, () => withGrid(() =>
 {
     const now = RectAfterMove(FIXTURE.rect, FIXTURE.boxMove.delta, true);

@@ -26,7 +26,11 @@ export function FittedLayer(layer, base, fit, docWidth)
 {
     const textBox = CurrentTextBox();
     const inset = base && fit.fitTo
-        ? InsetRect(base, ResolveSpacing(fit.inset, textBox.spacing), docWidth / PERCENT)
+        ? InsetRect(
+            base,
+            ResolveSpacing(fit.inset, textBox.spacing, {}, true),
+            docWidth / PERCENT,
+        )
         : null;
     if (inset)
     {

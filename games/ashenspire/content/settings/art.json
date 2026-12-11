@@ -976,10 +976,72 @@
         "letterSpacingEm": "",
         "colorToken": ""
       },
-      "rules": [],
+      "rules": [
+        {
+          "label": "Title",
+          "targets": {
+            "sections": [
+              "title"
+            ],
+            "cardTypes": [],
+            "cardIds": []
+          }
+        },
+        {
+          "label": "Rules text",
+          "targets": {
+            "sections": [
+              "rules"
+            ],
+            "cardTypes": [],
+            "cardIds": []
+          }
+        },
+        {
+          "label": "Keyword",
+          "targets": {
+            "sections": [
+              "keyword"
+            ],
+            "cardTypes": [],
+            "cardIds": []
+          }
+        },
+        {
+          "label": "Effect",
+          "targets": {
+            "sections": [
+              "ability"
+            ],
+            "cardTypes": [],
+            "cardIds": []
+          }
+        },
+        {
+          "label": "Reminder",
+          "targets": {
+            "sections": [
+              "reminder"
+            ],
+            "cardTypes": [],
+            "cardIds": []
+          }
+        },
+        {
+          "label": "Footer label",
+          "targets": {
+            "sections": [
+              "tags"
+            ],
+            "cardTypes": [],
+            "cardIds": []
+          }
+        }
+      ],
       "targets": {
         "sections": "sections",
-        "cardTypes": "cardTypes"
+        "cardTypes": "cardTypes",
+        "cardIds": "cardIds"
       },
       "inherit": {
         "italic": "inherit",
@@ -1162,6 +1224,7 @@
       "familyField": "fontFamily",
       "sizeStyle": "fontSize",
       "cardTypeAttribute": "data-card-type",
+      "cardIdAttribute": "data-card-id",
       "fit": {
         "section": "rules",
         "key": "fit",

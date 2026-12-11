@@ -31,11 +31,15 @@ export const BoxDriver = {
     Corners: true,
     Edges: true,
     Handles: (entry) => Boolean(config.parts[entry.partId]),
+    // The frame follows the layer the fit moves, not the text drawn inside it.
+    HandleElement: (element, entry) =>
+        element.closest(config.parts[entry.partId].layerSelector) ?? element,
     async Begin(entry, element)
     {
         const box = config.parts[entry.partId];
-        const file = await OpenFileRoot(box.file, config.rootPath, box.section);
+        // Measured before the await: opening the file can redraw and detach the element.
         const rect = cqwRect(element.closest(box.layerSelector) ?? element);
+        const file = await OpenFileRoot(box.file, config.rootPath, box.section);
         const fit = file.root()?.rules?.textBox?.layerFit?.layers?.rules ?? {};
         const insets = InsetStart(fit);
         const write = (now) =>

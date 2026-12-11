@@ -7,7 +7,10 @@ import {
     ApplyResize,
     ResolveMarkBox,
 } from '../src/model/markBoxEdit.js';
+import { SetSnapSettings } from '../src/model/snapGrid.js';
 import FIXTURE from './fixtures/mark-box-edit.json' with { type: 'json' };
+
+SetSnapSettings(FIXTURE.snapSettings);
 
 function memoryAdapter()
 {

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     FilterOptions,
+    ListIdsOf,
+    ListValue,
     PointFromIds,
     PointIds,
     PointOptions,
@@ -10,8 +12,9 @@ import {
     ValueText,
 } from '../tools/score-studio/contentEditor/formKit/searchSelectModel.js';
 import fixture from './fixtures/search-select.json' with { type: 'json' };
+import editor from '../tools/score-studio/contentEditor/contentEditor.json' with { type: 'json' };
 
-const [filterTitle, toggleTitle, stepTitle, pointTitle, listTitle, textTitle] = fixture.titles;
+const [filterTitle, toggleTitle, stepTitle, pointTitle, listTitle, textTitle, savedTitle] = fixture.titles;
 const idsOf = (options) => options.map((option) => option.id);
 
 test(filterTitle, () =>
@@ -66,4 +69,20 @@ test(textTitle, () =>
     assert.equal(ValueText(fixture.options, one, offLabel), oneText);
     assert.equal(ValueText(fixture.options, two, offLabel), twoText);
     assert.equal(ValueText(fixture.options, three, offLabel), threeText);
+});
+
+test(savedTitle, () =>
+{
+    const saved = fixture.saved;
+    const section = editor.sections.find((entry) => entry.id === saved.section);
+    const field = section.fields.find((entry) => entry.path === saved.fieldPath);
+    const options = field.options.map((option) => ({ ...option }));
+    const ids = options.map((option) => option.id);
+    const chosen = ListIdsOf(saved.value);
+
+    assert.deepEqual(chosen, saved.list);
+    assert.ok(ValueText(options, chosen, field.offLabel).includes(saved.shownPart));
+    assert.deepEqual(ListIdsOf(saved.blank), saved.none);
+    assert.equal(ListValue(chosen, ids, false), saved.value);
+    assert.equal(ListValue(saved.none, ids, false), saved.blank);
 });
