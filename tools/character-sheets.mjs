@@ -214,6 +214,16 @@ function hpOverrideProblems(sheet, file)
   return [`${file} stats.hp: ${enemy} has HP ${JSON.stringify(hp)}. ${fix}`];
 }
 
+// The cards an enemy's deck may name: its own, and the player cards when the config allows it.
+function deckCatalogOf(catalog)
+{
+  if (!sideTables.enemy.deckAcceptsPlayerCards)
+  {
+    return catalog;
+  }
+  return { ...catalog, card: new Set([...catalog.card, ...(catalog.playerCard ?? [])]) };
+}
+
 export function validateSheet(sheet, file, catalog) {
   if (!isEnemySheet(sheet)) return PlayerSheet.Problems(sheet, file, { unknownKeys, checkRef, catalog });
   const problems = [];
@@ -232,8 +242,9 @@ export function validateSheet(sheet, file, catalog) {
   if (String(sheet.name).includes('_')) problems.push(`${file}: name uses spaces, not underscores`);
   sheet.equipment.forEach((g, i) => problems.push(...checkRef(g.ref, 'gear', at(`equipment[${i}]`), catalog)));
   sheet.relics.forEach((g, i) => problems.push(...checkRef(g.ref, 'relic', at(`relics[${i}]`), catalog)));
-  sheet.deck.forEach((c, i) => problems.push(...checkRef(c, 'card', at(`deck[${i}]`), catalog)));
-  sheet.reserve.forEach((c, i) => problems.push(...checkRef(c, 'card', at(`reserve[${i}]`), catalog)));
+  const deckCatalog = deckCatalogOf(catalog);
+  sheet.deck.forEach((c, i) => problems.push(...checkRef(c, 'card', at(`deck[${i}]`), deckCatalog)));
+  sheet.reserve.forEach((c, i) => problems.push(...checkRef(c, 'card', at(`reserve[${i}]`), deckCatalog)));
   const sharedMoves = catalog.enemyMoves?.get(sheet.id);
   const moveIds = sharedMoves && new Set(sharedMoves);
   if (moveIds && sheet.behaviour?.rangeClosingMove !== undefined) {
@@ -393,7 +404,8 @@ export function buildReference(pack, sheets) {
   for (const g of pack.gear) gear[ref('gear', g.id)] = { name: display(g.name), slot: g.slot, kind: g.kind, rarity: g.rarity, tags: g.tags, ...(g.range ? { range: g.range } : {}), ...(g.points && Object.keys(g.points).length ? { points: g.points } : {}) };
   for (const r of pack.relics) relics[ref('relic', r.id)] = { name: display(r.name), text: short(r.text), modifiers: r.modifiers };
   for (const { sheet } of sheets.filter(loaded => isEnemySheet(loaded.sheet))) enemies[ref('enemy', sheet.id)] = { name: sheet.name, tier: sheet.derived?.tier ?? deriveFor(sheet).tier };
-  for (const t of ['card', 'gear', 'relic']) for (const id of used[t]) if (!{ card: cards, gear, relic: relics }[t][ref(t, id)]) throw new Error(`reference: ${t}:${id} missing`);
+  const playerCardOwned = (t, id) => t === sideTables.enemy.cardKind && sideTables.enemy.deckAcceptsPlayerCards && pack.playerCards?.has(id);
+  for (const t of ['card', 'gear', 'relic']) for (const id of used[t]) if (!{ card: cards, gear, relic: relics }[t][ref(t, id)] && !playerCardOwned(t, id)) throw new Error(`reference: ${t}:${id} missing`);
   return { _generated: `${GENERATED}. Edit games/ashenspire/packs/core/characters/<id>.json instead.`, enemies, cards, gear, relics };
 }
 

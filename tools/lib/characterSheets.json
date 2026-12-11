@@ -11,7 +11,10 @@
     "relics": {
       "file": "{pack}/enemyRelics.json",
       "shape": "list"
-    }
+    },
+    "cardKind": "card",
+    "deckAcceptsPlayerCards": true,
+    "$note_deckAcceptsPlayerCards": "An enemy sheet's deck and reserve may name player cards, so an enemy character built in Studio can fight with its class deck."
   },
   "player": {
     "relics": {
