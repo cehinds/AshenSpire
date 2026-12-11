@@ -11,6 +11,7 @@
         {
           "kind": "flash",
           "color": { "$from": "hitFlash.maskColors.{hitFlash.style}" },
+          "opacity": { "$from": "hitFlash.maskOpacity.{hitFlash.style}" },
           "filter": { "$from": "hitFlash.filters.{hitFlash.style}" },
           "to": { "$from": "hitFlash.tintEnd" }
         },

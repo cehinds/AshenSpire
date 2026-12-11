@@ -1,0 +1,1643 @@
+{
+  "$note": "Golden values recorded from the fixed-key hit feel (hitFlash, squash, knockbackPx, shake*, hitStop) before it became reaction rules. The legacy block is the old combatFeel.json rows.",
+  "legacy": {
+    "hitFlash": {
+      "$note": "The flash a struck figure shows. style picks the filter from filters (red tints the figure red, white paints a solid white silhouette). ms is how long the recoil and flash last, heavyMs the same for a heavy hit (one that costs heavyMinHp HP or more). tintEnd is the share of that time the tint stays on (0.45 = the first 45%). maskColors and maskOpacity are the same two looks for the player figure, which paints its own tint on a canvas (1 = a solid silhouette). Reduce flashes switches the whole flash off.",
+      "style": "white",
+      "ms": 220,
+      "heavyMs": 380,
+      "heavyMinHp": 15,
+      "tintEnd": 0.45,
+      "maskColors": {
+        "red": "#ff2424",
+        "white": "#ffffff"
+      },
+      "maskOpacity": {
+        "red": 0.85,
+        "white": 1
+      },
+      "filters": {
+        "red": "sepia(1) saturate(8) hue-rotate(315deg)",
+        "white": "brightness(0) invert(1)"
+      }
+    },
+    "squash": {
+      "$note": "How a struck figure squashes at the moment of impact and springs back within the flash. scaleX and scaleY are the size at impact (1 and 1 = no squash; 1.12 wide and 0.88 tall reads as a squash). origin is the point the figure squashes toward (50% 100% keeps its feet down). Reduced motion turns it off.",
+      "scaleX": 1.12,
+      "scaleY": 0.88,
+      "origin": "50% 100%"
+    },
+    "knockbackPx": {
+      "$note": "How far a struck figure is pushed back, in pixels. Enemies are pushed right and the player left. A heavy hit (15 HP or more) uses the heavy rows. 0 means no push.",
+      "enemy": 22,
+      "player": 13,
+      "enemyHeavy": 34,
+      "playerHeavy": 26
+    },
+    "shakeMaxPx": 10,
+    "shakeFloorPx": 1,
+    "shakeSteps": [
+      {
+        "minShare": 0.02,
+        "px": 2
+      },
+      {
+        "minShare": 0.08,
+        "px": 4
+      },
+      {
+        "minShare": 0.2,
+        "px": 7
+      },
+      {
+        "minShare": 0.35,
+        "px": 10
+      }
+    ],
+    "shakeStepsHp": [
+      {
+        "minHp": 1,
+        "px": 1
+      },
+      {
+        "minHp": 6,
+        "px": 2
+      },
+      {
+        "minHp": 10,
+        "px": 3
+      },
+      {
+        "minHp": 15,
+        "px": 4
+      }
+    ],
+    "shakeMinShare": 0.2,
+    "hitStop": {
+      "minHp": 6,
+      "ms": 60,
+      "hugeShare": 0.35,
+      "hugeMs": 120
+    }
+  },
+  "maskColor": "#ffffff",
+  "box": {
+    "left": 10,
+    "top": 20,
+    "width": 100,
+    "height": 200
+  },
+  "events": [
+    {
+      "side": "player",
+      "hp": 0,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 0,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 0,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 0,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 0,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 0,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 1,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 1,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 1,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 1,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 1,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 1,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 1,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 1,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 1,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 4,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 5,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 1,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 5,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 1,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 5,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 5,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 2,
+        "holdMs": 0,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 5,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 5,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 6,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 2,
+        "holdMs": 60,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 6,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 2,
+        "holdMs": 60,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 6,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 60,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 6,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 2,
+        "holdMs": 60,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 6,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 6,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 14,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 3,
+        "holdMs": 60,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 14,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 3,
+        "holdMs": 60,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 14,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 60,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 14,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 14,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 14,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -13
+      }
+    },
+    {
+      "side": "player",
+      "hp": 15,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": -26
+      }
+    },
+    {
+      "side": "player",
+      "hp": 15,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": -26
+      }
+    },
+    {
+      "side": "player",
+      "hp": 15,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 0,
+        "holdMs": 60,
+        "dx": -26
+      }
+    },
+    {
+      "side": "player",
+      "hp": 15,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": -26
+      }
+    },
+    {
+      "side": "player",
+      "hp": 15,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -26
+      }
+    },
+    {
+      "side": "player",
+      "hp": 15,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -26
+      }
+    },
+    {
+      "side": "player",
+      "hp": 40,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": -26
+      }
+    },
+    {
+      "side": "player",
+      "hp": 40,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": -26
+      }
+    },
+    {
+      "side": "player",
+      "hp": 40,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -26
+      }
+    },
+    {
+      "side": "player",
+      "hp": 40,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -26
+      }
+    },
+    {
+      "side": "player",
+      "hp": 40,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -26
+      }
+    },
+    {
+      "side": "player",
+      "hp": 40,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": -26
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 0,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 0,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 0,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 0,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 0,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 0,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 1,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 1,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 1,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 1,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 1,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 1,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 1,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 1,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 1,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 4,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 5,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 1,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 5,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 1,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 5,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 5,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 2,
+        "holdMs": 0,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 5,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 5,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 6,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 2,
+        "holdMs": 60,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 6,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 2,
+        "holdMs": 60,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 6,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 60,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 6,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 2,
+        "holdMs": 60,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 6,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 6,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 14,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 3,
+        "holdMs": 60,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 14,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 3,
+        "holdMs": 60,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 14,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 0,
+        "holdMs": 60,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 14,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 14,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 14,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": false,
+        "ms": 220,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 22
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 15,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": 34
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 15,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": 34
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 15,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 0,
+        "holdMs": 60,
+        "dx": 34
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 15,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": 34
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 15,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 34
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 15,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 34
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 40,
+      "maxHp": 0,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": 34
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 40,
+      "maxHp": 0,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 4,
+        "holdMs": 60,
+        "dx": 34
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 40,
+      "maxHp": 100,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 34
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 40,
+      "maxHp": 100,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 34
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 40,
+      "maxHp": 12,
+      "crit": false,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 34
+      }
+    },
+    {
+      "side": "enemy",
+      "hp": 40,
+      "maxHp": 12,
+      "crit": true,
+      "expect": {
+        "heavy": true,
+        "ms": 380,
+        "shakePx": 10,
+        "holdMs": 120,
+        "dx": 34
+      }
+    }
+  ],
+  "track": [
+    {
+      "heavy": false,
+      "progress": 0,
+      "dx": 0,
+      "squashBox": {
+        "left": 10,
+        "top": 20,
+        "width": 100,
+        "height": 200
+      },
+      "tintActive": true,
+      "side": "player",
+      "hp": 1,
+      "maxHp": 100
+    },
+    {
+      "heavy": false,
+      "progress": 0.05,
+      "dx": -3.972222222222224,
+      "squashBox": {
+        "left": 8.166666666666671,
+        "top": 27.333333333333314,
+        "width": 103.66666666666666,
+        "height": 192.66666666666669
+      },
+      "tintActive": true,
+      "side": "player",
+      "hp": 1,
+      "maxHp": 100
+    },
+    {
+      "heavy": false,
+      "progress": 0.1,
+      "dx": -7.222222222222222,
+      "squashBox": {
+        "left": 6.666666666666664,
+        "top": 33.33333333333334,
+        "width": 106.66666666666667,
+        "height": 186.66666666666666
+      },
+      "tintActive": true,
+      "side": "player",
+      "hp": 1,
+      "maxHp": 100
+    },
+    {
+      "heavy": false,
+      "progress": 0.2,
+      "dx": -11.555555555555557,
+      "squashBox": {
+        "left": 4.666666666666664,
+        "top": 41.33333333333334,
+        "width": 110.66666666666667,
+        "height": 178.66666666666666
+      },
+      "tintActive": true,
+      "side": "player",
+      "hp": 1,
+      "maxHp": 100
+    },
+    {
+      "heavy": false,
+      "progress": 0.3,
+      "dx": -13,
+      "squashBox": {
+        "left": 3.999999999999993,
+        "top": 44,
+        "width": 112.00000000000001,
+        "height": 176
+      },
+      "tintActive": true,
+      "side": "player",
+      "hp": 1,
+      "maxHp": 100
+    },
+    {
+      "heavy": false,
+      "progress": 0.45,
+      "dx": -8.025510204081632,
+      "squashBox": {
+        "left": 6.295918367346935,
+        "top": 34.81632653061226,
+        "width": 107.40816326530613,
+        "height": 185.18367346938774
+      },
+      "tintActive": false,
+      "side": "player",
+      "hp": 1,
+      "maxHp": 100
+    },
+    {
+      "heavy": false,
+      "progress": 0.6,
+      "dx": -4.244897959183673,
+      "squashBox": {
+        "left": 8.04081632653061,
+        "top": 27.83673469387756,
+        "width": 103.91836734693878,
+        "height": 192.16326530612244
+      },
+      "tintActive": false,
+      "side": "player",
+      "hp": 1,
+      "maxHp": 100
+    },
+    {
+      "heavy": false,
+      "progress": 0.9,
+      "dx": -0.26530612244897894,
+      "squashBox": {
+        "left": 9.877551020408163,
+        "top": 20.48979591836735,
+        "width": 100.24489795918367,
+        "height": 199.51020408163265
+      },
+      "tintActive": false,
+      "side": "player",
+      "hp": 1,
+      "maxHp": 100
+    },
+    {
+      "heavy": false,
+      "progress": 1,
+      "dx": 0,
+      "squashBox": {
+        "left": 10,
+        "top": 20,
+        "width": 100,
+        "height": 200
+      },
+      "tintActive": false,
+      "side": "player",
+      "hp": 1,
+      "maxHp": 100
+    },
+    {
+      "heavy": true,
+      "progress": 0,
+      "dx": 0,
+      "squashBox": {
+        "left": 10,
+        "top": 20,
+        "width": 100,
+        "height": 200
+      },
+      "tintActive": true,
+      "side": "player",
+      "hp": 40,
+      "maxHp": 100
+    },
+    {
+      "heavy": true,
+      "progress": 0.05,
+      "dx": -7.944444444444448,
+      "squashBox": {
+        "left": 8.166666666666671,
+        "top": 27.333333333333314,
+        "width": 103.66666666666666,
+        "height": 192.66666666666669
+      },
+      "tintActive": true,
+      "side": "player",
+      "hp": 40,
+      "maxHp": 100
+    },
+    {
+      "heavy": true,
+      "progress": 0.1,
+      "dx": -14.444444444444445,
+      "squashBox": {
+        "left": 6.666666666666664,
+        "top": 33.33333333333334,
+        "width": 106.66666666666667,
+        "height": 186.66666666666666
+      },
+      "tintActive": true,
+      "side": "player",
+      "hp": 40,
+      "maxHp": 100
+    },
+    {
+      "heavy": true,
+      "progress": 0.2,
+      "dx": -23.111111111111114,
+      "squashBox": {
+        "left": 4.666666666666664,
+        "top": 41.33333333333334,
+        "width": 110.66666666666667,
+        "height": 178.66666666666666
+      },
+      "tintActive": true,
+      "side": "player",
+      "hp": 40,
+      "maxHp": 100
+    },
+    {
+      "heavy": true,
+      "progress": 0.3,
+      "dx": -26,
+      "squashBox": {
+        "left": 3.999999999999993,
+        "top": 44,
+        "width": 112.00000000000001,
+        "height": 176
+      },
+      "tintActive": true,
+      "side": "player",
+      "hp": 40,
+      "maxHp": 100
+    },
+    {
+      "heavy": true,
+      "progress": 0.45,
+      "dx": -16.051020408163264,
+      "squashBox": {
+        "left": 6.295918367346935,
+        "top": 34.81632653061226,
+        "width": 107.40816326530613,
+        "height": 185.18367346938774
+      },
+      "tintActive": false,
+      "side": "player",
+      "hp": 40,
+      "maxHp": 100
+    },
+    {
+      "heavy": true,
+      "progress": 0.6,
+      "dx": -8.489795918367346,
+      "squashBox": {
+        "left": 8.04081632653061,
+        "top": 27.83673469387756,
+        "width": 103.91836734693878,
+        "height": 192.16326530612244
+      },
+      "tintActive": false,
+      "side": "player",
+      "hp": 40,
+      "maxHp": 100
+    },
+    {
+      "heavy": true,
+      "progress": 0.9,
+      "dx": -0.5306122448979579,
+      "squashBox": {
+        "left": 9.877551020408163,
+        "top": 20.48979591836735,
+        "width": 100.24489795918367,
+        "height": 199.51020408163265
+      },
+      "tintActive": false,
+      "side": "player",
+      "hp": 40,
+      "maxHp": 100
+    },
+    {
+      "heavy": true,
+      "progress": 1,
+      "dx": 0,
+      "squashBox": {
+        "left": 10,
+        "top": 20,
+        "width": 100,
+        "height": 200
+      },
+      "tintActive": false,
+      "side": "player",
+      "hp": 40,
+      "maxHp": 100
+    }
+  ],
+  "eventName": "damageDealt",
+  "titles": {
+    "rules": "the committed reactions are the fixed hit-feel keys migrated unchanged",
+    "parity": "each hit resolves to the same time, shake, hold and push as the fixed keys gave",
+    "track": "the body track samples the same push, squash and tint as the canvas drew",
+    "semantics": "rules apply top to bottom: single kinds take the last, stack kinds add up, replace starts over",
+    "gates": "a gate that is on removes only the kinds that name it",
+    "catalog": "every block kind has defaults for its params and a known combine mode",
+    "unknown": "a block of an unknown kind is ignored"
+  },
+  "sideKey": "side",
+  "semantics": {
+    "reactions": [
+      {
+        "id": "a",
+        "ms": 100,
+        "blocks": [
+          {
+            "kind": "particles",
+            "count": 2
+          },
+          {
+            "kind": "flash",
+            "color": "#111111"
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "when": {
+          "crit": true
+        },
+        "ms": 300,
+        "blocks": [
+          {
+            "kind": "particles",
+            "count": 5
+          },
+          {
+            "kind": "flash",
+            "color": "#222222"
+          }
+        ]
+      },
+      {
+        "id": "c",
+        "when": {
+          "side": "enemy",
+          "minHp": 5
+        },
+        "replace": true,
+        "blocks": [
+          {
+            "kind": "floater",
+            "size": "crit"
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "when": {
+          "damageType": "frost"
+        },
+        "blocks": [
+          {
+            "kind": "nothing",
+            "x": 1
+          },
+          {
+            "kind": "sound",
+            "cue": "chime"
+          }
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "label": "plain",
+        "event": {
+          "hp": 3,
+          "side": "player",
+          "crit": false
+        },
+        "ms": 100,
+        "particles": [
+          2
+        ],
+        "flashColor": "#111111",
+        "floater": null,
+        "sounds": []
+      },
+      {
+        "label": "crit",
+        "event": {
+          "hp": 3,
+          "side": "player",
+          "crit": true
+        },
+        "ms": 300,
+        "particles": [
+          2,
+          5
+        ],
+        "flashColor": "#222222",
+        "floater": null,
+        "sounds": []
+      },
+      {
+        "label": "replace",
+        "event": {
+          "hp": 5,
+          "side": "enemy",
+          "crit": true
+        },
+        "ms": 220,
+        "particles": [],
+        "flashColor": null,
+        "floater": "crit",
+        "sounds": []
+      },
+      {
+        "label": "under the floor",
+        "event": {
+          "hp": 4,
+          "side": "enemy",
+          "crit": false
+        },
+        "ms": 100,
+        "particles": [
+          2
+        ],
+        "flashColor": "#111111",
+        "floater": null,
+        "sounds": []
+      },
+      {
+        "label": "frost",
+        "event": {
+          "hp": 4,
+          "side": "enemy",
+          "crit": false,
+          "damageType": "frost"
+        },
+        "ms": 100,
+        "particles": [
+          2
+        ],
+        "flashColor": "#111111",
+        "floater": null,
+        "sounds": [
+          "chime"
+        ]
+      }
+    ],
+    "gatesOn": [
+      "reduceFlashes"
+    ],
+    "gatedReactions": [
+      {
+        "id": "all",
+        "blocks": [
+          {
+            "kind": "flash"
+          },
+          {
+            "kind": "particles"
+          },
+          {
+            "kind": "floater"
+          },
+          {
+            "kind": "sound"
+          }
+        ]
+      }
+    ],
+    "gatedKept": [
+      "floater",
+      "sound"
+    ],
+    "gatedRemoved": [
+      "flash",
+      "particles"
+    ],
+    "unknownKind": "nothing"
+  },
+  "maskOpacity": 1
+}

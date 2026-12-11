@@ -1,20 +1,192 @@
 {
-  "$note": "How hard a hit feels. shakeMinShare is the least share of the target's max HP a hit must take to shake the screen (0 = every hit shakes; 0.2 = only big hits and hits on a broken target, which always shake).",
+  "$note": "How hard a hit feels. shakeMinShare is the least share of the target's max HP a hit must take to shake the screen (0 = every hit shakes; 0.2 = only big hits and hits on a broken target, which always shake). reactions are the rules a hit plays, top to bottom: every rule whose when holds applies, a later single block replaces an earlier one, replace starts over. The block kinds and their settings are in content/config/ui/presentation/hitReactionBlocks.json.",
+  "reactions": [
+    {
+      "id": "hit",
+      "when": {
+        "event": "damageDealt"
+      },
+      "ms": 220,
+      "blocks": [
+        {
+          "kind": "flash",
+          "color": "#ffffff",
+          "opacity": 1,
+          "filter": "brightness(0) invert(1)",
+          "to": 0.45
+        },
+        {
+          "kind": "scale",
+          "x": 1.12,
+          "y": 0.88,
+          "origin": "50% 100%"
+        },
+        {
+          "kind": "shake",
+          "steps": [
+            {
+              "minShare": 0.02,
+              "px": 2
+            },
+            {
+              "minShare": 0.08,
+              "px": 4
+            },
+            {
+              "minShare": 0.2,
+              "px": 7
+            },
+            {
+              "minShare": 0.35,
+              "px": 10
+            }
+          ],
+          "hpSteps": [
+            {
+              "minHp": 1,
+              "px": 1
+            },
+            {
+              "minHp": 6,
+              "px": 2
+            },
+            {
+              "minHp": 10,
+              "px": 3
+            },
+            {
+              "minHp": 15,
+              "px": 4
+            }
+          ],
+          "floorPx": 1,
+          "maxPx": 10,
+          "minShare": 0.2,
+          "critAlways": true
+        },
+        {
+          "kind": "hitStop",
+          "minHp": 6,
+          "ms": 60,
+          "hugeShare": 0.35,
+          "hugeMs": 120
+        },
+        {
+          "kind": "floater",
+          "size": "auto"
+        },
+        {
+          "kind": "sound",
+          "cue": "auto"
+        }
+      ]
+    },
+    {
+      "id": "enemyRecoil",
+      "when": {
+        "side": "enemy"
+      },
+      "blocks": [
+        {
+          "kind": "offset",
+          "dx": 22,
+          "peak": 0.2,
+          "holdTo": 0.45
+        }
+      ]
+    },
+    {
+      "id": "playerRecoil",
+      "when": {
+        "side": "player"
+      },
+      "blocks": [
+        {
+          "kind": "offset",
+          "dx": -13,
+          "peak": 0.3,
+          "holdTo": 0.3
+        }
+      ]
+    },
+    {
+      "id": "heavy",
+      "when": {
+        "minHp": 15
+      },
+      "ms": 380,
+      "blocks": []
+    },
+    {
+      "id": "heavyEnemyRecoil",
+      "when": {
+        "side": "enemy",
+        "minHp": 15
+      },
+      "blocks": [
+        {
+          "kind": "offset",
+          "dx": 34,
+          "peak": 0.2,
+          "holdTo": 0.45
+        }
+      ]
+    },
+    {
+      "id": "heavyPlayerRecoil",
+      "when": {
+        "side": "player",
+        "minHp": 15
+      },
+      "blocks": [
+        {
+          "kind": "offset",
+          "dx": -26,
+          "peak": 0.3,
+          "holdTo": 0.3
+        }
+      ]
+    }
+  ],
   "bigHitShare": 0.2,
   "hugeHitShare": 0.35,
   "shakeMaxPx": 10,
   "shakeFloorPx": 1,
   "shakeSteps": [
-    { "minShare": 0.02, "px": 2 },
-    { "minShare": 0.08, "px": 4 },
-    { "minShare": 0.2, "px": 7 },
-    { "minShare": 0.35, "px": 10 }
+    {
+      "minShare": 0.02,
+      "px": 2
+    },
+    {
+      "minShare": 0.08,
+      "px": 4
+    },
+    {
+      "minShare": 0.2,
+      "px": 7
+    },
+    {
+      "minShare": 0.35,
+      "px": 10
+    }
   ],
   "shakeStepsHp": [
-    { "minHp": 1, "px": 1 },
-    { "minHp": 6, "px": 2 },
-    { "minHp": 10, "px": 3 },
-    { "minHp": 15, "px": 4 }
+    {
+      "minHp": 1,
+      "px": 1
+    },
+    {
+      "minHp": 6,
+      "px": 2
+    },
+    {
+      "minHp": 10,
+      "px": 3
+    },
+    {
+      "minHp": 15,
+      "px": 4
+    }
   ],
   "shakeMinShare": 0.2,
   "hitFlash": {

@@ -75,6 +75,14 @@
             "hint": "The tint painted on a canvas figure.",
             "default": "#ffffff"
           },
+          "opacity": {
+            "type": "share",
+            "label": "Opacity",
+            "hint": "How solid the tint is on a canvas figure (1 = a solid silhouette).",
+            "min": 0,
+            "max": 1,
+            "default": 1
+          },
           "filter": {
             "type": "text",
             "label": "Filter",

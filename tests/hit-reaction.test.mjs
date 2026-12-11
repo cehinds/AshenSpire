@@ -1,0 +1,102 @@
+// Composable hit reactions: the rules and the resolver (src/model/hitReaction.js).
+// Every title, hit and expected value comes from tests/fixtures/hit-reaction-parity.json,
+// recorded from the fixed hit-feel keys before they became rules.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { uiConfig } from '../src/config/generated/ui.js';
+import {
+  ReactionEvent,
+  resolveReaction,
+  sampleBodyTrack,
+  withoutGatedKinds,
+} from '../src/model/hitReaction.js';
+import { resizeBox } from '../src/content/hitFx.js';
+import { reactionsFromLegacy } from '../tools/hit-reaction-legacy.mjs';
+import fixture from './fixtures/hit-reaction-parity.json' with { type: 'json' };
+import authored from '../games/ashenspire/content/combatFeel.json' with { type: 'json' };
+
+const { titles, semantics } = fixture;
+const catalog = uiConfig.presentation.hitReactionBlocks.components;
+const migrated = reactionsFromLegacy(fixture.legacy);
+const hitEvent = (fields) => ReactionEvent({ event: fixture.eventName, ...fields });
+const pxOf = (resolved) => resolved.blocks.shake?.px ?? 0;
+const holdOf = (resolved) => resolved.blocks.hitStop?.holdMs ?? 0;
+
+test(titles.rules, () => {
+  assert.deepEqual(authored.reactions, migrated);
+});
+
+test(titles.parity, () => {
+  for (const row of fixture.events)
+  {
+    const resolved = resolveReaction(hitEvent(row), migrated, catalog);
+    const label = JSON.stringify(row);
+    assert.equal(resolved.ms, row.expect.ms, label);
+    assert.equal(pxOf(resolved), row.expect.shakePx, label);
+    assert.equal(holdOf(resolved), row.expect.holdMs, label);
+    assert.equal(resolved.blocks.offset.dx, row.expect.dx, label);
+  }
+});
+
+test(titles.track, () => {
+  for (const row of fixture.track)
+  {
+    const probe = hitEvent({
+      side: fixture.events.find((event) => event.side === row.side).side,
+      hp: row.hp,
+      maxHp: row.maxHp,
+      crit: false,
+    });
+    const track = sampleBodyTrack(resolveReaction(probe, migrated, catalog), row.progress);
+    assert.ok(track.dx === row.dx, JSON.stringify(row));
+    assert.deepEqual(resizeBox(fixture.box, track), row.squashBox, JSON.stringify(row));
+    assert.equal(track.tint !== null, row.tintActive, JSON.stringify(row));
+    assert.ok(track.tint === null || track.tint === fixture.maskColor);
+    assert.equal(track.opacity, row.tintActive ? fixture.maskOpacity : 0);
+  }
+});
+
+test(titles.semantics, () => {
+  for (const row of semantics.cases)
+  {
+    const resolved = resolveReaction(hitEvent(row.event), semantics.reactions, catalog);
+    const { blocks } = resolved;
+    assert.equal(resolved.ms, row.ms, row.label);
+    assert.deepEqual((blocks.particles ?? []).map((block) => block.count), row.particles, row.label);
+    assert.equal(blocks.flash?.color ?? null, row.flashColor, row.label);
+    assert.equal(blocks.floater?.size ?? null, row.floater, row.label);
+    assert.deepEqual((blocks.sound ?? []).map((block) => block.cue), row.sounds, row.label);
+  }
+});
+
+test(titles.unknown, () => {
+  const resolved = resolveReaction(hitEvent(semantics.cases.at(-1).event), semantics.reactions, catalog);
+  assert.equal(Object.keys(resolved.blocks).includes(semantics.unknownKind), false);
+});
+
+test(titles.gates, () => {
+  const resolved = resolveReaction(hitEvent(semantics.cases[0].event), semantics.gatedReactions, catalog);
+  const gated = withoutGatedKinds(resolved, catalog, (name) => semantics.gatesOn.includes(name));
+  assert.deepEqual(Object.keys(gated.blocks).sort(), [...semantics.gatedKept].sort());
+  for (const kind of semantics.gatedRemoved)
+  {
+    assert.equal(kind in gated.blocks, false);
+  }
+});
+
+test(titles.catalog, () => {
+  const combines = Object.values(catalog.vocab.combine);
+  for (const kind of Object.values(catalog.kinds))
+  {
+    assert.ok(combines.includes(kind.combine));
+    assert.ok(catalog.phases.includes(kind.phase));
+    for (const param of Object.values(kind.params))
+    {
+      assert.ok('default' in param);
+    }
+    for (const gate of kind.gates)
+    {
+      assert.ok(gate in catalog.gates);
+    }
+  }
+});

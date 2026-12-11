@@ -275,6 +275,9 @@ function tintTrack(block, progress)
         filter: on && block.filter
             ? block.filter
             : null,
+        opacity: on
+            ? block.opacity
+            : 0,
     };
 }
 
