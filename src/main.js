@@ -163,7 +163,7 @@ import { cardLevelCssProperties, cardShapeCssProperties, cardShelfCssProperties 
 import { classGlyph, setClassGlyphs } from './ui/assets.js';
 import { mountQuitScreen } from './ui/quitGame.js';
 import { anchorLocalBox, clampBox, floatNum as fxFloatNum, playEventCues } from './ui/fx.js';
-import { sfx } from './ui/sfx.js';
+import { sfx, ConnectSfxSink } from './ui/sfx.js';
 import { initAudio, resolveMusicEnabled } from './ui/audio.js';
 import { createHaptics, haptic } from './ui/haptics.js';
 import { mapMusicContext } from './content/music.js';
@@ -549,7 +549,7 @@ InstallLegacyBrowserSafely();
 SetFaceCostRunSource(() => run); // faces read the shell's current run live, so no adoption or refusal path has to tell the model
 SetFaceCostPricer(SpellCostAdjust); // the model layer may not import the engine, so the shell hands it the spell cost rule
 // Route existing sound cues through the procedural audio engine.
-sfx.sink = (id, options) => audio.sfx(id, options);
+ConnectSfxSink(audio);
 // Haptics have their own seam (ui/haptics.js), played by the call sites that
 // mean card play, damage taken and turn start; a moment with a pattern in
 // content/haptics.js vibrates unless Settings → Audio → Haptics is off (read

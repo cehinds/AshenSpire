@@ -64,14 +64,30 @@ function reactionOf(hit, rules, catalog, gates)
     return gates.WithoutGatedKinds(resolved, catalog, gates.GateIsOn);
 }
 
+let audioConnected = false;
+
+// The same wiring main.js does at boot, once, so a Sound block is heard in the preview.
+function connectAudio(audioModule, sfxModule)
+{
+    if (audioConnected)
+    {
+        return;
+    }
+    audioConnected = true;
+    sfxModule.ConnectSfxSink(audioModule.initAudio({}));
+}
+
 async function loadRuntime()
 {
-    const [fx, gates, model, content] = await Promise.all([
+    const [fx, gates, model, content, audioModule, sfxModule] = await Promise.all([
         import('../src/ui/fx.js'),
         import('../src/ui/hitReactionGates.js'),
         import('../src/model/hitReaction.js'),
         import('../src/content/hitReactions.js'),
+        import('../src/ui/audio.js'),
+        import('../src/ui/sfx.js'),
     ]);
+    connectAudio(audioModule, sfxModule);
     return {
         animateEvents: fx.animateEvents,
         GateIsOn: gates.GateIsOn,
