@@ -16,6 +16,7 @@ import {
     ReadOverlayFile,
     WriteOverlayFile,
 } from './project-overlay-files.mjs';
+import { AssignedDeckOf } from './project-overlay-deck.mjs';
 import { ActEnemyRow } from './lib/enemy-act-row.mjs';
 import {
     ClassCardAttributeBonus,
@@ -39,12 +40,11 @@ function readRows(context, file)
         : JSON.parse(text);
 }
 
-// The deck the project built for the enemy's class, else the class's own opening list.
+// The deck assigned to the enemy in Studio, else the class's own opening list.
 function classDeck(context, record, classRow, sheets, special)
 {
     const { words } = sheets;
-    const own = (context.payload.customDecks ?? [])
-        .find((deck) => deck[words.customDeckClassKey] === record.classId);
+    const own = AssignedDeckOf(context.payload, record, sheets.projectDeck);
     if (own)
     {
         const copies = own[sheets.copiesField] ?? {};
@@ -157,6 +157,7 @@ export function ApplyEnemy(context, record, classRow, sheets, parts)
         words,
         starterDeckFile: sheets.starterDeckFile,
         copiesField: sheets.projectDeck.copiesField,
+        projectDeck: sheets.projectDeck,
     }, parts.special).map((entry) => entry[words.cardKey]);
     const sheet = StudioEnemySheet(record, {
         words,

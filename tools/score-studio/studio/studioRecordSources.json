@@ -3,5 +3,6 @@
   "decks": "decks",
   "customCards": "customCards",
   "projectClasses": "projectClasses",
+  "projectPlayers": "projectPlayers",
   "classesFileEnd": "/content/classes.json"
 }

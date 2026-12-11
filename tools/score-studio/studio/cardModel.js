@@ -493,6 +493,13 @@ export function PickerKindOf(def)
     return tagged?.id ?? kind;
 }
 
+/** The Card Type's name as the picker shows it (Defend, Smash), else the base type's name. */
+export function CardTypeNameOf(def)
+{
+    const row = typeRow(PickerKindOf(def));
+    return row?.name ?? String(def.type || '');
+}
+
 function applyKindTags(def, kind)
 {
     const keptTags = tagsOf(def).filter(tag => !isKindTag(tag));

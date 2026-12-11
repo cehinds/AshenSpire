@@ -8,8 +8,12 @@ import {
 import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { CreateDeckSelectionBar } from './deckSelectionBar.js';
 import barTable from './deckSelectionBar.json' with { type: 'json' };
-import { CopiesOf } from './deckCopies.js';
+import {
+    CopiesOf,
+    SetCopies,
+} from './deckCopies.js';
 import sortTable from './deckSort.json' with { type: 'json' };
+import stepTable from './deckListPanel.json' with { type: 'json' };
 import {
     CompareCards,
     DeckStats,
@@ -229,6 +233,7 @@ export function copyDeckList(state, deckId, name)
         name: String(name || '').trim()
             || StudioText('gallery.deckList.copyName', { name: source.name }),
         cardIds: source.cardIds || [],
+        copies: source.copies,
         assignedClassId: source.assignedClassId || null,
         boxArt: source.boxArt,
     }, new Set((state.customDecks || []).map(row => row.id)));
@@ -523,7 +528,12 @@ export function initDeckListPanel(ctx)
             row.append(RenderRuleChips(document, cardBreaks, classLabel));
         }
         const copies = CopiesOf(deck, card.id);
-        if (copies > 1)
+        const editable = deck.kind !== DeckDefault.AllKind && !deck.readOnly;
+        if (editable)
+        {
+            row.append(renderStepper(card, deck, copies));
+        }
+        else if (copies > 1)
         {
             row.append(renderCopies(copies));
         }
@@ -538,6 +548,38 @@ export function initDeckListPanel(ctx)
             row.append(expandedBody);
         }
         return row;
+    }
+    function renderStepButton(card, deck, copies, step)
+    {
+        const button = document.createElement(DomTag.Button);
+        button.type = InputType.button;
+        button.className = stepTable.stepClass;
+        button.textContent = StudioText(step.textKey);
+        button.setAttribute(
+            DomAttr.ariaLabel,
+            StudioText(step.labelKey, { card: card.name, deck: deck.name }),
+        );
+        button.disabled = copies + step.change < stepTable.minCopies;
+        button.addEventListener(DomEvent.Click, () =>
+        {
+            ctx.mutateDeck?.(
+                deck.id,
+                (decks, id) => SetCopies(decks, id, card.id, copies + step.change),
+            );
+        });
+        return button;
+    }
+
+    function renderStepper(card, deck, copies)
+    {
+        const stepper = document.createElement(DomTag.Span);
+        stepper.className = stepTable.stepperClass;
+        stepper.append(
+            renderStepButton(card, deck, copies, stepTable.fewer),
+            renderCopies(copies),
+            renderStepButton(card, deck, copies, stepTable.more),
+        );
+        return stepper;
     }
     function renderRemove(card, deck)
     {

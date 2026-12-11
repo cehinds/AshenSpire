@@ -230,7 +230,7 @@ function adoptClassId(context, classRow, record)
     }
 }
 
-function writeSheet(context, record, classRow, special)
+function writeSheet(context, record, classRow, parts)
 {
     const words = context.config.characterSheets;
     const gameId = context.config.gameId;
@@ -238,7 +238,8 @@ function writeSheet(context, record, classRow, special)
     const gearFile = ExpandGameTokens(words.gearFile, gameId);
     const sheet = StudioPlayerSheet(record, classRow, {
         words,
-        special,
+        special: parts.special,
+        deck: parts.deck,
         gearIds: new Set(readRows(context, gearFile).map((piece) => piece.id)),
         classTag: tagPrefixes.classPrefix + record.id,
         order: words.order,
@@ -267,9 +268,12 @@ function applyCharacterSheets(context)
         adoptClassId(context, classRow, record);
         ApplyCreationFromLoadout(context, record);
         const special = ClassSpecialOf(context, record, classRow);
-        ApplyProjectDeck(context, record, special);
+        const deck = ApplyProjectDeck(context, record, special);
         const blanked = BlankHiddenClassFields(context, record);
-        writeSheet(context, record, blanked ?? classRow, special);
+        writeSheet(context, record, blanked ?? classRow, {
+            special,
+            deck,
+        });
     }
     applyEnemies(context, classesFile);
 }

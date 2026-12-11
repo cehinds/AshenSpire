@@ -58,6 +58,9 @@
     "special"
   ],
   "costStep": 1,
+  "nameLimit": 3,
+  "cardsMoreKey": "gallery.deckBar.cardsMore",
+  "nameSeparator": ", ",
   "classes": {
     "bar": "deck-bar",
     "button": "s-btn s-btn-sm deck-bar-button",
