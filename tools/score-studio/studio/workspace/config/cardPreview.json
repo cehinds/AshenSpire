@@ -7,7 +7,7 @@
   "redrawDelayMs": 120,
   "maxCards": 2,
   "classes": {
-    "root": "card-preview",
+    "root": "card-preview-root",
     "bar": "card-preview-bar",
     "cards": "card-preview-cards",
     "slot": "card-preview-slot",
@@ -15,15 +15,58 @@
     "face": "card-preview-face",
     "remove": "card-preview-remove",
     "picker": "card-preview-picker",
-    "empty": "card-preview-empty"
+    "empty": "card-preview-empty",
+    "viewSlot": "card-preview-view-slot",
+    "zoom": "card-preview-zoom",
+    "fitMode": "is-fit",
+    "zoomMode": "is-zoomed",
+    "tools": "card-preview-tools"
   },
   "text": {
     "add": "workspaceHosted.cardPreview.add",
     "remove": "workspaceHosted.cardPreview.remove",
-    "empty": "workspaceHosted.cardPreview.empty"
+    "empty": "workspaceHosted.cardPreview.empty",
+    "zoomTip": "workspaceHosted.cardPreview.zoomTip"
   },
   "faceKeyDataset": "faceKey",
   "faceKeyPrefix": "preview:",
-  "faceWidth": "340px",
-  "faceWidthVariable": "--card-preview-width"
+  "faceWidthVariable": "--card-preview-width",
+  "fit": {
+    "$note": "Fit mode sizes the card to the pane: contain scaling in width and height, shared by the cards shown. chromeHeightPx is each card's title and gaps; paddingTotalPx (both sides) and gapPx are the pane's. No scrollbar shows in fit mode.",
+    "ratio": 1.5,
+    "gapPx": 16,
+    "chromeHeightPx": 40,
+    "minWidthPx": 80,
+    "paddingTotalPx": 24
+  },
+  "zoom": {
+    "$note": "The zoom choices in the toolbar. fit sizes to the pane; the others show the card at that percent of baseWidthPx, and the pane scrolls only then. The default is the default layout file's cardPreview.zoom; the last choice is kept in the browser under storageKey.",
+    "baseWidthPx": 340,
+    "fitId": "fit",
+    "storageKey": "studio.cardPreview.zoom",
+    "options": [
+      {
+        "id": "fit",
+        "percent": 0,
+        "labelKey": "workspaceHosted.cardPreview.zoomFit"
+      },
+      {
+        "id": "100",
+        "percent": 100,
+        "labelKey": "workspaceHosted.cardPreview.zoom100"
+      },
+      {
+        "id": "150",
+        "percent": 150,
+        "labelKey": "workspaceHosted.cardPreview.zoom150"
+      }
+    ],
+    "percentOf": 100
+  },
+  "selectors": {
+    "face": ".card-preview-face"
+  },
+  "units": {
+    "pixel": "px"
+  }
 }

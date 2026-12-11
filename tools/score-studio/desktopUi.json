@@ -37,7 +37,8 @@
     "$note": "The Advanced settings modal. A row's scope is desktop (needs the desktop app, reads getInfo) or studio (a Studio control that exists on the page). type: choice, path, toggle, text, readout, action, layoutChoice, layoutToggle or features (one box for each Studio feature).",
     "layoutRowTypes": {
       "layoutChoice": "layoutChoice",
-      "layoutToggle": "layoutToggle"
+      "layoutToggle": "layoutToggle",
+      "formRows": "formRows"
     },
     "dialogId": "advanced-settings-modal",
     "bodyId": "advanced-settings-body",
@@ -159,11 +160,22 @@
         "hintKey": "advancedSettings.rows.cardPreviewEnabled.hint"
       },
       {
+        "id": "formAdvancedOpen",
+        "scope": "studio",
+        "type": "layoutToggle",
+        "setting": "formAdvancedOpen",
+        "labelKey": "advancedSettings.rows.formAdvancedOpen.label",
+        "hintKey": "advancedSettings.rows.formAdvancedOpen.hint"
+      },
+      {
         "id": "formRows",
         "scope": "studio",
         "type": "formRows",
         "headingKey": "advancedSettings.formRows.heading",
-        "labelKeyPrefix": "advancedSettings.formRows.",
+        "labelKeyTemplate": "advancedSettings.formRows.{id}.label",
+        "hintKeyTemplate": "advancedSettings.formRows.{id}.hint",
+        "idToken": "{id}",
+        "idSeparator": "-",
         "inputType": "number"
       },
       {

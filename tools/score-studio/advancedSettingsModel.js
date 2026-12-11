@@ -19,7 +19,6 @@ export const RowType = Object.freeze(
         readout: 'readout',
         action: 'action',
         features: 'features',
-        formRows: 'formRows',
         ...config.layoutRowTypes,
     },
 );

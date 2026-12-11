@@ -27,6 +27,7 @@ import {
 } from './formulaPrice.js';
 import { AskVisibleFields } from './fieldChooser.js';
 import { FieldVisibility } from './fieldVisibility.js';
+import { AdvancedGroup, SplitAdvanced } from './formKit/advancedGroup.js';
 import { ApplyControlSizes } from './formKit/controlSizes.js';
 import { LoadFieldChecks, RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
@@ -690,7 +691,8 @@ export class ContentSection
             .filter((field) => !hidden.has(field.path))
             .filter((field) => FieldShown(field, entry.Read()));
         this.shownPaths = shown.map((field) => field.path);
-        return shown.map((configured) =>
+        const { ordinary, advanced } = SplitAdvanced(shown);
+        const lineOf = (configured) =>
         {
             const noted = withNoteHint(configured, entry.Read(), this.ui.noteKey);
             const field = FieldForCard(noted, entry.Read(), sectionPricing(this));
@@ -702,7 +704,9 @@ export class ContentSection
             this.KeepPriceControl(field, line);
             MarkGradedLine(field, line, sectionPricing(this));
             return line;
-        });
+        };
+        const group = AdvancedGroup(this.ui, advanced.map(lineOf));
+        return [...ordinary.map(lineOf), group].filter(Boolean);
     }
 
     // A formula price follows every other edit to the card, so its control is refreshed later.

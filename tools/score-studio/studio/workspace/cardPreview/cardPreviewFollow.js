@@ -3,9 +3,11 @@
 import config from '../config/cardPreview.json' with { type: 'json' };
 import { RevealPane } from '../hosted/revealPane.js';
 import { CardPreviewEnabled, CardPreviewSections } from '../settings/layoutDefaults.js';
+import { OnGalleryRedrawRequest } from '../gallery/galleryRedraw.js';
 import { DrawCardPreview } from './cardPreviewPane.js';
 
 let redrawTimer = null;
+let stopGalleryFollow = null;
 
 /** Redraws the preview soon, so a burst of edits draws once. */
 export function RedrawCardPreview()
@@ -32,4 +34,6 @@ export function InstallCardPreview()
     window.removeEventListener(config.syncEvent, RedrawCardPreview);
     window.addEventListener(config.sectionEvent, onSection);
     window.addEventListener(config.syncEvent, RedrawCardPreview);
+    stopGalleryFollow?.();
+    stopGalleryFollow = OnGalleryRedrawRequest(RedrawCardPreview);
 }

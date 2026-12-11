@@ -26,6 +26,7 @@ import { isConfiguredRun, IsClassDisabled, gameProfileClassAvailable } from './m
 import { StampOfferKey } from './model/upgradeOffer.js';
 import { openRestRecord, OpenSiteRecord, VisitSiteStock, StashSiteStock, recordRestConsumed, markRestLeft, restRevisitNodeId, clearRestRevisitOnTravel } from './model/restRevisit.js';
 import { completedRunMeta, commitRunFinishAsync } from './model/runCompletion.js';
+import { ApplyCardViews } from './ui/components/cardViews.js';
 import { configureDisplaySettings, installDisplaySettings, installCardSizeResize, projectHudPresentation, applyDisplaySettings, applyUiScale } from './ui/displaySettings.js';
 import { onArtSourceChange, builtInArtArrived, ART_REDRAW_EVENT } from './ui/highResArt.js';
 import { whenBuiltInArtReady, musicHold, bootLine, packsPinned, builtInArtStatus, builtInArtSettled } from './ui/assetPacks.js';
@@ -641,6 +642,7 @@ installDisplaySettings();
 // reset their own warmers through whenArtSourceChanges.
 onArtSourceChange(() => clearPosePreloads());
 applyDisplaySettings(activeSettings);
+ApplyCardViews();
 // The resting width follows the viewport (see installCardSizeResize).
 installCardSizeResize();
 

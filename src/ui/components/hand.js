@@ -1,3 +1,4 @@
+import { CardMounts, TagCardView } from './cardViews.js';
 import { CanvasRect } from '../viewViewport.js';
 import { desktopHandLayout } from '../models/DesktopCombatFooter.js';
 import { handLayout, responsiveHandLayout, handGeometryKey, reconcileHandOrder, moveHandInstance, holdPlaySlots, HAND_PLAY_SETTLE } from '../models/HandLayout.js';
@@ -96,6 +97,7 @@ export function mountHand(handEl, { registries, wireCard = null, animateArrival 
   // The one home of the duration is balance.ui.inspectHold; the Number()||0
   // shape is why model/validate.js checks that row loud — an unreadable
   // value here would silently turn the gesture off.
+  TagCardView(handEl, CardMounts.hand);
   const inspectMs = Number((registries.balance.ui.inspectHold || {}).ms) || 0;
   // The Law 5 exemption, derived from ITS one home (handAxis.js): present and
   // mode-scoped under 'paging', absent under 'overlap'. Attribute order

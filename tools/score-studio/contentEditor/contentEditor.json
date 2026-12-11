@@ -1006,6 +1006,9 @@
       "$include": "sections/railMarks.json"
     },
     {
+      "$include": "sections/cardViews.json"
+    },
+    {
       "$include": "sections/rarities.json"
     },
     {
@@ -2749,30 +2752,35 @@
         },
         {
           "path": "rules.textBox.clampMinCqw",
+          "advanced": true,
           "label": "Clamp min (%)",
           "type": "number",
           "hint": "The smallest size in % of card width. Blank for none."
         },
         {
           "path": "rules.textBox.clampMaxCqw",
+          "advanced": true,
           "label": "Clamp max (%)",
           "type": "number",
           "hint": "The largest size in % of card width. Blank for none."
         },
         {
           "path": "rules.textBox.clampMinPx",
+          "advanced": true,
           "label": "Clamp min (px)",
           "type": "number",
           "hint": "An absolute smallest size in pixels, for readability on small screens. Blank for none."
         },
         {
           "path": "rules.textBox.clampMaxPx",
+          "advanced": true,
           "label": "Clamp max (px)",
           "type": "number",
           "hint": "An absolute largest size in pixels. Blank for none."
         },
         {
           "path": "rules.textBox.boundedBy",
+          "advanced": true,
           "label": "Bounded by",
           "type": "select",
           "options": [
@@ -2868,12 +2876,14 @@
         },
         {
           "path": "rules.textBox.anchorAt.yPercent",
+          "advanced": true,
           "label": "Anchor at, down %",
           "type": "number",
           "hint": "Optional: the pinned point as a percent down the box (0 top, 100 bottom). Beats the picker."
         },
         {
           "path": "rules.textBox.anchorAt.xPercent",
+          "advanced": true,
           "label": "Anchor at, across %",
           "type": "number",
           "hint": "Optional: the pinned point as a percent across the box (0 left, 100 right). Beats the picker."
@@ -2892,6 +2902,7 @@
         },
         {
           "path": "rules.textBox.edgeClearancePx",
+          "advanced": true,
           "label": "Edge clearance (px)",
           "type": "number",
           "hint": "Pixels kept clear between the text and the box edge on every side so a line is not clipped. 0 puts the first line on the edge. 1 is today's look."

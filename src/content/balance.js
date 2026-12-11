@@ -71,6 +71,7 @@ import { balanceCounterReturn } from './generated/balanceCounterReturn.js';
 import { balanceCardIconRail } from './generated/balanceCardIconRail.js';
 import { balanceIllustratedCard } from './generated/balanceIllustratedCard.js';
 import { balanceHandFeel } from './generated/balanceHandFeel.js';
+import { balanceCardViews } from './generated/balanceCardViews.js';
 import { balanceCardTypes } from './generated/balanceCardTypes.js';
 import { balanceRarities } from './generated/balanceRarities.js';
 import { balanceCustomTags } from './generated/balanceCustomTags.js';
@@ -326,6 +327,7 @@ export const balance = {
   cardArt: balanceCardArt,
   illustratedCard: balanceIllustratedCard,
   handFeel: balanceHandFeel,
+  cardViews: balanceCardViews,
   cardTypes: balanceCardTypes,
   rarities: balanceRarities,
   customTags: balanceCustomTags,

@@ -10,10 +10,27 @@ import {
     PaintPreviewGrid,
     SnapToolbar,
 } from './snapToolbar.js';
+import { CardPreviewZoom } from '../settings/layoutDefaults.js';
+import { CardWidth, IsFitZoom, ZoomOption } from './cardPreviewFit.js';
+import { MountViewSwitcher } from './cardPreviewViewSwitcher.js';
 
-const { classes, text } = config;
+const { classes, text, zoom } = config;
 const extraIds = [];
 let lastShownId = null;
+let fitObserver = null;
+let zoomId = null;
+
+function storage()
+{
+    return globalThis.localStorage;
+}
+
+// The last choice wins; else the default layout's.
+function currentZoom()
+{
+    zoomId ??= storage()?.getItem(zoom.storageKey) ?? CardPreviewZoom();
+    return ZoomOption(zoomId).id;
+}
 
 function cardById(id)
 {
@@ -34,7 +51,6 @@ function faceSlot(card, removable)
     slot.append(El(DomTag.Div, classes.title, card.name));
     const face = El(DomTag.Div, classes.face);
     face.dataset[config.faceKeyDataset] = config.faceKeyPrefix + card.id;
-    face.style.setProperty(config.faceWidthVariable, config.faceWidth);
     face.append(CardFaceStage(card));
     slot.append(face);
     if (removable)
@@ -49,6 +65,25 @@ function faceSlot(card, removable)
         slot.append(remove);
     }
     return slot;
+}
+
+function zoomPicker()
+{
+    const picker = El(DomTag.Select, classes.zoom);
+    picker.title = StudioText(text.zoomTip);
+    zoom.options.forEach((entry) =>
+    {
+        const node = option(StudioText(entry.labelKey), entry.id);
+        node.selected = entry.id === currentZoom();
+        picker.append(node);
+    });
+    picker.addEventListener(DomEvent.Change, () =>
+    {
+        zoomId = picker.value;
+        storage()?.setItem(zoom.storageKey, zoomId);
+        DrawCardPreview();
+    });
+    return picker;
 }
 
 function option(label, value)
@@ -77,6 +112,32 @@ function addPicker()
     return picker;
 }
 
+// Sizes every face: to fit the cards area, or to the zoom; scroll shows only when zoomed.
+function sizeFaces(root, cards)
+{
+    const faces = [...cards.querySelectorAll(config.selectors.face)];
+    const fitMode = IsFitZoom(currentZoom());
+    root.classList.toggle(classes.fitMode, fitMode);
+    root.classList.toggle(classes.zoomMode, !fitMode);
+    const width = CardWidth(currentZoom(), {
+        width: cards.clientWidth,
+        height: cards.clientHeight,
+        count: Math.max(faces.length, 1),
+    });
+    faces.forEach((face) => face.style.setProperty(config.faceWidthVariable, `${width}${config.units.pixel}`));
+    PaintPreviewGrid(root);
+}
+
+function watchFit(root, cards)
+{
+    fitObserver?.disconnect();
+    fitObserver = globalThis.ResizeObserver
+        ? new ResizeObserver(() => sizeFaces(root, cards))
+        : null;
+    fitObserver?.observe(cards);
+    sizeFaces(root, cards);
+}
+
 /** Draws the preview into its panel; called again whenever the card or its rules change. */
 export function DrawCardPreview()
 {
@@ -98,11 +159,13 @@ export function DrawCardPreview()
         cards.append(El(DomTag.Div, classes.empty, StudioText(text.empty)));
     }
     const bar = El(DomTag.Div, classes.bar);
-    bar.append(SnapToolbar(root));
+    const viewSlot = El(DomTag.Div, classes.viewSlot);
+    bar.append(viewSlot, SnapToolbar(root), zoomPicker());
     if (main && extraIds.length + 1 < config.maxCards)
     {
         bar.append(addPicker());
     }
     root.replaceChildren(bar, cards);
-    PaintPreviewGrid(root);
+    MountViewSwitcher(viewSlot, () => [...cards.querySelectorAll(config.selectors.face)]);
+    watchFit(root, cards);
 }
