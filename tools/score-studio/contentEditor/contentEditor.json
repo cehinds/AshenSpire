@@ -2285,6 +2285,12 @@
           "hint": "{label} is the tag's label."
         },
         {
+          "path": "tokens.stanceFormat",
+          "label": "Stance with a tag",
+          "type": "text",
+          "hint": "How a tag limited to one stance prints, such as Chain Attack. {tag} is the tag, {stance} the stance."
+        },
+        {
           "path": "templates",
           "label": "Sentence order",
           "type": "map",
