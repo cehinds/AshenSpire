@@ -29,6 +29,7 @@ import { ratingIds } from './ratingFormula.js';
 import { ClassCardField, ClassCardRefType } from './classCardField.js';
 import { VOCAB_KINDS, VocabEntries, VocabIds, VocabIdsWhere } from './ruleVocab.js';
 import { RECIPE_KINDS } from './recipes.js';
+import { balanceCombatRules } from '../content/generated/balanceCombatRules.js';
 
 /** Presentation schools carried explicitly by equipment-bound card profiles. */
 export const DAMAGE_SCHOOLS = Object.freeze(['physical', 'magic', 'arcane', 'holy', 'fire']);
@@ -56,6 +57,9 @@ export const OPCODES = Object.freeze([...COMBAT_OPCODES, ...RUN_OPCODES]);
 
 // Effect target refs (SPEC §3.4; 'owner'/'player' appear in status hooks and
 // enemy phase effects).
+// Targets read from the event that fired the trigger (combatRules.eventTargets).
+const EVENT_TARGET_IDS = Object.keys(balanceCombatRules.eventTargets);
+
 export const TARGETS = Object.freeze([
   'self',
   'enemy',
@@ -63,7 +67,7 @@ export const TARGETS = Object.freeze([
   'randomEnemy',
   'player',
   'owner',
-  'attacker',
+  ...EVENT_TARGET_IDS,
   'allAllies',
   'ally', // co-op: a chosen living teammate; resolves to self in solo play
   // Every living enemy EXCEPT the one the firing event names (and the action's

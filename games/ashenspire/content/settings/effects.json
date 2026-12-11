@@ -309,7 +309,9 @@
     "guard": {
       "$note": "How a hit reads against the target's Block (the guardOutcome condition).",
       "brokenOutcome": "broken",
-      "$note_brokenOutcome": "The outcome word for a hit that took the Block to nothing and still hurt; any other word means the Block held."
+      "$note_brokenOutcome": "The outcome word for a hit that took the Block to nothing and still hurt; any other word means the Block held.",
+      "eventType": "damageDealt",
+      "$note_eventType": "The event type a hit is read from."
     },
     "compose": {
       "$note": "How composed effects run (src/engine/effectCompose.js): if/else, for each, repeat, chance and choose one. A trigger or card effect list may nest these to any depth below maxDepth.",
@@ -350,6 +352,15 @@
         "tooDeep": "Composed effects nest deeper than the rules allow.",
         "unknownSource": "A for-each effect names a source the rules do not list."
       }
+    },
+    "eventTargets": {
+      "$note": "Targets read from the event that fired a trigger: the target word and the event field that names the entity.",
+      "attacker": "sourceId"
+    },
+    "weaponArts": {
+      "$note": "Where the Weapon arts feature switch lives: the game module and its setting. Off hides the weapon art line on a weapon.",
+      "module": "equipment",
+      "setting": "weaponArts"
     }
   }
 }

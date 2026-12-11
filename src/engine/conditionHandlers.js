@@ -19,6 +19,7 @@ import { CompareNumbers } from '../model/compareOperators.js';
 import { PILES } from '../model/schemas.js';
 import { conditionMacroTrees } from '../model/ruleVocab.js';
 import { ChainLength } from './playChain.js';
+import { balanceCombatRules } from '../content/generated/balanceCombatRules.js';
 
 const NO_BLOCK = 0;
 
@@ -94,6 +95,12 @@ function ledgerFor(ctx, owner)
 /** The entity a predicate's `of` names. */
 function resolveOf(ctx, pctx, of)
 {
+    const eventField = balanceCombatRules.eventTargets[of];
+    if (eventField)
+    {
+        const entityId = pctx.event?.[eventField];
+        return [ctx.player, ...ctx.enemies].find(entity => entity.id === entityId) || null;
+    }
     switch (of)
     {
         case 'player':
@@ -105,8 +112,6 @@ function resolveOf(ctx, pctx, of)
         case 'enemy':
         case 'target':
             return pctx.target || null;
-        case 'attacker':
-            return [ctx.player, ...ctx.enemies].find(entity => entity.id === pctx.event?.sourceId) || null;
         default:
             throw new Error(
                 `Predicate 'of' ref '${of}' is not resolvable (use self/owner/player/enemy/target/attacker)`,
@@ -429,7 +434,8 @@ function hpDamagePositive(ctx, pred, pctx)
 function guardOutcome(ctx, pred, pctx)
 {
     const event = pctx.event;
-    if (event?.type !== 'damageDealt')
+    const rules = ctx.registries.balance.combatRules.guard;
+    if (event?.type !== rules.eventType)
     {
         return false;
     }
@@ -441,7 +447,7 @@ function guardOutcome(ctx, pred, pctx)
         return false;
     }
     const broke = blockLeft === NO_BLOCK && healthLost > NO_BLOCK;
-    return (pred.outcome === ctx.registries.balance.combatRules.guard.brokenOutcome) === broke;
+    return (pred.outcome === rules.brokenOutcome) === broke;
 }
 
 function healPositive(ctx, pred, pctx)
