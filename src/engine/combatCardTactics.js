@@ -332,6 +332,18 @@ function sourceCardTags(enemy, moveId, context)
   return card?.tags ?? [];
 }
 
+// A move built from a card has no maneuver of its own; the card's tags name it.
+function takeManeuverFromCardTags(carrier, cardTags, moveId)
+{
+  if (carrier.combatProfile.maneuver)
+  {
+    return;
+  }
+
+  const derived = combatProfileFor({ id: moveId, tags: cardTags });
+  carrier.combatProfile.maneuver = derived.maneuver;
+}
+
 export function enemyMoveCarrier(enemy, move, moveId, context = null)
 {
   const projectedMove = expandedEnemyMove(enemy, move, moveId, context);
@@ -351,6 +363,7 @@ export function enemyMoveCarrier(enemy, move, moveId, context = null)
   if (cardTags.length > 0)
   {
     carrier.authoredTags = [...(carrier.authoredTags ?? []), ...cardTags];
+    takeManeuverFromCardTags(carrier, cardTags, moveId);
   }
 
   // Copy flat break so enemy intent previews match live Block/Poise loss.
