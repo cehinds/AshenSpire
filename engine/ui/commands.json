@@ -131,7 +131,8 @@
       "handler": "src/ui/components/choiceBody.js#mountChoiceBody",
       "description": "Pick one option of a choice body.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -365,7 +366,8 @@
       "handler": "src/ui/screens/dialogue.js#mountDialogue",
       "description": "Advance to the next dialogue line.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -381,7 +383,8 @@
       "handler": "src/ui/screens/dialogue.js#mountDialogue.onDone",
       "description": "Leave the dialogue.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -397,14 +400,25 @@
       "handler": "src/ui/screens/dialogue.js#mountDialogue",
       "description": "Choose a dialogue response.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "choiceId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "choiceId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "choiceId": "choice-1"
+          }
         }
       ]
     },
