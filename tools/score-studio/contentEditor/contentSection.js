@@ -8,7 +8,12 @@ import { Button, CreateElement } from './dom.js';
 import { EntryList } from './entryList.js';
 import { CodeMenuButton, IconButton } from './entryHead.js';
 import { BindMenu } from '../studio/workspace/kit/menu.js';
-import { CloneJson, FieldShown, SetFieldWithMirrors } from './fieldPaths.js';
+import {
+    CloneJson,
+    EnsuredEntryValue,
+    FieldShown,
+    SetFieldWithMirrors,
+} from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
 import {
     ApplyPriceRules,
@@ -374,8 +379,9 @@ export class ContentSection
         {
             return;
         }
-        SetFieldWithMirrors(entry.Read(), field, value);
-        const redraw = ApplyPriceRules(field, entry.Read(), value, sectionPricing(this));
+        const entryValue = EnsuredEntryValue(entry);
+        SetFieldWithMirrors(entryValue, field, value);
+        const redraw = ApplyPriceRules(field, entryValue, value, sectionPricing(this));
         // A joined record lives in several files; each one it reaches is marked changed.
         (entry.ChangedFiles?.() ?? [entry.file]).forEach((file) => this.store.MarkChanged(file));
         if (!redraw)

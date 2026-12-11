@@ -54,7 +54,18 @@ export function SetFieldValue(
     return entry;
 }
 
-/** Sets the field's `path` and every path in its `alsoWrites`, so paired keys stay equal. */
+/** The entry's value for editing: an entry the file lacks is created as an empty object. */
+export function EnsuredEntryValue(entry)
+{
+    const held = entry.Read();
+    if (isContainer(held))
+    {
+        return held;
+    }
+    entry.Write({});
+    return entry.Read();
+}
+
 /** Every path a field writes: its own path, then each `alsoWrites` mirror. */
 export function FieldWritePaths(field)
 {
@@ -74,6 +85,7 @@ export function FieldShownValue(entry, field)
     return held?.value;
 }
 
+/** Sets the field's `path` and every path in its `alsoWrites`, so paired keys stay equal. */
 export function SetFieldWithMirrors(
     entry,
     field,
