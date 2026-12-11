@@ -3,7 +3,7 @@
 // replaces the old one only once its images are decoded, so nothing blinks.
 import config from '../config/cardPreview.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { FitIllustratedCards, gameBalance } from '../../../engineAdapter.js';
+import { CurrentTextBox, FitIllustratedCards, gameBalance } from '../../../engineAdapter.js';
 import { CardFaceStage } from '../../cardGalleryTiles.js';
 import { ScoreCardEntry } from '../../cardModel.js';
 import { state } from '../../studioState.js';
@@ -33,6 +33,7 @@ export function FaceSignature(card, extra = String())
         ScoreCardEntry(card),
         state.artLayers,
         structureSettings(),
+        CurrentTextBox(),
         extra,
     ]);
 }
