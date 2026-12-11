@@ -7,7 +7,15 @@
   "registryFile": "{gameRoot}/content/gameFeatures.json",
   "fightSources": {
     "character": {
-      "file": "{gameRoot}/content/classes.json"
+      "$note": "The project's own player characters; the game's classes when the project has none.",
+      "firstNonEmpty": [
+        {
+          "records": "projectPlayers"
+        },
+        {
+          "file": "{gameRoot}/content/classes.json"
+        }
+      ]
     },
     "enemy": {
       "section": "enemies"

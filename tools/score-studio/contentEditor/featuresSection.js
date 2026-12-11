@@ -14,7 +14,10 @@ import {
     SwitchRequest,
     SyncSwitches,
 } from './featuresModel.js';
-import { SourceOptions } from './formKit/optionSource.js';
+import {
+    SourceFiles,
+    SourceOptions,
+} from './formKit/optionSource.js';
 import { El } from './dom.js';
 import {
     DomEvent,
@@ -110,8 +113,7 @@ export class FeaturesSection
     FightFiles()
     {
         return Object.values(this.section.fightSources ?? {})
-            .map((source) => source.file)
-            .filter(Boolean);
+            .flatMap((source) => SourceFiles(source, this.sections));
     }
 
     Show([raw])
