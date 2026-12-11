@@ -7,6 +7,8 @@ import { FieldRenderer } from '../fieldRenderer.js';
 import { GetFieldValue, SetFieldValue } from '../fieldPaths.js';
 import { CommitAll, CommitSide, SideShown } from '../../engineAdapter.js';
 import words from './boxModel.json' with { type: 'json' };
+import ui from '../contentEditorUi.json' with { type: 'json' };
+import { NormalizeDecimal } from './numberInput.js';
 
 const { classes, keys, attributes } = words;
 // The side or label being typed in: "layer|side", or "layer|all"; null when none.
@@ -181,6 +183,7 @@ export class BoxModelRenderer extends FieldRenderer
             className: joinClasses(classes.input, place),
             attributes: {
                 [attributes.type]: words.inputType,
+                [ui.formKit.numberInput.inputModeAttribute]: words.inputMode,
                 [attributes.step]: words.step,
                 [attributes.min]: words.min,
             },
@@ -196,7 +199,7 @@ export class BoxModelRenderer extends FieldRenderer
             done = true;
             if (keep)
             {
-                commit(input.value);
+                commit(NormalizeDecimal(input.value, ui.formKit.numberInput));
 
                 return;
             }

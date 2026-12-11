@@ -14,8 +14,12 @@ test(FIXTURE.title, () =>
     const original = SnapSettings();
     const seen = [];
     const stop = OnSnapChange((settings) => seen.push(settings));
-    SetSnapSettings({ gridCqw: FIXTURE.grid });
+    SetSnapSettings({
+        gridCqw: FIXTURE.grid,
+        thresholdCqw: FIXTURE.threshold,
+    });
     assert.equal(SnapToGrid(FIXTURE.value), FIXTURE.onGrid);
+    assert.equal(SnapToGrid(FIXTURE.farValue), FIXTURE.farValue);
     assert.equal(SnapToGrid(FIXTURE.value, [FIXTURE.guide]), FIXTURE.guide);
     assert.equal(SnapToGrid(FIXTURE.value, [], true), FIXTURE.unsnapped);
     SetSnapSettings(FIXTURE.listenerChanges);

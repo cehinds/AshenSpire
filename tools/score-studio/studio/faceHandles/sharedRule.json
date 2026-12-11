@@ -29,5 +29,6 @@
         "valueToken": "{value}"
     },
     "gapPx": 8,
-    "chipHeightPx": 24
+    "chipHeightPx": 24,
+    "minTopPx": 4
 }

@@ -65,7 +65,7 @@ export {
     FooterMarkSignature,
     SetFooterMarkPreview,
 } from '../../src/model/footerMarks.js';
-export { SetActionSigilPreview } from '../../src/content/combatSigils.js';
+export { ACTION_SIGILS, SetActionSigilPreview } from '../../src/content/combatSigils.js';
 export {
     ApplyCardViews,
     CardMounts,

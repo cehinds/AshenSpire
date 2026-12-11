@@ -59,7 +59,15 @@ function changedAreas(beforeText, afterText)
         return [];
     }
     const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
-    return [...keys].filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+    return [...keys]
+        .filter((key) => !table.ignoredAreas.includes(key))
+        .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+}
+
+/** The label the change that left this state recorded, or null (a state the user never named). */
+export function StepLabelOf(snapshotText)
+{
+    return parseSnapshot(snapshotText)?.nextLabel ?? null;
 }
 
 /** The entries: oldest first, each { index, kind, areas }. areas is empty for the first. */
@@ -84,6 +92,9 @@ export function BuildTimeline({ undoStack, redoStack, current })
             areas: index === FIRST
                 ? []
                 : ChangedAreas(states[index - NEXT], state),
+            label: index === FIRST
+                ? null
+                : StepLabelOf(states[index - NEXT]),
         };
     });
 }

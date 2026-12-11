@@ -6,7 +6,7 @@ import { NormalizeGrouped } from '../../model/groupedSides.js';
 const NO_SPACE = 0;
 const NOTHING = '';
 
-function amount(value)
+function amount(value, allowNegative = false)
 {
   if (value === NOTHING || value === null || value === undefined)
   {
@@ -15,7 +15,7 @@ function amount(value)
   const number = Number(value);
 
   return Number.isFinite(number)
-    ? Math.max(number, NO_SPACE)
+    ? (allowNegative ? number : Math.max(number, NO_SPACE))
     : null;
 }
 
@@ -51,16 +51,17 @@ export function SpacingOf(textBox, kind)
  *   mode with x and y still reads.
  * @param {object} config The textBox.spacing settings (sides, allKey, modeKey, modeKeys).
  * @param {object} inherited The sides a blank one falls back to; none means zero.
+ * @param {boolean} allowNegative True for a layer fit, whose inset may reach past its source.
  * @returns {{top: number, right: number, bottom: number, left: number}} The values.
  */
-export function ResolveSpacing(spacing, config, inherited = {})
+export function ResolveSpacing(spacing, config, inherited = {}, allowNegative = false)
 {
   const grouped = NormalizeGrouped(spacing, config);
-  const shared = amount(grouped[config.allKey]);
+  const shared = amount(grouped[config.allKey], allowNegative);
 
   return Object.fromEntries(config.sides.map((side) =>
   {
-    const own = amount(grouped[side]);
+    const own = amount(grouped[side], allowNegative);
 
     return [side, own ?? shared ?? inherited[side] ?? NO_SPACE];
   }));

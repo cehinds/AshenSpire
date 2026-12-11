@@ -29,11 +29,28 @@ export function InsetStart(fit)
     ]));
 }
 
-/** The rectangle after a move: its left and top land on the grid unless snapping is off. */
+// The shift of one axis: the near or far edge, whichever lands closer to a snap line; none when
+// the axis did not move, so a vertical drag never nudges the left side.
+function snappedShift(near, far, delta, snapOff)
+{
+    if (delta === 0)
+    {
+        return 0;
+    }
+    const nearShift = SnapToGrid(near + delta, [], snapOff) - near;
+    const farShift = SnapToGrid(far + delta, [], snapOff) - far;
+    const nearOff = Math.abs(nearShift - delta);
+    const farOff = Math.abs(farShift - delta);
+    return farOff < nearOff
+        ? farShift
+        : nearShift;
+}
+
+/** The rectangle after a move: the edge nearest a snap line lands on it unless snapping is off. */
 export function RectAfterMove(rect, delta, snapOff)
 {
-    const shiftX = SnapToGrid(rect.L + delta.x, [], snapOff) - rect.L;
-    const shiftY = SnapToGrid(rect.T + delta.y, [], snapOff) - rect.T;
+    const shiftX = snappedShift(rect.L, rect.R, delta.x, snapOff);
+    const shiftY = snappedShift(rect.T, rect.B, delta.y, snapOff);
     return {
         L: rect.L + shiftX,
         T: rect.T + shiftY,
@@ -67,7 +84,9 @@ export function RectAfterResize(rect, handle, delta, snapOff)
         const shift = words.horizontalEdges.includes(edge)
             ? delta.x
             : delta.y;
-        now[key] = SnapToGrid(rect[key] + shift, [], snapOff);
+        now[key] = shift === 0
+            ? rect[key]
+            : SnapToGrid(rect[key] + shift, [], snapOff);
     });
     return keepsMinimum(rect, now);
 }

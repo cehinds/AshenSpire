@@ -10,6 +10,7 @@ import {
     PaintPreviewGrid,
     SnapToolbar,
 } from './snapToolbar.js';
+import { LayersList } from './layersList.js';
 import { CardPreviewZoom } from '../settings/layoutDefaults.js';
 import { FreezeFaceUnderSnapshot, SavedGameContent } from './configSnapshot.js';
 import { StressCardIds } from './cardPreviewStress.js';
@@ -235,7 +236,7 @@ export function DrawCardPreview()
     {
         bar.append(addPicker());
     }
-    root.replaceChildren(bar, cards);
+    root.replaceChildren(bar, LayersList(), cards);
     MountViewSwitcher(viewSlot, () => [...cards.querySelectorAll(config.selectors.face)]);
     watchFit(root, cards);
     if (main && compareIsOn())

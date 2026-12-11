@@ -1,7 +1,14 @@
 {
-  "widths": [300, 470, 700],
+  "widths": [
+    300,
+    470,
+    700
+  ],
   "paneHeightPx": 600,
-  "viewport": { "width": 1280, "height": 800 },
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
   "startPath": "tools/score-studio/",
   "bootWaitMs": 12000,
   "drawWaitMs": 800,
@@ -16,5 +23,14 @@
   "sectionId": "cardTextBox",
   "message": "the Card preview is {scrollWidth}px wide in a {clientWidth}px pane at {width}px",
   "summary": "Card preview fits its pane at {widths}",
-  "env": { "playwright": "PLAYWRIGHT_MODULE", "baseUrl": "BASE_URL", "chrome": "CHROME" }
+  "env": {
+    "playwright": "PLAYWRIGHT_MODULE",
+    "baseUrl": "BASE_URL",
+    "chrome": "CHROME"
+  },
+  "defaultPlaywright": "playwright",
+  "tokenPattern": "\\{(\\w+)\\}",
+  "tokenFlags": "g",
+  "joiner": ", ",
+  "unit": "px"
 }

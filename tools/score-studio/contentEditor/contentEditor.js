@@ -827,6 +827,17 @@ export function ReloadShownSection()
     return openEditor?.current?.Open();
 }
 
+/** The shown section's name and the label of its field at `path`, for naming an undo step. */
+export function DescribeShownField(path)
+{
+    const section = openEditor?.current?.config;
+    const field = section?.fields?.find((candidate) => candidate.path === path);
+    return {
+        section: section?.label ?? null,
+        field: field?.label ?? null,
+    };
+}
+
 /** The file store now, or null while the editor has not opened (for undo snapshots). */
 export function OpenContentStoreNow()
 {

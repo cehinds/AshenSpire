@@ -36,7 +36,7 @@ export function OnSnapChange(handler)
     return () => listeners.delete(handler);
 }
 
-/** The value nearest a guide within the threshold, else on the grid; off means only rounded. */
+/** The value pulled to a guide or grid line only when within the threshold, else left free. */
 export function SnapToGrid(value, guides = [], snapOff = false)
 {
     if (snapOff || !settings.enabled)
@@ -48,5 +48,8 @@ export function SnapToGrid(value, guides = [], snapOff = false)
     {
         return rounded(near);
     }
-    return rounded(Math.round(value / settings.gridCqw) * settings.gridCqw);
+    const line = Math.round(value / settings.gridCqw) * settings.gridCqw;
+    return Math.abs(line - value) <= settings.thresholdCqw
+        ? rounded(line)
+        : rounded(value);
 }

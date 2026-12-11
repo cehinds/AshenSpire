@@ -18,6 +18,10 @@ export function EntryLabel(entry, text)
     {
         return text(VIEW.text.opened);
     }
+    if (entry.label)
+    {
+        return entry.label;
+    }
     const names = entry.areas.length
         ? uniqueAreaTexts(entry.areas, text)
         : [text(VIEW.text.other)];

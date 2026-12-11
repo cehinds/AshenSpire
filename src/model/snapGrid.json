@@ -1,8 +1,8 @@
 {
-    "$note": "The one snap setting every hand handle on a card face reads: whether snapping is on, the grid size and the pull toward a guide, both in cqw (1 cqw is 1 percent of the card width), and whether the grid shows. The Card preview toolbar edits these; holding Alt bypasses them.",
+    "$note": "The one snap setting every hand handle on a card face reads: whether snapping is on, the grid size and the pull toward a guide or grid line (a gesture sets the pull to a few screen pixels), both in cqw (1 cqw is 1 percent of the card width), and whether the grid shows. The Card preview toolbar edits these; holding Alt bypasses them.",
     "enabled": true,
-    "gridCqw": 0.5,
-    "thresholdCqw": 1.2,
+    "gridCqw": 2,
+    "thresholdCqw": 0.55,
     "showGrid": false,
     "minGridCqw": 0.1,
     "decimals": 100

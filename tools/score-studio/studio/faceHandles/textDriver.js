@@ -107,3 +107,53 @@ export const TextDriver = {
         };
     },
 };
+
+async function openTextDraft(entry, element)
+{
+    const file = await OpenFileRoot(config.file, config.rootPath, config.section);
+    return {
+        file,
+        draft: file.root()[config.rulesKey],
+        cardType: cardTypeOf(element),
+    };
+}
+
+/** Clears the position or the size a text part's governing rule sets; true when it cleared. */
+export async function ResetTextPart(entry, element, what)
+{
+    const { file, draft, cardType } = await openTextDraft(entry, element);
+    const index = GoverningRuleIndex(draft, entry.partId, cardType);
+    if (index < 0)
+    {
+        return false;
+    }
+    const field = what === config.reset.position
+        ? fields.offsetY
+        : fields.scale;
+    delete draft[config.rulesListKey][index][field];
+    file.changed();
+    return true;
+}
+
+/** The style fields a text part's rule sets, for Paste style. */
+export async function CopyTextStyle(entry, element)
+{
+    const { draft, cardType } = await openTextDraft(entry, element);
+    const rule = ResolveTextRule(entry.partId, cardType, draft);
+    return Object.fromEntries(config.styleFields
+        .filter((field) => rule[field] !== undefined)
+        .map((field) => [field, rule[field]]));
+}
+
+/** Writes copied style fields onto the rule a text part's edits go to. */
+export async function PasteTextStyle(entry, element, style)
+{
+    const { file, draft, cardType } = await openTextDraft(entry, element);
+    const scope = {
+        sectionId: entry.partId,
+        cardType,
+        selectedIds: [entry.partId],
+    };
+    Object.assign(ruleToWrite(draft, scope), style);
+    file.changed();
+}

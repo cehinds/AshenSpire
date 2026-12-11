@@ -84,9 +84,10 @@ function edgeTabSpec(zone, id)
 function bindHoverOpen(tab, zone, id)
 {
     let hoverTimer = null;
-    tab.addEventListener(DomEvent.PointerEnter, () =>
+    tab.addEventListener(DomEvent.PointerEnter, (event) =>
     {
-        if (IsTabDragging())
+        // A pointer with a button down is dragging something, not asking for the flyout.
+        if (IsTabDragging() || event.buttons)
         {
             return;
         }

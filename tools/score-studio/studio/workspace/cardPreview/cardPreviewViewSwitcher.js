@@ -32,6 +32,18 @@ function settings()
     };
 }
 
+/** The card view the preview shows now, or the default value when none is chosen. */
+export function PreviewViewId()
+{
+    return choice.viewId;
+}
+
+/** True when the preview shows one of the game's card views, not the plain card. */
+export function ShowsGameView()
+{
+    return choice.viewId !== config.defaultValue;
+}
+
 /** Puts the current choice on one preview face; the pane calls it as it draws each face. */
 export function ApplyPreviewViewTo(face)
 {
