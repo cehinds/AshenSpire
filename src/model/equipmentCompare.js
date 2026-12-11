@@ -13,9 +13,12 @@
 import { equipmentRequirementReceipt } from './loadout.js';
 import { pieceWeight } from './statProjection.js';
 import { gameModule } from './gameProfile.js';
+import { NamedTriggerLines } from './equipmentTriggerLines.js';
 
 /** Authored modifier strings ("strike.poise=+3") as the short phrases the Armoury shows. */
 export function equipmentModLines(registries, piece) {
+  const named = NamedTriggerLines(piece);
+  if (named.length) return named;
   const fields = (registries.equipment && registries.equipment.modFields) || {};
   const lines = [];
   for (const raw of (piece && piece.mods) || []) {

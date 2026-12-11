@@ -801,6 +801,10 @@
       "priorityAria": "priorityAria",
       "highlightLabel": "highlightLabel",
       "highlightTip": "highlightTip",
+      "nameLabel": "nameLabel",
+      "nameTip": "nameTip",
+      "textLabel": "textLabel",
+      "textTip": "textTip",
       "toggleShort": "toggleShort",
       "toggleTip": "toggleTip"
     },
@@ -863,7 +867,9 @@
       "chance": { "field": "chance", "min": 5, "max": 100 },
       "limitPerAction": { "field": "limitPerAction", "min": 0, "max": 20, "default": 0 },
       "priority": { "field": "priority", "min": -10, "max": 10 },
-      "highlight": { "field": "highlight" }
+      "highlight": { "field": "highlight" },
+      "name": { "field": "name" },
+      "text": { "field": "textTemplate" }
     },
     "fallbackRecordId": "record",
     "dataKeys": {
@@ -962,6 +968,7 @@
       "limitText": "trigger-limit-text",
       "advancedDrawer": "trigger-advanced-drawer",
       "advField": "trigger-adv-field",
+      "advText": "ctl trigger-adv-text",
       "sectionLimit": "trigger-section trigger-limit",
       "cadencePick": "trigger-cadence-pick",
       "limitControls": "trigger-limit-controls",

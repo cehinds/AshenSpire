@@ -183,7 +183,9 @@
       "chance": "chance",
       "limitPerAction": "limitPerAction",
       "priority": "priority",
-      "highlight": "highlight"
+      "highlight": "highlight",
+      "name": "name",
+      "textTemplate": "textTemplate"
     },
     "chance": {
       "minPct": 1,

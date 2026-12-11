@@ -1,0 +1,67 @@
+{
+  "titles": {
+    "named": "a weapon card prints exactly its named triggers",
+    "unnamed": "a weapon with no named trigger keeps its modifier lines",
+    "partial": "a trigger without a text template prints nothing"
+  },
+  "registries": {
+    "equipment": {
+      "modFields": {
+        "poise": {
+          "label": "Poise"
+        }
+      }
+    }
+  },
+  "weapon": {
+    "mods": [
+      "self.poise=+3"
+    ],
+    "triggers": [
+      {
+        "name": "Great sword",
+        "textTemplate": "Smash cards deal {amount} more damage.",
+        "on": "passive",
+        "do": [
+          {
+            "op": "modifier",
+            "modifies": "calc.outgoingDamage",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "name": "Two handed",
+        "textTemplate": "+{amount} Might.",
+        "on": "passive",
+        "do": [
+          {
+            "op": "modifier",
+            "modifies": "attribute",
+            "attribute": "might",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "name": "Hidden",
+        "on": "passive",
+        "do": []
+      }
+    ]
+  },
+  "plainWeapon": {
+    "mods": [
+      "self.poise=+3"
+    ]
+  },
+  "expected": {
+    "named": [
+      "Great sword: Smash cards deal 1 more damage.",
+      "Two handed: +2 Might."
+    ],
+    "unnamed": [
+      "Poise +3"
+    ]
+  }
+}

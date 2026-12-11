@@ -409,12 +409,17 @@ function advancedOf(trigger)
         ? trigger.priority
         : 0;
     const highlight = trigger[advanced.fields.highlight] === true;
+    const name = trigger[advanced.fields.name] ?? '';
+    const textTemplate = trigger[advanced.fields.textTemplate] ?? '';
     return {
+        name,
+        textTemplate,
         chancePct,
         limitPerAction,
         priority,
         highlight,
-        hasAny: hasChance || limitPerAction !== null || priority !== 0 || highlight,
+        hasAny: hasChance || limitPerAction !== null || priority !== 0 || highlight
+            || Boolean(name) || Boolean(textTemplate),
     };
 }
 
