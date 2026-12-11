@@ -9106,6 +9106,12 @@
         "rangeHitLabel shows DC N for a contest preview, never a percentage": true
       }
     },
+    "tests/contract-diff.test.mjs": {
+      "category": "tooling",
+      "$note": "Contract and engine-range versioning (tools/versioning): ranges, game pins and breaking schema changes.",
+      "on": true,
+      "tests": {}
+    },
     "tests/contrast-title-continue.test.mjs": {
       "category": "ui",
       "$note": "The contrast audit's \"Continue (highlighted, gold)\" row must measure the",

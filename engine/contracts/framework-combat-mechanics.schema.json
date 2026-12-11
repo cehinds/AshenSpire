@@ -1,5 +1,5 @@
 {
-  "$id": "framework-combat-mechanics",
+  "$id": "ashen.framework-combat-mechanics@1",
   "title": "Live framework combat mechanics",
   "type": "object",
   "required": ["accuracy", "counter", "reflect"],

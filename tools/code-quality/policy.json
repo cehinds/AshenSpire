@@ -140,7 +140,13 @@
     "tests/commands-bus.test.mjs",
     "tests/studio-commands-registry.test.mjs",
     "tests/runtime-tick.test.mjs",
-    "tests/turns-module.test.mjs"
+    "tests/turns-module.test.mjs",
+    "tools/contract-diff.mjs",
+    "tools/versioning/contractDiff.mjs",
+    "tools/versioning/engineRange.mjs",
+    "tools/versioning/gameBuildVersion.mjs",
+    "tools/versioning/versionText.mjs",
+    "tests/contract-diff.test.mjs"
   ],
   "autoEnroll": {
     "$note": "Every .js or .mjs file under these folders that matches a pattern is style-enrolled (formatter and style rules) without a hand edit. exceptFiles lists files that predate the rule; it only shrinks.",
