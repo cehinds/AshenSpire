@@ -4,11 +4,14 @@
   "flags": {
     "sigil": "sigil",
     "cornerMarks": "showsCornerMarks",
-    "tint": "tint"
+    "tint": "tint",
+    "categoryRailMark": "showsCategoryRailMark"
   },
   "identityKeys": {
     "markHidden": "markHidden",
     "cornerMarksHidden": "cornerMarksHidden",
-    "tint": "tint"
-  }
+    "tint": "tint",
+    "categoryRailMarkHidden": "categoryRailMarkHidden"
+  },
+  "categoryTagPrefix": "category:"
 }

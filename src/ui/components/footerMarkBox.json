@@ -34,6 +34,11 @@
   "noFit": "",
   "paint": {
     "markSelector": ".card-action-icon",
-    "component": "action-icon"
+    "component": "action-icon",
+    "sigilPrefixes": [
+      "action:",
+      "tradition:"
+    ],
+    "iconIdKey": "iconId"
   }
 }
