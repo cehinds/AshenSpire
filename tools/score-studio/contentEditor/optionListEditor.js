@@ -1,7 +1,6 @@
 // The shared list editor: the rows that are on, each with a remove mark, and an Add dropdown
 // that offers the rows that are off. It only flips each row's flag; the values stay.
 import text from './optionListEditor.json' with { type: 'json' };
-import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { CreateElement } from './dom.js';
 import { OptionListState, SetOptionActive } from './optionListModel.js';
 import { DomTag } from '../studio/kit/dom.js';
@@ -14,7 +13,7 @@ function removeMark(id, onRemove)
     return CreateElement(DomTag.Button, {
         className: classes.remove,
         text: text.removeMark,
-        title: FillTemplate(text.removeTitle, { id }),
+        title: [text.removeLabel, id].join(text.titleJoin),
         on: { click: () => onRemove(id) },
     });
 }

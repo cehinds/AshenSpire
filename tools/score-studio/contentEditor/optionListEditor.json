@@ -12,5 +12,6 @@
     "addButton": "add-link"
   },
   "addButton": "+ ADD",
-  "removeTitle": "Remove {id}"
+  "removeLabel": "Remove",
+  "titleJoin": " "
 }
