@@ -149,7 +149,10 @@
     "tools/versioning/versionText.mjs",
     "tests/contract-diff.test.mjs",
     "src/host/headlessCommands.js",
-    "tests/headless-host.test.mjs"
+    "tests/headless-host.test.mjs",
+    "tools/lib/writeGuard.mjs",
+    "engine/commands/confirmArgs.mjs",
+    "tests/write-guard.test.mjs"
   ],
   "autoEnroll": {
     "$note": "Every .js or .mjs file under these folders that matches a pattern is style-enrolled (formatter and style rules) without a hand edit. exceptFiles lists files that predate the rule; it only shrinks.",

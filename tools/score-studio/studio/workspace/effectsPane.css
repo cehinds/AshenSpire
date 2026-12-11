@@ -1,0 +1,23 @@
+/* The Effects tab: a slim link bar, then the timing editor filling the rest of the pane. */
+#tab-effects
+{
+    gap: 6px;
+    min-height: 0;
+}
+
+.effects-frame-toolbar
+{
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    padding: 4px 6px 0;
+}
+
+#effects-timing-frame
+{
+    display: block;
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+}

@@ -186,11 +186,14 @@ function withoutFlow(game)
 {
     const rules = { ...game };
 
-    [
+    const profileKeys = [
         ...profileContract.flowKeys,
         ...profileContract.hostKeys,
+        ...profileContract.toolKeys,
         ...profileContract.pinKeys,
-    ].forEach((key) =>
+    ];
+
+    profileKeys.forEach((key) =>
     {
         delete rules[key];
     });

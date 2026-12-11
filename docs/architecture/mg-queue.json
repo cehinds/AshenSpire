@@ -618,26 +618,29 @@
         {
             "id": "MG-F7.4.1",
             "story": "MG-F7.4",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "f1bb8cf9b6d",
+            "evidence": "tests/write-guard.test.mjs 14/14 (+1 Linux-only), commands-bus 18/18, ashen-reviewer no blockers, parity match (#3518)",
+            "kind": "task",
+            "doneSession": 20
         },
         {
             "id": "MG-F7.4.2",
             "story": "MG-F7.4",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "f1bb8cf9b6d",
+            "evidence": "tests/write-guard.test.mjs 14/14 (+1 Linux-only), commands-bus 18/18, ashen-reviewer no blockers, parity match (#3518)",
+            "kind": "task",
+            "doneSession": 20
         },
         {
             "id": "MG-F7.4.3",
             "story": "MG-F7.4",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "f1bb8cf9b6d",
+            "evidence": "tests/write-guard.test.mjs 14/14 (+1 Linux-only), commands-bus 18/18, ashen-reviewer no blockers, parity match (#3518)",
+            "kind": "task",
+            "doneSession": 20
         },
         {
             "id": "MG-F8.1.1",

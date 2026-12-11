@@ -13,6 +13,7 @@ import {
     WriteKeyText,
 } from '../score-studio/contentEditor/keyedPath.js';
 import { OldPathToKeyed } from '../score-studio/contentEditor/settingsAlias.js';
+import { GuardedWritePath } from './writeGuard.mjs';
 import CONFIG from './gameSettings.json' with { type: 'json' };
 
 const REPO_ROOT = resolve(
@@ -416,7 +417,7 @@ export function WriteKeyedFileText(
 )
 {
     const target = repoTarget(root, path);
-    const file = join(root, ...target.file.split(posix.sep));
+    const file = GuardedWritePath(root, CONFIG.writeGuardLabel)(target.file);
     const written = target.key === undefined
         ? text
         : WriteKeyText(
