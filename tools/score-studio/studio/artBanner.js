@@ -2,6 +2,7 @@
 // images, so the banner says why and how to fix it. Wire() adds its Dismiss button.
 import bannerTable from './artBanner.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
+import { StudioUi } from './studioState.js';
 
 const SETTLE_EVENTS = Object.freeze([
     'load',
@@ -9,6 +10,7 @@ const SETTLE_EVENTS = Object.freeze([
 ]);
 const ONCE = Object.freeze({ once: true });
 const BannerActions = Object.freeze({
+    open: () => StudioUi.artPacksUi?.Open(),
     dismiss: () =>
     {
         document.getElementById(bannerTable.bannerId).hidden = true;

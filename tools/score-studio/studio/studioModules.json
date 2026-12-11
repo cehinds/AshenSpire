@@ -613,7 +613,7 @@
       "path": "./artBanner.js",
       "enabled": true,
       "wiredByBoot": true,
-      "$note": "The card art missing banner from artBanner.json: CheckCardArt after boot, and Wire() adds its Dismiss button."
+      "$note": "The card art missing banner from artBanner.json: CheckCardArt after boot, and Wire() adds its Dismiss and Art packs buttons."
     },
     {
       "id": "workspaceTabs",
