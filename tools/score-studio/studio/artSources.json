@@ -1,5 +1,5 @@
 {
-  "$note": "Where Score Studio gets the art packs: the source kinds it offers and the packs. Read by tools/art-packs.mjs (server) and tools/score-studio/artPacksUi.js (dialog). A kind id names the argument builder in art-packs.mjs. Kind flags: showsPin shows the pinned repo and tag, onePack takes a single pack, prefillPin starts its fields from the pin (field ids repo and tag).",
+  "$note": "Where Score Studio gets the art packs: the source kinds it offers and the packs. Read by tools/art-packs.mjs (server) and tools/score-studio/artPacksUi.js (dialog). A kind id names the argument builder in art-packs.mjs. Kind flags: showsPin shows the pinned repo and tag, listsFolder asks the server which pack zips the folder holds, prefillPin starts its fields from the pin (field ids repo and tag).",
   "defaultSource": "pinned",
   "fetchTool": "tools/fetch-art.mjs",
   "kinds": [
@@ -11,17 +11,17 @@
       "showsPin": true
     },
     {
-      "id": "localZip",
-      "label": "Zip on disk",
-      "hint": "A pack zip you already have. It is checked against the pinned sha256, one pack at a time.",
+      "id": "folder",
+      "label": "Folder on disk",
+      "hint": "A folder holding the pack zips under the names the pin gives. Each is checked against its pinned sha256.",
+      "listsFolder": true,
       "fields": [
         {
-          "id": "zipPath",
-          "label": "Zip path",
-          "placeholder": "C:\\art\\light-assets.zip"
+          "id": "folder",
+          "label": "Folder",
+          "placeholder": "C:\\art"
         }
-      ],
-      "onePack": true
+      ]
     },
     {
       "id": "otherRelease",
@@ -71,7 +71,6 @@
     }
   },
   "limits": {
-    "zipExtension": ".zip",
     "maxPathLength": 1024,
     "fetchTimeoutMs": 1800000,
     "bodyBytes": 16384,
@@ -112,7 +111,10 @@
     "typeHeader": "Content-Type",
     "emptyBody": "{}",
     "encoding": "utf8",
-    "newline": "\n"
+    "newline": "\n",
+    "parseBase": "http://localhost",
+    "folderParam": "folder",
+    "queryMarker": "?"
   },
   "messages": {
     "needsEditorWrite": "Art packs need a local --editor-write server.",
@@ -122,14 +124,14 @@
     "unknownSource": "Unknown art source {source}.",
     "noPacks": "Pick at least one pack.",
     "unknownPack": "Unknown pack {pack}.",
-    "zipNeedsOnePack": "A zip is checked for one pack: pick one.",
-    "zipPathInvalid": "The zip path must be an absolute path to an existing .zip file.",
     "repoInvalid": "The repo must look like owner/name.",
     "tagInvalid": "The tag may hold letters, digits, dots, dashes and underscores.",
     "unpinnedRelease": "{repo} at {tag} is not the pinned release ({pinRepo} at {pinTag}). Its bytes cannot be checked against a sha256, so nothing was fetched. Update art-release.json through a reviewed change first.",
     "busy": "An art fetch is already running.",
     "started": "Fetching art packs ({packs}) from {source}.",
-    "finished": "Art fetch finished with code {code}."
+    "finished": "Art fetch finished with code {code}.",
+    "folderInvalid": "The folder must be an absolute path to an existing folder.",
+    "zipMissing": "The {pack} pack's zip {zip} is not in {folder}."
   },
   "keys": {
     "needsEditorWrite": "needsEditorWrite",
@@ -139,14 +141,14 @@
     "unknownSource": "unknownSource",
     "noPacks": "noPacks",
     "unknownPack": "unknownPack",
-    "zipNeedsOnePack": "zipNeedsOnePack",
-    "zipPathInvalid": "zipPathInvalid",
     "repoInvalid": "repoInvalid",
     "tagInvalid": "tagInvalid",
     "unpinnedRelease": "unpinnedRelease",
     "busy": "busy",
     "started": "started",
-    "finished": "finished"
+    "finished": "finished",
+    "folderInvalid": "folderInvalid",
+    "zipMissing": "zipMissing"
   },
   "events": {
     "data": "data",
@@ -155,5 +157,12 @@
   },
   "types": {
     "string": "string"
+  },
+  "folderChip": {
+    "$note": "Shown in place of a pack row's state chip when the chosen folder lacks that pack's zip.",
+    "stateId": "absent",
+    "zipToken": "{zip}",
+    "label": "Not in folder",
+    "hint": "The folder has no {zip}."
   }
 }

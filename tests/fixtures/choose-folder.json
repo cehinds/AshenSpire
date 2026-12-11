@@ -1,0 +1,67 @@
+{
+  "$note": "Words and values tests/choose-folder.test.mjs uses; no real folder dialog is ever opened.",
+  "names": {
+    "nonLoopback": "refuses a request that is not from this computer",
+    "noEditorWrite": "refuses a server started without --editor-write",
+    "crossOrigin": "refuses a cross-origin request",
+    "notJson": "refuses a body that is not JSON",
+    "busy": "answers busy while a dialog is already open",
+    "chosen": "returns the chosen path",
+    "cancelled": "returns cancelled when the dialog is closed",
+    "unsupported": "says not supported on a platform without the dialog",
+    "command": "builds an argument list with no shell and no path in it",
+    "runs": "runs the stubbed command and reads its output",
+    "failedExit": "reports a failed dialog",
+    "initial": "accepts only an absolute existing folder as the start folder"
+  },
+  "loopback": "127.0.0.1",
+  "remoteAddress": "203.0.113.5",
+  "host": "localhost:3000",
+  "scheme": "http://",
+  "portMarker": ":",
+  "post": "POST",
+  "get": "GET",
+  "path": "/studio/choose-folder",
+  "jsonType": "application/json",
+  "textType": "text/plain",
+  "foreignOrigin": "http://evil.example",
+  "headers": {
+    "origin": "origin",
+    "contentType": "content-type"
+  },
+  "status": {
+    "ok": 200,
+    "forbidden": 403,
+    "methodNotAllowed": 405,
+    "conflict": 409,
+    "notSupported": 501,
+    "serverError": 500
+  },
+  "chosenPath": "C:\\art\\packs",
+  "relativePath": "art\\packs",
+  "missingName": "no-such-folder",
+  "tempPrefix": "choose-folder-",
+  "fileName": "a.txt",
+  "nulPath": "C:\\art\\packs\u0000",
+  "winPlatform": "win32",
+  "otherPlatform": "linux",
+  "tempEncoding": "utf8",
+  "fileText": "x",
+  "exit": {
+    "ok": 0,
+    "failed": 1
+  },
+  "output": {
+    "withNewline": "C:\\art\\packs\r\n",
+    "blank": ""
+  },
+  "events": {
+    "data": "data",
+    "close": "close",
+    "end": "end"
+  },
+  "bodies": {
+    "empty": {}
+  },
+  "listenError": "listen failed"
+}

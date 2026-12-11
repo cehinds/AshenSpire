@@ -84,9 +84,10 @@ function getStates(req, res, context)
     {
         throw ArtPackError(keys.methodNotAllowed, {}, http.methodNotAllowed);
     }
+    const asked = new URL(req.url, http.parseBase).searchParams.get(http.folderParam);
     reply(res, http.ok, {
         ok: true,
-        ...PackStates(context.root),
+        ...PackStates(context.root, asked ?? undefined),
     });
 }
 

@@ -17,8 +17,9 @@ import {
 import { fileURLToPath } from 'node:url';
 import fixture from './fixtures/art-packs.json' with { type: 'json' };
 import sources from '../tools/score-studio/studio/artSources.json' with { type: 'json' };
+import pin from '../art-release.json' with { type: 'json' };
 import {
-    BuildFetchArgs,
+    BuildFetchRuns,
     PackStates,
     PinnedRelease,
 } from '../tools/art-packs.mjs';
@@ -27,15 +28,15 @@ import {
     HandleArtPacksRequest,
 } from '../tools/studio-art-packs-routes.mjs';
 
-const [pinnedKind, zipKind, releaseKind] = fixture.kindIds;
+const [pinnedKind, folderKind, releaseKind] = fixture.kindIds;
 const root = resolve(fileURLToPath(new URL(fixture.parentFolder, import.meta.url)));
 
-function inTempFolder(run)
+async function inTempFolder(run)
 {
     const folder = mkdtempSync(join(tmpdir(), fixture.tempPrefix));
     try
     {
-        return run(folder);
+        return await run(folder);
     }
     finally
     {
@@ -48,12 +49,24 @@ function inTempFolder(run)
 
 function build(request)
 {
-    return BuildFetchArgs(request, { root });
+    return BuildFetchRuns(request, { root });
 }
 
 function toolArguments(request)
 {
-    return build(request).slice(1);
+    return build(request)[0].slice(1);
+}
+
+function zipNameOf(pack)
+{
+    return pin.packs[pack].zip;
+}
+
+// A folder holding the pinned zip of each named pack.
+function folderWith(folder, packs)
+{
+    packs.forEach((pack) => writeFileSync(join(folder, zipNameOf(pack)), fixture.zipBytes));
+    return folder;
 }
 
 test(fixture.names.config, () =>
@@ -86,29 +99,30 @@ test(fixture.names.uiConfig, () =>
 
 test(fixture.names.kindsMatchBuilders, () => inTempFolder((folder) =>
 {
-    const zip = join(folder, fixture.zipName);
-    writeFileSync(zip, fixture.zipBytes);
-    const pin = PinnedRelease(root);
+    const release = PinnedRelease(root);
     const requests = {
         pinned: { packs: fixture.pinnedPacks },
-        localZip: {
-            packs: fixture.onePack,
-            zipPath: zip,
+        folder: {
+            packs: fixture.pinnedPacks,
+            folder: folderWith(folder, fixture.pinnedPacks),
         },
         otherRelease: {
             packs: fixture.pinnedPacks,
-            repo: pin.repo,
-            tag: pin.tag,
+            repo: release.repo,
+            tag: release.tag,
         },
     };
     for (const id of fixture.kindIds)
     {
-        const args = build({
+        const runs = build({
             source: id,
             ...requests[id],
         });
-        assert.ok(args.every((arg) => typeof arg === fixture.stringType), id);
-        assert.ok(args[0].endsWith(sources.fetchTool.split(fixture.pathSeparator).at(-1)), id);
+        for (const args of runs)
+        {
+            assert.ok(args.every((arg) => typeof arg === fixture.stringType), id);
+            assert.ok(args[0].endsWith(sources.fetchTool.split(fixture.pathSeparator).at(-1)), id);
+        }
     }
 }));
 
@@ -123,45 +137,61 @@ test(fixture.names.pinned, () =>
     ]);
 });
 
-test(fixture.names.localZip, () => inTempFolder((folder) =>
+test(fixture.names.folder, () => inTempFolder((folder) =>
 {
-    const zip = join(folder, fixture.zipName);
-    writeFileSync(zip, fixture.zipBytes);
-    assert.deepEqual(toolArguments({
-        source: zipKind,
-        packs: fixture.onePack,
-        zipPath: zip,
-    }), [
+    folderWith(folder, fixture.pinnedPacks);
+    const runs = build({
+        source: folderKind,
+        packs: fixture.pinnedPacks,
+        folder,
+    });
+    assert.deepEqual(runs.map((args) => args.slice(1)), fixture.pinnedPacks.map((pack) => [
         fixture.fromFlag,
-        zip,
+        join(folder, zipNameOf(pack)),
         fixture.packFlag,
-        fixture.onePack[0],
-    ]);
+        pack,
+    ]));
 }));
 
-test(fixture.names.zipRefused, () => inTempFolder((folder) =>
+test(fixture.names.folderRefused, () => inTempFolder((folder) =>
 {
-    const text = join(folder, fixture.textName);
-    writeFileSync(text, fixture.zipBytes);
-    const paths = [
-        join(folder, fixture.missingZip),
-        fixture.relativeZip,
-        text,
+    const file = join(folder, fixture.textName);
+    writeFileSync(file, fixture.zipBytes);
+    const folders = [
+        join(folder, fixture.missingFolder),
+        fixture.relativeFolder,
+        file,
         undefined,
     ];
-    for (const zipPath of paths)
+    for (const bad of folders)
     {
         assert.throws(() => build({
-            source: zipKind,
+            source: folderKind,
             packs: fixture.onePack,
-            zipPath,
-        }), { message: sources.messages.zipPathInvalid });
+            folder: bad,
+        }), { message: sources.messages.folderInvalid });
     }
+    folderWith(folder, fixture.onePack);
     assert.throws(() => build({
-        source: zipKind,
+        source: folderKind,
         packs: fixture.pinnedPacks,
-        zipPath: text,
-    }), { message: sources.messages.zipNeedsOnePack });
+        folder,
+    }), (error) => error.message.includes(zipNameOf(fixture.pinnedPacks[1])));
+}));
+
+test(fixture.names.folderStates, () => inTempFolder((folder) =>
+{
+    folderWith(folder, fixture.onePack);
+    const { packs } = PackStates(root, folder);
+    for (const row of packs)
+    {
+        assert.equal(row.inFolder, fixture.onePack.includes(row.id), row.id);
+        assert.equal(row.zip, zipNameOf(row.id));
+    }
+    assert.ok(PackStates(root).packs.every((row) => row.inFolder === undefined));
+    assert.throws(() => PackStates(root, fixture.relativeFolder), {
+        message: sources.messages.folderInvalid,
+    });
 }));
 
 test(fixture.names.otherPinned, () =>
@@ -306,6 +336,24 @@ test(fixture.names.fetchRoute, withServer(async ({ base, calls }) =>
         fixture.packFlag,
         fixture.pinnedPacks.join(fixture.packJoin),
     ]);
+}));
+
+test(fixture.names.folderRoute, withServer(async ({ base, calls }) =>
+{
+    await inTempFolder(async (folder) =>
+    {
+        folderWith(folder, fixture.pinnedPacks);
+        const response = await post(base, {
+            source: folderKind,
+            packs: fixture.pinnedPacks,
+            folder,
+        });
+        assert.equal(response.status, fixture.status.ok);
+        assert.equal(calls.length, fixture.pinnedPacks.length);
+        const asked = await fetch(`${base}${ArtPackEndpointPaths[0]}${fixture.queryMarker}${fixture.folderQuery}${encodeURIComponent(folder)}`);
+        const body = await asked.json();
+        assert.ok(body.packs.every((row) => row.inFolder === fixture.pinnedPacks.includes(row.id)));
+    });
 }));
 
 test(fixture.names.refusedRoute, withServer(async ({ base, calls }) =>
