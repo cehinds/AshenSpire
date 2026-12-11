@@ -1,0 +1,83 @@
+{
+  "$note": "A project character's creation entry comes from its loadout (tests/project-overlay-creation.test.mjs).",
+  "names": {
+    "lists": "the creation lists come from the character's loadout",
+    "classRow": "the class row's relics come from the loadout",
+    "kit": "the baseline kit's hands come from the loadout"
+  },
+  "rootStep": "..",
+  "encoding": "utf8",
+  "projectId": "creation-loadout-test",
+  "gameFolder": "games/ashenspire",
+  "files": {
+    "creation": "content/characterCreation.json",
+    "classes": "content/classes.json",
+    "kits": "content/startingKits.csv"
+  },
+  "record": {
+    "id": "sampleKnight",
+    "name": "Sample Knight",
+    "builtin": false,
+    "enemy": false,
+    "classId": "reaver",
+    "level": 1,
+    "description": "",
+    "tags": [
+      "character.player"
+    ],
+    "attributes": {
+      "might": 0,
+      "agility": 0,
+      "constitution": 1,
+      "mind": 0
+    },
+    "presentation": {
+      "art": "",
+      "size": "medium"
+    },
+    "loadout": {
+      "mainHand": "greatsword",
+      "offHand": "buckler",
+      "armor": "wardenMail",
+      "relics": [],
+      "startingRelic": "goldenSprout",
+      "kitRelic": "goldFigurine"
+    },
+    "deck": {
+      "entries": []
+    }
+  },
+  "expected": {
+    "armourIds": [
+      "wardenMail"
+    ],
+    "handIds": [
+      "greatsword",
+      "buckler"
+    ],
+    "relicIds": [
+      "goldenSprout",
+      "goldFigurine"
+    ],
+    "startingRelic": "goldenSprout",
+    "kitRelic": "goldFigurine",
+    "kitRow": {
+      "classId": "sampleKnight",
+      "baseline": "true",
+      "rightHand": "greatsword",
+      "leftHand": "buckler"
+    }
+  },
+  "kitColumns": {
+    "baseline": 3,
+    "rightHand": 4,
+    "leftHand": 5
+  },
+  "lists": [
+    "armourIds",
+    "handIds",
+    "relicIds"
+  ],
+  "lineBreak": "\\r?\\n",
+  "comma": ","
+}

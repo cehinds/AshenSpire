@@ -375,7 +375,7 @@ function removeKind(context, kindName, ids, documents)
             action: removal.dropRowsAction,
             field: file.idKey,
         })),
-        ...kind.references,
+        ...kind.references.filter((place) => !place.renameOnly),
     ];
     for (const place of places)
     {

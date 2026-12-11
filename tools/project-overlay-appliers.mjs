@@ -45,6 +45,7 @@ import {
 } from './lib/studio-player-sheets.mjs';
 import characterWords from './score-studio/studio/workspace/character/characterConfig.json' with { type: 'json' };
 import { ExpandGameTokens } from './project-overlay-config.mjs';
+import { ApplyCreationFromLoadout } from './project-overlay-creation.mjs';
 import {
     ApplyRemovals,
     RenameRecordId,
@@ -253,6 +254,7 @@ function applyCharacterSheets(context)
             throw OverlayError(OverlayMessageKeys.characterNoClass, { id: record.id });
         }
         adoptClassId(context, classRow, record);
+        ApplyCreationFromLoadout(context, record);
         writeSheet(context, record, classRow);
     }
 }

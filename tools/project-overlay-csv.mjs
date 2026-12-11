@@ -163,3 +163,29 @@ export function RenameCsvCells(document, change, rule)
         document.lines[row.index] = raw.join(csvWords.comma);
     }
 }
+
+/**
+ * Sets cells of the rows whose rule column holds the id (and whose where columns match).
+ * @param {object} document The CSV document.
+ * @param {string} id The id the rule column holds.
+ * @param {object} rule column, and optionally where.
+ * @param {object} values New cell text by column name.
+ * @returns {void}
+ */
+export function SetCsvCells(document, id, rule, values)
+{
+    const held = new Set([id]);
+    for (const row of rowsOf(document).filter((candidate) => rowIsIn(document, candidate, rule, held)))
+    {
+        const raw = rawCellsOf(document.lines[row.index]);
+        for (const [column, text] of Object.entries(values))
+        {
+            const place = document.header.indexOf(column);
+            if (place >= 0)
+            {
+                raw[place] = text;
+            }
+        }
+        document.lines[row.index] = raw.join(csvWords.comma);
+    }
+}

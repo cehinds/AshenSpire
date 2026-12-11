@@ -179,7 +179,38 @@
       "size",
       "tint",
       "artFaces"
-    ]
+    ],
+    "creation": {
+      "$note": "A project character's creation entry comes from its loadout: the class row's relics, the creation lists and the baseline kit's hands.",
+      "creationFile": "{gameRoot}/content/characterCreation.json",
+      "creationKey": "classes",
+      "kitsFile": "{gameRoot}/content/startingKits.csv",
+      "kitClassColumn": "classId",
+      "kitWhere": {
+        "baseline": "true"
+      },
+      "classRowFields": {
+        "startingRelic": "startingRelic",
+        "kitRelic": "kitRelic"
+      },
+      "creationLists": {
+        "armourIds": [
+          "armor"
+        ],
+        "handIds": [
+          "mainHand",
+          "offHand"
+        ],
+        "relicIds": [
+          "startingRelic",
+          "kitRelic"
+        ]
+      },
+      "kitColumns": {
+        "rightHand": "mainHand",
+        "leftHand": "offHand"
+      }
+    }
   },
   "removals": {
     "$note": "Per record kind (the kinds in projects/startOptions/startOptions.json): files lists the files whose rows (by idKey) are dropped, removeFiles the files named for one record ({id}), references the places that mention a record and are scrubbed (file, at: a dot path with * for every child, action: dropRows with field, pruneIds, dropKeys or pruneTags with tagPrefix). minimum is the fewest rows that must remain, or null. A kind with another applier is handled there. emits lists the ids a drop hands on to a derived kind (a field of each dropped row); a derived kind is not one a project removes but one that follows from another.",
@@ -485,6 +516,21 @@
               "field": "id"
             }
           ]
+        },
+        {
+          "file": "{gameRoot}/content/outfits.csv",
+          "action": "dropCsvRows",
+          "column": "classId",
+          "renameOnly": true
+        },
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "scope",
+          "where": {
+            "family": "armour"
+          },
+          "renameOnly": true
         },
         {
           "file": "{gameRoot}/content/tagging.csv",
