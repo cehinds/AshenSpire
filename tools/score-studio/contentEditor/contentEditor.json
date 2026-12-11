@@ -2345,6 +2345,29 @@
           "hint": "Card widths out of 100 kept above and below the line."
         },
         {
+          "path": "reminder.fill",
+          "label": "Add reminder text",
+          "type": "select",
+          "options": [
+            "always",
+            "whenRoom",
+            "never"
+          ],
+          "hint": "always adds it to every card with a reminder, never leaves it off, whenRoom adds it only when the keyword line, ability and reminder fit in the lines below."
+        },
+        {
+          "path": "reminder.maxLines",
+          "label": "Reminder text: most lines",
+          "type": "number",
+          "hint": "With whenRoom: the most lines the keyword line, the ability and the reminder may take together. A card over it loses the reminder."
+        },
+        {
+          "path": "reminder.charsPerLine",
+          "label": "Characters per line",
+          "type": "number",
+          "hint": "How many characters count as one line when the lines are added up, such as 22."
+        },
+        {
           "path": "reminder.show.default",
           "label": "Show reminder text",
           "type": "boolean",
@@ -2409,6 +2432,18 @@
           },
           "allowEmpty": true,
           "hint": "A design token colour for the token's name. Blank keeps the card text colour."
+        },
+        {
+          "path": "tokens.keywordChipLook.tag.showsGlyph",
+          "label": "Keyword line tag icon",
+          "type": "boolean",
+          "hint": "On puts the tag glyph before a tag in the keyword line. Off prints the plain word."
+        },
+        {
+          "path": "tokens.keywordChipLook.stance.showsGlyph",
+          "label": "Keyword line stance icon",
+          "type": "boolean",
+          "hint": "On puts the stance icon before a stance in the keyword line (the icon before Attack Chain). Off prints the plain word."
         },
         {
           "path": "tokens.stanceFormat",

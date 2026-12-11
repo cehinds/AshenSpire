@@ -276,9 +276,41 @@ export function PrefixText(tags, skip = [], stances = {})
 
 function remindersShown(cardType)
 {
-    const { show } = settings().reminder;
+    const { show, fill, fills } = settings().reminder;
 
-    return show.byCardType?.[cardType] ?? show.default;
+    return fill !== fills.never && (show.byCardType?.[cardType] ?? show.default);
+}
+
+// The characters a block prints: a token is counted by its name, without its marks.
+function printedLength(text)
+{
+    const [open, close] = tokenOf(codes().sentinel).split(codes().sentinel);
+
+    return text.split(open).join(NONE).split(close).join(NONE).length;
+}
+
+function linesOf(text, charsPerLine)
+{
+    return Math.ceil(printedLength(text) / charsPerLine);
+}
+
+/**
+ * Whether a face keeps its reminder lines: always, never, or only when the keyword line, the
+ * ability and the reminder together take no more than reminder.maxLines lines.
+ * @param {string[]} blocks The keyword line and each ability line, as plain text.
+ * @param {string[]} reminders Each reminder line, as plain text.
+ */
+export function KeepReminders(blocks, reminders)
+{
+    const { fill, fills, maxLines, charsPerLine } = settings().reminder;
+    if (fill !== fills.whenRoom)
+    {
+        return fill === fills.always;
+    }
+    const lines = [...blocks, ...reminders]
+        .reduce((total, text) => total + linesOf(text, charsPerLine), FIRST);
+
+    return lines <= maxLines;
 }
 
 /**

@@ -3,7 +3,7 @@
 // not promote this budget: every ordinary face owes the same three lines.
 import { effectiveD20Percent } from './d20Chance.js';
 import { SplitAfter } from './splitAfter.js';
-import { SplitFaceBlocks, SplitPrefix } from './cardTextGrammar.js';
+import { KeepReminders, SplitFaceBlocks, SplitPrefix } from './cardTextGrammar.js';
 import { balanceCardText } from './effectConfig.js';
 
 export const FACE_EFFECT_LINES = 3;
@@ -212,7 +212,11 @@ export function cardFaceProjection(def, opts = {}) {
 // The keyword line leads and the reminder lines follow, in the compact reading and the roomy one.
 function withKeywordClauses(projection, keyword, reminders) {
   const lead = keyword ? [{ kind: KEYWORD_CLAUSE_KIND, html: keyword }] : [];
-  const tail = reminders.map(html => ({ kind: REMINDER_CLAUSE_KIND, html }));
+  const blocks = [keyword, ...projection.clauses.map(clause => clause.html)].filter(Boolean);
+  const kept = KeepReminders(blocks.map(plain), reminders.map(plain))
+    ? reminders
+    : [];
+  const tail = kept.map(html => ({ kind: REMINDER_CLAUSE_KIND, html }));
   const wrap = clauses => [...lead, ...clauses, ...tail];
   return {
     ...projection,
