@@ -1,5 +1,14 @@
 // Calls the /__content/ API that `npm run play` serves; routes come from contentApi.json.
 import { TextHash } from './textHash.js';
+import {
+    CancelContentLoads,
+    IsCancelled,
+    PrimeFiles,
+    PrimeFolder,
+    ReadOptions,
+} from './contentPrime.js';
+
+export { CancelContentLoads };
 
 const JSON_HEADERS = {
     'Content-Type': 'application/json',
@@ -8,7 +17,6 @@ const METHOD_PUT = 'PUT';
 const METHOD_POST = 'POST';
 const EMPTY_BODY = '{}';
 const SINCE_PARAMETER = 'since';
-const PATH_PARAMETER = 'path';
 
 let refusalOfWrites = () => null;
 
@@ -40,13 +48,21 @@ export class ContentApi
     async Request(url, options = {})
     {
         let response;
+        const reading = !options.method;
         try
         {
-            response = await fetch(url, options);
+            response = await fetch(
+                url,
+                reading
+                    ? ReadOptions(options)
+                    : options,
+            );
         }
-        catch
+        catch (error)
         {
-            throw new Error(this.noServer);
+            throw IsCancelled(error)
+                ? error
+                : new Error(this.noServer);
         }
         const body = await response.json().catch(() => ({ error: this.noServer }));
         if (!response.ok)
@@ -73,34 +89,15 @@ export class ContentApi
     }
 
     /** Fetches every file of a folder in one request, so the reads that follow cost nothing. */
-    async PrimeFolder(folder)
+    PrimeFolder(folder)
     {
-        const body = await this.Request(`${this.routes.folder}?folder=${encodeURIComponent(folder)}`)
-            .catch(() => ({ texts: {} }));
-        Object.entries(body.texts).forEach(([name, text]) =>
-        {
-            this.folderTexts.set(`${folder}/${name}`, text);
-        });
+        return PrimeFolder(this, folder);
     }
 
     /** Fetches several files in one request; one that cannot be read is left to its own read. */
-    async PrimeFiles(paths)
+    PrimeFiles(paths)
     {
-        const wanted = paths.filter((path) => !this.folderTexts.has(path));
-        if (wanted.length === 0)
-        {
-            return;
-        }
-        const query = wanted.map((path) => `${PATH_PARAMETER}=${encodeURIComponent(path)}`).join('&');
-        const body = await this.Request(`${this.routes.files}?${query}`)
-            .catch(() => ({ texts: {} }));
-        Object.entries(body.texts).forEach(([path, text]) =>
-        {
-            if (typeof text === 'string')
-            {
-                this.folderTexts.set(path, text);
-            }
-        });
+        return PrimeFiles(this, paths);
     }
 
     /** The editable *.json names in one repo folder. */

@@ -39,15 +39,15 @@ const SHIP_JOB = new ShipJob();
 const ROUTES = {
     [`${METHOD_GET} ${routes.file}`]: async (req, root, query) =>
     {
-        return { text: await ReadContentFile(root, query.get('path')) };
+        return { text: await ReadContentFile(root, query.get(CONTENT_API.pathParameter)) };
     },
     [`${METHOD_GET} ${routes.list}`]: async (req, root, query) =>
     {
-        return { files: await ListContentFolder(root, query.get('folder')) };
+        return { files: await ListContentFolder(root, query.get(CONTENT_API.folderParameter)) };
     },
     [`${METHOD_GET} ${routes.folder}`]: async (req, root, query) =>
     {
-        return { texts: await ReadContentFolder(root, query.get('folder')) };
+        return { texts: await ReadContentFolder(root, query.get(CONTENT_API.folderParameter)) };
     },
     [`${METHOD_GET} ${routes.files}`]: async (req, root, query) =>
     {
