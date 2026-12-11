@@ -37,6 +37,7 @@ import {
 } from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { FillTagsSection } from './tagsSection.js';
+import { FillLayersSection } from '../layers/layersSection.js';
 import { InstallSectionReach } from './sectionReach.js';
 import { DrawStudioSections, RenderStudioHost } from './studioSections.js';
 import { FillTextSection } from './textSection.js';
@@ -55,6 +56,7 @@ const { selectors, ids } = inspector;
 const SizedClass = sections.classes.sized;
 const CardSectionIds = Object.values(ids).filter((id) => id !== ids.properties);
 const SectionFillers = Object.freeze({
+    [ids.layers]: FillLayersSection,
     [ids.basics]: FillBasicsSection,
     [ids.effects]: FillEffectsSection,
     [ids.tags]: FillTagsSection,
