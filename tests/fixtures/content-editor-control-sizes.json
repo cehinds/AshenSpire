@@ -4,7 +4,8 @@
     "numberRow": "a number field is one inline row, label and control side by side",
     "sizesFromConfig": "control sizes come from the form kit config, one variable per type",
     "wideFields": "wide types, multiline text and layout wide take the whole row",
-    "cssRules": "the stylesheet keeps rows on one line at any panel width"
+    "cssRules": "the stylesheet keeps rows on one line at any panel width",
+    "labelFirst": "the label keeps its share first and a narrow form stacks, from config"
   },
   "fields": {
     "number": {

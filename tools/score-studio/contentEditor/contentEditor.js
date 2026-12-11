@@ -313,9 +313,24 @@ class ContentEditor
         this.EmitContentSync();
     }
 
+    CanEmitEvents()
+    {
+        return typeof window !== 'undefined' && typeof CustomEvent !== 'undefined';
+    }
+
+    EmitSectionShown(sectionId)
+    {
+        if (!this.CanEmitEvents())
+        {
+            return;
+        }
+        const detail = { sectionId };
+        window.dispatchEvent(new CustomEvent(this.ui.sectionEvent, { detail }));
+    }
+
     EmitContentSync()
     {
-        if (typeof window === 'undefined' || typeof CustomEvent === 'undefined')
+        if (!this.CanEmitEvents())
         {
             return;
         }
@@ -504,6 +519,7 @@ class ContentEditor
         this.panes.optionBar.replaceChildren();
         this.SyncImpactVisibility(sectionId);
         this.toolbar.ShowSection(sectionId, this.current.filterText);
+        this.EmitSectionShown(sectionId);
         return this.Run(async () =>
         {
             this.SetStatus(this.text.loading);

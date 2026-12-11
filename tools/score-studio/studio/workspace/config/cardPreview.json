@@ -1,0 +1,27 @@
+{
+  "$note": "The Card preview pane: a large card in the Document area that follows the Game rules section being edited. Which sections open it, and whether it opens at all, are in the default layout file (cardPreview).",
+  "paneId": "X:cardPreview",
+  "panelId": "tab-card-preview",
+  "sectionEvent": "studio:game-rules-section",
+  "syncEvent": "studio:game-content-sync",
+  "redrawDelayMs": 120,
+  "maxCards": 2,
+  "classes": {
+    "root": "card-preview",
+    "bar": "card-preview-bar",
+    "cards": "card-preview-cards",
+    "slot": "card-preview-slot",
+    "title": "card-preview-title",
+    "face": "card-preview-face",
+    "remove": "card-preview-remove",
+    "picker": "card-preview-picker",
+    "empty": "card-preview-empty"
+  },
+  "text": {
+    "add": "workspaceHosted.cardPreview.add",
+    "remove": "workspaceHosted.cardPreview.remove",
+    "empty": "workspaceHosted.cardPreview.empty"
+  },
+  "faceWidth": "340px",
+  "faceWidthVariable": "--card-preview-width"
+}

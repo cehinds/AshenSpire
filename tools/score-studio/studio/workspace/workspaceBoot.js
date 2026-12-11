@@ -5,6 +5,7 @@ import { InstallCode } from './code/codeInstall.js';
 import { InstallDebug } from './debug/debugInstall.js';
 import { InstallExplorer } from './explorer/explorerInstall.js';
 import { InstallCardWordingSync } from '../cardWordingSync.js';
+import { InstallCardPreview } from './cardPreview/cardPreviewFollow.js';
 import { InstallCardTextBoxSync } from '../cardTextBoxSync.js';
 import { InstallFooterMarksSync } from '../footerMarksSync.js';
 import { InstallFaceSelection } from '../faceSelection.js';
@@ -75,6 +76,7 @@ export function InitWorkspace()
     InstallHosted();
     InstallExplorer();
     InstallCardWordingSync();
+    InstallCardPreview();
     InstallCardTextBoxSync();
     InstallFooterMarksSync();
     InstallFaceSelection(ShowGameRulesSection);

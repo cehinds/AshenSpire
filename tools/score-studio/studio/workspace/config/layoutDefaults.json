@@ -1,7 +1,13 @@
 {
-  "$note": "How Studio reads the default workspace layout file (games/ashenspire/studio/defaultLayout.json): where it is saved, which of its values the Advanced settings rows edit, and the Inspector view that holds Game rules. The layout itself lives only in that file.",
-  "file": "games/ashenspire/studio/defaultLayout.json",
-  "$note_file": "The game file Window > Save layout as default and the settings rows write, through the Game rules save path.",
+  "$note": "How Studio reads the default workspace layout file (the game's studio/defaultLayout.json): where it is saved, which of its values the Advanced settings rows edit, and the Inspector view that holds Game rules. The layout itself lives only in that file.",
+  "fileFromKinds": "../defaultLayout.json",
+  "$note_fileFromKinds": "The default layout file, as a path from the kinds folder like the hierarchy file; Window > Save layout as default and the settings rows write it through the Game rules save path.",
+  "path": {
+    "$note": "How the repo path of the file is worked out from the kinds folder (kinds.json folder) and fileFromKinds: leading parent steps are dropped, then each step is applied.",
+    "separator": "/",
+    "parent": "..",
+    "here": "."
+  },
   "modules": {
     "$note": "The modules the save loads when used, as paths from settings/defaultLayoutSave.js.",
     "host": "../../gameRulesHost.js",
@@ -19,10 +25,16 @@
     "solutionExplorerCollapsed": {
       "path": ["panels", "autoHide", "left"],
       "fallback": true
+    },
+    "cardPreviewEnabled": {
+      "path": ["cardPreview", "enabled"],
+      "fallback": true
     }
   },
   "hostSetting": "gameRulesHost",
   "explorerSetting": "solutionExplorerCollapsed",
+  "cardPreviewSetting": "cardPreviewEnabled",
+  "cardPreviewSectionsPath": ["cardPreview", "sections"],
   "valueTypes": {
     "$note": "The typeof name a yes/no setting is checked against.",
     "boolean": "boolean"

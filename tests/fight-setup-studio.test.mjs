@@ -9,7 +9,7 @@ import { RegisterRecordSource } from '../tools/score-studio/contentEditor/formKi
 import { installDom, rewardDom } from './helpers/dom.mjs';
 import {
     RegisterSectionAction,
-    SectionActionButtons,
+    SectionActionRows,
 } from '../tools/score-studio/contentEditor/sectionActions.js';
 import section from '../tools/score-studio/contentEditor/sections/fightSetups.json' with {
     type: 'json',
@@ -115,13 +115,12 @@ test('a section action button runs the handler the host registered', () =>
     const restore = installDom(rewardDom());
     const calls = [];
     RegisterSectionAction('testHandler', (context) => calls.push(context));
-    const [button] = SectionActionButtons(
+    const [row] = SectionActionRows(
         [{ handler: 'testHandler', label: 'Go', title: 'Run it' }],
-        'cls',
         { entry: 'e' },
     );
-    assert.equal(button.textContent, 'Go');
-    button.dispatchEvent({ type: 'click' });
+    assert.equal(row.label, 'Go');
+    row.run();
     restore();
     assert.deepEqual(calls, [{ entry: 'e' }]);
 });

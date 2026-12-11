@@ -1,7 +1,11 @@
 // Writes the default layout document to its game file through the Game rules save path, so the
 // file shows in Changes and is saved, kept in the project or committed like any other content.
 import config from '../config/layoutDefaults.json' with { type: 'json' };
-import { DocumentWithSetting, SetDefaultLayoutDocument } from './layoutDefaults.js';
+import {
+    DefaultLayoutFile,
+    DocumentWithSetting,
+    SetDefaultLayoutDocument,
+} from './layoutDefaults.js';
 
 // Loaded when used: the Game rules editor pulls in modules that import the Advanced settings.
 const loadHost = () => import(config.modules.host);
@@ -15,8 +19,9 @@ export async function SaveDefaultLayout(document)
     const editor = await loadEditor();
     await host.OpenGameRules();
     const store = await editor.ContentEditorStore();
-    await store.Load(config.file);
-    store.SetRoot(config.file, document);
+    const file = DefaultLayoutFile();
+    await store.Load(file);
+    store.SetRoot(file, document);
     await editor.SaveDirtyContentEditor();
 }
 

@@ -111,6 +111,13 @@
         "start": "openRules"
       },
       {
+        "id": "X:cardPreview",
+        "feature": null,
+        "selector": "#tab-card-preview",
+        "tab": null,
+        "start": "drawCardPreview"
+      },
+      {
         "id": "X:attributes",
         "feature": "attributes",
         "selector": "#tab-attributes",
@@ -521,6 +528,7 @@
     "renderWeights": "renderWeights",
     "renderArt": "renderArt",
     "openRules": "openRules",
+    "drawCardPreview": "drawCardPreview",
     "openAttributes": "openAttributes",
     "openRewards": "openRewards",
     "openProgression": "openProgression",

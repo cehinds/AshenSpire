@@ -5,6 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { RenderArtTab } from '../../artTab.js';
 import { RenderAttributesStudio } from '../../attributesStudio.js';
 import { OpenGameRules } from '../../gameRulesHost.js';
+import { DrawCardPreview } from '../cardPreview/cardPreviewPane.js';
 import { RenderProgressionStudio } from '../../progressionStudio.js';
 import { RenderRewardsStudio } from '../../rewardsStudio.js';
 import { RenderUiLayoutStudio } from '../../uiLayoutStudio.js';
@@ -25,6 +26,7 @@ const StartActions = Object.freeze({
     [StartName.renderWeights]: () => RenderWeights(),
     [StartName.renderArt]: () => RenderArtTab(),
     [StartName.openRules]: () => OpenGameRules(),
+    [StartName.drawCardPreview]: () => DrawCardPreview(),
     [StartName.openAttributes]: () => RenderAttributesStudio(),
     [StartName.openRewards]: () => RenderRewardsStudio(),
     [StartName.openProgression]: () => RenderProgressionStudio(),

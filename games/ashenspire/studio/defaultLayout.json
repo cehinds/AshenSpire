@@ -78,7 +78,7 @@
     "sectionPanes": {},
     "sizes": {
       "left": 440,
-      "right": 440,
+      "right": 340,
       "bottom": 0.36
     },
     "userSized": {
@@ -99,5 +99,19 @@
       }
     }
   },
-  "folded": []
+  "folded": [],
+  "cardPreview": {
+    "enabled": true,
+    "sections": [
+      "cardWording",
+      "cardTextBox",
+      "sigils",
+      "tags",
+      "cardTypes",
+      "cardTypeDefaults",
+      "footerMarks",
+      "railMarks"
+    ]
+  },
+  "$note_cardPreview": "enabled opens the Card preview in the Document area whenever one of these Game rules sections is shown; sections lists their ids."
 }

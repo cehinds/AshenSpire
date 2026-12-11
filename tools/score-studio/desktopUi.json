@@ -151,6 +151,14 @@
         "hintKey": "advancedSettings.rows.solutionExplorerCollapsed.hint"
       },
       {
+        "id": "cardPreviewEnabled",
+        "scope": "studio",
+        "type": "layoutToggle",
+        "setting": "cardPreviewEnabled",
+        "labelKey": "advancedSettings.rows.cardPreviewEnabled.label",
+        "hintKey": "advancedSettings.rows.cardPreviewEnabled.hint"
+      },
+      {
         "id": "features",
         "scope": "studio",
         "type": "features",

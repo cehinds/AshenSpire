@@ -2,6 +2,10 @@
   "$note": "The inspector's classes, ids, glyphs, views and card basics fields (studio/workspace/inspector/*.js). Words are in studioText/workspaceInspector.json.",
   "storageKey": "scoreStudio.workspace.inspector",
   "$note_storageKey": "Where the inspector keeps its own preferences: the basics fields shown and each section's settings.",
+  "header": {
+    "$note": "The Inspector header's controls. showDesignButton: false leaves the view dropdown (Properties, Design, Game rules) as the only way to Design.",
+    "showDesignButton": false
+  },
   "classes": {
     "$note": "The mockup's class names for the inspector's markup; the ported CSS styles them.",
     "dHead": "d-head",

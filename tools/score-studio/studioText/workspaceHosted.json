@@ -4,6 +4,12 @@
     "$note": "The tool panes: Effects, Sandbox, Weights, Design and Game rules.",
     "missing": "This tool is not on the page."
   },
+  "cardPreview": {
+    "$note": "The Card preview pane in the Document area.",
+    "add": "+ Add card",
+    "remove": "Remove",
+    "empty": "Select a card in the Gallery to see it here."
+  },
   "play": {
     "$note": "The Playtest pane's tool row and the notes in its body.",
     "pause": "Pause",

@@ -4,6 +4,7 @@
   "attributes": {
     "fieldPath": "data-field-path"
   },
+  "sectionEvent": "studio:game-rules-section",
   "text": {
     "search": "Search",
     "notSaved": "Not saved",
@@ -43,6 +44,11 @@
     "codeMissing": "{file} could not be opened.",
     "codeNoFile": "This entry has no JSON file to open.",
     "loadJson": "Load JSON",
+    "deleteEntry": "Delete…",
+    "deleteEntryTip": "Remove this entry. Refused while other entries still use it.",
+    "deleteConfirmTitle": "Delete {name}?",
+    "deleteConfirmText": "It is removed until Save writes the file. Anything that still uses it stops the delete.",
+    "deleteConfirm": "Delete",
     "loadJsonTitle": "Replace this entry from a JSON file",
     "loadedJson": "Loaded {file} into {name}. Save to keep it.",
     "loadJsonError": "Could not load JSON: {error}",
@@ -152,6 +158,7 @@
   "glyphs": {
     "load": "⭳",
     "export": "⭱",
+    "remove": "×",
     "code": "</>",
     "checked": "✓",
     "unchecked": "",
@@ -223,7 +230,13 @@
         "pixel": "px",
         "container": "cqw"
       },
-      "clampTemplate": "clamp({min}, {share}, {max})",
+      "clampTemplate": "clamp({min}, min({share}, {cap}), {max})",
+      "rowPercent": 100,
+      "labelMinPercent": 55,
+      "$note_labelMinPercent": "A label keeps at least this share of the row; a control's share is capped at the rest, and it shrinks to its own minPx before the label gives way.",
+      "stackBelowPx": 240,
+      "$note_stackBelowPx": "Below this form width a row stacks, the label above its control. It is the only stacked case.",
+      "titleJoin": ": ",
       "variables": {
         "height": "--ce-control-height",
         "widthPrefix": "--ce-control-width-"
@@ -232,6 +245,7 @@
         "number": { "minPx": 64, "sharePercent": 16, "maxPx": 96 },
         "numberOrToken": { "minPx": 96, "sharePercent": 30, "maxPx": 180 },
         "text": { "minPx": 120, "sharePercent": 50, "maxPx": 280 },
+        "groupedSides": { "minPx": 96, "sharePercent": 30, "maxPx": 140 },
         "select": { "minPx": 120, "sharePercent": 50, "maxPx": 280 }
       },
       "wideLayout": "wide",
@@ -256,8 +270,19 @@
       ],
       "classes": {
         "inline": "is-inline",
-        "wide": "is-wide"
+        "wide": "is-wide",
+        "stacked": "is-stacked"
       }
+    },
+    "entryMenu": {
+      "$note": "The rows of an entry header's one ⋮ menu, in order. action names what the row does: loadJson, exportJson, code (the </> rows), sectionActions (the section's own buttons) or delete. text and tip are keys of the content editor's words (text) or of whereUsed; glyph is a key of glyphs.",
+      "items": [
+        { "id": "loadJson", "action": "loadJson", "text": "loadJson", "tip": "loadJsonTitle", "glyph": "load" },
+        { "id": "exportJson", "action": "exportJson", "text": "exportJson", "tip": "exportJsonTitle", "glyph": "export" },
+        { "id": "code", "action": "code" },
+        { "id": "sectionActions", "action": "sectionActions" },
+        { "id": "delete", "action": "delete", "text": "deleteEntry", "tip": "deleteEntryTip", "glyph": "remove" }
+      ]
     },
     "classes": {
       "problem": "ce-problem",
