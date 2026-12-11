@@ -35,6 +35,7 @@ const [
     thirteenthTitle,
     fourteenthTitle,
     fifteenthTitle,
+    sixteenthTitle,
 ] = fixture.titles;
 
 const FIRST = 0;
@@ -310,4 +311,32 @@ test(fifteenthTitle, () =>
 
     assert.ok(CardTextChips(stanceToken).includes(glyphMarker));
     assert.ok(!CardTextChips(stanceToken, keywordChipLook).includes(glyphMarker));
+});
+
+test(sixteenthTitle, () =>
+{
+    const { wrap, faceKinds } = fixture.chain;
+    const [, short] = fixture.faceLines;
+    const { blockBreak } = balanceCardText.keywordLine;
+    const reminder = faceKinds.at(-1);
+    const keyword = wrap.keywordTokens.join(wrap.separator);
+    const [, , reminderLine] = short.text.split(blockBreak);
+    const text = [keyword, wrap.ability, reminderLine].join(blockBreak);
+    const wording = { keywordLine: { ...balanceCardText.keywordLine, separator: wrap.separator } };
+    try
+    {
+        SetCardTextWording({ settings: wordingWith(wording) });
+        const face = cardFaceProjection(fixture.base, { authoredHtml: text });
+        const kinds = face.clauses.map((clause) => clause.kind);
+
+        assert.equal(face.clauses[0].html, keyword);
+        assert.equal(kinds.filter((kind) => kind === fixture.chain.keywordKind).length, 1);
+        assert.ok(keyword.length > balanceCardText.reminder.charsPerLine);
+        assert.ok(!kinds.includes(reminder));
+    }
+    finally
+    {
+        SetCardTextWording();
+    }
+    assert.ok(faceKindsUnder(short, {}).includes(reminder));
 });

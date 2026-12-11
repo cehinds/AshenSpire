@@ -6,7 +6,7 @@
     "bottom": "flex-end"
   },
   "shipped": {
-    "style": ";--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw;--ic-keyword-weight:700;--ic-reminder-style:italic;--ic-keyword-rule-width:0.25cqw;--ic-keyword-rule-color:currentColor;--ic-keyword-rule-gap:0.8cqw",
+    "style": ";--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw;--ic-keyword-weight:700;--ic-reminder-style:italic;--ic-keyword-rule-width:0.25cqw;--ic-keyword-rule-color:currentColor;--ic-keyword-rule-gap:0.8cqw;--ic-keyword-rule-span:100%",
     "scale": 1
   },
   "centered": {
@@ -16,7 +16,7 @@
       "paddingBottomCqw": 2,
       "fontScale": 0.9
     },
-    "style": ";--ic-rules-pad-top:1.5cqw;--ic-rules-pad-bottom:2cqw;--ic-keyword-weight:700;--ic-reminder-style:italic;--ic-keyword-rule-width:0.25cqw;--ic-keyword-rule-color:currentColor;--ic-keyword-rule-gap:0.8cqw;--ic-rules-justify:center",
+    "style": ";--ic-rules-pad-top:1.5cqw;--ic-rules-pad-bottom:2cqw;--ic-keyword-weight:700;--ic-reminder-style:italic;--ic-keyword-rule-width:0.25cqw;--ic-keyword-rule-color:currentColor;--ic-keyword-rule-gap:0.8cqw;--ic-keyword-rule-span:100%;--ic-rules-justify:center",
     "scale": 0.9
   },
   "unreadable": {
@@ -25,7 +25,7 @@
       "paddingTopCqw": -3,
       "fontScale": 0
     },
-    "style": ";--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw;--ic-keyword-weight:700;--ic-reminder-style:italic;--ic-keyword-rule-width:0.25cqw;--ic-keyword-rule-color:currentColor;--ic-keyword-rule-gap:0.8cqw",
+    "style": ";--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw;--ic-keyword-weight:700;--ic-reminder-style:italic;--ic-keyword-rule-width:0.25cqw;--ic-keyword-rule-color:currentColor;--ic-keyword-rule-gap:0.8cqw;--ic-keyword-rule-span:100%",
     "scale": 1
   },
   "titles": [
@@ -46,9 +46,14 @@
         "show": true,
         "color": "#7a5a2c",
         "thicknessCqw": 0.4,
-        "marginCqw": 1
+        "marginCqw": 1,
+        "width": "text",
+        "widths": {
+          "box": "100%",
+          "text": "fit-content"
+        }
       },
-      "style": ";--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw;--ic-keyword-weight:700;--ic-reminder-style:italic;--ic-keyword-rule-width:0.4cqw;--ic-keyword-rule-color:#7a5a2c;--ic-keyword-rule-gap:1cqw"
+      "style": ";--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw;--ic-keyword-weight:700;--ic-reminder-style:italic;--ic-keyword-rule-width:0.4cqw;--ic-keyword-rule-color:#7a5a2c;--ic-keyword-rule-gap:1cqw;--ic-keyword-rule-span:fit-content"
     }
   }
 }

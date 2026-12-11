@@ -139,7 +139,8 @@
     "all of Grit keywords sit in one keyword line element",
     "a reminder is added by fill: always, never, or only when the card has room",
     "a short card keeps its reminder and a long one drops it",
-    "the keyword line prints tag and stance chips as plain words"
+    "the keyword line prints tag and stance chips as plain words",
+    "a keyword line that wraps stays one block, with the rule after it, and its lines count in the budget"
   ],
   "chain": {
     "$note": "Grit with the chain tag: block in a trigger, shown as the face reads it.",
@@ -259,7 +260,15 @@
       }
     },
     "glyphMarker": "combat-sigil",
-    "stanceToken": "{attack}"
+    "stanceToken": "{attack}",
+    "wrap": {
+      "separator": ", which is also, and in addition, ",
+      "ability": "Gain 1 Block.",
+      "keywordTokens": [
+        "{power}",
+        "{attack} {chain}"
+      ]
+    }
   },
   "faceLines": [
     {

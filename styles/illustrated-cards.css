@@ -92,6 +92,7 @@
   border-bottom: var(--ic-keyword-rule-width, 0) solid var(--ic-keyword-rule-color, currentColor);
   padding-bottom: var(--ic-keyword-rule-gap, 0);
   margin-bottom: var(--ic-keyword-rule-gap, 0);
+  width: var(--ic-keyword-rule-span, 100%);
 }
 
 :root .illustrated-card .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='reminder'] {

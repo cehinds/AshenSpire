@@ -2345,6 +2345,16 @@
           "hint": "Card widths out of 100 kept above and below the line."
         },
         {
+          "path": "keywordRule.width",
+          "label": "Keyword line width",
+          "type": "select",
+          "options": [
+            "box",
+            "text"
+          ],
+          "hint": "box: as wide as the text box. text: as wide as the keyword line. The line sits under the last wrapped line either way."
+        },
+        {
           "path": "reminder.fill",
           "label": "Add reminder text",
           "type": "select",

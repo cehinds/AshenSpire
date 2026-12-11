@@ -600,7 +600,8 @@
             "reminderStyle": "--ic-reminder-style",
             "ruleWidth": "--ic-keyword-rule-width",
             "ruleColor": "--ic-keyword-rule-color",
-            "ruleGap": "--ic-keyword-rule-gap"
+            "ruleGap": "--ic-keyword-rule-gap",
+            "ruleSpan": "--ic-keyword-rule-span"
           }
         },
         "$note": {
