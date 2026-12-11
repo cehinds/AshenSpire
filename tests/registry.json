@@ -1462,6 +1462,18 @@
       "on": true,
       "tests": {}
     },
+    "engine/modules/physics-lite/physics-lite.test.mjs": {
+      "category": "general",
+      "$note": "The physics-lite module's cases (cases.json), its tick handler and its declarations.",
+      "on": true,
+      "tests": {}
+    },
+    "engine/modules/transform/transform.test.mjs": {
+      "category": "general",
+      "$note": "The transform module's cases (cases.json) and declarations.",
+      "on": true,
+      "tests": {}
+    },
     "tests/a3-lean-retune.test.mjs": {
       "category": "legacy",
       "$note": "the A3 lean retune (FINISH D28, 2026-09-27).",

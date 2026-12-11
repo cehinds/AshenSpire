@@ -1,0 +1,443 @@
+{
+    "$note": "physics-lite cases, run by physics-lite.test.mjs. Step cases install settings (defaults over caseSettings, then the case's own), put one body (start: x, y, vx, vy; size bodySize) in the world, take one physics.step of dtMs (null: read the state's time.dtMs, stateDtMs) and check expect.state. Overlap cases put two bodies a and b and check physics.overlaps.",
+    "testNames": {
+        "componentDefaults": "physics-lite declares the physics global with a default",
+        "install": "Install puts the world from settings at globals.physics in world units",
+        "createDefaults": "Create builds the world from defaults.json",
+        "unknownEdge": "an edge that is not an edge rule is refused",
+        "notInstalled": "a step before Install is refused",
+        "noMutation": "a step never changes the state it is given",
+        "tickHandler": "the clock's tick moves bodies like the same steps by hand",
+        "longRun": "a long bouncing run ends at the pinned position on every machine",
+        "opsAndQueriesNamed": "every physicsConfig.json op and query name is implemented"
+    },
+    "caseSettings": {
+        "unitsPerPixel": 10,
+        "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 100,
+            "bottom": 50
+        }
+    },
+    "$note_caseSettings": "Walls at 0..1000 by 0..500 world units.",
+    "installExpect": {
+        "unitsPerPixel": 10,
+        "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 1000,
+            "bottom": 500
+        },
+        "edge": "bounce"
+    },
+    "badEdge": "slide",
+    "badEdgeError": "edge slide is not one of bounce,stop",
+    "notInstalledError": "no physics global",
+    "bodySize": {
+        "width": 10,
+        "height": 10
+    },
+    "dtMs": 16,
+    "entityId": "ball",
+    "tickRun": {
+        "ticks": 10,
+        "start": {
+            "x": 100,
+            "y": 100,
+            "vx": 3000,
+            "vy": -2000
+        }
+    },
+    "longRun": {
+        "ticks": 1000,
+        "start": {
+            "x": 123,
+            "y": 77,
+            "vx": 4321,
+            "vy": -2987
+        },
+        "expect": {
+            "x": 828,
+            "y": 376,
+            "vx": 4321,
+            "vy": 2987
+        }
+    },
+    "steps": [
+        {
+            "name": "move one tick",
+            "start": {
+                "x": 100,
+                "y": 100,
+                "vx": 1000,
+                "vy": -500
+            },
+            "expect": {
+                "state": {
+                    "x": 116,
+                    "y": 92,
+                    "vx": 1000,
+                    "vy": -500
+                }
+            }
+        },
+        {
+            "name": "bounce at the left wall",
+            "start": {
+                "x": 5,
+                "y": 100,
+                "vx": -1000,
+                "vy": 0
+            },
+            "expect": {
+                "state": {
+                    "x": 0,
+                    "y": 100,
+                    "vx": 1000,
+                    "vy": 0
+                }
+            }
+        },
+        {
+            "name": "bounce at the right wall",
+            "start": {
+                "x": 985,
+                "y": 100,
+                "vx": 1000,
+                "vy": 0
+            },
+            "expect": {
+                "state": {
+                    "x": 990,
+                    "y": 100,
+                    "vx": -1000,
+                    "vy": 0
+                }
+            }
+        },
+        {
+            "name": "bounce at the top wall",
+            "start": {
+                "x": 100,
+                "y": 5,
+                "vx": 0,
+                "vy": -1000
+            },
+            "expect": {
+                "state": {
+                    "x": 100,
+                    "y": 0,
+                    "vx": 0,
+                    "vy": 1000
+                }
+            }
+        },
+        {
+            "name": "bounce at the bottom wall",
+            "start": {
+                "x": 100,
+                "y": 485,
+                "vx": 0,
+                "vy": 1000
+            },
+            "expect": {
+                "state": {
+                    "x": 100,
+                    "y": 490,
+                    "vx": 0,
+                    "vy": -1000
+                }
+            }
+        },
+        {
+            "name": "stop at the left wall",
+            "start": {
+                "x": 5,
+                "y": 100,
+                "vx": -1000,
+                "vy": 0
+            },
+            "settings": {
+                "edge": "stop"
+            },
+            "expect": {
+                "state": {
+                    "x": 0,
+                    "y": 100,
+                    "vx": 0,
+                    "vy": 0
+                }
+            }
+        },
+        {
+            "name": "stop at the right wall",
+            "start": {
+                "x": 985,
+                "y": 100,
+                "vx": 1000,
+                "vy": 0
+            },
+            "settings": {
+                "edge": "stop"
+            },
+            "expect": {
+                "state": {
+                    "x": 990,
+                    "y": 100,
+                    "vx": 0,
+                    "vy": 0
+                }
+            }
+        },
+        {
+            "name": "stop at the top wall",
+            "start": {
+                "x": 100,
+                "y": 5,
+                "vx": 0,
+                "vy": -1000
+            },
+            "settings": {
+                "edge": "stop"
+            },
+            "expect": {
+                "state": {
+                    "x": 100,
+                    "y": 0,
+                    "vx": 0,
+                    "vy": 0
+                }
+            }
+        },
+        {
+            "name": "stop at the bottom wall",
+            "start": {
+                "x": 100,
+                "y": 485,
+                "vx": 0,
+                "vy": 1000
+            },
+            "settings": {
+                "edge": "stop"
+            },
+            "expect": {
+                "state": {
+                    "x": 100,
+                    "y": 490,
+                    "vx": 0,
+                    "vy": 0
+                }
+            }
+        },
+        {
+            "name": "bounce in a corner flips both axes",
+            "start": {
+                "x": 5,
+                "y": 5,
+                "vx": -1000,
+                "vy": -1000
+            },
+            "expect": {
+                "state": {
+                    "x": 0,
+                    "y": 0,
+                    "vx": 1000,
+                    "vy": 1000
+                }
+            }
+        },
+        {
+            "name": "landing exactly on a wall is not a hit",
+            "start": {
+                "x": 16,
+                "y": 100,
+                "vx": -1000,
+                "vy": 0
+            },
+            "expect": {
+                "state": {
+                    "x": 0,
+                    "y": 100,
+                    "vx": -1000,
+                    "vy": 0
+                }
+            }
+        },
+        {
+            "name": "a body past a wall moving away keeps its velocity",
+            "start": {
+                "x": -20,
+                "y": 100,
+                "vx": 1000,
+                "vy": 0
+            },
+            "expect": {
+                "state": {
+                    "x": 0,
+                    "y": 100,
+                    "vx": 1000,
+                    "vy": 0
+                }
+            }
+        },
+        {
+            "name": "no walls lets a body leave",
+            "start": {
+                "x": 5,
+                "y": 100,
+                "vx": -1000,
+                "vy": 0
+            },
+            "settings": {
+                "bounds": null
+            },
+            "expect": {
+                "state": {
+                    "x": -11,
+                    "y": 100,
+                    "vx": -1000,
+                    "vy": 0
+                }
+            }
+        },
+        {
+            "name": "slow movement is cut toward zero",
+            "start": {
+                "x": 100,
+                "y": 100,
+                "vx": -60,
+                "vy": 70
+            },
+            "expect": {
+                "state": {
+                    "x": 100,
+                    "y": 101,
+                    "vx": -60,
+                    "vy": 70
+                }
+            }
+        },
+        {
+            "name": "step reads the clock dtMs when params give none",
+            "start": {
+                "x": 100,
+                "y": 100,
+                "vx": 1000,
+                "vy": 0
+            },
+            "dtMs": null,
+            "stateDtMs": 32,
+            "expect": {
+                "state": {
+                    "x": 132,
+                    "y": 100,
+                    "vx": 1000,
+                    "vy": 0
+                }
+            }
+        }
+    ],
+    "overlaps": [
+        {
+            "name": "boxes that touch on an edge do not overlap",
+            "boxes": {
+                "a": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 10,
+                    "height": 10
+                },
+                "b": {
+                    "x": 10,
+                    "y": 0,
+                    "width": 10,
+                    "height": 10
+                }
+            },
+            "expect": {
+                "result": false
+            }
+        },
+        {
+            "name": "boxes that cross at a corner overlap",
+            "boxes": {
+                "a": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 10,
+                    "height": 10
+                },
+                "b": {
+                    "x": 9,
+                    "y": 9,
+                    "width": 10,
+                    "height": 10
+                }
+            },
+            "expect": {
+                "result": true
+            }
+        },
+        {
+            "name": "boxes that touch at a corner do not overlap",
+            "boxes": {
+                "a": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 10,
+                    "height": 10
+                },
+                "b": {
+                    "x": 10,
+                    "y": 10,
+                    "width": 10,
+                    "height": 10
+                }
+            },
+            "expect": {
+                "result": false
+            }
+        },
+        {
+            "name": "a box inside another overlaps",
+            "boxes": {
+                "a": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 10,
+                    "height": 10
+                },
+                "b": {
+                    "x": 2,
+                    "y": 2,
+                    "width": 3,
+                    "height": 3
+                }
+            },
+            "expect": {
+                "result": true
+            }
+        },
+        {
+            "name": "boxes far apart do not overlap",
+            "boxes": {
+                "a": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 10,
+                    "height": 10
+                },
+                "b": {
+                    "x": 50,
+                    "y": 50,
+                    "width": 10,
+                    "height": 10
+                }
+            },
+            "expect": {
+                "result": false
+            }
+        }
+    ]
+}
