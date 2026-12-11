@@ -14,6 +14,8 @@ import {
     SwitchPlan,
     WithFeatureSwitched,
 } from '../src/model/gameFeatures/featureState.js';
+import { SingleFightPlan } from '../src/model/gameFeatures/singleFight.js';
+import { FeatureProblems } from '../src/model/gameFeatures/featureProblems.js';
 import { SceneGraphErrors } from '../engine/core/scenes/sceneGraph.js';
 import { realGame } from './helpers/gameFeaturesFixture.mjs';
 
@@ -137,4 +139,35 @@ test('a locked feature cannot be switched off', () =>
 {
     assert.deepEqual(WithFeatureSwitched(stock, 'combat', false), stock);
     assert.equal(IsFeatureOn(stock, 'combat'), true);
+});
+
+test('the single fight plan reads the configured fight, and a campaign has none', () =>
+{
+    assert.equal(SingleFightPlan(stock), null);
+    const fight = { character: 'ashenKnight', enemy: 'mirrorKnight' };
+    const game = {
+        ...switchedOff(stock, [], 'singleFight'),
+        features: { startMode: 'singleFight', singleFight: fight },
+    };
+    assert.deepEqual(SingleFightPlan(game), { scene: 'combat', settings: fight });
+});
+
+test('a single fight needs a character and an enemy that exist', () =>
+{
+    const content = {
+        classes: [{ id: 'ashenKnight' }],
+        enemies: [{ id: 'mirrorKnight' }],
+    };
+    const make = (fight) =>
+    {
+        return {
+            ...stock,
+            features: { startMode: 'singleFight', singleFight: fight },
+        };
+    };
+    assert.deepEqual(FeatureProblems(make({ character: 'ashenKnight', enemy: 'mirrorKnight' }), content), []);
+    const missing = FeatureProblems(make({ character: 'ashenKnight' }), content);
+    assert.deepEqual(missing.map((entry) => entry.path), ['game.features.singleFight.enemy']);
+    const unknown = FeatureProblems(make({ character: 'nobody', enemy: 'nobody' }), content);
+    assert.equal(unknown.length, 2);
 });
