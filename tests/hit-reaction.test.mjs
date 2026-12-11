@@ -92,7 +92,7 @@ test(titles.catalog, () => {
     assert.ok(catalog.phases.includes(kind.phase));
     for (const param of Object.values(kind.params))
     {
-      assert.ok('default' in param);
+      assert.ok(Object.hasOwn(param, fixture.defaultKey));
     }
     for (const gate of kind.gates)
     {

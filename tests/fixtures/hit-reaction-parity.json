@@ -1639,5 +1639,6 @@
     ],
     "unknownKind": "nothing"
   },
-  "maskOpacity": 1
+  "maskOpacity": 1,
+  "defaultKey": "default"
 }

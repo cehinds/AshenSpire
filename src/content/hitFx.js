@@ -12,7 +12,8 @@ export const SQUASH_CLASS = squashClass;
 // The squash pivot as fractions of the figure box, from the origin text ("50% 100%").
 function originFractions(origin)
 {
-  const [across, down] = [...origin.matchAll(PERCENT)].map((match) => Number(match[1]) / percentScale);
+  const text = String(origin ?? '');
+  const [across, down] = [...text.matchAll(PERCENT)].map((match) => Number(match[1]) / percentScale);
   return { across, down };
 }
 
@@ -24,6 +25,10 @@ export function resizeBox(box, { scaleX, scaleY, origin })
     return box;
   }
   const { across, down } = originFractions(origin);
+  if (!Number.isFinite(across) || !Number.isFinite(down))
+  {
+    return box;
+  }
   const width = box.width * scaleX;
   const height = box.height * scaleY;
   return {

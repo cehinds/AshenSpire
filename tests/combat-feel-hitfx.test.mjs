@@ -11,7 +11,7 @@ import {
   hitReactionSquashes,
   resolveHit,
 } from '../src/content/hitReactions.js';
-import { withoutGatedKinds } from '../src/model/hitReaction.js';
+import { sampleBodyTrack, withoutGatedKinds } from '../src/model/hitReaction.js';
 import { HIT_REACTION_CATALOG } from '../src/content/hitReactions.js';
 import cases from './fixtures/combat-feel-hitfx.json' with { type: 'json' };
 
@@ -62,6 +62,13 @@ test(titles.squashBox, () => {
   assert.deepEqual(resizeBox(box, squash), expectedBox);
 });
 
+test(titles.badOrigin, () => {
+  assert.deepEqual(resizeBox(cases.canvas.box, cases.canvas.badOrigin), cases.canvas.box);
+  const track = sampleBodyTrack(cases.canvas.badOriginReaction, cases.canvas.probe);
+  assert.equal(track.scaleX, 1);
+  assert.equal(track.scaleY, 1);
+});
+
 test(titles.stageUses, () => {
   for (const pattern of Object.values(cases.canvasPatterns)) assert.match(stage, new RegExp(pattern));
 });
@@ -75,7 +82,7 @@ test(titles.heavy, () => {
 
 for (const bad of cases.badReactions)
 {
-  test(`${titles.bad}: ${bad.label}`, () => {
+  test([titles.bad, bad.label].join(cases.joiner), () => {
     const issues = combatFeelIssues(bad.reactions);
     assert.ok(issues.some((issue) => issue.includes(bad.mention)), issueText(issues));
   });

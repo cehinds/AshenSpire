@@ -3,6 +3,7 @@
 // parameters and defaults are content/config/ui/presentation/hitReactionBlocks.json.
 
 const NO_ITEMS = [];
+const PIVOT = /^\s*-?[\d.]+%\s+-?[\d.]+%\s*$/;
 
 function isStack(kind, catalog)
 {
@@ -233,7 +234,7 @@ function bellWeight(progress, peak, holdTo, power)
 
 function scaleTrack(block, progress, power)
 {
-    if (!block)
+    if (!block || !PIVOT.test(String(block.origin)))
     {
         return {
             scaleX: 1,
@@ -324,6 +325,7 @@ const TYPE_CHECKS = {
     share: inRange,
     text: isText,
     color: isText,
+    pivot: (value) => PIVOT.test(String(value)),
     boolean: (value) => value === true || value === false,
     angleOrAway: (value, param, vocab) => value === vocab.away || Number.isFinite(value),
     stepsByShare: (value, param, vocab) => isRows(value, param.type, vocab),

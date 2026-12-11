@@ -9,7 +9,8 @@
     "cssVars": "a resolved reaction writes its push, tint and squash as custom properties",
     "squashes": "only a reaction that changes the size carries the squash class",
     "opacity": "the canvas tint opacity is the flash block's",
-    "bad": "combatFeelIssues names a bad reaction"
+    "bad": "combatFeelIssues names a bad reaction",
+    "badOrigin": "an unplaceable pivot draws the box unsquashed"
   },
   "paths": {
     "css": "../styles/combat.css",
@@ -64,7 +65,24 @@
       "top": 120,
       "width": 150,
       "height": 100
-    }
+    },
+    "badOrigin": {
+      "scaleX": 1.5,
+      "scaleY": 0.5,
+      "origin": "center"
+    },
+    "badOriginReaction": {
+      "easePower": 2,
+      "blocks": {
+        "scale": {
+          "x": 1.5,
+          "y": 0.5,
+          "peak": 0.3,
+          "origin": "center"
+        }
+      }
+    },
+    "probe": 0.3
   },
   "cssVarCases": [
     {
@@ -275,6 +293,36 @@
         }
       ],
       "mention": "shake.minShare"
+    },
+    {
+      "label": "a pivot word",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "scale",
+              "origin": "center"
+            }
+          ]
+        }
+      ],
+      "mention": "scale.origin"
+    },
+    {
+      "label": "a pivot without percentages",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "scale",
+              "origin": "50% 0"
+            }
+          ]
+        }
+      ],
+      "mention": "scale.origin"
     }
   ]
 }

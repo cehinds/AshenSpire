@@ -155,9 +155,9 @@
             "default": 1
           },
           "origin": {
-            "type": "text",
+            "type": "pivot",
             "label": "Pivot",
-            "hint": "The point it stretches toward, like 50% 100% (feet down).",
+            "hint": "The point it stretches toward: two percentages like 50% 100% (feet down). Words such as center do not work.",
             "default": "50% 100%"
           },
           "peak": {
