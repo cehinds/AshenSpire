@@ -14,6 +14,7 @@ import {
     OnFaceSelectionChange,
     PartAtPoint,
     SelectedFaceParts,
+    SetFrameResolver,
 } from './faceSelection.js';
 import {
     NodePool,
@@ -90,6 +91,15 @@ function unionRect(rects)
     };
 }
 
+// The element a part's outline and handles surround, which is the one a gesture writes.
+function frameElementFor(entry, element)
+{
+    const driver = DriverFor(entry);
+    return driver?.HandleElement
+        ? driver.HandleElement(element, entry)
+        : element;
+}
+
 // The entries with hand handles on the face of the first one, with their elements.
 function handledEntries(entries)
 {
@@ -101,9 +111,7 @@ function handledEntries(entries)
         }))
         .map((item) => ({
             ...item,
-            element: item.element && item.driver?.HandleElement
-                ? item.driver.HandleElement(item.element, item.entry)
-                : item.element,
+            element: item.element && frameElementFor(item.entry, item.element),
         }))
         .filter((item) => item.driver && item.element);
     const faceKey = withDrivers[0]?.entry.faceKey;
@@ -505,6 +513,7 @@ async function nudge(items, cqwDelta)
 /** Starts drawing handles on the selection; later calls do nothing more. */
 export function InstallFaceHandles()
 {
+    SetFrameResolver(frameElementFor);
     requestPaint = OnLayoutChange(paint);
     OnFaceSelectionChange(() =>
     {

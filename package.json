@@ -51,6 +51,7 @@
     "test:fixcore:ui": "node tests/fixcore-combat-ui.browser.mjs",
     "test:studio:card-preview-fit": "node tests/card-preview-fit.browser.mjs",
     "test:studio:card-preview-keep-faces": "node tests/card-preview-keep-faces.browser.mjs",
+    "test:studio:gestures": "node tests/face-gestures.browser.mjs",
     "test:studio:workflows": "node tests/score-studio-workflows.browser.mjs",
     "test:studio:dock-workflow": "node tests/score-studio-dock-workflow.browser.mjs",
     "validate:ui": "node tools/ui-validate.mjs --check",

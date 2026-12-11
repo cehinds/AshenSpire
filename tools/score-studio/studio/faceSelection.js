@@ -21,6 +21,7 @@ let overlay = null;
 let boxes = null;
 const selectionOwner = Symbol(config.dom.hoverKey);
 let requestPaint = () => {};
+let frameResolver = (entry, element) => element;
 let isLocked = () => false;
 
 function fill(template, value)
@@ -438,7 +439,7 @@ function paint()
             entry.element = element;
             const key = fill(config.dom.selectedKey, index);
             keys.push(key);
-            drawBox(key, element, config.classes.selected, config.blank);
+            drawBox(key, frameResolver(entry, element), config.classes.selected, config.blank);
         }
     });
     if (hovered?.element?.isConnected)
@@ -465,6 +466,12 @@ export function InstallFaceSelection(openSectionById)
     document.addEventListener(config.dom.domEvents.click, onClick, true);
     document.addEventListener(config.dom.domEvents.move, onMove, true);
     document.addEventListener(config.dom.domEvents.key, onKey, true);
+}
+
+/** Sets how a selected part's outline element is found: the box the handles move and resize. */
+export function SetFrameResolver(resolver)
+{
+    frameResolver = resolver;
 }
 
 /** The overlay element handles draw into, so they share the selection's layer. */
