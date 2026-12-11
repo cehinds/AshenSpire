@@ -18,9 +18,5 @@
     "etag": "ETag",
     "lastModified": "Last-Modified"
   },
-  "extraHeaders": {
-    "tools/score-studio/sw.js": {
-      "Service-Worker-Allowed": "/"
-    }
-  }
+  "extraHeaders": {}
 }

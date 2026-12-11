@@ -39,9 +39,31 @@ async function stamped(response)
     });
 }
 
-async function refresh(request, mode = config.defaultCacheMode)
+// Workbox broadcast-update: tell the open tabs when a refreshed file differs from the cached one.
+let updatePending = false;
+
+async function announceUpdate(request, cached, response)
+{
+    const path = new URL(request.url).pathname;
+    const watched = config.updatedExtensions.some((extension) => path.endsWith(extension));
+    const previous = cached?.headers.get(config.etagHeader);
+    const current = response.headers.get(config.etagHeader);
+    if (!watched || !previous || !current || previous === current)
+    {
+        return;
+    }
+    updatePending = true;
+    const clients = await self.clients.matchAll();
+    clients.forEach((client) => client.postMessage(config.updatedMessage));
+}
+
+async function refresh(request, mode = config.defaultCacheMode, cached = null)
 {
     const response = await fetch(request, { cache: mode });
+    if (response.ok)
+    {
+        await announceUpdate(request, cached, response);
+    }
     if (response.ok || isMissing(response))
     {
         const cache = await caches.open(config.cacheName);
@@ -70,7 +92,7 @@ async function answer(event)
     }
     if (!isFresh(cached))
     {
-        event.waitUntil(refresh(event.request).catch(() => undefined));
+        event.waitUntil(refresh(event.request, config.defaultCacheMode, cached).catch(() => undefined));
     }
     return cached;
 }
@@ -140,5 +162,9 @@ self.addEventListener(config.events.message, (event) =>
     if (event.data === config.revalidateMessage)
     {
         event.waitUntil(revalidateAll());
+    }
+    if (event.data === config.helloMessage && updatePending)
+    {
+        event.source.postMessage(config.updatedMessage);
     }
 });

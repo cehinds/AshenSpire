@@ -2,7 +2,7 @@
   "$note": "Score Studio's service worker: stale-while-revalidate for modules, JSON and pictures, and a remembered 404 for missing art. Read by sw.js and swClient.js.",
   "cacheName": "ashenspire-studio-v1",
   "script": "sw.js",
-  "scope": "/",
+  "scope": "/tools/score-studio/",
   "freshSeconds": 300,
   "millisecondsPerSecond": 1000,
   "getMethod": "GET",
@@ -29,6 +29,18 @@
   "$note_missingStatuses": "These answers are kept until the Gallery's Reload message clears them.",
   "stampHeader": "x-studio-cached-at",
   "revalidateMessage": "revalidate",
+  "updatedMessage": {
+    "type": "updated"
+  },
+  "$note_updatedMessage": "Posted to every open tab when a background refresh of a file Studio runs (module, script or JSON) comes back with a different ETag than the cached copy.",
+  "updatedExtensions": [".js", ".mjs", ".json"],
+  "etagHeader": "etag",
+  "messageEvent": "message",
+  "updatedToast": {
+    "message": "Studio updated. Reload to use it",
+    "action": "Reload",
+    "durationMs": 60000
+  },
   "revalidateConcurrency": 6,
-  "workerAllowedHeader": "Service-Worker-Allowed"
+  "helloMessage": "hello"
 }
