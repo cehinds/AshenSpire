@@ -4409,7 +4409,7 @@ article.enemy-move-card.as-option:not(.is-selected):hover { border-color: var(--
   align-items:center; width:100%; min-width:0; max-width:none; padding:8px;
   border:1px solid var(--line-soft, #5e4c32); border-radius:10px;
 }
-.cc-card-selectors[data-view="list"] .poker-equipment-choice.on { border-color:var(--gold, #c9a227); }
+.cc-card-selectors[data-view="list"] .poker-equipment-choice.on { border-color:var(--gold); }
 /* The list view sets its cards beside their own text, so it reads a narrower
    width — `sizing.levels.glance.variants.compact` in card.json, not a number
    invented here. The TRACK above reads the same token, so the column and the
@@ -7038,6 +7038,6 @@ body.reduced-motion .as-toast { transition: none; }
 
 /* A tag or stance token in card text: its glyph or mark, its name, the description on hover. */
 .text-chip { display: inline; font-weight: 600; cursor: help; white-space: nowrap; }
-.text-chip-tag { color: var(--gold, #c9a227); }
+.text-chip-tag { color: var(--gold); }
 .text-chip .combat-sigil { width: 1em; height: 1em; display: inline-block; vertical-align: -.15em; margin-right: .15em; }
 .text-chip .combat-sigil svg { width: 100%; height: 100%; }
