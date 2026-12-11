@@ -36,7 +36,6 @@ const packIds = sources.packs.map((pack) => pack.id);
 // The states config lists them in this order.
 const [verifiedState, missingState, staleState] = Object.keys(sources.states);
 const NO_ITEMS = 0;
-const ONE_ITEM = 1;
 const DEFAULT_STATUS = sources.http.badRequest;
 const CONFLICT_STATUS = sources.http.conflict;
 let running = false;
@@ -86,14 +85,59 @@ function stateOf(pin, pack, root)
     }
 }
 
-/** The pinned release and one state row (verified, missing or stale) for each pack. */
-export function PackStates(root)
+function checkedFolder(folder)
+{
+    const text = typeof folder === sources.types.string
+        ? folder
+        : '';
+    const shaped = text.length > 0
+        && text.length <= limits.maxPathLength
+        && !nulPattern.test(text)
+        && isAbsolute(text);
+    if (!shaped || !existsSync(text) || !statSync(text).isDirectory())
+    {
+        throw ArtPackError(keys.folderInvalid);
+    }
+    return text;
+}
+
+// The zip the pin names for the pack, inside the folder.
+function zipInFolder(pin, pack, folder)
+{
+    return join(folder, pin.packs[pack].zip);
+}
+
+function isFile(path)
+{
+    return existsSync(path) && statSync(path).isFile();
+}
+
+/**
+ * The pinned release and one state row (verified, missing or stale) for each pack. With a folder,
+ * each row also says whether the folder holds the pack's pinned zip (`inFolder`) and its name.
+ */
+export function PackStates(root, folder = undefined)
 {
     const pin = readPin(root);
+    const where = folder === undefined
+        ? undefined
+        : checkedFolder(folder);
     return {
         repo: pin.repo,
         tag: pin.tag,
-        packs: packIds.map((pack) => stateOf(pin, pack, root)),
+        packs: packIds.map((pack) =>
+        {
+            const row = stateOf(pin, pack, root);
+            if (where === undefined)
+            {
+                return row;
+            }
+            return {
+                ...row,
+                zip: pin.packs[pack].zip,
+                inFolder: isFile(zipInFolder(pin, pack, where)),
+            };
+        }),
     };
 }
 
@@ -114,46 +158,43 @@ function checkedPacks(asked)
     return packIds.filter((pack) => list.includes(pack));
 }
 
-function checkedZipPath(zipPath)
-{
-    const text = typeof zipPath === sources.types.string
-        ? zipPath
-        : '';
-    const shaped = text.length > 0
-        && text.length <= limits.maxPathLength
-        && !nulPattern.test(text)
-        && isAbsolute(text)
-        && text.toLowerCase().endsWith(limits.zipExtension);
-    if (!shaped || !existsSync(text) || !statSync(text).isFile())
-    {
-        throw ArtPackError(keys.zipPathInvalid);
-    }
-    return text;
-}
-
-function pinnedArgs(request, packs)
+// Each builder returns the argument lists of the fetch-art runs to make, one list per run.
+function pinnedRuns(request, packs)
 {
     return [
-        flags.packFlag,
-        packs.join(limits.packSeparator),
+        [
+            flags.packFlag,
+            packs.join(limits.packSeparator),
+        ],
     ];
 }
 
-function localZipArgs(request, packs)
+// fetch-art verifies one zip per run, against the sha256 the pin names for that pack.
+function folderRuns(request, packs, root)
 {
-    if (packs.length !== ONE_ITEM)
+    const folder = checkedFolder(request.folder);
+    const pin = readPin(root);
+    return packs.map((pack) =>
     {
-        throw ArtPackError(keys.zipNeedsOnePack);
-    }
-    return [
-        flags.fromFlag,
-        checkedZipPath(request.zipPath),
-        flags.packFlag,
-        packs[0],
-    ];
+        const zip = zipInFolder(pin, pack, folder);
+        if (!isFile(zip))
+        {
+            throw ArtPackError(keys.zipMissing, {
+                pack,
+                zip: pin.packs[pack].zip,
+                folder,
+            });
+        }
+        return [
+            flags.fromFlag,
+            zip,
+            flags.packFlag,
+            pack,
+        ];
+    });
 }
 
-function otherReleaseArgs(request, packs, root)
+function otherReleaseRuns(request, packs, root)
 {
     if (!repoPattern.test(request.repo ?? ''))
     {
@@ -173,32 +214,30 @@ function otherReleaseArgs(request, packs, root)
             pinTag: pin.tag,
         });
     }
-    return pinnedArgs(request, packs);
+    return pinnedRuns(request, packs);
 }
 
-const ArgumentBuilders = Object.freeze({
-    pinned: pinnedArgs,
-    localZip: localZipArgs,
-    otherRelease: otherReleaseArgs,
+const RunBuilders = Object.freeze({
+    pinned: pinnedRuns,
+    folder: folderRuns,
+    otherRelease: otherReleaseRuns,
 });
 
 /**
- * The argument list for fetch-art (never a shell string), or an ArtPackError naming what is wrong.
- * request is { source, packs, zipPath?, repo?, tag? }.
+ * The fetch-art runs to make, each an argument list (never a shell string), or an ArtPackError
+ * naming what is wrong. request is { source, packs, folder?, repo?, tag? }.
  */
-export function BuildFetchArgs(request, { root })
+export function BuildFetchRuns(request, { root })
 {
     const source = request?.source;
     const known = sources.kinds.some((kind) => kind.id === source);
-    if (!known || !Object.hasOwn(ArgumentBuilders, source))
+    if (!known || !Object.hasOwn(RunBuilders, source))
     {
         throw ArtPackError(keys.unknownSource, { source: String(source) });
     }
     const packs = checkedPacks(request.packs);
-    return [
-        join(root, ...sources.fetchTool.split(posixSeparator)),
-        ...ArgumentBuilders[source](request, packs, root),
-    ];
+    const tool = join(root, ...sources.fetchTool.split(posixSeparator));
+    return RunBuilders[source](request, packs, root).map((args) => [tool, ...args]);
 }
 
 /** Runs node on the arguments with no shell; resolves with the exit code and the output lines. */
@@ -242,7 +281,7 @@ export function RunFetchTool(args, { root })
  */
 export async function FetchArtPacks(request, context)
 {
-    const args = BuildFetchArgs(request, context);
+    const runs = BuildFetchRuns(request, context);
     if (running)
     {
         throw ArtPackError(keys.busy, {}, CONFLICT_STATUS);
@@ -251,11 +290,17 @@ export async function FetchArtPacks(request, context)
     try
     {
         const run = context.run ?? RunFetchTool;
-        const result = await run(args, context);
+        const results = [];
+        for (const args of runs)
+        {
+            results.push(await run(args, context));
+        }
+        const failed = results.find((result) => result.code !== 0);
+        const code = failed?.code ?? 0;
         return {
-            ok: result.code === 0,
-            code: result.code,
-            lines: result.lines,
+            ok: failed === undefined,
+            code,
+            lines: results.flatMap((result) => result.lines),
         };
     }
     finally
