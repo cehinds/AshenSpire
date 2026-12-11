@@ -182,8 +182,8 @@ Any workflow can be started by hand on any branch (Actions → *Run workflow*).
 GitHub blocks `pull_request_target` in public repositories unless an Actions policy allows it, and
 a blocked run ends in `startup_failure`. The repository's
 [Actions policy](https://github.com/cehinds/AshenSpire/settings/actions/rules/29691) allows it for
-`art-migrate.yml` and `pages-builds.yml` only. The policy also lists their other events, so a new
-trigger in either file (or a third workflow using `pull_request_target`) must be added to it.
+`art-migrate.yml`, `pages-builds.yml` and `merge-on-green.yml` only. The policy also lists their
+other events, so add any new trigger or workflow using `pull_request_target` to it.
 
 
 Settings: the header exposes **Reset to defaults** in both the title modal and
