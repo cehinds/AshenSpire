@@ -171,7 +171,13 @@
     "cssVars": {
       "tintFilter": "--hit-tint-filter",
       "tintEnd": "--hit-tint-end",
+      "squashX": "--hit-squash-x",
+      "squashY": "--hit-squash-y",
       "squashOrigin": "--hit-squash-origin",
+      "knockbackEnemy": "--hit-knock-enemy",
+      "knockbackPlayer": "--hit-knock-player",
+      "knockbackEnemyHeavy": "--hit-knock-enemy-heavy",
+      "knockbackPlayerHeavy": "--hit-knock-player-heavy",
       "bodyAnim": "--hit-body-anim"
     },
     "squashClass": "hit-squash",
