@@ -13,7 +13,7 @@ import { CsvRecord } from '../tools/score-studio/contentEditor/csvRecords.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { ExpandedSections, EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
-const TEXT = 'utf8';
+const TEXT = fixture.encoding;
 const NO_FIELD_SETS = {};
 const TEMPLATES = JSON.parse(readFileSync(join(REPO_ROOT, EDITOR_CONFIG.templates.file), TEXT));
 const SECTIONS = await ExpandedSections();
@@ -81,17 +81,19 @@ function csvRecordWhere(table, test)
         .find(test);
 }
 
-test('every shipped armour piece reads as one record keyed by class and id', async () =>
+test(fixture.titles.keyed, async () =>
 {
     const section = sectionOf(fixture.armour.sectionId);
     const { entries } = await open(section);
     const keys = entries.map((entry) => entry.key);
     assert.equal(new Set(keys).size, keys.length);
-    assert.ok(keys.includes(`reaver:${fixture.armour.sharedId}`));
-    assert.ok(keys.includes(`rogue:${fixture.armour.sharedId}`));
+    for (const sharedKey of fixture.armour.sharedKeys)
+    {
+        assert.ok(keys.includes(sharedKey));
+    }
 });
 
-test('a new heavy armour piece is written to its row, group and typed reduction', async () =>
+test(fixture.titles.heavy, async () =>
 {
     const section = sectionOf(fixture.armour.sectionId);
     const opened = await open(section);
@@ -104,18 +106,18 @@ test('a new heavy armour piece is written to its row, group and typed reduction'
     });
     assert.equal(result.key, armour.key);
     const row = csvRecordWhere(
-        rootOf(opened, section, 'piece'),
+        rootOf(opened, section, fixture.homes.piece),
         (record) => record.id === armour.id && record.classId === armour.values.classId,
     );
     assert.equal(row.name, armour.name);
-    assert.equal(rootOf(opened, section, 'group').armourItems[armour.id], armour.groupHome);
-    assert.deepEqual(rootOf(opened, section, 'typed').armour[armour.key].flat, armour.flat);
-    const gear = rootOf(opened, section, 'gear').find((item) => item.id === armour.gearId);
+    assert.equal(rootOf(opened, section, fixture.homes.group).armourItems[armour.id], armour.groupHome);
+    assert.deepEqual(rootOf(opened, section, fixture.homes.typed).armour[armour.key].flat, armour.flat);
+    const gear = rootOf(opened, section, fixture.homes.gear).find((item) => item.id === armour.gearId);
     assert.equal(gear.name, armour.gearName);
     assert.deepEqual(gear.tags, armour.gearTags);
 });
 
-test('an armour piece needs its class, and the same id may belong to another class', async () =>
+test(fixture.titles.needsClass, async () =>
 {
     const section = sectionOf(fixture.armour.sectionId);
     const opened = await open(section);
@@ -132,7 +134,7 @@ test('an armour piece needs its class, and the same id may belong to another cla
     assert.equal(Boolean(withoutClass.problem), true);
 });
 
-test('a new class is written to its row, kit, creation entry and starting armour', async () =>
+test(fixture.titles.newClass, async () =>
 {
     const section = sectionOf(fixture.classes.sectionId);
     const opened = await open(section);
@@ -144,16 +146,16 @@ test('a new class is written to its row, kit, creation entry and starting armour
         made,
     });
     assert.equal(result.key, made.id);
-    const classRow = rootOf(opened, section, 'class').find((item) => item.id === made.id);
+    const classRow = rootOf(opened, section, fixture.homes.class).find((item) => item.id === made.id);
     assert.equal(classRow.maxHp, made.maxHp);
     const kit = csvRecordWhere(
-        rootOf(opened, section, 'kit'),
+        rootOf(opened, section, fixture.homes.kit),
         (record) => record.id === made.kitKey,
     );
     assert.equal(kit.classId, made.id);
-    assert.ok(rootOf(opened, section, 'creation').classes[made.id]);
+    assert.ok(rootOf(opened, section, fixture.homes.creation).classes[made.id]);
     const outfit = csvRecordWhere(
-        rootOf(opened, section, 'outfit'),
+        rootOf(opened, section, fixture.homes.outfit),
         (record) => record.classId === made.id,
     );
     assert.equal(outfit.id, fixture.armour.sharedId);
