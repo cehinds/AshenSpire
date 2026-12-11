@@ -17952,6 +17952,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/project-overlay-stale-draft.test.mjs": {
+      "category": "general",
+      "$note": "A project's stale rules draft still gets sections the game added since.",
+      "on": true,
+      "tests": {}
+    },
     "tests/project-overlay-valid.test.mjs": {
       "category": "tooling",
       "$note": "A project that removes records builds an overlay the game's content validation accepts: what a",
