@@ -10,6 +10,7 @@ import {
     SetRailMarkBoxPreview,
 } from '../engineAdapter.js';
 import { MergedCardTypesDraft } from './liveCardTypes.js';
+import { WhenThawed } from './fitFreeze.js';
 import { state } from './studioState.js';
 import { RedrawGallery } from './workspace/gallery/galleryGrid.js';
 import { RedrawInspector } from './workspace/inspector/inspectorRedraw.js';
@@ -104,7 +105,7 @@ function onContentSync(event)
     const texts = new Map(files.map((file) => [file.path, file.text]));
     if (applyTexts(texts))
     {
-        redraw();
+        WhenThawed(redraw);
     }
 }
 
