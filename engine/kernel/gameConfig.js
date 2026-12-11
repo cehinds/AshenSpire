@@ -1,5 +1,6 @@
 import { rewardGroupProblems } from './rewardPolicy.js';
 import { RouteFloorTypeProblems } from './routeFloorTypes.js';
+import { ClassCardAttributeBonus, EnemyClassCardRow } from './classCardBonus.js';
 // Pure, host-neutral configuration resolution. No runtime code is evaluated.
 export class GameConfigError extends Error {
   constructor(path, message) { super(`${path}: ${message}`); this.name = 'GameConfigError'; this.path = path; }
@@ -605,6 +606,9 @@ export function enemyItemBonuses(row, content = {}, gearSettings = null) {
     const match = ITEM_MODIFIER.exec(modifier);
     if (match) bonus[match[1]] = (bonus[match[1]] || 0) + Number(match[2]);
   }
+  // An enemy that shares a class holds its passive class card too.
+  const classBonus = ClassCardAttributeBonus(EnemyClassCardRow(row), id => (content.cards || []).find(card => card.id === id));
+  for (const [id, points] of Object.entries(classBonus)) bonus[id] = (bonus[id] || 0) + points;
   return bonus;
 }
 // Authored `attributeOffset` (owner, 2026-10-25): added to each enemy attribute AFTER gear and relic bonuses, floored at 0.
@@ -749,7 +753,7 @@ function deriveCharacterContent(content, modules) {
     const pools = enemyPools({ ...c, resolvedAttributes: attributes }, settings, enemyLevel(c, settings), enemyItemBonuses(c, content, modules.gear));
     const deck = resolveCharacterDeck(c, content, modules.gear, settings.cardPoolRules), cards = new Set((content.cards || []).map(card => card.id));
     for (const id of deck) if (!cards.has(id)) fail(`$/content/characters/${c.id}/defaultDeck`, `unresolved card '${id}'`);
-    return { id: c.id, name: row.displayName || displayName(c.name), attributes, ...(Number.isSafeInteger(c.attributePoints) ? { attributePoints: c.attributePoints } : {}), defaultDeck: deck, loadout: { rightHand: gear.mainHand ?? null, leftHand: gear.offHand ?? null }, specialCardId: row.specialCardId, maxHp: pools.hp, ...(row.description ? { description: row.description } : {}), ...(row.enabled !== undefined ? { enabled: row.enabled } : {}) };
+    return { id: c.id, name: row.displayName || displayName(c.name), attributes, ...(Number.isSafeInteger(c.attributePoints) ? { attributePoints: c.attributePoints } : {}), defaultDeck: deck, loadout: { rightHand: gear.mainHand ?? null, leftHand: gear.offHand ?? null }, specialCardId: row.specialCardId, ...(row.specialCardPassive === true ? { specialCardPassive: true } : {}), maxHp: pools.hp, ...(row.description ? { description: row.description } : {}), ...(row.enabled !== undefined ? { enabled: row.enabled } : {}) };
   });
   if (Array.isArray(content.enemyCards) && !content.enemyCardsMerged) {
     const existing = new Set((content.cards || []).map(card => card.id));

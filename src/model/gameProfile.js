@@ -420,6 +420,17 @@ function projectGearSignatures(bundle, profile)
     }
 }
 /** @param {string | object} [profileOrAuthor] */
+// A passive class card is held, never dealt or offered, so the class keeps it off its deck
+// and pool; any other special card is the class's signature.
+function specialCardFields(def, row)
+{
+  if (row.specialCardPassive === true) return { specialCardId: row.specialCardId, specialCardPassive: true };
+  return {
+    cardPool: [...new Set([...(def.cardPool || []), row.specialCardId])],
+    startingSignatureCard: row.specialCardId,
+  };
+}
+
 export function applyGameProfileToContent(baseBundle, profileOrAuthor = 'default')
 {
     const profile = resolveGameProfile(profileOrAuthor), bundle = cloneLegacy(baseBundle);
@@ -491,10 +502,7 @@ export function applyGameProfileToContent(baseBundle, profileOrAuthor = 'default
                 maxHp: row.maxHp,
                 ...(row.description === undefined ? {} : { description: row.description }),
                 ...(gameModule(profile, 'cards')?.mode === 'configured'
-                    ? {
-                        cardPool: [...new Set([...(def.cardPool || []), row.specialCardId])],
-                        startingSignatureCard: row.specialCardId,
-                    }
+                    ? specialCardFields(def, row)
                     : {}),
             };
         });
