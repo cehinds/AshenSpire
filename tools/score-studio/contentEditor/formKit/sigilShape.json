@@ -1,0 +1,29 @@
+{
+  "$note": "The sigilShape field (sigilShape.js): its classes, words and the SVG it draws and accepts.",
+  "classes": {
+    "wrap": "ce-sigil-shape",
+    "preview": "ce-sigil-preview",
+    "search": "ce-sigil-search",
+    "invalid": "ce-invalid"
+  },
+  "words": {
+    "searchPlaceholder": "Search the icon library",
+    "searchHint": "Pick a mark from the icon library to use its shape.",
+    "pathHint": "SVG path data (M5 2h22...) or SVG shapes. Path data is wrapped as a path."
+  },
+  "listIdPrefix": "ce-sigil-icons-",
+  "svg": {
+    "namespace": "http://www.w3.org/2000/svg",
+    "viewBox": "0 0 32 32",
+    "pathOpen": "<path d=\"",
+    "pathClose": "\"/>",
+    "markupStart": "<",
+    "quote": "\"",
+    "safeMarkup": "^(?:<\\/?(?:path|circle|rect|g|ellipse|polygon|polyline|line)\\b[^<>]*>)+$",
+    "unsafeAttribute": "\\son\\w+\\s*=|javascript:",
+    "solidFill": "currentColor",
+    "outlineFill": "none",
+    "strokeWidth": "2",
+    "rows": 3
+  }
+}

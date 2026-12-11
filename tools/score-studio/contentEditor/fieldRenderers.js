@@ -5,6 +5,7 @@ import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { AttributeWeightsRenderer } from './formKit/attributeWeights.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
+import { SigilShapeRenderer } from './formKit/sigilShape.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
 import { ModifiersFieldRenderer } from './formKit/modifiersField.js';
@@ -41,6 +42,7 @@ const RENDERER_TYPES = {
     attributeWeights: AttributeWeightsRenderer,
     pairGrid: PairGridRenderer,
     tagArt: TagArtRenderer,
+    sigilShape: SigilShapeRenderer,
     modifiers: ModifiersFieldRenderer,
     reactionGrants: ReactionGrantsFieldRenderer,
     triggers: TriggersFieldRenderer,

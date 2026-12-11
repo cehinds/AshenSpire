@@ -994,6 +994,9 @@
       "$include": "sections/cardTypes.json"
     },
     {
+      "$include": "sections/sigils.json"
+    },
+    {
       "$include": "sections/rarities.json"
     },
     {
