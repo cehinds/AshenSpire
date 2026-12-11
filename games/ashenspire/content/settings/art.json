@@ -683,7 +683,8 @@
           "edgeClearancePx": "Pixels kept clear between the rules text and its box edge on every side, so a line is never clipped. 0 puts the text on the edge.",
           "fitBehaviour": "How the rules text fits its box. shrink: it keeps its set size and only gets smaller when it would overflow, down to minSizePt. fixed: one size, never changed, overflow clips. grow: it may also grow up to maxSizePt, as the older scale settings did.",
           "minSizePt": "The smallest the rules text may shrink to, in the project size unit. Blank uses minScale of the set size.",
-          "maxSizePt": "The largest the rules text may grow to when fit behaviour is grow. Blank uses maxScale of the set size."
+          "maxSizePt": "The largest the rules text may grow to when fit behaviour is grow. Blank uses maxScale of the set size.",
+          "autoScale": "Whether the rules text resizes when its box is scaled. Off makes the fit behaviour fixed: one size, never changed, overflow clips. On uses fitBehaviour."
         },
         "boundedBy": "textBox",
         "boundSources": {
@@ -903,6 +904,7 @@
         },
         "lineWrap": "wrap",
         "partGap": 1,
+        "autoScale": true,
         "fitBehaviour": "shrink",
         "fitBehaviours": {
           "shrink": "shrink",

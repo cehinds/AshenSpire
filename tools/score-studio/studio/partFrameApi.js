@@ -5,6 +5,7 @@ import config from './partFrameApi.json' with { type: 'json' };
 import { FacePartById } from './faceSelection.js';
 import { ContentEditorStore } from '../contentEditor/contentEditor.js';
 import {
+    AutoScaleOf,
     CurrentTextBox,
     FlowAttach,
     FlowDetach,
@@ -87,7 +88,8 @@ function relativeFrame(element, face)
  * Where a part is, as drawn and as set.
  * @param {Element} face The card face (the first one when left out).
  * @param {string} partId A selectable part id.
- * @returns {{clientRect: DOMRect|null, frame: object, pin: object, inFlow: boolean}} Read from
+ * @returns {{clientRect: DOMRect|null, frame: object, pin: object, inFlow: boolean,
+ *   autoScale: boolean}} autoScale off means the font size never changes when a box resizes. Read from
  *   the preview, so it matches what is drawn.
  */
 export function ResolvePartFrame(face, partId)
@@ -110,6 +112,7 @@ export function ResolvePartFrame(face, partId)
             ? fit[keys.frame] ?? {}
             : detached ?? {},
         pin: fit[keys.pin] ?? {},
+        autoScale: AutoScaleOf(CurrentTextBox()),
         inFlow: !layerId && !IsDetached(flow, partId),
     };
 }

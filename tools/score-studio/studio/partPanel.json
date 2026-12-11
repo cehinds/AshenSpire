@@ -211,6 +211,7 @@
         "id": "size",
         "label": "Fit behaviour",
         "paths": [
+          "rules.textBox.autoScale",
           "rules.textBox.fitBehaviour",
           "rules.textBox.minSizePt",
           "rules.textBox.maxSizePt"

@@ -49,7 +49,12 @@ export {
     PinnedEdges,
     ResolveFrameRect,
 } from '../../src/model/partFrame.js';
-export { HoldsSizeMultiple, MigrateTextRules, ScaledSize } from '../../src/model/textSize.js';
+export {
+    AutoScaleOf,
+    HoldsSizeMultiple,
+    MigrateTextRules,
+    ScaledSize,
+} from '../../src/model/textSize.js';
 export {
     GoverningRuleIndex,
     RuleForSections,
