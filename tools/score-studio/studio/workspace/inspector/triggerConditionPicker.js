@@ -10,6 +10,7 @@ import { RuleActionOptions, RulePickerIds } from './ruleLinkAction.js';
 import {
     BlankPredicate,
     CatalogueEntries,
+    CatalogueKeys,
     CatalogueWord,
     PickerGroupId,
 } from './triggerConditionCatalogue.js';
@@ -28,8 +29,6 @@ const {
     conditionRanges,
     conditionPredicates,
 } = triggersSection;
-
-const CATALOGUE_LABEL_PART = 'label';
 
 export function triggerWords(wordId, wordTokens)
 {
@@ -108,7 +107,7 @@ function conditionPickerChoices()
     const catalogueRows = CatalogueEntries().map((entry) => (
         {
             value: `${conditionPrefixes.catalogue}${entry.id}`,
-            label: CatalogueWord(entry.id, CATALOGUE_LABEL_PART),
+            label: CatalogueWord(entry.id, CatalogueKeys.label),
             group: triggerSubWord(
                 subPaths.conditionGroups,
                 entry.group || PickerGroupId,

@@ -49,5 +49,25 @@
         ]
       }
     ]
+  },
+  "titles": {
+    "signed": "a modifier amount reads as signed with a range that allows negatives",
+    "clamp": "typed modifier amounts survive the clamp, negatives included",
+    "worded": "a negative modifier is worded as a loss",
+    "block": "a Block amount still stops at 0",
+    "stale": "a held modifier shows no Target and a saved one is dropped on the next edit",
+    "fresh": "a new modifier effect is written without a target"
+  },
+  "names": {
+    "amount": "amount",
+    "target": "target",
+    "triggerIndex": 0,
+    "effectIndex": 0,
+    "addModifier": "effect:modifier",
+    "modifierOp": "modifier",
+    "blockOp": "block",
+    "blockTarget": "self",
+    "blockAmount": 2,
+    "negativeAmount": -1
   }
 }

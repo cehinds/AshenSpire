@@ -1,88 +1,74 @@
 // A modifier trigger amount may go below 0 (a curse relic); Block and damage amounts may not.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import './studioBrowserShim.mjs';
+import '../tools/score-studio/studio/cardEdit.js';
+import * as features from '../tools/score-studio/studio/featureDefaults.js';
+import * as model from '../tools/score-studio/studio/workspace/inspector/triggersModel.js';
+import * as edits from '../tools/score-studio/studio/workspace/inspector/triggersEdits.js';
+import fixture from './fixtures/trigger-modifier-negative.json' with { type: 'json' };
 
-const fixture = JSON.parse(readFileSync(
-    new URL('./fixtures/trigger-modifier-negative.json', import.meta.url),
-    'utf8',
-));
-const store = new Map();
-globalThis.localStorage ??= {
-    getItem: key => store.get(key) ?? null,
-    setItem: (key, value) => store.set(key, String(value)),
-    removeItem: key => store.delete(key),
-};
-globalThis.location ??= {
-    pathname: '/',
-    search: '',
-    href: 'http://localhost/',
-};
-await import('../tools/score-studio/studio/cardEdit.js');
-const model = await import('../tools/score-studio/studio/workspace/inspector/triggersModel.js');
-const edits = await import('../tools/score-studio/studio/workspace/inspector/triggersEdits.js');
+const { titles, names } = fixture;
+const FIRST = names.triggerIndex;
 
 function rowCount(record)
 {
-    return model.TriggerRows(record)[0].effects[0].count;
+    return model.TriggerRows(record)[FIRST].effects[FIRST].count;
 }
 
-test('a modifier amount reads as signed with a range that allows negatives', () =>
+function setAmount(record, typed)
+{
+    edits.SetTriggerCount(record, FIRST, FIRST, names.amount, typed, rowCount(record).rangeKey);
+    return record.triggers[FIRST].do[FIRST].amount;
+}
+
+test(titles.signed, () =>
 {
     const count = rowCount(structuredClone(fixture.record));
     assert.equal(count.signed, true);
-    assert.notEqual(count.rangeKey, 'amount');
+    assert.notEqual(count.rangeKey, names.amount);
 });
 
-test('typed modifier amounts survive the clamp, negatives included', () =>
+test(titles.clamp, () =>
 {
     const record = structuredClone(fixture.record);
-    const kept = fixture.typedAmounts.map((typed) =>
-    {
-        const { rangeKey } = rowCount(record);
-        edits.SetTriggerCount(record, 0, 0, 'amount', typed, rangeKey);
-        return record.triggers[0].do[0].amount;
-    });
+    const kept = fixture.typedAmounts.map((typed) => setAmount(record, typed));
     assert.deepEqual(kept, fixture.expectedClamped);
 });
 
-test('a negative modifier is worded as a loss', () =>
+test(titles.worded, () =>
 {
     const record = structuredClone(fixture.record);
-    edits.SetTriggerCount(record, 0, 0, 'amount', -1, rowCount(record).rangeKey);
+    setAmount(record, names.negativeAmount);
     const text = JSON.stringify(model.TriggerRows(record));
     assert.ok(text.includes(fixture.negativeClause));
 });
 
-test('a Block amount still stops at 0', () =>
+test(titles.block, () =>
 {
     const record = structuredClone(fixture.record);
-    record.triggers[0].do[0] = {
-        op: 'block',
-        target: 'self',
-        amount: 2,
+    record.triggers[FIRST].do[FIRST] = {
+        op: names.blockOp,
+        target: names.blockTarget,
+        amount: names.blockAmount,
     };
-    const { rangeKey } = rowCount(record);
-    assert.equal(rangeKey, fixture.blockRangeKey);
-    edits.SetTriggerCount(record, 0, 0, 'amount', fixture.blockTyped, rangeKey);
-    assert.equal(record.triggers[0].do[0].amount, fixture.blockClamped);
+    assert.equal(rowCount(record).rangeKey, fixture.blockRangeKey);
+    assert.equal(setAmount(record, fixture.blockTyped), fixture.blockClamped);
 });
 
-const features = await import('../tools/score-studio/studio/featureDefaults.js');
-
-test('a held modifier shows no Target and a saved one is dropped on the next edit', () =>
+test(titles.stale, () =>
 {
     const record = structuredClone(fixture.staleTargetRecord);
-    assert.equal(model.TriggerRows(record)[0].effects[0].target, null);
+    assert.equal(model.TriggerRows(record)[FIRST].effects[FIRST].target, null);
     features.DropIgnoredTargets(record);
-    assert.equal(Object.hasOwn(record.triggers[0].do[0], 'target'), false);
+    assert.equal(Object.hasOwn(record.triggers[FIRST].do[FIRST], names.target), false);
 });
 
-test('a new modifier effect is written without a target', () =>
+test(titles.fresh, () =>
 {
     const record = structuredClone(fixture.record);
-    edits.AddTriggerEffect(record, 0, 'effect:modifier');
-    const added = record.triggers[0].do.at(-1);
-    assert.equal(added.op, 'modifier');
-    assert.equal(Object.hasOwn(added, 'target'), false);
+    edits.AddTriggerEffect(record, FIRST, names.addModifier);
+    const added = record.triggers[FIRST].do.at(-1);
+    assert.equal(added.op, names.modifierOp);
+    assert.equal(Object.hasOwn(added, names.target), false);
 });

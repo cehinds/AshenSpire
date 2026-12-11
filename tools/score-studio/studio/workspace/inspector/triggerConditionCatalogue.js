@@ -17,15 +17,11 @@ const {
     conditions,
     formulas,
 } = catalogue;
-const VALUE_TOKEN = 'value';
-const UNSET_SUFFIX = 'Unset';
-const PART_SUFFIX = 'Part';
-const TIP_SUFFIX = 'Tip';
-const CHOICES_SUFFIX = 'Choices';
-const SENTENCE_CHOICES_SUFFIX = 'SentenceChoices';
+const { keys } = catalogue;
+const VALUE_TOKEN = keys.valueToken;
 const NO_TEXT = '';
-const ELLIPSIS_PATTERN = /…$/;
-const WORD_JOIN = ' ';
+const ELLIPSIS_PATTERN = new RegExp(keys.ellipsisPattern);
+const WORD_JOIN = keys.wordJoin;
 
 const VALUE_SOURCES = Object.freeze(
     {
@@ -34,14 +30,11 @@ const VALUE_SOURCES = Object.freeze(
 );
 
 export const CatalogueKinds = Object.freeze(
-    {
-        tagFamily: 'tagFamily',
-        familyValue: 'familyValue',
-        number: 'number',
-        enum: 'enum',
-        status: 'status',
-        stance: 'stance',
-    },
+    Object.fromEntries(
+        Object.keys(catalogue.paramKinds)
+            .filter((kind) => !kind.startsWith(keys.notePrefix))
+            .map((kind) => [kind, kind]),
+    ),
 );
 
 function wordKey(entryId, ...parts)
@@ -55,6 +48,15 @@ function wordKey(entryId, ...parts)
 
 /** The studioText key of one catalogue word. */
 export const CatalogueWordKey = (...parts) => wordKey(...parts);
+
+/** The part of an entry's word key for one param: key + suffix, then an optional value. */
+export function ParamPart(param, suffix, value)
+{
+    const joined = `${param.key}${suffix}`;
+    return value === undefined
+        ? joined
+        : [joined, value].join(pathSeparator);
+}
 
 /** A word of one catalogue entry; its tokens fill from `wordTokens`. */
 export function CatalogueWord(entryId, part, wordTokens)
@@ -75,7 +77,7 @@ export function OptionalWord(entryId, part, wordTokens)
 /** The placeholder every catalogue picker's search box shows. */
 export function CatalogueSearchWord()
 {
-    return StudioText(wordKey('search'));
+    return StudioText(wordKey(keys.search));
 }
 
 function familyOf(predicate)
@@ -140,7 +142,7 @@ export function ParamChoices(entry, param, predicate)
         return [
             {
                 value: NO_TEXT,
-                label: CatalogueWord(entry.id, `${param.key}${UNSET_SUFFIX}`),
+                label: CatalogueWord(entry.id, ParamPart(param, keys.unset)),
             },
             ...(source
                 ? source()
@@ -152,7 +154,7 @@ export function ParamChoices(entry, param, predicate)
         return param.choices.map((choice) => (
             {
                 value: choice,
-                label: CatalogueWord(entry.id, `${param.key}${CHOICES_SUFFIX}.${choice}`),
+                label: CatalogueWord(entry.id, ParamPart(param, keys.choices, choice)),
             }
         ));
     }
@@ -187,8 +189,8 @@ function plainValue(entry, param, predicate, choicesSuffix)
     }
     if (param.kind === CatalogueKinds.enum)
     {
-        const sentenceWord = OptionalWord(entry.id, `${param.key}${choicesSuffix}.${value}`);
-        return sentenceWord || CatalogueWord(entry.id, `${param.key}${CHOICES_SUFFIX}.${value}`);
+        const sentenceWord = OptionalWord(entry.id, ParamPart(param, choicesSuffix, value));
+        return sentenceWord || CatalogueWord(entry.id, ParamPart(param, keys.choices, value));
     }
     if (param.kind === CatalogueKinds.status)
     {
@@ -212,18 +214,18 @@ export function ParamChipText(entry, param, predicate)
 {
     if (!isSet(param, predicate))
     {
-        return CatalogueWord(entry.id, `${param.key}${UNSET_SUFFIX}`);
+        return CatalogueWord(entry.id, ParamPart(param, keys.unset));
     }
     return CatalogueWord(
         entry.id,
         param.key,
-        { [VALUE_TOKEN]: plainValue(entry, param, predicate, CHOICES_SUFFIX) },
+        { [VALUE_TOKEN]: plainValue(entry, param, predicate, keys.choices) },
     );
 }
 
 export function ParamTip(entry, param)
 {
-    return CatalogueWord(entry.id, `${param.key}${TIP_SUFFIX}`);
+    return CatalogueWord(entry.id, ParamPart(param, keys.tip));
 }
 
 function sentenceToken(entry, param, predicate)
@@ -232,9 +234,9 @@ function sentenceToken(entry, param, predicate)
     {
         return NO_TEXT;
     }
-    const shown = plainValue(entry, param, predicate, SENTENCE_CHOICES_SUFFIX);
+    const shown = plainValue(entry, param, predicate, keys.sentenceChoices);
     return param.sentencePart
-        ? CatalogueWord(entry.id, `${param.key}${PART_SUFFIX}`, { [VALUE_TOKEN]: shown })
+        ? CatalogueWord(entry.id, ParamPart(param, keys.part), { [VALUE_TOKEN]: shown })
         : shown;
 }
 
@@ -249,7 +251,7 @@ export function CatalogueSentence(predicate)
     const tokens = Object.fromEntries(
         entry.params.map((param) => [param.key, sentenceToken(entry, param, predicate)]),
     );
-    return CatalogueWord(entry.id, 'sentence', tokens);
+    return CatalogueWord(entry.id, keys.sentence, tokens);
 }
 
 /** A plain label for a predicate the catalogue authors: its name, then each value it holds. */
@@ -260,7 +262,7 @@ export function CatalogueSummary(predicate)
     {
         return undefined;
     }
-    const name = CatalogueWord(entry.id, 'label').replace(ELLIPSIS_PATTERN, NO_TEXT);
+    const name = CatalogueWord(entry.id, keys.label).replace(ELLIPSIS_PATTERN, NO_TEXT);
     const values = entry.params
         .filter((param) => isSet(param, predicate))
         .map((param) => ParamChipText(entry, param, predicate));
@@ -273,8 +275,8 @@ export function UncoveredPredicates(authoredIds)
     const covered = new Set([
         ...authoredIds,
         ...conditions.map((entry) => entry.predicate),
-        ...Object.keys(catalogue.authoredElsewhere).filter((key) => !key.startsWith('$')),
-        ...Object.keys(catalogue.hidden).filter((key) => !key.startsWith('$')),
+        ...Object.keys(catalogue.authoredElsewhere).filter((key) => !key.startsWith(keys.notePrefix)),
+        ...Object.keys(catalogue.hidden).filter((key) => !key.startsWith(keys.notePrefix)),
     ]);
     return VocabEntries(VOCAB_KINDS.conditions)
         .map((entry) => entry.id)
@@ -287,4 +289,5 @@ export function BlankPredicate(entry)
     return { p: entry.predicate };
 }
 
+export const CatalogueKeys = keys;
 export const PickerGroupId = catalogue.pickerGroup;

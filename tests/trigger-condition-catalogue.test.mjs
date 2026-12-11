@@ -5,141 +5,128 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VOCAB_KINDS, VocabEntries } from '../src/model/ruleVocab.js';
+import './studioBrowserShim.mjs';
+import '../tools/score-studio/studio/cardEdit.js';
+import * as catalogue from '../tools/score-studio/studio/workspace/inspector/triggerConditionCatalogue.js';
+import * as model from '../tools/score-studio/studio/workspace/inspector/triggersModel.js';
+import * as edits from '../tools/score-studio/studio/workspace/inspector/triggersEdits.js';
+import catalogueConfig from '../tools/score-studio/studio/workspace/inspector/triggerConditionCatalogue.json' with { type: 'json' };
+import inspector from '../tools/score-studio/studio/workspace/config/inspector.json' with { type: 'json' };
+import fixture from './fixtures/trigger-condition-catalogue.json' with { type: 'json' };
 
-const fixture = JSON.parse(readFileSync(
-    new URL('./fixtures/trigger-condition-catalogue.json', import.meta.url),
-    'utf8',
-));
-const readRepoJson = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
-const catalogueConfig = readRepoJson(
-    'tools/score-studio/studio/workspace/inspector/triggerConditionCatalogue.json',
-);
-const inspector = readRepoJson('tools/score-studio/studio/workspace/config/inspector.json');
-
-const store = new Map();
-globalThis.localStorage ??= {
-    getItem: key => store.get(key) ?? null,
-    setItem: (key, value) => store.set(key, String(value)),
-    removeItem: key => store.delete(key),
-};
-globalThis.location ??= {
-    pathname: '/',
-    search: '',
-    href: 'http://localhost/',
-};
-await import('../tools/score-studio/studio/cardEdit.js');
-const catalogue = await import(
-    '../tools/score-studio/studio/workspace/inspector/triggerConditionCatalogue.js'
-);
-const model = await import('../tools/score-studio/studio/workspace/inspector/triggersModel.js');
-const edits = await import('../tools/score-studio/studio/workspace/inspector/triggersEdits.js');
+const { titles, names } = fixture;
+const FIRST = 0;
 
 function recordWith(base, predicate)
 {
     const record = structuredClone(base);
     record.effects = [
         {
-            op: 'block',
-            target: 'self',
-            amount: 1,
+            op: names.block,
+            target: names.blockTarget,
+            amount: names.blockAmount,
         },
     ];
-    edits.AddTriggerTo(record, fixture.event, 'effect:block');
-    edits.AddConditionPredicate(record, 0, predicate);
+    edits.AddTriggerTo(record, fixture.event, names.addPrefix + names.block);
+    edits.AddConditionPredicate(record, FIRST, predicate);
     return record;
 }
 
 function authoredByEditor()
 {
-    const triggers = inspector.triggersSection;
+    const { conditionBuilders, conditionPresets } = inspector.triggersSection;
     return [
-        ...triggers.conditionBuilders.map((entry) => entry.predicate),
-        ...triggers.conditionPresets.map((entry) => entry.predicate.p),
+        ...conditionBuilders.map((entry) => entry.predicate),
+        ...conditionPresets.map((entry) => entry.predicate.p),
     ];
 }
 
-test('every engine condition is authored, authored elsewhere, or hidden on purpose', () =>
+function rowOf(record)
+{
+    return model.TriggerRows(JSON.parse(JSON.stringify(record)))[FIRST];
+}
+
+test(titles.coverage, () =>
 {
     assert.deepEqual(catalogue.UncoveredPredicates(authoredByEditor()), []);
 });
 
-test('the catalogue only names predicates the engine vocabulary has, each with words', () =>
+test(titles.vocab, () =>
 {
     const known = new Set(VocabEntries(VOCAB_KINDS.conditions).map((entry) => entry.id));
     for (const entry of catalogueConfig.conditions)
     {
         assert.ok(known.has(entry.predicate), entry.predicate);
-        assert.notEqual(
-            catalogue.CatalogueWord(entry.id, 'label'),
-            `${catalogueConfig.wordsPath}.${entry.id}.label`,
-        );
+        const wordKey = [
+            catalogueConfig.wordsPath,
+            entry.id,
+            names.labelPart,
+        ].join(names.wordSeparator);
+        assert.notEqual(catalogue.CatalogueWord(entry.id, names.labelPart), wordKey);
     }
     assert.equal(catalogue.CatalogueEntries().length, catalogueConfig.conditions.length);
 });
 
 for (const testCase of fixture.cases)
 {
-    test(`${testCase.name}: saved JSON round-trips and the sentence reads`, () =>
+    test(titles.case.replace(names.nameToken, testCase.name), () =>
     {
         const record = recordWith(fixture.hosts.card, testCase.predicate);
-        const saved = JSON.parse(JSON.stringify(record));
-        assert.deepEqual(saved.triggers[0].if, testCase.predicate);
+        assert.deepEqual(JSON.parse(JSON.stringify(record)).triggers[FIRST].if, testCase.predicate);
         assert.equal(catalogue.CatalogueSentence(testCase.predicate), testCase.sentence);
-        const [row] = model.TriggerRows(saved);
+        const row = rowOf(record);
         assert.ok(row.previewText.includes(testCase.sentence), row.previewText);
         assert.ok(row.conditions.some((item) => item.label && !item.isTagFilter));
     });
 }
 
-test('a negated catalogue condition reads as not (...)', () =>
+test(titles.negated, () =>
 {
     const record = recordWith(fixture.hosts.card, fixture.negatedChain.predicate);
-    const [row] = model.TriggerRows(record);
-    assert.ok(row.previewText.includes(fixture.negatedChain.sentence), row.previewText);
+    assert.ok(rowOf(record).previewText.includes(fixture.negatedChain.sentence));
 });
 
-test('editing a chip parameter writes only that field, and a default is not saved', () =>
+test(titles.edit, () =>
 {
     const run = fixture.dropsDefaultRun;
     const record = recordWith(fixture.hosts.card, run.predicate);
-    edits.UpdateIfPredicateField(record, 0, 0, run.patch);
-    assert.deepEqual(record.triggers[0].if, run.result);
+    edits.UpdateIfPredicateField(record, FIRST, FIRST, run.patch);
+    assert.deepEqual(record.triggers[FIRST].if, run.result);
     const reset = fixture.familyResetsValue;
     const second = recordWith(fixture.hosts.card, reset.predicate);
-    edits.UpdateIfPredicateField(second, 0, 0, reset.patch);
-    assert.deepEqual(second.triggers[0].if, reset.result);
+    edits.UpdateIfPredicateField(second, FIRST, FIRST, reset.patch);
+    assert.deepEqual(second.triggers[FIRST].if, reset.result);
 });
 
-test('every host type reads a catalogue condition through the same rows', () =>
+test(titles.hosts, () =>
 {
-    const predicate = fixture.cases[0].predicate;
-    for (const [host, base] of Object.entries(fixture.hosts))
+    const [sample] = fixture.cases;
+    for (const base of Object.values(fixture.hosts))
     {
-        const record = recordWith(base, predicate);
-        const [row] = model.TriggerRows(record);
-        assert.ok(row.previewText.includes(fixture.cases[0].sentence), host);
+        const row = rowOf(recordWith(base, sample.predicate));
+        assert.ok(row.previewText.includes(sample.sentence));
     }
 });
 
-test('every Triggers editor host builds its rows with the one shared TriggerRowNodes', () =>
+test(titles.hostFiles, () =>
 {
     for (const file of fixture.hostFiles)
     {
-        const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+        const source = readFileSync(new URL(file, new URL(fixture.repoRoot, import.meta.url)), fixture.encoding);
         assert.ok(source.includes(fixture.hostImport), file);
     }
 });
 
-test('a formula amount is read as a formula the editor can author', () =>
+test(titles.formula, () =>
 {
     const { amount, op, entry, handHolds, entryHand } = fixture.formulaAmount;
     assert.equal(catalogue.FormulaEntryFor(amount)?.id, entry);
     assert.equal(catalogue.FormulaEntryFor(handHolds)?.id, entryHand);
     const record = structuredClone(fixture.hosts.card);
     record.effects = [];
-    edits.AddTriggerTo(record, fixture.event, `effect:${op}`);
-    edits.SetTriggerEffectField(record, 0, 0, 'amount', amount);
-    const [row] = model.TriggerRows(JSON.parse(JSON.stringify(record)));
-    assert.deepEqual(row.effects[0].count.raw, amount);
-    assert.equal(row.effects[0].count.editable, false);
+    edits.AddTriggerTo(record, fixture.event, names.addPrefix + op);
+    edits.SetTriggerEffectField(record, FIRST, FIRST, names.amount, amount);
+    const count = rowOf(record).effects[FIRST].count;
+    assert.deepEqual(count.raw, amount);
+    assert.equal(count.editable, false);
 });

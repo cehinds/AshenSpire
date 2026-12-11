@@ -131,5 +131,27 @@
       "f": "cardsInHand"
     },
     "entryHand": "cardsInHand"
-  }
+  },
+  "titles": {
+    "coverage": "every engine condition is authored, authored elsewhere, or hidden on purpose",
+    "vocab": "the catalogue only names predicates the engine vocabulary has, each with words",
+    "case": "{name}: saved JSON round-trips and the sentence reads",
+    "negated": "a negated catalogue condition reads as not (...)",
+    "edit": "editing a chip parameter writes only that field, and a default is not saved",
+    "hosts": "every host type reads a catalogue condition through the same rows",
+    "hostFiles": "every Triggers editor host builds its rows with the one shared TriggerRowNodes",
+    "formula": "a formula amount is read as a formula the editor can author"
+  },
+  "names": {
+    "block": "block",
+    "blockTarget": "self",
+    "blockAmount": 1,
+    "amount": "amount",
+    "labelPart": "label",
+    "addPrefix": "effect:",
+    "nameToken": "{name}",
+    "wordSeparator": "."
+  },
+  "encoding": "utf8",
+  "repoRoot": "../"
 }

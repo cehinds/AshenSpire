@@ -26831,28 +26831,19 @@
       "category": "general",
       "$note": "The + Condition picker's config-driven catalogue: every engine condition is authored, hidden",
       "on": true,
-      "tests": {
-        "every engine condition is authored, authored elsewhere, or hidden on purpose": true,
-        "the catalogue only names predicates the engine vocabulary has, each with words": true,
-        "${testCase.name}: saved JSON round-trips and the sentence reads": true,
-        "a negated catalogue condition reads as not (...)": true,
-        "editing a chip parameter writes only that field, and a default is not saved": true,
-        "every host type reads a catalogue condition through the same rows": true,
-        "every Triggers editor host builds its rows with the one shared TriggerRowNodes": true
-      }
+      "tests": {}
+    },
+    "tests/trigger-event-targets.test.mjs": {
+      "category": "general",
+      "$note": "The Target picker of a trigger effect offers the attacker on the events whose payload names one.",
+      "on": true,
+      "tests": {}
     },
     "tests/trigger-modifier-negative.test.mjs": {
       "category": "general",
       "$note": "A modifier trigger amount may go below 0 (a curse relic); Block and damage amounts may not.",
       "on": true,
-      "tests": {
-        "a modifier amount reads as signed with a range that allows negatives": true,
-        "typed modifier amounts survive the clamp, negatives included": true,
-        "a negative modifier is worded as a loss": true,
-        "a Block amount still stops at 0": true,
-        "a held modifier shows no Target and a saved one is dropped on the next edit": true,
-        "a new modifier effect is written without a target": true
-      }
+      "tests": {}
     },
     "tests/trigger-modifier-row.test.mjs": {
       "category": "general",

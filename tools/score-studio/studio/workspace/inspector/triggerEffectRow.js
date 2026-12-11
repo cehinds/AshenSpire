@@ -200,8 +200,7 @@ function amountFormulaNodes(binding, row, part)
 function countNodes(binding, row, part)
 {
     const { count } = part;
-    const isFormula = count.raw !== null
-        && typeof count.raw === 'object';
+    const isFormula = count.raw === Object(count.raw);
     const canFormula = count.field === effects.amountField;
     if (isFormula)
     {

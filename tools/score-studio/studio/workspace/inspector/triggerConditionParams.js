@@ -8,6 +8,7 @@ import {
     CatalogueWordKey as wordKey,
     CatalogueRange,
     CatalogueSearchWord,
+    CatalogueKeys as keys,
     CatalogueWord,
     FormulaEntries,
     FormulaEntryFor,
@@ -21,8 +22,8 @@ import {
 import { RuleActionOptions, RulePickerIds } from './ruleLinkAction.js';
 
 const NO_VALUE = '';
-const LABEL_PART = 'label';
-const CHIP_PREFIX_PART = 'chipPrefix';
+const LABEL_PART = keys.label;
+const CHIP_PREFIX_PART = keys.chipPrefix;
 
 const RULE_PICKERS = Object.freeze(
     {
@@ -157,10 +158,10 @@ export function CatalogueChipNodes(entry, predicate, build)
         : buttons;
 }
 
-const FORMULA_TIP_PART = 'formulaTip';
-const FORMULA_FIXED_PART = 'formulaFixed';
-const FORMULA_PREFIX = 'formula:';
-const FIXED_CHOICE = `${FORMULA_PREFIX}fixed`;
+const FORMULA_TIP_PART = keys.formulaTip;
+const FORMULA_FIXED_PART = keys.formulaFixed;
+const FORMULA_PREFIX = keys.formulaPrefix;
+const FIXED_CHOICE = FORMULA_PREFIX + keys.fixed;
 const FIXED_DEFAULT = 1;
 
 function formulaChoices()
@@ -172,7 +173,7 @@ function formulaChoices()
         },
         ...FormulaEntries().map((entry) => (
             {
-                value: `${FORMULA_PREFIX}${entry.id}`,
+                value: FORMULA_PREFIX + entry.id,
                 label: CatalogueWord(entry.id, LABEL_PART),
             }
         )),
@@ -200,7 +201,7 @@ function pickFormula(anchor, onSet)
                 return;
             }
             const entry = FormulaEntries().find(
-                (candidate) => `${FORMULA_PREFIX}${candidate.id}` === picked,
+                (candidate) => FORMULA_PREFIX + candidate.id === picked,
             );
             AskEntryParams(anchor, entry, { f: entry.f }, onSet);
         },
