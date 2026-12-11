@@ -887,7 +887,8 @@ function enterSingleFight() {
   const encounter = singleFightEncounter(singleFight);
   if (!registries.encounters.has(encounter.id)) registries.encounters.Replace(encounter);
   persist();
-  enterCombat(null, encounter.id);
+  // No map node: the combat save needs a node id, and the encounter's own id stands in.
+  enterCombat(encounter.id, encounter.id);
 }
 
 // Where a finished single fight goes: the game file's own transition from combat, which the
