@@ -134,6 +134,8 @@
       "path": "class.kitRelic",
       "label": "Kit relic",
       "type": "select",
+      "omitEmpty": true,
+      "emptyText": "None",
       "from": {
         "sourceRef": "relics"
       }

@@ -53,3 +53,11 @@ test(fixture.titles.stored, () =>
     const values = SourceItems(field.from, { store, sections }).map(({ value }) => value);
     assert.deepEqual(values, stored.expected);
 });
+
+test(fixture.titles.blank, () =>
+{
+    const section = ResolveSections(EDITOR_CONFIG).find((entry) => entry.id === fixture.sectionId);
+    const field = section.fields.find((candidate) => candidate.path === fixture.blankPath);
+    assert.equal(field.omitEmpty, true);
+    assert.equal(field.emptyText, fixture.blankText);
+});

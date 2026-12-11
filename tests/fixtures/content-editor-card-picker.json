@@ -3,7 +3,8 @@
   "titles": {
     "union": "a union source lists each value once, with the item of the first member that has it",
     "fields": "the Classes card and armour fields are pickers over named sources",
-    "stored": "the card pickers list a game card in the form the classes file stores"
+    "stored": "the card pickers list a game card in the form the classes file stores",
+    "blank": "the Kit relic picker has an empty None choice"
   },
   "file": "cards.json",
   "text": "[{\"id\":\"sample.alpha\",\"name\":\"Strike\"},{\"id\":\"sample.beta\",\"name\":\"Guard\"}]",
@@ -76,5 +77,7 @@
       "custom.beta",
       "studio.gamma"
     ]
-  }
+  },
+  "blankPath": "class.kitRelic",
+  "blankText": "None"
 }
