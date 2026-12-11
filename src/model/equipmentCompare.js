@@ -33,9 +33,14 @@ export function equipmentModLines(registries, piece) {
   return lines;
 }
 
+/** False when the project switched the Weapon arts feature off. */
+export function WeaponArtsOn(registries) {
+  return gameModule(registries, 'equipment')?.weaponArts !== false;
+}
+
 /** The weapon art a weapon grants, by name, or '' when it grants none or the Weapon arts feature is off. */
 export function weaponArtName(registries, piece) {
-  if (gameModule(registries, 'equipment')?.weaponArts === false) return '';
+  if (!WeaponArtsOn(registries)) return '';
   const id = piece && piece.weaponCardPackage && piece.weaponCardPackage.combatKit && piece.weaponCardPackage.combatKit.artCardId;
   if (!id) return '';
   return registries.cards.has(id) ? registries.cards.get(id).name : id;

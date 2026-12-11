@@ -6,8 +6,17 @@
   "titles": {
     "stats": "hit points and Poise come from the derived-stat rules, not a default",
     "moves": "each distinct deck card becomes one move that names it in moveSources",
-    "authored": "an authored Poise is kept and a missing weakness list takes the registry default"
+    "authored": "an authored Poise is kept and a missing weakness list takes the registry default",
+    "noDefault": "with the default weakness off an enemy that lists none has no weakness key",
+    "own": "an enemy's own weakness is kept when the default is off"
   },
+  "weaknessKey": "weaknesses",
+  "ownWeaknesses": [
+    {
+      "to": "slashing",
+      "effect": "damage"
+    }
+  ],
   "record": {
     "id": "fixtureFoe",
     "name": "Fixture Foe",

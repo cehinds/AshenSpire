@@ -58,6 +58,15 @@ test(fixture.names.lists, async () =>
     });
 });
 
+test(fixture.names.minimum, async () =>
+{
+    await inBuild((read) =>
+    {
+        const document = JSON.parse(read(fixture.files.creation));
+        assert.equal(document[fixture.minimumKey], fixture.minimumExpected);
+    });
+});
+
 test(fixture.names.classRow, async () =>
 {
     await inBuild((read) =>

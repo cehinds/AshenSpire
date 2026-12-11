@@ -1,10 +1,40 @@
 {
-  "title": "a project character's Strike deals its card number plus only the listed sources",
-  "cardName": "Strike",
-  "allowedSources": [
-    "base",
-    "ar",
-    "weakness:blunt"
-  ],
-  "message": "a hit carries a source Studio does not show"
+  "$note": "Strike and Smash in the Ash n Sword single fight under the project's own features (tests/project-strike-damage.test.mjs).",
+  "profileId": "default",
+  "titles": {
+    "strikeHit": "Strike deals exactly its card number: no stance, rating or block is involved",
+    "smashHit": "Smash deals its card number plus the Great sword trait and nothing else",
+    "might": "the Two handed trigger adds its Might while the sword is held"
+  },
+  "strikeCase": {
+    "card": "Strike",
+    "damage": 3,
+    "sources": [
+      "base"
+    ]
+  },
+  "smashCase": {
+    "card": "Smash",
+    "base": 8,
+    "swordBonus": 1,
+    "sources": [
+      "base",
+      "entity-modifiers-offense"
+    ]
+  },
+  "might": {
+    "attribute": "might",
+    "amount": 2
+  },
+  "modules": {
+    "entityModifiers": "src/model/entityModifiers.js"
+  },
+  "messages": {
+    "strikeTotal": "Strike did not deal exactly its card number",
+    "strikeSources": "Strike carries a source other than its card number",
+    "strikeBlock": "Strike was blocked by something",
+    "smashTotal": "Smash is not its card number plus the Great sword trait",
+    "smashSources": "Smash carries a source the project does not show",
+    "might": "Two handed does not add its Might"
+  }
 }

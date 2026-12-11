@@ -426,8 +426,11 @@ export function TriggerSentence(trigger, effectsText)
             [tokens.effects]: effectsText,
         })
         : effectsText;
+    const isPassive = trigger.on === text.passiveEvent;
     const sentence = sentenceWord(
-        words.when,
+        isPassive
+            ? words.whenHeld
+            : words.when,
         {
             [tokens.event]: TriggerEventPhrase(trigger.on),
             [tokens.filters]: TriggerFilterWords(trigger),

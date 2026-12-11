@@ -14,6 +14,7 @@ import {
     RemovedRecordsField,
     SetRemovedRecords,
 } from './removedRecords.js';
+import { AddProjectOwnedItems } from './projectOwnedItemsApply.js';
 import { ReplaceLoadouts } from '../loadoutStore.js';
 import { MigrateDecksIntoStore } from './deckItemMigrationApply.js';
 import {
@@ -201,6 +202,7 @@ async function applyDraft(draft)
     StudioUi.cardTemplatesUi.restoreDraft(draft.templates);
     restoreItems(draft);
     restoreRemovedRecords(draft);
+    AddProjectOwnedItems();
     if (draft.generatorSettings && typeof draft.generatorSettings === OBJECT_TYPE)
     {
         state.generatorSettings = draft.generatorSettings;

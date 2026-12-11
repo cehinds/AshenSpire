@@ -25,6 +25,10 @@ export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
 
 export { balance as shippedBalance } from '../../src/content/balance.js';
 
+export { contentBundle } from '../../src/content/index.js';
+
+export { gameFeatures } from '../../src/content/generated/gameFeatures.js';
+
 export {
     MODIFIER_TARGET,
     StatModifierTarget,

@@ -1094,6 +1094,12 @@
     "tools/score-studio/studio/progressionStudio.js": {
       "max": 165
     },
+    "tools/score-studio/studio/projectContentPaths.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/projectItemPreview.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/projectOverlayClient.js": {
       "max": 0
     },
@@ -1101,6 +1107,12 @@
       "max": 0
     },
     "tools/score-studio/studio/projectOwnClasses.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/projectOwnedItems.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/projectOwnedItemsApply.js": {
       "max": 0
     },
     "tools/score-studio/studio/projectWriteGuard.js": {

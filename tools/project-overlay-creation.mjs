@@ -48,6 +48,23 @@ function setClassRowRelics(context, record, words)
     writeJson(context, file, rows);
 }
 
+// The game's minimum choices per list never exceeds what the project's classes offer, so the
+// content the build writes still validates.
+function lowerMinimumChoices(document, creation)
+{
+    const classes = Object.values(document[creation.creationKey] ?? {});
+    const lengths = classes.flatMap((entry) =>
+    {
+        return Object.keys(creation.creationLists).map((list) => entry[list]?.length ?? 0);
+    });
+    const shortest = Math.min(...lengths);
+    const current = document[creation.minimumKey];
+    if (Number.isFinite(current) && Number.isFinite(shortest) && shortest < current)
+    {
+        document[creation.minimumKey] = shortest;
+    }
+}
+
 function setCreationLists(context, record, words)
 {
     const { creation } = words;
@@ -62,6 +79,7 @@ function setCreationLists(context, record, words)
             entry[list] = ids;
         }
     }
+    lowerMinimumChoices(document, creation);
     writeJson(context, file, document);
 }
 

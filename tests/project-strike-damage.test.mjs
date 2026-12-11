@@ -1,7 +1,6 @@
-// The single fight played headless from the real Ash n Sword snapshot: the player and the enemy
-// come from their sheets, the deck is the project's class deck, a card is played, the enemy acts
-// with a deck move, and the fight runs out to a win or a loss that leads back to the title.
-// Values are in tests/fixtures/single-fight-play.json.
+// The single fight played headless from the real Ash n Sword snapshot under the project's own
+// features: Strike and Smash hit Mirror Knight for their card number plus only the sources the
+// project's rules and gear give. Values are in tests/fixtures/project-strike-damage.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -29,11 +28,7 @@ import {
     WithModeSetting,
     WithStartMode,
 } from '../engine/core/features/featureEdit.js';
-import { WithFeatureSwitched } from '../engine/core/features/featureState.js';
-import {
-    REGISTRY,
-    realGame,
-} from './helpers/gameFeaturesFixture.mjs';
+import { REGISTRY } from './helpers/gameFeaturesFixture.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), fixture.rootStep);
 
@@ -47,20 +42,22 @@ function snapshotPath()
     return candidates.find((path) => path && existsSync(path));
 }
 
-function keptGame()
+function projectGame(payload)
 {
-    const off = REGISTRY.features
-        .filter((feature) => !feature.locked && !fixture.keepOn.includes(feature.id))
-        .reduce((current, feature) =>
-        {
-            return WithFeatureSwitched(REGISTRY, current, feature.id, false);
-        }, realGame());
-    const started = WithStartMode(REGISTRY, off, fixture.startMode);
+    const authored = JSON.parse(payload.gameContent[fixture.gameFile]);
+    const started = WithStartMode(REGISTRY, authored, fixture.startMode);
 
     return Object.entries(fixture.fight).reduce((current, [settingId, value]) =>
     {
         return WithModeSetting(REGISTRY, current, fixture.startMode, settingId, value);
     }, started);
+}
+
+function gameText(payload)
+{
+    const text = JSON.stringify(projectGame(payload), null, fixture.jsonIndent);
+
+    return text + fixture.trailer;
 }
 
 function copyTree(from, to)
@@ -88,7 +85,11 @@ function builtTree(folders)
 
 async function loadModules(tempDir)
 {
-    const entries = await Promise.all(Object.entries(fixture.modules).map(async ([name, path]) =>
+    const modulePaths = {
+        ...fixture.modules,
+        ...strike.modules,
+    };
+    const entries = await Promise.all(Object.entries(modulePaths).map(async ([name, path]) =>
     {
         return [name, await import(pathToFileURL(join(tempDir, path)).href)];
     }));
@@ -98,7 +99,7 @@ async function loadModules(tempDir)
 
 function openFight(modules)
 {
-    const profile = modules.profile.resolveGameProfile(fixture.profileId);
+    const profile = modules.profile.resolveGameProfile(strike.profileId);
     const authored = modules.profile.applyGameProfileToContent(modules.content.contentBundle, profile);
     const registries = modules.profile.bindGameProfileRegistries(
         modules.registries.createRegistries(authored),
@@ -291,9 +292,65 @@ function checkExit(modules, combat)
     assert.equal(scene, game[registry.keys.entry], fixture.messages.title);
 }
 
-const snapshot = snapshotPath();
+function handCard(combat, registries, name)
+{
+    const inHand = cardNamed(combat, registries, name);
+    if (inHand)
+    {
+        return inHand;
+    }
+    for (const pile of Object.values(combat.piles))
+    {
+        const at = pile.findIndex((card) => registries.cards.get(card.cardId)?.name === name);
+        if (at >= 0)
+        {
+            const [moved] = pile.splice(at, 1);
+            combat.piles.hand.push(moved);
 
-test(strike.title, { skip: snapshot ? false : fixture.skip, timeout: fixture.timeoutMs }, async () =>
+            return moved;
+        }
+    }
+
+    return null;
+}
+
+function playNamed(modules, opened, name)
+{
+    const { combat, registries } = opened;
+    const card = handCard(combat, registries, name);
+    const before = combat.enemies[0].hp;
+    const result = modules.combat.dispatch(combat, {
+        type: fixture.commands.play,
+        cardInstanceId: card.instanceId,
+        targetId: combat.enemies[0].id,
+    });
+    const hit = result.events
+        .find((event) => event.damageReceipt)
+        .damageReceipt.hits[0];
+
+    return {
+        hit,
+        lost: before - combat.enemies[0].hp,
+    };
+}
+
+function sourceIds(hit)
+{
+    return hit.sources.map((source) => source.id);
+}
+
+function sourceAmount(hit, id)
+{
+    return hit.sources.find((source) => source.id === id)?.amount;
+}
+
+const snapshot = snapshotPath();
+const fightOptions = {
+    skip: snapshot ? false : fixture.skip,
+    timeout: fixture.timeoutMs,
+};
+
+async function withOpenedFight(run)
 {
     globalThis.location ??= fixture.location;
     const payload = JSON.parse(readFileSync(snapshot, fixture.encoding)).snapshot;
@@ -308,25 +365,13 @@ test(strike.title, { skip: snapshot ? false : fixture.skip, timeout: fixture.tim
                 ...payload,
                 gameContent: {
                     ...payload.gameContent,
-                    [fixture.gameFile]: JSON.stringify(keptGame(), null, fixture.jsonIndent)
-                        + fixture.trailer,
+                    [fixture.gameFile]: gameText(payload),
                 },
             },
         });
         tempDir = builtTree(folders);
         const modules = await loadModules(tempDir);
-        const { combat, registries } = openFight(modules);
-        const card = cardNamed(combat, registries, strike.cardName);
-        const result = modules.combat.dispatch(combat, {
-            type: fixture.commands.play,
-            cardInstanceId: card.instanceId,
-            targetId: combat.enemies[0].id,
-        });
-        const hit = result.events
-            .find((event) => event.damageReceipt)
-            .damageReceipt.hits[0];
-        const ids = hit.sources.map((source) => source.id);
-        assert.deepEqual(ids.filter((id) => !strike.allowedSources.includes(id)), [], strike.message);
+        await run(modules, openFight(modules));
     }
     finally
     {
@@ -335,4 +380,44 @@ test(strike.title, { skip: snapshot ? false : fixture.skip, timeout: fixture.tim
             rmSync(tempDir, { recursive: true, force: true });
         }
     }
+}
+
+test(strike.titles.strikeHit, fightOptions, async () =>
+{
+    await withOpenedFight((modules, opened) =>
+    {
+        const played = playNamed(modules, opened, strike.strikeCase.card);
+
+        assert.equal(played.lost, strike.strikeCase.damage, strike.messages.strikeTotal);
+        assert.deepEqual(
+            sourceIds(played.hit),
+            strike.strikeCase.sources,
+            strike.messages.strikeSources,
+        );
+        assert.equal(played.hit.blocked, 0, strike.messages.strikeBlock);
+    });
+});
+
+test(strike.titles.smashHit, fightOptions, async () =>
+{
+    await withOpenedFight((modules, opened) =>
+    {
+        const played = playNamed(modules, opened, strike.smashCase.card);
+        const expected = strike.smashCase.base + strike.smashCase.swordBonus;
+
+        assert.equal(played.lost, expected, strike.messages.smashTotal);
+        assert.deepEqual(sourceIds(played.hit), strike.smashCase.sources, strike.messages.smashSources);
+    });
+});
+
+test(strike.titles.might, fightOptions, async () =>
+{
+    await withOpenedFight((modules, opened) =>
+    {
+        const { combat } = opened;
+        const base = { [strike.might.attribute]: 0 };
+        const held = modules.entityModifiers.EffectiveEntityAttributes(combat, combat.player, base);
+
+        assert.equal(held[strike.might.attribute], strike.might.amount, strike.messages.might);
+    });
 });

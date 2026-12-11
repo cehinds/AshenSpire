@@ -9,6 +9,7 @@ import { ItemRankOf, ItemRankBadge } from './itemRank.js';
 import { breakPropertyText } from './breakMeter.js';
 import { AffinityTags as affinityTags } from './elementAffinity.js';
 import { AttributeIdsOf } from './attributeIds.js';
+import { NamedTriggerLines } from './equipmentTriggerLines.js';
 
 /**
  * What a resolved armour or shield piece provides, as a short sentence: its rating values first ("3 Poise."), then
@@ -87,6 +88,9 @@ export function equipmentCardModel(registries, piece) {
     });
     bonuses = [...(item ? bonuses : []), ...rules];
   }
+  // A piece that names its triggers prints those lines, as the Armoury does, and no type defaults.
+  const namedLines = NamedTriggerLines(piece);
+  if (namedLines.length) bonuses = namedLines.map(line => field(line, line, line));
   const requirements = Object.entries(piece.requirements?.attributes || {}).map(([id, value]) => `${registries.attributes.get(id)?.shortLabel || id} ${value}`).join(' · ');
   const itemKind = armor ? 'armour' : 'weapon';
   const rank = ItemRankOf(itemKind, piece, piece.classId);

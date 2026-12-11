@@ -3,6 +3,7 @@
   "sentence": {
     "$note": "One sentence per trigger: the when-clause, then the non-contradictory frequency tail.",
     "when": "When {event}{filters}: {effects}",
+    "whenHeld": "While held{filters}: {effects}",
     "once": "Once per combat.",
     "limitPerCombat": "Up to {count} times per combat.",
     "oncePerTurn": "Once per turn.",

@@ -37,3 +37,35 @@ test(fixture.titles.authored, () =>
     assert.equal(authored.poiseMax, fixture.authoredPoise);
     assert.deepEqual(authored.weaknesses, words.defaultWeaknesses);
 });
+
+const withoutDefault = {
+    ...words,
+    defaultWeaknesses: [],
+};
+
+function rowWithoutDefault(record)
+{
+    return ActEnemyRow(
+        record,
+        fixture.cards,
+        rules,
+        withoutDefault,
+        withoutDefault.defaultSize,
+    );
+}
+
+test(fixture.titles.noDefault, () =>
+{
+    const bare = rowWithoutDefault(fixture.record);
+    assert.equal(Object.hasOwn(bare, fixture.weaknessKey), false);
+});
+
+test(fixture.titles.own, () =>
+{
+    const record = {
+        ...fixture.record,
+        enemyProfile: { [fixture.weaknessKey]: fixture.ownWeaknesses },
+    };
+    const own = rowWithoutDefault(record);
+    assert.deepEqual(own[fixture.weaknessKey], fixture.ownWeaknesses);
+});

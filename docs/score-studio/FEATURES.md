@@ -45,6 +45,7 @@ code says `gameFeatures`.
 | Armoury and equipment | armoury | equipment, gear | scene | Weapons, Armour | equipmentProblems |
 | Weapon arts | | | `equipment.weaponArts` | | |
 | Weapon type defaults | | | `gear.weaponTypeDefaults` | | |
+| Default enemy weakness | | | project overlay build | | |
 | Deck screen | deck | | scene | | |
 | Stances | | stances | | Stance rules | |
 | Stance benefits | | | `stances.builtInBenefits`, `stances.sameStanceDiscount` | | |

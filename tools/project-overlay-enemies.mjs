@@ -19,6 +19,11 @@ import {
 import { AssignedDeckOf } from './project-overlay-deck.mjs';
 import { ActEnemyRow } from './lib/enemy-act-row.mjs';
 import {
+    IsFeatureOn,
+    NormalizeRegistry,
+} from '../engine/core/features/featureState.js';
+import { gameFeatures } from '../src/content/generated/gameFeatures.js';
+import {
     ClassCardAttributeBonus,
     EnemyClassCardRow,
 } from '../engine/kernel/classCardBonus.js';
@@ -58,6 +63,25 @@ function classDeck(context, record, classRow, sheets, special)
     return decks[classRow.id] ?? [];
 }
 
+// The project's own game file says whether the stock default weakness applies to its enemies.
+function actWords(context, act)
+{
+    const gameFile = ExpandGameTokens(act.gameFile, context.config.gameId);
+    const text = ReadOverlayFile(context, gameFile);
+    if (text === null)
+    {
+        return act;
+    }
+    const registry = NormalizeRegistry(gameFeatures);
+    const kept = IsFeatureOn(registry, JSON.parse(text), act.defaultWeaknessFeature);
+    return kept
+        ? act
+        : {
+            ...act,
+            defaultWeaknesses: [],
+        };
+}
+
 function addActRow(context, record, deck, sheets, special)
 {
     const classCardKey = sheets.classCard.enemyKey;
@@ -76,7 +100,7 @@ function addActRow(context, record, deck, sheets, special)
         record,
         cards,
         rules,
-        act,
+        actWords(context, act),
         art,
         ClassCardAttributeBonus(
             EnemyClassCardRow({ [classCardKey]: special }),

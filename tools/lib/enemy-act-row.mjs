@@ -103,12 +103,16 @@ function AddedPoints(attributes, bonus)
         .map((id) => [id, (own[id] ?? 0) + (bonus[id] ?? 0)]));
 }
 
-function weaknessesOf(record, words)
+// An enemy with none keeps no weaknesses key, since an empty list does not validate.
+function weaknessesFields(record, words)
 {
     const own = record.enemyProfile?.weaknesses ?? [];
-    return structuredClone(own.length
+    const weaknesses = own.length
         ? own
-        : words.defaultWeaknesses);
+        : words.defaultWeaknesses;
+    return weaknesses.length
+        ? { weaknesses: structuredClone(weaknesses) }
+        : {};
 }
 
 function arcaneExposureOf(record, words)
@@ -150,7 +154,7 @@ export function ActEnemyRow(record, cards, rules, words, art, classBonus = {})
         size: record.presentation?.size || words.defaultSize,
         art,
         arcaneExposure: arcaneExposureOf(record, words),
-        weaknesses: weaknessesOf(record, words),
+        ...weaknessesFields(record, words),
         ...MovesFromCards(cards, words),
     };
 }

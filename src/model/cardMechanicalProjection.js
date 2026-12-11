@@ -16,6 +16,7 @@ import { EffectFaceScale } from './features/statusFace.js';
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
 import { CardChargeRules } from './chargedCost.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
+import { CONTENT_KEYS } from './simpleCombatFlags.js';
 
 const probeScopes = new WeakMap();
 const referencesByRegistry = new WeakMap();
@@ -256,7 +257,7 @@ function DefaultReferenceRegistries()
   return defaultRegistries;
 }
 
-function ReferenceClassId(def, scoreReference)
+function PreferredReferenceClassId(def, scoreReference)
 {
   if (scoreReference.classes.includes(def?.class))
   {
@@ -267,6 +268,18 @@ function ReferenceClassId(def, scoreReference)
   return magic
     ? scoreReference.magicClass
     : scoreReference.martialClass;
+}
+
+// A project that dropped the preferred class still gets a run: its first class with attributes.
+function ReferenceClassId(def, scoreReference, profile)
+{
+  const preferred = PreferredReferenceClassId(def, scoreReference);
+  const attributes = Profile.gameContent(profile, CONTENT_KEYS.classAttributes);
+  if (!attributes || attributes[preferred])
+  {
+    return preferred;
+  }
+  return Object.keys(attributes)[0] ?? preferred;
 }
 
 // A neutral run on the registry's own profile, never the player's progressed state.
@@ -284,7 +297,7 @@ export function CardScoreReferenceContext(def, { registries } = {})
   }
   const { references } = entry;
   const scoreReference = CardUpgradeRules(registries).scoreReference;
-  const classId = ReferenceClassId(def, scoreReference);
+  const classId = ReferenceClassId(def, scoreReference, profile);
   if (!references.has(classId))
   {
     const rules = State.createRunState({
@@ -293,6 +306,7 @@ export function CardScoreReferenceContext(def, { registries } = {})
       seed: scoreReference.seed,
       runId: `score-reference-${classId}`,
       shareFrozenProfile: true,
+      ignoreClassLocks: true,
       profileMeta: { gameProfileUnlocks: { [profile.id]: { completedRunIds: [...ReferenceCompletedRunIds] } } },
     });
     rules.relics = [];
