@@ -162,6 +162,68 @@
           "holdTo": 0.3
         }
       ]
+    },
+    {
+      "id": "lightningHit",
+      "when": {
+        "event": "damageDealt",
+        "palette": "lightning"
+      },
+      "blocks": [
+        {
+          "kind": "flash",
+          "color": "#fff7b0",
+          "opacity": 1,
+          "to": 0.3
+        },
+        {
+          "kind": "scale",
+          "x": 1.08,
+          "y": 0.93,
+          "origin": "50% 100%",
+          "peak": 0.15,
+          "holdTo": 0.2
+        },
+        {
+          "kind": "offset",
+          "dx": 7,
+          "dy": 0,
+          "peak": 0.1,
+          "holdTo": 0.15
+        },
+        {
+          "kind": "hitStop",
+          "minHp": 1,
+          "ms": 70,
+          "hugeShare": 0.35,
+          "hugeMs": 120
+        },
+        {
+          "kind": "particles",
+          "count": 14,
+          "angleDeg": "away",
+          "spreadDeg": 160,
+          "lifeMs": 260,
+          "distancePx": 70,
+          "sizePx": 4,
+          "color": "#fff27a",
+          "shape": "spark"
+        },
+        {
+          "kind": "floater",
+          "size": "auto",
+          "color": "#ffe14a",
+          "scale": 1.15
+        },
+        {
+          "kind": "sound",
+          "cue": "procBurst",
+          "gain": 0.9,
+          "pitchSpread": 4
+        }
+      ],
+      "replace": true,
+      "ms": 320
     }
   ],
   "bigHitShare": 0.2,
