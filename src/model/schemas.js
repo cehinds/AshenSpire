@@ -26,7 +26,7 @@
 import { balanceRarities } from '../content/generated/balanceRarities.js';
 import { NODE_TYPES, ANCHOR_KINDS } from './floorplan.js';
 import { ratingIds } from './ratingFormula.js';
-import { ClassCardField } from './classCardField.js';
+import { ClassCardField, ClassCardRefType } from './classCardField.js';
 import { VOCAB_KINDS, VocabEntries, VocabIds, VocabIdsWhere } from './ruleVocab.js';
 
 /** Presentation schools carried explicitly by equipment-bound card profiles. */
@@ -1022,7 +1022,7 @@ export const SCHEMAS = Object.freeze({
     startingRelic: ref('relics'),
     startingSignatureCard: opt(ref('cards')),
     // A passive class card: held while the class is, never dealt (engine/kernel/classCardBonus.js).
-    [ClassCardField]: opt(ref('cards')),
+    [ClassCardField]: opt(ref(ClassCardRefType)),
     // The class ability card (plan phase 5a, proposal §4): one card that
     // teaches the class's resource loop, granted at creation beside the
     // signature and, from phase 5b, what the class tree upgrades.
