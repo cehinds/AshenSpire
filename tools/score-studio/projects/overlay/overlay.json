@@ -60,6 +60,11 @@
         "allowCreate": false
       },
       {
+        "$note": "The bundle files Create tag and the bundle settings draft (bundles/core/bundle.json).",
+        "prefix": "{gameRoot}/bundles/",
+        "allowCreate": false
+      },
+      {
         "$note": "Pack files the joined gear, class and character sections write; the first matching entry wins, so these sit before the general packs entry. Files under content/ are already creatable.",
         "prefix": "{gameRoot}/packs/core/characters/",
         "allowCreate": true
@@ -255,6 +260,10 @@
       "minimum": {
         "$note": "At least count rows of file must keep the tag that tools/score-studio/studio/workspace/character/characterConfig.json names at tagPrefixes.player.",
         "count": 1,
+        "$note_alsoCounts": "A class row counts too: the character-sheets build step makes its player sheet.",
+        "alsoCounts": [
+          "{gameRoot}/content/classes.json"
+        ],
         "file": "{gameRoot}/packs/core/characters.json",
         "listField": "tags",
         "valueFrom": {

@@ -6,7 +6,8 @@
     "refused": "bad drafts, bad ids and bad payloads are refused",
     "swapped": "a second build replaces the first overlay",
     "lists": "decks, loadouts and classes replace their keys in the copy",
-    "sheets": "the character-sheets step runs only when a class file is drafted"
+    "sheets": "the character-sheets step runs only when a class file is drafted",
+    "studioDrafts": "the files Create tag and the settings drafts reach the copy, keyed ones into their key"
   },
   "tempPrefix": "overlay-assembler-",
   "encoding": "utf8",
@@ -58,5 +59,22 @@
   "marker": "marker.txt",
   "emptyJson": "{}",
   "hashName": "sha256",
-  "hashEncoding": "base64"
+  "hashEncoding": "base64",
+  "studioDrafts": {
+    "bundle": {
+      "path": "{gameRoot}/bundles/core/bundle.json",
+      "marker": "projectDraftMarker"
+    },
+    "keyed": {
+      "file": "{gameRoot}/content/settings/cards.json",
+      "keys": [
+        "balanceCardTypes",
+        "balanceCustomTags"
+      ],
+      "value": [
+        "projectDraftMarker"
+      ]
+    }
+  },
+  "keySeparator": "#"
 }

@@ -218,3 +218,24 @@ test(fixture.names.sheets, withTempRoot(async (tempRoot) =>
     });
     assert.equal(withClass[0], fixture.sheetsTool);
 }));
+
+test(fixture.names.studioDrafts, withTempRoot(async (tempRoot) =>
+{
+    const { bundle, keyed } = fixture.studioDrafts;
+    const bundleDraft = { ...JSON.parse(read(pathIn(ROOT, bundle.path))), [bundle.marker]: true };
+    const gameContent = {
+        [expanded(bundle.path)]: JSON.stringify(bundleDraft),
+    };
+    for (const key of keyed.keys)
+    {
+        gameContent[expanded(keyed.file) + fixture.keySeparator + key] = JSON.stringify(keyed.value);
+    }
+    await build(tempRoot, { gameContent });
+    const sourceDir = OverlayFolders(tempRoot, fixture.projectId).source;
+    assert.equal(JSON.parse(read(pathIn(sourceDir, bundle.path)))[bundle.marker], true);
+    const settings = JSON.parse(read(pathIn(sourceDir, keyed.file)));
+    for (const key of keyed.keys)
+    {
+        assert.deepEqual(settings[key], keyed.value);
+    }
+}));
