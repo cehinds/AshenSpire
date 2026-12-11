@@ -300,6 +300,9 @@ body.studio-body .ce-map-group {
 body.studio-body .ce-map-group > .ce-fixed-key { font-weight: 600; }
 body.studio-body .ce-map-note { color: var(--st-muted); font-size: 12px; }
 body.studio-body .ce-remove { flex: none; width: 26px; padding: 0; }
+body.studio-body .ce-move { flex: none; width: 26px; padding: 0; }
+body.studio-body .ce-color-text { display: flex; gap: 4px; align-items: center; }
+body.studio-body .ce-color-picker { flex: none; width: 30px; height: 26px; padding: 0; }
 body.studio-body .ce-check {
   margin-bottom: var(--studio-gap-3);
   padding: var(--studio-gap-2);

@@ -47,6 +47,10 @@
     "add": "+ Add",
     "remove": "×",
     "removeTitle": "Remove this line",
+    "moveUp": "↑",
+    "moveUpTitle": "Move this line up",
+    "moveDown": "↓",
+    "moveDownTitle": "Move this line down",
     "cardLimits": {
       "effects": {
         "capped": "Effects {count}/{limit}",
@@ -325,6 +329,9 @@
     "moreButton": "s-btn s-btn-sm ce-icon-btn ce-more-btn",
     "codeButton": "s-btn s-btn-sm ce-icon-btn ce-code-btn",
     "remove": "s-btn s-btn-sm ce-remove",
+    "move": "s-btn s-btn-sm ce-move",
+    "colorPicker": "ce-color-picker",
+    "colorText": "ce-color-text",
     "invalid": "is-invalid",
     "newBar": "ce-new-bar",
     "newButton": "s-btn s-btn-sm ce-new",
