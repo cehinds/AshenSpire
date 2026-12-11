@@ -1077,3 +1077,11 @@ body.studio-body .ce-advanced-body {
   margin-top: 6px;
 }
 body.studio-body .ce-form-body.is-stacked .ce-advanced-body { grid-template-columns: minmax(0, 1fr); }
+body.studio-body .ce-override-dot {
+  border: 0;
+  background: none;
+  padding: 0 0 0 4px;
+  color: var(--ce-selection-color, var(--studio-accent, #d6bd85));
+  cursor: pointer;
+  font-size: 10px;
+}

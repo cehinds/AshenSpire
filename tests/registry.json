@@ -8755,6 +8755,17 @@
         "a section with no advanced fields draws no group": true
       }
     },
+    "tests/content-editor-field-source.test.mjs": {
+      "category": "content",
+      "$note": "Where a Game rules field's value comes from: the source tag, the override dot and Reset to inherited.",
+      "on": true,
+      "tests": {
+        "a field's label hover names where its value comes from": true,
+        "a field with its own value that differs from the inherited one shows the override dot, and reset clears it": true,
+        "a section's own resolver replaces the config's default label": true,
+        "a section with no source draws no tag and no dot": true
+      }
+    },
     "tests/content-editor-entry-menu.test.mjs": {
       "category": "content",
       "$note": "Game rules entry header: every action is a row of one menu built from config, and the entry name shows once.",
