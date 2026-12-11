@@ -2315,18 +2315,6 @@
           "hint": "What a screen reader and the card's label read in place of the line break."
         },
         {
-          "path": "faceStyle.keywordWeight",
-          "label": "Keyword line weight",
-          "type": "text",
-          "hint": "Font weight of the keyword line on the card face, such as 700 for bold."
-        },
-        {
-          "path": "faceStyle.reminderStyle",
-          "label": "Reminder line style",
-          "type": "text",
-          "hint": "Font style of the reminder line on the card face, such as italic."
-        },
-        {
           "path": "keywordRule.show",
           "label": "Line under the keyword line",
           "type": "boolean",
@@ -2382,12 +2370,6 @@
           "label": "Characters per line",
           "type": "number",
           "hint": "How many characters count as one line when the lines are added up, such as 22."
-        },
-        {
-          "path": "reminder.sizeScale",
-          "label": "Reminder text size",
-          "type": "number",
-          "hint": "The reminder text size as a multiple of the rules text, such as 1.2 for larger. 1 is the same size."
         },
         {
           "path": "reminder.show.default",
@@ -2722,117 +2704,15 @@
     },
     {
       "id": "cardTextBox",
-      "label": "Card text box",
+      "label": "Text layout",
       "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
       "entries": [
         {
           "path": "",
-          "label": "Card text box"
+          "label": "Text layout"
         }
       ],
       "fields": [
-        {
-          "path": "rules.textBox.verticalAlign",
-          "label": "Text sits",
-          "type": "select",
-          "options": [
-            "default",
-            "top",
-            "center",
-            "bottom"
-          ],
-          "hint": "Where the rules text sits in its parchment box. Default keeps the stylesheet's own placement."
-        },
-        {
-          "path": "rules.textBox.padding",
-          "label": "Padding",
-          "type": "boxSpacing",
-          "units": [
-            "cqw"
-          ],
-          "legacy": {
-            "top": "rules.textBox.paddingTopCqw",
-            "bottom": "rules.textBox.paddingBottomCqw"
-          },
-          "hint": "Space kept free inside the rules text box, in card widths out of 100 (cqw). all: one value for every side; axis: left and right, top and bottom; sides: one each. A blank side inherits. 0 is today's look."
-        },
-        {
-          "path": "rules.textBox.margin",
-          "label": "Margin",
-          "type": "boxSpacing",
-          "units": [
-            "cqw"
-          ],
-          "hint": "Space kept free outside the rules text box, set the same way as padding."
-        },
-        {
-          "path": "rules.textBox.boxGrow.withBadge",
-          "label": "Room above, card with a rank badge",
-          "type": "number",
-          "hint": "How far the parchment and text box grow upward to make room for the rank badge, as a share of their height. Only a card that shows the badge gets it."
-        },
-        {
-          "path": "rules.textBox.boxGrow.withoutBadge",
-          "label": "Room above, card without a badge",
-          "type": "number",
-          "hint": "Growth for every card with no rank badge. 0 means the text box starts where the layout puts it."
-        },
-        {
-          "path": "rules.textBox.edgeClearancePx",
-          "label": "Edge clearance (px)",
-          "type": "number",
-          "hint": "Pixels kept clear between the text and the box edge on every side so a line is not clipped. 0 puts the first line on the edge. 1 is today's look."
-        },
-        {
-          "path": "rules.textBox.anchor",
-          "label": "Anchor (text point)",
-          "type": "anchorPicker",
-          "rows": [
-            "top",
-            "middle",
-            "bottom"
-          ],
-          "columns": [
-            "left",
-            "center",
-            "right"
-          ],
-          "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below."
-        },
-        {
-          "path": "rules.textBox.anchorAt",
-          "label": "Anchor at (box point)",
-          "type": "anchorPicker",
-          "rows": [
-            "top",
-            "middle",
-            "bottom"
-          ],
-          "columns": [
-            "left",
-            "center",
-            "right"
-          ],
-          "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward."
-        },
-        {
-          "path": "rules.textBox.anchorAt.yPercent",
-          "label": "Anchor at, down %",
-          "type": "number",
-          "hint": "Optional: the pinned point as a percent down the box (0 top, 100 bottom). Beats the picker."
-        },
-        {
-          "path": "rules.textBox.anchorAt.xPercent",
-          "label": "Anchor at, across %",
-          "type": "number",
-          "hint": "Optional: the pinned point as a percent across the box (0 left, 100 right). Beats the picker."
-        },
-        {
-          "path": "rules.textBox.fontScale",
-          "label": "Text size",
-          "type": "number",
-          "hint": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line."
-        },
         {
           "path": "rules.textBox.mode",
           "label": "Text size mode",
@@ -2842,6 +2722,12 @@
             "fixed"
           ],
           "hint": "auto: the text grows or shrinks to fit its box between the min and max scale. fixed: one size, shrunk only if it would overflow."
+        },
+        {
+          "path": "rules.textBox.fontScale",
+          "label": "Text size",
+          "type": "number",
+          "hint": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line."
         },
         {
           "path": "rules.textBox.fixedCqw",
@@ -2905,6 +2791,18 @@
           "hint": "The rules line height as a multiple of the font size, such as 1.1. Blank keeps the fit's own."
         },
         {
+          "path": "rules.textBox.verticalAlign",
+          "label": "Text sits",
+          "type": "select",
+          "options": [
+            "default",
+            "top",
+            "center",
+            "bottom"
+          ],
+          "hint": "Where the rules text sits in its parchment box. Default keeps the stylesheet's own placement."
+        },
+        {
           "path": "rules.textBox.horizontalAlign",
           "label": "Align across",
           "type": "select",
@@ -2916,6 +2814,256 @@
             "justify"
           ],
           "hint": "How the rules text lines up across the box. Default keeps the layer's own."
+        },
+        {
+          "path": "rules.textBox.anchor",
+          "label": "Anchor (text point)",
+          "type": "anchorPicker",
+          "rows": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "columns": [
+            "left",
+            "center",
+            "right"
+          ],
+          "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below."
+        },
+        {
+          "path": "rules.textBox.anchorAt",
+          "label": "Anchor at (box point)",
+          "type": "anchorPicker",
+          "rows": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "columns": [
+            "left",
+            "center",
+            "right"
+          ],
+          "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward."
+        },
+        {
+          "path": "rules.textBox.anchorAt.yPercent",
+          "label": "Anchor at, down %",
+          "type": "number",
+          "hint": "Optional: the pinned point as a percent down the box (0 top, 100 bottom). Beats the picker."
+        },
+        {
+          "path": "rules.textBox.anchorAt.xPercent",
+          "label": "Anchor at, across %",
+          "type": "number",
+          "hint": "Optional: the pinned point as a percent across the box (0 left, 100 right). Beats the picker."
+        },
+        {
+          "path": "rules.textBox.boxGrow.withBadge",
+          "label": "Room above, card with a rank badge",
+          "type": "number",
+          "hint": "How far the parchment and text box grow upward to make room for the rank badge, as a share of their height. Only a card that shows the badge gets it."
+        },
+        {
+          "path": "rules.textBox.boxGrow.withoutBadge",
+          "label": "Room above, card without a badge",
+          "type": "number",
+          "hint": "Growth for every card with no rank badge. 0 means the text box starts where the layout puts it."
+        },
+        {
+          "path": "rules.textBox.edgeClearancePx",
+          "label": "Edge clearance (px)",
+          "type": "number",
+          "hint": "Pixels kept clear between the text and the box edge on every side so a line is not clipped. 0 puts the first line on the edge. 1 is today's look."
+        },
+        {
+          "path": "rules.textBox.padding",
+          "label": "Padding",
+          "type": "boxSpacing",
+          "units": [
+            "cqw"
+          ],
+          "legacy": {
+            "top": "rules.textBox.paddingTopCqw",
+            "bottom": "rules.textBox.paddingBottomCqw"
+          },
+          "hint": "Space kept free inside the rules text box, in card widths out of 100 (cqw). all: one value for every side; axis: left and right, top and bottom; sides: one each. A blank side inherits. 0 is today's look."
+        },
+        {
+          "path": "rules.textBox.margin",
+          "label": "Margin",
+          "type": "boxSpacing",
+          "units": [
+            "cqw"
+          ],
+          "hint": "Space kept free outside the rules text box, set the same way as padding."
+        },
+        {
+          "path": "textRules.global.fontFamily",
+          "label": "Global font",
+          "type": "select",
+          "allowEmpty": true,
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.fontFamilies",
+            "key": "id"
+          },
+          "hint": "The font family. Blank keeps the one it inherits."
+        },
+        {
+          "path": "textRules.global.fontWeight",
+          "label": "Global weight",
+          "type": "select",
+          "allowEmpty": true,
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.weights"
+          },
+          "hint": "Font weight, 400 normal to 800 extra bold. Blank inherits."
+        },
+        {
+          "path": "textRules.global.italic",
+          "label": "Global italic",
+          "type": "select",
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.italic"
+          },
+          "hint": "on, off, or inherit."
+        },
+        {
+          "path": "textRules.global.caps",
+          "label": "Global caps",
+          "type": "select",
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.caps"
+          },
+          "hint": "none, uppercase, small-caps or capitalize; inherit keeps the one it inherits."
+        },
+        {
+          "path": "textRules.global.sizeScale",
+          "label": "Global size x",
+          "type": "number",
+          "hint": "A multiple of the section's fitted size, such as 1.2 for larger or 0.8 for smaller. Blank inherits. Applies to the keyword line, effect and reminder; the fit measures with it."
+        },
+        {
+          "path": "textRules.global.letterSpacingEm",
+          "label": "Global letter spacing (em)",
+          "type": "number",
+          "hint": "Extra space between letters in em, such as 0.05. Blank inherits."
+        },
+        {
+          "path": "textRules.global.colorToken",
+          "label": "Global colour token",
+          "type": "text",
+          "hint": "A colour token name such as gold or card-ink, written as var(--name). Blank inherits."
+        },
+        {
+          "path": "textRules.rules",
+          "label": "Rules",
+          "type": "objects",
+          "hint": "Each rule sets typography for the sections it targets (and the card types it names; blank is all). The most specific rule wins a field; a blank field inherits from global.",
+          "fields": [
+            {
+              "path": "label",
+              "label": "Rule",
+              "type": "text",
+              "hint": "A name for this rule."
+            },
+            {
+              "path": "targets.sections",
+              "label": "Sections",
+              "type": "multiSelect",
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.sections",
+                "key": "id",
+                "whereIn": {
+                  "active": [
+                    true
+                  ]
+                }
+              },
+              "labelKey": "label",
+              "hintKey": "note",
+              "hint": "The text sections this rule applies to."
+            },
+            {
+              "path": "targets.cardTypes",
+              "label": "Card types",
+              "type": "multiSelect",
+              "from": {
+                "file": "games/ashenspire/content/settings/cards.json",
+                "path": "balanceCardTypes.types",
+                "key": "id"
+              },
+              "labelKey": "id",
+              "hint": "Only these card types. Blank is every type; naming types makes the rule more specific than a section-only rule."
+            },
+            {
+              "path": "fontFamily",
+              "label": "Font",
+              "type": "select",
+              "allowEmpty": true,
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.fontFamilies",
+                "key": "id"
+              },
+              "hint": "The font family. Blank keeps the one it inherits."
+            },
+            {
+              "path": "fontWeight",
+              "label": "Weight",
+              "type": "select",
+              "allowEmpty": true,
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.weights"
+              },
+              "hint": "Font weight, 400 normal to 800 extra bold. Blank inherits."
+            },
+            {
+              "path": "italic",
+              "label": "Italic",
+              "type": "select",
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.italic"
+              },
+              "hint": "on, off, or inherit."
+            },
+            {
+              "path": "caps",
+              "label": "Caps",
+              "type": "select",
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.caps"
+              },
+              "hint": "none, uppercase, small-caps or capitalize; inherit keeps the one it inherits."
+            },
+            {
+              "path": "sizeScale",
+              "label": "Size x",
+              "type": "number",
+              "hint": "A multiple of the section's fitted size, such as 1.2 for larger or 0.8 for smaller. Blank inherits. Applies to the keyword line, effect and reminder; the fit measures with it."
+            },
+            {
+              "path": "letterSpacingEm",
+              "label": "Letter spacing (em)",
+              "type": "number",
+              "hint": "Extra space between letters in em, such as 0.05. Blank inherits."
+            },
+            {
+              "path": "colorToken",
+              "label": "Colour token",
+              "type": "text",
+              "hint": "A colour token name such as gold or card-ink, written as var(--name). Blank inherits."
+            }
+          ]
         }
       ]
     },
