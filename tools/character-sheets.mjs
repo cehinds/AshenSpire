@@ -195,7 +195,7 @@ const STATS_KEYS = [
   'mpFloor',
   'hp',
 ];
-const SLOT_KEYS = ['slot', 'ref', 'catalog'];
+const SLOT_KEYS = ['slot', 'ref', sideTables.enemy.catalogField];
 const unknownKeys = (obj, allowed, where, hint) => (obj && typeof obj === 'object' && !Array.isArray(obj) ? Object.keys(obj).filter(k => !allowed.includes(k))
   .map(k => `${where}: unknown key "${k}". Allowed keys: ${allowed.join(', ')}.${hint || ''}`) : []);
 

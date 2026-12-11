@@ -5,6 +5,12 @@
   "authoredFlag": "builtin",
   "customClassesKey": "customClasses",
   "starterDeckEnding": "packs/core/starterDeck.json",
-  "relicsEnding": "content/relics.json",
-  "gearEnding": "packs/core/gear.json"
+  "carrierEndings": {
+    "relics": "content/relics.json",
+    "gear": "packs/core/gear.json"
+  },
+  "carrierKinds": {
+    "relics": "relics",
+    "gear": "gear"
+  }
 }

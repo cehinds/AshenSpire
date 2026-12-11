@@ -39,5 +39,5 @@ export function OpenProjectClassSpecials()
 /** One relic or gear row of the open project, or undefined; kind is relics or gear. */
 export function OpenProjectCarrier(kind, id)
 {
-    return rowsById(words[`${kind}Ending`])?.get(id);
+    return rowsById(words.carrierEndings[kind])?.get(id);
 }

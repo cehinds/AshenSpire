@@ -1,10 +1,5 @@
 {
   "$note": "A project character whose class card, weapon and relic exist only in the project's own content: Studio's stats must count them as the fight does.",
-  "storage": {
-    "pathname": "/",
-    "search": "",
-    "href": "http://localhost/"
-  },
   "classId": "projectClass",
   "className": "Held",
   "specialCardId": "projectVigor",
@@ -87,5 +82,12 @@
     "attributes": "the effective attributes leave out a held passive",
     "hp": "the class card's Constitution did not reach HP",
     "stamina": "the relic's max SP change did not reach SP"
+  },
+  "titles": {
+    "attributes": "the effective attributes hold the class card, weapon and relic the project defines",
+    "pools": "HP and SP follow the effective attributes and the relic"
+  },
+  "kinds": {
+    "gear": "gear"
   }
 }

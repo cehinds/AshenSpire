@@ -14,6 +14,7 @@
     },
     "cardKind": "card",
     "playerRelicCatalog": "relics",
+    "catalogField": "catalog",
     "$note_playerRelicCatalog": "A relic slot with this catalog names a player relic, so a character-built enemy holds the relics its loadout names.",
     "deckAcceptsPlayerCards": true,
     "$note_deckAcceptsPlayerCards": "An enemy sheet's deck and reserve may name player cards, so an enemy character built in Studio can fight with its class deck."

@@ -7,6 +7,7 @@ import {
     ResolveModifierStack,
     StatModifierTarget,
 } from '../../../engineAdapter.js';
+import words from './characterClassCard.json' with { type: 'json' };
 
 const NONE = 0;
 const STAT_PREFIX = StatModifierTarget('');
@@ -39,7 +40,7 @@ function carrierModifiers(definition)
 function gearRow(registries, pieceId)
 {
     const rows = registries?.gameProfile?.content?.gear ?? [];
-    return projectCarrierSource('gear', pieceId)
+    return projectCarrierSource(words.carrierKinds.gear, pieceId)
         ?? rows.find((row) => (row.source?.id ?? row.id) === pieceId);
 }
 
@@ -51,7 +52,7 @@ function relicDefinitions(loadout, registries)
         ...(loadout.relics ?? []),
     ].filter(Boolean);
     return [...new Set(ids)]
-        .map((id) => projectCarrierSource('relics', id)
+        .map((id) => projectCarrierSource(words.carrierKinds.relics, id)
             ?? (registries.relics?.has?.(id) ? registries.relics.get(id) : undefined))
         .filter(Boolean);
 }

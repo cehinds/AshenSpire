@@ -2,20 +2,12 @@
 // way the fight does. Values are in tests/fixtures/character-stats-project-carriers.json.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import './helpers/studioStorageGlobal.mjs';
 import fixture from './fixtures/character-stats-project-carriers.json' with { type: 'json' };
-
-globalThis.localStorage ??= {
-    getItem: () => null,
-    setItem: () => undefined,
-    removeItem: () => undefined,
-};
-globalThis.location ??= fixture.storage;
-
-const folder = '../tools/score-studio/studio/workspace/character/';
-const { studioRegistries } = await import('../tools/score-studio/studio/studioCore.js');
-const stats = await import(`${folder}characterDerivedStats.js`);
-const classCard = await import(`${folder}characterClassCard.js`);
-const modifiers = await import(`${folder}characterModifiers.js`);
+import { studioRegistries } from '../tools/score-studio/studio/studioCore.js';
+import * as stats from '../tools/score-studio/studio/workspace/character/characterDerivedStats.js';
+import * as classCard from '../tools/score-studio/studio/workspace/character/characterClassCard.js';
+import * as modifiers from '../tools/score-studio/studio/workspace/character/characterModifiers.js';
 
 const registries = {
     ...studioRegistries,
@@ -33,34 +25,40 @@ function hydrated()
     };
 }
 
+function carrierOf(kind, id)
+{
+    const rows = kind === fixture.kinds.gear
+        ? fixture.gear
+        : fixture.relics;
+
+    return rows[id];
+}
+
 function useProject()
 {
     classCard.UseCustomClasses(() => [{ id: fixture.classId, name: fixture.className }]);
     classCard.UseClassSpecials(() => ({ [fixture.className.toLowerCase()]: fixture.specialCardId }));
-    modifiers.UseProjectCarriers((kind, id) => (kind === 'gear' ? fixture.gear : fixture.relics)[id]);
+    modifiers.UseProjectCarriers(carrierOf);
 }
 
 function dropProject()
 {
-    classCard.UseCustomClasses?.(() => undefined);
+    classCard.UseCustomClasses(() => undefined);
     classCard.UseClassSpecials(() => undefined);
     modifiers.UseProjectCarriers(() => undefined);
 }
 
-test('the effective attributes hold the class card, weapon and relic the project defines', () =>
+test(fixture.titles.attributes, () =>
 {
     useProject();
     const effective = stats.EffectiveCharacterAttributes(hydrated(), registries);
     dropProject();
+    const read = Object.keys(fixture.expected.attributes).map((id) => [id, effective[id]]);
 
-    assert.deepEqual(
-        Object.fromEntries(Object.keys(fixture.expected.attributes).map((id) => [id, effective[id]])),
-        fixture.expected.attributes,
-        fixture.messages.attributes,
-    );
+    assert.deepEqual(Object.fromEntries(read), fixture.expected.attributes, fixture.messages.attributes);
 });
 
-test('HP and SP follow the effective attributes and the relic', () =>
+test(fixture.titles.pools, () =>
 {
     dropProject();
     const bare = stats.ComputeCharacterDerivedStats(hydrated(), registries).byId;
