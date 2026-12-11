@@ -27,7 +27,26 @@ export class ScalarRenderer extends FieldRenderer
         input.placeholder = field.compact
             ? field.label
             : '';
+        this.ApplyRange(field, input);
         return input;
+    }
+
+    // A number field may name a `min` and `max`; the box shows them and its spinner stays inside.
+    ApplyRange(field, input)
+    {
+        if (this.valueType !== NUMBER_TYPE)
+        {
+            return;
+        }
+        const { min, max } = field;
+        if (min !== undefined)
+        {
+            input.min = String(min);
+        }
+        if (max !== undefined)
+        {
+            input.max = String(max);
+        }
     }
 
     Accept(field, input, text, context)

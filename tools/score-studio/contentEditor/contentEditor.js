@@ -18,6 +18,7 @@ import './formKit/featureLinkCheck.js';
 import './formKit/fightSetupCheck.js';
 import './formKit/saveUpgradesCheck.js';
 import './formKit/suiteRulesCheck.js';
+import './formKit/hitReactionCheck.js';
 import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 import { RulesSearchIndex } from './rulesSearchIndex.js';

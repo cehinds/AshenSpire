@@ -984,6 +984,84 @@
         "type": "number",
         "hint": "Hue turn in degrees."
       }
+    ],
+    "combatFeelSizes": [
+      {
+        "path": "bigHitShare",
+        "label": "Big hit share",
+        "type": "number",
+        "hint": "A hit that takes this share of the target's max HP counts as big (0.2 = 20%)."
+      },
+      {
+        "path": "hugeHitShare",
+        "label": "Huge hit share",
+        "type": "number",
+        "hint": "A hit that takes this share of max HP counts as huge (0.35 = 35%)."
+      }
+    ],
+    "hitBlockDefaults": [
+      {
+        "path": "ms",
+        "label": "Reaction length (ms)",
+        "type": "number",
+        "hint": "How long a reaction lasts when no rule sets its length, in milliseconds."
+      }
+    ],
+    "hitBlockKind": [
+      {
+        "path": "label",
+        "label": "Name",
+        "type": "text",
+        "hint": "The name the block list shows for this kind."
+      },
+      {
+        "path": "hint",
+        "label": "What it does",
+        "type": "text",
+        "hint": "The sentence that explains the kind."
+      },
+      {
+        "path": "phase",
+        "label": "Phase",
+        "type": "select",
+        "from": {
+          "file": "content/config/ui/presentation/hitReactionBlocks.json",
+          "path": "components.phases"
+        },
+        "hint": "When in the hit the kind plays: contact, reaction or numbers."
+      },
+      {
+        "path": "combine",
+        "label": "More than one",
+        "type": "select",
+        "options": [
+          "single",
+          "stack"
+        ],
+        "hint": "single: a later block replaces an earlier one. stack: every block plays."
+      },
+      {
+        "path": "gates",
+        "label": "Switched off by",
+        "type": "list",
+        "itemType": "select",
+        "from": {
+          "file": "content/config/ui/presentation/hitReactionBlocks.json",
+          "path": "components.gates"
+        },
+        "hint": "The player settings that switch this kind off."
+      },
+      {
+        "path": "params",
+        "label": "Settings",
+        "type": "map",
+        "valueType": "json",
+        "fixedKeys": true,
+        "hint": "Each setting: its input type, label, hint, min, max and the default a new block starts at.",
+        "skipKeys": [
+          "$note"
+        ]
+      }
     ]
   },
   "sections": [
@@ -1625,30 +1703,10 @@
       "listValue": "{magicShare}"
     },
     {
-      "id": "combatFeel",
-      "label": "Combat feel",
-      "file": "games/ashenspire/content/combatFeel.json",
-      "entries": [
-        {
-          "path": "",
-          "label": "Combat feel"
-        }
-      ],
-      "fixedEntries": true,
-      "fields": [
-        {
-          "path": "bigHitShare",
-          "label": "Big hit share",
-          "type": "number",
-          "hint": "A hit that takes this share of the target's max HP counts as big (0.2 = 20%)."
-        },
-        {
-          "path": "hugeHitShare",
-          "label": "Huge hit share",
-          "type": "number",
-          "hint": "A hit that takes this share of max HP counts as huge (0.35 = 35%)."
-        }
-      ]
+      "$include": "sections/combatFeel.json"
+    },
+    {
+      "$include": "sections/hitReactionBlocks.json"
     },
     {
       "id": "hitSounds",

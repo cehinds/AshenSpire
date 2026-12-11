@@ -354,6 +354,66 @@
           "blurb": ""
         }
       }
+    },
+    "hitReactions": {
+      "$note": "Hit reaction rules: what a hit does to the figure and the screen. Score Studio Game rules > Combat feel starts here.",
+      "files": [
+        "games/ashenspire/content/combatFeel.json"
+      ],
+      "keyField": "id",
+      "copyOnCreate": true,
+      "templates": {
+        "ruleBase": {
+          "$note": "Every rule starts here: a hit, no blocks yet.",
+          "when": {
+            "event": "damageDealt"
+          },
+          "blocks": []
+        },
+        "tint": {
+          "$note": "Tints the struck figure for the first part of the reaction.",
+          "extends": "ruleBase",
+          "blocks": [
+            {
+              "kind": "flash",
+              "color": "#ffffff",
+              "opacity": 1,
+              "filter": "",
+              "to": 0.45
+            }
+          ]
+        },
+        "push": {
+          "$note": "Pushes the struck figure and brings it back.",
+          "extends": "ruleBase",
+          "blocks": [
+            {
+              "kind": "offset",
+              "dx": 12,
+              "dy": 0,
+              "peak": 0.3,
+              "holdTo": 0.3
+            }
+          ]
+        },
+        "burst": {
+          "$note": "Throws small pieces from the point of impact.",
+          "extends": "ruleBase",
+          "blocks": [
+            {
+              "kind": "particles",
+              "count": 6,
+              "angleDeg": "away",
+              "spreadDeg": 60,
+              "lifeMs": 320,
+              "distancePx": 40,
+              "sizePx": 6,
+              "color": "#ffffff",
+              "shape": "spark"
+            }
+          ]
+        }
+      }
     }
   }
 }
