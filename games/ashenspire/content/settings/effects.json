@@ -268,6 +268,21 @@
       "logLimit": 64,
       "$note_logLimit": "The most plays the log keeps; older plays drop off the front."
     },
+    "handGlow": {
+      "$note": "How the hand marks cards that would meet a highlighted trigger (src/engine/handGlow.js).",
+      "triggerFlag": "highlight",
+      "$note_triggerFlag": "The trigger field that turns the glow on for that trigger.",
+      "events": [
+        "cardPlayed"
+      ],
+      "$note_events": "The trigger events a glow is judged for: the card is tried as the next one played.",
+      "className": "hand-glow",
+      "$note_className": "The class a glowing hand card carries.",
+      "colorVar": "--hand-glow-color",
+      "$note_colorVar": "The CSS variable the glow reads its colour from.",
+      "color": "#f2c14e",
+      "$note_color": "The glow colour."
+    },
     "power": {
       "$note": "The Power keyword (src/engine/powers.js): a card with the tag is exhausted when played and its triggers stay in play on the player.",
       "tag": "trait:power",

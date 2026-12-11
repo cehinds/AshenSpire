@@ -14924,6 +14924,17 @@
       "on": true,
       "tests": {}
     },
+    "tests/hand-glow.test.mjs": {
+      "category": "cards",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a highlighted power trigger is found once the power is in play": true,
+        "only the cards that would continue the chain glow": true,
+        "nothing glows before a card has been played": true,
+        "the glow class and colour come from the rules": true
+      }
+    },
     "tests/hand-info-badge.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -25382,6 +25393,16 @@
         "the game lists every rarity the fixture names": true,
         "the picker reads a smash card as Smash and an attack card as Attack": true,
         "a stored Card Type wins over the maneuver tag": true
+      }
+    },
+    "tests/studio-character-modifiers.test.mjs": {
+      "category": "general",
+      "$note": "A relic's or a weapon's passive triggers change a character's numbers the same way in Studio's",
+      "on": true,
+      "tests": {
+        "Studio reads the curse relic like the fight does": true,
+        "Studio reads a weapon trait as a stat change": true,
+        "a conditional modifier is not a standing stat change": true
       }
     },
     "tests/studio-checker-panel.test.mjs": {
