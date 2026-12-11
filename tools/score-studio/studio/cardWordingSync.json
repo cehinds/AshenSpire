@@ -1,0 +1,15 @@
+{
+  "$note": "How Studio follows edits to the card wording lists while they are typed or saved: the content editor's sync event, the Game rules section that edits each list, and where the list sits in its file.",
+  "syncEvent": "studio:game-content-sync",
+  "idField": "id",
+  "sections": {
+    "settings": "cardWording",
+    "events": "eventWording",
+    "conditions": "conditionWording"
+  },
+  "keys": {
+    "settings": "balanceCardText",
+    "events": "entries",
+    "conditions": "entries"
+  }
+}

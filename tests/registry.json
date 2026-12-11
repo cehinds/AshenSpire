@@ -4748,6 +4748,17 @@
         "real run fights retain every valid bot decision, save and RNG versus forced detached targeting": true
       }
     },
+    "tests/card-text-grammar-studio.test.mjs": {
+      "category": "cards",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "each card reads the way its fixture says": true,
+        "the trigger editor sentence is the card text without its prefix": true,
+        "editing a phrase in the Event wording section changes the generated text": true,
+        "a card with its own text keeps it and the face prints it": true
+      }
+    },
     "tests/card-text-grammar.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -4795,7 +4806,8 @@
       "tests": {
         "a trigger sentence reads \"On <event>:\" on the face, a tag filter after it": true,
         "the older comma forms keep their shortening": true,
-        "cards with structured triggers keep every trigger effect and limit clause in order": true
+        "cards with structured triggers keep every trigger effect and limit clause in order": true,
+        "a Power line keeps its trigger sentence whole on the face": true
       }
     },
     "tests/card-trigger-range-envelope.test.mjs": {
