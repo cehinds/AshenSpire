@@ -647,7 +647,8 @@
             "anchorShiftY": "--ic-rules-anchor-shift-y",
             "anchorRoomWidth": "--ic-rules-anchor-room-width",
             "anchorRoomHeight": "--ic-rules-anchor-room-height",
-            "lineWrap": "--ic-rules-wrap"
+            "lineWrap": "--ic-rules-wrap",
+            "partGap": "--ic-rules-part-gap"
           },
           "quote": "'",
           "escape": "\\",
@@ -878,7 +879,8 @@
             }
           }
         },
-        "lineWrap": "wrap"
+        "lineWrap": "wrap",
+        "partGap": 1
       }
     },
     "sigilFooter": {
@@ -1081,6 +1083,9 @@
         "colorToken": {
           "css": "color",
           "template": "var(--{value})"
+        },
+        "sitsIn": {
+          "placement": true
         }
       },
       "options": {
@@ -1164,6 +1169,26 @@
       "parts": {
         "panelSection": "cardTextBox",
         "kind": "text"
+      },
+      "placement": {
+        "$note": "Where a part sits inside the rules text box. A rule sets sitsIn to top, middle, bottom or flow (the default, parts stack as they always did). Parts anchored apart sit at their anchors while there is room, and push each other, never overlapping, as text grows; the gap between parts (textBox.partGap) is never squeezed out.",
+        "field": "sitsIn",
+        "groups": [
+          "top",
+          "middle",
+          "bottom"
+        ],
+        "flowGroup": "top",
+        "flow": "flow",
+        "textSelector": ".ic-text[data-card-binding=\"rules\"]",
+        "textAttribute": "data-part-anchors",
+        "attributeValue": "true",
+        "orderStyle": "order",
+        "beforeStyle": "marginTop",
+        "afterStyle": "marginBottom",
+        "spacerValue": "auto",
+        "middleGroup": "middle",
+        "bottomGroup": "bottom"
       }
     }
   },

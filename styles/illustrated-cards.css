@@ -217,6 +217,8 @@
    a word too wide for the box shrinks the font instead (illustratedCardFitter.js). */
 :root .illustrated-card-face .ic-text[data-card-binding="rules"],
 :root .illustrated-card-face .ic-text[data-card-binding="rules"] .face-line {text-wrap:var(--ic-rules-wrap,balance);overflow-wrap:normal;word-break:normal;}
+/* A rule that sets Sits in box turns the rules text into a column: parts sit at their anchors, the gap between them stays (text layout, textRules.placement). */
+:root .illustrated-card-face .ic-text[data-part-anchors="true"] {display:flex !important;flex-direction:column;height:100% !important;gap:var(--ic-rules-part-gap,0);}
 /* Whole clauses wrap together within one three-line effect budget. */
 :root .illustrated-card .ic-text[data-face-lines="true"][data-card-binding="rules"] {white-space:normal;}
 :root .illustrated-card .ic-text[data-face-lines="true"][data-card-binding="rules"] .face-line {display:inline;white-space:normal;}

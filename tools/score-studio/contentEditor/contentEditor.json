@@ -2827,6 +2827,12 @@
           "hint": "wrap: a line breaks only when the next word will not fit the full width. balance evens the lines out, which breaks them early. pretty avoids a lone last word."
         },
         {
+          "path": "rules.textBox.partGap",
+          "label": "Gap between parts",
+          "type": "number",
+          "hint": "The smallest space, in card widths out of 100, kept between parts that sit in different places in the box. Only used when a rule sets Sits in box."
+        },
+        {
           "path": "rules.textBox.anchor",
           "label": "Anchor (text point)",
           "type": "anchorPicker",
@@ -3149,6 +3155,19 @@
               "label": "Colour token",
               "type": "text",
               "hint": "A colour token name such as gold or card-ink, written as var(--name). Blank inherits."
+            },
+            {
+              "path": "sitsIn",
+              "label": "Sits in box",
+              "type": "select",
+              "options": [
+                "",
+                "flow",
+                "top",
+                "middle",
+                "bottom"
+              ],
+              "hint": "Where this part sits in the rules box: top, middle or bottom, or flow (today's stacking). Parts keep their gaps and push each other instead of overlapping. Blank is flow."
             },
             {
               "path": "fit.mode",

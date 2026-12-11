@@ -1,0 +1,105 @@
+{
+  "titles": [
+    "parts anchored top, middle and bottom get ordered groups and spacers",
+    "a middle part with no bottom part is centred by a spacer on each side",
+    "with no anchors the text keeps its flow and nothing is written",
+    "a part anchored out of order moves into its group"
+  ],
+  "placement": {
+    "groups": [
+      "top",
+      "middle",
+      "bottom"
+    ],
+    "flowGroup": "top",
+    "flow": "flow",
+    "textAttribute": "data-part-anchors",
+    "attributeValue": "true",
+    "orderStyle": "order",
+    "beforeStyle": "marginTop",
+    "afterStyle": "marginBottom",
+    "spacerValue": "auto",
+    "middleGroup": "middle",
+    "bottomGroup": "bottom"
+  },
+  "followingFlag": 4,
+  "spread": [
+    {
+      "name": "keyword",
+      "anchor": "top"
+    },
+    {
+      "name": "effect",
+      "anchor": "middle"
+    },
+    {
+      "name": "reminder",
+      "anchor": "bottom"
+    }
+  ],
+  "spreadExpected": {
+    "keyword": {
+      "order": "0"
+    },
+    "effect": {
+      "order": "1",
+      "marginTop": "auto"
+    },
+    "reminder": {
+      "order": "2",
+      "marginTop": "auto"
+    }
+  },
+  "centred": [
+    {
+      "name": "keyword",
+      "anchor": "top"
+    },
+    {
+      "name": "effect",
+      "anchor": "middle"
+    }
+  ],
+  "centredExpected": {
+    "keyword": {
+      "order": "0"
+    },
+    "effect": {
+      "order": "1",
+      "marginTop": "auto",
+      "marginBottom": "auto"
+    }
+  },
+  "flowOnly": [
+    {
+      "name": "keyword",
+      "anchor": "flow"
+    },
+    {
+      "name": "effect",
+      "anchor": ""
+    },
+    {
+      "name": "reminder"
+    }
+  ],
+  "swapped": [
+    {
+      "name": "keyword",
+      "anchor": "bottom"
+    },
+    {
+      "name": "effect",
+      "anchor": "top"
+    }
+  ],
+  "swappedExpected": {
+    "effect": {
+      "order": "0"
+    },
+    "keyword": {
+      "order": "1",
+      "marginTop": "auto"
+    }
+  }
+}

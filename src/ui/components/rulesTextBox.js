@@ -151,6 +151,10 @@ export function RulesTextBoxStyle(
   {
     declarations.push(declaration(css, names.justify, justify));
   }
+  if (textBox.partGap !== undefined && textBox.partGap !== NOTHING)
+  {
+    declarations.push(declaration(css, names.partGap, textBox.partGap + css.unit));
+  }
   if (textBox.lineWrap)
   {
     declarations.push(declaration(css, names.lineWrap, textBox.lineWrap));
