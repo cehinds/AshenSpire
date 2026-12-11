@@ -1074,6 +1074,10 @@
           "css": "fontSize",
           "template": "calc(1em * {value})"
         },
+        "offsetYCqw": {
+          "css": "translate",
+          "template": "0 {value}cqw"
+        },
         "letterSpacingEm": {
           "css": "letterSpacing",
           "unit": "em"
