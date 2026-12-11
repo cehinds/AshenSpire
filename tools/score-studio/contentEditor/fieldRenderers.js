@@ -1,5 +1,6 @@
 // The field renderer registry and one labelled form line built from a configured field.
 import { El } from './dom.js';
+import { DomTag } from '../studio/kit/dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
@@ -59,7 +60,7 @@ function lockControl(control)
 // The line under a field that lists its problems; hidden while there are none.
 function problemLine(kit)
 {
-    return El('div', {
+    return El(DomTag.Div, {
         className: kit.classes.problem,
         attributes: {
             hidden: '',
@@ -114,9 +115,9 @@ export function RenderField(
         field.lineClass,
     ].filter(Boolean).join(CLASS_SEPARATOR);
     const head = control.headAction
-        ? El('div', { className: ui.classes.fieldHead }, [label, control.headAction])
+        ? El(DomTag.Div, { className: ui.classes.fieldHead }, [label, control.headAction])
         : label;
-    return El('div', { className }, [
+    return El(DomTag.Div, { className }, [
         head,
         wrapControl(control),
         line,
