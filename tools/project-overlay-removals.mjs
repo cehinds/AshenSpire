@@ -14,6 +14,13 @@ import {
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { AssertWritable } from './lib/overlayRoots.mjs';
 import {
+    ClearCsvCells,
+    CsvDocumentText,
+    DropCsvRows,
+    ParseCsvDocument,
+    RenameCsvCells,
+} from './project-overlay-csv.mjs';
+import {
     ReadOverlayFile,
     SourceFilePath,
     WriteOverlayFile,
@@ -29,7 +36,26 @@ const {
 
 function readDocument(context, file)
 {
-    return JSON.parse(ReadOverlayFile(context, file));
+    const text = ReadOverlayFile(context, file);
+    if (text === null)
+    {
+        return null;
+    }
+    return file.endsWith(removal.csvExtension)
+        ? ParseCsvDocument(text)
+        : JSON.parse(text);
+}
+
+function isCsvDocument(document)
+{
+    return Array.isArray(document?.lines);
+}
+
+function documentText(document)
+{
+    return isCsvDocument(document)
+        ? CsvDocumentText(document)
+        : JSON.stringify(document, null, jsonIndent) + lineEnd;
 }
 
 function nodesAt(node, segments)
@@ -56,11 +82,48 @@ function pathSegments(at)
         : [];
 }
 
+// Removes the matching items and returns them.
 function filterInPlace(list, test)
 {
     const kept = list.filter((item) => !test(item));
+    const dropped = list.filter(test);
     list.splice(0, list.length, ...kept);
+    return dropped;
 }
+
+// True when the value, or anything inside it, holds field set to one of the ids.
+function mentionsDeep(value, field, ids)
+{
+    if (Array.isArray(value))
+    {
+        return value.some((item) => mentionsDeep(item, field, ids));
+    }
+    if (value === null || typeof value !== OverlayWords.types.object)
+    {
+        return false;
+    }
+    return Object.entries(value).some(([key, inner]) => key === field && ids.has(inner)
+        || mentionsDeep(inner, field, ids));
+}
+
+// True when the value, or anything inside it, is a string that is one of the ids.
+function holdsString(value, ids)
+{
+    if (Array.isArray(value))
+    {
+        return value.some((item) => holdsString(item, ids));
+    }
+    if (value !== null && typeof value === OverlayWords.types.object)
+    {
+        return Object.values(value).some((inner) => holdsString(inner, ids));
+    }
+    return ids.has(value);
+}
+
+const CsvScrubbers = Object.freeze({
+    dropCsvRows: DropCsvRows,
+    clearCsvCells: ClearCsvCells,
+});
 
 // Each action edits the node it is given in place; ids is a Set of removed ids.
 export const RemovalScrubbers = Object.freeze({
@@ -68,7 +131,7 @@ export const RemovalScrubbers = Object.freeze({
     {
         if (Array.isArray(node))
         {
-            filterInPlace(node, (row) => ids.has(row?.[reference.field]));
+            return filterInPlace(node, (row) => ids.has(row?.[reference.field]));
         }
     },
     dropRowsByPrefix(node, ids, reference)
@@ -76,7 +139,7 @@ export const RemovalScrubbers = Object.freeze({
         if (Array.isArray(node))
         {
             const owner = (row) => String(row?.[reference.field]).split(reference.separator)[0];
-            filterInPlace(node, (row) => ids.has(owner(row)));
+            return filterInPlace(node, (row) => ids.has(owner(row)));
         }
     },
     dropRowsIncluding(node, ids, reference)
@@ -84,7 +147,52 @@ export const RemovalScrubbers = Object.freeze({
         if (Array.isArray(node))
         {
             const mentions = (row) => (row?.[reference.field] ?? []).some((id) => ids.has(id));
-            filterInPlace(node, mentions);
+            return filterInPlace(node, mentions);
+        }
+    },
+    clearRowField(node, ids, reference)
+    {
+        const rows = Array.isArray(node)
+            ? node
+            : [];
+        for (const row of rows.filter((candidate) => ids.has(candidate?.[reference.field])))
+        {
+            delete row[reference.field];
+        }
+    },
+    dropKeysHolding(node, ids)
+    {
+        for (const key of Object.keys(node ?? {}))
+        {
+            if (ids.has(key) || holdsString(node[key], ids))
+            {
+                delete node[key];
+            }
+        }
+    },
+    reassignRows(node, ids, reference)
+    {
+        const rows = Array.isArray(node)
+            ? node
+            : [];
+        for (const row of rows.filter((candidate) => ids.has(candidate?.[reference.field])))
+        {
+            row[reference.field] = reference.to;
+        }
+    },
+    reassignField(node, ids, reference)
+    {
+        const named = node?.[reference.field];
+        if (ids.has(named) && reference.survivor !== undefined)
+        {
+            node[reference.field] = reference.survivor;
+        }
+    },
+    dropRowsDeep(node, ids, reference)
+    {
+        if (Array.isArray(node))
+        {
+            return filterInPlace(node, (row) => mentionsDeep(row, reference.field, ids));
         }
     },
     pruneIds(node, ids)
@@ -114,15 +222,32 @@ export const RemovalScrubbers = Object.freeze({
     },
 });
 
+// The id of the first row left in a kind's file, the id a field naming a removed record takes over.
+function firstSurvivor(context, source, documents)
+{
+    const rows = documents.get(source.file) ?? readDocument(context, source.file);
+    return rows?.[0]?.[source.idKey];
+}
+
 function scrubFile(context, reference, ids, documents)
 {
     const document = documents.get(reference.file) ?? readDocument(context, reference.file);
-    documents.set(reference.file, document);
-    const scrub = RemovalScrubbers[reference.action];
-    for (const node of nodesAt(document, pathSegments(reference.at)))
+    if (document === null)
     {
-        scrub(node, ids, reference);
+        return [];
     }
+    documents.set(reference.file, document);
+    if (isCsvDocument(document))
+    {
+        return CsvScrubbers[reference.action](document, ids, reference) ?? [];
+    }
+    const scrub = RemovalScrubbers[reference.action];
+    const survivor = reference.from
+        ? firstSurvivor(context, reference.from, documents)
+        : undefined;
+    const dropped = nodesAt(document, pathSegments(reference.at))
+        .flatMap((node) => scrub(node, ids, { ...reference, survivor }) ?? []);
+    return dropped;
 }
 
 function dropListedFiles(context, kind, ids)
@@ -181,6 +306,86 @@ function removedByKind(context)
     };
 }
 
+// The ids a drop hands on, per kind: a field of each dropped row, or every value of a key found
+// anywhere inside it, less the ones another file still holds.
+function collectEmitted(place, dropped)
+{
+    return (place.emits ?? []).map((spec) => ({
+        spec,
+        values: dropped.flatMap((row) => spec.deepField
+            ? deepValues(row, spec)
+            : [row?.[spec.field]]).filter(Boolean),
+    }));
+}
+
+// Run once the whole kind is scrubbed, so what a removed record held no longer counts as held.
+function settleEmitted(context, candidates, documents)
+{
+    const emitted = {};
+    for (const { spec, values } of candidates)
+    {
+        const files = [spec.unlessHeldIn ?? []].flat();
+        const stillHeld = (id) => files.some((file) => holdsString(
+            documentIn(context, file, documents),
+            new Set([id]),
+        ));
+        const kept = values.filter((id) => !stillHeld(id));
+        emitted[spec.kind] = [...(emitted[spec.kind] ?? []), ...kept];
+    }
+    return emitted;
+}
+
+function documentIn(context, file, documents)
+{
+    return documents.get(file) ?? readDocument(context, file);
+}
+
+function deepValues(value, spec)
+{
+    if (Array.isArray(value))
+    {
+        return value.flatMap((item) => deepValues(item, spec));
+    }
+    if (value === null || typeof value !== OverlayWords.types.object)
+    {
+        return [];
+    }
+    const sibling = Object.entries(spec.where ?? {}).every(([key, held]) => value[key] === held);
+    const own = sibling && spec.deepField in value
+        ? [value[spec.deepField]]
+        : [];
+    return [...own, ...Object.values(value).flatMap((inner) => deepValues(inner, spec))];
+}
+
+// Drops one kind's rows and scrubs its references; returns the ids the scrub dropped that name
+// another kind (an encounter that lost its enemy), by kind.
+function removeKind(context, kindName, ids, documents)
+{
+    const kind = context.config.removals[kindName];
+    if (!kind)
+    {
+        throw OverlayError(OverlayMessageKeys.unknownRemovalKind, { kind: kindName });
+    }
+    const candidates = [];
+    const places = [
+        ...kind.files.map((file) => ({
+            ...file,
+            file: file.path,
+            at: removal.rootPath,
+            action: removal.dropRowsAction,
+            field: file.idKey,
+        })),
+        ...kind.references,
+    ];
+    for (const place of places)
+    {
+        const dropped = scrubFile(context, place, ids, documents);
+        candidates.push(...collectEmitted(place, dropped));
+    }
+    dropListedFiles(context, kind, ids);
+    return settleEmitted(context, candidates, documents);
+}
+
 /**
  * Applies the project's removed records to the overlay copy.
  * @param {object} context The assembly context.
@@ -191,28 +396,12 @@ export function ApplyRemovals(context)
     const removed = removedByKind(context);
     const documents = new Map();
     const problems = [];
-    for (const [kindName, idList] of Object.entries(removed))
+    const queue = Object.entries(removed);
+    while (queue.length)
     {
-        const kind = context.config.removals[kindName];
-        if (!kind)
-        {
-            throw OverlayError(OverlayMessageKeys.unknownRemovalKind, { kind: kindName });
-        }
-        const ids = new Set(idList);
-        for (const file of kind.files)
-        {
-            scrubFile(context, {
-                file: file.path,
-                at: removal.rootPath,
-                action: removal.dropRowsAction,
-                field: file.idKey,
-            }, ids, documents);
-        }
-        for (const reference of kind.references)
-        {
-            scrubFile(context, reference, ids, documents);
-        }
-        dropListedFiles(context, kind, ids);
+        const [kindName, idList] = queue.shift();
+        const emitted = removeKind(context, kindName, new Set(idList), documents);
+        queue.push(...Object.entries(emitted).filter(([, found]) => found.length));
     }
     for (const [kindName, kind] of Object.entries(context.config.removals))
     {
@@ -228,12 +417,16 @@ export function ApplyRemovals(context)
     }
     for (const [file, document] of documents)
     {
-        WriteOverlayFile(context, file, JSON.stringify(document, null, jsonIndent) + lineEnd);
+        WriteOverlayFile(context, file, documentText(document));
     }
 }
 
 // Each action renames the id a removal action would drop; the same places hold a record's id.
 const RenameActions = Object.freeze({
+    dropCsvRows(document, change, place)
+    {
+        RenameCsvCells(document, change, place);
+    },
     dropKeys(node, change)
     {
         if (node && change.from in node)
@@ -252,6 +445,13 @@ const RenameActions = Object.freeze({
                     ? change.to
                     : value;
             });
+        }
+    },
+    reassignField(node, change, place)
+    {
+        if (node?.[place.field] === change.from)
+        {
+            node[place.field] = change.to;
         }
     },
     dropRows(node, change, place)
@@ -301,6 +501,6 @@ export function RenameRecordId(context, kindName, change)
     }
     for (const [file, document] of documents)
     {
-        WriteOverlayFile(context, file, JSON.stringify(document, null, jsonIndent) + lineEnd);
+        WriteOverlayFile(context, file, documentText(document));
     }
 }

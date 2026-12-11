@@ -90,22 +90,48 @@ function expandList(list, gameId)
 
 function expandFileOf(entry, gameId)
 {
-    return {
+    const expanded = {
         ...entry,
         file: ExpandGameTokens([entry.file].flat().join(OverlayWords.emptyText), gameId),
     };
+    return entry.from
+        ? {
+            ...expanded,
+            from: expandFileOf(entry.from, gameId),
+        }
+        : expanded;
+}
+
+function expandEmits(entry, gameId)
+{
+    return entry.emits
+        ? {
+            ...entry,
+            emits: entry.emits.map((spec) => ({
+                ...spec,
+                ...(spec.unlessHeldIn
+                    ? {
+                        unlessHeldIn: [spec.unlessHeldIn].flat()
+                            .map((file) => ExpandGameTokens(file, gameId)),
+                    }
+                    : {}),
+            })),
+        }
+        : entry;
 }
 
 function expandRemovalKind(kind, gameId)
 {
     return {
         ...kind,
-        files: kind.files.map((file) => ({
+        files: kind.files.map((file) => expandEmits({
             ...file,
             path: ExpandGameTokens(file.path, gameId),
-        })),
+        }, gameId)),
         removeFiles: (kind.removeFiles ?? []).map((pattern) => ExpandGameTokens(pattern, gameId)),
-        references: (kind.references ?? []).map((reference) => expandFileOf(reference, gameId)),
+        references: (kind.references ?? []).map(
+            (reference) => expandEmits(expandFileOf(reference, gameId), gameId),
+        ),
         minimum: kind.minimum
             ? expandFileOf(kind.minimum, gameId)
             : null,
