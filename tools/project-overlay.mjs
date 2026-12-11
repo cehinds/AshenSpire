@@ -1,12 +1,7 @@
 // Builds one project's overlay: copies the shadowed game folders, applies the project's edits to
 // the copy, runs the registry's build steps into an out folder, and swaps the finished folder in.
 import { execFile } from 'node:child_process';
-import {
-    existsSync,
-    mkdirSync,
-    renameSync,
-    rmSync,
-} from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import {
     OverlayConfig,
@@ -25,6 +20,11 @@ import {
     WriteOverlayStamp,
 } from './lib/overlayFingerprint.mjs';
 import { CopyShadowSource } from './lib/overlaySource.mjs';
+import {
+    RemoveFolder,
+    RemoveFolderQuietly,
+    SwapFolderIn,
+} from './lib/overlaySwap.mjs';
 import { ParseKeyedPath } from './score-studio/contentEditor/keyedPath.js';
 import {
     DefaultProjectId,
@@ -175,17 +175,6 @@ async function runBuildSteps(context, folders)
     }
 }
 
-function swapIn(folders)
-{
-    rmSync(folders.old, { recursive: true, force: true });
-    if (existsSync(folders.base))
-    {
-        renameSync(folders.base, folders.old);
-    }
-    renameSync(folders.next, folders.base);
-    rmSync(folders.old, { recursive: true, force: true });
-}
-
 async function buildOverlayNow(options)
 {
     const {
@@ -199,7 +188,7 @@ async function buildOverlayNow(options)
     const config = OverlayConfig(gameId);
     const folders = OverlayFolders(root, projectId);
     const building = OverlayBuildFolders(folders);
-    rmSync(folders.next, { recursive: true, force: true });
+    RemoveFolder(folders.next, config.swap, options.swapOps);
     mkdirSync(dirname(building.source), { recursive: true });
     const context = {
         root,
@@ -218,12 +207,12 @@ async function buildOverlayNow(options)
         runPayloadGroups(context);
         await runBuildSteps(context, building);
         WriteOverlayStamp(building.base, copiedFrom);
-        swapIn(folders);
+        await SwapFolderIn(folders, config.swap, options.swapOps);
         ForgetShadowFingerprints();
     }
     catch (error)
     {
-        rmSync(folders.next, { recursive: true, force: true });
+        RemoveFolderQuietly(folders.next, config.swap, options.swapOps);
         throw error;
     }
     return {
@@ -236,7 +225,7 @@ async function buildOverlayNow(options)
  * Builds a project's overlay into its folder under the repository root.
  * The old overlay stays in place until the new one is complete. Builds of the same project run
  * one at a time, so two requests never clear each other's work folder.
- * @param {object} options root, projectId, payload, and optionally gameId, appliers, runStep.
+ * @param {object} options root, projectId, payload, and optionally gameId, appliers, runStep, swapOps.
  * @returns {Promise<{ warnings: string[], folders: object }>} The finished overlay.
  */
 export function BuildProjectOverlay(options)

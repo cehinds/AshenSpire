@@ -223,9 +223,8 @@ function effectClause(effect, area)
 }
 
 // Number repeated tokens ({damage}, {damage.2}) to match playingCard.js bindings.
-function numberRepeatedTokens(clauses)
+function numberRepeatedTokens(clauses, counts = new Map())
 {
-    const counts = new Map();
     const dot = SUBCLASS_PREFIX.at(-1);
     return clauses.map((clause) =>
         clause.replace(tokenRe(), (match, name) =>
@@ -276,13 +275,14 @@ export function TagTriggerSentences(tagId)
 }
 
 // The effect lines of a card: its own effects, then its keywords.
-function plainClauses(def)
+function plainClauses(def, counts)
 {
     const area = (def.tags || []).includes(AREA_TAG)
         ? clauseText.areaSuffix()
         : '';
     const clauses = numberRepeatedTokens(
         (def.effects || []).map(effect => effectClause(effect, area)),
+        counts,
     );
     for (const keyword of def.keywords || [])
     {
@@ -315,22 +315,24 @@ export function TextFromEffects(def)
         return SubclassCardText(def.effects || [], def.keywords || []);
     }
     const [firstTrigger] = ExpandCustomTags(def).triggers || [];
-    const clauses = plainClauses(def);
+    const counts = new Map();
+    const clauses = plainClauses(def, counts);
     const leadsText = clauses.length === 0;
     const fold = firstTrigger && leadsText
         ? TriggerFold(def, firstTrigger)
         : null;
     const prefix = PrefixText(
         def.tags,
-        fold && fold.stance
-            ? { [fold.tag]: fold.stance }
-            : {},
+        fold
+            ? [fold.tag]
+            : [],
     );
     if (prefix && !firstTrigger && (def.effects || []).length)
     {
         return onlyEffectsSentence(def, prefix).join(CLAUSE_SEPARATOR);
     }
-    clauses.push(...TriggerSentences(def, effectClause, leadsText ? prefix : '', fold));
+    const bind = trigger => numberRepeatedTokens(trigger, counts);
+    clauses.push(...TriggerSentences(def, effectClause, leadsText ? prefix : '', fold, bind));
     const text = clauses.join(CLAUSE_SEPARATOR);
     if (!text)
     {

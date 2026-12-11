@@ -1,42 +1,42 @@
 {
   "$note": "JSON-driven inputs and expected results for tests/card-triggers-text.test.mjs.",
   "plainText": "Gain {block} Block.",
-  "watchText": "Gain {block} Block. When you play a card, gain 3 Block.",
+  "watchText": "Gain {block} Block. When you play a card, gain {block.2} Block.",
   "limitCases": [
     {
       "label": "once flag",
       "overrides": {
         "once": true
       },
-      "expected": "Gain {block} Block. Once per combat, when you play a card, gain 3 Block."
+      "expected": "Gain {block} Block. Once per combat, when you play a card, gain {block.2} Block."
     },
     {
       "label": "numeric limitPerCombat 1",
       "overrides": {
         "limitPerCombat": 1
       },
-      "expected": "Gain {block} Block. Once per combat, when you play a card, gain 3 Block."
+      "expected": "Gain {block} Block. Once per combat, when you play a card, gain {block.2} Block."
     },
     {
       "label": "numeric limitPerCombat 3",
       "overrides": {
         "limitPerCombat": 3
       },
-      "expected": "Gain {block} Block. Up to 3 times per combat, when you play a card, gain 3 Block."
+      "expected": "Gain {block} Block. Up to 3 times per combat, when you play a card, gain {block.2} Block."
     },
     {
       "label": "numeric limitPerTurn 1",
       "overrides": {
         "limitPerTurn": 1
       },
-      "expected": "Gain {block} Block. Once per turn, when you play a card, gain 3 Block."
+      "expected": "Gain {block} Block. Once per turn, when you play a card, gain {block.2} Block."
     },
     {
       "label": "numeric limitPerTurn 2",
       "overrides": {
         "limitPerTurn": 2
       },
-      "expected": "Gain {block} Block. Up to 2 times per turn, when you play a card, gain 3 Block."
+      "expected": "Gain {block} Block. Up to 2 times per turn, when you play a card, gain {block.2} Block."
     },
     {
       "label": "combined 1/turn and 3/combat",
@@ -44,7 +44,7 @@
         "limitPerTurn": 1,
         "limitPerCombat": 3
       },
-      "expected": "Gain {block} Block. Once per turn, up to 3 times per combat, when you play a card, gain 3 Block."
+      "expected": "Gain {block} Block. Once per turn, up to 3 times per combat, when you play a card, gain {block.2} Block."
     },
     {
       "label": "combined 2/turn and 5/combat",
@@ -52,7 +52,7 @@
         "limitPerTurn": 2,
         "limitPerCombat": 5
       },
-      "expected": "Gain {block} Block. Up to 2 times per turn, up to 5 times per combat, when you play a card, gain 3 Block."
+      "expected": "Gain {block} Block. Up to 2 times per turn, up to 5 times per combat, when you play a card, gain {block.2} Block."
     },
     {
       "label": "contradictory once + 1/turn emits only the tighter combat limit",
@@ -60,7 +60,7 @@
         "once": true,
         "limitPerTurn": 1
       },
-      "expected": "Gain {block} Block. Once per combat, when you play a card, gain 3 Block."
+      "expected": "Gain {block} Block. Once per combat, when you play a card, gain {block.2} Block."
     }
   ],
   "attributeCase": {
@@ -80,7 +80,7 @@
         }
       ]
     },
-    "expectedDefault": "Gain {block} Block. Up to 2 times per combat, when you play a card, gain +2 Strength this turn and draw 1.",
+    "expectedDefault": "Gain {block} Block. Up to 2 times per combat, when you play a card, gain +2 Strength this turn and draw {draw}.",
     "attributesFile": "games/ashenspire/content/attributes.json",
     "customAttributes": [
       {
@@ -116,7 +116,7 @@
         "amount": 3
       }
     ],
-    "expectedSuffix": "When you play a card, gain 3 Block."
+    "expectedSuffix": "When you play a card, gain {block} Block."
   },
   "tagFilterCase": {
     "overrides": {
@@ -135,7 +135,7 @@
         ]
       }
     },
-    "expected": "Gain {block} Block. When you play a card tagged fire, gain 3 Block if the target is tagged undead."
+    "expected": "Gain {block} Block. When you play a card tagged fire, gain {block.2} Block if the target is tagged undead."
   },
   "formulaCase": {
     "literalOverrides": {
@@ -162,7 +162,8 @@
         }
       ]
     },
-    "expectedSuffix": "gain 5 Block."
+    "expectedSuffix": "gain {block.2} Block.",
+    "expectedFormulaSuffix": "gain 5 Block."
   },
   "conditionCases": [
     {
@@ -175,7 +176,7 @@
           "pct": 50
         }
       },
-      "expectedExact": "Gain {block} Block. When you play a card, 50% chance to gain 3 Block if your HP is 50% or below."
+      "expectedExact": "Gain {block} Block. When you play a card, 50% chance to gain {block.2} Block if your HP is 50% or below."
     },
     {
       "label": "ANY combinator with status, negated firstCard, everyNth, cardType",
@@ -206,7 +207,7 @@
           ]
         }
       },
-      "expectedContains": "gain 3 Block if you have at least 2 Frail or it is not your first card this turn or every 3 cards played or the card is an Attack."
+      "expectedContains": "gain {block.2} Block if you have at least 2 Frail or it is not your first card this turn or every 3 cards played or the card is an Attack."
     },
     {
       "label": "negated target hasBlock",
@@ -219,7 +220,7 @@
           }
         }
       },
-      "expectedExact": "Gain {block} Block. When you play a card, gain 3 Block if the target has no Block."
+      "expectedExact": "Gain {block} Block. When you play a card, gain {block.2} Block if the target has no Block."
     },
     {
       "label": "event preset actorIsOwner omitted from auto-text",

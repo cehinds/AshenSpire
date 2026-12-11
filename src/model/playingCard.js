@@ -53,7 +53,7 @@ import { applyCombatExpansionCard } from '../content/combatExpansionCards.js';
 import { applyCardTraits } from '../content/traitProjection.js';
 import { tagService } from './tagService.js';
 import { ParseUpgradeTag, UpgradeTagLabel } from './combatPower.js';
-import { computeTokenBindings, cardTokenEffects } from './validate/tokenBindings.js';
+import { computeTokenBindings, cardTokenEffects, cardTextEffects } from './validate/tokenBindings.js';
 
 /** A stance as it reads in a condition: "Idle", "in Defense", "in Prepared". */
 const STANCE_WORDS = Object.freeze({
@@ -1242,7 +1242,7 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
         : rules?.faceAttributes && registries?.gameProfile
         ? { ...rules, gameProfile: registries.gameProfile }
         : null;
-    const effects = cardTokenEffects(def);
+    const effects = cardTextEffects(def);
     const baseDamageMultiplier = prepared
         ? prepared.baseDamageMultiplier
         : holder
@@ -1480,7 +1480,7 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
     }
     // An element packet hit (owner, 2026-11-19; a physical card with a magic share and no rating of its own) prints its physical part in {damage} and
     // its magic part in {packet}: STR on the first, INT / Power on the second, the same two stages the receipt reads.
-    const packetIndex = effects.findIndex(effect =>
+    const packetIndex = cardTokenEffects(def).findIndex(effect =>
         effect.op === 'damage' && typeof constant(effect.amount) === 'number'
     );
     if (

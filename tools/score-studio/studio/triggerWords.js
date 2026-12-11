@@ -238,16 +238,24 @@ function tagFilterClause(kind, inner, negated)
         : phrase;
 }
 
-// A trigger's effects read with their own numbers, since the card's tokens bind to its effects.
-function literalClause(effect, clauseOf)
+function amountOf(effect)
 {
-    const value = effect.op === inspector.effects.statusOp
+    return effect.op === inspector.effects.statusOp
         ? effect.stacks
         : effect.amount;
-    const shown = Number.isFinite(value)
-        ? value
+}
+
+function shownAmount(effect)
+{
+    return Number.isFinite(amountOf(effect))
+        ? amountOf(effect)
         : text.defaultAmount;
-    return clauseOf(effect, text.noArea).replace(tokenRe(), shown);
+}
+
+// An effect with its own number written out, for text with no token list behind it.
+function literalClause(effect, clauseOf)
+{
+    return clauseOf(effect, text.noArea).replace(tokenRe(), shownAmount(effect));
 }
 
 /** The events vocabulary's entries, so Studio files read them through this one door. */
@@ -473,7 +481,7 @@ export function TriggerSentence(trigger, effectClauses, prefix = text.noArea, fo
         && trigger.chance < FULL_CHANCE_RATIO;
     return RecurringSentence({
         prefix,
-        folded: Boolean(fold),
+        fold,
         eventId: trigger.on,
         eventWords: TriggerEventPhrase(trigger.on),
         ...TriggerConditionParts(trigger, fold),
@@ -485,13 +493,33 @@ export function TriggerSentence(trigger, effectClauses, prefix = text.noArea, fo
     });
 }
 
-/** One sentence per trigger a card carries, its own and its custom tags'. */
-export function TriggerSentences(def, clauseOf, prefix = text.noArea, fold = null)
+// A trigger the card itself carries has its numbers bound as tokens (the card's token list
+// counts them); a custom tag's trigger keeps its own numbers.
+function triggerClauses(def, trigger, clauseOf, bind)
+{
+    const projected = ProjectEffectsLikeCard(def, trigger.do || []);
+    if (!bind || !(def.triggers || []).includes(trigger))
+    {
+        return projected.map((effect) => literalClause(effect, clauseOf));
+    }
+    const numbered = bind(projected.map((effect) => clauseOf(effect, text.noArea)));
+
+    // A number that is a formula has no token value to bind, so it stays written out.
+    return numbered.map((clause, index) => Number.isFinite(amountOf(trigger.do[index]))
+        ? clause
+        : clause.replace(tokenRe(), shownAmount(projected[index])));
+}
+
+/**
+ * One sentence per trigger a card carries, its own and its custom tags'.
+ * @param {Function|null} bind Numbers a trigger's clause tokens after the card's own; none keeps
+ *   each number written out.
+ */
+export function TriggerSentences(def, clauseOf, prefix = text.noArea, fold = null, bind = null)
 {
     return (ExpandCustomTags(def).triggers || []).map((trigger, index) =>
     {
-        const effectClauses = ProjectEffectsLikeCard(def, trigger.do || [])
-            .map((effect) => literalClause(effect, clauseOf));
+        const effectClauses = triggerClauses(def, trigger, clauseOf, bind);
         return TriggerSentence(
             trigger,
             effectClauses,

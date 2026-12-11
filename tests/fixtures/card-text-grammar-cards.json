@@ -24,7 +24,7 @@
           "family": "maneuver:"
         }
       },
-      "expected": "{power}: When you play a card of the same stance as your last, gain 1 Block."
+      "expected": "{power}: When you play a card of the same stance as your last, gain {block} Block."
     },
     {
       "label": "end of turn plus an if condition",
@@ -35,7 +35,7 @@
           "stance": "gorefire"
         }
       },
-      "expected": "{power}: At the end of your turn, gain 1 Block if you are in Gorefire Stance stance."
+      "expected": "{power}: At the end of your turn, gain {block} Block if you are in Gorefire Stance stance."
     },
     {
       "label": "a duration leads",
@@ -43,7 +43,7 @@
         "on": "hpLost",
         "limitPerTurn": 1
       },
-      "expected": "{power}: Once per turn, when you take damage, gain 1 Block."
+      "expected": "{power}: Once per turn, when you take damage, gain {block} Block."
     },
     {
       "label": "a non-power trigger card has no prefix",
@@ -51,7 +51,7 @@
       "trigger": {
         "on": "hpLost"
       },
-      "expected": "When you take damage, gain 1 Block."
+      "expected": "When you take damage, gain {block} Block."
     },
     {
       "label": "a one-shot power",
@@ -77,7 +77,7 @@
           "family": "maneuver:"
         }
       },
-      "expected": "{power}: {chain}: gain 1 Block."
+      "expected": "{power}: {chain}. Repeat plays gain {block} Block."
     },
     {
       "label": "a chain of one stance puts the stance token first",
@@ -93,7 +93,7 @@
           "value": "attack"
         }
       },
-      "expected": "{power}: {attack} {chain}: gain 1 Block."
+      "expected": "{power}: {attack} {chain}. Repeat Attacks gain {block} Block."
     },
     {
       "label": "a chain with a run length keeps its words",
@@ -109,7 +109,7 @@
           "atLeast": 3
         }
       },
-      "expected": "{power}: {chain}: When you play a card of the same stance as your last, 3 or more in a row, gain 1 Block."
+      "expected": "{power}: {chain}: When you play a card of the same stance as your last, 3 or more in a row, gain {block} Block."
     }
   ],
   "edit": {
@@ -117,7 +117,7 @@
     "file": "events",
     "eventId": "cardPlayed",
     "when": "whenever you play a card",
-    "expected": "{power}: Whenever you play a card of the same stance as your last, gain 1 Block."
+    "expected": "{power}: Whenever you play a card of the same stance as your last, gain {block} Block."
   },
   "override": {
     "$note": "A card with its own text keeps it: Studio does not write over it and the face prints it.",
@@ -129,8 +129,46 @@
     "the trigger editor sentence is the card text without its prefix",
     "editing a phrase in the Event wording section changes the generated text",
     "a card with its own text keeps it and the face prints it",
-    "a Power line keeps its trigger sentence whole on the face"
+    "a Power line keeps its trigger sentence whole on the face",
+    "a folded chain card says its stance and its repeat, with the number bound to the card",
+    "a typed number token in a trigger-only card does not warn"
   ],
+  "chain": {
+    "$note": "Grit with the chain tag: block in a trigger, shown as the face reads it.",
+    "tags": [
+      "trait:power",
+      "trait:chain"
+    ],
+    "trigger": {
+      "on": "cardPlayed",
+      "if": {
+        "p": "chain",
+        "family": "maneuver:"
+      }
+    },
+    "stance": "attack",
+    "rendered": [
+      {
+        "label": "one stance, block 1",
+        "stance": true,
+        "amount": 1,
+        "expected": "Power: Attack Chain. Repeat Attacks gain 1 Block."
+      },
+      {
+        "label": "no stance, block 1",
+        "stance": false,
+        "amount": 1,
+        "expected": "Power: Chain. Repeat plays gain 1 Block."
+      },
+      {
+        "label": "one stance, block 2",
+        "stance": true,
+        "amount": 2,
+        "expected": "Power: Attack Chain. Repeat Attacks gain 2 Block."
+      }
+    ],
+    "typed": "{power}: {chain}. Repeat plays gain {block} Block."
+  },
   "faceLines": [
     {
       "text": "{power}: At the end of your turn, gain 1 Block if you are in Defend stance.",
