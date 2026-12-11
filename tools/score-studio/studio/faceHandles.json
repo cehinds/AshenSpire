@@ -31,6 +31,7 @@
     "sw": "nesw-resize"
   },
   "snapOffKey": "altKey",
+  "cancelKey": "Escape",
   "faceSelector": ".illustrated-card-face",
   "cqwPerFace": 100,
   "dom": {
@@ -41,6 +42,7 @@
       "down": "pointerdown",
       "move": "pointermove",
       "up": "pointerup",
+      "key": "keydown",
       "wheel": "wheel"
     },
     "keySeparator": ","

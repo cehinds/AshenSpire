@@ -19,8 +19,8 @@ import { TextGroup } from './kit/text.js';
 import { WeightSettingsChanged } from './weightSettingsState.js';
 import { JumpStacks } from './history/historyStacks.js';
 import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
-import { SyncCardTypesFromDraft, SyncCustomTagsFromDraft } from './gameRulesHost.js';
-import { SyncFooterMarksFromDraft } from './footerMarksSync.js';
+import { ReapplyGameContentDrafts } from './gameContentAppliers.js';
+import { ContentEditsSnapshot, RestoreContentEdits } from './contentEdits.js';
 
 export const DRAFT_STATUS_ID = historyTable.draftStatusId;
 const buttonIds = historyTable.buttonIds;
@@ -29,6 +29,8 @@ const stacks = historyTable.stacks;
 const ONE_STEP = historyTable.oneStep;
 const draftStatusText = TextGroup(historyTable.textGroup);
 let revision = 0;
+// True while an undo or redo restores a state, so appliers it wakes record no new point.
+let stepping = false;
 const HistoryActions = Object.freeze({
     undo: () =>
     {
@@ -101,9 +103,7 @@ function restoreOptionalFields(snapshot)
     if (snapshot.gameContent && typeof snapshot.gameContent === 'object')
     {
         state.gameContent = snapshot.gameContent;
-        SyncCustomTagsFromDraft();
-        SyncCardTypesFromDraft();
-        SyncFooterMarksFromDraft();
+        ReapplyGameContentDrafts();
     }
 }
 
@@ -125,7 +125,15 @@ function jumpHistory(sourceStackKey, targetStackKey, count)
     {
         return;
     }
-    RestoreSnapshot(target);
+    stepping = true;
+    try
+    {
+        RestoreSnapshot(target);
+    }
+    finally
+    {
+        stepping = false;
+    }
     revision += 1;
     EmitStudioEvent(StudioEventNames.historyStep);
     EmitStudioEvent(StudioEventNames.history);
@@ -133,7 +141,7 @@ function jumpHistory(sourceStackKey, targetStackKey, count)
 }
 
 // The undoable content as JSON; view state stays out.
-export function SnapshotState()
+export function SnapshotState(overrides = {})
 {
     return JSON.stringify({
         scoring: state.scoring,
@@ -150,6 +158,7 @@ export function SnapshotState()
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
         gameContent: state.gameContent,
+        contentEdits: overrides.contentEdits ?? ContentEditsSnapshot(),
     });
 }
 
@@ -174,7 +183,17 @@ export function UpdateUndoButtons()
 // Records an undo point for the state as it is now. Call before mutating; SaveDraft() after.
 export function PushHistory()
 {
-    state.undoStack.push(SnapshotState());
+    PushHistoryWith({});
+}
+
+/** Records an undo point whose unsaved Game rules edits are `overrides.contentEdits`. */
+export function PushHistoryWith(overrides)
+{
+    if (stepping)
+    {
+        return;
+    }
+    state.undoStack.push(SnapshotState(overrides));
     if (state.undoStack.length > StudioSettings.history.undoDepth)
     {
         state.undoStack.shift();
@@ -305,6 +324,7 @@ export function RestoreSnapshot(snapshotText)
         state.templates = snapshot.templates;
     }
     studioCardOverrides.clear();
+    RestoreContentEdits(snapshot.contentEdits);
     // SyncAllViews reconciles the active card and item with the restored content.
     SyncAllViews();
     SaveDraft();

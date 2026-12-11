@@ -1,0 +1,8 @@
+{
+  "$note": "Undo for Game rules edits. A field commit records one undo point; a hand gesture (drag, resize, scale, Shift-wheel burst) records one when it ends. burstIdleMs is how long a Shift-wheel burst waits for another notch.",
+  "syncEvent": "studio:game-content-sync",
+  "focusOutEvent": "focusout",
+  "escapeKey": "Escape",
+  "keyEvent": "keydown",
+  "burstIdleMs": 450
+}

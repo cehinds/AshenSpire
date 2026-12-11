@@ -12,6 +12,7 @@ import { InstallCardViewsSync } from '../cardViewsSync.js';
 import { InstallFaceSelection } from '../faceSelection.js';
 import { InstallTextSelection } from '../textSelection.js';
 import { InstallFaceHandles } from '../faceHandles.js';
+import { InstallContentUndo } from '../contentUndo.js';
 import { InstallFaceMarquee } from '../faceMarquee.js';
 import { ShowGameRulesSection } from '../gameRulesHost.js';
 import { InstallLiveConfigSync } from '../playDebug/liveConfigSync.js';
@@ -85,6 +86,7 @@ export function InitWorkspace()
     InstallFaceSelection(ShowGameRulesSection);
     InstallTextSelection();
     InstallFaceHandles();
+    InstallContentUndo();
     InstallFaceMarquee();
     InstallLiveConfigSync();
     InstallLiveConfigEdit();
