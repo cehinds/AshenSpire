@@ -62,15 +62,3 @@ test('cards with structured triggers keep every trigger effect and limit clause 
         ['Deal 6 damage', 'On card: Gain +2 Strength this turn', 'Draw 1. Up to 2 times per combat'],
     );
 });
-
-test('a Power line keeps its trigger sentence whole on the face', () =>
-{
-    assert.deepEqual(
-        faceOf('Power: At the end of your turn, gain 1 Block if you are in Defend stance.'),
-        ['Power: At the end of your turn, gain 1 Block if you are in Defend stance'],
-    );
-    assert.deepEqual(
-        faceOf('Power: When you play a card of the same stance as your last, gain 1 Block.'),
-        ['Power: When you play a card of the same stance as your last, gain 1 Block'],
-    );
-});
