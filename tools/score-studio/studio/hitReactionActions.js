@@ -80,6 +80,15 @@ function hitFor(rule)
     };
 }
 
+/** The rules that play up to and including `rule`, so a later rule never overrides its preview. */
+export function RulesUpTo(rules, rule)
+{
+    const index = rules.indexOf(rule);
+    return index < 0
+        ? rules
+        : rules.slice(0, index + 1);
+}
+
 async function previewRule(context)
 {
     await context.store.Load(files.catalog);
@@ -92,7 +101,7 @@ async function previewRule(context)
     }
     const rule = context.entry.Read();
     const catalog = context.store.Root(files.catalog)[keys.catalogPath];
-    const result = await player(rulesOf(context), hitFor(rule), catalog);
+    const result = await player(RulesUpTo(rulesOf(context), rule), hitFor(rule), catalog);
     const blocks = result.played.join(words.joiner) || words.noBlocks;
     const gated = result.gated.length
         ? FillTemplate(words.gated, { blocks: result.gated.join(words.joiner) })
