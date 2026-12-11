@@ -13,7 +13,8 @@
     "events": "the event picker drops the Poise events when Poise is off",
     "cardEffects": "the card effects picker drops the Poise effects when Poise is off",
     "stanceBonus": "the stance bonus numbers drop the Poise key when Poise is off",
-    "fields": "the Game rules forms hide the Poise fields when Poise is off and keep the saved choice"
+    "fields": "the Game rules forms hide the Poise fields when Poise is off and keep the saved choice",
+    "entries": "the Stat formulas list drops the Poise row when Poise is off"
   },
   "effects": {
     "hidden": [
@@ -81,5 +82,35 @@
       "section": "enemies",
       "path": "stats.name"
     }
+  },
+  "entries": {
+    "section": {
+      "id": "derivedStats",
+      "file": "derivedStatRules.json",
+      "entries": [
+        {
+          "each": "rules",
+          "keyPrefix": "stat: "
+        }
+      ],
+      "fields": [],
+      "fixedEntries": true
+    },
+    "fileRoot": {
+      "rules": {
+        "hp": {
+          "base": 1
+        },
+        "poise": {
+          "base": 2
+        }
+      }
+    },
+    "hidden": [
+      "stat: poise"
+    ],
+    "stillShown": [
+      "stat: hp"
+    ]
   }
 }

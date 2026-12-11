@@ -26,5 +26,13 @@
         "featureKey": "feature"
       }
     ]
-  }
+  },
+  "entryGroups": [
+    {
+      "section": "derivedStats",
+      "each": "rules",
+      "kind": "statRows"
+    }
+  ],
+  "$note_entryGroups": "The list entries of a Game rules section that an off feature hides: the section, the group's each path and the kind of id its keys are."
 }

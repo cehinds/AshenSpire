@@ -18,6 +18,7 @@ const { OffFeatureKinds, SkippedWithOffFeature } = await import(
     '../tools/score-studio/studio/features/offFeatureFilter.js'
 );
 const { FieldVisibility } = await import('../tools/score-studio/contentEditor/fieldVisibility.js');
+const { LoadEntries } = await import('../tools/score-studio/contentEditor/contentEntries.js');
 const { TriggerEventChoices } = await import(
     '../tools/score-studio/studio/workspace/inspector/triggersModel.js'
 );
@@ -118,4 +119,37 @@ test(surfaces.titles.fields, () =>
     {
         assert.ok(!visibility.EffectivelyHidden(field.section).has(field.path), field.path);
     }
+});
+
+function ignoreChange()
+{
+}
+
+function fakeStore(root)
+{
+    return {
+        Load: async () => root,
+        Root: () => root,
+        MarkChanged: ignoreChange,
+    };
+}
+
+async function entryKeysShown()
+{
+    const store = fakeStore(structuredClone(surfaces.entries.fileRoot));
+    const entries = await LoadEntries(surfaces.entries.section, {}, store);
+
+    return entries.map((entry) => entry.key);
+}
+
+test(surfaces.titles.entries, async () =>
+{
+    withPoiseOn();
+    const before = await entryKeysShown();
+    surfaces.entries.hidden.forEach((key) => assert.ok(before.includes(key), key));
+    withPoiseOff();
+    const after = await entryKeysShown();
+    surfaces.entries.hidden.forEach((key) => assert.ok(!after.includes(key), key));
+    surfaces.entries.stillShown.forEach((key) => assert.ok(after.includes(key), key));
+    withPoiseOn();
 });

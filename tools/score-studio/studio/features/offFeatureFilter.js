@@ -142,6 +142,24 @@ export function WithoutOffFeature(items, kind, idOf)
 }
 
 /**
+ * The entry keys of one Game rules list that the open project hides.
+ * @param {string} sectionId The section the list belongs to.
+ * @param {string} each The path of the group that holds the entries.
+ * @returns {Set<string>} The keys to leave out, empty when the group names no kind.
+ */
+export function HiddenEntryKeys(sectionId, each)
+{
+    const group = config.entryGroups.find((candidate) =>
+    {
+        return candidate.section === sectionId && candidate.each === each;
+    });
+
+    return group
+        ? OpenProjectHidden(group.kind)
+        : new Set();
+}
+
+/**
  * A surface's own skip list plus what the open project hides for the kind.
  * @param {string} kind The kind of id the list holds.
  * @param {string[]} configured The ids the surface already skips.
