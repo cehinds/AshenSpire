@@ -1,7 +1,7 @@
 import { COMBAT_BODY_LANDMARKS } from '../content/combatBodyLandmarks.js';
 import { bodyPlacement, bodyResize } from './models/CombatBodyModel.js';
 import { selectedWeaponSequence, selectedWeaponSequenceTiming } from '../model/selectedWeaponSequences.js';
-import { sampleSequence, hitFlashOpacity, hitRecoilX, HURT_CLIP_MIN_MS } from '../model/alternativeCardAnimation.js';
+import { sampleSequence, hitRecoilX, HURT_CLIP_MIN_MS } from '../model/alternativeCardAnimation.js';
 import { alternativeArtUrl } from './alternativeArt.js';
 import { auraFilter } from './combatAura.js';
 import { createAlternativeAuraRenderer } from './alternativeAuraRenderer.js';
@@ -217,15 +217,16 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       if(overlay){ctx.drawImage(overlay,128+leftPadding+x,16+topPadding,512,512);if(el.dataset.effect!==effect)el.dataset.effect=effect;}
     }
     // Reduce flashes suppresses the tint (SPEC §7.4); its colour follows hitFlash.style; the knock-back stays.
-    const tintOff=flashAt===null||FxOff('flash')||document.body.classList.contains('reduce-flashes')||!hitTintActive(reactionProgress);
-    const flash=tintOff?0:hitFlashOpacity('hurt',flashElapsed,{reduced,duration:flashMs});
+    // The tint holds for the configured share of the reaction, as on CSS figures (no strobe gaps).
+    const flash=!(reduced||flashAt===null||FxOff('flash')||document.body.classList.contains('reduce-flashes'))
+      &&hitTintActive(reactionProgress);
     if (flash) {
       if(mask.width!==dimensions[0])mask.width=dimensions[0];
       if(mask.height!==dimensions[1])mask.height=dimensions[1];
       maskCtx.clearRect(0,0,mask.width,mask.height);maskCtx.globalCompositeOperation='source-over';
       maskCtx.drawImage(source,0,0,mask.width,mask.height);maskCtx.globalCompositeOperation='source-in';
       maskCtx.fillStyle=hitFlashMaskColor();maskCtx.fillRect(0,0,mask.width,mask.height);
-      ctx.save();ctx.globalAlpha=flash>0?hitFlashMaskOpacity():0;ctx.drawImage(mask,left,top,width,height);ctx.restore();
+      ctx.save();ctx.globalAlpha=hitFlashMaskOpacity();ctx.drawImage(mask,left,top,width,height);ctx.restore();
     }
   }
   function tick(now) {

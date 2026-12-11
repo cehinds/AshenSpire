@@ -268,7 +268,7 @@
   },
   "maskPatterns": {
     "color": "maskCtx\\.fillStyle=hitFlashMaskColor\\(\\);",
-    "reduce": "reduce-flashes'\\)\\|\\|!hitTintActive",
+    "reduce": "reduce-flashes'\\)\\)\\s*&&hitTintActive",
     "unknownStyle": "green",
     "badMention": "hitFlash.maskColors"
   },
@@ -309,8 +309,8 @@
     "recoil": "hitRecoilX\\(reactionProgress,hitRecoilDistance\\(flashHeavy\\)\\)",
     "squash": "hitSquashBox\\(normalized, hitRecoilX\\(reactionProgress, 1\\)\\)",
     "reduced": "reacting \\? hitSquashBox",
-    "tint": "!hitTintActive\\(reactionProgress\\)",
-    "opacity": "globalAlpha=flash>0\\?hitFlashMaskOpacity\\(\\)"
+    "tint": "&&hitTintActive\\(reactionProgress\\)",
+    "opacity": "globalAlpha=hitFlashMaskOpacity\\(\\)"
   },
   "tint": {
     "before": 0.2,
