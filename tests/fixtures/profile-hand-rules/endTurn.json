@@ -10,70 +10,137 @@
     {
       "name": "the retain tag is honoured when the hand is discarded",
       "rows": [
-        { "id": "reshuffleEveryRound", "active": false }
+        {
+          "id": "reshuffleEveryRound",
+          "active": false
+        }
       ],
-      "kept": ["holder"],
-      "discarded": ["plainA", "plainB"],
+      "kept": [
+        "holder"
+      ],
+      "discarded": [
+        "plainA",
+        "plainB"
+      ],
       "shuffledBack": [],
-      "exhausted": ["fader"],
+      "exhausted": [
+        "fader"
+      ],
       "roundShuffle": false
     },
     {
       "name": "the retain hand option keeps the whole hand",
       "rows": [
-        { "id": "retainHand", "active": true },
-        { "id": "reshuffleEveryRound", "active": false }
+        {
+          "id": "retainHand",
+          "active": true
+        },
+        {
+          "id": "reshuffleEveryRound",
+          "active": false
+        }
       ],
-      "kept": ["plainA", "plainB", "holder"],
+      "kept": [
+        "plainA",
+        "plainB",
+        "holder"
+      ],
       "discarded": [],
       "shuffledBack": [],
-      "exhausted": ["fader"],
+      "exhausted": [
+        "fader"
+      ],
       "roundShuffle": false
     },
     {
       "name": "shuffle-back empties the unkept hand into the draw pile",
       "rows": [
-        { "id": "shuffleHandBack", "active": true },
-        { "id": "reshuffleEveryRound", "active": false }
+        {
+          "id": "shuffleHandBack",
+          "active": true
+        },
+        {
+          "id": "reshuffleEveryRound",
+          "active": false
+        }
       ],
-      "kept": ["holder"],
+      "kept": [
+        "holder"
+      ],
       "discarded": [],
-      "shuffledBack": ["plainA", "plainB"],
-      "exhausted": ["fader"],
+      "shuffledBack": [
+        "plainA",
+        "plainB"
+      ],
+      "exhausted": [
+        "fader"
+      ],
       "roundShuffle": false
     },
     {
       "name": "retain hand with the cap keeps the first cards and releases the rest",
       "rows": [
-        { "id": "retainHand", "active": true },
-        { "id": "retainCap", "active": true, "count": 2 },
-        { "id": "reshuffleEveryRound", "active": false }
+        {
+          "id": "retainHand",
+          "active": true
+        },
+        {
+          "id": "retainCap",
+          "active": true,
+          "count": 2
+        },
+        {
+          "id": "reshuffleEveryRound",
+          "active": false
+        }
       ],
-      "kept": ["plainA", "plainB"],
-      "discarded": ["holder"],
+      "kept": [
+        "plainA",
+        "plainB"
+      ],
+      "discarded": [
+        "holder"
+      ],
       "shuffledBack": [],
-      "exhausted": ["fader"],
+      "exhausted": [
+        "fader"
+      ],
       "roundShuffle": false
     },
     {
       "name": "the stock rows shuffle the whole deck every round and keep only the retain tag",
       "rows": [],
-      "kept": ["holder"],
+      "kept": [
+        "holder"
+      ],
       "discarded": [],
       "shuffledBack": [],
-      "exhausted": ["fader"],
+      "exhausted": [
+        "fader"
+      ],
       "roundShuffle": true
     },
     {
       "name": "shuffle-back and every-round together shuffle once, as every-round alone",
       "rows": [
-        { "id": "shuffleHandBack", "active": true }
+        {
+          "id": "shuffleHandBack",
+          "active": true
+        }
       ],
-      "kept": ["holder"],
+      "kept": [
+        "holder"
+      ],
       "discarded": [],
       "shuffledBack": [],
-      "exhausted": ["fader"],
+      "exhausted": [
+        "fader"
+      ],
       "roundShuffle": true
     }
-  ]
+  ],
+  "deckSize": 24,
+  "names": {
+    "keptShortensDraw": "a kept card shortens the next draw and burns no card into the discard pile"
+  }
 }

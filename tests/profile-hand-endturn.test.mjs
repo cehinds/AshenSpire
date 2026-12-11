@@ -1,34 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { ProfileFight, DeckOf, KeywordCardId } from './helpers/profile-hand-combat.mjs';
+import fixture from './fixtures/profile-hand-rules/endTurn.json' with { type: 'json' };
+import { ProfileFight, DeckOf, KeywordCardId, FIGHT } from './helpers/profile-hand-combat.mjs';
 import { dispatch } from '../src/engine/combat.js';
-
-const FIXTURE_PATH = new URL('./fixtures/profile-hand-rules/endTurn.json', import.meta.url);
-const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
-const KEYWORDS_BY_KIND = Object.freeze({
-    plain: [],
-    retain: ['retain'],
-    ethereal: ['ethereal'],
-});
-const EVENT = Object.freeze({
-    discarded: 'cardDiscarded',
-    exhausted: 'cardExhausted',
-    shuffled: 'deckShuffled',
-});
-const TURN_END_REASON = 'turnEnd';
-const HAND_REFRESH_REASON = 'handRefresh';
-const ROUND_REFRESH_REASON = 'configuredRoundRefresh';
 
 function fightHolding(testCase)
 {
     const combat = ProfileFight({
         rows: testCase.rows,
-        deck: DeckOf(24),
+        deck: DeckOf(fixture.deckSize),
     });
     const instances = Object.entries(fixture.cards).map(([name, kind]) => ({
         instanceId: name,
-        cardId: KeywordCardId(combat, name, KEYWORDS_BY_KIND[kind]),
+        cardId: KeywordCardId(combat, name, FIGHT.keywordsByKind[kind]),
         upgraded: false,
     }));
     combat.piles.draw.push(...combat.piles.hand.splice(0));
@@ -36,47 +20,48 @@ function fightHolding(testCase)
     return combat;
 }
 
-const receiptIds = (events, type, reason) => events
-    .filter(event => event.type === type && (!reason || event.reason === reason))
-    .flatMap(event => event.cardInstanceIds || [event.cardInstanceId])
-    .filter(id => Object.hasOwn(fixture.cards, id));
+function receiptIds(events, type, reason)
+{
+    return events
+        .filter(event => event.type === type && (!reason || event.reason === reason))
+        .flatMap(event => event.cardInstanceIds || [event.cardInstanceId])
+        .filter(id => Object.hasOwn(fixture.cards, id))
+        .sort();
+}
 
 for (const testCase of fixture.cases)
 {
     test(testCase.name, () =>
     {
         const combat = fightHolding(testCase);
-        const { events } = dispatch(combat, { type: 'endTurn' });
+        const { events } = dispatch(combat, { type: FIGHT.intents.endTurn });
         const handIds = combat.piles.hand.map(card => card.instanceId);
         for (const id of testCase.kept)
         {
-            assert.ok(handIds.includes(id), `${id} stays in hand`);
+            assert.ok(handIds.includes(id), id);
         }
+        const { discarded, exhausted, shuffled } = FIGHT.events;
+        const { turnEnd, handRefresh, roundRefresh } = FIGHT.reasons;
+        const sorted = ids => [...ids].sort();
+        assert.deepEqual(receiptIds(events, discarded, turnEnd), sorted(testCase.discarded));
         assert.deepEqual(
-            receiptIds(events, EVENT.discarded, TURN_END_REASON).sort(),
-            [...testCase.discarded].sort(),
+            receiptIds(events, shuffled, handRefresh),
+            sorted(testCase.shuffledBack),
         );
-        assert.deepEqual(
-            receiptIds(events, EVENT.shuffled, HAND_REFRESH_REASON).sort(),
-            [...testCase.shuffledBack].sort(),
-        );
-        assert.deepEqual(
-            receiptIds(events, EVENT.exhausted).sort(),
-            [...testCase.exhausted].sort(),
-        );
+        assert.deepEqual(receiptIds(events, exhausted), sorted(testCase.exhausted));
         const roundShuffles = events.filter(event =>
-            event.type === EVENT.shuffled && event.reason === ROUND_REFRESH_REASON
+            event.type === shuffled && event.reason === roundRefresh
         );
         assert.equal(roundShuffles.length > 0, testCase.roundShuffle);
     });
 }
 
-test('a kept card shortens the next draw and burns no card into the discard pile', () =>
+test(fixture.names.keptShortensDraw, () =>
 {
     const combat = fightHolding({ rows: [] });
-    const { events } = dispatch(combat, { type: 'endTurn' });
+    const { events } = dispatch(combat, { type: FIGHT.intents.endTurn });
     const burned = events.filter(event =>
-        event.type === EVENT.discarded && event.reason === 'handFull'
+        event.type === FIGHT.events.discarded && event.reason === FIGHT.reasons.handFull
     );
     assert.equal(combat.piles.hand.length, combat.handMax);
     assert.equal(burned.length, 0);

@@ -1,90 +1,70 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ProfileFight, DeckOf } from './helpers/profile-hand-combat.mjs';
+import fixture from './fixtures/profile-hand-rules/mulligan.json' with { type: 'json' };
+import { ProfileFight, DeckOf, FIGHT } from './helpers/profile-hand-combat.mjs';
 import { dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
 
-const MULLIGAN_ROWS = Object.freeze([
-    {
-        id: 'mulligan',
-        active: true,
-        count: 2,
-    },
-]);
-const TOO_MANY = 3;
-const SNAPSHOT_SEED = 7;
-
 const idsOf = cards => cards.map(card => card.instanceId);
 
-function mulliganFight(rows = MULLIGAN_ROWS)
+function mulliganFight()
 {
     return ProfileFight({
-        rows,
-        deck: DeckOf(20),
+        rows: fixture.rows,
+        deck: DeckOf(fixture.deckSize),
     });
 }
 
-test('a mulligan puts the chosen cards back and draws as many', () =>
+function mulligan(combat, cardInstanceIds)
+{
+    return dispatch(combat, {
+        type: FIGHT.intents.mulligan,
+        cardInstanceIds,
+    });
+}
+
+test(fixture.names.drawsAsMany, () =>
 {
     const combat = mulliganFight();
     const handBefore = idsOf(combat.piles.hand);
-    const returned = handBefore.slice(0, 2);
-    dispatch(combat, {
-        type: 'mulligan',
-        cardInstanceIds: returned,
-    });
+    mulligan(combat, handBefore.slice(0, fixture.returnCount));
     assert.equal(combat.piles.hand.length, handBefore.length);
-    assert.equal(combat.piles.draw.length + combat.piles.hand.length, 20);
+    assert.equal(combat.piles.draw.length + combat.piles.hand.length, fixture.deckSize);
     assert.ok(combat.mulliganUsed);
 });
 
-test('a mulligan can be used once', () =>
+test(fixture.names.once, () =>
 {
     const combat = mulliganFight();
     const [first] = idsOf(combat.piles.hand);
-    dispatch(combat, {
-        type: 'mulligan',
-        cardInstanceIds: [first],
-    });
-    assert.throws(() => dispatch(combat, {
-        type: 'mulligan',
-        cardInstanceIds: [first],
-    }));
+    mulligan(combat, [first]);
+    assert.throws(() => mulligan(combat, [first]));
 });
 
-test('a mulligan is refused past its count', () =>
+test(fixture.names.pastCount, () =>
 {
     const combat = mulliganFight();
-    const tooMany = idsOf(combat.piles.hand).slice(0, TOO_MANY);
-    assert.throws(() => dispatch(combat, {
-        type: 'mulligan',
-        cardInstanceIds: tooMany,
-    }));
+    const tooMany = idsOf(combat.piles.hand).slice(0, fixture.tooManyCount);
+    assert.throws(() => mulligan(combat, tooMany));
 });
 
-test('a mulligan is refused while the row is off', () =>
+test(fixture.names.rowOff, () =>
 {
     const combat = ProfileFight({ rows: [] });
-    assert.throws(() => dispatch(combat, {
-        type: 'mulligan',
-        cardInstanceIds: [],
-    }));
+    assert.throws(() => mulligan(combat, []));
 });
 
-test('a used mulligan survives a saved fight', () =>
+test(fixture.names.saved, () =>
 {
     const combat = mulliganFight();
-    dispatch(combat, {
-        type: 'mulligan',
-        cardInstanceIds: [],
-    });
+    mulligan(combat, []);
     const snapshot = serializeCombatSnapshot(combat);
     assert.equal(snapshot.mulliganUsed, true);
     const restored = restoreCombatSnapshot({
         registries: combat.registries,
-        rng: createRng(SNAPSHOT_SEED),
-        snapshot: JSON.parse(JSON.stringify(snapshot)),
+        rng: createRng(fixture.snapshotSeed),
+        snapshot: structuredClone(snapshot),
     });
     assert.equal(restored.mulliganUsed, true);
 });

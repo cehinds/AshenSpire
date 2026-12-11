@@ -3,40 +3,15 @@
 
 import { GameModuleDefaults } from './gameProfile.js';
 import { ConfiguredCombat, configuredModule } from './profileModule.js';
+import vocabulary from './profileHandRules.json' with { type: 'json' };
 
-const CARDS_MODULE = 'cards';
+const { module: CARDS_MODULE, rows: ROW } = vocabulary;
 
-const ROW = Object.freeze({
-    refillHand: 'refillHand',
-    drawAmount: 'drawAmount',
-    overdrawDiscards: 'overdrawDiscards',
-    openingHand: 'openingHand',
-    mulligan: 'mulligan',
-    retainHand: 'retainHand',
-    retainCap: 'retainCap',
-    shuffleHandBack: 'shuffleHandBack',
-    reshuffleWhenEmpty: 'reshuffleWhenEmpty',
-    reshuffleEveryRound: 'reshuffleEveryRound',
-});
+export const DRAW_MODE = Object.freeze(vocabulary.drawModes);
 
-export const DRAW_MODE = Object.freeze({
-    fill: 'fill',
-    fixed: 'fixed',
-    uncapped: 'uncapped',
-});
+export const OVERDRAW = Object.freeze(vocabulary.overdraw);
 
-export const OVERDRAW = Object.freeze({
-    discard: 'discard',
-    skip: 'skip',
-});
-
-// Keyed by "refill on, amount on": neither row on refills, as the Draw stat is then not in use.
-const DRAW_MODE_BY_ROWS = Object.freeze({
-    'false,false': DRAW_MODE.fill,
-    'true,false': DRAW_MODE.fill,
-    'true,true': DRAW_MODE.fixed,
-    'false,true': DRAW_MODE.uncapped,
-});
+const { drawModeByRows: DRAW_MODE_BY_ROWS, drawModeKeySeparator: KEY_SEPARATOR } = vocabulary;
 
 // A resolved module object is frozen and never changes, so its rules are read once.
 const rulesByModule = new WeakMap();
@@ -79,7 +54,7 @@ function buildRules(cards)
     const modeKey = [
         isActive(ROW.refillHand),
         isActive(ROW.drawAmount),
-    ].join(',');
+    ].join(KEY_SEPARATOR);
     return {
         drawMode: DRAW_MODE_BY_ROWS[modeKey],
         overdraw: isActive(ROW.overdrawDiscards)

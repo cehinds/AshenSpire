@@ -20,40 +20,81 @@
     {
       "name": "draw a set amount on, refill off, draws an uncapped amount",
       "rows": [
-        { "id": "drawAmount", "active": true },
-        { "id": "refillHand", "active": false }
+        {
+          "id": "drawAmount",
+          "active": true
+        },
+        {
+          "id": "refillHand",
+          "active": false
+        }
       ],
-      "expected": { "drawMode": "uncapped" }
+      "expected": {
+        "drawMode": "uncapped"
+      }
     },
     {
       "name": "draw a set amount and refill together is the amount capped at the room",
       "rows": [
-        { "id": "drawAmount", "active": true }
+        {
+          "id": "drawAmount",
+          "active": true
+        }
       ],
-      "expected": { "drawMode": "fixed" }
+      "expected": {
+        "drawMode": "fixed"
+      }
     },
     {
       "name": "refill off and amount off still refills",
       "rows": [
-        { "id": "refillHand", "active": false }
+        {
+          "id": "refillHand",
+          "active": false
+        }
       ],
-      "expected": { "drawMode": "fill" }
+      "expected": {
+        "drawMode": "fill"
+      }
     },
     {
       "name": "a counted row reads its own count only while active",
       "rows": [
-        { "id": "openingHand", "active": true, "count": 6 },
-        { "id": "retainCap", "active": true }
+        {
+          "id": "openingHand",
+          "active": true,
+          "count": 6
+        },
+        {
+          "id": "retainCap",
+          "active": true
+        }
       ],
-      "expected": { "openingHand": 6, "retainCap": 2, "mulligan": null }
+      "expected": {
+        "openingHand": 6,
+        "retainCap": 2,
+        "mulligan": null
+      }
     },
     {
       "name": "retain the hand, shuffle it back, reshuffle only when empty",
       "rows": [
-        { "id": "retainHand", "active": true },
-        { "id": "shuffleHandBack", "active": true },
-        { "id": "reshuffleEveryRound", "active": false },
-        { "id": "overdrawDiscards", "active": false }
+        {
+          "id": "retainHand",
+          "active": true
+        },
+        {
+          "id": "shuffleHandBack",
+          "active": true
+        },
+        {
+          "id": "reshuffleEveryRound",
+          "active": false
+        },
+        {
+          "id": "overdrawDiscards",
+          "active": false
+        }
       ],
       "expected": {
         "retain": true,
@@ -63,5 +104,17 @@
         "overdraw": "skip"
       }
     }
-  ]
+  ],
+  "names": {
+    "noProfile": "a fight with no game profile has no profile hand rules",
+    "pinned": "a profile pinned before the list reads the stock rules"
+  },
+  "pinnedExpected": {
+    "drawMode": "fill",
+    "roundShuffle": true
+  },
+  "unprofiled": {},
+  "moduleId": "cards",
+  "listKey": "handRules",
+  "formatVersion": 1
 }

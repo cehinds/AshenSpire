@@ -1,24 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import fixture from './fixtures/profile-hand-rules/rules.json' with { type: 'json' };
 import { resolveGameProfile } from '../src/model/gameProfile.js';
 import { ProfileHandRules } from '../src/model/profileHandRules.js';
-
-const FIXTURE_PATH = new URL('./fixtures/profile-hand-rules/rules.json', import.meta.url);
-const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 
 function subjectWithRows(rows)
 {
     const gameProfile = resolveGameProfile({
-        formatVersion: 1,
+        formatVersion: fixture.formatVersion,
         core: fixture.core,
         modules: {
-            cards: {
-                handRules: { rows },
+            [fixture.moduleId]: {
+                [fixture.listKey]: { rows },
             },
         },
     });
     return { gameProfile };
+}
+
+function subjectWithoutList()
+{
+    const { gameProfile } = subjectWithRows([]);
+    const cards = { ...gameProfile.modules[fixture.moduleId] };
+    delete cards[fixture.listKey];
+    return {
+        gameProfile: {
+            ...gameProfile,
+            modules: {
+                ...gameProfile.modules,
+                [fixture.moduleId]: cards,
+            },
+        },
+    };
 }
 
 for (const { name, rows, expected } of fixture.cases)
@@ -33,25 +46,16 @@ for (const { name, rows, expected } of fixture.cases)
     });
 }
 
-test('a fight with no game profile has no profile hand rules', () =>
+test(fixture.names.noProfile, () =>
 {
-    assert.equal(ProfileHandRules({}), null);
+    assert.equal(ProfileHandRules(fixture.unprofiled), null);
 });
 
-test('a profile pinned before the list reads the stock rules', () =>
+test(fixture.names.pinned, () =>
 {
-    const subject = subjectWithRows([]);
-    const oldCards = { ...subject.gameProfile.modules.cards };
-    delete oldCards.handRules;
-    const oldSubject = {
-        gameProfile: {
-            ...subject.gameProfile,
-            modules: {
-                ...subject.gameProfile.modules,
-                cards: oldCards,
-            },
-        },
-    };
-    assert.equal(ProfileHandRules(oldSubject).drawMode, 'fill');
-    assert.equal(ProfileHandRules(oldSubject).roundShuffle, true);
+    const rules = ProfileHandRules(subjectWithoutList());
+    for (const [key, value] of Object.entries(fixture.pinnedExpected))
+    {
+        assert.equal(rules[key], value, key);
+    }
 });

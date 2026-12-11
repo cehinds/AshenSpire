@@ -1,0 +1,33 @@
+{
+  "$note": "Names the hand rules reader and the engine share: the cards module, the row ids of its handRules list, the draw modes and overdraw choices the rows give, and which two rows give which draw mode.",
+  "module": "cards",
+  "rows": {
+    "refillHand": "refillHand",
+    "drawAmount": "drawAmount",
+    "overdrawDiscards": "overdrawDiscards",
+    "openingHand": "openingHand",
+    "mulligan": "mulligan",
+    "retainHand": "retainHand",
+    "retainCap": "retainCap",
+    "shuffleHandBack": "shuffleHandBack",
+    "reshuffleWhenEmpty": "reshuffleWhenEmpty",
+    "reshuffleEveryRound": "reshuffleEveryRound"
+  },
+  "drawModes": {
+    "fill": "fill",
+    "fixed": "fixed",
+    "uncapped": "uncapped"
+  },
+  "overdraw": {
+    "discard": "discard",
+    "skip": "skip"
+  },
+  "drawModeKeySeparator": ",",
+  "drawModeByRows": {
+    "$note": "Keyed by whether Refill the hand is on, then whether Draw a set amount is on. Neither on refills, as the Draw stat is then not in use.",
+    "false,false": "fill",
+    "true,false": "fill",
+    "true,true": "fixed",
+    "false,true": "uncapped"
+  }
+}

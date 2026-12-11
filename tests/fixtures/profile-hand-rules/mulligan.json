@@ -1,0 +1,17 @@
+{
+  "$note": "A mulligan row that lets 2 cards go back, a fight with a 20-card deck, and the words of its tests.",
+  "rows": [
+    { "id": "mulligan", "active": true, "count": 2 }
+  ],
+  "deckSize": 20,
+  "returnCount": 2,
+  "tooManyCount": 3,
+  "snapshotSeed": 7,
+  "names": {
+    "drawsAsMany": "a mulligan puts the chosen cards back and draws as many",
+    "once": "a mulligan can be used once",
+    "pastCount": "a mulligan is refused past its count",
+    "rowOff": "a mulligan is refused while the row is off",
+    "saved": "a used mulligan survives a saved fight"
+  }
+}

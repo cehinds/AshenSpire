@@ -3,19 +3,26 @@
 
 import { ProfileHandRules } from '../model/profileHandRules.js';
 import { DrawCards } from './actions/actionCards.js';
+import words from './profileMulligan.json' with { type: 'json' };
 
 const FIRST_TURN = 1;
-const PLAYER_PHASE = 'player';
-const SHUFFLE_STREAM = 'shuffle';
-const SHUFFLED_REASON = 'mulligan';
-const SHUFFLED_EVENT = 'deckShuffled';
+const {
+    phase: PLAYER_PHASE,
+    shuffleStream: SHUFFLE_STREAM,
+    shuffledEvent: SHUFFLED_EVENT,
+    shuffledReason: SHUFFLED_REASON,
+    limitToken: LIMIT_TOKEN,
+    errors: ERRORS,
+} = words;
+
+export const MULLIGAN_INTENT = words.intent;
 
 function mulliganLimit(combat)
 {
     const rules = ProfileHandRules(combat);
     if (!rules || rules.mulligan === null)
     {
-        throw new Error('Mulligan is not allowed');
+        throw new Error(ERRORS.off);
     }
     const isOpeningWindow = combat.turn === FIRST_TURN
         && combat.phase === PLAYER_PHASE
@@ -23,7 +30,7 @@ function mulliganLimit(combat)
         && !combat.mulliganUsed;
     if (!isOpeningWindow)
     {
-        throw new Error('Mulligan is only allowed once, before the first card of turn 1');
+        throw new Error(ERRORS.window);
     }
     return rules.mulligan;
 }
@@ -36,7 +43,7 @@ function pickedHandCards(combat, cardInstanceIds, limit)
     );
     if (!isUnique || cards.includes(undefined) || cards.length > limit)
     {
-        throw new Error(`Select up to ${limit} cards from your hand to mulligan`);
+        throw new Error(ERRORS.pick.replace(LIMIT_TOKEN, limit));
     }
     return cards;
 }

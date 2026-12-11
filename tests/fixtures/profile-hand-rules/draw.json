@@ -1,6 +1,8 @@
 {
   "$note": "A fight with hand size 3 + mind. Each case sets the hand, turn and rows, asks the turn start for its draw, and names the cards it deals.",
-  "attributes": { "mind": 2 },
+  "attributes": {
+    "mind": 2
+  },
   "drawStat": 2,
   "cases": [
     {
@@ -13,7 +15,10 @@
     {
       "name": "both with draw 2 and a 4-card hand draws 1",
       "rows": [
-        { "id": "drawAmount", "active": true }
+        {
+          "id": "drawAmount",
+          "active": true
+        }
       ],
       "handSize": 4,
       "turn": 2,
@@ -22,7 +27,10 @@
     {
       "name": "both with draw 2 and an empty hand draws 2",
       "rows": [
-        { "id": "drawAmount", "active": true }
+        {
+          "id": "drawAmount",
+          "active": true
+        }
       ],
       "handSize": 0,
       "turn": 2,
@@ -31,8 +39,14 @@
     {
       "name": "amount alone draws the draw stat past the room",
       "rows": [
-        { "id": "drawAmount", "active": true },
-        { "id": "refillHand", "active": false }
+        {
+          "id": "drawAmount",
+          "active": true
+        },
+        {
+          "id": "refillHand",
+          "active": false
+        }
       ],
       "handSize": 4,
       "turn": 2,
@@ -41,8 +55,14 @@
     {
       "name": "the draw stat inactive falls back to refill",
       "rows": [
-        { "id": "drawAmount", "active": false },
-        { "id": "refillHand", "active": false }
+        {
+          "id": "drawAmount",
+          "active": false
+        },
+        {
+          "id": "refillHand",
+          "active": false
+        }
       ],
       "handSize": 1,
       "turn": 2,
@@ -58,8 +78,15 @@
     {
       "name": "an opening hand row sets turn 1 apart from the turn draw",
       "rows": [
-        { "id": "drawAmount", "active": true },
-        { "id": "openingHand", "active": true, "count": 4 }
+        {
+          "id": "drawAmount",
+          "active": true
+        },
+        {
+          "id": "openingHand",
+          "active": true,
+          "count": 4
+        }
       ],
       "handSize": 0,
       "turn": 1,
@@ -68,8 +95,15 @@
     {
       "name": "the opening hand row is not used after turn 1",
       "rows": [
-        { "id": "drawAmount", "active": true },
-        { "id": "openingHand", "active": true, "count": 4 }
+        {
+          "id": "drawAmount",
+          "active": true
+        },
+        {
+          "id": "openingHand",
+          "active": true,
+          "count": 4
+        }
       ],
       "handSize": 0,
       "turn": 2,
@@ -78,11 +112,17 @@
     {
       "name": "the opening hand never passes the hand size",
       "rows": [
-        { "id": "openingHand", "active": true, "count": 9 }
+        {
+          "id": "openingHand",
+          "active": true,
+          "count": 9
+        }
       ],
       "handSize": 0,
       "turn": 1,
       "expectedDraw": 5
     }
-  ]
+  ],
+  "deckSize": 20,
+  "handMax": 5
 }
