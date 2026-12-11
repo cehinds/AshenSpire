@@ -1,7 +1,7 @@
 {
   "id": "handRules",
   "label": "Hand and draw rules",
-  "file": "games/ashenspire/packs/core/handRules.json",
+  "file": "{gameRoot}/packs/core/handRules.json",
   "entries": [
     {
       "each": "rows"
