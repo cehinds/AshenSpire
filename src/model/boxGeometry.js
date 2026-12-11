@@ -1,8 +1,6 @@
 // Checks the measured rectangles of one box diagram: every value sits inside its own band,
 // the centre content is centred in its cell, and no two values overlap. A rect is
 // { left, top, width, height }; the caller measures, this only judges.
-const HALF = 2;
-
 function right(rect)
 {
     return rect.left + rect.width;
@@ -29,11 +27,12 @@ function overlaps(first, second)
         && second.top < bottom(first);
 }
 
-function centreOffset(inner, outer)
+// Twice the centre offset, so no halving is needed; compare it with twice the tolerance.
+function doubledCentreOffset(inner, outer)
 {
     return {
-        across: inner.left + inner.width / HALF - (outer.left + outer.width / HALF),
-        down: inner.top + inner.height / HALF - (outer.top + outer.height / HALF),
+        across: inner.left + right(inner) - outer.left - right(outer),
+        down: inner.top + bottom(inner) - outer.top - bottom(outer),
     };
 }
 
@@ -51,7 +50,7 @@ export function BoxGeometryProblems(box, tolerance, words)
     {
         if (!isInside(box.values[side], box.bands[side], tolerance))
         {
-            problems.push(`${words.outsideBand}:${side}`);
+            problems.push([words.outsideBand, side].join(words.separator));
         }
     }
     sides.forEach((side, index) =>
@@ -60,12 +59,13 @@ export function BoxGeometryProblems(box, tolerance, words)
         {
             if (overlaps(box.values[side], box.values[other]))
             {
-                problems.push(`${words.overlap}:${side}:${other}`);
+                problems.push([words.overlap, side, other].join(words.separator));
             }
         }
     });
-    const offset = centreOffset(box.content, box.cell);
-    if (Math.abs(offset.across) > tolerance || Math.abs(offset.down) > tolerance)
+    const offset = doubledCentreOffset(box.content, box.cell);
+    const limit = tolerance + tolerance;
+    if (Math.abs(offset.across) > limit || Math.abs(offset.down) > limit)
     {
         problems.push(words.offCentre);
     }

@@ -44,7 +44,7 @@ test(pointTitle, () =>
 
     assert.deepEqual(PointIds(stored), ids);
     assert.deepEqual(PointFromIds(stored, []), cleared);
-    assert.deepEqual(PointFromIds(stored, ['right|bottom']), chosen);
+    assert.deepEqual(PointFromIds(stored, [fixture.point.chosenId]), chosen);
 });
 
 test(listTitle, () =>

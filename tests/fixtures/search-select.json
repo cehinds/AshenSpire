@@ -38,6 +38,7 @@
     "cleared": { "x": "", "y": "", "xPercent": 5 },
     "chosen": { "x": "right", "y": "bottom", "xPercent": 5 },
     "count": 9,
+    "chosenId": "right|bottom",
     "first": { "id": "left|top", "label": "Top left" },
     "centre": { "id": "center|middle", "label": "Middle centre" }
   },

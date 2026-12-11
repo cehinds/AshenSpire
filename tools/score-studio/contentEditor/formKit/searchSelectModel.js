@@ -39,7 +39,7 @@ export function FilterOptions(options, query)
 
     return options.filter((option) =>
     {
-        const text = `${option.label} ${option.hint ?? words.blank}`;
+        const text = [option.label, option.hint ?? words.blank].join(words.classJoin);
 
         return text.toLowerCase().includes(needle);
     });
