@@ -1,11 +1,10 @@
 // The rules text box's layout settings (art.json, balanceIllustratedCard.rules.textBox) as the
 // CSS variables the stylesheet reads, so one place sets them for every card surface.
 import { balance } from '../../content/balance.js';
-import { balanceCardText } from '../../model/effectConfig.js';
+import { CardWordingSettings } from '../../model/cardTextGrammar.js';
 import { FillTemplate } from '../../model/textTemplate.js';
 
 const TEXT_BOX = balance.illustratedCard.rules.textBox;
-const LINE_STYLE = balanceCardText.faceStyle;
 const NO_PADDING = 0;
 const NOTHING = '';
 const NEUTRAL_SCALE = 1;
@@ -27,6 +26,22 @@ function paddingCqw(css, value)
   return amount + css.unit;
 }
 
+// The line under the keyword line: nothing is written when it is off, so the stylesheet draws none.
+function ruleDeclarations(css, rule)
+{
+  if (!rule?.show)
+  {
+    return [];
+  }
+  const names = css.variables;
+
+  return [
+    declaration(css, names.ruleWidth, rule.thicknessCqw + css.unit),
+    declaration(css, names.ruleColor, rule.color),
+    declaration(css, names.ruleGap, rule.marginCqw + css.unit),
+  ];
+}
+
 /** Studio hands in the text box settings it is editing, or null to go back to the game's. */
 export function SetRulesTextBoxPreview(textBox)
 {
@@ -44,7 +59,11 @@ export function RulesFontScale(textBox = previewTextBox || TEXT_BOX)
 }
 
 /** The face style declarations for the rules text box, each after the separator so it appends to a style. */
-export function RulesTextBoxStyle(textBox = previewTextBox || TEXT_BOX, lineStyle = LINE_STYLE)
+export function RulesTextBoxStyle(
+  textBox = previewTextBox || TEXT_BOX,
+  lineStyle = CardWordingSettings().faceStyle,
+  rule = CardWordingSettings().keywordRule,
+)
 {
   const { css } = textBox;
   const names = css.variables;
@@ -54,6 +73,7 @@ export function RulesTextBoxStyle(textBox = previewTextBox || TEXT_BOX, lineStyl
     declaration(css, names.padBottom, paddingCqw(css, textBox.paddingBottomCqw)),
     declaration(css, names.keywordWeight, lineStyle.keywordWeight),
     declaration(css, names.reminderStyle, lineStyle.reminderStyle),
+    ...ruleDeclarations(css, rule),
   ];
   if (justify)
   {
