@@ -16,7 +16,7 @@ import { InstallFaceMoveable } from '../faceMoveable.js';
 import { InstallContentUndo } from '../contentUndo.js';
 import { InstallFaceContextMenu } from '../faceContextMenu.js';
 import { InstallLayersHost } from './layers/layersHost.js';
-import { InstallFaceMarquee } from '../faceMarquee.js';
+import { InstallFaceSelecto } from '../faceSelecto.js';
 import { ShowGameRulesSection } from '../gameRulesHost.js';
 import { InstallLiveConfigSync } from '../playDebug/liveConfigSync.js';
 import { InstallLiveConfigEdit } from '../playDebug/liveConfigEditInstall.js';
@@ -101,7 +101,7 @@ export function InitWorkspace()
     InstallContentUndo();
     InstallFaceContextMenu();
     InstallLayersHost();
-    InstallFaceMarquee();
+    InstallFaceSelecto();
     InstallLiveConfigSync();
     InstallLiveConfigEdit();
     InstallHandTuneControls();

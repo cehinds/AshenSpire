@@ -524,9 +524,6 @@
     "tools/score-studio/studio/faceHandles/textDriver.js": {
       "max": 0
     },
-    "tools/score-studio/studio/faceMarquee.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/faceMoveable.js": {
       "max": 6
     },
@@ -535,6 +532,9 @@
     },
     "tools/score-studio/studio/faceSelection.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/faceSelecto.js": {
+      "max": 0
     },
     "tools/score-studio/studio/featureAudit.js": {
       "max": 0
@@ -624,6 +624,9 @@
       "max": 0
     },
     "tools/score-studio/studio/galleryFilterMenu.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/galleryReload.js": {
       "max": 0
     },
     "tools/score-studio/studio/galleryRowFront.js": {
@@ -744,6 +747,9 @@
       "max": 0
     },
     "tools/score-studio/studio/history/historyView.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/imageGate.js": {
       "max": 0
     },
     "tools/score-studio/studio/inspector.js": {
@@ -2037,6 +2043,9 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/hosted/moveInto.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/hosted/networkMeter.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/hosted/outputBadge.js": {
