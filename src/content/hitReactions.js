@@ -69,7 +69,11 @@ export function hitSoundCues(reaction)
  */
 export function hitReactionCssVars(reaction)
 {
-    const { flash, scale, offset } = reaction.blocks;
+    const { scale, offset } = reaction.blocks;
+    const flash = reaction.blocks.flash ?? reaction.gated?.flash;
+    const tintShare = reaction.blocks.flash?.filter
+        ? flash.to
+        : 0;
     const push = `${offset?.dx ?? 0}${pxUnit}`;
     return {
         [cssVars.knockbackEnemy]: push,
@@ -77,7 +81,7 @@ export function hitReactionCssVars(reaction)
         [cssVars.knockbackEnemyHeavy]: push,
         [cssVars.knockbackPlayerHeavy]: push,
         [cssVars.tintFilter]: flash?.filter ?? '',
-        [cssVars.tintEnd]: String(flash?.filter ? flash.to : 0),
+        [cssVars.tintEnd]: String(tintShare),
         [cssVars.squashX]: String(scale?.x ?? 1),
         [cssVars.squashY]: String(scale?.y ?? 1),
         [cssVars.squashOrigin]: scale?.origin ?? '',

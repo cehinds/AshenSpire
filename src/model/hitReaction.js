@@ -200,16 +200,16 @@ export function resolveReaction(event, reactions, catalog)
  * @param {object} resolved A resolveReaction result.
  * @param {object} catalog The block kinds.
  * @param {function(string): boolean} isGateOn Whether a gate name is on (its setting blocks it).
- * @returns {object} The same reaction with the blocked kinds removed.
+ * @returns {object} The same reaction with the blocked kinds moved from `blocks` to `gated`.
  */
 export function withoutGatedKinds(resolved, catalog, isGateOn)
 {
-    const open = Object.entries(resolved.blocks).filter(
-        ([kind]) => !catalog.kinds[kind].gates.some(isGateOn),
-    );
+    const entries = Object.entries(resolved.blocks);
+    const isOpen = ([kind]) => !catalog.kinds[kind].gates.some(isGateOn);
     return {
         ...resolved,
-        blocks: Object.fromEntries(open),
+        blocks: Object.fromEntries(entries.filter(isOpen)),
+        gated: Object.fromEntries(entries.filter((entry) => !isOpen(entry))),
     };
 }
 
