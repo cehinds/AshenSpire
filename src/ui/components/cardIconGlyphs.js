@@ -140,6 +140,13 @@ export function BuiltInIcons()
   return [...CANONICAL_BY_MARKUP.values()];
 }
 
+/** Every built-in icon id with its SVG body, for Studio's icon search. */
+export const BuiltInIconShapes = Object.freeze(
+  Object.fromEntries(
+    BuiltInIcons().map(iconId => [iconId, IconMarkup(iconId)]),
+  ),
+);
+
 /** The icon a tag shows when no assignment names one: one id per distinct shape. */
 export function IconIdFor(tag)
 {

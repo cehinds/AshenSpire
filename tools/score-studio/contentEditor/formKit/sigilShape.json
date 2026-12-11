@@ -11,7 +11,6 @@
     "searchHint": "Pick a mark from the icon library to use its shape.",
     "pathHint": "SVG path data (M5 2h22...) or SVG shapes. Path data is wrapped as a path."
   },
-  "listIdPrefix": "ce-sigil-icons-",
   "svg": {
     "namespace": "http://www.w3.org/2000/svg",
     "viewBox": "0 0 32 32",

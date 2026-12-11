@@ -1,9 +1,9 @@
 // `sigilShape` draws the shape of a card mark: a textarea of SVG shapes, a footer-size preview,
 // and a search over the icon library whose pick fills the shape. Pasted path data is wrapped as
 // a path, and anything that is not plain shapes is refused and never written.
-import { BuiltInIcons, IconMarkup } from '../../../../src/ui/components/cardIconGlyphs.js';
 import { DomEvent, DomTag } from '../../studio/kit/dom.js';
 import { El } from '../dom.js';
+import { ModuleSourceValue } from './moduleSource.js';
 import { TextRenderer } from '../scalarRenderers.js';
 import words from './sigilShape.json' with { type: 'json' };
 
@@ -12,7 +12,6 @@ const SAFE_MARKUP = new RegExp(svg.safeMarkup, 'i');
 const UNSAFE_ATTRIBUTE = new RegExp(svg.unsafeAttribute, 'i');
 const LIST_TYPE = 'list';
 const SEARCH_TYPE = 'search';
-let listCount = 0;
 
 /** The markup a pasted shape means: path data becomes a path, shapes stay as written. */
 export function SigilMarkup(text)
@@ -44,18 +43,6 @@ function previewHtml(markup, solid)
         + `${markup}</svg>`;
 }
 
-function libraryList(wrap)
-{
-    listCount += 1;
-    const list = El(DomTag.DataList, { attributes: { id: `${words.listIdPrefix}${listCount}` } });
-    for (const iconId of BuiltInIcons())
-    {
-        list.append(El(DomTag.Option, { attributes: { value: iconId } }));
-    }
-    wrap.append(list);
-    return list.id;
-}
-
 export class SigilShapeRenderer extends TextRenderer
 {
     Control(field, value, context)
@@ -72,7 +59,7 @@ export class SigilShapeRenderer extends TextRenderer
         refresh(String(value ?? ''));
         const wrap = El(DomTag.Div, { className: classes.wrap }, [preview, area]);
         area.addEventListener(DomEvent.Input, () => this.Commit(field, area, context, refresh));
-        wrap.append(this.Search(field, area, context, refresh, wrap));
+        wrap.append(this.Search(field, area, context, refresh));
         return wrap;
     }
 
@@ -89,22 +76,21 @@ export class SigilShapeRenderer extends TextRenderer
         context.onChange(markup);
     }
 
-    Search(field, area, context, refresh, wrap)
+    Search(field, area, context, refresh)
     {
         const search = El(DomTag.Input, {
             className: this.classes.control + ' ' + classes.search,
             attributes: {
                 type: SEARCH_TYPE,
-                list: libraryList(wrap),
+                list: context.listId(field.suggest),
                 placeholder: words.words.searchPlaceholder,
                 title: words.words.searchHint,
             },
         });
         search.addEventListener(DomEvent.Change, () =>
         {
-            const markup = BuiltInIcons().includes(search.value)
-                ? IconMarkup(search.value)
-                : '';
+            const library = ModuleSourceValue(field.suggest) ?? {};
+            const markup = library[search.value];
             if (!markup)
             {
                 return;

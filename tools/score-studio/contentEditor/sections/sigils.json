@@ -22,6 +22,10 @@
       "path": "shape",
       "label": "Shape",
       "type": "sigilShape",
+      "suggest": {
+        "module": "src/ui/components/cardIconGlyphs.js",
+        "export": "BuiltInIconShapes"
+      },
       "hint": "Pick a mark from the icon library, or paste SVG path data. The preview is the footer size."
     },
     {
