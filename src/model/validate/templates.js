@@ -2,14 +2,15 @@
 // Split out of validate.js.
 
 import { nodeVariableBindings } from '../tree.js';
+import { TextTokenEntry } from '../cardTextTokens.js';
 import { REQUIRED_TOKEN_OPS, relicModifierTokenBindings, computeTokenBindings, cardTokenEffects, extractTemplateTokens } from './tokenBindings.js';
 
 export function checkTemplate(template, effects, path, err, extraBindings = []) {
   const bindings = [...computeTokenBindings(effects), ...extraBindings];
   const bound = new Set(bindings.map((bd) => bd.token));
   for (const token of extractTemplateTokens(template)) {
-    if (!bound.has(token)) {
-      err(path, `Template token '{${token}}' does not bind to any effect value`);
+    if (!bound.has(token) && !TextTokenEntry(token)) {
+      err(path, `Template token '{${token}}' does not bind to any effect value, tag or stance`);
     }
   }
   const used = new Set(extractTemplateTokens(template));

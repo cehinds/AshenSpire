@@ -402,9 +402,41 @@
   },
   "balanceCardText": {
     "prefixTags": [
-      "trait:power"
+      "trait:power",
+      "trait:chain"
     ],
+    "foldTags": {
+      "trait:chain": {
+        "event": "cardPlayed",
+        "condition": "chain",
+        "allowedFields": [
+          "p",
+          "family",
+          "value"
+        ],
+        "stanceField": "value"
+      }
+    },
+    "tokens": {
+      "stanceModule": "stances",
+      "stanceKey": "triangle",
+      "stanceList": "stances",
+      "tagSeparator": ":",
+      "kinds": {
+        "stance": "stance",
+        "tag": "tag"
+      },
+      "tokenFormat": "{{name}}",
+      "stanceFormat": "{stance} {tag}",
+      "stanceSeparator": " ",
+      "chip": "<span class=\"text-chip text-chip-{kind}\"{tip}>{icon}{label}</span>",
+      "chipTip": " data-tip=\"{tip}\"",
+      "tipSpace": "&#32;",
+      "tipSpaceFrom": " ",
+      "sigilKind": "action"
+    },
     "templates": {
+      "folded": "{prefix}{duration}{effect}{if}.",
       "recurring": "{prefix}{duration}{when}, {effect}{if}.",
       "once": "{prefix}{effect}{if}."
     },
@@ -436,8 +468,11 @@
       "sentinel": "\u0001"
     },
     "$note": {
-      "prefixTags": "Cards with one of these tags start their text with the tag's label from the tag tree ('Power: ...'). The first one the card has wins.",
-      "prefixFormat": "How the label prints in front of the text.",
+      "prefixTags": "Cards with one of these tags start their text with the tag's token ({power}: ...), in this order. A token shows the tag's name and icon from the tag tree, with its description on hover.",
+      "prefixFormat": "How a prefix token prints in front of the text.",
+      "foldTags": "A tag that already says its trigger. A card with the tag and that event and condition drops the event words: {chain}: gain 1 Block. A condition limited to one stance puts that stance token first: {attack} {chain}: ...",
+      "tokens": "Where text tokens ({chain}, {attack}) are read from: stances from the stance module's list, tags from the tag tree by the last part of their id. tokenFormat writes a token, stanceFormat puts a stance token before a tag token. chip is the html of one drawn token and chipTip its hover tip; tipSpace stands for a space inside the tip so the card face never splits a sentence there.",
+      "templates.folded": "The sentence for a card whose tag says its trigger.",
       "templates.recurring": "Sentence shapes, written in lower case: the finished sentence gets its capital and its full stop. Tokens: {prefix} the card's label such as 'Power: ' (only on the first sentence of its text), {duration} empty or a phrase plus a comma, {when} the event with its qualifiers, {effect} what happens, {if} empty or a trailing condition. Reorder the tokens to reorder the sentence.",
       "templates.once": "The sentence for an effect with no trigger, on a card that has a prefix tag.",
       "parts.duration": "How a frequency phrase leads a sentence.",

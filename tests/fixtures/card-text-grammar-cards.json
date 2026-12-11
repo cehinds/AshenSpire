@@ -24,7 +24,7 @@
           "family": "maneuver:"
         }
       },
-      "expected": "Power: When you play a card of the same stance as your last, gain 1 Block."
+      "expected": "{power}: When you play a card of the same stance as your last, gain 1 Block."
     },
     {
       "label": "end of turn plus an if condition",
@@ -35,7 +35,7 @@
           "stance": "gorefire"
         }
       },
-      "expected": "Power: At the end of your turn, gain 1 Block if you are in Gorefire Stance stance."
+      "expected": "{power}: At the end of your turn, gain 1 Block if you are in Gorefire Stance stance."
     },
     {
       "label": "a duration leads",
@@ -43,7 +43,7 @@
         "on": "hpLost",
         "limitPerTurn": 1
       },
-      "expected": "Power: Once per turn, when you take damage, gain 1 Block."
+      "expected": "{power}: Once per turn, when you take damage, gain 1 Block."
     },
     {
       "label": "a non-power trigger card has no prefix",
@@ -62,7 +62,54 @@
           "amount": 3
         }
       ],
-      "expected": "Power: Gain {block} Block."
+      "expected": "{power}: Gain {block} Block."
+    },
+    {
+      "label": "Grit with the chain tag: the token says the trigger",
+      "tags": [
+        "trait:power",
+        "trait:chain"
+      ],
+      "trigger": {
+        "on": "cardPlayed",
+        "if": {
+          "p": "chain",
+          "family": "maneuver:"
+        }
+      },
+      "expected": "{power}: {chain}: gain 1 Block."
+    },
+    {
+      "label": "a chain of one stance puts the stance token first",
+      "tags": [
+        "trait:power",
+        "trait:chain"
+      ],
+      "trigger": {
+        "on": "cardPlayed",
+        "if": {
+          "p": "chain",
+          "family": "maneuver:",
+          "value": "attack"
+        }
+      },
+      "expected": "{power}: {attack} {chain}: gain 1 Block."
+    },
+    {
+      "label": "a chain with a run length keeps its words",
+      "tags": [
+        "trait:power",
+        "trait:chain"
+      ],
+      "trigger": {
+        "on": "cardPlayed",
+        "if": {
+          "p": "chain",
+          "family": "maneuver:",
+          "atLeast": 3
+        }
+      },
+      "expected": "{power}: {chain}: When you play a card of the same stance as your last, 3 or more in a row, gain 1 Block."
     }
   ],
   "edit": {
@@ -70,7 +117,7 @@
     "file": "events",
     "eventId": "cardPlayed",
     "when": "whenever you play a card",
-    "expected": "Power: Whenever you play a card of the same stance as your last, gain 1 Block."
+    "expected": "{power}: Whenever you play a card of the same stance as your last, gain 1 Block."
   },
   "override": {
     "$note": "A card with its own text keeps it: Studio does not write over it and the face prints it.",
@@ -86,12 +133,12 @@
   ],
   "faceLines": [
     {
-      "text": "Power: At the end of your turn, gain 1 Block if you are in Defend stance.",
-      "clause": "Power: At the end of your turn, gain 1 Block if you are in Defend stance"
+      "text": "{power}: At the end of your turn, gain 1 Block if you are in Defend stance.",
+      "clause": "{power}: At the end of your turn, gain 1 Block if you are in Defend stance"
     },
     {
-      "text": "Power: When you play a card of the same stance as your last, gain 1 Block.",
-      "clause": "Power: When you play a card of the same stance as your last, gain 1 Block"
+      "text": "{power}: When you play a card of the same stance as your last, gain 1 Block.",
+      "clause": "{power}: When you play a card of the same stance as your last, gain 1 Block"
     }
   ]
 }

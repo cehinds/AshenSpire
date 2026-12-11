@@ -8,6 +8,7 @@ import {
     DomTag,
     KeyName,
 } from '../../kit/dom.js';
+import { CardTextWords } from '../../../engineAdapter.js';
 import { El } from '../kit/el.js';
 import { HasLinks, LinkSegments } from './cardTextTerms.js';
 import { LinkWords } from './cardTextLinkWords.js';
@@ -126,7 +127,7 @@ function buildLead()
 
 function fillLine(line, text, loaded)
 {
-    const segments = LinkSegments(text, new Set(loaded.table.Ids()));
+    const segments = LinkSegments(CardTextWords(text), new Set(loaded.table.Ids()));
     line.hidden = !HasLinks(segments);
     if (line.hidden)
     {

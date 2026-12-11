@@ -41,10 +41,12 @@ function tokenText(values, token)
 }
 
 /**
- * Fills each token from `values`; a missing one stays as written, or `options.missing`.
+ * Fills each token from `values`; a token with no value asks `options.resolve`, then stays as
+ * written, or `options.missing`.
  * @param {string} template The text with {tokens}.
  * @param {object} values The data the tokens read from.
- * @param {object} options Holds `missing`, the text for a token with no value.
+ * @param {object} options `resolve(token)` gives the text for a token `values` lacks, or null;
+ *   `missing` is the text for a token nothing could fill.
  * @returns {string} The filled text.
  */
 export function FillTemplate(
@@ -55,7 +57,7 @@ export function FillTemplate(
 {
     return template.replace(PLACEHOLDER, (match, token) =>
     {
-        const text = tokenText(values, token);
+        const text = tokenText(values, token) ?? options.resolve?.(token) ?? null;
         if (text !== null)
         {
             return text;

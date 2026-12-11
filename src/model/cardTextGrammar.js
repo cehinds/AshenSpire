@@ -6,6 +6,7 @@
 import { balanceCardText, nodes } from './effectConfig.js';
 import { FillTemplate } from './textTemplate.js';
 import { VOCAB_KINDS, VocabEntry } from './ruleVocab.js';
+import { TagTokenName } from './cardTextTokens.js';
 
 const FIRST = 0;
 const REST = 1;
@@ -116,23 +117,27 @@ function durationText(parts)
         : NONE;
 }
 
-// The capital goes on the first word after the prefix, wherever the template puts the prefix.
-function sentence(template, tokens, prefixText = NONE)
+// The capital goes on the first word after the prefix, wherever the template puts the prefix;
+// a sentence that follows a tag token which says its trigger stays lower case.
+function sentence(template, tokens, prefixText = NONE, capital = true)
 {
     const filled = fill(template, {
         ...tokens,
         prefix: codes().sentinel,
     });
     const [before, ...rest] = filled.split(codes().sentinel);
+    const cased = capital
+        ? upperFirst
+        : (text) => text;
     if (!rest.length)
     {
-        return upperFirst(before);
+        return cased(before);
     }
     const after = rest.join(NONE);
 
     return before
-        ? upperFirst(before) + prefixText + after
-        : prefixText + upperFirst(after);
+        ? cased(before) + prefixText + after
+        : prefixText + cased(after);
 }
 
 function tagLabel(tag)
@@ -140,36 +145,52 @@ function tagLabel(tag)
     return nodes.find((node) => node.id === tag)?.label ?? tag;
 }
 
-/** The label a card's tags earn from the listed prefix tags ("Power"), or '' for none. */
-export function PrefixLabel(tags)
+function tokenOf(name)
+{
+    return fill(settings().tokens.tokenFormat, { name });
+}
+
+function heldPrefixTags(tags)
 {
     const held = new Set(tags ?? []);
-    const found = settings().prefixTags.find((tag) => held.has(tag));
+
+    return settings().prefixTags.filter((tag) => held.has(tag));
+}
+
+// A tag prints as its token, led by a stance token when the card's condition names one.
+function prefixTextOf(tag, stance)
+{
+    const token = tokenOf(TagTokenName(tag));
+    const label = stance
+        ? fill(settings().tokens.stanceFormat, {
+            stance: tokenOf(stance),
+            tag: token,
+        })
+        : token;
+
+    return fill(settings().prefixFormat, { label });
+}
+
+/** The label of the first prefix tag a card has ("Power"), or '' for none. */
+export function PrefixLabel(tags)
+{
+    const [found] = heldPrefixTags(tags);
 
     return found
         ? tagLabel(found)
         : NONE;
 }
 
-function prefixTextOf(label)
+/**
+ * The prefix a card's tags earn as printed ("{power}: {chain}: "), or '' for none.
+ * @param {string[]} tags The card's tags.
+ * @param {object} stances Tag id to the stance id its condition is limited to.
+ */
+export function PrefixText(tags, stances = {})
 {
-    return fill(settings().prefixFormat, { label });
-}
-
-/** Every prefix the card text can start with, such as "Power: ", for readers that must spot one. */
-export function PrefixTexts()
-{
-    return settings().prefixTags.map((tag) => prefixTextOf(tagLabel(tag)));
-}
-
-/** The prefix a card's tags earn as printed ("Power: "), or '' for none. */
-export function PrefixText(tags)
-{
-    const label = PrefixLabel(tags);
-
-    return label
-        ? prefixTextOf(label)
-        : NONE;
+    return heldPrefixTags(tags)
+        .map((tag) => prefixTextOf(tag, stances[tag]))
+        .join(NONE);
 }
 
 /** The text with its tag prefix in front; unchanged when the card earns none or has no text. */
@@ -180,10 +201,39 @@ export function WithPrefix(tags, text)
         : text;
 }
 
-/** Splits a leading prefix off a line: { prefix: 'Power: ', rest } or { prefix: '', rest }. */
+// A prefix as printed: an optional stance token, then the tag's own prefix.
+function leadingPrefix(text)
+{
+    for (const tag of settings().prefixTags)
+    {
+        const prefix = prefixTextOf(tag);
+        const at = text.indexOf(prefix);
+        const lead = text.slice(FIRST, Math.max(at, FIRST));
+        if (at === FIRST || (at > FIRST && isStanceLead(lead)))
+        {
+            return text.slice(FIRST, at + prefix.length);
+        }
+    }
+
+    return NONE;
+}
+
+// One token and the separator after it: what is left once the token's text is taken out.
+function isStanceLead(lead)
+{
+    return FillTemplate(lead, {}, { resolve: () => NONE }) === settings().tokens.stanceSeparator;
+}
+
+/** Splits leading prefixes off a line: { prefix: '{power}: ', rest } or { prefix: '', rest }. */
 export function SplitPrefix(text)
 {
-    const prefix = PrefixTexts().find((candidate) => text.startsWith(candidate)) ?? NONE;
+    let prefix = NONE;
+    let step = leadingPrefix(text);
+    while (step)
+    {
+        prefix += step;
+        step = leadingPrefix(text.slice(prefix.length));
+    }
 
     return {
         prefix,
@@ -251,7 +301,9 @@ export function JoinClauses(clauses, join)
 export function RecurringSentence(parts)
 {
     return sentence(
-        settings().templates.recurring,
+        parts.folded
+            ? settings().templates.folded
+            : settings().templates.recurring,
         {
             duration: durationText(parts),
             when: whenText(parts),
@@ -259,6 +311,7 @@ export function RecurringSentence(parts)
             if: ifText(parts),
         },
         parts.prefix,
+        !parts.folded,
     );
 }
 
@@ -273,4 +326,40 @@ export function OnceSentence(parts)
         },
         parts.prefix,
     );
+}
+
+function foldMatches(rule, eventId, predicate)
+{
+    return eventId === rule.event
+        && predicate.p === rule.condition
+        && Object.keys(predicate).every((field) => rule.allowedFields.includes(field));
+}
+
+/**
+ * The tag a card's trigger already says, such as {chain} for a run of one stance, or null.
+ * @param {string[]} tags The card's tags.
+ * @param {string} eventId The trigger's event.
+ * @param {object[]} predicates The trigger's conditions that are not negated.
+ * @returns {{tag: string, predicate: object, stance: string}|null} The tag, the condition it
+ *   replaces and the stance the condition is limited to ('' for any).
+ */
+export function TagFold(tags, eventId, predicates)
+{
+    const held = new Set(tags ?? []);
+    const rules = Object.entries(settings().foldTags ?? {})
+        .filter(([tag]) => held.has(tag));
+    for (const [tag, rule] of rules)
+    {
+        const predicate = predicates.find((candidate) => foldMatches(rule, eventId, candidate));
+        if (predicate)
+        {
+            return {
+                tag,
+                predicate,
+                stance: predicate[rule.stanceField] ?? NONE,
+            };
+        }
+    }
+
+    return null;
 }
