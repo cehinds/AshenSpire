@@ -929,6 +929,9 @@
     "tools/score-studio/studio/playDebug/handTuneControls.js": {
       "max": 1
     },
+    "tools/score-studio/studio/playDebug/launchRefused.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/playDebug/liveEditActions.js": {
       "max": 16
     },

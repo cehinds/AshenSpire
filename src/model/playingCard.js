@@ -333,6 +333,14 @@ function withTypeLabel(identity, def)
 
 export { CardTypeLook };
 
+let pristineCardTypes = null;
+
+/** The card categories as the game ships them, whatever Studio has previewed since. */
+export function ShippedCardTypes()
+{
+    return pristineCardTypes ?? balanceCardTypes;
+}
+
 /** Studio hands in the card categories it is editing, so faces follow them before a deploy. */
 export function SetCardTypesPreview(document)
 {
@@ -340,6 +348,7 @@ export function SetCardTypesPreview(document)
     {
         return;
     }
+    pristineCardTypes ??= structuredClone(balanceCardTypes);
     balanceCardTypes.flagDefaults = document.flagDefaults;
     balanceCardTypes.types.splice(0, balanceCardTypes.types.length, ...document.types);
 }

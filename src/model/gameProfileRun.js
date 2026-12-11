@@ -50,6 +50,13 @@ export function gameProfileClassAvailable(subject, meta = {}, classId) {
 }
 const unlockKey = (subject) => (subject.gameProfile || subject).id;
 
+// The class a new run opens with: the profile's first unlocked class, as New Game picks it
+// (the authored starting classes first, then the class list's order), or null when none is open.
+export function StartingClassId(subject, classIds, meta = {}) {
+  const initial = gameContent(subject, CONTENT_KEYS.classUnlocks)?.initial ?? [];
+  return [...initial, ...classIds].find(id => classIds.includes(id) && gameProfileClassAvailable(subject, meta, id)) ?? null;
+}
+
 export function gameProfileCompletedRunMeta(subject, meta, result) {
   const rules = gameContent(subject, 'classUnlocks');
   if (!isConfiguredRun(subject) || !rules) return { meta, unlocked: [] };

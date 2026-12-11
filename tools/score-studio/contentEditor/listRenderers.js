@@ -1,5 +1,5 @@
 import { Button, CreateElement } from './dom.js';
-import { SetFieldValue } from './fieldPaths.js';
+import { GetFieldValue, SetFieldValue } from './fieldPaths.js';
 import { FieldRenderer, NUMBER_TYPE } from './fieldRenderer.js';
 import { ChildPath } from './formKit/fieldProblems.js';
 import { IsTagsField, TagChipsControl } from './formKit/tagChipsField.js';
@@ -373,7 +373,7 @@ export class ObjectsRenderer extends FieldRenderer
         const renderer = this.registry[subField.type];
         const control = renderer.Control(
             compactField,
-            item[subField.path],
+            GetFieldValue(item, subField.path),
             subContext,
         );
         control.title = subField.label;

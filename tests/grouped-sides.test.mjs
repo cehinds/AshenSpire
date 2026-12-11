@@ -2,12 +2,31 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ResolveSpacing, SpacingOf } from '../src/ui/components/boxSpacing.js';
 import { RulesTextBoxStyle } from '../src/ui/components/rulesTextBox.js';
+import {
+    EffectiveSides,
+    HasOverrides,
+    HeaderOf,
+    NormalizeGrouped,
+    SetAllSides,
+    SetOneSide,
+} from '../src/model/groupedSides.js';
 import { balance } from '../src/content/balance.js';
-import fixture from './fixtures/box-spacing.json' with { type: 'json' };
+import fixture from './fixtures/grouped-sides.json' with { type: 'json' };
 
 const shipped = balance.illustratedCard.rules.textBox;
 const config = shipped.spacing;
-const [modesTitle, inheritTitle, legacyTitle, styleTitle] = fixture.titles;
+const [
+    modesTitle,
+    inheritTitle,
+    legacyTitle,
+    styleTitle,
+    headerTitle,
+    childTitle,
+    mixedTitle,
+    blankTitle,
+    migrateTitle,
+] = fixture.titles;
+const { keys } = fixture;
 
 test(modesTitle, () =>
 {
@@ -49,3 +68,46 @@ test(styleTitle, () =>
         assert.ok(!style.includes(name), name);
     }
 });
+
+test(headerTitle, () =>
+{
+    const { start, typed, cleared } = fixture.header;
+
+    assert.deepEqual(SetAllSides(start, keys, typed), cleared);
+    assert.equal(HasOverrides(cleared, keys), false);
+});
+
+test(childTitle, () =>
+{
+    const { start, side, typed, after, effective } = fixture.child;
+    const next = SetOneSide(start, side, typed);
+
+    assert.deepEqual(next, after);
+    assert.deepEqual(EffectiveSides(next, keys), effective);
+    assert.equal(HasOverrides(next, keys), fixture.child.hasOverrides);
+    assert.equal(HasOverrides(start, keys), fixture.child.noOverrides);
+});
+
+test(mixedTitle, () =>
+{
+    const { grouped, header, same, sameHeader } = fixture.mixed;
+
+    assert.deepEqual(HeaderOf(grouped, keys), header);
+    assert.deepEqual(HeaderOf(same, keys), sameHeader);
+});
+
+test(blankTitle, () =>
+{
+    const { grouped, effective } = fixture.inherit2;
+
+    assert.deepEqual(EffectiveSides(grouped, keys), effective);
+});
+
+test(migrateTitle, () =>
+{
+    for (const { old, migrated } of fixture.migrate)
+    {
+        assert.deepEqual(NormalizeGrouped(old, keys), migrated, JSON.stringify(old));
+    }
+});
+

@@ -24403,6 +24403,18 @@
         "a ranked card offer costs +25% per rank, keeps its rank on a revisit, and the bought card is ranked": true
       }
     },
+    "tests/shot-class.test.mjs": {
+      "category": "art",
+      "$note": "The quick fight opens with a class the project has open, not the stock class.",
+      "on": true,
+      "tests": {
+        "a project where the stock class is locked opens with its starting class": true,
+        "a class the address names is used when the profile has it open": true,
+        "a project with no class open gives none, so Studio can say so": true,
+        "a run with no profile keeps the stock class": true,
+        "the refusal reaches the host page as a launch message": true
+      }
+    },
     "tests/shot-match.test.mjs": {
       "category": "art",
       "$note": "tools/screenshot.mjs --only keeps the shots a list names.",
