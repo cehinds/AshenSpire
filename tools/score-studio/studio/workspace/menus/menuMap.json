@@ -200,6 +200,7 @@
       { "action": "pane", "arg": "E4" },
       { "action": "pane", "arg": "E6" },
       { "action": "pane", "arg": "E5" },
+      { "command": "menu-window-rules-pane" },
       { "head": "workspaceTopbar.menus.heads.inspectorViews" },
       { "command": "menu-window-properties" },
       { "command": "menu-window-design" },
