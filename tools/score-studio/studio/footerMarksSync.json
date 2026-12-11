@@ -24,6 +24,5 @@
     "foldTags"
   ],
   "foldField": "railSigils",
-  "cardTypesFile": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
-  "wholeFile": []
+  "cardTypesFile": "games/ashenspire/content/settings/cards.json#balanceCardTypes"
 }
