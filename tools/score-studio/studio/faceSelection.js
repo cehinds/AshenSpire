@@ -83,6 +83,47 @@ export function PartOfElement(element)
         : null;
 }
 
+function rectHolds(element, x, y)
+{
+    const rect = element.getBoundingClientRect();
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
+
+function areaOf(element)
+{
+    const rect = element.getBoundingClientRect();
+    return rect.width * rect.height;
+}
+
+/**
+ * The selectable part at a screen point, by the parts' own boxes: faces can sit under a stage that
+ * takes the pointer, so the element under the pointer is not the part. A later part in the list
+ * wins; within one part, the smallest box.
+ */
+export function PartAtPoint(x, y)
+{
+    const faces = [...document.querySelectorAll(config.faceSelector)]
+        .filter((face) => rectHolds(face, x, y));
+    const found = [];
+    for (const face of faces)
+    {
+        allParts().forEach((part, order) =>
+        {
+            face.querySelectorAll(part.selector).forEach((element) =>
+            {
+                if (rectHolds(element, x, y))
+                {
+                    found.push({ part, order, element });
+                }
+            });
+        });
+    }
+    found.sort((left, right) => right.order - left.order || areaOf(left.element) - areaOf(right.element));
+    return found.length
+        ? entryFor(found[0].part, found[0].element)
+        : null;
+}
+
 /** The part definition a selected entry names. */
 export function FacePartById(partId)
 {
@@ -175,7 +216,7 @@ function select(entry, add)
 
 function onClick(event)
 {
-    const entry = PartOfElement(event.target);
+    const entry = PartAtPoint(event.clientX, event.clientY);
     if (!entry)
     {
         return;
@@ -185,7 +226,7 @@ function onClick(event)
 
 function onMove(event)
 {
-    const entry = PartOfElement(event.target);
+    const entry = PartAtPoint(event.clientX, event.clientY);
     const changed = (entry?.element ?? null) !== (hovered?.element ?? null);
     hovered = entry;
     if (changed)
