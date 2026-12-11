@@ -12,6 +12,7 @@
 // a changed one is `changed`, never better or worse.
 import { equipmentRequirementReceipt } from './loadout.js';
 import { pieceWeight } from './statProjection.js';
+import { gameModule } from './gameProfile.js';
 
 /** Authored modifier strings ("strike.poise=+3") as the short phrases the Armoury shows. */
 export function equipmentModLines(registries, piece) {
@@ -29,8 +30,9 @@ export function equipmentModLines(registries, piece) {
   return lines;
 }
 
-/** The weapon art a weapon grants, by name, or '' when it grants none. */
+/** The weapon art a weapon grants, by name, or '' when it grants none or the Weapon arts feature is off. */
 export function weaponArtName(registries, piece) {
+  if (gameModule(registries, 'equipment')?.weaponArts === false) return '';
   const id = piece && piece.weaponCardPackage && piece.weaponCardPackage.combatKit && piece.weaponCardPackage.combatKit.artCardId;
   if (!id) return '';
   return registries.cards.has(id) ? registries.cards.get(id).name : id;

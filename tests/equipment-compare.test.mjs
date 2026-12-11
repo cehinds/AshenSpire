@@ -53,3 +53,9 @@ test('armour compares Poise, and no DR row', () => {
 test('it refuses a comparison with nothing equipped', () => {
   assert.throws(() => equipmentCompareRows(registries, null, weapon('ashStaff')), /equipped item and the candidate/);
 });
+
+test('the Weapon arts feature off hides the art line', () => {
+  const noArts = { ...registries, gameProfile: { modules: { equipment: { weaponArts: false } } } };
+  assert.notEqual(weaponArtName(registries, weapon('greatsword')), '');
+  assert.equal(weaponArtName(noArts, weapon('greatsword')), '');
+});

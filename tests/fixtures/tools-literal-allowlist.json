@@ -58,6 +58,9 @@
     "src/engine/properties.js": {
       "max": 54
     },
+    "src/model/equipmentCompare.js": {
+      "max": 43
+    },
     "src/model/passiveTriggers.js": {
       "max": 5
     },
@@ -1952,7 +1955,7 @@
       "max": 27
     },
     "tests/core-weapon-arts.test.mjs": {
-      "max": 96
+      "max": 100
     },
     "tests/core2-action-policy.test.mjs": {
       "max": 15
@@ -2459,7 +2462,7 @@
       "max": 151
     },
     "tests/equipment-compare.test.mjs": {
-      "max": 55
+      "max": 58
     },
     "tests/equipment-rework-studio.test.mjs": {
       "max": 145
