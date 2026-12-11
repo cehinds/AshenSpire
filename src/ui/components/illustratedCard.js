@@ -21,7 +21,7 @@ import {
 } from './combatSigilView.js';
 import { fitIllustratedCards } from './illustratedCardFitter.js';
 import { UNBUDGETED_CLAUSE_KINDS } from '../../model/cardFaceProjection.js';
-import { RulesFontScale, RulesTextBoxStyle } from './rulesTextBox.js';
+import { RulesFontScale, RulesTextAlign, RulesTextBoxStyle } from './rulesTextBox.js';
 import { esc } from './tooltip.js';
 import {
   FaceTintAttribute,
@@ -462,6 +462,10 @@ function buildTextLayerBody(layer, context)
   const baseFontSize = isRules
     ? authoredFontSize * RulesFontScale()
     : authoredFontSize;
+  const authoredAlign = layer.align || RULES_CFG.defaultAlign;
+  const shownAlign = isRules
+    ? RulesTextAlign(authoredAlign)
+    : authoredAlign;
   const authoredSize = `${baseFontSize / doc.width * CLIPS.percentScale}cqw`;
   const shrinkSize = isRules
     ? `font-size:calc(${authoredSize} - var(--ic-rules-shrink, 0px));`
@@ -469,7 +473,7 @@ function buildTextLayerBody(layer, context)
   const font = `font-family:${esc(layer.font || RULES_CFG.defaultFontFamily)};`
     + `font-size:${authoredSize};${shrinkSize}`
     + `font-weight:${esc(layer.fontWeight || RULES_CFG.defaultFontWeight)};`
-    + `text-align:${esc(layer.align || RULES_CFG.defaultAlign)};`
+    + `text-align:${esc(shownAlign)};`
     + `color:${esc(layer.color || RULES_CFG.defaultColor)};`;
   const clamp = layer.maxLines
     ? `display:-webkit-box;-webkit-box-orient:vertical;`
@@ -480,7 +484,7 @@ function buildTextLayerBody(layer, context)
     : '';
   const faceLinesAttr = faceRules && isRules ? ' data-face-lines="true"' : '';
   return `<div class="ic-text" data-card-binding="${esc(layer.bind || layer.id)}"`
-    + ` data-min-font="${layer.minFontSize || baseFontSize}"`
+    + ` data-min-font="${isRules ? baseFontSize : layer.minFontSize || baseFontSize}"`
     + ` data-max-font="${layer.maxFontSize || baseFontSize}"`
     + ` data-auto-fit="${layer.autoFit === true}" data-max-lines="${layer.maxLines || 1}"`
     + `${faceLinesAttr} style="${font}${clamp}${outline}">${text}</div>`;

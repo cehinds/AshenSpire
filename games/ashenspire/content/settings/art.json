@@ -589,6 +589,18 @@
         "paddingTopCqw": 0,
         "paddingBottomCqw": 0,
         "fontScale": 1,
+        "mode": "auto",
+        "modes": {
+          "fixed": "fixed",
+          "auto": "auto"
+        },
+        "fixedCqw": "",
+        "minScale": 0.5,
+        "maxScale": 1,
+        "clampMinCqw": "",
+        "clampMaxCqw": "",
+        "clampMinPx": "",
+        "clampMaxPx": "",
         "alignments": {
           "top": "flex-start",
           "center": "center",
@@ -607,8 +619,12 @@
             "ruleWidth": "--ic-keyword-rule-width",
             "ruleColor": "--ic-keyword-rule-color",
             "ruleGap": "--ic-keyword-rule-gap",
-            "ruleSpan": "--ic-keyword-rule-span"
-          }
+            "ruleSpan": "--ic-keyword-rule-span",
+            "abilityJoiner": "--ic-ability-joiner",
+            "reminderScale": "--ic-reminder-scale"
+          },
+          "quote": "'",
+          "escape": "\\"
         },
         "$note": {
           "css": "How the settings reach the stylesheet: each variable name, the unit paddings use, and how declarations are written and joined. The stylesheet reads these variables, so change a name here and in styles/illustrated-cards.css together.",
@@ -616,7 +632,66 @@
           "verticalAlign": "Where the rules text sits in its parchment box: default (today's look), top, center or bottom.",
           "paddingTopCqw": "Space kept above the rules text, in card widths out of 100. The font fit works inside what is left.",
           "paddingBottomCqw": "Space kept below the rules text, in card widths out of 100.",
-          "fontScale": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line."
+          "fontScale": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line.",
+          "mode": "auto: the text grows or shrinks to fit its box between minScale and maxScale of its base size. fixed: one size, fixedCqw, shrunk only if it would overflow.",
+          "fixedCqw": "The size in fixed mode, in card widths out of 100. Blank keeps the authored size.",
+          "minScale": "In auto mode, the smallest the text shrinks to, as a share of its base size.",
+          "maxScale": "In auto mode, the largest the text grows to, as a share of its base size. 1 never grows past today's size.",
+          "clampMinCqw": "The smallest size in card widths out of 100. Blank for none.",
+          "clampMaxCqw": "The largest size in card widths out of 100. Blank for none.",
+          "clampMinPx": "An absolute smallest size in pixels, for readability on small screens. Blank for none.",
+          "clampMaxPx": "An absolute largest size in pixels. Blank for none.",
+          "boundedBy": "What limits the text size: textBox (the parchment box, today), card (the whole face), panel or art (that face layer) or none (only the mode and clamp). Where the text may leave the box, it is not clipped.",
+          "bounds": "The face areas boundedBy can name. source layer is the text box, face the whole card, component a face layer by its component name (boundSelector finds it), none no limit. Add an area here and to the Bounded by field.",
+          "boundStyle": "The text element style while it is limited by the text box (it clips there) or by a larger area (it does not).",
+          "lineHeight": "The rules line height as a multiple of the font size. Blank keeps the fit's own (1.05 on a card face).",
+          "horizontalAlign": "How the rules text lines up across the box: default (the layer's own), left, center, right or justify.",
+          "horizontalAlignments": "The text-align value each horizontal alignment writes. An alignment not listed (default) keeps the layer's own."
+        },
+        "boundedBy": "textBox",
+        "boundSources": {
+          "none": "none",
+          "layer": "layer",
+          "face": "face",
+          "component": "component"
+        },
+        "bounds": {
+          "none": {
+            "source": "none"
+          },
+          "textBox": {
+            "source": "layer"
+          },
+          "card": {
+            "source": "face"
+          },
+          "panel": {
+            "source": "component",
+            "component": "panel"
+          },
+          "art": {
+            "source": "component",
+            "component": "art"
+          }
+        },
+        "boundSelector": "[data-component=\"{component}\"]",
+        "boundStyle": {
+          "atTextBox": {
+            "maxHeight": "100%",
+            "overflow": ""
+          },
+          "beyondTextBox": {
+            "maxHeight": "none",
+            "overflow": "visible"
+          }
+        },
+        "lineHeight": "",
+        "horizontalAlign": "default",
+        "horizontalAlignments": {
+          "left": "left",
+          "center": "center",
+          "right": "right",
+          "justify": "justify"
         }
       }
     },

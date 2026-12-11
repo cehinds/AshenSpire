@@ -2384,6 +2384,12 @@
           "hint": "How many characters count as one line when the lines are added up, such as 22."
         },
         {
+          "path": "reminder.sizeScale",
+          "label": "Reminder text size",
+          "type": "number",
+          "hint": "The reminder text size as a multiple of the rules text, such as 1.2 for larger. 1 is the same size."
+        },
+        {
           "path": "reminder.show.default",
           "label": "Show reminder text",
           "type": "boolean",
@@ -2488,6 +2494,23 @@
             "abilityLine"
           ],
           "hint": "keywordLine: Power, Attack Chain then Gain 1 Block. abilityLine: Power, then Attack Chain: Gain 1 Block."
+        },
+        {
+          "path": "abilityJoin.mode",
+          "label": "Ability on keyword line",
+          "type": "select",
+          "options": [
+            "never",
+            "whenTight",
+            "always"
+          ],
+          "hint": "never: the ability starts on its own line. whenTight: it joins the keyword line when the text would not fit the box or would lose its reminder. always: it always joins."
+        },
+        {
+          "path": "abilityJoin.joiner",
+          "label": "Keyword to ability joiner",
+          "type": "text",
+          "hint": "The text between the keyword line and the ability when they share a line, such as a colon and a space."
         },
         {
           "path": "foldTags.trait:chain.capitalEffect",
@@ -2737,6 +2760,90 @@
           "label": "Text size",
           "type": "number",
           "hint": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line."
+        },
+        {
+          "path": "rules.textBox.mode",
+          "label": "Text size mode",
+          "type": "select",
+          "options": [
+            "auto",
+            "fixed"
+          ],
+          "hint": "auto: the text grows or shrinks to fit its box between the min and max scale. fixed: one size, shrunk only if it would overflow."
+        },
+        {
+          "path": "rules.textBox.fixedCqw",
+          "label": "Fixed size",
+          "type": "number",
+          "hint": "The size in fixed mode, in card widths out of 100. Blank keeps the authored size."
+        },
+        {
+          "path": "rules.textBox.minScale",
+          "label": "Smallest scale",
+          "type": "number",
+          "hint": "Auto: the smallest the text shrinks to, as a share of its base size, such as 0.5."
+        },
+        {
+          "path": "rules.textBox.maxScale",
+          "label": "Largest scale",
+          "type": "number",
+          "hint": "Auto: the largest the text grows to, as a share of its base size. 1 never grows past the authored size."
+        },
+        {
+          "path": "rules.textBox.clampMinCqw",
+          "label": "Clamp min (cqw)",
+          "type": "number",
+          "hint": "The smallest size in card widths out of 100. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMaxCqw",
+          "label": "Clamp max (cqw)",
+          "type": "number",
+          "hint": "The largest size in card widths out of 100. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMinPx",
+          "label": "Clamp min (px)",
+          "type": "number",
+          "hint": "An absolute smallest size in pixels, for readability on small screens. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMaxPx",
+          "label": "Clamp max (px)",
+          "type": "number",
+          "hint": "An absolute largest size in pixels. Blank for none."
+        },
+        {
+          "path": "rules.textBox.boundedBy",
+          "label": "Bounded by",
+          "type": "select",
+          "options": [
+            "textBox",
+            "card",
+            "panel",
+            "art",
+            "none"
+          ],
+          "hint": "What limits the text size: the text box (today), the whole card, the panel or art layer, or none (only the mode and clamp; text may overflow). The list is rules.textBox.bounds in art.json."
+        },
+        {
+          "path": "rules.textBox.lineHeight",
+          "label": "Line height",
+          "type": "number",
+          "hint": "The rules line height as a multiple of the font size, such as 1.1. Blank keeps the fit's own."
+        },
+        {
+          "path": "rules.textBox.horizontalAlign",
+          "label": "Align across",
+          "type": "select",
+          "options": [
+            "default",
+            "left",
+            "center",
+            "right",
+            "justify"
+          ],
+          "hint": "How the rules text lines up across the box. Default keeps the layer's own."
         }
       ]
     },

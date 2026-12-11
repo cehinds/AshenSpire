@@ -1,5 +1,6 @@
 import { ACTION_SIGILS, SCHOOL_SIGILS, TRADITION_SIGILS } from '../../content/combatSigils.js';
 import extraShapes from './cardIconExtraShapes.json' with { type: 'json' };
+import lookWords from '../../model/cardTypeLook.json' with { type: 'json' };
 
 const ACTION_PREFIX = 'action:';
 const TRADITION_PREFIX = 'tradition:';
@@ -70,9 +71,16 @@ const SHAPES = Object.freeze({
 
 const ALIASES = Object.freeze({ fire:'fire', burn:'fire', cold:'frost', arcane:'force', psychic:'illusion', alternation:'alteration', sacred:'divine', holy:'divine', necrotic:'decay', crimsonBlight:'decay', necroticBlight:'decay', blight:'decay', blood:'bleed', gorefire:'fire', blade:'slashing', pierce:'piercing', heavy:'blunt', starstone:'force', astral:'force', venom:'decay', oath:'divine', weak:'lightning', vulnerable:'guard', staggered:'blunt', poise:'blunt', precision:'ranged', cleave:'attack', counter:'counter', flourish:'skill', prepared:'guile', concealed:'guile', ash:'guile', area:'aoe', allEnemies:'aoe', aoe:'aoe', wave:'aoe' });
 
-function actionIconIdFor(id)
+function actionIconIdFor(id, fromSigils = false)
 {
-  return ACTION_SIGILS[id]?.solid ? ACTION_PREFIX + id : id;
+  const drawnFromSigils = fromSigils ? Boolean(ACTION_SIGILS[id]) : ACTION_SIGILS[id]?.solid;
+  return drawnFromSigils ? ACTION_PREFIX + id : id;
+}
+
+// The card category's own mark always comes from the Sigils list.
+function isCategoryTag(tag)
+{
+  return tag.id.startsWith(lookWords.categoryTagPrefix);
 }
 
 function namedIconKey(tag)
@@ -96,7 +104,7 @@ function rawIconIdFor(tag)
     const tradition = tag.id.slice(TRADITION_TAG_PREFIX.length);
     return TRADITION_SIGILS[tradition]?.shape ? TRADITION_PREFIX + tradition : FALLBACK_ICON;
   }
-  return FIXED_ICONS[tag.id] || actionIconIdFor(namedIconKey(tag));
+  return FIXED_ICONS[tag.id] || actionIconIdFor(namedIconKey(tag), isCategoryTag(tag));
 }
 
 /** The SVG body drawn for an icon id (a built-in shape, an action or a tradition sigil). */
