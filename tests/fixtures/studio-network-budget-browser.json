@@ -1,30 +1,79 @@
 {
-  "$note": "Request budgets for Score Studio, counted in a real browser. A stage that goes over its number fails the test, so a change that brings the request flood back is caught.",
+  "$note": "Request budgets for Score Studio, counted in a real browser. A stage that goes over a limit fails the test, so a change that brings the request flood back is caught. Requests the service worker answers are not network requests and are not counted.",
   "startPath": "tools/score-studio/",
   "viewport": {
     "width": 1280,
     "height": 800
   },
-  "bootSettleMs": 22000,
-  "idleMs": 15000,
-  "reloadSettleMs": 8000,
   "reloadButtonSelector": ".gal-reload:visible",
   "projectsPrefix": "/__studio/projects",
   "missingStatus": 404,
-  "budgets": {
-    "$note": "bootRequests counts every request from page load to the end of the settle wait. Static files answer 304 on a repeat load, so they still count.",
-    "bootRequests": 3600,
-    "bootMissing": 400,
-    "bootRepeatedMissingUrls": 20,
-    "bootProjectsRequests": 2,
-    "idleRequests": 0,
-    "reloadRequests": 400,
-    "reloadMissing": 400,
-    "reloadRepeatedMissingUrls": 0
+  "responseEvent": "response",
+  "tokenPattern": "\\{(\\w+)\\}",
+  "tokenFlags": "g",
+  "stages": [
+    {
+      "id": "boot",
+      "action": "start",
+      "settleMs": 22000,
+      "$note": "The first visit: nothing is cached yet, so every module is fetched once.",
+      "limits": {
+        "requests": 3600,
+        "missing": 400,
+        "repeatedMissing": 20,
+        "projects": 2
+      }
+    },
+    {
+      "id": "idle",
+      "action": "wait",
+      "settleMs": 15000,
+      "limits": {
+        "requests": 0
+      }
+    },
+    {
+      "id": "warm",
+      "action": "reload",
+      "settleMs": 12000,
+      "$note": "A reload after the worker has the files: only content reads and the page itself go out.",
+      "limits": {
+        "requests": 150,
+        "missing": 5,
+        "projects": 2
+      }
+    },
+    {
+      "id": "idleWarm",
+      "action": "wait",
+      "settleMs": 15000,
+      "limits": {
+        "requests": 0
+      }
+    },
+    {
+      "id": "galleryReload",
+      "action": "click",
+      "settleMs": 8000,
+      "$note": "The Gallery's Reload revalidates content and asks again once for each missing picture.",
+      "limits": {
+        "requests": 400,
+        "missing": 400,
+        "repeatedMissing": 0
+      }
+    }
+  ],
+  "metricWords": {
+    "requests": "requests",
+    "missing": "missing-file requests",
+    "repeatedMissing": "missing files asked for twice",
+    "projects": "project list requests"
   },
   "messages": {
     "over": "{stage}: {value} {what}, the budget is {limit}",
-    "summary": "Studio network budget held: boot {boot}, idle {idle}, Gallery reload {reload}"
+    "summary": "Studio network budget held: {counts}",
+    "count": "{stage} {value}",
+    "countJoin": ", "
   },
   "env": {
     "playwright": "PLAYWRIGHT_MODULE",

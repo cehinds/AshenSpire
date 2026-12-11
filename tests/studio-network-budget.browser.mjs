@@ -1,11 +1,11 @@
 // PLAYWRIGHT_MODULE=/path/to/playwright node tests/studio-network-budget.browser.mjs
-// Score Studio stays inside its request budgets: boot, 15 s of idle, and a Gallery reload.
+// Score Studio stays inside its request budgets: first visit, idle, warm reload and Gallery reload.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import cases from './fixtures/studio-network-budget-browser.json' with { type: 'json' };
 import { serve } from '../tools/serve.mjs';
 
-const { env, budgets, messages } = cases;
+const { env, messages } = cases;
 const { chromium } = createRequire(import.meta.url)(process.env[env.playwright] || cases.defaultPlaywright);
 const external = process.env[env.baseUrl];
 const server = external
@@ -15,10 +15,11 @@ const base = external || server.url;
 const browser = await chromium.launch({
     executablePath: process.env[env.chrome] || undefined,
 });
+const tokenPattern = new RegExp(cases.tokenPattern, cases.tokenFlags);
 
 function Fill(template, values)
 {
-    return template.replace(/\{(\w+)\}/g, (whole, key) => values[key]);
+    return template.replace(tokenPattern, (whole, key) => values[key]);
 }
 
 function Counted(log)
@@ -34,42 +35,60 @@ function Counted(log)
     };
 }
 
-function Within(stage, what, value, limit)
+function Within(stage, counted)
 {
-    assert.ok(value <= limit, Fill(messages.over, { stage, what, value, limit }));
+    Object.entries(stage.limits).forEach(([metric, limit]) =>
+    {
+        const message = Fill(messages.over, {
+            stage: stage.id,
+            what: cases.metricWords[metric],
+            value: counted[metric],
+            limit,
+        });
+        assert.ok(counted[metric] <= limit, message);
+    });
+}
+
+const ACTIONS = {
+    start: (page) => page.goto(new URL(cases.startPath, base).href),
+    wait: () => Promise.resolve(),
+    reload: (page) => page.reload(),
+    click: (page) => page.locator(cases.reloadButtonSelector).first().click(),
+};
+
+async function RunStage(page, stage, log)
+{
+    log.length = 0;
+    await ACTIONS[stage.action](page);
+    await page.waitForTimeout(stage.settleMs);
+    const counted = Counted(log);
+    Within(stage, counted);
+    return Fill(messages.count, {
+        stage: stage.id,
+        value: counted.requests,
+    });
 }
 
 async function run()
 {
     const page = await browser.newPage({ viewport: cases.viewport });
-    let log = [];
-    page.on('response', (response) => log.push({
-        url: response.url().replace(base, ''),
-        status: response.status(),
-    }));
-    await page.goto(new URL(cases.startPath, base).href);
-    await page.waitForTimeout(cases.bootSettleMs);
-    const boot = Counted(log);
-    Within('boot', 'requests', boot.requests, budgets.bootRequests);
-    Within('boot', 'missing-file requests', boot.missing, budgets.bootMissing);
-    Within('boot', 'missing files asked for twice', boot.repeatedMissing, budgets.bootRepeatedMissingUrls);
-    Within('boot', 'project list requests', boot.projects, budgets.bootProjectsRequests);
-    log = [];
-    await page.waitForTimeout(cases.idleMs);
-    const idle = Counted(log);
-    Within('idle', 'requests', idle.requests, budgets.idleRequests);
-    log = [];
-    await page.locator(cases.reloadButtonSelector).first().click();
-    await page.waitForTimeout(cases.reloadSettleMs);
-    const reload = Counted(log);
-    Within('reload', 'requests', reload.requests, budgets.reloadRequests);
-    Within('reload', 'missing-file requests', reload.missing, budgets.reloadMissing);
-    Within('reload', 'missing files asked for twice', reload.repeatedMissing, budgets.reloadRepeatedMissingUrls);
-    console.log(Fill(messages.summary, {
-        boot: boot.requests,
-        idle: idle.requests,
-        reload: reload.requests,
-    }));
+    const log = [];
+    page.context().on(cases.responseEvent, (response) =>
+    {
+        if (!response.fromServiceWorker())
+        {
+            log.push({
+                url: response.url().replace(base, ''),
+                status: response.status(),
+            });
+        }
+    });
+    const counts = [];
+    for (const stage of cases.stages)
+    {
+        counts.push(await RunStage(page, stage, log));
+    }
+    console.log(Fill(messages.summary, { counts: counts.join(messages.countJoin) }));
 }
 
 // A kept-alive connection would hold the process open after the run, so it ends itself.

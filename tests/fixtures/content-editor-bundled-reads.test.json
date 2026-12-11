@@ -10,5 +10,17 @@
   "okStatus": 200,
   "notModifiedStatus": 304,
   "etagHeader": "ETag",
-  "matchHeader": "if-none-match"
+  "matchHeader": "if-none-match",
+  "encoding": "utf8",
+  "getMethod": "GET",
+  "folderParameter": "folder",
+  "queryMark": "?",
+  "textType": "string",
+  "crlf": "\r\n",
+  "lf": "\n",
+  "names": {
+    "folder": "a folder comes back as every file text in one answer",
+    "files": "named files come back together and an unreadable one is null",
+    "repeat": "a repeat of the same folder with its validator is a 304 with no body"
+  }
 }
