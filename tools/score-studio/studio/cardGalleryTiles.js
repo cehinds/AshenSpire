@@ -1,6 +1,10 @@
 // The card tiles of the Cards gallery: their caption, rank shift marks and in-place update.
 // Split from cardGallery.js with no change in behaviour.
 import {
+    CardMounts,
+    TagCardView,
+} from '../engineAdapter.js';
+import {
     DomEvent,
     DomTag,
     KeyName,
@@ -258,6 +262,10 @@ function cardStage(def, sc)
 {
     const stage = document.createElement(DomTag.Div);
     stage.className = TileClass.stage;
+    TagCardView(
+        stage,
+        CardMounts.studioGallery,
+    );
     RenderCardWithLayers(
         def,
         stage,
