@@ -421,6 +421,17 @@ export function ApplyRemovals(context)
     }
 }
 
+function renameRows(node, change, place)
+{
+    const rows = Array.isArray(node)
+        ? node
+        : [];
+    for (const row of rows.filter((candidate) => candidate?.[place.field] === change.from))
+    {
+        row[place.field] = change.to;
+    }
+}
+
 // Each action renames the id a removal action would drop; the same places hold a record's id.
 const RenameActions = Object.freeze({
     dropCsvRows(document, change, place)
@@ -456,13 +467,11 @@ const RenameActions = Object.freeze({
     },
     dropRows(node, change, place)
     {
-        const rows = Array.isArray(node)
-            ? node
-            : [];
-        for (const row of rows.filter((candidate) => candidate?.[place.field] === change.from))
-        {
-            row[place.field] = change.to;
-        }
+        renameRows(node, change, place);
+    },
+    reassignRows(node, change, place)
+    {
+        renameRows(node, change, place);
     },
 });
 

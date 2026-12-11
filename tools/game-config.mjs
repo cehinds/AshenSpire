@@ -22,6 +22,7 @@ import { resolveGameAuthor, canonicalGameJSON, gameDigest, dataClone } from '../
 import { coreContentBundle } from '../src/content/index.js';
 import { ChargedStaminaField, StaminaCostFields, StaminaCostOf } from '../src/model/chargedCost.js';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
+import { SharedCardClass } from './lib/shared-card-class.mjs';
 import {
   AdvanceRuntimeHistory,
   ParseBuildJSON,
@@ -197,6 +198,7 @@ function appendSharedCards(pack, content, packPath) {
     const tags = coreContentBundle.tagging.filter(row => row.family === 'card' && row.objectId === id).map(row => row.tagId);
     const card = {
       ...def,
+      class: SharedCardClass(def, content),
       tags,
       costRule: FIXED_COST_RULE,
       ...priceFields(def),

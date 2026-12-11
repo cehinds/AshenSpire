@@ -52,7 +52,10 @@ try
     layTree(overlayFolder, tempDir);
     const content = await import(pathToFileURL(join(tempDir, settings.contentEntry)).href);
     const model = await import(pathToFileURL(join(tempDir, settings.validateEntry)).href);
-    const result = model.validateContent(content.contentBundle);
+    const profiles = await import(pathToFileURL(join(tempDir, settings.profileEntry)).href);
+    const profile = profiles.resolveGameProfile(settings.profileId);
+    const authored = profiles.applyGameProfileToContent(content.contentBundle, profile);
+    const result = model.validateContent(authored);
     process.stdout.write(JSON.stringify(result.errors));
 }
 finally

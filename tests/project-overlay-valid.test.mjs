@@ -67,7 +67,7 @@ function completed(drafts)
     const done = fixture.snapshotCompletions;
     const text = drafts[done.taggingFile]
         ?? readFileSync(join(ROOT, done.taggingFile), fixture.encoding);
-    const held = new Set(text.split(done.lineBreak));
+    const held = new Set(text.split(done.lineBreak).map((line) => line.trim()));
     const missing = done.tagRows.filter((row) => !held.has(row));
     const withTags = text.replace(/\n*$/, done.lineBreak) + missing.join(done.lineBreak);
     const routes = drafts[done.routesDraft]

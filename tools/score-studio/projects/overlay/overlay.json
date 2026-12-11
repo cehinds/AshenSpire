@@ -554,6 +554,13 @@
           "action": "dropKeys"
         },
         {
+          "file": "{gameRoot}/packs/core/cards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
           "file": "{gameRoot}/content/cards/armamentCards.json",
           "at": "",
           "action": "reassignRows",
@@ -1094,6 +1101,9 @@
     "overlaySource": "source",
     "contentEntry": "src/content/index.js",
     "validateEntry": "src/model/validate.js",
+    "profileEntry": "src/model/gameProfile.js",
+    "profileId": "default",
+    "$note_profile": "The game boots the bundle with its game profile applied (the profile's own and project cards), so the check applies the same profile.",
     "tempPrefix": "overlay-validate-",
     "argumentIndex": 2
   }

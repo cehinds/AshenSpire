@@ -212,10 +212,14 @@ function readRows(context, file)
 // class follow the character.
 function adoptClassId(context, classRow, record)
 {
-    if (classRow.id !== record.id)
+    // The class the project's cards and decks name is its Studio class id, and becomes the
+    // character's id like the cloned class row's does.
+    const renamed = [classRow.id, record.classId]
+        .filter((from) => from && from !== record.id);
+    for (const from of new Set(renamed))
     {
         RenameRecordId(context, context.config.characterSheets.classKind, {
-            from: classRow.id,
+            from,
             to: record.id,
         });
     }
