@@ -20,6 +20,7 @@ import {
     InputType,
     KeyName,
 } from './studio/kit/dom.js';
+import { PathField } from './contentEditor/formKit/pathField.js';
 import { ChoiceChip } from './studio/workspace/inspector/choiceChip.js';
 import {
     CloseMenu,
@@ -85,6 +86,7 @@ function newSession(states)
         found: null,
         onChange: () => undefined,
         onCommit: () => undefined,
+        onBrowseError: () => undefined,
     };
 }
 
@@ -232,28 +234,46 @@ function renderSourceRow(session, redraw)
     }, cells);
 }
 
-function renderFieldRow(field, session)
+function renderFieldControl(field, session)
 {
+    const options = {
+        className: classes.input,
+        placeholder: field.placeholder,
+        title: field.label,
+        value: session.fields[field.id] ?? '',
+        onText: (value) =>
+        {
+            session.fields[field.id] = value;
+            session.onChange();
+        },
+        onCommit: () => session.onCommit(),
+        onError: (answer) => session.onBrowseError(answer),
+    };
+    if (field.path)
+    {
+        return PathField(options).element;
+    }
     const input = Render({
         tag: DomTag.Input,
         type: InputType.text,
         className: classes.input,
         placeholder: field.placeholder,
-        value: session.fields[field.id] ?? '',
+        value: options.value,
         title: field.label,
     });
-    input.addEventListener(DomEvent.Input, () =>
-    {
-        session.fields[field.id] = input.value;
-        session.onChange();
-    });
-    input.addEventListener(DomEvent.Change, () => session.onCommit());
+    input.addEventListener(DomEvent.Input, () => options.onText(input.value));
+    input.addEventListener(DomEvent.Change, options.onCommit);
+    return input;
+}
+
+function renderFieldRow(field, session)
+{
     return Render({
         tag: DomTag.Div,
         className: classes.row,
     }, [
         textSpan(classes.name, field.label),
-        input,
+        renderFieldControl(field, session),
     ]);
 }
 
@@ -407,6 +427,7 @@ export class ArtPacksUi
             sync();
         };
         session.onChange = sync;
+        session.onBrowseError = (answer) => this.#reportBrowse(answer);
         session.onCommit = async () =>
         {
             if (kindOf(session).listsFolder)
@@ -493,5 +514,14 @@ export class ArtPacksUi
         console[ui.logLevels.error](text(words.failed, { message }));
         this.#toast(text(words.failedToast));
         await showRefusal(message);
+    }
+
+    #reportBrowse(answer)
+    {
+        if (answer.cancelled)
+        {
+            return;
+        }
+        this.#toast(text(words.browseFailed, { message: answer.error }));
     }
 }
