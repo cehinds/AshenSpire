@@ -34,6 +34,8 @@ export function applyCardAppearance(face,doc=cardLayoutDocument(face.dataset.car
     const text=node.matches('.ic-text')?node:node.querySelector('.ic-text');
     if(text&&component){Object.assign(text.style,CqStyle(component.style||{}));if(component.text){const t=component.text;text.dataset.minFont=t.minFontSize??t.fontSize??text.dataset.minFont;text.dataset.maxFont=t.maxFontSize??t.fontSize??text.dataset.maxFont;if(t.fontSize)text.style.fontSize=Cq(t.fontSize/3.6+'cqw');}}
   }
+  // Every footer mark wears the action icon's look, not just the first one.
+  if(doc.components?.['action-icon'])face.querySelectorAll('.card-action-icon').forEach(n=>paint(n,doc.components['action-icon']));
   if(doc.components?.['tag-rail'])paint(face.querySelector('.card-tag-rail'),doc.components['tag-rail']);
   if(doc.components?.['rank-group'])paint(face.querySelector('.card-rank'),doc.components['rank-group']);
   if(doc.components?.['footer-band'])paint(face.querySelector('.card-sigil-band'),doc.components['footer-band']);
