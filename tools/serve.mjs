@@ -132,6 +132,7 @@ import {
   HandleChooseFolderRequest,
 } from './studio-choose-folder.mjs';
 import { ResolvePathAlias } from './lib/gamePaths.mjs';
+import { SendConditional } from './serve-conditional.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -1138,8 +1139,7 @@ export function serve({
         body = Buffer.from(body.toString('utf8').replace('<html ', '<html data-editor-write="on" '), 'utf8');
       }
       const type = MIME[extname(filePath).toLowerCase()] || 'application/octet-stream';
-      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
-      res.end(body);
+      SendConditional(req, res, type, body, s.mtimeMs);
     } catch {
       res.writeHead(500);
       res.end('Server error');
