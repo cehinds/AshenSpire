@@ -43,7 +43,8 @@ test(titles.numberRow, () =>
     assert.ok(!line.className.includes(controlSizes.classes.wide));
     assert.ok(children[0].className.includes(UI_CONFIG.classes.label));
     assert.ok(children[1].className.includes(UI_CONFIG.classes.control));
-    assert.equal(children[0].title, fields.number.hint);
+    assert.ok(children[0].title.includes(fields.number.hint));
+    assert.ok(children[0].title.includes(fields.number.label));
 });
 
 test(titles.sizesFromConfig, () =>
@@ -58,6 +59,19 @@ test(titles.sizesFromConfig, () =>
         assert.ok(value.includes(`${size.minPx}${pixel}`));
         assert.ok(value.includes(String(size.sharePercent)));
         assert.ok(value.includes(`${size.maxPx}${pixel}`));
+    }
+});
+
+test(titles.labelFirst, () =>
+{
+    assert.ok(controlSizes.labelMinPercent > controlSizes.rowPercent - controlSizes.labelMinPercent);
+    assert.ok(controlSizes.stackBelowPx > 0);
+    const variables = ControlSizeVariables(UI_CONFIG);
+    const cap = `${controlSizes.rowPercent - controlSizes.labelMinPercent}${controlSizes.units.container}`;
+    for (const name of Object.keys(controlSizes.widths))
+    {
+        const value = variables[`${controlSizes.variables.widthPrefix}${name}`];
+        assert.ok(value.includes(cap), name);
     }
 });
 

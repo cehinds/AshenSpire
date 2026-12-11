@@ -228,7 +228,7 @@ body.studio-body .ce-control {
 }
 body.studio-body .ce-field > .ce-control { width: 100%; }
 /* Inline lines: the control takes its type's configured width, right-aligned on the label's row. */
-body.studio-body .ce-field.is-inline > :is(.ce-control, .ce-inherit-cell) {
+body.studio-body .ce-field.is-inline > :is(.ce-control, .ce-inherit-cell, .ce-grouped) {
   width: var(--ce-control-width, 100%);
   justify-self: end;
 }
@@ -236,6 +236,12 @@ body.studio-body .ce-field-number { --ce-control-width: var(--ce-control-width-n
 body.studio-body .ce-field-numberOrToken { --ce-control-width: var(--ce-control-width-numberOrToken); }
 body.studio-body .ce-field-text { --ce-control-width: var(--ce-control-width-text); }
 body.studio-body .ce-field-select { --ce-control-width: var(--ce-control-width-select); }
+body.studio-body .ce-field-groupedSides { --ce-control-width: var(--ce-control-width-groupedSides); }
+body.studio-body .ce-form-body.is-stacked { grid-template-columns: minmax(0, 1fr); }
+body.studio-body .ce-form-body.is-stacked .ce-field.is-inline > :is(.ce-control, .ce-inherit-cell, .ce-grouped) {
+  width: 100%;
+  justify-self: stretch;
+}
 body.studio-body .ce-field.is-wide > * {
   grid-column: 1 / -1;
 }
@@ -1017,10 +1023,10 @@ body.studio-body .ce-multi-add { width: auto; }
 /* Grouped sides: a header value for every side, a fold of one row per side, a dot when any side overrides. */
 body.studio-body .ce-grouped { display: flex; flex-direction: column; gap: 2px; width: 100%; }
 body.studio-body .ce-grouped-header { display: flex; align-items: center; gap: 4px; }
-body.studio-body .ce-grouped-header input { width: 72px; text-align: right; }
+body.studio-body .ce-grouped-header input { flex: 1 1 0; min-width: 0; height: var(--ce-control-height, 28px); text-align: right; }
 body.studio-body .ce-grouped-fold { padding: 0 2px; border: 0; background: transparent; color: inherit; cursor: pointer; }
 body.studio-body .ce-grouped-children { display: flex; flex-direction: column; gap: 2px; padding-left: 8px; border-left: 2px solid var(--studio-border, #3a3a3a); }
 body.studio-body .ce-grouped-child { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 body.studio-body .ce-grouped-child-label { font-size: 11px; opacity: 0.85; }
-body.studio-body .ce-grouped-child input { width: 64px; text-align: right; }
+body.studio-body .ce-grouped-child input { width: var(--ce-control-width-number, 64px); height: var(--ce-control-height, 28px); text-align: right; }
 body.studio-body .ce-grouped-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ce-selection-color, var(--studio-accent, #d6bd85)); }

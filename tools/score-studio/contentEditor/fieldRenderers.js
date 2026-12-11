@@ -10,7 +10,7 @@ import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { SigilShapeRenderer } from './formKit/sigilShape.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
-import { FieldLayoutClass } from './formKit/controlSizes.js';
+import { FieldLayoutClass, FieldTitle } from './formKit/controlSizes.js';
 import { ModifiersFieldRenderer } from './formKit/modifiersField.js';
 import { ReactionGrantsFieldRenderer } from './formKit/reactionGrantsField.js';
 import { MultiSelectRenderer } from './formKit/multiSelect.js';
@@ -101,7 +101,7 @@ function booleanLine({ ui, className, field, control, line })
         DomTag.Label,
         {
             className: ui.classes.booleanLine,
-            title: field.hint || field.path,
+            title: FieldTitle(ui, field),
         },
         [text, control],
     );
@@ -128,7 +128,7 @@ export function RenderField(
     const label = El('label', {
         className: ui.classes.label,
         text: field.label,
-        title: field.hint || field.path,
+        title: FieldTitle(ui, field),
     });
     const line = problemLine(ui.formKit);
     context.slots.Add({

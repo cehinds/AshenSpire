@@ -8715,6 +8715,7 @@
       "tests": {
         "a number field is one inline row, label and control side by side": true,
         "control sizes come from the form kit config, one variable per type": true,
+        "the label keeps its share first and a narrow form stacks, from config": true,
         "wide types, multiline text and layout wide take the whole row": true,
         "the stylesheet keeps rows on one line at any panel width": true
       }

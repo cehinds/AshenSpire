@@ -227,7 +227,13 @@
         "pixel": "px",
         "container": "cqw"
       },
-      "clampTemplate": "clamp({min}, {share}, {max})",
+      "clampTemplate": "clamp({min}, min({share}, {cap}), {max})",
+      "rowPercent": 100,
+      "labelMinPercent": 55,
+      "$note_labelMinPercent": "A label keeps at least this share of the row; a control's share is capped at the rest, and it shrinks to its own minPx before the label gives way.",
+      "stackBelowPx": 300,
+      "$note_stackBelowPx": "Below this form width a row stacks, the label above its control. It is the only stacked case.",
+      "titleJoin": ": ",
       "variables": {
         "height": "--ce-control-height",
         "widthPrefix": "--ce-control-width-"
@@ -236,6 +242,7 @@
         "number": { "minPx": 64, "sharePercent": 16, "maxPx": 96 },
         "numberOrToken": { "minPx": 96, "sharePercent": 30, "maxPx": 180 },
         "text": { "minPx": 120, "sharePercent": 50, "maxPx": 280 },
+        "groupedSides": { "minPx": 96, "sharePercent": 30, "maxPx": 140 },
         "select": { "minPx": 120, "sharePercent": 50, "maxPx": 280 }
       },
       "wideLayout": "wide",
@@ -260,7 +267,8 @@
       ],
       "classes": {
         "inline": "is-inline",
-        "wide": "is-wide"
+        "wide": "is-wide",
+        "stacked": "is-stacked"
       }
     },
     "entryMenu": {
