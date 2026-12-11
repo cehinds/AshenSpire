@@ -3,7 +3,8 @@
     "parts anchored top, middle and bottom get ordered groups and spacers",
     "a middle part with no bottom part is centred by a spacer on each side",
     "with no anchors the text keeps its flow and nothing is written",
-    "a part anchored out of order moves into its group"
+    "a part anchored out of order moves into its group",
+    "a flow order restacks the parts and a detached part takes its own frame"
   ],
   "placement": {
     "groups": [
@@ -20,7 +21,18 @@
     "afterStyle": "marginBottom",
     "spacerValue": "auto",
     "middleGroup": "middle",
-    "bottomGroup": "bottom"
+    "bottomGroup": "bottom",
+    "detach": {
+      "unit": "%",
+      "positionStyle": "position",
+      "positionValue": "absolute",
+      "xStyle": "left",
+      "yStyle": "top",
+      "wStyle": "width",
+      "hStyle": "height",
+      "marginStyle": "margin",
+      "marginValue": "0"
+    }
   },
   "followingFlag": 4,
   "spread": [
@@ -100,6 +112,50 @@
     "keyword": {
       "order": "1",
       "marginTop": "auto"
+    }
+  },
+  "flowCase": [
+    {
+      "name": "keyword",
+      "anchor": "flow"
+    },
+    {
+      "name": "effect",
+      "anchor": "flow"
+    },
+    {
+      "name": "reminder",
+      "anchor": "flow"
+    }
+  ],
+  "flowSetting": {
+    "order": [
+      "reminder",
+      "keyword"
+    ],
+    "detached": {
+      "effect": {
+        "x": 10,
+        "y": 20,
+        "w": 50,
+        "h": 30
+      }
+    }
+  },
+  "flowExpected": {
+    "reminder": {
+      "order": "0"
+    },
+    "keyword": {
+      "order": "1"
+    },
+    "effect": {
+      "position": "absolute",
+      "left": "10%",
+      "top": "20%",
+      "width": "50%",
+      "height": "30%",
+      "margin": "0"
     }
   }
 }

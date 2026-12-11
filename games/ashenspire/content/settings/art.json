@@ -1297,7 +1297,19 @@
         "afterStyle": "marginBottom",
         "spacerValue": "auto",
         "middleGroup": "middle",
-        "bottomGroup": "bottom"
+        "bottomGroup": "bottom",
+        "detach": {
+          "$note": "The styles a detached line is drawn with: absolutely placed at its frame, in percent of the text box, with no margin.",
+          "unit": "%",
+          "positionStyle": "position",
+          "positionValue": "absolute",
+          "xStyle": "left",
+          "yStyle": "top",
+          "wStyle": "width",
+          "hStyle": "height",
+          "marginStyle": "margin",
+          "marginValue": "0"
+        }
       },
       "exclusive": [
         [
@@ -1342,6 +1354,11 @@
         ],
         "migrateLayerPx": 12.25,
         "snapStep": 0.5
+      },
+      "flow": {
+        "$note": "The text lines (keyword line, effect, reminder) as a stack in the rules text box. order lists section ids top to bottom, and a section left out follows in document order; detached holds a frame { x, y, w, h } in percent of the text box for each line that leaves the stack and sits where its frame puts it. The gap between lines is rules.textBox.partGap.",
+        "order": [],
+        "detached": {}
       }
     }
   },
