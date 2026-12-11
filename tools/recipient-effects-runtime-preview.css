@@ -257,3 +257,8 @@ summary { cursor: pointer; color: var(--muted); }
   .transport { gap: 7px; }
   .scrubber { min-width: 105px; }
 }
+
+/* The hit reaction's screen shake: the keyframes come from styles/combat.css. */
+#stage.shake > .scene,
+#stage.shake > .combatant,
+#stage.shake > #effect-layer { animation: shake 200ms; }

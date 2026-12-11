@@ -1,0 +1,238 @@
+{
+  "$note": "A made-up block catalog (not the hit reactions) that the blockList field is tested against: any catalog of kinds with typed settings works the same.",
+  "field": {
+    "type": "blockList",
+    "reorder": true,
+    "labelled": true,
+    "methodKey": "kind",
+    "methods": {
+      "file": "catalog.json",
+      "path": "kinds",
+      "labelKey": "label"
+    },
+    "paramInputs": {
+      "number": {
+        "type": "number"
+      },
+      "color": {
+        "type": "colorText"
+      },
+      "flag": {
+        "type": "boolean"
+      }
+    },
+    "paramInputsByParam": {
+      "wobble.axis": {
+        "type": "select",
+        "options": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    "defaultParamInput": {
+      "type": "text"
+    }
+  },
+  "catalog": {
+    "kinds": {
+      "glow": {
+        "label": "Glow",
+        "params": {
+          "color": {
+            "type": "color",
+            "label": "Tint",
+            "hint": "The glow colour.",
+            "default": "#ffcc00"
+          },
+          "strength": {
+            "type": "number",
+            "label": "Strength",
+            "hint": "How bright.",
+            "min": 0,
+            "max": 5,
+            "default": 2
+          }
+        }
+      },
+      "wobble": {
+        "label": "Wobble",
+        "params": {
+          "axis": {
+            "type": "word",
+            "label": "Axis",
+            "default": "x"
+          },
+          "strength": {
+            "type": "number",
+            "label": "Strength",
+            "min": 0,
+            "max": 9,
+            "default": 4
+          },
+          "loop": {
+            "type": "flag",
+            "label": "Loop",
+            "default": true
+          },
+          "notes": {
+            "type": "steps",
+            "label": "Notes",
+            "default": []
+          }
+        }
+      },
+      "tint": {
+        "label": "Tint",
+        "params": {
+          "filter": {
+            "type": "text",
+            "label": "Filter",
+            "default": ""
+          }
+        }
+      }
+    }
+  },
+  "stored": [
+    {
+      "kind": "glow",
+      "color": "#112233",
+      "strength": 3
+    }
+  ],
+  "expect": {
+    "firstKindParams": [
+      "color",
+      "strength"
+    ],
+    "newBlock": {
+      "kind": "glow",
+      "color": "#ffcc00",
+      "strength": 2
+    },
+    "switchedBlock": {
+      "kind": "wobble",
+      "strength": 3,
+      "axis": "x",
+      "loop": true,
+      "notes": []
+    },
+    "wobbleControls": {
+      "axis": "SELECT",
+      "strength": "INPUT",
+      "loop": "LABEL",
+      "notes": "INPUT"
+    },
+    "strengthLimits": {
+      "min": "0",
+      "max": "5"
+    },
+    "afterFirstUp": [
+      1,
+      2,
+      3
+    ],
+    "afterFirstDown": [
+      2,
+      1,
+      3
+    ],
+    "afterRemoveFirst": [
+      1,
+      3
+    ],
+    "notes": [],
+    "copiedItem": "x",
+    "oneChange": 1,
+    "moveFirstUp": 0,
+    "moveFirstDown": 1,
+    "removeFirst": 0,
+    "lastBlock": -1,
+    "kindPickChanges": 1,
+    "kindPickIndex": 0,
+    "blankedTint": {
+      "kind": "tint"
+    },
+    "typedTint": {
+      "kind": "tint",
+      "filter": "blur(2px)"
+    },
+    "freshTint": {
+      "kind": "tint"
+    }
+  },
+  "names": {
+    "rendererType": "blockList",
+    "fieldPath": "blocks",
+    "classPrefix": "ce-",
+    "classSeparator": " ",
+    "selectorStart": ".",
+    "ariaLabel": "aria-label",
+    "ariaSelectorStart": "[",
+    "ariaSelectorEnd": "]",
+    "strengthName": "strength",
+    "axisName": "axis",
+    "notesName": "notes",
+    "byParamJoin": ".",
+    "noteKey": "$note",
+    "kindSelector": "select",
+    "changeEvent": "change",
+    "filterName": "filter",
+    "blurText": "blur(2px)",
+    "inputEvent": "input",
+    "blank": ""
+  },
+  "titles": {
+    "typed": "a block shows only its own kind settings, each typed by config",
+    "byParam": "a setting named <kind>.<setting> takes that input over its type input",
+    "defaults": "a new block starts at the catalog defaults; a switch keeps shared settings",
+    "copied": "a default array is copied, never shared between blocks",
+    "add": "the list draws one row per block and Add pushes the first kind at its defaults",
+    "controls": "a block draws a control per setting and the range on a number",
+    "order": "blocks move up and down and remove, in the stored order",
+    "kindPick": "picking another kind keeps the block and reports the whole list",
+    "optional": "a blank optional setting is left out of the block, a typed one is kept"
+  },
+  "cases": {
+    "switchFrom": {
+      "kind": "glow",
+      "strength": 3,
+      "color": "#fff"
+    },
+    "oneWobble": [
+      {
+        "kind": "wobble",
+        "strength": 1
+      }
+    ],
+    "oneGlow": [
+      {
+        "kind": "glow",
+        "color": "#112233",
+        "strength": 3
+      }
+    ],
+    "moving": [
+      {
+        "kind": "glow",
+        "strength": 1
+      },
+      {
+        "kind": "wobble",
+        "strength": 2
+      },
+      {
+        "kind": "glow",
+        "strength": 3
+      }
+    ],
+    "pushed": "copied",
+    "oneTint": [
+      {
+        "kind": "tint",
+        "filter": "blur(1px)"
+      }
+    ]
+  }
+}

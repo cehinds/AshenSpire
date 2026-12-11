@@ -132,6 +132,13 @@
         ]
       },
       {
+        "pathPattern": "^content/config/ui/presentation/hitReactionBlocks\\.json$",
+        "stepLabels": [
+          "Build interface config",
+          "Build content tables"
+        ]
+      },
+      {
         "pathPattern": "^games/ashenspire/content/cardPoolTagTypeDefaults\\.json$",
         "stepLabels": [
           "Build content tables"

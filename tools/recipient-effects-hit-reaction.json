@@ -1,0 +1,28 @@
+{
+  "$note": "The hit reaction player of the recipient effects preview page: the stylesheet the figures need, the hit it plays when the caller names nothing, and the words of its answer.",
+  "stylesheet": "../styles/combat.css",
+  "styleMarker": "hitReactionStyles",
+  "styleRel": "stylesheet",
+  "loadEvents": [
+    "load",
+    "error"
+  ],
+  "hit": {
+    "recipient": "enemy-1",
+    "attacker": "player",
+    "playerId": "player",
+    "hpLost": 8,
+    "maxHp": 40,
+    "crit": false,
+    "blocked": 0,
+    "palette": "",
+    "damageType": ""
+  },
+  "settleMs": 120,
+  "answer": {
+    "played": "played",
+    "empty": []
+  },
+  "markerSelector": "[data-hit-reaction-styles]",
+  "linkTag": "link"
+}

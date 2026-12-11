@@ -1,0 +1,236 @@
+{
+  "id": "combatFeel",
+  "label": "Combat feel",
+  "file": "games/ashenspire/content/combatFeel.json",
+  "keyField": "id",
+  "labelField": "id",
+  "templates": "hitReactions",
+  "fieldChecks": [
+    "hitReaction"
+  ],
+  "actions": [
+    {
+      "handler": "hitReactionPreview",
+      "label": "Preview",
+      "title": "Play this rule, with the rules above it, on the Effects tab."
+    },
+    {
+      "handler": "hitReactionDuplicate",
+      "label": "Duplicate",
+      "title": "Add a copy of this rule right below it."
+    },
+    {
+      "handler": "hitReactionMoveUp",
+      "label": "Earlier",
+      "title": "Move this rule up. Rules play top to bottom."
+    },
+    {
+      "handler": "hitReactionMoveDown",
+      "label": "Later",
+      "title": "Move this rule down. Rules play top to bottom."
+    }
+  ],
+  "entries": [
+    {
+      "path": "",
+      "label": "Hit sizes",
+      "fieldSet": "combatFeelSizes"
+    },
+    {
+      "each": "reactions"
+    }
+  ],
+  "lockedKeys": [
+    "$note",
+    "reactions",
+    "hitFxInternals"
+  ],
+  "fields": [
+    {
+      "path": "id",
+      "label": "Name",
+      "type": "text",
+      "readOnly": true,
+      "hint": "The rule's name. It never changes."
+    },
+    {
+      "path": "when.event",
+      "label": "When this happens",
+      "type": "select",
+      "options": [
+        "damageDealt"
+      ],
+      "omitEmpty": true,
+      "emptyText": "Any event",
+      "hint": "The event the rule answers. Leave it blank for every event."
+    },
+    {
+      "path": "when.side",
+      "label": "Who is hit",
+      "type": "select",
+      "options": [
+        "player",
+        "enemy"
+      ],
+      "omitEmpty": true,
+      "emptyText": "Either side",
+      "hint": "The side the hit lands on."
+    },
+    {
+      "path": "when.minHp",
+      "label": "HP lost at least",
+      "type": "number",
+      "omitEmpty": true,
+      "hint": "The rule applies when the hit takes at least this much HP. Blank means any."
+    },
+    {
+      "path": "when.minShare",
+      "label": "Share of max HP at least",
+      "type": "number",
+      "omitEmpty": true,
+      "hint": "The rule applies when the hit takes at least this share of max HP (0.2 = 20%). Blank means any."
+    },
+    {
+      "path": "when.crit",
+      "label": "Broken target",
+      "type": "triState",
+      "hint": "Yes: only a hit on a broken target. No: never. Any: either."
+    },
+    {
+      "path": "when.blocked",
+      "label": "Blocked",
+      "type": "triState",
+      "hint": "Yes: only a hit that block took. No: only one it did not. Any: either."
+    },
+    {
+      "path": "when.palette",
+      "label": "Palette",
+      "type": "select",
+      "from": {
+        "file": "content/config/ui/presentation/recipientEffects.json",
+        "path": "behavior.palettes"
+      },
+      "omitEmpty": true,
+      "emptyText": "Any palette",
+      "hint": "The effect palette of the hit, such as frost or fire."
+    },
+    {
+      "path": "when.damageType",
+      "label": "Damage type",
+      "type": "select",
+      "from": {
+        "file": "games/ashenspire/content/settings/effects.json#balanceCombatRules",
+        "path": "damageTypes"
+      },
+      "omitEmpty": true,
+      "emptyText": "Any damage type",
+      "hint": "The kind of damage the hit does."
+    },
+    {
+      "path": "ms",
+      "label": "Length (ms)",
+      "type": "number",
+      "omitEmpty": true,
+      "min": 1,
+      "hint": "How long the reaction lasts, in milliseconds. Blank keeps the length before it."
+    },
+    {
+      "path": "replace",
+      "label": "Replace what came before",
+      "type": "boolean",
+      "hint": "On: drop every block the rules above gave, then add this rule's."
+    },
+    {
+      "path": "blocks",
+      "label": "Blocks",
+      "type": "blockList",
+      "reorder": true,
+      "labelled": true,
+      "methodKey": "kind",
+      "methods": {
+        "file": "content/config/ui/presentation/hitReactionBlocks.json",
+        "path": "components.kinds",
+        "labelKey": "label"
+      },
+      "paramInputs": {
+        "number": {
+          "type": "number"
+        },
+        "share": {
+          "type": "number"
+        },
+        "color": {
+          "type": "colorText"
+        },
+        "text": {
+          "type": "text"
+        },
+        "pivot": {
+          "type": "text"
+        },
+        "boolean": {
+          "type": "boolean"
+        },
+        "angleOrAway": {
+          "type": "numberOrToken",
+          "tokens": {
+            "options": [
+              "away"
+            ]
+          }
+        },
+        "stepsByShare": {
+          "type": "objects",
+          "fields": [
+            {
+              "path": "minShare",
+              "label": "From share",
+              "type": "number"
+            },
+            {
+              "path": "px",
+              "label": "Pixels",
+              "type": "number"
+            }
+          ]
+        },
+        "stepsByHp": {
+          "type": "objects",
+          "fields": [
+            {
+              "path": "minHp",
+              "label": "From HP",
+              "type": "number"
+            },
+            {
+              "path": "px",
+              "label": "Pixels",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "paramInputsByParam": {
+        "sound.cue": {
+          "type": "select",
+          "from": {
+            "any": [
+              {
+                "options": [
+                  "auto"
+                ]
+              },
+              {
+                "file": "games/ashenspire/content/sfxRecipes.json"
+              }
+            ]
+          }
+        }
+      },
+      "defaultParamInput": {
+        "type": "text"
+      },
+      "hint": "What the hit does, in order. A later block of a single kind replaces an earlier one; a stack kind adds up."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "$note": "The Combat feel section's buttons: the handler names its config lists, the files and keys they edit, how Preview finds the Effects page and what hit it plays, and their words.",
+  "handlers": {
+    "preview": "hitReactionPreview",
+    "duplicate": "hitReactionDuplicate",
+    "moveUp": "hitReactionMoveUp",
+    "moveDown": "hitReactionMoveDown"
+  },
+  "files": {
+    "rules": "games/ashenspire/content/combatFeel.json",
+    "catalog": "content/config/ui/presentation/hitReactionBlocks.json"
+  },
+  "keys": {
+    "rules": "reactions",
+    "id": "id",
+    "when": "when",
+    "catalogPath": "components"
+  },
+  "copyWord": "Copy",
+  "step": {
+    "up": -1,
+    "down": 1
+  },
+  "effects": {
+    "pane": "X:effects",
+    "tab": "effects",
+    "tabSelector": ".studio-tab[data-tab=\"effects\"]",
+    "frameId": "effects-timing-frame",
+    "srcAttribute": "src",
+    "pollMs": 100,
+    "timeoutMs": 15000
+  },
+  "preview": {
+    "playerId": "player",
+    "enemyId": "enemy-1",
+    "hpLost": 8,
+    "maxHp": 40,
+    "sides": {
+      "player": "player",
+      "enemy": "enemy"
+    }
+  },
+  "words": {
+    "played": "Played {id}: {blocks}.",
+    "gated": " Switched off by your settings: {blocks}.",
+    "noBlocks": "no blocks",
+    "joiner": ", ",
+    "noPreview": "The Effects page did not load in time, so nothing played.",
+    "duplicated": "Added {id} below {from}.",
+    "moved": "{id} moved {direction}.",
+    "edge": "{id} is already at the {edge}.",
+    "directions": {
+      "up": "earlier",
+      "down": "later"
+    },
+    "edges": {
+      "up": "top",
+      "down": "bottom"
+    },
+    "notRule": "This entry is not a hit reaction rule, so nothing changed. Pick a rule in the list."
+  }
+}
