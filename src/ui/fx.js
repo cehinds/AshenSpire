@@ -945,6 +945,9 @@ function maxHpOf(ctx, targetId) {
 }
 // The reaction one damage event plays under the player's settings.
 function reactionFor(e, parts, ctx) {
+  // A caller that previews unsaved rules hands in the reaction to play (Score Studio).
+  const handed = ctx?.reactionOverride?.(e, parts);
+  if (handed) return handed;
   return gatedHit({
     type: e.type,
     hurtsPlayer: hurtsPlayer(e),
