@@ -34,6 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-11
 
+- **Merge bot merges a labelled pull request into dev once its fast checks pass** ([#3522](https://github.com/cehinds/AshenSpire/pull/3522), `0.7.5.822`). Label a ready PR `merge-on-green` and it merges itself.
+- **Engine: transform and physics-lite modules** ([#3514](https://github.com/cehinds/AshenSpire/pull/3514), `0.7.5.822`). Position, velocity, wall bounce or stop on each tick, and a box overlap check, for action games; the game itself does not use them yet.
 - **Fire hits flare** ([#3525](https://github.com/cehinds/AshenSpire/pull/3525), `0.7.5.820`). A fire hit glows orange, swells, throws rising embers and shows an orange damage number.
 - **Art intake and PR preview cleanup start again** ([#3524](https://github.com/cehinds/AshenSpire/pull/3524), `0.7.5.818`). An Actions policy re-allows the trigger GitHub began blocking; no change for players.
 - **Engine cleanup: the foundation folder and the parked multiplayer module are gone, and the tools README counts are generated** ([#3519](https://github.com/cehinds/AshenSpire/pull/3519), `0.7.5.816`). Nothing changes in play; turn policy now comes from the turns module.
