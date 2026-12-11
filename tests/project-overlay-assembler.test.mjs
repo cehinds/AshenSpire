@@ -239,3 +239,23 @@ test(fixture.names.studioDrafts, withTempRoot(async (tempRoot) =>
         assert.deepEqual(settings[key], keyed.value);
     }
 }));
+
+test(fixture.names.concurrent, withTempRoot(async (tempRoot) =>
+{
+    let running = 0;
+    let mostRunning = 0;
+    const slowStep = async (root, step, folders) =>
+    {
+        running += 1;
+        mostRunning = Math.max(mostRunning, running);
+        await new Promise((done) => setTimeout(done, fixture.overlapDelayMs));
+        running -= 1;
+        return stepWithOut(root, step, folders);
+    };
+    const builds = Array.from(
+        { length: fixture.concurrentBuilds },
+        () => build(tempRoot, {}, slowStep),
+    );
+    await Promise.all(builds);
+    assert.equal(mostRunning, 1);
+}));

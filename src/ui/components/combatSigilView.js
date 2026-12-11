@@ -124,10 +124,11 @@ function stanceTagIconHtml(identity, subOverrides)
   );
 }
 
-// The word under the marks: the active stance's word, else a Spell's type label, else the mark's.
+// The word under the marks: the active stance's word, else a Spell's type label, else the Card
+// Type's own face word, else the mark's.
 function bandLabel(identity, mark)
 {
-  return identity.stanceLabel || identity.displayLabel || mark.label;
+  return identity.stanceLabel || identity.displayLabel || identity.typeLabel || mark.label;
 }
 
 /** The words the card footer prints, lower-cased, for the rail's hide-if-printed rule. */

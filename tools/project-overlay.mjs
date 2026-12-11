@@ -40,6 +40,9 @@ const {
 } = OverlayWords;
 const LINE_BREAK = new RegExp(build.lineSplit);
 
+// Builds of one project share its .next folder, so each waits for the one before it.
+const buildQueues = new Map();
+
 function checkProject(projectId)
 {
     const valid = typeof projectId === types.string && IsProjectId(projectId);
@@ -183,13 +186,7 @@ function swapIn(folders)
     rmSync(folders.old, { recursive: true, force: true });
 }
 
-/**
- * Builds a project's overlay into its folder under the repository root.
- * The old overlay stays in place until the new one is complete.
- * @param {object} options root, projectId, payload, and optionally gameId, appliers, runStep.
- * @returns {Promise<{ warnings: string[], folders: object }>} The finished overlay.
- */
-export async function BuildProjectOverlay(options)
+async function buildOverlayNow(options)
 {
     const {
         root,
@@ -233,4 +230,28 @@ export async function BuildProjectOverlay(options)
         warnings: context.warnings,
         folders,
     };
+}
+
+/**
+ * Builds a project's overlay into its folder under the repository root.
+ * The old overlay stays in place until the new one is complete. Builds of the same project run
+ * one at a time, so two requests never clear each other's work folder.
+ * @param {object} options root, projectId, payload, and optionally gameId, appliers, runStep.
+ * @returns {Promise<{ warnings: string[], folders: object }>} The finished overlay.
+ */
+export function BuildProjectOverlay(options)
+{
+    const queueKey = `${options.root}|${options.projectId}`;
+    const previous = buildQueues.get(queueKey) ?? Promise.resolve();
+    const run = previous.then(() => buildOverlayNow(options));
+    const settled = run.catch(() => undefined);
+    buildQueues.set(queueKey, settled);
+    settled.then(() =>
+    {
+        if (buildQueues.get(queueKey) === settled)
+        {
+            buildQueues.delete(queueKey);
+        }
+    });
+    return run;
 }

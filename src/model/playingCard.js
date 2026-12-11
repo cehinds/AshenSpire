@@ -99,7 +99,10 @@ import {
     splitDamageTypesOf,
     IsFinesseHit,
 } from './combatRatings.js';
-import { cardSigilIdentity } from '../content/combatSigils.js';
+import {
+    cardSigilIdentity,
+    firstMarkedType,
+} from '../content/combatSigils.js';
 import { TriangleCardSigils, TriangleSubtype } from './cardStanceSigils.js';
 import { resolve as resolveTags } from '../content/tags.js';
 import { constantFormulaValue, describeFormula } from './formulas.js';
@@ -258,10 +261,14 @@ export function combatCardDamageLabel(def, preview = null, registries = null, in
 
 // The footer word comes from the Card Type stored on the card (cardType, a row of
 // balanceCardTypes); a card without one keeps the word its tags read as.
+function storedTypeRow(def)
+{
+    return balanceCardTypes.types.find(type => type.id === def.cardType);
+}
+
 function storedFaceLabel(def)
 {
-    const row = balanceCardTypes.types.find(type => type.id === def.cardType);
-    return row?.faceLabel;
+    return storedTypeRow(def)?.faceLabel;
 }
 
 export function combatCardType(def)
@@ -275,6 +282,46 @@ export function combatCardType(def)
     const type = (classification.stanceType !== 'prepare' && classification.stanceType)
         || (classification.cardCategory === 'curse' ? 'status' : classification.cardCategory);
     return type[0].toUpperCase() + type.slice(1);
+}
+
+/**
+ * The mark a card wears: the one its face word names, else the one its engine type names, else
+ * the configured fallback, so a category made in Studio always has a mark.
+ */
+export function SigilTypeOf(
+    def,
+    faceWord,
+    cardTypes = balanceCardTypes,
+)
+{
+    const row = cardTypes.types.find(type => type.id === def.cardType);
+    const marked = firstMarkedType(
+        [
+            faceWord,
+            row?.baseType,
+            cardTypes.flagDefaults.sigil,
+        ],
+    );
+    return marked ?? faceWord;
+}
+
+// The Card Type's own face word rides on the identity so the footer prints it under the mark.
+// A type that links no stance has no stance word to print instead.
+function withTypeLabel(identity, def)
+{
+    const row = storedTypeRow(def);
+    if (!row?.faceLabel)
+    {
+        return identity;
+    }
+    const { stanceLabel: _unused, ...withoutStanceWord } = identity;
+    const kept = row.stance
+        ? identity
+        : withoutStanceWord;
+    return freeze({
+        ...kept,
+        typeLabel: row.faceLabel,
+    });
 }
 
 /** The same profile-aware type identity for a card face and compact list rows. */
@@ -295,10 +342,13 @@ export function CardPresentationSigils(
     const stanceSubject = presentationRules?.gameProfile
         ? presentationRules
         : registries;
-    const identity = TriangleCardSigils(
-        cardSigilIdentity(combatCardType(def), profile),
+    const identity = withTypeLabel(
+        TriangleCardSigils(
+            cardSigilIdentity(SigilTypeOf(def, combatCardType(def)), profile),
+            def,
+            stanceSubject,
+        ),
         def,
-        stanceSubject,
     );
     if (
         presentationRules && !SpellTraditionsActive(presentationRules)

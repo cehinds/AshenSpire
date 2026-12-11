@@ -31,6 +31,7 @@
       "zone": "hand",
       "countsAsStance": true,
       "frame": "",
+      "sigil": "skill",
       "hidesFields": []
     },
     "types": [
@@ -163,6 +164,7 @@
       "types.{cardType}.scoringKind": "The kind this Card Type is scored as.",
       "flagDefaults.countsAsStance": "Whether playing a card of a category changes the stance.",
       "flagDefaults.frame": "The card frame a category draws; blank uses the type's own look.",
+      "flagDefaults.sigil": "The mark a category wears when neither its face word nor its engine type names one.",
       "flagDefaults.hidesFields": "The card form fields a category hides besides cost and target."
     }
   },
