@@ -3,7 +3,8 @@
 // reads are in content/config/ui/presentation/hitReactionBlocks.json gates.
 import { effectsOff, FxOff, motionOff } from './performance.js';
 import { reducedMotionRequested } from './motion.js';
-import { HIT_REACTION_CATALOG, ResolveHit } from '../content/hitReactions.js';
+import { HIT_REACTION_CATALOG } from '../content/hitReactions.js';
+import { ResolveHit } from './authoredHitReactions.js';
 import { WithoutGatedKinds } from '../model/hitReaction.js';
 
 const bodyHasClass = (name) => globalThis.document?.body?.classList.contains(name) === true;
