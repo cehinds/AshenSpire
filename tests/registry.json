@@ -1627,6 +1627,12 @@
         "the smash and sweep table is the shipped maneuver floors and unscaled ops": true
       }
     },
+    "tests/action-sigils-data.test.mjs": {
+      "category": "combat",
+      "$note": "The action marks now come from the Sigils data; they must be the marks the code once held.",
+      "on": true,
+      "tests": {}
+    },
     "tests/action-timeline.test.mjs": {
       "category": "combat",
       "$note": "",
@@ -4872,7 +4878,7 @@
         "an event reads the words its vocabulary entry carries": true,
         "a card with triggers prints its text on the face, trigger sentence included": true,
         "a tag filter is said in the trigger sentence": true,
-        "a formula trigger amount reads as the number it equals": true,
+        "a formula trigger amount stays written out as the number it equals": true,
         "non-tag IF conditions, ALL/ANY combinators, NOT negation, and chance % format cleanly": true
       }
     },
@@ -4910,6 +4916,12 @@
       "tests": {
         "every shipped core card prints the footer word it printed before": true
       }
+    },
+    "tests/card-type-look.test.mjs": {
+      "category": "cards",
+      "$note": "A card type's footer mark, right-edge marks and tint come from its flags.",
+      "on": true,
+      "tests": {}
     },
     "tests/card-type-migration.test.mjs": {
       "category": "cards",
@@ -8731,6 +8743,12 @@
     "tests/content-editor-list-editors.test.mjs": {
       "category": "content",
       "$note": "The Tags, Schools and Flasks sections of Game rules: an unchanged save keeps every byte, edits",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-map-keys-from.test.mjs": {
+      "category": "content",
+      "$note": "A map field with keysFrom draws one row per name in the source plus extraKeys.",
       "on": true,
       "tests": {}
     },
@@ -18204,6 +18222,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/project-overlay-swap.test.mjs": {
+      "category": "tooling",
+      "$note": "The overlay swap survives Windows briefly locking a folder: it retries the rename, then copies.",
+      "on": true,
+      "tests": {}
+    },
     "tests/project-overlay-valid.test.mjs": {
       "category": "tooling",
       "$note": "A project that removes records builds an overlay the game's content validation accepts: what a",
@@ -18454,6 +18478,12 @@
         "desktop or script-opened close does not claim refusal": true,
         "return cancels the pending window-close attempt": true
       }
+    },
+    "tests/rail-marks.test.mjs": {
+      "category": "general",
+      "$note": "The right-edge mark of a trait tag: a sigil, the glyph, or one chosen by the chain's stance.",
+      "on": true,
+      "tests": {}
     },
     "tests/range-authored-runtime.test.mjs": {
       "category": "combat",
@@ -24385,6 +24415,12 @@
         "Block gain is 1:1 in computeBlockGain, whatever blockGainMultiplier a profile was saved with": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it.",
         "a spell's Block and Ward split is 1:1 under a saved Block scale, and the preview quotes the played total": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it."
       }
+    },
+    "tests/sigil-shape-field.test.mjs": {
+      "category": "general",
+      "$note": "The Sigils section's shape field wraps path data and refuses anything but plain shapes.",
+      "on": true,
+      "tests": {}
     },
     "tests/silenced-force.test.mjs": {
       "category": "combat",
