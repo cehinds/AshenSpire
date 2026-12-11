@@ -37,6 +37,7 @@ import {
 } from './contentUndo.js';
 import { CanResize, DriverFor } from './faceHandles/drivers.js';
 import { SharedRuleChip, SharedRuleNotice } from './faceHandles/sharedRule.js';
+import { MoveableHostRect } from './faceMoveable.js';
 import chipConfig from './faceHandles/sharedRule.json' with { type: 'json' };
 import config from './faceHandles.json' with { type: 'json' };
 
@@ -462,9 +463,9 @@ function paintChip(rect)
         chipText = notice.text;
         document.body.append(chip);
     }
-    const { face } = faceUnit(handled);
-    const above = face.top - chipConfig.gapPx - chipConfig.chipHeightPx;
-    place(chip, face.left, Math.max(above, chipConfig.minTopPx));
+    const anchor = MoveableHostRect() ?? faceUnit(handled).face;
+    const above = anchor.top - chipConfig.gapPx - chipConfig.chipHeightPx;
+    place(chip, anchor.left, Math.max(above, chipConfig.minTopPx));
 }
 
 function paint()
@@ -483,6 +484,12 @@ function drawFrame()
         handleNodes().Keep([]);
         paintChip(null);
         return false;
+    }
+    if (MoveableHostRect())
+    {
+        handleNodes().Keep([]);
+        paintChip(null);
+        return true;
     }
     const single = handled.length === config.single;
     const resizable = handled.some((item) => CanResize(item.entry, item.driver));

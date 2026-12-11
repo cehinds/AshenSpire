@@ -48,6 +48,12 @@ function selectedBox()
         : null;
 }
 
+/** The rectangle of the box Moveable holds for the selection, or null when it holds none. */
+export function MoveableHostRect()
+{
+    return selectedBox()?.layer.getBoundingClientRect() ?? null;
+}
+
 function boundsOf(layer)
 {
     const face = layer.closest(config.faceSelector).getBoundingClientRect();
