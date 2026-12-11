@@ -3,10 +3,12 @@
     "testName": {
         "loads": "the Studio command registry loads as v2, every command is studio scope with examples that pass its params",
         "sync": "every action id in each Studio wiring file has exactly one command, and no command lacks a source id",
+        "closedParams": "every command's params schema is closed with additionalProperties false",
         "handlers": "every command handler names an existing file and its own id, and names the id in the file where the reader writes it"
     },
     "messages": {
         "noIds": "the wiring file gave no ids",
+        "openParams": "the command's params schema is open",
         "noExamples": "the command has no example",
         "unknownArea": "the command belongs to no source area",
         "noFile": "the handler file does not exist",
@@ -24,6 +26,7 @@
     "stringType": "string",
     "idPrefixParts": 2,
     "exactlyOne": 1,
+    "closedValue": false,
     "ignoreIds": [
         "$note",
         "-"

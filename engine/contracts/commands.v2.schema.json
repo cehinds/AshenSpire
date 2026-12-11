@@ -27,6 +27,7 @@
           },
           "scope": {
             "enum": [
+              "system",
               "game",
               "studio",
               "host"

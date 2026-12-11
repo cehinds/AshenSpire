@@ -17,7 +17,7 @@ So does every top-level subfolder, and every `tools/attic/` tool (in the Attic s
 A row names its tool backticked in the first column, and every such name must still be tracked.
 Add the row in the same change that adds, moves or deletes a tool.
 
-## Tools something references (<!-- count:tools-top-level -->328<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->19<!-- /count --> subfolders)
+## Tools something references (<!-- count:tools-top-level -->329<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->20<!-- /count --> subfolders)
 
 | Tool | What it does (its header comment) | Who calls it |
 | --- | --- | --- |
@@ -28,6 +28,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `card-solid-bb/` | Implementation notes for 'feature/card-solid-bb'. The screenshots and 'report.json' | tools card-layers/index.html; other workbench/tools.json |
 | `code-index/` | The scanner modules behind code-index.mjs: a tokenizer, the table, list and call-site readers, and the index builder. | tools code-index; tests code-index |
 | `code-quality/` | Checks callable names across authored source and formatting and types at enrolled boundaries. | npm code:check, code:format |
+| `commands-doc/` | The renderer and config behind commands-doc.mjs: one table per scope, params summarised from each schema. | tools commands-doc; tests commands-doc |
 | `combat-audit/` | This audit found and fixed the primary Quit menu action and two measured initialization costs: the Settings card… | tests combat-audit-card-condition-contracts, combat-audit-card-effect-contracts, combat-audit-cards +6; docs docs/handoffs/full-combat-audit.md, docs/preview/full-combat-audit/README.md, docs/preview/full-combat-audit/accepted-stance-followup.md +2 |
 | `hud-component-studio/` | From this directory, run 'python -m http.server 8360 --bind 127.0.0.1' and open http://localhost:8360/. On Windows,… | docs CREDITS.md, docs/ai/CHARACTER-CREATION-HANDOFF.md, docs/design/character-creation/README.md +1; other docs/component-catalog.html, workbench/tools.json |
 | `lib/` | tools/lib/build-lock — one writer of the generated trees across processes. | tests build-lock, build-steps, class-smash-qa-notices +4; tools config-build, content-build, engine-export +2; other .gitignore, editor/server.mjs +12 |
@@ -113,6 +114,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `content-editor-validate.mjs` | Checks a content file's new text before it is saved, with the same checks the owner's tools use. | tests studio-play-boss; tools content-editor-save |
 | `custom-tag-nodes.mjs` | A custom tag made in Score Studio becomes a node of the tag tree at build time, so the tag validator and stamping accept it. | tests custom-tag-nodes; tools content-build |
 | `code-index.mjs` | code-index.mjs: writes docs/score-studio/code-index.json, the map from each effect op, trigger event, status, schema and kind to the code that handles it. | npm code:index; tests code-index; docs docs/score-studio/code-index.json |
+| `commands-doc.mjs` | Writes docs/reference/COMMANDS.md from the command registries; --check fails when it is stale. | npm commands:doc; wf tests; tests commands-doc; docs docs/reference/COMMANDS.md |
 | `combat-canvas-qa.mjs` | Combat canvas layout probe: inside a form factor every combat element is laid out in the fixed canvas, so fresh loads and resize chains agree in canvas px. | npm qa:combat-canvas; docs docs/design/fixed-form-factor-layouts.md |
 | `combat-expansion-smoke.mjs`, `combat-layer-qa.mjs` | (no header comment) | tests combat-expansion-bot, battlefield-stage-threads; tools card-effect-art-build, balance; docs CREDITS.md, docs/design/player-components-2026-10-03/SOURCE-CREDITS.md, docs/design/player-polish-asset-kit-2026-10-02/CANONICAL-CREDITS.md +8; other src/content/combatEffectArt.js |
 | `combat-formation-extra-qa.cjs` | (no header comment) | tests fetch-art |

@@ -12,10 +12,10 @@ Session: 18 · Date: 2026-12-10 · Type: maintenance (MG-MAINT-18, after wave 4)
 ## Ratchets (shrink-only, owned in the queue)
 - 17 `KNOWN_INVERSIONS` (tests/layering.test.mjs): 4 framework → F12.3.1; 13 → MG-F13.2.5
 - 19 `overCap` files (tests/fixtures/layering-file-cap.json): 9 UI → F13.2.4 (waits on F14.1); `main.js` → F6.2; `save.js` → F13.3; 8 model/engine/content → MG-F13.2.6
-- Command params: 152 Studio + 59 game UI commands are open objects → MG-F8.2.4
+- Command params: 0 open (MG-F8.2.4, #3515); tests require every registry's params closed
 
 ## Next (wave 5)
-- Ready: F8.2 (+ .4 schemas), F15.1; cleanup F13.2.5, F13.2.6, MG-F4.1.ops
+- Ready: F15.1; cleanup F13.2.5, F13.2.6, MG-F4.1.ops
 - Held: F12.3 until M5 (`hold`); F13.2.4 waits on MG-F14.1 (`blockedBy`)
 - Next maintenance: MG-MAINT-20
 
@@ -27,7 +27,7 @@ Session: 18 · Date: 2026-12-10 · Type: maintenance (MG-MAINT-18, after wave 4)
 - README counts: `<!-- count:id -->` markers, `node tools/readme-counts.mjs` (gate in npm test); tag-model README counts still by hand
 
 ## Stories done (detail in each PR and the queue)
-- F0.1-F0.7, F1.1-F1.3, F2.1, F2.2, F3.1, F4.1, F4.2 (#3514), F6.1, F7.1, F7.4, F8.1, F13.1, F14.2 (#3519); F13.2 .1-.3 (+ #3489 model→engine gone)
+- F0.1-F0.7, F1.1-F1.3, F2.1, F2.2, F3.1, F4.1, F4.2 (#3514), F6.1, F7.1, F7.4, F8.1, F8.2 (#3515), F13.1, F14.2 (#3519); F13.2 .1-.3 (+ #3489 model→engine gone)
 - ADR-001/002/003 accepted; `src/framework` frozen, fold at M5 (F12.3); flip `splitOwners.keep` there
 - Headless host: `npm run game -- run <game> <script.json>`; F5.1, F7.3, F8.3 and F12.1 can start
 - Write guard: `tools/lib/writeGuard.mjs`; roots in game.json `studio.writableRoots` + appsettings `writeGuard`; `security.writeAllowlist` warn, enforce available
