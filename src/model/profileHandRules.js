@@ -1,7 +1,7 @@
 // src/model/profileHandRules.js — the hand and draw rules a game profile deals, read from the
 // cards module's on/off `handRules` list. Every read of that list goes through ProfileHandRules.
 
-import { gameProfileCatalog } from '../content/generated/gameProfiles.js';
+import { GameModuleDefaults } from './gameProfile.js';
 import { ConfiguredCombat, configuredModule } from './profileModule.js';
 
 const CARDS_MODULE = 'cards';
@@ -43,8 +43,7 @@ const rulesByModule = new WeakMap();
 
 function defaultRows()
 {
-    const defaults = gameProfileCatalog.modules?.[CARDS_MODULE]?.defaults;
-    return defaults?.handRules?.rows || [];
+    return GameModuleDefaults(CARDS_MODULE)?.handRules?.rows || [];
 }
 
 function mergedRows(cards)
