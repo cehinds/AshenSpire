@@ -13,6 +13,7 @@ import {
     HiddenTaggedIds,
     WithoutHiddenIds,
 } from '../../../../engine/core/features/featureOwnership.js';
+import { InactiveRowIds } from '../../../../engine/core/features/optionLists.js';
 import { NormalizeRegistry } from '../../../../engine/core/features/featureState.js';
 
 const registry = NormalizeRegistry(gameFeatures);
@@ -119,14 +120,75 @@ export function HiddenIdsIn(kind, game)
     return new Set([...owned, ...tagged]);
 }
 
+function parsedFile(content, ending)
+{
+    const text = content?.[ContentPathEnding(content, ending)];
+
+    return typeof text === config.textType
+        ? parseGame(text)
+        : null;
+}
+
 /**
- * The ids of one kind the open project hides.
+ * Where a kind's on/off rows live, or null when the kind has no such list.
+ * @param {string} kind One of the kinds in offFeatureFilter.json.
+ * @returns {{file: string, rowsKey: string, flag: string} | null} The list's source.
+ */
+export function OptionListSource(kind)
+{
+    return config.lists[kind] ?? null;
+}
+
+// Rows a project's own file switches off with the kind's flag.
+function switchedOffRowIds(kind, content)
+{
+    const source = OptionListSource(kind);
+    if (!source)
+    {
+        return [];
+    }
+
+    const rows = parsedFile(content, source.file)?.[source.rowsKey];
+
+    return InactiveRowIds(rows, source.flag);
+}
+
+// Rows the game itself retired; they are hidden in every project and no list offers them.
+function retiredRowIds(kind)
+{
+    const retired = OptionListSource(kind)?.alwaysHidden;
+    if (!retired)
+    {
+        return [];
+    }
+
+    return sourceRows(retired.source)
+        .filter((row) => row[retired.modeKey] === retired.mode)
+        .map((row) => row.id);
+}
+
+/**
+ * The ids of one kind an off feature owns in the open project, which no list can switch back on.
+ * @param {string} kind One of the kinds in offFeatureFilter.json.
+ * @returns {Set<string>} The ids to hide.
+ */
+export function OpenProjectFeatureHidden(kind)
+{
+    const owned = HiddenIdsIn(kind, ProjectGame(projectContent()));
+
+    return new Set([...owned, ...retiredRowIds(kind)]);
+}
+
+/**
+ * The ids of one kind the open project hides: owned by an off feature, or switched off in a list.
  * @param {string} kind One of the kinds in offFeatureFilter.json.
  * @returns {Set<string>} The ids to hide.
  */
 export function OpenProjectHidden(kind)
 {
-    return HiddenIdsIn(kind, ProjectGame(projectContent()));
+    const hidden = OpenProjectFeatureHidden(kind);
+
+    return new Set([...hidden, ...switchedOffRowIds(kind, projectContent())]);
 }
 
 /**

@@ -26,6 +26,10 @@ import { RuleGateOpen } from '../../../engineAdapter.js';
 import { ProjectPreviewRegistries } from '../../projectItemPreview.js';
 import { state } from '../../studioState.js';
 import {
+    OffFeatureKinds,
+    OpenProjectHidden,
+} from '../../features/offFeatureFilter.js';
+import {
     ComputeCharacterDerivedStats,
     EffectiveCharacterAttributes,
 } from './characterDerivedStats.js';
@@ -228,7 +232,10 @@ function isStatShown(statId)
 {
     const registries = ProjectPreviewRegistries(studioRegistries, state.gameContent);
 
-    return RuleGateOpen(derivedRuleIds[statId] ?? statId, registries);
+    const ruleId = derivedRuleIds[statId] ?? statId;
+    const switchedOff = OpenProjectHidden(OffFeatureKinds.statRows).has(ruleId);
+
+    return !switchedOff && RuleGateOpen(ruleId, registries);
 }
 
 function buildStatCard(

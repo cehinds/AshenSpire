@@ -26,6 +26,9 @@ const { LoadEntries } = await import('../tools/score-studio/contentEditor/conten
 const { IsFieldHidden, WithoutOffFeature } = await import(
     '../tools/score-studio/studio/features/offFeatureFilter.js'
 );
+const { OptionListState, SetOptionActive } = await import(
+    '../tools/score-studio/contentEditor/optionListModel.js'
+);
 const { TriggerEventChoices } = await import(
     '../tools/score-studio/studio/workspace/inspector/triggersModel.js'
 );
@@ -184,4 +187,35 @@ test(surfaces.titles.audit, () =>
     const manifest = BuildActiveFeatureManifest({ systemModules: surfaces.audit.systemModules });
     const report = ReconcileCard(surfaces.audit.card, manifest);
     assert.ok(report.reasons.includes(surfaces.audit.reason));
+});
+
+test(surfaces.titles.reader, () =>
+{
+    const list = surfaces.optionList;
+    const idOf = (id) => id;
+    const ids = Object.keys(list.root.rules);
+    state.gameContent = { [list.file]: JSON.stringify(list.root) };
+    const shown = WithoutOffFeature(ids, list.kind, idOf);
+    assert.ok(shown.includes(list.on));
+    assert.ok(!shown.includes(list.off));
+    state.gameContent = {};
+    assert.ok(WithoutOffFeature(ids, list.kind, idOf).includes(list.off));
+});
+
+test(surfaces.titles.editor, () =>
+{
+    const list = surfaces.optionList;
+    const root = structuredClone(list.root);
+    const store = fakeStore(root);
+    const before = OptionListState(store, list.file, list.kind);
+    assert.ok(before.active.includes(list.on));
+    assert.ok(before.addable.includes(list.off));
+    assert.ok(!before.addable.includes(list.retired));
+    assert.ok(!before.active.includes(list.retired));
+    SetOptionActive(store, list.file, list.kind, list.off, true);
+    assert.ok(OptionListState(store, list.file, list.kind).active.includes(list.off));
+    SetOptionActive(store, list.file, list.kind, list.on, false);
+    assert.equal(root.rules[list.on][list.flag], false);
+    assert.equal(root.rules[list.on][list.kept], list.root.rules[list.on][list.kept]);
+    assert.ok(OptionListState(store, list.file, list.kind).addable.includes(list.on));
 });

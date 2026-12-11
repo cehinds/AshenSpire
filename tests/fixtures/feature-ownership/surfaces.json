@@ -16,7 +16,9 @@
     "fields": "the Game rules forms hide the Poise fields when Poise is off and keep the saved choice",
     "entries": "the Stat formulas list drops the Poise row when Poise is off",
     "enemies": "the Enemies editor drops the Poise number and the Poise weakness when Poise is off",
-    "audit": "the audit names an off-feature effect on a card as using an off feature"
+    "audit": "the audit names an off-feature effect on a card as using an off feature",
+    "reader": "a stat switched off in the project is hidden from the stat lists and shows again when switched on",
+    "editor": "the list editor offers the off rows, flips only the flag, and never offers a retired row"
   },
   "effects": {
     "hidden": [
@@ -155,5 +157,28 @@
       ]
     },
     "reason": "Uses an off feature: poiseDamage"
+  },
+  "optionList": {
+    "kind": "statRows",
+    "file": "games/test/content/derivedStatRules.json",
+    "root": {
+      "rules": {
+        "hp": {
+          "base": 1
+        },
+        "draw": {
+          "base": 3,
+          "enabled": false
+        },
+        "energy": {
+          "base": 3
+        }
+      }
+    },
+    "off": "draw",
+    "retired": "energy",
+    "on": "hp",
+    "flag": "enabled",
+    "kept": "base"
   }
 }

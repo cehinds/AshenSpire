@@ -159,6 +159,24 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `kit`, `problems`, `slots`: the kit config, this entry's problem scope, the drawn form's marks.
 - `root(file)`: an open file's parsed value (the section loads every file its sources name).
 
+## Option lists (on/off rows)
+
+An option list is a set of rows keyed by id where each row has an on/off flag (`enabled`, or
+`active`). Studio pickers, the game and the list editor all read the same rows.
+
+- Pure helpers: `engine/core/features/optionLists.js` (`ActiveRowIds`, `InactiveRowIds`,
+  `IsRowActive`, `SetRowActive`). A row with no flag is on.
+- Reader: `WithoutOffFeature(items, kind, idOf)` and `OpenProjectHidden(kind)` in
+  `studio/features/offFeatureFilter.js` return only the active rows, minus what an off feature owns.
+- Editor: `RenderOptionListEditor({ store, file, kind, onChange })` in `optionListEditor.js` draws
+  the active rows with a remove mark and a "+ Add" button that offers the off rows. It only flips
+  the flag; the row's values stay. The model is `optionListModel.js`
+  (`OptionListState`, `SetOptionActive`).
+- Mount it in a section by adding `"optionList": "<kind>"` to the section JSON (see
+  `sections/derivedStats.json`).
+- Add a new list: put its source in `studio/features/offFeatureFilter.json` under `lists.<kind>`
+  (`file` ending, `rowsKey`, `flag`), and add the kind to `kinds`. Add a new option by adding a row.
+
 ## Mechanics (`mechanics/`)
 
 Feature files under `games/ashenspire/content/features/<family>/`, one per entry. Sections extend the
