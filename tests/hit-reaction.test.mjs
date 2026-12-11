@@ -25,8 +25,40 @@ const hitEvent = (fields) => ReactionEvent({ event: fixture.eventName, ...fields
 const pxOf = (resolved) => resolved.blocks.shake?.px ?? 0;
 const holdOf = (resolved) => resolved.blocks.hitStop?.holdMs ?? 0;
 
+const migratedIds = new Set(migrated.map((rule) => rule.id));
+const paletteRules = authored.reactions.filter((rule) => rule.when?.palette);
+const [firstHit] = fixture.events;
+
 test(titles.rules, () => {
-  assert.deepEqual(authored.reactions, migrated);
+  const kept = authored.reactions.filter((rule) => migratedIds.has(rule.id));
+  assert.deepEqual(kept, migrated);
+});
+
+test(titles.unpaletted, () =>
+{
+  for (const row of fixture.events)
+  {
+    const event = hitEvent(row);
+    const resolved = ResolveReaction(event, authored.reactions, catalog);
+    assert.deepEqual(resolved, ResolveReaction(event, migrated, catalog), JSON.stringify(row));
+  }
+});
+
+test(titles.paletteRules, () =>
+{
+  for (const rule of paletteRules)
+  {
+    const event = hitEvent({
+      ...firstHit,
+      palette: rule.when.palette,
+    });
+    const resolved = ResolveReaction(event, authored.reactions, catalog);
+    assert.equal(resolved.ms, rule.ms ?? catalog.defaults.ms, rule.id);
+    for (const block of rule.blocks)
+    {
+      assert.ok(block.kind in resolved.blocks, JSON.stringify([rule.id, block.kind]));
+    }
+  }
 });
 
 test(titles.parity, () => {
