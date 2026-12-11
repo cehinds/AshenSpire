@@ -166,6 +166,8 @@
       "$note": "A project character's opening deck: the deck assigned to it in Studio (its record's deck id), one row per card with the copies the deck states. A character with no deck keeps the class's stock deck.",
       "decksField": "customDecks",
       "idField": "id",
+      "classField": "assignedClassId",
+      "$note_classField": "A record that names no deck falls back to a deck assigned to its class.",
       "recordDeckKey": "deck",
       "recordDeckIdKey": "deckId",
       "cardsField": "cardIds",

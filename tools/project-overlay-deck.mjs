@@ -32,18 +32,18 @@ function deckRows(deck, words, special)
  * @param {object} payload The overlay payload.
  * @param {object} record The character record (its deck id names the deck).
  * @param {object} words The registry's projectDeck block.
- * @returns {object | undefined} The deck, or undefined when none is assigned.
+ * @returns {object | undefined} The deck named by the record, else one assigned to its class.
  */
 export function AssignedDeckOf(payload, record, words)
 {
+    const decks = payload[words.decksField] ?? [];
     const deckId = record[words.recordDeckKey]?.[words.recordDeckIdKey];
-    if (!deckId)
+    if (deckId)
     {
-        return undefined;
+        return decks.find((candidate) => candidate[words.idField] === deckId);
     }
 
-    return (payload[words.decksField] ?? [])
-        .find((candidate) => candidate[words.idField] === deckId);
+    return decks.find((candidate) => candidate[words.classField] === record.classId);
 }
 
 /**
