@@ -1,0 +1,4 @@
+{
+    "$note": "How the hand handles write: the open Game rules section redraws at most once per this many milliseconds while a drag is going, so the Inspector fields follow the drag.",
+    "refreshMs": 150
+}

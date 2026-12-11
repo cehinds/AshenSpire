@@ -1,9 +1,10 @@
 {
-  "$note": "The hand handles on a selected mark or mark group: drag the body to move, drag a corner or Shift-scroll to resize. wheelStepCqw is one Shift-scroll notch. Holding the snap-off key turns snapping off.",
+  "$note": "The hand handles on the selected face parts: drag the body to move, drag a corner (or an edge of a text box) to resize, Shift-scroll to scale. With several parts selected one box surrounds them and every part is edited by the same delta or factor, each in its own field. wheelFactor is one Shift-scroll notch. Holding the snap-off key turns snapping off.",
   "classes": {
     "layer": "face-sel-overlay",
     "move": "face-sel-move",
-    "handle": "face-sel-handle"
+    "handle": "face-sel-handle",
+    "group": "face-sel-group"
   },
   "corners": {
     "nw": [
@@ -29,19 +30,9 @@
     "ne": "nesw-resize",
     "sw": "nesw-resize"
   },
-  "cornerAttribute": "corner",
   "snapOffKey": "altKey",
-  "wheelStepCqw": 0.5,
-  "counts": {
-    "footer": {
-      "container": ".card-sigil-band",
-      "marks": ".card-action-icon"
-    }
-  },
   "faceSelector": ".illustrated-card-face",
   "cqwPerFace": 100,
-  "groupKind": "group",
-  "blank": "",
   "dom": {
     "tag": "div",
     "pixels": "{value}px",
@@ -54,10 +45,33 @@
     },
     "keySeparator": ","
   },
-  "cornerSigns": {
-    "positive": "right",
-    "negative": "left"
-  },
   "shiftKey": "shiftKey",
-  "cornerAxes": 2
+  "cornerAxes": 2,
+  "wheelFactor": 0.05,
+  "edgeHandles": {
+    "n": [
+      0,
+      -1
+    ],
+    "s": [
+      0,
+      1
+    ],
+    "e": [
+      1,
+      0
+    ],
+    "w": [
+      -1,
+      0
+    ]
+  },
+  "edgeCursors": {
+    "n": "ns-resize",
+    "s": "ns-resize",
+    "e": "ew-resize",
+    "w": "ew-resize"
+  },
+  "handleAttribute": "corner",
+  "single": 1
 }
