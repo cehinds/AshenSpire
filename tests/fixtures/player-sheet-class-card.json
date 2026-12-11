@@ -28,5 +28,28 @@
         "tags": []
       }
     }
-  }
+  },
+  "titles": {
+    "written": "a sheet's modifiers and triggers are written to its row",
+    "readBack": "a row's modifiers and triggers come back into its sheet",
+    "notList": "a modifiers key that is not a list is refused",
+    "carrier": "the class carrier mounts the sheet's modifiers and triggers"
+  },
+  "packFiles": [
+    "characters.json",
+    "enemyCards.json",
+    "gear.json",
+    "enemyRelics.json",
+    "cards.json",
+    "cardPools.json"
+  ],
+  "sheetFolder": "characters",
+  "rowsFile": "characters.json",
+  "encoding": "utf8",
+  "indent": 2,
+  "ownerKey": "player",
+  "tempPrefix": "player-sheet-class-card-",
+  "lineEnd": "\n",
+  "notListProblem": "\"modifiers\" must be a list",
+  "sheetFile": "reaver.json"
 }

@@ -20,22 +20,16 @@ import {
 } from '../tools/character-sheets.mjs';
 import { classCarrier } from '../src/engine/properties.js';
 
-const PACK_FILES = [
-    'characters.json',
-    'enemyCards.json',
-    'gear.json',
-    'enemyRelics.json',
-    'cards.json',
-    'cardPools.json',
-];
-const SHEET_FOLDER = 'characters';
-const TEXT = 'utf8';
-const INDENT = 2;
-const OWNER_KEY = 'player';
+const PACK_FILES = fixture.packFiles;
+const SHEET_FOLDER = fixture.sheetFolder;
+const TEXT = fixture.encoding;
+const INDENT = fixture.indent;
+const OWNER_KEY = fixture.ownerKey;
+const LINE_END = fixture.lineEnd;
 
 function clonePack()
 {
-    const dir = mkdtempSync(join(tmpdir(), 'player-sheet-class-card-'));
+    const dir = mkdtempSync(join(tmpdir(), fixture.tempPrefix));
     for (const file of PACK_FILES)
     {
         cpSync(join(DEFAULT_PACK, file), join(dir, file));
@@ -50,19 +44,19 @@ function clonePack()
 
 function sheetPath(dir)
 {
-    return join(dir, SHEET_FOLDER, `${fixture.classId}.json`);
+    return join(dir, SHEET_FOLDER, fixture.sheetFile);
 }
 
 function editSheet(dir, change)
 {
     const sheet = JSON.parse(readFileSync(sheetPath(dir), TEXT));
     change(sheet);
-    writeFileSync(sheetPath(dir), `${JSON.stringify(sheet, null, INDENT)}\n`);
+    writeFileSync(sheetPath(dir), `${JSON.stringify(sheet, null, INDENT)}${LINE_END}`);
 }
 
 function rowOf(dir)
 {
-    const rows = JSON.parse(readFileSync(join(dir, 'characters.json'), TEXT));
+    const rows = JSON.parse(readFileSync(join(dir, fixture.rowsFile), TEXT));
     return rows.find((row) => row.id === fixture.classId);
 }
 
@@ -75,7 +69,7 @@ function withClassCard(dir)
     });
 }
 
-test('a sheet\'s modifiers and triggers are written to its row', () =>
+test(fixture.titles.written, () =>
 {
     const dir = clonePack();
     try
@@ -92,7 +86,7 @@ test('a sheet\'s modifiers and triggers are written to its row', () =>
     }
 });
 
-test('a row\'s modifiers and triggers come back into its sheet', () =>
+test(fixture.titles.readBack, () =>
 {
     const dir = clonePack();
     try
@@ -111,7 +105,7 @@ test('a row\'s modifiers and triggers come back into its sheet', () =>
     }
 });
 
-test('a modifiers key that is not a list is refused', () =>
+test(fixture.titles.notList, () =>
 {
     const dir = clonePack();
     try
@@ -120,7 +114,7 @@ test('a modifiers key that is not a list is refused', () =>
         {
             sheet.modifiers = fixture.notAList.modifiers;
         });
-        assert.match(check(dir).join('\n'), /"modifiers" must be a list/);
+        assert.match(check(dir).join(LINE_END), new RegExp(fixture.notListProblem));
     }
     finally
     {
@@ -128,7 +122,7 @@ test('a modifiers key that is not a list is refused', () =>
     }
 });
 
-test('the class carrier mounts the sheet\'s modifiers and triggers', () =>
+test(fixture.titles.carrier, () =>
 {
     const registries = {
         classes: { get: () => fixture.registries.classes.def },
