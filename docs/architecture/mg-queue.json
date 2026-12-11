@@ -1020,34 +1020,38 @@
         {
             "id": "MG-F14.2.1",
             "story": "MG-F14.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "df1060d8833",
+            "evidence": "PR #3519: engine/foundation deleted, multiplayer in attic, readme-counts --check gate",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F14.2.2",
             "story": "MG-F14.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "df1060d8833",
+            "evidence": "PR #3519: engine/foundation deleted, multiplayer in attic, readme-counts --check gate",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F14.2.3",
             "story": "MG-F14.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "df1060d8833",
+            "evidence": "PR #3519: engine/foundation deleted, multiplayer in attic, readme-counts --check gate",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F14.2.4",
             "story": "MG-F14.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "df1060d8833",
+            "evidence": "PR #3519: engine/foundation deleted, multiplayer in attic, readme-counts --check gate",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F15.1.1",

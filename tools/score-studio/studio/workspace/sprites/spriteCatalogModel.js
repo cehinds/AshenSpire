@@ -1,6 +1,6 @@
 // Pure, DOM-free Sprite, Animation Set, Trigger & Reference Model catalog builder and filter
 // for Score Studio's Sprite Studio. Reads real game sprite/animation manifests and merges overrides.
-import { FillTemplate } from '../../../../../engine/foundation/textTemplate.js';
+import { FillTemplate } from '../../../../../engine/runtime/textTemplate.js';
 import {
     BodyLandmarks,
     CardAnimations,
