@@ -28,6 +28,7 @@ import { RestoreInspectedKind } from './inspector/inspectorInstall.js';
 import { InstallArtWorkspacePanes } from './inspector/artWorkspacePanes.js';
 import { InstallHosted } from './hosted/hostedInstall.js';
 import { InstallOutputCollector } from './hosted/outputCollector.js';
+import { InstallImageGate } from '../imageGate.js';
 import { InstallWorkspaceKeys } from './keys/keysInstall.js';
 import { ApplyComponents } from './kit/components.js';
 import { InstallNotWiredFeedback } from './kit/notWired.js';
@@ -46,6 +47,7 @@ import { InstallToolbars } from './toolbars/toolbarsInstall.js';
 if (typeof document !== 'undefined')
 {
     InstallOutputCollector();
+    InstallImageGate();
 }
 
 function frameElement()
