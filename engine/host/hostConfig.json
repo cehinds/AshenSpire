@@ -1,0 +1,61 @@
+{
+    "$note": "The headless host (engine/host/headless.mjs): where games live, how a script runs on the command bus, the CLI flags and the messages a failed run returns.",
+    "repoRootFromHost": [
+        "..",
+        ".."
+    ],
+    "gamesRoot": "games",
+    "gameFile": "game.json",
+    "fileEncoding": "utf8",
+    "busMode": "test",
+    "$note_busMode": "Command bus mode: test checks every result against its schema.",
+    "caller": "agent",
+    "$note_caller": "Scripts run as an agent: a command that is not agentSafe needs --confirm <id>.",
+    "defaultSeed": 1,
+    "$note_defaultSeed": "The seed when neither the script nor --seed gives one.",
+    "handlerFactory": "CreateHostHandlers",
+    "$note_handlerFactory": "The export of a game's headless handler module: (options) -> { handlers, state }.",
+    "functionType": "function",
+    "tickParam": "steps",
+    "$note_tickParam": "The param a tick step passes to the game's tick command.",
+    "cli": {
+        "$note": "Argument words of node engine/host/headless.mjs run <game> <script.json> [flags].",
+        "firstArgument": 2,
+        "$note_firstArgument": "Index in process.argv of the first word after the script path.",
+        "run": "run",
+        "seed": "--seed",
+        "out": "--out",
+        "confirm": "--confirm",
+        "jsonIndent": 2,
+        "$note_jsonIndent": "Spaces per level in the printed and written result.",
+        "usage": "Usage: node engine/host/headless.mjs run <game> <script.json> [--seed N] [--out file] [--confirm id]"
+    },
+    "exitCode": {
+        "$note": "Process exit codes: ok when every step passed, failure otherwise.",
+        "ok": 0,
+        "failure": 1
+    },
+    "tokens": {
+        "game": "{game}",
+        "step": "{step}",
+        "error": "{error}",
+        "path": "{path}",
+        "expected": "{expected}",
+        "actual": "{actual}",
+        "action": "{action}",
+        "hash": "{hash}",
+        "count": "{count}"
+    },
+    "messages": {
+        "stepFailed": "step {step}: {error}",
+        "invalidScript": "script: {error}",
+        "gameMismatch": "script: written for {game}",
+        "unknownGame": "Unknown game {game}: no games/{game}/game.json",
+        "noHeadlessHost": "Game {game} declares no host.headless in game.json",
+        "noHandlerFactory": "Game {game}'s headless handlers export no CreateHostHandlers",
+        "noTickCommand": "game {game} has no tick command",
+        "actionNeedsInputMap": "action {action} needs MG-F5.1 (input map)",
+        "expectMismatch": "{path} is {actual}, expected {expected}",
+        "summary": "hash {hash}, failures {count}"
+    }
+}
