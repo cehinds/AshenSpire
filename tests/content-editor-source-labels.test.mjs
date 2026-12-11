@@ -24,12 +24,12 @@ async function context()
     };
 }
 
-test('dropPrefix lists each matching id without its leading text', async () =>
+test(fixture.titles.dropPrefix, async () =>
 {
     assert.deepEqual(SourceOptions(fixture.source, await context()), fixture.options);
 });
 
-test('the items keep the row, so a picker can show its label column', async () =>
+test(fixture.titles.items, async () =>
 {
     const items = SourceItems(fixture.source, await context());
     const shown = items.map(({ value, item }) => (

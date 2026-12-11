@@ -73,7 +73,7 @@ test('create keeps the editable path checks of a save', async () =>
     assert.equal(existsSync(join(root, ENEMY_FOLDER, '_reference.json')), false);
 });
 
-test('the file a joined create makes in a folder is one the server will create', async () =>
+test(JOINED_CASE.titles.joinedFile, async () =>
 {
     const { section, kind, templateId, id, key, expected } = JOINED_CASE;
     const store = new ContentStore({ ListFolder: async () => [] }, JOINED_INDENT, () => {});

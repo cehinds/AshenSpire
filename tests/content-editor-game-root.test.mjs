@@ -1,14 +1,11 @@
 // The {gameRoot} token is filled in path fields at any depth of a section, not only at the top.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import FIXTURE from './fixtures/content-editor-game-root.json' with { type: 'json' };
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 
-const FIXTURE = JSON.parse(
-    readFileSync(new URL('./fixtures/content-editor-game-root.json', import.meta.url), 'utf8'),
-);
 
-test('gameRoot fills top-level and nested path fields', () =>
+test(FIXTURE.titles.fills, () =>
 {
     const [top, joined] = ResolveSections(FIXTURE.editorConfig);
     assert.equal(top.file, FIXTURE.expected.top.file);
@@ -17,7 +14,7 @@ test('gameRoot fills top-level and nested path fields', () =>
     assert.equal(joined.join.homes.list[0].file, FIXTURE.expected.listFile);
 });
 
-test('gameRoot is left in text that is not a path field', () =>
+test(FIXTURE.titles.kept, () =>
 {
     const [top] = ResolveSections(FIXTURE.editorConfig);
     assert.equal(top.label, FIXTURE.editorConfig.sections[0].label);

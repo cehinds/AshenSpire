@@ -5,13 +5,30 @@
   "source": {
     "file": "nodes.csv",
     "key": "id",
-    "whereIn": { "parentId": [ "damageType" ] },
+    "whereIn": {
+      "parentId": [
+        "damageType"
+      ]
+    },
     "dropPrefix": "damage:",
     "labelField": "label"
   },
-  "options": [ "slashing", "blunt" ],
+  "options": [
+    "slashing",
+    "blunt"
+  ],
   "items": [
-    { "value": "slashing", "label": "Slashing" },
-    { "value": "blunt", "label": "Blunt" }
-  ]
+    {
+      "value": "slashing",
+      "label": "Slashing"
+    },
+    {
+      "value": "blunt",
+      "label": "Blunt"
+    }
+  ],
+  "titles": {
+    "dropPrefix": "dropPrefix lists each matching id without its leading text",
+    "items": "the items keep the row, so a picker can show its label column"
+  }
 }

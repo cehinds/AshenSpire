@@ -35,5 +35,8 @@
       "id": "qa.joinedSheet",
       "name": "qa.joinedSheet"
     }
+  },
+  "titles": {
+    "joinedFile": "the file a joined create makes in a folder is one the server will create"
   }
 }

@@ -1,7 +1,9 @@
 {
   "$note": "Cases for the {gameRoot} token expansion in section config.",
   "editorConfig": {
-    "templates": { "file": "games/sample/templates.json" },
+    "templates": {
+      "file": "games/sample/templates.json"
+    },
     "sections": [
       {
         "id": "top",
@@ -13,16 +15,29 @@
         "id": "joined",
         "join": {
           "homes": {
-            "piece": { "file": "{gameRoot}/content/x.csv" },
-            "list": [ { "file": "{gameRoot}/y.json" } ]
+            "piece": {
+              "file": "{gameRoot}/content/x.csv"
+            },
+            "list": [
+              {
+                "file": "{gameRoot}/y.json"
+              }
+            ]
           }
         }
       }
     ]
   },
   "expected": {
-    "top": { "file": "games/sample/a.json", "folder": "games/sample/pack" },
+    "top": {
+      "file": "games/sample/a.json",
+      "folder": "games/sample/pack"
+    },
     "pieceFile": "games/sample/content/x.csv",
     "listFile": "games/sample/y.json"
+  },
+  "titles": {
+    "fills": "gameRoot fills top-level and nested path fields",
+    "kept": "gameRoot is left in text that is not a path field"
   }
 }

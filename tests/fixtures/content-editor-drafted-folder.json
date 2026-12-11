@@ -19,5 +19,9 @@
     "old.json",
     "kept.json",
     "newClass.json"
-  ]
+  ],
+  "titles": {
+    "names": "only files directly in the folder are drafted names",
+    "once": "a drafted name already listed is shown once"
+  }
 }

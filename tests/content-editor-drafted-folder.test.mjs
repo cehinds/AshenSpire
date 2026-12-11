@@ -9,12 +9,12 @@ import {
 
 const drafts = { Paths: () => fixture.draftedPaths };
 
-test('only files directly in the folder are drafted names', () =>
+test(fixture.titles.names, () =>
 {
     assert.deepEqual(DraftedNamesIn(drafts, fixture.folder), fixture.drafted);
 });
 
-test('a drafted name already listed is shown once', () =>
+test(fixture.titles.once, () =>
 {
     const names = WithDraftedNames(
         fixture.listed,
