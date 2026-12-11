@@ -13,7 +13,7 @@ import { CsvRecord } from '../tools/score-studio/contentEditor/csvRecords.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { ExpandedSections, EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
-const TEXT = 'utf8';
+const TEXT = fixture.encoding;
 const NO_FIELD_SETS = {};
 const TEMPLATES = JSON.parse(readFileSync(join(REPO_ROOT, EDITOR_CONFIG.templates.file), TEXT));
 const SECTION = (await ExpandedSections()).find((section) => section.id === fixture.sectionId);
@@ -61,7 +61,7 @@ function homeValue(opened, homeId, id)
     return opened.store.Root(SECTION.join.homes[homeId].file);
 }
 
-test('every shipped weapon reads as one record with a row, a gear entry and a package', async () =>
+test(fixture.titles.shipped, async () =>
 {
     const { entries } = await open();
     assert.ok(entries.length > 0);
@@ -69,41 +69,41 @@ test('every shipped weapon reads as one record with a row, a gear entry and a pa
     assert.deepEqual(incomplete.map((entry) => entry.key), []);
 });
 
-test('a two-handed weapon is written to the row, the gear list, the package and the type', async () =>
+test(fixture.titles.twoHanded, async () =>
 {
     const opened = await open();
     const result = await make(opened, fixture.newWeapon);
     assert.equal(result.key, fixture.newWeapon.id);
     const { expected } = fixture;
-    const table = homeValue(opened, 'piece');
+    const table = homeValue(opened, fixture.homes.piece);
     const row = table.rows.find((cells) => cells[0] === fixture.newWeapon.id);
     const record = CsvRecord(table, row);
     for (const [column, value] of Object.entries(expected.csvColumns))
     {
         assert.equal(record[column], value, column);
     }
-    const gear = homeValue(opened, 'gear').find((item) => item.id === fixture.newWeapon.id);
+    const gear = homeValue(opened, fixture.homes.gear).find((item) => item.id === fixture.newWeapon.id);
     assert.equal(gear.name, expected.gearName);
-    const packaged = homeValue(opened, 'package')
+    const packaged = homeValue(opened, fixture.homes.package)
         .find((item) => item.weaponId === fixture.newWeapon.id);
     assert.equal(packaged.package.handsRequired, expected.handsRequired);
     assert.equal(packaged.package.compatibility, expected.compatibility);
     assert.equal(
-        homeValue(opened, 'type').items[fixture.newWeapon.id],
+        homeValue(opened, fixture.homes.type).items[fixture.newWeapon.id],
         expected.weaponType,
     );
 });
 
-test('a one-handed weapon states one hand in its package', async () =>
+test(fixture.titles.oneHanded, async () =>
 {
     const opened = await open();
     await make(opened, fixture.oneHander);
-    const packaged = homeValue(opened, 'package')
+    const packaged = homeValue(opened, fixture.homes.package)
         .find((item) => item.weaponId === fixture.oneHander.id);
     assert.equal(packaged.package.handsRequired, fixture.expected.oneHandsRequired);
 });
 
-test('an id that differs from a shipped weapon only in letter case is refused', async () =>
+test(fixture.titles.caseClash, async () =>
 {
     const opened = await open();
     const result = await make(
