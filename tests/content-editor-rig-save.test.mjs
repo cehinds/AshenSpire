@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createHash } from 'node:crypto';
 import { cpSync, lstatSync, mkdtempSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -15,7 +14,7 @@ const repository = fileURLToPath(new URL(fixture.repository, import.meta.url));
 
 function hash(file)
 {
-    return createHash(fixture.hash).update(readFileSync(file)).digest(fixture.hashEncoding);
+    return TextHash(readFileSync(file));
 }
 
 function scratchCopy()

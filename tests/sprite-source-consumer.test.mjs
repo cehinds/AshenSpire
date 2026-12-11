@@ -26,6 +26,7 @@ import { PlayerSourcePreview } from '../src/ui/services/PlayerSourcePreview.js';
 import { PlaceSpriteStudioFrame } from '../src/ui/models/SpriteStudioPlacementModel.js';
 import { ResolveSpriteRigSelection } from '../src/model/spriteRigOverrides.js';
 import { ConfigureKit } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import { DomEvent } from '../tools/score-studio/studio/kit/dom.js';
 
 function environment()
 {
@@ -41,14 +42,58 @@ function environment()
     let time = data.zero;
     let nextTimer = data.zero;
     let paintError = null;
+    let creationError = null;
     let holdImages = false;
     const create = dom.document.createElement;
+    const elementPrototype = Object.getPrototypeOf(dom.document.body);
+    const remove = elementPrototype.remove;
+    const replaceChildren = elementPrototype.replaceChildren;
+    elementPrototype.remove = function()
+    {
+        if (this.isConnected && this.contains?.(dom.document.activeElement))
+        {
+            dom.document.activeElement = dom.document.body;
+        }
+        return remove.call(this);
+    };
+    elementPrototype.replaceChildren = function(...nodes)
+    {
+        const focused = dom.document.activeElement;
+        if (
+            this.isConnected && this.children.some(child => child.contains?.(focused))
+            && !nodes.some(child => child.contains?.(focused))
+        )
+        {
+            dom.document.activeElement = dom.document.body;
+        }
+        return replaceChildren.apply(this, nodes);
+    };
     dom.document.createElement = tag =>
     {
+        if (creationError)
+        {
+            throw creationError;
+        }
         const node = create(tag);
+        node.ownerDocument = dom.document;
+        node.getClientRects = () => [node.getBoundingClientRect()];
+        node.select = () =>
+        {};
+        node.contains = target =>
+        {
+            for (let current = target; current; current = current.parentNode)
+            {
+                if (current === node)
+                {
+                    return true;
+                }
+            }
+            return false;
+        };
         node.focus = () =>
         {
             dom.document.activeElement = node;
+            node.dispatchEvent(new dom.Event(DomEvent.Focus));
         };
         if (tag === fixture.canvas)
         {
@@ -79,7 +124,8 @@ function environment()
     };
     dom.document.addEventListener = (...args) => dom.window.addEventListener(...args);
     dom.document.removeEventListener = (...args) => dom.window.removeEventListener(...args);
-    dom.document.getElementById = id => dom.document.body.querySelector(`#${id}`);
+    dom.document.getElementById = id =>
+        dom.document.body.querySelector(fixture.idPrefix + id);
     class ImageFixture
     {
         listeners = new Map();
@@ -119,6 +165,13 @@ function environment()
     Object.assign(globalThis, dom, {
         Image: ImageFixture,
         FileReader: FileReaderFixture,
+        ResizeObserver: class
+        {
+            observe()
+            {}
+            disconnect()
+            {}
+        },
         fetch: async (...args) =>
         {
             uploads.push(args);
@@ -151,6 +204,10 @@ function environment()
         failDraw: error =>
         {
             paintError = error;
+        },
+        failCreate: error =>
+        {
+            creationError = error;
         },
         holdImages: () =>
         {
@@ -307,9 +364,11 @@ async function paneModule()
                 new URL(specifier, path).href,
                 specifier.endsWith(fixture.jsonSuffix) ? fixture.jsonOptions : undefined
             );
-        if (clause.trim().startsWith('{'))
+        if (clause.trim().startsWith(fixture.namedImportOpen))
         {
-            for (const name of clause.replace(/[{}]/g, fixture.empty).split(','))
+            for (
+                const name of clause.replace(/[{}]/g, fixture.empty).split(fixture.importSeparator)
+            )
             {
                 if (name.trim())
                 {
@@ -570,7 +629,7 @@ test(fixture.titles.authoring, async () =>
     const { env, store, body, previews } = h;
     try
     {
-        const cardSelector = `.${config.classes.frameCard}`;
+        const cardSelector = fixture.classPrefix + config.classes.frameCard;
         const card = body.querySelector(cardSelector);
         const input = card.querySelector(fixture.input);
         const expected = store.ActiveSpriteGroup(data.rogue).group.frames[data.zero].durationMs;
@@ -694,14 +753,19 @@ test(fixture.titles.failure, async () =>
         store.PatchSpriteUi({ playing: true, rasterTier: data.full });
         await flush();
         const beforeFailure = previews[data.zero].current;
+        const root = body.querySelector(fixture.pickerInput)
+            .closest(fixture.classPrefix + config.classes.toolbar).parentNode;
+        assert.equal(root.listeners.get(DomEvent.KeyDown).length, data.one);
         env.failDraw(failure);
         assert.throws(() => pane.DrawSpriteStudioPane(body), error => error === failure);
+        assert.equal(root.listeners.get(DomEvent.KeyDown).length, data.zero);
         env.failDraw(null);
         await flush();
         assert.notEqual(previews[data.zero].current, beforeFailure);
         pane.DrawSpriteStudioPane(body);
         await flush();
         assert.equal(env.timers.size, data.one);
+        assert.equal(root.listeners.get(DomEvent.KeyDown).length, data.one);
         env.holdImages();
         store.MutateActorRig(
             draft =>
@@ -715,6 +779,7 @@ test(fixture.titles.failure, async () =>
         const pending = env.images.find(image => image.path === fixture.pendingPath);
         assert.ok(pending);
         hosted.HostedElementOf(config.paneId).Dispose();
+        assert.equal(root.listeners.get(DomEvent.KeyDown).length, data.zero);
         const painted = new Map([...env.draws].map(([canvas, draws]) => [canvas, draws.length]));
         pending.listeners.get(fixture.load)();
         await flush();
@@ -805,7 +870,7 @@ test(fixture.titles.drop, async () =>
         const before = JSON.stringify(store.CurrentSpriteRigTable());
         const file = { name: fixture.fileName };
         const dataTransfer = { getData: () => fixture.empty, files: [file] };
-        body.querySelector(`.${config.classes.frameCard}`).dispatchEvent(
+        body.querySelector(fixture.classPrefix + config.classes.frameCard).dispatchEvent(
             new Event(fixture.drop, { dataTransfer, cancelable: true }),
         );
         assert.equal(env.readers.length, data.one);
@@ -825,7 +890,7 @@ test(fixture.titles.drop, async () =>
                     ? JSON.stringify({ file: data.oldOff })
                     : fixture.empty,
         };
-        body.querySelector(`.${config.classes.frameCard}`).dispatchEvent(
+        body.querySelector(fixture.classPrefix + config.classes.frameCard).dispatchEvent(
             new Event(fixture.drop, { dataTransfer: transfer, cancelable: true }),
         );
         store.SelectSpriteActor(data.reaver, data.attack);
@@ -921,4 +986,116 @@ test(fixture.titles.bundle, () =>
     );
     assert.equal(exportedNames.includes(fixture.downExport), true);
     assert.ok(new vm.Script(fixture.compilePrefix + body + fixture.compileSuffix));
+});
+
+test(fixture.titles.toolbar, async () =>
+{
+    const env = environment();
+    const previews = [];
+    const controls = register(previews);
+    const store = await import(
+        '../tools/score-studio/studio/workspace/sprites/spriteStudioStore.js'
+    );
+    const { DrawSpriteStudioPane } = await paneModule();
+    const { HostedElementOf } = await import(
+        '../tools/score-studio/studio/workspace/hosted/hostElement.js'
+    );
+    const body = document.createElement(fixture.div);
+    document.body.append(body);
+    try
+    {
+        store.SelectSpriteActor(data.reaver, data.attack);
+        store.ResetActorRig(data.reaver);
+        store.PatchSpriteUi({ viewMode: config.viewModes.stage, compareStock: false });
+        DrawSpriteStudioPane(body);
+        await flush();
+        const input = body.querySelector(fixture.pickerInput);
+        input.focus();
+        input.value = fixture.pickerQuery;
+        input.dispatchEvent(new Event(DomEvent.Input));
+        const toolbar = input.closest(fixture.classPrefix + config.classes.toolbar);
+        const root = toolbar.parentNode;
+        const list = body.querySelector(fixture.pickerList);
+        assert.equal(list.hidden, false);
+        assert.equal(document.activeElement === input, true);
+        assert.equal(previews[data.zero].paintable, false);
+        controls.ready();
+        await flush();
+        assert.equal(previews[data.zero].paintable, true);
+        assert.equal(body.querySelector(fixture.pickerInput) === input, true);
+        assert.equal(input.closest(fixture.classPrefix + config.classes.toolbar) === toolbar, true);
+        assert.equal(toolbar.parentNode === root, true);
+        assert.equal(input.isConnected, true);
+        assert.equal(input.value, fixture.pickerQuery);
+        assert.equal(document.activeElement === input, true);
+        assert.equal(body.querySelector(fixture.pickerList) === list, true);
+        assert.equal(list.hidden, false);
+        assert.equal(root.listeners.get(DomEvent.KeyDown).length, data.one);
+        const label = classes.find(row => row.id === data.rogue).name;
+        const option = list.querySelectorAll(fixture.pickerOption).find(node =>
+            node.querySelectorAll(fixture.span).some(span => span.textContent === label)
+        );
+        assert.ok(option);
+        option.click();
+        await flush();
+        assert.equal(store.SpriteStudioState().actorId, data.rogue);
+        assert.equal(previews.length, data.two);
+        const nextInput = body.querySelector(fixture.pickerInput);
+        assert.equal(nextInput === input, false);
+        assert.equal(
+            nextInput.closest(fixture.classPrefix + config.classes.toolbar).parentNode === root,
+            true,
+        );
+        assert.equal(root.listeners.get(DomEvent.KeyDown).length, data.one);
+    }
+    finally
+    {
+        HostedElementOf(config.paneId)?.Dispose();
+        env.restore();
+    }
+});
+
+test(fixture.titles.keyboard, async () =>
+{
+    const h = await readyPane();
+    const { env, store, pane, body, hosted } = h;
+    const root = body.querySelector(fixture.pickerInput)
+        .closest(fixture.classPrefix + config.classes.toolbar).parentNode;
+    try
+    {
+        const before = JSON.stringify(store.CurrentSpriteRigTable());
+        const rogueBefore = JSON.stringify(store.CurrentSpriteRigTable().actors[data.rogue]);
+        store.SelectSpriteActor(data.reaver, data.attack);
+        const failure = new Error(fixture.paintError);
+        env.failCreate(failure);
+        assert.throws(() => pane.DrawSpriteStudioPane(body), error => error === failure);
+        assert.equal(root.listeners.get(DomEvent.KeyDown).length, data.zero);
+        root.dispatchEvent(new Event(DomEvent.KeyDown, {
+            key: config.shortcuts.nudgeRight,
+            cancelable: true,
+        }));
+        assert.equal(JSON.stringify(store.CurrentSpriteRigTable()), before);
+        env.failCreate(null);
+        await flush();
+        pane.DrawSpriteStudioPane(body);
+        await flush();
+        assert.equal(root.listeners.get(DomEvent.KeyDown).length, data.one);
+        root.dispatchEvent(new Event(DomEvent.KeyDown, {
+            key: config.shortcuts.nudgeRight,
+            cancelable: true,
+        }));
+        await flush();
+        assert.equal(
+            store.CurrentSpriteRigTable().actors[data.reaver].anchorX,
+            config.shortcuts.stepPx,
+        );
+        assert.equal(JSON.stringify(store.CurrentSpriteRigTable().actors[data.rogue]), rogueBefore);
+        hosted.HostedElementOf(config.paneId).Dispose();
+        assert.equal(root.listeners.get(DomEvent.KeyDown).length, data.zero);
+    }
+    finally
+    {
+        env.failCreate(null);
+        h.close();
+    }
 });

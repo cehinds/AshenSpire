@@ -8,7 +8,9 @@
     "drop": "a closed timeline ignores delayed file reads and selection changes before an async drop completes",
     "inheritance": "actor scalar controls retain enemy class inheritance without materializing virtual groups",
     "ready": "explicit playback waits for each distinct frame instead of rechecking the active file",
-    "bundle": "production compiler accepts the captured context and its extracted Down export"
+    "bundle": "production compiler accepts the captured context and its extracted Down export",
+    "toolbar": "mounted actor picker retains query focus and popup when a deferred bank becomes ready",
+    "keyboard": "failed selection redraw retires old shortcuts and recovery installs only the current actor handler"
   },
   "empty": "",
   "canvas": "canvas",
@@ -68,7 +70,8 @@
     "removeEventListener",
     "setTimeout",
     "clearTimeout",
-    "performance"
+    "performance",
+    "ResizeObserver"
   ],
   "box": {
     "left": 0,
@@ -126,5 +129,14 @@
   "contextFile": "../src/ui/models/OriginalPlayerSourceContext.js",
   "downExport": "OriginalPlayerDefeatedFrame",
   "compilePrefix": "(function(require,exports){\n",
-  "compileSuffix": "\n})"
+  "compileSuffix": "\n})",
+  "idPrefix": "#",
+  "classPrefix": ".",
+  "namedImportOpen": "{",
+  "importSeparator": ",",
+  "pickerInput": ".ss-toolbar .pane-deck-search",
+  "pickerList": ".ss-toolbar [role=\"listbox\"]",
+  "pickerOption": "[role=\"option\"]",
+  "span": "span",
+  "pickerQuery": "Rog"
 }
