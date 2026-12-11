@@ -1,0 +1,17 @@
+{
+  "$note": "Cases for the Studio layout defaults test: the setting names and values, and the stored choices it plants.",
+  "settings": {
+    "host": "gameRulesHost",
+    "explorer": "solutionExplorerCollapsed"
+  },
+  "hostValues": {
+    "inspector": "inspector",
+    "document": "document",
+    "unknown": "sidebar"
+  },
+  "layoutId": "default",
+  "dockSide": "left",
+  "storageKey": "scoreStudio.workspace.layoutDefaults",
+  "unreadableStored": "{not json",
+  "wrongTypeExplorer": "yes"
+}
