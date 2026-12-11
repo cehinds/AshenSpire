@@ -1,0 +1,76 @@
+{
+  "id": "cardViews",
+  "label": "Card views",
+  "file": "games/ashenspire/content/settings/art.json#balanceCardViews",
+  "keyField": "id",
+  "labelField": "label",
+  "listValue": "~{typicalWidthPx.desktop}px / {typicalWidthPx.mobile}px mobile",
+  "fixedEntries": true,
+  "entries": [
+    {
+      "path": "defaults",
+      "label": "Every view (default)"
+    },
+    {
+      "each": "views"
+    }
+  ],
+  "fields": [
+    {
+      "path": "typicalWidthPx.desktop",
+      "label": "Typical width",
+      "type": "number",
+      "min": 1,
+      "hint": "How wide this view usually draws a card on a desktop screen, in pixels. For reading; the Card preview uses it to size the card.",
+      "showWhen": {
+        "path": "isDefault",
+        "in": [
+          ""
+        ]
+      }
+    },
+    {
+      "path": "typicalWidthPx.mobile",
+      "label": "Typical width, mobile",
+      "type": "number",
+      "min": 1,
+      "hint": "How wide this view usually draws a card on a phone, in pixels.",
+      "showWhen": {
+        "path": "isDefault",
+        "in": [
+          ""
+        ]
+      }
+    },
+    {
+      "path": "parts",
+      "label": "Parts",
+      "type": "map",
+      "valueType": "select",
+      "fixedKeys": true,
+      "keysFrom": {
+        "file": "games/ashenspire/content/settings/art.json#balanceCardViews",
+        "path": "parts"
+      },
+      "options": [
+        "show",
+        "hide",
+        "inherit"
+      ],
+      "allowEmpty": true,
+      "hint": "Which parts of the card this view shows. Inherit (or blank) takes the Every view default."
+    },
+    {
+      "path": "minWidthPx",
+      "label": "Smallest width",
+      "type": "map",
+      "valueType": "number",
+      "fixedKeys": true,
+      "keysFrom": {
+        "file": "games/ashenspire/content/settings/art.json#balanceCardViews",
+        "path": "parts"
+      },
+      "hint": "A part hides when the card is narrower than this many pixels. Blank takes the Every view default; 0 shows it at any width."
+    }
+  ]
+}

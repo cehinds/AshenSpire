@@ -1358,8 +1358,8 @@
       {
         "id": "effect",
         "label": "Effect",
-        "note": "The ability text: what the card does.",
-        "section": "ability"
+        "note": "The effect lines: every rules line but the keyword and reminder lines.",
+        "selector": ".ic-text[data-card-binding=\"rules\"] .face-line:not([data-face-kind=\"keyword\"], [data-face-kind=\"reminder\"])"
       },
       {
         "id": "reminder",
@@ -1381,6 +1381,7 @@
       }
     ],
     "defaults": {
+      "isDefault": true,
       "parts": {
         "cost": "show",
         "title": "show",
@@ -1599,7 +1600,7 @@
       "styleElementId": "The id of the style element the rules are written into.",
       "states": "The three choices a view can make for a part. Inherit takes the default.",
       "parts": "The card parts a view can show or hide. A part names a section of the Card text box (section) or its own selector.",
-      "defaults": "What every view takes for a part it inherits: show or hide, and the narrowest face that still shows it (minWidthPx, 0 or blank for any).",
+      "defaults": "What every view takes for a part it inherits: show or hide, and the narrowest face that still shows it (minWidthPx, 0 or blank for any). isDefault only tells Studio this row has no typical width.",
       "views": "Every place a card face is drawn. mount is the value of the view attribute on the holder; level limits the view to cards at that level. parts says show, hide or inherit per part. minWidthPx hides a part on a face narrower than that many pixels. typicalWidthPx is the width the card is usually drawn at, for reading only."
     }
   }

@@ -58,12 +58,12 @@ The ten parts a view can show or hide, reusing the lists that already exist:
 | `rail` | Right-edge marks | `.card-tag-rail` | `faceSelection.json` railGroup |
 | `rank` | Rank badge | `.card-rank` | `faceSelection.json` rankBadge |
 | `keyword` | Keyword line | `[data-face-kind="keyword"]` | `textRules.sections` keyword |
-| `effect` | Effect text | `[data-face-kind="effect"]` | `textRules.sections` ability |
+| `effect` | Effect lines (every rules line but keyword and reminder) | `.face-line:not([data-face-kind="keyword"], [data-face-kind="reminder"])` | own selector: today's lines are kinds damage, gain, status, not `effect` |
 | `reminder` | Reminder text | `[data-face-kind="reminder"]` | `textRules.sections` reminder |
 | `footerMarks` | Footer marks | `.card-sigil-band .card-action-icon` | `faceSelection.json` footerGroup |
 | `footerLabel` | Footer label | `.card-type-name` | `textRules.sections` tags |
 
-The five text parts take their selectors from `textRules.sections` (the Card text box list), so a
+The title, keyword and reminder take their selectors from `textRules.sections` (the Card text box list), so a
 selector is written once. The others carry their own selector in `balanceCardViews.parts`.
 
 ## What already hides parts
