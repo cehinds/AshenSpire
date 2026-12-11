@@ -3135,6 +3135,12 @@
               "hint": "A multiple of the section's fitted size, such as 1.2 for larger or 0.8 for smaller. Blank inherits. Applies to the keyword line, effect and reminder; the fit measures with it."
             },
             {
+              "path": "offsetYCqw",
+              "label": "Offset Y (cqw)",
+              "type": "number",
+              "hint": "Moves the section up (negative) or down (positive) in card widths out of 100. Blank leaves it where it sits. Drag the section on the card to set it."
+            },
+            {
               "path": "letterSpacingEm",
               "label": "Letter spacing (em)",
               "type": "number",

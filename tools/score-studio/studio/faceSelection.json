@@ -2,9 +2,15 @@
   "$note": "Which parts of a card face Studio lets you hover and select, and how the selection looks and behaves. Add a part here to make it selectable. A part names its CSS selector, its Game rules section (opened on select), its kind, and for a mark which attribute names it.",
   "faceSelector": ".illustrated-card-face",
   "faceKeyHosts": [
-    "[data-tile-id]"
+    {
+      "selector": "[data-tile-id]",
+      "attribute": "tileId"
+    },
+    {
+      "selector": "[data-face-key]",
+      "attribute": "faceKey"
+    }
   ],
-  "faceKeyAttribute": "tileId",
   "faceKeyFallback": "inspector",
   "keys": {
     "clear": "Escape",
@@ -96,5 +102,6 @@
     "valueToken": "{value}"
   },
   "accentVariable": "--accent",
-  "hostSeparator": ","
+  "hostSeparator": ",",
+  "single": 1
 }

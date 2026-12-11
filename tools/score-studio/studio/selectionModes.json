@@ -1,0 +1,8 @@
+{
+    "$note": "How a selection gesture combines with what is selected: replace it, add to it (Shift) or remove from it (Ctrl or Cmd).",
+    "modes": {
+        "replace": "replace",
+        "add": "add",
+        "remove": "remove"
+    }
+}

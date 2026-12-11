@@ -6,6 +6,10 @@ import { CardFaceStage } from '../../cardGalleryTiles.js';
 import { state } from '../../studioState.js';
 import { DomEvent, DomTag, InputType } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
+import {
+    PaintPreviewGrid,
+    SnapToolbar,
+} from './snapToolbar.js';
 import { CardPreviewZoom } from '../settings/layoutDefaults.js';
 import { StressCardIds } from './cardPreviewStress.js';
 import { CardWidth, IsFitZoom, ZoomOption } from './cardPreviewFit.js';
@@ -47,6 +51,7 @@ function faceSlot(card, removable)
     const slot = El(DomTag.Div, classes.slot);
     slot.append(El(DomTag.Div, classes.title, card.name));
     const face = El(DomTag.Div, classes.face);
+    face.dataset[config.faceKeyDataset] = config.faceKeyPrefix + card.id;
     face.append(CardFaceStage(card));
     slot.append(face);
     if (removable)
@@ -150,6 +155,7 @@ function sizeFaces(root, cards)
         count: Math.max(faces.length, 1),
     });
     faces.forEach((face) => face.style.setProperty(config.faceWidthVariable, `${width}${config.units.pixel}`));
+    PaintPreviewGrid(root);
 }
 
 function watchFit(root, cards)
@@ -183,7 +189,7 @@ export function DrawCardPreview()
     }
     const bar = El(DomTag.Div, classes.bar);
     const viewSlot = El(DomTag.Div, classes.viewSlot);
-    bar.append(viewSlot, stressToggle(), zoomPicker());
+    bar.append(viewSlot, stressToggle(), SnapToolbar(root), zoomPicker());
     if (main && shownCards(main).length < config.maxCards)
     {
         bar.append(addPicker());

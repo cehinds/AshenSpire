@@ -2,9 +2,10 @@
 // change it: drag to move, drag a corner to resize. A mark may override the group; a blank
 // override field inherits it.
 import { FillTemplate } from './textTemplate.js';
+import { SnapToGrid } from './snapGrid.js';
 import words from './markBoxEdit.json' with { type: 'json' };
 
-const { keys, snap } = words;
+const { keys, limits } = words;
 
 /** True when a stored value means "inherit the group". */
 export function IsInherited(value)
@@ -12,11 +13,6 @@ export function IsInherited(value)
     return value === undefined
         || value === null
         || value === words.blank;
-}
-
-function rounded(value)
-{
-    return Math.round(value * words.decimals) / words.decimals;
 }
 
 function pick(own, inherited)
@@ -39,16 +35,7 @@ export function ResolveMarkBox(group, override)
 /** The value nearest a guide within the threshold, else on the grid; alt turns snapping off. */
 export function SnapValue(value, guides = [], snapOff = false)
 {
-    if (snapOff)
-    {
-        return rounded(value);
-    }
-    const near = guides.find((guide) => Math.abs(guide - value) <= snap.thresholdCqw);
-    if (near !== undefined)
-    {
-        return rounded(near);
-    }
-    return rounded(Math.round(value / snap.gridCqw) * snap.gridCqw);
+    return SnapToGrid(value, guides, snapOff);
 }
 
 /** The offset after a drag of this many cqw from where the drag began. */
@@ -66,7 +53,7 @@ export function SizeAfterResize(startSize, delta, options = {})
 {
     const { snapOff = false } = options;
     const wanted = SnapValue(startSize + delta, [], snapOff);
-    return Math.min(snap.maxSizeCqw, Math.max(snap.minSizeCqw, wanted));
+    return Math.min(limits.maxSizeCqw, Math.max(limits.minSizeCqw, wanted));
 }
 
 // What a mark inherits: the group's box, or the adapter's own when marks do not follow the

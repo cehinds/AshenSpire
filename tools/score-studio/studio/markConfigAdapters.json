@@ -4,6 +4,7 @@
     "footer": {
       "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
       "root": "footer",
+      "section": "footerMarks",
       "xSign": 1,
       "ySign": 1,
       "sizePath": "markBox.byMarkCount.{count}.sizeCqw",
@@ -17,6 +18,7 @@
     "rail": {
       "file": "games/ashenspire/content/settings/art.json#balanceCardIconRail",
       "root": "base",
+      "section": "railMarks",
       "xSign": -1,
       "ySign": 1,
       "sizePath": "sizeCqw",

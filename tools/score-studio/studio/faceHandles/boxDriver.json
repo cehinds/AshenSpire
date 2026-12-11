@@ -1,0 +1,15 @@
+{
+    "$note": "Where the text box's layer fit is stored and how its layer is found on a face. The edit rules are in src/model/boxHandleEdit.json.",
+    "parts": {
+        "rules": {
+            "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+            "path": "rules.textBox.layerFit.layers.rules",
+            "section": "cardTextBox",
+            "layerSelector": ".ic-layer[data-component='rules']"
+        }
+    },
+    "cqwPerFace": 100,
+    "faceSelector": ".illustrated-card-face",
+    "pathJoin": ".",
+    "rootPath": ""
+}

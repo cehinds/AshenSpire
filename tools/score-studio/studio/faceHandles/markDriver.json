@@ -1,0 +1,12 @@
+{
+    "$note": "What the mark driver counts to find a footer's size row, and which part kind is a whole group.",
+    "counts": {
+        "footer": {
+            "container": ".card-sigil-band",
+            "marks": ".card-action-icon"
+        }
+    },
+    "groupKind": "group",
+    "blank": "",
+    "keySeparator": ","
+}

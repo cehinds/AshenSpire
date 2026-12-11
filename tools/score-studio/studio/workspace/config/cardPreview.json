@@ -31,6 +31,8 @@
     "stress": "workspaceHosted.cardPreview.stress",
     "stressTip": "workspaceHosted.cardPreview.stressTip"
   },
+  "faceKeyDataset": "faceKey",
+  "faceKeyPrefix": "preview:",
   "faceWidthVariable": "--card-preview-width",
   "fit": {
     "$note": "Fit mode sizes the card to the pane: contain scaling in width and height, shared by the cards shown. chromeHeightPx is each card's title and gaps; paddingTotalPx (both sides) and gapPx are the pane's. No scrollbar shows in fit mode.",

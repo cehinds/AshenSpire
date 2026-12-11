@@ -1,25 +1,18 @@
-// Hand handles for the selected marks and mark groups: drag to move, drag a corner or Shift-scroll
-// to resize. The new values are written to the Game rules files the Footer marks and Right-edge
-// marks sections edit, so those fields, the card faces and the unsaved mark all follow.
-import {
-    ApplyDrag,
-    ApplyResize,
-    IsInherited,
-    MarkBoxKeys,
-    ResolveMarkBox,
-} from '../engineAdapter.js';
+// Hand handles for the selected face parts: drag to move, drag a corner (or a text box edge) or
+// Shift-scroll to resize. One part gets its own handles; several parts get one box around them,
+// and a move or scale applies the same delta or factor to each, written to its own field. The
+// drivers (faceHandles/drivers.js) know the fields; this module only draws and tracks the drag.
+import { MoveSessions, ScaleShift, ScaleSessions } from '../engineAdapter.js';
 import {
     FaceElementOf,
-    FacePartById,
     OnFaceSelectionChange,
     SelectedFaceParts,
 } from './faceSelection.js';
-import { MarkTargetOf, OpenMarkAdapter } from './markConfigAdapters.js';
+import { CanResize, DriverFor } from './faceHandles/drivers.js';
 import config from './faceHandles.json' with { type: 'json' };
 
 let layer = null;
-let entries = [];
-let adapterCache = new Map();
+let handled = [];
 let painting = false;
 
 function fill(template, value)
@@ -33,48 +26,6 @@ function place(node, left, top)
         left: fill(config.dom.pixels, left),
         top: fill(config.dom.pixels, top),
     });
-}
-
-function markIdFor(entry)
-{
-    return FacePartById(entry.partId)?.kind === config.groupKind
-        ? config.blank
-        : entry.markId;
-}
-
-function markCountFor(target, element)
-{
-    const counted = config.counts[target.name];
-    if (!counted)
-    {
-        return 0;
-    }
-    const container = element.closest(counted.container) ?? element;
-    return container.querySelectorAll(counted.marks).length;
-}
-
-function unitFor(element)
-{
-    const face = element.closest(config.faceSelector);
-    return face.getBoundingClientRect().width / config.cqwPerFace;
-}
-
-function adapterFor(entry, target, element)
-{
-    const count = markCountFor(target, element);
-    const key = [target.name, count].join(config.dom.keySeparator);
-    if (!adapterCache.has(key))
-    {
-        adapterCache.set(key, OpenMarkAdapter(target, count));
-    }
-    return adapterCache.get(key);
-}
-
-function startBoxOf(adapter, markId)
-{
-    return IsInherited(markId)
-        ? adapter.groupBox()
-        : ResolveMarkBox(adapter.markGroupBox(), adapter.overrideOf(markId));
 }
 
 function layerElement()
@@ -97,21 +48,145 @@ function positionBox(node, rect)
     });
 }
 
-async function beginGesture(event, entry, corner)
+function unionRect(rects)
+{
+    const left = Math.min(...rects.map((rect) => rect.left));
+    const top = Math.min(...rects.map((rect) => rect.top));
+    const right = Math.max(...rects.map((rect) => rect.right));
+    const bottom = Math.max(...rects.map((rect) => rect.bottom));
+    return {
+        left,
+        top,
+        right,
+        bottom,
+        width: right - left,
+        height: bottom - top,
+    };
+}
+
+// The entries with hand handles on the face of the first one, with their elements.
+function handledEntries(entries)
+{
+    const withDrivers = entries
+        .map((entry) => ({
+            entry,
+            driver: DriverFor(entry),
+            element: FaceElementOf(entry),
+        }))
+        .filter((item) => item.driver && item.element);
+    const faceKey = withDrivers[0]?.entry.faceKey;
+    return withDrivers.filter((item) => item.entry.faceKey === faceKey);
+}
+
+function groupRect(items)
+{
+    return unionRect(items.map((item) => item.element.getBoundingClientRect()));
+}
+
+function faceUnit(items)
+{
+    const face = items[0].element.closest(config.faceSelector);
+    return {
+        face: face.getBoundingClientRect(),
+        perCqw: face.getBoundingClientRect().width / config.cqwPerFace,
+    };
+}
+
+// A factor from a corner drag: the group grows by the drag's share along the diagonal.
+function factorFor(handle, pixelDelta, rect)
+{
+    const [signX, signY] = config.corners[handle];
+    const grown = (signX * pixelDelta.x + signY * pixelDelta.y) / config.cornerAxes;
+    const size = (rect.width + rect.height) / config.cornerAxes;
+    return 1 + grown / size;
+}
+
+async function beginSessions(items)
+{
+    return Promise.all(items.map(async (item) => ({
+        ...item,
+        startRect: item.element.getBoundingClientRect(),
+        session: await item.driver.Begin(item.entry, item.element),
+    })));
+}
+
+function applyMove(sessions, pixelDelta, scope, event)
+{
+    const delta = {
+        x: pixelDelta.x / scope.perCqw,
+        y: pixelDelta.y / scope.perCqw,
+    };
+    const corner = {
+        left: (scope.start.left - scope.face.left) / scope.perCqw,
+        top: (scope.start.top - scope.face.top) / scope.perCqw,
+    };
+    MoveSessions(sessions.map((item) => item.session), corner, delta, event[config.snapOffKey]);
+}
+
+// With several parts each also moves, so the group scales about its top left like a design tool.
+function scaleGroup(sessions, factor, scope, snapOff)
+{
+    const shifts = sessions.length === config.single
+        ? []
+        : sessions.map((item) => ScaleShift(
+            cqwCorner(item.startRect, scope),
+            cqwCorner(scope.start, scope),
+            factor,
+        ));
+    ScaleSessions(sessions.map((item) => item.session), factor, snapOff, shifts);
+}
+
+function cqwCorner(rect, scope)
+{
+    return {
+        left: rect.left / scope.perCqw,
+        top: rect.top / scope.perCqw,
+    };
+}
+
+function applyResize(sessions, handle, pixelDelta, scope, event)
+{
+    const options = { snapOff: event[config.snapOffKey] };
+    if (sessions.length === config.single && sessions[0].session.Resize)
+    {
+        const delta = {
+            x: pixelDelta.x / scope.perCqw,
+            y: pixelDelta.y / scope.perCqw,
+        };
+        sessions[0].session.Resize(handle, delta, options);
+        return;
+    }
+    const factor = factorFor(handle, pixelDelta, scope.start);
+    scaleGroup(sessions, factor, scope, options.snapOff);
+}
+
+async function beginGesture(event, handle)
 {
     event.preventDefault();
     event.stopPropagation();
-    const element = FaceElementOf(entry);
-    const target = MarkTargetOf(entry.partId);
-    const adapter = await adapterFor(entry, target, element);
-    const markId = markIdFor(entry);
-    const start = {
+    const items = handled.slice();
+    const sessions = await beginSessions(items);
+    const scope = {
+        ...faceUnit(items),
+        start: groupRect(items),
+    };
+    const origin = {
         x: event.clientX,
         y: event.clientY,
-        box: startBoxOf(adapter, markId),
-        unit: unitFor(element),
     };
-    const move = (moveEvent) => applyGesture(moveEvent, adapter, markId, start, corner);
+    const move = (moveEvent) =>
+    {
+        const pixelDelta = {
+            x: moveEvent.clientX - origin.x,
+            y: moveEvent.clientY - origin.y,
+        };
+        if (handle)
+        {
+            applyResize(sessions, handle, pixelDelta, scope, moveEvent);
+            return;
+        }
+        applyMove(sessions, pixelDelta, scope, moveEvent);
+    };
     const stop = () =>
     {
         window.removeEventListener(config.dom.events.move, move, true);
@@ -121,65 +196,61 @@ async function beginGesture(event, entry, corner)
     window.addEventListener(config.dom.events.up, stop, true);
 }
 
-function applyGesture(event, adapter, markId, start, corner)
-{
-    const options = { snapOff: event[config.snapOffKey] };
-    const dx = (event.clientX - start.x) / start.unit;
-    const dy = (event.clientY - start.y) / start.unit;
-    if (!corner)
-    {
-        ApplyDrag(adapter, markId, start.box, { x: dx, y: dy }, options);
-        return;
-    }
-    const [signX, signY] = config.corners[corner];
-    const delta = (signX * dx + signY * dy) / config.cornerAxes;
-    ApplyResize(adapter, markId, start.box[MarkBoxKeys.size], delta, options);
-}
-
-function handleNode(entry, corner, rect)
+function handleNode(handle, rect, vector, cursor)
 {
     const node = document.createElement(config.dom.tag);
     node.className = config.classes.handle;
-    node.dataset[config.cornerAttribute] = corner;
-    node.style.cursor = config.cornerCursors[corner];
-    const [signX, signY] = config.corners[corner];
+    node.dataset[config.handleAttribute] = handle;
+    node.style.cursor = cursor;
+    const [signX, signY] = vector;
     place(
         node,
-        signX > 0 ? rect.right : rect.left,
-        signY > 0 ? rect.bottom : rect.top,
+        rect.left + rect.width * (signX + 1) / config.cornerAxes,
+        rect.top + rect.height * (signY + 1) / config.cornerAxes,
     );
-    node.addEventListener(config.dom.events.down, (event) => beginGesture(event, entry, corner));
+    node.addEventListener(config.dom.events.down, (event) => beginGesture(event, handle));
     return node;
 }
 
-function paintEntry(entry)
+function paintHandles(rect, resizable, edges)
 {
-    const element = FaceElementOf(entry);
-    if (!element || !MarkTargetOf(entry.partId))
-    {
-        return;
-    }
-    const rect = element.getBoundingClientRect();
+    const target = layerElement();
     const move = document.createElement(config.dom.tag);
     move.className = config.classes.move;
     positionBox(move, rect);
-    move.addEventListener(config.dom.events.down, (event) => beginGesture(event, entry, null));
-    layerElement().append(move);
-    Object.keys(config.corners).forEach((corner) =>
+    move.addEventListener(config.dom.events.down, (event) => beginGesture(event, null));
+    target.append(move);
+    if (!resizable)
     {
-        layerElement().append(handleNode(entry, corner, rect));
+        return;
+    }
+    Object.entries(config.corners).forEach(([handle, vector]) =>
+    {
+        target.append(handleNode(handle, rect, vector, config.cornerCursors[handle]));
     });
+    if (edges)
+    {
+        Object.entries(config.edgeHandles).forEach(([handle, vector]) =>
+        {
+            target.append(handleNode(handle, rect, vector, config.edgeCursors[handle]));
+        });
+    }
 }
 
 function paint()
 {
     painting = false;
     layerElement().replaceChildren();
-    entries.forEach(paintEntry);
-    if (entries.length)
+    handled = handledEntries(SelectedFaceParts());
+    if (!handled.length)
     {
-        schedulePaint();
+        return;
     }
+    const single = handled.length === config.single;
+    const resizable = handled.some((item) => CanResize(item.entry, item.driver));
+    const edges = single && handled[0].driver.Edges;
+    paintHandles(groupRect(handled), resizable, edges);
+    schedulePaint();
 }
 
 function schedulePaint()
@@ -194,49 +265,37 @@ function schedulePaint()
 
 function onWheel(event)
 {
-    if (!event[config.shiftKey] || !entries.length)
+    if (!event[config.shiftKey] || !handled.length)
     {
         return;
     }
-    const entry = entries.find((candidate) =>
-    {
-        const element = FaceElementOf(candidate);
-        const rect = element?.getBoundingClientRect();
-        return rect
-            && event.clientX >= rect.left && event.clientX <= rect.right
-            && event.clientY >= rect.top && event.clientY <= rect.bottom;
-    });
-    if (!entry || !MarkTargetOf(entry.partId))
+    const rect = groupRect(handled);
+    const inside = event.clientX >= rect.left && event.clientX <= rect.right
+        && event.clientY >= rect.top && event.clientY <= rect.bottom;
+    if (!inside)
     {
         return;
     }
     event.preventDefault();
-    resizeByNotch(entry, event);
+    scaleByNotch(handled.slice(), event);
 }
 
-async function resizeByNotch(entry, event)
+async function scaleByNotch(items, event)
 {
-    const element = FaceElementOf(entry);
-    const adapter = await adapterFor(entry, MarkTargetOf(entry.partId), element);
-    const markId = markIdFor(entry);
-    const size = startBoxOf(adapter, markId)[MarkBoxKeys.size];
-    const direction = event.deltaY > 0
-        ? -1
-        : 1;
-    ApplyResize(adapter, markId, size, direction * config.wheelStepCqw, {
-        snapOff: event[config.snapOffKey],
-    });
+    const sessions = await beginSessions(items);
+    const factor = event.deltaY > 0
+        ? 1 / (1 + config.wheelFactor)
+        : 1 + config.wheelFactor;
+    scaleGroup(sessions, factor, {
+        ...faceUnit(items),
+        start: groupRect(items),
+    }, event[config.snapOffKey]);
 }
 
 /** Starts drawing handles on the selection; later calls do nothing more. */
 export function InstallFaceHandles()
 {
-    OnFaceSelectionChange(() =>
-    {
-        entries = SelectedFaceParts();
-        adapterCache = new Map();
-        schedulePaint();
-    });
+    OnFaceSelectionChange(schedulePaint);
     document.addEventListener(config.dom.events.wheel, onWheel, {
         capture: true,
         passive: false,

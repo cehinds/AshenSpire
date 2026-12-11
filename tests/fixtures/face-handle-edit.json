@@ -1,0 +1,266 @@
+{
+    "$note": "Hand edits on a card face: the text box writes insets (with a fit-to layer) or x, y, w, h (without), a text part writes a size multiplier and a vertical offset, a group move writes each part's own field, and the marquee picks the innermost parts. Rectangles are in cqw.",
+    "grid": 0.5,
+    "fitPath": "rules.textBox.layerFit.layers.rules",
+    "rect": {
+        "L": 2,
+        "T": 3,
+        "R": 60,
+        "B": 30
+    },
+    "fitTo": {
+        "fitTo": "base",
+        "inset": {
+            "all": "",
+            "top": 3,
+            "right": 4,
+            "bottom": 5,
+            "left": 2
+        }
+    },
+    "explicit": {
+        "fitTo": "",
+        "x": "",
+        "y": "",
+        "w": "",
+        "h": ""
+    },
+    "boxMove": {
+        "title": "a text box drag writes the inset on each side with a fit-to layer",
+        "delta": {
+            "x": 3.2,
+            "y": -1.7
+        },
+        "insetExpected": {
+            "left": 5,
+            "top": 1.5,
+            "right": 1,
+            "bottom": 6.5
+        },
+        "explicitTitle": "a text box drag writes x, y, w, h without a fit-to layer",
+        "explicitExpected": {
+            "x": 18,
+            "y": 5.4,
+            "w": 208.8,
+            "h": 97.2
+        },
+        "altTitle": "Alt skips the grid on a text box drag",
+        "altLeft": 5.2
+    },
+    "boxResize": {
+        "title": "dragging the south-east corner writes the right and bottom insets",
+        "handle": "se",
+        "delta": {
+            "x": 2.2,
+            "y": 1.1
+        },
+        "expected": {
+            "left": 2,
+            "top": 3,
+            "right": 2,
+            "bottom": 4
+        },
+        "tooSmallTitle": "a resize that would leave the box too small is ignored on that axis",
+        "tooSmallDelta": {
+            "x": -57,
+            "y": 0
+        }
+    },
+    "partScale": {
+        "title": "a part scale snaps to the step, stays in the limits and Alt skips the step",
+        "start": 1,
+        "factor": 1.23,
+        "snapped": 1.25,
+        "free": 1.23,
+        "huge": 10,
+        "max": 3,
+        "section": "reminder",
+        "cardType": "skill",
+        "newRuleTitle": "a section governed only by global gets a rule of its own for the section and card type"
+    },
+    "groupMove": {
+        "title": "a group move writes every part's own field by the same snapped delta",
+        "corner": {
+            "left": 2,
+            "top": 3
+        },
+        "delta": {
+            "x": 3.2,
+            "y": -1.7
+        },
+        "shift": {
+            "x": 3,
+            "y": -1.5
+        },
+        "mark": {
+            "start": {
+                "sizeCqw": 9,
+                "offsetXCqw": 2,
+                "offsetYCqw": 0
+            },
+            "expectedX": 5,
+            "expectedY": -1.5
+        },
+        "textOffset": -1.5,
+        "boxInset": {
+            "left": 5,
+            "top": 1.5
+        }
+    },
+    "selection": {
+        "title": "Shift adds, Ctrl removes and a plain drag replaces the selection",
+        "held": [
+            "a",
+            "b",
+            "c"
+        ],
+        "picked": [
+            "b",
+            "d"
+        ],
+        "add": [
+            "a",
+            "c",
+            "b",
+            "d"
+        ],
+        "remove": [
+            "a",
+            "c"
+        ],
+        "replace": [
+            "b",
+            "d"
+        ]
+    },
+    "marquee": {
+        "title": "a marquee picks the innermost parts it touches",
+        "parts": {
+            "rules": {
+                "left": 27,
+                "top": 167,
+                "right": 144,
+                "bottom": 207
+            },
+            "keyword": {
+                "left": 30,
+                "top": 170,
+                "right": 140,
+                "bottom": 180
+            },
+            "ability": {
+                "left": 30,
+                "top": 181,
+                "right": 140,
+                "bottom": 192
+            },
+            "reminder": {
+                "left": 30,
+                "top": 193,
+                "right": 140,
+                "bottom": 204
+            },
+            "footer": {
+                "left": 20,
+                "top": 225,
+                "right": 40,
+                "bottom": 245
+            }
+        },
+        "touchArea": {
+            "left": 35,
+            "top": 172,
+            "right": 100,
+            "bottom": 200
+        },
+        "touchExpected": [
+            "keyword",
+            "ability",
+            "reminder"
+        ],
+        "insideArea": {
+            "left": 25,
+            "top": 165,
+            "right": 150,
+            "bottom": 210
+        },
+        "insideExpected": [
+            "keyword",
+            "ability",
+            "reminder"
+        ],
+        "marginArea": {
+            "left": 28,
+            "top": 167,
+            "right": 29,
+            "bottom": 168
+        },
+        "marginExpected": [
+            "rules"
+        ],
+        "emptyArea": {
+            "left": 0,
+            "top": 0,
+            "right": 10,
+            "bottom": 10
+        },
+        "partialArea": {
+            "left": 25,
+            "top": 192,
+            "right": 150,
+            "bottom": 210
+        },
+        "partialInsideExpected": [
+            "reminder"
+        ]
+    },
+    "refresh": {
+        "title": "the open Inspector section redraws at most once per window, with a trailing run",
+        "windowMs": 150,
+        "calls": 5,
+        "section": "cardTextBox",
+        "expectedRuns": 2,
+        "partOfWindow": 3
+    },
+    "join": ".",
+    "tolerance": 0.01,
+    "wholeGroup": "",
+    "modes": {
+        "touch": "touch",
+        "inside": "inside"
+    },
+    "messageTemplate": "{key} {value}",
+    "groupScale": {
+        "title": "a group scale moves each part away from the group's anchor by its distance times the growth",
+        "anchor": {
+            "left": 2,
+            "top": 3
+        },
+        "parts": [
+            {
+                "left": 10,
+                "top": 20
+            },
+            {
+                "left": 2,
+                "top": 3
+            }
+        ],
+        "factor": 1.5,
+        "shifts": [
+            {
+                "x": 4,
+                "y": 8.5
+            },
+            {
+                "x": 0,
+                "y": 0
+            }
+        ],
+        "snapOff": true,
+        "boxShifted": {
+            "L": 6,
+            "T": 11.5
+        }
+    }
+}
