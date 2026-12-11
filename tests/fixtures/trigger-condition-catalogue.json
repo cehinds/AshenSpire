@@ -1,0 +1,157 @@
+{
+  "$note": "Conditions the config-driven catalogue authors: the saved predicate, how its chip and the trigger sentence read.",
+  "event": "cardPlayed",
+  "cases": [
+    {
+      "name": "chain on the stance family",
+      "predicate": {
+        "p": "chain",
+        "family": "maneuver:"
+      },
+      "sentence": "this card continues a run of the same stance"
+    },
+    {
+      "name": "chain with a value and a run length",
+      "predicate": {
+        "p": "chain",
+        "family": "maneuver:",
+        "value": "smash",
+        "atLeast": 3
+      },
+      "sentence": "this card continues a run of the same stance (Smash), 3 or more in a row"
+    },
+    {
+      "name": "guard broken",
+      "predicate": {
+        "p": "guardOutcome",
+        "outcome": "broken"
+      },
+      "sentence": "the hit broke the target's Block"
+    },
+    {
+      "name": "guard held",
+      "predicate": {
+        "p": "guardOutcome",
+        "outcome": "held"
+      },
+      "sentence": "the hit was held by the target's Block"
+    },
+    {
+      "name": "a chance",
+      "predicate": {
+        "p": "random",
+        "pct": 25
+      },
+      "sentence": "a 25% chance comes up"
+    },
+    {
+      "name": "a zero-parameter entry",
+      "predicate": {
+        "p": "hpDamagePositive"
+      },
+      "sentence": "the damage got past Block"
+    }
+  ],
+  "negatedChain": {
+    "predicate": {
+      "p": "not",
+      "pred": {
+        "p": "chain",
+        "family": "maneuver:"
+      }
+    },
+    "sentence": "not (this card continues a run of the same stance)"
+  },
+  "dropsDefaultRun": {
+    "predicate": {
+      "p": "chain",
+      "family": "maneuver:",
+      "atLeast": 3
+    },
+    "patch": {
+      "atLeast": 1
+    },
+    "result": {
+      "p": "chain",
+      "family": "maneuver:"
+    }
+  },
+  "familyResetsValue": {
+    "predicate": {
+      "p": "chain",
+      "family": "maneuver:",
+      "value": "smash"
+    },
+    "patch": {
+      "family": "maneuver:",
+      "value": null
+    },
+    "result": {
+      "p": "chain",
+      "family": "maneuver:"
+    }
+  },
+  "hosts": {
+    "card": {
+      "id": "fixture.card",
+      "tags": [],
+      "keywords": [],
+      "effects": []
+    },
+    "gear": {
+      "id": "fixture.gear",
+      "slot": "weapon"
+    },
+    "relic": {
+      "id": "fixture.relic"
+    },
+    "status": {
+      "id": "fixture.status"
+    },
+    "classCard": {
+      "id": "fixture.classcard",
+      "kind": "class"
+    }
+  },
+  "hostFiles": [
+    "tools/score-studio/studio/workspace/inspector/triggersSection.js",
+    "tools/score-studio/contentEditor/formKit/triggersField.js",
+    "tools/score-studio/contentEditor/customTagsDialogs.js",
+    "tools/score-studio/contentEditor/stanceEntryEditors.js"
+  ],
+  "hostImport": "TriggerRowNodes",
+  "formulaAmount": {
+    "amount": {
+      "f": "chainLength",
+      "family": "maneuver:"
+    },
+    "op": "block",
+    "entry": "chainLength",
+    "handHolds": {
+      "f": "cardsInHand"
+    },
+    "entryHand": "cardsInHand"
+  },
+  "titles": {
+    "coverage": "every engine condition is authored, authored elsewhere, or hidden on purpose",
+    "vocab": "the catalogue only names predicates the engine vocabulary has, each with words",
+    "case": "{name}: saved JSON round-trips and the sentence reads",
+    "negated": "a negated catalogue condition reads as not (...)",
+    "edit": "editing a chip parameter writes only that field, and a default is not saved",
+    "hosts": "every host type reads a catalogue condition through the same rows",
+    "hostFiles": "every Triggers editor host builds its rows with the one shared TriggerRowNodes",
+    "formula": "a formula amount is read as a formula the editor can author"
+  },
+  "names": {
+    "block": "block",
+    "blockTarget": "self",
+    "blockAmount": 1,
+    "amount": "amount",
+    "labelPart": "label",
+    "addPrefix": "effect:",
+    "nameToken": "{name}",
+    "wordSeparator": "."
+  },
+  "encoding": "utf8",
+  "repoRoot": "../"
+}

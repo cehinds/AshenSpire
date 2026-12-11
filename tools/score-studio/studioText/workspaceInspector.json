@@ -324,7 +324,8 @@
       "randomEnemy": "Random enemy",
       "self": "Self",
       "ally": "Ally",
-      "allAllies": "All allies"
+      "allAllies": "All allies",
+      "attacker": "Attacker"
     }
   },
   "tags": {

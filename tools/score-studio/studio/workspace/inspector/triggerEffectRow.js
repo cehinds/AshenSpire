@@ -13,11 +13,12 @@ import { SourceItemsOf } from '../../triggerOptionLists.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
-import { StatusChoices, TargetChoices } from './effectsViewModel.js';
+import { StatusChoices, TriggerTargetChoices } from './effectsViewModel.js';
 import { ComposeChildren, ComposeControls } from './triggerComposeBlocks.js';
 import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { ValueButton } from './inspectorUi.js';
 import { RuleActionOptions, RulePickerIds } from './ruleLinkAction.js';
+import { FormulaAmountNodes } from './triggerConditionParams.js';
 import { TriggerEffectChoices } from './triggerEffectChoices.js';
 import {
     ClampTriggerCount,
@@ -136,7 +137,7 @@ function effectTypeButton(binding, row, part)
     );
 }
 
-function countButton(binding, row, part)
+function countStepper(binding, row, part)
 {
     const { count } = part;
     const rangeKey = count.rangeKey || count.field;
@@ -179,6 +180,35 @@ function countButton(binding, row, part)
             );
         },
     });
+}
+
+function amountFormulaNodes(binding, row, part)
+{
+    const { count } = part;
+    const build = {
+        button: (text, title, onOpen) => styledValueButton(text, title, onOpen),
+    };
+    return FormulaAmountNodes(
+        count.raw,
+        build,
+        (amount) => binding.edit(
+            (def) => SetTriggerEffectField(def, row.index, part.doIndex, count.field, amount),
+        ),
+    );
+}
+
+function countNodes(binding, row, part)
+{
+    const { count } = part;
+    const isFormula = count.raw === Object(count.raw);
+    const canFormula = count.field === effects.amountField;
+    if (isFormula)
+    {
+        return amountFormulaNodes(binding, row, part);
+    }
+    return canFormula
+        ? [countStepper(binding, row, part), ...amountFormulaNodes(binding, row, part)]
+        : [countStepper(binding, row, part)];
 }
 
 function modifiesChoices()
@@ -450,7 +480,7 @@ function pileButton(binding, row, part)
 
 function targetButton(binding, row, part)
 {
-    const choices = TargetChoices();
+    const choices = TriggerTargetChoices(row.eventId);
     return styledValueButton(
         part.targetText,
         triggerWords(wordIds.targetTip),
@@ -578,7 +608,7 @@ function paramControls(binding, row, part)
     }
     if (part.count)
     {
-        nodes.push(countButton(binding, row, part));
+        nodes.push(...countNodes(binding, row, part));
     }
     if (part.pile !== null)
     {

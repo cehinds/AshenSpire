@@ -475,9 +475,10 @@
       "forEach",
       "repeat",
       "chance",
-      "chooseOne"
+      "chooseOne",
+      "modifier"
     ],
-    "$note_targetlessOps": "Effects that hold other effects: they take no target of their own, the effects inside do."
+    "$note_targetlessOps": "Effects that take no target: the ones that hold other effects (the effects inside do), and a held modifier, which always changes its holder (the engine ignores a target on it). A saved target on one is hidden and dropped on the next edit."
   },
   "directStackOps": {
     "$note": "Effect ops whose amount is the stacks themselves (no hero scaling), with the words (a studioText key) shown on the amount box and, in rowNames, as the row's name.",

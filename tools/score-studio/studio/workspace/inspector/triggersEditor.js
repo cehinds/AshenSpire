@@ -5,6 +5,7 @@
 import { StudioText } from '../../../studioText.js';
 import { RankFeatureChoices } from '../../addFeatureSearch.js';
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
+import { DropIgnoredTargets } from '../../featureDefaults.js';
 import { CombatStanceChoices, CombatStanceLabel } from '../../dynamicChoices.js';
 import {
     DomAttr,
@@ -30,6 +31,8 @@ import {
     triggerSubWord,
     triggerWords,
 } from './triggerConditionPicker.js';
+import { CatalogueEntryFor } from './triggerConditionCatalogue.js';
+import { CatalogueChipNodes } from './triggerConditionParams.js';
 import { TriggerEffectRowNode } from './triggerEffectRow.js';
 import {
     AddConditionPredicate,
@@ -612,7 +615,28 @@ function chipBodyNodes(binding, row, item)
             ),
         ];
     }
+    const catalogueEntry = CatalogueEntryFor(inner?.p);
+    if (catalogueEntry)
+    {
+        return CatalogueChipNodes(
+            catalogueEntry,
+            inner,
+            catalogueChipBuild(binding, row, item),
+        );
+    }
     return [El(DomTag.Span, triggerClasses.chipLabel, item.label)];
+}
+
+function catalogueChipBuild(binding, row, item)
+{
+    return {
+        label: (text) => El(DomTag.Span, triggerClasses.chipLabel, text),
+        prefix: (text) => El(DomTag.Span, triggerClasses.chipPrefix, text),
+        button: chipParamButton,
+        change: (patch) => binding.edit(
+            (def) => UpdateIfPredicateField(def, row.index, item.position, patch),
+        ),
+    };
 }
 
 function conditionChip(binding, row, item)
@@ -1276,27 +1300,42 @@ export function TriggersTemplatesButton(binding)
  * Structured WHEN / IF / LIMIT / THEN trigger blocks for the bound record. `footer: false`
  * leaves out the empty line and the Add / Templates bar, for a header that holds them.
  */
+// Every edit also drops a saved target the engine ignores (a held modifier's), so old records
+// clean themselves on their next change.
+function droppingTargets(binding)
+{
+    return {
+        ...binding,
+        edit: (change) => binding.edit((def) =>
+        {
+            change(def);
+            DropIgnoredTargets(def);
+        }),
+    };
+}
+
 export function TriggerRowNodes(binding, { footer = true } = {})
 {
     const list = TriggerRows(binding.record);
+    const bound = droppingTargets(binding);
     if (!list.length)
     {
         return footer
             ? [
                 MutedLine(triggerWords(wordIds.none)),
-                footerAddBar(binding),
+                footerAddBar(bound),
             ]
             : [];
     }
-    const notice = customTextSyncNotice(binding);
-    const nodes = list.map((row) => triggerBlock(binding, row, list.length));
+    const notice = customTextSyncNotice(bound);
+    const nodes = list.map((row) => triggerBlock(bound, row, list.length));
     if (notice)
     {
         nodes.push(notice);
     }
     if (footer)
     {
-        nodes.push(footerAddBar(binding));
+        nodes.push(footerAddBar(bound));
     }
     return nodes;
 }

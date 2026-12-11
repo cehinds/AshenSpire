@@ -30,6 +30,34 @@ export function IsTargetlessOp(op)
     return Boolean(params && !Object.hasOwn(params, newFeature.targetParam));
 }
 
+/** Whether the op is one that never takes a target, so a saved one is not shown. */
+export function IsTargetDropped(op)
+{
+    return newFeature.targetlessOps.includes(op);
+}
+
+/** Drops a saved target from every effect whose op takes none (the engine ignores it). */
+export function DropIgnoredTargets(def)
+{
+    const dropFrom = (effects) =>
+    {
+        for (const effect of effects || [])
+        {
+            if (effect && IsTargetDropped(effect.op))
+            {
+                delete effect[newFeature.targetParam];
+            }
+            dropFrom(effect?.do);
+            dropFrom(effect?.then);
+            dropFrom(effect?.else);
+        }
+    };
+    for (const trigger of def?.triggers || [])
+    {
+        dropFrom(trigger.do);
+    }
+}
+
 function dynamicExtrasFor(op)
 {
     if (op === CHANGE_ATTRIBUTE_OP)

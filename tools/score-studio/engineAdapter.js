@@ -119,6 +119,7 @@ export const ResolveCalibrationConfig = routed((selected) => selected.resolveCal
 export { balance as gameBalance } from '../../src/content/balance.js';
 export { COMPOSE_SOURCES } from '../../src/model/composeChoices.js';
 export { TriggerEffectRows } from '../../src/model/triggerVocabulary.js';
+export { VOCAB_KINDS, VocabEntries } from '../../src/model/ruleVocab.js';
 
 export {
     ExpandLoose,

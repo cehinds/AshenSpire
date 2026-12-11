@@ -13,7 +13,8 @@ import {
     StanceLabel,
 } from '../../dynamicChoices.js';
 import { TriggerPreviewSentence } from '../../effectText.js';
-import { IsTargetlessOp } from '../../featureDefaults.js';
+import { CatalogueSummary } from './triggerConditionCatalogue.js';
+import { IsTargetDropped, IsTargetlessOp } from '../../featureDefaults.js';
 import { Capitalise } from '../../studioCore.js';
 import {
     ConditionVocabWords,
@@ -129,6 +130,11 @@ function countFieldFor(effect)
     {
         return { field: effectFields.bands, signed: true, rangeKey: effectFields.bands };
     }
+    const opRangeKey = triggersSection.ranges.amountRangeByOp[effect.op];
+    if (opRangeKey)
+    {
+        return { field: effects.amountField, signed: true, rangeKey: opRangeKey };
+    }
     return { field: effects.amountField, signed: false, rangeKey: effects.amountField };
 }
 
@@ -161,6 +167,7 @@ function countOf(effect)
         text: isNumber && signed
             ? signedText(raw)
             : String(raw),
+        raw,
         editable: isNumber,
     };
 }
@@ -283,11 +290,12 @@ function effectPart(effect, doIndex, place = {})
 {
     const isStatus = effect.op === effects.statusOp;
     const isExhaustSelf = effect.op === EXHAUST_OP && effect.self === true;
-    const hasTarget = effect.target !== undefined || !IsTargetlessOp(effect.op);
+    const hasTarget = !IsTargetDropped(effect.op)
+        && (effect.target !== undefined || !IsTargetlessOp(effect.op));
     const fallbackTarget = hasTarget
         ? effectDefaults.target
         : null;
-    const targetValue = effect.target !== undefined
+    const targetValue = hasTarget && effect.target !== undefined
         ? effect.target
         : fallbackTarget;
     const hitsValue = Number.isFinite(effect.hits)
@@ -435,6 +443,11 @@ function conditionLabel(predicate)
     if (predicate.p === conditionPredicates.everyNthCardThisCombat && Number.isFinite(predicate.n))
     {
         return chipLabelWord(chipLabelIds.everyNth, { n: predicate.n });
+    }
+    const catalogueSummary = CatalogueSummary(predicate);
+    if (catalogueSummary)
+    {
+        return catalogueSummary;
     }
     const vocab = ConditionVocabWords(predicate.p);
     return Capitalise(vocab || predicate.p);

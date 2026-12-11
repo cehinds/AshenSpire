@@ -13,6 +13,7 @@ import {
     VocabWords,
 } from '../../../src/model/ruleVocab.js';
 import { StudioText } from '../studioText.js';
+import { CatalogueSentence } from './workspace/inspector/triggerConditionCatalogue.js';
 import { CombatStanceLabel } from './dynamicChoices.js';
 import { StatusLabel } from './statusLabels.js';
 import { Capitalise } from './studioCore.js';
@@ -196,6 +197,13 @@ function nonTagConditionPhrase(inner, negated)
     if (inner.p === predicates.cardTypeIs && inner.type)
     {
         return cardTypeConditionPhrase(inner, negated);
+    }
+    const catalogueSentence = CatalogueSentence(inner);
+    if (catalogueSentence !== undefined)
+    {
+        return negated
+            ? conditionWord(conditionWords.notGeneric, { [tokens.vocab]: catalogueSentence })
+            : catalogueSentence;
     }
     const simpleEntry = conditionWords.simple[inner.p];
     if (simpleEntry)
