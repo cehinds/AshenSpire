@@ -81,6 +81,16 @@
             "default": []
           }
         }
+      },
+      "tint": {
+        "label": "Tint",
+        "params": {
+          "filter": {
+            "type": "text",
+            "label": "Filter",
+            "default": ""
+          }
+        }
       }
     }
   },
@@ -140,7 +150,17 @@
     "removeFirst": 0,
     "lastBlock": -1,
     "kindPickChanges": 1,
-    "kindPickIndex": 0
+    "kindPickIndex": 0,
+    "blankedTint": {
+      "kind": "tint"
+    },
+    "typedTint": {
+      "kind": "tint",
+      "filter": "blur(2px)"
+    },
+    "freshTint": {
+      "kind": "tint"
+    }
   },
   "names": {
     "rendererType": "blockList",
@@ -157,7 +177,11 @@
     "byParamJoin": ".",
     "noteKey": "$note",
     "kindSelector": "select",
-    "changeEvent": "change"
+    "changeEvent": "change",
+    "filterName": "filter",
+    "blurText": "blur(2px)",
+    "inputEvent": "input",
+    "blank": ""
   },
   "titles": {
     "typed": "a block shows only its own kind settings, each typed by config",
@@ -167,7 +191,8 @@
     "add": "the list draws one row per block and Add pushes the first kind at its defaults",
     "controls": "a block draws a control per setting and the range on a number",
     "order": "blocks move up and down and remove, in the stored order",
-    "kindPick": "picking another kind keeps the block and reports the whole list"
+    "kindPick": "picking another kind keeps the block and reports the whole list",
+    "optional": "a blank optional setting is left out of the block, a typed one is kept"
   },
   "cases": {
     "switchFrom": {
@@ -202,6 +227,12 @@
         "strength": 3
       }
     ],
-    "pushed": "copied"
+    "pushed": "copied",
+    "oneTint": [
+      {
+        "kind": "tint",
+        "filter": "blur(1px)"
+      }
+    ]
   }
 }

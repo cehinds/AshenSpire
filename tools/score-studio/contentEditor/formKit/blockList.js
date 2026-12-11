@@ -7,6 +7,7 @@ import { GetFieldValue } from '../fieldPaths.js';
 import { FieldRenderer } from '../fieldRenderer.js';
 import { ChildPath } from './fieldProblems.js';
 import {
+    BLANK_VALUE,
     Choices,
     METHOD_KEY,
     ParamInputs,
@@ -181,7 +182,14 @@ export class BlockListRenderer extends FieldRenderer
             path: ChildPath(context.path, param.name),
             onChange: (paramValue) =>
             {
-                step[param.name] = paramValue;
+                if (param.optional && paramValue === BLANK_VALUE)
+                {
+                    delete step[param.name];
+                }
+                else
+                {
+                    step[param.name] = paramValue;
+                }
                 context.onChange();
             },
         };

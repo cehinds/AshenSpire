@@ -9,6 +9,7 @@ const NUMBER_TYPE = 'number';
 const TEXT_TYPE = 'text';
 const LIST_TYPE = 'list';
 const BLANK_KEY = 'blankIs';
+export const BLANK_VALUE = '';
 const SCALAR_TYPES = Object.freeze([
     NUMBER_TYPE,
     TEXT_TYPE,
@@ -177,6 +178,12 @@ function specWords(spec)
     );
 }
 
+// A setting whose default is the empty string is optional: blank means leave it out.
+function isOptionalSpec(spec)
+{
+    return spec.default === BLANK_VALUE;
+}
+
 // One input per setting of a step's method, typed by `paramInputs[<param type>]` in config.
 // `byParam` names an input for one setting as `<method>.<setting>`; it wins over the type's.
 export function ParamInputs(
@@ -195,6 +202,7 @@ export function ParamInputs(
         const named = byParam?.[[methodId, name].join(PATH_SEPARATOR)];
         return {
             name,
+            optional: isOptionalSpec(spec),
             field: {
                 ...(named || paramInputs?.[spec.type] || defaultInput),
                 ...specWords(spec),
@@ -224,7 +232,7 @@ export function StepFor(
         {
             step[name] = oldStep[name];
         }
-        else if (fallback !== undefined)
+        else if (fallback !== undefined && !isOptionalSpec(paramSpec(param)))
         {
             step[name] = structuredClone(fallback);
         }

@@ -23,7 +23,7 @@ const {
     titles: TITLES,
     cases: SAMPLES,
 } = CASES;
-const [FIRST_KIND, SECOND_KIND] = Object.keys(CATALOG.kinds);
+const [FIRST_KIND, SECOND_KIND, TINT_KIND] = Object.keys(CATALOG.kinds);
 
 function ownClass(names)
 {
@@ -203,4 +203,26 @@ test(TITLES.kindPick, () =>
         assert.equal(reported[EXPECT.kindPickIndex][FIELD.methodKey], SECOND_KIND);
         assert.equal(stored[EXPECT.kindPickIndex][FIELD.methodKey], SECOND_KIND);
     });
+});
+
+test(TITLES.optional, () =>
+{
+    const stored = structuredClone(SAMPLES.oneTint);
+    draw(stored, ({ control }) =>
+    {
+        const filter = labelled(control)[NAMES.filterName];
+        filter.value = NAMES.blurText;
+        filter.dispatchEvent(new Event(NAMES.inputEvent));
+        assert.deepEqual(stored[EXPECT.kindPickIndex], EXPECT.typedTint);
+        filter.value = NAMES.blank;
+        filter.dispatchEvent(new Event(NAMES.inputEvent));
+        assert.deepEqual(stored[EXPECT.kindPickIndex], EXPECT.blankedTint);
+    });
+    const fresh = StepFor(
+        TINT_KIND,
+        CATALOG.kinds[TINT_KIND],
+        undefined,
+        FIELD.methodKey,
+    );
+    assert.deepEqual(fresh, EXPECT.freshTint);
 });
