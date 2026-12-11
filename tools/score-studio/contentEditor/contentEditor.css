@@ -199,6 +199,15 @@ body.studio-body .ce-form-body {
   max-width: 1100px;
 }
 body.studio-body .ce-field { display: contents; }
+body.studio-body span.ce-field-boolean { display: block; grid-column: 1 / -1; }
+body.studio-body .ce-bool-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--st-muted);
+  cursor: pointer;
+}
 body.studio-body .ce-label {
   padding-top: 5px;
   color: var(--st-muted);

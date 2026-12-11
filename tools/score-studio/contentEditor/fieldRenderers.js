@@ -47,6 +47,7 @@ const RENDERER_TYPES = {
     reactionGrants: ReactionGrantsFieldRenderer,
     triggers: TriggersFieldRenderer,
 };
+const BOOLEAN_TYPE = 'boolean';
 const keepControl = (control) => control;
 const FORM_CONTROLS = 'input, select, textarea, button';
 const CLASS_SEPARATOR = ' ';
@@ -84,6 +85,22 @@ export function CreateFieldRenderers(ui)
     return registry;
 }
 
+// A boolean is one inline span: the label text and its checkbox, so a click on the text toggles
+// it and the hint stays on hover.
+function booleanLine({ ui, className, field, control, line })
+{
+    const text = El(DomTag.Span, { text: field.label });
+    const toggle = El(
+        DomTag.Label,
+        {
+            className: ui.classes.booleanLine,
+            title: field.hint || field.path,
+        },
+        [text, control],
+    );
+    return El(DomTag.Span, { className }, [toggle, line]);
+}
+
 // One labelled form line for a configured field, with its problems listed under it.
 // `wrapControl` may add to the control's cell, as inherited template fields do.
 export function RenderField(
@@ -118,6 +135,10 @@ export function RenderField(
         `${ui.classes.fieldTypePrefix}${field.type}`,
         field.lineClass,
     ].filter(Boolean).join(CLASS_SEPARATOR);
+    if (field.type === BOOLEAN_TYPE)
+    {
+        return booleanLine({ ui, className, field, control: wrapControl(control), line });
+    }
     const head = control.headAction
         ? El(DomTag.Div, { className: ui.classes.fieldHead }, [label, control.headAction])
         : label;

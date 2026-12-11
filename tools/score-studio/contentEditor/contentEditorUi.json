@@ -351,6 +351,7 @@
     "inherited": "is-inherited",
     "inheritCell": "ce-inherit-cell",
     "booleanToggle": "studio-toggle ce-bool-toggle",
+    "booleanLine": "ce-bool-line",
     "override": "studio-toggle ce-override",
     "templateNote": "ce-template-note",
     "templateProblem": "ce-template-problem"

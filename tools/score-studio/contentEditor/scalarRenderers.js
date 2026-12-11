@@ -100,7 +100,7 @@ export class BooleanRenderer extends FieldRenderer
         const shown = value ?? field.default;
         box.checked = shown === true;
         return El(
-            DomTag.Label,
+            DomTag.Span,
             { className: this.classes.booleanToggle },
             [box],
         );
