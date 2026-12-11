@@ -28,7 +28,7 @@ import {
     BuildToolsSlot,
     SetCountText,
 } from './galleryToolbarParts.js';
-import { BuildReloadButton } from './galleryReload.js';
+import { BuildReloadButton, CancelGalleryLoad } from './galleryReload.js';
 import {
     InstallSelectionProviders,
     OnGallerySelectionChanged,
@@ -278,6 +278,7 @@ function refreshPickers(toolbar)
 
 function refreshGallery(galleryKey)
 {
+    CancelGalleryLoad();
     const toolbar = toolbars.get(galleryKey);
     if (!toolbar)
     {

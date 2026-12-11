@@ -8,6 +8,7 @@
   ],
   "$note_actionEvents": "A user action starts a new 'last action' count; requests made within actionWindowSeconds of it belong to it.",
   "actionWindowSeconds": 3,
+  "millisecondsPerSecond": 1000,
   "topUrls": 12,
   "queryMark": "?",
   "bytesPerKilobyte": 1024,

@@ -62,7 +62,7 @@ function chipLabel(level, counts)
     {
         return words('chip', tokens);
     }
-    return words('networkChip', {
+    return words(output.networkWords.chip, {
         ...tokens,
         requests: NetworkMeterStats().total,
     });
@@ -71,13 +71,13 @@ function chipLabel(level, counts)
 function networkTip()
 {
     const stats = NetworkMeterStats();
-    const head = words('networkTip', {
+    const head = words(output.networkWords.tip, {
         requests: stats.total,
         kilobytes: KilobytesText(stats.bytes),
         actionRequests: stats.actionRequests,
         actionKilobytes: KilobytesText(stats.actionBytes),
     });
-    const rows = stats.top.map(([address, count]) => words('networkTopRow', { count, address }));
+    const rows = stats.top.map(([address, count]) => words(output.networkWords.topRow, { count, address }));
     return [head, ...rows].join(output.stack.lineBreak);
 }
 

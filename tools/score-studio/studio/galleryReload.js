@@ -4,13 +4,13 @@
 import reloadConfig from './galleryReload.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
 import { DomAttr, DomEvent, DomTag, InputType } from './kit/dom.js';
-import { ClearMissingImages } from './imageGate.js';
+import { ForgetMissingImages } from './imageGate.js';
+import { CancelContentLoads } from '../contentEditor/contentApi.js';
+import { RevalidateStudioCache } from '../swClient.js';
 
-const MILLISECONDS = 1000;
 const NO_COUNT = 0;
-const TRUE_TEXT = 'true';
-const FALSE_TEXT = 'false';
 const words = reloadConfig.text;
+let current = new AbortController();
 
 function pendingImages(pane)
 {
@@ -25,21 +25,21 @@ function askAgain(pane)
     });
 }
 
-function waitForSettled(pane, onProgress)
+function waitForSettled(pane, onProgress, signal)
 {
-    const deadline = Date.now() + reloadConfig.maxWaitSeconds * MILLISECONDS;
+    const deadline = Date.now() + reloadConfig.maxWaitSeconds * reloadConfig.millisecondsPerSecond;
     return new Promise((resolve) =>
     {
         const check = () =>
         {
             const pending = pendingImages(pane).length;
             onProgress(pending);
-            if (pending === NO_COUNT || Date.now() > deadline)
+            if (pending === NO_COUNT || Date.now() > deadline || signal.aborted)
             {
                 resolve();
                 return;
             }
-            setTimeout(check, reloadConfig.pollSeconds * MILLISECONDS);
+            setTimeout(check, reloadConfig.pollSeconds * reloadConfig.millisecondsPerSecond);
         };
         check();
     });
@@ -59,8 +59,8 @@ function setBusy(button, busy)
     button.setAttribute(
         reloadConfig.ariaBusy,
         busy
-            ? TRUE_TEXT
-            : FALSE_TEXT,
+            ? reloadConfig.ariaTrue
+            : reloadConfig.ariaFalse,
     );
 }
 
@@ -68,24 +68,40 @@ function setBusy(button, busy)
 export function BuildReloadButton(redraw, paneOf)
 {
     const button = document.createElement(DomTag.Button);
-    button.classList.add(...reloadConfig.button.split(' '));
+    button.classList.add(...reloadConfig.button);
     button.type = InputType.button;
     button.title = StudioText(words.tip);
     button.setAttribute(DomAttr.ariaLabel, StudioText(words.tip));
     paintProgress(button, NO_COUNT);
     button.addEventListener(DomEvent.Click, async () =>
     {
+        current.abort();
+        CancelContentLoads();
         setBusy(button, true);
-        ClearMissingImages();
+        ForgetMissingImages();
+        RevalidateStudioCache();
         redraw();
+        current = new AbortController();
+        const { signal } = current;
         const pane = paneOf();
         if (pane)
         {
             askAgain(pane);
-            await waitForSettled(pane, (pending) => paintProgress(button, pending));
+            await waitForSettled(pane, (pending) => paintProgress(button, pending), signal);
+        }
+        if (signal.aborted)
+        {
+            return;
         }
         paintProgress(button, NO_COUNT);
         setBusy(button, false);
     });
     return button;
+}
+
+/** Stops waiting on a Gallery load that a filter or view change made stale. */
+export function CancelGalleryLoad()
+{
+    current.abort();
+    current = new AbortController();
 }

@@ -1,28 +1,7 @@
 {
-  "$note": "The image gate: Studio asks the server for a missing picture once, then remembers it, so redraws and reloads do not repeat the 404.",
-  "remember": {
-    "$note": "A missing picture is remembered in this tab. A page reload keeps it for this many seconds; the Gallery's Reload clears it.",
-    "storageKey": "ashenspire:scoreStudioMissingArt:v1",
-    "keepSeconds": 600,
-    "maxEntries": 5000
-  },
-  "markupSetters": [
-    "innerHTML",
-    "outerHTML"
-  ],
-  "missingStatus": 404,
-  "learnFrom": [
-    "img",
-    "css",
-    "other"
-  ],
-  "stubUrl": "data:,",
-  "sameOriginOnly": true,
-  "waitSeconds": 2,
-  "$note_waitSeconds": "Pictures asked for twice at once wait for the first answer; if none comes in this long they load on their own.",
-  "events": {
-    "failed": "error",
-    "loaded": "load",
-    "cleared": "studio-image-gate-cleared"
-  }
+  "$note": "The image gate: a picture that failed to load is remembered for the tab and drawn as the placeholder from then on, so redraws do not ask for it again. The Gallery's Reload forgets them.",
+  "placeholder": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+  "failedEvent": "error",
+  "imageTag": "IMG",
+  "$note_imageTag": "Only pictures are swapped; scripts and styles that fail are left alone."
 }

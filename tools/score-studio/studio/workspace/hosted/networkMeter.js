@@ -2,7 +2,6 @@
 // addresses were asked for most. It reads the browser's resource timing, so it sees every request.
 import meterConfig from './networkMeter.json' with { type: 'json' };
 
-const MILLISECONDS = 1000;
 const NO_COUNT = 0;
 const FIRST_COUNT = 1;
 const listeners = new Set();
@@ -23,7 +22,7 @@ function addressOf(name)
 
 function inActionWindow(now)
 {
-    return now - state.actionStart < meterConfig.actionWindowSeconds * MILLISECONDS;
+    return now - state.actionStart < meterConfig.actionWindowSeconds * meterConfig.millisecondsPerSecond;
 }
 
 function record(entry, now)
