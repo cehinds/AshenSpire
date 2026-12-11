@@ -1731,6 +1731,18 @@
           "hint": "A hit that costs this much HP or more flashes and recoils as heavy."
         },
         {
+          "path": "hitFlash.maskOpacity.white",
+          "label": "Player white flash strength",
+          "type": "number",
+          "hint": "How solid the player figure's flash is (1 = a solid silhouette)."
+        },
+        {
+          "path": "hitFlash.maskOpacity.red",
+          "label": "Player red flash strength",
+          "type": "number",
+          "hint": "How solid the player figure's flash is (1 = a solid silhouette)."
+        },
+        {
           "path": "hitFlash.tintEnd",
           "label": "Hit flash tint share",
           "type": "number",

@@ -13,6 +13,7 @@ import {
   hitRecoilDistance,
   hitSquashBox,
   hitTintActive,
+  hitFlashMaskOpacity,
   isHeavyHit,
   hitFxCssVars,
   hitFxIssues,
@@ -178,4 +179,12 @@ test(titles.heavy, () => {
   const fx = read(cases.paths.fx);
   assert.match(fx, new RegExp(cases.heavyPatterns.fx));
   assert.match(fx, new RegExp(cases.heavyPatterns.pass));
+});
+
+test(titles.opacity, () => {
+  const { solid, flash, red } = cases.opacity;
+  assert.equal(hitFlashMaskOpacity(flash), solid);
+  assert.equal(hitFlashMaskOpacity(red), red.maskOpacity.red);
+  assert.equal(hitFlashMaskOpacity(), HIT_FLASH.maskOpacity[HIT_FLASH.style]);
+  assert.match(read(cases.paths.stage), new RegExp(cases.canvasPatterns.opacity));
 });

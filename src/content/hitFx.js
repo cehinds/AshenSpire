@@ -10,7 +10,7 @@ const MIN_INCLUSIVE = 0;
 const NO_SQUASH = 1;
 const MIN_HEAVY_HP = 1;
 
-const { style, ms, heavyMs, heavyMinHp, tintEnd, filters, maskColors } = combatFeel.hitFlash;
+const { style, ms, heavyMs, heavyMinHp, tintEnd, filters, maskColors, maskOpacity } = combatFeel.hitFlash;
 
 export const HIT_FLASH = Object.freeze({
   style,
@@ -20,6 +20,7 @@ export const HIT_FLASH = Object.freeze({
   tintEnd,
   filters: Object.freeze({ ...filters }),
   maskColors: Object.freeze({ ...maskColors }),
+  maskOpacity: Object.freeze({ ...maskOpacity }),
 });
 
 /** hitFlashMaskColor(flash?) → the colour the player figure's canvas tint is painted in. */
@@ -104,6 +105,7 @@ function flashChecks(flash)
   return [
     [styleNames.includes(flash.style), fill(issueText.style, { names: styleNames.join() })],
     [styleNames.every((name) => Boolean(flash.maskColors?.[name])), issueText.maskColor],
+    [styleNames.every((name) => isShare(flash.maskOpacity?.[name])), issueText.maskOpacity],
     [Number.isFinite(flash.ms) && flash.ms > MIN_EXCLUSIVE, issueText.ms],
     [Number.isFinite(flash.heavyMs) && flash.heavyMs >= flash.ms, issueText.heavyMs],
     [Number.isInteger(flash.heavyMinHp) && flash.heavyMinHp >= MIN_HEAVY_HP, issueText.heavyMinHp],
@@ -187,6 +189,12 @@ export function hitRecoilDistance(heavy, knockback = KNOCKBACK_PX)
 {
   const distance = heavy ? knockback.playerHeavy : knockback.player;
   return 0 - distance;
+}
+
+/** hitFlashMaskOpacity(flash?) → how solid the canvas tint is for the chosen style. */
+export function hitFlashMaskOpacity(flash = HIT_FLASH)
+{
+  return flash.maskOpacity[flash.style];
 }
 
 /** hitTintActive(progress, flash?) → whether the tint is still on at this 0..1 point of the reaction. */
