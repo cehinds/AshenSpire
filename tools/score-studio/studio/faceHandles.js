@@ -189,11 +189,7 @@ function cqwCorner(rect, scope)
 
 function applyResize(sessions, handle, pixelDelta, scope, event)
 {
-    const options = {
-        snapOff: event[config.resize.snapOffKey],
-        keepAspect: event[config.resize.aspectKey],
-        fromCentre: event[config.resize.centreKey],
-    };
+    const options = { snapOff: event[config.snapOffKey] };
     if (sessions.length === config.single && sessions[0].session.Resize)
     {
         const delta = {
@@ -215,7 +211,7 @@ function advanceTrack(track, origin, moveEvent, label, freeze)
         x: moveEvent.clientX - track.last.x,
         y: moveEvent.clientY - track.last.y,
     };
-    const gain = track.fine && moveEvent[config.fineKey]
+    const gain = moveEvent[config.fineKey]
         ? config.fineGain
         : config.single;
     track.last = {
@@ -312,12 +308,7 @@ async function beginGesture(event, handle)
     );
     const freeze = config.autoFitDuringDrag === config.freezeValue
         && sessions.some((item) => item.driver.FreezesFit);
-    const track = {
-        started: false,
-        fine: !handle,
-        last: origin,
-        pixelDelta: { x: 0, y: 0 },
-    };
+    const track = { started: false, last: origin, pixelDelta: { x: 0, y: 0 } };
     const apply = (moveEvent) =>
     {
         advanceTrack(track, origin, moveEvent, label, freeze);

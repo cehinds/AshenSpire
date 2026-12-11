@@ -34,8 +34,7 @@
         "frame": ".face-sel-move",
         "outline": ".face-sel-selected",
         "handle": ".face-sel-handle[data-corner=\"se\"]",
-        "textNodes": ".ic-text *",
-        "face": "#tab-card-preview .illustrated-card-face"
+        "textNodes": ".ic-text *"
     },
     "gestures": [
         {
@@ -72,27 +71,6 @@
                 ],
                 "value": false
             }
-        },
-        {
-            "name": "move off the card",
-            "grab": "frame",
-            "dx": 600,
-            "dy": 400,
-            "clamped": true
-        },
-        {
-            "name": "shrink past the minimum",
-            "grab": "handle",
-            "dx": -250,
-            "dy": -150,
-            "clamped": true
-        },
-        {
-            "name": "corner past the opposite edge",
-            "grab": "handle",
-            "dx": -300,
-            "dy": -120,
-            "clamped": true
         }
     ],
     "messages": {
@@ -106,8 +84,7 @@
         "mutations": "{gesture}: {count} nodes were added or removed before the release",
         "frames": "{gesture}: frame time p95 {p95} ms is over {budget} ms",
         "passed": "face gestures: {count} gestures passed",
-        "font": "{gesture}: the text size changed while auto scale is off",
-        "bounds": "{gesture}: the box ended at {rect}, outside the card or too small"
+        "font": "{gesture}: the text size changed while auto scale is off"
     },
     "draftFile": {
         "module": "/tools/score-studio/contentEditor/contentEditor.js",
@@ -120,7 +97,5 @@
             "autoScale"
         ],
         "value": true
-    },
-    "resizeSnapOffKey": "Control",
-    "minSizePx": 8
+    }
 }

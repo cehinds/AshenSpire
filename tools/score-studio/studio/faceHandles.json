@@ -36,11 +36,6 @@
     "sw": "nesw-resize"
   },
   "snapOffKey": "altKey",
-  "resize": {
-    "snapOffKey": "ctrlKey",
-    "aspectKey": "shiftKey",
-    "centreKey": "altKey"
-  },
   "cancelKey": "Escape",
   "dragThresholdPx": 3,
   "fineKey": "shiftKey",

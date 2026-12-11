@@ -152,10 +152,7 @@ async function drag(page, gesture, start)
         x: target.left + target.width / 2,
         y: target.top + target.height / 2,
     };
-    const snapOff = gesture.grab === 'handle'
-        ? cases.resizeSnapOffKey
-        : cases.snapOffKey;
-    await page.keyboard.down(snapOff);
+    await page.keyboard.down(cases.snapOffKey);
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();
     await page.evaluate(startRecording);
@@ -170,33 +167,14 @@ async function drag(page, gesture, start)
         await page.mouse.move(from.x + pointer.x, from.y + pointer.y, { steps: perStep });
         await frames(page);
         preview = await rectOf(page, selectors.layer);
-        if (!gesture.clamped)
-        {
-            checkPreview(gesture.name, step, start, preview, pointer, gesture.grab);
-        }
+        checkPreview(gesture.name, step, start, preview, pointer, gesture.grab);
     }
     const recorded = await page.evaluate(stopRecording);
     checkRecorded(gesture, recorded);
     await page.mouse.up();
-    await page.keyboard.up(snapOff);
+    await page.keyboard.up(cases.snapOffKey);
     await page.waitForTimeout(cases.settleMs);
     return preview;
-}
-
-// A clamped gesture ends inside the card face with a size above the minimum, never flipped.
-async function checkBounds(page, gesture)
-{
-    const rect = await rectOf(page, selectors.layer);
-    const face = await rectOf(page, selectors.face);
-    const inside = rect.left >= face.left - tolerancePx
-        && rect.top >= face.top - tolerancePx
-        && rect.left + rect.width <= face.left + face.width + tolerancePx
-        && rect.top + rect.height <= face.top + face.height + tolerancePx;
-    assert.ok(inside, Fill(messages.bounds, { gesture: gesture.name, rect: show(rect) }));
-    assert.ok(
-        rect.width >= cases.minSizePx && rect.height >= cases.minSizePx,
-        Fill(messages.bounds, { gesture: gesture.name, rect: show(rect) }),
-    );
 }
 
 async function checkAfterRelease(page, gesture, preview)
@@ -207,10 +185,6 @@ async function checkAfterRelease(page, gesture, preview)
         rect: show(rect),
         preview: show(preview),
     }));
-    if (gesture.clamped)
-    {
-        await checkBounds(page, gesture);
-    }
     const frame = await rectOf(page, selectors.frame);
     assert.ok(near(frame, rect), Fill(messages.frame, {
         gesture: gesture.name,

@@ -8,7 +8,6 @@ import {
     RectAfterScale,
     RectAfterShift,
 } from '../../engineAdapter.js';
-import { MoveRect, ResizeRect } from '../gestureGeometry.js';
 import { ResolvePartFrame, WritePartFrame } from '../partFrameApi.js';
 import config from './boxDriver.json' with { type: 'json' };
 
@@ -45,33 +44,6 @@ function placeLayer(layer, now)
         width: percent((now.R - now.L) * perCqw, parent.width),
         height: percent((now.B - now.T) * perCqw, parent.height),
     });
-}
-
-function vertical(face)
-{
-    return face.width / face.height;
-}
-
-// The cqw rect as { x, y, w, h } in percent of the card face, the helpers' unit.
-function toPercent(rect, face)
-{
-    return {
-        x: rect.L,
-        y: rect.T * vertical(face),
-        w: rect.R - rect.L,
-        h: (rect.B - rect.T) * vertical(face),
-    };
-}
-
-// A helper's percent rect back as the cqw rect the layer is placed from.
-function clamped(next, face)
-{
-    return {
-        L: next.x,
-        T: next.y / vertical(face),
-        R: next.x + next.w,
-        B: (next.y + next.h) / vertical(face),
-    };
 }
 
 // How far each edge moved, in percent of the card along its own axis (the card is not square).
@@ -149,31 +121,10 @@ export const BoxDriver = {
                 last = null;
                 layer.setAttribute(config.styleAttribute, styled ?? config.blank);
             },
-            Move: (delta, options) =>
-            {
-                const snapped = RectAfterMove(rect, delta, options?.snapOff);
-                write(clamped(MoveRect(
-                    toPercent(rect, face),
-                    snapped.L - rect.L,
-                    (snapped.T - rect.T) * vertical(face),
-                    config.bounds,
-                ), face));
-            },
+            Move: (delta, options) => write(RectAfterMove(rect, delta, options?.snapOff)),
             Resize: (handle, delta, options) =>
             {
-                const snapped = RectAfterResize(rect, handle, delta, options?.snapOff);
-                write(clamped(ResizeRect(
-                    toPercent(rect, face),
-                    handle,
-                    (handle.includes(config.east) ? snapped.R - rect.R : snapped.L - rect.L),
-                    (handle.includes(config.south) ? snapped.B - rect.B : snapped.T - rect.T) * vertical(face),
-                    {
-                        ...config.resizeLimits,
-                        bounds: config.bounds,
-                        keepAspect: options?.keepAspect,
-                        fromCentre: options?.fromCentre,
-                    },
-                ), face));
+                write(RectAfterResize(rect, handle, delta, options?.snapOff));
             },
             Scale: (factor, options, shift) =>
             {
