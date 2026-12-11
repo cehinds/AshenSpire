@@ -1,13 +1,20 @@
 {
-  "$note": "Commands the game UI can raise (ashen.commands@2). Every UI event names one; tools/ui-validate.mjs checks them. Params are open objects until each handler declares its own.",
+  "$note": "Commands the game UI can raise (ashen.commands@2). Every UI event names one; tools/ui-validate.mjs checks them. Each params schema is closed to the payload its handler receives.",
   "format": "ashen.commands@2",
+  "defs": {
+    "saveSlot": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
   "commands": {
     "app.quit": {
       "scope": "host",
       "handler": "src/ui/screens/title.js#mountTitle.onQuit",
       "description": "Quit the application (title, combat and map pass onQuit).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -503,7 +510,8 @@
       "handler": "src/ui/screens/title.js#mountTitle.onOffline",
       "description": "Open the offline play options.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -519,7 +527,8 @@
       "handler": "src/ui/screens/title.js#mountTitle.onProfile",
       "description": "Open the player profile.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -695,14 +704,25 @@
       "handler": "src/ui/screens/title.js#mountTitle.onContinue",
       "description": "Continue a saved run.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/defs/saveSlot"
+          }
+        },
+        "required": [
+          "slot"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "slot": 1
+          }
         }
       ]
     },
@@ -711,14 +731,25 @@
       "handler": "src/ui/screens/title.js#mountTitle.onNew",
       "description": "Begin a new run.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/defs/saveSlot"
+          }
+        },
+        "required": [
+          "slot"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "slot": 1
+          }
         }
       ]
     },
@@ -727,7 +758,8 @@
       "handler": "src/ui/screens/title.js#mountTitle.onQuickStart",
       "description": "Begin a run with the default character.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -791,14 +823,32 @@
       "handler": "src/ui/screens/title.js#mountTitle.onDelete",
       "description": "Delete a save slot.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/defs/saveSlot"
+          },
+          "from": {
+            "enum": [
+              "load",
+              "new"
+            ]
+          }
+        },
+        "required": [
+          "slot"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": false,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "slot": 2,
+            "from": "load"
+          }
         }
       ]
     },
@@ -823,7 +873,8 @@
       "handler": "src/ui/screens/title.js#mountTitle.onSettings",
       "description": "Open settings (title, creation and prologue pass onSettings).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
