@@ -1010,16 +1010,8 @@ body.studio-body .ce-sigil-preview svg { display: block; width: 100%; height: 10
 body.studio-body .ce-sigil-shape .ce-sigil-search { grid-column: 2; }
 
 /* The anchor picker: a 3x3 grid of points and an Off button. */
-body.studio-body .ce-anchor-picker { display: grid; grid-template-columns: repeat(3, 18px) auto; gap: 2px; align-items: center; }
-body.studio-body .ce-anchor-cell { width: 18px; height: 18px; padding: 0; line-height: 1; font-size: 9px; border: 1px solid var(--studio-border, #555); background: transparent; color: inherit; cursor: pointer; }
-body.studio-body .ce-anchor-cell-selected { background: var(--studio-accent, #d6bd85); color: #000; }
-body.studio-body .ce-anchor-clear { grid-column: 4; grid-row: 1; margin-left: var(--studio-gap-1); font-size: 11px; }
 
 /* The multi-select: chosen chips (the selected-outline colour, from the design tokens) and an add dropdown. */
-body.studio-body .ce-multi-select { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
-body.studio-body .ce-multi-chip { display: inline-flex; align-items: center; gap: 3px; padding: 0 4px; border: 1px solid var(--ce-selection-color, var(--studio-accent, #d6bd85)); border-radius: 3px; font-size: 11px; background: color-mix(in srgb, var(--ce-selection-color, var(--studio-accent, #d6bd85)) 18%, transparent); }
-body.studio-body .ce-multi-chip-remove { padding: 0 2px; border: 0; background: transparent; color: inherit; cursor: pointer; }
-body.studio-body .ce-multi-add { width: auto; }
 /* Grouped sides: a header value for every side, a fold of one row per side, a dot when any side overrides. */
 body.studio-body .ce-grouped { display: flex; flex-direction: column; gap: 2px; width: 100%; }
 body.studio-body .ce-grouped-header { display: flex; align-items: center; gap: 4px; }
@@ -1036,3 +1028,14 @@ body.studio-body .ce-multi-chip-selected { background: var(--ce-selection-color,
 body.studio-body .ce-global-governing { box-shadow: -2px 0 0 var(--ce-selection-color, var(--studio-accent, #d6bd85)); }
 body.studio-body .ce-new-rule { display: block; width: 100%; margin: 4px 0; white-space: normal; }
 .ce-layer-geometry { display: flex; flex-direction: column; gap: 4px; }
+body.studio-body .ce-field-searchSelect { --ce-control-width: var(--ce-control-width-select); }
+body.studio-body .ce-search-select { position: relative; }
+body.studio-body .ce-search-button { width: 100%; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.studio-body .ce-search-panel { z-index: 60; display: flex; flex-direction: column; gap: 2px; padding: 4px; max-width: 92vw; background: var(--st-panel, #1c1c20); border: 1px solid var(--st-border, #444); border-radius: 4px; box-shadow: 0 4px 14px rgb(0 0 0 / 40%); }
+body.studio-body .ce-search-list { max-height: 240px; overflow: auto; display: flex; flex-direction: column; }
+body.studio-body .ce-search-row { display: flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 4px; cursor: pointer; font-size: 12px; }
+body.studio-body .ce-search-row:hover, body.studio-body .ce-search-row.is-active { background: color-mix(in srgb, var(--st-accent, #d6bd85) 22%, transparent); }
+body.studio-body .ce-search-row.is-dim { opacity: 0.45; }
+body.studio-body .ce-search-enabled { border-bottom: 1px solid var(--st-border, #444); margin-bottom: 2px; }
+body.studio-body .ce-search-mark { width: 14px; text-align: center; }
+body.studio-body .ce-search-empty { padding: 4px; opacity: 0.6; font-size: 12px; }

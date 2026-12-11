@@ -246,7 +246,8 @@
         "numberOrToken": { "minPx": 96, "sharePercent": 30, "maxPx": 180 },
         "text": { "minPx": 120, "sharePercent": 50, "maxPx": 280 },
         "groupedSides": { "minPx": 96, "sharePercent": 30, "maxPx": 140 },
-        "select": { "minPx": 120, "sharePercent": 50, "maxPx": 280 }
+        "select": { "minPx": 120, "sharePercent": 50, "maxPx": 280 },
+        "searchSelect": { "minPx": 120, "sharePercent": 50, "maxPx": 280 }
       },
       "wideLayout": "wide",
       "wideTypes": [

@@ -2,7 +2,7 @@
 import { El } from './dom.js';
 import { DomTag } from '../studio/kit/dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
-import { AnchorPickerRenderer } from './formKit/anchorPicker.js';
+import { SearchSelectRenderer } from './formKit/searchSelect.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { AttributeWeightsRenderer } from './formKit/attributeWeights.js';
 import { GroupedSidesRenderer } from './formKit/groupedSides.js';
@@ -14,7 +14,6 @@ import { SelectRenderer } from './formKit/sourceSelect.js';
 import { FieldLayoutClass, FieldTitle } from './formKit/controlSizes.js';
 import { ModifiersFieldRenderer } from './formKit/modifiersField.js';
 import { ReactionGrantsFieldRenderer } from './formKit/reactionGrantsField.js';
-import { MultiSelectRenderer } from './formKit/multiSelect.js';
 import { PairGridRenderer } from './formKit/pairGrid.js';
 import { TriggersFieldRenderer } from './formKit/triggersField.js';
 import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js';
@@ -45,8 +44,7 @@ const RENDERER_TYPES = {
     choiceLines: ChoiceLinesRenderer,
     groupedSides: GroupedSidesRenderer,
     layerGeometry: LayerGeometryRenderer,
-    anchorPicker: AnchorPickerRenderer,
-    multiSelect: MultiSelectRenderer,
+    searchSelect: SearchSelectRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
     attributeWeights: AttributeWeightsRenderer,
     pairGrid: PairGridRenderer,

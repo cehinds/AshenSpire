@@ -2835,7 +2835,7 @@
         {
           "path": "rules.textBox.anchor",
           "label": "Anchor (text point)",
-          "type": "anchorPicker",
+          "type": "searchSelect",
           "rows": [
             "top",
             "middle",
@@ -2846,12 +2846,13 @@
             "center",
             "right"
           ],
-          "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below."
+          "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below.",
+          "offLabel": "Off"
         },
         {
           "path": "rules.textBox.anchorAt",
           "label": "Anchor at (box point)",
-          "type": "anchorPicker",
+          "type": "searchSelect",
           "rows": [
             "top",
             "middle",
@@ -2862,7 +2863,8 @@
             "center",
             "right"
           ],
-          "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward."
+          "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward.",
+          "offLabel": "Off"
         },
         {
           "path": "rules.textBox.anchorAt.yPercent",
@@ -3068,7 +3070,7 @@
             {
               "path": "targets.sections",
               "label": "Sections",
-              "type": "multiSelect",
+              "type": "searchSelect",
               "from": {
                 "file": "games/ashenspire/content/settings/art.json",
                 "path": "balanceIllustratedCard.textRules.sections",
@@ -3081,19 +3083,23 @@
               },
               "labelKey": "label",
               "hintKey": "note",
-              "hint": "The text sections this rule applies to."
+              "hint": "The text sections this rule applies to.",
+              "multi": true,
+              "offLabel": "All"
             },
             {
               "path": "targets.cardTypes",
               "label": "Card types",
-              "type": "multiSelect",
+              "type": "searchSelect",
               "from": {
                 "file": "games/ashenspire/content/settings/cards.json",
                 "path": "balanceCardTypes.types",
                 "key": "id"
               },
               "labelKey": "id",
-              "hint": "Only these card types. Blank is every type; naming types makes the rule more specific than a section-only rule."
+              "hint": "Only these card types. Blank is every type; naming types makes the rule more specific than a section-only rule.",
+              "multi": true,
+              "offLabel": "All"
             },
             {
               "path": "fontFamily",
@@ -3268,7 +3274,7 @@
             {
               "path": "fit.anchor",
               "label": "Fit: anchor (text point)",
-              "type": "anchorPicker",
+              "type": "searchSelect",
               "rows": [
                 "top",
                 "middle",
@@ -3279,12 +3285,13 @@
                 "center",
                 "right"
               ],
-              "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below."
+              "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below.",
+              "offLabel": "Off"
             },
             {
               "path": "fit.anchorAt",
               "label": "Fit: anchor at (box point)",
-              "type": "anchorPicker",
+              "type": "searchSelect",
               "rows": [
                 "top",
                 "middle",
@@ -3295,7 +3302,8 @@
                 "center",
                 "right"
               ],
-              "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward."
+              "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward.",
+              "offLabel": "Off"
             },
             {
               "path": "fit.padding",

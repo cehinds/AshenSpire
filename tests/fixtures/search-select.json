@@ -1,0 +1,54 @@
+{
+  "titles": [
+    "typing in the search box filters the options by label and hint",
+    "a single choice replaces the last and a multiple choice toggles",
+    "stepping through the rows wraps at both ends",
+    "a point is chosen and cleared as an { x, y } pair and keeps other keys",
+    "the nine points of the rows and columns are listed with their labels",
+    "the closed button shows the off word, the names, or a count"
+  ],
+  "options": [
+    { "id": "keyword", "label": "Keyword line", "hint": "The keywords line" },
+    { "id": "ability", "label": "Effect", "hint": "What the card does" },
+    { "id": "reminder", "label": "Reminder", "hint": "The keyword description" }
+  ],
+  "queries": [
+    { "query": "", "ids": ["keyword", "ability", "reminder"] },
+    { "query": "EFF", "ids": ["ability"] },
+    { "query": "keyword", "ids": ["keyword", "reminder"] },
+    { "query": "zzz", "ids": [] }
+  ],
+  "toggles": [
+    { "chosen": ["a"], "id": "b", "multi": false, "result": ["b"] },
+    { "chosen": ["b"], "id": "b", "multi": false, "result": [] },
+    { "chosen": ["a"], "id": "b", "multi": true, "result": ["a", "b"] },
+    { "chosen": ["a", "b"], "id": "a", "multi": true, "result": ["b"] }
+  ],
+  "steps": [
+    { "active": -1, "step": 1, "count": 3, "result": 0 },
+    { "active": -1, "step": -1, "count": 3, "result": 2 },
+    { "active": 2, "step": 1, "count": 3, "result": 0 },
+    { "active": 0, "step": -1, "count": 3, "result": 2 },
+    { "active": 1, "step": 1, "count": 0, "result": -1 }
+  ],
+  "point": {
+    "field": { "rows": ["top", "middle", "bottom"], "columns": ["left", "center", "right"] },
+    "stored": { "x": "left", "y": "top", "xPercent": 5 },
+    "ids": ["left|top"],
+    "cleared": { "x": "", "y": "", "xPercent": 5 },
+    "chosen": { "x": "right", "y": "bottom", "xPercent": 5 },
+    "count": 9,
+    "first": { "id": "left|top", "label": "Top left" },
+    "centre": { "id": "center|middle", "label": "Middle centre" }
+  },
+  "text": {
+    "offLabel": "Off",
+    "none": [],
+    "one": ["keyword"],
+    "oneText": "Keyword line",
+    "two": ["keyword", "ability"],
+    "twoText": "Keyword line, Effect",
+    "three": ["keyword", "ability", "reminder"],
+    "threeText": "3 selected"
+  }
+}
