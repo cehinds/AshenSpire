@@ -3,5 +3,14 @@
   "contentKey": "starterDeck",
   "specialsKey": "classSpecials",
   "authoredFlag": "builtin",
-  "customClassesKey": "customClasses"
+  "customClassesKey": "customClasses",
+  "starterDeckEnding": "packs/core/starterDeck.json",
+  "carrierEndings": {
+    "relics": "content/relics.json",
+    "gear": "packs/core/gear.json"
+  },
+  "carrierKinds": {
+    "relics": "relics",
+    "gear": "gear"
+  }
 }

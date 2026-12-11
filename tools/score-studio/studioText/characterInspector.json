@@ -146,6 +146,8 @@
     "previewBadge": "Preview Lvl {level}",
     "attributesTitle": "Starting Attributes",
     "budget": "Point Total: {total}",
+    "effectiveBadge": "= {effective}",
+    "effectiveTip": "{label} {base}, {effective} with the class card, gear and relics held",
     "str": "STR",
     "dex": "DEX",
     "con": "CON",

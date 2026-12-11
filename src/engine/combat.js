@@ -623,6 +623,11 @@ export function createCombat({
     }
     syncConfiguredEnemyProperties(combat);
     ApplyPoolModifiersToEntity(combat, combat.player, (pred) => evalPredicate(combat, pred, { owner: combat.player }));
+    // An enemy's mounted relics and gear move its pools like the player's.
+    for (const enemy of combat.enemies)
+    {
+        ApplyPoolModifiersToEntity(combat, enemy, (pred) => evalPredicate(combat, pred, { owner: enemy }));
+    }
     if (combatExpansionVersion === 2)
     {
         for (const entity of [combat.player, ...combat.enemies])

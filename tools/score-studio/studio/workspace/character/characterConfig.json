@@ -74,6 +74,7 @@
     "relicPrefix": "relic:",
     "cardPrefix": "card:",
     "relicSlotPrefix": "relic",
+    "playerRelicCatalog": "relics",
     "defaultCostSource": "stance",
     "jsonIndent": 2
   },

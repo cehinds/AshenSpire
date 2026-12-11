@@ -350,10 +350,10 @@ const fightOptions = {
     timeout: fixture.timeoutMs,
 };
 
-async function withOpenedFight(run)
+async function withOpenedFight(run, tweak = (payload) => payload)
 {
     globalThis.location ??= fixture.location;
-    const payload = JSON.parse(readFileSync(snapshot, fixture.encoding)).snapshot;
+    const payload = tweak(JSON.parse(readFileSync(snapshot, fixture.encoding)).snapshot);
     const folders = OverlayFolders(ROOT, fixture.projectId);
     let tempDir = null;
     try
@@ -420,4 +420,104 @@ test(strike.titles.might, fightOptions, async () =>
 
         assert.equal(held[strike.might.attribute], strike.might.amount, strike.messages.might);
     });
+});
+
+function planSmash(modules, opened)
+{
+    const { combat } = opened;
+    const spec = strike.enemySmash;
+    for (let turn = 0; turn < spec.maxTurns; turn += 1)
+    {
+        const enemy = combat.enemies[0];
+        if (enemy.intent?.moveId === spec.moveId)
+        {
+            return enemy;
+        }
+        modules.combat.dispatch(combat, { type: spec.endTurn });
+        combat.player.hp = combat.player.maxHp;
+    }
+
+    return null;
+}
+
+test(strike.titles.enemySmash, fightOptions, async () =>
+{
+    await withOpenedFight((modules, opened) =>
+    {
+        const { combat } = opened;
+        const enemy = planSmash(modules, opened);
+        assert.ok(enemy, strike.messages.enemyNever);
+        const expected = strike.smashCase.base + strike.smashCase.swordBonus;
+        const shown = modules.intentModel.projectCombatIntent(combat, enemy.id);
+        assert.equal(shown.projectedDamage.max, expected, strike.messages.enemyIntent);
+
+        const result = modules.combat.dispatch(combat, { type: strike.enemySmash.endTurn });
+        const hit = result.events.find((event) => event.damageReceipt).damageReceipt.hits[0];
+        assert.deepEqual(sourceIds(hit), strike.enemySmash.expectedSources, strike.messages.enemyHit);
+        assert.equal(sourceAmount(hit, strike.smashCase.sources[0]), strike.smashCase.base, strike.messages.enemyHit);
+        assert.equal(
+            sourceAmount(hit, strike.enemySmash.passiveSource),
+            strike.smashCase.swordBonus,
+            strike.messages.enemyHit,
+        );
+    });
+});
+
+function withEnemyRelic(payload)
+{
+    const spec = strike.enemyRelic;
+    const records = payload.characterOverrides.map((record) =>
+    {
+        return record.id === spec.enemy
+            ? { ...record, loadout: { ...record.loadout, relics: [spec.relic] } }
+            : record;
+    });
+    const relics = JSON.parse(payload.gameContent[spec.file]).map((relic) =>
+    {
+        return relic.id === spec.relic
+            ? { ...relic, eventTriggers: spec.triggers }
+            : relic;
+    });
+
+    return {
+        ...payload,
+        characterOverrides: records,
+        gameContent: {
+            ...payload.gameContent,
+            [spec.file]: JSON.stringify(relics),
+        },
+    };
+}
+
+function enemyRelicReadings(modules, opened)
+{
+    const { combat } = opened;
+    const enemy = combat.enemies[0];
+    const base = { [strike.enemyRelic.attribute]: 0 };
+    const held = modules.entityModifiers.EffectiveEntityAttributes(combat, enemy, base);
+
+    return {
+        stamina: enemy.maxStamina,
+        attribute: held[strike.enemyRelic.attribute],
+    };
+}
+
+test(strike.titles.enemyRelic, fightOptions, async () =>
+{
+    let bare = null;
+    await withOpenedFight((modules, opened) =>
+    {
+        bare = enemyRelicReadings(modules, opened);
+    });
+    await withOpenedFight((modules, opened) =>
+    {
+        const held = enemyRelicReadings(modules, opened);
+
+        assert.equal(held.stamina - bare.stamina, strike.enemyRelic.staminaChange, strike.messages.enemyRelic);
+        assert.equal(
+            held.attribute - bare.attribute,
+            strike.enemyRelic.attributeChange,
+            strike.messages.enemyRelic,
+        );
+    }, withEnemyRelic);
 });

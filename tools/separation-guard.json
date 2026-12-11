@@ -16,7 +16,8 @@
       "src/model/profileHandSize.js": "src/engine/gameProfileCombat.js",
       "src/model/elementAffinity.js": "src/engine/elementRules.js",
       "src/model/enemyBurdenRules.js": "src/engine/enemyBurdens.js",
-      "src/engine/combat/": "src/engine/combat.js"
+      "src/engine/combat/": "src/engine/combat.js",
+      "src/model/attributeEffectText.js": "src/model/attributeMigration.js"
     }
   },
   "scopes": [

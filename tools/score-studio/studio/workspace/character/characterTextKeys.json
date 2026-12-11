@@ -146,6 +146,8 @@
     "previewBadge": "stats.previewBadge",
     "attributesTitle": "stats.attributesTitle",
     "budget": "stats.budget",
+    "effectiveBadge": "stats.effectiveBadge",
+    "effectiveTip": "stats.effectiveTip",
     "str": "stats.str",
     "dex": "stats.dex",
     "con": "stats.con",

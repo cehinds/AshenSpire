@@ -10,7 +10,9 @@ import { InspectedRecord, ShowsRecord } from '../inspector/inspectorState.js';
 import { HydrateCharacter } from './characterModel.js';
 import { CharacterActionToolbar } from './characterHeader.js';
 import { ComputeCharacterDerivedStats } from './characterDerivedStats.js';
-import { UseCustomClasses } from './characterClassCard.js';
+import { UseClassSpecials, UseCustomClasses } from './characterClassCard.js';
+import { OpenProjectCarrier, OpenProjectClassSpecials } from './projectClassSpecials.js';
+import { UseProjectCarriers } from './characterModifiers.js';
 import { state } from '../../studioState.js';
 import { BuildIdentitySection } from './characterIdentitySection.js';
 import { BuildStatsSection } from './characterStatsSection.js';
@@ -26,6 +28,8 @@ import {
 } from './characterUiHelpers.js';
 
 UseCustomClasses(() => state.customClasses);
+UseClassSpecials(OpenProjectClassSpecials);
+UseProjectCarriers(OpenProjectCarrier);
 
 const {
     numbers: ciNums,

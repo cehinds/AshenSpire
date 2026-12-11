@@ -391,10 +391,17 @@ export function syncConfiguredEnemyProperties(ctx) {
     const carriers=[];
     for(const [field,catalog,relic] of [['defaultGear','gear',false],['defaultRelics','enemyRelics',true]]) {
       for(const slot of definition[field] || []) {
+        const instanceId=`${slot.id}@${slot.key}`;
+        // A slot naming a registry catalog (a character-built enemy's relic) mounts like the player's.
+        if(slot.catalog) {
+          const carrier=ctx.registries.relics?.has?.(slot.id) ? relicCarrier(ctx.registries,slot.id,enemy.id) : null;
+          if(carrier) carriers.push({...carrier,instanceId,configuredEnemy:true});
+          continue;
+        }
         const source=content[catalog]?.find(row=>row.id===slot.id);
         if(!source || !hasMechanics(source)) continue;
         carriers.push({...mechanicMetadata(source),kind:relic ? 'relic' : source.kind==='armor' ? 'armour' : 'armament',
-          id:source.id,instanceId:`${source.id}@${slot.key}`,ownerKey:enemy.id,tagIds:source.propertyTags || [],configuredEnemy:true});
+          id:source.id,instanceId,ownerKey:enemy.id,tagIds:source.propertyTags || [],configuredEnemy:true});
       }
     }
     const keys=new Set(carriers.map(propertySourceKey));
