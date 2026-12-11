@@ -140,6 +140,9 @@
     "moreFilters": "More filters…",
     "clearFilters": "Clear all filters",
     "selectAll": "All",
+    "reload": "↻",
+    "reloadTip": "Reload: ask the server for every picture again and draw the Gallery fresh. Pictures known to be missing are tried again.",
+    "reloadProgress": "↻ {count}",
     "countItems": {
       "$note": "Singular and plural forms of the shown-tile count in the toolbar.",
       "one": "{count} item",

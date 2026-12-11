@@ -50,6 +50,7 @@
     "test:fixcore": "node --test tests/fixcore-*.test.mjs",
     "test:fixcore:ui": "node tests/fixcore-combat-ui.browser.mjs",
     "test:studio:card-preview-fit": "node tests/card-preview-fit.browser.mjs",
+    "test:studio:network-budget": "node tests/studio-network-budget.browser.mjs",
     "test:studio:fixed-line-scale": "node tests/fixed-line-scale.browser.mjs",
     "test:studio:card-preview-keep-faces": "node tests/card-preview-keep-faces.browser.mjs",
     "test:studio:gestures": "node tests/face-gestures.browser.mjs",

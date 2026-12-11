@@ -266,6 +266,7 @@
   "history": {
     "$note": "Undo and Redo as unified split buttons: the arrow glyphs, pane id and how many recent steps each drop-down lists.",
     "menuStepCap": 12,
+    "reloadPaneSelector": "#cards-grid",
     "paneId": "Y",
     "directions": {
       "undo": "undo",

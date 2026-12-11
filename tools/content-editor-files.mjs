@@ -256,6 +256,26 @@ export async function CreateContentFile(root, path, text)
     });
 }
 
+/** The text of each named file, or null where one cannot be read, in one answer. */
+export async function ReadContentFiles(root, paths)
+{
+    const texts = await Promise.all(
+        paths.map((path) => ReadContentFile(root, path).catch(() => null)),
+    );
+    return Object.fromEntries(paths.map((path, index) => [path, texts[index]]));
+}
+
+/** Every editable *.json file of one folder with its text, so one request fills a section. */
+export async function ReadContentFolder(root, requestedFolder)
+{
+    const folder = slashPath(requestedFolder);
+    const names = await ListContentFolder(root, folder);
+    const texts = await Promise.all(
+        names.map((name) => ReadContentFile(root, `${folder}${FORWARD_SLASH}${name}`)),
+    );
+    return Object.fromEntries(names.map((name, index) => [name, texts[index]]));
+}
+
 /** The editable *.json names in one folder, skipping generated `_` files. */
 export async function ListContentFolder(root, requestedFolder)
 {

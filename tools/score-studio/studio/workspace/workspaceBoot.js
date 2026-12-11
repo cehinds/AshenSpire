@@ -29,6 +29,10 @@ import { RestoreInspectedKind } from './inspector/inspectorInstall.js';
 import { InstallArtWorkspacePanes } from './inspector/artWorkspacePanes.js';
 import { InstallHosted } from './hosted/hostedInstall.js';
 import { InstallOutputCollector } from './hosted/outputCollector.js';
+import { InstallImageGate, UrlFor } from '../imageGate.js';
+import { setAssetUrlGuard } from '../../../../src/ui/assetmap.js';
+import { InstallNetworkMeter } from './hosted/networkMeter.js';
+import { RegisterStudioWorker } from '../../swClient.js';
 import { InstallWorkspaceKeys } from './keys/keysInstall.js';
 import { ApplyComponents } from './kit/components.js';
 import { InstallNotWiredFeedback } from './kit/notWired.js';
@@ -47,6 +51,10 @@ import { InstallToolbars } from './toolbars/toolbarsInstall.js';
 if (typeof document !== 'undefined')
 {
     InstallOutputCollector();
+    InstallImageGate();
+    setAssetUrlGuard(UrlFor);
+    InstallNetworkMeter();
+    RegisterStudioWorker();
 }
 
 function frameElement()

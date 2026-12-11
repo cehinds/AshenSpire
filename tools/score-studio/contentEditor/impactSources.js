@@ -1,3 +1,5 @@
+import { LimitConcurrency } from './limitConcurrency.js';
+
 // The files the Balance impact panel scores, each subject's file or folder loaded once.
 // It hands out saved and unsaved snapshots keyed by subject id.
 export class ImpactSources
@@ -22,10 +24,13 @@ export class ImpactSources
 
     async LoadAll()
     {
-        for (const subject of this.subjects)
+        const listed = await Promise.all(this.subjects.map((subject) => this.SubjectPaths(subject)));
+        await this.store.api.PrimeFiles?.(listed.flat());
+        for (const [index, subject] of this.subjects.entries())
         {
-            const paths = await this.SubjectPaths(subject);
-            await Promise.all(paths.map((path) => this.store.Load(path)));
+            const paths = listed[index];
+            const limited = LimitConcurrency();
+            await Promise.all(paths.map((path) => limited(() => this.store.Load(path))));
             this.paths.set(subject.id, paths);
         }
     }

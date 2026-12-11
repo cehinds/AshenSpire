@@ -28,6 +28,7 @@ import {
     BuildToolsSlot,
     SetCountText,
 } from './galleryToolbarParts.js';
+import { BuildReloadButton, CancelGalleryLoad } from './galleryReload.js';
 import {
     InstallSelectionProviders,
     OnGallerySelectionChanged,
@@ -124,6 +125,10 @@ function assembleRow(parts, toolbar)
         count: toolbar.count,
         spacer: BuildSpacer(),
         history: BuildHistoryGroup(),
+        reload: BuildReloadButton(
+            toolbar.afterChange,
+            () => document.querySelector(galleries[toolbar.galleryKey].paneSelector),
+        ),
         search: parts.search,
         type: toolbar.typeHost,
         class: toolbar.classHost,
@@ -273,6 +278,7 @@ function refreshPickers(toolbar)
 
 function refreshGallery(galleryKey)
 {
+    CancelGalleryLoad();
     const toolbar = toolbars.get(galleryKey);
     if (!toolbar)
     {
