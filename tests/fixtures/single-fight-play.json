@@ -73,6 +73,7 @@
     "play": "playCard",
     "end": "endTurn"
   },
+  "relicField": "startingRelic",
   "classCardField": "specialCardPassive",
   "classCardEffect": "changeAttribute",
   "unequipField": "classUnequipped",
@@ -90,7 +91,7 @@
     "classCardAway": "the class card is in no pile of the fight",
     "classCardStat": "the class card's attribute points count while the class is held",
     "classCardGone": "the class card's attribute points leave with the class",
-    "relics": "the character holds exactly one relic",
+    "relics": "the character holds exactly the relics Studio shows, and only one",
     "cardPlayed": "playing Strike takes HP from the enemy",
     "deckMove": "the enemy acts with a move one of its deck cards gave",
     "ended": "the fight ends with a win or a loss",

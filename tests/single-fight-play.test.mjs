@@ -180,6 +180,9 @@ function checkStart(modules, payload, opened)
     assert.equal(combat.piles.hand.length, player.openingHand, fixture.messages.hand);
     assert.equal(combat.enemies[0].maxHp, enemy.hp, fixture.messages.enemyHp);
     checkDeck(payload, records, opened);
+    const loadout = records[fixture.fight.character].loadout;
+    const studioRelics = [loadout[fixture.relicField], ...loadout.relics].filter(Boolean);
+    assert.deepEqual([...run.relics].sort(), studioRelics.sort(), fixture.messages.relics);
     assert.equal(run.relics.length, 1, fixture.messages.relics);
     checkClassCard(modules, opened);
 }

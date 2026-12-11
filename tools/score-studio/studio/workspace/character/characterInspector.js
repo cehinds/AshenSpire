@@ -10,6 +10,8 @@ import { InspectedRecord, ShowsRecord } from '../inspector/inspectorState.js';
 import { HydrateCharacter } from './characterModel.js';
 import { CharacterActionToolbar } from './characterHeader.js';
 import { ComputeCharacterDerivedStats } from './characterDerivedStats.js';
+import { UseCustomClasses } from './characterClassCard.js';
+import { state } from '../../studioState.js';
 import { BuildIdentitySection } from './characterIdentitySection.js';
 import { BuildStatsSection } from './characterStatsSection.js';
 import { BuildLoadoutSection } from './characterLoadoutSection.js';
@@ -22,6 +24,8 @@ import {
     SetAllSectionsCollapsed,
     TextOf,
 } from './characterUiHelpers.js';
+
+UseCustomClasses(() => state.customClasses);
 
 const {
     numbers: ciNums,
