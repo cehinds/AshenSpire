@@ -192,9 +192,9 @@ body.studio-body .ce-limits.is-over { border-color: var(--st-bad); color: var(--
 body.studio-body .ce-limits-problem { color: var(--st-bad); margin-top: var(--studio-gap-1); }
 body.studio-body .ce-form-body {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: 8px 12px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: center;
   width: 100%;
   max-width: 1100px;
 }
@@ -209,9 +209,8 @@ body.studio-body .ce-bool-line {
   cursor: pointer;
 }
 body.studio-body .ce-label {
-  padding-top: 5px;
   color: var(--st-muted);
-  text-align: right;
+  text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -219,7 +218,7 @@ body.studio-body .ce-label {
 body.studio-body .ce-control {
   box-sizing: border-box;
   min-width: 0;
-  height: 28px;
+  height: var(--ce-control-height, 28px);
   padding: 3px 8px;
   background: var(--st-bg);
   color: var(--st-text);
@@ -228,7 +227,20 @@ body.studio-body .ce-control {
   font: inherit;
 }
 body.studio-body .ce-field > .ce-control { width: 100%; }
-body.studio-body .ce-field-number > .ce-control { width: 120px; text-align: right; }
+/* Inline lines: the control takes its type's configured width, right-aligned on the label's row. */
+body.studio-body .ce-field.is-inline > :is(.ce-control, .ce-inherit-cell) {
+  width: var(--ce-control-width, 100%);
+  justify-self: end;
+}
+body.studio-body .ce-field-number { --ce-control-width: var(--ce-control-width-number); }
+body.studio-body .ce-field-numberOrToken { --ce-control-width: var(--ce-control-width-numberOrToken); }
+body.studio-body .ce-field-text { --ce-control-width: var(--ce-control-width-text); }
+body.studio-body .ce-field-select { --ce-control-width: var(--ce-control-width-select); }
+body.studio-body .ce-field.is-wide > * {
+  grid-column: 1 / -1;
+}
+body.studio-body .ce-field.is-wide > .ce-label { align-self: end; }
+body.studio-body .ce-field-number > .ce-control { text-align: right; }
 body.studio-body input[type="number"].ce-control { text-align: right; }
 body.studio-body textarea.ce-control {
   width: 100%;
@@ -341,7 +353,7 @@ body.studio-body .ce-inherit-cell {
   min-width: 0;
 }
 body.studio-body .ce-inherit-cell > :first-child { flex: 1; min-width: 0; }
-body.studio-body .ce-field-number .ce-inherit-cell > .ce-control { flex: none; width: 110px; }
+body.studio-body .ce-field-number .ce-inherit-cell > .ce-control { flex: none; width: 100%; }
 body.studio-body .ce-override {
   display: inline-flex;
   flex: none;
@@ -419,11 +431,6 @@ body.studio-body .ce-used-empty { padding: var(--studio-gap-1) var(--studio-gap-
   body.studio-body .ce-form-row > .ce-form { flex: none; width: 100%; }
   body.studio-body .ce-used { position: static; flex: none; width: 100%; }
 }
-@container (max-width: 500px) {
-  body.studio-body .ce-form-body { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  body.studio-body .ce-label { text-align: left; padding-top: 6px; }
-  body.studio-body .ce-problem { grid-column: 1; }
-}
 @media (max-width: 900px) {
   body.studio-body .ce-form-row { flex-direction: column; align-items: stretch; }
   body.studio-body .ce-used { position: static; width: auto; }
@@ -432,7 +439,7 @@ body.studio-body .ce-used-empty { padding: var(--studio-gap-1) var(--studio-gap-
 /* Shared form kit: problems on the field, token picker and filled preview. */
 body.studio-body .ce-control.has-problem,
 body.studio-body .has-problem > .ce-control { border-color: var(--st-bad); }
-body.studio-body .ce-problem { grid-column: 2; color: var(--st-bad); }
+body.studio-body .ce-problem { grid-column: 1 / -1; color: var(--st-bad); }
 body.studio-body .ce-wording { display: flex; flex-direction: column; gap: var(--studio-gap-1); }
 body.studio-body .ce-token-picker { align-self: flex-start; width: auto; }
 body.studio-body .ce-preview { color: var(--st-muted); }
@@ -563,7 +570,6 @@ body.studio-body .ce-impact-delta.is-down { color: var(--st-bad); }
 body.studio-body .ce-impact-more { color: var(--st-muted); }
 /* Phones: tighter form grid spacing while keeping the single-column accordion stack. */
 @media (max-width: 700px) {
-  body.studio-body .ce-form-body { grid-template-columns: 90px minmax(0, 1fr); }
   body.studio-body .ce-row:has(> .ce-wording) > .ce-fixed-key { flex-basis: 96px; }
   body.studio-body .ce-map-group { padding-left: var(--studio-gap-1); }
 }

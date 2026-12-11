@@ -1,0 +1,26 @@
+{
+  "$note": "Inputs and expectations for the Game rules form control sizes test.",
+  "titles": {
+    "numberRow": "a number field is one inline row, label and control side by side",
+    "sizesFromConfig": "control sizes come from the form kit config, one variable per type",
+    "wideFields": "wide types, multiline text and layout wide take the whole row",
+    "cssRules": "the stylesheet keeps rows on one line at any panel width"
+  },
+  "fields": {
+    "number": { "type": "number", "path": "size", "label": "Text size", "hint": "How big" },
+    "multiline": { "type": "text", "path": "note", "label": "Note", "multiline": true },
+    "wideNumber": { "type": "number", "path": "gap", "label": "Gap", "layout": "wide" },
+    "list": { "type": "list", "path": "tags", "label": "Tags" },
+    "select": { "type": "select", "path": "mode", "label": "Mode", "options": ["a"] }
+  },
+  "css": {
+    "file": "tools/score-studio/contentEditor/contentEditor.css",
+    "stackingRule": "@container (max-width: 500px)",
+    "bodyColumns": "grid-template-columns: minmax(0, 1fr) auto;",
+    "heightVariable": "var(--ce-control-height",
+    "wideRule": ".ce-field.is-wide > *"
+  },
+  "value": 1,
+  "labelSelector": "label",
+  "controlSelector": "input"
+}
