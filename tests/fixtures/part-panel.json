@@ -7,7 +7,8 @@
     "a view row shows the shared state, or mixed where the parts differ",
     "setting a view state writes it for each part and inherit removes the key",
     "a mark part is never a text part and has its own section",
-    "the part panel is never in a section that is not its own"
+    "the part panel is never in a section that is not its own",
+    "the rules text box part gets its box fields in groups under headings"
   ],
   "entries": [
     {
@@ -161,5 +162,53 @@
   "cardCategoriesSection": "cardTypes",
   "panelSource": "../tools/score-studio/studio/partPanel.js",
   "encoding": "utf8",
-  "guardText": "shownSection !== config.section"
+  "guardText": "shownSection !== config.section",
+  "boxFields": [
+    {
+      "path": "a"
+    },
+    {
+      "path": "b"
+    },
+    {
+      "path": "c"
+    }
+  ],
+  "boxGroups": [
+    {
+      "id": "one",
+      "label": "One",
+      "paths": [
+        "a",
+        "missing"
+      ]
+    },
+    {
+      "id": "two",
+      "label": "Two",
+      "paths": [
+        "x"
+      ]
+    },
+    {
+      "id": "three",
+      "label": "Three",
+      "paths": [
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "boxExpected": [
+    "one.heading",
+    "a",
+    "three.heading",
+    "b",
+    "c"
+  ],
+  "boxWords": {
+    "headingSuffix": "heading",
+    "headingType": "heading"
+  },
+  "boxJoin": "."
 }
