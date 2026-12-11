@@ -34,6 +34,17 @@ function buildDefaultGear(loadout)
         }));
 }
 
+function loadoutRelicIds(loadout)
+{
+    return [...new Set([loadout?.startingRelic, ...(loadout?.relics ?? [])])];
+}
+
+// A character-built enemy holds the relics its loadout names, from the player relic catalog.
+function buildEnemyRelics(loadout)
+{
+    return buildDefaultRelics({ relics: loadoutRelicIds(loadout) });
+}
+
 function buildDefaultRelics(loadout)
 {
     return (loadout?.relics ?? [])
@@ -138,9 +149,10 @@ export function SerializeEnemySheet(existing, hydrated)
         slot: key,
         ref: [enemySheetRefs.gearPrefix, id].join(strings.empty),
     }));
-    const relics = buildDefaultRelics(hydrated.loadout).map(({ key, id }) => ({
+    const relics = buildEnemyRelics(hydrated.loadout).map(({ key, id }) => ({
         slot: key,
         ref: [enemySheetRefs.relicPrefix, id].join(strings.empty),
+        catalog: enemySheetRefs.playerRelicCatalog,
     }));
     const arcane = hydrated.enemyProfile?.arcaneExposure ?? {};
     return {

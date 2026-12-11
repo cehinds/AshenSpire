@@ -840,7 +840,7 @@ function verifyEnemyContent(content, settings, gearSettings = null) {
       if (card && ((card.staminaCost || 0) > pools.sp || (card.manaCost || 0) > pools.mp)) fail(`${at}/defaultDeck`, `'${id}' costs ${card.staminaCost || 0} SP/${card.manaCost || 0} MP; enemy has ${pools.sp} SP/${pools.mp} MP`);
     }
     for (const id of enemyGearIds(row)) if (!gear.has(id)) fail(`${at}/defaultGear`, `unresolved gear '${id}'`);
-    for (const id of enemyRelicIds(row)) if (!relics.has(id)) fail(`${at}/defaultRelics`, `unresolved relic '${id}'`);
+    for (const entry of row.defaultRelics || []) if (!entry.catalog && !relics.has(entry.id)) fail(`${at}/defaultRelics`, `unresolved relic '${entry.id}'`);
   }
   // Level cards (characters.enemyLevelScaling, owner 2026-11-20): { enemyId: [{ id, name, move }] }, each move an enemy
   // move that names its own SP; a fight adds the first levelStep of them to that enemy's move set.
