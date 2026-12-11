@@ -219,3 +219,14 @@ test('an explicit sample warms once while its synth fallback remains immediate',
     else delete SFX_MANIFEST[id];
   }
 });
+
+test('a cue with a gain of 0 or less plays nothing instead of ramping to 0', () => {
+  const engine = fresh();
+  ctx.currentTime = 100;
+  for (const gain of [0, -0.5, Number.NaN]) {
+    engine.sfx('hit_light', { gain });
+    assert.equal(voiceCount(), 0, `gain ${gain} makes no voice`);
+  }
+  engine.sfx('hit_light', { gain: 0.5 });
+  assert.ok(voiceCount() > 0, 'a positive gain still plays');
+});

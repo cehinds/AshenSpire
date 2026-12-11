@@ -145,8 +145,11 @@ export function initAudio(settings = {}) {
   // on #46). Own-property reads only — an inherited key is a missing entry.
   const own = (table, id) => (Object.prototype.hasOwnProperty.call(table, id) ? table[id] : undefined);
 
+  // A cue handed a gain of 0 or less is silent; a ramp to 0 would throw, so it plays nothing.
+  const isSilentCue = (options) => options?.gain !== undefined && !(options.gain > 0);
+
   function sfx(id, options) {
-    if (state.muted || state.sfxVol <= 0) return;
+    if (state.muted || state.sfxVol <= 0 || isSilentCue(options)) return;
     resume();
     // A CUE THAT ARRIVES AFTER THE THING IT REPORTS IS A LIE, SO IT IS DROPPED.
     //
