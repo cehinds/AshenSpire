@@ -33,6 +33,11 @@ import {
     SHIFT_COUNT_BADGE_ID,
     WEIGHTS_IMPACT_SUMMARY_ID,
 } from './cardGallery.js';
+import {
+    CardMayEnter,
+    CardPlaces,
+} from '../../../engine/kernel/cardCategory.js';
+import { CardTypeRegistry } from './liveCardTypes.js';
 import { EscapeHtml } from './studioCore.js';
 import { DecorateTile } from './kit/tileActions.js';
 import { GalleryClassName } from './galleryClasses.js';
@@ -182,21 +187,31 @@ function cardClassText(def)
         : StudioText(TileText.classless);
 }
 
-function cardMetaText(def, sc)
+// A card no deck can hold is never scored, so its tile shows no CP.
+function cardCpText(def, sc)
 {
+    if (!CardMayEnter(CardTypeRegistry(), def, CardPlaces.deck))
+    {
+        return '';
+    }
     const mark = sc.overridden
         ? StudioText(TileText.overriddenMark)
         : '';
+    return StudioText(
+        TileText.cp,
+        {
+            cp: sc.cp,
+            mark,
+        },
+    );
+}
+
+function cardMetaText(def, sc)
+{
     return GalleryMetaText([
         cardClassText(def),
         CardTypeNameOf(def),
-        StudioText(
-            TileText.cp,
-            {
-                cp: sc.cp,
-                mark,
-            },
-        ),
+        cardCpText(def, sc),
     ]);
 }
 

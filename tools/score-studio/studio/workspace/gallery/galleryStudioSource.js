@@ -3,7 +3,15 @@ import gallery from '../config/galleryConfig.js';
 import listsConfig from '../../listsGallery.json' with { type: 'json' };
 import { scoreItemEntry } from '../../../itemStudio.js';
 import { ListLoadouts } from '../../../loadoutStore.js';
-import { ScoreCardEntry } from '../../cardModel.js';
+import {
+    CardMayEnter,
+    CardPlaces,
+} from '../../../../../engine/kernel/cardCategory.js';
+import {
+    CardTypeNameOf,
+    ScoreCardEntry,
+} from '../../cardModel.js';
+import { CardTypeRegistry } from '../../liveCardTypes.js';
 import { GalleryClassName } from '../../galleryClasses.js';
 import { state } from '../../studioState.js';
 import { RegisterKindStores } from '../kinds/kindStores.js';
@@ -33,6 +41,12 @@ export function StudioEntrySource()
         galleryOrder: state.galleryOrder,
         classNameOf: GalleryClassName,
         cardPower: card => ScoreCardEntry(card).cp,
+        cardTypeName: CardTypeNameOf,
+        cardScored: card => CardMayEnter(
+            CardTypeRegistry(),
+            card,
+            CardPlaces.deck,
+        ),
         cardCosts: CardCostsFact,
         cardEffectText: CardEffectFact,
         itemEffectText: ItemEffectFact,

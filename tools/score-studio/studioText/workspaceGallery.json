@@ -23,6 +23,7 @@
   "meta": {
     "$note": "The second line of a tile, after the class: a card's type and combat power, equipment's kind and rarity.",
     "card": "{type} · CP {cp}",
+    "cardUnscored": "{type}",
     "item": "{kind} · {rarity}",
     "itemKindOnly": "{kind}",
     "deck": {

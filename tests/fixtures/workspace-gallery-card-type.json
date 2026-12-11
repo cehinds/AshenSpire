@@ -1,0 +1,24 @@
+{
+  "title": "a card tile names its Card Type and drops CP when no deck can hold the card",
+  "cards": [
+    {
+      "id": "scored",
+      "name": "Scored Card",
+      "type": "skill",
+      "expectedMeta": "Fixture type · CP 11",
+      "expectedTypeText": "Fixture type"
+    },
+    {
+      "id": "unscored",
+      "name": "Unscored Card",
+      "type": "skill",
+      "expectedMeta": "Fixture type",
+      "expectedTypeText": "Fixture type"
+    }
+  ],
+  "unscoredIds": [
+    "unscored"
+  ],
+  "typeName": "Fixture type",
+  "power": 11
+}
