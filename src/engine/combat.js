@@ -66,6 +66,7 @@ import * as A from './actions.js';
 import * as DebugActions from './debugActions.js';
 import * as R from './abilityRiders.js';
 import { handRow, scaledCards } from '../model/handRules.js';
+import { ApplyMulligan } from './profileMulligan.js';
 import { FALLBACK_HAND_MAX } from '../model/statRows.js';
 import { persistentWardMaximum, persistentPoiseMaximum } from '../model/combatRatings.js';
 import * as F from './combatRules.js';
@@ -907,6 +908,9 @@ function dispatchIntent(combat, intent)
                 refreshExpandedLoadout(combat, combat.player);
                 break;
             }
+            case 'mulligan':
+                ApplyMulligan(combat, intent.cardInstanceIds);
+                break;
             case 'chooseCards':
                 chooseZoneCards(combat, intent.cardInstanceIds);
                 drainQueue(combat);
