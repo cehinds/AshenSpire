@@ -8,7 +8,7 @@ import {
     InputType,
 } from './kit/dom.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
-import { OpenPaneAtHome } from './workspace/panels/panelsOpenPane.js';
+import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
 import {
     DomSelectors,
     FillConfigTemplate,
@@ -18,7 +18,7 @@ function openCostRules()
 {
     if (IsWorkspaceOn())
     {
-        OpenPaneAtHome(config.rulesPaneId);
+        RevealRulesPane();
     }
     const tabSelector = FillConfigTemplate(DomSelectors.workspaceTab, { tab: config.contentTab });
     document.querySelector(tabSelector)?.click();

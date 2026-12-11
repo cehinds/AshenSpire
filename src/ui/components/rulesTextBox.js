@@ -2,6 +2,8 @@
 // CSS variables the stylesheet reads, so one place sets them for every card surface.
 import { balance } from '../../content/balance.js';
 import { CardWordingSettings } from '../../model/cardTextGrammar.js';
+import { AnchorPlacement } from './rulesAnchor.js';
+import { ResolveSpacing, SpacingOf, SpacingUnit } from './boxSpacing.js';
 import { FillTemplate } from '../../model/textTemplate.js';
 
 const TEXT_BOX = balance.illustratedCard.rules.textBox;
@@ -26,13 +28,68 @@ function declaration(css, name, value)
   return FillTemplate(css.declaration, { name, value });
 }
 
-function paddingCqw(css, value)
+// A side is written when it is set, or when the stylesheet counts on it (alwaysWritten).
+function spacingDeclarations(textBox, kind)
 {
-  const amount = Number(value) > NO_PADDING
-    ? Number(value)
-    : NO_PADDING;
+  const { css, spacing } = textBox;
+  const stored = SpacingOf(textBox, kind);
+  const sides = ResolveSpacing(stored, spacing);
+  const unit = SpacingUnit(stored, spacing);
+  const always = spacing.alwaysWritten[kind];
 
-  return amount + css.unit;
+  return spacing.sides
+    .filter((side) => sides[side] > NO_PADDING || always.includes(side))
+    .map((side) =>
+    {
+      const name = css.variables[spacing.variables[kind][side]];
+
+      return declaration(css, name, sides[side] + unit);
+    });
+}
+
+// The anchored axes write where the block is pinned, how far it shifts and the room it has.
+function anchorDeclarations(textBox)
+{
+  const { css, anchoring } = textBox;
+  const placement = AnchorPlacement(textBox, PERCENT);
+
+  return anchoring.axes
+    .filter((axis) => placement[axis])
+    .flatMap((axis) =>
+    {
+      const { at, shift, share } = placement[axis];
+      const names = anchoring.variables[axis];
+      const written = {
+        [names.at]: at,
+        [names.shift]: shift,
+        [names.room]: share * PERCENT,
+      };
+
+      return Object.entries(written).map(([name, amount]) =>
+      {
+        return declaration(css, css.variables[name], amount + css.percent);
+      });
+    });
+}
+
+/** The face attributes: which axes are anchored (the stylesheet reads them), and the card type. */
+export function RulesFaceAttributes(cardType, textBox = previewTextBox || TEXT_BOX)
+{
+  const { anchoring } = textBox;
+  const placement = AnchorPlacement(textBox, PERCENT);
+  const typeName = balance.illustratedCard.textRules.cardTypeAttribute;
+  const written = anchoring.axes
+    .filter((axis) => placement[axis])
+    .map((axis) => FillTemplate(anchoring.attributeTemplate, {
+      name: anchoring.attributes[axis],
+      value: anchoring.attributeValue,
+    }));
+  if (cardType)
+  {
+    written.push(FillTemplate(anchoring.attributeTemplate, { name: typeName, value: cardType }));
+  }
+
+  return written.join(NOTHING);
 }
 
 // The line under the keyword line: nothing is written when it is off, so the stylesheet draws none.
@@ -71,7 +128,6 @@ export function RulesFontScale(textBox = previewTextBox || TEXT_BOX)
 /** The face style declarations for the rules text box, each after the separator so it appends to a style. */
 export function RulesTextBoxStyle(
   textBox = previewTextBox || TEXT_BOX,
-  lineStyle = CardWordingSettings().faceStyle,
   rule = CardWordingSettings().keywordRule,
   wording = CardWordingSettings(),
 )
@@ -80,13 +136,10 @@ export function RulesTextBoxStyle(
   const names = css.variables;
   const justify = textBox.alignments?.[textBox.verticalAlign];
   const declarations = [
-    declaration(css, names.padTop, paddingCqw(css, textBox.paddingTopCqw)),
-    declaration(css, names.padBottom, paddingCqw(css, textBox.paddingBottomCqw)),
-    declaration(css, names.keywordWeight, lineStyle.keywordWeight),
-    declaration(css, names.reminderStyle, lineStyle.reminderStyle),
+    ...textBox.spacing.kinds.flatMap((kind) => spacingDeclarations(textBox, kind)),
+    ...anchorDeclarations(textBox),
     ...ruleDeclarations(css, rule),
     declaration(css, names.abilityJoiner, cssString(css, wording.abilityJoin?.joiner ?? NOTHING)),
-    declaration(css, names.reminderScale, wording.reminder.sizeScale ?? NEUTRAL_SCALE),
   ];
   if (justify)
   {
@@ -221,17 +274,20 @@ export function RulesBoundHeight(row, boxHeight, textBox = previewTextBox || TEX
   {
     return Infinity;
   }
+  const room = AnchorPlacement(textBox, PERCENT).y?.share ?? NEUTRAL_SCALE;
   if (source === boundSources.face)
   {
-    return row.face.clientHeight;
+    return row.face.clientHeight * room;
   }
   if (source !== boundSources.component)
   {
-    return boxHeight;
+    return boxHeight * room;
   }
   const selector = FillTemplate(textBox.boundSelector, { component });
 
-  return row.face.querySelector(selector)?.clientHeight ?? boxHeight;
+  const height = row.face.querySelector(selector)?.clientHeight ?? boxHeight;
+
+  return height * room;
 }
 
 /** The style declarations for the rules text, by whether the text box itself bounds it. */
@@ -252,4 +308,10 @@ export function RulesLineHeight(fallback, textBox = previewTextBox || TEXT_BOX)
 export function RulesTextAlign(fallback, textBox = previewTextBox || TEXT_BOX)
 {
   return textBox.horizontalAlignments?.[textBox.horizontalAlign] ?? fallback;
+}
+
+/** The pixels the rules text keeps clear of its box edge, never below zero. */
+export function RulesEdgeClearancePx(textBox = previewTextBox || TEXT_BOX)
+{
+  return Math.max(NO_PADDING, Number(textBox.edgeClearancePx) || NO_PADDING);
 }

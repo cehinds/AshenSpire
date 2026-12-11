@@ -14,6 +14,8 @@ function withAlignments(settings)
     return {
         alignments: fixture.alignments,
         css: balance.illustratedCard.rules.textBox.css,
+        spacing: balance.illustratedCard.rules.textBox.spacing,
+        anchoring: balance.illustratedCard.rules.textBox.anchoring,
         ...settings,
     };
 }
@@ -49,7 +51,7 @@ test(ruleTitle, () =>
 
     for (const entry of Object.values(fixture.rule))
     {
-        assert.equal(RulesTextBoxStyle(shipped, faceStyle, entry.settings), entry.style);
+        assert.equal(RulesTextBoxStyle(shipped, entry.settings), entry.style);
     }
 });
 
@@ -158,7 +160,6 @@ test(joinTitle, () =>
         const style = RulesTextBoxStyle(shipped);
 
         assert.ok(style.includes(`${quote}${joiner}${quote}`));
-        assert.ok(style.includes(String(reminderScale)));
     }
     finally
     {

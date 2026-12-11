@@ -15,6 +15,11 @@
       "export": "studioDebugProtocol"
     },
     {
+      "source": "src/dev/studioDebugConfig.json",
+      "module": "studioDebugConfig",
+      "export": "studioDebugConfig"
+    },
+    {
       "source": "src/dev/studioDebugTargets.json",
       "module": "studioDebugTargets",
       "export": "studioDebugTargets"

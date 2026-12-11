@@ -2744,16 +2744,88 @@
           "hint": "Where the rules text sits in its parchment box. Default keeps the stylesheet's own placement."
         },
         {
-          "path": "rules.textBox.paddingTopCqw",
-          "label": "Space above text",
-          "type": "number",
-          "hint": "Card widths out of 100 kept free above the rules text. 0 is today's look."
+          "path": "rules.textBox.padding",
+          "label": "Padding",
+          "type": "boxSpacing",
+          "units": [
+            "cqw"
+          ],
+          "legacy": {
+            "top": "rules.textBox.paddingTopCqw",
+            "bottom": "rules.textBox.paddingBottomCqw"
+          },
+          "hint": "Space kept free inside the rules text box, in card widths out of 100 (cqw). all: one value for every side; axis: left and right, top and bottom; sides: one each. A blank side inherits. 0 is today's look."
         },
         {
-          "path": "rules.textBox.paddingBottomCqw",
-          "label": "Space below text",
+          "path": "rules.textBox.margin",
+          "label": "Margin",
+          "type": "boxSpacing",
+          "units": [
+            "cqw"
+          ],
+          "hint": "Space kept free outside the rules text box, set the same way as padding."
+        },
+        {
+          "path": "rules.textBox.boxGrow.withBadge",
+          "label": "Room above, card with a rank badge",
           "type": "number",
-          "hint": "Card widths out of 100 kept free below the rules text."
+          "hint": "How far the parchment and text box grow upward to make room for the rank badge, as a share of their height. Only a card that shows the badge gets it."
+        },
+        {
+          "path": "rules.textBox.boxGrow.withoutBadge",
+          "label": "Room above, card without a badge",
+          "type": "number",
+          "hint": "Growth for every card with no rank badge. 0 means the text box starts where the layout puts it."
+        },
+        {
+          "path": "rules.textBox.edgeClearancePx",
+          "label": "Edge clearance (px)",
+          "type": "number",
+          "hint": "Pixels kept clear between the text and the box edge on every side so a line is not clipped. 0 puts the first line on the edge. 1 is today's look."
+        },
+        {
+          "path": "rules.textBox.anchor",
+          "label": "Anchor (text point)",
+          "type": "anchorPicker",
+          "rows": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "columns": [
+            "left",
+            "center",
+            "right"
+          ],
+          "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below."
+        },
+        {
+          "path": "rules.textBox.anchorAt",
+          "label": "Anchor at (box point)",
+          "type": "anchorPicker",
+          "rows": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "columns": [
+            "left",
+            "center",
+            "right"
+          ],
+          "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward."
+        },
+        {
+          "path": "rules.textBox.anchorAt.yPercent",
+          "label": "Anchor at, down %",
+          "type": "number",
+          "hint": "Optional: the pinned point as a percent down the box (0 top, 100 bottom). Beats the picker."
+        },
+        {
+          "path": "rules.textBox.anchorAt.xPercent",
+          "label": "Anchor at, across %",
+          "type": "number",
+          "hint": "Optional: the pinned point as a percent across the box (0 left, 100 right). Beats the picker."
         },
         {
           "path": "rules.textBox.fontScale",
@@ -2844,6 +2916,49 @@
             "justify"
           ],
           "hint": "How the rules text lines up across the box. Default keeps the layer's own."
+        }
+      ]
+    },
+    {
+      "id": "handFeel",
+      "label": "Hand feel",
+      "file": "games/ashenspire/content/settings/art.json#balanceHandFeel",
+      "entries": [
+        {
+          "path": "",
+          "label": "Hand feel"
+        }
+      ],
+      "fields": [
+        {
+          "path": "hoverScale",
+          "label": "Hover scale",
+          "type": "number",
+          "hint": "How much a card grows under the pointer. 1 is its resting size."
+        },
+        {
+          "path": "selectedScale",
+          "label": "Selected scale",
+          "type": "number",
+          "hint": "How much the selected card grows. 1 is its resting size."
+        },
+        {
+          "path": "extraLiftCardHeights",
+          "label": "Extra lift",
+          "type": "number",
+          "hint": "Extra rise of the selected card in card heights, on top of the layout's own lift. 0 is today's lift."
+        },
+        {
+          "path": "transformMs",
+          "label": "Ease (ms)",
+          "type": "number",
+          "hint": "Milliseconds a card takes to ease between resting, hover and selected. 0 jumps at once."
+        },
+        {
+          "path": "selectedZ",
+          "label": "Selected stacking",
+          "type": "number",
+          "hint": "Stacking level of the selected card, so it draws over its neighbours."
         }
       ]
     },

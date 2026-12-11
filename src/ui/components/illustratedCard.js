@@ -1,7 +1,6 @@
 // Renders an illustrated playing card face from CARD_COMPONENTS and balance.illustratedCard.
 import { balance } from '../../content/balance.js';
 import { CARD_COMPONENTS } from '../../content/cardComponents.generated.js';
-import { uiConfig } from '../../config/generated/ui.js';
 import { FACE_EFFECT_LINES } from '../../model/cardFaceProjection.js';
 import { assetUrl } from '../assetmap.js';
 import { cardArtLayersHtml } from '../cardArtLayers.js';
@@ -21,7 +20,7 @@ import {
 } from './combatSigilView.js';
 import { fitIllustratedCards } from './illustratedCardFitter.js';
 import { UNBUDGETED_CLAUSE_KINDS } from '../../model/cardFaceProjection.js';
-import { RulesFontScale, RulesTextAlign, RulesTextBoxStyle } from './rulesTextBox.js';
+import { RulesFaceAttributes, RulesFontScale, RulesTextAlign, RulesTextBoxStyle } from './rulesTextBox.js';
 import { esc } from './tooltip.js';
 import {
   FaceTintAttribute,
@@ -121,11 +120,16 @@ export function illustratedArtwork(
     : null;
 }
 
-// The parchment rules box grows upward by this fraction from uiConfig.
-export const rulesBoxGrow = () => Math.max(
-  0,
-  Number(uiConfig.components.card.components?.rulesFace?.rulesBoxGrow) || 0,
-);
+// The parchment rules box grows upward only when the card shows a badge there (art.json, textBox.boxGrow).
+export const rulesBoxGrow = (model) =>
+{
+  const { withBadge, withoutBadge } = RULES_CFG.textBox.boxGrow;
+  const grow = model?.rankBadge
+    ? withBadge
+    : withoutBadge;
+
+  return Math.max(0, Number(grow) || 0);
+};
 
 function growBox(layer, grow)
 {
@@ -284,7 +288,7 @@ function resolveLayerGeometry(source, context)
   }
   if (layer.id === BIND.panel || layer.bind === BIND.rules)
   {
-    layer = growBox(layer, rulesBoxGrow());
+    layer = growBox(layer, rulesBoxGrow(model));
   }
   const override = context.componentOverrides?.[layer.id];
   if (override && typeof override === 'object')
@@ -536,7 +540,7 @@ function buildRankBadgeHtml(doc, model)
   const panel = doc.layers.find(layer => layer.id === BIND.panel);
   const lift = model.sigils ? doc.height * SIGIL_CFG.liftRatio : 0;
   const panelTop = panel
-    ? growBox({ ...panel, y: panel.y - lift }, rulesBoxGrow()).y
+    ? growBox({ ...panel, y: panel.y - lift }, rulesBoxGrow(model)).y
     : doc.height * SIGIL_CFG.fallbackPanelTopRatio;
   const anchor = rankAnchor(doc, { ...panel, y: panelTop });
   const box = anchor?.box;
@@ -668,7 +672,7 @@ export function illustratedCardHtml(
     + ` data-cost-layout="${costLayout}" aria-label="${esc(model.name)}"`
     + ` data-design-width="${doc.width}" data-full-rules="${completeRules}"`
     + ` data-rules-hidden="${hasHiddenRules}" data-rules-overflow="${hasHiddenRules}"`
-    + `${FaceTintAttribute(model.sigils?.tint)}`
+    + `${FaceTintAttribute(model.sigils?.tint)}${RulesFaceAttributes(model.type?.id)}`
     + ` style="--illustrated-ratio:${doc.width}/${doc.height}${RulesTextBoxStyle()}`
     + `${FaceTintStyle(model.sigils?.tint)}">`
     + `${layersHtml}${backdrops}${footerTrim}${railHtml}${rankHtml}</div>`;

@@ -588,8 +588,28 @@
       "faceTypeMaxLines": 1,
       "textBox": {
         "verticalAlign": "default",
-        "paddingTopCqw": 0,
-        "paddingBottomCqw": 0,
+        "padding": {
+          "mode": "sides",
+          "unit": "cqw",
+          "all": "",
+          "x": "",
+          "y": "",
+          "top": 0,
+          "right": "",
+          "bottom": 0,
+          "left": ""
+        },
+        "margin": {
+          "mode": "sides",
+          "unit": "cqw",
+          "all": "",
+          "x": "",
+          "y": "",
+          "top": "",
+          "right": "",
+          "bottom": "",
+          "left": ""
+        },
         "fontScale": 1,
         "mode": "auto",
         "modes": {
@@ -616,24 +636,32 @@
             "padTop": "--ic-rules-pad-top",
             "padBottom": "--ic-rules-pad-bottom",
             "justify": "--ic-rules-justify",
-            "keywordWeight": "--ic-keyword-weight",
-            "reminderStyle": "--ic-reminder-style",
             "ruleWidth": "--ic-keyword-rule-width",
             "ruleColor": "--ic-keyword-rule-color",
             "ruleGap": "--ic-keyword-rule-gap",
             "ruleSpan": "--ic-keyword-rule-span",
             "abilityJoiner": "--ic-ability-joiner",
-            "reminderScale": "--ic-reminder-scale"
+            "padLeft": "--ic-rules-pad-left",
+            "padRight": "--ic-rules-pad-right",
+            "marginTop": "--ic-rules-margin-top",
+            "marginRight": "--ic-rules-margin-right",
+            "marginBottom": "--ic-rules-margin-bottom",
+            "marginLeft": "--ic-rules-margin-left",
+            "anchorLeft": "--ic-rules-anchor-left",
+            "anchorTop": "--ic-rules-anchor-top",
+            "anchorShiftX": "--ic-rules-anchor-shift-x",
+            "anchorShiftY": "--ic-rules-anchor-shift-y",
+            "anchorRoomWidth": "--ic-rules-anchor-room-width",
+            "anchorRoomHeight": "--ic-rules-anchor-room-height"
           },
           "quote": "'",
-          "escape": "\\"
+          "escape": "\\",
+          "percent": "%"
         },
         "$note": {
           "css": "How the settings reach the stylesheet: each variable name, the unit paddings use, and how declarations are written and joined. The stylesheet reads these variables, so change a name here and in styles/illustrated-cards.css together.",
           "alignments": "The flex value each vertical alignment writes. An alignment not listed here (default) leaves the stylesheet's own placement.",
           "verticalAlign": "Where the rules text sits in its parchment box: default (today's look), top, center or bottom.",
-          "paddingTopCqw": "Space kept above the rules text, in card widths out of 100. The font fit works inside what is left.",
-          "paddingBottomCqw": "Space kept below the rules text, in card widths out of 100.",
           "fontScale": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line.",
           "mode": "auto: the text grows or shrinks to fit its box between minScale and maxScale of its base size. fixed: one size, fixedCqw, shrunk only if it would overflow.",
           "fixedCqw": "The size in fixed mode, in card widths out of 100. Blank keeps the authored size.",
@@ -648,7 +676,15 @@
           "boundStyle": "The text element style while it is limited by the text box (it clips there) or by a larger area (it does not).",
           "lineHeight": "The rules line height as a multiple of the font size. Blank keeps the fit's own (1.05 on a card face).",
           "horizontalAlign": "How the rules text lines up across the box: default (the layer's own), left, center, right or justify.",
-          "horizontalAlignments": "The text-align value each horizontal alignment writes. An alignment not listed (default) keeps the layer's own."
+          "horizontalAlignments": "The text-align value each horizontal alignment writes. An alignment not listed (default) keeps the layer's own.",
+          "padding": "Space kept inside the rules text box. mode all uses one value for every side, axis one for left and right (x) and one for top and bottom (y), sides one per side. A blank side keeps the value it inherits (0 for the box itself). The unit is cqw: card widths out of 100. The font fit works inside what is left. Old saved paddingTopCqw and paddingBottomCqw still read as top and bottom.",
+          "margin": "Space kept outside the rules text box, set the same way as padding.",
+          "spacing": "How padding and margin read: the mode names, each mode's side-to-value key, the sides, the legacy keys older saves used, and the default mode and unit.",
+          "anchor": "Which point of the rules text block is pinned: y is top, middle or bottom of the block, x is left, center or right. Blank keeps the text where it is (today). Needs anchorAt on the same axis.",
+          "anchorAt": "Where in the box the anchor is pinned: y is top, middle or bottom (or a percent in yPercent), x is left, center or right (or xPercent). Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre makes it grow upward. The text fits in the room that is left.",
+          "anchoring": "How anchor and anchorAt read: the axes, the percent each name means, which edge each name is (start, middle or end), the percent keys, the face attributes the stylesheet reads, and the CSS variable each value goes to.",
+          "boxGrow": "How far the parchment and its text box grow upward, as a share of their height, to leave room for the rank badge. withBadge applies only to a card that shows the badge; withoutBadge (0) is every other card, so a space above of 0 means no gap from the box edge to the text.",
+          "edgeClearancePx": "Pixels kept clear between the rules text and its box edge on every side, so a line is never clipped. 0 puts the text on the edge."
         },
         "boundedBy": "textBox",
         "boundSources": {
@@ -694,7 +730,137 @@
           "center": "center",
           "right": "right",
           "justify": "justify"
-        }
+        },
+        "spacing": {
+          "modes": {
+            "all": "all",
+            "axis": "axis",
+            "sides": "sides"
+          },
+          "sides": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "modeKeys": {
+            "all": {
+              "top": "all",
+              "right": "all",
+              "bottom": "all",
+              "left": "all"
+            },
+            "axis": {
+              "top": "y",
+              "right": "x",
+              "bottom": "y",
+              "left": "x"
+            },
+            "sides": {
+              "top": "top",
+              "right": "right",
+              "bottom": "bottom",
+              "left": "left"
+            }
+          },
+          "legacy": {
+            "padding": {
+              "top": "paddingTopCqw",
+              "bottom": "paddingBottomCqw"
+            }
+          },
+          "defaultMode": "sides",
+          "defaultUnit": "cqw",
+          "kinds": [
+            "padding",
+            "margin"
+          ],
+          "variables": {
+            "padding": {
+              "top": "padTop",
+              "right": "padRight",
+              "bottom": "padBottom",
+              "left": "padLeft"
+            },
+            "margin": {
+              "top": "marginTop",
+              "right": "marginRight",
+              "bottom": "marginBottom",
+              "left": "marginLeft"
+            }
+          },
+          "alwaysWritten": {
+            "padding": [
+              "top",
+              "bottom"
+            ],
+            "margin": []
+          }
+        },
+        "anchor": {
+          "x": "",
+          "y": ""
+        },
+        "anchorAt": {
+          "x": "",
+          "y": "",
+          "xPercent": "",
+          "yPercent": ""
+        },
+        "anchoring": {
+          "axes": [
+            "x",
+            "y"
+          ],
+          "fractions": {
+            "top": 0,
+            "middle": 50,
+            "bottom": 100,
+            "left": 0,
+            "center": 50,
+            "right": 100
+          },
+          "edges": {
+            "top": "start",
+            "left": "start",
+            "middle": "middle",
+            "center": "middle",
+            "bottom": "end",
+            "right": "end"
+          },
+          "edgeKinds": {
+            "start": "start",
+            "middle": "middle",
+            "end": "end"
+          },
+          "percentKeys": {
+            "x": "xPercent",
+            "y": "yPercent"
+          },
+          "attributes": {
+            "x": "data-anchor-x",
+            "y": "data-anchor-y"
+          },
+          "attributeValue": "true",
+          "variables": {
+            "x": {
+              "at": "anchorLeft",
+              "shift": "anchorShiftX",
+              "room": "anchorRoomWidth"
+            },
+            "y": {
+              "at": "anchorTop",
+              "shift": "anchorShiftY",
+              "room": "anchorRoomHeight"
+            }
+          },
+          "attributeTemplate": " {name}=\"{value}\""
+        },
+        "boxGrow": {
+          "withBadge": 0.3,
+          "withoutBadge": 0
+        },
+        "edgeClearancePx": 1
       }
     },
     "sigilFooter": {
@@ -768,6 +934,205 @@
       "rankText.minFontPx": "The smallest the rank text shrinks to, in pixels.",
       "rankText.maxFontPx": "The largest the rank text grows to, in pixels.",
       "rankText.heightDivisor": "The rank box height is divided by this to size its text. A larger number makes smaller text."
+    },
+    "textRules": {
+      "$note": {
+        "global": "Typography every text section starts from. A blank field changes nothing; each rule below overrides only the fields it sets.",
+        "rules": "Each rule sets typography for the sections it targets, and for the card types it names (blank is every type). The most specific rule that matches wins a field: a rule naming a section and a card type beats a section-only rule, and either beats global. Among equals the lower one in the list wins.",
+        "sections": "The text sections a rule can target. selector finds the section on a card face; active false takes it off the lists; scalesSize says whether a size multiplier can resize it.",
+        "fields": "How each rule field reaches the element: the style it writes, and for a choice the style each choice writes. unit is added to a number.",
+        "options": "The choices behind each select: font families (css is the value written), weights and the on, off and inherit words.",
+        "legacy": "Older Card wording keys that still apply, below any rule: the section, the rule field, the wording group and key, and the words they map to.",
+        "targets": "Which keys of a rule name its sections and card types."
+      },
+      "global": {
+        "fontFamily": "",
+        "fontWeight": "",
+        "italic": "inherit",
+        "caps": "inherit",
+        "sizeScale": "",
+        "letterSpacingEm": "",
+        "colorToken": ""
+      },
+      "rules": [],
+      "targets": {
+        "sections": "sections",
+        "cardTypes": "cardTypes"
+      },
+      "inherit": {
+        "italic": "inherit",
+        "caps": "inherit"
+      },
+      "sections": [
+        {
+          "id": "title",
+          "label": "Title",
+          "note": "The card name.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"name\"]",
+          "scalesSize": false
+        },
+        {
+          "id": "rules",
+          "label": "Rules text box",
+          "note": "The whole rules text.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"rules\"]",
+          "scalesSize": false
+        },
+        {
+          "id": "keyword",
+          "label": "Keyword line",
+          "note": "The keywords line, such as Power, Attack Chain.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"rules\"] .face-line[data-face-kind=\"keyword\"]",
+          "scalesSize": true
+        },
+        {
+          "id": "ability",
+          "label": "Effect",
+          "note": "The ability text: what the card does.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"rules\"] .face-line[data-face-kind=\"effect\"]",
+          "scalesSize": true
+        },
+        {
+          "id": "reminder",
+          "label": "Reminder",
+          "note": "The keyword description in brackets.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"rules\"] .face-line[data-face-kind=\"reminder\"]",
+          "scalesSize": true
+        },
+        {
+          "id": "tags",
+          "label": "Footer label",
+          "note": "The type line at the foot of the card.",
+          "active": true,
+          "selector": ".ic-text[data-card-binding=\"tags\"]",
+          "scalesSize": false
+        }
+      ],
+      "fields": {
+        "fontFamily": {
+          "css": "fontFamily"
+        },
+        "fontWeight": {
+          "css": "fontWeight"
+        },
+        "italic": {
+          "css": "fontStyle",
+          "choices": {
+            "on": "italic",
+            "off": "normal"
+          }
+        },
+        "caps": {
+          "css": "textTransform",
+          "choices": {
+            "none": "none",
+            "uppercase": "uppercase",
+            "capitalize": "capitalize",
+            "small-caps": "none"
+          },
+          "alsoCss": {
+            "small-caps": {
+              "fontVariant": "small-caps"
+            },
+            "none": {
+              "fontVariant": "normal"
+            },
+            "uppercase": {
+              "fontVariant": "normal"
+            },
+            "capitalize": {
+              "fontVariant": "normal"
+            }
+          }
+        },
+        "sizeScale": {
+          "css": "fontSize",
+          "template": "calc(1em * {value})"
+        },
+        "letterSpacingEm": {
+          "css": "letterSpacing",
+          "unit": "em"
+        },
+        "colorToken": {
+          "css": "color",
+          "template": "var(--{value})"
+        }
+      },
+      "options": {
+        "fontFamilies": [
+          {
+            "id": "body",
+            "label": "Body",
+            "css": "var(--font-body)"
+          },
+          {
+            "id": "display",
+            "label": "Display",
+            "css": "var(--font-display)"
+          },
+          {
+            "id": "serif",
+            "label": "Serif (Georgia)",
+            "css": "Georgia, serif"
+          },
+          {
+            "id": "mono",
+            "label": "Monospace",
+            "css": "ui-monospace, monospace"
+          }
+        ],
+        "weights": [
+          "400",
+          "500",
+          "600",
+          "700",
+          "800"
+        ],
+        "italic": [
+          "inherit",
+          "on",
+          "off"
+        ],
+        "caps": [
+          "inherit",
+          "none",
+          "uppercase",
+          "small-caps",
+          "capitalize"
+        ]
+      },
+      "legacy": [
+        {
+          "section": "keyword",
+          "field": "fontWeight",
+          "from": "faceStyle",
+          "key": "keywordWeight"
+        },
+        {
+          "section": "reminder",
+          "field": "italic",
+          "from": "faceStyle",
+          "key": "reminderStyle",
+          "words": {
+            "italic": "on",
+            "normal": "off"
+          }
+        },
+        {
+          "section": "reminder",
+          "field": "sizeScale",
+          "from": "reminder",
+          "key": "sizeScale"
+        }
+      ],
+      "familyField": "fontFamily",
+      "sizeStyle": "fontSize",
+      "cardTypeAttribute": "data-card-type"
     }
   },
   "balanceStaminaOrb": {
@@ -856,6 +1221,78 @@
       "layers.{layer}.y": "Up-down offset of this layer, in percent of the canvas. Positive is down.",
       "layers.{layer}.opacity": "Opacity of this layer, 0 to 100.",
       "layers.{layer}.hue": "Hue turn of this layer, in degrees."
+    }
+  },
+  "balanceHandFeel": {
+    "hoverScale": 1,
+    "selectedScale": 1,
+    "extraLiftCardHeights": 0,
+    "transformMs": 0,
+    "hoverZ": "auto",
+    "selectedZ": 50,
+    "css": {
+      "hoverScale": "--hand-hover-scale",
+      "selectedScale": "--hand-selected-scale",
+      "extraLift": "--hand-extra-lift-heights",
+      "transformMs": "--hand-transform-ms",
+      "hoverZ": "--hand-hover-z",
+      "selectedZ": "--hand-selected-z",
+      "msUnit": "ms"
+    },
+    "pin": {
+      "attribute": "data-hand-pin",
+      "off": "off",
+      "hover": "hover",
+      "selected": "selected",
+      "firstCard": 0
+    },
+    "tune": {
+      "wheelStep": 0.02,
+      "minScale": 0.5,
+      "maxScale": 2,
+      "minLift": -0.5,
+      "maxLift": 1,
+      "decimals": 3,
+      "settingsKey": "games/ashenspire/content/settings/art.json#balanceHandFeel",
+      "overlayClass": "hand-tune",
+      "liftClass": "hand-tune-lift",
+      "scaleClass": "hand-tune-scale",
+      "overlayStyle": {
+        "position": "fixed",
+        "pointerEvents": "none",
+        "outline": "2px dashed #5b8cff",
+        "zIndex": "2147483000"
+      },
+      "handleStyle": {
+        "position": "absolute",
+        "width": "18px",
+        "height": "18px",
+        "background": "#5b8cff",
+        "border": "2px solid #ffffff",
+        "borderRadius": "50%",
+        "pointerEvents": "auto"
+      },
+      "liftHandle": {
+        "cursor": "ns-resize",
+        "style": { "left": "50%", "top": "-9px", "marginLeft": "-9px" }
+      },
+      "scaleHandle": {
+        "cursor": "nwse-resize",
+        "style": { "right": "-9px", "bottom": "-9px" }
+      },
+      "shown": "block",
+      "hidden": "none"
+    },
+    "$note": {
+      "hoverScale": "How much a hand card grows while the pointer is over it. 1 is the size it rests at.",
+      "selectedScale": "How much the selected hand card grows. 1 is the size it rests at.",
+      "extraLiftCardHeights": "Extra rise of the selected card, in card heights, added to the lift the hand layout gives it. 0 is today's lift.",
+      "transformMs": "Milliseconds the card takes to ease between resting, hover and selected. 0 jumps at once.",
+      "hoverZ": "Stacking level of a hovered card, or auto to leave it where it sits.",
+      "selectedZ": "Stacking level of the selected card, so it draws over its neighbours.",
+      "css": "The variables on the hand strip that carry these settings to the style sheet.",
+      "pin": "How Studio's Pin a hand card keeps a card in the hover or selected look: the attribute it sets on the card.",
+      "tune": "Tune in place: the handles' limits, steps, class names and look, and the section Studio writes the edits to."
     }
   }
 }
