@@ -15,6 +15,8 @@ import { uiIconGlyph, uiIconText } from '../../../engineAdapter.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { PatchCharacter } from './characterModel.js';
+import { RenameCharacterId } from './characterRename.js';
+import { ShowInspectedRecord } from '../inspector/inspectorState.js';
 import { UploadCharacterArt } from './characterArtUpload.js';
 import { ResolveCharacterPortrait } from './characterSprites.js';
 import { OpenCodeLocation } from './characterCodeNav.js';
@@ -374,15 +376,35 @@ function buildTagsEditor(character)
     return wrap;
 }
 
+function commitId(character, value, input)
+{
+    const problem = RenameCharacterId(character.id, value);
+    if (problem)
+    {
+        input.value = character.id;
+        WorkspaceToast(TextOf(idKeys[problem]), null);
+        return;
+    }
+    if (value === character.id)
+    {
+        return;
+    }
+    ShowInspectedRecord(config.kindId, value);
+    WorkspaceToast(TextOf(idKeys.idRenamed, { from: character.id, to: value }), null);
+}
+
 function buildHeroFields(character)
 {
     const stack = El(DomTag.Div, classes.identityHeroFields);
     const idInput = buildTextField(
         character.id,
         strings.empty,
-        () => undefined,
-        ciFlags.yes,
+        (value) => commitId(character, value, idInput),
+        character.builtin,
     );
+    idInput.title = character.builtin
+        ? TextOf(idKeys.idLocked)
+        : strings.empty;
     stack.append(
         fieldBlock(
             character.builtin

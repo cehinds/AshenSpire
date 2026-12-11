@@ -129,9 +129,9 @@ function syntheticRegistries()
 
 test('CreateCustomCharacterRecord produces unique slugs and full player/enemy defaults', () =>
 {
-    const taken = new Set(['test_hero']);
+    const taken = new Set(['testHero']);
     const hero = CreateCustomCharacterRecord({ name: 'Test Hero' }, taken);
-    assert.equal(hero.id, 'test_hero_2');
+    assert.equal(hero.id, 'testHero2');
     assert.equal(hero.builtin, false);
     assert.equal(hero.enemy, false);
     assert.equal(hero.mode, 'built');

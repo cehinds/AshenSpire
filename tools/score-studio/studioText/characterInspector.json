@@ -131,7 +131,11 @@
     "facingRight": "Right",
     "portraitUpdated": "Updated portrait art for {name}.",
     "portraitHoverHint": "Drop or click to replace",
-    "invalidImage": "Drop an image file (PNG, WebP, JPG, SVG)."
+    "invalidImage": "Drop an image file (PNG, WebP, JPG, SVG).",
+    "idLocked": "A built-in character's id cannot change.",
+    "idRenamed": "Renamed {from} to {to}.",
+    "idInvalid": "An id starts with a letter and uses letters and numbers only.",
+    "idTaken": "Another character already uses that id."
   },
   "stats": {
     "level": "Starting Level",
