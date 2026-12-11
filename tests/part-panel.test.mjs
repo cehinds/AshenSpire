@@ -10,6 +10,7 @@ import {
 import panelConfig from '../tools/score-studio/studio/partPanel.json' with { type: 'json' };
 import selection from '../tools/score-studio/studio/faceSelection.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import fixture from './fixtures/part-panel.json' with { type: 'json' };
 
 const [onceTitle, mixedTitle, alsoTitle, emptyTitle, rowsTitle, setTitle, markTitle, ownTitle] =
@@ -98,12 +99,10 @@ test(markTitle, () =>
 
 test(ownTitle, () =>
 {
-    const source = readFileSync(
-        new URL('../tools/score-studio/studio/partPanel.js', import.meta.url),
-        'utf8',
-    );
+    const path = fileURLToPath(new URL(fixture.panelSource, import.meta.url));
+    const source = readFileSync(path, fixture.encoding);
 
     assert.equal(panelConfig.section, fixture.panelSection);
-    assert.ok(source.includes('shownSection !== config.section'));
+    assert.ok(source.includes(fixture.guardText));
     assert.notEqual(panelConfig.section, fixture.cardCategoriesSection);
 });

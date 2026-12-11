@@ -14,6 +14,7 @@ import {
 } from '../tools/score-studio/contentEditor/formKit/searchSelectModel.js';
 import fixture from './fixtures/search-select.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import editor from '../tools/score-studio/contentEditor/contentEditor.json' with { type: 'json' };
 
 const [
@@ -127,9 +128,9 @@ function sigilFields(node, found = [])
 
 test(sigilTitle, () =>
 {
-    const base = new URL('../tools/score-studio/contentEditor/', import.meta.url);
+    const base = fileURLToPath(new URL(fixture.editorFolder, import.meta.url));
     const fields = fixture.sectionFiles.flatMap((file) =>
-        sigilFields(JSON.parse(readFileSync(new URL(file, base), 'utf8'))));
+        sigilFields(JSON.parse(readFileSync(base + file, fixture.encoding))));
 
     assert.ok(fields.length > 0);
     fields.filter((field) => !fixture.skipTypes.includes(field.type)).forEach((field) =>

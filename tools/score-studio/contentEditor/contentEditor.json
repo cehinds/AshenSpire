@@ -3135,7 +3135,7 @@
               "label": "Cards",
               "type": "searchSelect",
               "from": {
-                "file": "games/ashenspire/packs/core/cards.json",
+                "file": "{gameRoot}/packs/core/cards.json",
                 "key": "id"
               },
               "labelKey": "name",
@@ -3386,7 +3386,7 @@
     {
       "id": "textPart",
       "label": "Selected text",
-      "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+      "file": "{gameRoot}/content/settings/art.json#balanceIllustratedCard",
       "entries": [
         {
           "path": "",

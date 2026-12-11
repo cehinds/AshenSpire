@@ -239,5 +239,7 @@
   ],
   "skipTypes": [
     "map"
-  ]
+  ],
+  "editorFolder": "../tools/score-studio/contentEditor/",
+  "encoding": "utf8"
 }

@@ -158,5 +158,8 @@
   },
   "markKind": "mark",
   "panelSection": "textPart",
-  "cardCategoriesSection": "cardTypes"
+  "cardCategoriesSection": "cardTypes",
+  "panelSource": "../tools/score-studio/studio/partPanel.js",
+  "encoding": "utf8",
+  "guardText": "shownSection !== config.section"
 }

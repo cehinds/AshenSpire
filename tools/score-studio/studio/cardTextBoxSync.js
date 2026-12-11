@@ -8,7 +8,6 @@ import {
     SetRulesTextBoxPreview,
     SetTextRulesPreview,
 } from '../engineAdapter.js';
-import { ContentEditorStore } from '../contentEditor/contentEditor.js';
 import { state } from './studioState.js';
 import { RegisterFieldSourceResolver } from '../contentEditor/formKit/fieldSource.js';
 import { TextFieldSource } from './textRuleSource.js';
@@ -48,13 +47,16 @@ function baseSizePx()
         : fallbackBasePx;
 }
 
-// Turns a draft's size multiples into sizes in the project unit, so the text keeps its look.
-async function migrateSizes()
+// Turns the draft's size multiples into sizes in the project unit, so the text keeps its look.
+function migrateDraftSizes()
 {
     const { file, rootKey } = config.migrate;
-    const store = await ContentEditorStore();
-    await store?.Load(file);
-    const art = store?.Root(file)?.[rootKey];
+    const key = file + config.keyJoin + rootKey;
+    const stored = state.gameContent?.[key];
+    const isText = typeof stored === config.stringType;
+    const art = isText
+        ? JSON.parse(stored)
+        : stored;
     if (!art?.textRules)
     {
         return;
@@ -65,15 +67,20 @@ async function migrateSizes()
     {
         return;
     }
-    art.textRules = moved;
-    store.MarkChanged(file);
+    const next = {
+        ...art,
+        textRules: moved,
+    };
+    state.gameContent[key] = isText
+        ? JSON.stringify(next, null, config.indent)
+        : next;
 }
 
 /** Applies the open project's saved text layout draft; call when a project loads. */
 export function SyncCardTextBoxFromDraft()
 {
+    migrateDraftSizes();
     applyTexts(new Map(Object.entries(state.gameContent ?? {})));
-    migrateSizes();
 }
 
 /** Starts following the text box settings; later calls do nothing. */

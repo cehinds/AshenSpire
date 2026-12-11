@@ -16,5 +16,8 @@
     "baseSelector": ".ic-text[data-card-binding=\"rules\"]",
     "baseKey": "maxFont",
     "fallbackBasePx": 20
-  }
+  },
+  "keyJoin": "#",
+  "indent": 2,
+  "stringType": "string"
 }
