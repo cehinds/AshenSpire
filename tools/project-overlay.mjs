@@ -19,6 +19,11 @@ import {
 } from './project-overlay-config.mjs';
 import { OverlayAppliers } from './project-overlay-appliers.mjs';
 import { OverlayRootsFromArgs } from './lib/overlayRoots.mjs';
+import {
+    ForgetShadowFingerprints,
+    ShadowFingerprint,
+    WriteOverlayStamp,
+} from './lib/overlayFingerprint.mjs';
 import { CopyShadowSource } from './lib/overlaySource.mjs';
 import { ParseKeyedPath } from './score-studio/contentEditor/keyedPath.js';
 import {
@@ -211,10 +216,13 @@ export async function BuildProjectOverlay(options)
     };
     try
     {
+        const copiedFrom = ShadowFingerprint(root, config.shadowPrefixes);
         CopyShadowSource(root, config.shadowPrefixes, building.source);
         runPayloadGroups(context);
         await runBuildSteps(context, building);
+        WriteOverlayStamp(building.base, copiedFrom);
         swapIn(folders);
+        ForgetShadowFingerprints();
     }
     catch (error)
     {
