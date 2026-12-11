@@ -1,0 +1,9 @@
+{
+  "initialGeneration": 0,
+  "generationStep": 1,
+  "functionType": "function",
+  "objectType": "object",
+  "initialRevision": "original-preload",
+  "phases": { "original": "original", "preparing": "preparing", "ready": "ready", "failed": "failed", "disposed": "disposed" },
+  "messages": { "original": "A complete refreshed original player bank is unavailable.", "presentation": "Player presentation resources did not prepare." }
+}

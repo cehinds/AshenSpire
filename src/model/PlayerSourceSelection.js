@@ -308,6 +308,12 @@ export function ApplyPlayerSourcePlan({ assembly, defeatedFrame, plan, sourceCon
             ...assembly.family,
             frames: replaceFrames(assembly.family.frames, effectivePlan),
         },
+        ...(assembly.selected ? {
+            selected: {
+                ...assembly.selected,
+                frames: replaceFrames(assembly.selected.frames, effectivePlan),
+            },
+        } : {}),
         heldFrames: replaceFrames(assembly.heldFrames, effectivePlan),
         frames: replaceFrames(assembly.frames, effectivePlan),
         pilotFrames: assembly.pilotFrames && replaceFrames(assembly.pilotFrames, effectivePlan),

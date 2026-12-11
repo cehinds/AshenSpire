@@ -1,0 +1,49 @@
+{
+  "prefix": "ashen-bundle-json-",
+  "sourceDirectory": "src",
+  "entry": "main.js",
+  "index": "<script type=\"module\" src=\"src/main.js\"></script>",
+  "firstPath": "first.json",
+  "secondPath": "second.json",
+  "nextPath": "next.js",
+  "first": {
+    "note": "import phantom from './missing.js';\nexport const phantom = true;\n</script>",
+    "__proto__": {
+      "polluted": true
+    }
+  },
+  "second": {
+    "values": [
+      1,
+      2,
+      3
+    ]
+  },
+  "answer": 42,
+  "protoKey": "__proto__",
+  "pollutionKey": "polluted",
+  "invalidJson": "{\"broken\":",
+  "invalidMessage": "invalid JSON module src/first.json",
+  "main": "import first from './first.json' with { type: 'json' };\nimport second from './second.json' with { type: 'json' };\nimport { answer } from './next.js';\nglobalThis.result = { first, second, answer };\n",
+  "next": "export const answer = 42;\n",
+  "title": "production bundle loads adjacent JSON defaults and a following named JS import as data",
+  "namedTitle": "production bundle preserves multiline named imports with comment braces",
+  "namedMain": "import {\n  /* { retained comment } */ answer\n} from './next.js';\nglobalThis.result = { answer };\n",
+  "invalidTitle": "production bundle rejects malformed imported JSON with its module identity",
+  "negativeTitle": "unsupported static import clauses fail without swallowing a following named import",
+  "unsupported": [
+    "import value from './first.json' with { type: 'css' };\n",
+    "import value from './next.js';\n",
+    "import { value } from './next.js' with { type: 'css' };\n",
+    "import * as values from './next.js' with { type: 'css' };\n"
+  ],
+  "following": "import { answer } from './next.js';\n",
+  "moduleIdentity": "src/main.js",
+  "moduleIdSeparator": ": ",
+  "moduleBodySeparator": "\n",
+  "moduleEnd": "\n}",
+  "firstRaw": "{\"note\": \"import phantom from './missing.js';\\nexport const phantom = true;\\n</script>\", \"__proto__\": {\"polluted\": true},\"negativeZero\":-0,\"huge\":1e400}",
+  "negativeZeroKey": "negativeZero",
+  "hugeKey": "huge",
+  "zero": 0
+}

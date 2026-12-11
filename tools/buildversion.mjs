@@ -56,6 +56,7 @@
 // tools/buildstamp-shot.mjs with a browser.
 
 import { DecodeCatalogJSONText } from '../src/config/catalogJson.js';
+import bundleJsonConfig from './bundle-json-import.json' with { type: 'json' };
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -187,6 +188,7 @@ export const INPUT_ROOTS = Object.freeze(['index.html', 'styles', 'src', 'asset-
  */
 export const BUILD_IDENTITY_FILES = Object.freeze([
   'tools/bundle.mjs',
+  bundleJsonConfig.identityFile,
   'tools/card-cutout-assets.mjs',
   'tools/literal-asset-references.mjs',
   'tools/card-components.mjs',

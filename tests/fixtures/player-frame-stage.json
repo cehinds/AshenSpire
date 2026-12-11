@@ -22,7 +22,8 @@
     "heldSmashFile": "assets-display/alternative/reaver-greatsword-pilot-smash.webp",
     "reservationFile": "fixture/reservation-deferred.webp",
     "defeated": "defeated",
-    "stockDefeatedFile": "assets/defeated-poses/reaver.webp"
+    "stockDefeatedFile": "assets/defeated-poses/reaver.webp",
+    "firstPaintFailure": "Injected first player paint failed"
   },
   "numbers": {
     "rgbaChannels": 4,

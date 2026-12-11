@@ -80,6 +80,6 @@ test('per-enemy tempo still scales the expansion-stage swing and its frame hold,
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../src/ui/screens/combat.js', import.meta.url), 'utf8');
   assert.match(src, /lungeMs: \(Number\(speed\.lungeMs\) \|\| 0\) \* tempo/);
-  assert.match(src, /minFrameMs: Math\.max\(COMBAT_TIMING\.frameHoldMinMs, \(Number\(speed\.minFrameMs\) \|\| 0\) \* tempo\)/);
+  assert.match(src, /minFrameMs:\s*Math\.max\(\s*COMBAT_TIMING\.frameHoldMinMs,\s*\(Number\(speed\.minFrameMs\) \|\| 0\) \* tempo,?\s*\)/);
   assert.match(src, /stage\?\.actionTiming\?\.\(plan\.pose, tempoSpeed\)/);
 });

@@ -1,0 +1,8 @@
+{
+  "identityFile": "tools/bundle-json-import.json",
+  "extension": ".json",
+  "binding": "{indent}const {name} = require({id}).default;",
+  "factory": "module.exports.default = JSON.parse({json});",
+  "invalid": "invalid JSON module {id}: {message}",
+  "unsupported": "could not parse import statement in {id}:\n{statement}"
+}

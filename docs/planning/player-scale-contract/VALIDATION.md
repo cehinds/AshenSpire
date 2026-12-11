@@ -90,3 +90,10 @@ The finite current follow-up is Starseer Smash4, real generic Counter returns16,
 ## Repository state at the second-pass review
 
 Read-only checkpoint at2026-12-10 05:39:16UTC: isolated game local HEAD remains `7f7b0f3155c85d5534b567a51fb4f466357f3319`; fetched `origin/dev` and live GitHub `dev` both resolve to `15bbe0de7329e76fbb064cf14da2a77c0f43995d` (build718). The26 changed upstream paths concern Studio lists/phone layout, generated templates/changelog, registry and build metadata; none of this task's owning renderer paths changed in that comparison. No rebase/merge was performed. Art local HEAD, fetched `origin/ashenspire` and live GitHub `ashenspire` agree at `8456c98b4a14356c274d10be24a06dc1d58626ad`. Receipt: `repository-second-pass-checkpoint.json`. Local dirty changes and unpublished art are not live GitHub state.
+
+
+## Combat integration checkpoint (final32)
+
+Required checks: core168/0, runtime64/0, identity/compiler/model44/0, content/style/literal4787/diff, plantsites311 with known5 drift/35 unreadable unchanged, standalone756 digest4692145340 with4aliases, shipped12/12, unchanged required sandbox56/0 with8 inspected screenshots. Exact code hashes and closed-process receipts: `PHASE2-SLICE-A-FINAL32-GATE-PROOF.json`. Actual default, rollback, v31 unavailability, active tier/clock and explicit-file/reset API cases are documented in SOURCE-PREPARATION. Real file/staticHTTP compiled boots make no authoring requests; sourceHTTP still selects the verified candidate. Raw optional music/vibration diagnostics remain qualified.
+
+Additional `buildversion --check` is RED solely on six inherited measurement reference labels, authored/generated calibration byte-identical to HEAD171; release/artifact stamps pass. This extra result is not reported green. Studio old-held-file/reset UI acceptance is OPEN (catalog lacks held files, zero PUT), independently of passing production model API reset. SourceB, data adoption, remaining matrix/encoded evidence and Herald Smash still remain. Build ordinal/HTML/raw QA are excluded from checkpoint.

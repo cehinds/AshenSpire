@@ -14,10 +14,14 @@ import { DEFEATED_ART } from '../content/defeatedArt.js';
 import {
   ComputeWeightedFrameDurations,
   GetActorSpriteRig,
-  GetActorTriggerOverride,
   SPRITE_VISUAL_REFRESH_EVENT,
   SpriteRigRevision,
+  ResolveSpriteRigGroupFromRig,
 } from '../model/spriteRigOverrides.js';
+import sourceStageConfig from './playerSourceStageConfig.json' with { type: 'json' };
+import { ResolvePlayerFrameCalibration } from '../model/PlayerFrameCalibration.js';
+import { CreateOriginalPlayerSourceContext } from './models/OriginalPlayerSourceContext.js';
+import { CreatePlayerSourceController } from './services/PlayerSourceController.js';
 import { playerHurtFrames } from '../content/playerHurtFrames.js';
 import { assetUrl } from './assetmap.js';
 import { ANIM_SPEEDS, getAnimSpeed } from './animationPace.js';
@@ -27,7 +31,7 @@ import { markArtPlaceholder, ART_PLACEHOLDER_ATTR } from './artFallback.js';
 import { warmImageBoundsWhenIdle } from './artBounds.js';
 import { createPaintGate, paintSignature } from './paintSignature.js';
 
-import { alternativeCardAnimationFamily, cardSequenceTiming, CARD_ANIMATION_ALIASES } from '../model/cardAnimationFamily.js';
+import { cardSequenceTiming, CARD_ANIMATION_ALIASES } from '../model/cardAnimationFamily.js';
 import './liveOverlayBrowserHost.js';
 const cached = new Map();
 function load(url) {
@@ -44,10 +48,18 @@ function load(url) {
 }
 
 /** Base armour actions with explicitly selected reviewed weapon attacks. */
-export function createAlternativeCardStage(classId, { still = false, weaponProfile = null, smashProfile = null } = {}) {
-  const assembled = alternativeCardAnimationFamily(classId, { weaponProfile, smashProfile });
-  if (!assembled) return null;
-  const { family, selected, pilotFrames, classSmash, heldFrames, frames } = assembled;
+export function createAlternativeCardStage(classId, {
+    still = false,
+    weaponProfile = null,
+    smashProfile = null,
+    sourceOptions = {},
+} = {}) {
+  const rawContext = CreateOriginalPlayerSourceContext({ classId, weaponProfile, smashProfile });
+  if (!rawContext) return null;
+  let { family, selected, pilotFrames, classSmash, heldFrames, frames } = rawContext.assembly;
+  const initialFrames = frames;
+  const initialEffects = selected.effects;
+  const readyCalibration = rawContext.rawReady.calibration;
   const el = document.createElement('div');
   el.className = 'pose-stage painted-stage alternative-card-stage';
   // A still (Rendered-style) stage paints no canvas reaction; CSS tints it instead.
@@ -59,7 +71,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   const readyBody = COMBAT_BODY_LANDMARKS[family.frames.ready.path];
   const bodyHeight = PlayerReferenceBodyHeight({
     frame: frames.ready,
-    calibration: playerFrameCalibration(frames.ready.path),
+    calibration: readyCalibration,
     landmarks: readyBody,
   });
   // The ready body's share of the 190 px stage: the battlefield sizes the player
@@ -89,7 +101,8 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   if (!ctx) return null;
   const mask = document.createElement('canvas'); mask.width = mask.height = placementRules.logicalSize[0];
   const maskCtx = mask.getContext('2d');
-  const images = new Map();
+  const originalImages = new Map();
+  let images = originalImages;
   let auraRenderer = createAlternativeAuraRenderer({canvasWidth:canvas.width,canvasHeight:canvas.height});
   const placeholder=document.createElement('span');placeholder.textContent='';placeholder.hidden=true;
   placeholder.setAttribute('role','img');placeholder.setAttribute('aria-label',classId+' character');
@@ -99,13 +112,30 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   const overrideRasters = new Map();
   const preparedActions=new Map();
   const preparedReactions=new Map();
+  const reservations = new Set();
+  let sourceController = null;
+  let renderView = null;
+  let hitOwner = null;
+  let finishingOwner = null;
+  let visualRefreshPending = false;
+  let rigRefreshPending = false;
+  let sourcePreparation = Promise.resolve(false);
   let hudHeadY=null, hudKeepout=null, hudHeadCoverage=null;
   let geometryRevision=0,geometrySignature=null;
 
   const overridePending = new Map();
+  const activeOwner = () => bodyReaction?.owner || playing?.owner || hitOwner || finishingOwner;
+  const activeView = () => activeOwner()?.view || renderView;
+  const calibrationFor = path => activeView()?.source?.calibration
+      ? ResolvePlayerFrameCalibration(activeView().source.calibration, path)
+      : playerFrameCalibration(path);
+  const triggerGroup = (trigger, view = activeView()) => ResolveSpriteRigGroupFromRig({
+      rig: view ? view.rig : GetActorSpriteRig(classId),
+      trigger,
+  }).group;
   const frameForPath = path =>
   {
-      const image = overrideImages.get(path);
+      const image = (activeView()?.overrideImages || overrideImages).get(path);
       const knownFrames = KnownPlayerFrames();
       const canonicalPath = CanonicalPlayerFramePath(path, knownFrames);
       return ResolvePlayerFrame({
@@ -119,7 +149,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   {
       return PlacePlayerFrame({
           frame,
-          calibration: playerFrameCalibration(frame.path),
+          calibration: overrideFrame ? playerFrameCalibration(frame.path) : calibrationFor(frame.path),
           nativeSize: [
               image?.naturalWidth || frame.rasterSize?.[0] || frame.size?.[0]
               || placementRules.logicalSize[0],
@@ -127,24 +157,27 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
               || placementRules.logicalSize[0],
           ],
           floor: [leftPadding + placementRules.stageRoot[0], topPadding + placementRules.stageFloor],
-          rig: GetActorSpriteRig(classId),
+          rig: activeView() ? activeView().rig : GetActorSpriteRig(classId),
           group,
           overrideFrame,
           movement,
           referenceBodyHeight: bodyHeight,
-          idleCalibrationScale: playerFrameCalibration(frames.ready.path)?.scale || 1,
+          idleCalibrationScale: readyCalibration?.scale || 1,
       });
   }
   function restOverride()
   {
-      const trigger = rest === placementRules.defeatedTrigger
-          ? rest : stance || (rest === 'idle' ? 'ready' : rest);
-      const group = GetActorTriggerOverride(classId, trigger, classId);
-      return group?.frames.every(frame => overrideImages.has(frame.file)) ? group : null;
+      const owner = activeOwner();
+      const heldRest = owner?.rest ?? rest;
+      const heldStance = owner ? owner.stance : stance;
+      const trigger = heldRest === placementRules.defeatedTrigger
+          ? heldRest : heldStance || (heldRest === 'idle' ? 'ready' : heldRest);
+      const group = triggerGroup(trigger);
+      const loaded = activeView()?.overrideImages || overrideImages;
+      return group?.frames.every(frame => loaded.has(frame.file)) ? group : null;
   }
-  async function preloadOverrides()
+  async function preloadOverrides(rig = GetActorSpriteRig(classId), tier = commonDisplayArtTier())
   {
-      const rig = GetActorSpriteRig(classId);
       const rasterUrl = path => path.startsWith('data:') ? path : alternativeArtUrl(path);
       const paths = [
           ...new Set(
@@ -155,9 +188,9 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       ];
       await Promise.allSettled(paths.map(path =>
       {
-          const calibration = playerFrameCalibration(path);
+          const calibration = calibrationFor(path);
           const lite = calibration?.authoredFrame?.lite;
-          const rasterPath = commonDisplayArtTier() === placementRules.lightArtTier && lite
+          const rasterPath = tier === placementRules.lightArtTier && lite
               ? lite : path;
           const url = rasterUrl(rasterPath);
           const fullUrl = rasterUrl(path);
@@ -202,8 +235,9 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   }
   function overrideSequence(action, totalMs = placementRules.defaultActionMs, minFrameMs = 0)
   {
-      const group = GetActorTriggerOverride(classId, action, classId);
-      if (!group?.frames.every(frame => overrideImages.has(frame.file)))
+      const group = triggerGroup(action);
+      const loaded = activeView()?.overrideImages || overrideImages;
+      if (!group?.frames.every(frame => loaded.has(frame.file)))
       {
           return null;
       }
@@ -222,7 +256,8 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   }
   function refreshGeometry()
   {
-      const rig = GetActorSpriteRig(classId);
+      const view = activeView();
+      const rig = view ? view.rig : GetActorSpriteRig(classId);
       const keys = new Set([
           'ready',
           'guard-brace',
@@ -251,8 +286,9 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       for (const raw of Object.values(rig?.groups || {}))
       {
           const trigger = raw.triggers?.[0];
-          const group = GetActorTriggerOverride(classId, trigger, classId);
-          if(!group?.frames.every(frame=>overrideImages.has(frame.file)))continue;
+          const group = triggerGroup(trigger);
+          if(!group?.frames.every(frame=>(view?.overrideImages || overrideImages)
+            .has(frame.file)))continue;
           for (const overrideFrame of group.frames)
           {
               entries.push({ frame: frameForPath(overrideFrame.file), group, overrideFrame });
@@ -263,10 +299,10 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       for(const group of reservedGroups.filter(Boolean))for(const overrideFrame of group.frames)
         entries.push({frame:frameForPath(overrideFrame.file),group,overrideFrame});
       const presentations=entries.map(({frame,group,overrideFrame,movement})=>({frame,
-        placement:PlacePlayerFrame({frame,calibration:playerFrameCalibration(frame.path),
+        placement:PlacePlayerFrame({frame,calibration:calibrationFor(frame.path),
           floor:[placementRules.stageRoot[0],placementRules.stageFloor],rig,group,overrideFrame,
           movement,referenceBodyHeight:bodyHeight,
-          idleCalibrationScale:playerFrameCalibration(frames.ready.path)?.scale||1})}));
+          idleCalibrationScale:readyCalibration?.scale||1})}));
       const envelopes=presentations.map(({frame,placement})=>PlayerFrameEnvelope(frame,placement));
       const headPoints=presentations.map(entry=>entry.placement.head).filter(Boolean);
       const selectedPaths=[...new Set(entries.map(entry=>entry.frame.path))];
@@ -316,7 +352,8 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       el.dataset.hudHeadAnnotated=String(hudHeadCoverage.annotated);
       el.dataset.hudHeadMissing=String(hudHeadCoverage.missing.length);
       el.dataset.maximumWidthRatio = String(reach * 2 / height);
-      const geometryKey=JSON.stringify([hudHeadY,hudKeepout,hudHeadCoverage,canvas.width,canvas.height,SpriteRigRevision()]);
+      const geometryKey=JSON.stringify([hudHeadY,hudKeepout,hudHeadCoverage,canvas.width,canvas.height,
+        view?.rigRevision,view?.source?.revision]);
       if(geometrySignature!==geometryKey){
         geometrySignature=geometryKey;geometryRevision+=1;
         el.dataset.geometryRevision=String(geometryRevision);
@@ -324,17 +361,29 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       }
   }
   async function preload(){
-    const results=await Promise.allSettled(Object.entries({ ...frames, ...selected.effects }).map(async([name,frame])=>{
+    const results=await Promise.allSettled(Object.entries({ ...initialFrames, ...initialEffects }).map(async([name,frame])=>{
       // Keep the foreground body sharp at its fixed display scale on phones too.
       const image = await load(alternativeArtUrl(frame.path)).ready;
-      if (!disposed) images.set(name, image);
+      if (!disposed) originalImages.set(name, image);
     }));
     if(disposed)return false;
     const failed=results.some(result=>result.status==='rejected');
     if(failed){el.dataset.artError='Character artwork could not load.';markArtPlaceholder(el,preload);}
     else{delete el.dataset.artError;el.removeAttribute(ART_PLACEHOLDER_ATTR);delete el.ashenRestoreArt;}
     await preloadOverrides();
-    placeholder.hidden=images.has('ready');refreshGeometry();paint(performance.now(),true);warmBounds();return !failed;
+    if (!sourceController)
+    {
+      renderView = captureView(renderView?.source);
+      images = originalImages;
+      placeholder.hidden = images.has('ready');
+      refreshGeometry();
+      paint(performance.now(), true);
+    }
+    else
+    {
+      void refreshSources();
+    }
+    warmBounds();return !failed;
   }
   // The opaque box of each pose is read once per image and kept (artBounds). Reading them one per
   // idle slot after the artwork lands keeps those readbacks out of the first card play.
@@ -355,9 +404,182 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   // A selected target reaction shares the RAF, but starts its own finite clock.
   // It overlays the body without replacing the action or last confirmed stance.
   let resources=[], reactionTimer=null, currentArt=null, bodyReaction=null, paintedLite=null;
+    function imageOf(resource)
+    {
+        return resource?.image || resource;
+    }
+    function sourceResource(frame, view = activeView())
+    {
+        if (!frame)
+        {
+            return null;
+        }
+        const bank = view?.source?.resources || {};
+        return view?.tier === placementRules.lightArtTier && frame.lite && bank[frame.lite]
+            ? bank[frame.lite]
+            : bank[frame.path];
+    }
+    function captureView(source = renderView?.source)
+    {
+        return {
+            source: source || { ...rawContext, resources: {} },
+            rig: structuredClone(GetActorSpriteRig(classId)),
+            rigRevision: SpriteRigRevision(),
+            overrideImages: new Map(overrideImages),
+            overrideRasters: new Map(overrideRasters),
+            images: new Map(images),
+            tier: commonDisplayArtTier(),
+        };
+    }
+    function viewFromContext(context)
+    {
+        const borrowed = context.presentationResources;
+        const view = {
+            source: context,
+            rig: context.presentation?.rig === undefined ? renderView.rig : context.presentation.rig,
+            rigRevision: context.presentation?.rigRevision ?? renderView.rigRevision,
+            overrideImages: borrowed?.images || new Map(overrideImages),
+            overrideRasters: borrowed?.rasters || new Map(overrideRasters),
+            images: new Map(),
+            tier: context.rasterTier,
+        };
+        const aliases = { ...context.assembly.frames, ...context.assembly.selected?.effects };
+        for (const [name, frame] of Object.entries(aliases))
+        {
+            const image = imageOf(sourceResource(frame, view));
+            if (image)
+            {
+                view.images.set(name, image);
+            }
+        }
+        return view;
+    }
+    function safeIdle()
+    {
+        return !playing && !bodyReaction && flashAt === null
+            && holdUntil <= performance.now() && !reservations.size;
+    }
+    function commitSources()
+    {
+        if (safeIdle())
+        {
+            if (rigRefreshPending)
+            {
+                rigRefreshPending = false;
+                renderView = {
+                    ...renderView,
+                    rig: structuredClone(GetActorSpriteRig(classId)),
+                    rigRevision: SpriteRigRevision(),
+                    overrideImages: new Map(overrideImages),
+                    overrideRasters: new Map(overrideRasters),
+                };
+                refreshGeometry();
+                paint(performance.now(), true);
+            }
+            if (!sourceController?.settle() && visualRefreshPending && !sourceController)
+            {
+                visualRefreshPending = false;
+                renderView = captureView();
+                refreshGeometry();
+                paint(performance.now(), true);
+            }
+        }
+    }
+    function acquireOwner(kind, sequence)
+    {
+        const lease = sourceController?.acquire(kind);
+        const owner = {
+            controller: sourceController,
+            lease,
+            view: lease
+                ? {
+                    ...viewFromContext(lease.context),
+                    rig: activeView().rig,
+                    rigRevision: activeView().rigRevision,
+                    overrideImages: new Map(activeView().overrideImages),
+                    overrideRasters: new Map(activeView().overrideRasters),
+                }
+                : captureView(),
+            rest,
+            stance,
+            sequence,
+            released: false,
+        };
+        reservations.add(owner);
+        return owner;
+    }
+    function releaseOwner(owner)
+    {
+        if (owner && !owner.released)
+        {
+            owner.released = true;
+            reservations.delete(owner);
+            owner.controller?.release(owner.lease);
+        }
+    }
+    async function refreshSources()
+    {
+        if (!sourceController || disposed)
+        {
+            return false;
+        }
+        const rig = structuredClone(GetActorSpriteRig(classId));
+        const rigRevision = SpriteRigRevision();
+        const tier = commonDisplayArtTier();
+        const prepared = preloadOverrides(rig, tier).then(() => ({
+            images: new Map(overrideImages),
+            rasters: new Map(overrideRasters),
+        }));
+        sourcePreparation = sourceController.refresh({
+            presentationMetadata: { rig, rigRevision },
+            presentationResources: prepared,
+            rasterTier: tier,
+        });
+        return sourcePreparation;
+    }
+    function installSourceController()
+    {
+        if (disposed || sourceController)
+        {
+            return;
+        }
+        const originals = Object.fromEntries(
+            Object.entries({ ...initialFrames, ...initialEffects })
+                .filter(([name]) => originalImages.has(name))
+                .map(([name, frame]) => [frame.path, { image: originalImages.get(name) }]),
+        );
+        if (down && rawContext.defeatedFrame)
+        {
+            originals[rawContext.defeatedFrame.path] = { image: down };
+        }
+        sourceController = CreatePlayerSourceController({
+            ...sourceOptions,
+            originalContext: { ...rawContext, rasterTier: renderView.tier },
+            originalResources: originals,
+            presentationMetadata: { rig: renderView.rig, rigRevision: renderView.rigRevision },
+            presentationResources: {
+                images: new Map(overrideImages),
+                rasters: new Map(overrideRasters),
+            },
+            canCommit: safeIdle,
+            onReady: commitSources,
+            onCommit: context =>
+            {
+                ({ family, selected, pilotFrames, classSmash, heldFrames, frames } = context.assembly);
+                renderView = viewFromContext(context);
+                images = renderView.images;
+                visualRefreshPending = false;
+                refreshGeometry();
+                paint(performance.now(), true);
+            },
+        });
+        void refreshSources();
+    }
+    renderView = captureView();
   function describeArt(art,group=null,frame=null,index=0,actionTravel=0,recoil=0){
-    const rig=GetActorSpriteRig(classId);
-    const raster=overrideRasters.get(art.receipt.path);
+    const view = activeView();
+    const rig = view.rig;
+    const raster = view.overrideRasters.get(art.receipt.path);
     if(raster)art.receipt.raster={...raster,native:[art.image.naturalWidth,art.image.naturalHeight]};
     Object.assign(art.receipt.override,{actorId:classId,classId:rig?.classId||classId,
       inheritedFromClass:Boolean(rig?.inheritedFromClass),hasActorOverride:Boolean(rig?.hasActorOverride),
@@ -369,9 +591,35 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     art.receipt.reaction={hitActive:flashAt!==null,kind:bodyReaction?.kind,elapsed:flashElapsed,
       poseElapsed:bodyReaction?.elapsed,holdUntil,hitDurationMs:flashMs,
       poseDurationMs:bodyReaction?.duration,playingAction:playing?.action};
+    const frameResource = sourceResource({ path: art.receipt.path,
+      lite: calibrationFor(art.receipt.path)?.rasterVariants?.lite?.path }, view);
+    if (!raster && frameResource?.receipt?.verified?.sha256)
+    {
+        const verified = frameResource.receipt;
+        art.receipt.raster = {
+            canonicalPath: verified.identity.canonicalPath,
+            requestedPath: verified.identity.path,
+            path: verified.identity.path,
+            url: verified.identity.url,
+            sha256: verified.verified.sha256,
+            native: verified.verified.nativeSize,
+            fallback: false,
+        };
+    }
+    art.receipt.sourceContext = {
+        revision: view.source?.revision,
+        mode: view.source?.mode,
+        tier: view.tier,
+        sets: view.source?.plan?.sets.map(set => set.id) || [],
+    };
     return art;
   }
-  const restPose = () => rest === 'defeated' ? 'defeated' : stance ? 'stance-'+stance : rest === 'counter' ? (pilotFrames ? 'pilot-counter' : selected.stances.counter) : ['defend','guard','evade'].includes(rest) ? 'guard-brace' : 'ready';
+  const restPose = (owner = null) => {
+    const heldRest=owner?owner.rest:rest,heldStance=owner?owner.stance:stance;
+    return heldRest === 'defeated' ? 'defeated' : heldStance ? 'stance-'+heldStance
+      : heldRest === 'counter' ? (pilotFrames ? 'pilot-counter' : selected.stances.counter)
+      : ['defend','guard','evade'].includes(heldRest) ? 'guard-brace' : 'ready';
+  };
   // Effects off keeps the stance glow but holds it still: the resting glow of the held stance or
   // status, never the casting pulse (the action and its payment colours only tint while Effects is on).
   const filterFor = (frame, action, paid = resources, active = !!action) =>
@@ -389,10 +637,10 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       const sampled=sampleSequence(playing.sequence,elapsed,playing.duration,{reduced:reducedMotionRequested()});
       sampledIndex=sampled.index;
       pose=playing.sequence.poses[sampled.index];
-      heldBookend=pose==='origin'||(pose==='ready'&&!!stance);
+      heldBookend=pose==='origin'||(pose==='ready'&&!!playing.owner?.stance);
       // A swing leaves from and returns to the held stance, not the neutral ready frame.
-      if(pose==='origin')pose=restPose();
-      if (pose==='ready' && stance) pose='stance-'+stance;
+      if(pose==='origin')pose=restPose(playing.owner);
+      if (pose==='ready' && playing.owner?.stance) pose='stance-'+playing.owner.stance;
       effect=playing.sequence.effects?.[sampled.index];
       x=['attack','smash','sweep'].includes(playing.action)&&!motionOff('attack')?sampled.x:0;
     }
@@ -407,8 +655,15 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     // a blank frame on a phone GPU. Animations change this signature every frame, so they still paint.
     const lite=liteRendering(),off=FxOff('glow'),noFlash=FxOff('flash')||document.body.classList.contains('reduce-flashes');
     const flashing=flashAt!==null?flashElapsed:-1;
-    const rig = GetActorSpriteRig(classId);
-    const rigRev = SpriteRigRevision();
+    const view = activeView();
+    const rig = view.rig;
+    const rigRev = view.rigRevision;
+    const viewImages = view.images;
+    const viewOverrides = view.overrideImages;
+    const sourceFrames = view.source?.assembly?.frames || frames;
+    const sourceDownFrame = view.source?.defeatedFrame || rawContext.defeatedFrame;
+    const sourceDown = imageOf(sourceResource(sourceDownFrame, view))
+      || (sourceDownFrame?.path === rawContext.defeatedFrame?.path ? down : null);
     const customSequence = bodyReaction ? bodyReaction.sequence : playing?.sequence;
     const sequenceFrame = customSequence?.overrideGroup?.frames[sampledIndex];
     const transform = sequenceFrame
@@ -419,21 +674,18 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
         ]
       : undefined;
     const sig=paintSignature({pose,x,effect,rest,stance,lite,off,reduced:reducedMotionRequested(),noFlash,flashing,
-      action:playing?.sequence.action||playing?.action||'',resources:resources.join(','),loaded:images.size,hurt:!!hurt,down:!!down,clip:!bodyReaction&&flashAt!==null&&!!hurt,rigRev,transform});const fresh=paintGate.changed(sig);
+      action:playing?.sequence.action||playing?.action||'',resources:resources.join(','),loaded:viewImages.size,hurt:!!hurt,down:!!sourceDown,clip:!bodyReaction&&flashAt!==null&&!!hurt,rigRev,transform,
+      sourceRevision:JSON.stringify(view.source?.revision),tier:view.tier});const fresh=paintGate.changed(sig);
     if(!fresh&&!materialize)return;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     currentArt=null;
     if(el.dataset.effect!=='')el.dataset.effect='';
     const defeatedOverride=pose==='defeated'?restOverride():null;
     const defeatedOverrideFrame=defeatedOverride?.frames[0];
-    const defeatedImage=overrideImages.get(defeatedOverrideFrame?.file);
-    if (pose==='defeated' && (down||defeatedImage)) {
-      const definition=DEFEATED_ART[classId];
-      const authoredScale=Number(definition.scale)||1;
-      const defeatedFrame={path:definition.file,size:[placementRules.logicalSize[0],placementRules.logicalSize[0]],placementScale:authoredScale,
-        drawOffset:[placementRules.stageRoot[0]-256*authoredScale,placementRules.stageRoot[1]-placementRules.stageRoot[1]*authoredScale]};
-      const image=defeatedImage||down;
-      const frame=defeatedImage?frameForPath(defeatedOverrideFrame.file):defeatedFrame;
+    const defeatedImage=viewOverrides.get(defeatedOverrideFrame?.file);
+    if (pose==='defeated' && (sourceDown||defeatedImage)) {
+      const image=defeatedImage||sourceDown;
+      const frame=defeatedImage?frameForPath(defeatedOverrideFrame.file):sourceDownFrame;
       currentArt={canvas,image,...placeFrame(frame,image,[0,0],
         defeatedImage?defeatedOverride:null,defeatedImage?defeatedOverrideFrame:null)};
       currentArt.receipt.override.groupId=defeatedImage?defeatedOverride.groupId:null;
@@ -447,17 +699,17 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     const reduced=reducedMotionRequested();
     const reacting=flashAt!==null && !reduced;
     const clipping=!bodyReaction && reacting && hurt && hurtPlacement;
-    const stockFrame=images.has(pose)?frames[pose]:frames.ready;
+    const stockFrame=viewImages.has(pose)?sourceFrames[pose]:sourceFrames.ready;
     const heldOverride=restOverride();
-    const heldPath=heldOverride?.frames[0]?.file||frames[restPose()]?.path;
+    const heldPath=heldOverride?.frames[0]?.file||sourceFrames[restPose(activeOwner())]?.path;
     const sameHeldImage=stockFrame?.path===heldPath;
     const activeOverride=bodyReaction?bodyReaction.sequence.overrideGroup:playing?.sequence.overrideGroup
       || (!playing||heldBookend||sameHeldImage?heldOverride:null);
     const overrideFrame=activeOverride&&(bodyReaction?.sequence.overrideGroup||playing?.sequence.overrideGroup)
       ? activeOverride.frames[sampledIndex] : activeOverride?.frames[0];
-    const custom=overrideFrame && overrideImages.get(overrideFrame.file);
+    const custom=overrideFrame && viewOverrides.get(overrideFrame.file);
     const frame=custom ? frameForPath(overrideFrame.file) : stockFrame;
-    const image=custom || images.get(pose) || images.get('ready');
+    const image=custom || viewImages.get(pose) || viewImages.get('ready');
     const source=clipping?hurt:image;
     if (!source) return;
     const recoilX=reacting?hitRecoilX(flashElapsed/flashMs):0;
@@ -474,13 +726,13 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     currentArt.receipt.override.groupId=activeOverride?.groupId||null;
     currentArt.receipt.override.selection=custom?placementRules.status.custom:placementRules.status.stock;
     currentArt.receipt.override.requestedGroup=playing?.action
-      ? GetActorTriggerOverride(classId,playing.action,classId)?.groupId||null:null;
+      ? triggerGroup(playing.action)?.groupId||null:null;
     ctx.save();
     // Loaded outfit and hurt images never change their pixels after decoding.
     auraRenderer.draw(ctx,source,filterFor(pose,playing?.sequence.action || playing?.action),left,top,width,height,{materialize:materialize&&!FxOff('glow'),still:FxOff('glow'),immutable:true,reuse:!!classSmash&&playing?.action==='smash'&&!clipping&&!reacting});ctx.restore();
     // Trails share body registration, but never enter its aura or hit mask.
     if(effect && !still && !FxOff('sparks') &&!reducedMotionRequested() && !document.body.classList.contains('reduce-flashes')) {
-      const overlay=images.get(effect);
+      const overlay=viewImages.get(effect);
       if(overlay){ctx.drawImage(overlay,128+leftPadding+x,16+topPadding,placementRules.logicalSize[0],placementRules.logicalSize[0]);if(el.dataset.effect!==effect)el.dataset.effect=effect;}
     }
     // Reduce flashes suppresses the red tint (SPEC Â§7.4); the knock-back stays.
@@ -495,35 +747,143 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     }
     notifyPaint();
   }
-  function tick(now) {
-    request=null;
-    if (disposed) return;
-    if (playing) {
-      elapsed=Math.min(playing.duration,elapsed+Math.max(0,now-Math.max(last,holdUntil)));
-      if(playing.awaitContact&&!reducedMotionRequested())elapsed=Math.min(elapsed,playing.contactMs);
-      if (elapsed>=playing.duration || reducedMotionRequested()) { playing=null;resources=[];pose=restPose(); }
+    function clearAction()
+    {
+        releaseOwner(playing?.owner);
+        playing = null;
+        resources = [];
     }
-    if (flashAt!==null) {
-      // Hold-stop freezes the reaction at its start, exactly like the action clock.
-      flashElapsed+=Math.max(0,now-Math.max(last,holdUntil));
-      if (flashElapsed>=flashMs) flashAt=null;
+    function clearBodyReaction()
+    {
+        releaseOwner(bodyReaction?.owner);
+        bodyReaction = null;
     }
-    if (bodyReaction) {
-      bodyReaction.elapsed += Math.max(0,now-Math.max(bodyReaction.last,holdUntil));
-      bodyReaction.last=Math.max(bodyReaction.last,now);
-      if (bodyReaction.elapsed >= bodyReaction.duration) { bodyReaction=null; if (!playing) pose=restPose(); }
+    function cancelReservations()
+    {
+        for (const owner of [...reservations])
+        {
+            if (owner.reserved)
+            {
+                releaseOwner(owner);
+            }
+        }
     }
-    // A queued RAF can carry a timestamp from before synchronous first-paint
-    // work. Never move the action clock backwards and count that work twice.
-    last=Math.max(last,now);paint(now);
-    if (playing || flashAt!==null || bodyReaction) request=requestAnimationFrame(tick);
-  }
-  const wake=()=>{ if (request===null && !disposed) {last=performance.now();request=requestAnimationFrame(tick);} };
-  function settle() { playing=null;resources=[];elapsed=0;pose=restPose();paint(); }
-  // Routine renders (setRestPose) settle the action only; a running hit reaction
-  // keeps its own clock. A click-skip passes { reaction:true } to end it too.
-  function endReaction() { if(flashAt===null&&!bodyReaction)return false;flashAt=null;bodyReaction=null;flashElapsed=0;holdUntil=0;if(!playing)pose=restPose();paint();return true; }
-  function settleStage({reaction=false}={}) { if(reaction){flashAt=null;bodyReaction=null;flashElapsed=0;holdUntil=0;} settle(); }
+    function clearHit()
+    {
+        releaseOwner(hitOwner);
+        hitOwner = null;
+        flashAt = null;
+        flashElapsed = 0;
+    }
+    function tick(now)
+    {
+        request = null;
+        if (disposed)
+        {
+            return;
+        }
+        finishingOwner = activeOwner() ? { ...activeOwner(), rest, stance } : null;
+        const completed = [];
+        if (playing)
+        {
+            elapsed = Math.min(
+                playing.duration,
+                elapsed + Math.max(0, now - Math.max(last, holdUntil)),
+            );
+            if (playing.awaitContact && !reducedMotionRequested())
+            {
+                elapsed = Math.min(elapsed, playing.contactMs);
+            }
+            if (elapsed >= playing.duration || reducedMotionRequested())
+            {
+                completed.push(playing.owner);
+                playing = null;
+                resources = [];
+                pose = restPose(finishingOwner);
+            }
+        }
+        if (flashAt !== null)
+        {
+            flashElapsed += Math.max(0, now - Math.max(last, holdUntil));
+            if (flashElapsed >= flashMs)
+            {
+                completed.push(hitOwner);
+                hitOwner = null;
+                flashAt = null;
+            }
+        }
+        if (bodyReaction)
+        {
+            bodyReaction.elapsed += Math.max(0, now - Math.max(bodyReaction.last, holdUntil));
+            bodyReaction.last = Math.max(bodyReaction.last, now);
+            if (bodyReaction.elapsed >= bodyReaction.duration)
+            {
+                completed.push(bodyReaction.owner);
+                bodyReaction = null;
+                if (!playing)
+                {
+                    pose = restPose(finishingOwner);
+                }
+            }
+        }
+        last = Math.max(last, now);
+        paint(now);
+        completed.forEach(releaseOwner);
+        finishingOwner = null;
+        commitSources();
+        if (playing || flashAt !== null || bodyReaction)
+        {
+            request = requestAnimationFrame(tick);
+        }
+    }
+    const wake = () =>
+    {
+        if (request === null && !disposed)
+        {
+            last = performance.now();
+            request = requestAnimationFrame(tick);
+        }
+    };
+    function settle()
+    {
+        clearAction();
+        if (!bodyReaction && flashAt === null)
+        {
+            holdUntil = 0;
+        }
+        elapsed = 0;
+        pose = restPose();
+        paint();
+        commitSources();
+    }
+    function endReaction()
+    {
+        if (flashAt === null && !bodyReaction)
+        {
+            return false;
+        }
+        clearBodyReaction();
+        clearHit();
+        holdUntil = 0;
+        if (!playing)
+        {
+            pose = restPose();
+        }
+        paint();
+        commitSources();
+        return true;
+    }
+    function settleStage({ reaction = false } = {})
+    {
+        cancelReservations();
+        if (reaction)
+        {
+            clearBodyReaction();
+            clearHit();
+            holdUntil = 0;
+        }
+        settle();
+    }
   // Instant drops pacing and hit-stop but keeps fixed-duration effects, so the hurt clip still plays.
   function hit(ms=220,action='hit') {
     if (reducedMotionRequested() || still || motionOff('hit')) return false;
@@ -533,26 +893,170 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     const now=performance.now();
     if(sequence){
       const duration=sequence.durations.reduce((sum,duration)=>sum+duration,0);
-      bodyReaction={kind:'hit',sequence,elapsed:0,last:now,duration};
+      clearBodyReaction();
+      bodyReaction={kind:'hit',sequence,elapsed:0,last:now,duration,owner:acquireOwner(sourceStageConfig.owners.reaction,sequence)};
     }
+    clearHit();
+    hitOwner=acquireOwner(sourceStageConfig.owners.hit);
     flashAt=now;flashMs=Math.max(HURT_CLIP_MIN_MS,ms>0?ms:220);flashElapsed=0;
     if(sequence)paint();
     wake();return true;
   }
   const ready=preload();
+  void ready.then(complete => { if (complete) installSourceController(); });
   // Registered before the return below, so dispose can always remove it.
-  const onVisualRefresh = () => {
-    if(disposed)return;
-    refreshGeometry();
-    paint(performance.now(),true);
-    void preloadOverrides().then(()=>{if(!disposed){refreshGeometry();paint(performance.now(),true);}});
+  const onVisualRefresh = event =>
+  {
+      if (disposed)
+      {
+          return;
+      }
+      visualRefreshPending = true;
+      if (event?.type === SPRITE_VISUAL_REFRESH_EVENT)
+      {
+          rigRefreshPending = true;
+          commitSources();
+          void preloadOverrides().then(() =>
+          {
+              rigRefreshPending = true;
+              commitSources();
+          });
+      }
+      if (sourceController)
+      {
+          void refreshSources();
+          return;
+      }
+      void preloadOverrides().then(() =>
+      {
+          if (!disposed)
+          {
+              commitSources();
+          }
+      });
   };
   globalThis.window?.addEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
   globalThis.document?.addEventListener?.(ART_SOURCE_EVENT, onVisualRefresh);
-  return Object.freeze({ el, ready, ownsMotion:true, animationSetId:'class-cards-'+classId,
+    function startAction(key, sequence, ms, aura, owner)
+    {
+        if (disposed || rest === placementRules.defeatedTrigger || !sequence)
+        {
+            releaseOwner(owner);
+            commitSources();
+            return false;
+        }
+        clearBodyReaction();
+        if (still || reducedMotionRequested() || ms <= placementRules.preview.zero)
+        {
+            releaseOwner(owner);
+            settle();
+            return true;
+        }
+        clearAction();
+        if (sequence.overrideGroup)
+        {
+            ms = sequence.durations.reduce(
+                (sum, duration) => sum + duration,
+                placementRules.preview.zero,
+            );
+        }
+        resources = aura || [];
+        elapsed = placementRules.preview.zero;
+        holdUntil = placementRules.preview.zero;
+        playing = { action: key, sequence, duration: ms, owner };
+        try
+        {
+            paint(performance.now(), true);
+            last = performance.now();
+            wake();
+            return true;
+        }
+        catch (error)
+        {
+            if (playing?.owner === owner)
+            {
+                clearAction();
+                holdUntil = placementRules.preview.zero;
+                elapsed = placementRules.preview.zero;
+                pose = restPose();
+            }
+            releaseOwner(owner);
+            throw error;
+        }
+    }
+    function reserveAction(action, speed = ANIM_SPEEDS.normal)
+    {
+        if (disposed || still || reducedMotionRequested() || rest === placementRules.defeatedTrigger)
+        {
+            return null;
+        }
+        const key = CARD_ANIMATION_ALIASES[action] || action;
+        const custom = overrideSequence(key, speed?.lungeMs, speed?.minFrameMs);
+        let sequence = custom || family.sequences[key];
+        if (!sequence)
+        {
+            return null;
+        }
+        if (
+            pilotFrames && !custom && key === sourceStageConfig.counterPrepare
+            && stance === sourceStageConfig.evadeStance
+        )
+        {
+            sequence = { ...sequence, poses: [sourceStageConfig.evadePose] };
+        }
+        sequence = structuredClone(sequence);
+        const timing = custom
+            ? {
+                totalMs: sequence.durations.reduce(
+                    (sum, duration) => sum + duration,
+                    placementRules.preview.zero,
+                ),
+                impactMs: sequence.durations.slice(placementRules.preview.zero, sequence.impact)
+                    .reduce((sum, duration) => sum + duration, placementRules.preview.zero),
+            }
+            : cardSequenceTiming(sequence, speed);
+        if (!(timing?.totalMs > placementRules.preview.zero))
+        {
+            return null;
+        }
+        const owner = acquireOwner(sourceStageConfig.owners.reservation, sequence);
+        owner.reserved = true;
+        let consumed = false;
+        return Object.freeze({
+            timing,
+            play(ms = timing.totalMs, aura = [])
+    {
+        if (consumed || owner.released)
+        {
+            return false;
+        }
+        consumed = true;
+        owner.reserved = false;
+        return startAction(key, sequence, ms, aura, owner);
+    },
+            cancel()
+            {
+                if (!consumed)
+                {
+                    consumed = true;
+                    releaseOwner(owner);
+                    commitSources();
+                }
+            },
+        });
+    }
+  return Object.freeze({ el, ready, reserveAction, ownsMotion:true, animationSetId:'class-cards-'+classId,
     poses:[...Object.keys(family.frames),...Object.keys(family.sequences),'idle','guard','hit','defeated','cast','power'],
     // True while an action, reaction or hit-stop hold is running: the body may be paused yet about to move again.
     get busy(){return !!playing||flashAt!==null||!!bodyReaction||holdUntil>performance.now();},
+    get sourceReady()
+    {
+        return sourcePreparation;
+    },
+    get sourceStatus()
+    {
+        return sourceController?.state || null;
+    },
     get pose(){return pose;},
     get currentArt(){return currentArt;},
     get hudHead(){return Number.isFinite(hudHeadY)?{canvas,y:hudHeadY,coverage:hudHeadCoverage}:null;},
@@ -560,9 +1064,9 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     // The neutral ready frame's placement, whatever pose is showing: the pose-independent box the battlefield
     // anchors the player's HUD to (owner 2026-11-05: layout is fixed once combat starts, poses never move it).
     get restArt(){
-      const group=GetActorTriggerOverride(classId,'ready',classId);
+      const group=triggerGroup('ready');
       const overrideFrame=group?.frames[0];
-      const custom=overrideImages.get(overrideFrame?.file);
+      const custom=(activeView()?.overrideImages || overrideImages).get(overrideFrame?.file);
       const image=custom||images.get('ready');
       const frame=custom?frameForPath(overrideFrame.file):frames.ready;
       return image&&frame?{canvas,image,...placeFrame(frame,image,[0,0],
@@ -574,7 +1078,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     // The receipt callback is chosen before its paced reaction runs, so an image
     // that finishes loading during the wind-up must still be eligible to play.
     get reactionPoses(){return ['evade','guard-break','fully-defended','defend'].filter(kind=>
-      GetActorTriggerOverride(classId,kind,classId)||
+      triggerGroup(kind)||
       (pilotFrames&&selectedWeaponSequence(kind).poses.every(pose=>frames[pose])));},
     reactionTiming(kind,speed=ANIM_SPEEDS.normal){
       const sequence=overrideSequence(kind,speed?.reactionMs,speed?.minFrameMs);
@@ -583,15 +1087,42 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
         return {totalMs,impactMs:sequence.durations.slice(0,sequence.impact).reduce((sum,ms)=>sum+ms,0)};}
       return selectedWeaponSequenceTiming(selectedWeaponSequence(kind),speed);
     },
-    reactPose(kind, ms=placementRules.defaultReactionMs){
-      if(disposed || rest==='defeated' || !['evade','guard-break','fully-defended','defend'].includes(kind))return false;
-      const custom=preparedReactions.has(kind)?preparedReactions.get(kind):overrideSequence(kind,ms);
-      preparedReactions.delete(kind);
-      const sequence=custom||(pilotFrames?selectedWeaponSequence(kind):null);
-      if(!sequence||(!custom&&!sequence.poses.every(pose=>images.has(pose))))return false;
-      const duration=custom?custom.durations.reduce((sum,ms)=>sum+ms,0):Number.isFinite(ms)&&ms>0?ms:placementRules.defaultReactionMs;
-      bodyReaction={kind,sequence,elapsed:0,last:performance.now(),duration};
-      paint();bodyReaction.last=performance.now();wake();return true;
+    reactPose(kind, ms = placementRules.defaultReactionMs)
+    {
+        if (
+            disposed || rest === 'defeated'
+            || !['evade', 'guard-break', 'fully-defended', 'defend'].includes(kind)
+        )
+        {
+            return false;
+        }
+        const custom = preparedReactions.has(kind)
+            ? preparedReactions.get(kind)
+            : overrideSequence(kind, ms);
+        preparedReactions.delete(kind);
+        const sequence = custom || (pilotFrames ? selectedWeaponSequence(kind) : null);
+        if (!sequence || (!custom && !sequence.poses.every(pose => images.has(pose))))
+        {
+            return false;
+        }
+        const duration = custom
+            ? custom.durations.reduce((sum, ms) => sum + ms, 0)
+            : Number.isFinite(ms) && ms > 0
+            ? ms
+            : placementRules.defaultReactionMs;
+        clearBodyReaction();
+        bodyReaction = {
+            kind,
+            sequence,
+            elapsed: 0,
+            last: performance.now(),
+            duration,
+            owner: acquireOwner(sourceStageConfig.owners.reaction, sequence),
+        };
+        paint();
+        bodyReaction.last = performance.now();
+        wake();
+        return true;
     },
     get presentation(){return {rest,pose,stance,action:playing?.action,elapsed,duration:playing?.duration,resources,savedAt:Date.now()};},
     setStance(next){
@@ -605,65 +1136,163 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       if(!playing){pose=restPose();paint();}
       return !!stance;
     },
-    setPose(next){if(family.frames[next]){playing=null;pose=next;paint();return true;}return false;},
-    seek(action, time, duration=placementRules.defaultActionMs){
-      const sequence=family.sequences[action];if(!sequence||disposed)return false;
-      if(request!==null)cancelAnimationFrame(request);request=null;
-      playing={action,sequence,duration};elapsed=time;paint();return true;
-    },
-    setRestPose(next='idle',{resume,immediate=false}={}){
-      if(next===rest&&playing&&!resume)return;
-      // A settled canvas already owns these exact rest pixels. A HUD receipt
-      // must not rasterize it again; initial/failed loads have no currentArt,
-      // and action, reaction and asset-load paths still paint themselves.
-      if(next===rest&&!resume&&!playing&&flashAt===null&&!bodyReaction
-        &&currentArt&&paintedLite===liteRendering()+'/'+FxOff('glow')&&el.dataset.rest===next&&pose===restPose()){resources=[];elapsed=0;return;}
-      rest=next;el.dataset.rest=next;if(next==='defeated'){bodyReaction=null;flashAt=null;}
-      if(resume?.action&&resume.rest===next&&!immediate&&!still&&!reducedMotionRequested()){
-        const sequence=family.sequences[resume.action];
-        // A saved action remains wall-clock based: render work may legitimately
-        // expire an already stale presentation, and never extends its lifetime.
-        elapsed=resume.elapsed+Math.max(0,Date.now()-resume.savedAt);
-        if(sequence&&elapsed<resume.duration){
-          playing={action:resume.action,sequence,duration:resume.duration};resources=resume.resources||[];
-          paint(performance.now(),true);
-          elapsed=resume.elapsed+Math.max(0,Date.now()-resume.savedAt);
-          if(elapsed<resume.duration){last=performance.now();wake();return;}
+    setPose(next)
+    {
+        if (family.frames[next])
+        {
+            clearAction();
+            pose = next;
+            paint();
+            commitSources();
+            return true;
         }
-      }
-      settle();
+        return false;
     },
-    actionTiming(action,speed=ANIM_SPEEDS.normal){
-      const key=CARD_ANIMATION_ALIASES[action]||action;
-      const override=overrideSequence(key,speed?.lungeMs,speed?.minFrameMs);
-      const sequence=override||family.sequences[key];
-      preparedActions.set(key,sequence);
-      if(!sequence)return null;
-      if(override){const totalMs=override.durations.reduce((sum,ms)=>sum+ms,0);
-        return {totalMs,impactMs:override.durations.slice(0,override.impact).reduce((sum,ms)=>sum+ms,0)};}
-      return cardSequenceTiming(sequence, speed);
+    seek(action, time, duration = placementRules.defaultActionMs)
+    {
+        const sequence = family.sequences[action];
+        if (!sequence || disposed)
+        {
+            return false;
+        }
+        if (request !== null)
+        {
+            cancelAnimationFrame(request);
+        }
+        request = null;
+        clearAction();
+        playing = {
+            action,
+            sequence,
+            duration,
+            owner: acquireOwner(sourceStageConfig.owners.action, sequence),
+        };
+        elapsed = time;
+        paint();
+        return true;
     },
-    play(action,ms,aura=[]){
-      if(disposed || (rest==='defeated'&&action!=='defeated'))return false;
-      if(action==='hit'||action==='hurt')return hit(ms,action);
-      ms??=placementRules.defaultActionMs;
-      if(action==='defeated'){rest='defeated';bodyReaction=null;flashAt=null;settle();return true;}
-      const key=CARD_ANIMATION_ALIASES[action]||action;
-      let sequence=preparedActions.has(key)?preparedActions.get(key)
-        :overrideSequence(key,ms)||family.sequences[key];
-      preparedActions.delete(key);
-      if(!sequence)return false;
-      if (pilotFrames && !sequence.overrideGroup && key === 'counterPrepare' && stance === 'evade')
-      {
-          sequence = { ...sequence, poses: ['pilot-evade'] };
-      }
-      bodyReaction=null;
-      if(still||reducedMotionRequested()||ms<=0){settle();return true;}
-      // Materialize the first independent aura before the unchanged action clock,
-      // even when a preceding hurt effect already has a queued animation frame.
-      if(sequence.overrideGroup)ms=sequence.durations.reduce((sum,duration)=>sum+duration,0);
-      resources=aura||[];elapsed=0;holdUntil=0;playing={action:key,sequence,duration:ms};
-      paint(performance.now(),true);last=performance.now();wake();return true;
+    setRestPose(next = 'idle', { resume, immediate = false } = {})
+    {
+        if (next === rest && playing && !resume)
+        {
+            return;
+        }
+        // A settled canvas already owns these exact rest pixels. A HUD receipt
+        // must not rasterize it again; initial/failed loads have no currentArt,
+        // and action, reaction and asset-load paths still paint themselves.
+        if (
+            next === rest && !resume && !playing && flashAt === null && !bodyReaction
+            && currentArt && paintedLite === liteRendering() + '/' + FxOff('glow')
+            && el.dataset.rest === next && pose === restPose()
+        )
+        {
+            resources = [];
+            elapsed = 0;
+            return;
+        }
+        rest = next;
+        el.dataset.rest = next;
+        if (next === 'defeated')
+        {
+            cancelReservations();
+            clearBodyReaction();
+            clearHit();
+        }
+        if (
+            resume?.action && resume.rest === next && !immediate && !still
+            && !reducedMotionRequested()
+        )
+        {
+            const sequence = family.sequences[resume.action];
+            // A saved action remains wall-clock based: render work may legitimately
+            // expire an already stale presentation, and never extends its lifetime.
+            elapsed = resume.elapsed + Math.max(0, Date.now() - resume.savedAt);
+            if (sequence && elapsed < resume.duration)
+            {
+                clearAction();
+                playing = {
+                    action: resume.action,
+                    sequence,
+                    duration: resume.duration,
+                    owner: acquireOwner(sourceStageConfig.owners.action, sequence),
+                };
+                resources = resume.resources || [];
+                paint(performance.now(), true);
+                elapsed = resume.elapsed + Math.max(0, Date.now() - resume.savedAt);
+                if (elapsed < resume.duration)
+                {
+                    last = performance.now();
+                    wake();
+                    return;
+                }
+            }
+        }
+        settle();
+    },
+    actionTiming(action, speed = ANIM_SPEEDS.normal)
+    {
+        const key = CARD_ANIMATION_ALIASES[action] || action;
+        const override = overrideSequence(key, speed?.lungeMs, speed?.minFrameMs);
+        const sequence = override || family.sequences[key];
+        if (!reservations.size)
+        {
+            preparedActions.set(key, sequence);
+        }
+        if (!sequence)
+        {
+            return null;
+        }
+        if (override)
+        {
+            const totalMs = override.durations.reduce((sum, ms) => sum + ms, 0);
+            return {
+                totalMs,
+                impactMs: override.durations.slice(0, override.impact).reduce(
+                    (sum, ms) => sum + ms,
+                    0,
+                ),
+            };
+        }
+        return cardSequenceTiming(sequence, speed);
+    },
+    play(action, ms, aura = [])
+    {
+        if (disposed || (rest === 'defeated' && action !== 'defeated'))
+        {
+            return false;
+        }
+        if (action === 'hit' || action === 'hurt')
+        {
+            return hit(ms, action);
+        }
+        ms ??= placementRules.defaultActionMs;
+        if (action === 'defeated')
+        {
+            rest = 'defeated';
+            cancelReservations();
+            clearBodyReaction();
+            clearHit();
+            settle();
+            return true;
+        }
+        const key = CARD_ANIMATION_ALIASES[action] || action;
+        let sequence = preparedActions.has(key)
+            ? preparedActions.get(key)
+            : overrideSequence(key, ms) || family.sequences[key];
+        preparedActions.delete(key);
+        if (!sequence)
+        {
+            return false;
+        }
+        if (
+            pilotFrames && !sequence.overrideGroup && key === 'counterPrepare'
+            && stance === 'evade'
+        )
+        {
+            sequence = { ...sequence, poses: ['pilot-evade'] };
+        }
+        const owner = acquireOwner(sourceStageConfig.owners.action, sequence);
+        return startAction(key, sequence, ms, aura, owner);
     },
     contactCue(){
       if(!playing?.sequence.contactCue||still||reducedMotionRequested())return null;
@@ -697,6 +1326,33 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       holdUntil=Math.max(performance.now(),holdUntil)+ms;return true;
     },
     react(resource){clearTimeout(reactionTimer);el.dataset.poseReaction=resource;reactionTimer=setTimeout(()=>{el.dataset.poseReaction='';},180);},settle:settleStage,endReaction,
-    dispose(){if(globalThis.CustomEvent)el.dispatchEvent(new CustomEvent(placementRules.stageDisposeEvent));disposed=true;globalThis.window?.removeEventListener?.(SPRITE_VISUAL_REFRESH_EVENT,onVisualRefresh);globalThis.document?.removeEventListener?.(ART_SOURCE_EVENT,onVisualRefresh);clearTimeout(reactionTimer);if(request!==null)cancelAnimationFrame(request);request=null;playing=null;bodyReaction=null;images.clear();down=null;hurt=null;auraRenderer.dispose();}
+    dispose()
+    {
+        if (globalThis.CustomEvent)
+        {
+            el.dispatchEvent(new CustomEvent(placementRules.stageDisposeEvent));
+        }
+        disposed = true;
+        globalThis.window?.removeEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
+        globalThis.document?.removeEventListener?.(ART_SOURCE_EVENT, onVisualRefresh);
+        clearTimeout(reactionTimer);
+        if (request !== null)
+        {
+            cancelAnimationFrame(request);
+        }
+        request = null;
+        clearAction();
+        clearBodyReaction();
+        clearHit();
+        for (const owner of [...reservations])
+        {
+            releaseOwner(owner);
+        }
+        sourceController?.dispose();
+        images.clear();
+        down = null;
+        hurt = null;
+        auraRenderer.dispose();
+    }
   });
 }

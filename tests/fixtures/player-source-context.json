@@ -1,0 +1,48 @@
+{
+  "titles": {
+    "selected": "complete source epochs project all aliases only after an idle commit",
+    "down": "missing original defeated art blocks only its terminal set",
+    "lease": "active epoch leases retain captured calibration and resources through refresh",
+    "fallback": "failed refreshed active originals retain the last complete epoch",
+    "reader": "malformed endpoint input falls back while compiled false still reads coherent authoring intent",
+    "policy": "contextual held policy uses captured rules and preserves the raw global catalog",
+    "pipeline": "the real authenticated loader decodes both variants into the committed controller bank",
+    "pendingDown": "a pending optional original cannot delay an independent source set",
+    "disposeExtra": "disposal releases a late optional original once without publishing",
+    "staleExtra": "a superseded optional original cannot replace a newer complete epoch",
+    "ownedCarry": "a complete owned optional original survives replacement until a fresh resource is ready",
+    "failedExtra": "a late optional original is released after a failed baseline attempt"
+  },
+  "classId": "rogue",
+  "candidate": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp",
+  "original": "assets-display/alternative/stances/rogue/offensive.webp",
+  "terminalCandidate": "assets-display/alternative/player-reactions/rogue-defeated.webp",
+  "terminalOriginal": "assets/defeated-poses/rogue.webp",
+  "sourceSet": "reviewed-off-source",
+  "terminalSet": "reviewed-terminal-source",
+  "revisionA": "source-revision-a",
+  "revisionB": "source-revision-b",
+  "tier": "light",
+  "owner": "actual-playback",
+  "changedScale": 0.8,
+  "changedHeadY": 122,
+  "changedRoot": [
+    254,
+    470
+  ],
+  "initialNative": [
+    256,
+    256
+  ],
+  "rawReady": "assets-display/alternative/card-rogue-ready.webp",
+  "heldStance": "offensive",
+  "policyStance": "defensive",
+  "policyPose": "guard-rise",
+  "policyFile": "assets-display/alternative/card-rogue-guard-rise.webp",
+  "contextRootExpected": [
+    256,
+    469.9457735247209
+  ],
+  "singleReleaseCount": 1,
+  "firstIndex": 0
+}

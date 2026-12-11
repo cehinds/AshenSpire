@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import bundleJsonConfig from './bundle-json-import.json' with { type: 'json' };
 import {readLayeredArt} from './layered-art.mjs';
 // tools/bundle.mjs — produce the built game: the pack-shaped HTML at
 // build/AshenSpire.html (its packs/ and objects/ beside it), or with
@@ -280,7 +281,7 @@ if (!entrySrc) fail('no <script type="module" src="..."> entry found in index.ht
 // Match a side-effect import first so the multi-line `from` form cannot swallow
 // it together with a later named import.
 const IMPORT_RE =
-  /^[ \t]*import\s+['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$|^[ \t]*import\b(?!(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\n]*\n)*\()(?:[\s\S]*?)from\s*['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$/gm;
+  /^[ \t]*import\s+['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$|^[ \t]*import\s+(?:\{(?:\/\*[\s\S]*?\*\/|\/\/[^\n]*|[^{}\/]|\/(?![/*]))*\}|\*\s+as\s+[A-Za-z_$][\w$]*|[A-Za-z_$][\w$]*)\s+from\s*['"]([^'"]+)['"](?:\s+with\s*\{\s*type\s*:\s*['"]json['"]\s*,?\s*\})?(?:[ \t]*;)*[ \t]*$/gm;
 
 // A dynamic import the bundler can follow: `import('<relative literal>')`, one
 // string-literal argument. The target is bundled like any module but its factory
@@ -337,7 +338,8 @@ function visit(absPath) {
   // matching) behave identically regardless of the file's line endings.
   const src = readText(absPath);
   sources.set(id, src);
-  const found = findImportSpecifiers(src, absPath);
+  const found = absPath.endsWith(bundleJsonConfig.extension)
+    ? { static: [], dynamic: [] } : findImportSpecifiers(src, absPath);
   // Dynamic targets join the walk (they are bundled); the factory of a
   // dynamic-only module still runs only on first use, never at boot.
   const deps = [...found.static, ...found.dynamic].map((s) => resolveSpecifier(absPath, s));
@@ -796,7 +798,23 @@ function padLines(original, replacement) {
   return lost > 0 ? replacement + '\n'.repeat(lost) : replacement;
 }
 
+function formatJsonImport(template, fields)
+{
+  return template.replace(/\{(\w+)\}/g, (_, field) => fields[field]);
+}
+
 function rewriteImport(stmt, fromAbs) {
+  const jsonImport = /^([ \t]*)import\s+([A-Za-z_$][\w$]*)\s+from\s*['"]([^'"]+\.json)['"]\s+with\s*\{\s*type\s*:\s*['"]json['"]\s*,?\s*\}(?:[ \t]*;)*[ \t]*$/.exec(stmt);
+  if (jsonImport)
+  {
+    const [, indent, name, spec] = jsonImport;
+    const id = idOf(resolveSpecifier(fromAbs, spec));
+    return padLines(stmt, formatJsonImport(bundleJsonConfig.binding, {
+      indent,
+      name,
+      id: JSON.stringify(id),
+    }));
+  }
   // Namespace import:  import * as N from '...'
   let m = /^([ \t]*)import\s+\*\s+as\s+([A-Za-z_$][\w$]*)\s+from\s*['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$/.exec(stmt);
   if (m) {
@@ -835,6 +853,18 @@ function rewriteImport(stmt, fromAbs) {
 
 // Transform export declarations/statements line-anchored, and gather names.
 function transformModule(id, src, absPath) {
+  if (absPath.endsWith(bundleJsonConfig.extension))
+  {
+    try
+    {
+      JSON.parse(src);
+    }
+    catch (error)
+    {
+      fail(formatJsonImport(bundleJsonConfig.invalid, { id, message: error.message }));
+    }
+    return { body: formatJsonImport(bundleJsonConfig.factory, { json: JSON.stringify(src) }) };
+  }
   const exportedNames = new Set();
 
   // First, rewrite import statements (may span multiple lines). We do this by
@@ -857,6 +887,10 @@ function transformModule(id, src, absPath) {
   const lines = out.replace(/\r\n?/g, '\n').split('\n');
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    if (/^[ \t]*import\s+/.test(line))
+    {
+      fail(formatJsonImport(bundleJsonConfig.unsupported, { id, statement: line }));
+    }
 
     // export { a, b as c };   (re-export of local bindings; no `from`)
     let m = /^([ \t]*)export\s*\{([^}]*)\}\s*;?[ \t]*$/.exec(line);
