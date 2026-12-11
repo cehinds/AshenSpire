@@ -44,7 +44,14 @@
         "digits": 2
       },
       "semitonesPerOctave": 12,
-      "octaveRatio": 2
+      "octaveRatio": 2,
+      "particles": {
+        "$note": "Fixed numbers the particle fan is worked out with.",
+        "halfTurnDeg": 180,
+        "awayRightDeg": 0,
+        "awayLeftDeg": 180,
+        "halfShare": 0.5
+      }
     },
     "issues": {
       "$note": "The problems combatFeelIssues names. {rule} is the rule id, {kind} and {param} the block kind and setting.",

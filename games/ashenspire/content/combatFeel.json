@@ -184,6 +184,24 @@
     "squashClass": "hit-squash",
     "percentScale": 100,
     "pxUnit": "px",
-    "bodyClass": "hit-body"
+    "bodyClass": "hit-body",
+    "particle": {
+      "tag": "div",
+      "className": "hit-particle",
+      "shapeClass": "hit-particle-{shape}",
+      "selector": ".hit-particle",
+      "victimSelector": ".enemy",
+      "originX": 0.5,
+      "originY": 0.4,
+      "pxUnit": "px",
+      "msUnit": "ms",
+      "cssVars": {
+        "dx": "--particle-dx",
+        "dy": "--particle-dy",
+        "ms": "--particle-ms",
+        "size": "--particle-size",
+        "color": "--particle-color"
+      }
+    }
   }
 }

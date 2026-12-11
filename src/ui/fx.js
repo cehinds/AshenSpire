@@ -19,6 +19,7 @@ import { hitTierFor } from '../content/sfx.js';
 import { BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
 import { BODY_ANIM_VAR, BODY_CLASS, FLOATER_SCALE_VAR, SQUASH_CLASS } from '../content/hitFx.js';
 import { hitBodyAnimationName } from './hitBodyKeyframes.js';
+import { clearHitParticles, spawnHitParticles } from './hitParticles.js';
 import { hitFloaterClass, hitFloaterLook, hitReactionCssVars, hitReactionSquashes, hitSoundCues } from '../content/hitReactions.js';
 import { gatedHit } from './hitReactionGates.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
@@ -749,6 +750,7 @@ const liveCallouts = (layer, forId) => [...(layer.children || [])]
 
 /** A click-skip ends every callout in the layer. */
 export function clearCallouts(layer) {
+  clearHitParticles(layer);
   layer = combatReadoutLayer(layer, false);
   for (const node of [...(layer?.children || [])]) if (node.dataset?.calloutFor !== undefined) node.remove();
   dropWaitingFloaters(layer);
@@ -1887,6 +1889,7 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
             const reaction = reactionFor(e, parts, ctx);
             const look = hitFloaterLook(reaction);
             floatNum(ctx.layer, anchor, parts.damage.text, hitFloaterClass(reaction, autoClass), look.tint, { scale: look.scale });
+            spawnHitParticles(ctx.layer, anchor, reaction, anchorLocalBox);
           }
         },
       };

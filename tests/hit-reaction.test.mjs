@@ -11,6 +11,7 @@ import {
   sampleBodyTrack,
   withoutGatedKinds,
 } from '../src/model/hitReaction.js';
+import { particleOffsets } from '../src/model/hitParticles.js';
 import { hitFloaterLook, hitSoundCues } from '../src/content/hitReactions.js';
 import { resizeBox } from '../src/content/hitFx.js';
 import { reactionsFromLegacy } from '../tools/hit-reaction-legacy.mjs';
@@ -122,5 +123,17 @@ test(titles.soundCues, () => {
   for (const row of fixture.soundCues)
   {
     assert.deepEqual(hitSoundCues({ blocks: row.blocks }), row.expect);
+  }
+});
+
+test(titles.particles, () => {
+  const { rounding, randomValue } = fixture.particles;
+  const round = (value) => Math.round(value * rounding) / rounding + 0;
+  for (const row of fixture.particles.cases)
+  {
+    const offsets = particleOffsets(row.block, row.enemy, catalog, () => randomValue);
+    assert.equal(offsets.length, row.count, row.name);
+    assert.equal(round(offsets[0].dx), row.dx, row.name);
+    assert.equal(round(offsets[0].dy), row.dy, row.name);
   }
 });

@@ -714,6 +714,21 @@
   to { transform: scale(1.5); opacity: 0; }
 }
 
+/* Pieces a hit's particles block throws (ui/hitParticles.js; numbers come from the block). */
+.hit-particle {
+  position: absolute; pointer-events: none;
+  width: var(--particle-size, 6px); height: var(--particle-size, 6px);
+  margin: calc(var(--particle-size, 6px) / -2) 0 0 calc(var(--particle-size, 6px) / -2);
+  background: var(--particle-color, #fff);
+  animation: hit-particle-fly var(--particle-ms, 320ms) ease-out forwards;
+}
+.hit-particle-spark { border-radius: 50%; box-shadow: 0 0 6px var(--particle-color, #fff); }
+.hit-particle-shard { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+@keyframes hit-particle-fly {
+  from { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(var(--particle-dx, 0), var(--particle-dy, 0)) scale(0.4); opacity: 0; }
+}
+
 /* Stagger: the figure teeters. */
 .sprite.wobble > :first-child { animation: wobble 550ms ease-in-out; }
 @keyframes wobble {

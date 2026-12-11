@@ -1464,7 +1464,8 @@
     "unknown": "a block of an unknown kind is ignored",
     "bodyFrames": "the offset and scale blocks become the keyframe stops the fixed CSS keyframes had",
     "floaterLook": "the floater block gives the number its colour and size multiplier",
-    "soundCues": "the sound block gives the cue, the gain and the pitch spread as a fraction"
+    "soundCues": "the sound block gives the cue, the gain and the pitch spread as a fraction",
+    "particles": "particle pieces fly away from the attacker or at a set angle, capped by the catalog"
   },
   "sideKey": "side",
   "semantics": {
@@ -1777,5 +1778,79 @@
         }
       ]
     }
-  ]
+  ],
+  "particles": {
+    "rounding": 1000,
+    "randomValue": 0,
+    "cases": [
+      {
+        "name": "enemy away",
+        "block": {
+          "count": 3,
+          "angleDeg": "away",
+          "spreadDeg": 0,
+          "lifeMs": 300,
+          "distancePx": 40,
+          "sizePx": 6,
+          "color": "#fff",
+          "shape": "spark"
+        },
+        "enemy": true,
+        "count": 3,
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "name": "player away",
+        "block": {
+          "count": 3,
+          "angleDeg": "away",
+          "spreadDeg": 0,
+          "lifeMs": 300,
+          "distancePx": 40,
+          "sizePx": 6,
+          "color": "#fff",
+          "shape": "spark"
+        },
+        "enemy": false,
+        "count": 3,
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "name": "straight up",
+        "block": {
+          "count": 3,
+          "angleDeg": 90,
+          "spreadDeg": 0,
+          "lifeMs": 300,
+          "distancePx": 40,
+          "sizePx": 6,
+          "color": "#fff",
+          "shape": "spark"
+        },
+        "enemy": true,
+        "count": 3,
+        "dx": 0,
+        "dy": -40
+      },
+      {
+        "name": "capped",
+        "block": {
+          "count": 500,
+          "angleDeg": "away",
+          "spreadDeg": 0,
+          "lifeMs": 300,
+          "distancePx": 40,
+          "sizePx": 6,
+          "color": "#fff",
+          "shape": "spark"
+        },
+        "enemy": true,
+        "count": 40,
+        "dx": 40,
+        "dy": 0
+      }
+    ]
+  }
 }
