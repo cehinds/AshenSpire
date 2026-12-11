@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadBundleCompiler } from './helpers/production-bundle.mjs';
 import fixture from './fixtures/sprite-source-consumer.json' with { type: 'json' };
 import data from './fixtures/player-source-preview.json' with { type: 'json' };
@@ -350,8 +350,8 @@ async function paneModule()
 {
     // Navigation is outside this test. Run the exact pane body with its production UI/source
     // dependencies, bypassing only navigation's unrelated application-entry import cycle.
-    const path = new URL(fixture.panePath, import.meta.url);
-    const source = readFileSync(path, fixture.encoding);
+    const panePath = fileURLToPath(new URL(fixture.panePath, import.meta.url));
+    const source = readFileSync(panePath, fixture.encoding);
     const imports = new RegExp(fixture.importPattern, fixture.patternFlags);
     const sandbox = { console, queueMicrotask, globalThis, document, window, performance };
     for (const [, clause, specifier] of source.matchAll(imports))
@@ -361,7 +361,7 @@ async function paneModule()
             ? Object.fromEntries(stubs.map(name => [name, () =>
             {}]))
             : await import(
-                new URL(specifier, path).href,
+                new URL(specifier, pathToFileURL(panePath)).href,
                 specifier.endsWith(fixture.jsonSuffix) ? fixture.jsonOptions : undefined
             );
         if (clause.trim().startsWith(fixture.namedImportOpen))
@@ -388,7 +388,7 @@ async function paneModule()
             fixture.empty,
         ) + fixture.exposePane,
         sandbox,
-        { filename: path.pathname },
+        { filename: panePath },
     );
     return sandbox.api;
 }
@@ -978,11 +978,11 @@ test(fixture.titles.ready, async () =>
 test(fixture.titles.bundle, () =>
 {
     const compiler = loadBundleCompiler();
-    const file = new URL(fixture.contextFile, import.meta.url);
+    const contextPath = fileURLToPath(new URL(fixture.contextFile, import.meta.url));
     const { body, exportedNames } = compiler.transformModule(
         fixture.contextPath,
-        readFileSync(file, fixture.encoding),
-        fileURLToPath(file),
+        readFileSync(contextPath, fixture.encoding),
+        contextPath,
     );
     assert.equal(exportedNames.includes(fixture.downExport), true);
     assert.ok(new vm.Script(fixture.compilePrefix + body + fixture.compileSuffix));
