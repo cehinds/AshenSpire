@@ -1455,7 +1455,9 @@
   ],
   "eventName": "damageDealt",
   "titles": {
-    "rules": "the committed reactions are the fixed hit-feel keys migrated unchanged",
+    "rules": "the fixed hit-feel keys are still in the committed reactions, migrated unchanged",
+    "unpaletted": "a hit with no palette plays exactly the migrated rules",
+    "paletteRules": "a palette rule plays its own time and block kinds on a hit of that palette",
     "parity": "each hit resolves to the same time, shake, hold and push as the fixed keys gave",
     "track": "the body track samples the same push, squash and tint as the canvas drew",
     "semantics": "rules apply top to bottom: single kinds take the last, stack kinds add up, replace starts over",
