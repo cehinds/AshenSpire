@@ -229,8 +229,8 @@
       "from": {
         "any": [
           {
-            "module": "src/content/combatSigils.js",
-            "export": "ACTION_SIGILS"
+            "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+            "path": "marks"
           },
           {
             "options": [

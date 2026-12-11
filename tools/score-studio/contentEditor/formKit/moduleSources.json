@@ -4,7 +4,6 @@
   "parentSegment": "..",
   "allowed": [
     "src/content/statuses.js",
-    "src/content/combatSigils.js",
     "src/content/cardArtAssets.js",
     "src/ui/cardStatusSymbols.js",
     "src/content/layeredEnvironments.js",

@@ -56,7 +56,7 @@ function mark(label, shape, help, solid = false, color = '')
 export const ACTION_SIGILS = Object.freeze(
   Object.fromEntries(
     balanceCardSigils.marks.map(row => [
-      row.id,
+      row.id.toLowerCase(),
       mark(
         row.label,
         row.shape,
