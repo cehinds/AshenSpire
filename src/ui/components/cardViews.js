@@ -60,3 +60,18 @@ export function ApplyCardViews()
     }
     styleElement(balance.cardViews.styleElementId).textContent = CardViewsStyleText();
 }
+
+const NOTE_KEY = '$note';
+
+/** Studio follows its section: the edited value replaces the shipped one until the page reloads. */
+export function SetCardViewsPreview(value)
+{
+    if (!value || typeof value !== 'object')
+    {
+        return false;
+    }
+    const { [NOTE_KEY]: _note, ...settings } = value;
+    Object.assign(balance.cardViews, settings);
+    ApplyCardViews();
+    return true;
+}

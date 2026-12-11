@@ -29091,6 +29091,14 @@
         "a view with a level leaves the same mount's other cards to the plain view": true,
         "a screen tags its holder with the mount attribute": true
       }
+    },
+    "tests/card-views-reload.test.mjs": {
+      "category": "general",
+      "$note": "After a Studio reload the card views follow the project's saved draft of the section.",
+      "on": true,
+      "tests": {
+        "after a Studio reload the card views apply the project's saved draft": true
+      }
     }
   }
 }

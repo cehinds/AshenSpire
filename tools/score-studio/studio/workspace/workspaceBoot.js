@@ -8,6 +8,7 @@ import { InstallCardWordingSync } from '../cardWordingSync.js';
 import { InstallCardPreview } from './cardPreview/cardPreviewFollow.js';
 import { InstallCardTextBoxSync } from '../cardTextBoxSync.js';
 import { InstallFooterMarksSync } from '../footerMarksSync.js';
+import { InstallCardViewsSync } from '../cardViewsSync.js';
 import { InstallFaceSelection } from '../faceSelection.js';
 import { InstallTextSelection } from '../textSelection.js';
 import { InstallFaceHandles } from '../faceHandles.js';
@@ -79,6 +80,7 @@ export function InitWorkspace()
     InstallCardPreview();
     InstallCardTextBoxSync();
     InstallFooterMarksSync();
+    InstallCardViewsSync();
     InstallFaceSelection(ShowGameRulesSection);
     InstallTextSelection();
     InstallFaceHandles();
