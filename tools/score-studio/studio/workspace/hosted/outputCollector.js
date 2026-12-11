@@ -7,6 +7,7 @@ import { DomEvent } from '../../kit/dom.js';
 import { DescribeValue } from './describeValue.js';
 import { OnConsoleLine } from './toastLog.js';
 import { OutputLog } from './outputLog.js';
+import { IsGateStub } from '../../imageGate.js';
 
 const { output } = hosted;
 const { sources } = output;
@@ -187,6 +188,10 @@ function onError(log, target)
         const origin = event.target;
         if (origin && origin !== target && output.resourceTags.includes(origin.tagName))
         {
+            if (IsGateStub(origin))
+            {
+                return;
+            }
             record(log, resourceEntry(origin));
             return;
         }

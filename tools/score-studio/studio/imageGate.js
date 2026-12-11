@@ -446,6 +446,12 @@ function watchTimings(target)
     });
 }
 
+/** True for a picture the gate drew from the stub because the real one is known missing. */
+export function IsGateStub(image)
+{
+    return image?.tagName === IMAGE_TAG && nativeGet?.call(image) === gate.stubUrl;
+}
+
 /** Installs the gate on a window once. Returns false when it was already there. */
 export function InstallImageGate(target = globalThis)
 {

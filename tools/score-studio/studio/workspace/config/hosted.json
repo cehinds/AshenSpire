@@ -293,6 +293,8 @@
       "network": "network",
       "toast": "toast"
     },
+    "logSummaryLevel": "info",
+    "$note_logSummaryLevel": "Alt+click on the Network chip writes the request summary to Output at this level.",
     "stackLevels": ["error", "warn"],
     "$note_stackLevels": "Console levels that keep the stack of the call.",
     "messageJoin": " ",
