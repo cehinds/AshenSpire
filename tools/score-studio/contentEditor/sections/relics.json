@@ -62,5 +62,18 @@
       "hint": "Combat event triggers using the same trigger & effect pickers as cards."
     }
   ],
-  "$note": "The relics the player can find. Reaction grants and modifiers sit beside the other relic fields."
+  "$note": "The relics the player can find. Reaction grants and modifiers sit beside the other relic fields.",
+  "tagRows": [
+    {
+      "file": "games/ashenspire/content/tagging.csv",
+      "family": "relic",
+      "objectId": "{id}",
+      "tags": [
+        "classification.relic"
+      ]
+    }
+  ],
+  "onCreate": [
+    "tagRows"
+  ]
 }

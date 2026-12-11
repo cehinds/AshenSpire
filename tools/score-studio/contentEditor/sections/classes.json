@@ -269,5 +269,26 @@
       "label": "Unlocks after the first run",
       "type": "boolean"
     }
+  ],
+  "tagRows": [
+    {
+      "file": "{gameRoot}/content/tagging.csv",
+      "family": "class",
+      "objectId": "{id}",
+      "tags": [
+        "classification.class"
+      ]
+    },
+    {
+      "file": "{gameRoot}/content/tagging.csv",
+      "family": "startingKit",
+      "objectId": "{id}Baseline",
+      "tags": [
+        "classification.startingKit"
+      ]
+    }
+  ],
+  "onCreate": [
+    "tagRows"
   ]
 }

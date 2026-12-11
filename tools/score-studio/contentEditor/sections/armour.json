@@ -183,5 +183,20 @@
       "type": "triggers",
       "omitEmpty": true
     }
+  ],
+  "tagRows": [
+    {
+      "file": "{gameRoot}/content/tagging.csv",
+      "family": "armour",
+      "scope": "{classId}",
+      "objectId": "{id}",
+      "tags": [
+        "classification.armour",
+        "item:armor"
+      ]
+    }
+  ],
+  "onCreate": [
+    "tagRows"
   ]
 }

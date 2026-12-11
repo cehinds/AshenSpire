@@ -11,6 +11,7 @@ import { InferredFields } from './inferFields.js';
 import { FieldWritePaths } from './fieldPaths.js';
 import { SetOverride } from './inheritedValue.js';
 import { RunCreateHooks } from './createHooks.js';
+import './tagRowsHook.js';
 import { CreateFromTemplate } from './newEntry.js';
 import { CreateJoined } from './joinedCreate.js';
 import { TemplateHeadLines } from './templateHead.js';
@@ -195,6 +196,8 @@ export class SectionTemplates
         await RunCreateHooks(this.config.onCreate, {
             id: result.id,
             key: result.key,
+            fields: result.fields,
+            values,
             templateId,
             section: this.config,
             store: this.store,

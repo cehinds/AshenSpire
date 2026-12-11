@@ -191,5 +191,6 @@ export async function CreateJoined({
     return {
         key: record.id,
         id: record.id,
+        fields: record.fields,
     };
 }

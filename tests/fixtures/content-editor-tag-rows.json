@@ -1,0 +1,105 @@
+{
+  "$note": "New records made through the Studio create path write the tagging rows the content check demands: one case per section.",
+  "encoding": "utf8",
+  "extension": ".json",
+  "hookName": "tagRows",
+  "taggingFile": "games/ashenspire/content/tagging.csv",
+  "columns": [
+    "family",
+    "scope",
+    "objectId",
+    "tagId"
+  ],
+  "cases": {
+    "armour": {
+      "title": "a new armour piece is tagged as armour with its item type",
+      "sectionId": "armour",
+      "kindId": "armour",
+      "templateId": "heavyArmour",
+      "id": "qaPlate",
+      "name": "Qa Plate",
+      "values": {
+        "classId": "reaver"
+      },
+      "rows": [
+        [
+          "armour",
+          "reaver",
+          "qaPlate",
+          "classification.armour"
+        ],
+        [
+          "armour",
+          "reaver",
+          "qaPlate",
+          "item:armor"
+        ]
+      ]
+    },
+    "class": {
+      "title": "a new class and its starting kit are tagged with their kinds",
+      "sectionId": "classes",
+      "kindId": "classes",
+      "templateId": "martialClass",
+      "id": "qaClass",
+      "name": "Qa Class",
+      "values": {},
+      "rows": [
+        [
+          "class",
+          "",
+          "qaClass",
+          "classification.class"
+        ],
+        [
+          "startingKit",
+          "",
+          "qaClassBaseline",
+          "classification.startingKit"
+        ]
+      ]
+    },
+    "weapon": {
+      "title": "a new weapon is tagged as an armament with an item type",
+      "sectionId": "weapons",
+      "kindId": "weapons",
+      "templateId": "weaponBase",
+      "id": "qaBlade",
+      "name": "Qa Blade",
+      "values": {},
+      "rows": [
+        [
+          "armament",
+          "",
+          "qaBlade",
+          "classification.armament"
+        ],
+        [
+          "armament",
+          "",
+          "qaBlade",
+          "item:blade"
+        ]
+      ]
+    }
+  },
+  "relic": {
+    "title": "a new relic is tagged as a relic",
+    "sectionId": "relics",
+    "kindId": "relics",
+    "templateId": "relicBase",
+    "id": "qaRelic",
+    "rows": [
+      [
+        "relic",
+        "",
+        "qaRelic",
+        "classification.relic"
+      ]
+    ]
+  },
+  "repeat": {
+    "title": "making the tag rows twice writes each row once",
+    "caseId": "armour"
+  }
+}

@@ -256,5 +256,19 @@
       "omitEmpty": true,
       "hint": "Combat event triggers using the same trigger & effect pickers as cards."
     }
+  ],
+  "tagRows": [
+    {
+      "file": "{gameRoot}/content/tagging.csv",
+      "family": "armament",
+      "objectId": "{id}",
+      "tags": [
+        "classification.armament",
+        "item:blade"
+      ]
+    }
+  ],
+  "onCreate": [
+    "tagRows"
   ]
 }
