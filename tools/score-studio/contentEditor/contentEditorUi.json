@@ -251,6 +251,7 @@
       },
       "wideLayout": "wide",
       "wideTypes": [
+        "boxModel",
         "wording",
         "list",
         "objects",

@@ -5,6 +5,7 @@ import { CardWordingSettings } from '../../model/cardTextGrammar.js';
 import { AnchorPlacement } from './rulesAnchor.js';
 import { ResolveSpacing, SpacingOf, SpacingUnit } from './boxSpacing.js';
 import { FillTemplate } from '../../model/textTemplate.js';
+import { FillMissing } from '../../model/fillMissing.js';
 
 const TEXT_BOX = balance.illustratedCard.rules.textBox;
 const NO_PADDING = 0;
@@ -118,7 +119,9 @@ export function CurrentTextBox()
 /** Studio hands in the text box settings it is editing, or null to go back to the game's. */
 export function SetRulesTextBoxPreview(textBox)
 {
-  previewTextBox = textBox || null;
+  previewTextBox = textBox
+    ? FillMissing(TEXT_BOX, textBox)
+    : null;
 }
 
 /** The rules font size multiplier; 1 leaves today's size. */
@@ -151,11 +154,11 @@ export function RulesTextBoxStyle(
   {
     declarations.push(declaration(css, names.justify, justify));
   }
-  if (textBox.partGap !== undefined && textBox.partGap !== NOTHING)
+  if (names.partGap && textBox.partGap !== undefined && textBox.partGap !== NOTHING)
   {
     declarations.push(declaration(css, names.partGap, textBox.partGap + css.unit));
   }
-  if (textBox.lineWrap)
+  if (names.lineWrap && textBox.lineWrap)
   {
     declarations.push(declaration(css, names.lineWrap, textBox.lineWrap));
   }

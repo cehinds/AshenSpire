@@ -93,6 +93,10 @@ export class SearchSelectRenderer extends FieldRenderer
 
     SourceOptions(field, context)
     {
+        if (field.options)
+        {
+            return field.options;
+        }
         return context.items(field.from).map((entry) => ({
             id: entry.value,
             label: entry.item?.[field.labelKey] || entry.value,

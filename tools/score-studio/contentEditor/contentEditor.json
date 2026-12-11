@@ -2897,102 +2897,78 @@
           "hint": "Pixels kept clear between the text and the box edge on every side so a line is not clipped. 0 puts the first line on the edge. 1 is today's look."
         },
         {
-          "path": "rules.textBox.layerFit.layers.rules",
-          "label": "Position and size",
-          "type": "layerGeometry",
-          "hint": "Where the rules text layer sits. Fit it to the parchment with an inset, or set x, y, width and height. Blank keeps the card layout.",
-          "fitTargets": [
-            "panel"
+          "path": "rules.textBox.layerFit.layers.rules.fitTo",
+          "label": "Fit to layer",
+          "type": "searchSelect",
+          "offLabel": "None",
+          "options": [
+            {
+              "id": "panel",
+              "label": "Parchment (panel)",
+              "hint": "Fill the parchment, pulled in by the inset."
+            }
           ],
-          "rectKeys": [
-            "x",
-            "y",
-            "w",
-            "h"
-          ],
-          "sides": [
-            "top",
-            "right",
-            "bottom",
-            "left"
-          ],
-          "units": [
-            "cqw"
-          ]
+          "hint": "Fill this layer, pulled in by the inset below. None uses the x, y, width and height below."
         },
         {
-          "path": "rules.textBox.padding",
-          "label": "Padding",
-          "type": "groupedSides",
-          "units": [
-            "cqw"
-          ],
-          "legacy": {
-            "top": "rules.textBox.paddingTopCqw",
-            "bottom": "rules.textBox.paddingBottomCqw"
-          },
-          "hint": "Space kept inside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
+          "path": "rules.textBox",
+          "label": "Spacing",
+          "type": "boxModel",
           "sides": [
             "top",
             "right",
             "bottom",
             "left"
           ],
-          "modeKeys": {
-            "all": {
-              "top": "all",
-              "right": "all",
-              "bottom": "all",
-              "left": "all"
+          "units": [
+            "cqw"
+          ],
+          "layers": [
+            {
+              "id": "margin",
+              "label": "margin",
+              "path": "margin",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 14%, transparent)"
             },
-            "axis": {
-              "top": "y",
-              "right": "x",
-              "bottom": "y",
-              "left": "x"
+            {
+              "id": "padding",
+              "label": "padding",
+              "path": "padding",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 26%, transparent)"
             },
-            "sides": {
-              "top": "top",
-              "right": "right",
-              "bottom": "bottom",
-              "left": "left"
+            {
+              "id": "inset",
+              "label": "inset",
+              "path": "layerFit.layers.rules.inset",
+              "showWhen": "layerFit.layers.rules.fitTo",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 40%, transparent)"
             }
-          }
+          ],
+          "hint": "Margin, padding and the inset from the layer it fits to, in card widths out of 100. Click a value to edit it; click a box name to set all four sides."
         },
         {
-          "path": "rules.textBox.margin",
-          "label": "Margin",
-          "type": "groupedSides",
-          "units": [
-            "cqw"
-          ],
-          "hint": "Space kept outside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
-          "sides": [
-            "top",
-            "right",
-            "bottom",
-            "left"
-          ],
-          "modeKeys": {
-            "all": {
-              "top": "all",
-              "right": "all",
-              "bottom": "all",
-              "left": "all"
-            },
-            "axis": {
-              "top": "y",
-              "right": "x",
-              "bottom": "y",
-              "left": "x"
-            },
-            "sides": {
-              "top": "top",
-              "right": "right",
-              "bottom": "bottom",
-              "left": "left"
-            }
-          }
+          "path": "rules.textBox.layerFit.layers.rules.x",
+          "label": "Position X",
+          "type": "number",
+          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.y",
+          "label": "Position Y",
+          "type": "number",
+          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.w",
+          "label": "Width",
+          "type": "number",
+          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.h",
+          "label": "Height",
+          "type": "number",
+          "hint": "Card units of 360 by 540. Used when Fit to layer is None. Blank keeps the card layout value."
         },
         {
           "path": "textRules.global.fontFamily",
@@ -3306,78 +3282,33 @@
               "offLabel": "Off"
             },
             {
-              "path": "fit.padding",
-              "label": "Fit: padding",
-              "type": "groupedSides",
-              "units": [
-                "cqw"
-              ],
-              "legacy": {
-                "top": "rules.textBox.paddingTopCqw",
-                "bottom": "rules.textBox.paddingBottomCqw"
-              },
-              "hint": "Space kept inside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
+              "path": "fit",
+              "label": "Fit spacing",
+              "type": "boxModel",
               "sides": [
                 "top",
                 "right",
                 "bottom",
                 "left"
               ],
-              "modeKeys": {
-                "all": {
-                  "top": "all",
-                  "right": "all",
-                  "bottom": "all",
-                  "left": "all"
-                },
-                "axis": {
-                  "top": "y",
-                  "right": "x",
-                  "bottom": "y",
-                  "left": "x"
-                },
-                "sides": {
-                  "top": "top",
-                  "right": "right",
-                  "bottom": "bottom",
-                  "left": "left"
-                }
-              }
-            },
-            {
-              "path": "fit.margin",
-              "label": "Fit: margin",
-              "type": "groupedSides",
               "units": [
                 "cqw"
               ],
-              "hint": "Space kept outside the rules text box, in card widths out of 100 (cqw). The header sets every side; open it to set one side. A blank side follows the header.",
-              "sides": [
-                "top",
-                "right",
-                "bottom",
-                "left"
-              ],
-              "modeKeys": {
-                "all": {
-                  "top": "all",
-                  "right": "all",
-                  "bottom": "all",
-                  "left": "all"
+              "layers": [
+                {
+                  "id": "margin",
+                  "label": "margin",
+                  "path": "margin",
+                  "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 14%, transparent)"
                 },
-                "axis": {
-                  "top": "y",
-                  "right": "x",
-                  "bottom": "y",
-                  "left": "x"
-                },
-                "sides": {
-                  "top": "top",
-                  "right": "right",
-                  "bottom": "bottom",
-                  "left": "left"
+                {
+                  "id": "padding",
+                  "label": "padding",
+                  "path": "padding",
+                  "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 26%, transparent)"
                 }
-              }
+              ],
+              "hint": "Padding and margin for this rule, in card widths out of 100. Blank sides follow the global values."
             }
           ]
         }

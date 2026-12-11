@@ -4,6 +4,7 @@
 import { balance } from '../../content/balance.js';
 import { CardWordingSettings } from '../../model/cardTextGrammar.js';
 import { FillTemplate } from '../../model/textTemplate.js';
+import { FillMissing } from '../../model/fillMissing.js';
 import { PlaceParts } from './partPlacement.js';
 
 const SHIPPED = balance.illustratedCard.textRules;
@@ -17,7 +18,9 @@ let previewRules = null;
 /** Studio hands in the rules it is editing, or null to go back to the game's. */
 export function SetTextRulesPreview(textRules)
 {
-  previewRules = textRules || null;
+  previewRules = textRules
+    ? FillMissing(SHIPPED, textRules)
+    : null;
 }
 
 /** The rules in force: the ones Studio is previewing, else the game's. */
@@ -198,7 +201,7 @@ function writeStyles(element, fields, section, textRules)
 // Each rules text element with the parts inside it that a section's rule reached, in order.
 function collectParts(face, textRules, wording, cardType)
 {
-  const { placement } = textRules;
+  const placement = textRules.placement ?? SHIPPED.placement;
   const byText = new Map();
   for (const section of activeSections(textRules))
   {
@@ -228,7 +231,7 @@ export function ApplyTextRules(face, textRules = RulesInForce(), wording = CardW
 
   byText.forEach((parts, text) =>
   {
-    PlaceParts(text, parts, textRules.placement, setStyles);
+    PlaceParts(text, parts, textRules.placement ?? SHIPPED.placement, setStyles);
   });
 }
 
