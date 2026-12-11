@@ -1,0 +1,19 @@
+{
+  "$note": "The multiSelect field (multiSelect.js): classes and words. A field names its source (from) and its label and hint keys.",
+  "classes": {
+    "wrap": "ce-multi-select",
+    "chip": "ce-multi-chip",
+    "remove": "ce-multi-chip-remove",
+    "add": "ce-multi-add"
+  },
+  "words": {
+    "removeMark": "\u00d7",
+    "removeHint": "Remove {label}",
+    "addPrompt": "+ Add",
+    "addHint": "Add one to the list. An empty list means all."
+  },
+  "blank": "",
+  "classJoin": " ",
+  "buttonType": "button",
+  "idAttribute": "data-id"
+}

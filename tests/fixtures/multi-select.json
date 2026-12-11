@@ -1,0 +1,10 @@
+{
+  "$note": "Cases for the multiSelect field: the source's ids, what is chosen, and the order it stores.",
+  "title": "a multiSelect stores its chosen ids in the source's order and keeps dropped ones last",
+  "ids": ["a", "b", "c", "d"],
+  "cases": [
+    { "chosen": ["c", "a"], "stored": ["a", "c"] },
+    { "chosen": [], "stored": [] },
+    { "chosen": ["d", "gone", "b"], "stored": ["b", "d", "gone"] }
+  ]
+}

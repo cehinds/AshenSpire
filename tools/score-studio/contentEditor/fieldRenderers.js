@@ -12,6 +12,7 @@ import { TagArtRenderer } from './formKit/tagArt.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
 import { ModifiersFieldRenderer } from './formKit/modifiersField.js';
 import { ReactionGrantsFieldRenderer } from './formKit/reactionGrantsField.js';
+import { MultiSelectRenderer } from './formKit/multiSelect.js';
 import { PairGridRenderer } from './formKit/pairGrid.js';
 import { TriggersFieldRenderer } from './formKit/triggersField.js';
 import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js';
@@ -42,6 +43,7 @@ const RENDERER_TYPES = {
     choiceLines: ChoiceLinesRenderer,
     boxSpacing: BoxSpacingRenderer,
     anchorPicker: AnchorPickerRenderer,
+    multiSelect: MultiSelectRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
     attributeWeights: AttributeWeightsRenderer,
     pairGrid: PairGridRenderer,
