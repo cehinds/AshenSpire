@@ -1,0 +1,609 @@
+{
+  "$note": "Composed effects built only from blocks: if/else, for each, repeat, chance and choose one, nested, run in a headless fight. Each case plays cards in order and reads the owner's Block.",
+  "tagFamily": "card",
+  "seed": 9,
+  "enemyIds": [
+    "wanderingSoldier"
+  ],
+  "player": {
+    "classId": "reaver",
+    "hp": 500,
+    "maxHp": 500,
+    "maxStamina": 50,
+    "stamina": 40,
+    "maxMana": 50,
+    "mana": 40,
+    "energyMax": 50,
+    "drawPerTurn": 5
+  },
+  "deckSize": 10,
+  "commands": {
+    "play": "playCard",
+    "endTurn": "endTurn"
+  },
+  "cards": [
+    {
+      "id": "fixture.guard.strike",
+      "name": "Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "attack",
+      "icon": "attack",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 5
+        }
+      ],
+      "textTemplate": "Deal {damage} damage.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.attack"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.ifElse",
+      "name": "fixture.compose.ifElse",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "ifElse",
+          "when": {
+            "p": "hasBlock",
+            "of": "owner"
+          },
+          "then": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 3
+            }
+          ],
+          "else": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 7
+            }
+          ]
+        }
+      ],
+      "textTemplate": "fixture.compose.ifElse",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.eachSmash",
+      "name": "fixture.compose.eachSmash",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "forEach",
+          "over": "handCards",
+          "where": {
+            "p": "cardTagIs",
+            "tag": "maneuver:smash"
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "textTemplate": "fixture.compose.eachSmash",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.eachLimited",
+      "name": "fixture.compose.eachLimited",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "forEach",
+          "over": "handCards",
+          "where": {
+            "p": "cardTagIs",
+            "tag": "maneuver:smash"
+          },
+          "limit": 2,
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "textTemplate": "fixture.compose.eachLimited",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.repeat",
+      "name": "fixture.compose.repeat",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "repeat",
+          "times": 3,
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 2
+            }
+          ]
+        }
+      ],
+      "textTemplate": "fixture.compose.repeat",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.chanceSure",
+      "name": "fixture.compose.chanceSure",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "chance",
+          "pct": 100,
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 4
+            }
+          ],
+          "else": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 9
+            }
+          ]
+        }
+      ],
+      "textTemplate": "fixture.compose.chanceSure",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.chanceNever",
+      "name": "fixture.compose.chanceNever",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "chance",
+          "pct": 0,
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 4
+            }
+          ],
+          "else": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 9
+            }
+          ]
+        }
+      ],
+      "textTemplate": "fixture.compose.chanceNever",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.nested",
+      "name": "fixture.compose.nested",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "repeat",
+          "times": 2,
+          "do": [
+            {
+              "op": "ifElse",
+              "when": {
+                "p": "hasBlock",
+                "of": "owner"
+              },
+              "then": [
+                {
+                  "op": "block",
+                  "target": "self",
+                  "amount": 10
+                }
+              ],
+              "else": [
+                {
+                  "op": "block",
+                  "target": "self",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "textTemplate": "fixture.compose.nested",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.choose",
+      "name": "fixture.compose.choose",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "chooseOne",
+          "options": [
+            {
+              "id": "small",
+              "name": "Small",
+              "do": [
+                {
+                  "op": "block",
+                  "target": "self",
+                  "amount": 4
+                }
+              ]
+            },
+            {
+              "id": "large",
+              "name": "Large",
+              "do": [
+                {
+                  "op": "block",
+                  "target": "self",
+                  "amount": 9
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "textTemplate": "fixture.compose.choose",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.chainBlock",
+      "name": "fixture.compose.chainBlock",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": {
+            "f": "chainLength",
+            "family": "maneuver:"
+          }
+        }
+      ],
+      "textTemplate": "fixture.compose.chainBlock",
+      "tags": [
+        "classification.skill",
+        "maneuver:smash"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.sweepBlock",
+      "name": "fixture.compose.sweepBlock",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 0
+        }
+      ],
+      "textTemplate": "fixture.compose.sweepBlock",
+      "tags": [
+        "classification.skill",
+        "maneuver:sweep"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.compose.handBlock",
+      "name": "fixture.compose.handBlock",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": {
+            "f": "cardsInHand"
+          }
+        }
+      ],
+      "textTemplate": "fixture.compose.handBlock",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    }
+  ],
+  "relics": [],
+  "smashId": "fixture.guard.strike",
+  "cases": [
+    {
+      "name": "if/else takes the else list when the owner has no Block",
+      "plays": [
+        {
+          "card": "fixture.compose.ifElse"
+        }
+      ],
+      "block": 7
+    },
+    {
+      "name": "if/else takes the then list once the owner has Block",
+      "plays": [
+        {
+          "card": "fixture.compose.ifElse"
+        },
+        {
+          "card": "fixture.compose.ifElse"
+        }
+      ],
+      "block": 10
+    },
+    {
+      "name": "for each visits every matching card in hand",
+      "hand": [
+        "smash",
+        "smash",
+        "smash"
+      ],
+      "plays": [
+        {
+          "card": "fixture.compose.eachSmash"
+        }
+      ],
+      "block": 3
+    },
+    {
+      "name": "for each stops at its limit",
+      "hand": [
+        "smash",
+        "smash",
+        "smash"
+      ],
+      "plays": [
+        {
+          "card": "fixture.compose.eachLimited"
+        }
+      ],
+      "block": 2
+    },
+    {
+      "name": "for each does nothing when no card matches",
+      "plays": [
+        {
+          "card": "fixture.compose.eachSmash"
+        }
+      ],
+      "block": 0
+    },
+    {
+      "name": "repeat runs its list that many times",
+      "plays": [
+        {
+          "card": "fixture.compose.repeat"
+        }
+      ],
+      "block": 6
+    },
+    {
+      "name": "a sure chance runs its list",
+      "plays": [
+        {
+          "card": "fixture.compose.chanceSure"
+        }
+      ],
+      "block": 4
+    },
+    {
+      "name": "an impossible chance runs its else list",
+      "plays": [
+        {
+          "card": "fixture.compose.chanceNever"
+        }
+      ],
+      "block": 9
+    },
+    {
+      "name": "composed effects nest: the second round sees the first round's Block",
+      "plays": [
+        {
+          "card": "fixture.compose.nested"
+        }
+      ],
+      "block": 11
+    },
+    {
+      "name": "choose one plays the first option when none is named",
+      "plays": [
+        {
+          "card": "fixture.compose.choose"
+        }
+      ],
+      "block": 4
+    },
+    {
+      "name": "choose one plays the named option",
+      "plays": [
+        {
+          "card": "fixture.compose.choose",
+          "choice": "large"
+        }
+      ],
+      "block": 9
+    },
+    {
+      "name": "an amount can read the plays in the current chain",
+      "plays": [
+        {
+          "card": "fixture.guard.strike"
+        },
+        {
+          "card": "fixture.guard.strike"
+        },
+        {
+          "card": "fixture.compose.chainBlock"
+        }
+      ],
+      "block": 2
+    },
+    {
+      "name": "the chain reads zero once another group was played",
+      "plays": [
+        {
+          "card": "fixture.guard.strike"
+        },
+        {
+          "card": "fixture.compose.sweepBlock"
+        },
+        {
+          "card": "fixture.compose.chainBlock"
+        }
+      ],
+      "block": 0
+    },
+    {
+      "name": "an amount can read the cards in hand",
+      "hand": [
+        "smash",
+        "smash",
+        "smash"
+      ],
+      "plays": [
+        {
+          "card": "fixture.compose.handBlock"
+        }
+      ],
+      "block": 3
+    }
+  ]
+}

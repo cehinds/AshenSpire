@@ -1,0 +1,6 @@
+// The one place the effect, stacking and recipe rules are read from the game's generated config.
+// The rest of the model imports them from here, so the separation guard sees a single adapter.
+export { balanceCombatRules } from '../content/generated/balanceCombatRules.js';
+export { effectGrammarConfig } from '../content/generated/effectGrammarConfig.js';
+export { entityModifiers } from '../content/generated/entityModifiers.js';
+export { recipeRules } from '../content/generated/recipeRules.js';

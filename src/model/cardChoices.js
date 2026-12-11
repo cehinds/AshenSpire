@@ -12,6 +12,7 @@
 
 import { uiStrings } from '../content/generated/uiStrings.js';
 import { configuredModule } from './profileModule.js';
+import { ChooseOneOptions, ExpandChooseOne } from './composeChoices.js';
 
 // The maneuver pick's label. The id stays 'casting' (the engine maps it); a profile whose configured stances module
 // names the stance 'prepared' (Core, owner 2026-11-01) shows the stance.name.prepared string instead.
@@ -37,7 +38,8 @@ export const STANCE_CHOICE_SELECTORS = Object.freeze(['classStance','maneuver'])
  */
 export function cardChoice(registries, def, classId, activeStanceId = null) {
   // A card with named modes (owner 2026-11-15, W25-EvadeCards: Dodge Roll's "Advance or Retreat"): one row per mode, no stance.
-  if (def?.choiceModes?.length) return { kind: 'mode', options: def.choiceModes.map((m) => ({ id: m.id, name: m.name, icon: m.icon || '', tooltip: m.tooltip || '', active: false })) };
+  const modes = def?.choiceModes?.length ? def.choiceModes : ChooseOneOptions(def);
+  if (modes.length) return { kind: 'mode', options: modes.map((m) => ({ id: m.id, name: m.name, icon: m.icon || '', tooltip: m.tooltip || '', active: false })) };
   const effect = (def && def.effects || []).find((e) => e && e.op === 'enterStance' && e.choose);
   if (!effect) return null;
   if(effect.choose==='maneuver') return {kind:'stance',options:['attack','smash','defend','sweep','counter','casting'].map(id=>({id,name:maneuverLabel(registries,id),icon:'',tooltip:id,active:activeStanceId===id}))};
@@ -66,8 +68,8 @@ export function assertCardChoice(plan, choice) {
 
 /** The card with only the effects of the chosen mode (an effect with no `mode` always plays); a card with no modes comes back unchanged. */
 export function CardModeEffects(def, chosen) {
-  if (!def?.choiceModes?.length) return def;
-  return { ...def, effects: (def.effects || []).filter((effect) => !effect.mode || effect.mode === chosen) };
+  if (!def?.choiceModes?.length) return ExpandChooseOne(def, chosen);
+  return ExpandChooseOne({ ...def, effects: (def.effects || []).filter((effect) => !effect.mode || effect.mode === chosen) }, chosen);
 }
 
 /** Auto battle's answer to a card's pending choice (W25-EvadeCards): a card of named modes plays its first mode (Dodge Roll: Advance), as a headless

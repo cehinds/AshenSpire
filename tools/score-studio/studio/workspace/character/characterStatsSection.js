@@ -1,5 +1,13 @@
 // Section 3 of the Character Inspector: Starting Level (and Enemy Level Range), editable
 // schema-driven attributes with budget readout, and live Derived Stats + formula breakdown.
+import {
+    BREAKDOWN_LINE_BREAK,
+    BreakdownText,
+} from './characterBreakdown.js';
+import {
+    AttributeStack,
+    LoadoutModifiers,
+} from './characterModifiers.js';
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
 import { ActiveAttributes } from '../../../../../src/model/attributeCatalog.js';
@@ -122,6 +130,14 @@ function buildAttributeCell(character, attrMeta)
     if (attrMeta.sense)
     {
         cell.title = `${attrMeta.label || displayLabel}: ${attrMeta.sense}`;
+    }
+    const stacked = BreakdownText(
+        displayLabel,
+        AttributeStack(LoadoutModifiers(character, studioRegistries), attrKey, current),
+    );
+    if (stacked)
+    {
+        cell.title = [cell.title, stacked].filter(Boolean).join(BREAKDOWN_LINE_BREAK);
     }
     const label = El(DomTag.Span, classes.fieldLabel, displayLabel);
     const stepper = El(DomTag.Div, classes.attrStepper);

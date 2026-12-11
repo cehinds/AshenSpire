@@ -1,4 +1,5 @@
 import { fixCoreEnabled } from '../model/fixCoreMechanics.js';
+import { ExpandLoose } from '../model/recipes.js';
 // src/engine/properties.js — the one mount path for property rules
 // (docs/proposal-progression-and-property-system.md §3, plan phase 1b)
 //
@@ -159,7 +160,7 @@ export function loadoutCarriers(registries, loadout, classId, ownerKey, itemUpgr
       ...(authored?.mechanicTags ? { mechanicTags: authored.mechanicTags } : {}),
       ...(authored?.mechanicBindings ? { mechanicBindings: authored.mechanicBindings } : {}),
       ...(authored?.modifiers ? { modifiers: authored.modifiers } : {}),
-      ...(authored?.triggers ? { triggers: authored.triggers } : {}),
+      ...(authored?.triggers ? { triggers: ExpandLoose(registries.recipes, authored.triggers) } : {}),
       ...(authored?.reactionGrants ? { reactionGrants: authored.reactionGrants } : {}),
       equippedSlotId: slots[index]?.id,
     };
@@ -221,7 +222,7 @@ export function classCarrier(registries, classId, ownerKey, coreTags = []) {
     ...(modern && authored?.mechanicTags ? { mechanicTags: authored.mechanicTags } : {}),
     ...(modern && authored?.mechanicBindings ? { mechanicBindings: authored.mechanicBindings } : {}),
     ...(authored?.modifiers ? { modifiers: authored.modifiers } : {}),
-    ...(authored?.triggers ? { triggers: authored.triggers } : {}),
+    ...(authored?.triggers ? { triggers: ExpandLoose(registries.recipes, authored.triggers) } : {}),
     ...(authored?.reactionGrants ? { reactionGrants: authored.reactionGrants } : {}),
   };
   const own = def && Array.isArray(def.propertyTags) ? def.propertyTags : [];

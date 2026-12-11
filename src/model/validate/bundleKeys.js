@@ -2,6 +2,7 @@
 // Split out of validate.js; an unknown key is refused by name.
 
 import { REGISTRY_TYPES } from '../schemas.js';
+import { RECIPE_COLLECTION } from '../recipes.js';
 
 export const KNOWN_BUNDLE_KEYS = new Set([
   'proposalStatusRules',
@@ -16,6 +17,7 @@ export const KNOWN_BUNDLE_KEYS = new Set([
   'enemyMoves', // Scoped moves participate in the same canonical tag join.
   'mapConfigs',
   'scripts',
+  RECIPE_COLLECTION, // named reusable trigger or effect lists (content/recipes.json)
   'equipment',
   'unlocks',
   'classTree', // plan phase 5b: classId, nodeId, tier — the nodes a class may pick as it levels

@@ -1,0 +1,18 @@
+{
+  "$note": "A Smash-like value of 8 with +1 from a weapon and +1 from a passive; the breakdown line and total.",
+  "names": {
+    "text": "the breakdown names the base, each modifier's source and the total",
+    "attribute": "an attribute's modifiers resolve through the shared stack"
+  },
+  "name": "Smash",
+  "cardBase": 8,
+  "cardTotal": 10,
+  "expectedText": "Smash 8 +1 Great sword +1 Grit = 10",
+  "attribute": "strength",
+  "attributeBase": 3,
+  "carriers": [
+    { "name": "Great sword", "amount": 1 },
+    { "name": "Grit", "amount": 1 }
+  ],
+  "attributeTotal": 5
+}

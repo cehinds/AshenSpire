@@ -112,6 +112,11 @@
       "label": "Price",
       "tip": "Formula lets the cost formula price it; Set keeps the SP and MP shown."
     },
+    "powerDuration": {
+      "$note": "The Power duration field, shown only on a Power card.",
+      "label": "Duration",
+      "tip": "How long the Power stays: the whole fight, or until your next turn."
+    },
     "schools": {
       "$note": "The School choices.",
       "martial": "Martial",
@@ -1080,6 +1085,7 @@
       "statuses": "Statuses",
       "cards": "Cards & Deck",
       "stances": "Stances",
+      "compose": "Combine effects",
       "utility": "Utility"
     },
     "conditions": {
@@ -1183,6 +1189,32 @@
       "highlightTip": "Glow the cards in your hand that would meet this trigger's chain condition if played next",
       "toggleShort": "Adv",
       "toggleTip": "Configure advanced trigger rules (chance %, max per action, priority)"
+    },
+    "compose": {
+      "$note": "Words of the effects that hold other effects.",
+      "then": "Then",
+      "else": "Else",
+      "do": "Do",
+      "when": "If",
+      "where": "Only where",
+      "noCondition": "Pick a condition",
+      "conditionTip": "The condition this effect checks. Click to change it.",
+      "overLabel": "For each",
+      "overTip": "What this effect goes through, one at a time.",
+      "addEffect": "+ Effect",
+      "addEffectTip": "Add an effect inside this list.",
+      "empty": "Nothing yet.",
+      "sources": {
+        "handCards": "card in hand",
+        "drawCards": "card in draw pile",
+        "discardCards": "card in discard pile",
+        "exhaustCards": "exhausted card",
+        "livingEnemies": "living enemy"
+      },
+      "countLabels": {
+        "times": "times",
+        "pct": "% chance"
+      }
     }
   },
   "designStudio": {

@@ -3,6 +3,7 @@
 import { entityModifiers as config } from '../content/generated/entityModifiers.js';
 import { FeedModifiersOf } from './derivedStatFeeds.js';
 import { DynamicEntryModifiers } from '../engine/dynamicEntryHooks.js';
+import { ResolveModifierStack } from './modifierStack.js';
 
 export const MODIFIER_TARGET = Object.freeze(config.targets);
 export const MODIFIER_OP = Object.freeze(config.ops);
@@ -20,6 +21,7 @@ const MIN_HP = config.defaults.minHp;
 const TRIGGER_WEIGHT = config.defaults.triggerWeight;
 const MODIFIERS_FIELD = config.modifiersField;
 const BENEFIT_SIGN = config.defaults.benefitSignByTarget;
+const SOURCE_FIELD = config.stacking.fields.source;
 
 /** Builds the modifier target key for any attribute id (for example stat.might). */
 export function StatModifierTarget(attributeId)
@@ -45,6 +47,22 @@ function ownField(entity, field)
     return Array.isArray(entity?.[field]) ? entity[field] : [];
 }
 
+// A mounted modifier says where it came from, so a breakdown can name the item or relic.
+function withSource(row, field, mount)
+{
+    if (field !== MODIFIERS_FIELD || !row)
+    {
+        return row;
+    }
+    return {
+        ...row,
+        [SOURCE_FIELD]: row[SOURCE_FIELD] ?? {
+            kind: mount.kind,
+            id: mount.id,
+        },
+    };
+}
+
 function mountedField(ctx, entity, field)
 {
     const out = [];
@@ -56,9 +74,10 @@ function mountedField(ctx, entity, field)
     }
     for (const sourceKey of Object.keys(mounts).sort())
     {
-        for (const rule of mounts[sourceKey]?.rules || [])
+        const mount = mounts[sourceKey];
+        for (const rule of mount?.rules || [])
         {
-            out.push(...ownField(rule, field));
+            out.push(...ownField(rule, field).map(row => withSource(row, field, mount)));
         }
     }
     return out;
@@ -81,50 +100,16 @@ export function CollectEntityModifiers(ctx, entity)
     ];
 }
 
-function applyOne(current, rule)
-{
-    const op = rule.op || MODIFIER_OP.add;
-    const amount = Number(rule.delta ?? rule.amount ?? rule.value);
-    if (!Number.isFinite(amount))
-    {
-        return current;
-    }
-    if (op === MODIFIER_OP.mul)
-    {
-        return current * amount;
-    }
-    if (op === MODIFIER_OP.set)
-    {
-        return amount;
-    }
-    if (op === MODIFIER_OP.min)
-    {
-        return Math.max(current, amount);
-    }
-    if (op === MODIFIER_OP.max)
-    {
-        return Math.min(current, amount);
-    }
-    return current + amount;
-}
-
 /** Evaluates a list of modifiers targeting `target` over `baseValue`, gating optional `if` clauses. */
 export function EvaluateModifiers(modifiers, target, baseValue = ZERO, predicateCheck = null)
 {
-    let value = baseValue;
-    for (const rule of modifiers || [])
-    {
-        if (!rule || rule.target !== target)
-        {
-            continue;
-        }
-        if (rule.if && (!predicateCheck || !predicateCheck(rule.if)))
-        {
-            continue;
-        }
-        value = applyOne(value, rule);
-    }
-    return value;
+    return ResolveModifierStack(modifiers, target, baseValue, predicateCheck).value;
+}
+
+/** The same resolution with its steps: { base, value, steps } for a breakdown. */
+export function ResolveEntityModifiers(ctx, entity, target, baseValue = ZERO, predicateCheck = null)
+{
+    return ResolveModifierStack(CollectEntityModifiers(ctx, entity), target, baseValue, predicateCheck);
 }
 
 /** Applies all matching entity modifiers for `target` onto `baseValue`. */

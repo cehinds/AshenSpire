@@ -28,6 +28,8 @@ import { NODE_TYPES, ANCHOR_KINDS } from './floorplan.js';
 import { ratingIds } from './ratingFormula.js';
 import { ClassCardField, ClassCardRefType } from './classCardField.js';
 import { VOCAB_KINDS, VocabEntries, VocabIds, VocabIdsWhere } from './ruleVocab.js';
+import { RECIPE_KINDS } from './recipes.js';
+import { balanceCombatRules } from './effectConfig.js';
 
 /** Presentation schools carried explicitly by equipment-bound card profiles. */
 export const DAMAGE_SCHOOLS = Object.freeze(['physical', 'magic', 'arcane', 'holy', 'fire']);
@@ -55,6 +57,9 @@ export const OPCODES = Object.freeze([...COMBAT_OPCODES, ...RUN_OPCODES]);
 
 // Effect target refs (SPEC §3.4; 'owner'/'player' appear in status hooks and
 // enemy phase effects).
+// Targets read from the event that fired the trigger (combatRules.eventTargets).
+const EVENT_TARGET_IDS = Object.keys(balanceCombatRules.eventTargets);
+
 export const TARGETS = Object.freeze([
   'self',
   'enemy',
@@ -62,7 +67,7 @@ export const TARGETS = Object.freeze([
   'randomEnemy',
   'player',
   'owner',
-  'attacker',
+  ...EVENT_TARGET_IDS,
   'allAllies',
   'ally', // co-op: a chosen living teammate; resolves to self in solo play
   // Every living enemy EXCEPT the one the firing event names (and the action's
@@ -384,6 +389,7 @@ const int = { k: 'num', int: true };
 const bool = { k: 'bool' };
 const any = { k: 'any' };
 const effects = { k: 'effects' };
+const RECIPE_KIND_IDS = Object.values(RECIPE_KINDS);
 const triggersNode = { k: 'triggers' };
 const triggerRule = { k: triggerRuleShapeConfig.kindName };
 const en = (...values) => ({ k: 'enum', values });
@@ -549,6 +555,14 @@ const cardTriggersField = opt({
 });
 
 export const SCHEMAS = Object.freeze({
+  recipe: obj({
+    id: str,
+    name: str,
+    kind: en(...RECIPE_KIND_IDS),
+    triggers: opt(triggersNode),
+    do: opt(effects),
+    $note: opt(str),
+  }),
   basicCardProfile: obj({
     ...mechanicAttachmentFields,
     id: str,

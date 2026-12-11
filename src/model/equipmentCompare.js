@@ -14,6 +14,9 @@ import { equipmentRequirementReceipt } from './loadout.js';
 import { pieceWeight } from './statProjection.js';
 import { gameModule } from './gameProfile.js';
 import { NamedTriggerLines } from './equipmentTriggerLines.js';
+import { balanceCombatRules } from './effectConfig.js';
+
+const WEAPON_ARTS = balanceCombatRules.weaponArts;
 
 /** Authored modifier strings ("strike.poise=+3") as the short phrases the Armoury shows. */
 export function equipmentModLines(registries, piece) {
@@ -35,7 +38,7 @@ export function equipmentModLines(registries, piece) {
 
 /** False when the project switched the Weapon arts feature off. */
 export function WeaponArtsOn(registries) {
-  return gameModule(registries, 'equipment')?.weaponArts !== false;
+  return gameModule(registries, WEAPON_ARTS.module)?.[WEAPON_ARTS.setting] !== false;
 }
 
 /** The weapon art a weapon grants, by name, or '' when it grants none or the Weapon arts feature is off. */

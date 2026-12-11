@@ -30,6 +30,11 @@ export { contentBundle } from '../../src/content/index.js';
 export { gameFeatures } from '../../src/content/generated/gameFeatures.js';
 
 export {
+    COMBINE_LABELS,
+    ResolveModifierStack,
+} from '../../src/model/modifierStack.js';
+
+export {
     MODIFIER_TARGET,
     StatModifierTarget,
 } from '../../src/model/entityModifiers.js';
@@ -105,3 +110,15 @@ export const CalibrateDifficultyCurveWithCombat = routed(
 
 /** The calibration config with overrides laid over it (src/engine/crCalibration.js). */
 export const ResolveCalibrationConfig = routed((selected) => selected.resolveCalibrationConfig);
+
+export { balance as gameBalance } from '../../src/content/balance.js';
+export { COMPOSE_SOURCES } from '../../src/model/composeChoices.js';
+export { TriggerEffectRows } from '../../src/model/triggerVocabulary.js';
+
+export {
+    ExpandLoose,
+    ExpandLooseEffects,
+    RECIPE_FIELDS,
+    RECIPE_KINDS,
+    RecipeIndex,
+} from '../../src/model/recipes.js';

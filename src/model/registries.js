@@ -16,6 +16,7 @@ import { applyAbilityGrade } from './abilityGrades.js';
 // Headless: no document/window/localStorage/timers.
 
 import { applyActionCosts } from './actionCosts.js';
+import { ExpandBundleRecipes, RecipeIndex, ThrowRecipeProblems } from './recipes.js';
 import { CardChargeRules } from './chargedCost.js';
 import { REGISTRY_TYPES, PASSIVE_KEYS } from './schemas.js';
 import { tagIndex } from './tags.js';
@@ -239,8 +240,11 @@ function stampTags(bundle) {
 }
 
 export function createRegistries(contentBundle) {
-  const bundle = projectAttackCardDamageBundle(resolveEnemyMoveSources(contentBundle || {}));
+  const expansion = ExpandBundleRecipes(contentBundle || {});
+  ThrowRecipeProblems(expansion.problems);
+  const bundle = projectAttackCardDamageBundle(resolveEnemyMoveSources(expansion.bundle));
   const registries = {};
+  registries.recipes = RecipeIndex(bundle.recipes);
   registries.proposalStatusRules = deepFreeze(bundle.proposalStatusRules || {});
 
   // The tag join, resolved once for every collection tagFamilies.csv names.

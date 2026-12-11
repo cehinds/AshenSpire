@@ -299,12 +299,68 @@
       "stateKey": "powers",
       "$note_stateKey": "The player field that holds the installed Powers.",
       "skippedCardType": "power",
-      "$note_skippedCardType": "A card of this type keeps its own lifecycle and is never exhausted by the tag."
+      "$note_skippedCardType": "A card of this type keeps its own lifecycle and is never exhausted by the tag.",
+      "durationLabels": {
+        "fight": "Fight",
+        "turn": "Turn"
+      },
+      "$note_durationLabels": "The words Studio shows for each duration in the card basics Power duration field."
     },
     "guard": {
       "$note": "How a hit reads against the target's Block (the guardOutcome condition).",
       "brokenOutcome": "broken",
-      "$note_brokenOutcome": "The outcome word for a hit that took the Block to nothing and still hurt; any other word means the Block held."
+      "$note_brokenOutcome": "The outcome word for a hit that took the Block to nothing and still hurt; any other word means the Block held.",
+      "eventType": "damageDealt",
+      "$note_eventType": "The event type a hit is read from."
+    },
+    "compose": {
+      "$note": "How composed effects run (src/engine/effectCompose.js): if/else, for each, repeat, chance and choose one. A trigger or card effect list may nest these to any depth below maxDepth.",
+      "maxDepth": 6,
+      "$note_maxDepth": "The most nested composed effects one effect may open.",
+      "maxRepeat": 20,
+      "$note_maxRepeat": "The most times a repeat effect runs its list.",
+      "maxEach": 20,
+      "$note_maxEach": "The most cards or targets a for-each effect visits.",
+      "chanceStream": "misc",
+      "$note_chanceStream": "The random stream a chance effect rolls on.",
+      "chanceScale": 100,
+      "$note_chanceScale": "A chance effect rolls from 0 up to this number; its pct is read against it.",
+      "sources": {
+        "handCards": {
+          "kind": "cards",
+          "pile": "hand"
+        },
+        "drawCards": {
+          "kind": "cards",
+          "pile": "draw"
+        },
+        "discardCards": {
+          "kind": "cards",
+          "pile": "discard"
+        },
+        "exhaustCards": {
+          "kind": "cards",
+          "pile": "exhaust"
+        },
+        "livingEnemies": {
+          "kind": "targets",
+          "target": "allEnemies"
+        },
+        "$note": "What a for-each effect can walk over: a pile of cards, or a set of targets."
+      },
+      "messages": {
+        "tooDeep": "Composed effects nest deeper than the rules allow.",
+        "unknownSource": "A for-each effect names a source the rules do not list."
+      }
+    },
+    "eventTargets": {
+      "$note": "Targets read from the event that fired a trigger: the target word and the event field that names the entity.",
+      "attacker": "sourceId"
+    },
+    "weaponArts": {
+      "$note": "Where the Weapon arts feature switch lives: the game module and its setting. Off hides the weapon art line on a weapon.",
+      "module": "equipment",
+      "setting": "weaponArts"
     }
   }
 }
