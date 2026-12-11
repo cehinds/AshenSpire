@@ -1,0 +1,22 @@
+{
+  "request": "Effects (combat flash tint, screen shake, sparks) is on for a player who never chose, and the default is editable in Score Studio.",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 }
+  ],
+  "scenes": [
+    {
+      "name": "fresh-profile",
+      "url": "?",
+      "ready": "html[data-effects]",
+      "settleMs": 1500,
+      "success": [
+        { "kind": "count", "label": "Effects is on for a fresh profile", "selector": "html[data-effects=\"on\"]", "eq": 1 },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate"] }
+      ],
+      "failure": [
+        { "kind": "count", "label": "Effects is off for a fresh profile", "selector": "html[data-effects=\"off\"]", "eq": 1 }
+      ]
+    }
+  ]
+}
