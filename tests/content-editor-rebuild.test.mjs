@@ -22,8 +22,9 @@ import { IsEditableContentPath, OWNER_TOOLS, REPO_ROOT } from '../tools/owner/ow
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { ResolveIncludes } from '../tools/score-studio/contentEditor/jsonIncludes.js';
 
+const TEXT_ENCODING = 'utf8';
 const casesUrl = new URL('./fixtures/content-editor-rebuild.json', import.meta.url);
-const cases = JSON.parse(readFileSync(casesUrl, 'utf8'));
+const cases = JSON.parse(readFileSync(casesUrl, TEXT_ENCODING));
 const root = mkdtempSync(join(tmpdir(), 'content-editor-rebuild-'));
 const studioOwnPatterns = cases.studioOwnFiles.patterns.map((pattern) => new RegExp(pattern));
 const BACKSLASH = /\\/g;
@@ -37,7 +38,7 @@ function put(path, text)
 
 function readRepoJson(path)
 {
-    return JSON.parse(readFileSync(join(REPO_ROOT, path), 'utf8'));
+    return JSON.parse(readFileSync(join(REPO_ROOT, path), TEXT_ENCODING));
 }
 
 function isFolder(path)
@@ -117,6 +118,30 @@ test('every editable game file has a rebuild rule', () =>
     assert.deepEqual(uncovered(editableFiles()), []);
 });
 
+function stepLabelsRun(path)
+{
+    const ran = [];
+    RebuildAfterSave(root, path, (steps) =>
+    {
+        ran.push(...steps.map((step) => step.label));
+        return { ok: true };
+    });
+    return ran;
+}
+
+test('a saved debug-config source runs the content build that compiles it', () =>
+{
+    const { debugConfig, stepLabel } = cases.contentBuildInputs;
+    const sources = readRepoJson(debugConfig).modules
+        .map((entry) => entry.source)
+        .filter((path) => IsEditableContentPath(path));
+    assert.ok(sources.length > 0);
+    for (const path of sources)
+    {
+        assert.ok(stepLabelsRun(path).includes(stepLabel), path);
+    }
+});
+
 test('the save lists only the generated files the build changed', () =>
 {
     const fakeBuild = () =>
@@ -127,7 +152,7 @@ test('the save lists only the generated files the build changed', () =>
     const result = RebuildAfterSave(root, cases.rebuildPaths[0], fakeBuild);
     assert.deepEqual(result.rebuilt, [cases.generatedFile]);
     assert.equal(result.error, null);
-    assert.equal(readFileSync(join(root, cases.generatedFile), 'utf8'), cases.generatedAfter);
+    assert.equal(readFileSync(join(root, cases.generatedFile), TEXT_ENCODING), cases.generatedAfter);
 });
 
 test('a failed build is reported and the save is not lost', () =>
@@ -177,13 +202,6 @@ test('pack deck and reward saves trigger game-pack rebuild steps', () =>
     for (const packPath of cases.packSteps.paths)
     {
         assert.equal(NeedsRebuild(packPath), true, packPath);
-        const ran = [];
-        const result = RebuildAfterSave(root, packPath, (steps) =>
-        {
-            ran.push(...steps.map((step) => step.label));
-            return { ok: true };
-        });
-        assert.equal(result.error, null);
-        assert.deepEqual(ran, cases.packSteps.labels);
+        assert.deepEqual(stepLabelsRun(packPath), cases.packSteps.labels);
     }
 });

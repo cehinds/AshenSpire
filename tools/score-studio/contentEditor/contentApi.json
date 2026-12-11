@@ -185,9 +185,10 @@
         ]
       },
       {
-        "$note": "Any other game file (packs, bundles, modules, Studio fixtures): the game packs and the tables that read them.",
+        "$note": "Any other game file (packs, bundles, modules, Studio fixtures): content-build also compiles the base cards and saved fight setups, then the game packs and the tables that read them.",
         "pathPattern": "^games/[^/]+/.+\\.(json|csv)$",
         "stepLabels": [
+          "Build content tables",
           "Build enemy level cards",
           "Build game packs",
           "Build combat power table",

@@ -41,6 +41,11 @@
       ".csv"
     ]
   },
+  "contentBuildInputs": {
+    "$note": "content-build compiles each debug-config source into a generated module, so a Studio save of one must run this step.",
+    "debugConfig": "tools/debug-config.json",
+    "stepLabel": "Build content tables"
+  },
   "packSteps": {
     "paths": [
       "games/ashenspire/packs/core/starterDeck.json",
