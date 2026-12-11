@@ -32,7 +32,8 @@
       "handler": "tools/score-studio/studio/cardCommands.js#openPicker",
       "description": "Opens the New card picker to start a card from a template.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -48,7 +49,8 @@
       "handler": "tools/score-studio/studio/cardCommands.js#duplicate",
       "description": "Makes a copy of the active card as a new custom card.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -64,7 +66,8 @@
       "handler": "tools/score-studio/studio/cardCommands.js#reset",
       "description": "Puts the active card back to its game values.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -80,7 +83,8 @@
       "handler": "tools/score-studio/studio/cardCommands.js#delete",
       "description": "Deletes the active custom card.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -96,7 +100,8 @@
       "handler": "tools/score-studio/deckActions.js#export",
       "description": "Downloads a deck as a .deck.json file.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
