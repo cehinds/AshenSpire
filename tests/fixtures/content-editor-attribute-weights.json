@@ -1,0 +1,53 @@
+{
+  "$note": "Cases for tests/content-editor-attribute-weights.test.mjs: the attributeWeights field on the Stat formulas section, run on a temp copy of the real rules file.",
+  "titles": {
+    "section": "Stat formulas ends with an attributeWeights field read from the attributes file",
+    "entries": "the entry list holds a row for every combatScaling key, block included",
+    "lines": "one number line per project attribute, showing the stored weight",
+    "write": "authoring weights through the form writes the expected JSON and saves only that",
+    "clear": "clearing a weight removes the key and does not write 0"
+  },
+  "sectionId": "derivedStats",
+  "file": "games/ashenspire/content/derivedStatRules.json",
+  "attributesFile": "games/ashenspire/content/attributes.json",
+  "fieldType": "attributeWeights",
+  "io": {
+    "tempPrefix": "ashen-weights-",
+    "encoding": "utf8"
+  },
+  "selectors": {
+    "label": ".ce-feature-line-label",
+    "input": "input"
+  },
+  "inputEvent": "input",
+  "scalingEntries": [
+    "combat: damage",
+    "combat: block"
+  ],
+  "edits": [
+    {
+      "entry": "combat: damage",
+      "attribute": "might",
+      "text": "1",
+      "root": "combatScaling",
+      "row": "damage",
+      "expected": 1
+    },
+    {
+      "entry": "combat: block",
+      "attribute": "agility",
+      "text": "1",
+      "root": "combatScaling",
+      "row": "block",
+      "expected": 1
+    }
+  ],
+  "clears": [
+    {
+      "entry": "stat: stamina",
+      "attribute": "agility",
+      "root": "rules",
+      "row": "stamina"
+    }
+  ]
+}
