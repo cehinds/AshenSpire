@@ -7,3 +7,5 @@
 .face-sel-move { position: fixed; pointer-events: auto; cursor: move; }
 .face-marquee { position: fixed; z-index: 9001; box-sizing: border-box; border: 1px dashed var(--accent, #5b8cff); background: rgba(91, 140, 255, 0.12); pointer-events: none; }
 .face-marquee-active { user-select: none; }
+.face-sel-chip { position: fixed; z-index: 9002; display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px; font: 600 11px/24px system-ui, sans-serif; color: #fff; background: var(--accent, #5b8cff); border-radius: 4px; white-space: nowrap; pointer-events: auto; }
+.face-sel-chip-toggle { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; cursor: pointer; }

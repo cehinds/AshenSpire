@@ -6,6 +6,11 @@
   "syncEvent": "studio:game-content-sync",
   "redrawDelayMs": 120,
   "maxCards": 3,
+  "sharedRuleEdit": {
+    "$note": "Where a hand edit of a text part lands when its rule also governs other parts. shared edits that rule; narrow first forks a rule for this section on this card type only. The chip on the selection toggles it.",
+    "default": "shared",
+    "narrow": "narrow"
+  },
   "classes": {
     "root": "card-preview-root",
     "bar": "card-preview-bar",
