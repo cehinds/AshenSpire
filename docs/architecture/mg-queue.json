@@ -451,18 +451,20 @@
         {
             "id": "MG-F4.2.1",
             "story": "MG-F4.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "0b6a8187967",
+            "evidence": "node --test engine/modules/{transform,physics-lite}/*.test.mjs 40/40; 1000-tick run pinned; PR #3514",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F4.2.2",
             "story": "MG-F4.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "0b6a8187967",
+            "evidence": "node --test engine/modules/{transform,physics-lite}/*.test.mjs 40/40; 1000-tick run pinned; PR #3514",
+            "kind": "task",
+            "doneSession": 19
         },
         {
             "id": "MG-F5.1.1",
