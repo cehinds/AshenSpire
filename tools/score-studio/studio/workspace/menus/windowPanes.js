@@ -20,6 +20,7 @@ import {
     MutatePanels,
 } from '../panels/panelsStore.js';
 import { CloseWellTabs } from '../panels/panelsWellActions.js';
+import { OpensInInspector, RevealRulesPane } from './rulesPaneReveal.js';
 
 const { glyphs } = topbar;
 const PANE_TIP_KEY = 'workspaceTopbar.menus.window.paneTip';
@@ -43,6 +44,11 @@ export function TogglePane(id)
     if (id === Ids.galleryTab)
     {
         toggleGallery(placed);
+        return;
+    }
+    if (!placed && OpensInInspector(id))
+    {
+        RevealRulesPane();
         return;
     }
     if (!placed)

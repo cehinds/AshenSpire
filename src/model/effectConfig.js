@@ -7,3 +7,4 @@ export { recipeRules } from '../content/generated/recipeRules.js';
 export { balanceCardText } from '../content/generated/balanceCardText.js';
 export { nodes } from '../content/generated/nodes.js';
 export { balanceCardSigils } from '../content/generated/balanceCardSigils.js';
+export { balanceCardTypes } from '../content/generated/balanceCardTypes.js';

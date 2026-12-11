@@ -5,25 +5,30 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import cases from './fixtures/score-studio-layout-defaults.json' with { type: 'json' };
-import { MemoryStorage } from './helpers/studioStorage.mjs';
+import defaultFile from '../games/ashenspire/studio/defaultLayout.json'
+    with { type: 'json' };
 import {
+    DefaultLayoutDocument,
+    DocumentWithSetting,
     GameRulesInInspector,
     LayoutDefault,
     LayoutDefaultOptions,
-    SetLayoutDefault,
+    SetDefaultLayoutDocument,
     SolutionExplorerCollapsed,
 } from '../tools/score-studio/studio/workspace/settings/layoutDefaults.js';
 import {
     BuiltInLayouts,
     FreshStart,
+    PresetPanels,
+    SavedLayoutEntry,
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
+import { NormalizeLayout } from '../tools/score-studio/studio/workspace/panels/panelsNormalize.js';
 
 const { settings, hostValues, titles, routing } = cases;
 
-function freshStorage()
+function freshDefault()
 {
-    globalThis.localStorage = MemoryStorage();
-    return globalThis.localStorage;
+    SetDefaultLayoutDocument(defaultFile);
 }
 
 function freshAutoHide()
@@ -53,7 +58,7 @@ function sourceFiles(folder)
 
 test(titles.fresh, () =>
 {
-    freshStorage();
+    freshDefault();
     assert.equal(LayoutDefault(settings.host), hostValues.inspector);
     assert.equal(GameRulesInInspector(), true);
     assert.equal(SolutionExplorerCollapsed(), true);
@@ -62,45 +67,79 @@ test(titles.fresh, () =>
 
 test(titles.document, () =>
 {
-    freshStorage();
-    assert.equal(SetLayoutDefault(settings.host, hostValues.document), true);
+    freshDefault();
+    SetDefaultLayoutDocument(DocumentWithSetting(settings.host, hostValues.document));
     assert.equal(GameRulesInInspector(), false);
     assert.deepEqual(LayoutDefaultOptions(settings.host), [
         hostValues.inspector,
         hostValues.document,
     ]);
+    freshDefault();
 });
 
 test(titles.unfolded, () =>
 {
-    freshStorage();
-    SetLayoutDefault(settings.explorer, false);
+    freshDefault();
+    SetDefaultLayoutDocument(DocumentWithSetting(settings.explorer, false));
     assert.equal(SolutionExplorerCollapsed(), false);
     assert.equal(freshAutoHide()[cases.dockSide], false);
-});
-
-test(titles.onlyDefault, () =>
-{
-    freshStorage();
-    SetLayoutDefault(settings.explorer, false);
-    const unfolded = BuiltInLayouts().map((layout) => layout.autoHide?.[cases.dockSide]);
-    SetLayoutDefault(settings.explorer, true);
-    const folded = BuiltInLayouts().map((layout) => layout.autoHide?.[cases.dockSide]);
-    const changed = BuiltInLayouts().filter((layout, index) => unfolded[index] !== folded[index]);
-    assert.deepEqual(
-        changed.map((layout) => layout.id),
-        [cases.layoutId],
-    );
+    freshDefault();
 });
 
 test(titles.invalid, () =>
 {
-    const storage = freshStorage();
-    assert.equal(SetLayoutDefault(settings.host, hostValues.unknown), false);
-    assert.equal(SetLayoutDefault(settings.explorer, cases.wrongTypeExplorer), false);
-    storage.setItem(cases.storageKey, cases.unreadableStored);
-    assert.equal(LayoutDefault(settings.host), hostValues.inspector);
-    assert.equal(SolutionExplorerCollapsed(), true);
+    freshDefault();
+    assert.equal(DocumentWithSetting(settings.host, hostValues.unknown), null);
+    assert.equal(DocumentWithSetting(settings.explorer, cases.wrongTypeExplorer), null);
+    assert.deepEqual(DefaultLayoutDocument(), defaultFile);
+});
+
+test(titles.fileToLayout, () =>
+{
+    freshDefault();
+    const fresh = FreshStart(null, [], null);
+    assert.deepEqual(fresh.panels, NormalizeLayout(structuredClone(defaultFile.panels)));
+    assert.deepEqual(fresh.foldedKeys, defaultFile.folded);
+});
+
+test(titles.roundTrip, () =>
+{
+    freshDefault();
+    const arranged = PresetPanels(cases.presetLetter);
+    const { panels, folded } = SavedLayoutEntry('', arranged, []);
+    SetDefaultLayoutDocument({
+        ...DefaultLayoutDocument(),
+        panels,
+        folded,
+    });
+    const written = JSON.parse(JSON.stringify(DefaultLayoutDocument()));
+    SetDefaultLayoutDocument(written);
+    assert.deepEqual(
+        FreshStart(null, [], null).panels,
+        NormalizeLayout(structuredClone(arranged)),
+    );
+    freshDefault();
+});
+
+test(titles.userWins, () =>
+{
+    freshDefault();
+    const own = SavedLayoutEntry(
+        cases.userLayoutName,
+        PresetPanels(cases.presetLetter),
+        [],
+    );
+    const fresh = FreshStart(null, [own], own.name);
+    assert.deepEqual(fresh.panels, NormalizeLayout(structuredClone(own.panels)));
+    assert.notDeepEqual(fresh.panels, FreshStart(null, [], null).panels);
+});
+
+test(titles.oneSource, () =>
+{
+    const layouts = readJson(routing.layoutsConfig);
+    const listed = layouts.layouts.list.map((layout) => layout.id);
+    assert.equal(listed.includes(cases.layoutId), false);
+    assert.equal(BuiltInLayouts().filter((layout) => layout.id === cases.layoutId).length, 1);
 });
 
 test(titles.routing, () =>

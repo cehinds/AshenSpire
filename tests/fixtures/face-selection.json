@@ -1,0 +1,38 @@
+{
+  "$note": "A card face as a tree of fake elements, each listing the selectors it matches. For tests/face-selection.test.mjs.",
+  "faceSelector": ".illustrated-card-face",
+  "tileSelector": "[data-tile-id]",
+  "tileId": "tile-one",
+  "title": "a face part under the pointer is found, selected, added to and cleared",
+  "band": {
+    "selectors": [
+      ".card-sigil-band"
+    ]
+  },
+  "mark": {
+    "selectors": [
+      ".card-sigil-band .card-action-icon"
+    ],
+    "sigilId": "power"
+  },
+  "expected": {
+    "markPart": "footerMark",
+    "groupPart": "footerGroup",
+    "blankMarkId": "",
+    "selectedCount": 2
+  },
+  "registerTitle": "a registered part is selectable and a listed id is kept",
+  "extraPart": {
+    "id": "rulesText",
+    "label": "Rules text",
+    "selector": ".ic-text",
+    "section": "cardTextBox",
+    "kind": "text"
+  },
+  "textElement": {
+    "selectors": [
+      ".ic-text"
+    ]
+  },
+  "changedLabel": "changed"
+}

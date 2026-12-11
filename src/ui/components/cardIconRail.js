@@ -17,6 +17,7 @@ import {
   RailSigilIconId,
   RailAlignment,
   RailSigilLook,
+  RailMarkStyleAttribute,
 } from './railSigilMark.js';
 import { esc } from './tooltip.js';
 
@@ -248,13 +249,14 @@ function buildCountBadgeHtml(tag)
   return `<span class="card-tag-count" aria-hidden="true">${count}${plus}</span>`;
 }
 
-function buildTagSymbolHtml(row, markBox)
+function buildTagSymbolHtml(row, markBox, config)
 {
   const { tag } = row;
   const tips = row.tags.map(member =>
     buildSymbolTooltip(member.id === tag.id ? tag : member),
   );
   return '<span class="card-tag-symbol" role="img" tabindex="0"'
+    + RailMarkStyleAttribute(tag.id, config)
     + ` data-tip="${esc(tips.join(TIP_SEPARATOR))}" data-tag-id="${esc(tag.id)}"`
     + ` data-icon-id="${esc(row.iconId)}" aria-label="${esc(formatTagAriaLabel(tag))}"`
     + ` aria-description="${esc(tag.blurb || tag.label)}">`
@@ -307,7 +309,7 @@ export function CardTagRailHtml(tags, range = null, options = {})
     return '';
   }
   const { placement } = config;
-  const symbols = rows.map(row => buildTagSymbolHtml(row, config.markBox)).join('');
+  const symbols = rows.map(row => buildTagSymbolHtml(row, config.markBox, config)).join('');
   return `<div class="card-tag-rail" aria-label="${RAIL_LABEL}"`
     + ` data-rail-side="${esc(placement.side)}" data-rail-anchor="${esc(placement.anchor)}"`
     + ` style="${esc(buildRailStyleVars(config))}">`

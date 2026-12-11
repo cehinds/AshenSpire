@@ -23,8 +23,8 @@ import { StudioText } from './studioText.js';
 import {
     LayoutDefault,
     LayoutDefaultOptions,
-    SetLayoutDefault,
 } from './studio/workspace/settings/layoutDefaults.js';
+import { ChangeLayoutDefault } from './studio/workspace/settings/defaultLayoutSave.js';
 import featureTable from './studio/features/features.json' with { type: 'json' };
 import {
     DescribeFeature,
@@ -89,7 +89,13 @@ function toggleRow(row)
     return createRow(row, [box]);
 }
 
-function layoutChoiceRow(row)
+// The choice is kept in the default layout file; a failed save is said, not hidden.
+function changeLayoutDefault(row, value, toast)
+{
+    ChangeLayoutDefault(row.setting, value).catch((error) => toast(FailureMessage(error)));
+}
+
+function layoutChoiceRow(row, toast)
 {
     const current = LayoutDefault(row.setting);
     const options = LayoutDefaultOptions(row.setting).map((value) => (
@@ -102,18 +108,18 @@ function layoutChoiceRow(row)
     const select = CreateSelect(
         `${FIELD_ID_PREFIX}${row.id}`,
         options,
-        (value) => SetLayoutDefault(row.setting, value),
+        (value) => changeLayoutDefault(row, value, toast),
     );
     return createRow(row, [select]);
 }
 
-function layoutToggleRow(row)
+function layoutToggleRow(row, toast)
 {
     const box = document.createElement(DomTag.Input);
     box.type = InputType.checkbox;
     box.id = `${FIELD_ID_PREFIX}${row.id}`;
     box.checked = LayoutDefault(row.setting);
-    box.addEventListener(DomEvent.Change, () => SetLayoutDefault(row.setting, box.checked));
+    box.addEventListener(DomEvent.Change, () => changeLayoutDefault(row, box.checked, toast));
     return createRow(row, [box]);
 }
 
@@ -350,8 +356,8 @@ export function CreateAdvancedSettings({
         [RowType.text]: textRow,
         [RowType.readout]: readoutRow,
         [RowType.action]: actionRow,
-        [RowType.layoutChoice]: layoutChoiceRow,
-        [RowType.layoutToggle]: layoutToggleRow,
+        [RowType.layoutChoice]: (row) => layoutChoiceRow(row, toast),
+        [RowType.layoutToggle]: (row) => layoutToggleRow(row, toast),
     };
     const ROW_LIST_BUILDERS = {
         [RowType.features]: featureRows,

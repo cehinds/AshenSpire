@@ -1,0 +1,332 @@
+// Select-to-edit for the card faces Studio draws (the gallery and the inspector preview).
+// Hover outlines a part and names it; click selects it (Shift adds); Esc clears. Which parts
+// can be selected is the parts list in faceSelection.json. Other modules (the mark handles,
+// the text components) listen for changes and edit what is selected; this module only selects.
+import config from './faceSelection.json' with { type: 'json' };
+
+const selectableParts = config.parts.slice();
+const listeners = new Set();
+let selection = [];
+let hovered = null;
+let openSection = null;
+let overlay = null;
+let scheduled = false;
+
+function fill(template, value)
+{
+    return template.replace(config.dom.valueToken, value);
+}
+
+function allParts()
+{
+    return selectableParts;
+}
+
+function faceOf(element)
+{
+    return element?.closest?.(config.faceSelector) ?? null;
+}
+
+function faceKeyOf(face)
+{
+    const host = face.closest(config.faceKeyHosts.join(config.hostSeparator));
+    return host?.dataset?.[config.faceKeyAttribute] ?? config.faceKeyFallback;
+}
+
+function markIdOf(part, element)
+{
+    if (!part.markIdAttribute)
+    {
+        return config.blank;
+    }
+    const holder = part.markIdSelector
+        ? element.querySelector(part.markIdSelector)
+        : element;
+    return holder?.getAttribute(part.markIdAttribute) ?? config.blank;
+}
+
+function entryFor(part, element)
+{
+    const face = faceOf(element);
+    return {
+        partId: part.id,
+        markId: markIdOf(part, element),
+        faceKey: faceKeyOf(face),
+        element,
+    };
+}
+
+function sameEntry(left, right)
+{
+    return left.partId === right.partId
+        && left.markId === right.markId
+        && left.faceKey === right.faceKey;
+}
+
+/** The selectable part under an element, with its element and mark id; null when none. */
+export function PartOfElement(element)
+{
+    const face = faceOf(element);
+    if (!face)
+    {
+        return null;
+    }
+    const matches = allParts()
+        .map((part) => ({
+            part,
+            hit: element.closest(part.selector),
+        }))
+        .filter((match) => match.hit && face.contains(match.hit));
+    const best = matches.at(-1);
+    return best
+        ? entryFor(best.part, best.hit)
+        : null;
+}
+
+function rectHolds(element, x, y)
+{
+    const rect = element.getBoundingClientRect();
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
+
+function areaOf(element)
+{
+    const rect = element.getBoundingClientRect();
+    return rect.width * rect.height;
+}
+
+/**
+ * The selectable part at a screen point, by the parts' own boxes: faces can sit under a stage that
+ * takes the pointer, so the element under the pointer is not the part. A later part in the list
+ * wins; within one part, the smallest box.
+ */
+export function PartAtPoint(x, y)
+{
+    const faces = [...document.querySelectorAll(config.faceSelector)]
+        .filter((face) => rectHolds(face, x, y));
+    const found = [];
+    for (const face of faces)
+    {
+        allParts().forEach((part, order) =>
+        {
+            face.querySelectorAll(part.selector).forEach((element) =>
+            {
+                if (rectHolds(element, x, y))
+                {
+                    found.push({ part, order, element });
+                }
+            });
+        });
+    }
+    found.sort((left, right) => right.order - left.order || areaOf(left.element) - areaOf(right.element));
+    return found.length
+        ? entryFor(found[0].part, found[0].element)
+        : null;
+}
+
+/** The part definition a selected entry names. */
+export function FacePartById(partId)
+{
+    return allParts().find((part) => part.id === partId) ?? null;
+}
+
+/** Adds selectable parts (from another module's config); a part id already listed is kept. */
+export function RegisterFaceParts(parts)
+{
+    for (const part of parts)
+    {
+        if (!FacePartById(part.id))
+        {
+            selectableParts.push(part);
+        }
+    }
+}
+
+/** The selected entries: { partId, markId, faceKey, element } each. */
+export function SelectedFaceParts()
+{
+    return selection.map((entry) => ({ ...entry }));
+}
+
+/** Calls the handler with the selected entries on every change; returns a function that stops it. */
+export function OnFaceSelectionChange(handler)
+{
+    listeners.add(handler);
+    return () => listeners.delete(handler);
+}
+
+function announce()
+{
+    const entries = SelectedFaceParts();
+    listeners.forEach((handler) => handler(entries));
+    window.dispatchEvent(new CustomEvent(
+        config.events.changed,
+        { detail: { entries } },
+    ));
+    schedulePaint();
+}
+
+/** Replaces the selection with these entries. */
+export function SetFaceSelection(entries)
+{
+    selection = entries.slice();
+    announce();
+}
+
+/** Clears the selection. */
+export function ClearFaceSelection()
+{
+    if (!selection.length)
+    {
+        return;
+    }
+    SetFaceSelection([]);
+}
+
+export function FaceElementOf(entry)
+{
+    const part = FacePartById(entry.partId);
+    const faces = [...document.querySelectorAll(config.faceSelector)]
+        .filter((face) => faceKeyOf(face) === entry.faceKey);
+    for (const face of faces)
+    {
+        const found = [...face.querySelectorAll(part.selector)]
+            .find((candidate) => markIdOf(part, candidate) === entry.markId);
+        if (found)
+        {
+            return found;
+        }
+    }
+    return null;
+}
+
+function select(entry, add)
+{
+    const kept = add
+        ? selection.filter((existing) => !sameEntry(existing, entry))
+        : [];
+    const already = add && selection.some((existing) => sameEntry(existing, entry));
+    SetFaceSelection(already ? kept : [...kept, entry]);
+    const part = FacePartById(entry.partId);
+    if (part?.section && openSection)
+    {
+        openSection(part.section);
+    }
+}
+
+function onClick(event)
+{
+    const entry = PartAtPoint(event.clientX, event.clientY);
+    if (!entry)
+    {
+        return;
+    }
+    select(entry, event[config.keys.addModifier]);
+}
+
+function onMove(event)
+{
+    const entry = PartAtPoint(event.clientX, event.clientY);
+    const changed = (entry?.element ?? null) !== (hovered?.element ?? null);
+    hovered = entry;
+    if (changed)
+    {
+        schedulePaint();
+    }
+}
+
+function onKey(event)
+{
+    if (event.key === config.keys.clear)
+    {
+        ClearFaceSelection();
+    }
+}
+
+function ensureOverlay()
+{
+    if (overlay)
+    {
+        return overlay;
+    }
+    overlay = document.createElement(config.dom.overlayTag);
+    overlay.className = config.classes.overlay;
+    overlay.style.setProperty(
+        config.dom.accentProperty,
+        fill(config.dom.varTemplate, config.accentVariable),
+    );
+    document.body.append(overlay);
+    return overlay;
+}
+
+function boxFor(element, classes, labelText)
+{
+    const rect = element.getBoundingClientRect();
+    const box = document.createElement(config.dom.overlayTag);
+    box.className = classes;
+    Object.assign(box.style, {
+        left: fill(config.dom.pixels, rect.left),
+        top: fill(config.dom.pixels, rect.top),
+        width: fill(config.dom.pixels, rect.width),
+        height: fill(config.dom.pixels, rect.height),
+    });
+    if (labelText)
+    {
+        const label = document.createElement(config.dom.labelTag);
+        label.className = config.classes.label;
+        label.textContent = labelText;
+        label.style.top = fill(config.dom.negativePixels, config.labelGapPx);
+        box.append(label);
+    }
+    return box;
+}
+
+function paint()
+{
+    scheduled = false;
+    const layer = ensureOverlay();
+    layer.replaceChildren();
+    selection.forEach((entry) =>
+    {
+        const element = FaceElementOf(entry);
+        if (element)
+        {
+            entry.element = element;
+            layer.append(boxFor(element, config.classes.selected, config.blank));
+        }
+    });
+    if (hovered?.element?.isConnected)
+    {
+        const part = FacePartById(hovered.partId);
+        layer.append(boxFor(hovered.element, config.classes.hover, part.label));
+    }
+    if (selection.length)
+    {
+        schedulePaint();
+    }
+}
+
+function schedulePaint()
+{
+    if (scheduled)
+    {
+        return;
+    }
+    scheduled = true;
+    requestAnimationFrame(paint);
+}
+
+/** Starts the hover, click and Esc handling; openSectionById(sectionId) shows a Game rules section. */
+export function InstallFaceSelection(openSectionById)
+{
+    openSection = openSectionById ?? null;
+    document.addEventListener(config.dom.domEvents.click, onClick, true);
+    document.addEventListener(config.dom.domEvents.move, onMove, true);
+    document.addEventListener(config.dom.domEvents.key, onKey, true);
+}
+
+/** The overlay element handles draw into, so they share the selection's layer. */
+export function FaceSelectionLayer()
+{
+    return ensureOverlay();
+}

@@ -10,6 +10,7 @@ import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { SigilShapeRenderer } from './formKit/sigilShape.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
+import { FieldLayoutClass } from './formKit/controlSizes.js';
 import { ModifiersFieldRenderer } from './formKit/modifiersField.js';
 import { ReactionGrantsFieldRenderer } from './formKit/reactionGrantsField.js';
 import { MultiSelectRenderer } from './formKit/multiSelect.js';
@@ -139,6 +140,7 @@ export function RenderField(
     const className = [
         ui.classes.field,
         `${ui.classes.fieldTypePrefix}${field.type}`,
+        FieldLayoutClass(ui, field),
         field.lineClass,
     ].filter(Boolean).join(CLASS_SEPARATOR);
     if (field.type === BOOLEAN_TYPE)

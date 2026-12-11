@@ -333,6 +333,17 @@ function withTypeLabel(identity, def)
 
 export { CardTypeLook };
 
+/** Studio hands in the card categories it is editing, so faces follow them before a deploy. */
+export function SetCardTypesPreview(document)
+{
+    if (!document?.types)
+    {
+        return;
+    }
+    balanceCardTypes.flagDefaults = document.flagDefaults;
+    balanceCardTypes.types.splice(0, balanceCardTypes.types.length, ...document.types);
+}
+
 // The marks the card's tags add to its footer ride on the identity, so every surface draws them.
 function withFooterTagMarks(identity, def)
 {

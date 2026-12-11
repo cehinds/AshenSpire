@@ -7,6 +7,9 @@ import { InstallExplorer } from './explorer/explorerInstall.js';
 import { InstallCardWordingSync } from '../cardWordingSync.js';
 import { InstallCardTextBoxSync } from '../cardTextBoxSync.js';
 import { InstallFooterMarksSync } from '../footerMarksSync.js';
+import { InstallFaceSelection } from '../faceSelection.js';
+import { InstallFaceHandles } from '../faceHandles.js';
+import { ShowGameRulesSection } from '../gameRulesHost.js';
 import { InstallLiveConfigSync } from '../playDebug/liveConfigSync.js';
 import { InstallLiveConfigEdit } from '../playDebug/liveConfigEditInstall.js';
 import { InstallHandTuneControls } from '../playDebug/handTuneControls.js';
@@ -73,6 +76,8 @@ export function InitWorkspace()
     InstallCardWordingSync();
     InstallCardTextBoxSync();
     InstallFooterMarksSync();
+    InstallFaceSelection(ShowGameRulesSection);
+    InstallFaceHandles();
     InstallLiveConfigSync();
     InstallLiveConfigEdit();
     InstallHandTuneControls();
