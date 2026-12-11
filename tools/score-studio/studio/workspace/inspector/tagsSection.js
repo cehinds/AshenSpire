@@ -20,7 +20,7 @@ import { WarningChip } from './warningChip.js';
 import { OpenTagPicker } from './tagPicker.js';
 import { SignedWeight, TagCandidates, TagChips } from './tagsViewModel.js';
 import { CreateMechanic } from './mechanicCreateFlow.js';
-import { CreateMasterTag } from './tagCreateFlow.js';
+import { CreateTagFromText } from './tagPickerSource.js';
 
 const { classes, attributes, glyphs, tagsSection } = inspector;
 const TAGS_TEXT = 'workspaceInspector.tags';
@@ -47,13 +47,13 @@ function addTag(card, value)
 
 async function createTag(card, text, creator)
 {
-    const created = await CreateMasterTag(text);
-    if (!created)
+    const createdId = await CreateTagFromText(text);
+    if (!createdId)
     {
         return;
     }
-    FeatureEdits.addFeature(card.id, `${tagsSection.kindPrefixes.tag}${created.id}`);
-    ToastWithUndo(tagsWords(creator.doneKey, { name: created.id }));
+    FeatureEdits.addFeature(card.id, `${tagsSection.kindPrefixes.tag}${createdId}`);
+    ToastWithUndo(tagsWords(creator.doneKey, { name: createdId }));
 }
 
 async function createMechanic(card, text, creator)

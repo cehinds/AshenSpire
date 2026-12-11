@@ -1,0 +1,22 @@
+{
+  "$note": "The Create row of a value picker: a typed name no choice has offers to make it, a typed name that matches a choice does not.",
+  "name": "a value picker offers a Create row for a typed name no choice has, and runs it once",
+  "frameId": "frame",
+  "typed": "martial",
+  "known": "One",
+  "labelWords": "Create ",
+  "ran": "created",
+  "inputEvent": "input",
+  "tags": { "box": "div", "anchor": "button" },
+  "choices": [
+    { "value": 1, "label": "One" },
+    { "value": 2, "label": "Two" }
+  ],
+  "selectors": {
+    "search": "input",
+    "create": ".mi[data-create]",
+    "menu": ".value-picker"
+  },
+  "emptyValue": "",
+  "props": { "value": "value", "width": "offsetWidth", "height": "offsetHeight" }
+}

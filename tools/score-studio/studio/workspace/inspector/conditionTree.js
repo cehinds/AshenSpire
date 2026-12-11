@@ -19,7 +19,10 @@ import {
     SetParam,
 } from './conditionModel.js';
 import registry from './conditionRegistry.json' with { type: 'json' };
-import { TagChoices } from './triggerTagChoices.js';
+import {
+    TagCreateRow,
+    TagPickerChoices,
+} from './tagPickerSource.js';
 
 const { classes: inspectorClasses, triggersSection } = inspector;
 const { text, classes } = registry;
@@ -30,7 +33,7 @@ const REMOVE_CLASS = inspectorClasses.remove;
 
 const CHOICE_SOURCES = Object.freeze({
     stances: () => CombatStanceChoices(),
-    tags: () => TagChoices(),
+    tags: () => TagPickerChoices(),
     cardTypes: () => triggersSection.cardTypes.map((type) => (
         {
             value: type,
@@ -79,8 +82,14 @@ function kindChip(node, nodeProps)
     });
 }
 
+// Only the tag picker can make what it lists; each such param names its creator by its choices.
+const CREATE_ROWS = Object.freeze({
+    tags: (onCreated) => TagCreateRow(onCreated),
+});
+
 function paramChip(node, param, nodeProps)
 {
+    const pickParam = (picked) => nodeProps.onChange(SetParam(node, param.key, picked));
     const chip = ChoiceChip({
         choices: CHOICE_SOURCES[param.choices](),
         current: node[param.key] || '',
@@ -88,7 +97,8 @@ function paramChip(node, param, nodeProps)
         tip: text.paramTip,
         placeholder: text.searchValue,
         blankClass: classes.placeholder,
-        onPick: (picked) => nodeProps.onChange(SetParam(node, param.key, picked)),
+        create: CREATE_ROWS[param.choices]?.(pickParam),
+        onPick: pickParam,
     });
     chip.classList.add(classes.param);
     return chip;

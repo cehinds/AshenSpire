@@ -31,6 +31,7 @@ export function ChoiceChip(options)
         placeholder,
         withCaret = false,
         blankClass = '',
+        create = undefined,
         onPick,
     } = options;
     const label = isBlank(current)
@@ -44,7 +45,10 @@ export function ChoiceChip(options)
             choices,
             current,
             onPick,
-            { placeholder },
+            {
+                placeholder,
+                create,
+            },
         ),
         withCaret,
     );
