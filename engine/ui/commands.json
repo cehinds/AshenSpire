@@ -244,7 +244,8 @@
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor.onCancel",
       "description": "Leave deck editing without keeping changes.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -260,7 +261,8 @@
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor.onDone",
       "description": "Finish deck editing and keep the changes.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -276,14 +278,33 @@
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor",
       "description": "Move a card between the deck and the collection.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "deck",
+              "collection"
+            ]
+          },
+          "key": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "source",
+          "key"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "source": "collection",
+            "key": "card-1"
+          }
         }
       ]
     },
@@ -292,7 +313,8 @@
       "handler": "src/ui/screens/rest.js#mountRest.deckEditor",
       "description": "Open the deck editor from the rest site.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -308,14 +330,33 @@
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor",
       "description": "Select a card row in the deck editor.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "deck",
+              "collection"
+            ]
+          },
+          "key": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "source",
+          "key"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "source": "deck",
+            "key": "card-1"
+          }
         }
       ]
     },
