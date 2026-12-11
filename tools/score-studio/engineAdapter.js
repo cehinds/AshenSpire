@@ -49,6 +49,7 @@ export {
     SetOneSide,
 } from '../../src/model/groupedSides.js';
 export {
+    BoxFields,
     GoverningRules,
     PanelFields,
     SetVisibility,
@@ -221,6 +222,7 @@ export const CalibrateDifficultyCurveWithCombat = routed(
 export const ResolveCalibrationConfig = routed((selected) => selected.resolveCalibrationConfig);
 
 export { balance as gameBalance } from '../../src/content/balance.js';
+export { PartSelectors } from '../../src/model/cardViewsCss.js';
 export { COMPOSE_SOURCES } from '../../src/model/composeChoices.js';
 export { TriggerEffectRows } from '../../src/model/triggerVocabulary.js';
 export { VOCAB_KINDS, VocabEntries } from '../../src/model/ruleVocab.js';

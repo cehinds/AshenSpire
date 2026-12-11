@@ -167,5 +167,54 @@
       "editSection": "tags",
       "editLabel": "Edit this tag"
     }
+  },
+  "box": {
+    "partId": "rules",
+    "groups": [
+      {
+        "id": "fit",
+        "label": "Fit to layer",
+        "paths": [
+          "rules.textBox.layerFit.layers.rules.fitTo"
+        ]
+      },
+      {
+        "id": "spacing",
+        "label": "Spacing",
+        "paths": [
+          "rules.textBox"
+        ]
+      },
+      {
+        "id": "placement",
+        "label": "Position and size",
+        "paths": [
+          "rules.textBox.layerFit.layers.rules.x",
+          "rules.textBox.layerFit.layers.rules.y",
+          "rules.textBox.layerFit.layers.rules.w",
+          "rules.textBox.layerFit.layers.rules.h"
+        ]
+      },
+      {
+        "id": "text",
+        "label": "Text",
+        "paths": [
+          "rules.textBox.verticalAlign",
+          "rules.textBox.horizontalAlign",
+          "rules.textBox.lineWrap",
+          "rules.textBox.partGap",
+          "rules.textBox.lineHeight"
+        ]
+      },
+      {
+        "id": "size",
+        "label": "Fit behaviour",
+        "paths": [
+          "rules.textBox.fitBehaviour",
+          "rules.textBox.minSizePt",
+          "rules.textBox.maxSizePt"
+        ]
+      }
+    ]
   }
 }

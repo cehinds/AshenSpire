@@ -13,7 +13,8 @@ function selectorList(text, syntax)
         .filter(Boolean);
 }
 
-function partSelectors(part, sections, syntax)
+/** The selectors a card view part names, its own or its text section's. */
+export function PartSelectors(part, sections, syntax)
 {
     const section = sections.find((candidate) => candidate.id === part.section);
     const text = part.selector ?? section?.selector ?? '';
@@ -148,7 +149,7 @@ function ruleFor(
     config,
 )
 {
-    const selectors = partSelectors(part, sections, config.syntax);
+    const selectors = PartSelectors(part, sections, config.syntax);
     if (!selectors.length)
     {
         return null;
@@ -183,6 +184,48 @@ function rulesForScope(
         .filter(Boolean);
 }
 
+// A part that sets its own look (opacity, blend mode, stacking) gets one rule for every card; a
+// part that sets none adds nothing, so the shipped config adds no rule.
+function styleDeclarations(part, style)
+{
+    const found = [];
+    if (Number.isFinite(part.opacity) && part.opacity !== style.opaque)
+    {
+        found.push(FillTemplate(style.declaration, { name: style.opacityName, value: part.opacity }));
+    }
+    if (part.blend && part.blend !== style.normalBlend)
+    {
+        found.push(FillTemplate(style.declaration, { name: style.blendName, value: part.blend }));
+    }
+    if (Number.isFinite(part.z))
+    {
+        found.push(FillTemplate(style.declaration, { name: style.zName, value: part.z }));
+    }
+    return found;
+}
+
+function styleRulesFor(part, sections, config)
+{
+    const { layerStyle, syntax } = config;
+    const declarations = styleDeclarations(part, layerStyle);
+    const selectors = PartSelectors(part, sections, syntax);
+    if (!declarations.length || !selectors.length)
+    {
+        return [];
+    }
+    const planes = selectors.map((selector) => FillTemplate(
+        layerStyle.planeSelector,
+        { selector },
+    ));
+    return [selectors, planes].map((list) => FillTemplate(
+        syntax.rule,
+        {
+            selector: scopedSelector(config.cardSelector, list, syntax),
+            declaration: declarations.join(layerStyle.separator),
+        },
+    ));
+}
+
 /**
  * The rules for every view, and for cards drawn outside any view (they take the defaults).
  * A view whose parts all show, at any width, adds nothing, so the shipped config adds no rule.
@@ -201,5 +244,8 @@ export function CardViewsCss(config, sections = [])
         sections,
         config,
     ));
-    return [...defaults, ...perView].join(config.syntax.ruleJoin);
+    const styles = config.layerStyle
+        ? config.parts.flatMap((part) => styleRulesFor(part, sections, config))
+        : [];
+    return [...defaults, ...perView, ...styles].join(config.syntax.ruleJoin);
 }

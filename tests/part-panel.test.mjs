@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+    BoxFields,
     GoverningRules,
     PanelFields,
     SetVisibility,
@@ -13,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import fixture from './fixtures/part-panel.json' with { type: 'json' };
 
-const [onceTitle, mixedTitle, alsoTitle, emptyTitle, rowsTitle, setTitle, markTitle, ownTitle] =
+const [onceTitle, mixedTitle, alsoTitle, emptyTitle, rowsTitle, setTitle, markTitle, ownTitle, boxTitle] =
     fixture.titles;
 const { plan, expected } = fixture;
 const indexOf = (entry) => fixture.indexByPart[entry.partId] ?? -1;
@@ -105,4 +106,11 @@ test(ownTitle, () =>
     assert.equal(panelConfig.section, fixture.panelSection);
     assert.ok(source.includes(fixture.guardText));
     assert.notEqual(panelConfig.section, fixture.cardCategoriesSection);
+});
+
+test(boxTitle, () =>
+{
+    const fields = BoxFields(fixture.boxFields, fixture.boxGroups, fixture.boxWords, fixture.boxJoin);
+
+    assert.deepEqual(fields.map((field) => field.path), fixture.boxExpected);
 });

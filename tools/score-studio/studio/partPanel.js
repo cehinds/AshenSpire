@@ -4,6 +4,7 @@
 import config from './partPanel.json' with { type: 'json' };
 import { OnFaceSelectionChange } from './faceSelection.js';
 import {
+    BoxFields,
     GoverningRuleIndex,
     GoverningRules,
     PanelFields,
@@ -21,6 +22,7 @@ import {
     ContentEditorStore,
     RedrawContentSection,
     SectionFieldChildren,
+    SectionFields,
     SetSectionFields,
 } from '../contentEditor/contentEditor.js';
 
@@ -110,8 +112,19 @@ function ruleIndexes(entries)
         : found.rules;
 }
 
+function isBoxOnly(entries)
+{
+    return entries.length === config.one && entries[0].partId === config.box.partId;
+}
+
 function buildFields(entries)
 {
+    if (isBoxOnly(entries))
+    {
+        const own = SectionFields(config.fullSection);
+
+        return BoxFields(own, config.box.groups, words, config.pathJoin);
+    }
     const textRules = RulesInForce();
 
     return PanelFields({
@@ -265,6 +278,12 @@ function buildHead(entries)
     const applies = element(tags.div, classes.row, words.appliesTo);
     applies.append(appliesToSelect(entries));
     head.append(headLine(entries));
+    if (isBoxOnly(entries))
+    {
+        head.append(allSettingsButton());
+
+        return head;
+    }
     if (entries.length > config.one)
     {
         head.append(chipRow(entries));

@@ -169,3 +169,33 @@ export function SetVisibility(views, viewId, viewPartIds, state, inherit)
         };
     });
 }
+
+/**
+ * The fields of a part that is a box: a section's own fields picked by path, in the groups the
+ * config names, each group under a heading.
+ * @param {object[]} sectionFields The section's fields.
+ * @param {object[]} groups { id, label, paths } each.
+ * @param {object} words { headingSuffix, headingType }.
+ * @param {string} pathJoin What joins a heading's path parts.
+ * @returns {object[]} Headings and fields; a group with none of its fields adds nothing.
+ */
+export function BoxFields(sectionFields, groups, words, pathJoin)
+{
+    return groups.flatMap((group) =>
+    {
+        const picked = group.paths
+            .map((path) => sectionFields.find((field) => field.path === path))
+            .filter(Boolean);
+
+        return picked.length
+            ? [
+                {
+                    path: [group.id, words.headingSuffix].join(pathJoin),
+                    label: group.label,
+                    type: words.headingType,
+                },
+                ...picked,
+            ]
+            : [];
+    });
+}
