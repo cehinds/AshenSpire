@@ -1,10 +1,15 @@
 // Rendering quality is independent of combat rules and saved motion choices.
 //
-// ONE SWITCH (owner, 2026-10-30): the General → Combat "Effects" toggle, default
-// OFF. On renders everything (quality 'full'); off is the light, still, fully
+// ONE SWITCH (owner, 2026-10-30): the General → Combat "Effects" toggle (default in
+// balance.ui.effects.default). On renders everything (quality 'full'); off is the light, still, fully
 // informative game (quality 'lite'). The older Rendering quality row
 // (`performanceMode`) folded into it: a profile that had explicitly chosen
-// 'full' keeps its animated look as `effects: true`; anything else is off.
+// 'full' keeps its animated look as `effects: true`; a profile that never chose
+// reads the authored default, balance.ui.effects.default.
+
+import { balance } from '../content/balance.js';
+
+const EFFECTS_DEFAULT = balance.ui.effects.default;
 
 /** The fighter-motion sub-options, each default ON, each independent of Effects. */
 export const MOTION_KEYS = Object.freeze(['motionAttack', 'motionHit', 'motionIdle', 'motionDefeat']);
@@ -69,10 +74,11 @@ export function resolveMotionIdle(settings = {}) {
   return typeof settings.motionIdle === 'boolean' ? settings.motionIdle : !coarsePointer();
 }
 
-/** effectsEnabled(settings) → true only when the player turned Effects on (or had picked Full quality). */
+/** effectsEnabled(settings) → the saved Effects choice; else Full quality reads as on; else the authored default. */
 export function effectsEnabled(settings = {}) {
   if (typeof settings.effects === 'boolean') return settings.effects;
-  return settings.performanceMode === 'full';
+  if (settings.performanceMode === 'full') return true;
+  return EFFECTS_DEFAULT;
 }
 
 /**
