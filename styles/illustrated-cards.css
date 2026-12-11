@@ -73,8 +73,16 @@
   background: var(--card-panel);
 }
 
+/* The rules text box reads its padding and alignment from the face's variables (art.json textBox). */
+:root .illustrated-card-face .ic-layer[data-component='rules'] {
+  box-sizing: border-box;
+  padding-top: var(--ic-rules-pad-top, 0);
+  padding-bottom: var(--ic-rules-pad-bottom, 0);
+  justify-content: var(--ic-rules-justify, center);
+}
+
 :root .deck-view-modal .illustrated-card-face .ic-layer[data-component='rules'] {
-  justify-content: flex-end;
+  justify-content: var(--ic-rules-justify, flex-end);
 }
 :root .inspection-sigils { margin-block:12px;display:grid;gap:10px; }
 :root .inspection-sigil-row { display:flex;align-items:center;gap:12px;line-height:1.5; }

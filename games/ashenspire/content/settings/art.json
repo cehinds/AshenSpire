@@ -577,7 +577,25 @@
       "faceTypeFontSize": 30,
       "faceTypeMinFontSize": 24,
       "faceTypeFontWeight": "bold",
-      "faceTypeMaxLines": 1
+      "faceTypeMaxLines": 1,
+      "textBox": {
+        "verticalAlign": "default",
+        "paddingTopCqw": 0,
+        "paddingBottomCqw": 0,
+        "fontScale": 1,
+        "alignments": {
+          "top": "flex-start",
+          "center": "center",
+          "bottom": "flex-end"
+        },
+        "$note": {
+          "alignments": "The flex value each vertical alignment writes. An alignment not listed here (default) leaves the stylesheet's own placement.",
+          "verticalAlign": "Where the rules text sits in its parchment box: default (today's look), top, center or bottom.",
+          "paddingTopCqw": "Space kept above the rules text, in card widths out of 100. The font fit works inside what is left.",
+          "paddingBottomCqw": "Space kept below the rules text, in card widths out of 100.",
+          "fontScale": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line."
+        }
+      }
     },
     "sigilFooter": {
       "liftRatio": 0.061,

@@ -2512,6 +2512,49 @@
       ]
     },
     {
+      "id": "cardTextBox",
+      "label": "Card text box",
+      "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+      "entries": [
+        {
+          "path": "",
+          "label": "Card text box"
+        }
+      ],
+      "fields": [
+        {
+          "path": "rules.textBox.verticalAlign",
+          "label": "Text sits",
+          "type": "select",
+          "options": [
+            "default",
+            "top",
+            "center",
+            "bottom"
+          ],
+          "hint": "Where the rules text sits in its parchment box. Default keeps the stylesheet's own placement."
+        },
+        {
+          "path": "rules.textBox.paddingTopCqw",
+          "label": "Space above text",
+          "type": "number",
+          "hint": "Card widths out of 100 kept free above the rules text. 0 is today's look."
+        },
+        {
+          "path": "rules.textBox.paddingBottomCqw",
+          "label": "Space below text",
+          "type": "number",
+          "hint": "Card widths out of 100 kept free below the rules text."
+        },
+        {
+          "path": "rules.textBox.fontScale",
+          "label": "Text size",
+          "type": "number",
+          "hint": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line."
+        }
+      ]
+    },
+    {
       "id": "cardCharge",
       "label": "Card costs",
       "file": "games/ashenspire/content/settings/cards.json#balanceCardCharge",

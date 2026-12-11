@@ -1,0 +1,36 @@
+{
+  "$note": "The rules text box settings and the CSS variables they write (tests/rules-text-box.test.mjs).",
+  "alignments": {
+    "top": "flex-start",
+    "center": "center",
+    "bottom": "flex-end"
+  },
+  "shipped": {
+    "style": "--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw",
+    "scale": 1
+  },
+  "centered": {
+    "settings": {
+      "verticalAlign": "center",
+      "paddingTopCqw": 1.5,
+      "paddingBottomCqw": 2,
+      "fontScale": 0.9
+    },
+    "style": "--ic-rules-pad-top:1.5cqw;--ic-rules-pad-bottom:2cqw;--ic-rules-justify:center",
+    "scale": 0.9
+  },
+  "unreadable": {
+    "settings": {
+      "verticalAlign": "sideways",
+      "paddingTopCqw": -3,
+      "fontScale": 0
+    },
+    "style": "--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw",
+    "scale": 1
+  },
+  "titles": [
+    "the shipped text box settings reproduce the old look",
+    "center alignment and a smaller size write the expected variables",
+    "an unreadable setting falls back to the old look"
+  ]
+}

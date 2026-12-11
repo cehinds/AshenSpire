@@ -88,6 +88,8 @@ export function HasLoneWordLine(text){
 }
 // Surface rules adjustments share the existing phone reduction, rather than
 // stacking with it. Names, costs and inspection outside that surface keep their bounds.
+// The rules text box keeps its configured top and bottom padding free, so the fit works inside what is left.
+const layerPadding=layer=>{const style=getComputedStyle(layer);return(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0);};
 const surfaceRulesReduction = face => Math.max(0, parseFloat(getComputedStyle(face).getPropertyValue('--card-rules-font-reduction-px')) || 0);
 const rulesFontReduction = (phoneShrink, surfaceReduction) => Math.max(phoneShrink, surfaceReduction);
 // A face's fit is a pure function of its width, its text, its line budgets, the
@@ -246,7 +248,7 @@ export function fitIllustratedCards(cards) {
     row.layer.style.top=(row.rankTop+row.rankInset)/row.faceHeight*100+'%';
     row.layer.style.height=Math.max(1,row.rankHeight-row.rankInset)/row.faceHeight*100+'%';
   }
-  for(const row of texts)row.boxHeight=row.layer.clientHeight;
+  for(const row of texts)row.boxHeight=row.layer.clientHeight-layerPadding(row.layer);
   // A face's rules may go under the configured floor to the largest size that holds them in RULES_BOX_LINES lines inside
   // the box (the search below finds it), never under RULES_HARD_MIN_PX on screen. The floor still governs the roomy reading.
   for(const row of texts)if(row.rules&&!row.fullRules){

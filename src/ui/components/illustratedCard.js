@@ -20,6 +20,7 @@ import {
   cardSigilsHtml,
 } from './combatSigilView.js';
 import { fitIllustratedCards } from './illustratedCardFitter.js';
+import { RulesFontScale, RulesTextBoxStyle } from './rulesTextBox.js';
 import { esc } from './tooltip.js';
 import {
   FaceTintAttribute,
@@ -452,7 +453,10 @@ function buildTextLayerBody(layer, context)
   const text = isRules
     ? renderedRules + roomyPair
     : values[layer.bind] ?? esc(layer.text || '');
-  const baseFontSize = layer.fontSize || RULES_CFG.defaultFontSize;
+  const authoredFontSize = layer.fontSize || RULES_CFG.defaultFontSize;
+  const baseFontSize = isRules
+    ? authoredFontSize * RulesFontScale()
+    : authoredFontSize;
   const authoredSize = `${baseFontSize / doc.width * CLIPS.percentScale}cqw`;
   const shrinkSize = isRules
     ? `font-size:calc(${authoredSize} - var(--ic-rules-shrink, 0px));`
@@ -656,7 +660,8 @@ export function illustratedCardHtml(
     + ` data-design-width="${doc.width}" data-full-rules="${completeRules}"`
     + ` data-rules-hidden="${hasHiddenRules}" data-rules-overflow="${hasHiddenRules}"`
     + `${FaceTintAttribute(model.sigils?.tint)}`
-    + ` style="--illustrated-ratio:${doc.width}/${doc.height}${FaceTintStyle(model.sigils?.tint)}">`
+    + ` style="--illustrated-ratio:${doc.width}/${doc.height};${RulesTextBoxStyle()}`
+    + `${FaceTintStyle(model.sigils?.tint)}">`
     + `${layersHtml}${backdrops}${footerTrim}${railHtml}${rankHtml}</div>`;
 }
 
