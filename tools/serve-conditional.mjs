@@ -2,14 +2,26 @@
 // revalidates (304) instead of refetching. The policy lives in serve-cache.json.
 
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-
-const policy = JSON.parse(readFileSync(new URL('./serve-cache.json', import.meta.url), 'utf8'));
+import policy from './serve-cache.json' with { type: 'json' };
 
 export function EntityTag(body)
 {
-  const digest = createHash(policy.etagAlgorithm).update(body).digest('base64').slice(0, policy.etagLength);
-  return `${policy.weakPrefix}${digest}"`;
+  const hash = createHash(policy.etagAlgorithm).update(body);
+  const digest = hash.digest(policy.digestEncoding).slice(0, policy.etagLength);
+  return `${policy.weakPrefix}${digest}${policy.tagClose}`;
+}
+
+/** The validator headers for a JSON body and whether the request already holds it. */
+export function Validators(req, body)
+{
+  const tag = EntityTag(body);
+  return {
+    unchanged: Matches(req.headers[policy.ifNoneMatchHeader], tag),
+    headers: {
+      [policy.headers.cacheControl]: policy.cacheControl,
+      [policy.headers.etag]: tag,
+    },
+  };
 }
 
 function Matches(header, tag)
@@ -18,21 +30,23 @@ function Matches(header, tag)
   {
     return false;
   }
-  return header.split(',').map((part) => part.trim()).includes(tag);
+  const tags = header.split(policy.separator).map((part) => part.trim());
+  return tags.includes(tag);
 }
 
 /** Sends the file, or an empty 304 when the request's validator still matches. */
-export function SendConditional(req, res, type, body, lastModified)
+export function SendConditional(req, res, type, body, lastModified, path = '')
 {
   const tag = EntityTag(body);
   const headers = {
-    'Content-Type': type,
-    'Cache-Control': policy.cacheControl,
-    ETag: tag,
+    [policy.headers.contentType]: type,
+    [policy.headers.cacheControl]: policy.cacheControl,
+    [policy.headers.etag]: tag,
+    ...policy.extraHeaders[path],
   };
   if (lastModified)
   {
-    headers['Last-Modified'] = new Date(lastModified).toUTCString();
+    headers[policy.headers.lastModified] = new Date(lastModified).toUTCString();
   }
   if (Matches(req.headers[policy.ifNoneMatchHeader], tag))
   {
@@ -41,5 +55,9 @@ export function SendConditional(req, res, type, body, lastModified)
     return;
   }
   res.writeHead(policy.okStatus, headers);
-  res.end(req.method === 'HEAD' ? undefined : body);
+  res.end(
+    req.method === policy.headMethod
+      ? undefined
+      : body,
+  );
 }

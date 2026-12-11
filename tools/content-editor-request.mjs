@@ -1,7 +1,8 @@
 // /__content/ request plumbing: the localhost gate, the same-origin check, bodies, replies.
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
-import { EntityTag } from './serve-conditional.mjs';
+import { Validators } from './serve-conditional.mjs';
+import policy from './serve-cache.json' with { type: 'json' };
 
 const LOOPBACK_ADDRESSES = [
     '127.0.0.1',
@@ -11,7 +12,6 @@ const LOOPBACK_ADDRESSES = [
 const SAFE_HOST = /^(localhost|127\.0\.0\.1):\d+$/;
 const JSON_CONTENT_TYPE = /^application\/json(?:\s*;|$)/i;
 const TEXT_ENCODING = 'utf8';
-const NOT_MODIFIED = 304;
 const RESPONSE_HEADERS = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -31,15 +31,14 @@ export function Reply(res, status, value, revalidating = null)
         res.end(body);
         return;
     }
-    const tag = EntityTag(body);
-    const headers = {
-        ...RESPONSE_HEADERS,
-        'Cache-Control': 'no-cache',
-        ETag: tag,
-    };
-    const unchanged = revalidating.headers['if-none-match'] === tag;
-    res.writeHead(unchanged ? NOT_MODIFIED : status, headers);
-    res.end(unchanged ? undefined : body);
+    const { headers, unchanged } = Validators(revalidating, body);
+    const answered = unchanged
+        ? policy.notModifiedStatus
+        : status;
+    res.writeHead(answered, { ...RESPONSE_HEADERS, ...headers });
+    res.end(unchanged
+        ? undefined
+        : body);
 }
 
 /** True for a loopback request on a localhost host header, with --editor-write on. */

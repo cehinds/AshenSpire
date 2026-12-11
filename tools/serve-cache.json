@@ -6,5 +6,21 @@
   "weakPrefix": "W/\"",
   "ifNoneMatchHeader": "if-none-match",
   "notModifiedStatus": 304,
-  "okStatus": 200
+  "okStatus": 200,
+  "encoding": "utf8",
+  "digestEncoding": "base64",
+  "tagClose": "\"",
+  "separator": ",",
+  "headMethod": "HEAD",
+  "headers": {
+    "contentType": "Content-Type",
+    "cacheControl": "Cache-Control",
+    "etag": "ETag",
+    "lastModified": "Last-Modified"
+  },
+  "extraHeaders": {
+    "tools/score-studio/sw.js": {
+      "Service-Worker-Allowed": "/"
+    }
+  }
 }

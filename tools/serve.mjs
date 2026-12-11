@@ -1139,7 +1139,7 @@ export function serve({
         body = Buffer.from(body.toString('utf8').replace('<html ', '<html data-editor-write="on" '), 'utf8');
       }
       const type = MIME[extname(filePath).toLowerCase()] || 'application/octet-stream';
-      SendConditional(req, res, type, body, s.mtimeMs);
+      SendConditional(req, res, type, body, s.mtimeMs, rel.split(sep).join('/'));
     } catch {
       res.writeHead(500);
       res.end('Server error');
