@@ -179,12 +179,48 @@ function checkStart(modules, payload, opened)
     assert.equal(combat.player.maxMana, player.mana, fixture.messages.mana);
     assert.equal(combat.piles.hand.length, player.openingHand, fixture.messages.hand);
     assert.equal(combat.enemies[0].maxHp, enemy.hp, fixture.messages.enemyHp);
-    const expected = [
-        ...classDeckIds(payload, records[fixture.fight.character]),
-        ...fixture.grantedCards,
-    ].sort();
-    assert.deepEqual(run.deck.map((card) => card.cardId).sort(), expected, fixture.messages.deck);
+    checkDeck(payload, records, opened);
     assert.equal(run.relics.length, 1, fixture.messages.relics);
+    checkClassCard(modules, opened);
+}
+
+function classCardIdOf(registries)
+{
+    return registries.classes.get(fixture.fight.character).specialCardId;
+}
+
+function checkDeck(payload, records, opened)
+{
+    const { registries, run } = opened;
+    const classCard = classCardIdOf(registries);
+    const remaining = run.deck.map((card) => card.cardId);
+    const expected = classDeckIds(payload, records[fixture.fight.character])
+        .filter((cardId) => cardId !== classCard);
+    for (const cardId of expected)
+    {
+        const at = remaining.indexOf(cardId);
+        assert.ok(at >= 0, fixture.messages.deck);
+        remaining.splice(at, 1);
+    }
+    assert.equal(remaining.length, fixture.grantedCardCount, fixture.messages.deck);
+    assert.ok(classCard, fixture.messages.classCardAway);
+    assert.ok(!remaining.includes(classCard), fixture.messages.classCardAway);
+    const piles = Object.values(opened.combat.piles).flat();
+    assert.ok(!piles.some((card) => card.cardId === classCard), fixture.messages.classCardAway);
+}
+
+function checkClassCard(modules, opened)
+{
+    const { registries, run } = opened;
+    const card = registries.cards.get(classCardIdOf(registries));
+    const effect = card.effects.find((entry) => entry.op === fixture.classCardEffect);
+    const held = modules.gear.gameProfileEffectiveAttributes(registries, run);
+    const away = modules.gear.gameProfileEffectiveAttributes(
+        registries,
+        { ...run, [fixture.unequipField]: true },
+    );
+    assert.equal(held[effect.attribute] - away[effect.attribute], effect.amount, fixture.messages.classCardStat);
+    assert.ok(effect.amount !== 0, fixture.messages.classCardGone);
 }
 
 function cardNamed(combat, registries, name)
@@ -198,7 +234,7 @@ function cardNamed(combat, registries, name)
 function playCardOn(send, combat, card)
 {
     send({
-        type: 'playCard',
+        type: fixture.commands.play,
         cardInstanceId: card.instanceId,
         targetId: combat.enemies[0].id,
     });
@@ -223,7 +259,7 @@ function playOut(send, combat, registries)
         }
         if (!combat.result)
         {
-            send({ type: 'endTurn' });
+            send({ type: fixture.commands.end });
         }
     }
 }
@@ -269,7 +305,7 @@ test(fixture.title, { skip: snapshot ? false : fixture.skip, timeout: fixture.ti
         const hpBefore = combat.enemies[0].hp;
         playCardOn(send, combat, cardNamed(combat, registries, fixture.playCardName));
         assert.ok(combat.enemies[0].hp < hpBefore, fixture.messages.strike);
-        checkDeckMove(registries, send({ type: 'endTurn' }).events);
+        checkDeckMove(registries, send({ type: fixture.commands.end }).events);
         playOut(send, combat, registries);
         checkExit(modules, combat);
     }

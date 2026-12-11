@@ -47,7 +47,8 @@
     "gameProfiles": "src/content/generated/gameProfiles.js",
     "singleFight": "engine/core/features/singleFight.js",
     "featureState": "engine/core/features/featureState.js",
-    "features": "src/content/generated/gameFeatures.js"
+    "features": "src/content/generated/gameFeatures.js",
+    "gear": "src/model/gameProfileGear.js"
   },
   "profileId": "core",
   "seed": "single-fight-play",
@@ -67,9 +68,13 @@
     "pool": "boss",
     "scalingKey": "scaling"
   },
-  "grantedCards": [
-    "greatswordSunderingHew"
-  ],
+  "grantedCardCount": 1,
+  "commands": {
+    "play": "playCard",
+    "end": "endTurn"
+  },
+  "classCardEffect": "changeAttribute",
+  "unequipField": "classUnequipped",
   "playCardName": "Strike",
   "moveStartedEvent": "enemyMoveStarted",
   "maxTurns": 80,
@@ -80,7 +85,10 @@
     "mana": "the player's mana is the project's derived mana",
     "hand": "the opening hand is the project's derived opening hand",
     "enemyHp": "the enemy's HP is its sheet's derived HP",
-    "deck": "the deck is the class deck plus the cards its weapon grants",
+    "deck": "the deck is the class deck without its class card, plus the cards its weapon grants",
+    "classCardAway": "the class card is in no pile of the fight",
+    "classCardStat": "the class card's attribute points count while the class is held",
+    "classCardGone": "the class card's attribute points leave with the class",
     "relics": "the character holds exactly one relic",
     "strike": "playing Strike takes HP from the enemy",
     "deckMove": "the enemy acts with a move one of its deck cards gave",
