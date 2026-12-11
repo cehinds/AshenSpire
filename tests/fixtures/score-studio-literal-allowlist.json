@@ -2090,8 +2090,14 @@
     "tools/score-studio/studio/workspace/inspector/studioViewModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/inspector/tagCreateFlow.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/tagCreateModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/tagPicker.js": {
-      "max": 9
+      "max": 8
     },
     "tools/score-studio/studio/workspace/inspector/tagsSection.js": {
       "max": 14

@@ -982,7 +982,27 @@
     "weightDecimals": 2,
     "plusSign": "+",
     "foldScope": "tags",
-    "openHeads": ["keyword"]
+    "openHeads": ["keyword"],
+    "creators": [
+      {
+        "$note": "A row the picker offers when the search text names nothing yet. id picks the handler in tagsSection.js; textKey and tipKey are studioText keys under workspaceInspector.tags; {text} is the typed text.",
+        "id": "tag",
+        "textKey": "createTag",
+        "tipKey": "createTagTip",
+        "doneKey": "created"
+      },
+      {
+        "id": "mechanic",
+        "textKey": "createMechanic",
+        "tipKey": "createMechanicTip",
+        "doneKey": "createdMechanic"
+      }
+    ],
+    "createAttribute": "create",
+    "emptyKeys": {
+      "searched": "noMatch",
+      "idle": "allOnCard"
+    }
   },
   "studioSections": {
     "$note": "The sections only Studio has, drawn after Card text in the mockup's section chrome: one node holding a label and its rows per section, in this order. Each folds and reorders through the panels' section binding under hostId.",

@@ -124,6 +124,76 @@ export class EntryTemplates
     }
 }
 
+// Templates that are the entries of the section's own folder: a mechanic extends another mechanic
+// of any file beside it. The table is read fresh, since an edit to a base changes what a variant
+// inherits.
+export class SelfEntryTemplates extends EntryTemplates
+{
+    // `readTable()` gives the id-to-entry map of every file in the folder.
+    constructor(readTable, messages, idPattern)
+    {
+        super({ templates: readTable() }, messages, idPattern);
+        this.readTable = readTable;
+    }
+
+    Refresh()
+    {
+        const table = this.readTable();
+        this.kind = {
+            ...this.kind,
+            templates: table,
+        };
+        this.resolver = new ExtendsResolver(table);
+    }
+
+    TemplateIds()
+    {
+        this.Refresh();
+        return super.TemplateIds();
+    }
+
+    Note(templateId)
+    {
+        this.Refresh();
+        return super.Note(templateId);
+    }
+
+    ResolvedValue(entryValue, key)
+    {
+        this.Refresh();
+        return super.ResolvedValue(entryValue, key);
+    }
+
+    Inherited(entryValue)
+    {
+        this.Refresh();
+        return super.Inherited(entryValue);
+    }
+
+    Problems(entryValue, key)
+    {
+        this.Refresh();
+        return super.Problems(entryValue, key);
+    }
+
+    // An id clashes with an entry of any file in the folder, not only the one shown.
+    NewIdProblem(id, takenKey, taken)
+    {
+        this.Refresh();
+        const used = [
+            ...taken,
+            ...Object.keys(this.kind.templates),
+        ];
+        return super.NewIdProblem(id, takenKey, used);
+    }
+
+    // A new entry holds only what it extends; its id is the key it is stored under.
+    NewEntry(id, templateId)
+    {
+        return { [EXTENDS_KEY]: templateId };
+    }
+}
+
 // Gives every entry the templates and a resolved View; without templates View stays the raw entry.
 export function ApplyTemplates(entries, templates)
 {
@@ -148,4 +218,16 @@ export async function LoadEntryTemplates(section, templateSource, store)
     await store.Load(templateSource.file);
     const file = store.Root(templateSource.file);
     return new EntryTemplates(file.kinds[section.templates], file.messages, file.idPattern);
+}
+
+/** The section's own folder as templates (`selfTemplates`): every file of its siblingFolder. */
+export async function LoadSelfTemplates(section, templateSource, store)
+{
+    const paths = (await store.FolderFiles(section.siblingFolder))
+        .filter((path) => path.endsWith(templateSource.extension));
+    await Promise.all(paths.map((path) => store.Load(path)));
+    await store.Load(templateSource.file);
+    const file = store.Root(templateSource.file);
+    const readTable = () => Object.assign({}, ...paths.map((path) => store.Root(path)));
+    return new SelfEntryTemplates(readTable, file.messages, file.idPattern);
 }

@@ -1685,6 +1685,9 @@
       "folder": "games/ashenspire/content/features/modifiers"
     },
     {
+      "$include": "sections/mechanics.json"
+    },
+    {
       "id": "mechanicsGuard",
       "label": "Mechanics: Guard",
       "file": "games/ashenspire/content/mechanics/guardInteraction.json",

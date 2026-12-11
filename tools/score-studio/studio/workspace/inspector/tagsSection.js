@@ -19,6 +19,8 @@ import { DecorateSectionLabel } from './sectionChrome.js';
 import { WarningChip } from './warningChip.js';
 import { OpenTagPicker } from './tagPicker.js';
 import { SignedWeight, TagCandidates, TagChips } from './tagsViewModel.js';
+import { CreateMechanic } from './mechanicCreateFlow.js';
+import { CreateMasterTag } from './tagCreateFlow.js';
 
 const { classes, attributes, glyphs, tagsSection } = inspector;
 const TAGS_TEXT = 'workspaceInspector.tags';
@@ -41,6 +43,39 @@ function addTag(card, value)
 {
     FeatureEdits.addFeature(card.id, value);
     ToastWithUndo(tagsWords('added', { name: pickedId(value) }));
+}
+
+async function createTag(card, text, creator)
+{
+    const created = await CreateMasterTag(text);
+    if (!created)
+    {
+        return;
+    }
+    FeatureEdits.addFeature(card.id, `${tagsSection.kindPrefixes.tag}${created.id}`);
+    ToastWithUndo(tagsWords(creator.doneKey, { name: created.id }));
+}
+
+async function createMechanic(card, text, creator)
+{
+    const created = await CreateMechanic(text);
+    if (!created)
+    {
+        return;
+    }
+    FeatureEdits.addFeature(card.id, `${tagsSection.kindPrefixes.keyword}${created.id}`);
+    ToastWithUndo(tagsWords(creator.doneKey, { name: created.id }));
+}
+
+// Each creator the picker offers has a handler here, named by its id in the config.
+const creatorHandlers = {
+    tag: createTag,
+    mechanic: createMechanic,
+};
+
+function runCreator(card, creator, text)
+{
+    return creatorHandlers[creator.id](card, text, creator);
 }
 
 function removeChip(card, chip)
@@ -142,7 +177,13 @@ export function FillTagsSection(rows, label, card)
     const add = AddLink(
         tagsWords('add'),
         tagsWords('addTip'),
-        (anchor) => OpenTagPicker(anchor, TagCandidates(card), (value) => addTag(card, value)),
+        (anchor) => OpenTagPicker(
+            anchor,
+            TagCandidates(card),
+            (value) => addTag(card, value),
+            tagsSection.creators,
+            (creator, text) => runCreator(card, creator, text),
+        ),
     );
     DecorateSectionLabel(label, inspector.ids.tags, card, [add]);
     const chips = TagChips(card);
