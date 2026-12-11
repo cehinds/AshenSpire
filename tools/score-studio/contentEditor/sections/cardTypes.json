@@ -257,6 +257,17 @@
       "hint": "Off: the card face drops the small marks down its right edge."
     },
     {
+      "path": "flags.showsCategoryRailMark",
+      "label": "Category mark on right edge",
+      "type": "boolean",
+      "default": true,
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.showsCategoryRailMark"
+      },
+      "hint": "Off: this category's cards do not draw their own category mark at the top of the right edge."
+    },
+    {
       "path": "flags.tint",
       "label": "Frame tint",
       "type": "select",

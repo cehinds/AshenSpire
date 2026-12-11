@@ -130,6 +130,12 @@
       "hint": "Off: the card face drops the small marks down its right edge."
     },
     {
+      "path": "showsCategoryRailMark",
+      "label": "Category mark on right edge",
+      "type": "boolean",
+      "hint": "Off: the card's own category mark (Skill, Power) is not drawn at the top of the right edge."
+    },
+    {
       "path": "tint",
       "label": "Frame tint",
       "type": "select",

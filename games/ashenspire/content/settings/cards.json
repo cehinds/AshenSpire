@@ -32,6 +32,7 @@
       "countsAsStance": true,
       "frame": "",
       "showsCornerMarks": true,
+      "showsCategoryRailMark": true,
       "tint": "",
       "hidesFields": []
     },
@@ -167,6 +168,7 @@
       "flagDefaults.frame": "The card frame a category draws; blank uses the type's own look.",
       "flagDefaults.sigil": "The mark a category wears when neither its face word nor its engine type names one. A category's own sigil is worn first; none prints the face word with no mark.",
       "flagDefaults.showsCornerMarks": "Whether a category's cards show the small marks down the right edge (stance, trait and tag marks).",
+      "flagDefaults.showsCategoryRailMark": "Whether a category's cards draw the category's own mark at the top of the right edge. Off when the footer already shows it.",
       "flagDefaults.tint": "A colour token that tints a category's card frame; blank keeps the normal frame.",
       "flagDefaults.hidesFields": "The card form fields a category hides besides cost and target."
     }
