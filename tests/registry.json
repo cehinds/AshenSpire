@@ -11430,6 +11430,12 @@
         "keywords add to the effect count only while countKeywords is on": true
       }
     },
+    "tests/effect-recipes.test.mjs": {
+      "category": "general",
+      "$note": "Recipes: Grit, matchups, Blight, Great sword authored as named recipes.",
+      "on": true,
+      "tests": {}
+    },
     "tests/effect-scales-neutral.test.mjs": {
       "category": "general",
       "$note": "Disabled effect multipliers read as 1 so a card value is the value played; additive",

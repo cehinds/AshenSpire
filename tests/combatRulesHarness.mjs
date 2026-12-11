@@ -15,15 +15,19 @@ const STANCE_WORDS = Object.freeze(
 );
 
 /** Reads a fixture file, replacing its stance tokens with the stance ids. */
-export function LoadFixture(path)
+export function ExpandFixtureWords(fixture)
 {
-    const text = readFileSync(path, 'utf8');
     const words = Object.entries(STANCE_WORDS);
     const expanded = words.reduce(
         (current, [token, stanceId]) => current.replaceAll(JSON.stringify(token), JSON.stringify(stanceId)),
-        text,
+        JSON.stringify(fixture),
     );
     return JSON.parse(expanded);
+}
+
+export function LoadFixture(path)
+{
+    return ExpandFixtureWords(JSON.parse(readFileSync(path, 'utf8')));
 }
 
 export function CardRef(cardId, index)
@@ -58,6 +62,10 @@ export function FixtureRegistries(fixture)
         relics: [
             ...contentBundle.relics,
             ...(fixture.relics || []),
+        ],
+        recipes: [
+            ...contentBundle.recipes,
+            ...(fixture.recipes || []),
         ],
         tagging: [
             ...contentBundle.tagging,

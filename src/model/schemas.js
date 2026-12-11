@@ -28,6 +28,7 @@ import { NODE_TYPES, ANCHOR_KINDS } from './floorplan.js';
 import { ratingIds } from './ratingFormula.js';
 import { ClassCardField, ClassCardRefType } from './classCardField.js';
 import { VOCAB_KINDS, VocabEntries, VocabIds, VocabIdsWhere } from './ruleVocab.js';
+import { RECIPE_KINDS } from './recipes.js';
 
 /** Presentation schools carried explicitly by equipment-bound card profiles. */
 export const DAMAGE_SCHOOLS = Object.freeze(['physical', 'magic', 'arcane', 'holy', 'fire']);
@@ -384,6 +385,7 @@ const int = { k: 'num', int: true };
 const bool = { k: 'bool' };
 const any = { k: 'any' };
 const effects = { k: 'effects' };
+const RECIPE_KIND_IDS = Object.values(RECIPE_KINDS);
 const triggersNode = { k: 'triggers' };
 const triggerRule = { k: triggerRuleShapeConfig.kindName };
 const en = (...values) => ({ k: 'enum', values });
@@ -549,6 +551,14 @@ const cardTriggersField = opt({
 });
 
 export const SCHEMAS = Object.freeze({
+  recipe: obj({
+    id: str,
+    name: str,
+    kind: en(...RECIPE_KIND_IDS),
+    triggers: opt(triggersNode),
+    do: opt(effects),
+    $note: opt(str),
+  }),
   basicCardProfile: obj({
     ...mechanicAttachmentFields,
     id: str,
