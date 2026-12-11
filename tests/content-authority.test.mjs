@@ -380,7 +380,7 @@ test('seats: SEATS and CAUSEWAY_REGION_ID deep-equal the authored JSON; the arra
 });
 
 import * as combatFeelModule from '../src/content/combatFeel.js';
-import { CombatFeelIssues } from '../src/model/authoredHitReactions.js';
+import { CombatFeelIssues } from '../src/ui/authoredHitReactions.js';
 test('combatFeel: the damage-number shares deep-equal their authored JSON, and the shipped reactions are valid', () => {
   const a = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/combatFeel.json'), 'utf8'));
   const m = combatFeelModule;

@@ -27,7 +27,7 @@ import {
     HitReactionCssVars,
     HitReactionSquashes,
     HitSoundCues,
-} from '../model/authoredHitReactions.js';
+} from './authoredHitReactions.js';
 import { GatedHit } from './hitReactionGates.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';

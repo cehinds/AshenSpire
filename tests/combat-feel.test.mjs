@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../src/content/combatFeel.js';
-import { CombatFeelIssues, ResolveHit } from '../src/model/authoredHitReactions.js';
+import { CombatFeelIssues, ResolveHit } from '../src/ui/authoredHitReactions.js';
 import { BIG_HIT_SHARE as fxBigHitShare, HUGE_HIT_SHARE as fxHugeHitShare, ANIM_SPEEDS, playTimeline, setAnimSpeed, dmgClass, guardHitFloatParts } from '../src/ui/fx.js';
 import { registerStage } from '../src/ui/services/PoseAnimator.js';
 import { playReaverAttack, REAVER_ATTACK } from '../src/ui/reaverAttack.js';

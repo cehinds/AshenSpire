@@ -6718,7 +6718,7 @@
     },
     "tests/combat-feel-hitfx.test.mjs": {
       "category": "combat",
-      "$note": "The hit reaction's CSS variables, canvas box maths and validation (src/model/authoredHitReactions.js).",
+      "$note": "The hit reaction's CSS variables, canvas box maths and validation (src/ui/authoredHitReactions.js).",
       "on": true,
       "tests": {}
     },

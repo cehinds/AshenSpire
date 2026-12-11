@@ -12,7 +12,7 @@ import {
   WithoutGatedKinds,
 } from '../src/model/hitReaction.js';
 import { ParticleOffsets } from '../src/model/hitParticles.js';
-import { HitFloaterLook, HitSoundCues } from '../src/model/authoredHitReactions.js';
+import { HitFloaterLook, HitSoundCues } from '../src/ui/authoredHitReactions.js';
 import { ResizeBox } from '../src/content/hitFx.js';
 import { ReactionsFromLegacy } from '../tools/hit-reaction-legacy.mjs';
 import fixture from './fixtures/hit-reaction-parity.json' with { type: 'json' };
