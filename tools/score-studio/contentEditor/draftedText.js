@@ -1,6 +1,6 @@
 // A drafted file is read over the game's file as it is now, so a key or column the game gained
 // after the draft was saved shows its game value instead of an empty form. The overlay does the same.
-import { MergedDraftText } from '../../../src/model/draftMerge.js';
+import { MergedDraftText } from './draftMerge.js';
 import { MergedCsvDraftText } from './draftedCsv.js';
 import { IsCsvPath } from './fileCodecs.js';
 import config from './keyedPath.json' with { type: 'json' };
