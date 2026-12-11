@@ -465,7 +465,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-project-new",
       "description": "Runs New project from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -481,7 +482,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-project-load",
       "description": "Runs Open project from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -497,7 +499,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-start-option-save",
       "description": "Runs Save as start option from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -513,7 +516,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-start-option-load",
       "description": "Runs Load start option from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -529,7 +533,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-studio-save",
       "description": "Runs Save project from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -545,7 +550,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-project-save-as",
       "description": "Runs Save project as from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -561,7 +567,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-project-rename",
       "description": "Runs Rename project from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -577,7 +584,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-project-delete",
       "description": "Runs Delete project from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -593,7 +601,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-project-revert",
       "description": "Runs Revert project from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -609,7 +618,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-project-changes",
       "description": "Runs Changes vs game from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -625,7 +635,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-project-export-game",
       "description": "Runs Export to game from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -641,7 +652,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-studio-publish",
       "description": "Runs Publish from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -657,7 +669,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-import-export",
       "description": "Runs Import / export from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -673,7 +686,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-advanced-settings",
       "description": "Runs Advanced settings from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -689,7 +703,8 @@
       "handler": "tools/score-studio/studio/menus.js#desktop-check-update",
       "description": "Runs Check for updates from the file menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -705,7 +720,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-select-visible",
       "description": "Runs Select visible cards from the edit menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -721,7 +737,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-clear-selection",
       "description": "Runs Clear card selection from the edit menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -737,7 +754,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-rename-selected",
       "description": "Runs Rename selected cards from the edit menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -753,7 +771,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-remove-added",
       "description": "Runs Remove selected added cards from the edit menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -769,7 +788,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-rename-current",
       "description": "Runs Rename card from the edit menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -785,7 +805,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-restore-names-dialog",
       "description": "Runs Restore names from the edit menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -801,7 +822,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-view-dock",
       "description": "Runs Dock customization pane from the view menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -817,7 +839,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-view-undock",
       "description": "Runs Undock customization pane from the view menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -833,7 +856,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-view-filters",
       "description": "Runs Show or hide card filters from the view menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -849,7 +873,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-view-scale",
       "description": "Runs Card size from the view menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -865,7 +890,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-deck-new",
       "description": "Runs New deck from the deck menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -881,7 +907,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-class-new",
       "description": "Runs New class from the deck menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -897,7 +924,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-deck-open",
       "description": "Runs Open deck from the deck menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -913,7 +941,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-deck-save",
       "description": "Runs Save deck from the deck menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -929,7 +958,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-deck-save-as",
       "description": "Runs Save deck as from the deck menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -945,7 +975,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-deck-rename",
       "description": "Runs Rename deck from the deck menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -961,7 +992,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-deck-delete",
       "description": "Runs Delete deck from the deck menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -977,7 +1009,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-deck-import",
       "description": "Runs Import deck from the deck menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -993,7 +1026,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-deck-export",
       "description": "Runs Export deck from the deck menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1009,7 +1043,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-deck-stats",
       "description": "Runs Deck stats from the deck menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1025,7 +1060,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-deck-test",
       "description": "Runs Test deck from the deck menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1041,7 +1077,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-balance-selected",
       "description": "Runs Rebalance power for selected cards from the cards menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -1057,7 +1094,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-card-templates",
       "description": "Runs Card templates from the cards menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1073,7 +1111,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-set-card-type-by-tag",
       "description": "Runs Set Card Type by tag from the cards menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1089,7 +1128,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-generate-weapons",
       "description": "Runs Generate weapons from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1105,7 +1145,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-generate-armors",
       "description": "Runs Generate armors from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1121,7 +1162,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-generate-relics",
       "description": "Runs Generate relics from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1137,7 +1179,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-generate-content",
       "description": "Runs Generate content from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1153,7 +1196,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-generate-decks",
       "description": "Runs Generate decks from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1169,7 +1213,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-generate-loadouts",
       "description": "Runs Generate loadouts from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1185,7 +1230,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-generate-classes",
       "description": "Runs Generate classes from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1201,7 +1247,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-generate-enemies",
       "description": "Runs Generate enemies from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1217,7 +1264,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-generate-tags",
       "description": "Runs Generate tags from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1233,7 +1281,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-refactor-content",
       "description": "Runs Refactor content from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1249,7 +1298,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-feature-audit",
       "description": "Runs Feature & rules audit from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1265,7 +1315,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-add-selected-deck",
       "description": "Runs Add selected cards to a deck from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -1281,7 +1332,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-remove-selected-deck",
       "description": "Runs Remove selected cards from a deck from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "snapshot",
@@ -1297,7 +1349,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-default-deck-rules",
       "description": "Runs Default deck rules from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1313,7 +1366,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-git-new-branch",
       "description": "Runs New branch from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1329,7 +1383,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-test-play-local",
       "description": "Runs Play local build from the tools menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1345,7 +1400,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-cards",
       "description": "Runs Cards from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1361,7 +1417,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-items",
       "description": "Runs Items from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1377,7 +1434,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-weights",
       "description": "Runs Weights from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1393,7 +1451,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-art",
       "description": "Runs Art & Layers from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1409,7 +1468,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-effects",
       "description": "Runs Effects Timing from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1425,7 +1485,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-sandbox",
       "description": "Runs Combat Sandbox from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1441,7 +1502,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-play",
       "description": "Runs Play Local Build from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1457,7 +1519,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-content",
       "description": "Runs Game rules from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1473,7 +1536,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-properties",
       "description": "Runs Properties from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1489,7 +1553,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-design",
       "description": "Runs Design and art layers from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1505,7 +1570,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-weights-view",
       "description": "Runs Weights from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1521,7 +1587,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-decks-view",
       "description": "Runs Deck lists from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1537,7 +1604,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-icons-view",
       "description": "Runs Card icons from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1553,7 +1621,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-play-view",
       "description": "Runs Play from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1569,7 +1638,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-import-export",
       "description": "Runs Import / export from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1585,7 +1655,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-advanced",
       "description": "Runs Advanced settings from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1601,7 +1672,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-check-update",
       "description": "Runs Check for updates from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1617,7 +1689,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-deck-lists",
       "description": "Runs Deck lists from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1633,7 +1706,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-generate",
       "description": "Runs Generate card pool from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1649,7 +1723,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-rebalance",
       "description": "Runs Rebalance power for cards from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1665,7 +1740,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-templates",
       "description": "Runs Card templates from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1681,7 +1757,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-subclass",
       "description": "Runs Generate subclass lists from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1697,7 +1774,8 @@
       "handler": "tools/score-studio/studio/menus.js#menu-window-filters",
       "description": "Runs Show or hide card filters from the window menu.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
