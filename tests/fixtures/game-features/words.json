@@ -15,7 +15,8 @@
     "editorFolder": "../../tools/score-studio/contentEditor/",
     "editorFile": "contentEditor.json",
     "graphCases": "../fixtures/game-features/graph-cases.json",
-    "plants": "../fixtures/game-features/validation-plants.json"
+    "plants": "../fixtures/game-features/validation-plants.json",
+    "studioCases": "../fixtures/game-features/studio-cases.json"
   },
   "keys": {
     "scenes": "scenes",

@@ -18,6 +18,7 @@
     "files": "files",
     "flags": "flags",
     "name": "name",
+    "note": "$note",
     "contentKey": "contentKey",
     "id": "id"
   },
