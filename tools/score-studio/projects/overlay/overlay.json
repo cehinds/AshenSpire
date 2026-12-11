@@ -13,6 +13,23 @@
     "oldSuffix": ".old",
     "activeFile": ".studio-local/project-overlay.json"
   },
+  "swap": {
+    "$note": "How a finished build replaces the live overlay folder. Windows briefly locks a folder that antivirus or the indexer is scanning, so a rename that fails with one of retryCodes is tried again after each delay in retryDelaysMs (one entry per retry, in milliseconds). When every retry fails, the new folder is copied into the live one instead. Removing a folder retries the same way.",
+    "retryCodes": [
+      "EPERM",
+      "EBUSY",
+      "EACCES"
+    ],
+    "retryDelaysMs": [
+      50,
+      100,
+      200,
+      400,
+      800
+    ],
+    "removeRetries": 5,
+    "removeRetryDelayMs": 100
+  },
   "shadowPrefixes": {
     "$note": "Repo-relative prefixes the overlay copies into source/. A path under one is read from the copy; every other path is read from the repository.",
     "value": [
