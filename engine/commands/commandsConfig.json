@@ -57,6 +57,17 @@
         "undo": "bus.undo",
         "redo": "bus.redo"
     },
+    "system": {
+        "$note": "The built-in commands every bus has (systemCommands.json): the handler name each implementation runs as, what getState returns for a missing path, and how a module query id joins its owner and name.",
+        "handlers": {
+            "listCommands": "system.listCommands",
+            "describe": "system.describe",
+            "listQueries": "system.listQueries",
+            "getState": "system.getState"
+        },
+        "missingValue": null,
+        "queryIdSeparator": "."
+    },
     "jsTypes": {
         "$note": "typeof names the bus checks: a handler is a function, a schema an object, a reference a string.",
         "function": "function",
