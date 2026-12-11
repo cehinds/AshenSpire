@@ -15,6 +15,7 @@ import { UiFullText } from '../strings.js';
 import {
   RailSvgAttributes,
   RailSigilIconId,
+  RailAlignment,
   RailSigilLook,
 } from './railSigilMark.js';
 import { esc } from './tooltip.js';
@@ -227,12 +228,12 @@ function buildGlyphStyleAttr(row)
   return parts.length ? ` style="${esc(parts.join(';'))}"` : '';
 }
 
-function buildIconGlyphHtml(row)
+function buildIconGlyphHtml(row, fit)
 {
   const body = row.asset
     ? `<image href="${esc(row.asset)}" width="${ICON_SIZE}" height="${ICON_SIZE}"/>`
     : row.markup;
-  return `<svg ${RailSvgAttributes(row.outlined)}`
+  return `<svg ${RailSvgAttributes(row.outlined, esc(fit))}`
     + ` aria-hidden="true" focusable="false"${buildGlyphStyleAttr(row)}>${body}</svg>`;
 }
 
@@ -247,7 +248,7 @@ function buildCountBadgeHtml(tag)
   return `<span class="card-tag-count" aria-hidden="true">${count}${plus}</span>`;
 }
 
-function buildTagSymbolHtml(row)
+function buildTagSymbolHtml(row, markBox)
 {
   const { tag } = row;
   const tips = row.tags.map(member =>
@@ -257,7 +258,7 @@ function buildTagSymbolHtml(row)
     + ` data-tip="${esc(tips.join(TIP_SEPARATOR))}" data-tag-id="${esc(tag.id)}"`
     + ` data-icon-id="${esc(row.iconId)}" aria-label="${esc(formatTagAriaLabel(tag))}"`
     + ` aria-description="${esc(tag.blurb || tag.label)}">`
-    + `${buildIconGlyphHtml(row)}${buildCountBadgeHtml(tag)}</span>`;
+    + `${buildIconGlyphHtml(row, markBox.fit)}${buildCountBadgeHtml(tag)}</span>`;
 }
 
 function buildRailStyleVars(config)
@@ -268,6 +269,7 @@ function buildRailStyleVars(config)
     `--combat-symbol-outline:${config.outlineColor}`,
     `--combat-symbol-outline-width:${config.outlineWidthPx}${PIXELS}`,
     `--rail-size:${config.sizeCqw}${CQW}`,
+    `--rail-mark-align:${esc(RailAlignment(config.markBox.align))}`,
     `--rail-gap:${config.gapCqw}${CQW}`,
     `--rail-offset-x:${placement.offsetXPercent}${PERCENT}`,
     `--rail-offset-y:${placement.offsetYPercent}${PERCENT}`,
@@ -305,7 +307,7 @@ export function CardTagRailHtml(tags, range = null, options = {})
     return '';
   }
   const { placement } = config;
-  const symbols = rows.map(buildTagSymbolHtml).join('');
+  const symbols = rows.map(row => buildTagSymbolHtml(row, config.markBox)).join('');
   return `<div class="card-tag-rail" aria-label="${RAIL_LABEL}"`
     + ` data-rail-side="${esc(placement.side)}" data-rail-anchor="${esc(placement.anchor)}"`
     + ` style="${esc(buildRailStyleVars(config))}">`

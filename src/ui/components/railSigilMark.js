@@ -41,14 +41,21 @@ function paintOf(outlined)
         : settings.solidPaint;
 }
 
-/** The svg attributes of a rail mark: its view box, fill rule and paint. */
-export function RailSvgAttributes(outlined)
+/** The svg attributes of a rail mark: its view box, fill rule, paint and fit. */
+export function RailSvgAttributes(outlined, fit)
 {
     return FillTemplate(
         settings.svgAttributes,
         {
             viewBox: settings.viewBox,
             paint: paintOf(outlined),
+            fit,
         },
     );
+}
+
+/** The flex alignment word a rail mark box's align setting writes. */
+export function RailAlignment(align)
+{
+    return settings.alignments[align] ?? align;
 }

@@ -1,9 +1,14 @@
 {
   "$note": "How the card rail draws a tag whose right-edge mark names a sigil: the icon id prefix of the Sigils list, and the paint of a filled or an outlined mark.",
   "viewBox": "0 0 32 32",
-  "svgAttributes": "viewBox=\"{viewBox}\" {paint} fill-rule=\"evenodd\"",
+  "svgAttributes": "viewBox=\"{viewBox}\" {paint} fill-rule=\"evenodd\" preserveAspectRatio=\"{fit}\"",
   "iconPrefix": "action:",
   "solidPaint": "fill=\"currentColor\"",
   "outlinePaint": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"{width}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"",
-  "outlineWidth": 2
+  "outlineWidth": 2,
+  "alignments": {
+    "start": "flex-start",
+    "center": "center",
+    "end": "flex-end"
+  }
 }

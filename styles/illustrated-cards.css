@@ -55,7 +55,7 @@
    Information keeps schools, damage types and the full tag vocabulary. */
 :root .illustrated-card-face .card-sigil-band {
   position:relative;box-sizing:border-box;padding:0 3cqw;
-  width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:4cqw;
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:var(--footer-gap,4cqw);
   color:#efd09a;
 }
 :root .card-sigil-band .card-action-icon {position:relative;z-index:7;display:inline-flex;align-items:center;justify-content:center;flex:none;filter:drop-shadow(0 .5cqw .5cqw #080604);}
@@ -99,14 +99,11 @@
 :root .inspection-sigil-row { display:flex;align-items:center;gap:12px;line-height:1.5; }
 :root .inspection-sigils .combat-sigil { width:32px;height:32px;color:var(--gold,#d6bd85); }
 
-/* Approved B + B: solid warm-gold identity, in the existing frame. */
-:root .card-sigil-band .combat-sigil-action {width:11.5cqw;height:11.5cqw;max-height:100%;pointer-events:none;}
-:root .card-sigil-band .card-type-name {font:700 7.8cqw/1 Georgia,serif;letter-spacing:.085em;text-transform:uppercase;white-space:nowrap;}
-:root .card-sigil-band[data-traditions] { gap: 2.5cqw; }
-/* A Spell band holds up to three marks: Spell, its Arcane or Divine mark, and a mirrored basic's mark. */
-:root .card-sigil-band[data-traditions] .combat-sigil { width: 9cqw; height: 9cqw; }
-:root .card-sigil-band[data-traditions] .card-type-name { font-size: 7cqw; letter-spacing: .05em; }
-:root .card-sigil-band[data-traditions][data-mirror] .combat-sigil { width: 8cqw; height: 8cqw; }
+/* Every footer mark shares one box. Its size, the gap and the word's size are the --footer-*
+   variables from the footer settings of the Sigils list. */
+:root .card-sigil-band .combat-sigil {width:var(--footer-mark-size,11.5cqw);height:var(--footer-mark-size,11.5cqw);max-height:100%;pointer-events:none;}
+:root .card-sigil-band .card-action-icon {width:var(--footer-mark-size,11.5cqw) !important;height:var(--footer-mark-size,11.5cqw) !important;align-self:var(--footer-mark-align,center);}
+:root .card-sigil-band .card-type-name {font:700 var(--footer-label-size,7.8cqw)/1 Georgia,serif;letter-spacing:var(--footer-label-spacing,.085em);text-transform:uppercase;white-space:nowrap;}
 :root .card-sigil-band[data-traditions] .card-tradition-icon[data-tradition='arcane'] { color: var(--grace); }
 :root .card-sigil-band[data-traditions] .card-tradition-icon[data-tradition='divine'] { color: var(--combat-symbol-gold); }
 :root .illustrated-card-face .card-tag-rail {
@@ -116,6 +113,8 @@
 }
 :root .card-tag-rail .card-tag-symbol {display:flex;width:var(--rail-size,8cqw);height:var(--rail-size,8cqw);flex:none;filter:drop-shadow(0 0 .65cqw #000) drop-shadow(0 0 1.1cqw #000) drop-shadow(0 .7cqw .7cqw #000);}
 :root .card-tag-symbol svg {display:block;width:100%;height:100%;}
+/* Every rail mark shares one box, centred by the markBox align of the rail config. */
+:root .card-tag-rail .card-tag-symbol {align-items:var(--rail-mark-align,center);justify-content:var(--rail-mark-align,center);}
 :root .card-tag-symbol {pointer-events:none;cursor:inherit;}
 /* Card tooltips open only in the card inspector (owner, 2026-11-05): everywhere else a tag symbol is
    decoration, takes no pointer, and a tap on it is a tap on the card. */
