@@ -167,6 +167,7 @@ function countOf(effect)
         text: isNumber && signed
             ? signedText(raw)
             : String(raw),
+        raw,
         editable: isNumber,
     };
 }

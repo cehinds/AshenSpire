@@ -15,6 +15,7 @@ const {
     tagFamilies,
     ranges,
     conditions,
+    formulas,
 } = catalogue;
 const VALUE_TOKEN = 'value';
 const UNSET_SUFFIX = 'Unset';
@@ -52,6 +53,9 @@ function wordKey(entryId, ...parts)
     ].join(pathSeparator);
 }
 
+/** The studioText key of one catalogue word. */
+export const CatalogueWordKey = (...parts) => wordKey(...parts);
+
 /** A word of one catalogue entry; its tokens fill from `wordTokens`. */
 export function CatalogueWord(entryId, part, wordTokens)
 {
@@ -85,6 +89,21 @@ export function CatalogueEntries()
     const known = new Set(VocabEntries(VOCAB_KINDS.conditions).map((entry) => entry.id));
     return conditions.filter((entry) => known.has(entry.predicate));
 }
+
+/** The formula amounts the editor authors: the catalogue's, for the value handlers that exist. */
+export function FormulaEntries()
+{
+    const known = new Set(VocabEntries(VOCAB_KINDS.values).map((entry) => entry.id));
+    return formulas.filter((entry) => known.has(entry.f));
+}
+
+/** The formula entry for an amount object (`{ f: ... }`), or undefined. */
+export function FormulaEntryFor(amount)
+{
+    return FormulaEntries().find((entry) => entry.f === amount?.f);
+}
+
+export const FormulaGlyph = catalogue.formulaGlyph;
 
 /** The entry that authors a predicate id, or undefined. */
 export function CatalogueEntryFor(predicateId)

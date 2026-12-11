@@ -1,12 +1,17 @@
 // The pickers for the catalogue's params (triggerConditionCatalogue.json): one opener per kind,
 // shared by the + Condition picker (which asks the first values) and the chips (which change
 // them later), so a new predicate needs no picker code.
+import { StudioText } from '../../../studioText.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import {
     CatalogueKinds,
+    CatalogueWordKey as wordKey,
     CatalogueRange,
     CatalogueSearchWord,
     CatalogueWord,
+    FormulaEntries,
+    FormulaEntryFor,
+    FormulaGlyph,
     OptionalWord,
     ParamChipText,
     ParamTip,
@@ -150,4 +155,100 @@ export function CatalogueChipNodes(entry, predicate, build)
     return prefixText
         ? [build.prefix(prefixText), ...buttons]
         : buttons;
+}
+
+const FORMULA_TIP_PART = 'formulaTip';
+const FORMULA_FIXED_PART = 'formulaFixed';
+const FORMULA_PREFIX = 'formula:';
+const FIXED_CHOICE = `${FORMULA_PREFIX}fixed`;
+const FIXED_DEFAULT = 1;
+
+function formulaChoices()
+{
+    return [
+        {
+            value: FIXED_CHOICE,
+            label: StudioText(wordKey(FORMULA_FIXED_PART)),
+        },
+        ...FormulaEntries().map((entry) => (
+            {
+                value: `${FORMULA_PREFIX}${entry.id}`,
+                label: CatalogueWord(entry.id, LABEL_PART),
+            }
+        )),
+    ];
+}
+
+function withoutUnset(amount)
+{
+    return Object.fromEntries(
+        Object.entries(amount).filter(([, value]) => value !== undefined),
+    );
+}
+
+function pickFormula(anchor, onSet)
+{
+    ValuePicker(
+        anchor,
+        formulaChoices(),
+        null,
+        (picked) =>
+        {
+            if (picked === FIXED_CHOICE)
+            {
+                onSet(FIXED_DEFAULT);
+                return;
+            }
+            const entry = FormulaEntries().find(
+                (candidate) => `${FORMULA_PREFIX}${candidate.id}` === picked,
+            );
+            AskEntryParams(anchor, entry, { f: entry.f }, onSet);
+        },
+        {
+            placeholder: CatalogueSearchWord(),
+            searchable: false,
+        },
+    );
+}
+
+/**
+ * The formula part of an effect amount. A number gets one button that offers formulas; a
+ * formula object gets its name (which swaps it) and one button per param. `build` supplies
+ * button(text, tip, open); onSet(amount) writes the new amount (a number or a formula object).
+ */
+export function FormulaAmountNodes(amount, build, onSet)
+{
+    const entry = FormulaEntryFor(amount);
+    if (!entry)
+    {
+        return [
+            build.button(
+                FormulaGlyph,
+                StudioText(wordKey(FORMULA_TIP_PART)),
+                (anchor) => pickFormula(anchor, onSet),
+            ),
+        ];
+    }
+    const params = entry.params.map((param) => build.button(
+        ParamChipText(entry, param, amount),
+        ParamTip(entry, param),
+        (anchor) => OpenParamPicker(
+            anchor,
+            entry,
+            param,
+            amount,
+            (value) => onSet(withoutUnset({
+                ...amount,
+                ...patchFor(param, value),
+            })),
+        ),
+    ));
+    return [
+        build.button(
+            CatalogueWord(entry.id, LABEL_PART),
+            StudioText(wordKey(FORMULA_TIP_PART)),
+            (anchor) => pickFormula(anchor, onSet),
+        ),
+        ...params,
+    ];
 }

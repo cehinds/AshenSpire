@@ -38,6 +38,12 @@
       "max": 20,
       "whole": true,
       "default": 2
+    },
+    "formulaPer": {
+      "min": 1,
+      "max": 9,
+      "whole": true,
+      "default": 1
     }
   },
   "conditions": [
@@ -181,6 +187,43 @@
       "params": []
     }
   ],
+  "formulas": [
+    {
+      "id": "chainLength",
+      "f": "chainLength",
+      "params": [
+        {
+          "key": "family",
+          "kind": "tagFamily",
+          "ask": true
+        },
+        {
+          "key": "value",
+          "kind": "familyValue"
+        },
+        {
+          "key": "per",
+          "kind": "number",
+          "range": "formulaPer",
+          "presets": [1, 2, 3],
+          "omitDefault": true
+        }
+      ]
+    },
+    {
+      "id": "cardsInHand",
+      "f": "cardsInHand",
+      "params": [
+        {
+          "key": "per",
+          "kind": "number",
+          "range": "formulaPer",
+          "presets": [1, 2, 3],
+          "omitDefault": true
+        }
+      ]
+    }
+  ],
   "authoredElsewhere": {
     "$note": "Predicates the editor authors with its own controls, so the picker lists no entry for them.",
     "hasStatus": "the You have / Target has status builders",
@@ -211,5 +254,6 @@
     "tagOn": "needs the tag filter's entity choice",
     "inZone": "needs a card and zone picker",
     "macro": "a named tree, edited where it is defined"
-  }
+  },
+  "formulaGlyph": "ƒ"
 }

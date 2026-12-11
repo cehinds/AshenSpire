@@ -154,6 +154,25 @@
     "discardedOnPurpose": {
       "label": "Card discarded on purpose",
       "sentence": "the card was discarded on purpose"
+    },
+    "formulaFixed": "Fixed number",
+    "formulaTip": "Use a formula for this amount",
+    "chainLength": {
+      "label": "Chain length",
+      "family": "chain of {value}",
+      "familyTip": "Click to change what the chain shares",
+      "value": "{value}",
+      "valueUnset": "any",
+      "valueTip": "Click to limit the chain to one value",
+      "per": "×{value}",
+      "perUnset": "×1",
+      "perTip": "Click to change the multiplier"
+    },
+    "cardsInHand": {
+      "label": "Cards in hand",
+      "per": "×{value}",
+      "perUnset": "×1",
+      "perTip": "Click to change the multiplier"
     }
   },
   "templates": {

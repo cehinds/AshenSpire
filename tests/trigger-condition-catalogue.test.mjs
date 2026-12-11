@@ -129,3 +129,17 @@ test('every Triggers editor host builds its rows with the one shared TriggerRowN
         assert.ok(source.includes(fixture.hostImport), file);
     }
 });
+
+test('a formula amount is read as a formula the editor can author', () =>
+{
+    const { amount, op, entry, handHolds, entryHand } = fixture.formulaAmount;
+    assert.equal(catalogue.FormulaEntryFor(amount)?.id, entry);
+    assert.equal(catalogue.FormulaEntryFor(handHolds)?.id, entryHand);
+    const record = structuredClone(fixture.hosts.card);
+    record.effects = [];
+    edits.AddTriggerTo(record, fixture.event, `effect:${op}`);
+    edits.SetTriggerEffectField(record, 0, 0, 'amount', amount);
+    const [row] = model.TriggerRows(JSON.parse(JSON.stringify(record)));
+    assert.deepEqual(row.effects[0].count.raw, amount);
+    assert.equal(row.effects[0].count.editable, false);
+});
