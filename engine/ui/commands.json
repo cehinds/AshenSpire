@@ -516,7 +516,8 @@
       "handler": "src/ui/screens/gameover.js#mountGameOver.onHistory",
       "description": "Open the run history (title, defeat and victory pass onHistory).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -682,7 +683,8 @@
       "handler": "src/ui/screens/customize.js#mountCustomize.onBack",
       "description": "Go back one step from character creation.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -698,14 +700,25 @@
       "handler": "src/ui/kit/categoryNav.js#categoryNav",
       "description": "Switch the active category or tab.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "categoryId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "categoryId": "cards"
+          }
         }
       ]
     },
@@ -714,7 +727,8 @@
       "handler": "src/ui/screens/gameover.js#mountGameOver.onTitle",
       "description": "Return to the title screen.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -730,14 +744,25 @@
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor.onNavigate",
       "description": "Navigate from the deck editor to another screen.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "destination": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "destination"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "destination": "character"
+          }
         }
       ]
     },
@@ -1011,7 +1036,8 @@
       "handler": "src/ui/screens/gameover.js#mountGameOver.onRetry",
       "description": "Retry after defeat.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -1027,14 +1053,81 @@
       "handler": "src/ui/screens/customize.js#mountCustomize.onStart",
       "description": "Start a run from character creation.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "classId": {
+            "$ref": "#/defs/identifier"
+          },
+          "seedString": {
+            "type": "string"
+          },
+          "gameProfile": {
+            "$ref": "#/defs/identifier"
+          },
+          "customization": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "glyph": {
+                "type": "string"
+              },
+              "tint": {
+                "type": "string"
+              },
+              "spriteStyle": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "startingKitId": {
+            "$ref": "#/defs/identifier"
+          },
+          "startingHands": {
+            "type": "object"
+          },
+          "startingAbilityIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/defs/identifier"
+            }
+          },
+          "startingArmourId": {
+            "$ref": "#/defs/identifier"
+          },
+          "startingRelicId": {
+            "$ref": "#/defs/identifier"
+          },
+          "attributeMode": {
+            "$ref": "#/defs/identifier"
+          },
+          "attributes": {
+            "type": "object"
+          },
+          "deckEdit": {
+            "type": "object"
+          },
+          "startingCards": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "classId",
+          "seedString"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "classId": "fighter",
+            "seedString": "seed"
+          }
         }
       ]
     },
@@ -1236,7 +1329,8 @@
       "handler": "unresolved",
       "description": "Press of a choice or footer button; ButtonSizeModel only sizes buttons, each screen wires its own press.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
