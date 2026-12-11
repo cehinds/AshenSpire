@@ -160,6 +160,8 @@
     "starterDeckFile": "{gameRoot}/packs/core/starterDeck.json",
     "classKind": "class",
     "idToken": "{id}",
+    "attributePointsKey": "attributePoints",
+    "$note_attributePointsKey": "A project character spends exactly the points its record sets: the game adds none by the tag budget.",
     "specialsKey": "classSpecials",
     "gearFile": "{gameRoot}/packs/core/gear.json",
     "outfitGearPrefix": "armor.",

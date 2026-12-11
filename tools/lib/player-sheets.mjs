@@ -22,6 +22,7 @@ const DECK_ENTRY_KEYS = Object.freeze([
 ]);
 const GEAR_TYPE = SHEET_WORDS.gearType;
 const RELIC_TYPE = SHEET_WORDS.relicType;
+const POINTS_KEY = SHEET_WORDS.attributePointsKey;
 
 function statsOf(row)
 {
@@ -32,6 +33,10 @@ function statsOf(row)
   }
   stats.attributePriority = row.attributePriority;
   stats.level = row.level;
+  if (row[POINTS_KEY] !== undefined)
+  {
+    stats[POINTS_KEY] = row[POINTS_KEY];
+  }
   return stats;
 }
 
@@ -104,6 +109,10 @@ export function ToRow(sheet, { bare, rowName, inOrder })
   if (attributes !== undefined)
   {
     row.attributes = attributes;
+  }
+  if (sheet.stats[POINTS_KEY] !== undefined)
+  {
+    row[POINTS_KEY] = sheet.stats[POINTS_KEY];
   }
   for (const key of PASS_KEYS)
   {

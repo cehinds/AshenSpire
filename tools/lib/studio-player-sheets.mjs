@@ -38,6 +38,16 @@ export function ClassRowOf(record, classRows, customClasses)
         : null;
 }
 
+/**
+ * The points a record spends: its attributes added up.
+ * @param {object} attributes The record's attribute values.
+ * @returns {number} The total.
+ */
+export function AttributePoints(attributes)
+{
+    return Object.values(attributes ?? {}).reduce((total, value) => total + value, 0);
+}
+
 function priorityOf(attributes)
 {
     return Object.keys(attributes).sort((left, right) => attributes[right] - attributes[left]);
@@ -111,6 +121,7 @@ export function StudioPlayerSheet(record, classRow, context)
         attributes,
         attributePriority: priorityOf(attributes),
         level: record.level,
+        [words.attributePointsKey]: AttributePoints(attributes),
         defaultDeck: record.deck?.entries ?? [],
         defaultGear: GearRows(record.loadout, words, context.gearIds),
         defaultRelics: relicRows(record.loadout, words),

@@ -148,6 +148,7 @@ export function ApplyEnemy(context, record, classRow, sheets, parts)
         words,
         gear: parts.gear,
         enemyTag: parts.enemyTag,
+        attributePointsKey: sheets.attributePointsKey,
         order: sheets.order,
         deck,
     });

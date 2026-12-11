@@ -143,7 +143,7 @@ function verifyContent(content) {
   if (classIDs.size !== content.classes.length) fail('$/content/classes', 'duplicate class ID');
   for (const row of content.classes) {
     const values = Object.values(row.attributes || {});
-    if (values.length < 1 || values.some(n => !Number.isSafeInteger(n) || n < 0) || values.reduce((a,b)=>a+b,0) !== content.stats.attributePointTotal) fail(`$/content/classes/${row.id}/attributes`, 'invalid fixed attribute allocation');
+    if (values.length < 1 || values.some(n => !Number.isSafeInteger(n) || n < 0) || values.reduce((a,b)=>a+b,0) !== (Number.isSafeInteger(row.attributePoints) ? row.attributePoints : content.stats.attributePointTotal)) fail(`$/content/classes/${row.id}/attributes`, 'invalid fixed attribute allocation');
     if (!Number.isSafeInteger(row.maxHp) || row.maxHp < 1) fail(`$/content/classes/${row.id}/maxHp`, 'expected positive HP');
   }
   for (const row of content.cards) {
@@ -415,7 +415,8 @@ export function enemyAttributeBudget(row, settings, level = enemyLevel(row, sett
 }
 // The lowest each own attribute may be: the larger of the configured floor and the authored points.
 function enemyAttributeMinimums(row, settings) {
-  const floor = settings.attributeFill?.floor ?? 0;
+  const stated = Number.isSafeInteger(row.attributePoints);
+  const floor = stated ? 0 : settings.attributeFill?.floor ?? 0;
   return Object.fromEntries(enemyAttributesFor(settings).map(id => [id, Math.max(floor, row.attributes?.[id] || 0)]));
 }
 // Attribute caps: the fill's, then the tier's under enemyLevelScaling (owner, 2026-11-20: elite and boss Dex and Wis at most 4),
@@ -748,7 +749,7 @@ function deriveCharacterContent(content, modules) {
     const pools = enemyPools({ ...c, resolvedAttributes: attributes }, settings, enemyLevel(c, settings), enemyItemBonuses(c, content, modules.gear));
     const deck = resolveCharacterDeck(c, content, modules.gear, settings.cardPoolRules), cards = new Set((content.cards || []).map(card => card.id));
     for (const id of deck) if (!cards.has(id)) fail(`$/content/characters/${c.id}/defaultDeck`, `unresolved card '${id}'`);
-    return { id: c.id, name: row.displayName || displayName(c.name), attributes, defaultDeck: deck, loadout: { rightHand: gear.mainHand ?? null, leftHand: gear.offHand ?? null }, specialCardId: row.specialCardId, maxHp: pools.hp, ...(row.description ? { description: row.description } : {}), ...(row.enabled !== undefined ? { enabled: row.enabled } : {}) };
+    return { id: c.id, name: row.displayName || displayName(c.name), attributes, ...(Number.isSafeInteger(c.attributePoints) ? { attributePoints: c.attributePoints } : {}), defaultDeck: deck, loadout: { rightHand: gear.mainHand ?? null, leftHand: gear.offHand ?? null }, specialCardId: row.specialCardId, maxHp: pools.hp, ...(row.description ? { description: row.description } : {}), ...(row.enabled !== undefined ? { enabled: row.enabled } : {}) };
   });
   if (Array.isArray(content.enemyCards) && !content.enemyCardsMerged) {
     const existing = new Set((content.cards || []).map(card => card.id));

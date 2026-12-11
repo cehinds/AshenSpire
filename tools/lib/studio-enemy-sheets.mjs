@@ -1,6 +1,7 @@
 // An enemy character the project authored in Studio, written as the sheet Studio's own enemy
 // serializer writes. The record's loadout gear is resolved to the gear file's ids first.
 import { SerializeEnemySheet } from '../score-studio/studio/workspace/character/characterPersistence.js';
+import { AttributePoints } from './studio-player-sheets.mjs';
 
 /**
  * The project's own enemy characters.
@@ -58,6 +59,7 @@ export function StudioEnemySheet(record, context)
         },
         hydrated,
     );
+    sheet.behaviour[context.attributePointsKey] = AttributePoints(record.attributes);
     // A presentation key the record leaves empty is left out, as the stock sheets leave it.
     sheet.behaviour.presentation = Object.fromEntries(
         Object.entries(sheet.behaviour.presentation).filter(([, value]) => Boolean(value)),
