@@ -2680,6 +2680,21 @@
     },
     "tools/score-studio/studio/workspaceTabs.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewFollow.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/headerCollapse.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/settings/layoutDefaults.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/settings/defaultLayoutSave.js": {
+      "max": 0
     }
   }
 }
