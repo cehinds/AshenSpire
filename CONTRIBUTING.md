@@ -226,6 +226,15 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
      not stop and wait. `main` stays owner-only.
    - Once rules 1–4 hold, merge the PR into `dev` yourself. Use a merge
      commit.
+   - **Or label it `merge-on-green` and let the merge bot merge it.** Sessions
+     may not poll CI, so once the PR is ready (conflicts resolved, receipt
+     written), add the label. `merge-on-green.yml` merges it with a merge
+     commit pinned to the head it judged, as soon as that head's fast checks
+     (`core suite`, `receipts`, `preview`, `stage decision`, `quick start input
+     count (real browser)`) have all passed. A failed check leaves it open for
+     you to fix; a conflict gets one comment per head commit. The lists live in
+     `.github/merge-on-green.json`. The bot does not promote: the session, or
+     the main session, still promotes `dev` → `review` as below.
    - Wait for `architecture-sync` to settle: every push to `dev` starts a
      run that commits a refreshed `docs/ARCHITECTURE-CURRENT-DEV.md` back to
      `dev`, and a newer push cancels the older run. Promote only when the
