@@ -60,6 +60,8 @@ const {
 const EFFECT_PREFIX = triggersSection.addPrefixes[0];
 const STATUS_PREFIX = triggersSection.addPrefixes[1];
 const CHANGE_ATTRIBUTE_OP = opGroups.changeAttribute;
+const MODIFIER_OP = opGroups.modifier;
+const MODIFIER_ATTRIBUTE_TARGET = opGroups.modifierAttributeTarget;
 const ENTER_STANCE_OP = opGroups.enterStance;
 const STATUS_PARAM_OPS = new Set(opGroups.statusParam);
 const CARD_REF_OPS = new Set(opGroups.cardRef);
@@ -115,6 +117,12 @@ function countFieldFor(effect)
         return { field: effectFields.bands, signed: true, rangeKey: effectFields.bands };
     }
     return { field: effects.amountField, signed: false, rangeKey: effects.amountField };
+}
+
+function takesAttribute(effect)
+{
+    return effect.op === CHANGE_ATTRIBUTE_OP
+        || (effect.op === MODIFIER_OP && effect.modifies === MODIFIER_ATTRIBUTE_TARGET);
 }
 
 function countOf(effect)
@@ -208,12 +216,15 @@ function effectPart(effect, doIndex)
         targetText: targetValue !== null
             ? TargetName(targetValue)
             : text.noArea,
-        attribute: effect.op === CHANGE_ATTRIBUTE_OP
+        attribute: takesAttribute(effect)
             ? (effect.attribute || '')
             : null,
-        attributeText: effect.op === CHANGE_ATTRIBUTE_OP
+        attributeText: takesAttribute(effect)
             ? AttributeLabel(effect.attribute)
             : '',
+        modifies: effect.op === MODIFIER_OP
+            ? (effect.modifies || '')
+            : null,
         thisTurn: effect.op === CHANGE_ATTRIBUTE_OP
             ? effect.thisTurn === true
             : null,

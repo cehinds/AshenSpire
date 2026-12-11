@@ -452,8 +452,10 @@
       "triggeredTip": "triggeredTip"
     },
     "noCardText": "workspaceInspector.basics.noCard",
+    "modifiesSource": "modifierTargets",
     "fields": {
       "attribute": "attribute",
+      "modifies": "modifies",
       "duration": "duration",
       "stance": "stance",
       "card": "card",
@@ -478,6 +480,8 @@
     "opGroups": {
       "$note": "Shared effect op classifications used by Effects and Triggers view-models and edits.",
       "changeAttribute": "changeAttribute",
+      "modifier": "modifier",
+      "modifierAttributeTarget": "attribute",
       "enterStance": "enterStance",
       "moveEngagement": "moveEngagement",
       "damage": "damage",
@@ -637,6 +641,7 @@
       "signedAmountTip": "signedAmountTip",
       "targetTip": "targetTip",
       "attributeTip": "attributeTip",
+      "modifiesTip": "modifiesTip",
       "durationTip": "durationTip",
       "stanceTip": "stanceTip",
       "cardTip": "cardTip",
@@ -696,6 +701,8 @@
       "removeFilterTip": "removeFilterTip",
       "removeConditionTip": "removeConditionTip",
       "pickAttribute": "pickAttribute",
+      "pickModifies": "pickModifies",
+      "searchModifies": "searchModifies",
       "pickStance": "pickStance",
       "pickCard": "pickCard",
       "templatesLabel": "templatesLabel",

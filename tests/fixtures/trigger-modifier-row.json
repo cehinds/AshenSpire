@@ -1,0 +1,33 @@
+{
+  "titles": {
+    "number": "a modifier effect row exposes the number it changes",
+    "attribute": "a modifier of an attribute also exposes which attribute",
+    "other": "a modifier of another number has no attribute control"
+  },
+  "attributeTrigger": {
+    "on": "passive",
+    "do": [
+      {
+        "op": "modifier",
+        "modifies": "attribute",
+        "attribute": "constitution",
+        "amount": 1
+      }
+    ]
+  },
+  "damageTrigger": {
+    "on": "passive",
+    "do": [
+      {
+        "op": "modifier",
+        "modifies": "calc.outgoingDamage",
+        "amount": 1
+      }
+    ]
+  },
+  "expected": {
+    "attributeModifies": "attribute",
+    "attributeId": "constitution",
+    "damageModifies": "calc.outgoingDamage"
+  }
+}
