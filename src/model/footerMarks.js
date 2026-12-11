@@ -1,9 +1,12 @@
 // The marks a card's tags add to its footer, in tag order, each once. A tag draws one by its
 // Footer mark column (Game rules > Tags); where they sit and how big each mark is is the footer
 // settings of the Sigils list.
+import { ActiveRailConfig } from './cardIconRailConfig.js';
 import { ExpandCustomTags } from './customTags.js';
+import { SetActionSigilPreview } from '../content/combatSigils.js';
 import {
     balanceCardSigils,
+    balanceCardText,
     nodes,
 } from './effectConfig.js';
 import words from './footerMarks.json' with { type: 'json' };
@@ -98,4 +101,57 @@ export function FooterMarkLabels(markIds, labelOf)
 export function FooterFit(config = balanceCardSigils.footer)
 {
     return config[words.boxField].fit;
+}
+
+/**
+ * Studio follows the content editor: the marks each tag row names, and the footer settings,
+ * replace the shipped ones until the page reloads.
+ */
+export function SetFooterMarkPreview({
+    marks = null,
+    tagMarks = {},
+    footer = null,
+    foldRailSigils = {},
+})
+{
+    if (marks)
+    {
+        SetActionSigilPreview(marks);
+    }
+    for (const [tagId, railSigils] of Object.entries(foldRailSigils))
+    {
+        const rule = balanceCardText.foldTags?.[tagId];
+        if (rule)
+        {
+            rule.railSigils = railSigils;
+        }
+    }
+    for (const [tagId, marks] of Object.entries(tagMarks))
+    {
+        const row = nodes.find((node) => node.id === tagId);
+        for (const field of words.tagMarkFields)
+        {
+            if (row)
+            {
+                row[field] = marks[field] ?? words.blank;
+            }
+        }
+    }
+    if (footer)
+    {
+        Object.assign(balanceCardSigils.footer, footer);
+    }
+}
+
+/** One string that changes whenever a mark setting or a tag's marks do, for face caches. */
+export function FooterMarkSignature()
+{
+    const tagMarks = nodes.map((node) => words.tagMarkFields.map((field) => node[field]));
+    return JSON.stringify([
+        tagMarks,
+        balanceCardSigils.footer,
+        balanceCardSigils.marks,
+        balanceCardText.foldTags,
+        ActiveRailConfig()[words.railBoxField],
+    ]);
 }

@@ -7,5 +7,10 @@
   "labelSeparator": ", ",
   "countKeyField": "byMarkCount",
   "boxField": "markBox",
-  "blank": ""
+  "blank": "",
+  "tagMarkFields": [
+    "footerSigil",
+    "railSigil"
+  ],
+  "railBoxField": "markBox"
 }
