@@ -73,6 +73,7 @@
     "play": "playCard",
     "end": "endTurn"
   },
+  "classCardField": "specialCardPassive",
   "classCardEffect": "changeAttribute",
   "unequipField": "classUnequipped",
   "playCardName": "Strike",
@@ -90,7 +91,7 @@
     "classCardStat": "the class card's attribute points count while the class is held",
     "classCardGone": "the class card's attribute points leave with the class",
     "relics": "the character holds exactly one relic",
-    "strike": "playing Strike takes HP from the enemy",
+    "cardPlayed": "playing Strike takes HP from the enemy",
     "deckMove": "the enemy acts with a move one of its deck cards gave",
     "ended": "the fight ends with a win or a loss",
     "title": "the win or loss leads back to the title"

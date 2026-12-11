@@ -186,7 +186,7 @@ function checkStart(modules, payload, opened)
 
 function classCardIdOf(registries)
 {
-    return registries.classes.get(fixture.fight.character).specialCardId;
+    return registries.classes.get(fixture.fight.character)[fixture.classCardField];
 }
 
 function checkDeck(payload, records, opened)
@@ -304,7 +304,7 @@ test(fixture.title, { skip: snapshot ? false : fixture.skip, timeout: fixture.ti
         checkStart(modules, payload, opened);
         const hpBefore = combat.enemies[0].hp;
         playCardOn(send, combat, cardNamed(combat, registries, fixture.playCardName));
-        assert.ok(combat.enemies[0].hp < hpBefore, fixture.messages.strike);
+        assert.ok(combat.enemies[0].hp < hpBefore, fixture.messages.cardPlayed);
         checkDeckMove(registries, send({ type: fixture.commands.end }).events);
         playOut(send, combat, registries);
         checkExit(modules, combat);
