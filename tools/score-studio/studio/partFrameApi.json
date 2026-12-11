@@ -1,0 +1,46 @@
+{
+  "$note": "The part frame API (partFrameApi.js): which layer each part draws as, where the frame, pin and flow live in the art file, and the schema the part panel shows.",
+  "file": "games/ashenspire/content/settings/art.json",
+  "rootKey": "balanceIllustratedCard",
+  "layerParts": {
+    "rules": "rules"
+  },
+  "textBoxSelector": ".ic-text[data-card-binding=\"rules\"]",
+  "faceSelector": ".illustrated-card-face",
+  "paths": {
+    "layerFit": ["rules", "textBox", "layerFit", "layers"],
+    "flow": ["textRules", "flow"],
+    "gap": ["rules", "textBox", "partGap"]
+  },
+  "keys": {
+    "frame": "frame",
+    "pin": "pin",
+    "edges": "edges"
+  },
+  "percent": 100,
+  "defaultDetachedSize": {
+    "w": 100,
+    "h": 20
+  },
+  "schema": {
+    "frame": [
+      { "key": "x", "label": "X", "unit": "%", "note": "Across, in % of the card width." },
+      { "key": "y", "label": "Y", "unit": "%", "note": "Down, in % of the card height." },
+      { "key": "w", "label": "W", "unit": "%", "note": "Width, in % of the card width." },
+      { "key": "h", "label": "H", "unit": "%", "note": "Height, in % of the card height." }
+    ],
+    "pin": {
+      "to": { "label": "Pin to", "note": "The layer this part's pinned edges follow." },
+      "edges": [
+        { "key": "top", "label": "Top", "unit": "cqw", "note": "Offset from the target's top edge, in card widths. Blank: not pinned." },
+        { "key": "right", "label": "Right", "unit": "cqw", "note": "Offset from the target's right edge, in card widths. Blank: not pinned." },
+        { "key": "bottom", "label": "Bottom", "unit": "cqw", "note": "Offset from the target's bottom edge, in card widths. Blank: not pinned." },
+        { "key": "left", "label": "Left", "unit": "cqw", "note": "Offset from the target's left edge, in card widths. Blank: not pinned." }
+      ]
+    }
+  },
+  "scopes": {
+    "all": "all",
+    "cardType": "cardType"
+  }
+}

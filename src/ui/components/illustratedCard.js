@@ -21,7 +21,7 @@ import {
 import { fitIllustratedCards } from './illustratedCardFitter.js';
 import { UNBUDGETED_CLAUSE_KINDS } from '../../model/cardFaceProjection.js';
 import { FitSettingsFor } from './fitRules.js';
-import { FittedLayer, LayerFitFor } from './layerFit.js';
+import { FittedLayer, LayerFitFor, PinTargetOf } from './layerFit.js';
 import { RulesFaceAttributes, RulesFontScale, RulesTextAlign, RulesTextBoxStyle } from './rulesTextBox.js';
 import { esc } from './tooltip.js';
 import {
@@ -239,7 +239,7 @@ function fitLayer(layer, context)
     return layer;
   }
   const { doc } = context;
-  const source = doc.layers.find(candidate => candidate.id === fit.fitTo);
+  const source = doc.layers.find(candidate => candidate.id === PinTargetOf(fit));
   const base = source
     ? resolveLayerGeometry(source, {
       ...context,
