@@ -1,7 +1,9 @@
 /* Score Studio Game rules, Features section: one dense line per feature, a switch on the right. */
 body.studio-body .ce-features-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  column-gap: var(--studio-gap-3);
+  align-content: start;
 }
 body.studio-body .ce-features-row {
   display: flex;
