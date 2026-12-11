@@ -1,6 +1,7 @@
 // The Game rules edits that are not saved yet, as an undo snapshot: the live value of every
 // changed file. Restoring puts them back and lets the sync event re-apply them to every face.
 import { OpenContentStoreNow, ReloadShownSection } from '../contentEditor/contentEditor.js';
+import words from './contentEdits.json' with { type: 'json' };
 
 let restoring = false;
 
@@ -75,4 +76,45 @@ export function RestoreContentEdits(edits)
     {
         restoring = false;
     }
+}
+
+function isBranch(value)
+{
+    return value !== null && typeof value === words.objectType;
+}
+
+// The first leaf, in key order, whose value differs: { path, value } or null.
+function firstLeafDifference(before, after, trail)
+{
+    if (!isBranch(before) || !isBranch(after))
+    {
+        return JSON.stringify(before) === JSON.stringify(after)
+            ? null
+            : { path: trail.join(words.pathJoin), value: after };
+    }
+    const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+    for (const key of keys)
+    {
+        const found = firstLeafDifference(before[key], after[key], [...trail, key]);
+        if (found)
+        {
+            return found;
+        }
+    }
+    return null;
+}
+
+/** The first change between two snapshots: { file, path, value }, or null when none. */
+export function FirstEditDifference(before, after)
+{
+    const files = new Set([...Object.keys(before), ...Object.keys(after)]);
+    for (const file of files)
+    {
+        const found = firstLeafDifference(before[file], after[file], []);
+        if (found)
+        {
+            return { file, ...found };
+        }
+    }
+    return null;
 }

@@ -31,6 +31,8 @@ const draftStatusText = TextGroup(historyTable.textGroup);
 let revision = 0;
 // True while an undo or redo restores a state, so appliers it wakes record no new point.
 let stepping = false;
+// The label of the change that leads from the state now to the next one on the redo stack.
+let pendingLabel;
 const HistoryActions = Object.freeze({
     undo: () =>
     {
@@ -159,6 +161,9 @@ export function SnapshotState(overrides = {})
         templates: state.templates,
         gameContent: state.gameContent,
         contentEdits: overrides.contentEdits ?? ContentEditsSnapshot(),
+        nextLabel: Object.hasOwn(overrides, historyTable.labelKey)
+            ? overrides[historyTable.labelKey]
+            : pendingLabel,
     });
 }
 
@@ -193,7 +198,8 @@ export function PushHistoryWith(overrides)
     {
         return;
     }
-    state.undoStack.push(SnapshotState(overrides));
+    state.undoStack.push(SnapshotState({ [historyTable.labelKey]: undefined, ...overrides }));
+    pendingLabel = undefined;
     if (state.undoStack.length > StudioSettings.history.undoDepth)
     {
         state.undoStack.shift();
@@ -313,6 +319,7 @@ export function RefreshDirtyStatus()
 export function RestoreSnapshot(snapshotText)
 {
     const snapshot = JSON.parse(snapshotText);
+    pendingLabel = snapshot.nextLabel;
     state.scoring = snapshot.scoring;
     state.baselineRanks = structuredClone(snapshot.baselineRanks || {});
     state.cards = snapshot.cards;

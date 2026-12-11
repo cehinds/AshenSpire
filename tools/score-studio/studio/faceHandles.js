@@ -20,6 +20,7 @@ import {
     BeginContentGesture,
     CancelContentGesture,
     ContentGestureBurst,
+    GestureLabel,
     EndContentGesture,
 } from './contentUndo.js';
 import { CanResize, DriverFor } from './faceHandles/drivers.js';
@@ -188,7 +189,7 @@ function applyResize(sessions, handle, pixelDelta, scope, event)
 
 // The pointer's total travel from the press, with Shift slowing the part of it made while held.
 // Nothing moves until the pointer has travelled the drag threshold, so a click changes nothing.
-function advanceTrack(track, origin, moveEvent)
+function advanceTrack(track, origin, moveEvent, label)
 {
     const step = {
         x: moveEvent.clientX - track.last.x,
@@ -215,7 +216,7 @@ function advanceTrack(track, origin, moveEvent)
         return;
     }
     track.started = true;
-    BeginContentGesture();
+    BeginContentGesture(label);
 }
 
 // A click on the frame's body, with no drag, selects the innermost part under it; Alt keeps the
@@ -237,6 +238,17 @@ function selectDeepest(upEvent)
     ApplyFaceSelection([entry], mode);
 }
 
+function gestureAction(handle, sessions)
+{
+    if (!handle)
+    {
+        return config.actions.move;
+    }
+    return sessions.length === config.single && sessions[0].session.Resize
+        ? config.actions.resize
+        : config.actions.scale;
+}
+
 async function beginGesture(event, handle)
 {
     event.preventDefault();
@@ -253,10 +265,14 @@ async function beginGesture(event, handle)
         y: event.clientY,
     };
     SetSnapSettings({ thresholdCqw: config.snapRadiusPx / scope.perCqw });
+    const label = GestureLabel(
+        gestureAction(handle, sessions),
+        items.map((item) => item.entry.partId),
+    );
     const track = { started: false, last: origin, pixelDelta: { x: 0, y: 0 } };
     const move = (moveEvent) =>
     {
-        advanceTrack(track, origin, moveEvent);
+        advanceTrack(track, origin, moveEvent, label);
         if (!track.started)
         {
             return;
@@ -364,7 +380,9 @@ function paintChip(rect)
         chipText = notice.text;
         document.body.append(chip);
     }
-    place(chip, rect.left, rect.top - chipConfig.gapPx - chipConfig.chipHeightPx);
+    const { face } = faceUnit(handled);
+    const above = face.top - chipConfig.gapPx - chipConfig.chipHeightPx;
+    place(chip, face.left, Math.max(above, chipConfig.minTopPx));
 }
 
 function paint()
@@ -419,7 +437,8 @@ async function scaleByNotch(items, event)
         ...faceUnit(items),
         start: groupRect(items),
     };
-    ContentGestureBurst();
+    const partIds = items.map((item) => item.entry.partId);
+    ContentGestureBurst(GestureLabel(config.actions.scale, partIds));
     const sessions = await beginSessions(items);
     const factor = event.deltaY > 0
         ? 1 / (1 + config.wheelFactor)

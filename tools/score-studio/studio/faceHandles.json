@@ -81,5 +81,10 @@
     "w": "ew-resize"
   },
   "handleAttribute": "corner",
-  "single": 1
+  "single": 1,
+  "actions": {
+    "move": "move",
+    "resize": "resize",
+    "scale": "scale"
+  }
 }

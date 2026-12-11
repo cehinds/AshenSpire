@@ -17,13 +17,18 @@ function refreshSelectedCard()
     RedrawInspector();
 }
 
+let appliedWording = null;
+
 function onContentSync(event)
 {
     const lists = WordingFromFiles(event?.detail?.files ?? []);
-    if (!Object.keys(lists).length)
+    const wording = JSON.stringify(lists);
+    // Only a change to the wording lists redraws the card text; other edits leave it alone.
+    if (!Object.keys(lists).length || wording === appliedWording)
     {
         return;
     }
+    appliedWording = wording;
     SetCardTextWording(lists);
     refreshSelectedCard();
 }

@@ -4,5 +4,28 @@
   "focusOutEvent": "focusout",
   "escapeKey": "Escape",
   "keyEvent": "keydown",
-  "burstIdleMs": 450
+  "burstIdleMs": 450,
+  "words": {
+    "field": "{section}: {field} → {value}",
+    "fieldOnly": "{field} → {value}",
+    "other": "Edited game rules",
+    "gesture": {
+      "move": "Moved {parts}",
+      "resize": "Resized {parts}",
+      "scale": "Scaled {parts}"
+    },
+    "partsJoiner": ", ",
+    "unnamed": "part",
+    "manyParts": "{count} parts",
+    "blankValue": ""
+  },
+  "tokens": {
+    "section": "{section}",
+    "field": "{field}",
+    "value": "{value}",
+    "parts": "{parts}",
+    "count": "{count}"
+  },
+  "manyFrom": 3,
+  "objectType": "object"
 }
