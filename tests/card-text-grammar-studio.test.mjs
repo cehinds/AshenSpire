@@ -1,30 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { MemoryStorage } from './helpers/studioStorage.mjs';
+import './helpers/studioStorageGlobal.mjs';
+import './helpers/studioLocationGlobal.mjs';
+import '../tools/score-studio/studio/naming.js';
+import '../tools/score-studio/studio/cardFaceBuild.js';
+import { TextFromEffects, TriggerPreviewSentence } from '../tools/score-studio/studio/effectText.js';
+import { WordingFiles, WordingFromFiles } from '../tools/score-studio/studio/cardWordingFiles.js';
+import { SetCardTextWording, SplitPrefix } from '../src/model/cardTextGrammar.js';
+import { cardFaceProjection } from '../src/model/cardFaceProjection.js';
+import { AutoTextApplies } from '../tools/score-studio/studio/cardEdit.js';
+import fixture from './fixtures/card-text-grammar-cards.json' with { type: 'json' };
+import eventsFile from '../games/ashenspire/rules/vocab/events.json' with { type: 'json' };
 
-globalThis.localStorage ??= MemoryStorage();
-globalThis.location ??= { search: '' };
-await import('../tools/score-studio/studio/naming.js');
-await import('../tools/score-studio/studio/cardFaceBuild.js');
-const { TextFromEffects, TriggerPreviewSentence } = await import(
-    '../tools/score-studio/studio/effectText.js'
-);
-const { WordingFromFiles } = await import('../tools/score-studio/studio/cardWordingFiles.js');
-const { SetCardTextWording, SplitPrefix } = await import('../src/model/cardTextGrammar.js');
-const { cardFaceProjection } = await import('../src/model/cardFaceProjection.js');
-const { AutoTextApplies } = await import('../tools/score-studio/studio/cardEdit.js');
-const wordingConfig = JSON.parse(
-    readFileSync(new URL('../tools/score-studio/studio/cardWordingSync.json', import.meta.url)),
-);
-const contentConfig = JSON.parse(
-    readFileSync(
-        new URL('../tools/score-studio/contentEditor/contentEditor.json', import.meta.url),
-    ),
-);
-const fixture = JSON.parse(
-    readFileSync(new URL('./fixtures/card-text-grammar-cards.json', import.meta.url)),
-);
+const [
+    firstTitle,
+    secondTitle,
+    thirdTitle,
+    fourthTitle,
+    fifthTitle,
+] = fixture.titles;
 
 function cardFor(entry)
 {
@@ -40,15 +34,7 @@ function cardFor(entry)
     };
 }
 
-function sectionPath(list)
-{
-    const id = wordingConfig.sections[list];
-    const { file } = contentConfig.sections.find((section) => section.id === id);
-
-    return file.split('#')[0];
-}
-
-test('each card reads the way its fixture says', () =>
+test(firstTitle, () =>
 {
     for (const entry of fixture.cases)
     {
@@ -56,7 +42,7 @@ test('each card reads the way its fixture says', () =>
     }
 });
 
-test('the trigger editor sentence is the card text without its prefix', () =>
+test(secondTitle, () =>
 {
     const grit = cardFor(fixture.cases[0]);
     const sentence = TriggerPreviewSentence(grit, grit.triggers[0]);
@@ -64,17 +50,18 @@ test('the trigger editor sentence is the card text without its prefix', () =>
     assert.equal(sentence, SplitPrefix(TextFromEffects(grit)).rest);
 });
 
-test('editing a phrase in the Event wording section changes the generated text', () =>
+test(thirdTitle, () =>
 {
     const { edit } = fixture;
-    const path = sectionPath(edit.file);
-    const events = JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url)));
+    const events = structuredClone(eventsFile);
     const entry = events.entries.find((row) => row.id === edit.eventId);
     entry.when = edit.when;
     const grit = cardFor(fixture.cases[0]);
     try
     {
-        SetCardTextWording(WordingFromFiles([{ path, text: JSON.stringify(events) }]));
+        SetCardTextWording(
+            WordingFromFiles([{ path: WordingFiles.events.path, text: JSON.stringify(events) }]),
+        );
         assert.equal(TextFromEffects(grit), edit.expected);
     }
     finally
@@ -84,7 +71,7 @@ test('editing a phrase in the Event wording section changes the generated text',
     assert.equal(TextFromEffects(grit), fixture.cases[0].expected);
 });
 
-test('a card with its own text keeps it and the face prints it', () =>
+test(fourthTitle, () =>
 {
     const card = {
         ...cardFor(fixture.cases[0]),
@@ -95,8 +82,15 @@ test('a card with its own text keeps it and the face prints it', () =>
     const face = cardFaceProjection(card, { authoredHtml: card.textTemplate });
 
     assert.equal(AutoTextApplies(card, true), false);
-    assert.deepEqual(
-        face.clauses.map((clause) => clause.html),
-        [fixture.override.text.replace(/\.$/, '')],
-    );
+    assert.deepEqual(face.clauses.map((clause) => clause.html), [fixture.override.faceClause]);
+});
+
+test(fifthTitle, () =>
+{
+    for (const line of fixture.faceLines)
+    {
+        const face = cardFaceProjection(fixture.base, { authoredHtml: line.text });
+
+        assert.deepEqual(face.clauses.map((clause) => clause.html), [line.clause]);
+    }
 });

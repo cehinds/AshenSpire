@@ -3,36 +3,65 @@
   "base": {
     "id": "fixture.grit",
     "type": "skill",
-    "tags": ["trait:power"],
+    "tags": [
+      "trait:power"
+    ],
     "keywords": [],
     "effects": []
   },
-  "block": { "op": "block", "target": "self", "amount": 1 },
+  "block": {
+    "op": "block",
+    "target": "self",
+    "amount": 1
+  },
   "cases": [
     {
       "label": "Grit: a trigger plus a qualifier condition",
-      "trigger": { "on": "cardPlayed", "if": { "p": "chain", "family": "maneuver:" } },
+      "trigger": {
+        "on": "cardPlayed",
+        "if": {
+          "p": "chain",
+          "family": "maneuver:"
+        }
+      },
       "expected": "Power: When you play a card of the same stance as your last, gain 1 Block."
     },
     {
       "label": "end of turn plus an if condition",
-      "trigger": { "on": "playerTurnEnd", "if": { "p": "inStance", "stance": "defend" } },
-      "expected": "Power: At the end of your turn, gain 1 Block if you are in Defend stance."
+      "trigger": {
+        "on": "playerTurnEnd",
+        "if": {
+          "p": "inStance",
+          "stance": "gorefire"
+        }
+      },
+      "expected": "Power: At the end of your turn, gain 1 Block if you are in Gorefire Stance stance."
     },
     {
       "label": "a duration leads",
-      "trigger": { "on": "hpLost", "limitPerTurn": 1 },
+      "trigger": {
+        "on": "hpLost",
+        "limitPerTurn": 1
+      },
       "expected": "Power: Once per turn, when you take damage, gain 1 Block."
     },
     {
       "label": "a non-power trigger card has no prefix",
       "tags": [],
-      "trigger": { "on": "hpLost" },
+      "trigger": {
+        "on": "hpLost"
+      },
       "expected": "When you take damage, gain 1 Block."
     },
     {
       "label": "a one-shot power",
-      "effects": [{ "op": "block", "target": "self", "amount": 3 }],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 3
+        }
+      ],
       "expected": "Power: Gain {block} Block."
     }
   ],
@@ -45,6 +74,24 @@
   },
   "override": {
     "$note": "A card with its own text keeps it: Studio does not write over it and the face prints it.",
-    "text": "Gain 1 Block when you chain a stance."
-  }
+    "text": "Gain 1 Block when you chain a stance.",
+    "faceClause": "Gain 1 Block when you chain a stance"
+  },
+  "titles": [
+    "each card reads the way its fixture says",
+    "the trigger editor sentence is the card text without its prefix",
+    "editing a phrase in the Event wording section changes the generated text",
+    "a card with its own text keeps it and the face prints it",
+    "a Power line keeps its trigger sentence whole on the face"
+  ],
+  "faceLines": [
+    {
+      "text": "Power: At the end of your turn, gain 1 Block if you are in Defend stance.",
+      "clause": "Power: At the end of your turn, gain 1 Block if you are in Defend stance"
+    },
+    {
+      "text": "Power: When you play a card of the same stance as your last, gain 1 Block.",
+      "clause": "Power: When you play a card of the same stance as your last, gain 1 Block"
+    }
+  ]
 }
