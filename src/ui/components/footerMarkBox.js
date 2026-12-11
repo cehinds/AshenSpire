@@ -58,3 +58,10 @@ export function PaintFooterMarks(face, doc, paint)
     }
     face.querySelectorAll(settings.paint.markSelector).forEach((node) => paint(node, look));
 }
+
+/** True for a rail mark drawn from the Sigils list: the layout's stock symbols never replace it. */
+export function SigilDrawn(node)
+{
+    const iconId = node.dataset?.[settings.paint.iconIdKey] ?? settings.blank;
+    return settings.paint.sigilPrefixes.some((prefix) => iconId.startsWith(prefix));
+}
