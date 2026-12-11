@@ -65,3 +65,26 @@ export function OnFormRowsChanged(listener)
     listeners.add(listener);
     return () => listeners.delete(listener);
 }
+
+let advancedOpen = false;
+const advancedListeners = new Set();
+
+/** True when the Advanced group of a form is open: the layout's choice, then the user's. */
+export function AdvancedOpen()
+{
+    return advancedOpen;
+}
+
+/** Sets whether Advanced groups start open (the layout file's value or the user's choice). */
+export function SetAdvancedOpen(open)
+{
+    advancedOpen = Boolean(open);
+    advancedListeners.forEach((listener) => listener(advancedOpen));
+}
+
+/** Calls the listener when the Advanced groups are opened or folded. */
+export function OnAdvancedOpenChanged(listener)
+{
+    advancedListeners.add(listener);
+    return () => advancedListeners.delete(listener);
+}

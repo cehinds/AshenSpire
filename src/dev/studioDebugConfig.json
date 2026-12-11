@@ -26,6 +26,12 @@
         "path": ["base", "markBox"],
         "apply": "railMarkBox"
       }
+    ],
+    "cardViews": [
+      {
+        "path": [],
+        "apply": "cardViews"
+      }
     ]
   },
   "noteKey": "$note"

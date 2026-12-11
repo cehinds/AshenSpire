@@ -1074,3 +1074,21 @@ body.studio-body .ce-part-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 body.studio-body .ce-part-chip { padding: 1px 6px; border: 1px solid var(--st-border, #555); border-radius: 10px; font-size: 11px; }
 body.studio-body .ce-part-note { font-size: 11px; opacity: 0.75; }
 body.studio-body .ce-field[data-field-path$=".heading"] .ce-label { font-weight: 600; opacity: 0.9; padding-top: 6px; }
+body.studio-body .ce-form-body > .ce-advanced { grid-column: 1 / -1; }
+body.studio-body .ce-advanced-summary { cursor: pointer; color: var(--st-muted); padding: 2px 0; }
+body.studio-body .ce-advanced-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: center;
+  margin-top: 6px;
+}
+body.studio-body .ce-form-body.is-stacked .ce-advanced-body { grid-template-columns: minmax(0, 1fr); }
+body.studio-body .ce-override-dot {
+  border: 0;
+  background: none;
+  padding: 0 0 0 4px;
+  color: var(--ce-selection-color, var(--studio-accent, #d6bd85));
+  cursor: pointer;
+  font-size: 10px;
+}

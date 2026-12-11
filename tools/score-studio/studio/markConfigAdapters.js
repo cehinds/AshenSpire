@@ -2,8 +2,7 @@
 // Studio fields, the card faces and the hand handles all see one value. The editing code works in
 // cqw; a group kept in percent is converted here.
 import { GetFieldValue, SetFieldValue } from '../contentEditor/fieldPaths.js';
-import { ContentEditorStore } from '../contentEditor/contentEditor.js';
-import { OpenGameRules } from './gameRulesHost.js';
+import { OpenFileRoot } from './faceHandles/contentRoot.js';
 import config from './markConfigAdapters.json' with { type: 'json' };
 
 const { keys } = config;
@@ -18,17 +17,6 @@ export function MarkTargetOf(partId)
             ...config.targets[name],
         }
         : null;
-}
-
-async function openRoot(target)
-{
-    await OpenGameRules();
-    const store = await ContentEditorStore();
-    await store.Load(target.file);
-    return {
-        root: () => GetFieldValue(store.Root(target.file), target.root),
-        changed: () => store.MarkChanged(target.file),
-    };
 }
 
 function axisFactor(target, axis)
@@ -88,7 +76,7 @@ function writeGroupTo(root, target, sizePath, values)
 /** An adapter over one target's file for markBoxEdit; markCount picks the footer's size row. */
 export async function OpenMarkAdapter(target, markCount)
 {
-    const file = await openRoot(target);
+    const file = await OpenFileRoot(target.file, target.root, target.section);
     const sizePath = target.sizePath.replace(config.countPlaceholder, String(markCount));
     return {
         groupBox: () => groupBoxOf(file.root(), target, sizePath),

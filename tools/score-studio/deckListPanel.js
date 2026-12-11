@@ -1,4 +1,8 @@
 // Compact deck membership rows for the dockable customization pane.
+import {
+    CardMounts,
+    TagCardView,
+} from './engineAdapter.js';
 import { StaminaCostOf } from '../../src/model/chargedCost.js';
 import { createCustomDeck } from './customDecks.js';
 import {
@@ -405,6 +409,10 @@ export function initDeckListPanel(ctx)
     {
         const thumb = document.createElement(DomTag.Span);
         thumb.className = DeckListClass.MemberThumb;
+        TagCardView(
+            thumb,
+            CardMounts.studioDeckList,
+        );
         const signature = JSON.stringify(card);
         const cached = thumbCache.get(card.id);
         if (cached?.signature === signature)
@@ -443,6 +451,10 @@ export function initDeckListPanel(ctx)
         cost.className = DeckListClass.MemberCost;
         const thumb = document.createElement(DomTag.Span);
         thumb.className = DeckListClass.MemberThumb;
+        TagCardView(
+            thumb,
+            CardMounts.studioDeckList,
+        );
         head.append(thumb, name, effect, cost);
         paintMemberHead(head, card);
         head.title = StudioText('gallery.deckList.expand', { name: card.name });

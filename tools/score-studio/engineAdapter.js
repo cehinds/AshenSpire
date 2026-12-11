@@ -27,6 +27,7 @@ export { TextTokenEntry } from '../../src/model/cardTextTokens.js';
 export { CardTextWords } from '../../src/ui/components/cardTextChips.js';
 export { RulesTextBoxSignature, SetRulesTextBoxPreview } from '../../src/ui/components/rulesTextBox.js';
 export {
+    ResolveTextRule,
     RulesInForce,
     SetTextRulesPreview,
     TextRulesSignature,
@@ -57,6 +58,12 @@ export {
     SetFooterMarkPreview,
 } from '../../src/model/footerMarks.js';
 export { SetActionSigilPreview } from '../../src/content/combatSigils.js';
+export {
+    ApplyCardViews,
+    CardMounts,
+    SetCardViewsPreview,
+    TagCardView,
+} from '../../src/ui/components/cardViews.js';
 export { SetRailMarkBoxPreview } from '../../src/model/cardIconRailConfig.js';
 export {
     SetCardTypesPreview,
@@ -69,6 +76,28 @@ export {
     MarkBoxKeys,
     ResolveMarkBox,
 } from '../../src/model/markBoxEdit.js';
+export {
+    FitWrites,
+    InsetStart,
+    RectAfterMove,
+    RectAfterResize,
+    RectAfterScale,
+    RectAfterShift,
+} from '../../src/model/boxHandleEdit.js';
+export {
+    NumberOr,
+    OffsetAfter,
+    ScaleAfter,
+    UnscaledSize,
+} from '../../src/model/textHandleEdit.js';
+export { MarqueePicks } from '../../src/model/marqueeSelect.js';
+export { MoveSessions, ScaleShift, ScaleSessions } from '../../src/model/groupGesture.js';
+export {
+    OnSnapChange,
+    SetSnapSettings,
+    SnapSettings,
+    SnapToGrid,
+} from '../../src/model/snapGrid.js';
 
 export {
     DurationPhrase,

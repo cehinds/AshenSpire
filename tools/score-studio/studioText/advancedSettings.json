@@ -84,6 +84,11 @@
       "label": "Solution Explorer folded",
       "hint": "A fresh or reset layout starts with Solution Explorer folded to its edge tab. A saved layout keeps its own."
     },
+    "formAdvancedOpen": {
+      "$note": "The row's label and hover hint.",
+      "label": "Advanced fields start open",
+      "hint": "Game rules forms show their Advanced group open instead of folded."
+    },
     "cardPreviewEnabled": {
       "$note": "The row's label and hover hint.",
       "label": "Card preview with card sections",

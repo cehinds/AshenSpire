@@ -1,3 +1,4 @@
+import { CardMounts, TagCardView } from './cardViews.js';
 import { matchViewMedia } from '../viewViewport.js';
 // Production creation surfaces. The catalogue and the live flow share these
 // DOM parts; text, trim, material and icon geometry remain independent.
@@ -270,6 +271,7 @@ export function createCreationFeatBrowser({ feats = [], groups = null, selectedI
 export function decorateCreationWorkspace(root) {
   if (!root) return root;
   root.classList.add('cc-design-workspace');
+  TagCardView(root, CardMounts.creation);
   paintScope(root);
   const hooks = [
     ['.modal-head', 'header'], ['.modal-foot', 'footer'], ['.cz-scroll', 'page-body'],
