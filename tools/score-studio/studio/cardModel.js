@@ -178,7 +178,36 @@ function createOpenReferenceRun(wantedClass)
     throw lastError;
 }
 
+// No class could start a run (a project class with no starting kit, say): cards are still drawn,
+// from the profile alone, and carry no measured values.
+function unavailableReferenceContext()
+{
+    return {
+        cls: null,
+        unavailable: true,
+        run: {
+            gameProfile: studioRegistries.gameProfile,
+            relics: [],
+        },
+        combat: null,
+        enemy: null,
+    };
+}
+
 function createReferenceContext(wantedClass)
+{
+    try
+    {
+        return createMeasuredContext(wantedClass);
+    }
+    catch (error)
+    {
+        console.error(wantedClass, error);
+        return unavailableReferenceContext();
+    }
+}
+
+function createMeasuredContext(wantedClass)
 {
     const { classId: referenceClass, run } = createOpenReferenceRun(wantedClass);
     run.relics = [];
