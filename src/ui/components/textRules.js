@@ -6,9 +6,12 @@ import { CardWordingSettings } from '../../model/cardTextGrammar.js';
 import { FillTemplate } from '../../model/textTemplate.js';
 import { FillMissing } from '../../model/fillMissing.js';
 import { PlaceParts } from './partPlacement.js';
+import { ScaleOfSize } from '../../model/textSize.js';
 
 const SHIPPED = balance.illustratedCard.textRules;
 const NOTHING = '';
+const NONE = 0;
+const NEUTRAL = 1;
 const FIRST_RANK = 1;
 const TYPE_BONUS = FIRST_RANK;
 const ID_BONUS = TYPE_BONUS + FIRST_RANK;
@@ -86,13 +89,31 @@ function legacyFields(section, textRules, wording)
   return Object.fromEntries(found.filter(([, value]) => value !== undefined));
 }
 
-function overlay(base, layer, inherit)
+// A layer that sets one of a pair of exclusive fields (a size multiple or a size) clears the other.
+function clearRivals(base, set, exclusive)
 {
-  const set = Object.entries(layer).filter(([, value]) => !isBlank(value, inherit));
+  const cleared = { ...base };
+  exclusive.forEach((group) =>
+  {
+    const winner = group.find((name) => name in set);
+    group.filter((name) => winner && name !== winner).forEach((name) =>
+    {
+      cleared[name] = NOTHING;
+    });
+  });
+
+  return cleared;
+}
+
+function overlay(base, layer, inherit, exclusive = [])
+{
+  const set = Object.fromEntries(
+    Object.entries(layer).filter(([, value]) => !isBlank(value, inherit)),
+  );
 
   return {
-    ...base,
-    ...Object.fromEntries(set),
+    ...clearRivals(base, set, exclusive),
+    ...set,
   };
 }
 
@@ -132,10 +153,12 @@ export function ResolveTextRule(
 )
 {
   const { inherit } = textRules;
+  const exclusive = textRules.exclusive ?? [];
   const matching = MatchingRules(section, cardType, textRules, cardId);
-  const legacy = overlay(textRules.global, legacyFields(section, textRules, wording), inherit);
+  const legacyLayer = legacyFields(section, textRules, wording);
+  const legacy = overlay(textRules.global, legacyLayer, inherit, exclusive);
 
-  return matching.reduce((fields, entry) => overlay(fields, entry, inherit), legacy);
+  return matching.reduce((fields, entry) => overlay(fields, entry, inherit, exclusive), legacy);
 }
 
 function activeSections(textRules)
@@ -177,13 +200,29 @@ function familyCss(id, textRules)
 }
 
 // The style each field writes for its value (a family id, a choice word, a number).
-function styleFor(name, value, textRules)
+// A size is written as a multiple of the element's text layer, so a fit that shrinks the layer
+// shrinks it too and an unshrunk one shows exactly the size set.
+function sizeMultiple(value, textRules, element)
+{
+  const { sizeUnits } = textRules;
+  const layer = element.closest?.(sizeUnits.baseSelector);
+  const base = Number(layer?.dataset?.[sizeUnits.baseKey]);
+
+  return base > NONE
+    ? ScaleOfSize(value, sizeUnits, base)
+    : NEUTRAL;
+}
+
+function styleFor(name, value, textRules, element)
 {
   const field = textRules.fields[name];
   const choice = field.choices?.[value];
+  const shown = field.size
+    ? sizeMultiple(value, textRules, element)
+    : value;
   const written = name === textRules.familyField
     ? familyCss(value, textRules)
-    : choice ?? value;
+    : choice ?? shown;
   const text = field.template
     ? FillTemplate(field.template, { value: written })
     : String(written) + (field.unit ?? NOTHING);
@@ -207,7 +246,7 @@ function writeStyles(element, fields, section, textRules)
     {
       continue;
     }
-    setStyles(element, styleFor(name, value, textRules));
+    setStyles(element, styleFor(name, value, textRules, element));
   }
 }
 

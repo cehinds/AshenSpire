@@ -6,8 +6,10 @@ import { AnchorPlacement } from './rulesAnchor.js';
 import { ResolveSpacing, SpacingOf, SpacingUnit } from './boxSpacing.js';
 import { FillTemplate } from '../../model/textTemplate.js';
 import { FillMissing } from '../../model/fillMissing.js';
+import { CardPxOf, FitBehaviourOf, IsSize } from '../../model/textSize.js';
 
 const TEXT_BOX = balance.illustratedCard.rules.textBox;
+const SIZE_UNITS = balance.illustratedCard.textRules.sizeUnits;
 const NO_PADDING = 0;
 const NOTHING = '';
 const NEUTRAL_SCALE = 1;
@@ -120,11 +122,25 @@ export function CurrentTextBox()
   return previewTextBox || TEXT_BOX;
 }
 
+// A saved text box without a fit behaviour keeps the one its scales meant.
+function withFitBehaviour(textBox)
+{
+  const behaviour = FitBehaviourOf({
+    fitBehaviours: TEXT_BOX.fitBehaviours,
+    ...textBox,
+  });
+
+  return {
+    ...textBox,
+    fitBehaviour: behaviour,
+  };
+}
+
 /** Studio hands in the text box settings it is editing, or null to go back to the game's. */
 export function SetRulesTextBoxPreview(textBox)
 {
   previewTextBox = textBox
-    ? FillMissing(TEXT_BOX, textBox)
+    ? FillMissing(TEXT_BOX, withFitBehaviour(textBox))
     : null;
 }
 
@@ -229,6 +245,13 @@ function clampFloor(textBox, width)
     : null;
 }
 
+function sizeInPx(size, width)
+{
+  return IsSize(size)
+    ? CardPxOf(size, SIZE_UNITS, width)
+    : null;
+}
+
 function clampCeiling(textBox, width)
 {
   return smallest([inCardWidths(textBox.clampMaxCqw, width), positive(textBox.clampMaxPx)]);
@@ -245,16 +268,27 @@ function clampCeiling(textBox, width)
 export function RulesFontBounds(card, textBox = previewTextBox || TEXT_BOX)
 {
   const { base, top, width } = card;
+  const behaviours = textBox.fitBehaviours ?? TEXT_BOX.fitBehaviours;
+  const behaviour = FitBehaviourOf({
+    fitBehaviours: behaviours,
+    ...textBox,
+  });
   const minScale = positive(textBox.minScale) ?? NEUTRAL_SCALE;
   const fixedSize = inCardWidths(textBox.fixedCqw, width) ?? base;
   const isFixed = textBox.mode === textBox.modes?.fixed;
   const maxScale = positive(textBox.maxScale) ?? NEUTRAL_SCALE;
+  const sizeLow = sizeInPx(textBox.minSizePt, width);
+  const sizeHigh = sizeInPx(textBox.maxSizePt, width);
+  const grows = behaviour === behaviours.grow;
   const high = isFixed
     ? fixedSize
-    : top * maxScale;
-  const low = (isFixed
+    : (grows && sizeHigh) || top * (grows ? maxScale : NEUTRAL_SCALE);
+  const scaledLow = (isFixed
     ? fixedSize
     : base) * minScale;
+  const low = behaviour === behaviours.fixed
+    ? top
+    : sizeLow ?? scaledLow;
   const floor = clampFloor(textBox, width);
   const ceiling = clampCeiling(textBox, width);
   const bounded = clampTo(high, floor, ceiling);
