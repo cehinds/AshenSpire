@@ -295,7 +295,7 @@ export class ContentSection
             entry.key,
         ].join(SCOPE_JOIN);
         const scope = this.problems.Scope(scopeKey);
-        scope.SetHidden(this.visibility.Hidden(this.config.id));
+        scope.SetHidden(this.visibility.EffectivelyHidden(this.config.id));
         return scope;
     }
 
@@ -681,7 +681,7 @@ export class ContentSection
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
         this.priceControls = [];
-        const hidden = this.visibility.Hidden(this.config.id);
+        const hidden = this.visibility.EffectivelyHidden(this.config.id);
         const shown = entry.fields
             .filter((field) => !hidden.has(field.path))
             .filter((field) => FieldShown(field, entry.Read()));

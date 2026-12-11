@@ -17,6 +17,7 @@ const { TriggerEffectChoices, CardEffectChoices } = await import(
 const { OffFeatureKinds, SkippedWithOffFeature } = await import(
     '../tools/score-studio/studio/features/offFeatureFilter.js'
 );
+const { FieldVisibility } = await import('../tools/score-studio/contentEditor/fieldVisibility.js');
 const { TriggerEventChoices } = await import(
     '../tools/score-studio/studio/workspace/inspector/triggersModel.js'
 );
@@ -98,4 +99,23 @@ test(surfaces.titles.stanceBonus, () =>
     surfaces.stanceBonus.hidden.forEach((key) => assert.ok(!after.includes(key), key));
     surfaces.stanceBonus.stillShown.forEach((key) => assert.ok(after.includes(key), key));
     withPoiseOn();
+});
+
+test(surfaces.titles.fields, () =>
+{
+    const visibility = new FieldVisibility(null);
+    const { userHidden } = surfaces.fields;
+    visibility.Save(userHidden.section, [userHidden.path]);
+    withPoiseOff();
+    for (const field of surfaces.fields.hidden)
+    {
+        assert.ok(visibility.EffectivelyHidden(field.section).has(field.path), field.path);
+        assert.ok(!visibility.Hidden(field.section).has(field.path), field.path);
+    }
+    assert.ok(visibility.EffectivelyHidden(userHidden.section).has(userHidden.path));
+    withPoiseOn();
+    for (const field of surfaces.fields.hidden)
+    {
+        assert.ok(!visibility.EffectivelyHidden(field.section).has(field.path), field.path);
+    }
 });

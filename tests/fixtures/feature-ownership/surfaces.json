@@ -12,7 +12,8 @@
     "effects": "the effect picker drops the Poise effects and statuses when Poise is off",
     "events": "the event picker drops the Poise events when Poise is off",
     "cardEffects": "the card effects picker drops the Poise effects when Poise is off",
-    "stanceBonus": "the stance bonus numbers drop the Poise key when Poise is off"
+    "stanceBonus": "the stance bonus numbers drop the Poise key when Poise is off",
+    "fields": "the Game rules forms hide the Poise fields when Poise is off and keep the saved choice"
   },
   "effects": {
     "hidden": [
@@ -56,5 +57,29 @@
       "blockMultiplier"
     ]
   },
-  "encoding": "utf8"
+  "encoding": "utf8",
+  "fields": {
+    "hidden": [
+      {
+        "section": "enemies",
+        "path": "stats.poiseMax"
+      },
+      {
+        "section": "mechanicsGuard",
+        "path": "requiresPoise"
+      },
+      {
+        "section": "weapons",
+        "path": "piece.poiseThreshold"
+      },
+      {
+        "section": "armour",
+        "path": "piece.poiseThreshold"
+      }
+    ],
+    "userHidden": {
+      "section": "enemies",
+      "path": "stats.name"
+    }
+  }
 }

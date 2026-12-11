@@ -14,9 +14,10 @@ import {
     WithoutHiddenIds,
 } from '../../../../engine/core/features/featureOwnership.js';
 import { NormalizeRegistry } from '../../../../engine/core/features/featureState.js';
-import { state } from '../studioState.js';
 
 const registry = NormalizeRegistry(gameFeatures);
+const noContent = () => ({});
+let projectContent = noContent;
 const memo = {
     text: null,
     game: null,
@@ -75,6 +76,15 @@ function taggedRows(kind)
 }
 
 /**
+ * Tells the filter where the open project's game content lives, so this file needs no state.
+ * @param {Function} source Returns the project's game content, path to text.
+ */
+export function UseProjectContent(source)
+{
+    projectContent = source;
+}
+
+/**
  * The game file a project's content holds, parsed; null when the project never edited it.
  * @param {object} content The project's game content, path to text.
  * @returns {object | null} The game file.
@@ -116,7 +126,7 @@ export function HiddenIdsIn(kind, game)
  */
 export function OpenProjectHidden(kind)
 {
-    return HiddenIdsIn(kind, ProjectGame(state.gameContent));
+    return HiddenIdsIn(kind, ProjectGame(projectContent()));
 }
 
 /**
@@ -142,10 +152,18 @@ export function SkippedWithOffFeature(kind, configured = [])
     return [...configured, ...OpenProjectHidden(kind)];
 }
 
-/** The id a form field answers to: its section and its path. */
-export function FieldOwnerId(sectionId, fieldPath)
+/**
+ * The paths of one Game rules section's fields that the open project hides.
+ * @param {string} sectionId The section the form belongs to.
+ * @returns {string[]} The field paths.
+ */
+export function HiddenFieldPaths(sectionId)
 {
-    return [sectionId, fieldPath].join(config.fieldIdJoin);
+    const prefix = `${sectionId}${config.fieldIdJoin}`;
+
+    return [...OpenProjectHidden(config.kinds.fields)]
+        .filter((fieldId) => fieldId.startsWith(prefix))
+        .map((fieldId) => fieldId.slice(prefix.length));
 }
 
 /** The kind ids, so a surface names the kind from one place. */
