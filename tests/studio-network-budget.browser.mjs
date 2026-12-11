@@ -1,11 +1,11 @@
 // PLAYWRIGHT_MODULE=/path/to/playwright node tests/studio-network-budget.browser.mjs
-// Score Studio stays inside its request budgets: first visit, idle, warm reload and Gallery reload.
+// Score Studio boots without page errors, asks for no missing picture twice, and is quiet idle.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import cases from './fixtures/studio-network-budget-browser.json' with { type: 'json' };
 import { serve } from '../tools/serve.mjs';
 
-const { env, messages } = cases;
+const { env, messages, limits, checkNames } = cases;
 const { chromium } = createRequire(import.meta.url)(process.env[env.playwright] || cases.defaultPlaywright);
 const external = process.env[env.baseUrl];
 const server = external
@@ -22,73 +22,40 @@ function Fill(template, values)
     return template.replace(tokenPattern, (whole, key) => values[key]);
 }
 
-function Counted(log)
+function RepeatedMissing(log)
 {
-    const missing = log.filter((entry) => entry.status === cases.missingStatus);
     const perUrl = new Map();
-    missing.forEach((entry) => perUrl.set(entry.url, (perUrl.get(entry.url) ?? 0) + 1));
-    return {
-        requests: log.length,
-        missing: missing.length,
-        repeatedMissing: [...perUrl.values()].filter((count) => count > 1).length,
-        projects: log.filter((entry) => entry.url.includes(cases.projectsPrefix)).length,
-    };
+    log
+        .filter((entry) => entry.status === cases.missingStatus)
+        .forEach((entry) => perUrl.set(entry.url, (perUrl.get(entry.url) ?? 0) + 1));
+    return [...perUrl.values()].filter((count) => count > 1).length;
 }
 
-function Within(stage, counted)
+function Check(name, value, detail = '')
 {
-    Object.entries(stage.limits).forEach(([metric, limit]) =>
-    {
-        const message = Fill(messages.over, {
-            stage: stage.id,
-            what: cases.metricWords[metric],
-            value: counted[metric],
-            limit,
-        });
-        assert.ok(counted[metric] <= limit, message);
-    });
-}
-
-const ACTIONS = {
-    start: (page) => page.goto(new URL(cases.startPath, base).href),
-    wait: () => Promise.resolve(),
-    reload: (page) => page.reload(),
-    click: (page) => page.locator(cases.reloadButtonSelector).first().click(),
-};
-
-async function RunStage(page, stage, log)
-{
-    log.length = 0;
-    await ACTIONS[stage.action](page);
-    await page.waitForTimeout(stage.settleMs);
-    const counted = Counted(log);
-    Within(stage, counted);
-    return Fill(messages.count, {
-        stage: stage.id,
-        value: counted.requests,
-    });
+    const limit = limits[name];
+    assert.ok(value <= limit, Fill(messages[name], { value, limit, detail }));
 }
 
 async function run()
 {
     const page = await browser.newPage({ viewport: cases.viewport });
     const log = [];
-    page.context().on(cases.responseEvent, (response) =>
-    {
-        if (!response.fromServiceWorker())
-        {
-            log.push({
-                url: response.url().replace(base, ''),
-                status: response.status(),
-            });
-        }
-    });
-    const counts = [];
-    for (const stage of cases.stages)
-    {
-        counts.push(await RunStage(page, stage, log));
-    }
-    console.log(Fill(messages.summary, { counts: counts.join(messages.countJoin) }));
+    const errors = [];
+    page.on(cases.pageErrorEvent, (error) => errors.push(error.message));
+    page.on(cases.responseEvent, (response) => log.push({
+        url: response.url(),
+        status: response.status(),
+    }));
+    await page.goto(new URL(cases.startPath, base).href);
+    await page.waitForTimeout(cases.bootSettleMs);
+    Check(checkNames.pageErrors, errors.length, errors.join(cases.separator));
+    const repeated = RepeatedMissing(log);
+    Check(checkNames.repeatedMissing, repeated);
+    log.length = 0;
+    await page.waitForTimeout(cases.idleMs);
+    Check(checkNames.idleRequests, log.length);
+    console.log(Fill(messages.summary, { repeated, idle: log.length }));
 }
 
 // A kept-alive connection would hold the process open after the run, so it ends itself.

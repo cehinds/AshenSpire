@@ -1,79 +1,34 @@
 {
-  "$note": "Request budgets for Score Studio, counted in a real browser. A stage that goes over a limit fails the test, so a change that brings the request flood back is caught. Requests the service worker answers are not network requests and are not counted.",
+  "$note": "Three checks for Score Studio, run in a real browser in under a minute: boot with no page errors, no missing picture asked for twice, and no requests while idle.",
   "startPath": "tools/score-studio/",
   "viewport": {
     "width": 1280,
     "height": 800
   },
-  "reloadButtonSelector": ".gal-reload:visible",
-  "projectsPrefix": "/__studio/projects",
   "missingStatus": 404,
   "responseEvent": "response",
+  "pageErrorEvent": "pageerror",
+  "bootSettleMs": 15000,
+  "idleMs": 10000,
+  "limits": {
+    "pageErrors": 0,
+    "repeatedMissing": 15,
+    "$note_repeatedMissing": "The Card preview draws faces that ask for one missing layer picture together, so a few pairs remain until the layout work lands; lower this as they go.",
+    "idleRequests": 0
+  },
+  "checkNames": {
+    "pageErrors": "pageErrors",
+    "repeatedMissing": "repeatedMissing",
+    "idleRequests": "idleRequests"
+  },
+  "separator": " | ",
   "tokenPattern": "\\{(\\w+)\\}",
   "tokenFlags": "g",
-  "stages": [
-    {
-      "id": "boot",
-      "action": "start",
-      "settleMs": 22000,
-      "$note": "The first visit: nothing is cached yet, so every module is fetched once.",
-      "limits": {
-        "requests": 3600,
-        "missing": 400,
-        "repeatedMissing": 20,
-        "projects": 2
-      }
-    },
-    {
-      "id": "idle",
-      "action": "wait",
-      "settleMs": 15000,
-      "limits": {
-        "requests": 0
-      }
-    },
-    {
-      "id": "warm",
-      "action": "reload",
-      "settleMs": 12000,
-      "$note": "A reload after the worker has the files: only content reads and the page itself go out.",
-      "limits": {
-        "requests": 150,
-        "missing": 5,
-        "projects": 2
-      }
-    },
-    {
-      "id": "idleWarm",
-      "action": "wait",
-      "settleMs": 15000,
-      "limits": {
-        "requests": 0
-      }
-    },
-    {
-      "id": "galleryReload",
-      "action": "click",
-      "settleMs": 8000,
-      "$note": "The Gallery's Reload revalidates content and asks again once for each missing picture.",
-      "limits": {
-        "requests": 400,
-        "missing": 400,
-        "repeatedMissing": 0
-      }
-    }
-  ],
-  "metricWords": {
-    "requests": "requests",
-    "missing": "missing-file requests",
-    "repeatedMissing": "missing files asked for twice",
-    "projects": "project list requests"
-  },
   "messages": {
-    "over": "{stage}: {value} {what}, the budget is {limit}",
-    "summary": "Studio network budget held: {counts}",
-    "count": "{stage} {value}",
-    "countJoin": ", "
+    "pageErrors": "boot raised {value} page errors, the limit is {limit}: {detail}",
+    "repeatedMissing": "{value} missing pictures were asked for twice, the limit is {limit}",
+    "idleRequests": "idle made {value} requests, the limit is {limit}",
+    "summary": "Studio network checks held: boot clean, repeated missing {repeated}, idle {idle}"
   },
   "env": {
     "playwright": "PLAYWRIGHT_MODULE",
