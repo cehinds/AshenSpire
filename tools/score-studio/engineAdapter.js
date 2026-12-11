@@ -21,6 +21,7 @@ export {
     uiIconText,
 } from '../../src/content/uiIcons.js';
 
+export { fitIllustratedCards as FitIllustratedCards } from '../../src/ui/components/illustratedCardFitter.js';
 export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
 
 export { TextTokenEntry } from '../../src/model/cardTextTokens.js';

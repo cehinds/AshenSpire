@@ -11,11 +11,12 @@ import {
     SnapToolbar,
 } from './snapToolbar.js';
 import { CardPreviewZoom } from '../settings/layoutDefaults.js';
+import { FreezeFaceUnderSnapshot, SavedGameContent } from './configSnapshot.js';
 import { StressCardIds } from './cardPreviewStress.js';
 import { CardWidth, IsFitZoom, ZoomOption } from './cardPreviewFit.js';
 import { MountViewSwitcher } from './cardPreviewViewSwitcher.js';
 
-const { classes, text, zoom, stress } = config;
+const { classes, text, zoom, stress, compare } = config;
 const extraIds = [];
 let lastShownId = null;
 let fitObserver = null;
@@ -46,10 +47,10 @@ function mainCard()
     return chosen;
 }
 
-function faceSlot(card, removable)
+function faceSlot(card, removable, caption = card.name)
 {
     const slot = El(DomTag.Div, classes.slot);
-    slot.append(El(DomTag.Div, classes.title, card.name));
+    slot.append(El(DomTag.Div, classes.title, caption));
     const face = El(DomTag.Div, classes.face);
     face.dataset[config.faceKeyDataset] = config.faceKeyPrefix + card.id;
     face.append(CardFaceStage(card));
@@ -71,6 +72,43 @@ function faceSlot(card, removable)
 function stressIsOn()
 {
     return storage()?.getItem(stress.storageKey) === stress.on;
+}
+
+function compareIsOn()
+{
+    return storage()?.getItem(compare.storageKey) === compare.on;
+}
+
+function compareToggle()
+{
+    const label = El(DomTag.Label, classes.stressToggle, StudioText(text.compare));
+    label.title = StudioText(text.compareTip);
+    const box = El(DomTag.Input);
+    box.type = InputType.checkbox;
+    box.checked = compareIsOn();
+    box.addEventListener(DomEvent.Change, () =>
+    {
+        storage()?.setItem(compare.storageKey, box.checked ? compare.on : String());
+        DrawCardPreview();
+    });
+    label.prepend(box);
+    return label;
+}
+
+// The card as last saved, then with the draft: the same card drawn under two contents.
+function comparedSlots(card)
+{
+    return [
+        faceSlot(card, false, StudioText(text.saved)),
+        faceSlot(card, false, StudioText(text.draft)),
+    ];
+}
+
+// The saved slot is fitted under the saved content once the slots are in the page.
+function freezeSavedSlot(cards)
+{
+    const [savedSlot] = cards.children;
+    FreezeFaceUnderSnapshot(savedSlot, SavedGameContent());
 }
 
 function stressToggle()
@@ -181,7 +219,10 @@ export function DrawCardPreview()
     const cards = El(DomTag.Div, classes.cards);
     if (main)
     {
-        shownCards(main).forEach((card) => cards.append(faceSlot(card, extraIds.includes(card.id))));
+        const slots = compareIsOn()
+            ? comparedSlots(main)
+            : shownCards(main).map((card) => faceSlot(card, extraIds.includes(card.id)));
+        cards.append(...slots);
     }
     else
     {
@@ -189,12 +230,16 @@ export function DrawCardPreview()
     }
     const bar = El(DomTag.Div, classes.bar);
     const viewSlot = El(DomTag.Div, classes.viewSlot);
-    bar.append(viewSlot, stressToggle(), SnapToolbar(root), zoomPicker());
-    if (main && shownCards(main).length < config.maxCards)
+    bar.append(viewSlot, compareToggle(), stressToggle(), SnapToolbar(root), zoomPicker());
+    if (main && !compareIsOn() && shownCards(main).length < config.maxCards)
     {
         bar.append(addPicker());
     }
     root.replaceChildren(bar, cards);
     MountViewSwitcher(viewSlot, () => [...cards.querySelectorAll(config.selectors.face)]);
     watchFit(root, cards);
+    if (main && compareIsOn())
+    {
+        freezeSavedSlot(cards);
+    }
 }
