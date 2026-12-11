@@ -1,0 +1,29 @@
+{
+  "id": "contentChecks",
+  "label": "Content checks",
+  "$note": "How strict the game's content validation is for this project: seat and class-choice minimums.",
+  "file": "games/ashenspire/content/settings/routes.json#balanceEndless",
+  "entries": [
+    {
+      "path": "",
+      "label": "Seat encounter checks"
+    }
+  ],
+  "fixedEntries": true,
+  "fields": [
+    {
+      "path": "seatEncounterPools",
+      "label": "Pools every seat needs",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Encounter pools (normal, elite, boss) each used seat must have. Empty: a seat needs none."
+    },
+    {
+      "path": "skipUnusedSeats",
+      "label": "Skip unused seats",
+      "type": "boolean",
+      "default": false,
+      "hint": "On: a seat with no encounter at all is not checked, so a project can ship fewer seats."
+    }
+  ]
+}

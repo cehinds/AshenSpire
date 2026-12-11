@@ -1537,6 +1537,12 @@
       "$include": "sections/cardLimits.json"
     },
     {
+      "$include": "sections/contentChecks.json"
+    },
+    {
+      "$include": "sections/creationChecks.json"
+    },
+    {
       "$include": "sections/identityConflicts.json"
     },
     {
