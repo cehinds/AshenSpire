@@ -223,6 +223,7 @@
       "$note": "A project character's creation entry comes from its loadout: the class row's relics, the creation lists and the baseline kit's hands.",
       "creationFile": "{gameRoot}/content/characterCreation.json",
       "creationKey": "classes",
+      "minimumKey": "minimumChoices",
       "kitsFile": "{gameRoot}/content/startingKits.csv",
       "kitClassColumn": "classId",
       "kitWhere": {

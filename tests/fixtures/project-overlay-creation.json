@@ -4,8 +4,11 @@
     "lists": "the creation lists come from the character's loadout",
     "classRow": "the class row's relics come from the loadout",
     "kit": "the baseline kit's hands come from the loadout",
-    "presets": "every attribute mode gets a preset cell that fits the mode and sums to its total"
+    "presets": "every attribute mode gets a preset cell that fits the mode and sums to its total",
+    "minimum": "the minimum choices never exceed the shortest creation list the project offers"
   },
+  "minimumKey": "minimumChoices",
+  "minimumExpected": 1,
   "rootStep": "..",
   "encoding": "utf8",
   "projectId": "creation-loadout-test",
