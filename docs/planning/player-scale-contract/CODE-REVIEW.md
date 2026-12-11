@@ -1,5 +1,18 @@
 # Independent placement and combat geometry review
 
+## Phase2 authenticated raster-loader independent review
+
+Frozen `src/ui/services/PlayerSourceRasterLoader.js` SHA256 `93e98ae15e566a4632cf3a2e781de9ea620871359fadf67c69f370192f23d6d4` has **no consequential finding in bounded independent review**. All four source/config/test/fixture hashes match `phase2-loader-source-ready.json`. The31 focused loader/session/selection tests pass independently; no browser, gameplay capture, heavy decoder or product edits were made.
+
+- `PlayerSourceRasterLoader.js:103-142` captures canonical/variant/path/SHA, resolved URL, expected native size and context revision before await. Full uses `nativeReferenceSize`; lite uses its own raster variant dimensions, independently from logical or head-reference size.
+- `:196-212` requires a readable successful response, hashes copied Uint8Array bytes and compares the exact expected SHA before decode. Strict file/opaque failures do not weaken authentication.
+- `:145-193` decodes verified bytes through a newly owned private Blob URL. Success detaches handlers and the abort listener; explicit release clears the image and revokes only its owned URL. A later signal abort does not revoke an already handed-off image.
+- `:57-94` and `:215-249` gate asynchronous steps against abort, cancel a late response body and release an abort-ignoring late decoder handle. Native mismatch releases the owned handle; returned release is idempotent. Default-decoder failure/abort/success ownership is covered by Image/URL mocks, not a real browser decoder.
+
+This unhooked loader unit does not establish live combat/Studio prepared-bank, lease/settle, native browser or default-activation correctness. Shared original cache, content, pin and source selection are unchanged. Exact packet: `PHASE2-LOADER-INDEPENDENT-SOURCE-REVIEW.json`.
+
+The current Reaver generic Counter and Rogue Evade native canaries independently qualify continuation, with local anatomy/feedback and remaining-corner/encoded limits in CALIBRATION and INVENTORY. They do not transfer GuardCounter13 cadence, prior Guard outcome proof or global matrix acceptance.
+
 ## Latest observed HUD and current Rogue-family resolution
 
 Current eight HUD-fixed actual default captures close the observed rack-detachment P1 for tested Sweep/Guard normal/slow desktop/phone: neutral whole-HUD center error<=0.00694screenpx, required head gap met (8.89112desktop/10.00878phone), rack/header visibility8/8. Body geometry is independently unchanged versus all seven prior complete takes: exact Ready/held pixels, source-relative geometry, screen density[1,1] and position delta[0,0]. Fresh phone-slow Guard includes all finite phases and return. Current anatomy/bookend scope qualifies with retained P2 flags; final core/build/sandbox and wider class/action scope remain separate.
@@ -257,3 +270,9 @@ The root-identified P2 outstanding-abort gap is resolved by inspection at `Playe
 Metadata is cloned before async work and frozen; opaque raster objects remain outside deep clone/freeze. Both variants and all aliases prepare atomically per applicable set. Generation guards reject/release stale handles. Read-only current/factory queries do not acquire ownership; explicit playback leases postpone settle, and disposed sessions retain leased current banks until release. Successful-set parent listeners detach before ownership transfers, avoiding a later generation abort invalidating active resources. No additional consequential race/ownership/metadata defect was found in this scope.
 
 Integration still must authenticate/decode the supplied path/hash/native variant, retain borrowed original rasters through every lease, acquire only for actual playback and verify rendering/timing/custom override/refresh/reset through the real resource bank. Those are future wiring gates, not reasons to expand the pure unit's general API.
+
+## Herald generic Counter recorded delivery qualification
+
+The existing four takes now pass24/24 bounded nearest-source path, unchanged0.985 mask and actualPTS-inside-legacy-window comparisons. Strict selected-snapshot/legacy-interval comparisons pass22/24. Independently viewed two normal final-held decoded images match earlier clean same-source body pixels, while selected final PNGs retain a blue defensive outline; expected masks0.97469/0.97472 remain rawFAIL, nearest clean same-path masks0.99730/0.99715 pass. No threshold is waived or exact feedback pixel match invented.
+
+All four original/indexed/receipt hashes,32source PNGs and24decoded PNGs verify. Repeated prepare aliases2/3 are not separately sampled. This remains historical COMMON Ready/HIGH Counter at both sizes, legacy readback timing only; no current HUD, LIGHT phone, GuardBroken, Herald Smash or Reaver13 proof is transferred. Sole offline processes closed; no game capture or source/data edit occurred. Evidence: `HERALD-GENERIC-COUNTER4-RECORDED-DELIVERY-RESULT.json` and `HERALD-COUNTER4-ENCODED-QUALIFICATIONS.json`.

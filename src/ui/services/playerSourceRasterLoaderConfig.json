@@ -1,0 +1,21 @@
+{
+  "fullVariant": "full",
+  "variants": ["full", "lite"],
+  "coordinateCount": 2,
+  "stringType": "string",
+  "functionType": "function",
+  "objectType": "object",
+  "hashPattern": "^[a-f0-9]{64}$",
+  "unreadableResponseTypes": ["opaque", "opaqueredirect"],
+  "abortEvent": "abort",
+  "abortError": "AbortError",
+  "emptySource": "",
+  "messages": {
+    "aborted": "Player source raster loading was cancelled.",
+    "metadata": "Player source raster identity or native metadata is invalid.",
+    "response": "Player source raster bytes are not readable.",
+    "hash": "Player source raster bytes do not match their verified identity.",
+    "decode": "Player source raster could not decode.",
+    "native": "Player source raster native dimensions do not match their metadata."
+  }
+}
