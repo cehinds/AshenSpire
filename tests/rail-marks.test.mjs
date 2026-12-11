@@ -1,18 +1,11 @@
 // The right-edge mark of a trait tag: a sigil, the glyph, or one chosen by the chain's stance.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { balanceCardText, nodes } from '../src/model/effectConfig.js';
 import { RailMarkFor } from '../src/model/railMarks.js';
 import { cardSideTags } from '../src/ui/components/cardTagSymbols.js';
 import { CardTagRailHtml } from '../src/ui/components/cardIconRail.js';
-
-const TEXT_ENCODING = 'utf8';
-const FIXTURE = JSON.parse(readFileSync(
-    new URL('./fixtures/rail-marks-cases.json', import.meta.url),
-    TEXT_ENCODING,
-));
-const STANCE_FIELD = 'value';
+import FIXTURE from './fixtures/rail-marks-cases.json' with { type: 'json' };
 
 function cardFor(testCase)
 {
@@ -22,7 +15,7 @@ function cardFor(testCase)
         : [];
     if (trigger && testCase.stanceValue)
     {
-        triggers[0].if[STANCE_FIELD] = testCase.stanceValue;
+        triggers[0].if[FIXTURE.stanceField] = testCase.stanceValue;
     }
     return {
         tags: [FIXTURE.tagId],
@@ -64,15 +57,15 @@ for (const testCase of FIXTURE.cases)
     });
 }
 
-test('the card rail draws the sigil the right-edge mark names', () =>
+test(FIXTURE.railTitle, () =>
 {
     const [testCase] = FIXTURE.cases;
     const model = {
         tags: [
             {
                 id: FIXTURE.tagId,
-                label: 'Chain',
-                blurb: 'Chain.',
+                label: FIXTURE.label,
+                blurb: FIXTURE.blurb,
             },
         ],
     };
@@ -81,6 +74,8 @@ test('the card rail draws the sigil the right-edge mark names', () =>
         const tags = cardSideTags(model, cardFor(testCase));
         return CardTagRailHtml(tags);
     });
-    assert.match(html, /data-tag-id="trait:chain"/);
-    assert.match(html, /data-icon-id="action:attack"/);
+    for (const part of FIXTURE.expectedHtml)
+    {
+        assert.ok(html.includes(part), part);
+    }
 });

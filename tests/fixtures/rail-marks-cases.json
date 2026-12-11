@@ -2,34 +2,55 @@
   "tagId": "trait:chain",
   "chainTrigger": {
     "on": "cardPlayed",
-    "if": { "p": "chain", "family": "maneuver:", "value": "attack" },
+    "if": {
+      "p": "chain",
+      "family": "maneuver:",
+      "value": "attack"
+    },
     "do": []
   },
   "anyTrigger": {
     "on": "cardPlayed",
-    "if": { "p": "chain", "family": "maneuver:" },
+    "if": {
+      "p": "chain",
+      "family": "maneuver:"
+    },
     "do": []
   },
-  "railSigils": { "attack": "attack", "defend": "defense", "smash": "", "skill": "", "any": "stance" },
+  "railSigils": {
+    "attack": "attack",
+    "brace": "defense",
+    "smash": "",
+    "skill": "",
+    "any": "stance"
+  },
   "cases": [
     {
       "title": "a chain card limited to attack draws the attack chain sigil",
       "trigger": "chainTrigger",
       "tagMark": "",
-      "expected": { "kind": "sigil", "sigil": "attack" }
+      "expected": {
+        "kind": "sigil",
+        "sigil": "attack"
+      }
     },
     {
       "title": "a chain card with no stance draws the any sigil",
       "trigger": "anyTrigger",
       "tagMark": "",
-      "expected": { "kind": "sigil", "sigil": "stance" }
+      "expected": {
+        "kind": "sigil",
+        "sigil": "stance"
+      }
     },
     {
       "title": "a blank stance entry falls back to the tag's own mark",
       "trigger": "chainTrigger",
       "stanceValue": "smash",
       "tagMark": "glyph",
-      "expected": { "kind": "glyph" }
+      "expected": {
+        "kind": "glyph"
+      }
     },
     {
       "title": "a blank stance entry with no tag mark draws nothing",
@@ -43,20 +64,36 @@
       "trigger": "chainTrigger",
       "noSigils": true,
       "tagMark": "true",
-      "expected": { "kind": "glyph" }
+      "expected": {
+        "kind": "glyph"
+      }
     },
     {
       "title": "a tag mark naming a sigil draws it when no stance map exists",
       "trigger": "chainTrigger",
       "noSigils": true,
       "tagMark": "defense",
-      "expected": { "kind": "sigil", "sigil": "defense" }
+      "expected": {
+        "kind": "sigil",
+        "sigil": "defense"
+      }
     },
     {
       "title": "a card without the chain trigger uses the any entry",
       "trigger": null,
       "tagMark": "",
-      "expected": { "kind": "sigil", "sigil": "stance" }
+      "expected": {
+        "kind": "sigil",
+        "sigil": "stance"
+      }
     }
+  ],
+  "stanceField": "value",
+  "railTitle": "the card rail draws the sigil the right-edge mark names",
+  "label": "Chain",
+  "blurb": "Chain.",
+  "expectedHtml": [
+    "data-tag-id=\"trait:chain\"",
+    "data-icon-id=\"action:attack\""
   ]
 }

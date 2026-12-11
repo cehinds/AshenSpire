@@ -4,18 +4,62 @@
     "type": "map",
     "valueType": "select",
     "fixedKeys": true,
-    "keysFrom": { "records": "stances" },
-    "extraKeys": ["any"],
-    "from": { "options": ["attack", "defense"] },
+    "keysFrom": {
+      "records": "stances"
+    },
+    "extraKeys": [
+      "any"
+    ],
+    "from": {
+      "options": [
+        "attack",
+        "defense"
+      ]
+    },
     "allowEmpty": true
   },
-  "keySource": { "records": "stances" },
-  "stances": ["attack", "defend", "smash", "skill"],
-  "stored": { "attack": "defense", "legacy": "attack" },
-  "expectedRows": ["attack", "defend", "smash", "skill", "any", "legacy"],
+  "keySource": {
+    "records": "stances"
+  },
+  "stances": [
+    "attack",
+    "brace",
+    "smash",
+    "skill"
+  ],
+  "stored": {
+    "attack": "defense",
+    "legacy": "attack"
+  },
+  "expectedRows": [
+    "attack",
+    "brace",
+    "smash",
+    "skill",
+    "any",
+    "legacy"
+  ],
   "pickedRow": "smash",
   "pickedValue": "attack",
-  "expectedWritten": { "attack": "defense", "legacy": "attack", "smash": "attack" },
+  "expectedWritten": {
+    "attack": "defense",
+    "legacy": "attack",
+    "smash": "attack"
+  },
   "emptyStored": {},
-  "expectedEmptyRows": ["attack", "defend", "smash", "skill", "any"]
+  "expectedEmptyRows": [
+    "attack",
+    "brace",
+    "smash",
+    "skill",
+    "any"
+  ],
+  "titles": {
+    "rows": "every name in the source and extraKeys gets a row, stored extras after",
+    "empty": "an empty map still draws every row",
+    "pick": "picking a value in a row writes the map with that key added"
+  },
+  "changeEvent": {
+    "type": "change"
+  }
 }
