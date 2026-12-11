@@ -2,23 +2,81 @@
     "$note": "Limits and tables for the pure card-face gesture geometry (move, resize, pins, snap). Percent values are % of the card face.",
     "minSizePct": 2,
     "snapThresholdPct": 1,
+    "$noteHalf": "Divisor for the middle of a span (centre of a rect, half of a symmetric drag).",
+    "halfDivisor": 2,
+    "$noteAxes": "Each axis: the rect keys for its position, its size, and the option key for its minimum size.",
+    "axes": {
+        "x": {
+            "pos": "x",
+            "size": "w",
+            "minKey": "minW"
+        },
+        "y": {
+            "pos": "y",
+            "size": "h",
+            "minKey": "minH"
+        }
+    },
+    "$noteModes": "How an axis is anchored while resizing: low edge fixed, high edge fixed, or centre fixed.",
+    "modes": {
+        "low": "low",
+        "high": "high",
+        "centre": "centre"
+    },
+    "numberType": "number",
     "$noteHandles": "For each resize handle, which way it moves each axis: -1 the low edge (left or top), 1 the high edge (right or bottom), 0 neither.",
     "handles": {
-        "n": { "x": 0, "y": -1 },
-        "s": { "x": 0, "y": 1 },
-        "e": { "x": 1, "y": 0 },
-        "w": { "x": -1, "y": 0 },
-        "ne": { "x": 1, "y": -1 },
-        "nw": { "x": -1, "y": -1 },
-        "se": { "x": 1, "y": 1 },
-        "sw": { "x": -1, "y": 1 }
+        "n": {
+            "x": 0,
+            "y": -1
+        },
+        "s": {
+            "x": 0,
+            "y": 1
+        },
+        "e": {
+            "x": 1,
+            "y": 0
+        },
+        "w": {
+            "x": -1,
+            "y": 0
+        },
+        "ne": {
+            "x": 1,
+            "y": -1
+        },
+        "nw": {
+            "x": -1,
+            "y": -1
+        },
+        "se": {
+            "x": 1,
+            "y": 1
+        },
+        "sw": {
+            "x": -1,
+            "y": 1
+        }
     },
     "$notePins": "Pin edge offsets: which delta axis moves each edge, and in which direction (an edge offset grows inward).",
     "pinEdges": {
-        "top": { "axis": "y", "sign": 1 },
-        "bottom": { "axis": "y", "sign": -1 },
-        "left": { "axis": "x", "sign": 1 },
-        "right": { "axis": "x", "sign": -1 }
+        "top": {
+            "axis": "y",
+            "sign": 1
+        },
+        "bottom": {
+            "axis": "y",
+            "sign": -1
+        },
+        "left": {
+            "axis": "x",
+            "sign": 1
+        },
+        "right": {
+            "axis": "x",
+            "sign": -1
+        }
     },
     "guideKinds": {
         "grid": "grid",
