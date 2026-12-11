@@ -29,6 +29,7 @@ import {
     DeleteCustomCharacter,
     DuplicateCharacterRecord,
     HydrateCharacter,
+    HasCharacterOverride,
     IsCharacterDirty,
     PatchCharacter,
     RevertCharacter,
@@ -263,7 +264,7 @@ function buildActionToolbar(character, isDirty)
         () => handleRevert(character),
         TextOf(hKeys.revertTip),
     );
-    revertBtn.disabled = !character.builtin || !isDirty;
+    revertBtn.disabled = !character.builtin || !HasCharacterOverride(character.id);
     const undoBtn = ActionButton(
         glyphs.undo,
         classes.ctlBtn,
