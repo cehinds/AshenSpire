@@ -10,6 +10,7 @@ import {
 } from '../../../../../src/model/derivedStats.js';
 import { gameProfileStatOptions, PoiseEnabled } from '../../../../../src/model/gameProfileRun.js';
 import { ClassCardAttributeBonus } from '../../../../../engine/kernel/classCardBonus.js';
+import { CardTypeRegistry } from '../../liveCardTypes.js';
 import { ClassCardRowFor, ProjectCustomClasses } from './characterClassCard.js';
 import { studioRegistries as defaultRegistries } from '../../studioCore.js';
 import {
@@ -62,7 +63,11 @@ function withClassCard(hydrated, classDef, registries)
 {
     const attributes = hydrated?.attributes ?? {};
     const classRow = ClassCardRowFor(hydrated, classDef, registries, ProjectCustomClasses());
-    const bonus = ClassCardAttributeBonus(classRow, (cardId) => registries?.cards?.get?.(cardId));
+    const bonus = ClassCardAttributeBonus(
+        classRow,
+        (cardId) => registries?.cards?.get?.(cardId),
+        CardTypeRegistry(),
+    );
     return Object.fromEntries([...new Set([...Object.keys(attributes), ...Object.keys(bonus)])]
         .map((id) => [id, numeric(attributes[id]) + numeric(bonus[id])]));
 }

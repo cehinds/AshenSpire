@@ -591,7 +591,7 @@ const ENEMY_POOL_MODS = ['sp', 'mp', 'hp'];
 export const enemyDeck = row => row.defaultDeck || [];
 export const enemyGearIds = row => (row.defaultGear || []).map(entry => entry.id);
 export const enemyRelicIds = row => (row.defaultRelics || []).map(entry => entry.id);
-export function enemyItemBonuses(row, content = {}, gearSettings = null) {
+export function enemyItemBonuses(row, content = {}, gearSettings = null, cardTypes = undefined) {
   const gearAttrs = gearAttributesFor(gearSettings);
   const gearKeys = gearKeysFor(gearSettings);
   const extraAttrs = Object.keys(row?.attributes || {});
@@ -607,7 +607,7 @@ export function enemyItemBonuses(row, content = {}, gearSettings = null) {
     if (match) bonus[match[1]] = (bonus[match[1]] || 0) + Number(match[2]);
   }
   // An enemy that shares a class holds its passive class card too.
-  const classBonus = ClassCardAttributeBonus(EnemyClassCardRow(row), id => (content.cards || []).find(card => card.id === id));
+  const classBonus = ClassCardAttributeBonus(EnemyClassCardRow(row), id => (content.cards || []).find(card => card.id === id), cardTypes);
   for (const [id, points] of Object.entries(classBonus)) bonus[id] = (bonus[id] || 0) + points;
   return bonus;
 }

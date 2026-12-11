@@ -52,6 +52,6 @@ export function gameProfileEffectiveAttributes(registries, run, attributes = run
   // The class bonus of every odd character level (model/classLevelBonus.js).
   const level = ClassLevelAttributeBonus(run);
   // The class card is a passive: it counts while the class is worn.
-  const classCard = run.classUnequipped ? {} : ClassCardAttributeBonus(registries?.classes?.get?.(run.class), id => registries?.cards?.get?.(id));
+  const classCard = run.classUnequipped ? {} : ClassCardAttributeBonus(registries?.classes?.get?.(run.class), id => registries?.cards?.get?.(id), registries?.balance?.cardTypes);
   return Object.fromEntries(Object.entries(attributes || {}).map(([id,value])=>[id,value+(gear.totals[id] || 0)+(deck[id] || 0)+(level[id] || 0)+(classCard[id] || 0)]));
 }
