@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **Ctrl+S saves Game rules edits in the Studio dock** ([#3495](https://github.com/cehinds/AshenSpire/pull/3495), `0.7.5.784`). Ctrl+S and File > Save now save unsaved Game rules edits and no longer also say "No Studio changes since the last Save".
-- **Game rules sections read from settings files in tests too** ([#3496](https://github.com/cehinds/AshenSpire/pull/3496), `0.7.5.784`). A Studio test now reads keyed settings sections the way Studio does, and the art catalog summary matches the current art pack. Nothing in the game changes.
+- **Ctrl+S saves Game rules edits in the Studio dock** ([#3495](https://github.com/cehinds/AshenSpire/pull/3495), `0.7.5.786`). Ctrl+S and File > Save now save unsaved Game rules edits and no longer also say "No Studio changes since the last Save".
+- **Game rules sections read from settings files in tests too** ([#3496](https://github.com/cehinds/AshenSpire/pull/3496), `0.7.5.786`). A Studio test now reads keyed settings sections the way Studio does, and the art catalog summary matches the current art pack. Nothing in the game changes.
 - **The engine can run real-time games in fixed steps** ([#3479](https://github.com/cehinds/AshenSpire/pull/3479), `0.7.5.784`). Rules can now wait for timers and react on every step, and turn games keep their turn settings in a new turns module. Nothing in the game changes.
 - **Score Studio can edit screen shake, hit stop and hit sounds** ([#3494](https://github.com/cehinds/AshenSpire/pull/3494), `0.7.5.782`). Game rules now has Combat feel, Hit sounds and Hit sound pitch sections, including how much each sound's pitch wanders. Nothing in the game changes.
 - **The mechanic delegate table is data** ([#3492](https://github.com/cehinds/AshenSpire/pull/3492), `0.7.5.780`). It moved from a tool's code into a JSON file, so the tools' literal check passes again. Nothing in the game changes.
