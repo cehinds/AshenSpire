@@ -293,6 +293,7 @@ export function CardScoreReferenceContext(def, { registries } = {})
       seed: scoreReference.seed,
       runId: `score-reference-${classId}`,
       shareFrozenProfile: true,
+      ignoreClassLocks: true,
       profileMeta: { gameProfileUnlocks: { [profile.id]: { completedRunIds: [...ReferenceCompletedRunIds] } } },
     });
     rules.relics = [];

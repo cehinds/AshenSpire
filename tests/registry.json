@@ -4581,6 +4581,12 @@
         "a ranked card sells against its rank-raised price: more than unranked, never above that price": true
       }
     },
+    "tests/card-score-reference-disabled-class.test.mjs": {
+      "category": "cards",
+      "$note": "A project that removes a class still prices and previews that class's cards.",
+      "on": true,
+      "tests": {}
+    },
     "tests/card-selection-face-reuse.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -18003,6 +18009,12 @@
     "tests/project-overlay-valid.test.mjs": {
       "category": "tooling",
       "$note": "A project that removes records builds an overlay the game's content validation accepts: what a",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-owned-items.test.mjs": {
+      "category": "tooling",
+      "$note": "The Items gallery lists the equipment the project's own game content holds.",
       "on": true,
       "tests": {}
     },
