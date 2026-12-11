@@ -313,9 +313,14 @@ class ContentEditor
         this.EmitContentSync();
     }
 
+    CanEmitEvents()
+    {
+        return typeof window !== 'undefined' && typeof CustomEvent !== 'undefined';
+    }
+
     EmitSectionShown(sectionId)
     {
-        if (typeof window === 'undefined' || typeof CustomEvent === 'undefined')
+        if (!this.CanEmitEvents())
         {
             return;
         }
@@ -325,7 +330,7 @@ class ContentEditor
 
     EmitContentSync()
     {
-        if (typeof window === 'undefined' || typeof CustomEvent === 'undefined')
+        if (!this.CanEmitEvents())
         {
             return;
         }

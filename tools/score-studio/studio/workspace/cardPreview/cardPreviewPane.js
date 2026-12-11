@@ -29,7 +29,7 @@ function faceSlot(card, removable)
     const slot = El(DomTag.Div, classes.slot);
     slot.append(El(DomTag.Div, classes.title, card.name));
     const face = El(DomTag.Div, classes.face);
-    face.style.setProperty(config.faceWidthVariable, `${config.faceWidthPx}px`);
+    face.style.setProperty(config.faceWidthVariable, config.faceWidth);
     face.append(CardFaceStage(card));
     slot.append(face);
     if (removable)
