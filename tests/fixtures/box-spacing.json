@@ -7,27 +7,134 @@
     "padding and margin reach the style, margin only when set"
   ],
   "modes": [
-    { "stored": { "mode": "all", "all": 2, "x": 9, "top": 9 }, "sides": { "top": 2, "right": 2, "bottom": 2, "left": 2 } },
-    { "stored": { "mode": "axis", "x": 3, "y": 1, "all": 9 }, "sides": { "top": 1, "right": 3, "bottom": 1, "left": 3 } },
-    { "stored": { "mode": "sides", "top": 1, "right": 2, "bottom": 3, "left": 4, "all": 9 }, "sides": { "top": 1, "right": 2, "bottom": 3, "left": 4 } },
-    { "stored": { "mode": "sides", "top": "", "right": -5 }, "sides": { "top": 0, "right": 0, "bottom": 0, "left": 0 } }
+    {
+      "stored": {
+        "mode": "all",
+        "all": 2,
+        "x": 9,
+        "top": 9
+      },
+      "sides": {
+        "top": 2,
+        "right": 2,
+        "bottom": 2,
+        "left": 2
+      }
+    },
+    {
+      "stored": {
+        "mode": "axis",
+        "x": 3,
+        "y": 1,
+        "all": 9
+      },
+      "sides": {
+        "top": 1,
+        "right": 3,
+        "bottom": 1,
+        "left": 3
+      }
+    },
+    {
+      "stored": {
+        "mode": "sides",
+        "top": 1,
+        "right": 2,
+        "bottom": 3,
+        "left": 4,
+        "all": 9
+      },
+      "sides": {
+        "top": 1,
+        "right": 2,
+        "bottom": 3,
+        "left": 4
+      }
+    },
+    {
+      "stored": {
+        "mode": "sides",
+        "top": "",
+        "right": -5
+      },
+      "sides": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    }
   ],
   "inherit": {
-    "global": { "top": 4, "right": 5, "bottom": 6, "left": 7 },
-    "stored": { "mode": "sides", "top": 1, "right": "", "bottom": "", "left": 0 },
-    "sides": { "top": 1, "right": 5, "bottom": 6, "left": 0 },
-    "axisStored": { "mode": "axis", "x": "", "y": 2 },
-    "axisSides": { "top": 2, "right": 5, "bottom": 2, "left": 7 }
+    "global": {
+      "top": 4,
+      "right": 5,
+      "bottom": 6,
+      "left": 7
+    },
+    "stored": {
+      "mode": "sides",
+      "top": 1,
+      "right": "",
+      "bottom": "",
+      "left": 0
+    },
+    "sides": {
+      "top": 1,
+      "right": 5,
+      "bottom": 6,
+      "left": 0
+    },
+    "axisStored": {
+      "mode": "axis",
+      "x": "",
+      "y": 2
+    },
+    "axisSides": {
+      "top": 2,
+      "right": 5,
+      "bottom": 2,
+      "left": 7
+    }
   },
   "legacy": {
-    "textBox": { "paddingTopCqw": 1.5, "paddingBottomCqw": 2 },
-    "sides": { "top": 1.5, "right": 0, "bottom": 2, "left": 0 },
-    "own": { "padding": { "mode": "all", "all": 3 }, "paddingTopCqw": 8 },
-    "ownSides": { "top": 3, "right": 3, "bottom": 3, "left": 3 }
+    "textBox": {
+      "paddingTopCqw": 1.5,
+      "paddingBottomCqw": 2
+    },
+    "sides": {
+      "top": 1.5,
+      "right": 0,
+      "bottom": 2,
+      "left": 0
+    },
+    "own": {
+      "padding": {
+        "mode": "all",
+        "all": 3
+      },
+      "paddingTopCqw": 8
+    },
+    "ownSides": {
+      "top": 3,
+      "right": 3,
+      "bottom": 3,
+      "left": 3
+    }
   },
   "style": {
-    "padding": { "mode": "sides", "top": 1, "right": 2, "bottom": 3, "left": 0 },
-    "margin": { "mode": "axis", "x": 4, "y": "" },
+    "padding": {
+      "mode": "sides",
+      "top": 1,
+      "right": 2,
+      "bottom": 3,
+      "left": 0
+    },
+    "margin": {
+      "mode": "axis",
+      "x": 4,
+      "y": ""
+    },
     "variables": {
       "--ic-rules-pad-top": "1cqw",
       "--ic-rules-pad-bottom": "3cqw",
@@ -35,6 +142,15 @@
       "--ic-rules-margin-left": "4cqw",
       "--ic-rules-margin-right": "4cqw"
     },
-    "absent": ["--ic-rules-pad-left", "--ic-rules-margin-top", "--ic-rules-margin-bottom"]
-  }
+    "absent": [
+      "--ic-rules-pad-left",
+      "--ic-rules-margin-top",
+      "--ic-rules-margin-bottom"
+    ]
+  },
+  "kind": {
+    "padding": "padding",
+    "margin": "margin"
+  },
+  "separator": ":"
 }

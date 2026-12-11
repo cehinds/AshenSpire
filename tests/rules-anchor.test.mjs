@@ -58,17 +58,18 @@ test(unsetTitle, () =>
 
 test(fitTitle, () =>
 {
-    const { boxHeight, faceHeight, anchor, at, heights } = fixture.fit;
+    const { boxHeight, faceHeight, anchor, at, heights, bounds } = fixture.fit;
     const row = {
         face: {
             clientHeight: faceHeight,
             querySelector: () => null,
         },
     };
-    const textBox = anchored(anchor, at, { boundedBy: 'textBox' });
-    const card = anchored(anchor, at, { boundedBy: 'card' });
+    for (const bound of bounds)
+    {
+        const settings = anchored(anchor, at, { boundedBy: bound });
 
-    assert.equal(RulesBoundHeight(row, boxHeight, textBox), heights.textBox);
-    assert.equal(RulesBoundHeight(row, boxHeight, card), heights.card);
+        assert.equal(RulesBoundHeight(row, boxHeight, settings), heights[bound], bound);
+    }
     assert.equal(RulesBoundHeight(row, boxHeight, shipped), boxHeight);
 });

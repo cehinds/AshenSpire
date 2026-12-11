@@ -31,8 +31,8 @@ test(legacyTitle, () =>
     const oldSave = { spacing: config, ...textBox };
     const newSave = { spacing: config, ...own };
 
-    assert.deepEqual(ResolveSpacing(SpacingOf(oldSave, 'padding'), config), sides);
-    assert.deepEqual(ResolveSpacing(SpacingOf(newSave, 'padding'), config), ownSides);
+    assert.deepEqual(ResolveSpacing(SpacingOf(oldSave, fixture.kind.padding), config), sides);
+    assert.deepEqual(ResolveSpacing(SpacingOf(newSave, fixture.kind.padding), config), ownSides);
 });
 
 test(styleTitle, () =>
@@ -42,7 +42,7 @@ test(styleTitle, () =>
 
     for (const [name, value] of Object.entries(variables))
     {
-        assert.ok(style.includes(`${name}:${value}`), name);
+        assert.ok(style.includes(name + fixture.separator + value), name);
     }
     for (const name of absent)
     {

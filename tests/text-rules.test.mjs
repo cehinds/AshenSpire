@@ -6,6 +6,7 @@ import fixture from './fixtures/text-rules.json' with { type: 'json' };
 
 const shipped = balance.illustratedCard.textRules;
 const [keywordTitle, sizeTitle, precedenceTitle, untickTitle, legacyTitle, restoreTitle] = fixture.titles;
+const { names } = fixture;
 const NO_WORDING = {};
 
 function rulesWith(rules, global = fixture.global)
@@ -17,7 +18,7 @@ function rulesWith(rules, global = fixture.global)
     };
 }
 
-function fieldsOf(rules, section, cardType = '', wording = NO_WORDING)
+function fieldsOf(rules, section, cardType = names.noType, wording = NO_WORDING)
 {
     return ResolveTextRule(section, cardType, rulesWith(rules), wording);
 }
@@ -37,57 +38,58 @@ function fakeFace(textRules, cardType)
     };
 }
 
+function holderOf(face, textRules, sectionId)
+{
+    const section = textRules.sections.find((entry) => entry.id === sectionId);
+
+    return face.elements[section.selector];
+}
+
 function stylesOf(rules, sectionId, wording = NO_WORDING)
 {
     const textRules = rulesWith(rules);
-    const face = fakeFace(textRules, '');
-    const section = textRules.sections.find((entry) => entry.id === sectionId);
+    const face = fakeFace(textRules, names.noType);
 
     ApplyTextRules(face, textRules, wording);
 
-    return face.elements[section.selector].style;
+    return holderOf(face, textRules, sectionId).style;
+}
+
+function expectStyles(written, styles, label)
+{
+    for (const [name, value] of Object.entries(styles))
+    {
+        assert.equal(written[name], value, [label, name].join(fixture.separator));
+    }
 }
 
 test(keywordTitle, () =>
 {
     const { rules, section, styles } = fixture.keyword;
-    const written = stylesOf(rules, section);
 
-    for (const [name, value] of Object.entries(styles))
-    {
-        assert.equal(written[name], value, name);
-    }
+    expectStyles(stylesOf(rules, section), styles, section);
 });
 
 test(sizeTitle, () =>
 {
     const { rules, ability, reminder, titleUnscaled } = fixture.sizes;
 
-    for (const [section, styles] of [['ability', ability], ['reminder', reminder]])
-    {
-        const written = stylesOf(rules, section);
-
-        for (const [name, value] of Object.entries(styles))
-        {
-            assert.equal(written[name], value, `${section} ${name}`);
-        }
-    }
-    const title = stylesOf([titleUnscaled.rule], titleUnscaled.section);
-
-    assert.ok(!title.fontSize);
+    expectStyles(stylesOf(rules, names.ability), ability, names.ability);
+    expectStyles(stylesOf(rules, names.reminder), reminder, names.reminder);
+    assert.ok(!stylesOf([titleUnscaled.rule], titleUnscaled.section).fontSize);
 });
 
 test(precedenceTitle, () =>
 {
     const { rules, attack, skill, ability, title } = fixture.precedence;
-    const pick = (section, cardType, fields) => Object.fromEntries(
-        Object.keys(fields).map((name) => [name, fieldsOf(rules, section, cardType)[name]]),
+    const pick = (section, cardType, expected) => Object.fromEntries(
+        Object.keys(expected).map((name) => [name, fieldsOf(rules, section, cardType)[name]]),
     );
 
-    assert.deepEqual(pick('keyword', 'attack', attack), attack);
-    assert.deepEqual(pick('keyword', 'skill', skill), skill);
-    assert.deepEqual(pick('ability', 'attack', ability), ability);
-    assert.deepEqual(pick('title', 'attack', title), title);
+    assert.deepEqual(pick(names.keyword, names.attack, attack), attack);
+    assert.deepEqual(pick(names.keyword, names.skill, skill), skill);
+    assert.deepEqual(pick(names.ability, names.attack, ability), ability);
+    assert.deepEqual(pick(names.title, names.attack, title), title);
 });
 
 test(untickTitle, () =>
@@ -101,9 +103,9 @@ test(untickTitle, () =>
 test(legacyTitle, () =>
 {
     const { wording, keyword, reminder, rules, reminderOverridden } = fixture.legacy;
-    const own = fieldsOf([], 'keyword', '', wording);
-    const note = fieldsOf([], 'reminder', '', wording);
-    const beaten = fieldsOf(rules, 'reminder', '', wording);
+    const own = fieldsOf([], names.keyword, names.noType, wording);
+    const note = fieldsOf([], names.reminder, names.noType, wording);
+    const beaten = fieldsOf(rules, names.reminder, names.noType, wording);
 
     assert.equal(own.fontWeight, keyword.fontWeight);
     assert.equal(note.italic, reminder.italic);
@@ -116,19 +118,12 @@ test(restoreTitle, () =>
 {
     const { preset, rule, section, ruled } = fixture.restore;
     const withRule = rulesWith([rule]);
-    const without = rulesWith([]);
-    const face = fakeFace(withRule, '');
-    const holder = face.elements[withRule.sections.find((entry) => entry.id === section).selector];
+    const face = fakeFace(withRule, names.noType);
+    const holder = holderOf(face, withRule, section);
 
     Object.assign(holder.style, preset);
     ApplyTextRules(face, withRule, NO_WORDING);
-    for (const [name, value] of Object.entries(ruled))
-    {
-        assert.equal(holder.style[name], value, name);
-    }
-    ApplyTextRules(face, without, NO_WORDING);
-    for (const [name, value] of Object.entries(preset))
-    {
-        assert.equal(holder.style[name], value, name);
-    }
+    expectStyles(holder.style, ruled, section);
+    ApplyTextRules(face, rulesWith([]), NO_WORDING);
+    expectStyles(holder.style, preset, section);
 });

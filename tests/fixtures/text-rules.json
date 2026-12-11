@@ -213,5 +213,15 @@
       "color": "var(--gold)",
       "fontFamily": "Georgia"
     }
-  }
+  },
+  "names": {
+    "noType": "",
+    "keyword": "keyword",
+    "ability": "ability",
+    "reminder": "reminder",
+    "title": "title",
+    "attack": "attack",
+    "skill": "skill"
+  },
+  "separator": " "
 }
