@@ -114,6 +114,12 @@
       "type": "ref",
       "source": "attributes"
     },
+    "family": {
+      "type": "text"
+    },
+    "value": {
+      "type": "text"
+    },
     "if": {
       "type": "predicate"
     },

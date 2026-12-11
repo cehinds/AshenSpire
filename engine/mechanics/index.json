@@ -2137,6 +2137,13 @@
       "modules": []
     },
     {
+      "id": "trait_power",
+      "tag": "trait:power",
+      "family": "trait",
+      "portability": "legacy",
+      "modules": []
+    },
+    {
       "id": "trait_projectile",
       "tag": "trait:projectile",
       "family": "trait",

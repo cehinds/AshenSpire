@@ -35,6 +35,7 @@ import { ChangeAttribute, ClearTurnAttributeBoosts } from '../liveStats.js';
 import * as Reactions from '../combatReactions.js';
 import { clearEnemyReactionRolls } from '../enemyReactions.js';
 import { fireOwnerHooks, findEntity } from '../triggers.js';
+import { ResetPlayLog } from '../playChain.js';
 import * as S from '../../framework/statusSemantics.js';
 import { passiveMult } from '../../model/registries.js';
 import { FluxAfterPlay, ClearFlux } from '../elementFlux.js';
@@ -83,6 +84,7 @@ function startPlayerTurn(combat)
     delete p.combatRetainedCards;
     delete p.combatRetainAllowances;
     p.counters.cardsPlayedThisTurn = 0;
+    ResetPlayLog(p);
     if (combat.gameProfile?.modules?.gear?.typeEffectsVersion === 1)
     {
         p.counters.spellsPlayedThisTurn = 0;

@@ -807,6 +807,18 @@ export const ruleVocab = {
       ]
     },
     {
+      "id": "chain",
+      "words": "the card shares a group with the card played just before it",
+      "handler": "chain",
+      "fields": [
+        "family",
+        "value"
+      ],
+      "required": [
+        "family"
+      ]
+    },
+    {
       "id": "entityTagIs",
       "words": "the target has a tag",
       "handler": "entityTagIs",

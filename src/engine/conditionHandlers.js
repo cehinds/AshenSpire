@@ -18,6 +18,7 @@ import { PileHolders, ReadValueSource, ValueEntity } from './valueSources.js';
 import { CompareNumbers } from '../model/compareOperators.js';
 import { PILES } from '../model/schemas.js';
 import { conditionMacroTrees } from '../model/ruleVocab.js';
+import { ChainHolds, LastPlayTags } from './playChain.js';
 
 const COMBAT_STANCE_ALIASES = Object.freeze({ prepared: 'casting', defense: 'defend' });
 const IDLE_STANCE = 'idle';
@@ -366,6 +367,29 @@ function cardTagIs(ctx, pred, pctx)
     return cardCarriesTag(pctx, pred.tag);
 }
 
+// Every tag of the card in question: the one being resolved, or the one the play event reports.
+function playedTags(pctx)
+{
+    const source = pctx.card
+        ? [
+            pctx.card.authoredTags ?? pctx.card.tags,
+            pctx.card.derivedTags,
+        ]
+        : [
+            pctx.event?.cardTags,
+            pctx.event?.derivedTags,
+        ];
+    return source.filter(Array.isArray).flat();
+}
+
+// The card shares a group (a tag family such as maneuver:) with the card played just before it
+// this turn, optionally only the group `value`.
+function chain(ctx, pred, pctx)
+{
+    const owner = pctx.owner || ctx.player;
+    return ChainHolds(LastPlayTags(owner), playedTags(pctx), pred.family, pred.value);
+}
+
 function entityTagIs(ctx, pred, pctx)
 {
     const entity = resolveOf(ctx, pctx, pred.of || DEFAULT_ENTITY_OF);
@@ -571,6 +595,7 @@ export function ConditionHandlers()
         firstAttackThisCombat,
         cardTypeIs,
         cardTagIs,
+        chain,
         entityTagIs,
         everyNthCardThisCombat,
         random,

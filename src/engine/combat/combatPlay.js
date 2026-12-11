@@ -36,6 +36,7 @@ import { RestoreLiveStats } from '../liveStats.js';
 import * as F from '../combatRules.js';
 import * as Reactions from '../combatReactions.js';
 import { findEntity } from '../triggers.js';
+import { RecordPlay } from '../playChain.js';
 import { cardKind } from '../../model/tree.js';
 import {
     cardChoice,
@@ -443,6 +444,7 @@ function doPlayCard(
         manaSpent: manaCost,
         staminaSpent: staminaCost,
     });
+    RecordPlay(p, [...(cardRef.tags || []), ...(derivedTags || [])]);
     QueueItemSkillPlayed(combat, p, def); // W25 step 6: the first skill each turn draws
     const gearStrengthGrants = QueueGearCardPlayed(combat, p, def, cardRef); // owner, 2026-11-18: what playing a card grants (gear play grants)
     if (gearStrengthGrants.length)
