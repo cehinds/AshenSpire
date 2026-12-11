@@ -51,9 +51,6 @@
     "button": "button"
   },
   "classJoin": " ",
-  "unitLabels": {
-    "cqw": "%"
-  },
   "geometry": {
     "bandPx": 24,
     "minBandPx": 16,
@@ -66,5 +63,6 @@
     "coreWidth": "--ce-core-width",
     "coreHeight": "--ce-core-height"
   },
-  "pixels": "px"
+  "pixels": "px",
+  "unitText": "%"
 }

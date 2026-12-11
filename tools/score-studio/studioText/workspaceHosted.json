@@ -12,7 +12,11 @@
     "$note": "The Card preview pane in the Document area.",
     "add": "+ Add card",
     "remove": "Remove",
-    "empty": "Select a card in the Gallery to see it here."
+    "empty": "Select a card in the Gallery to see it here.",
+    "zoomTip": "How large the card shows: Fit fills the pane, the others scroll.",
+    "zoomFit": "Fit",
+    "zoom100": "100%",
+    "zoom150": "150%"
   },
   "play": {
     "$note": "The Playtest pane's tool row and the notes in its body.",

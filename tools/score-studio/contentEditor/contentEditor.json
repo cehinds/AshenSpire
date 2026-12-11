@@ -2736,7 +2736,7 @@
           "path": "rules.textBox.fixedCqw",
           "label": "Fixed size",
           "type": "number",
-          "hint": "The size in fixed mode, in card widths out of 100. Blank keeps the authored size."
+          "hint": "The size in fixed mode, in % of card width. Blank keeps the authored size."
         },
         {
           "path": "rules.textBox.minScale",
@@ -2752,15 +2752,15 @@
         },
         {
           "path": "rules.textBox.clampMinCqw",
-          "label": "Clamp min (cqw)",
+          "label": "Clamp min (%)",
           "type": "number",
-          "hint": "The smallest size in card widths out of 100. Blank for none."
+          "hint": "The smallest size in % of card width. Blank for none."
         },
         {
           "path": "rules.textBox.clampMaxCqw",
-          "label": "Clamp max (cqw)",
+          "label": "Clamp max (%)",
           "type": "number",
-          "hint": "The largest size in card widths out of 100. Blank for none."
+          "hint": "The largest size in % of card width. Blank for none."
         },
         {
           "path": "rules.textBox.clampMinPx",
@@ -2833,7 +2833,7 @@
           "path": "rules.textBox.partGap",
           "label": "Gap between parts",
           "type": "number",
-          "hint": "The smallest space, in card widths out of 100, kept between parts that sit in different places in the box. Only used when a rule sets Sits in box."
+          "hint": "The smallest space, in % of card width, kept between parts that sit in different places in the box. Only used when a rule sets Sits in box."
         },
         {
           "path": "rules.textBox.anchor",
@@ -2923,9 +2923,6 @@
             "bottom",
             "left"
           ],
-          "units": [
-            "cqw"
-          ],
           "layers": [
             {
               "id": "margin",
@@ -2947,7 +2944,7 @@
               "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 40%, transparent)"
             }
           ],
-          "hint": "Margin, padding and the inset from the layer it fits to, in card widths out of 100. Click a value to edit it; click a box name to set all four sides."
+          "hint": "Margin, padding and the inset from the layer it fits to, in % of card width. Click a value to edit it; click a box name to set all four sides."
         },
         {
           "path": "rules.textBox.layerFit.layers.rules.x",
@@ -3168,7 +3165,7 @@
               "path": "fit.fixedCqw",
               "label": "Fit: fixed size",
               "type": "number",
-              "hint": "The size in fixed mode, in card widths out of 100. Blank keeps the authored size."
+              "hint": "The size in fixed mode, in % of card width. Blank keeps the authored size."
             },
             {
               "path": "fit.minScale",
@@ -3184,15 +3181,15 @@
             },
             {
               "path": "fit.clampMinCqw",
-              "label": "Fit: clamp min (cqw)",
+              "label": "Fit: clamp min (%)",
               "type": "number",
-              "hint": "The smallest size in card widths out of 100. Blank for none."
+              "hint": "The smallest size in % of card width. Blank for none."
             },
             {
               "path": "fit.clampMaxCqw",
-              "label": "Fit: clamp max (cqw)",
+              "label": "Fit: clamp max (%)",
               "type": "number",
-              "hint": "The largest size in card widths out of 100. Blank for none."
+              "hint": "The largest size in % of card width. Blank for none."
             },
             {
               "path": "fit.clampMinPx",
@@ -3294,9 +3291,6 @@
                 "bottom",
                 "left"
               ],
-              "units": [
-                "cqw"
-              ],
               "layers": [
                 {
                   "id": "margin",
@@ -3311,7 +3305,7 @@
                   "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 26%, transparent)"
                 }
               ],
-              "hint": "Padding and margin for this rule, in card widths out of 100. Blank sides follow the global values."
+              "hint": "Padding and margin for this rule, in % of card width. Blank sides follow the global values."
             }
           ]
         }
