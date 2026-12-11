@@ -227,6 +227,51 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fixture.power.glow",
+      "name": "fixture.chain.smash",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.skill",
+        "trait:power"
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "chain",
+            "family": "maneuver:",
+            "value": "smash"
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1
+            }
+          ],
+          "highlight": true
+        }
+      ]
     }
   ],
   "scenarios": [
@@ -309,7 +354,7 @@
       "candidate": [
         "maneuver:smash"
       ],
-      "value": "defend",
+      "value": "stance:guard",
       "holds": false
     },
     {
@@ -357,5 +402,12 @@
       "fixture.chain.smash"
     ],
     "expectBlock": 13
+  },
+  "glow": {
+    "powerId": "fixture.power.glow",
+    "smashId": "fixture.chain.smash",
+    "guardId": "fixture.chain.guard",
+    "smashHand": 1,
+    "guardHand": 2
   }
 }

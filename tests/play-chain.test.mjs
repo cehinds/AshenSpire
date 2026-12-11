@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { dispatch } from '../src/engine/combat.js';
 import { ChainHolds, GroupValue, PlayLogOf } from '../src/engine/playChain.js';
-import { PlayFixtureCard, StartFixtureFight } from './combatRulesHarness.mjs';
+import { LoadFixture, PlayFixtureCard, StartFixtureFight } from './combatRulesHarness.mjs';
 
-const FIXTURE_URL = new URL('./fixtures/play-chain.json', import.meta.url);
-const fixture = JSON.parse(readFileSync(FIXTURE_URL));
+const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/play-chain.json', import.meta.url));
+const fixture = LoadFixture(FIXTURE_PATH);
 const [firstCard] = fixture.cards;
 
 function startFight(watchId = fixture.watchId)

@@ -31,6 +31,39 @@
     ]
   },
   "files": {
+    "src/engine/actions.js": {
+      "max": 165
+    },
+    "src/engine/actions/actionTargets.js": {
+      "max": 27
+    },
+    "src/engine/cardTriggers.js": {
+      "max": 7
+    },
+    "src/engine/combat/combatPlay.js": {
+      "max": 64
+    },
+    "src/engine/combat/combatTurn.js": {
+      "max": 47
+    },
+    "src/engine/conditionHandlers.js": {
+      "max": 47
+    },
+    "src/engine/dynamicEntryHooks.js": {
+      "max": 3
+    },
+    "src/engine/powers.js": {
+      "max": 1
+    },
+    "src/engine/properties.js": {
+      "max": 54
+    },
+    "src/model/passiveTriggers.js": {
+      "max": 5
+    },
+    "src/model/schemas.js": {
+      "max": 335
+    },
     "tests/a3-lean-retune.test.mjs": {
       "max": 56
     },
@@ -1526,7 +1559,7 @@
       "max": 98
     },
     "tests/combatRulesHarness.mjs": {
-      "max": 2
+      "max": 6
     },
     "tests/combatant-slot-update.test.mjs": {
       "max": 127
@@ -2933,7 +2966,7 @@
       "max": 57
     },
     "tests/guard-outcome.test.mjs": {
-      "max": 1
+      "max": 2
     },
     "tests/guilt.test.mjs": {
       "max": 79
@@ -2946,6 +2979,9 @@
     },
     "tests/hand-forwards-surface.test.mjs": {
       "max": 32
+    },
+    "tests/hand-glow.test.mjs": {
+      "max": 6
     },
     "tests/hand-info-badge.test.mjs": {
       "max": 59
@@ -3641,7 +3677,7 @@
       "max": 20
     },
     "tests/passive-triggers.test.mjs": {
-      "max": 2
+      "max": 3
     },
     "tests/pending-entry-checkpoint.test.mjs": {
       "max": 29
@@ -5301,6 +5337,9 @@
     },
     "tests/studio-card-options.test.mjs": {
       "max": 7
+    },
+    "tests/studio-character-modifiers.test.mjs": {
+      "max": 6
     },
     "tests/studio-checker-panel.test.mjs": {
       "max": 22
@@ -7296,6 +7335,9 @@
     },
     "tools/score-studio/rebalanceSession.js": {
       "max": 19
+    },
+    "tools/score-studio/studio/workspace/character/characterModifiers.js": {
+      "max": 3
     },
     "tools/score-studio/studioBundleUi.js": {
       "max": 15

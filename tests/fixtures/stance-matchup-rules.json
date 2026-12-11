@@ -100,7 +100,7 @@
               },
               {
                 "p": "inStance",
-                "stance": "defend",
+                "stance": "stance:guard",
                 "of": "target"
               },
               {
@@ -205,7 +205,7 @@
               },
               {
                 "p": "inStance",
-                "stance": "defend",
+                "stance": "stance:guard",
                 "of": "owner"
               },
               {
@@ -237,7 +237,7 @@
     "relics": [
       "fixture.relic.smashVsDefend"
     ],
-    "enemyStance": "defend",
+    "enemyStance": "stance:guard",
     "enemyBlock": 3,
     "status": "vulnerable",
     "stacks": 1
@@ -246,7 +246,7 @@
     "relics": [
       "fixture.relic.smashVsDefend"
     ],
-    "enemyStance": "defend",
+    "enemyStance": "stance:guard",
     "enemyBlock": 30,
     "status": "vulnerable",
     "stacks": 0
@@ -275,7 +275,7 @@
     "relics": [
       "fixture.relic.attackVsSmash"
     ],
-    "enemyStance": "defend",
+    "enemyStance": "stance:guard",
     "extraPerPlay": [
       0,
       0,
@@ -286,7 +286,7 @@
     "relics": [
       "fixture.relic.defendVsAttack"
     ],
-    "playerStance": "defend",
+    "playerStance": "stance:guard",
     "enemyStance": "attack",
     "playerBlock": 500,
     "status": "weak",

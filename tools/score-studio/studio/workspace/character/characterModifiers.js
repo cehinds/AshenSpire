@@ -1,8 +1,11 @@
 // What a loadout's carriers change in a character's numbers: each relic, weapon and armour
 // piece contributes its `modifiers` and the passive triggers' modifier effects, read by the
 // same rules the game mounts them with (src/model/passiveTriggers.js, entityModifiers.js).
-import { PassiveModifiersOf } from '../../../../../src/model/passiveTriggers.js';
-import { MODIFIER_TARGET, StatModifierTarget } from '../../../../../src/model/entityModifiers.js';
+import {
+    MODIFIER_TARGET,
+    PassiveModifiersOf,
+    StatModifierTarget,
+} from '../../../engineAdapter.js';
 
 const NONE = 0;
 const STAT_PREFIX = StatModifierTarget('');

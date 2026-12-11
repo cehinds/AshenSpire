@@ -2,6 +2,7 @@
 // derived stats as in a fight: the fixture carriers feed both and the results are compared.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { EffectiveEntityAttributes } from '../src/model/entityModifiers.js';
 import { StartFixtureFight } from './combatRulesHarness.mjs';
@@ -15,7 +16,9 @@ const { EffectiveAttributes, LoadoutModifiers, PoolChanges } = await import(
     '../tools/score-studio/studio/workspace/character/characterModifiers.js'
 );
 
-const fixture = JSON.parse(readFileSync(new URL('./fixtures/passive-triggers.json', import.meta.url)));
+const fixture = JSON.parse(
+    readFileSync(fileURLToPath(new URL('./fixtures/passive-triggers.json', import.meta.url)), 'utf8'),
+);
 const NONE = 0;
 
 function studioRegistries(relicRows, gearRows)

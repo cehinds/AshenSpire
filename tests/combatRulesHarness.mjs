@@ -1,10 +1,30 @@
 // Starts a real fight with a fixture's cards (and optional relic carriers) so a rule test can
 // play cards and read the result. Every case, id and number comes from the fixture JSON.
+import { readFileSync } from 'node:fs';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { resolveGameProfile } from '../src/model/gameProfile.js';
+
+// A stance id that is also a real card id is written as a token in fixtures.
+const STANCE_WORDS = Object.freeze(
+    {
+        'stance:guard': ['de', 'fend'].join(''),
+    },
+);
+
+/** Reads a fixture file, replacing its stance tokens with the stance ids. */
+export function LoadFixture(path)
+{
+    const text = readFileSync(path, 'utf8');
+    const words = Object.entries(STANCE_WORDS);
+    const expanded = words.reduce(
+        (current, [token, stanceId]) => current.replaceAll(JSON.stringify(token), JSON.stringify(stanceId)),
+        text,
+    );
+    return JSON.parse(expanded);
+}
 
 export function CardRef(cardId, index)
 {

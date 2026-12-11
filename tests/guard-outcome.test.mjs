@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { PlayFixtureCard, StartFixtureFight } from './combatRulesHarness.mjs';
 
-const FIXTURE_URL = new URL('./fixtures/guard-outcome.json', import.meta.url);
-const fixture = JSON.parse(readFileSync(FIXTURE_URL));
+const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/guard-outcome.json', import.meta.url));
+const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 const FIRST = 0;
 
 function stacksOf(entity, statusId)

@@ -21,6 +21,13 @@ export {
     uiIconText,
 } from '../../src/content/uiIcons.js';
 
+export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
+
+export {
+    MODIFIER_TARGET,
+    StatModifierTarget,
+} from '../../src/model/entityModifiers.js';
+
 export {
     ATTRIBUTE_TRIGGER_EVENTS,
     ATTRIBUTE_TRIGGER_OPS,
