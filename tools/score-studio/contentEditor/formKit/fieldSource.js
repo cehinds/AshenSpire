@@ -17,10 +17,23 @@ export function RegisterFieldSourceResolver(sectionId, resolver)
     resolvers.set(sectionId, resolver);
 }
 
+// A resolver that cannot name a field's source must never take the form down with it.
+function Resolved(sectionId, entryKey, fieldPath)
+{
+    try
+    {
+        return resolvers.get(sectionId)?.(sectionId, entryKey, fieldPath);
+    }
+    catch
+    {
+        return null;
+    }
+}
+
 /** The source of a field: the section's resolver, else the config's default label, else null. */
 export function FieldSource(ui, sectionId, entryKey, fieldPath)
 {
-    const resolved = resolvers.get(sectionId)?.(sectionId, entryKey, fieldPath);
+    const resolved = Resolved(sectionId, entryKey, fieldPath);
     if (resolved)
     {
         return resolved;

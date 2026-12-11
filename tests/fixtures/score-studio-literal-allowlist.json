@@ -365,6 +365,9 @@
     "tools/score-studio/studio/chargedCosts.js": {
       "max": 0
     },
+    "tools/score-studio/studio/contentEdits.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/contentGenerator.js": {
       "max": 0
     },
@@ -381,6 +384,9 @@
       "max": 0
     },
     "tools/score-studio/studio/contentRefactorModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/contentUndo.js": {
       "max": 0
     },
     "tools/score-studio/studio/contextFields.js": {
@@ -504,6 +510,9 @@
       "max": 0
     },
     "tools/score-studio/studio/faceHandles/refreshThrottle.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/faceHandles/sharedRule.js": {
       "max": 0
     },
     "tools/score-studio/studio/faceHandles/textDriver.js": {
@@ -646,6 +655,9 @@
     },
     "tools/score-studio/studio/galleryViewMode.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/gameContentAppliers.js": {
+      "max": 0
     },
     "tools/score-studio/studio/gameContentExport.js": {
       "max": 0

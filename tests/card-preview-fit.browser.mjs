@@ -6,7 +6,7 @@ import cases from './fixtures/card-preview-fit-browser.json' with { type: 'json'
 import { serve } from '../tools/serve.mjs';
 
 const { env, modules } = cases;
-const { chromium } = createRequire(import.meta.url)(process.env[env.playwright] || 'playwright');
+const { chromium } = createRequire(import.meta.url)(process.env[env.playwright] || cases.defaultPlaywright);
 const external = process.env[env.baseUrl];
 const server = external
     ? null
@@ -15,6 +15,12 @@ const base = external || server.url;
 const browser = await chromium.launch({
     executablePath: process.env[env.chrome] || undefined,
 });
+
+function Fill(template, values)
+{
+    const token = new RegExp(cases.tokenPattern, cases.tokenFlags);
+    return template.replace(token, (whole, key) => values[key]);
+}
 
 async function openPreview(page)
 {
@@ -36,8 +42,8 @@ function measureAt(page, width)
     return page.evaluate(async (names) =>
     {
         const root = document.querySelector(names.rootSelector);
-        root.style.width = `${names.width}px`;
-        root.style.height = `${names.height}px`;
+        root.style.width = names.width + names.unit;
+        root.style.height = names.height + names.unit;
         const pane = await import(names.pane);
         pane.DrawCardPreview();
         await new Promise((done) => setTimeout(done, names.wait));
@@ -53,6 +59,7 @@ function measureAt(page, width)
         width,
         height: cases.paneHeightPx,
         wait: cases.drawWaitMs,
+        unit: cases.unit,
     });
 }
 
@@ -63,14 +70,11 @@ try
     for (const width of cases.widths)
     {
         const measured = await measureAt(page, width);
-        const message = cases.message
-            .replace('{scrollWidth}', measured.scrollWidth)
-            .replace('{clientWidth}', measured.clientWidth)
-            .replace('{width}', width);
+        const message = Fill(cases.message, { ...measured, width });
         assert.ok(measured.fit, message);
         assert.ok(measured.scrollWidth <= measured.clientWidth, message);
     }
-    console.log(cases.summary.replace('{widths}', cases.widths.join(', ')));
+    console.log(Fill(cases.summary, { widths: cases.widths.join(cases.joiner) }));
 }
 finally
 {

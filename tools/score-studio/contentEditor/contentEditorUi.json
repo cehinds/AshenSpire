@@ -224,6 +224,39 @@
       "allText": "allChoice",
       "optionHint": "optionHint"
     },
+    "numberInput": {
+      "$note": "How a number box in a Game rules form takes typing. The raw text is kept while typing and is written when it settles: on blur, Enter, or debounceMs after the last key, and only when it is a whole number (no trailing point). Arrow keys step by the field's step (defaultStep), Shift times shiftFactor, Alt times altFactor; the wheel steps only while the box is focused. Values show rounded to precision decimals.",
+      "debounceMs": 400,
+      "hintMs": 1600,
+      "defaultStep": 1,
+      "shiftFactor": 10,
+      "altFactor": 0.1,
+      "precision": 6,
+      "type": "text",
+      "inputMode": "decimal",
+      "inputModeAttribute": "inputmode",
+      "stepAttribute": "step",
+      "partialPattern": "^-?\\d*[.]?\\d*$",
+      "settledPattern": "^-?(\\d+([.]\\d+)?|[.]\\d+)$",
+      "commaPattern": ",",
+      "commaFlags": "g",
+      "dot": ".",
+      "hintText": "Enter a number such as 0.85",
+      "events": {
+        "input": "input",
+        "blur": "blur",
+        "keydown": "keydown",
+        "wheel": "wheel"
+      },
+      "keys": {
+        "commit": "Enter",
+        "up": "ArrowUp",
+        "down": "ArrowDown"
+      },
+      "classes": {
+        "hint": "has-number-hint"
+      }
+    },
     "source": {
       "$note": "Where a field's value comes from and how to put it back. defaultLabels names the source of a section's fields when it has no resolver of its own (sectionId: label). A field that holds its own value shows a dot; the dot's menu and a right-click offer Reset to inherited.",
       "titleTemplate": "{title} (Source: {source})",
