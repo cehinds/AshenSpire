@@ -158,3 +158,14 @@ export function PointFromIds(stored, ids)
         [words.pointKeys.row]: row ?? words.blank,
     };
 }
+
+/** The options a source's entries make: id, label, hint, and the icon markup when the field names one. */
+export function OptionsOfEntries(entries, field)
+{
+    return entries.map((entry) => ({
+        id: entry.value,
+        label: entry.item?.[field.labelKey] || field.optionWords?.[entry.value] || entry.value,
+        hint: entry.item?.[field.hintKey] || words.blank,
+        icon: entry.item?.[field.iconFrom] ?? words.blank,
+    }));
+}

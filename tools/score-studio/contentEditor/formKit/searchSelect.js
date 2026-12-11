@@ -10,6 +10,7 @@ import {
     FilterOptions,
     ListIdsOf,
     ListValue,
+    OptionsOfEntries,
     PointFromIds,
     PointIds,
     PointOptions,
@@ -117,11 +118,7 @@ export class SearchSelectRenderer extends FieldRenderer
         {
             return field.options;
         }
-        return context.items(field.from).map((entry) => ({
-            id: entry.value,
-            label: entry.item?.[field.labelKey] || entry.value,
-            hint: entry.item?.[field.hintKey] || words.blank,
-        }));
+        return OptionsOfEntries(context.items(field.from), field);
     }
 
     ListIds(value)
@@ -129,9 +126,21 @@ export class SearchSelectRenderer extends FieldRenderer
         return ListIdsOf(value);
     }
 
+    // The chosen option's icon, drawn from the shape markup a source entry carries.
+    Icon(markup)
+    {
+        const svg = document.createElementNS(words.icon.namespace, words.icon.tag);
+        svg.setAttribute(attributes.viewBox, words.icon.viewBox);
+        svg.setAttribute(attributes.class, classes.icon);
+        svg.innerHTML = markup;
+
+        return svg;
+    }
+
     Button(model, session)
     {
         const text = ValueText(model.options, model.chosen, model.field.offLabel);
+        const chosenOption = model.options.find((option) => option.id === model.chosen[FIRST]);
         const button = El(DomTag.Button, {
             className: classes.button,
             text: FillWords(words.words.buttonTemplate, {
@@ -150,6 +159,11 @@ export class SearchSelectRenderer extends FieldRenderer
                 },
             },
         });
+
+        if (chosenOption?.icon)
+        {
+            button.prepend(this.Icon(chosenOption.icon));
+        }
 
         return button;
     }
@@ -228,6 +242,7 @@ export class SearchSelectRenderer extends FieldRenderer
             label: option.label,
             hint: option.hint,
             on: model.chosen.includes(option.id),
+            icon: option.icon,
             className: joinClasses(
                 classes.optionRow,
                 index === session.active && classes.active,
@@ -241,7 +256,7 @@ export class SearchSelectRenderer extends FieldRenderer
         model.shown = shown;
     }
 
-    Row({ label, hint, on, className, pick })
+    Row({ label, hint, on, className, pick, icon })
     {
         const mark = El(DomTag.Span, {
             className: classes.mark,
@@ -258,7 +273,13 @@ export class SearchSelectRenderer extends FieldRenderer
                 [attributes.checked]: String(on),
             },
             on: { click: pick },
-        }, [mark, El(DomTag.Span, { text: label })]);
+        }, [
+            mark,
+            ...(icon
+                ? [this.Icon(icon)]
+                : []),
+            El(DomTag.Span, { text: label }),
+        ]);
     }
 
     OnKey(event, model, session, list)

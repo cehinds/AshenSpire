@@ -103,7 +103,7 @@
     {
       "path": "sigil",
       "label": "Footer mark",
-      "type": "select",
+      "type": "searchSelect",
       "from": {
         "any": [
           {
@@ -121,7 +121,11 @@
       "optionWords": {
         "none": "None (face word only)"
       },
-      "hint": "The mark a category wears when it names none and neither its face word nor its engine type has one. Blank: no mark."
+      "hint": "The mark a category wears when it names none and neither its face word nor its engine type has one. Blank: no mark.",
+      "iconFrom": "shape",
+      "labelKey": "label",
+      "hintKey": "help",
+      "offLabel": "None"
     },
     {
       "path": "showsCornerMarks",

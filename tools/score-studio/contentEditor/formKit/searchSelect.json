@@ -12,7 +12,8 @@
     "empty": "ce-search-empty",
     "active": "is-active",
     "chosen": "is-chosen",
-    "dim": "is-dim"
+    "dim": "is-dim",
+    "icon": "ce-search-icon"
   },
   "words": {
     "enabled": "Enabled",
@@ -50,7 +51,9 @@
     "button": "button",
     "expanded": "aria-expanded",
     "search": "search",
-    "placeholder": "placeholder"
+    "placeholder": "placeholder",
+    "viewBox": "viewBox",
+    "class": "class"
   },
   "maxVisibleNames": 2,
   "blank": "",
@@ -65,5 +68,10 @@
     "open": "{",
     "close": "}"
   },
-  "stringType": "string"
+  "stringType": "string",
+  "icon": {
+    "namespace": "http://www.w3.org/2000/svg",
+    "tag": "svg",
+    "viewBox": "0 0 32 32"
+  }
 }
