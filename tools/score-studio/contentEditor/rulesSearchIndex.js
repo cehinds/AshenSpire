@@ -104,6 +104,14 @@ export class RulesSearchIndex
         this.store = store;
         this.rows = [];
         this.building = null;
+        this.hiddenIds = new Set();
+    }
+
+    /** Leaves these section ids out of the search (a switched-off feature owns them). */
+    SetHidden(sectionIds)
+    {
+        this.hiddenIds = new Set(sectionIds);
+        this.Invalidate();
     }
 
     /** Loads every section once; later calls share the same promise until Invalidate. */
@@ -127,7 +135,9 @@ export class RulesSearchIndex
     {
         const searchable = this.sections.filter((section) =>
         {
-            return section.id && !skipKinds.includes(section.kind);
+            return section.id
+                && !skipKinds.includes(section.kind)
+                && !this.hiddenIds.has(section.id);
         });
         const perSection = await Promise.all(searchable.map((section) => this.SafeRows(section)));
         return perSection.flat();

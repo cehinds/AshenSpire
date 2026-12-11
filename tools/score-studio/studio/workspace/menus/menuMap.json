@@ -16,6 +16,7 @@
       { "command": "menu-project-rename", "icon": "✎" },
       { "command": "menu-project-revert", "icon": "↺" },
       { "command": "menu-project-changes" },
+      { "action": "rulesSection", "arg": "features", "labelKey": "workspaceTopbar.menus.items.features" },
       { "command": "menu-project-delete" },
       "-",
       { "command": "menu-project-export-game", "icon": "⤓" },
