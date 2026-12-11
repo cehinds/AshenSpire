@@ -3,6 +3,7 @@
 import {
     FaceElementOf,
     OnFaceSelectionChange,
+    ParentPartOf,
     SelectedFaceParts,
     SuspendFaceHover,
 } from './faceSelection.js';
@@ -32,13 +33,18 @@ function pixels(value)
 function selectedBox()
 {
     const [only, ...others] = SelectedFaceParts();
-    if (!only || others.length || !BoxDriver.Handles(only))
+    if (!only || others.length)
     {
         return null;
     }
-    const element = FaceElementOf(only);
+    const owner = BoxDriver.Handles(only)
+        ? only
+        : ParentPartOf(only);
+    const element = owner && BoxDriver.Handles(owner)
+        ? FaceElementOf(owner)
+        : null;
     return element
-        ? { entry: only, layer: BoxLayerOf(element, only) }
+        ? { entry: owner, layer: BoxLayerOf(element, owner) }
         : null;
 }
 
