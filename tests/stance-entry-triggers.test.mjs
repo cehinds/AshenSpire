@@ -88,14 +88,35 @@ function profileOf(withTriggers)
     });
 }
 
-function bundleOf(smashMove)
+// The enemy's move carries no maneuver of its own; its source card names Smash.
+function cardSourcedEnemies()
+{
+    const sourceId = fixture.cards[fixture.cardSourcedMove.cardRole].id;
+    return contentBundle.enemies.map(enemy => (
+        enemy.id === enemySpec.id
+            ? { ...enemy, moveSources: { [enemySpec.move]: { cardId: sourceId } } }
+            : enemy
+    ));
+}
+
+function movesCarryNoManeuver(row)
+{
+    return row.scope === enemySpec.id
+        && row.objectId === enemySpec.move
+        && row.tagId === enemySpec.maneuverTag;
+}
+
+function bundleOf(smashMove, cardSourced)
 {
     const cards = Object.values(fixture.cards).map(cardOf);
     return {
         ...contentBundle,
+        enemies: cardSourced
+            ? cardSourcedEnemies()
+            : contentBundle.enemies,
         cards: [...contentBundle.cards, ...cards],
         tagging: [
-            ...contentBundle.tagging.map(row => (
+            ...contentBundle.tagging.filter(row => !(cardSourced && movesCarryNoManeuver(row))).map(row => (
                 smashMove
                     && row.scope === enemySpec.id
                     && row.objectId === enemySpec.move
@@ -114,11 +135,11 @@ function stanceOf(maneuver)
 }
 
 /** A fight against the fixture enemy; `withTriggers` false is the same fight with bare entries. */
-function startFight({ withTriggers = true, smashMove = false } = {})
+function startFight({ withTriggers = true, smashMove = false, cardSourced = false } = {})
 {
     const profile = profileOf(withTriggers);
     const registries = bindGameProfileRegistries(
-        createRegistries(applyGameProfileToContent(bundleOf(smashMove), profile)),
+        createRegistries(applyGameProfileToContent(bundleOf(smashMove, cardSourced), profile)),
         profile,
     );
     const run = createRunState({
@@ -161,7 +182,10 @@ function playCard(combat, enemy, key, index)
 function enemyTurn(combat, enemy, stance, moves = [enemySpec.move])
 {
     const [first, ...rest] = moves;
-    enemy.combatStance = stanceOf(stance);
+    if (stance)
+    {
+        enemy.combatStance = stanceOf(stance);
+    }
     enemy.intent = { ...enemy.intent, moveId: first };
     enemy.plannedMoves = rest.map(moveId => ({ moveId }));
     enemy.planDue = rest.length > 0;
@@ -309,4 +333,23 @@ test(fixture.titles.enemyChainReset, () =>
     const withTriggers = enemyChain(moves, true);
     const without = enemyChain(moves, false);
     assert.deepEqual(bonusesOf(withTriggers, without), fixture.brokenChain.bonuses);
+});
+
+test(fixture.titles.enemyCardSmash, () =>
+{
+    const { combat, enemy } = startFight({ cardSourced: true });
+    combat.player.block = blocks.thin;
+    enemyTurn(combat, enemy, null);
+    const applied = triggeredStatuses(combat, stanceIds.smash, fixture.statuses.vulnerable);
+    assert.equal(applied.length, 1);
+});
+
+test(fixture.titles.enemyCardSmashTarget, () =>
+{
+    const { combat, enemy } = startFight({ cardSourced: true });
+    combat.player.block = blocks.thin;
+    enemyTurn(combat, enemy, null);
+    const [applied] = triggeredStatuses(combat, stanceIds.smash, fixture.statuses.vulnerable);
+    assert.equal(applied.targetId, combat.player.id);
+    assert.notEqual(applied.targetId, enemy.id);
 });

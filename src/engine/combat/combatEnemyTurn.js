@@ -23,7 +23,8 @@ import * as Control from '../combatStatusControl.js';
 import { enqueueExpandedAction } from '../combatExpansionActions.js';
 import { enemyMoveCarrier, expandedEnemyMove } from '../combatCardTactics.js';
 import { RecordPlay, ResetPlayLog } from '../playChain.js';
-import { ExpireCombatCounterAtTurnStart, startTacticalTurn } from '../combatMatchups.js';
+import { ExpireCombatCounterAtTurnStart, setCombatStance, startTacticalTurn } from '../combatMatchups.js';
+import { sameStance } from '../../model/stanceRules.js';
 import { cancelKnowledgeAction } from '../enemyKnowledge.js';
 import { reconcileWardBlock } from '../../model/blockPresentation.js';
 import * as A from '../actions.js';
@@ -501,6 +502,16 @@ function startDelayedMove(combat, enemy, move, moveId)
 // actions mutate). Order: damage hits, block, then effects.
 // 'enemyMoveStarted' marks the acting enemy so the UI can pace playback
 // one actor at a time (SPEC §7.4); content triggers may also key off it.
+// A move puts its owner in its stance when it plays, before its effects resolve (as a card does).
+function enterMoveStance(combat, enemy, carrier)
+{
+    if (!carrier.combatProfile?.maneuver || sameStance(enemy, carrier, combat))
+    {
+        return;
+    }
+    setCombatStance(combat, enemy, carrier);
+}
+
 function executeMovePayload(combat, enemy, move, moveId, { spPayment } = {})
 {
     const prepaid = core2ActionPolicyEnabled(combat) && spPayment;
@@ -641,6 +652,7 @@ function executeMovePayload(combat, enemy, move, moveId, { spPayment } = {})
     }
     carrier.rangeQuotedPlan = rangeQuote;
     carrier.rangeBaseCosts = { energy: spCost, stamina: spCost, mana: 0 };
+    enterMoveStance(combat, enemy, carrier);
     const group = enqueueExpandedAction(combat, actions, {
         source: enemy,
         target: combat.player,
