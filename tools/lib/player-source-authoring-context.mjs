@@ -9,41 +9,11 @@ import {
 } from '../../src/model/PlayerSourceSelection.js';
 import { ResolvePlayerFrameCalibration } from '../../src/model/PlayerFrameCalibration.js';
 import { WithPlayerSourceAvailability } from './player-source-availability.mjs';
+import { PlayerSourceExportRecords } from './player-source-export-records.mjs';
 
 function hash(bytes)
 {
     return createHash(protocol.hashAlgorithm).update(bytes).digest(protocol.hashEncoding);
-}
-
-function sameSize(first, second)
-{
-    return Array.isArray(first) && Array.isArray(second) && first.length === second.length
-        && first.every((value, index) => value === second[index]);
-}
-
-function exactFullRecord(manifest, path, calibration)
-{
-    const records = (manifest.entries || []).flatMap(entry => entry.exports || [entry]);
-    const matches = records.filter(entry => entry.runtimeId === path);
-    return matches.length === 1 && matches.every(entry =>
-        entry.sha256 === calibration.exportSha256
-        && sameSize(entry.nativeSize || entry.nativeDimensions, calibration.nativeReferenceSize)
-        && sameSize(entry.logicalSize || entry.logicalDimensions, calibration.authoredFrame.size)
-    );
-}
-
-function exactLiteRecord(manifest, path, calibration)
-{
-    const lite = calibration.rasterVariants.lite;
-    const matches = (manifest.entries || []).filter(entry => entry.runtimeId === path);
-    return matches.length === 1
-        && matches.every(entry =>
-            entry.fullSha256 === calibration.exportSha256
-            && entry.liteRuntimeId === lite.path && entry.liteSha256 === lite.sha256
-            && sameSize(entry.fullNativeSize, calibration.nativeReferenceSize)
-            && sameSize(entry.liteNativeSize, lite.nativeSize)
-            && sameSize(entry.logicalSize, lite.logicalSize)
-        );
 }
 
 function verifiedAuthoringMember(path, table, options)
@@ -61,8 +31,16 @@ function verifiedAuthoringMember(path, table, options)
         const full = readFileSync(authoringPath(path, options));
         const mobile = readFileSync(authoringPath(lite.path, options));
         if (
-            !exactFullRecord(JSON.parse(fullManifest), path, calibration)
-            || !exactLiteRecord(JSON.parse(liteManifest), path, calibration)
+            !PlayerSourceExportRecords.Full({
+                manifest: JSON.parse(fullManifest),
+                path,
+                calibration,
+            })
+            || !PlayerSourceExportRecords.Lite({
+                manifest: JSON.parse(liteManifest),
+                path,
+                calibration,
+            })
             || hash(full) !== calibration.exportSha256 || hash(mobile) !== lite.sha256
         )
         {
