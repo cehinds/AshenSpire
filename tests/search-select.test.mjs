@@ -114,7 +114,7 @@ function sigilFields(node, found = [])
     {
         node.forEach((item) => sigilFields(item, found));
     }
-    else if (node && typeof node === 'object')
+    else if (node && typeof node === fixture.objectType)
     {
         if (node.path && JSON.stringify(node.from ?? {}).includes(fixture.sigilSource))
         {

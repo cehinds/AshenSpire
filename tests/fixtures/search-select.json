@@ -241,5 +241,6 @@
     "map"
   ],
   "editorFolder": "../tools/score-studio/contentEditor/",
-  "encoding": "utf8"
+  "encoding": "utf8",
+  "objectType": "object"
 }
