@@ -10,8 +10,10 @@
     "$note": "How triggerWords.js finds its words and reads event ids: the studioText paths, the sentence word ids, and the rule that splits an unlabelled camelCase id into words.",
     "pathSeparator": ".",
     "sentencePath": "cardTriggers.sentence",
+    "passiveEvent": "passive",
     "words": {
       "when": "when",
+      "whenHeld": "whenHeld",
       "once": "once",
       "limitPerCombat": "limitPerCombat",
       "oncePerTurn": "oncePerTurn",

@@ -17280,6 +17280,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/passive-trigger-text.test.mjs": {
+      "category": "general",
+      "$note": "A passive trigger's card text reads naturally, from the words files.",
+      "on": true,
+      "tests": {}
+    },
     "tests/passive-triggers.test.mjs": {
       "category": "general",
       "$note": "",

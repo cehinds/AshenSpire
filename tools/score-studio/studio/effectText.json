@@ -8,6 +8,23 @@
   "applyStatusOp": "applyStatus",
   "changeAttributeOp": "changeAttribute",
   "exhaustOp": "exhaust",
+  "modifierOp": "modifier",
+  "modifierClauses": {
+    "attributeModifies": "attribute",
+    "gain": "modifierGain",
+    "lose": "modifierLose",
+    "targets": {
+      "calc.outgoingDamage": "outgoingDamage",
+      "calc.incomingDamage": "incomingDamage",
+      "calc.blockGained": "blockGained",
+      "calc.cardCost": "cardCost",
+      "pool.hp": "maxHp",
+      "pool.stamina": "maxStamina",
+      "pool.mana": "maxMana",
+      "pool.draw": "draw"
+    },
+    "targetGroup": "editorDock.effectClauses.modifierTargets"
+  },
   "exhaustSelfClause": "exhaustSelf",
   "changeAttributeClauses": {
     "selfGain": "changeAttributeGain",

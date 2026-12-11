@@ -117,8 +117,49 @@ function changeAttributeClause(effect)
     ) || fallbackClause(effect);
 }
 
+function modifierLabel(effect)
+{
+    const clauses = effectConfig.modifierClauses;
+    if (effect.modifies === clauses.attributeModifies)
+    {
+        return AttributeLabel(effect.attribute) || effect.attribute;
+    }
+    const targetKey = clauses.targets[effect.modifies];
+    return targetKey
+        ? optionalText(clauses.targetGroup, targetKey)
+        : effect.modifies;
+}
+
+function modifierClause(effect)
+{
+    const clauses = effectConfig.modifierClauses;
+    const amount = typeof effect.amount === NUMBER_TYPE
+        ? effect.amount
+        : DEFAULT_AMOUNT;
+    const label = modifierLabel(effect);
+    if (!label)
+    {
+        return fallbackClause(effect);
+    }
+    const key = amount < 0
+        ? clauses.lose
+        : clauses.gain;
+    return optionalText(
+        OP_CLAUSES_PREFIX,
+        key,
+        {
+            amount: Math.abs(amount),
+            label,
+        },
+    ) || fallbackClause(effect);
+}
+
 function effectClauseBody(effect, area)
 {
+    if (effect.op === effectConfig.modifierOp)
+    {
+        return modifierClause(effect);
+    }
     if (effect.op === APPLY_STATUS_OP)
     {
         return statusClause(effect, area);
