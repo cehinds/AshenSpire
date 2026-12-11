@@ -197,6 +197,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `handlayout.mjs` | handlayout — the hand-layout word (C2), measured: overlap FITS, | tests card-two-beats; tools inspecthold, overlapreader +1; other src/model/validate.js, src/ui/components/hand.js +1 |
 | `head-meta.mjs` | head-meta — the web/share metadata the bundle carries (FINISH §13). | tests web-meta; tools buildversion, bundle, og-image; docs docs/EXTERNAL-ASSETS-PLAN.md |
 | `hintstrip.mjs` | hintstrip — THE COMBAT ACTION ROW SITS UNDER THE CARDS, WHOLE, AND | wf ci; tests doorplant-shard, run-node; tools gatelist, plantsites-baseline.json; docs docs/FINISH.md; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/ui/components/hand.js +1 |
+| `hit-reaction-legacy.mjs` | The one-time migration of the fixed hit-feel keys to reaction rules (combatFeel.json). | tests hit-reaction; tools hit-reaction-legacy.json |
 | `holdconfirm.mjs` | holdconfirm — THE SECOND BEAT: WHICH ACTIONS TAKE ONE, WHICH FORM, | tests card-two-beats, confirmation-modal; tools armoury-picked-up, controlstrip, release-shots; other src/main.js, src/model/consequence.js +7 |
 | `hud-layout-css.mjs` | hud-layout-css — compile content/hud-layout/<form-factor>.json into | tests hud-layout-css, run-node; tools content-build, hud-component-studio/README.md, hud-layout-tokens +1; docs DEVELOPER.md, docs/hud-layout-tokens.md; other docs/design/battlefield-options-2026-10-16/visual-preview.html, styles/hud-layout.generated.css +4 |
 | `hud-layout-tokens.mjs` | hud-layout-tokens — the HUD layout token allowlist and its | tests hud-layout-css; tools content-build, hud-component-studio/css-export.js, hud-layout-css; docs DEVELOPER.md |
@@ -215,6 +216,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `mg-next.mjs` | MG session tooling. `--seed` writes the queue; otherwise prints the next slice. | other tools/mg/mgConfig.json |
 | `progression-studio-save.mjs` | Local repo read/write helpers for Enemy Progression and CR. | tools serve |
 | `recipient-effects-export.py` | Validates and stages approved three-frame PNG strips, tier copies, source hashes and provenance for art intake. | docs RECIPIENT-EFFECTS |
+| `recipient-effects-hit-reaction.mjs` | Plays one hit reaction on the preview page's figures with the game's own resolver and fx runtime. | tests sfx-connect-sink.json; tools recipient-effects-runtime-preview, recipient-effects-hit-reaction.json |
 | `recipient-effects-runtime-preview.mjs` | Drives the Effects Timing editor and previews drafts with the production effect scheduler and renderer. | tools recipient-effects-runtime-preview.html |
 | `recipient-effects-save.mjs` | Reads and saves revision-checked Effects Timing settings and rebuilds the generated config. | tools serve |
 | `layered-environment-build.mjs` | Publish native-size reviewed components; never read authoring PNGs at runtime. | tests layered-environment-build; docs CREDITS.md; other src/content/layeredEnvironments.js |

@@ -168,6 +168,36 @@ test(fixture.name.dependencies, () =>
     ));
 });
 
+function sliceStatus(queue, sliceId)
+{
+    return queue.slices.find((slice) =>
+    {
+        return slice.id === sliceId;
+    }).status;
+}
+
+test(fixture.name.sliceWaits, () =>
+{
+    const seeded = SeedQueue(fixture.syntheticEpic, null);
+    const queue = {
+        session: fixture.syntheticSession,
+        slices: [
+            ...seeded.slices,
+            fixture.waitingSlice,
+            fixture.heldSlice,
+        ],
+    };
+    const waiting = SeedQueue(fixture.syntheticEpic, queue);
+    const storyDone = SeedQueue(
+        fixture.syntheticEpic,
+        markStoryDone(waiting, fixture.waitedStory),
+    );
+
+    assert.equal(sliceStatus(waiting, fixture.waitingSlice.id), config.status.blocked);
+    assert.equal(sliceStatus(storyDone, fixture.waitingSlice.id), config.status.ready);
+    assert.equal(sliceStatus(storyDone, fixture.heldSlice.id), config.status.blocked);
+});
+
 test(fixture.name.unblocks, () =>
 {
     const previous = markStoryDone(SeedQueue(epic, null), fixture.readyStory);
