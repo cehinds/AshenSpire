@@ -168,6 +168,10 @@ function originFractions(origin)
 /** resizeBox(box, { scaleX, scaleY, origin }) → the box { left, top, width, height } scaled toward the pivot. */
 export function resizeBox(box, { scaleX, scaleY, origin })
 {
+  if (scaleX === NO_SQUASH && scaleY === NO_SQUASH)
+  {
+    return box;
+  }
   const { across, down } = originFractions(origin);
   const width = box.width * scaleX;
   const height = box.height * scaleY;

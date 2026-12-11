@@ -16,8 +16,10 @@ import { effectsOff, FxOff } from './performance.js';
 import { sfx } from './sfx.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
-import { hitShakePx, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
-import { HIT_FLASH, isHeavyHit, hitFxCssVars, isSquashed, SQUASH_CLASS } from '../content/hitFx.js';
+import { BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
+import { SQUASH_CLASS } from '../content/hitFx.js';
+import { hitFloaterClass, hitReactionCssVars, hitReactionSquashes, hitSoundCues } from '../content/hitReactions.js';
+import { gatedHit } from './hitReactionGates.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './components/uiComponents.js';
@@ -869,6 +871,12 @@ function hold(el, ms, combatEl) {
   heldFigures.set(el, { timer, combatEl });
 }
 
+// The hold a hit's reaction asks for, gated by the Effects and Hit stop settings.
+function reactionHoldMs(e, ctx) {
+  const parts = guardHitFloatParts(e);
+  return reactionFor(e, { ...parts, residual: parts.residual || 0 }, ctx).blocks.hitStop?.holdMs || 0;
+}
+
 function clearHeldFigures(combatEl) {
   for (const [el, hold] of heldFigures) {
     if (combatEl && hold.combatEl !== combatEl) continue;
@@ -916,20 +924,37 @@ const flashTimers = new WeakMap();
 // governed by its own motion options in CSS, not by Effects.
 const MOTION_FLASH = new Set(['act-attack', 'act-move', 'hitflash', 'hit-heavy', 'wobble']);
 // The hit keyframes read these custom properties; the config is their one source.
-function applyHitFxVars(el)
+function applyHitFxVars(el, reaction)
 {
-  for (const [name, value] of Object.entries(hitFxCssVars()))
+  for (const [name, value] of Object.entries(hitReactionCssVars(reaction)))
   {
     el.style.setProperty(name, value);
   }
-  el.classList.toggle(SQUASH_CLASS, isSquashed());
+  el.classList.toggle(SQUASH_CLASS, hitReactionSquashes(reaction));
 }
-function flash(el, cls, ms = 300, pauseMs = 0) {
+// The target's max HP when the screen can say it, else 0.
+function maxHpOf(ctx, targetId) {
+  return typeof ctx.maxHpFor === 'function' ? Number(ctx.maxHpFor(targetId)) || 0 : 0;
+}
+// The reaction one damage event plays under the player's settings.
+function reactionFor(e, parts, ctx) {
+  return gatedHit({
+    type: e.type,
+    hurtsPlayer: hurtsPlayer(e),
+    hp: parts.residual,
+    maxHp: maxHpOf(ctx, e.targetId),
+    crit: Boolean(e.targetBroken),
+    blocked: Number(e.blocked) > 0,
+    damageType: e.damageType,
+    palette: e.palette,
+  });
+}
+function flash(el, cls, ms = 300, pauseMs = 0, reaction = null) {
   if (!el) return;
   if (FxOff('flash') && !MOTION_FLASH.has(cls)) return; // relic proc / orb pulse flashes
   // Photosensitivity: suppress bright impact/proc flashes when asked. Damage
   // numbers and HUD updates (which carry the actual info) are unaffected.
-  if (document.body.classList.contains('reduce-flashes')) return;
+  if (document.body.classList.contains('reduce-flashes') && !reaction) return;
   const timers = flashTimers.get(el) || new Map();
   flashTimers.set(el, timers);
   clearTimeout(timers.get(cls)?.id);
@@ -937,7 +962,7 @@ function flash(el, cls, ms = 300, pauseMs = 0) {
     clearTimeout(timers.get('hit-heavy')?.id); timers.delete('hit-heavy');
     el.classList.remove('hit-heavy');
     el.style.setProperty('--hurt-duration', `${ms}ms`);
-    applyHitFxVars(el);
+    applyHitFxVars(el, reaction ?? gatedHit());
   }
   // The flush that restarts a running animation is only needed when the class is already on.
   if (el.classList.contains(cls)) {
@@ -1370,7 +1395,7 @@ export function playTimeline(events, ctx, done) {
       runParts(beat, 'contact');
       playRecipientBatch(beat);
       const hits = beat.events.filter(event => event.type === 'damageDealt');
-      const holdMs = timing.scale === 0 ? 0 : hits.reduce((ms, event) => ms + hitStopMsFor(guardHitFloatParts(event).residual || 0, ctx.maxHpFor?.(event.targetId) || 0) * timing.scale, 0);
+      const holdMs = timing.scale === 0 ? 0 : hits.reduce((ms, event) => ms + reactionHoldMs(event, ctx) * timing.scale, 0);
       if (holdMs && !FxOff('hitstop')) { actor?.hold?.(holdMs); hold(ctx.anchorFor(beat.actorId), holdMs, ctx.combatEl); }
       if (beat.actorId && ctx.layer?.dataset) ctx.layer.dataset.contact = String((Number(ctx.layer.dataset.contact) || 0) + Math.max(1, hits.length));
       return holdMs;
@@ -1791,17 +1816,18 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
       // relying on random jitter, so phone and desktop read the same grammar.
       const parts = guardHitFloatParts(e);
       const outcome = outcomeKindForEvent(e);
-      const heavy = isHeavyHit(parts.residual);
-      const hitMs = heavy ? HIT_FLASH.heavyMs : HIT_FLASH.ms;
-      const hitSounds = () => {
+      const hitSounds = (ctx) => {
         if (parts.guard) sfx.play('block');
-        if (parts.damage) playHitSound(e);
+        if (!parts.damage) return;
+        for (const cue of hitSoundCues(reactionFor(e, parts, ctx))) {
+          if (cue === null) playHitSound(e); else sfx.play(cue);
+        }
       };
       return {
         contact: (ctx) => {
           const anchor = ctx.anchorFor(e.targetId);
           // A BLOCKED hit's sound comes with its word (withCallout); other outcome words have no hit sound.
-          if (!sequential && !outcome) hitSounds();
+          if (!sequential && !outcome) hitSounds(ctx);
           if (parts.guard) spawnFx(ctx.layer, anchor, 'fx-spark', 320, floaterGlyphShown('Block') ? 'Block' : undefined); // the spark stays; its word follows the floater policy
           if (!parts.damage) return; // fully guarded: no flinch, slash, or shake
           // Attack impacts slash at the contact.
@@ -1811,26 +1837,23 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           const anchor = ctx.anchorFor(e.targetId);
           if (ctx.figureAnimations !== false && parts.guard && !parts.damage && anchor?.closest('.enemy')) playPoseOn(anchor, 'guardHit', 220);
           if (!parts.damage) return;
-          // The victim flashes + recoils (CSS); heavy hits recoil further
-          // (hit-heavy) and kick the screen. A held hit (hit-stop) starts the
-          // recoil held and runs it that much longer, so the whole recoil still plays.
+          // The victim flashes + recoils as its reaction's blocks say, and the screen shakes. A held
+          // hit (hit-stop) starts the recoil held and runs it that much longer, so it still plays.
+          const reaction = reactionFor(e, parts, ctx);
           const held = hitStop;
-          flash(anchor, 'hitflash', hitMs, held);
+          flash(anchor, 'hitflash', reaction.ms, held, reaction);
           // An animated figure recoils in its own art as well as in CSS, and holds
           // it as long as the flash it belongs to.
           if (ctx.figureAnimations !== false) {
-            playPoseOn(anchor, 'hit', hitMs, { heavy });
+            playPoseOn(anchor, 'hit', reaction.ms, { reaction });
             if (held) stageFor(anchor)?.hold?.(held);
           }
-          if (heavy) flash(anchor, 'hit-heavy', HIT_FLASH.heavyMs + held);
           hold(anchor, held, ctx.combatEl);
-          // An HP hit shakes by the share of the target's max HP it cost (SPEC §7.4), unless it is
-          // under shakeMinShare; a hit on a broken target always shakes.
-          const maxHp = typeof ctx.maxHpFor === 'function' ? Number(ctx.maxHpFor(e.targetId)) || 0 : 0;
-          shake(ctx.combatEl, hitShakePx(parts.residual, maxHp, Boolean(e.targetBroken)));
+          // The shake block picks the pixels by the share of max HP the hit cost (SPEC §7.4).
+          shake(ctx.combatEl, reaction.blocks.shake?.px ?? 0);
         },
         numbers: (ctx) => {
-          if (sequential && !outcome) hitSounds();
+          if (sequential && !outcome) hitSounds(ctx);
           // An outcome word (RESISTED, BLOCKED, IMMUNE, MISSED) replaces the numbers of a hit that did no HP damage.
           // A spell that spent Poise keeps its "Poise N" float beside the callout (owner, 2026-10-31).
           if (outcome) {
@@ -1855,8 +1878,8 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           if (!parts.damage && parts.fullHit && parts.pierced) floatNum(ctx.layer, anchor, parts.fullHit.text, parts.fullHit.cls);
           if (parts.damage) {
             // The tier is the hit's share of the target's max HP when the screen can say it.
-            const maxHp = typeof ctx.maxHpFor === 'function' ? Number(ctx.maxHpFor(e.targetId)) || 0 : 0;
-            floatNum(ctx.layer, anchor, parts.damage.text, e.targetBroken ? 'dmg crit' : dmgClass(parts.residual, maxHp));
+            const autoClass = e.targetBroken ? 'dmg crit' : dmgClass(parts.residual, maxHpOf(ctx, e.targetId));
+            floatNum(ctx.layer, anchor, parts.damage.text, hitFloaterClass(reactionFor(e, parts, ctx), autoClass));
           }
         },
       };

@@ -11,7 +11,14 @@
         "stack": "stack"
       },
       "whenMinPrefix": "min",
-      "easePower": 2
+      "easePower": 2,
+      "hitEvent": "damageDealt",
+      "sides": {
+        "player": "player",
+        "enemy": "enemy"
+      },
+      "auto": "auto",
+      "floaterClass": "dmg {size}"
     },
     "gates": {
       "fx:flash": {

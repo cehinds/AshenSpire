@@ -1,0 +1,96 @@
+// src/content/hitReactions.js — the authored hit reactions, ready to resolve for one hit.
+// Rules: games/ashenspire/content/combatFeel.json reactions. Block kinds and vocab:
+// content/config/ui/presentation/hitReactionBlocks.json.
+import { combatFeel } from './generated/combatFeel.js';
+import { uiConfig } from '../config/generated/ui.js';
+import { ReactionEvent, resolveReaction } from '../model/hitReaction.js';
+
+export const HIT_REACTION_CATALOG = uiConfig.presentation.hitReactionBlocks.components;
+
+export const HIT_REACTIONS = combatFeel.reactions;
+
+const { hitEvent, sides } = HIT_REACTION_CATALOG.vocab;
+const { cssVars, pxUnit } = combatFeel.hitFxInternals;
+
+/**
+ * resolveHit(hit?) → the reaction one hit plays, before the player's settings gate it.
+ * @param {object} hit { type, hurtsPlayer, hp, maxHp, crit, blocked, damageType, palette }.
+ * @returns {object} The resolveReaction result.
+ */
+export function resolveHit({ type = hitEvent, hurtsPlayer = true, hp = 1, ...rest } = {})
+{
+    const side = hurtsPlayer
+        ? sides.player
+        : sides.enemy;
+    const event = ReactionEvent({
+        ...rest,
+        event: type,
+        side,
+        hp,
+    });
+    return resolveReaction(event, HIT_REACTIONS, HIT_REACTION_CATALOG);
+}
+
+const SIZE_PLACEHOLDER = /\{size\}/;
+const { auto, floaterClass } = HIT_REACTION_CATALOG.vocab;
+
+/**
+ * hitFloaterClass(reaction, autoClass) → the damage number's classes: autoClass for size auto.
+ * @param {object} reaction A gated reaction.
+ * @param {string} autoClass The classes the hit's own size would give.
+ * @returns {string} The classes to float the number with.
+ */
+export function hitFloaterClass(reaction, autoClass)
+{
+    const size = reaction.blocks.floater?.size ?? auto;
+    return size === auto
+        ? autoClass
+        : floaterClass.replace(SIZE_PLACEHOLDER, size);
+}
+
+/**
+ * hitSoundCues(reaction) → the cues to play, with null standing for the hit's own tier sound.
+ * @param {object} reaction A gated reaction.
+ * @returns {Array<string|null>} One entry per sound block.
+ */
+export function hitSoundCues(reaction)
+{
+    return (reaction.blocks.sound ?? []).map(
+        (block) => block.cue === auto
+            ? null
+            : block.cue,
+    );
+}
+
+/**
+ * hitReactionCssVars(reaction) → the custom properties the hit keyframes read, as { name: value }.
+ * @param {object} reaction A gated reaction.
+ * @returns {object} CSS variable names to values.
+ */
+export function hitReactionCssVars(reaction)
+{
+    const { flash, scale, offset } = reaction.blocks;
+    const push = `${offset?.dx ?? 0}${pxUnit}`;
+    return {
+        [cssVars.knockbackEnemy]: push,
+        [cssVars.knockbackPlayer]: push,
+        [cssVars.knockbackEnemyHeavy]: push,
+        [cssVars.knockbackPlayerHeavy]: push,
+        [cssVars.tintFilter]: flash?.filter ?? '',
+        [cssVars.tintEnd]: String(flash?.filter ? flash.to : 0),
+        [cssVars.squashX]: String(scale?.x ?? 1),
+        [cssVars.squashY]: String(scale?.y ?? 1),
+        [cssVars.squashOrigin]: scale?.origin ?? '',
+    };
+}
+
+/**
+ * hitReactionSquashes(reaction) → whether the reaction changes the figure's size at all.
+ * @param {object} reaction A gated reaction.
+ * @returns {boolean} False for a missing block or a 1 by 1 one.
+ */
+export function hitReactionSquashes(reaction)
+{
+    const { scale } = reaction.blocks;
+    return Boolean(scale) && (scale.x !== 1 || scale.y !== 1);
+}

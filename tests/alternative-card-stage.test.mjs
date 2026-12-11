@@ -209,7 +209,7 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     stage.seek('rangedMagic',0,500);
     assert.equal(paints.at(-1).filter,'none','ranged magic retains its existing separate aura behavior');
     stage.setRestPose('idle');
-    reduced=true;stage.play('attack');assert.equal(stage.pose,'ready');assert.equal(stage.play('hit'),false);
+    reduced=true;stage.play('attack');assert.equal(stage.pose,'ready');assert.equal(stage.play('hit'),true,'the hit reaction follows its blocks gates, which let a tint and a push through Reduced motion');
     stage.setStance('defensive');stage.play('defend');assert.equal(stage.pose,'stance-defensive','reduced motion retains the readable selected pose');
     stage.setStance(null);
     reduced=false;setAnimSpeed('instant');assert.equal(stage.play('hit'),true,'Instant keeps the fixed-duration hurt clip');stage.settle({reaction:true});step(16);

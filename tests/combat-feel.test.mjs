@@ -106,13 +106,12 @@ test('a malformed table is refused, naming its row', () => {
 
 test('fx shakes every HP hit by its HP and holds the figures on paced playback only', () => {
   const fx = src('src/ui/fx.js');
-  assert.match(fx, /maxHp = typeof ctx\.maxHpFor[^\n]*\n\s*shake\(ctx\.combatEl, hitShakePx\(parts\.residual, maxHp, Boolean\(e\.targetBroken\)\)\);/, 'the damage visual shakes by the residual HP as a share of the target max HP');
-  assert.match(fx, /hitStopMsFor\(guardHitFloatParts\(event\)\.residual \|\| 0, [^\n]*maxHpFor/, 'the hit-stop reads the target max HP too');
+  assert.match(fx, /shake\(ctx\.combatEl, reaction\.blocks\.shake\?\.px \?\? 0\);/, 'the damage visual shakes by the residual HP as a share of the target max HP');
+  assert.match(fx, /reactionHoldMs\(event, ctx\)[^\n]*timing\.scale/, 'the hit-stop reads the target max HP too');
   assert.match(fx, /combatEl\.style\.setProperty\('--shake-px', `\$\{px\}px`\)/, 'the amplitude reaches the CSS');
   assert.match(fx, /document\.body\.classList\.contains\('no-shake'\) \|\| reducedMotionRequested\(\)\) return;/, 'the setting and reduced motion drop the shake');
   assert.match(fx, /actor\?\.hold\?\.\(holdMs\)/, 'a painted swing is held by its own sequence');
-  assert.match(fx, /flash\(anchor, 'hitflash', hitMs, held\)/, 'the recoil keeps its authored duration and extends cleanup by the pause');
-  assert.match(fx, /const hitMs = heavy \? HIT_FLASH\.heavyMs : HIT_FLASH\.ms;/);
+  assert.match(fx, /flash\(anchor, 'hitflash', reaction\.ms, held, reaction\)/, 'the recoil keeps its authored duration and extends cleanup by the pause');
   assert.match(fx, /if \(now < shakeUntil && px < shakeNow\) return;/, 'a smaller hit does not cut a bigger shake short');
   // Instant has no paced timeline: playTimeline falls back to animateEvents,
   // which has no actor swing and no hit-stop.

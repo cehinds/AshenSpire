@@ -251,8 +251,8 @@
     "globalFlag": "g"
   },
   "maskPatterns": {
-    "color": "maskCtx\\.fillStyle=hitFlashMaskColor\\(\\);",
-    "reduce": "reduce-flashes'\\)\\|\\|!hitTintActive",
+    "color": "maskCtx\\.fillStyle=track\\.tint;",
+    "reduce": "tintOff=!track\\|\\|track\\.tint===null",
     "unknownStyle": "green",
     "badMention": "hitFlash.maskColors"
   },
@@ -290,11 +290,11 @@
     }
   },
   "canvasPatterns": {
-    "recoil": "hitRecoilX\\(reactionProgress,hitRecoilDistance\\(flashHeavy\\)\\)",
-    "squash": "hitSquashBox\\(normalized, hitRecoilX\\(reactionProgress, 1\\)\\)",
-    "reduced": "reacting \\? hitSquashBox",
-    "tint": "!hitTintActive\\(reactionProgress\\)",
-    "opacity": "globalAlpha=flash>0\\?hitFlashMaskOpacity\\(\\)"
+    "recoil": "sampleBodyTrack\\(flashReaction,reactionProgress\\)",
+    "squash": "resizeBox\\(normalized, track\\)",
+    "reduced": "track \\? resizeBox",
+    "tint": "track\\.tint===null",
+    "opacity": "globalAlpha=flash>0\\?track\\.opacity:0"
   },
   "tint": {
     "before": 0.2,
@@ -314,9 +314,9 @@
     "hp": 1
   },
   "heavyPatterns": {
-    "fx": "isHeavyHit\\(parts\\.residual\\)",
-    "pass": "playPoseOn\\(anchor, 'hit', hitMs, \\{ heavy \\}\\)",
-    "stage": "flashHeavy=heavy===true",
+    "fx": "reactionFor\\(e, parts, ctx\\)",
+    "pass": "playPoseOn\\(anchor, 'hit', reaction\\.ms, \\{ reaction \\}\\)",
+    "stage": "flashReaction=reaction\\|\\|gatedHit\\(\\)",
     "noTimings": "ms>=HIT_FLASH"
   },
   "opacity": {
