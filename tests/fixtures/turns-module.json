@@ -4,20 +4,21 @@
     "fileEncoding": "utf8",
     "moduleFolder": "engine/modules/turns/",
     "manifestFile": "module.json",
-    "foundationPath": "engine/foundation/foundation.json",
+    "kernelPath": "engine/kernel/kernel.json",
+    "kernelFoundationKey": "foundation",
     "moduleSchemaPath": "engine/contracts/module.schema.json",
     "extractedKeys": [
         "turnPolicy",
         "baselineActions"
     ],
-    "$note_extractedKeys": "Foundation fields the turns module now owns; the foundation copy stays one release.",
+    "$note_extractedKeys": "Turn policy fields the turns module owns; the kernel foundation descriptor must not repeat them.",
     "game": "ashenspire",
     "timeSwitch": "runtime.time",
     "turnsValue": "turns",
     "testName": {
         "manifest": "the turns module manifest matches the module contract",
         "defaults": "the turns defaults match their settings schema",
-        "foundation": "the turns defaults equal the foundation turn policy they came from",
+        "foundation": "the profile foundation takes its turn policy from the turns defaults alone",
         "turnGame": "AshenSpire runs on turns in every environment, so it never calls tick"
     }
 }

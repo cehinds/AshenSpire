@@ -224,6 +224,61 @@
       ],
       "replace": true,
       "ms": 320
+    },
+    {
+      "id": "fireHit",
+      "when": {
+        "event": "damageDealt",
+        "palette": "fire"
+      },
+      "blocks": [
+        {
+          "kind": "flash",
+          "color": "#ff7a2e",
+          "opacity": 0.9,
+          "to": 0.45
+        },
+        {
+          "kind": "scale",
+          "x": 1.05,
+          "y": 1.05,
+          "origin": "50% 100%",
+          "peak": 0.25,
+          "holdTo": 0.4
+        },
+        {
+          "kind": "offset",
+          "dx": 3,
+          "dy": -4,
+          "peak": 0.2,
+          "holdTo": 0.35
+        },
+        {
+          "kind": "particles",
+          "count": 18,
+          "angleDeg": 90,
+          "spreadDeg": 70,
+          "lifeMs": 520,
+          "distancePx": 80,
+          "sizePx": 5,
+          "color": "#ffae3b",
+          "shape": "spark"
+        },
+        {
+          "kind": "floater",
+          "size": "auto",
+          "color": "#ff8a3d",
+          "scale": 1.1
+        },
+        {
+          "kind": "sound",
+          "cue": "procBurst",
+          "gain": 0.8,
+          "pitchSpread": 2
+        }
+      ],
+      "ms": 480,
+      "replace": true
     }
   ],
   "bigHitShare": 0.2,

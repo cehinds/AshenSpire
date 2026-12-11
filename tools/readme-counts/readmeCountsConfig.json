@@ -1,0 +1,107 @@
+{
+    "$note": {
+        "readmes": "Every README whose count markers are generated; each marker id must be in counters.",
+        "counters": "id -> definition; kind picks the handler, the rest are that handler's options.",
+        "unit": "Optional {one, many}: the rendered value is the count and its noun, e.g. 1 file.",
+        "marker": "The number between the open and close markers is generated; prose around it is not.",
+        "message": "current and drift are also the npm test gate lines, so they carry its PASS / FAIL prefix."
+    },
+    "repoRootFromTools": [
+        ".."
+    ],
+    "repoRootFromModule": [
+        "..",
+        ".."
+    ],
+    "encoding": "utf8",
+    "checkFlag": "--check",
+    "exitCode": {
+        "failure": 1
+    },
+    "git": {
+        "executable": "git",
+        "args": [
+            "ls-files",
+            "-z"
+        ],
+        "separator": "\u0000",
+        "maxBuffer": 67108864
+    },
+    "pathSeparator": "/",
+    "tokenOpen": "{",
+    "tokenClose": "}",
+    "unitTemplate": "{count} {word}",
+    "listSeparator": ", ",
+    "marker": {
+        "pattern": "<!-- count:([A-Za-z0-9-]+) -->(.*?)<!-- /count -->",
+        "flags": "gs",
+        "open": "<!-- count:{id} -->",
+        "close": "<!-- /count -->"
+    },
+    "readmes": [
+        "tools/README.md"
+    ],
+    "unit": {
+        "file": {
+            "one": "file",
+            "many": "files"
+        }
+    },
+    "counters": {
+        "tools-top-level": {
+            "kind": "trackedFiles",
+            "folder": "tools/",
+            "topLevelOnly": true,
+            "extensions": [
+                ".mjs",
+                ".cjs",
+                ".py",
+                ".sh",
+                ".ps1",
+                ".bat"
+            ]
+        },
+        "tools-subfolders": {
+            "kind": "trackedFolders",
+            "folder": "tools/",
+            "exclude": [
+                "attic"
+            ]
+        },
+        "attic-tools": {
+            "kind": "trackedFiles",
+            "folder": "tools/attic/",
+            "topLevelOnly": true,
+            "extensions": [
+                ".mjs",
+                ".cjs",
+                ".py",
+                ".sh",
+                ".ps1",
+                ".bat"
+            ]
+        },
+        "attic-tools-unit": {
+            "kind": "trackedFiles",
+            "folder": "tools/attic/",
+            "topLevelOnly": true,
+            "extensions": [
+                ".mjs",
+                ".cjs",
+                ".py",
+                ".sh",
+                ".ps1",
+                ".bat"
+            ],
+            "unit": "file"
+        }
+    },
+    "message": {
+        "unknownCounter": "{path} has a count marker for {id}, which is not a configured counter.",
+        "unknownKind": "counter {id} has kind {kind}, which has no handler.",
+        "current": "PASS  {readmes} counts are current ({total} markers) (readme-counts --check)",
+        "drift": "FAIL  {readmes} counts are stale; run node tools/readme-counts.mjs",
+        "error": "FAIL  {readmes}: {reason}",
+        "written": "Wrote {path}: {total} counts"
+    }
+}

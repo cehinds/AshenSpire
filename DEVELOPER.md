@@ -179,6 +179,12 @@ Any workflow can be started by hand on any branch (Actions → *Run workflow*).
 | `worker-branch-cleanup.yml` → deletes origin `worker/**` branches merged into `test` (not a gate) | — | — | yes | — |
 | `restore-test-branch.yml` → recreates `test` from `release` when it is deleted (not a gate) | — | — | — | — |
 
+GitHub blocks `pull_request_target` in public repositories unless an Actions policy allows it, and
+a blocked run ends in `startup_failure`. The repository's
+[Actions policy](https://github.com/cehinds/AshenSpire/settings/actions/rules/29691) allows it for
+`art-migrate.yml`, `pages-builds.yml` and `merge-on-green.yml` only. The policy also lists their
+other events, so add any new trigger or workflow using `pull_request_target` to it.
+
 
 Settings: the header exposes **Reset to defaults** in both the title modal and
 in-run Settings. It confirms and uses the existing reset/Undo path, including

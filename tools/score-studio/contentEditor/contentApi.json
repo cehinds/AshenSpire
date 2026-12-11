@@ -1,5 +1,7 @@
 {
   "$note": "The /__content/ API shared by tools/content-editor-save.mjs and the Score Studio Game content tab.",
+  "writeGuardLabel": "Game content save",
+  "$note_writeGuardLabel": "Starts a write-guard refusal for a content save (tools/lib/writeGuard.mjs).",
   "prefix": "/__content/",
   "routes": {
     "file": "/__content/file",

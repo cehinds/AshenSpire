@@ -73,7 +73,8 @@
             "x-scope": "studio",
             "x-story": "MG-F7.4",
             "x-implemented": [
-                "warn"
+                "warn",
+                "enforce"
             ]
         },
         "panels.cards": {
