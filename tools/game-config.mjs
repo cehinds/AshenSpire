@@ -31,6 +31,7 @@ import { ModuleFolders } from './lib/gamePaths.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATED = 'src/content/generated/gameProfiles.js';
 const LOCK = 'games/ashenspire/game.lock.json';
+const KERNEL_PATH = 'engine/kernel/kernel.json';
 const inside = (path,root=ROOT) => { const full = realpathSync(resolve(root,path)); if (!full.startsWith(root+sep)) throw new Error(`Source reference escapes repository: ${path}`); return full; };
 // Game files may hold {"$feature": id, "part": name} placeholders (Poise's switch in the Core bundle).
 let featureCatalogCache = null;
@@ -212,11 +213,27 @@ function appendSharedCards(pack, content, packPath) {
   }
 }
 
+// The profile's foundation block: the kernel's fallback descriptor plus the turns module's policy.
+function loadFoundation()
+{
+    const kernel = json(KERNEL_PATH);
+    const turnsPath = referenced(
+        KERNEL_PATH,
+        kernel.turnsDefaults,
+    );
+
+    return {
+        ...kernel.foundation,
+        ...json(turnsPath),
+    };
+}
+
 export function loadGameProfileCatalog() {
   compileBaseCards(); // validate authored effect/opcode/reference contracts before locking source packs
-  const contracts = json('engine/contracts/game-profile.json'), foundation = json('engine/foundation/foundation.json');
+  const contracts = json('engine/contracts/game-profile.json');
+  const foundation = loadFoundation();
   const catalog = {contracts,foundation,modules:{},bundles:{},packs:{},runtimeArtifacts:[]};
-  for(const path of ['engine/kernel/kernel.json','engine/kernel/gameConfig.js','engine/contracts/game-profile.json','engine/foundation/foundation.json']) catalog.runtimeArtifacts.push(artifact(path,'ashen.runtime','1.0.0'));
+  for(const path of ['engine/kernel/kernel.json','engine/kernel/gameConfig.js','engine/contracts/game-profile.json']) catalog.runtimeArtifacts.push(artifact(path,'ashen.runtime','1.0.0'));
   for(const { id, path: folder } of ModuleFolders(ROOT)) {
     const path=`${folder}/module.json`;
     const manifest=json(path); if(manifest.id!==id || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error(`${path}: invalid module identity/version`);
