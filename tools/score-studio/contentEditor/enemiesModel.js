@@ -4,7 +4,7 @@ import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { ComputeEnemyCR } from '../../../src/model/enemyCR.js';
 import { BOSS_LOCATIONS } from '../../../src/content/bossDestinations.js';
 import { ActiveAttributes } from '../../../src/model/attributeCatalog.js';
-import { AttributeSenseLine } from '../engineAdapter.js';
+import { ProjectAttributeSense } from '../studio/projectAttributeSense.js';
 import { ActiveCatalog } from '../../../src/model/activeCatalog.js';
 import { studioRegistries } from '../studio/studioCore.js';
 import ENEMIES_CFG from './enemiesSection.json' with { type: 'json' };
@@ -140,7 +140,7 @@ export function EnemyAttributeList(config = ENEMIES_CFG)
         return active.map((attr) => ({
             id: attr.id,
             label: attr.label || attr.shortLabel || capitalizeWord(attr.id),
-            sense: AttributeSenseLine(attr, studioRegistries) || STR.empty,
+            sense: ProjectAttributeSense(attr) || STR.empty,
         }));
     }
     const catalogAttrs = ActiveCatalog().attributes || [];

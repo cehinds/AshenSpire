@@ -3,7 +3,7 @@
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
 import { ActiveAttributes } from '../../../../../src/model/attributeCatalog.js';
-import { AttributeSenseLine } from '../../../engineAdapter.js';
+import { ProjectAttributeSense } from '../../projectAttributeSense.js';
 import { resolvedRuleRow, ruleWeights } from '../../../../../src/model/derivedStats.js';
 import {
     DomAttr,
@@ -120,7 +120,7 @@ function buildAttributeCell(character, attrMeta)
     const current = Number(character.attributes?.[attrKey]) || ciNums.zero;
     const cell = El(DomTag.Div, classes.attrCell);
     cell.dataset[attributes.attrData] = attrKey;
-    const senseLine = AttributeSenseLine(attrMeta, studioRegistries);
+    const senseLine = ProjectAttributeSense(attrMeta);
     if (senseLine)
     {
         cell.title = `${attrMeta.label || displayLabel}: ${senseLine}`;
