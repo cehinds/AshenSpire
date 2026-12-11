@@ -13,6 +13,9 @@ import { state } from './studioState.js';
 import { SaveDraft } from './draft.js';
 import { PopulateAddFeatureDropdown } from './addFeatureList.js';
 import { RegisterFightSetupActions } from './fightSetupActions.js';
+import {
+    PlayerCalibrationCandidateAction,
+} from '../contentEditor/playerCalibrationCandidateAction.js';
 import { RegisterStudioRecordSources } from './studioRecordSources.js';
 import { SyncAllViews } from './views.js';
 import {
@@ -174,6 +177,7 @@ export function OpenGameRules()
     wireCustomTagsRefresh();
     RegisterStudioRecordSources();
     RegisterFightSetupActions();
+    PlayerCalibrationCandidateAction.Register();
     return OpenContentEditor(
         document.getElementById(CONTENT_PANEL_ID),
         workspaceFiles,

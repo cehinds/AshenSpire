@@ -1,0 +1,151 @@
+{
+  "title": "registered reviewed candidate stages one key and ordinary Save rebuilds actual calibration defaults",
+  "wiringTitle": "calibration action is registered by the Game rules host without changing existing controls",
+  "repository": "../",
+  "encoding": "utf8",
+  "temporaryPrefix": "ashenspire-real-candidate-save-",
+  "copyFolders": [
+    "tools",
+    "src",
+    "engine",
+    "content",
+    "games",
+    "styles"
+  ],
+  "copyFiles": [
+    "package.json",
+    "index.html",
+    "art-manifest.json",
+    "art-release.json"
+  ],
+  "excludedNames": [
+    "node_modules",
+    ".git",
+    ".art-cache",
+    "build",
+    "dist"
+  ],
+  "source": "games/ashenspire/content/playerFrameCalibration.json",
+  "generated": "src/content/generated/playerFrameCalibration.js",
+  "compiler": "tools/content-build.mjs",
+  "exportName": "playerFrameCalibration",
+  "candidate": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp",
+  "reviewEvidence": "art/review-fixtures/reviewed-candidate.json",
+  "version": 1,
+  "indent": 2,
+  "newline": "\n",
+  "zero": 0,
+  "one": 1,
+  "otherFile": "games/ashenspire/content/spriteRigRules.json",
+  "unsavedKey": "$candidateSaveFixture",
+  "unsavedValue": "unrelated unsaved edit",
+  "cacheKey": "candidate-save-revision",
+  "cacheValue": "restored",
+  "roleSelector": "input[data-player-candidate-import=\"{role}\"]",
+  "buttonSelector": "button[data-player-candidate-command=\"{command}\"]",
+  "fileName": "reviewed-import.json",
+  "closeEvent": "close",
+  "changeEvent": "change",
+  "clickEvent": "click",
+  "hostPath": "../tools/score-studio/studio/gameRulesHost.js",
+  "hostImport": "../contentEditor/playerCalibrationCandidateAction.js",
+  "hostActionObject": "PlayerCalibrationCandidateAction",
+  "hostRegister": "Register",
+  "hostOpen": "OpenGameRules",
+  "registrationBefore": "OpenContentEditor",
+  "manifestProvenance": {
+    "commit": "8e7",
+    "fullPath": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/exports-broader-uniform-trial-v1.json",
+    "fullRawSHA256": "6009d2fea5ae5bab5da392087f3d25f09b1f7c81a3a0662fd117e12826ed1f88",
+    "litePath": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/exports-mobile-broader-uniform-trial-v1.json",
+    "liteRawSHA256": "92803424a3f46843281b62dd98244306ec001d9a4a14c48dc9d1d83a16466521",
+    "scope": "Exact semantic snapshots of existing reviewed manifests; no raster-byte or new export claim."
+  },
+  "fullManifest": {
+    "status": "unapproved-authoring-only-no-pin-change",
+    "pillowVersion": "12.3.0",
+    "method": "Entire unmodified square master encoded lossless exact WebP. No crop, resample, opaque-bounds fitting, stretch or root adjustment in pixel data.",
+    "entries": [
+      {
+        "classId": "rogue",
+        "source": "rogue-offensive-hood-v1-raw.png",
+        "sourceSha256": "ab46047d23dcdedc8a606d7ac6ca59b34d208001dda3b4adb34c5213772c2f16",
+        "sourceNativeSize": [
+          1254,
+          1254
+        ],
+        "nativeSize": [
+          1254,
+          1254
+        ],
+        "logicalSize": [
+          512,
+          512
+        ],
+        "paddingLeftTopRightBottom": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "runtimeId": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp",
+        "sha256": "5a342d033d2a2e84501bfa104b02c3809b2ba646271dcae5e1a24cd79b233f46",
+        "rootNative": [
+          627,
+          1151
+        ],
+        "rootLogical": [
+          256,
+          469.9457735247209
+        ],
+        "pixelEquality": "Decoded full WebP RGBA byte-identical to original master, including hidden RGB under alpha0."
+      }
+    ]
+  },
+  "liteManifest": {
+    "status": "unapproved-authoring-only-no-pin-change",
+    "pillowVersion": "12.3.0",
+    "method": "Entire full square converted to premultiplied RGBa, uniform256square LANCZOS, then straight RGBA and exact lossless WebP. No crop or body fit.",
+    "entries": [
+      {
+        "runtimeId": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp",
+        "fullSha256": "5a342d033d2a2e84501bfa104b02c3809b2ba646271dcae5e1a24cd79b233f46",
+        "fullNativeSize": [
+          1254,
+          1254
+        ],
+        "liteRuntimeId": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1-256.webp",
+        "liteSha256": "e5c75a73085d9cf5eaa53f009f90ce0a88342653f51ea14fd7f8ee66b9beb9e5",
+        "liteNativeSize": [
+          256,
+          256
+        ],
+        "logicalSize": [
+          512,
+          512
+        ],
+        "uniformResampleScale": 0.20414673046251994,
+        "resampledRgbaSha256": "a71a451f8806be8ff52ecb8a2022637f8f6e70f42cff12345f8c17655a346a3b",
+        "pixelEquality": "Decoded lite WebP RGBA byte-identical to explicit premultiplied resize."
+      }
+    ]
+  },
+  "hostStart": "export function OpenGameRules()",
+  "idSelector": "[id=\"{id}\"]",
+  "hostEnd": "/** Opens Game rules with workspace",
+  "exportToken": "export ",
+  "empty": "",
+  "hostInvoke": "\nOpenGameRules();",
+  "wireStep": "wire",
+  "sourcesStep": "sources",
+  "fightStep": "fight",
+  "openStep": "editor",
+  "panelId": "tab-content",
+  "existingHostOrder": [
+    "wire",
+    "sources",
+    "fight",
+    "editor"
+  ],
+  "reducedCacheValue": "candidate-removed"
+}

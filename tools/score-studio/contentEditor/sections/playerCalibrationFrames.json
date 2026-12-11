@@ -3,6 +3,13 @@
   "label": "Player frame calibration",
   "file": "games/ashenspire/content/playerFrameCalibration.json",
   "fixedEntries": true,
+  "actions": [
+    {
+      "handler": "addReviewedPlayerCalibrationCandidate",
+      "label": "Add reviewed candidate",
+      "title": "Inspect reviewed calibration and full/mobile export manifests before staging one new candidate."
+    }
+  ],
   "entries": [{ "each": "frames" }],
   "fields": [
     { "path": "family", "label": "Inherited family", "type": "text", "readOnly": true },
