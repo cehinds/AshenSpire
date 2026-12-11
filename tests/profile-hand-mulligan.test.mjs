@@ -51,7 +51,7 @@ test(fixture.names.pastCount, () =>
 
 test(fixture.names.rowOff, () =>
 {
-    const combat = ProfileFight({ rows: [] });
+    const combat = ProfileFight({ rows: {} });
     assert.throws(() => mulligan(combat, []));
 });
 

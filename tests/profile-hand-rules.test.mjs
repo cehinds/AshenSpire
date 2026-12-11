@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fixture from './fixtures/profile-hand-rules/rules.json' with { type: 'json' };
-import { resolveGameProfile } from '../src/model/gameProfile.js';
+import { resolveGameProfile, GameModuleDefaults } from '../src/model/gameProfile.js';
 import { ProfileHandRules } from '../src/model/profileHandRules.js';
 
 function subjectWithRows(rows)
@@ -11,7 +11,7 @@ function subjectWithRows(rows)
         core: fixture.core,
         modules: {
             [fixture.moduleId]: {
-                [fixture.listKey]: { rows },
+                [fixture.listKey]: rows,
             },
         },
     });
@@ -20,7 +20,7 @@ function subjectWithRows(rows)
 
 function subjectWithoutList()
 {
-    const { gameProfile } = subjectWithRows([]);
+    const { gameProfile } = subjectWithRows({});
     const cards = { ...gameProfile.modules[fixture.moduleId] };
     delete cards[fixture.listKey];
     return {
@@ -58,4 +58,11 @@ test(fixture.names.pinned, () =>
     {
         assert.equal(rules[key], value, key);
     }
+});
+
+test(fixture.names.packMatchesDefaults, () =>
+{
+    const stock = resolveGameProfile(fixture.stockProfile);
+    const packRows = stock.content[fixture.listKey].rows;
+    assert.deepEqual(packRows, GameModuleDefaults(fixture.moduleId)[fixture.listKey]);
 });

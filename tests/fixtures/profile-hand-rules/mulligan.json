@@ -1,8 +1,11 @@
 {
   "$note": "A mulligan row that lets 2 cards go back, a fight with a 20-card deck, and the words of its tests.",
-  "rows": [
-    { "id": "mulligan", "active": true, "count": 2 }
-  ],
+  "rows": {
+    "mulligan": {
+      "active": true,
+      "count": 2
+    }
+  },
   "deckSize": 20,
   "returnCount": 2,
   "tooManyCount": 3,

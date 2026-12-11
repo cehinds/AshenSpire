@@ -26,7 +26,7 @@ function enemyHoldingDiscardedBurden(rows)
 
 test(fixture.names.reshuffles, () =>
 {
-    const piles = enemyHoldingDiscardedBurden([]);
+    const piles = enemyHoldingDiscardedBurden({});
     assert.equal(piles.hand.length, 1);
     assert.equal(piles.discard.length, 0);
 });

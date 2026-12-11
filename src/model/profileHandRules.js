@@ -2,10 +2,17 @@
 // cards module's on/off `handRules` list. Every read of that list goes through ProfileHandRules.
 
 import { GameModuleDefaults } from './gameProfile.js';
+import { IsRowActive } from '../../engine/core/features/optionLists.js';
 import { ConfiguredCombat, configuredModule } from './profileModule.js';
 import vocabulary from './profileHandRules.json' with { type: 'json' };
 
-const { module: CARDS_MODULE, rows: ROW } = vocabulary;
+const {
+    module: CARDS_MODULE,
+    listKey: LIST_KEY,
+    flag: FLAG,
+    countKey: COUNT_KEY,
+    rows: ROW,
+} = vocabulary;
 
 export const DRAW_MODE = Object.freeze(vocabulary.drawModes);
 
@@ -16,31 +23,28 @@ const { drawModeByRows: DRAW_MODE_BY_ROWS, drawModeKeySeparator: KEY_SEPARATOR }
 // A resolved module object is frozen and never changes, so its rules are read once.
 const rulesByModule = new WeakMap();
 
-function defaultRows()
-{
-    return GameModuleDefaults(CARDS_MODULE)?.handRules?.rows || [];
-}
-
 function mergedRows(cards)
 {
-    const authored = cards?.handRules?.rows || [];
-    const rowsById = new Map();
-    for (const row of [...defaultRows(), ...authored])
-    {
-        rowsById.set(row.id, {
-            ...rowsById.get(row.id),
-            ...row,
-        });
-    }
-    return rowsById;
+    const defaults = GameModuleDefaults(CARDS_MODULE)?.[LIST_KEY] ?? {};
+    const authored = cards?.[LIST_KEY] ?? {};
+    const rowIds = new Set([
+        ...Object.keys(defaults),
+        ...Object.keys(authored),
+    ]);
+    return new Map([...rowIds].map(id => [
+        id,
+        {
+            ...defaults[id],
+            ...authored[id],
+        },
+    ]));
 }
 
 function rowReaders(rowsById)
 {
-    const isActive = id => rowsById.get(id)?.active === true;
-    const countOf = id => rowsById.get(id)?.count ?? 0;
+    const isActive = id => rowsById.has(id) && IsRowActive(rowsById.get(id), FLAG);
     const countWhenActive = id => (isActive(id)
-        ? countOf(id)
+        ? rowsById.get(id)[COUNT_KEY] ?? 0
         : null);
     return {
         isActive,

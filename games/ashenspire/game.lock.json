@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:0191b1157640566ba01e248a6fcbdf5154fb2fcb025377e4c8ce5a9404b74828",
+      "hash": "sha256:238cd42701977767c3ebecf107059375fd763eb3219c2e5d52eeac97c68ab717",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -76,7 +76,7 @@
           "path": "engine/modules/cards/defaults.json",
           "id": "cards",
           "version": "1.0.0",
-          "hash": "sha256:b2abdf6fe32938e7a2db16760365aca63764f927934ee9d6ff760ede58145407"
+          "hash": "sha256:4a728f4d657d5d715b32c7a4c0d0eeb17d446f265ff3010e94d64ec2024a2e7e"
         },
         {
           "path": "engine/modules/cards/module.json",
@@ -88,7 +88,7 @@
           "path": "engine/modules/cards/settings.schema.json",
           "id": "cards",
           "version": "1.0.0",
-          "hash": "sha256:ac687ec5feb3fd01e86b4696e0fd92854a0fe4980d4bf025d262fa04b05af2f2"
+          "hash": "sha256:65d3df2539e8c2726d909021c846a468870b381db2e5784815592208b55dcaf3"
         },
         {
           "path": "engine/modules/characters/defaults.json",
@@ -424,7 +424,7 @@
           "path": "games/ashenspire/bundles/core/bundle.json",
           "id": "ashen.core",
           "version": "2.0.0",
-          "hash": "sha256:88cea56fc2db69b8b46a5e5b81c24a98c3b6ba13ac76dfc60623ff12a2a1c208"
+          "hash": "sha256:a7ee9038e9e8f7894effccfdf3f106f2378843b0642cc4e24263b3e515fd9ec2"
         },
         {
           "path": "games/ashenspire/modules/attribute-variance/defaults.json",
@@ -673,10 +673,16 @@
           "hash": "sha256:20b425208666fdaf7d7346dfd963eb9e01e57c86f46830db07a7498febc1540a"
         },
         {
+          "path": "games/ashenspire/packs/core/handRules.json",
+          "id": "ashen.core-content",
+          "version": "2.0.0",
+          "hash": "sha256:871c56fce3cd6f4a992728db32a612b81fbe68ed0e7560d30e4265157143e766"
+        },
+        {
           "path": "games/ashenspire/packs/core/pack.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:a35cbf8792901ea6cc08cba77e471c1f410f4138cb8314a3591ee761b04300b5"
+          "hash": "sha256:270602e64998ebe3bd0ccde400c078543bf05c0df126b7852c2dde7aa9919c5c"
         },
         {
           "path": "games/ashenspire/packs/core/provisionalPolicies.json",
@@ -732,7 +738,7 @@
       "runtimeHash": "sha256:225505cb7a9dc043c6eb8f6e2f0574cb9e6e70f42800e08fea4c0a958840cfff"
     },
     "core": {
-      "hash": "sha256:0191b1157640566ba01e248a6fcbdf5154fb2fcb025377e4c8ce5a9404b74828",
+      "hash": "sha256:238cd42701977767c3ebecf107059375fd763eb3219c2e5d52eeac97c68ab717",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -806,7 +812,7 @@
           "path": "engine/modules/cards/defaults.json",
           "id": "cards",
           "version": "1.0.0",
-          "hash": "sha256:b2abdf6fe32938e7a2db16760365aca63764f927934ee9d6ff760ede58145407"
+          "hash": "sha256:4a728f4d657d5d715b32c7a4c0d0eeb17d446f265ff3010e94d64ec2024a2e7e"
         },
         {
           "path": "engine/modules/cards/module.json",
@@ -818,7 +824,7 @@
           "path": "engine/modules/cards/settings.schema.json",
           "id": "cards",
           "version": "1.0.0",
-          "hash": "sha256:ac687ec5feb3fd01e86b4696e0fd92854a0fe4980d4bf025d262fa04b05af2f2"
+          "hash": "sha256:65d3df2539e8c2726d909021c846a468870b381db2e5784815592208b55dcaf3"
         },
         {
           "path": "engine/modules/characters/defaults.json",
@@ -1154,7 +1160,7 @@
           "path": "games/ashenspire/bundles/core/bundle.json",
           "id": "ashen.core",
           "version": "2.0.0",
-          "hash": "sha256:88cea56fc2db69b8b46a5e5b81c24a98c3b6ba13ac76dfc60623ff12a2a1c208"
+          "hash": "sha256:a7ee9038e9e8f7894effccfdf3f106f2378843b0642cc4e24263b3e515fd9ec2"
         },
         {
           "path": "games/ashenspire/modules/attribute-variance/defaults.json",
@@ -1403,10 +1409,16 @@
           "hash": "sha256:20b425208666fdaf7d7346dfd963eb9e01e57c86f46830db07a7498febc1540a"
         },
         {
+          "path": "games/ashenspire/packs/core/handRules.json",
+          "id": "ashen.core-content",
+          "version": "2.0.0",
+          "hash": "sha256:871c56fce3cd6f4a992728db32a612b81fbe68ed0e7560d30e4265157143e766"
+        },
+        {
           "path": "games/ashenspire/packs/core/pack.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:a35cbf8792901ea6cc08cba77e471c1f410f4138cb8314a3591ee761b04300b5"
+          "hash": "sha256:270602e64998ebe3bd0ccde400c078543bf05c0df126b7852c2dde7aa9919c5c"
         },
         {
           "path": "games/ashenspire/packs/core/provisionalPolicies.json",

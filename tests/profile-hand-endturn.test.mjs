@@ -58,7 +58,7 @@ for (const testCase of fixture.cases)
 
 test(fixture.names.keptShortensDraw, () =>
 {
-    const combat = fightHolding({ rows: [] });
+    const combat = fightHolding({ rows: {} });
     const { events } = dispatch(combat, { type: FIGHT.intents.endTurn });
     const burned = events.filter(event =>
         event.type === FIGHT.events.discarded && event.reason === FIGHT.reasons.handFull

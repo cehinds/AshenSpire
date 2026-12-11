@@ -9,12 +9,11 @@
   "cases": [
     {
       "name": "the retain tag is honoured when the hand is discarded",
-      "rows": [
-        {
-          "id": "reshuffleEveryRound",
+      "rows": {
+        "reshuffleEveryRound": {
           "active": false
         }
-      ],
+      },
       "kept": [
         "holder"
       ],
@@ -30,16 +29,14 @@
     },
     {
       "name": "the retain hand option keeps the whole hand",
-      "rows": [
-        {
-          "id": "retainHand",
+      "rows": {
+        "retainHand": {
           "active": true
         },
-        {
-          "id": "reshuffleEveryRound",
+        "reshuffleEveryRound": {
           "active": false
         }
-      ],
+      },
       "kept": [
         "plainA",
         "plainB",
@@ -54,16 +51,14 @@
     },
     {
       "name": "shuffle-back empties the unkept hand into the draw pile",
-      "rows": [
-        {
-          "id": "shuffleHandBack",
+      "rows": {
+        "shuffleHandBack": {
           "active": true
         },
-        {
-          "id": "reshuffleEveryRound",
+        "reshuffleEveryRound": {
           "active": false
         }
-      ],
+      },
       "kept": [
         "holder"
       ],
@@ -79,21 +74,18 @@
     },
     {
       "name": "retain hand with the cap keeps the first cards and releases the rest",
-      "rows": [
-        {
-          "id": "retainHand",
+      "rows": {
+        "retainHand": {
           "active": true
         },
-        {
-          "id": "retainCap",
+        "retainCap": {
           "active": true,
           "count": 2
         },
-        {
-          "id": "reshuffleEveryRound",
+        "reshuffleEveryRound": {
           "active": false
         }
-      ],
+      },
       "kept": [
         "plainA",
         "plainB"
@@ -109,7 +101,7 @@
     },
     {
       "name": "the stock rows shuffle the whole deck every round and keep only the retain tag",
-      "rows": [],
+      "rows": {},
       "kept": [
         "holder"
       ],
@@ -122,12 +114,11 @@
     },
     {
       "name": "shuffle-back and every-round together shuffle once, as every-round alone",
-      "rows": [
-        {
-          "id": "shuffleHandBack",
+      "rows": {
+        "shuffleHandBack": {
           "active": true
         }
-      ],
+      },
       "kept": [
         "holder"
       ],

@@ -10,53 +10,207 @@
     "handRules": {
       "type": "object",
       "properties": {
-        "$note": {
-          "type": "string"
-        },
-        "rows": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "enum": [
-                  "refillHand",
-                  "drawAmount",
-                  "overdrawDiscards",
-                  "openingHand",
-                  "mulligan",
-                  "retainHand",
-                  "retainCap",
-                  "shuffleHandBack",
-                  "reshuffleWhenEmpty",
-                  "reshuffleEveryRound"
-                ]
-              },
-              "label": {
-                "type": "string"
-              },
-              "$note": {
-                "type": "string"
-              },
-              "active": {
-                "type": "boolean"
-              },
-              "count": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 99
-              }
+        "refillHand": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
             },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": false
-          }
+            "$note": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
+          },
+          "additionalProperties": false
+        },
+        "drawAmount": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "$note": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
+          },
+          "additionalProperties": false
+        },
+        "overdrawDiscards": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "$note": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
+          },
+          "additionalProperties": false
+        },
+        "openingHand": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "$note": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
+          },
+          "additionalProperties": false
+        },
+        "mulligan": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "$note": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
+          },
+          "additionalProperties": false
+        },
+        "retainHand": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "$note": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
+          },
+          "additionalProperties": false
+        },
+        "retainCap": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "$note": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
+          },
+          "additionalProperties": false
+        },
+        "shuffleHandBack": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "$note": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
+          },
+          "additionalProperties": false
+        },
+        "reshuffleWhenEmpty": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "$note": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
+          },
+          "additionalProperties": false
+        },
+        "reshuffleEveryRound": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "$note": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
+          },
+          "additionalProperties": false
         }
       },
-      "required": [
-        "rows"
-      ],
       "additionalProperties": false
     },
     "roundShuffle": {

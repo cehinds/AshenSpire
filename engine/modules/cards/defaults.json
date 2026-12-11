@@ -1,72 +1,59 @@
 {
   "mode": "configured",
   "handRules": {
-    "$note": "Hand and draw rules, one row each; a row with active false is off and keeps its values. Turn start: the draw is the opening hand (turn 1), else the Draw stat when Draw a set amount is on, else a refill; refill and set-amount together draw the amount capped at the room left; a draw past the hand size is discarded or stops (Overdraw). End of turn: Ethereal exhausts, then a retain-tag card stays, then Keep the hand keeps the rest, then Limit cards kept releases the surplus; every card not kept goes to the draw pile when Shuffle the hand back is on, else to the discard pile, then Reshuffle every round moves the whole discard pile into the draw pile and shuffles it once. An author may list only the rows it changes; rows are matched by id.",
-    "rows": [
-      {
-        "id": "refillHand",
-        "label": "Refill the hand to its size",
-        "$note": "Each turn draws until the hand holds its hand size. With Draw a set amount also on, the amount is capped at the room left. With neither on, the hand refills.",
-        "active": true
-      },
-      {
-        "id": "drawAmount",
-        "label": "Draw a set amount each turn",
-        "$note": "Each turn draws the Draw stat. On its own it may draw past the hand size (see Overdraw). Off: the hand refills to its size.",
-        "active": false
-      },
-      {
-        "id": "overdrawDiscards",
-        "label": "Discard cards drawn into a full hand",
-        "$note": "A draw that finds the hand full puts the card in the discard pile. Off: the draw stops and the card stays in the draw pile.",
-        "active": true
-      },
-      {
-        "id": "openingHand",
-        "label": "Opening hand of a set size",
-        "$note": "Turn 1 draws this many cards (never past the hand size) instead of the turn draw.",
-        "active": false,
-        "count": 4
-      },
-      {
-        "id": "mulligan",
-        "label": "Mulligan on turn 1",
-        "$note": "Before the first card is played, return up to this many cards to the draw pile, shuffle and draw as many.",
-        "active": false,
-        "count": 2
-      },
-      {
-        "id": "retainHand",
-        "label": "Keep the hand at end of turn",
-        "$note": "The whole hand stays. Off: only cards with the retain tag stay. Ethereal cards exhaust either way.",
-        "active": false
-      },
-      {
-        "id": "retainCap",
-        "label": "Limit cards kept at end of turn",
-        "$note": "At most this many cards stay in hand, the first in hand order. The rest leave as if not kept.",
-        "active": false,
-        "count": 2
-      },
-      {
-        "id": "shuffleHandBack",
-        "label": "Shuffle the hand back into the draw pile",
-        "$note": "Cards that do not stay go into the draw pile and it is shuffled. Off: they go to the discard pile.",
-        "active": false
-      },
-      {
-        "id": "reshuffleWhenEmpty",
-        "label": "Reshuffle the discard when the draw pile is empty",
-        "$note": "A draw that finds the draw pile empty shuffles the discard pile into it. Off: the draw stops.",
-        "active": true
-      },
-      {
-        "id": "reshuffleEveryRound",
-        "label": "Reshuffle the whole deck every round",
-        "$note": "At end of turn the unkept hand and the discard pile join the draw pile and all of it is shuffled.",
-        "active": true
-      }
-    ]
+    "refillHand": {
+      "label": "Refill the hand to its size",
+      "$note": "Each turn draws until the hand holds its hand size. With Draw a set amount also on, the amount is capped at the room left. With neither on, the hand refills.",
+      "active": true
+    },
+    "drawAmount": {
+      "label": "Draw a set amount each turn",
+      "$note": "Each turn draws the Draw stat. On its own it may draw past the hand size (see Overdraw). Off: the hand refills to its size.",
+      "active": false
+    },
+    "overdrawDiscards": {
+      "label": "Discard cards drawn into a full hand",
+      "$note": "A draw that finds the hand full puts the card in the discard pile. Off: the draw stops and the card stays in the draw pile.",
+      "active": true
+    },
+    "openingHand": {
+      "label": "Opening hand of a set size",
+      "$note": "Turn 1 draws this many cards (never past the hand size) instead of the turn draw.",
+      "active": false,
+      "count": 4
+    },
+    "mulligan": {
+      "label": "Mulligan on turn 1",
+      "$note": "Before the first card is played, return up to this many cards to the draw pile, shuffle and draw as many.",
+      "active": false,
+      "count": 2
+    },
+    "retainHand": {
+      "label": "Keep the hand at end of turn",
+      "$note": "The whole hand stays. Off: only cards with the retain tag stay. Ethereal cards exhaust either way.",
+      "active": false
+    },
+    "retainCap": {
+      "label": "Limit cards kept at end of turn",
+      "$note": "At most this many cards stay in hand, the first in hand order. The rest leave as if not kept.",
+      "active": false,
+      "count": 2
+    },
+    "shuffleHandBack": {
+      "label": "Shuffle the hand back into the draw pile",
+      "$note": "Cards that do not stay go into the draw pile and it is shuffled. Off: they go to the discard pile.",
+      "active": false
+    },
+    "reshuffleWhenEmpty": {
+      "label": "Reshuffle the discard when the draw pile is empty",
+      "$note": "A draw that finds the draw pile empty shuffles the discard pile into it. Off: the draw stops.",
+      "active": true
+    },
+    "reshuffleEveryRound": {
+      "label": "Reshuffle the whole deck every round",
+      "$note": "At end of turn the unkept hand and the discard pile join the draw pile and all of it is shuffled.",
+      "active": true
+    }
   },
   "handBase": 4,
   "handAttribute": "mind",

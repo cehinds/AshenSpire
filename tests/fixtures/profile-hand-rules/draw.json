@@ -7,117 +7,106 @@
   "cases": [
     {
       "name": "refill with hand size 5 and 2 kept cards draws 3",
-      "rows": [],
+      "rows": {},
       "handSize": 2,
       "turn": 2,
       "expectedDraw": 3
     },
     {
       "name": "both with draw 2 and a 4-card hand draws 1",
-      "rows": [
-        {
-          "id": "drawAmount",
+      "rows": {
+        "drawAmount": {
           "active": true
         }
-      ],
+      },
       "handSize": 4,
       "turn": 2,
       "expectedDraw": 1
     },
     {
       "name": "both with draw 2 and an empty hand draws 2",
-      "rows": [
-        {
-          "id": "drawAmount",
+      "rows": {
+        "drawAmount": {
           "active": true
         }
-      ],
+      },
       "handSize": 0,
       "turn": 2,
       "expectedDraw": 2
     },
     {
       "name": "amount alone draws the draw stat past the room",
-      "rows": [
-        {
-          "id": "drawAmount",
+      "rows": {
+        "drawAmount": {
           "active": true
         },
-        {
-          "id": "refillHand",
+        "refillHand": {
           "active": false
         }
-      ],
+      },
       "handSize": 4,
       "turn": 2,
       "expectedDraw": 2
     },
     {
       "name": "the draw stat inactive falls back to refill",
-      "rows": [
-        {
-          "id": "drawAmount",
+      "rows": {
+        "drawAmount": {
           "active": false
         },
-        {
-          "id": "refillHand",
+        "refillHand": {
           "active": false
         }
-      ],
+      },
       "handSize": 1,
       "turn": 2,
       "expectedDraw": 4
     },
     {
       "name": "a full hand draws nothing",
-      "rows": [],
+      "rows": {},
       "handSize": 5,
       "turn": 2,
       "expectedDraw": 0
     },
     {
       "name": "an opening hand row sets turn 1 apart from the turn draw",
-      "rows": [
-        {
-          "id": "drawAmount",
+      "rows": {
+        "drawAmount": {
           "active": true
         },
-        {
-          "id": "openingHand",
+        "openingHand": {
           "active": true,
           "count": 4
         }
-      ],
+      },
       "handSize": 0,
       "turn": 1,
       "expectedDraw": 4
     },
     {
       "name": "the opening hand row is not used after turn 1",
-      "rows": [
-        {
-          "id": "drawAmount",
+      "rows": {
+        "drawAmount": {
           "active": true
         },
-        {
-          "id": "openingHand",
+        "openingHand": {
           "active": true,
           "count": 4
         }
-      ],
+      },
       "handSize": 0,
       "turn": 2,
       "expectedDraw": 2
     },
     {
       "name": "the opening hand never passes the hand size",
-      "rows": [
-        {
-          "id": "openingHand",
+      "rows": {
+        "openingHand": {
           "active": true,
           "count": 9
         }
-      ],
+      },
       "handSize": 0,
       "turn": 1,
       "expectedDraw": 5

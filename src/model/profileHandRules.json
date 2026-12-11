@@ -1,6 +1,9 @@
 {
   "$note": "Names the hand rules reader and the engine share: the cards module, the row ids of its handRules list, the draw modes and overdraw choices the rows give, and which two rows give which draw mode.",
   "module": "cards",
+  "listKey": "handRules",
+  "flag": "active",
+  "countKey": "count",
   "rows": {
     "refillHand": "refillHand",
     "drawAmount": "drawAmount",

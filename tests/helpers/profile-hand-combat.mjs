@@ -54,7 +54,7 @@ export function HandRuleProfile(rows = null)
     return resolveGameProfile({
         formatVersion: fight.formatVersion,
         core: fight.corePin,
-        modules: { [fight.moduleId]: { handRules: { rows } } },
+        modules: { [fight.moduleId]: { handRules: rows } },
     });
 }
 

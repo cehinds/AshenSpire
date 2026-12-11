@@ -2,9 +2,11 @@
   "$note": "An enemy whose discard pile holds one burden card and whose draw pile is empty draws one burden card at its turn start.",
   "pool": 5,
   "burdenInstanceId": "burden-1",
-  "refuseRows": [
-    { "id": "reshuffleWhenEmpty", "active": false }
-  ],
+  "refuseRows": {
+    "reshuffleWhenEmpty": {
+      "active": false
+    }
+  },
   "names": {
     "reshuffles": "an enemy draws its burden back from the discard pile when the draw pile is empty",
     "refuses": "an enemy draws nothing from an empty draw pile when reshuffle when empty is off"
