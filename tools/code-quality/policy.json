@@ -133,6 +133,9 @@
     "tools/mechanics-readme-counts.mjs",
     "tools/mechanics/readmeCounts.js",
     "tests/mechanics-readme-counts.test.mjs",
+    "tools/readme-counts.mjs",
+    "tools/readme-counts/readmeCounts.js",
+    "tests/readme-counts.test.mjs",
     "tools/rules-purity.mjs",
     "tests/rules-purity.test.mjs",
     "tools/lib/gamePaths.mjs",
@@ -143,7 +146,10 @@
     "tests/runtime-tick.test.mjs",
     "tests/turns-module.test.mjs",
     "src/host/headlessCommands.js",
-    "tests/headless-host.test.mjs"
+    "tests/headless-host.test.mjs",
+    "tools/lib/writeGuard.mjs",
+    "engine/commands/confirmArgs.mjs",
+    "tests/write-guard.test.mjs"
   ],
   "autoEnroll": {
     "$note": "Every .js or .mjs file under these folders that matches a pattern is style-enrolled (formatter and style rules) without a hand edit. exceptFiles lists files that predate the rule; it only shrinks.",

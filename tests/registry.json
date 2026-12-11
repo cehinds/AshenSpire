@@ -16225,6 +16225,12 @@
         "the eight extracted mechanic owners retain their saved compatibility metadata": true
       }
     },
+    "tests/readme-counts.test.mjs": {
+      "category": "engine",
+      "$note": "the inline counts the README files generate from tracked files.",
+      "on": true,
+      "tests": {}
+    },
     "tests/mechanics-readme-counts.test.mjs": {
       "category": "engine",
       "$note": "the generated counts block in the mechanics README.",

@@ -6275,7 +6275,7 @@
       "max": 2
     },
     "tools/content-editor-request.mjs": {
-      "max": 14
+      "max": 11
     },
     "tools/content-editor-save.mjs": {
       "max": 24
@@ -6437,7 +6437,7 @@
       "max": 42
     },
     "tools/game-config.mjs": {
-      "max": 136
+      "max": 135
     },
     "tools/gate-scenario.mjs": {
       "max": 18
@@ -6869,7 +6869,7 @@
       "max": 14
     },
     "tools/score-studio-save.mjs": {
-      "max": 224
+      "max": 218
     },
     "tools/score-studio-text-dump.mjs": {
       "max": 35
@@ -7343,7 +7343,7 @@
       "max": 51
     },
     "tools/serve.mjs": {
-      "max": 484
+      "max": 467
     },
     "tools/settingsreach.mjs": {
       "max": 253
@@ -7388,7 +7388,7 @@
       "max": 73
     },
     "tools/studio-deploy-routes.mjs": {
-      "max": 38
+      "max": 35
     },
     "tools/studio-feature-deploy.mjs": {
       "max": 19

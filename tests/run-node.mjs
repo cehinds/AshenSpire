@@ -664,6 +664,20 @@ if (CORE) {
       zoomExtra++;
     }
   }
+  // The counts inline in tools/README.md are generated from tracked files (tools/readme-counts.mjs).
+  {
+    const { CheckReadmeCounts } = await import('../tools/readme-counts/readmeCounts.js');
+    const result = CheckReadmeCounts();
+    console.log(result.line);
+    if (result.ok)
+    {
+      zoomPassed++;
+    }
+    else
+    {
+      zoomExtra++;
+    }
+  }
   // Rules code may not read the clock, roll an unseeded random or touch storage
   // beyond tests/fixtures/rules-purity-baseline.json (tests/rules-purity.test.mjs).
   {

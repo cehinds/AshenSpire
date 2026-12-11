@@ -160,6 +160,20 @@
                     }
                 }
             }
+        },
+        "studio": {
+            "type": "object",
+            "description": "What Score Studio may do to this game. writableRoots: the folders (ending in /) and files, relative to this game folder, that Studio write routes may change; game.json itself stays off the list (tools/lib/writeGuard.mjs).",
+            "additionalProperties": false,
+            "properties": {
+                "writableRoots": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                }
+            }
         }
     }
 }
