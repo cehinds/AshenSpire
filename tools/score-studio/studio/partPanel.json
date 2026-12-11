@@ -94,5 +94,6 @@
   "none": -1,
   "blank": "",
   "cardTypeKey": "cardType",
-  "faceSelector": ".illustrated-card-face"
+  "faceSelector": ".illustrated-card-face",
+  "pathJoin": "."
 }

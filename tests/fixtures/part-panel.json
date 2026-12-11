@@ -10,6 +10,7 @@
   "expectedRules": [1, 0],
   "expectedPerPart": [1, 0, 0],
   "ungovernedEntries": [{ "partId": "keyword" }],
+  "ungovernedIds": ["keyword"],
   "plan": {
     "ruleFields": [
       { "path": "sizeScale", "label": "Size x", "type": "number" },

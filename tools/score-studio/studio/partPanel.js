@@ -90,7 +90,7 @@ function buildFields(entries)
         indexes: ruleIndexes(entries),
         rules: textRules.rules,
         words,
-        pathJoin: '.',
+        pathJoin: config.pathJoin,
     });
 }
 

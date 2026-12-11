@@ -18,7 +18,7 @@ test(onceTitle, () =>
 
     assert.deepEqual(found.rules, fixture.expectedRules);
     assert.deepEqual(found.perPart, fixture.expectedPerPart);
-    assert.deepEqual(GoverningRules(fixture.ungovernedEntries, indexOf).ungoverned, ['keyword']);
+    assert.deepEqual(GoverningRules(fixture.ungovernedEntries, indexOf).ungoverned, fixture.ungovernedIds);
 });
 
 test(mixedTitle, () =>
