@@ -1,0 +1,130 @@
+{
+  "id": "footerMarks",
+  "label": "Footer marks",
+  "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+  "entries": [
+    {
+      "path": "footer",
+      "label": "Footer marks"
+    }
+  ],
+  "fixedEntries": true,
+  "fields": [
+    {
+      "path": "tagMarkPlacement",
+      "label": "Tag marks",
+      "type": "select",
+      "options": [
+        "before",
+        "after"
+      ],
+      "hint": "Where the marks a card's tags add (Game rules > Tags > Footer mark) sit: before or after the category mark."
+    },
+    {
+      "path": "markBox.align",
+      "label": "Mark alignment",
+      "type": "select",
+      "options": [
+        "start",
+        "center",
+        "end"
+      ],
+      "hint": "How every footer mark sits in its box, up and down. Center lines each mark up with the word."
+    },
+    {
+      "path": "markBox.fit",
+      "label": "Mark fit",
+      "type": "select",
+      "options": [
+        "xMidYMid meet",
+        "xMidYMid slice",
+        "none"
+      ],
+      "hint": "How a mark's shape fits its box. Meet keeps the whole shape; every mark gets the same box."
+    },
+    {
+      "path": "markBox.byMarkCount.1.sizeCqw",
+      "label": "1 mark · Size",
+      "type": "number",
+      "min": 1,
+      "hint": "When the footer holds 1 mark: width and height of every footer mark, in card widths out of 100."
+    },
+    {
+      "path": "markBox.byMarkCount.1.gapCqw",
+      "label": "1 mark · Gap",
+      "type": "number",
+      "min": 0,
+      "hint": "When the footer holds 1 mark: space between the marks and the word, in card widths out of 100."
+    },
+    {
+      "path": "markBox.byMarkCount.1.labelCqw",
+      "label": "1 mark · Word size",
+      "type": "number",
+      "min": 1,
+      "hint": "When the footer holds 1 mark: size of the footer word, in card widths out of 100."
+    },
+    {
+      "path": "markBox.byMarkCount.1.letterSpacingEm",
+      "label": "1 mark · Word spacing",
+      "type": "number",
+      "min": 0,
+      "hint": "When the footer holds 1 mark: space between the letters of the footer word, in em."
+    },
+    {
+      "path": "markBox.byMarkCount.2.sizeCqw",
+      "label": "2 marks · Size",
+      "type": "number",
+      "min": 1,
+      "hint": "When the footer holds 2 marks: width and height of every footer mark, in card widths out of 100."
+    },
+    {
+      "path": "markBox.byMarkCount.2.gapCqw",
+      "label": "2 marks · Gap",
+      "type": "number",
+      "min": 0,
+      "hint": "When the footer holds 2 marks: space between the marks and the word, in card widths out of 100."
+    },
+    {
+      "path": "markBox.byMarkCount.2.labelCqw",
+      "label": "2 marks · Word size",
+      "type": "number",
+      "min": 1,
+      "hint": "When the footer holds 2 marks: size of the footer word, in card widths out of 100."
+    },
+    {
+      "path": "markBox.byMarkCount.2.letterSpacingEm",
+      "label": "2 marks · Word spacing",
+      "type": "number",
+      "min": 0,
+      "hint": "When the footer holds 2 marks: space between the letters of the footer word, in em."
+    },
+    {
+      "path": "markBox.byMarkCount.3.sizeCqw",
+      "label": "3 marks · Size",
+      "type": "number",
+      "min": 1,
+      "hint": "When the footer holds 3 or more marks: width and height of every footer mark, in card widths out of 100."
+    },
+    {
+      "path": "markBox.byMarkCount.3.gapCqw",
+      "label": "3 marks · Gap",
+      "type": "number",
+      "min": 0,
+      "hint": "When the footer holds 3 or more marks: space between the marks and the word, in card widths out of 100."
+    },
+    {
+      "path": "markBox.byMarkCount.3.labelCqw",
+      "label": "3 marks · Word size",
+      "type": "number",
+      "min": 1,
+      "hint": "When the footer holds 3 or more marks: size of the footer word, in card widths out of 100."
+    },
+    {
+      "path": "markBox.byMarkCount.3.letterSpacingEm",
+      "label": "3 marks · Word spacing",
+      "type": "number",
+      "min": 0,
+      "hint": "When the footer holds 3 or more marks: space between the letters of the footer word, in em."
+    }
+  ]
+}

@@ -273,13 +273,47 @@
         "shape": "<path d=\"m16 3 13 25H3ZM16 11v7m0 5h.01\"/>"
       }
     ],
+    "footer": {
+      "tagMarkPlacement": "before",
+      "markBox": {
+        "align": "center",
+        "fit": "xMidYMid meet",
+        "byMarkCount": {
+          "1": {
+            "sizeCqw": 11.5,
+            "gapCqw": 4,
+            "labelCqw": 7.8,
+            "letterSpacingEm": 0.085
+          },
+          "2": {
+            "sizeCqw": 9,
+            "gapCqw": 2.5,
+            "labelCqw": 7,
+            "letterSpacingEm": 0.05
+          },
+          "3": {
+            "sizeCqw": 8,
+            "gapCqw": 2.5,
+            "labelCqw": 7,
+            "letterSpacingEm": 0.05
+          }
+        }
+      }
+    },
     "$note_fields": {
       "marks.{mark}.id": "The mark's id, stored by Card categories.",
       "marks.{mark}.label": "The mark's name on hover and in the card's accessible label.",
       "marks.{mark}.help": "What the mark means, shown in a card's inspection.",
       "marks.{mark}.shape": "The SVG body drawn on a 32 by 32 grid.",
       "marks.{mark}.solid": "True: filled; false: drawn as an outline.",
-      "marks.{mark}.color": "A design token name that colours the mark; blank keeps the text colour."
+      "marks.{mark}.color": "A design token name that colours the mark; blank keeps the text colour.",
+      "footer.tagMarkPlacement": "Where the marks a card's tags add sit in the footer: before or after the category mark.",
+      "footer.markBox.align": "How a footer mark sits in its box: start, center or end, up and down.",
+      "footer.markBox.fit": "How a mark's shape fits its box: an SVG preserveAspectRatio value.",
+      "footer.markBox.byMarkCount.{count}.sizeCqw": "Width and height of every footer mark when the footer holds {count} marks, in card widths out of 100.",
+      "footer.markBox.byMarkCount.{count}.gapCqw": "Space between the footer marks and the word when it holds {count} marks, in card widths out of 100.",
+      "footer.markBox.byMarkCount.{count}.labelCqw": "Size of the footer word when it holds {count} marks, in card widths out of 100.",
+      "footer.markBox.byMarkCount.{count}.letterSpacingEm": "Space between the footer word's letters when it holds {count} marks, in em."
     }
   },
   "balanceCardUpgrades": {
