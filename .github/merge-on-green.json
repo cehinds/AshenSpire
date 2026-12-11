@@ -1,0 +1,150 @@
+{
+  "$note": "The merge bot (tools/merge-on-green.mjs, .github/workflows/merge-on-green.yml): which pull requests it merges into dev, which check runs must pass on the head commit, and the gh calls and words it uses.",
+  "label": "merge-on-green",
+  "baseBranch": "dev",
+  "branchPrefixes": [
+    "feature/",
+    "chore/",
+    "fix/"
+  ],
+  "requiredChecks": [
+    "core suite",
+    "receipts",
+    "preview",
+    "stage decision",
+    "quick start input count (real browser)"
+  ],
+  "completedStatus": "completed",
+  "passingConclusions": [
+    "success",
+    "skipped"
+  ],
+  "mergeableState": "MERGEABLE",
+  "conflictStates": [
+    "CONFLICTING"
+  ],
+  "conflictMergeStates": [
+    "DIRTY"
+  ],
+  "mergeableRefresh": {
+    "$note": "GitHub works out mergeability lazily, so an unknown answer is asked again this many times, this many milliseconds apart.",
+    "attempts": 5,
+    "delayMilliseconds": 3000
+  },
+  "verdicts": {
+    "$note": "The words a decision returns; the script acts on merge and conflict and only logs the rest.",
+    "merge": "merge",
+    "wait": "wait",
+    "failed": "failed",
+    "conflict": "conflict",
+    "skip": "skip"
+  },
+  "reasons": {
+    "$note": "Why a pull request got its verdict. {check} is the check run's name.",
+    "noLabel": "no merge-on-green label",
+    "wrongBase": "not into dev",
+    "wrongBranch": "head branch is not feature/*, chore/* or fix/*",
+    "draft": "draft",
+    "conflict": "conflicts with dev",
+    "missing": "{check} has not run on the head commit",
+    "pending": "{check} is still running",
+    "failed": "{check} did not pass",
+    "unknownMergeable": "GitHub has not worked out mergeability yet",
+    "green": "every fast check passed"
+  },
+  "environment": {
+    "$note": "Environment variable names: the merge token, the read token, the repository, and the variable gh reads its token from.",
+    "mergeToken": "MERGE_BOT_TOKEN",
+    "readToken": "READ_TOKEN",
+    "repository": "GITHUB_REPOSITORY",
+    "ghToken": "GH_TOKEN"
+  },
+  "flags": {
+    "firstArgument": 2,
+    "dryRun": "--dry-run"
+  },
+  "exit": {
+    "$note": "Exit code when a merge call failed; a missing token or a pull request still waiting exits 0.",
+    "mergeFailed": 1
+  },
+  "gh": {
+    "$note": "gh argument lists; {name} is filled from the values the code passes.",
+    "command": "gh",
+    "encoding": "utf8",
+    "list": [
+      "pr",
+      "list",
+      "--repo",
+      "{repo}",
+      "--base",
+      "{base}",
+      "--state",
+      "open",
+      "--label",
+      "{label}",
+      "--limit",
+      "100",
+      "--json",
+      "number,url,headRefName,headRefOid,baseRefName,isDraft,mergeable,mergeStateStatus,labels"
+    ],
+    "checkRuns": [
+      "api",
+      "--paginate",
+      "repos/{repo}/commits/{sha}/check-runs?per_page=100",
+      "--jq",
+      "[.check_runs[] | {name, status, conclusion}]"
+    ],
+    "mergeability": [
+      "pr",
+      "view",
+      "{number}",
+      "--repo",
+      "{repo}",
+      "--json",
+      "mergeable,mergeStateStatus"
+    ],
+    "comments": [
+      "pr",
+      "view",
+      "{number}",
+      "--repo",
+      "{repo}",
+      "--json",
+      "comments",
+      "--jq",
+      "[.comments[].body]"
+    ],
+    "comment": [
+      "pr",
+      "comment",
+      "{number}",
+      "--repo",
+      "{repo}",
+      "--body",
+      "{body}"
+    ],
+    "merge": [
+      "pr",
+      "merge",
+      "{number}",
+      "--repo",
+      "{repo}",
+      "--merge",
+      "--match-head-commit",
+      "{sha}"
+    ]
+  },
+  "messages": {
+    "$note": "Log lines and the one comment a conflicting head commit gets. The marker keeps it to one comment per head commit.",
+    "noToken": "MERGE_BOT_TOKEN is not set; nothing merged. Add the secret to turn the merge bot on.",
+    "noPullRequests": "No open pull request into dev carries the merge-on-green label.",
+    "decision": "#{number} {verdict}: {reason}",
+    "dryRun": "#{number} dry run: would {verdict}",
+    "merged": "#{number} merged at {sha}",
+    "mergeFailed": "#{number} merge failed: {error}",
+    "commented": "#{number} conflict comment posted for {sha}",
+    "alreadyCommented": "#{number} conflict already reported for {sha}",
+    "conflictComment": "Merge bot: this pull request conflicts with dev; merge dev in. It merges on green once the conflict is resolved.\n\n{marker}",
+    "conflictMarker": "<!-- merge-on-green conflict {sha} -->"
+  }
+}

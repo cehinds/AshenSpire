@@ -5184,6 +5184,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/merge-on-green.test.mjs": {
+      "category": "general",
+      "$note": "The merge bot's decision (tools/merge-on-green.mjs): which labelled pull requests into dev it merges, waits on, reports as conflicting or leaves alone.",
+      "on": true,
+      "tests": {}
+    },
     "tests/channel-weight-legacy.test.mjs": {
       "category": "general",
       "$note": "Review fix: a run resumed from an old runtime snapshot (attackRatingWeight / defenseRatingWeight) keeps its STR/DEX/INT contribution.",

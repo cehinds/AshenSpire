@@ -1,0 +1,74 @@
+name: merge on green
+
+# MERGES A LABELLED PULL REQUEST INTO DEV AS SOON AS ITS FAST CHECKS PASS.
+#
+# Sessions may not poll CI, so a green pull request used to wait for a person. A session now
+# labels its pull request `merge-on-green` once it is ready; this bot merges it with a merge
+# commit pinned to the head it judged. Which pull requests, which checks and every word live in
+# .github/merge-on-green.json; the decision is tools/merge-on-green.mjs.
+#
+# The merge uses MERGE_BOT_TOKEN, a fine-grained token (Contents and Pull requests read/write on
+# this repository), because a push made with GITHUB_TOKEN starts no workflows: build-stamp and
+# architecture-sync must still run on dev. Without the secret the job logs it and exits 0.
+#
+# pull_request_target, not pull_request: the job runs dev's copy of this file and script, so a
+# pull request cannot edit the bot that merges it. It checks out dev only, never the pull request.
+
+on:
+  workflow_run:
+    workflows:
+      - tests
+      - receipts
+      - dev preview
+      - quick start
+    types:
+      - completed
+  pull_request_target:
+    types:
+      - labeled
+      - synchronize
+    branches:
+      - dev
+  # A backstop for a pull request whose last check finished while GitHub still had no
+  # mergeability answer, or whose label was added while the bot was busy.
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Decide and print only; merge and comment nothing
+        type: boolean
+        default: false
+
+concurrency:
+  group: merge-on-green
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  checks: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  merge:
+    name: merge labelled pull requests on green
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: dev
+          sparse-checkout: |
+            .github
+            tools/merge-on-green.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: ./.github/actions/setup-node
+
+      - name: Merge every labelled pull request whose fast checks passed
+        env:
+          MERGE_BOT_TOKEN: ${{ secrets.MERGE_BOT_TOKEN }}
+          READ_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: node tools/merge-on-green.mjs $DRY_RUN
