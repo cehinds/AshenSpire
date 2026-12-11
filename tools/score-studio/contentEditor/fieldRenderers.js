@@ -3,6 +3,7 @@ import { El } from './dom.js';
 import { DomTag } from '../studio/kit/dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
+import { AttributeWeightsRenderer } from './formKit/attributeWeights.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
@@ -37,6 +38,7 @@ const RENDERER_TYPES = {
     featureRules: FeatureRulesRenderer,
     choiceLines: ChoiceLinesRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
+    attributeWeights: AttributeWeightsRenderer,
     pairGrid: PairGridRenderer,
     tagArt: TagArtRenderer,
     modifiers: ModifiersFieldRenderer,

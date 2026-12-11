@@ -1149,6 +1149,9 @@
       "$include": "sections/enemyLevels.json"
     },
     {
+      "$include": "sections/enemyScaling.json"
+    },
+    {
       "$include": "sections/fightSetups.json"
     },
     {
