@@ -2,12 +2,12 @@
 // that the built-in roster does not list, as the Items gallery's entries. A project that dropped
 // every built-in item would otherwise show an empty gallery with its own gear missing.
 import config from './projectOwnedItems.json' with { type: 'json' };
-import { contentBundle } from '../../../src/content/index.js';
+import { contentBundle } from '../engineAdapter.js';
 import { ParseCsvTable } from '../contentEditor/csvText.js';
 import { buildItemRoster } from '../itemStudio.js';
+import { ContentPaths } from './projectContentPaths.js';
 
 const {
-    files,
     gearFields,
     typeFields,
     packageFields,
@@ -98,7 +98,7 @@ function weaponPiece(record, context)
         ...(gearType
             ? { [config.weaponGearField]: gearType }
             : {}),
-        ...gearCopy(gearRowFor(context.gear, files.weapons, record.id)),
+        ...gearCopy(gearRowFor(context.gear, context.paths.weapons, record.id)),
     };
 }
 
@@ -113,27 +113,30 @@ function armourPiece(record, context)
         ...(gearGroup
             ? { [config.armourGearField]: gearGroup }
             : {}),
-        ...gearCopy(gearRowFor(context.gear, files.armour, record.id)),
+        ...gearCopy(gearRowFor(context.gear, context.paths.armour, record.id)),
     };
 }
 
 function ownedPieces(content)
 {
+    const paths = ContentPaths(content, config.files);
     const context = {
-        gear: parseJson(content[files.gear], NO_ROWS),
-        packages: parseJson(content[files.packages], NO_ROWS),
-        types: parseJson(content[files.types], NO_TYPES),
+        paths,
+        gear: parseJson(content[paths.gear], NO_ROWS),
+        packages: parseJson(content[paths.packages], NO_ROWS),
+        types: parseJson(content[paths.types], NO_TYPES),
     };
-    const weapons = recordsOf(content[files.weapons])
+    const weapons = recordsOf(content[paths.weapons])
         .filter((record) => record.id)
         .map((record) => weaponPiece(record, context));
-    const armour = recordsOf(content[files.armour])
+    const armour = recordsOf(content[paths.armour])
         .filter((record) => record.id)
         .map((record) => armourPiece(record, context));
     return {
         weapons,
         armour,
         gear: context.gear,
+        paths,
     };
 }
 
@@ -155,11 +158,11 @@ function tagRows(pieces)
     return [
         ...pieces.weapons.flatMap((piece) =>
         {
-            return fromGear(piece, tagFamilies.weapon, config.emptyText, files.weapons);
+            return fromGear(piece, tagFamilies.weapon, config.emptyText, pieces.paths.weapons);
         }),
         ...pieces.armour.flatMap((piece) =>
         {
-            return fromGear(piece, tagFamilies.armour, piece.classId, files.armour);
+            return fromGear(piece, tagFamilies.armour, piece.classId, pieces.paths.armour);
         }),
     ];
 }
@@ -231,7 +234,8 @@ export function CarryOwnedGear(entries, items)
 /** What a change to the project's equipment files changes: one text of the files that hold them. */
 export function ContentKey(content)
 {
-    return [files.weapons, files.armour, files.gear, files.packages, files.types]
+    const paths = ContentPaths(content, config.files);
+    return [paths.weapons, paths.armour, paths.gear, paths.packages, paths.types]
         .map((file) => content[file] ?? config.emptyText)
         .join(config.contentJoin);
 }

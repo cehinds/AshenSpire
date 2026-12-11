@@ -1,7 +1,8 @@
 // The registries an item card previews with: the Studio's own, with the module settings the open
 // project's switched-off features set, so a card shows what that project's game would show.
 import config from './projectOwnedItems.json' with { type: 'json' };
-import { gameFeatures } from '../../../src/content/generated/gameFeatures.js';
+import { gameFeatures } from '../engineAdapter.js';
+import { ContentPathEnding } from './projectContentPaths.js';
 import { EffectiveGame } from '../../../engine/core/features/featureGraph.js';
 import { NormalizeRegistry } from '../../../engine/core/features/featureState.js';
 
@@ -77,7 +78,7 @@ function withFlags(profile, flags)
  */
 export function ProjectPreviewRegistries(registries, content)
 {
-    const text = content?.[config.files.game];
+    const text = content?.[ContentPathEnding(content, config.files.game)];
     const flags = typeof text === config.textType
         ? flagsFor(text)
         : {};

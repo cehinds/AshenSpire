@@ -1,12 +1,13 @@
 {
   "$note": "The equipment a project's own game content holds that the built-in roster does not: where its rows live, how a row becomes an armament or armour piece, and the entry flag.",
   "files": {
-    "weapons": "games/ashenspire/content/weapons.csv",
-    "armour": "games/ashenspire/content/outfits.csv",
-    "gear": "games/ashenspire/packs/core/gear.json",
-    "packages": "games/ashenspire/content/weaponCardPackages.json",
-    "types": "games/ashenspire/content/equipmentTypes.json",
-    "game": "games/ashenspire/game.json"
+    "$note": "What each file's path ends with in the project's content.",
+    "weapons": "content/weapons.csv",
+    "armour": "content/outfits.csv",
+    "gear": "core/gear.json",
+    "packages": "content/weaponCardPackages.json",
+    "types": "content/equipmentTypes.json",
+    "game": "/game.json"
   },
   "ownedFlag": "projectOwned",
   "listDelimiter": "|",
