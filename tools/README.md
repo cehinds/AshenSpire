@@ -17,7 +17,7 @@ So does every top-level subfolder, and every `tools/attic/` tool (in the Attic s
 A row names its tool backticked in the first column, and every such name must still be tracked.
 Add the row in the same change that adds, moves or deletes a tool.
 
-## Tools something references (251 tool files, plus the 15 subfolders)
+## Tools something references (252 tool files, plus the 15 subfolders)
 
 | Tool | What it does (its header comment) | Who calls it |
 | --- | --- | --- |
@@ -97,6 +97,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `card-one-shape.mjs` | card-one-shape — THE PLAYING CARD HAS ONE SHAPE, MEASURED ON REAL | tests card-size-tuning; docs docs/COMPONENT-CATALOG.md, docs/COMPONENT-MODEL-ARCHITECTURE.md; other docs/component-catalog.html, docs/tag-model/tables/presentation/components.csv |
 | `card-value-index-oracle.mjs` | Record the independent pre-index implementation against compact controlled operands. | tests card-value-tag-index |
 | `catalog-json.mjs` | Encode repeated JSON string tokens, not JavaScript. Author JSON stays readable. | tests buildversion-schema-versions, catalog-json, game-profile-cli +1; tools content-build, game-config |
+| `changelog-fragments.mjs` | changelog-fragments — ONE RECEIPT FILE PER PULL REQUEST, FOLDED AFTER MERGE. | tests changelog-fragments, receipts-root; tools build-stamp, changelog-fragments.json, receipts +1; docs DEVELOPER.md, changelog.d/README.md |
 | `character-creation-check.mjs` | Focused real-Chromium verification of character creation's stats step. | tests card-size-tuning; tools modal-shell-contract; docs DEVELOPER.md; other .gitignore, docs/architecture-handoff/pre-existing-changes.txt |
 | `characters-convert.mjs` | Players and enemies in one shape (owner 2026-10-17): games/ashenspire/packs/core/characters.json. | tools enemy-decks-convert; docs engine/modules/characters/guide.md |
 | `check-feature-pages.mjs` | Verify public delivery only. Never download or execute a feature game's HTML. | wf pages-builds; tests art-migrate-trigger, check-feature-pages |
