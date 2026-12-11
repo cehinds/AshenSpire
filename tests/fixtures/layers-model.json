@@ -1,0 +1,157 @@
+{
+  "titles": {
+    "order": "rows list the highest stacking number first, unset ones by catalog position",
+    "reorder": "moving a layer up, down, to the front or to the back renumbers its siblings",
+    "drop": "a drag's resulting order, top first, becomes stacking numbers from the bottom up",
+    "solo": "solo hides every other layer and a second solo gives each back what it was",
+    "range": "a range runs between two rows in the shown order, either way round",
+    "search": "search keeps matching rows and their parents; a folded parent hides its children",
+    "opacity": "opacity converts to and from a percent and stays between none and full"
+  },
+  "rows": [
+    {
+      "key": "a",
+      "label": "Alpha",
+      "parentKey": null,
+      "z": null,
+      "state": "show"
+    },
+    {
+      "key": "b",
+      "label": "Bravo",
+      "parentKey": null,
+      "z": null,
+      "state": "hide"
+    },
+    {
+      "key": "c",
+      "label": "Charlie",
+      "parentKey": null,
+      "z": 9,
+      "state": "show"
+    },
+    {
+      "key": "b1",
+      "label": "Bravo child",
+      "parentKey": "b",
+      "z": null,
+      "state": "show"
+    }
+  ],
+  "orderExpected": [
+    "c",
+    "b1",
+    "b",
+    "a"
+  ],
+  "siblingKeys": [
+    "a",
+    "b",
+    "c"
+  ],
+  "moves": {
+    "up": {
+      "key": "a",
+      "expected": {
+        "b": 1,
+        "a": 2,
+        "c": 3
+      }
+    },
+    "down": {
+      "key": "c",
+      "expected": {
+        "a": 1,
+        "c": 2,
+        "b": 3
+      }
+    },
+    "top": {
+      "key": "a",
+      "expected": {
+        "b": 1,
+        "c": 2,
+        "a": 3
+      }
+    },
+    "bottom": {
+      "key": "c",
+      "expected": {
+        "c": 1,
+        "a": 2,
+        "b": 3
+      }
+    }
+  },
+  "drop": {
+    "keys": [
+      "b",
+      "c",
+      "a"
+    ],
+    "expected": {
+      "b": 3,
+      "c": 2,
+      "a": 1
+    }
+  },
+  "states": {
+    "show": "show",
+    "hide": "hide"
+  },
+  "solo": {
+    "key": "a",
+    "afterSoloHidden": [
+      "b",
+      "c"
+    ],
+    "restored": {
+      "a": "show",
+      "b": "hide",
+      "c": "show"
+    }
+  },
+  "range": {
+    "shown": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "from": "b",
+    "to": "d",
+    "expected": [
+      "b",
+      "c",
+      "d"
+    ],
+    "reverseExpected": [
+      "b",
+      "c",
+      "d"
+    ],
+    "unknown": "zzz"
+  },
+  "search": {
+    "needle": "bravo",
+    "foldedKey": "b",
+    "keptKeys": [
+      "b",
+      "b1"
+    ],
+    "keptFolded": [
+      "b"
+    ]
+  },
+  "opacity": {
+    "percent": 50,
+    "expected": 0.5,
+    "over": 250,
+    "overExpected": 1,
+    "under": -5,
+    "underExpected": 0,
+    "full": 100,
+    "back": 0.25,
+    "backPercent": 25
+  }
+}

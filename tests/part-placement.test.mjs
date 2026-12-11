@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PlaceParts } from '../src/ui/components/partPlacement.js';
 import fixture from './fixtures/part-placement.json' with { type: 'json' };
 
-const [spreadTitle, centredTitle, flowTitle, swappedTitle] = fixture.titles;
+const [spreadTitle, centredTitle, flowTitle, swappedTitle, restackTitle] = fixture.titles;
 const { placement } = fixture;
 
 function fakeText()
@@ -27,6 +27,7 @@ function fakeParts(specs)
 {
     return specs.map((spec, index) => ({
         anchor: spec.anchor,
+        section: spec.name,
         element: {
             name: spec.name,
             index,
@@ -41,7 +42,7 @@ function fakeParts(specs)
     }));
 }
 
-function place(specs)
+function place(specs, flow)
 {
     const written = {};
     const text = fakeText();
@@ -52,7 +53,7 @@ function place(specs)
             ...styles,
         };
     };
-    PlaceParts(text, fakeParts(specs), placement, setStyles);
+    PlaceParts(text, fakeParts(specs), placement, setStyles, flow);
 
     return { text, written };
 }
@@ -81,4 +82,9 @@ test(flowTitle, () =>
 test(swappedTitle, () =>
 {
     assert.deepEqual(place(fixture.swapped).written, fixture.swappedExpected);
+});
+
+test(restackTitle, () =>
+{
+    assert.deepEqual(place(fixture.flowCase, fixture.flowSetting).written, fixture.flowExpected);
 });

@@ -14,7 +14,17 @@ import {
     OnFaceSelectionChange,
     PartAtPoint,
     SelectedFaceParts,
+    SetFrameResolver,
+    SuspendFaceHover,
 } from './faceSelection.js';
+import {
+    NodePool,
+    OnLayoutChange,
+    SetNodeRect,
+    SetNodeStyle,
+    WatchElements,
+} from './overlayNodes.js';
+import { NotifyInfo } from './deployNotify.js';
 import { SelectModes } from './selectionModes.js';
 import { SetFitFrozen } from './fitFreeze.js';
 import { IsTextEntry } from './shortcuts.js';
@@ -32,7 +42,9 @@ import config from './faceHandles.json' with { type: 'json' };
 
 let layer = null;
 let handled = [];
-let painting = false;
+let nodes = null;
+let requestPaint = () => {};
+const handlesOwner = Symbol(config.classes.layer);
 let notice = null;
 let chip = null;
 let chipText = config.blank;
@@ -44,10 +56,14 @@ function fill(template, value)
 
 function place(node, left, top)
 {
-    Object.assign(node.style, {
-        left: fill(config.dom.pixels, left),
-        top: fill(config.dom.pixels, top),
-    });
+    SetNodeStyle(node, config.dom.leftProperty, fill(config.dom.pixels, left));
+    SetNodeStyle(node, config.dom.topProperty, fill(config.dom.pixels, top));
+}
+
+function handleNodes()
+{
+    nodes ??= NodePool(layerElement(), createHandleNode);
+    return nodes;
 }
 
 function layerElement()
@@ -59,15 +75,6 @@ function layerElement()
         document.body.append(layer);
     }
     return layer;
-}
-
-function positionBox(node, rect)
-{
-    place(node, rect.left, rect.top);
-    Object.assign(node.style, {
-        width: fill(config.dom.pixels, rect.width),
-        height: fill(config.dom.pixels, rect.height),
-    });
 }
 
 function unionRect(rects)
@@ -86,6 +93,15 @@ function unionRect(rects)
     };
 }
 
+// The element a part's outline and handles surround, which is the one a gesture writes.
+function frameElementFor(entry, element)
+{
+    const driver = DriverFor(entry);
+    return driver?.HandleElement
+        ? driver.HandleElement(element, entry)
+        : element;
+}
+
 // The entries with hand handles on the face of the first one, with their elements.
 function handledEntries(entries)
 {
@@ -97,9 +113,7 @@ function handledEntries(entries)
         }))
         .map((item) => ({
             ...item,
-            element: item.element && item.driver?.HandleElement
-                ? item.driver.HandleElement(item.element, item.entry)
-                : item.element,
+            element: item.element && frameElementFor(item.entry, item.element),
         }))
         .filter((item) => item.driver && item.element);
     const faceKey = withDrivers[0]?.entry.faceKey;
@@ -252,6 +266,25 @@ function gestureAction(handle, sessions)
         : config.actions.scale;
 }
 
+// A driver may name a config switch that must be on before its parts can be dragged.
+function canDrag(item)
+{
+    const switchKey = item.driver.DragSwitch;
+    return !switchKey || config[switchKey];
+}
+
+let toldLocked = false;
+
+function tellLocked()
+{
+    if (toldLocked)
+    {
+        return;
+    }
+    toldLocked = true;
+    NotifyInfo(config.messages.locked);
+}
+
 async function beginGesture(event, handle)
 {
     event.preventDefault();
@@ -262,7 +295,8 @@ async function beginGesture(event, handle)
         ...faceUnit(items),
         start: groupRect(items),
     };
-    const sessions = await beginSessions(items);
+    SuspendFaceHover(true);
+    const sessions = await beginSessions(items.filter(canDrag));
     const origin = {
         x: event.clientX,
         y: event.clientY,
@@ -275,28 +309,62 @@ async function beginGesture(event, handle)
     const freeze = config.autoFitDuringDrag === config.freezeValue
         && sessions.some((item) => item.driver.FreezesFit);
     const track = { started: false, last: origin, pixelDelta: { x: 0, y: 0 } };
-    const move = (moveEvent) =>
+    const apply = (moveEvent) =>
     {
         advanceTrack(track, origin, moveEvent, label, freeze);
         if (!track.started)
         {
             return;
         }
+        if (!sessions.length)
+        {
+            tellLocked();
+            return;
+        }
         if (handle)
         {
             applyResize(sessions, handle, track.pixelDelta, scope, moveEvent);
-            return;
         }
-        applyMove(sessions, track.pixelDelta, scope, moveEvent);
+        else
+        {
+            applyMove(sessions, track.pixelDelta, scope, moveEvent);
+        }
+        drawFrame();
     };
-    const finish = (cancelled, upEvent) =>
+    // The pointer can report faster than the screen draws, so the latest position is applied
+    // once per frame, and any left over is applied before the gesture ends.
+    let waiting = null;
+    let frame = null;
+    const flushMove = () =>
     {
+        frame = null;
+        const latest = waiting;
+        waiting = null;
+        if (latest)
+        {
+            apply(latest);
+        }
+    };
+    const move = (moveEvent) =>
+    {
+        waiting = moveEvent;
+        frame ??= requestAnimationFrame(flushMove);
+    };
+    const finish = async (cancelled, upEvent) =>
+    {
+        cancelAnimationFrame(frame);
+        if (!cancelled)
+        {
+            flushMove();
+        }
+        waiting = null;
+        SuspendFaceHover(false);
         window.removeEventListener(config.dom.events.move, move, true);
         window.removeEventListener(config.dom.events.up, stop, true);
         window.removeEventListener(config.dom.events.key, onKey, true);
-        sessions.forEach((item) => (cancelled
+        await Promise.all(sessions.map((item) => (cancelled
             ? item.session.Discard?.()
-            : item.session.Flush?.()));
+            : item.session.Flush?.())));
         if (cancelled)
         {
             CancelContentGesture();
@@ -322,45 +390,50 @@ async function beginGesture(event, handle)
     window.addEventListener(config.dom.events.key, onKey, true);
 }
 
-function handleNode(handle, rect, vector, cursor)
+function createHandleNode(key)
 {
     const node = document.createElement(config.dom.tag);
-    node.className = config.classes.handle;
-    node.dataset[config.handleAttribute] = handle;
-    node.style.cursor = cursor;
+    const isMove = key === config.moveKey;
+    node.className = isMove
+        ? config.classes.move
+        : config.classes.handle;
+    if (!isMove)
+    {
+        node.dataset[config.handleAttribute] = key;
+        node.style.cursor = config.cornerCursors[key] ?? config.edgeCursors[key];
+    }
+    node.addEventListener(
+        config.dom.events.down,
+        (event) => beginGesture(event, isMove ? null : key),
+    );
+    return node;
+}
+
+function placeHandle(key, rect, vector)
+{
+    const node = handleNodes().Node(key);
     const [signX, signY] = vector;
     place(
         node,
         rect.left + rect.width * (signX + 1) / config.cornerAxes,
         rect.top + rect.height * (signY + 1) / config.cornerAxes,
     );
-    node.addEventListener(config.dom.events.down, (event) => beginGesture(event, handle));
-    return node;
 }
 
 function paintHandles(rect, resizable, edges)
 {
-    const target = layerElement();
-    const move = document.createElement(config.dom.tag);
-    move.className = config.classes.move;
-    positionBox(move, rect);
-    move.addEventListener(config.dom.events.down, (event) => beginGesture(event, null));
-    target.append(move);
-    if (!resizable)
+    const keys = [config.moveKey];
+    SetNodeRect(handleNodes().Node(config.moveKey), rect);
+    const vectors = {
+        ...(resizable ? config.corners : {}),
+        ...(resizable && edges ? config.edgeHandles : {}),
+    };
+    Object.entries(vectors).forEach(([key, vector]) =>
     {
-        return;
-    }
-    Object.entries(config.corners).forEach(([handle, vector]) =>
-    {
-        target.append(handleNode(handle, rect, vector, config.cornerCursors[handle]));
+        keys.push(key);
+        placeHandle(key, rect, vector);
     });
-    if (edges)
-    {
-        Object.entries(config.edgeHandles).forEach(([handle, vector]) =>
-        {
-            target.append(handleNode(handle, rect, vector, config.edgeCursors[handle]));
-        });
-    }
+    handleNodes().Keep(keys);
 }
 
 // The notice depends on the draft rules, so it is worked out again when the selection or a
@@ -396,31 +469,32 @@ function paintChip(rect)
 
 function paint()
 {
-    painting = false;
-    layerElement().replaceChildren();
+    drawFrame();
+}
+
+// Redraws the frame and chip from where the parts are now; false when nothing is selected.
+function drawFrame()
+{
     handled = handledEntries(SelectedFaceParts());
+    WatchElements(handlesOwner, handled.map((item) => item.element));
     if (!handled.length)
     {
         notice = null;
+        handleNodes().Keep([]);
         paintChip(null);
-        return;
+        return false;
     }
     const single = handled.length === config.single;
     const resizable = handled.some((item) => CanResize(item.entry, item.driver));
     const edges = single && handled[0].driver.Edges;
     paintHandles(groupRect(handled), resizable, edges);
     paintChip(groupRect(handled));
-    schedulePaint();
+    return true;
 }
 
 function schedulePaint()
 {
-    if (painting)
-    {
-        return;
-    }
-    painting = true;
-    requestAnimationFrame(paint);
+    requestPaint();
 }
 
 function onWheel(event)
@@ -448,7 +522,7 @@ async function scaleByNotch(items, event)
     };
     const partIds = items.map((item) => item.entry.partId);
     ContentGestureBurst(GestureLabel(config.actions.scale, partIds));
-    const sessions = await beginSessions(items);
+    const sessions = await beginSessions(items.filter(canDrag));
     const factor = event.deltaY > 0
         ? 1 / (1 + config.wheelFactor)
         : 1 + config.wheelFactor;
@@ -481,7 +555,7 @@ async function nudge(items, cqwDelta)
     };
     const partIds = items.map((item) => item.entry.partId);
     ContentGestureBurst(GestureLabel(config.actions.move, partIds));
-    const sessions = await beginSessions(items);
+    const sessions = await beginSessions(items.filter(canDrag));
     const pixelDelta = {
         x: cqwDelta.x * scope.perCqw,
         y: cqwDelta.y * scope.perCqw,
@@ -492,6 +566,8 @@ async function nudge(items, cqwDelta)
 /** Starts drawing handles on the selection; later calls do nothing more. */
 export function InstallFaceHandles()
 {
+    SetFrameResolver(frameElementFor);
+    requestPaint = OnLayoutChange(paint);
     OnFaceSelectionChange(() =>
     {
         schedulePaint();

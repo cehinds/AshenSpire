@@ -12,5 +12,6 @@
   "opacityText": "opacity: 0.5 !important",
   "blendText": "mix-blend-mode: multiply !important",
   "zText": "z-index: 4 !important",
-  "planeText": ".ic-plane:has(> "
+  "planeText": ".ic-plane:has(> ",
+  "rulesPerStyledPart": 2
 }

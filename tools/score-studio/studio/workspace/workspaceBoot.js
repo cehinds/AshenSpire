@@ -14,7 +14,7 @@ import { InstallTextSelection } from '../textSelection.js';
 import { InstallFaceHandles } from '../faceHandles.js';
 import { InstallContentUndo } from '../contentUndo.js';
 import { InstallFaceContextMenu } from '../faceContextMenu.js';
-import { InstallLayersHost } from './cardPreview/layersList.js';
+import { InstallLayersHost } from './layers/layersHost.js';
 import { InstallFaceMarquee } from '../faceMarquee.js';
 import { ShowGameRulesSection } from '../gameRulesHost.js';
 import { InstallLiveConfigSync } from '../playDebug/liveConfigSync.js';

@@ -40,7 +40,7 @@ function fill(template, values)
 
 function partLabel(entry)
 {
-    return FacePartById(entry.partId)?.label ?? words.unnamed;
+    return FacePartById(entry?.partId)?.label ?? words.unnamed;
 }
 
 function kindOf(entry)

@@ -7,6 +7,7 @@ import {
     BoxFields,
     GoverningRuleIndex,
     GoverningRules,
+    IsDetached,
     PanelFields,
     ResolveTextRule,
     RulesInForce,
@@ -16,6 +17,8 @@ import {
     VisibilityRows,
 } from '../engineAdapter.js';
 import { RuleName, RuleSummary } from './textRuleSource.js';
+import { AttachPart, DetachPart } from './partFrameApi.js';
+import { PinToggles } from './pinToggles.js';
 import { ShowGameRulesSection } from './gameRulesHost.js';
 import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
 import {
@@ -272,14 +275,84 @@ function allSettingsButton()
     return button;
 }
 
+function detachButton(entries)
+{
+    const [entry] = entries;
+    const lineIds = RulesInForce().sections
+        .filter((section) => section.scalesSize)
+        .map((section) => section.id);
+    if (entries.length !== config.one || !lineIds.includes(entry.partId))
+    {
+        return null;
+    }
+    const isDetached = IsDetached(RulesInForce().flow ?? {}, entry.partId);
+    const label = isDetached
+        ? words.attach
+        : words.detach;
+    const button = element(tags.button, classes.button, label);
+    button.addEventListener(config.clickEvent, async () =>
+    {
+        await (isDetached
+            ? AttachPart(entry.partId)
+            : DetachPart(entry.partId));
+        showHead(selected);
+    });
+
+    return button;
+}
+
+function isOverflowing(entries)
+{
+    return entries.some((entry) =>
+    {
+        const live = entry.element?.isConnected;
+
+        return live
+            ? entry.element.closest(config.overflowSelector)
+            : document.querySelector(config.overflowSelector);
+    });
+}
+
+function overflowWarning(entries)
+{
+    const warning = element(tags.div, classes.warning, words.overflow);
+    warning.hidden = !isOverflowing(entries);
+
+    return [warning];
+}
+
+// The note follows the face: it shows and clears as the fit marks the text as overflowing.
+function refreshOverflowWarning()
+{
+    const warning = document.querySelector(config.warningSelector);
+    if (warning)
+    {
+        warning.hidden = !isOverflowing(selected);
+    }
+}
+
+function watchOverflow()
+{
+    const watcher = new MutationObserver(() => requestAnimationFrame(refreshOverflowWarning));
+    watcher.observe(document.body, {
+        attributes: true,
+        childList: true,
+        attributeFilter: [config.overflowAttribute],
+        subtree: true,
+    });
+}
+
 function buildHead(entries)
 {
     const head = element(tags.div, classes.head);
     const applies = element(tags.div, classes.row, words.appliesTo);
     applies.append(appliesToSelect(entries));
     head.append(headLine(entries));
+    head.append(...overflowWarning(entries));
     if (isBoxOnly(entries))
     {
+        const face = entries[0].element.closest(config.faceSelector);
+        head.append(PinToggles(face, () => showHead(selected)));
         head.append(allSettingsButton());
 
         return head;
@@ -293,6 +366,7 @@ function buildHead(entries)
     {
         head.append(...noRuleBlock(entries));
     }
+    head.append(...[detachButton(entries)].filter(Boolean));
     head.append(allSettingsButton());
 
     return head;
@@ -305,7 +379,7 @@ async function cardViewsRoot()
 
     return {
         store,
-        root: store.Root(config.visibility.file)[config.visibility.rootKey],
+        root: store.Root(config.visibility.file),
     };
 }
 
@@ -452,6 +526,7 @@ export function PartPanelShowing()
 export function InstallPartPanel(hooks)
 {
     showAll = hooks.showAll;
+    watchOverflow();
     OnFaceSelectionChange(onSelection);
     window.addEventListener(config.events.section, (event) =>
     {

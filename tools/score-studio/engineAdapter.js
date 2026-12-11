@@ -26,14 +26,36 @@ export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
 
 export { TextTokenEntry } from '../../src/model/cardTextTokens.js';
 export { CardTextWords } from '../../src/ui/components/cardTextChips.js';
-export { RulesTextBoxSignature, SetRulesTextBoxPreview } from '../../src/ui/components/rulesTextBox.js';
+export { CurrentTextBox, RulesTextBoxSignature, SetRulesTextBoxPreview } from '../../src/ui/components/rulesTextBox.js';
 export {
     ResolveTextRule,
     RulesInForce,
     SetTextRulesPreview,
     TextRulesSignature,
 } from '../../src/ui/components/textRules.js';
-export { HoldsSizeMultiple, MigrateTextRules, ScaledSize } from '../../src/model/textSize.js';
+export {
+    FlowAttach,
+    FlowDetach,
+    FlowOrdered,
+    FlowReorder,
+    IsDetached,
+} from '../../src/model/partFlow.js';
+export {
+    EdgePinned,
+    FrameSet,
+    MigrateFrames,
+    MoveEdge,
+    MovePart,
+    PinnedEdges,
+    ResolveFrameRect,
+} from '../../src/model/partFrame.js';
+export { AutoScaleFor } from '../../src/ui/components/fitRules.js';
+export {
+    AutoScaleOf,
+    HoldsSizeMultiple,
+    MigrateTextRules,
+    ScaledSize,
+} from '../../src/model/textSize.js';
 export {
     GoverningRuleIndex,
     RuleForSections,

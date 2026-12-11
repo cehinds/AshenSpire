@@ -81,3 +81,5 @@ export function FitSettingsFor(
     .filter(Boolean)
     .reduce((settings, layer) => overlayFit(settings, layer, config, textBox), textBox);
 }
+
+export { AutoScaleFor } from './textRules.js';

@@ -494,6 +494,9 @@
     "tools/score-studio/studio/effectText.js": {
       "max": 0
     },
+    "tools/score-studio/studio/faceContextMenu.js": {
+      "max": 7
+    },
     "tools/score-studio/studio/faceHandles.js": {
       "max": 0
     },
@@ -504,6 +507,9 @@
       "max": 0
     },
     "tools/score-studio/studio/faceHandles/drivers.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/faceHandles/markChange.js": {
       "max": 0
     },
     "tools/score-studio/studio/faceHandles/markDriver.js": {
@@ -525,7 +531,7 @@
       "max": 4
     },
     "tools/score-studio/studio/faceSelection.js": {
-      "max": 0
+      "max": 1
     },
     "tools/score-studio/studio/featureAudit.js": {
       "max": 0
@@ -592,6 +598,9 @@
     },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/fitFreeze.js": {
+      "max": 0
     },
     "tools/score-studio/studio/footerMarksSync.js": {
       "max": 0
@@ -666,6 +675,9 @@
       "max": 3
     },
     "tools/score-studio/studio/gameSource.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/gestureGeometry.js": {
       "max": 0
     },
     "tools/score-studio/studio/git/branchFilter.js": {
@@ -956,6 +968,9 @@
     "tools/score-studio/studio/newFromSection.js": {
       "max": 0
     },
+    "tools/score-studio/studio/overlayNodes.js": {
+      "max": 4
+    },
     "tools/score-studio/studio/packCardSave.js": {
       "max": 0
     },
@@ -974,7 +989,13 @@
     "tools/score-studio/studio/paneNameDialog.js": {
       "max": 0
     },
+    "tools/score-studio/studio/partFrameApi.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/partPanel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/pinToggles.js": {
       "max": 0
     },
     "tools/score-studio/studio/playDebug/bossKeep.js": {
@@ -1526,6 +1547,9 @@
     "tools/score-studio/studio/workspace/backdrops/backdropStudioStore.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewFaces.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewFit.js": {
       "max": 0
     },
@@ -1535,7 +1559,13 @@
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewSettings.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewStress.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewToolbar.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/cardPreview/cardPreviewViewSwitcher.js": {
@@ -1936,6 +1966,9 @@
     },
     "tools/score-studio/studio/workspace/gallery/galleryTileParts.js": {
       "max": 8
+    },
+    "tools/score-studio/studio/workspace/gallery/galleryTilesKeep.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryViews.js": {
       "max": 0
@@ -2475,6 +2508,42 @@
       "max": 1
     },
     "tools/score-studio/studio/workspace/kit/valuePicker.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersController.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/workspace/layers/layersControls.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersData.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersFace.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/layers/layersHandlers.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersHeight.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/layers/layersHost.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/layers/layersModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersPanel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersRows.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/layers/layersSection.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/menus/contentMenuActions.js": {

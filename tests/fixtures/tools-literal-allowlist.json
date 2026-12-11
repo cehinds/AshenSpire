@@ -24,6 +24,7 @@
       "tools/score-studio/studio.js",
       "tools/attic/**",
       "**/node_modules/**",
+      "tools/score-studio/vendor/**",
       "**/scratch/**",
       "**/dist/**",
       "**/build/**",

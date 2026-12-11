@@ -133,3 +133,14 @@ Electron and its dependencies have their own licences. The project's
 identifies unrecorded flask/landmark sources and incomplete sprite/map rights.
 AI authorship is not a guarantee that every asset's provenance or licence is cleared.
 No FromSoftware assets or affiliation are claimed.
+
+### Third-party libraries (Score Studio only)
+
+Score Studio, the authoring tool, bundles these MIT-licensed libraries under
+[tools/score-studio/vendor](tools/score-studio/vendor/README.md). The game does not use them.
+
+| Library | Author | Licence | Version | Used for |
+| --- | --- | --- | --- | --- |
+| [Moveable](https://github.com/daybrush/moveable) | Daybrush | MIT | 0.53.0 | Drag, resize, snap guides and bounds handles on card face parts |
+| [Selecto](https://github.com/daybrush/selecto) | Daybrush | MIT | 1.26.3 | Marquee and Shift or Ctrl selection of card face parts |
+| [SortableJS](https://github.com/SortableJS/Sortable) | All contributors to Sortable | MIT | 1.15.7 | Drag-reorder of the Layers panel |

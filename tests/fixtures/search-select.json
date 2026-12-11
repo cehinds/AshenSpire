@@ -190,7 +190,7 @@
     "threeText": "3 selected"
   },
   "saved": {
-    "fieldPath": "rules.textBox.layerFit.layers.rules.fitTo",
+    "fieldPath": "rules.textBox.layerFit.layers.rules.pin.to",
     "section": "cardTextBox",
     "value": "panel",
     "shownPart": "panel",

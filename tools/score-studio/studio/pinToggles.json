@@ -1,0 +1,39 @@
+{
+  "$note": "The pin edge toggles, copied from Figma's constraints widget: a square with a bar on each edge; a lit bar means that edge is pinned to the pin target at the offset it had when switched on.",
+  "words": {
+    "label": "Pin edges",
+    "needTarget": "Pick a layer in Pin to first.",
+    "pinned": "{edge} edge pinned, {offset} card widths from the layer. Click to unpin.",
+    "free": "{edge} edge free. Click to pin it where it is."
+  },
+  "edges": [
+    "top",
+    "right",
+    "bottom",
+    "left"
+  ],
+  "classes": {
+    "row": "ce-pin-row",
+    "label": "ce-pin-label",
+    "box": "ce-pin-box",
+    "bar": "ce-pin-bar",
+    "on": "is-pinned",
+    "off": "is-free",
+    "disabled": "is-disabled"
+  },
+  "attributes": {
+    "edge": "data-pin-edge"
+  },
+  "targetSelector": "[data-component=\"{target}\"]",
+  "faceSelector": ".illustrated-card-face",
+  "boxPart": "rules",
+  "blank": "",
+  "percent": 100,
+  "digits": 2,
+  "click": "click",
+  "tags": {
+    "div": "div",
+    "button": "button",
+    "span": "span"
+  }
+}

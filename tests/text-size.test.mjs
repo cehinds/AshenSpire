@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+    AutoScaleOf,
     CardPxOf,
     DesignPxOf,
     FitBehaviourOf,
@@ -10,8 +11,15 @@ import {
 } from '../src/model/textSize.js';
 import fixture from './fixtures/text-size.json' with { type: 'json' };
 
-const [designTitle, migrateTitle, keepTitle, behaviourTitle, cardTitle, scaledTitle] =
-    fixture.titles;
+const [
+    designTitle,
+    migrateTitle,
+    keepTitle,
+    behaviourTitle,
+    cardTitle,
+    scaledTitle,
+    autoTitle,
+] = fixture.titles;
 const { units } = fixture;
 
 test(designTitle, () =>
@@ -76,4 +84,16 @@ test(scaledTitle, () =>
         ScaledSize(scaled.small.size, scaled.small.factor, units),
         scaled.small.expected,
     );
+});
+
+test(autoTitle, () =>
+{
+    const { behaviours } = fixture;
+    const off = { ...fixture.autoOff, fitBehaviours: behaviours };
+    const on = { ...fixture.autoOn, fitBehaviours: behaviours };
+
+    assert.equal(FitBehaviourOf(off), behaviours.fixed);
+    assert.equal(AutoScaleOf(off), false);
+    assert.equal(FitBehaviourOf(on), behaviours.shrink);
+    assert.equal(AutoScaleOf(on), true);
 });

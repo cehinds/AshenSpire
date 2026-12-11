@@ -1,28 +1,24 @@
 {
-    "$note": "Where the text box's layer fit is stored and how its layer is found on a face. The edit rules are in src/model/boxHandleEdit.json.",
+    "$note": "How the text box layer is found on a face, the card size the part frame API measures in, and what Reset clears. The edit rules are in src/model/boxHandleEdit.json.",
     "parts": {
         "rules": {
-            "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
-            "path": "rules.textBox.layerFit.layers.rules",
-            "section": "cardTextBox",
             "layerSelector": ".ic-layer[data-component='rules']"
         }
     },
     "cqwPerFace": 100,
     "faceSelector": ".illustrated-card-face",
-    "pathJoin": ".",
-    "rootPath": "",
-    "resetPaths": [
-        "inset.top",
-        "inset.right",
-        "inset.bottom",
-        "inset.left",
-        "x",
-        "y",
-        "w",
-        "h"
+    "edges": [
+        "left",
+        "right",
+        "top",
+        "bottom"
     ],
-    "blank": "",
+    "epsilon": 0.0001,
+    "card": {
+        "w": 360,
+        "h": 540
+    },
     "percent": "%",
-    "draftWaitMs": 90
+    "styleAttribute": "style",
+    "blank": ""
 }

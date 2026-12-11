@@ -31,7 +31,7 @@ test(titles.styled, () =>
         part.z = cases.z;
     });
     const styled = rules.filter((rule) => rule.includes(cases.zText));
-    assert.equal(styled.length, 2);
+    assert.equal(styled.length, cases.rulesPerStyledPart);
     styled.forEach((rule) =>
     {
         assert.ok(rule.includes(cases.opacityText));

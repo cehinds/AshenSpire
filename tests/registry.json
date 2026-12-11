@@ -8722,6 +8722,54 @@
         "the stylesheet keeps rows on one line at any panel width": true
       }
     },
+    "tests/gesture-geometry.test.mjs": {
+      "category": "tooling",
+      "$note": "Gesture geometry: move, resize, pins and snap give the rects and deltas in the fixture.",
+      "on": true,
+      "tests": {
+        "MoveRect plain move": true,
+        "MoveRect clamp left": true,
+        "MoveRect clamp right": true,
+        "MoveRect clamp top": true,
+        "MoveRect clamp bottom": true,
+        "ResizeRect e grows": true,
+        "ResizeRect w grows left": true,
+        "ResizeRect n grows up": true,
+        "ResizeRect s grows down": true,
+        "ResizeRect ne": true,
+        "ResizeRect nw": true,
+        "ResizeRect se": true,
+        "ResizeRect sw": true,
+        "ResizeRect invert e stops at min": true,
+        "ResizeRect invert w stops at min": true,
+        "ResizeRect invert n stops at min": true,
+        "ResizeRect invert se stops at min": true,
+        "ResizeRect explicit min": true,
+        "ResizeRect clamp to bounds, anchor kept": true,
+        "ResizeRect clamp w edge to bounds": true,
+        "ResizeRect pin target bounds": true,
+        "ResizeRect shift corner aspect": true,
+        "ResizeRect shift corner aspect nw": true,
+        "ResizeRect shift edge aspect e": true,
+        "ResizeRect shift edge aspect s": true,
+        "ResizeRect shift aspect min": true,
+        "ResizeRect alt from centre": true,
+        "ResizeRect alt corner from centre": true,
+        "ResizeRect alt from centre w handle": true,
+        "ResizeRect alt from centre bounded": true,
+        "ResizeRect alt plus shift": true,
+        "MovePins move right and down": true,
+        "MovePins missing edges stay missing": true,
+        "MovePins keeps the pinned span": true,
+        "SnapDelta to grid": true,
+        "SnapDelta off grid": true,
+        "SnapDelta to target over grid": true,
+        "SnapDelta nearest target": true,
+        "SnapDelta target keeps kind": true,
+        "SnapDelta default threshold": true,
+        "SnapDelta no snap": true
+      }
+    },
     "tests/panel-header-collapse.test.mjs": {
       "category": "content",
       "$note": "The shared dock-panel header fit: whole parts hide from the end of a priority list, actions move to the menu, data parts go to the tooltip.",
@@ -8792,6 +8840,20 @@
         "arrow keys step by the field step, Shift by ten times and Alt by a tenth": true,
         "a stepped value carries no float noise": true,
         "the wheel steps the value only while the box is focused": true
+      }
+    },
+    "tests/layers-model.test.mjs": {
+      "category": "content",
+      "$note": "The Layers panel's pure rules: order, reorder, drop, solo, range, search and opacity.",
+      "on": true,
+      "tests": {
+        "rows list the highest stacking number first, unset ones by catalog position": true,
+        "moving a layer up, down, to the front or to the back renumbers its siblings": true,
+        "a drag's resulting order, top first, becomes stacking numbers from the bottom up": true,
+        "solo hides every other layer and a second solo gives each back what it was": true,
+        "a range runs between two rows in the shown order, either way round": true,
+        "search keeps matching rows and their parents; a folded parent hides its children": true,
+        "opacity converts to and from a percent and stays between none and full": true
       }
     },
     "tests/card-views-layer-style.test.mjs": {

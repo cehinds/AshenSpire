@@ -103,17 +103,49 @@ export function MigrateTextRules(textRules, layerPx, units = textRules.sizeUnits
     };
 }
 
-/** The fit behaviour an older text box meant: grow when it allowed more than its set size. */
+/**
+ * The fit behaviour of a text box. Auto scale off is fixed; on is the saved behaviour, and a
+ * saved fixed with auto scale on means shrink. An older box without either keeps what its
+ * scales meant: grow when it allowed more than its set size.
+ */
 export function FitBehaviourOf(textBox)
 {
+    const { fitBehaviours } = textBox;
+    const words = textBox.autoScaleWords ?? {};
+    const given = textBox.autoScale;
+    const isOff = given === false || (given !== undefined && given === words.off);
+    const isOn = given === true || (given !== undefined && given === words.on);
+    if (isOff)
+    {
+        return fitBehaviours.fixed;
+    }
+    if (textBox.fitBehaviour && textBox.fitBehaviour !== fitBehaviours.fixed)
+    {
+        return textBox.fitBehaviour;
+    }
+    if (textBox.fitBehaviour && isOn)
+    {
+        return fitBehaviours.shrink;
+    }
     if (textBox.fitBehaviour)
     {
         return textBox.fitBehaviour;
     }
-    const { fitBehaviours } = textBox;
     const grows = Number(textBox.maxScale) > NEUTRAL;
 
     return grows
         ? fitBehaviours.grow
         : fitBehaviours.shrink;
+}
+
+/** True when the text resizes with its box: any fit behaviour but fixed. */
+export function AutoScaleOf(textBox)
+{
+    return FitBehaviourOf(textBox) !== textBox.fitBehaviours.fixed;
+}
+
+/** A size as card widths out of the configured total: what a line that keeps its size writes. */
+export function CardWidthsOfSize(size, units)
+{
+    return DesignPxOf(size, units) / units.designWidthPx * units.cardWidthCqw;
 }

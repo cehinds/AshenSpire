@@ -1,5 +1,10 @@
 {
-  "$note": "The hand handles on the selected face parts: drag the body to move, drag a corner (or an edge of a text box) to resize, Shift-scroll to scale. With several parts selected one box surrounds them and every part is edited by the same delta or factor, each in its own field. wheelFactor is one Shift-scroll notch. Holding the snap-off key turns snapping off. autoFitDuringDrag is freeze (the text keeps its fitted size while a box is dragged and is fitted again on release) or live (the face refits on every move).",
+  "$note": "textLineDrag turns dragging and scaling of the in-flow text lines (keyword line, effect, reminder) on or off; while off a click still selects them and a drag shows messages.locked once. The hand handles on the selected face parts: drag the body to move, drag a corner (or an edge of a text box) to resize, Shift-scroll to scale. With several parts selected one box surrounds them and every part is edited by the same delta or factor, each in its own field. wheelFactor is one Shift-scroll notch. Holding the snap-off key turns snapping off. autoFitDuringDrag is freeze (the text keeps its fitted size while a box is dragged and is fitted again on release) or live (the face refits on every move).",
+  "textLineDrag": false,
+  "messages": {
+    "locked": "Reorder text lines in Layers or the part panel; free dragging is coming."
+  },
+  "moveKey": "move",
   "classes": {
     "layer": "face-sel-overlay",
     "move": "face-sel-move",
@@ -42,6 +47,8 @@
   "cqwPerFace": 100,
   "dom": {
     "tag": "div",
+    "leftProperty": "left",
+    "topProperty": "top",
     "pixels": "{value}px",
     "valueToken": "{value}",
     "events": {

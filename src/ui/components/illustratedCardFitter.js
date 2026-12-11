@@ -5,7 +5,7 @@ import {uiConfig} from '../../config/generated/ui.js';
 import {FACE_BUDGET} from '../../model/cardFaceBudget.js';
 import {ApplyTextRules,TextRulesSignature} from './textRules.js';
 import {FitSettingsFor} from './fitRules.js';
-import {RulesFontBounds,RulesTextBoxSignature,RulesBoundHeight,BoundsAtTextBox,RulesBoundStyle,RulesEdgeClearancePx,RulesLineHeight} from './rulesTextBox.js';
+import {RulesFontBounds,RulesTextBoxSignature,RulesBoundHeight,BoundsAtTextBox,RulesBoundStyle,RulesEdgeClearancePx,RulesLineHeight,InEditorPreview} from './rulesTextBox.js';
 import {CanJoin,ClearJoined,JoinFlag,JoinsAlways,JoinsWhenTight,MarkJoined} from './abilityJoin.js';
 import {ReminderOverBudget,MarkReminderDropped,ClearReminderDropped,ReminderDropFlag} from './reminderDrop.js';
 // Tunables live in content/config/ui/components/card.json (components.rulesFace.rulesText).
@@ -408,7 +408,9 @@ export function fitRulesToBox(rows){
     if(!moved)break;
     failing=failing.filter(overflowing);
   }
+  for(const row of rows)row.text.toggleAttribute('data-text-overflow',failing.includes(row)&&InEditorPreview());
   for(const row of failing){
+    if(InEditorPreview())continue;
     const lineBox=(parseFloat(row.text.style.fontSize)||1)*(parseFloat(row.text.style.lineHeight)||row.lineHeight);
     const lines=Math.max(1,Math.floor(row.boxHeight/lineBox));
     Object.assign(row.text.style,{display:'-webkit-box',webkitBoxOrient:'vertical',webkitLineClamp:String(lines),overflow:'hidden',textOverflow:'ellipsis'});

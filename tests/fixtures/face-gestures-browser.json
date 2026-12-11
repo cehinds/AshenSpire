@@ -1,0 +1,101 @@
+{
+    "$note": "The real-mouse gate for card face gestures: what to open, what to drag, and the limits.",
+    "env": {
+        "playwright": "PLAYWRIGHT_MODULE",
+        "baseUrl": "STUDIO_BASE_URL",
+        "chrome": "CHROME_PATH"
+    },
+    "defaultPlaywright": "playwright-core",
+    "viewport": {
+        "width": 1600,
+        "height": 1000
+    },
+    "deviceScaleFactor": 1.25,
+    "startPath": "tools/score-studio/",
+    "bootWaitMs": 12000,
+    "settleMs": 1500,
+    "tolerancePx": 1,
+    "keptTolerancePx": 0.5,
+    "frameBudgetMs": 17.5,
+    "dragSteps": 20,
+    "checkpoints": 5,
+    "snapOffKey": "Alt",
+    "undoKey": "Control+z",
+    "modules": {
+        "state": "/tools/score-studio/studio/studioState.js",
+        "host": "/tools/score-studio/studio/gameRulesHost.js",
+        "reveal": "/tools/score-studio/studio/workspace/menus/rulesPaneReveal.js",
+        "selection": "/tools/score-studio/studio/faceSelection.js"
+    },
+    "sectionId": "cardTextBox",
+    "selectors": {
+        "layer": "#tab-card-preview .ic-layer[data-component=\"rules\"]",
+        "text": "#tab-card-preview .ic-layer[data-component=\"rules\"] .ic-text[data-card-binding=\"rules\"]",
+        "frame": ".face-sel-move",
+        "outline": ".face-sel-selected",
+        "handle": ".face-sel-handle[data-corner=\"se\"]",
+        "textNodes": ".ic-text *"
+    },
+    "gestures": [
+        {
+            "name": "move down",
+            "grab": "frame",
+            "dx": 0,
+            "dy": 40,
+            "keepsSize": true
+        },
+        {
+            "name": "move sideways",
+            "grab": "frame",
+            "dx": 30,
+            "dy": 0,
+            "keepsSize": true
+        },
+        {
+            "name": "resize corner",
+            "grab": "handle",
+            "dx": 30,
+            "dy": 30
+        },
+        {
+            "name": "resize with auto scale off",
+            "grab": "handle",
+            "dx": -30,
+            "dy": -20,
+            "keepsFont": true,
+            "draft": {
+                "path": [
+                    "rules",
+                    "textBox",
+                    "autoScale"
+                ],
+                "value": false
+            }
+        }
+    ],
+    "messages": {
+        "preview": "{gesture}: at step {step} the element moved {moved} (pointer {pointer}) in {axis}",
+        "release": "{gesture}: after release the element is {rect}, the last preview was {preview}",
+        "frame": "{gesture}: the frame {frame} differs from the element {rect}",
+        "outlines": "{gesture}: {count} outlines, expected {expected}",
+        "undo": "{gesture}: Ctrl+Z left {rect}, expected {start}",
+        "clipped": "{gesture}: text reaches {right} past the box edge {edge}",
+        "kept": "{gesture}: {what} changed size or font while moving",
+        "mutations": "{gesture}: {count} nodes were added or removed before the release",
+        "frames": "{gesture}: frame time p95 {p95} ms is over {budget} ms",
+        "passed": "face gestures: {count} gestures passed",
+        "font": "{gesture}: the text size changed while auto scale is off"
+    },
+    "draftFile": {
+        "module": "/tools/score-studio/contentEditor/contentEditor.js",
+        "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard"
+    },
+    "restoreDraft": {
+        "path": [
+            "rules",
+            "textBox",
+            "autoScale"
+        ],
+        "value": true
+    }
+}

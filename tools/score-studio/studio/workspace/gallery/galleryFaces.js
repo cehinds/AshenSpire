@@ -59,11 +59,31 @@ function newFace(entry, signature)
         art,
         drawn: false,
     };
+    face.raw = null;
     face.draw = () =>
     {
         face.drawn = true;
         drawFace(entry, art);
+        face.raw = art.innerHTML;
     };
+    return face;
+}
+
+// A drawn face whose new drawing is the same markup is kept as it is, so a change that does not
+// reach the face (a history step, another card's edit) leaves its images alone.
+function sameDrawing(face, entry, signature)
+{
+    if (!face?.drawn)
+    {
+        return null;
+    }
+    const candidate = newFace(entry, signature);
+    candidate.draw();
+    if (candidate.raw !== face.raw)
+    {
+        return candidate;
+    }
+    face.signature = signature;
     return face;
 }
 
@@ -75,7 +95,7 @@ export function FaceFor(entry)
     let face = faces.get(key);
     if (!face || face.signature !== signature)
     {
-        face = newFace(entry, signature);
+        face = sameDrawing(face, entry, signature) ?? newFace(entry, signature);
         faces.set(key, face);
     }
     if (!face.drawn)

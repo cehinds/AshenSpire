@@ -5,12 +5,30 @@ import { FillTemplate } from './textTemplate.js';
 
 const NO_WIDTH = 0;
 
+// A comma inside brackets, as in :not(a, b), does not end a selector.
 function selectorList(text, syntax)
 {
-    return text
-        .split(syntax.selectorSeparator)
-        .map((selector) => selector.trim())
-        .filter(Boolean);
+    const found = [];
+    let depth = NO_WIDTH;
+    let start = NO_WIDTH;
+    [...text].forEach((character, index) =>
+    {
+        if (syntax.openers.includes(character))
+        {
+            depth += 1;
+        }
+        if (syntax.closers.includes(character))
+        {
+            depth -= 1;
+        }
+        if (character === syntax.selectorSeparator && depth === NO_WIDTH)
+        {
+            found.push(text.slice(start, index));
+            start = index + 1;
+        }
+    });
+    found.push(text.slice(start));
+    return found.map((selector) => selector.trim()).filter(Boolean);
 }
 
 /** The selectors a card view part names, its own or its text section's. */

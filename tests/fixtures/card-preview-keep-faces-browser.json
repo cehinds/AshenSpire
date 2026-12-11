@@ -1,0 +1,67 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "startPath": "tools/score-studio/",
+  "bootWaitMs": 12000,
+  "drawWaitMs": 300,
+  "rootSelector": ".card-preview-root",
+  "faceSelector": ".illustrated-card-face",
+  "imageTag": "IMG",
+  "childListType": "childList",
+  "modules": {
+    "state": "/tools/score-studio/studio/studioState.js",
+    "host": "/tools/score-studio/studio/gameRulesHost.js",
+    "reveal": "/tools/score-studio/studio/workspace/menus/rulesPaneReveal.js",
+    "pane": "/tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js",
+    "engine": "/tools/score-studio/engineAdapter.js"
+  },
+  "sectionId": "cardTextBox",
+  "syncEvent": "studio:game-content-sync",
+  "rule": {
+    "index": 0,
+    "key": "sizePt",
+    "values": [
+      13,
+      15,
+      17,
+      19,
+      21,
+      23
+    ]
+  },
+  "draws": 6,
+  "resizeWidths": [
+    500,
+    420,
+    520,
+    380,
+    560,
+    450
+  ],
+  "resizeMessage": "ResizeObserver loop",
+  "errorEvent": "error",
+  "titles": {
+    "keep": "a change to a text rule size leaves every face and image where it stands",
+    "loop": "drawing and resizing the Card preview raises no ResizeObserver loop warning",
+    "toolbar": "the toolbar is the same element after every draw"
+  },
+  "messages": {
+    "replaced": "{count} face or image nodes were replaced during {draws} draws",
+    "loop": "{count} ResizeObserver loop warnings",
+    "toolbar": "the toolbar was rebuilt"
+  },
+  "toolbarSelector": ".card-preview-bar",
+  "unit": "px",
+  "env": {
+    "playwright": "PLAYWRIGHT_MODULE",
+    "baseUrl": "BASE_URL",
+    "chrome": "CHROME"
+  },
+  "defaultPlaywright": "playwright",
+  "tokenPattern": "\\{(\\w+)\\}",
+  "tokenFlags": "g",
+  "summary": "Card preview kept its faces through {draws} draws",
+  "selectorJoiner": ", "
+}
