@@ -1,0 +1,36 @@
+{
+    "$note": "Inputs for tests/readme-counts.test.mjs.",
+    "files": [
+        "tools/a.mjs",
+        "tools/b.py",
+        "tools/notes.md",
+        "tools/lib/x.mjs",
+        "tools/lib/y.json",
+        "tools/lib/deep/z.mjs",
+        "tools/scenarios/one.json",
+        "tools/attic/old.mjs",
+        "tools/attic/old.txt",
+        "tools/attic/deep/old.mjs"
+    ],
+    "expected": {
+        "tools-top-level": "2",
+        "tools-subfolders": "2",
+        "attic-tools": "1",
+        "attic-tools-unit": "1 file",
+        "files-lib": "3 files",
+        "files-scenarios": "1 file"
+    },
+    "staleText": "Has <!-- count:tools-top-level -->999<!-- /count --> tools.",
+    "freshText": "Has <!-- count:tools-top-level -->2<!-- /count --> tools.",
+    "unknownCounterText": "Has <!-- count:no-such-counter -->1<!-- /count --> tools.",
+    "unknownCounterId": "no-such-counter",
+    "readmePath": "tools/README.md",
+    "checkPasses": "PASS",
+    "name": {
+        "replacesMarkers": "only the number between the markers is replaced",
+        "trackedFiles": "trackedFiles counts by folder, depth, extension and unit",
+        "trackedFolders": "trackedFolders counts distinct subfolders and skips the excluded",
+        "unknownCounter": "a marker id that is not a counter is an error naming README and id",
+        "checkPasses": "--check passes on the committed README"
+    }
+}

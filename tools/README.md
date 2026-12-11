@@ -32,6 +32,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `hud-component-studio/` (<!-- count:files-hud-component-studio -->385 files<!-- /count -->) | From this directory, run 'python -m http.server 8360 --bind 127.0.0.1' and open http://localhost:8360/. On Windows,… | docs CREDITS.md, docs/ai/CHARACTER-CREATION-HANDOFF.md, docs/design/character-creation/README.md +1; other docs/component-catalog.html, workbench/tools.json |
 | `lib/` (<!-- count:files-lib -->28 files<!-- /count -->) | tools/lib/build-lock — one writer of the generated trees across processes. | tests build-lock, build-steps, class-smash-qa-notices +4; tools config-build, content-build, engine-export +2; other .gitignore, editor/server.mjs +12 |
 | `mechanics/` | The parts of mechanics-readme-counts.mjs: the counts reader and its config. | tools mechanics-readme-counts |
+| `readme-counts/` | The parts of readme-counts.mjs: the counter kinds, the marker rewrite and the config that lists the READMEs and counters. | tools readme-counts |
 | `mg/` | The parts of the MG session tools: queue, clean, done and next helpers with their config. | tools mg-clean, mg-done, mg-next |
 | `owner/` (<!-- count:files-owner -->20 files<!-- /count -->) | The owner's no-code commands: `npm run play`, `check`, `ship`, `sync`, driven by ownerTools.json, ownerText.json and ownerDiff.json (docs/OWNER-EDITING.md). | npm play, check, ship, sync; tests owner-tools |
 | `score/` (<!-- count:files-score -->4 files<!-- /count -->) | tools/score/alt — the "alt" cut of a score (owner, 2026-09-26: "alt | tests music-score; docs CREDITS.md, DEVELOPER.md, SPEC.md +5; other music/score/_motifs.mjs, music/score/boss.mjs +13 |
@@ -268,6 +269,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `prologue-editor-save.mjs` | A local authoring bridge for the opening editor. Only the final journey | tests prologue-editor-defaults; tools displayfirst, serve |
 | `qa-sandbox.mjs` | Pre-PR browser QA sandbox: runs an acceptance spec (success and failure checks) at desktop and phone viewports, screenshots, optional before/after against `--base <ref>`; writes report.md. | tests qa-sandbox; docs CONTRIBUTING.md, docs/qa/SANDBOX-QA.md; other package.json (`qa:sandbox`) |
 | `quick-start-inputs.mjs` | Count real native inputs from the default Core New Game menu to its first | wf quick-start; tests quick-start-tutorial-input, quick-start; tools map-camera-persistence; docs docs/FINISH.md |
+| `readme-counts.mjs` | Writes the inline README counts between `count` markers; `--check` compares. | tests readme-counts, run-node |
 | `readme-sync.mjs` | readme-sync — keeps the generated parts of README.md current. | wf readme-sync; tests readme-sync |
 | `rear-qa-runtime.mjs` | Browser-test instrumentation only. The on-disk package stays unchanged; | tools combat-attached-details-qa, combat-card-stability-qa, combat-layer-qa +2 |
 | `ratchet-max.mjs` | The shared rule of a shrink-only baseline: a register run lowers a max and never raises one without `--allow-raise`; also the exclude glob matcher for generated outputs. | tools score-studio-literal-baseline, separation-guard |
