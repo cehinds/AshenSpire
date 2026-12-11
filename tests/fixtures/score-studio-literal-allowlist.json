@@ -662,6 +662,9 @@
     "tools/score-studio/studio/history/historyView.js": {
       "max": 0
     },
+    "tools/score-studio/studio/hitReactionActions.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/inspector.js": {
       "max": 85
     },
