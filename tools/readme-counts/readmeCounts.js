@@ -74,7 +74,10 @@ function renderValue(counter, count)
     const word = count === 1
         ? noun.one
         : noun.many;
-    return `${count} ${word}`;
+    return FillTemplate(config.unitTemplate, {
+        count,
+        word,
+    });
 }
 
 function markerOf(template, id)

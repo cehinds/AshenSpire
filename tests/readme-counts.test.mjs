@@ -36,18 +36,12 @@ test(fixture.name.replacesMarkers, () =>
 
 test(fixture.name.trackedFiles, () =>
 {
-    assertCounters([
-        'tools-top-level',
-        'attic-tools',
-        'attic-tools-unit',
-        'files-lib',
-        'files-scenarios',
-    ]);
+    assertCounters(fixture.fileCounters);
 });
 
 test(fixture.name.trackedFolders, () =>
 {
-    assertCounters(['tools-subfolders']);
+    assertCounters(fixture.folderCounters);
 });
 
 test(fixture.name.unknownCounter, () =>

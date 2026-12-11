@@ -30,6 +30,7 @@
     "pathSeparator": "/",
     "tokenOpen": "{",
     "tokenClose": "}",
+    "unitTemplate": "{count} {word}",
     "listSeparator": ", ",
     "marker": {
         "pattern": "<!-- count:([A-Za-z0-9-]+) -->(.*?)<!-- /count -->",
