@@ -31,18 +31,18 @@ const ROOT = join(
     fixture.repoRootFromTests,
 );
 
-function commandOf(handlerKey)
+function commandOf(handlerName)
 {
     return SYSTEM_IDS.find((commandId) =>
     {
-        return systemRegistry.commands[commandId].handler === HANDLER[handlerKey];
+        return systemRegistry.commands[commandId].handler === handlerName;
     });
 }
 
-const LIST_COMMANDS = commandOf('listCommands');
-const DESCRIBE = commandOf('describe');
-const LIST_QUERIES = commandOf('listQueries');
-const GET_STATE = commandOf('getState');
+const LIST_COMMANDS = commandOf(HANDLER.listCommands);
+const DESCRIBE = commandOf(HANDLER.describe);
+const LIST_QUERIES = commandOf(HANDLER.listQueries);
+const GET_STATE = commandOf(HANDLER.getState);
 
 function edgeHandlers()
 {
