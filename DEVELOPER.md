@@ -93,12 +93,13 @@ downloaded. A `dev` clone needs no Git LFS. `tools/verify-shipped.mjs` fails if
 any of them is tracked again. Historical builds (and `release`/`main`, which
 still carry theirs) remain LFS pointers; readers of those verify content hashes.
 
-A pull request does not commit `buildordinal.json`. Its receipt is stamped with
-the box as it stands on its own branch. After a push to `dev`, the
-`build-stamp.yml` workflow rebuilds the merged tree, re-points the receipts of the
-pull requests that landed, regenerates `src/content/changelog.generated.js`, and
-commits those three files to `dev` as `build: stamp <release>.<ordinal>
-[build-stamp]`. On a pull request and on `dev`, `dev-preview.yml` tolerates a
+A pull request does not commit `buildordinal.json`, and does not edit
+`CHANGELOG.md` or `src/content/changelog.generated.js`. Its receipt is a fragment of
+its own, `changelog.d/<N>.md` (see *Receipts* below). After a push to `dev`, the
+`build-stamp.yml` workflow folds every fragment into `CHANGELOG.md` and deletes it,
+rebuilds the merged tree, re-points the receipts of the pull requests that landed,
+regenerates `src/content/changelog.generated.js`, and commits those files to `dev` as
+`build: stamp <release>.<ordinal> [build-stamp]`. On a pull request and on `dev`, `dev-preview.yml` tolerates a
 rebuild that changes only those two derived files; test, release and main still
 require the rebuild to change nothing. Promotion from `dev` to `review` (and so on to `test`) waits for
 the build-stamp run on the `dev` tip to succeed, and for that tip to be the stamp
@@ -113,16 +114,11 @@ architecture-sync and readme-sync documentation commits above it
 current, and that rerun dispatches nothing. The Pages site's dev channel
 is not republished by the bot; see the comment in `build-stamp.yml`.
 
-After each successful stamp, `pr-restamp.yml` runs `tools/pr-restamp.mjs` on every
-open pull request into `dev` that now conflicts. It merges `dev` into the pull
-request's branch, takes `dev`'s box and generated module, re-stamps that pull
-request's receipt to the box, and pushes one merge commit when the receipt checks
-pass, then dispatches the pull request's checks by hand (a `GITHUB_TOKEN` push starts
-none). It resolves conflicts only in the three derived files, and it refuses (exit 3)
-a merge that adds to or drops from the set of non-derived files the pull request changes
-against `dev` (the set is compared, not each file's content). It asks a person,
-with one comment on the pull request, for that refusal or a failed check; the owner's
-review gate is unchanged (CONTRIBUTING rule 6).
+A pull request with a fragment shares no line with the stamp, so it does not
+conflict when a neighbour lands. The `pr-restamp.yml` bot that used to merge `dev`
+into conflicting pull requests is retired: its `GITHUB_TOKEN` pushes started no
+pull request checks. `tools/pr-restamp.mjs` stays for its tested receipt-merge core,
+and `node tools/jev.mjs devmerge` brings an older pull request current by hand.
 
 **Which checks gate a pull request** (owner, 2026-10-11, the stage rules). Every
 check runs in one of four stages, and this table is the only list of them. Each
@@ -145,8 +141,7 @@ Any workflow can be started by hand on any branch (Actions → *Run workflow*).
 | `worker-check.yml` → sanity: receipts self-test (`tools/receipts.mjs --selftest`) | yes | — | — | — |
 | `receipts.yml` → receipts: selftest; a PR runs `--check --pr auto`, a push to `dev` the range to `origin/test` | — | yes | — | — |
 | `dev-preview.yml` → preview: build, standalone artifact, fast gates | — | yes | yes (the build runs again) | yes (the build runs again) |
-| `build-stamp.yml` → stamp: rebuild the merged tree, re-point the landed receipts, commit `buildordinal.json`, `CHANGELOG.md` and the generated module as `[build-stamp]`, then dispatch `dev-preview` for that commit | — | yes (push to `dev` only; not on a pull request) | — | — |
-| `pr-restamp.yml` → re-stamp: after a successful `build-stamp` on `dev`, merge `dev` into each conflicting open PR into `dev` with `tools/pr-restamp.mjs`, push that merge, dispatch its checks; or comment once when a person must merge | — | yes (after a stamp on `dev`; also dispatch) | — | — |
+| `build-stamp.yml` → stamp: fold the `changelog.d/` fragments, rebuild the merged tree, re-point the landed receipts, commit `buildordinal.json`, `CHANGELOG.md`, the generated module and the deleted fragments as `[build-stamp]`, then dispatch `dev-preview` for that commit | — | yes (push to `dev` only; not on a pull request) | — | — |
 | `tests.yml` → core: engine suite, each tool's verdict, CHANGELOG order (no browser) | — | yes | — | — |
 | `tests.yml` → discovered tests, eight shards, `--no-slow` (`SLOW_DISCOVERED` in `tests/run-node-lanes.mjs`; this includes `tests/readme-sync.test.mjs`); runs on push to `review` only (owner, 2026-11-27), no column here | — | — | — | — |
 | `quick-start.yml` → Quick start input budget; ordered Core2 stages retain four 500 ms waits and half-rate sprites. `tools/click-impact-probe.mjs` reports raw latency and gates median contact/first-number overhead at 400/750 ms after declared waits, the active authored clip and receipt-derived hit-stop. Requires a real hostile contact and at least three numeric readouts; optional reactions use the real Back control. | — | yes | yes | only when release differs from test |
@@ -790,7 +785,8 @@ node -e "const b=require('fs').readFileSync(process.argv[1]);let cr=0,lf=0;for(c
 ## Receipts: nothing is promoted without one (`tools/receipts.mjs`)
 
 Every merged pull request must be named by an entry in
-[CHANGELOG.md](CHANGELOG.md) before that work is promoted from `dev` to `review`.
+[CHANGELOG.md](CHANGELOG.md), or by a `changelog.d/` fragment build-stamp has not
+folded yet, before that work is promoted from `dev` to `review`.
 The changelog you can read inside the game is a projection of that file (#189),
 so a merge with no receipt is missing for a **player**, not only for the
 repository.
@@ -798,8 +794,9 @@ repository.
 ```
 node tools/receipts.mjs --check              # origin/test..HEAD — the promotion
 node tools/receipts.mjs --check --since dev  # any other range
-node tools/receipts.mjs --check --pr <N>     # a pull request head: #N itself has a receipt,
-                                             # stamped with this tree's buildordinal.json
+node tools/receipts.mjs --check --pr <N>     # a pull request head: #N itself has a
+                                             # receipt fragment, changelog.d/<N>.md
+node tools/changelog-fragments.mjs --check   # every fragment is one-line receipt bullets
 node tools/receipts.mjs --check --pr auto    # the same, N from GITHUB_EVENT_PATH / GITHUB_REF
 node tools/receipts.mjs --selftest           # the known-bad corpus
 ```
@@ -816,19 +813,23 @@ receipt of its own is the author's to fix, before merge.
 
 The tool checks **coverage**, not truth: whether an entry exists naming each
 merged pull request. Whether the prose is accurate is not machine-checkable.
-The one stamp it does check is the `--pr` pull request's own: its receipt must
-name a build of the release in `buildordinal.json`. A stamp of any build in the release, below or
-above the tree's box, passes with a note, since build-stamp re-points it after the
-merge; no stamp, prose, a malformed stamp or another release fails (#1315 merged
-with `0.7.1.518` on a box of 519, and nothing caught it). Older receipts' ordinals belong to
+On `--pr` the pull request's own receipt must be a well-formed fragment; one written
+straight into `CHANGELOG.md` fails, because it conflicts with every other open pull
+request each time the stamp moves `dev`. A fragment carries no stamp the gate reads:
+build-stamp writes the build it shipped in. Older receipts' ordinals belong to
 `tools/about-changelog.mjs`, which owns the file's shape. If CHANGELOG.md ever
 yields no pull-request references at all, that is this tool's own syntax having
 moved out from under it, and it exits **2 (harness could not run)** rather than
 reporting every merge as unreceipted.
 
-Writing one is in the file's own header: a receipt names the ordinal of
-`buildordinal.json` as it stands on the pull request's branch, and build-stamp
-re-points it to the real build after the merge (`tools/build-stamp.mjs`). A
+**Writing one.** Add `changelog.d/<N>.md` holding one receipt line, a top-level
+bullet that links the pull request, with no stamp
+([changelog.d/README.md](changelog.d/README.md)). Do not edit `CHANGELOG.md` or the
+generated module. After the merge, build-stamp folds the fragment into the newest
+date group, stamps it with the real build and deletes it
+(`tools/changelog-fragments.mjs`, `tools/build-stamp.mjs`). Two pull requests with
+fragments add different files, so they merge one after the other with no conflict
+(`tests/changelog-fragments.test.mjs`). A
 receipt for already-landed work keeps the ordinal **as committed at that merge**,
 which build-stamp does not change except for the pull requests in the push it
 handles.
