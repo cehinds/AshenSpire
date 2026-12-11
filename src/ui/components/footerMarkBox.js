@@ -47,3 +47,14 @@ export function FooterBoxStyle(markCount)
 {
     return FooterBoxDeclarations(markCount).join(settings.separator) + settings.separator;
 }
+
+/** Gives every footer mark the action icon's look from the card layout, not just the first. */
+export function PaintFooterMarks(face, doc, paint)
+{
+    const look = doc.components?.[settings.paint.component];
+    if (!look)
+    {
+        return;
+    }
+    face.querySelectorAll(settings.paint.markSelector).forEach((node) => paint(node, look));
+}

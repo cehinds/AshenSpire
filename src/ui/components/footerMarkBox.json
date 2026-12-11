@@ -31,5 +31,9 @@
     "subComponent": "tags.tagMark"
   },
   "groupAttributes": " role=\"group\" aria-label=\"{label}\"",
-  "noFit": ""
+  "noFit": "",
+  "paint": {
+    "markSelector": ".card-action-icon",
+    "component": "action-icon"
+  }
 }
