@@ -181,6 +181,12 @@
       "bodyAnim": "--hit-body-anim",
       "floaterScale": "--floater-scale"
     },
+    "silhouette": {
+      "$note": "The SVG filter a picture figure shows for a flash block with no filter: the colour filled through the figure's own shape. urlTemplate wraps the escaped markup.",
+      "filterId": "hit-silhouette",
+      "markup": "<svg xmlns=\"http://www.w3.org/2000/svg\"><filter id=\"{id}\"><feFlood flood-color=\"{color}\" flood-opacity=\"{opacity}\"/><feComposite in2=\"SourceAlpha\" operator=\"in\"/></filter></svg>",
+      "urlTemplate": "url(\"data:image/svg+xml,{markup}#{id}\")"
+    },
     "squashClass": "hit-squash",
     "percentScale": 100,
     "pxUnit": "px",

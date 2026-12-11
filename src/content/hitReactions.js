@@ -4,13 +4,14 @@
 import { combatFeel } from './generated/combatFeel.js';
 import { uiConfig } from '../config/generated/ui.js';
 import { ReactionEvent, ResolveReaction } from '../model/hitReaction.js';
+import { FillTemplate } from '../model/textTemplate.js';
 
 export const HIT_REACTION_CATALOG = uiConfig.presentation.hitReactionBlocks.components;
 
 export const HIT_REACTIONS = combatFeel.reactions;
 
 const { hitEvent, sides } = HIT_REACTION_CATALOG.vocab;
-const { cssVars, pxUnit } = combatFeel.hitFxInternals;
+const { cssVars, pxUnit, silhouette } = combatFeel.hitFxInternals;
 
 /**
  * ResolveHit(hit?) → the reaction one hit plays, before the player's settings gate it.
@@ -31,14 +32,6 @@ export function ResolveHit({ type = hitEvent, hurtsPlayer = true, hp = 1, ...res
     return ResolveReaction(event, HIT_REACTIONS, HIT_REACTION_CATALOG);
 }
 
-const SILHOUETTE_FILTER_ID = 'hit-silhouette';
-const COLOR_TOKEN = '{color}';
-const OPACITY_TOKEN = '{opacity}';
-const DATA_URI_PREFIX = 'data:image/svg+xml,';
-const SILHOUETTE_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><filter id="'
-    + SILHOUETTE_FILTER_ID
-    + '"><feFlood flood-color="{color}" flood-opacity="{opacity}"/>'
-    + '<feComposite in2="SourceAlpha" operator="in"/></filter></svg>';
 const SIZE_PLACEHOLDER = /\{size\}/;
 const { auto, floaterClass, semitonesPerOctave, octaveRatio } = HIT_REACTION_CATALOG.vocab;
 
@@ -110,10 +103,15 @@ export function HitTintFilter(flash)
     {
         return '';
     }
-    const markup = SILHOUETTE_SVG
-        .replace(COLOR_TOKEN, flash.color)
-        .replace(OPACITY_TOKEN, String(flash.opacity ?? 1));
-    return `url("${DATA_URI_PREFIX}${encodeURIComponent(markup)}#${SILHOUETTE_FILTER_ID}")`;
+    const markup = FillTemplate(silhouette.markup, {
+        id: silhouette.filterId,
+        color: flash.color,
+        opacity: flash.opacity ?? 1,
+    });
+    return FillTemplate(silhouette.urlTemplate, {
+        markup: encodeURIComponent(markup),
+        id: silhouette.filterId,
+    });
 }
 
 /**
