@@ -50,6 +50,7 @@ import { ApplyEnemy } from './project-overlay-enemies.mjs';
 import characterWords from './score-studio/studio/workspace/character/characterConfig.json' with { type: 'json' };
 import { ExpandGameTokens } from './project-overlay-config.mjs';
 import { ApplyCreationFromLoadout } from './project-overlay-creation.mjs';
+import { BlankHiddenClassFields } from './project-overlay-hidden.mjs';
 import {
     ApplyRemovals,
     RenameRecordId,
@@ -263,7 +264,8 @@ function applyCharacterSheets(context)
         }
         adoptClassId(context, classRow, record);
         ApplyCreationFromLoadout(context, record);
-        writeSheet(context, record, classRow);
+        const blanked = BlankHiddenClassFields(context, record);
+        writeSheet(context, record, blanked ?? classRow);
     }
     applyEnemies(context, classesFile);
 }

@@ -161,6 +161,22 @@
     "classKind": "class",
     "idToken": "{id}",
     "attributePointsKey": "attributePoints",
+    "hiddenClassFields": {
+      "$note": "A class field the project hid in Choose fields is removed from its class row, so the template row it was cloned from does not leak into the game. Only fields the class schema allows to be absent are listed.",
+      "layoutField": "gameRulesLayout",
+      "hiddenKey": "hiddenFields",
+      "kind": "classes",
+      "prefix": "class.",
+      "blankable": [
+        "kitRelic",
+        "startingSignatureCard",
+        "abilityCard",
+        "cardPool",
+        "description",
+        "cardTint",
+        "glyph"
+      ]
+    },
     "$note_attributePointsKey": "A project character spends exactly the points its record sets: the game adds none by the tag budget.",
     "specialsKey": "classSpecials",
     "gearFile": "{gameRoot}/packs/core/gear.json",
