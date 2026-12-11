@@ -1,5 +1,10 @@
 {
   "$note": "Engine owners that keep a mechanic's saved reader after its code moves to src/model: the owner calls namespace.symbol from implementation. tools/lib/mechanics-readers.mjs reads this.",
+  "splitOwners": {
+    "$note": "keep true: a mechanic whose reader only moved into a split part (splitFrom in splitFromConfig) keeps its committed legacy owner, so the saved-runtime hash holds. keep false: the manifest names the part file the code now lives in.",
+    "keep": true,
+    "splitFromConfig": "tools/separation-guard.json"
+  },
   "delegates": [
     {
       "file": "src/engine/gameProfileCombat.js",
