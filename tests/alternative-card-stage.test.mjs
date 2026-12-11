@@ -195,6 +195,13 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     step(16);assert.equal(raf.size,0,'a click-skip ends the hit reaction');
     stage.play('hit',220);step(30);assert.equal(stage.endReaction(),true,'an unheld reaction can be ended');
     assert.equal(stage.currentArt.left,128,'ending the reaction returns the body');assert.equal(stage.endReaction(),false);
+    // A reaction's vertical offset lifts the drawn box, like its horizontal one pushes it.
+    const baseHit=ResolveHit();
+    const offsetReaction=dy=>({...baseHit,blocks:{...baseHit.blocks,offset:{dx:0,dy,peak:0.3,holdTo:0.3}}});
+    const topAt=dy=>{stage.settle({reaction:true});step(16);stage.play('hit',220,[],{reaction:offsetReaction(dy)});step(66);return stage.currentArt.top;};
+    const levelTop=topAt(0),liftedTop=topAt(-40);
+    assert.ok(liftedTop<levelTop-10,'a negative dy lifts the body');
+    stage.settle({reaction:true});step(16);
     stage.seek('sweep',70);assert.equal(stage.pose,'reaver.sweep.contact');assert.equal(raf.size,0);
     assert.equal(stage.el.dataset.effect,'reaver.sweep.effect-1');
     assert.ok(paints.at(-1).args[0].url.endsWith('/effect-1.webp'));

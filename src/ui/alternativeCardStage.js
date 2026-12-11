@@ -214,7 +214,8 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       : heldRegistration && !bodyReaction ? bodyPlacement(authored, landmarks, bodyHeight, 480+topPadding, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale)
         : readyBody ? bodyResize(authored, landmarks, bodyHeight, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale) : authored;
     // The reaction's blocks carry their own gates, so a squash that Reduced motion blocks is already absent.
-    const drawn = track ? ResizeBox(normalized, track) : normalized;
+    const resized = track ? ResizeBox(normalized, track) : normalized;
+    const drawn = track ? { ...resized, top: resized.top + track.dy } : resized;
     const {left,top,width,height} = drawn;
     const body = normalized.body || (landmarks ? {
       headY: top + landmarks.headY * height / landmarks.height,
