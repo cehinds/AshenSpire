@@ -54,7 +54,7 @@ import { seatProblems } from './validate/seats.js';
 import { uiHoldProblems } from './validate/uiHolds.js';
 import { handOverlapProblems } from './validate/handOverlap.js';
 import { mapBalanceProblems } from './validate/mapBalance.js';
-import { entityCrossProblems } from './validate/entityCross.js';
+import { cardClassProblems, entityCrossProblems } from './validate/entityCross.js';
 import { thresholdProcProblems } from './validate/thresholdProcs.js';
 import { scriptBudgetProblems } from './validate/scriptBudget.js';
 import { GatedValidatorIds } from '../../engine/core/features/featureGraph.js';
@@ -71,6 +71,7 @@ const FEATURE_GATED_CHECKS = {
   equipmentProblems,
   seatProblems,
   mapBalanceProblems,
+  cardClassProblems,
 };
 export const GATEABLE_VALIDATOR_IDS = Object.keys(FEATURE_GATED_CHECKS);
 const GATE_IDS = new Map(Object.entries(FEATURE_GATED_CHECKS).map(([id, check]) => [check, id]));
@@ -168,6 +169,7 @@ function collectContentProblems(bundle, errors = [], options = {}) {
   handOverlapProblems(b, err, ctx);
   gate(mapBalanceProblems);
 
+  gate(cardClassProblems);
   entityCrossProblems(b, err, ctx);
 
   thresholdProcProblems(b, err, ctx);

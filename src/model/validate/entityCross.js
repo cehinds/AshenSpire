@@ -13,14 +13,21 @@ import { validateSigils } from './sigilRows.js';
 import { UPGRADE_OPTION_KINDS } from '../cardUpgradeSteps.js';
 import { ITEM_PROPERTIES } from '../../content/itemProperties.js';
 
+// A card naming a class the game lacks. Off with character creation: the fight's class is fixed.
+export function cardClassProblems(b, err, ctx) {
+  for (const card of b.cards || []) {
+    const known = card.class === 'colorless' || ctx.ids.classes.has(card.class);
+    if (typeof card.class === 'string' && !known) {
+      err(`cards.${card.id}.class`, `class '${card.class}' is neither a class id nor 'colorless'`);
+    }
+  }
+}
+
 export function entityCrossProblems(b, err, ctx) {
   const { ids, vctx } = ctx;
   // ---- entity-specific cross checks ----------------------------------------
   for (const card of b.cards || []) {
     const path = `cards.${card.id}`;
-    if (typeof card.class === 'string' && card.class !== 'colorless' && !ids.classes.has(card.class)) {
-      err(`${path}.class`, `class '${card.class}' is neither a class id nor 'colorless'`);
-    }
     validateCardTemplates(card, path, err);
     validateCardRamp(card, path, err);
     validateCardContest(card, path, err);

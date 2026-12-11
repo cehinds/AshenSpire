@@ -171,6 +171,9 @@
       "passThrough": {
         "creation": "begin"
       },
+      "validators": [
+        "cardClassProblems"
+      ],
       "modules": [
         "class-selection"
       ],
