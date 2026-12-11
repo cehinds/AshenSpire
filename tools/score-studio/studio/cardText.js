@@ -9,6 +9,7 @@ import {
     FaceAmountFor as FaceAmount,
     StudioOwnTokens,
 } from '../faceAmount.js';
+import { TextTokenEntry } from '../engineAdapter.js';
 import { state } from './studioState.js';
 import { Capitalise, EscapeHtml, registries, studioRegistries } from './studioCore.js';
 import { RefContextFor } from './cardModel.js';
@@ -199,7 +200,7 @@ export function StaleTextTokens(def)
         return [];
     }
     const mentioned = [...new Set(templateTokens(template))];
-    return mentioned.filter(token => isMissingToken(tokens, token));
+    return mentioned.filter(token => isMissingToken(tokens, token) && !TextTokenEntry(token));
 }
 
 // The number the card prints for an effect's amount, before the hero's bonus, or null.

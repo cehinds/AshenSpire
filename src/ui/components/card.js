@@ -56,6 +56,7 @@ import { roomyBudgetFor } from '../../model/cardFaceBudget.js';
 import { evadeGrantOnlyCard, CounterStacksForCard, FixCoreCounterStacks } from '../../model/fixCoreMechanics.js';
 import { wardReadsAsPoise, wardOffCardText } from '../../model/wardOffCardText.js';
 import { spellDefenseSplit } from '../../model/spellDefense.js';
+import { CardTextChips, CardTextWords } from './cardTextChips.js';
 
 const WITHER_KEYWORD_STRING_ID = 'card.keyword.wither';
 // A chip whose tooltip is also printed inline under the chips.
@@ -504,7 +505,7 @@ export function renderCard(registries, ref, opts = {}) {
     // `roomy` asks for the second, fuller reading (cardFaceBudget.js); the fitter shows it only where it fits at its floor font.
     const projection = cardFaceProjection(def, { lines: faceLines, authoredHtml: appliedRules, faceHtml: summaryHtml, summaryComplete: generatedSummary.length > 0, registries,
       effects: opts.preview?.chargedEffects || def.effects || [], roomy: registries.gameProfile?.foundation?.mode === 'configured' && opts.level !== 'inspect' ? roomyBudgetFor(faceRules) : roomyBudgetFor(null), roomyLines: allFaceLines });
-    const clauseHtml = clauses => compactCardRules(clauses.map((line, i) => `<span class="face-line" data-face-kind="${line.kind}"${line.downside || line.kind === 'cost' ? ' data-face-downside="true"' : ''} data-face-clause="${i}">${line.html.replace(/\.$/, '')}.</span>`).join(' '));
+    const clauseHtml = clauses => compactCardRules(clauses.map((line, i) => `<span class="face-line" data-face-kind="${line.kind}"${line.downside || line.kind === 'cost' ? ' data-face-downside="true"' : ''} data-face-clause="${i}">${CardTextChips(line.html.replace(/\.$/, ''))}.</span>`).join(' '));
     const rulesHtml = clauseHtml(projection.clauses);
     el.dataset.faceLines = String(projection.clauses.length);
     el.dataset.faceOmitted = String(projection.omitted);
@@ -876,7 +877,7 @@ export function cardPlainText(registries, ref, opts = {}) {
       + CardRuleRiderLines(def, opts.rules || null, ref?.instanceId || null)
           .map(line => ` ${line.html}.`)
           .join('');
-  return String(rawText)
+  return CardTextWords(String(rawText))
     .replace(/<[^>]+>/g, '')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -899,8 +900,8 @@ export function upgradePreviewHtml(registries, ref, faces = null) {
   const upg = faces && faces.after ? faces.after : resolveCard(registries, { ...ref, upgraded: true });
   const baseTokens = staticTokens(base);
   const upgTokens = { ...baseTokens, ...staticTokens(upg) };
-  let baseText = fillTemplate(base, baseTokens, null);
-  let upgradedText = fillTemplate(upg, upgTokens, baseTokens);
+  let baseText = CardTextChips(fillTemplate(base, baseTokens, null));
+  let upgradedText = CardTextChips(fillTemplate(upg, upgTokens, baseTokens));
   if (faces && faces.before && faces.after && !baseCardPresentation[base.id]) {
     // A procedural step (an added status, +hits) lives in the card's effects, not in its authored template, so the
     // preview reads the same face lines the card draws; lines the step changed are marked as raised.
@@ -1114,7 +1115,7 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
   const common = html.slice(commonStart);
   html = html.slice(0, commonStart);
   const growthRule = CostGrowthFaceText(def.costGrowth, registries);
-  html += `<div class="ctext">${fillTemplate(def, tokens, null, damageSequences, wardReadsAsPoise(registries) ? { preview: null } : null, registries, statusContext)}${growthRule ? ' ' + esc(growthRule) + '.' : ''}</div>`;
+  html += `<div class="ctext">${CardTextChips(fillTemplate(def, tokens, null, damageSequences, wardReadsAsPoise(registries) ? { preview: null } : null, registries, statusContext))}${growthRule ? ' ' + esc(growthRule) + '.' : ''}</div>`;
   html += cardStatusDetailsHtml(registries, def, statusContext);
   // Nested keyword + status tooltips (SPEC §7.3).
   // ONE CHIP PER DISTINCT TAG. Three authored ids carry the label "Spell"
