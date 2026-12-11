@@ -669,6 +669,8 @@
           "extends": "cardTypeBase",
           "name": "Class card",
           "faceLabel": "Class card",
+          "maneuver": "",
+          "stance": "",
           "flags": {
             "playable": false,
             "hasCost": false,
@@ -678,8 +680,7 @@
             "entersRewards": false,
             "entersShops": false,
             "activeWhile": "classHeld",
-            "zone": "passiveStrip",
-            "countsAsStance": false
+            "zone": "passiveStrip"
           }
         }
       }
