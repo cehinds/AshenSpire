@@ -1,7 +1,7 @@
 // The catalogue behind the + Condition picker's config-driven entries: which engine predicates it
 // offers, what each asks for, and how each reads in a chip and in the trigger sentence. Pure (no
 // DOM), so the sentence words and the tests read the same rules the picker and chips use.
-import { VOCAB_KINDS, VocabEntries } from '../../../../../src/model/ruleVocab.js';
+import { VOCAB_KINDS, VocabEntries } from '../../../engineAdapter.js';
 import { StudioText } from '../../../studioText.js';
 import { CombatStanceChoices, CombatStanceLabel } from '../../dynamicChoices.js';
 import { StatusChoices } from './effectsViewModel.js';

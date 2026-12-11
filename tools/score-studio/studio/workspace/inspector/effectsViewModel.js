@@ -1,7 +1,7 @@
 // The adapter for the Effects section: the card's effects as the rows the mockup's effectRow
 // draws (name, count, target, multiplier, points). It reads the card and its score; it changes
 // nothing. The points are what Studio's score gives the row, so they match the card's CP.
-import { balance } from '../../../../../src/content/balance.js';
+import { gameBalance as balance } from '../../../engineAdapter.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import {
