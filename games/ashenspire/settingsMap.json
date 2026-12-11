@@ -6,6 +6,7 @@
     "cards": [
       "balanceCardCharge",
       "balanceCardTypes",
+      "balanceCardSigils",
       "balanceCardUpgrades",
       "balanceCosts",
       "balanceDeck",

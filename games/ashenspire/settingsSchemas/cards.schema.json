@@ -6,6 +6,7 @@
   "required": [
     "balanceCardCharge",
     "balanceCardTypes",
+    "balanceCardSigils",
     "balanceCardUpgrades",
     "balanceCosts",
     "balanceDeck",
@@ -23,6 +24,9 @@
       "type": "string"
     },
     "balanceCardCharge": {
+      "type": "object"
+    },
+    "balanceCardSigils": {
       "type": "object"
     },
     "balanceCardTypes": {
