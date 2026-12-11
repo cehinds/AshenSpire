@@ -13,7 +13,7 @@ import {
     StanceLabel,
 } from '../../dynamicChoices.js';
 import { TriggerPreviewSentence } from '../../effectText.js';
-import { IsTargetlessOp } from '../../featureDefaults.js';
+import { IsTargetDropped, IsTargetlessOp } from '../../featureDefaults.js';
 import { Capitalise } from '../../studioCore.js';
 import {
     ConditionVocabWords,
@@ -288,11 +288,12 @@ function effectPart(effect, doIndex, place = {})
 {
     const isStatus = effect.op === effects.statusOp;
     const isExhaustSelf = effect.op === EXHAUST_OP && effect.self === true;
-    const hasTarget = effect.target !== undefined || !IsTargetlessOp(effect.op);
+    const hasTarget = !IsTargetDropped(effect.op)
+        && (effect.target !== undefined || !IsTargetlessOp(effect.op));
     const fallbackTarget = hasTarget
         ? effectDefaults.target
         : null;
-    const targetValue = effect.target !== undefined
+    const targetValue = hasTarget && effect.target !== undefined
         ? effect.target
         : fallbackTarget;
     const hitsValue = Number.isFinite(effect.hits)

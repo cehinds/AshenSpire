@@ -17,10 +17,37 @@
       }
     ]
   },
-  "typedAmounts": [-1, 0, 3],
-  "expectedClamped": [-1, 0, 3],
+  "typedAmounts": [
+    -1,
+    0,
+    3
+  ],
+  "expectedClamped": [
+    -1,
+    0,
+    3
+  ],
   "negativeClause": "-1 max Stamina",
   "blockRangeKey": "amount",
   "blockTyped": -4,
-  "blockClamped": 0
+  "blockClamped": 0,
+  "staleTargetRecord": {
+    "id": "fixture.blight.relic",
+    "tags": [],
+    "keywords": [],
+    "triggers": [
+      {
+        "on": "passive",
+        "do": [
+          {
+            "op": "modifier",
+            "target": "enemy",
+            "modifies": "attribute",
+            "attribute": "might",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  }
 }

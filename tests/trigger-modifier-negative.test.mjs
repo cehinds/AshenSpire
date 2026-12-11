@@ -67,3 +67,22 @@ test('a Block amount still stops at 0', () =>
     edits.SetTriggerCount(record, 0, 0, 'amount', fixture.blockTyped, rangeKey);
     assert.equal(record.triggers[0].do[0].amount, fixture.blockClamped);
 });
+
+const features = await import('../tools/score-studio/studio/featureDefaults.js');
+
+test('a held modifier shows no Target and a saved one is dropped on the next edit', () =>
+{
+    const record = structuredClone(fixture.staleTargetRecord);
+    assert.equal(model.TriggerRows(record)[0].effects[0].target, null);
+    features.DropIgnoredTargets(record);
+    assert.equal(Object.hasOwn(record.triggers[0].do[0], 'target'), false);
+});
+
+test('a new modifier effect is written without a target', () =>
+{
+    const record = structuredClone(fixture.record);
+    edits.AddTriggerEffect(record, 0, 'effect:modifier');
+    const added = record.triggers[0].do.at(-1);
+    assert.equal(added.op, 'modifier');
+    assert.equal(Object.hasOwn(added, 'target'), false);
+});
