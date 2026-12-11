@@ -1,0 +1,26 @@
+{
+  "$note": "A held modifier trigger on a relic-like record, and the amounts the editor must keep.",
+  "record": {
+    "id": "fixture.curse.relic",
+    "tags": [],
+    "keywords": [],
+    "triggers": [
+      {
+        "on": "passive",
+        "do": [
+          {
+            "op": "modifier",
+            "modifies": "pool.stamina",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  "typedAmounts": [-1, 0, 3],
+  "expectedClamped": [-1, 0, 3],
+  "negativeClause": "-1 max Stamina",
+  "blockRangeKey": "amount",
+  "blockTyped": -4,
+  "blockClamped": 0
+}

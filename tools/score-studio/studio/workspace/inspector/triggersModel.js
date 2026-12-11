@@ -129,6 +129,11 @@ function countFieldFor(effect)
     {
         return { field: effectFields.bands, signed: true, rangeKey: effectFields.bands };
     }
+    const opRangeKey = triggersSection.ranges.amountRangeByOp[effect.op];
+    if (opRangeKey)
+    {
+        return { field: effects.amountField, signed: true, rangeKey: opRangeKey };
+    }
     return { field: effects.amountField, signed: false, rangeKey: effects.amountField };
 }
 
