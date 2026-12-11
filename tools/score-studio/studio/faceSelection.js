@@ -2,6 +2,7 @@
 // Hover outlines a part and names it; click selects it (Shift adds); Esc clears. Which parts
 // can be selected is the parts list in faceSelection.json. Other modules (the mark handles,
 // the text components) listen for changes and edit what is selected; this module only selects.
+import { SelectionAfter } from './selectionModes.js';
 import config from './faceSelection.json' with { type: 'json' };
 
 const selectableParts = config.parts.slice();
@@ -20,6 +21,12 @@ function fill(template, value)
 function allParts()
 {
     return selectableParts;
+}
+
+/** Every selectable part definition, in the order they were listed. */
+export function AllFaceParts()
+{
+    return allParts().slice();
 }
 
 function faceOf(element)
@@ -61,6 +68,12 @@ function entryFor(part, element)
         faceKey: faceKeyOf(face),
         element,
     };
+}
+
+/** The selection entry for a part's element on a face. */
+export function FaceEntryOf(part, element)
+{
+    return entryFor(part, element);
 }
 
 function sameEntry(left, right)
@@ -162,13 +175,27 @@ export function OnFaceSelectionChange(handler)
     return () => listeners.delete(handler);
 }
 
+// What a listener in another panel needs to know of a selected part, without the element.
+function describe(entry)
+{
+    const part = FacePartById(entry.partId);
+    return {
+        partId: entry.partId,
+        markId: entry.markId,
+        faceKey: entry.faceKey,
+        label: part?.label ?? config.blank,
+        kind: part?.kind ?? config.blank,
+        section: part?.section ?? config.blank,
+    };
+}
+
 function announce()
 {
     const entries = SelectedFaceParts();
     listeners.forEach((handler) => handler(entries));
     window.dispatchEvent(new CustomEvent(
         config.events.changed,
-        { detail: { entries } },
+        { detail: { entries, parts: entries.map(describe), count: entries.length } },
     ));
     schedulePaint();
 }
@@ -218,6 +245,23 @@ function select(entry, add)
     if (part?.section && openSection)
     {
         openSection(part.section);
+    }
+}
+
+/**
+ * Changes the selection by a set of entries: replace it, add them, or remove them. The Game rules
+ * section of a lone resulting part opens, as a click does.
+ */
+export function ApplyFaceSelection(entries, mode)
+{
+    const next = SelectionAfter(selection, entries, mode, sameEntry);
+    SetFaceSelection(next);
+    const only = next.length === config.single
+        ? FacePartById(next[0].partId)
+        : null;
+    if (only?.section && openSection)
+    {
+        openSection(only.section);
     }
 }
 

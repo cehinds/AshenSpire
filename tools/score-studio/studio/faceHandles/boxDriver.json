@@ -1,5 +1,5 @@
 {
-    "$note": "The text box (the rules layer) hand handles: where its fit is stored, the unit conversion and the smallest box a drag leaves. Card units are 360 wide, so 1 cqw is 3.6 card units.",
+    "$note": "Where the text box's layer fit is stored and how its layer is found on a face. The edit rules are in src/model/boxHandleEdit.json.",
     "parts": {
         "rules": {
             "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
@@ -8,72 +8,8 @@
             "layerSelector": ".ic-layer[data-component='rules']"
         }
     },
-    "fitToKey": "fitTo",
-    "insetKey": "inset",
-    "allKey": "all",
-    "sides": {
-        "left": "left",
-        "top": "top",
-        "right": "right",
-        "bottom": "bottom"
-    },
-    "rectKeys": {
-        "x": "x",
-        "y": "y",
-        "w": "w",
-        "h": "h"
-    },
-    "unitsPerCqw": 3.6,
     "cqwPerFace": 100,
-    "minBoxCqw": 6,
-    "decimals": 100,
     "faceSelector": ".illustrated-card-face",
     "pathJoin": ".",
-    "edges": {
-        "n": [
-            "top"
-        ],
-        "s": [
-            "bottom"
-        ],
-        "e": [
-            "right"
-        ],
-        "w": [
-            "left"
-        ],
-        "ne": [
-            "top",
-            "right"
-        ],
-        "nw": [
-            "top",
-            "left"
-        ],
-        "se": [
-            "bottom",
-            "right"
-        ],
-        "sw": [
-            "bottom",
-            "left"
-        ]
-    },
-    "edgeSides": {
-        "left": "left",
-        "right": "right",
-        "top": "top",
-        "bottom": "bottom"
-    },
-    "edgeKeys": {
-        "left": "L",
-        "right": "R",
-        "top": "T",
-        "bottom": "B"
-    },
-    "scaleHandle": "se",
-    "horizontalEdges": [
-        "left",
-        "right"
-    ]
+    "rootPath": ""
 }

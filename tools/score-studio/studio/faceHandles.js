@@ -2,7 +2,7 @@
 // Shift-scroll to resize. One part gets its own handles; several parts get one box around them,
 // and a move or scale applies the same delta or factor to each, written to its own field. The
 // drivers (faceHandles/drivers.js) know the fields; this module only draws and tracks the drag.
-import { SnapToGrid } from '../engineAdapter.js';
+import { MoveSessions, ScaleSessions } from '../engineAdapter.js';
 import {
     FaceElementOf,
     OnFaceSelectionChange,
@@ -115,19 +115,11 @@ function applyMove(sessions, pixelDelta, scope, event)
         x: pixelDelta.x / scope.perCqw,
         y: pixelDelta.y / scope.perCqw,
     };
-    if (sessions.length === config.single)
-    {
-        sessions[0].session.Move(delta, { snapOff: event[config.snapOffKey] });
-        return;
-    }
-    const snapOff = event[config.snapOffKey];
-    const left = (scope.start.left - scope.face.left) / scope.perCqw;
-    const top = (scope.start.top - scope.face.top) / scope.perCqw;
-    const snapped = {
-        x: SnapToGrid(left + delta.x, [], snapOff) - left,
-        y: SnapToGrid(top + delta.y, [], snapOff) - top,
+    const corner = {
+        left: (scope.start.left - scope.face.left) / scope.perCqw,
+        top: (scope.start.top - scope.face.top) / scope.perCqw,
     };
-    sessions.forEach((item) => item.session.Move(snapped, { snapOff: true }));
+    MoveSessions(sessions.map((item) => item.session), corner, delta, event[config.snapOffKey]);
 }
 
 function applyResize(sessions, handle, pixelDelta, scope, event)
@@ -143,7 +135,7 @@ function applyResize(sessions, handle, pixelDelta, scope, event)
         return;
     }
     const factor = factorFor(handle, pixelDelta, scope.start);
-    sessions.forEach((item) => item.session.Scale(factor, options));
+    ScaleSessions(sessions.map((item) => item.session), factor, options.snapOff);
 }
 
 async function beginGesture(event, handle)
@@ -272,7 +264,7 @@ async function scaleByNotch(items, event)
     const factor = event.deltaY > 0
         ? 1 / (1 + config.wheelFactor)
         : 1 + config.wheelFactor;
-    sessions.forEach((item) => item.session.Scale(factor, { snapOff: event[config.snapOffKey] }));
+    ScaleSessions(sessions.map((item) => item.session), factor, event[config.snapOffKey]);
 }
 
 /** Starts drawing handles on the selection; later calls do nothing more. */

@@ -3,29 +3,19 @@
 // offset, in card widths. A section with only global governing gets a rule of its own first.
 import {
     GoverningRuleIndex,
+    NumberOr,
+    OffsetAfter,
     ResolveTextRule,
     RuleForSections,
     RulesInForce,
-    SnapToGrid,
+    ScaleAfter,
+    UnscaledSize,
 } from '../../engineAdapter.js';
 import { FacePartById } from '../faceSelection.js';
 import { OpenFileRoot } from './contentRoot.js';
 import config from './textDriver.json' with { type: 'json' };
 
 const { fields } = config;
-
-function rounded(value)
-{
-    return Math.round(value * config.decimals) / config.decimals;
-}
-
-function numberOr(value, fallback)
-{
-    const number = Number(value);
-    return value === config.blank || value === undefined || !Number.isFinite(number)
-        ? fallback
-        : number;
-}
 
 function cardTypeOf(element)
 {
@@ -63,8 +53,8 @@ export const TextDriver = {
         const draft = file.root()[config.rulesKey];
         const cardType = cardTypeOf(element);
         const current = ResolveTextRule(entry.partId, cardType, draft);
-        const startScale = numberOr(current[fields.scale], config.unscaled);
-        const startOffset = numberOr(current[fields.offsetY], 0);
+        const startScale = NumberOr(current[fields.scale], UnscaledSize);
+        const startOffset = NumberOr(current[fields.offsetY], 0);
         const write = (values) =>
         {
             Object.assign(ruleToWrite(draft, entry.partId, cardType), values);
@@ -73,20 +63,14 @@ export const TextDriver = {
         return {
             Move: (delta, options) =>
             {
-                write({ [fields.offsetY]: SnapToGrid(startOffset + delta.y, [], options?.snapOff) });
+                write({ [fields.offsetY]: OffsetAfter(startOffset, delta.y, options?.snapOff) });
             },
             Scale: (factor, options) =>
             {
-                if (!canScale(entry.partId))
+                if (canScale(entry.partId))
                 {
-                    return;
+                    write({ [fields.scale]: ScaleAfter(startScale, factor, options?.snapOff) });
                 }
-                const wanted = startScale * factor;
-                const steps = options?.snapOff
-                    ? wanted
-                    : Math.round(wanted / config.scaleStep) * config.scaleStep;
-                const clamped = Math.min(config.maxScale, Math.max(config.minScale, steps));
-                write({ [fields.scale]: rounded(clamped) });
             },
         };
     },

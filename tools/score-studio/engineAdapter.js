@@ -64,6 +64,21 @@ export {
     ResolveMarkBox,
 } from '../../src/model/markBoxEdit.js';
 export {
+    FitWrites,
+    InsetStart,
+    RectAfterMove,
+    RectAfterResize,
+    RectAfterScale,
+} from '../../src/model/boxHandleEdit.js';
+export {
+    NumberOr,
+    OffsetAfter,
+    ScaleAfter,
+    UnscaledSize,
+} from '../../src/model/textHandleEdit.js';
+export { MarqueePicks } from '../../src/model/marqueeSelect.js';
+export { MoveSessions, ScaleSessions } from '../../src/model/groupGesture.js';
+export {
     OnSnapChange,
     SetSnapSettings,
     SnapSettings,

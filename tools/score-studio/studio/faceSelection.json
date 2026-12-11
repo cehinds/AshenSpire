@@ -102,5 +102,6 @@
     "valueToken": "{value}"
   },
   "accentVariable": "--accent",
-  "hostSeparator": ","
+  "hostSeparator": ",",
+  "single": 1
 }

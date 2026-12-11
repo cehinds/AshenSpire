@@ -12,11 +12,6 @@
     "faceSelector": ".illustrated-card-face",
     "cardTypeKey": "cardType",
     "blank": "",
-    "scaleStep": 0.05,
-    "minScale": 0.3,
-    "maxScale": 3,
-    "unscaled": 1,
-    "decimals": 100,
     "textPartKind": "text",
     "boxPartId": "rules"
 }

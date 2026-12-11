@@ -7,28 +7,10 @@ import {
 } from '../../contentEditor/contentEditor.js';
 import { GetFieldValue } from '../../contentEditor/fieldPaths.js';
 import { OpenGameRules } from '../gameRulesHost.js';
+import { ThrottledRefresh } from './refreshThrottle.js';
 import config from './contentRoot.json' with { type: 'json' };
 
-const pending = new Map();
-const lastRun = new Map();
-
-function refreshNow(sectionId)
-{
-    lastRun.set(sectionId, Date.now());
-    pending.delete(sectionId);
-    RedrawContentSection(sectionId);
-}
-
-// A drag changes the file many times a second; the open section redraws at most once per window.
-function refreshThrottled(sectionId)
-{
-    if (!sectionId || pending.has(sectionId))
-    {
-        return;
-    }
-    const wait = Math.max(0, config.refreshMs - (Date.now() - (lastRun.get(sectionId) ?? 0)));
-    pending.set(sectionId, setTimeout(() => refreshNow(sectionId), wait));
-}
+const refreshSection = ThrottledRefresh(RedrawContentSection, config.refreshMs);
 
 /** The root a path names inside a file, plus a way to say it changed. */
 export async function OpenFileRoot(file, rootPath, sectionId)
@@ -41,7 +23,7 @@ export async function OpenFileRoot(file, rootPath, sectionId)
         changed: () =>
         {
             store.MarkChanged(file);
-            refreshThrottled(sectionId);
+            refreshSection(sectionId);
         },
     };
 }

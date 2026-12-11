@@ -1,0 +1,36 @@
+{
+    "$note": "Drag on empty space of a card face to draw a selection box. mode is touch (a part the box touches is selected) or inside (only a part wholly inside). Shift adds to the selection, Ctrl or Cmd removes from it. hosts are where a drag starts a box; the gallery is left out because a drag there reorders cards.",
+    "mode": "touch",
+    "hosts": [
+        ".card-preview-face",
+        "#inspector-card-preview"
+    ],
+    "faceSelector": ".illustrated-card-face",
+    "ignoreSelector": ".face-sel-handle, .face-sel-move",
+    "minDragPx": 4,
+    "modifiers": {
+        "add": [
+            "shiftKey"
+        ],
+        "remove": [
+            "ctrlKey",
+            "metaKey"
+        ]
+    },
+    "classes": {
+        "box": "face-marquee",
+        "active": "face-marquee-active"
+    },
+    "dom": {
+        "tag": "div",
+        "pixels": "{value}px",
+        "valueToken": "{value}",
+        "events": {
+            "down": "pointerdown",
+            "move": "pointermove",
+            "up": "pointerup",
+            "click": "click"
+        }
+    },
+    "primaryButton": 0
+}
