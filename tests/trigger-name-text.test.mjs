@@ -1,6 +1,7 @@
 // The Advanced drawer name and card text of a trigger: what a weapon or armour card prints.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import config from '../tools/score-studio/studio/config/cardTriggers.json' with { type: 'json' };
 import fixture from './fixtures/trigger-name-text.json' with { type: 'json' };
 
 const store = new Map();
@@ -13,9 +14,8 @@ globalThis.location ??= fixture.location;
 await import('../tools/score-studio/studio/cardEdit.js');
 const model = await import('../tools/score-studio/studio/workspace/inspector/triggersModel.js');
 const edits = await import('../tools/score-studio/studio/workspace/inspector/triggersEdits.js');
-const config = await import('../tools/score-studio/studio/config/cardTriggers.json', { with: { type: 'json' } });
 
-const FIELDS = config.default.advanced.fields;
+const FIELDS = config.advanced.fields;
 const FIRST = 0;
 
 function freshCard()
