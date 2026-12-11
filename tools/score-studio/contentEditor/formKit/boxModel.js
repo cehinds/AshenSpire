@@ -44,7 +44,7 @@ export class BoxModelRenderer extends FieldRenderer
         }
         const unit = El(DomTag.Span, {
             className: classes.unit,
-            text: this.UnitText(field),
+            text: words.unitText,
         });
 
         const wrap = El(DomTag.Div, { className: classes.wrap }, [inner, unit]);
@@ -69,13 +69,6 @@ export class BoxModelRenderer extends FieldRenderer
                 : geometry.bandPx);
         };
         requestAnimationFrame(narrow);
-    }
-
-    UnitText(field)
-    {
-        const unit = field.units?.[0] ?? words.blank;
-
-        return words.unitLabels[unit] ?? unit;
     }
 
     IsShown(root, layer)
