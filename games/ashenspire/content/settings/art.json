@@ -1287,7 +1287,7 @@
         ]
       ],
       "sizeUnits": {
-        "$note": "How sizes are written. A size is stored in the project unit (pt or px) and never as a multiple. designWidthPx is the card width a pt or px size is measured at; the standard list fills the size dropdowns.",
+        "$note": "How sizes are written. A size is stored in the project unit (pt or px) and never as a multiple. designWidthPx is the card width a pt or px size is measured at; the standard list fills the size dropdowns. migrateLayerPx is the rules text size, in design px, that an older size multiple scales when it becomes a size (12.25 px is 9.2 pt, about what a full card draws). snapStep is the step a dragged scale handle snaps a size to.",
         "unit": "pt",
         "units": {
           "pt": {
@@ -1300,7 +1300,7 @@
           }
         },
         "designWidthPx": 360,
-        "roundTo": 0.01,
+        "roundTo": 0.25,
         "baseSelector": ".ic-text",
         "baseKey": "maxFont",
         "standard": [
@@ -1320,7 +1320,9 @@
           32,
           36,
           48
-        ]
+        ],
+        "migrateLayerPx": 12.25,
+        "snapStep": 0.5
       }
     }
   },

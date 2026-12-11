@@ -3,6 +3,7 @@
 import config from './cardTextBoxSync.json' with { type: 'json' };
 import { ApplyCardTextBox } from './cardTextBoxApply.js';
 import {
+    HoldsSizeMultiple,
     MigrateTextRules,
     RulesInForce,
     SetRulesTextBoxPreview,
@@ -45,17 +46,6 @@ function onContentSync(event)
     RedrawInspector();
 }
 
-// The rules text's own size, which the older size multiples scale; a drawn card knows it best.
-function baseSizePx()
-{
-    const { baseSelector, baseKey, fallbackBasePx } = config.migrate;
-    const drawn = Number(document.querySelector(baseSelector)?.dataset?.[baseKey]);
-
-    return drawn > 0
-        ? drawn
-        : fallbackBasePx;
-}
-
 // Turns the draft's size multiples into sizes in the project unit, so the text keeps its look.
 function migrateDraftSizes()
 {
@@ -66,16 +56,12 @@ function migrateDraftSizes()
     const art = isText
         ? JSON.parse(stored)
         : stored;
-    if (!art?.textRules)
+    if (!art?.textRules || !HoldsSizeMultiple(art.textRules))
     {
         return;
     }
     const { sizeUnits } = RulesInForce();
-    const moved = MigrateTextRules(art.textRules, baseSizePx(), sizeUnits);
-    if (JSON.stringify(moved) === JSON.stringify(art.textRules))
-    {
-        return;
-    }
+    const moved = MigrateTextRules(art.textRules, sizeUnits.migrateLayerPx, sizeUnits);
     const next = {
         ...art,
         textRules: moved,
@@ -83,6 +69,9 @@ function migrateDraftSizes()
     state.gameContent[key] = isText
         ? JSON.stringify(next, null, config.indent)
         : next;
+    applyTexts(new Map(Object.entries(state.gameContent)));
+    RedrawGallery();
+    RedrawInspector();
 }
 
 /** Applies the open project's saved text layout draft; call when a project loads. */

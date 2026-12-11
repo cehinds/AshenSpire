@@ -3067,6 +3067,25 @@
           "hint": "none, uppercase, small-caps or capitalize; inherit keeps the one it inherits."
         },
         {
+          "path": "textRules.sizeUnits.unit",
+          "label": "Size unit",
+          "type": "searchSelect",
+          "offLabel": "pt",
+          "options": [
+            {
+              "id": "pt",
+              "label": "pt (points)",
+              "hint": "Sizes are points; 12 pt draws 16 px on a 360 px wide card."
+            },
+            {
+              "id": "px",
+              "label": "px (pixels)",
+              "hint": "Sizes are pixels on a 360 px wide card. Changing the unit keeps the numbers as typed."
+            }
+          ],
+          "hint": "The unit every text size is set in."
+        },
+        {
           "path": "textRules.global.sizePt",
           "label": "Global size (pt)",
           "type": "sizeSelect",
