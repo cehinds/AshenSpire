@@ -20,7 +20,8 @@ const GATE_READERS = Object.freeze({
 });
 const NO_TEXT = '';
 
-function isGateOpen(statId, source)
+/** False when the project switched off the feature the stat's rule belongs to. */
+export function RuleGateOpen(statId, source)
 {
     const gate = config.ruleGates[statId];
 
@@ -78,7 +79,7 @@ function statEffects(table, attributeId, source)
 {
     return Object.entries(table.rules ?? {})
         .filter(([statId]) => !config.ignoredStats.includes(statId))
-        .filter(([statId]) => isGateOpen(statId, source))
+        .filter(([statId]) => RuleGateOpen(statId, source))
         .map(([statId, row]) => [labelOf(table, statId), weightOf(row, attributeId)])
         .filter(([, weight]) => weight !== 0)
         .map(([label, weight]) => effectText(label, weight));

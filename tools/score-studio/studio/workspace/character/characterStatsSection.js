@@ -22,7 +22,13 @@ import {
 import { El } from '../kit/el.js';
 import { studioRegistries } from '../../studioCore.js';
 import { RevealPane } from '../hosted/revealPane.js';
-import { ComputeCharacterDerivedStats } from './characterDerivedStats.js';
+import { RuleGateOpen } from '../../../engineAdapter.js';
+import { ProjectPreviewRegistries } from '../../projectItemPreview.js';
+import { state } from '../../studioState.js';
+import {
+    ComputeCharacterDerivedStats,
+    EffectiveCharacterAttributes,
+} from './characterDerivedStats.js';
 import { PatchCharacter, StockCharacterSnapshot } from './characterModel.js';
 import { RedrawInspector } from '../inspector/inspectorRedraw.js';
 import { ActionButton, SectionCard, TextOf } from './characterUiHelpers.js';
@@ -38,6 +44,7 @@ const {
     attributeKeys,
     attributeShortKeys,
     derivedStatGroups,
+    derivedRuleIds,
     defaults,
     separators,
     strings,
@@ -118,7 +125,7 @@ function buildLevelControls(character)
     return grid;
 }
 
-function buildAttributeCell(character, attrMeta)
+function buildAttributeCell(character, attrMeta, effectiveAttributes)
 {
     const attrKey = attrMeta.id;
     const shortKey = attributeShortKeys?.[attrKey];
@@ -142,6 +149,18 @@ function buildAttributeCell(character, attrMeta)
         cell.title = [cell.title, stacked].filter(Boolean).join(BREAKDOWN_LINE_BREAK);
     }
     const label = El(DomTag.Span, classes.fieldLabel, displayLabel);
+    const effective = Number(effectiveAttributes?.[attrKey]) || ciNums.zero;
+    if (effective !== current)
+    {
+        const tip = TextOf(sKeys.effectiveTip, {
+            label: displayLabel,
+            base: current,
+            effective,
+        });
+        cell.title = [cell.title, tip].filter(Boolean).join(BREAKDOWN_LINE_BREAK);
+        const badge = El(DomTag.Span, classes.muted, TextOf(sKeys.effectiveBadge, { effective }));
+        label.append(separators.space, badge);
+    }
     const stepper = El(DomTag.Div, classes.attrStepper);
     const input = El(DomTag.Input, classes.input);
     input.type = InputType.number;
@@ -163,6 +182,7 @@ function buildAttributeCell(character, attrMeta)
 
 function buildAttributesBlock(character, pointTotal)
 {
+    const effectiveAttributes = EffectiveCharacterAttributes(character, studioRegistries);
     const block = El(DomTag.Div, classes.statGroup);
     const head = El(DomTag.Div, classes.statGroupHead);
     head.append(
@@ -174,7 +194,7 @@ function buildAttributesBlock(character, pointTotal)
     const attrList = activeAttrs.length
         ? activeAttrs
         : attributeKeys.map((id) => ({ id }));
-    attrList.forEach((meta) => grid.append(buildAttributeCell(character, meta)));
+    attrList.forEach((meta) => grid.append(buildAttributeCell(character, meta, effectiveAttributes)));
     block.append(head, grid);
     return block;
 }
@@ -201,6 +221,14 @@ function dynamicStatLabel(statId)
         }
     }
     return TextOf(sKeys[statId]);
+}
+
+// A stat whose feature the open project switched off (poise, ward, combat ratings) is hidden.
+function isStatShown(statId)
+{
+    const registries = ProjectPreviewRegistries(studioRegistries, state.gameContent);
+
+    return RuleGateOpen(derivedRuleIds[statId] ?? statId, registries);
 }
 
 function buildStatCard(
@@ -254,7 +282,7 @@ function buildStatGroup({
     const wrap = El(DomTag.Div, classes.statGroup);
     wrap.append(El(DomTag.Div, classes.fieldLabel, TextOf(titleKey)));
     const cards = El(DomTag.Div, classes.statCards);
-    for (const id of statIds)
+    for (const id of statIds.filter(isStatShown))
     {
         cards.append(buildStatCard(
             id,
@@ -312,7 +340,7 @@ function buildBreakdownDrawer(byId)
     const wrap = El(DomTag.Div, classes.statGroup);
     const box = El(DomTag.Div, classes.breakdownBox);
     box.hidden = !breakdownOpen;
-    for (const [statId, entry] of Object.entries(byId))
+    for (const [statId, entry] of Object.entries(byId).filter(([statId]) => isStatShown(statId)))
     {
         const row = El(DomTag.Div, classes.breakdownRow);
         row.append(
