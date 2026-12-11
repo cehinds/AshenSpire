@@ -10,6 +10,11 @@ import {
 } from '../../../../../src/model/derivedStats.js';
 import { gameProfileStatOptions, PoiseEnabled } from '../../../../../src/model/gameProfileRun.js';
 import { studioRegistries as defaultRegistries } from '../../studioCore.js';
+import {
+    EffectiveAttributes,
+    LoadoutModifiers,
+    PoolChanges,
+} from './characterModifiers.js';
 
 const {
     numbers: ciNums,
@@ -395,7 +400,9 @@ function buildPoolsAndSecondary({
  */
 export function ComputeCharacterDerivedStats(hydrated, registries = defaultRegistries)
 {
-    const attributes = hydrated?.attributes ?? {};
+    const spentAttributes = hydrated?.attributes ?? {};
+    const modifiers = LoadoutModifiers(hydrated, registries);
+    const attributes = EffectiveAttributes(spentAttributes, modifiers);
     const level = Math.max(defaults.minLevel, numeric(hydrated?.level, defaults.level));
     const classDef = hydrated?.classId && registries?.classes?.has?.(hydrated.classId)
         ? registries.classes.get(hydrated.classId)
@@ -406,13 +413,17 @@ export function ComputeCharacterDerivedStats(hydrated, registries = defaultRegis
     ])];
     const resolved = resolveRules(registries, hydrated?.classId, activeAttrIds);
     const bonuses = collectLoadoutBonuses(hydrated, registries);
+    for (const [pool, change] of Object.entries(PoolChanges(modifiers)))
+    {
+        bonuses[pool] += change;
+    }
     const context = {
         attributes,
         classDef,
         level,
     };
     const pointTotal = activeAttrIds.reduce(
-        (sum, key) => sum + numeric(attributes[key]),
+        (sum, key) => sum + numeric(spentAttributes[key]),
         ciNums.zero,
     );
     return {

@@ -38,7 +38,7 @@ import { carrierRules } from '../model/registries.js';
 import { breakPropertyRule } from '../model/breakMeter.js';
 import { equippedPieces, equippedIn, pieceItemRef } from '../model/loadout.js';
 import * as Triggers from './triggers.js';
-import { BusTriggersOf, PassiveModifiersOf } from './passiveTriggers.js';
+import { BusTriggersOf, PassiveModifiersOf } from '../model/passiveTriggers.js';
 
 // The carrier kinds the loadout owns. syncLoadoutProperties manages these and
 // never touches another kind's mounts (a relic or class carrier, later phases).
