@@ -8,9 +8,18 @@ const TEXT_BOX = balance.illustratedCard.rules.textBox;
 const NO_PADDING = 0;
 const NOTHING = '';
 const NEUTRAL_SCALE = 1;
+const PERCENT = balance.illustratedCard.clips.percentScale;
 
 // Studio sets this while it previews an unsaved edit; null means the shipped settings.
 let previewTextBox = null;
+
+// Single quotes, because the declarations sit inside a double-quoted style attribute.
+function cssString(css, text)
+{
+  const { quote, escape } = css;
+
+  return quote + text.replaceAll(quote, escape + quote) + quote;
+}
 
 function declaration(css, name, value)
 {
@@ -64,6 +73,7 @@ export function RulesTextBoxStyle(
   textBox = previewTextBox || TEXT_BOX,
   lineStyle = CardWordingSettings().faceStyle,
   rule = CardWordingSettings().keywordRule,
+  wording = CardWordingSettings(),
 )
 {
   const { css } = textBox;
@@ -75,6 +85,8 @@ export function RulesTextBoxStyle(
     declaration(css, names.keywordWeight, lineStyle.keywordWeight),
     declaration(css, names.reminderStyle, lineStyle.reminderStyle),
     ...ruleDeclarations(css, rule),
+    declaration(css, names.abilityJoiner, cssString(css, wording.abilityJoin?.joiner ?? NOTHING)),
+    declaration(css, names.reminderScale, wording.reminder.sizeScale ?? NEUTRAL_SCALE),
   ];
   if (justify)
   {
@@ -89,5 +101,155 @@ export function RulesTextBoxStyle(
 /** One string that changes whenever a text box setting does, for caches keyed on how a face looks. */
 export function RulesTextBoxSignature()
 {
-  return RulesTextBoxStyle() + (previewTextBox || TEXT_BOX).css.separator + RulesFontScale();
+  const textBox = previewTextBox || TEXT_BOX;
+
+  return RulesTextBoxStyle() + textBox.css.separator + JSON.stringify(textBox);
+}
+
+function positive(value)
+{
+  const amount = Number(value);
+
+  return amount > NO_PADDING
+    ? amount
+    : null;
+}
+
+function smallest(values)
+{
+  const found = values.filter((value) => value !== null);
+
+  return found.length
+    ? Math.min(...found)
+    : null;
+}
+
+function clampTo(size, floor, ceiling)
+{
+  const raised = floor === null
+    ? size
+    : Math.max(size, floor);
+
+  return ceiling === null
+    ? raised
+    : Math.min(raised, Math.max(ceiling, floor ?? ceiling));
+}
+
+// A card-width share and an absolute pixel size, each blank when not set.
+function inCardWidths(cqw, width)
+{
+  const amount = positive(cqw);
+
+  return amount === null
+    ? null
+    : amount * width / PERCENT;
+}
+
+function clampFloor(textBox, width)
+{
+  const sizes = [inCardWidths(textBox.clampMinCqw, width), positive(textBox.clampMinPx)];
+  const found = sizes.filter((size) => size !== null);
+
+  return found.length
+    ? Math.max(...found)
+    : null;
+}
+
+function clampCeiling(textBox, width)
+{
+  return smallest([inCardWidths(textBox.clampMaxCqw, width), positive(textBox.clampMaxPx)]);
+}
+
+/**
+ * The font sizes a rules text may take on a card, by the text box mode and clamp.
+ * @param {{base: number, top: number, width: number}} card The base size, the largest authored
+ *   size (both in px at this card width) and the card's width in px.
+ * @param {object} textBox The text box settings.
+ * @returns {{low: number, high: number, min: number|null}} The fit's bounds, and the clamp's own
+ *   floor so a later step never goes under it.
+ */
+export function RulesFontBounds(card, textBox = previewTextBox || TEXT_BOX)
+{
+  const { base, top, width } = card;
+  const minScale = positive(textBox.minScale) ?? NEUTRAL_SCALE;
+  const fixedSize = inCardWidths(textBox.fixedCqw, width) ?? base;
+  const isFixed = textBox.mode === textBox.modes?.fixed;
+  const maxScale = positive(textBox.maxScale) ?? NEUTRAL_SCALE;
+  const high = isFixed
+    ? fixedSize
+    : top * maxScale;
+  const low = (isFixed
+    ? fixedSize
+    : base) * minScale;
+  const floor = clampFloor(textBox, width);
+  const ceiling = clampCeiling(textBox, width);
+  const bounded = clampTo(high, floor, ceiling);
+
+  return {
+    low: Math.min(clampTo(low, floor, ceiling), bounded),
+    high: bounded,
+    min: floor,
+  };
+}
+
+function boundSettings(textBox)
+{
+  return textBox.bounds[textBox.boundedBy] ?? {};
+}
+
+/** True when the fit's limit is the text box itself, which clips its text; other limits do not. */
+export function BoundsAtTextBox(textBox = previewTextBox || TEXT_BOX)
+{
+  const { source } = boundSettings(textBox);
+
+  return source === undefined || source === textBox.boundSources.layer;
+}
+
+/**
+ * The height the fit measures the rules text against, by what the text box is bounded by.
+ * @param {{face: Element, layer: Element}} row The face and the text's own layer.
+ * @param {number} boxHeight The text box's inner height, used when it is the bound.
+ * @param {object} textBox The text box settings.
+ * @returns {number} The height in px; Infinity when nothing bounds the text.
+ */
+export function RulesBoundHeight(row, boxHeight, textBox = previewTextBox || TEXT_BOX)
+{
+  const bound = boundSettings(textBox);
+  const { source, component } = bound;
+  const { boundSources } = textBox;
+  if (source === boundSources.none)
+  {
+    return Infinity;
+  }
+  if (source === boundSources.face)
+  {
+    return row.face.clientHeight;
+  }
+  if (source !== boundSources.component)
+  {
+    return boxHeight;
+  }
+  const selector = FillTemplate(textBox.boundSelector, { component });
+
+  return row.face.querySelector(selector)?.clientHeight ?? boxHeight;
+}
+
+/** The style declarations for the rules text, by whether the text box itself bounds it. */
+export function RulesBoundStyle(textBox = previewTextBox || TEXT_BOX)
+{
+  return BoundsAtTextBox(textBox)
+    ? textBox.boundStyle.atTextBox
+    : textBox.boundStyle.beyondTextBox;
+}
+
+/** The rules line height: the setting when it is a positive number, else the fit's own. */
+export function RulesLineHeight(fallback, textBox = previewTextBox || TEXT_BOX)
+{
+  return positive(textBox.lineHeight) ?? fallback;
+}
+
+/** The rules text-align: the horizontal setting when it names one, else the layer's own. */
+export function RulesTextAlign(fallback, textBox = previewTextBox || TEXT_BOX)
+{
+  return textBox.horizontalAlignments?.[textBox.horizontalAlign] ?? fallback;
 }

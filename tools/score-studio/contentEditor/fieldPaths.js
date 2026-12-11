@@ -144,11 +144,25 @@ export function IsPathSet(value, path)
     return found !== undefined && found !== null;
 }
 
+// `showWhen` is { path, equals }, or { path, in: [values] }: the field shows while that path holds
+// the value (or one of them). A path with no value counts as `equals` an empty text.
+function ShowWhenMet(showWhen, entryValue)
+{
+    const held = ValueAtPath(entryValue, showWhen.path) ?? '';
+    const wanted = showWhen.in ?? [showWhen.equals];
+
+    return wanted.includes(held);
+}
+
 // `hiddenWhen` and `shownWhen` name a path: the field shows only while it is unset, or set.
 export function FieldShown(field, entryValue)
 {
     const isSet = (path) => IsPathSet(entryValue, path);
     if (field.hiddenWhen && isSet(field.hiddenWhen))
+    {
+        return false;
+    }
+    if (field.showWhen && !ShowWhenMet(field.showWhen, entryValue))
     {
         return false;
     }
