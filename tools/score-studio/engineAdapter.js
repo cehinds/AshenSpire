@@ -20,6 +20,8 @@ export {
     ATTRIBUTE_TRIGGER_EVENTS,
     ATTRIBUTE_TRIGGER_OPS,
 } from '../../src/engine/attributeTriggers.js';
+export { FillTemplate } from '../../src/model/textTemplate.js';
+export { HitReactionIssues } from '../../src/model/hitReaction.js';
 
 const ENGINES = {
     legacy: {

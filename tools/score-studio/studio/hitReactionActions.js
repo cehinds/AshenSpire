@@ -1,6 +1,6 @@
 // What the Combat feel section's buttons do: play a rule on the Effects page's figures, copy it,
 // or move it up or down the order the rules play in. Registered once with the section actions.
-import { FillTemplate } from '../../../src/model/textTemplate.js';
+import { FillTemplate } from '../engineAdapter.js';
 import { RegisterSectionAction } from '../contentEditor/sectionActions.js';
 import config from './hitReactionActions.json' with { type: 'json' };
 import { RevealPane } from './workspace/hosted/revealPane.js';

@@ -1,7 +1,9 @@
 // The `hitReaction` field check: a combat feel rule is judged by the same validator the game
 // build uses (src/model/hitReaction.js), so a bad block shows red on the rule's own field.
-import { FillTemplate } from '../../../../src/model/textTemplate.js';
-import { HitReactionIssues } from '../../../../src/model/hitReaction.js';
+import {
+    FillTemplate,
+    HitReactionIssues,
+} from '../../engineAdapter.js';
 import { GetFieldValue } from '../fieldPaths.js';
 import { RegisterFieldCheck } from './fieldChecks.js';
 import config from './hitReactionCheck.json' with { type: 'json' };
