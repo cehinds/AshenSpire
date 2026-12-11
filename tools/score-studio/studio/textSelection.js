@@ -74,7 +74,7 @@ function newRuleButton(sectionIds, cardTypes, list)
     button.className = classes.newRule;
     button.textContent = words.newRule.replace(config.labelToken, label);
     button.title = words.newRuleHint.replace(config.labelToken, label);
-    button.addEventListener('click', () =>
+    button.addEventListener(config.clickEvent, () =>
     {
         SetPendingItem(config.rulesPath, RuleForSections(RulesInForce(), sectionIds, cardTypes));
         list.querySelector(selectors.add)?.click();

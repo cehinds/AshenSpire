@@ -40,6 +40,7 @@
   "scroll": {
     "block": "center"
   },
+  "clickEvent": "click",
   "buttonType": "button",
   "buttonTag": "button",
   "template": "{path}",
