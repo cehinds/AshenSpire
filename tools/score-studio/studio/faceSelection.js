@@ -19,6 +19,7 @@ let hovered = null;
 let openSection = null;
 let overlay = null;
 let boxes = null;
+let hoverSuspended = false;
 const selectionOwner = Symbol(config.dom.hoverKey);
 let requestPaint = () => {};
 let frameResolver = (entry, element) => element;
@@ -359,6 +360,10 @@ function onClick(event)
 
 function onMove(event)
 {
+    if (hoverSuspended)
+    {
+        return;
+    }
     const entry = PartAtPoint(event.clientX, event.clientY);
     const changed = (entry?.element ?? null) !== (hovered?.element ?? null);
     hovered = entry;
@@ -413,7 +418,10 @@ function updateLabel(box, labelText)
     {
         label.textContent = labelText;
     }
-    box.append(label);
+    if (label.parentNode !== box)
+    {
+        box.append(label);
+    }
 }
 
 function drawBox(key, element, classes, labelText)
@@ -447,6 +455,13 @@ function paint()
         keys.push(config.dom.hoverKey);
         const part = FacePartById(hovered.partId);
         drawBox(config.dom.hoverKey, hovered.element, config.classes.hover, part.label);
+        SetNodeStyle(
+            boxes.Node(config.dom.hoverKey),
+            config.dom.visibilityProperty,
+            hoverSuspended
+                ? config.dom.hiddenValue
+                : config.blank,
+        );
     }
     boxes.Keep(keys);
     WatchElements(selectionOwner, selection.map((entry) => entry.element).filter(Boolean));
@@ -466,6 +481,13 @@ export function InstallFaceSelection(openSectionById)
     document.addEventListener(config.dom.domEvents.click, onClick, true);
     document.addEventListener(config.dom.domEvents.move, onMove, true);
     document.addEventListener(config.dom.domEvents.key, onKey, true);
+}
+
+/** Hides the hover outline while a gesture runs, so the overlay keeps its nodes. */
+export function SuspendFaceHover(flag)
+{
+    hoverSuspended = Boolean(flag);
+    requestPaint();
 }
 
 /** Sets how a selected part's outline element is found: the box the handles move and resize. */

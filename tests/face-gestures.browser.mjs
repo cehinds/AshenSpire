@@ -88,6 +88,63 @@ function checkPreview(gesture, step, start, now, pointer, grab)
     });
 }
 
+// Between the press and the release the page keeps its nodes and each frame stays short.
+function startRecording()
+{
+    const record = {
+        mutations: 0,
+        sample: [],
+        gaps: [],
+        last: performance.now(),
+        running: true,
+    };
+    record.observer = new MutationObserver((list) =>
+    {
+        const lists = list.filter((entry) => entry.type === 'childList');
+        record.mutations += lists.length;
+        lists.slice(0, 6).forEach((entry) => record.sample.push(`${entry.target.className || entry.target.tagName}+${[...entry.addedNodes].map((node) => node.className || node.nodeName)}-${[...entry.removedNodes].map((node) => node.className || node.nodeName)}`));
+    });
+    record.observer.observe(document, { subtree: true, childList: true });
+    const tick = (now) =>
+    {
+        record.gaps.push(now - record.last);
+        record.last = now;
+        if (record.running)
+        {
+            requestAnimationFrame(tick);
+        }
+    };
+    requestAnimationFrame(tick);
+    window.__recording = record;
+}
+
+function stopRecording()
+{
+    const record = window.__recording;
+    record.running = false;
+    record.observer.disconnect();
+    const sorted = record.gaps.slice(1).sort((first, second) => first - second);
+    return {
+        mutations: record.mutations,
+        sample: record.sample.slice(0, 8).join(' | '),
+        p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0,
+        frames: sorted.length,
+    };
+}
+
+function checkRecorded(gesture, recorded)
+{
+    assert.equal(recorded.mutations, 0, Fill(messages.mutations, {
+        gesture: gesture.name,
+        count: `${recorded.mutations} (${recorded.sample})`,
+    }));
+    assert.ok(recorded.p95 <= cases.frameBudgetMs, Fill(messages.frames, {
+        gesture: gesture.name,
+        p95: recorded.p95.toFixed(1),
+        budget: cases.frameBudgetMs,
+    }));
+}
+
 async function drag(page, gesture, start)
 {
     const target = await rectOf(page, selectors[gesture.grab]);
@@ -98,6 +155,7 @@ async function drag(page, gesture, start)
     await page.keyboard.down(cases.snapOffKey);
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();
+    await page.evaluate(startRecording);
     const perStep = Math.max(1, Math.floor(cases.dragSteps / cases.checkpoints));
     let preview = start;
     for (let step = 1; step <= cases.checkpoints; step += 1)
@@ -111,6 +169,8 @@ async function drag(page, gesture, start)
         preview = await rectOf(page, selectors.layer);
         checkPreview(gesture.name, step, start, preview, pointer, gesture.grab);
     }
+    const recorded = await page.evaluate(stopRecording);
+    checkRecorded(gesture, recorded);
     await page.mouse.up();
     await page.keyboard.up(cases.snapOffKey);
     await page.waitForTimeout(cases.settleMs);
@@ -157,11 +217,76 @@ async function checkAfterRelease(page, gesture, preview)
     }));
 }
 
+const looks = (page) => page.evaluate((query) => ({
+    layer: (() =>
+    {
+        const { width, height } = document.querySelector(query.layer).getBoundingClientRect();
+        return { width, height };
+    })(),
+    sizes: [...document.querySelectorAll(query.textNodes)].map((node) =>
+    {
+        const { width, height } = node.getBoundingClientRect();
+        return { width, height, font: getComputedStyle(node).fontSize };
+    }),
+}), selectors);
+
+function checkKept(gesture, before, after)
+{
+    assert.equal(after.sizes.length, before.sizes.length, gesture.name);
+    const same = (first, second) => Math.abs(first - second) <= cases.keptTolerancePx;
+    assert.ok(
+        same(before.layer.width, after.layer.width) && same(before.layer.height, after.layer.height),
+        Fill(messages.kept, { gesture: gesture.name, what: 'box size' }),
+    );
+    before.sizes.forEach((size, index) =>
+    {
+        const next = after.sizes[index];
+        assert.ok(
+            same(size.width, next.width) && same(size.height, next.height) && size.font === next.font,
+            Fill(messages.kept, { gesture: gesture.name, what: `line ${index}` }),
+        );
+    });
+}
+
+// Sets a field of the open art draft, as the part panel does, so a gesture runs in that state.
+async function setDraft(page, edit)
+{
+    await page.evaluate(async (change) =>
+    {
+        const editor = await import(change.module);
+        const store = await editor.ContentEditorStore();
+        const root = store.Root(change.file);
+        const parent = change.path.slice(0, -1).reduce((node, key) => node[key], root);
+        parent[change.path.at(-1)] = change.value;
+        store.MarkChanged(change.file);
+    }, edit);
+    await page.waitForTimeout(cases.settleMs);
+}
+
+function checkFont(gesture, before, after)
+{
+    const same = before.sizes.every((size, index) => size.font === after.sizes[index]?.font);
+    assert.ok(same, Fill(messages.font, { gesture: gesture.name }));
+}
+
 async function runGesture(page, gesture)
 {
+    if (gesture.draft)
+    {
+        await setDraft(page, { ...cases.draftFile, ...gesture.draft });
+    }
     const start = await rectOf(page, selectors.layer);
+    const before = await looks(page);
     const preview = await drag(page, gesture, start);
     await checkAfterRelease(page, gesture, preview);
+    if (gesture.keepsSize)
+    {
+        checkKept(gesture, before, await looks(page));
+    }
+    if (gesture.keepsFont)
+    {
+        checkFont(gesture, before, await looks(page));
+    }
     await page.keyboard.press(cases.undoKey);
     await page.waitForTimeout(cases.settleMs);
     const restored = await rectOf(page, selectors.layer);
@@ -172,6 +297,7 @@ async function runGesture(page, gesture)
     }));
 }
 
+let failed = false;
 try
 {
     const context = await browser.newContext({
@@ -184,10 +310,17 @@ try
     {
         await runGesture(page, gesture);
     }
+    await setDraft(page, { ...cases.draftFile, ...cases.restoreDraft });
     console.log(Fill(messages.passed, { count: cases.gestures.length }));
+}
+catch (error)
+{
+    failed = true;
+    console.error(error);
 }
 finally
 {
     await browser.close();
     await server?.close?.();
 }
+process.exit(failed ? 1 : 0);

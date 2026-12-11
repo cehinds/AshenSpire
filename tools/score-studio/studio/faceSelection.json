@@ -101,6 +101,8 @@
     "negativePixels": "-{value}px",
     "valueToken": "{value}",
     "topProperty": "top",
+    "visibilityProperty": "visibility",
+    "hiddenValue": "hidden",
     "selectedKey": "selected:{value}",
     "hoverKey": "hover"
   },
