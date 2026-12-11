@@ -107,6 +107,17 @@
       "hint": "A card with this trait tag shows a mark down the card's right edge: the tag's own glyph, or a sigil from Game rules > Sigils. Blank: no mark."
     },
     {
+      "path": "footerSigil",
+      "label": "Footer mark",
+      "type": "select",
+      "from": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+        "path": "marks"
+      },
+      "allowEmpty": true,
+      "hint": "A card with this trait tag shows this sigil in the card footer, before its category mark. Blank: no mark. Sigils come from Game rules > Sigils."
+    },
+    {
       "path": "aside",
       "label": "Aside",
       "type": "select",
