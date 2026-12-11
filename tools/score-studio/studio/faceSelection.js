@@ -106,7 +106,8 @@ export function PartOfElement(element)
 function rectHolds(element, x, y)
 {
     const rect = element.getBoundingClientRect();
-    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+    return rect.width > 0 && rect.height > 0
+        && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
 }
 
 function areaOf(element)
@@ -267,6 +268,10 @@ export function ApplyFaceSelection(entries, mode)
 
 function onClick(event)
 {
+    if (event.target.closest?.(config.ignoreSelector))
+    {
+        return;
+    }
     const entry = PartAtPoint(event.clientX, event.clientY);
     if (!entry)
     {

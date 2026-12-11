@@ -91,6 +91,11 @@ export {
     ScaleAfter,
     UnscaledSize,
 } from '../../src/model/textHandleEdit.js';
+export {
+    NarrowRuleIndex,
+    RuleSectionLabels,
+    SharedRuleInfo,
+} from '../../src/model/sharedRule.js';
 export { MarqueePicks } from '../../src/model/marqueeSelect.js';
 export { MoveSessions, ScaleShift, ScaleSessions } from '../../src/model/groupGesture.js';
 export {

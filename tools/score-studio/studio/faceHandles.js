@@ -9,11 +9,16 @@ import {
     SelectedFaceParts,
 } from './faceSelection.js';
 import { CanResize, DriverFor } from './faceHandles/drivers.js';
+import { SharedRuleChip, SharedRuleNotice } from './faceHandles/sharedRule.js';
+import chipConfig from './faceHandles/sharedRule.json' with { type: 'json' };
 import config from './faceHandles.json' with { type: 'json' };
 
 let layer = null;
 let handled = [];
 let painting = false;
+let notice = null;
+let chip = null;
+let chipText = config.blank;
 
 function fill(template, value)
 {
@@ -103,10 +108,11 @@ function factorFor(handle, pixelDelta, rect)
 
 async function beginSessions(items)
 {
+    const context = { selectedIds: items.map((item) => item.entry.partId) };
     return Promise.all(items.map(async (item) => ({
         ...item,
         startRect: item.element.getBoundingClientRect(),
-        session: await item.driver.Begin(item.entry, item.element),
+        session: await item.driver.Begin(item.entry, item.element, context),
     })));
 }
 
@@ -165,11 +171,12 @@ async function beginGesture(event, handle)
     event.preventDefault();
     event.stopPropagation();
     const items = handled.slice();
-    const sessions = await beginSessions(items);
+    // Measured before any await: a redraw while the sessions open replaces the elements.
     const scope = {
         ...faceUnit(items),
         start: groupRect(items),
     };
+    const sessions = await beginSessions(items);
     const origin = {
         x: event.clientX,
         y: event.clientY,
@@ -191,6 +198,7 @@ async function beginGesture(event, handle)
     {
         window.removeEventListener(config.dom.events.move, move, true);
         window.removeEventListener(config.dom.events.up, stop, true);
+        refreshNotice();
     };
     window.addEventListener(config.dom.events.move, move, true);
     window.addEventListener(config.dom.events.up, stop, true);
@@ -237,6 +245,35 @@ function paintHandles(rect, resizable, edges)
     }
 }
 
+// The notice depends on the draft rules, so it is worked out again when the selection or a
+// gesture changes them, not every frame.
+async function refreshNotice()
+{
+    handled = handledEntries(SelectedFaceParts());
+    notice = handled.length
+        ? await SharedRuleNotice(handled)
+        : null;
+    schedulePaint();
+}
+
+function paintChip(rect)
+{
+    if (!notice)
+    {
+        chip?.remove();
+        chip = null;
+        return;
+    }
+    if (!chip || chipText !== notice.text)
+    {
+        chip?.remove();
+        chip = SharedRuleChip(notice, refreshNotice);
+        chipText = notice.text;
+        document.body.append(chip);
+    }
+    place(chip, rect.left, rect.top - chipConfig.gapPx - chipConfig.chipHeightPx);
+}
+
 function paint()
 {
     painting = false;
@@ -244,12 +281,15 @@ function paint()
     handled = handledEntries(SelectedFaceParts());
     if (!handled.length)
     {
+        notice = null;
+        paintChip(null);
         return;
     }
     const single = handled.length === config.single;
     const resizable = handled.some((item) => CanResize(item.entry, item.driver));
     const edges = single && handled[0].driver.Edges;
     paintHandles(groupRect(handled), resizable, edges);
+    paintChip(groupRect(handled));
     schedulePaint();
 }
 
@@ -282,20 +322,25 @@ function onWheel(event)
 
 async function scaleByNotch(items, event)
 {
+    const scope = {
+        ...faceUnit(items),
+        start: groupRect(items),
+    };
     const sessions = await beginSessions(items);
     const factor = event.deltaY > 0
         ? 1 / (1 + config.wheelFactor)
         : 1 + config.wheelFactor;
-    scaleGroup(sessions, factor, {
-        ...faceUnit(items),
-        start: groupRect(items),
-    }, event[config.snapOffKey]);
+    scaleGroup(sessions, factor, scope, event[config.snapOffKey]);
 }
 
 /** Starts drawing handles on the selection; later calls do nothing more. */
 export function InstallFaceHandles()
 {
-    OnFaceSelectionChange(schedulePaint);
+    OnFaceSelectionChange(() =>
+    {
+        schedulePaint();
+        refreshNotice();
+    });
     document.addEventListener(config.dom.events.wheel, onWheel, {
         capture: true,
         passive: false,

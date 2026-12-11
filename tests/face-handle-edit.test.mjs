@@ -21,6 +21,11 @@ import {
 } from '../tools/score-studio/studio/selectionModes.js';
 import { SetSnapSettings, SnapSettings } from '../src/model/snapGrid.js';
 import {
+    NarrowRuleIndex,
+    RuleSectionLabels,
+    SharedRuleInfo,
+} from '../src/model/sharedRule.js';
+import {
     GoverningRuleIndex,
     RuleForSections,
 } from '../src/ui/components/textParts.js';
@@ -237,4 +242,27 @@ test(FIXTURE.groupScale.title, () =>
     const moved = RectAfterShift(FIXTURE.rect, shifts[0]);
     assert.equal(moved.L, scale.boxShifted.L);
     assert.equal(moved.T, scale.boxShifted.T);
+});
+
+test(FIXTURE.sharedRule.title, () =>
+{
+    const shared = FIXTURE.sharedRule;
+    const textRules = structuredClone(RulesInForce());
+    const sharedAt = shared.sharedIndexes.map((index) =>
+    {
+        textRules.rules = [shared.rules[index]];
+        return SharedRuleInfo(textRules, shared.selected[0], shared.cardType, shared.selected)?.index;
+    });
+    assert.deepEqual(sharedAt, shared.sharedIndexes.map(() => 0));
+    textRules.rules = [shared.rules[shared.notSharedIndex]];
+    assert.equal(
+        SharedRuleInfo(textRules, shared.selected[0], shared.cardType, shared.selected),
+        null,
+    );
+    textRules.rules = shared.rules;
+    assert.equal(
+        NarrowRuleIndex(textRules, shared.selected[0], shared.cardType),
+        shared.narrowIndex,
+    );
+    assert.deepEqual(RuleSectionLabels(textRules, shared.labelSections), shared.labels);
 });
