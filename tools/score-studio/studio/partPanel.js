@@ -18,6 +18,7 @@ import {
 } from '../engineAdapter.js';
 import { RuleName, RuleSummary } from './textRuleSource.js';
 import { AttachPart, DetachPart } from './partFrameApi.js';
+import { PinToggles } from './pinToggles.js';
 import { ShowGameRulesSection } from './gameRulesHost.js';
 import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
 import {
@@ -300,14 +301,29 @@ function detachButton(entries)
     return button;
 }
 
+function overflowWarning(entries)
+{
+    const overflowing = entries.some((entry) =>
+    {
+        return entry.element?.closest(config.overflowSelector);
+    });
+
+    return overflowing
+        ? [element(tags.div, classes.warning, words.overflow)]
+        : [];
+}
+
 function buildHead(entries)
 {
     const head = element(tags.div, classes.head);
     const applies = element(tags.div, classes.row, words.appliesTo);
     applies.append(appliesToSelect(entries));
     head.append(headLine(entries));
+    head.append(...overflowWarning(entries));
     if (isBoxOnly(entries))
     {
+        const face = entries[0].element.closest(config.faceSelector);
+        head.append(PinToggles(face, () => showHead(selected)));
         head.append(allSettingsButton());
 
         return head;

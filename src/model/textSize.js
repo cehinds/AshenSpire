@@ -143,3 +143,9 @@ export function AutoScaleOf(textBox)
 {
     return FitBehaviourOf(textBox) !== textBox.fitBehaviours.fixed;
 }
+
+/** A size as card widths out of the configured total: what a line that keeps its size writes. */
+export function CardWidthsOfSize(size, units)
+{
+    return DesignPxOf(size, units) / units.designWidthPx * units.cardWidthCqw;
+}

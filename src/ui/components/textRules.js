@@ -6,7 +6,9 @@ import { CardWordingSettings } from '../../model/cardTextGrammar.js';
 import { FillTemplate } from '../../model/textTemplate.js';
 import { FillMissing } from '../../model/fillMissing.js';
 import { PlaceParts } from './partPlacement.js';
+import { AutoScaleOf, CardWidthsOfSize } from '../../model/textSize.js';
 import { ScaleOfSize } from '../../model/textSize.js';
+import { CurrentTextBox } from './rulesTextBox.js';
 
 const SHIPPED = balance.illustratedCard.textRules;
 const NOTHING = '';
@@ -233,6 +235,58 @@ function styleFor(name, value, textRules, element)
   };
 }
 
+/**
+ * Whether one text section's size follows its box: the section's rules' fit.autoScale over the
+ * box's, a blank one inheriting.
+ */
+export function AutoScaleFor(
+  section,
+  cardType,
+  cardId = NOTHING,
+  textBox = CurrentTextBox(),
+  textRules = RulesInForce(),
+)
+{
+  const { fit } = textRules;
+  const setting = MatchingRules(section, cardType, textRules, cardId)
+    .map((rule) => rule[fit.key]?.autoScale)
+    .filter((value) => !isBlank(value, textRules.inherit))
+    .at(-1);
+
+  return AutoScaleOf({
+    ...textBox,
+    ...(setting === undefined
+      ? {}
+      : { autoScale: setting }),
+  });
+}
+
+// A line set not to auto scale keeps its own size, in card widths, so the box's fit leaves it be.
+function writeFixedSize(element, fields, section, textRules, identity)
+{
+  if (!section.scalesSize)
+  {
+    return;
+  }
+  const follows = AutoScaleFor(section.id, identity.cardType, identity.cardId, undefined, textRules);
+  if (follows)
+  {
+    return;
+  }
+  const { sizeUnits } = textRules;
+  const layer = element.closest?.(sizeUnits.baseSelector);
+  const authored = Number(layer?.dataset?.[sizeUnits.baseKey]);
+  const size = isBlank(fields.sizePt, textRules.inherit)
+    ? authored / sizeUnits.units[sizeUnits.unit].pxPer
+    : fields.sizePt;
+  if (!(size > NONE))
+  {
+    return;
+  }
+  const cqw = CardWidthsOfSize(size, sizeUnits);
+  setStyles(element, { [textRules.sizeStyle]: FillTemplate(sizeUnits.fixedTemplate, { value: cqw }) });
+}
+
 function writeStyles(element, fields, section, textRules)
 {
   for (const [name, value] of Object.entries(fields))
@@ -262,6 +316,7 @@ function collectParts(face, textRules, wording, identity)
     {
       restoreStyles(element);
       writeStyles(element, fields, section, textRules);
+      writeFixedSize(element, fields, section, textRules, identity);
       const text = element.closest?.(placement.textSelector);
       if (text && text !== element)
       {
