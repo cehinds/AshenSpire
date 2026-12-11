@@ -11,6 +11,7 @@ import { CreateJoined } from '../tools/score-studio/contentEditor/joinedCreate.j
 import { CreateFromTemplate } from '../tools/score-studio/contentEditor/newEntry.js';
 import { RunCreateHooks } from '../tools/score-studio/contentEditor/createHooks.js';
 import '../tools/score-studio/contentEditor/tagRowsHook.js';
+import '../tools/score-studio/contentEditor/listRowsHook.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { ExpandedSections, EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
@@ -120,4 +121,13 @@ test(fixture.repeat.title, async () =>
     const rows = taggingRows(store);
     const wanted = fixture.cases[fixture.repeat.caseId].rows[0];
     assert.equal(rows.filter((row) => row.join() === wanted.join()).length, 1);
+});
+
+test(fixture.unlocks.title, async () =>
+{
+    const made_ = fixture.cases[fixture.unlocks.caseId];
+    const { store, context, section } = await made(made_);
+    await RunCreateHooks(section.onCreate, context);
+    const list = store.Root(fixture.unlocks.file)[fixture.unlocks.list];
+    assert.equal(list.filter((id) => id === made_.id).length, 1);
 });

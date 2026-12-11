@@ -12,6 +12,7 @@ import { FieldWritePaths } from './fieldPaths.js';
 import { SetOverride } from './inheritedValue.js';
 import { RunCreateHooks } from './createHooks.js';
 import './tagRowsHook.js';
+import './listRowsHook.js';
 import { CreateFromTemplate } from './newEntry.js';
 import { CreateJoined } from './joinedCreate.js';
 import { TemplateHeadLines } from './templateHead.js';

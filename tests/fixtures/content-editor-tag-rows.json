@@ -107,5 +107,11 @@
   "repeat": {
     "title": "making the tag rows twice writes each row once",
     "caseId": "armour"
+  },
+  "unlocks": {
+    "title": "a new class joins the initial class unlocks once",
+    "caseId": "class",
+    "file": "games/ashenspire/packs/core/classUnlocks.json",
+    "list": "initial"
   }
 }

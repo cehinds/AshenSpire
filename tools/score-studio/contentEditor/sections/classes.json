@@ -289,7 +289,15 @@
       ]
     }
   ],
+  "listRows": [
+    {
+      "file": "{gameRoot}/packs/core/classUnlocks.json",
+      "path": "initial",
+      "value": "{id}"
+    }
+  ],
   "onCreate": [
-    "tagRows"
+    "tagRows",
+    "listRows"
   ]
 }
