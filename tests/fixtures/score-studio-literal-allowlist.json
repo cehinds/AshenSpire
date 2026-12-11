@@ -683,9 +683,6 @@
     "tools/score-studio/studio/gameSource.js": {
       "max": 0
     },
-    "tools/score-studio/studio/gestureGeometry.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/git/branchFilter.js": {
       "max": 0
     },
