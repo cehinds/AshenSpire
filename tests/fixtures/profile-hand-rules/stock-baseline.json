@@ -1,0 +1,398 @@
+[
+ {
+  "seed": 311,
+  "steps": [
+   {
+    "turn": 1,
+    "hand": [
+     "deck-9",
+     "deck-3",
+     "deck-6"
+    ],
+    "draw": [
+     "deck-11",
+     "deck-13",
+     "deck-0",
+     "deck-4",
+     "deck-1",
+     "deck-12",
+     "deck-8",
+     "deck-2",
+     "deck-10",
+     "deck-7",
+     "deck-5"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 3
+   },
+   {
+    "turn": 2,
+    "hand": [
+     "deck-9",
+     "deck-1",
+     "deck-0",
+     "deck-13"
+    ],
+    "draw": [
+     "deck-5",
+     "deck-4",
+     "deck-10",
+     "deck-7",
+     "deck-3",
+     "deck-12",
+     "deck-8",
+     "deck-6",
+     "deck-11",
+     "deck-2"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 3,
+    "hand": [
+     "deck-3",
+     "deck-12",
+     "deck-7",
+     "deck-2"
+    ],
+    "draw": [
+     "deck-6",
+     "deck-11",
+     "deck-4",
+     "deck-1",
+     "deck-8",
+     "deck-10",
+     "deck-5",
+     "deck-0",
+     "deck-13",
+     "deck-9"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 4,
+    "hand": [
+     "deck-4",
+     "deck-1",
+     "deck-7",
+     "deck-10"
+    ],
+    "draw": [
+     "deck-13",
+     "deck-5",
+     "deck-9",
+     "deck-3",
+     "deck-6",
+     "deck-11",
+     "deck-2",
+     "deck-12",
+     "deck-0",
+     "deck-8"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 5,
+    "hand": [
+     "deck-11",
+     "deck-1",
+     "deck-7",
+     "deck-6"
+    ],
+    "draw": [
+     "deck-13",
+     "deck-9",
+     "deck-5",
+     "deck-12",
+     "deck-4",
+     "deck-10",
+     "deck-2",
+     "deck-8",
+     "deck-3",
+     "deck-0"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 6,
+    "hand": [
+     "deck-10",
+     "deck-8",
+     "deck-5",
+     "deck-11"
+    ],
+    "draw": [
+     "deck-13",
+     "deck-6",
+     "deck-2",
+     "deck-9",
+     "deck-3",
+     "deck-7",
+     "deck-0",
+     "deck-12",
+     "deck-1",
+     "deck-4"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 7,
+    "hand": [
+     "deck-5",
+     "deck-8",
+     "deck-6",
+     "deck-10"
+    ],
+    "draw": [
+     "deck-13",
+     "deck-7",
+     "deck-0",
+     "deck-2",
+     "deck-4",
+     "deck-11",
+     "deck-9",
+     "deck-3",
+     "deck-1",
+     "deck-12"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 7,
+    "hand": [
+     "deck-5",
+     "deck-8",
+     "deck-6",
+     "deck-10"
+    ],
+    "draw": [
+     "deck-2",
+     "deck-4",
+     "deck-11",
+     "deck-9",
+     "deck-3",
+     "deck-1",
+     "deck-12"
+    ],
+    "discard": [
+     "deck-13",
+     "deck-7",
+     "deck-0"
+    ],
+    "exhaust": [],
+    "handMax": 4
+   }
+  ]
+ },
+ {
+  "seed": 4242,
+  "steps": [
+   {
+    "turn": 1,
+    "hand": [
+     "deck-5",
+     "deck-11",
+     "deck-2"
+    ],
+    "draw": [
+     "deck-3",
+     "deck-12",
+     "deck-4",
+     "deck-9",
+     "deck-6",
+     "deck-1",
+     "deck-10",
+     "deck-8",
+     "deck-0",
+     "deck-7",
+     "deck-13"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 3
+   },
+   {
+    "turn": 2,
+    "hand": [
+     "deck-10",
+     "deck-6",
+     "deck-13",
+     "deck-9"
+    ],
+    "draw": [
+     "deck-3",
+     "deck-11",
+     "deck-12",
+     "deck-8",
+     "deck-0",
+     "deck-2",
+     "deck-5",
+     "deck-7",
+     "deck-4",
+     "deck-1"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 3,
+    "hand": [
+     "deck-10",
+     "deck-7",
+     "deck-3",
+     "deck-12"
+    ],
+    "draw": [
+     "deck-5",
+     "deck-8",
+     "deck-2",
+     "deck-6",
+     "deck-4",
+     "deck-1",
+     "deck-11",
+     "deck-0",
+     "deck-13",
+     "deck-9"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 4,
+    "hand": [
+     "deck-4",
+     "deck-11",
+     "deck-12",
+     "deck-13"
+    ],
+    "draw": [
+     "deck-5",
+     "deck-7",
+     "deck-8",
+     "deck-3",
+     "deck-6",
+     "deck-10",
+     "deck-1",
+     "deck-2",
+     "deck-0",
+     "deck-9"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 5,
+    "hand": [
+     "deck-6",
+     "deck-0",
+     "deck-2",
+     "deck-4"
+    ],
+    "draw": [
+     "deck-7",
+     "deck-3",
+     "deck-12",
+     "deck-10",
+     "deck-11",
+     "deck-1",
+     "deck-8",
+     "deck-5",
+     "deck-13",
+     "deck-9"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 6,
+    "hand": [
+     "deck-11",
+     "deck-2",
+     "deck-10",
+     "deck-4"
+    ],
+    "draw": [
+     "deck-9",
+     "deck-6",
+     "deck-8",
+     "deck-5",
+     "deck-12",
+     "deck-1",
+     "deck-7",
+     "deck-3",
+     "deck-13",
+     "deck-0"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 7,
+    "hand": [
+     "deck-10",
+     "deck-1",
+     "deck-4",
+     "deck-5"
+    ],
+    "draw": [
+     "deck-12",
+     "deck-13",
+     "deck-0",
+     "deck-3",
+     "deck-7",
+     "deck-6",
+     "deck-2",
+     "deck-11",
+     "deck-9",
+     "deck-8"
+    ],
+    "discard": [],
+    "exhaust": [],
+    "handMax": 4
+   },
+   {
+    "turn": 7,
+    "hand": [
+     "deck-10",
+     "deck-1",
+     "deck-4",
+     "deck-5"
+    ],
+    "draw": [
+     "deck-3",
+     "deck-7",
+     "deck-6",
+     "deck-2",
+     "deck-11",
+     "deck-9",
+     "deck-8"
+    ],
+    "discard": [
+     "deck-12",
+     "deck-13",
+     "deck-0"
+    ],
+    "exhaust": [],
+    "handMax": 4
+   }
+  ]
+ }
+]

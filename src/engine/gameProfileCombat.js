@@ -95,6 +95,7 @@ import {
     ForcePoiseShare,
 } from './elementIdentity.js';
 import { ProfileHandSize as profileHandSize } from '../model/profileHandSize.js';
+import { ProfileHandRules } from '../model/profileHandRules.js';
 import { EvalModifierAmount } from './actions/actionTargets.js';
 export { profileHandSize };
 
@@ -1690,8 +1691,7 @@ export function profileFallbackDamage(ctx)
 }
 export function refreshProfileRound(ctx, returned)
 {
-    const cards = configuredModule(ctx, 'cards');
-    if (!cards || cards.roundShuffle !== 'entireDeck')
+    if (!ProfileHandRules(ctx)?.roundShuffle)
     {
         return false;
     }
