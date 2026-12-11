@@ -2,6 +2,7 @@
 // section edits), shaped like the built registry's tags, so every tag picker draws the one list.
 import config from './draftTagNodes.json' with { type: 'json' };
 import { DraftedCsvRecords, DraftedText } from './draftedRecords.js';
+import { UseTagListExtender } from './studioCore.js';
 
 const { columns } = config;
 const NO_NODES = [];
@@ -71,3 +72,5 @@ export function WithDraftTagNodes(builtTags)
     }
     return merged.tags;
 }
+
+UseTagListExtender(WithDraftTagNodes);

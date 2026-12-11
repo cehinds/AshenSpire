@@ -6,7 +6,6 @@ import masterTags from '../../../contentEditor/customTags.json' with { type: 'js
 import tagTreeSection from '../../../contentEditor/sections/tags.json' with { type: 'json' };
 import nodeColumns from '../../draftTagNodes.json' with { type: 'json' };
 import { InsertCsvRow } from '../../../contentEditor/csvRecords.js';
-import { ActiveCustomTags } from '../../../../../src/model/customTags.js';
 
 const { idPrefixes, text: masterWords } = masterTags;
 const { columns } = nodeColumns;
@@ -59,12 +58,12 @@ export function FullTagId(values)
 
 /**
  * The tag tree row the values describe. A category with its own root files the tag under it; the
- * rest take the parent node and chip Studio-made tags wear (the custom tags config).
+ * rest take the `defaults` parent node and chip Studio-made tags wear (CustomTagNodeDefaults).
  */
-export function TagNodeFrom(values)
+export function TagNodeFrom(values, defaults)
 {
     const id = FullTagId(values);
-    const { parentNode, chip } = ActiveCustomTags();
+    const { parentNode, chip } = defaults;
     return {
         [columns.id]: id,
         [columns.parent]: tagCreate.groupParents[values.group] ?? parentNode,

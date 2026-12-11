@@ -286,6 +286,16 @@ export function UseCustomTagsConfig(config)
     SetActiveCustomTags(config);
 }
 
+/** The parent node and chip the tag tree gives a Studio-made tag: { parentNode, chip }. */
+export function CustomTagNodeDefaults()
+{
+    const { parentNode, chip } = ActiveCustomTags();
+    return {
+        parentNode,
+        chip,
+    };
+}
+
 /** Complete catalog of every built-in, stance, status, effect, and custom tag with active status. */
 export function MasterTagCatalog(customConfig = null)
 {

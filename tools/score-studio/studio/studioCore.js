@@ -12,7 +12,6 @@ import { createRegistries } from '../../../src/model/registries.js';
 import * as Profile from '../../../src/model/gameProfile.js';
 import { SetCustomManeuvers } from '../../../src/model/combatCardProfile.js';
 import { StanceListEngineKeys } from '../../../src/model/stanceList.js';
-import { WithDraftTagNodes } from './draftTagNodes.js';
 import coreConfig from './studioCore.json' with { type: 'json' };
 
 const HTML_SPECIAL_CHARACTERS = /[&<>"']/g;
@@ -23,6 +22,14 @@ const STANCE_LIST_FIELD = coreConfig.stanceListField;
 const MANEUVER_TAG_PREFIX = coreConfig.maneuverTagPrefix;
 
 const profile = Profile.resolveGameProfile(coreConfig.profileId);
+// How the open project's drafted tags join the built ones; draftTagNodes.js sets it.
+let extendTagList = (builtTags) => builtTags;
+
+/** Sets how the registry's tag list takes in the tags the open project drafted. */
+export function UseTagListExtender(extender)
+{
+    extendTagList = extender;
+}
 
 function configuredCustomCards()
 {
@@ -223,7 +230,7 @@ export const studioRegistries = {
     // The built tag tree plus the tags the open project drafted, so every reader sees one list.
     get tags()
     {
-        return WithDraftTagNodes(registries.tags);
+        return extendTagList(registries.tags);
     },
     get derivedStatRules()
     {

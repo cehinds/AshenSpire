@@ -54,10 +54,11 @@ test(cases.names.initial, () =>
 
 test(cases.names.entries, () =>
 {
-    const { parentNode, chip } = ActiveCustomTags();
+    const defaults = ActiveCustomTags();
+    const { parentNode, chip } = defaults;
     for (const row of cases.entries)
     {
-        const node = model.TagNodeFrom(row.values);
+        const node = model.TagNodeFrom(row.values, defaults);
         assert.equal(node.id, row.expect.id);
         assert.equal(node.parentId, row.expect.parentId ?? parentNode);
         assert.equal(node.label, row.expect.label);
@@ -87,7 +88,7 @@ test(cases.names.adding, async () =>
 {
     const holder = fakeStore();
     const before = structuredClone(cases.tree.rows);
-    const record = model.TagNodeFrom(cases.entries[2].values);
+    const record = model.TagNodeFrom(cases.entries[2].values, ActiveCustomTags());
     const table = await model.AddTagNode(holder, record);
     assert.deepEqual(holder.calls.loaded, [model.TagTreeTarget.file]);
     assert.deepEqual(holder.calls.changed, [model.TagTreeTarget.file]);

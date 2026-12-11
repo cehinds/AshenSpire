@@ -8,7 +8,7 @@ import {
     ContentEditorStore,
     RedrawContentSection,
 } from '../../../contentEditor/contentEditor.js';
-import { MasterTagCatalog } from '../../activeTags.js';
+import { CustomTagNodeDefaults, MasterTagCatalog } from '../../activeTags.js';
 import { OpenGameRules } from '../../gameRulesHost.js';
 import { FormModal, Modal } from '../kit/modal.js';
 import { FeatureEdits } from './featureEdits.js';
@@ -128,7 +128,7 @@ export async function CreateTagNode(typedText, context = tagCreate.defaultNoteCo
     {
         return null;
     }
-    const record = TagNodeFrom(values);
+    const record = TagNodeFrom(values, CustomTagNodeDefaults());
     await AddTagNode(store, record);
     await publishTag(store);
     const id = FullTagId(values);
