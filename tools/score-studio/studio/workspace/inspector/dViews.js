@@ -132,6 +132,16 @@ export function IsPropertiesView()
     return CurrentView() === views.default;
 }
 
+/** Brings Properties back when the view shown gives way to a newly selected card or record. */
+export function ReturnToPropertiesOnSelect()
+{
+    if (!viewSpec(CurrentView())?.returnsOnSelect)
+    {
+        return;
+    }
+    SetCurrentView(views.default);
+}
+
 /** The view's label. */
 export function ViewLabel(viewId)
 {

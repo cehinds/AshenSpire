@@ -6,7 +6,6 @@
   },
   "contentTab": "content",
   "contentPanelId": "tab-content",
-  "rulesPaneId": "X:rules",
   "costRulesSectionId": "costRules",
   "separator": " ",
   "text": {
