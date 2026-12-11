@@ -587,7 +587,8 @@
       "handler": "src/ui/components/mapboard.js#mountMapBoard",
       "description": "Pan the route map camera.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -603,14 +604,25 @@
       "handler": "src/ui/screens/map.js#mountMap.onPick",
       "description": "Confirm travel to the selected map node.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "nodeId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "nodeId": "node-1"
+          }
         }
       ]
     },
@@ -619,14 +631,25 @@
       "handler": "src/ui/components/mapboard.js#mountMapBoard",
       "description": "Select a node on the route map.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "nodeId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "nodeId": "node-1"
+          }
         }
       ]
     },
@@ -635,14 +658,22 @@
       "handler": "src/ui/screens/map.js#mountMap.onMenu",
       "description": "Open the run menu from the HUD (combat and map pass onMenu).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "tab": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "tab": "settings"
+          }
         }
       ]
     },
@@ -1012,14 +1043,25 @@
       "handler": "src/ui/components/runPotions.js#openRunPotions.onAction",
       "description": "Use a potion from the run HUD tray outside combat.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "actionId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "actionId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "actionId": "drink"
+          }
         }
       ]
     },
@@ -1062,7 +1104,8 @@
       "handler": "src/ui/screens/map.js#mountMap.onSave",
       "description": "Save the run (combat and map pass onSave).",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
