@@ -53,6 +53,12 @@ function boundsOf(layer)
     };
 }
 
+function guidelinesOf(layer)
+{
+    const face = layer.closest(config.faceSelector);
+    return [...face.querySelectorAll(config.guidelineSelector)].filter((other) => other !== layer);
+}
+
 function saveStyles(layer)
 {
     return Object.fromEntries(config.styleKeys.map((key) => [key, layer.style[key]]));
@@ -127,6 +133,7 @@ function optionsFor(layer)
         target: layer,
         container: document.body,
         bounds: boundsOf(layer),
+        elementGuidelines: guidelinesOf(layer),
         minWidth: config.minSizePx,
         minHeight: config.minSizePx,
     };
