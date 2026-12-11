@@ -646,6 +646,43 @@
           "blurb": ""
         }
       }
+    },
+    "cardTypes": {
+      "$note": "Card categories. Score Studio Game rules > Card categories starts here.",
+      "files": [
+        "games/ashenspire/content/settings/cards.json#balanceCardTypes"
+      ],
+      "keyField": "id",
+      "copyOnCreate": true,
+      "templates": {
+        "cardTypeBase": {
+          "$note": "A category that plays like a skill: it costs, targets, and enters decks, hands, rewards and shops.",
+          "name": "New category",
+          "faceLabel": "New",
+          "baseType": "skill",
+          "maneuver": "skill",
+          "stance": "skill",
+          "scoringKind": "skill"
+        },
+        "classCard": {
+          "$note": "A class card: held while its class is, like a relic. Never in a deck or hand.",
+          "extends": "cardTypeBase",
+          "name": "Class card",
+          "faceLabel": "Class card",
+          "flags": {
+            "playable": false,
+            "hasCost": false,
+            "hasTarget": false,
+            "entersDeck": false,
+            "entersHand": false,
+            "entersRewards": false,
+            "entersShops": false,
+            "activeWhile": "classHeld",
+            "zone": "passiveStrip",
+            "countsAsStance": false
+          }
+        }
+      }
     }
   }
 }

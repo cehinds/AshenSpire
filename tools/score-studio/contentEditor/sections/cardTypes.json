@@ -12,6 +12,7 @@
       "find": "combatCardType"
     }
   ],
+  "templates": "cardTypes",
   "keyField": "id",
   "labelField": "name",
   "listValue": "{baseType}",
