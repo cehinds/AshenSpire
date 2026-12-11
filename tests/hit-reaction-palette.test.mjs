@@ -1,31 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HitEventPalette } from '../src/ui/hitEventPalette.js';
+import cases from './fixtures/hit-reaction-palette.json' with { type: 'json' };
 
-const FROST = 'frost';
-const FIRE = 'fire';
+const { titles } = cases;
 
-const frostLayer = { palette: FROST, color: '#9ad' };
-
-test('a damage event reads its palette from the recipient effect', () =>
+test(titles.layer, () =>
 {
-    const event = {
-        type: 'damageDealt',
-        recipientEffect: frostLayer,
-        recipientEffects: [frostLayer],
-    };
-    assert.equal(HitEventPalette(event), FROST);
+    assert.equal(HitEventPalette(cases.withEffect), cases.frost);
 });
 
-test('the first layer answers when only the layer list is present', () =>
+test(titles.list, () =>
 {
-    const event = { type: 'damageDealt', recipientEffects: [frostLayer] };
-    assert.equal(HitEventPalette(event), FROST);
+    assert.equal(HitEventPalette(cases.listOnly), cases.frost);
 });
 
-test('a receipt palette wins and a bare event has none', () =>
+test(titles.receipt, () =>
 {
-    assert.equal(HitEventPalette({ palette: FIRE, recipientEffect: frostLayer }), FIRE);
-    assert.equal(HitEventPalette({ type: 'damageDealt' }), undefined);
+    assert.equal(HitEventPalette(cases.receipt), cases.fire);
+    assert.equal(HitEventPalette(cases.bare), undefined);
     assert.equal(HitEventPalette(null), undefined);
 });

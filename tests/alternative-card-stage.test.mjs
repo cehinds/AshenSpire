@@ -6,6 +6,7 @@ import { setAnimSpeed } from '../src/ui/fx.js';
 import { resolveCombatAnimation } from '../src/model/combatAnimation.js';
 import { playerHurtFrames } from '../src/content/playerHurtFrames.js';
 import { ResolveHit } from '../src/content/hitReactions.js';
+import DY_CASE from './fixtures/alternative-card-stage-dy.json' with { type: 'json' };
 const HIT_FLASH = ResolveHit().blocks.flash;
 const HIT_MASK = HIT_FLASH.color;
 // The tint mask copies the pose into its own canvas at the origin; body draws never sit there.
@@ -197,11 +198,11 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     assert.equal(stage.currentArt.left,128,'ending the reaction returns the body');assert.equal(stage.endReaction(),false);
     // A reaction's vertical offset lifts the drawn box, like its horizontal one pushes it.
     const baseHit=ResolveHit();
-    const offsetReaction=dy=>({...baseHit,blocks:{...baseHit.blocks,offset:{dx:0,dy,peak:0.3,holdTo:0.3}}});
-    const topAt=dy=>{stage.settle({reaction:true});step(16);stage.play('hit',220,[],{reaction:offsetReaction(dy)});step(66);return stage.currentArt.top;};
-    const levelTop=topAt(0),liftedTop=topAt(-40);
-    assert.ok(liftedTop<levelTop-10,'a negative dy lifts the body');
-    stage.settle({reaction:true});step(16);
+    const offsetReaction=dy=>({...baseHit,blocks:{...baseHit.blocks,offset:{dx:0,dy,peak:DY_CASE.peak,holdTo:DY_CASE.peak}}});
+    const topAt=dy=>{stage.settle({reaction:true});step(DY_CASE.settleMs);stage.play(DY_CASE.action,DY_CASE.ms,[],{reaction:offsetReaction(dy)});step(DY_CASE.stepMs);return stage.currentArt.top;};
+    const levelTop=topAt(0),liftedTop=topAt(DY_CASE.lift);
+    assert.ok(liftedTop<levelTop-DY_CASE.minLift,DY_CASE.message);
+    stage.settle({reaction:true});step(DY_CASE.settleMs);
     stage.seek('sweep',70);assert.equal(stage.pose,'reaver.sweep.contact');assert.equal(raf.size,0);
     assert.equal(stage.el.dataset.effect,'reaver.sweep.effect-1');
     assert.ok(paints.at(-1).args[0].url.endsWith('/effect-1.webp'));
