@@ -57,7 +57,7 @@ test(fixture.names.rules, async () =>
 {
     const rules = EffectiveRules({});
     const over = fixture.expected.assigned.filter((row) => row.copies > rules.maxCopies);
-    assert.ok(over.length > 0, fixture.names.rulesSetup);
+    assert.ok(over.length, fixture.names.rulesSetup);
     await inBuild(fixture.payload, (read) =>
     {
         const rows = classDecks(read)[fixture.players.assigned];
@@ -71,7 +71,7 @@ test(fixture.names.unassigned, async () =>
     {
         const decks = classDecks(read);
         assert.notDeepEqual(decks[fixture.players.unassigned], fixture.expected.assigned);
-        assert.ok(!decks[fixture.players.unassigned]?.some((row) => row.copies === 9));
+        assert.ok(!decks[fixture.players.unassigned]?.some((row) => row.copies === fixture.unassignedCopiesNever));
     });
 });
 

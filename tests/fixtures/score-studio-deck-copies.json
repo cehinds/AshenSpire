@@ -58,7 +58,7 @@
       "id": "fx.guard",
       "name": "Guard",
       "class": "colorless",
-      "type": "defend"
+      "type": "skill"
     }
   ],
   "stepper": {
@@ -92,5 +92,21 @@
       "class:colorless",
       "class:custom_spare"
     ]
+  },
+  "expect": {
+    "readd": 1,
+    "otherCopies": 3,
+    "otherDeckCopies": 2,
+    "copied": 4,
+    "copiedOther": 3,
+    "floor": 1
+  },
+  "ui": {
+    "stepSelector": ".deck-member-step",
+    "fewerIndex": 0,
+    "moreIndex": 1,
+    "action": "duplicate",
+    "rowSelector": "[data-deck-card-id=\"{id}\"]",
+    "idToken": "{id}"
   }
 }

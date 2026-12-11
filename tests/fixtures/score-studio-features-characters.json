@@ -9,7 +9,6 @@
     "search": "",
     "href": "http://localhost/"
   },
-  "sectionFile": "tools/score-studio/contentEditor/sections/features.json",
   "sourceKey": "character",
   "tag": "character.player",
   "records": [

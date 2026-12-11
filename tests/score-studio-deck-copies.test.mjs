@@ -19,7 +19,7 @@ import { deckCatalogOptions } from '../tools/score-studio/deckCatalog.js';
 import { DeckSelectionHandlers } from '../tools/score-studio/deckSelectionHandlers.js';
 import { withKitDom } from './helpers/dom.mjs';
 
-const { deckId, otherDeckId, cardId, otherCardId, steps } = fixture;
+const { deckId, otherDeckId, cardId, otherCardId, steps, expect, ui } = fixture;
 
 function decksFresh()
 {
@@ -35,22 +35,22 @@ test(fixture.names.readd, () =>
 {
     const removed = removeSelectedCardsFromDeck(decksFresh(), deckId, [cardId]);
     const added = addSelectedCardsToDeck(removed, deckId, [cardId]);
-    assert.equal(CopiesOf(deckOf(added, deckId), cardId), 1);
+    assert.equal(CopiesOf(deckOf(added, deckId), cardId), expect.readd);
 });
 
 test(fixture.names.keepOthers, () =>
 {
     const removed = removeSelectedCardsFromDeck(decksFresh(), deckId, [cardId]);
-    assert.equal(deckOf(removed, deckId).copies[otherCardId], 3);
-    assert.equal(deckOf(removed, otherDeckId).copies[cardId], 2);
+    assert.equal(deckOf(removed, deckId).copies[otherCardId], expect.otherCopies);
+    assert.equal(deckOf(removed, otherDeckId).copies[cardId], expect.otherDeckCopies);
 });
 
 test(fixture.names.copyList, () =>
 {
     const state = { customDecks: decksFresh() };
     const { deck } = copyDeckList(state, deckId, fixture.copiedName);
-    assert.equal(CopiesOf(deck, cardId), 4);
-    assert.equal(CopiesOf(deck, otherCardId), 3);
+    assert.equal(CopiesOf(deck, cardId), expect.copied);
+    assert.equal(CopiesOf(deck, otherCardId), expect.copiedOther);
 });
 
 test(fixture.names.setCopies, () =>
@@ -58,14 +58,14 @@ test(fixture.names.setCopies, () =>
     const up = SetCopies(decksFresh(), deckId, cardId, steps.up);
     assert.equal(CopiesOf(deckOf(up, deckId), cardId), steps.up);
     const floor = SetCopies(decksFresh(), deckId, cardId, steps.floor);
-    assert.equal(CopiesOf(deckOf(floor, deckId), cardId), 1);
+    assert.equal(CopiesOf(deckOf(floor, deckId), cardId), expect.floor);
 });
 
 test(fixture.names.setOther, () =>
 {
     const decks = SetCopies(decksFresh(), deckId, cardId, steps.down);
-    assert.equal(CopiesOf(deckOf(decks, deckId), otherCardId), 3);
-    assert.equal(CopiesOf(deckOf(decks, otherDeckId), cardId), 2);
+    assert.equal(CopiesOf(deckOf(decks, deckId), otherCardId), expect.otherCopies);
+    assert.equal(CopiesOf(deckOf(decks, otherDeckId), cardId), expect.otherDeckCopies);
 });
 
 function panelOver(dom, decks)
@@ -95,12 +95,12 @@ function panelOver(dom, decks)
 test(fixture.names.stepper, () => withKitDom((dom) =>
 {
     const { state, panel } = panelOver(dom, decksFresh());
-    const rowOf = () => panel.element.querySelector(`[data-deck-card-id="${cardId}"]`);
-    const steps = () => rowOf().querySelectorAll('.deck-member-step');
-    steps()[1].click();
+    const rowOf = () => panel.element.querySelector(ui.rowSelector.replace(ui.idToken, cardId));
+    const steps = () => rowOf().querySelectorAll(ui.stepSelector);
+    steps()[ui.moreIndex].click();
     assert.equal(CopiesOf(deckOf(state.customDecks, deckId), cardId), fixture.stepper.afterMore);
-    steps()[0].click();
-    steps()[0].click();
+    steps()[ui.fewerIndex].click();
+    steps()[ui.fewerIndex].click();
     assert.equal(CopiesOf(deckOf(state.customDecks, deckId), cardId), fixture.stepper.afterFewer);
 }));
 
@@ -126,7 +126,7 @@ test(fixture.names.log, () =>
         shownIds: () => [],
         refresh() {},
     });
-    handlers.run('duplicate');
+    handlers.run(ui.action);
     assert.deepEqual(toasts, [fixture.logText]);
 });
 

@@ -59,6 +59,7 @@
   ],
   "costStep": 1,
   "nameLimit": 3,
+  "cardsMoreKey": "gallery.deckBar.cardsMore",
   "nameSeparator": ", ",
   "classes": {
     "bar": "deck-bar",

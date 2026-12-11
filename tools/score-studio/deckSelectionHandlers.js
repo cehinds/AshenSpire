@@ -14,7 +14,6 @@ const TextKey = Object.freeze({
     duplicated: 'gallery.deckBar.duplicated',
     moved: 'gallery.deckBar.moved',
     copied: 'gallery.deckBar.copied',
-    cardsMore: 'gallery.deckBar.cardsMore',
     costChanged: 'gallery.deckBar.costChanged',
     rarityChanged: 'gallery.deckBar.rarityChanged',
 });
@@ -71,7 +70,7 @@ export class DeckSelectionHandlers
         const shown = named.slice(0, barTable.nameLimit).join(barTable.nameSeparator);
         const more = named.length - barTable.nameLimit;
         return more > 0
-            ? StudioText(TextKey.cardsMore, {
+            ? StudioText(barTable.cardsMoreKey, {
                 names: shown,
                 more,
             })

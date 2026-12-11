@@ -139,10 +139,10 @@
         "name": "First",
         "assignedClassId": "reaver",
         "cardIds": [
-          "core.strike"
+          "custom.fx_strike"
         ],
         "copies": {
-          "core.strike": 9
+          "custom.fx_strike": 9
         }
       },
       {
@@ -150,38 +150,177 @@
         "name": "Second",
         "assignedClassId": "reaver",
         "cardIds": [
-          "core.strike",
-          "core.defend",
-          "core.smash"
+          "custom.fx_strike",
+          "custom.fx_defend",
+          "custom.fx_smash"
         ],
         "copies": {
-          "core.strike": 4,
-          "core.defend": 3,
-          "core.sweep": 5
+          "custom.fx_strike": 4,
+          "custom.fx_defend": 3,
+          "custom.fx_sweep": 5
         }
+      }
+    ],
+    "customCards": [
+      {
+        "type": "attack",
+        "icon": "skill",
+        "damageSchool": "physical",
+        "tags": [
+          "camp:physical",
+          "maneuver:attack",
+          "targeting:single",
+          "targeting.enemy",
+          "martial",
+          "classification.attack"
+        ],
+        "rarity": "common",
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 0,
+        "costRule": "fixed",
+        "keywords": [],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 3
+          }
+        ],
+        "_custom": true,
+        "kindIds": [
+          "classification.attack"
+        ],
+        "textTemplate": "Deal {damage} damage.",
+        "cardType": "attack",
+        "id": "custom.fx_strike",
+        "name": "Strike"
+      },
+      {
+        "type": "attack",
+        "icon": "skill",
+        "damageSchool": "physical",
+        "tags": [
+          "camp:physical",
+          "maneuver:attack",
+          "targeting:single",
+          "targeting.enemy",
+          "martial",
+          "classification.attack"
+        ],
+        "rarity": "common",
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 0,
+        "costRule": "fixed",
+        "keywords": [],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 3
+          }
+        ],
+        "_custom": true,
+        "kindIds": [
+          "classification.attack"
+        ],
+        "textTemplate": "Deal {damage} damage.",
+        "cardType": "attack",
+        "id": "custom.fx_defend",
+        "name": "Defend"
+      },
+      {
+        "type": "attack",
+        "icon": "skill",
+        "damageSchool": "physical",
+        "tags": [
+          "camp:physical",
+          "maneuver:attack",
+          "targeting:single",
+          "targeting.enemy",
+          "martial",
+          "classification.attack"
+        ],
+        "rarity": "common",
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 0,
+        "costRule": "fixed",
+        "keywords": [],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 3
+          }
+        ],
+        "_custom": true,
+        "kindIds": [
+          "classification.attack"
+        ],
+        "textTemplate": "Deal {damage} damage.",
+        "cardType": "attack",
+        "id": "custom.fx_smash",
+        "name": "Smash"
+      },
+      {
+        "type": "attack",
+        "icon": "skill",
+        "damageSchool": "physical",
+        "tags": [
+          "camp:physical",
+          "maneuver:attack",
+          "targeting:single",
+          "targeting.enemy",
+          "martial",
+          "classification.attack"
+        ],
+        "rarity": "common",
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 0,
+        "costRule": "fixed",
+        "keywords": [],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 3
+          }
+        ],
+        "_custom": true,
+        "kindIds": [
+          "classification.attack"
+        ],
+        "textTemplate": "Deal {damage} damage.",
+        "cardType": "attack",
+        "id": "custom.fx_sweep",
+        "name": "Sweep"
       }
     ]
   },
   "expected": {
     "assigned": [
       {
-        "card": "core.strike",
+        "card": "custom.fx_strike",
         "copies": 4
       },
       {
-        "card": "core.defend",
+        "card": "custom.fx_defend",
         "copies": 3
       },
       {
-        "card": "core.smash",
+        "card": "custom.fx_smash",
         "copies": 1
       }
     ],
     "enemyCards": [
-      "core.strike",
-      "core.defend",
-      "core.smash"
+      "custom.fx_strike",
+      "custom.fx_defend",
+      "custom.fx_smash"
     ]
   },
-  "enemyActFile": "content/act1Enemies.json"
+  "enemyActFile": "content/act1Enemies.json",
+  "unassignedCopiesNever": 9
 }
