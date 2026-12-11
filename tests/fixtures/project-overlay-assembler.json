@@ -7,7 +7,8 @@
     "swapped": "a second build replaces the first overlay",
     "lists": "decks, loadouts and classes replace their keys in the copy",
     "sheets": "the character-sheets step runs only when a class file is drafted",
-    "studioDrafts": "the files Create tag and the settings drafts reach the copy, keyed ones into their key"
+    "studioDrafts": "the files Create tag and the settings drafts reach the copy, keyed ones into their key",
+    "concurrent": "builds of one project run one at a time"
   },
   "tempPrefix": "overlay-assembler-",
   "encoding": "utf8",
@@ -76,5 +77,7 @@
       ]
     }
   },
-  "keySeparator": "#"
+  "keySeparator": "#",
+  "overlapDelayMs": 40,
+  "concurrentBuilds": 3
 }
