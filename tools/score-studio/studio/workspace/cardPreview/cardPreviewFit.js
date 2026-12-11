@@ -3,7 +3,7 @@
 // numbers are in config/cardPreview.json (fit, zoom).
 import config from '../config/cardPreview.json' with { type: 'json' };
 
-const { fit, zoom } = config;
+const { fit, zoom, stress } = config;
 
 /** The card width that fits `count` cards in a pane of this size, never below the minimum. */
 export function FitWidth(pane)
@@ -34,4 +34,20 @@ export function CardWidth(zoomId, pane)
     return IsFitZoom(zoomId)
         ? FitWidth(pane)
         : zoom.baseWidthPx * ZoomOption(zoomId).percent / zoom.percentOf;
+}
+
+/** Picks the shortest and the longest of the lengths ({ id, length }); empty ones are ignored. */
+export function PickStressIds(lengths)
+{
+    const printed = lengths.filter((entry) => entry.length > stress.ignoreBelow);
+    if (!printed.length)
+    {
+        return [];
+    }
+    const byLength = [...printed].sort((left, right) => left.length - right.length);
+    const shortest = byLength[0];
+    const longest = byLength.at(-1);
+    return shortest.id === longest.id
+        ? [shortest.id]
+        : [shortest.id, longest.id];
 }

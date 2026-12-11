@@ -8741,7 +8741,8 @@
         "fit mode keeps every card inside the pane, in width and height, with no overflow": true,
         "two cards share the width and still fit": true,
         "a zoom above fit sizes the card from the base width and only then may scroll": true,
-        "the preview draws its faces with the same face builder as the Gallery tiles": true
+        "the preview draws its faces with the same face builder as the Gallery tiles": true,
+        "stress cards are the shortest and longest rules text, empty ones ignored": true
       }
     },
     "tests/content-editor-advanced-group.test.mjs": {

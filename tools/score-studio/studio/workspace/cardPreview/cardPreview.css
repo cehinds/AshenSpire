@@ -15,3 +15,4 @@
 .card-preview-snap-grid { width: 56px; }
 .card-preview-face { position: relative; --card-preview-grid-line: rgba(120, 200, 255, 0.35); }
 .card-preview-grid { position: absolute; inset: 0; pointer-events: none; }
+.card-preview-stress { display: inline-flex; align-items: center; gap: 4px; color: var(--st-muted, #9aa); }
