@@ -9,6 +9,7 @@ import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 const { files, keys, words, handlers, effects, preview, step } = config;
 const FIRST_COPY = 1;
 const NOT_FOUND = -1;
+const [UP_WORD, DOWN_WORD] = Object.keys(step);
 
 function rulesOf(context)
 {
@@ -159,6 +160,6 @@ export function RegisterHitReactionActions()
 {
     RegisterSectionAction(handlers.preview, previewRule);
     RegisterSectionAction(handlers.duplicate, duplicateRule);
-    RegisterSectionAction(handlers.moveUp, (context) => moveRule(context, step.up, 'up'));
-    RegisterSectionAction(handlers.moveDown, (context) => moveRule(context, step.down, 'down'));
+    RegisterSectionAction(handlers.moveUp, (context) => moveRule(context, step.up, UP_WORD));
+    RegisterSectionAction(handlers.moveDown, (context) => moveRule(context, step.down, DOWN_WORD));
 }
