@@ -216,6 +216,113 @@
       "$note_presetBaseWeight": "A mode's points are shared across the attributes by the character's starting attributes plus this weight each.",
       "modesFile": "{gameRoot}/content/creationModes.json",
       "forbidBelowBaseline": "forbid"
+    },
+    "enemy": {
+      "$note": "How a project's own enemy characters become enemy sheets and encounters. The sheet comes from the record and the class deck; the encounter's weight and bands are the registry's.",
+      "tierPrefix": "tier.",
+      "defaultTier": "boss",
+      "tierPools": {
+        "minion": "normal",
+        "elite": "elite",
+        "boss": "boss"
+      },
+      "deckKey": "classDecks",
+      "cardKey": "card",
+      "encounter": {
+        "idSuffix": "Encounter",
+        "weight": 20,
+        "floorBand": {
+          "min": 1,
+          "max": 4
+        },
+        "targetBand": {
+          "min": 1,
+          "max": 2
+        },
+        "byTier": {
+          "minion": {
+            "file": "{gameRoot}/content/wealdEncounters.json",
+            "seat": "weald"
+          },
+          "elite": {
+            "file": "{gameRoot}/content/wealdEncounters.json",
+            "seat": "weald"
+          },
+          "boss": {
+            "file": "{gameRoot}/content/reachEncounters.json",
+            "seat": null
+          }
+        },
+        "$note_byTier": "Where an enemy of each tier is placed: its encounter file and seat. The boss is the one final terminal, bound to no seat."
+      },
+      "tagging": {
+        "file": "{gameRoot}/content/tagging.csv",
+        "columns": {
+          "family": "family",
+          "scope": "scope",
+          "objectId": "objectId",
+          "tagId": "tagId"
+        },
+        "enemy": {
+          "family": "enemy",
+          "tag": "classification.enemy"
+        },
+        "encounter": {
+          "family": "encounter",
+          "tag": "classification.encounter"
+        },
+        "enemyMove": {
+          "family": "enemyMove",
+          "tag": "classification.enemyMove"
+        }
+      },
+      "customDeckClassKey": "assignedClassId",
+      "customDeckCardsKey": "cardIds",
+      "defaultArt": "enemy",
+      "$note_defaultArt": "Art key of an enemy whose record sets none; the stock enemies without their own art use it.",
+      "act": {
+        "$note": "The act-file row an authored enemy gets: HP and Poise come from the derived-stat rules, moves from its deck cards (moveSources), Arcane Exposure from the record or this default.",
+        "file": "{gameRoot}/content/act1Enemies.json",
+        "rulesFile": "{gameRoot}/content/derivedStatRules.json",
+        "hpRule": "hp",
+        "poiseRule": "poise",
+        "defaultSize": "medium",
+        "moveIdSeparatorPattern": "[^A-Za-z0-9]+",
+        "damageOp": "damage",
+        "blockOp": "block",
+        "intents": {
+          "attack": "attack",
+          "block": "block",
+          "buff": "buff"
+        },
+        "moveDefaults": {
+          "weight": 10,
+          "maxConsecutive": 2
+        },
+        "arcaneDefault": {
+          "mode": "immune"
+        },
+        "arcaneConfigured": {
+          "mode": "configured",
+          "threshold": 8,
+          "buildupMultiplier": 1,
+          "resetMode": "zero",
+          "overflowPolicy": "discard",
+          "lockPolicy": "whileMagicVulnerable",
+          "onBreak": {
+            "status": "magicVulnerable",
+            "value": 25,
+            "duration": 2
+          }
+        },
+        "cardsFile": "{gameRoot}/packs/core/cards.json",
+        "defaultWeaknesses": [
+          {
+            "to": "blunt",
+            "effect": "damage"
+          }
+        ]
+      }
     }
   },
   "removals": {
@@ -973,7 +1080,8 @@
     "tooFewRemain": "Removing these leaves fewer than {count} {kind} records.",
     "buildFailed": "The overlay build failed: {message}",
     "contentBuilt": "content-build (overlay): {count} modules built.",
-    "cleared": "The project overlay is off."
+    "cleared": "The project overlay is off.",
+    "enemyNoClass": "The project's enemy {id} has no class, so it has no deck."
   },
   "validate": {
     "$note": "How tools/project-overlay-validate.mjs checks a built overlay: it lays the repository's src and engine, then the overlay's out and source over them, in a temporary folder, and runs the game's content validation on that tree.",

@@ -53,7 +53,14 @@ function gearIdOf(id, gearIds, words)
         : id;
 }
 
-function gearRows(loadout, words, gearIds)
+/**
+ * The gear rows a loadout names, armour by its outfit id.
+ * @param {object} loadout The record's loadout.
+ * @param {object} words The registry's characterSheets block.
+ * @param {Set<string>} gearIds The gear file's ids.
+ * @returns {object[]} The key and id of each piece.
+ */
+export function GearRows(loadout, words, gearIds)
 {
     return Object.entries(words.gearSlots)
         .filter(([field]) => loadout?.[field])
@@ -71,7 +78,13 @@ function relicRows(loadout, words)
     }));
 }
 
-function presentationOf(record, words)
+/**
+ * The presentation keys a record sets.
+ * @param {object} record The character record.
+ * @param {object} words The registry's characterSheets block.
+ * @returns {object} The presentation.
+ */
+export function PresentationOf(record, words)
 {
     const shown = record.presentation ?? {};
     return Object.fromEntries(words.presentationKeys
@@ -99,9 +112,9 @@ export function StudioPlayerSheet(record, classRow, context)
         attributePriority: priorityOf(attributes),
         level: record.level,
         defaultDeck: record.deck?.entries ?? [],
-        defaultGear: gearRows(record.loadout, words, context.gearIds),
+        defaultGear: GearRows(record.loadout, words, context.gearIds),
         defaultRelics: relicRows(record.loadout, words),
-        presentation: presentationOf(record, words),
+        presentation: PresentationOf(record, words),
         player: {
             specialCardId: special,
             description: record.description || classRow.description,

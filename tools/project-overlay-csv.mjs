@@ -189,3 +189,21 @@ export function SetCsvCells(document, id, rule, values)
         document.lines[row.index] = raw.join(csvWords.comma);
     }
 }
+
+/**
+ * Appends rows (objects keyed by column name) to a document after its last line with data.
+ * @param {object} document The CSV document.
+ * @param {object[]} rows The rows to add.
+ * @returns {void}
+ */
+export function AppendCsvRows(document, rows)
+{
+    const lastData = document.dataAt.length
+        ? document.dataAt[document.dataAt.length - 1]
+        : document.lines.length - 1;
+    const lines = rows.map((row) => document.header
+        .map((column) => row[column] ?? csvWords.empty)
+        .join(csvWords.comma));
+    document.lines.splice(lastData + 1, 0, ...lines);
+    document.dataAt.push(...lines.map((line, index) => lastData + 1 + index));
+}

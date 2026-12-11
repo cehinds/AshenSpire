@@ -41,8 +41,12 @@ import {
 import {
     AuthoredPlayers,
     ClassRowOf,
+    GearRows,
+    PresentationOf,
     StudioPlayerSheet,
 } from './lib/studio-player-sheets.mjs';
+import { AuthoredEnemies } from './lib/studio-enemy-sheets.mjs';
+import { ApplyEnemy } from './project-overlay-enemies.mjs';
 import characterWords from './score-studio/studio/workspace/character/characterConfig.json' with { type: 'json' };
 import { ExpandGameTokens } from './project-overlay-config.mjs';
 import { ApplyCreationFromLoadout } from './project-overlay-creation.mjs';
@@ -256,6 +260,24 @@ function applyCharacterSheets(context)
         adoptClassId(context, classRow, record);
         ApplyCreationFromLoadout(context, record);
         writeSheet(context, record, classRow);
+    }
+    applyEnemies(context, classesFile);
+}
+
+function applyEnemies(context, classesFile)
+{
+    const words = context.config.characterSheets;
+    const gearFile = ExpandGameTokens(words.gearFile, context.config.gameId);
+    const gearIds = new Set(readRows(context, gearFile).map((piece) => piece.id));
+    for (const record of AuthoredEnemies(context.payload.characterOverrides))
+    {
+        const classRows = readRows(context, classesFile);
+        const classRow = ClassRowOf(record, classRows, context.payload.customClasses);
+        ApplyEnemy(context, record, classRow, words, {
+            gear: GearRows(record.loadout, words, gearIds),
+            presentation: PresentationOf(record, words),
+            enemyTag: characterWords.tagPrefixes.enemy,
+        });
     }
 }
 
