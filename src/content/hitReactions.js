@@ -31,6 +31,14 @@ export function ResolveHit({ type = hitEvent, hurtsPlayer = true, hp = 1, ...res
     return ResolveReaction(event, HIT_REACTIONS, HIT_REACTION_CATALOG);
 }
 
+const SILHOUETTE_FILTER_ID = 'hit-silhouette';
+const COLOR_TOKEN = '{color}';
+const OPACITY_TOKEN = '{opacity}';
+const DATA_URI_PREFIX = 'data:image/svg+xml,';
+const SILHOUETTE_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><filter id="'
+    + SILHOUETTE_FILTER_ID
+    + '"><feFlood flood-color="{color}" flood-opacity="{opacity}"/>'
+    + '<feComposite in2="SourceAlpha" operator="in"/></filter></svg>';
 const SIZE_PLACEHOLDER = /\{size\}/;
 const { auto, floaterClass, semitonesPerOctave, octaveRatio } = HIT_REACTION_CATALOG.vocab;
 
@@ -87,6 +95,28 @@ export function HitSoundCues(reaction)
 }
 
 /**
+ * HitTintFilter(flash) -> the CSS filter a picture figure shows for a flash block.
+ * @param {object} flash A flash block ({ color, opacity, filter }) or undefined.
+ * @returns {string} The block's own filter; with none, a filter that paints its colour as a solid
+ *   silhouette (the same look as the canvas mask); '' when there is neither.
+ */
+export function HitTintFilter(flash)
+{
+    if (flash?.filter)
+    {
+        return flash.filter;
+    }
+    if (!flash?.color)
+    {
+        return '';
+    }
+    const markup = SILHOUETTE_SVG
+        .replace(COLOR_TOKEN, flash.color)
+        .replace(OPACITY_TOKEN, String(flash.opacity ?? 1));
+    return `url("${DATA_URI_PREFIX}${encodeURIComponent(markup)}#${SILHOUETTE_FILTER_ID}")`;
+}
+
+/**
  * HitReactionCssVars(reaction) → the custom properties the hit keyframes read, as { name: value }.
  * @param {object} reaction A gated reaction.
  * @returns {object} CSS variable names to values.
@@ -95,7 +125,8 @@ export function HitReactionCssVars(reaction)
 {
     const { scale, offset } = reaction.blocks;
     const flash = reaction.blocks.flash ?? reaction.gated?.flash;
-    const tintShare = reaction.blocks.flash?.filter
+    const tintFilter = HitTintFilter(flash);
+    const tintShare = reaction.blocks.flash && tintFilter
         ? flash.to
         : 0;
     const push = `${offset?.dx ?? 0}${pxUnit}`;
@@ -104,7 +135,7 @@ export function HitReactionCssVars(reaction)
         [cssVars.knockbackPlayer]: push,
         [cssVars.knockbackEnemyHeavy]: push,
         [cssVars.knockbackPlayerHeavy]: push,
-        [cssVars.tintFilter]: flash?.filter ?? '',
+        [cssVars.tintFilter]: tintFilter,
         [cssVars.tintEnd]: String(tintShare),
         [cssVars.squashX]: String(scale?.x ?? 1),
         [cssVars.squashY]: String(scale?.y ?? 1),
