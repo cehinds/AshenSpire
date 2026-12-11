@@ -46,7 +46,12 @@ test(fixture.titles.stored, () =>
 {
     const stored = fixture.storedCards;
     RegisterRecordSource(stored.recordsName, () => stored.customRecords);
-    const store = { Root: (file) => file.endsWith(stored.packFile) ? stored.cards : [] };
+    const isPack = (file) => file.endsWith(stored.packFile);
+    const store = {
+        Root: (file) => isPack(file)
+            ? stored.cards
+            : [],
+    };
     const sections = ResolveSections(EDITOR_CONFIG);
     const section = sections.find((entry) => entry.id === fixture.sectionId);
     const field = section.fields.find((candidate) => candidate.path === stored.fieldPath);
