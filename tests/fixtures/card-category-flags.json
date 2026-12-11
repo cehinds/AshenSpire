@@ -1,0 +1,40 @@
+{
+  "titles": {
+    "plain": "a type that states no flags keeps the defaults",
+    "category": "a category's own flags sit on top of the defaults",
+    "unknown": "a card of no known category keeps the defaults"
+  },
+  "registry": {
+    "flagDefaults": {
+      "playable": true,
+      "entersDeck": true,
+      "zone": "hand"
+    },
+    "types": [
+      {
+        "id": "alpha"
+      },
+      {
+        "id": "beta",
+        "flags": {
+          "playable": false,
+          "zone": "strip"
+        }
+      }
+    ]
+  },
+  "plainCard": {
+    "cardType": "alpha"
+  },
+  "categoryCard": {
+    "cardType": "beta"
+  },
+  "unknownCard": {
+    "cardType": "gamma"
+  },
+  "expectedCategoryFlags": {
+    "playable": false,
+    "entersDeck": true,
+    "zone": "strip"
+  }
+}

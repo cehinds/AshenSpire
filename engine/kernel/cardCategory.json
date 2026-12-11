@@ -1,0 +1,8 @@
+{
+  "$note": "Where a card category's rows and flags live in the card types registry.",
+  "typeField": "cardType",
+  "rowsKey": "types",
+  "rowIdKey": "id",
+  "flagsKey": "flags",
+  "defaultsKey": "flagDefaults"
+}
