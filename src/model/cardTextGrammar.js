@@ -11,10 +11,6 @@ const FIRST = 0;
 const REST = 1;
 const NONE = '';
 const LAST_STEP = 1;
-const FORM_QUALIFIER = 'qualifier';
-const FORM_IF = 'if';
-const JOIN_ANY = 'any';
-const SENTINEL = '\u0001';
 const BLANK = Object.freeze({ missing: NONE });
 
 let wording = {};
@@ -27,6 +23,11 @@ let wording = {};
 export function SetCardTextWording(lists = {})
 {
     wording = lists;
+}
+
+function codes()
+{
+    return settings().codes;
 }
 
 function settings()
@@ -120,9 +121,9 @@ function sentence(template, tokens, prefixText = NONE)
 {
     const filled = fill(template, {
         ...tokens,
-        prefix: SENTINEL,
+        prefix: codes().sentinel,
     });
-    const [before, ...rest] = filled.split(SENTINEL);
+    const [before, ...rest] = filled.split(codes().sentinel);
     if (!rest.length)
     {
         return upperFirst(before);
@@ -206,7 +207,7 @@ export function DurationPhrase(id, tokens)
 /** 'qualifier' or 'if': which way a condition reads, by its predicate id. */
 export function ConditionForm(conditionId)
 {
-    return vocabEntry(VOCAB_KINDS.conditions, conditionId)?.form ?? FORM_IF;
+    return vocabEntry(VOCAB_KINDS.conditions, conditionId)?.form ?? codes().formIf;
 }
 
 /**
@@ -218,7 +219,7 @@ export function ConditionForm(conditionId)
  */
 export function QualifierPhrase(conditionId, eventId, tokens)
 {
-    if (ConditionForm(conditionId) !== FORM_QUALIFIER)
+    if (ConditionForm(conditionId) !== codes().formQualifier)
     {
         return undefined;
     }
@@ -235,7 +236,7 @@ export function JoinClauses(clauses, join)
     const { parts } = settings();
 
     return clauses.join(
-        join === JOIN_ANY
+        join === codes().joinAny
             ? parts.joinOr
             : parts.joinAnd,
     );
