@@ -20,6 +20,7 @@ Session: 18 · Date: 2026-12-10 · Type: maintenance (MG-MAINT-18, after wave 4)
 - Next maintenance: MG-MAINT-20
 
 ## Open
+- Follow-up: engine/host passes `confirmIds` via `ConfirmIdsFromArgs` (F7.1 + F7.4); flip `security.writeAllowlist` to enforce after a warn-clean run
 - Debt: tool self-tests 45 (link check) and 52 (closed-set recall) red, as at MAINT-10
 - Rules: tools/, tests/ hold 0 literals (mgConfig.json); JSDoc on exports only
 
