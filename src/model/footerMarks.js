@@ -8,6 +8,11 @@ import {
     balanceCardText,
     nodes,
 } from './effectConfig.js';
+import {
+    MarkBoxDeclarations,
+    MarkBoxKeys,
+    ResolveMarkBox,
+} from './markBoxEdit.js';
 import words from './footerMarks.json' with { type: 'json' };
 
 /** Where the tags' marks sit against the category mark. */
@@ -146,6 +151,24 @@ export function FooterMarkSignature()
         balanceCardSigils.footer,
         balanceCardSigils.marks,
         balanceCardText.foldTags,
-        ActiveRailConfig()[words.railBoxField],
+        ActiveRailConfig(),
     ]);
+}
+
+/** The group's box: the footer's size for this many marks and its offset. */
+export function FooterGroupBox(markCount, config = balanceCardSigils.footer)
+{
+    return {
+        [MarkBoxKeys.size]: FooterBoxFor(markCount, config)[MarkBoxKeys.size],
+        [MarkBoxKeys.offsetX]: config[MarkBoxKeys.offsetX],
+        [MarkBoxKeys.offsetY]: config[MarkBoxKeys.offsetY],
+    };
+}
+
+/** The CSS declarations that size and move one footer mark: its override over the group's. */
+export function FooterMarkDeclarations(markId, markCount, config = balanceCardSigils.footer)
+{
+    const override = config[MarkBoxKeys.overrides]?.[markId];
+    const box = ResolveMarkBox(FooterGroupBox(markCount, config), override);
+    return MarkBoxDeclarations(box, words.markSizeVariable, words.units.cqw);
 }

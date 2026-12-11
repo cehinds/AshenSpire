@@ -277,6 +277,9 @@
     ],
     "footer": {
       "tagMarkPlacement": "before",
+      "offsetXCqw": 0,
+      "offsetYCqw": 0,
+      "markOverrides": {},
       "markBox": {
         "align": "center",
         "fit": "xMidYMid meet",
@@ -315,7 +318,10 @@
       "footer.markBox.byMarkCount.{count}.sizeCqw": "Width and height of every footer mark when the footer holds {count} marks, in card widths out of 100.",
       "footer.markBox.byMarkCount.{count}.gapCqw": "Space between the footer marks and the word when it holds {count} marks, in card widths out of 100.",
       "footer.markBox.byMarkCount.{count}.labelCqw": "Size of the footer word when it holds {count} marks, in card widths out of 100.",
-      "footer.markBox.byMarkCount.{count}.letterSpacingEm": "Space between the footer word's letters when it holds {count} marks, in em."
+      "footer.markBox.byMarkCount.{count}.letterSpacingEm": "Space between the footer word's letters when it holds {count} marks, in em.",
+      "footer.offsetXCqw": "Moves the footer marks sideways, in cqw (1 = a hundredth of the card width). Drag the marks on the face to set it.",
+      "footer.offsetYCqw": "Moves the footer marks up (negative) or down, in cqw. Drag the marks on the face to set it.",
+      "footer.markOverrides": "One mark's own size and offset, by sigil id: sizeCqw, offsetXCqw, offsetYCqw. A blank field uses the footer's."
     }
   },
   "balanceCardUpgrades": {

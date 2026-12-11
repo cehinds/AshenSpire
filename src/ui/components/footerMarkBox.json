@@ -40,5 +40,8 @@
       "tradition:"
     ],
     "iconIdKey": "iconId"
-  }
+  },
+  "styleAttribute": " style=\"{declarations}\"",
+  "closingQuote": "\"$",
+  "quote": "\""
 }

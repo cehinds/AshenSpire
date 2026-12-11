@@ -464,7 +464,8 @@
       "gapCqw": 2,
       "markBox": {
         "align": "center",
-        "fit": "xMidYMid meet"
+        "fit": "xMidYMid meet",
+        "markOverrides": {}
       },
       "baseColor": "#e8bd78",
       "outlineColor": "#171719",
@@ -532,6 +533,7 @@
       "base.gapCqw": "Space between icons, in card-width hundredths.",
       "base.markBox.align": "How every rail mark sits in its box: start, center or end, up and down.",
       "base.markBox.fit": "How a rail mark's shape fits its box: an SVG preserveAspectRatio value. Sigil, glyph and chain marks all use it.",
+      "base.markBox.markOverrides": "One rail mark's own size and offset, by tag id: sizeCqw, offsetXCqw, offsetYCqw. A blank field uses the rail's. Drag the marks on the face to set it.",
       "base.baseColor": "The fill color every icon starts from. A per-icon color or the stance palette can still replace it.",
       "base.outlineColor": "The outline color every icon starts from.",
       "base.outlineWidthPx": "The outline width every icon starts from, in pixels.",
