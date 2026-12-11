@@ -107,6 +107,10 @@
         },
         "poise": {
           "base": 2
+        },
+        "draw": {
+          "base": 3,
+          "enabled": false
         }
       }
     },
@@ -115,7 +119,8 @@
     ],
     "stillShown": [
       "stat: hp"
-    ]
+    ],
+    "switchedOff": "stat: draw"
   },
   "enemies": {
     "poiseField": {

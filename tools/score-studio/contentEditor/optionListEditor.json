@@ -1,7 +1,7 @@
 {
   "$note": "Words and class names for the Game rules list editor that turns a list's rows on and off.",
   "addPlaceholder": "Add...",
-  "removeMark": "×",
+  "removeMark": "\u00d7",
   "addLabel": "Add a row to the list",
   "empty": "",
   "classes": {

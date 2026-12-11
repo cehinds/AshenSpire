@@ -161,6 +161,8 @@ test(surfaces.titles.entries, async () =>
     const after = await entryKeysShown();
     surfaces.entries.hidden.forEach((key) => assert.ok(!after.includes(key), key));
     surfaces.entries.stillShown.forEach((key) => assert.ok(after.includes(key), key));
+    assert.ok(!before.includes(surfaces.entries.switchedOff));
+    assert.ok(!after.includes(surfaces.entries.switchedOff));
     withPoiseOn();
 });
 

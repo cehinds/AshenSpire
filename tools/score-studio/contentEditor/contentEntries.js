@@ -64,7 +64,7 @@ function entryKeys(section, group, container)
     }
     const skipped = new Set([
         ...(group.skipKeys || []),
-        ...HiddenEntryKeys(section.id, group.each),
+        ...HiddenEntryKeys(section.id, group.each, container),
     ]);
     return Object.keys(container).filter((key) => !skipped.has(key));
 }

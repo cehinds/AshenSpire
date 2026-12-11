@@ -218,18 +218,27 @@ export function IsFieldHidden(sectionId, fieldPath)
  * The entry keys of one Game rules list that the open project hides.
  * @param {string} sectionId The section the list belongs to.
  * @param {string} each The path of the group that holds the entries.
+ * @param {object} container The group's rows as the editor holds them now, so an unsaved
+ *   switch-off hides its row at once.
  * @returns {Set<string>} The keys to leave out, empty when the group names no kind.
  */
-export function HiddenEntryKeys(sectionId, each)
+export function HiddenEntryKeys(sectionId, each, container)
 {
     const group = config.entryGroups.find((candidate) =>
     {
         return candidate.section === sectionId && candidate.each === each;
     });
+    if (!group)
+    {
+        return new Set();
+    }
 
-    return group
-        ? OpenProjectHidden(group.kind)
-        : new Set();
+    const source = OptionListSource(group.kind);
+    const switchedOff = source
+        ? InactiveRowIds(container, source.flag)
+        : [];
+
+    return new Set([...OpenProjectFeatureHidden(group.kind), ...switchedOff]);
 }
 
 /**
