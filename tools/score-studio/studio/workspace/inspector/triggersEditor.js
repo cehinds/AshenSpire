@@ -982,6 +982,27 @@ function highlightToggle(binding, row)
     return toggle;
 }
 
+function advancedTextField(binding, row, control, labelId, tipId, current)
+{
+    const field = El(DomTag.Span, triggerClasses.advField);
+    const input = El(DomTag.Input, triggerClasses.advText);
+    input.type = advancedControls.textInputType;
+    input.value = current;
+    input.title = advWord(tipId);
+    input.setAttribute(DomAttr.ariaLabel, advWord(labelId));
+    input.addEventListener(
+        DomEvent.Change,
+        () => binding.edit(
+            (def) => SetTriggerAdvancedField(def, row.index, control.field, input.value),
+        ),
+    );
+    field.append(
+        El(DomTag.Span, triggerClasses.limitText, advWord(labelId)),
+        input,
+    );
+    return field;
+}
+
 function advancedDrawer(binding, row)
 {
     const drawer = El(DomTag.Div, triggerClasses.advancedDrawer);
@@ -1031,6 +1052,22 @@ function advancedDrawer(binding, row)
         }),
     );
     drawer.append(
+        advancedTextField(
+            binding,
+            row,
+            advancedControls.name,
+            advancedUiIds.nameLabel,
+            advancedUiIds.nameTip,
+            row.advanced.name,
+        ),
+        advancedTextField(
+            binding,
+            row,
+            advancedControls.text,
+            advancedUiIds.textLabel,
+            advancedUiIds.textTip,
+            row.advanced.textTemplate,
+        ),
         chanceField,
         perActionField,
         priorityField,

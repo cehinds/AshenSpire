@@ -591,7 +591,8 @@ const ENEMY_POOL_MODS = ['sp', 'mp', 'hp'];
 export const enemyDeck = row => row.defaultDeck || [];
 export const enemyGearIds = row => (row.defaultGear || []).map(entry => entry.id);
 export const enemyRelicIds = row => (row.defaultRelics || []).map(entry => entry.id);
-export function enemyItemBonuses(row, content = {}, gearSettings = null) {
+// `classCards` may give { cardTypes, cardOf }: the live registries' categories and card rows, which a class card needs.
+export function enemyItemBonuses(row, content = {}, gearSettings = null, classCards = {}) {
   const gearAttrs = gearAttributesFor(gearSettings);
   const gearKeys = gearKeysFor(gearSettings);
   const extraAttrs = Object.keys(row?.attributes || {});
@@ -607,7 +608,8 @@ export function enemyItemBonuses(row, content = {}, gearSettings = null) {
     if (match) bonus[match[1]] = (bonus[match[1]] || 0) + Number(match[2]);
   }
   // An enemy that shares a class holds its passive class card too.
-  const classBonus = ClassCardAttributeBonus(EnemyClassCardRow(row), id => (content.cards || []).find(card => card.id === id));
+  const contentCardOf = id => (content.cards || []).find(card => card.id === id);
+  const classBonus = ClassCardAttributeBonus(EnemyClassCardRow(row), classCards.cardOf ?? contentCardOf, classCards.cardTypes);
   for (const [id, points] of Object.entries(classBonus)) bonus[id] = (bonus[id] || 0) + points;
   return bonus;
 }

@@ -19,7 +19,7 @@ import { TextGroup } from './kit/text.js';
 import { WeightSettingsChanged } from './weightSettingsState.js';
 import { JumpStacks } from './history/historyStacks.js';
 import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
-import { SyncCustomTagsFromDraft } from './gameRulesHost.js';
+import { SyncCardTypesFromDraft, SyncCustomTagsFromDraft } from './gameRulesHost.js';
 
 export const DRAFT_STATUS_ID = historyTable.draftStatusId;
 const buttonIds = historyTable.buttonIds;
@@ -101,6 +101,7 @@ function restoreOptionalFields(snapshot)
     {
         state.gameContent = snapshot.gameContent;
         SyncCustomTagsFromDraft();
+        SyncCardTypesFromDraft();
     }
 }
 

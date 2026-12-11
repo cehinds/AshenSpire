@@ -1,4 +1,5 @@
 import { GrantRelicCardCopies } from '../model/cardCopyService.js';
+import { CardEntersPlace, CardPlaces } from '../model/cardPlaces.js';
 import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
 import { FINESSE_CHANNEL, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import * as RangeLineage from './combatRangeLineage.js';
@@ -596,6 +597,7 @@ export const OPCODE_HANDLERS = Object.freeze({
     },
     addCard: (ctx, action, eff) => {
       ctx.registries.cards.get(eff.card); // throws on dangling id
+      if (!CardEntersPlace(ctx.registries, eff.card, CardPlaces.hand)) return;
       const count = Math.max(1, evalNum(ctx, action, eff.count, 1));
       const pileName = eff.pile || 'discard';
       inOwnerSeat(ctx, action, (seated) => {
@@ -862,6 +864,7 @@ export const RUN_OPCODE_HANDLERS = Object.freeze({
     addCardToDeck: (ctx, action, eff) => {
       const run = ctx.run;
       ctx.registries.cards.get(eff.card); // throws on dangling id
+      if (!CardEntersPlace(ctx.registries, eff.card, CardPlaces.hand)) return;
       run.deck.push({ instanceId: ctx.nextInstanceId(), cardId: eff.card, upgraded: false });
       recordCollectedCards(run);
       return;

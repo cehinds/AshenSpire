@@ -6,7 +6,8 @@
     "progression": "progression",
     "enemies": "enemies",
     "stats": "stats",
-    "equipment": "equipment"
+    "equipment": "equipment",
+    "gear": "gear"
   },
   "settings": {
     "poise": "poise",
@@ -17,7 +18,8 @@
     "turnActions": "turnActions",
     "ruleset": "ruleset",
     "triangle": "triangle",
-    "weaponArts": "weaponArts"
+    "weaponArts": "weaponArts",
+    "weaponTypeDefaults": "weaponTypeDefaults"
   },
   "values": {
     "upgradeRolled": "rolled",

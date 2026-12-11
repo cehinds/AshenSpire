@@ -5,7 +5,8 @@ import { state, StudioUi } from './studioState.js';
 import { studioRegistries } from './studioCore.js';
 import { EffectOptions } from './addFeatureList.js';
 import { TagChoices } from './workspace/inspector/triggerTagChoices.js';
-import { CARD_TYPE_ROWS, SetCardKind } from './cardModel.js';
+import { SetCardKind } from './cardModel.js';
+import { CardTypeRows } from './liveCardTypes.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
@@ -138,7 +139,7 @@ function selectedTagOf(controls)
 
 function targetTypeLabel(typeId)
 {
-    const row = CARD_TYPE_ROWS.find(candidate => candidate.id === typeId);
+    const row = CardTypeRows().find(candidate => candidate.id === typeId);
     return row?.faceLabel || row?.name || typeId;
 }
 
@@ -305,7 +306,7 @@ function buildTagChoices(cardTaggingIndex)
 function buildFilterFields(cardTaggingIndex, onTagChange)
 {
     const tagItems = buildTagChoices(cardTaggingIndex);
-    const typeOptions = CARD_TYPE_ROWS.map(row => ({
+    const typeOptions = CardTypeRows().map(row => ({
         value: row.id,
         label: row.name,
     }));

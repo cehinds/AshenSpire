@@ -1,0 +1,33 @@
+{
+  "titles": {
+    "set": "a trigger keeps the name and card text the Advanced drawer sets",
+    "clear": "an empty name or card text removes the field",
+    "row": "the trigger row reports its name and card text"
+  },
+  "card": {
+    "id": "fixture.trigger.nameText",
+    "tags": [],
+    "triggers": [
+      {
+        "on": "passive",
+        "do": [
+          {
+            "op": "modifier",
+            "modifies": "attribute",
+            "attribute": "might",
+            "amount": 2
+          }
+        ]
+      }
+    ]
+  },
+  "name": "Two handed",
+  "text": "+{amount} Might.",
+  "blank": "   ",
+  "location": {
+    "pathname": "/",
+    "search": "",
+    "href": "http://localhost/"
+  },
+  "rowId": "fixture.modifier.row"
+}

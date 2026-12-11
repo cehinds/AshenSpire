@@ -1,0 +1,10 @@
+{
+  "title": "a project character's Strike deals its card number plus only the listed sources",
+  "cardName": "Strike",
+  "allowedSources": [
+    "base",
+    "ar",
+    "weakness:blunt"
+  ],
+  "message": "a hit carries a source Studio does not show"
+}

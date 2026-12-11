@@ -560,6 +560,17 @@ export function SetTriggerAdvancedField(def, index, field, value)
         trigger[fields.chance] = bounded / chance.fullPct;
         return;
     }
+    if (field === fields.name || field === fields.textTemplate)
+    {
+        const text = String(value ?? '').trim();
+        if (text)
+        {
+            trigger[field] = text;
+            return;
+        }
+        delete trigger[field];
+        return;
+    }
     if (field === fields.highlight)
     {
         if (value === true)

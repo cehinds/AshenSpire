@@ -38,6 +38,7 @@ import * as Reactions from '../combatReactions.js';
 import { findEntity } from '../triggers.js';
 import { RecordPlay } from '../playChain.js';
 import { cardKind } from '../../model/tree.js';
+import { CategoryAllowsPlay } from '../../model/cardPlaces.js';
 import {
     cardChoice,
     assertCardChoice,
@@ -93,7 +94,7 @@ function doPlayCard(
     const chosen = assertCardChoice(cardChoice(combat.registries, def, p.classId), choice);
     def = ChoiceModeCard(def, chosen, combat);
 
-    if (combat.registries.framework.isUnplayable(def))
+    if (combat.registries.framework.isUnplayable(def) || !CategoryAllowsPlay(combat.registries, def))
     {
         throw F.playRefusal(`'${def.name}' is unplayable`, 'unplayable');
     }

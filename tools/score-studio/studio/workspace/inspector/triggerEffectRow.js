@@ -9,6 +9,7 @@ import {
     StanceChoices,
 } from '../../dynamicChoices.js';
 import { DomEvent, DomTag } from '../../kit/dom.js';
+import { SourceItemsOf } from '../../triggerOptionLists.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -44,7 +45,7 @@ const {
     classes: triggerClasses,
     dataKeys,
 } = triggersSection;
-const { fields: effectFields, exhaustModes } = effects;
+const { fields: effectFields, exhaustModes, modifiesSource: MODIFIES_SOURCE } = effects;
 const SPACE = effects.stepper.space;
 const MOVE_UP_GLYPH = triggerGlyphs.moveUp;
 const MOVE_DOWN_GLYPH = triggerGlyphs.moveDown;
@@ -177,6 +178,50 @@ function countButton(binding, row, part)
             );
         },
     });
+}
+
+function modifiesChoices()
+{
+    return SourceItemsOf(MODIFIES_SOURCE).map((item) => (
+        {
+            value: item.id,
+            label: item.label,
+        }
+    ));
+}
+
+function modifiesButton(binding, row, part)
+{
+    const choices = modifiesChoices();
+    const text = labelOf(choices, part.modifies) || triggerWords(wordIds.pickModifies);
+    return styledValueButton(
+        text,
+        triggerWords(wordIds.modifiesTip),
+        (anchor) => pickValue(
+            anchor,
+            choices,
+            part.modifies,
+            (modifies) => changeValue(
+                binding,
+                part.name,
+                part.modifies,
+                {
+                    value: modifies,
+                    shown: labelOf(choices, modifies),
+                },
+                () => binding.edit(
+                    (def) => SetTriggerEffectField(
+                        def,
+                        row.index,
+                        part.doIndex,
+                        effectFields.modifies,
+                        modifies,
+                    ),
+                ),
+            ),
+            wordIds.searchModifies,
+        ),
+    );
 }
 
 function attributeButton(binding, row, part)
@@ -510,6 +555,10 @@ function actionIconButton(glyph, title, onClick, extraClass = '', disabled = fal
 function paramControls(binding, row, part)
 {
     const nodes = [];
+    if (part.modifies !== null)
+    {
+        nodes.push(modifiesButton(binding, row, part));
+    }
     if (part.attribute !== null)
     {
         nodes.push(attributeButton(binding, row, part));

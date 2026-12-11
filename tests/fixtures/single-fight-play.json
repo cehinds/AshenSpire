@@ -76,6 +76,8 @@
   "relicField": "startingRelic",
   "classCardField": "specialCardPassive",
   "classCardEffect": "changeAttribute",
+  "classCardModifier": "modifier",
+  "classCardPassiveEvent": "passive",
   "unequipField": "classUnequipped",
   "playCardName": "Strike",
   "moveStartedEvent": "enemyMoveStarted",

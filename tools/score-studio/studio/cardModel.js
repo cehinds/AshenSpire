@@ -17,6 +17,7 @@ import {
 import { CardDefinitionToScoreFace } from '../../../src/model/cardUpgradeCp.js';
 import { balance } from '../../../src/content/balance.js';
 import { state } from './studioState.js';
+import { CardTypeRows } from './liveCardTypes.js';
 import {
     SafeNum,
     studioCardOverrides,
@@ -70,9 +71,9 @@ export const LIVE_ID_PREFIX = modelConfig.liveIdPrefix;
 // The studio's Card Type is the play style: the type plus the maneuver tag combatProfileFor reads.
 // Martial is the physical camp, Magic the spell camp.
 // Every Card Type is a row of balance.cardTypes (games/ashenspire/content/settings/cards.json#balanceCardTypes).
-export const CARD_TYPE_ROWS = Object.freeze(balance.cardTypes.types);
+export { CardTypeRows };
 // The scoring categories the types are read as, in first-seen order.
-export const CARD_KINDS = Object.freeze([...new Set(CARD_TYPE_ROWS.map(row => row.scoringKind))]);
+export const CARD_KINDS = Object.freeze([...new Set(balance.cardTypes.types.map(row => row.scoringKind))]);
 const AUTO_BASE_TYPE = modelConfig.types.auto;
 const ATTACK_TYPE = modelConfig.types.attack;
 const SKILL_TYPE = modelConfig.types.skill;
@@ -249,7 +250,7 @@ function normalizeSchool(def)
 
 function typeRow(kind)
 {
-    return CARD_TYPE_ROWS.find(row => row.id === kind);
+    return CardTypeRows().find(row => row.id === kind);
 }
 
 function typeForKind(def, kind)
@@ -485,7 +486,7 @@ export function PickerKindOf(def)
     }
     const kind = CardKind(def);
     const tags = tagsOf(def);
-    const tagged = CARD_TYPE_ROWS.find(row =>
+    const tagged = CardTypeRows().find(row =>
         row.scoringKind === kind
         && row.maneuver
         && row.id !== kind

@@ -23,6 +23,8 @@ export {
 
 export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
 
+export { balance as shippedBalance } from '../../src/content/balance.js';
+
 export {
     MODIFIER_TARGET,
     StatModifierTarget,

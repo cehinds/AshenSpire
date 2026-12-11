@@ -452,8 +452,10 @@
       "triggeredTip": "triggeredTip"
     },
     "noCardText": "workspaceInspector.basics.noCard",
+    "modifiesSource": "modifierTargets",
     "fields": {
       "attribute": "attribute",
+      "modifies": "modifies",
       "duration": "duration",
       "stance": "stance",
       "card": "card",
@@ -478,6 +480,8 @@
     "opGroups": {
       "$note": "Shared effect op classifications used by Effects and Triggers view-models and edits.",
       "changeAttribute": "changeAttribute",
+      "modifier": "modifier",
+      "modifierAttributeTarget": "attribute",
       "enterStance": "enterStance",
       "moveEngagement": "moveEngagement",
       "damage": "damage",
@@ -637,6 +641,7 @@
       "signedAmountTip": "signedAmountTip",
       "targetTip": "targetTip",
       "attributeTip": "attributeTip",
+      "modifiesTip": "modifiesTip",
       "durationTip": "durationTip",
       "stanceTip": "stanceTip",
       "cardTip": "cardTip",
@@ -696,6 +701,8 @@
       "removeFilterTip": "removeFilterTip",
       "removeConditionTip": "removeConditionTip",
       "pickAttribute": "pickAttribute",
+      "pickModifies": "pickModifies",
+      "searchModifies": "searchModifies",
       "pickStance": "pickStance",
       "pickCard": "pickCard",
       "templatesLabel": "templatesLabel",
@@ -794,6 +801,10 @@
       "priorityAria": "priorityAria",
       "highlightLabel": "highlightLabel",
       "highlightTip": "highlightTip",
+      "nameLabel": "nameLabel",
+      "nameTip": "nameTip",
+      "textLabel": "textLabel",
+      "textTip": "textTip",
       "toggleShort": "toggleShort",
       "toggleTip": "toggleTip"
     },
@@ -856,7 +867,10 @@
       "chance": { "field": "chance", "min": 5, "max": 100 },
       "limitPerAction": { "field": "limitPerAction", "min": 0, "max": 20, "default": 0 },
       "priority": { "field": "priority", "min": -10, "max": 10 },
-      "highlight": { "field": "highlight" }
+      "highlight": { "field": "highlight" },
+      "name": { "field": "name" },
+      "textInputType": "text",
+      "text": { "field": "textTemplate" }
     },
     "fallbackRecordId": "record",
     "dataKeys": {
@@ -955,6 +969,7 @@
       "limitText": "trigger-limit-text",
       "advancedDrawer": "trigger-advanced-drawer",
       "advField": "trigger-adv-field",
+      "advText": "ctl trigger-adv-text",
       "sectionLimit": "trigger-section trigger-limit",
       "cadencePick": "trigger-cadence-pick",
       "limitControls": "trigger-limit-controls",

@@ -200,8 +200,8 @@
     },
     {
       "path": "special.value",
-      "label": "Class card (passive)",
-      "hint": "Held while the class is, like a relic. It is never in a deck or hand.",
+      "label": "Class card(s)",
+      "hint": "The class card the class holds, a card of a category that is active while its class is held. It is never in a deck or hand.",
       "type": "select",
       "from": {
         "sourceRef": "packCards"

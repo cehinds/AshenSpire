@@ -80,6 +80,7 @@ import { attachSkillXp } from './skillXp.js';
 import { configuredSkillProgression } from '../model/gameProfileProgression.js';
 import { gameModule } from '../model/gameProfile.js';
 import { resolveCard } from '../model/registries.js';
+import { CardEntersPlace, CardPlaces } from '../model/cardPlaces.js';
 import { FluxScale } from './elementFlux.js';
 import { createPlayerCombatEntity, createEnemyCombatEntity } from '../model/state.js';
 import { playerPoiseThresholdReceipt } from '../model/statProjection.js';
@@ -642,6 +643,7 @@ export function createCombat({
     }
     // Deck → draw pile: shuffle (stream 'shuffle'), Innate cards to top (§4.1(1)).
     const deck = (configuredCombat(combat) && !configuredModule(combat, 'cards') ? [] : player.deck)
+        .filter((c) => CardEntersPlace(registries, c.cardId, CardPlaces.hand))
         .map((c) => ({
             ...([1, 2].includes(combat.breakMeterVersion)
                 ? { breakMeterVersion: combat.breakMeterVersion }

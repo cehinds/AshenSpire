@@ -9,6 +9,7 @@ import stancesSectionConfig
     from '../contentEditor/sections/stances.json' with { type: 'json' };
 import { ApplyStudioStanceOverrides } from './studioCore.js';
 import { ResetRefContexts } from './cardModel.js';
+import { ApplyCardTypesDraft, CARD_TYPES_FILE } from './liveCardTypes.js';
 import { state } from './studioState.js';
 import { GameWriters, KeepsEditsInProject } from './projectWriteGuard.js';
 import { SaveDraft } from './draft.js';
@@ -111,6 +112,10 @@ const workspaceFiles = Object.freeze({
         {
             syncStancesDraft();
         }
+        if (path === CARD_TYPES_FILE)
+        {
+            SyncCardTypesFromDraft();
+        }
         if (path.endsWith('game.json'))
         {
             ResetRefContexts();
@@ -133,6 +138,10 @@ const workspaceFiles = Object.freeze({
         if (path === STANCES_FILE)
         {
             syncStancesDraft();
+        }
+        if (path === CARD_TYPES_FILE)
+        {
+            SyncCardTypesFromDraft();
         }
         if (path.endsWith('game.json'))
         {
@@ -158,6 +167,12 @@ const layout = Object.freeze({
         SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
 });
+
+/** Syncs the Studio's live card categories from the workspace draft if drafted, else shipped. */
+export function SyncCardTypesFromDraft()
+{
+    ApplyCardTypesDraft(state.gameContent?.[CARD_TYPES_FILE]);
+}
 
 /** Returns a clone of the active custom-tags document (draft when set, else shipped). */
 export function CurrentCustomTagsConfig()

@@ -13,6 +13,7 @@ import { RANK_UP_OPTION, CombatRewardRanksUp, ShopStocksRankUp, ShopRankUpPrice,
 import { reserveStanceCards, basicOrCantripMatcher } from './stanceCoverage.js';
 import { deckEditBounds, moveFromSideboard, moveToSideboard } from './deckRules.js';
 import { rangeCardAvailable } from './rangeCardAvailability.js';
+import { CardEntersPlace, CardPlaces } from './cardPlaces.js';
 import { shopOfferPrice } from './shopOfferPrice.js';
 import { RankedCardPrice } from './rankedCardPrice.js';
 import { createRng, mulberry32 } from './rng.js';
@@ -114,6 +115,7 @@ function pools(
     }
     return matchesClassPool;
   };
+  const offerPlace = source === 'shop' ? CardPlaces.shops : CardPlaces.rewards;
   const cards = definitions.filter((card) =>
   {
     return !card.disabled
@@ -124,7 +126,7 @@ function pools(
       && !retired?.has(card.id)
       && cardAllowedForClass(card)
       && !['special', 'status'].includes(card.rarity)
-      && card.type !== 'status'
+      && CardEntersPlace(registries, card.id, offerPlace)
       && !(skipOwned && ownedIds.has(card.id))
       && !(
         cardRule?.skipOwnedBasics

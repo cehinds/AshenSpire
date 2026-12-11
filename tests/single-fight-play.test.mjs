@@ -225,11 +225,24 @@ function checkDeck(payload, records, opened)
     assert.ok(!piles.some((card) => card.cardId === classCard), fixture.messages.classCardAway);
 }
 
+function classCardPoint(card)
+{
+    const direct = card.effects.find((entry) => entry.op === fixture.classCardEffect);
+    if (direct)
+    {
+        return direct;
+    }
+    return (card.triggers ?? [])
+        .filter((trigger) => trigger.on === fixture.classCardPassiveEvent)
+        .flatMap((trigger) => trigger.do)
+        .find((entry) => entry.op === fixture.classCardModifier);
+}
+
 function checkClassCard(modules, opened)
 {
     const { registries, run } = opened;
     const card = registries.cards.get(classCardIdOf(registries));
-    const effect = card.effects.find((entry) => entry.op === fixture.classCardEffect);
+    const effect = classCardPoint(card);
     const held = modules.gear.gameProfileEffectiveAttributes(registries, run);
     const away = modules.gear.gameProfileEffectiveAttributes(
         registries,

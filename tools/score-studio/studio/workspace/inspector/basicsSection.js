@@ -9,6 +9,7 @@ import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { ChangedFieldIds } from './basicsChanges.js';
 import { BasicsRows, FreeFieldIds } from './cardViewModel.js';
+import { ShownFormFieldIds } from '../../cardCategoryForm.js';
 import { FieldWeightChip } from './fieldWeightChip.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
 import { AddLink, PickAndApply } from './inspectorUi.js';
@@ -155,7 +156,7 @@ function addField(card, fieldId)
 
 function addFieldPicker(anchor, card)
 {
-    const free = FreeFieldIds(ShownFieldIds());
+    const free = ShownFormFieldIds(card, FreeFieldIds(ShownFieldIds()));
     if (!free.length)
     {
         WorkspaceToast(basicsText('everyField'), null);
@@ -195,7 +196,7 @@ export function FillBasicsSection(rows, label, card)
         return;
     }
     DecorateSectionLabel(label, inspector.ids.basics, card, [addLink(card)]);
-    const shown = BasicsRows(card, ShownFieldIds());
+    const shown = BasicsRows(card, ShownFormFieldIds(card, ShownFieldIds()));
     const layout = layoutOf();
     const changed = ChangedFieldIds(card, shown.map((row) => row.id));
     chunksOf(shown, layout.columns).forEach(

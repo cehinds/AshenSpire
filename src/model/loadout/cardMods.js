@@ -10,7 +10,7 @@ import { parseMod } from './modStrings.js';
 import { EQUIPMENT_POOL_FIELDS, EQUIPMENT_POOL_CURRENT, moveEquipmentPool } from './applyVocab.js';
 import { WeaponCardPackageModel } from './weaponPackages.js';
 import { equippedPieces } from './equipped.js';
-import { GearPieceMods, GearTypeRow, GearTypeEffectsEnabled, GearVocabularyEnabled } from '../gearEffects.js';
+import { GearPieceMods, GearTypeRow, GearTypeEffectsEnabled, GearTypeDefaultsEnabled, GearVocabularyEnabled } from '../gearEffects.js';
 import { GEAR_TYPES } from '../../content/gearTypes.js';
 import { ChannelAttributeWeights } from '../attributeCatalog.js';
 
@@ -82,8 +82,8 @@ export function runMods(registries, loadout, classId, run = null) {
     const pieceRef = piece.kind === 'armor' ? `armor/${classId}/${piece.id}` : `armament/${piece.id}`;
     const resolvedPiece = resolvedRefs.has(pieceRef), resolvedSource = gear.sources.find(source => source.sourceId === pieceRef);
     // The piece's type or armour group base reads like its own mods (owner, 2026-11-18; games/ashenspire/content/equipmentTypes.json).
-    const typeModCount = GearTypeEffectsEnabled(subject) ? (GearTypeRow(piece)?.mods?.length || 0) : 0;
-    for (const [modIndex, raw] of GearPieceMods(piece, GearTypeEffectsEnabled(subject)).entries()) {
+    const typeModCount = GearTypeDefaultsEnabled(subject) ? (GearTypeRow(piece)?.mods?.length || 0) : 0;
+    for (const [modIndex, raw] of GearPieceMods(piece, GearTypeDefaultsEnabled(subject)).entries()) {
       const fromType = modIndex < typeModCount;
       const mod = parseMod(raw);
       const spec = mod && fields[mod.field];
