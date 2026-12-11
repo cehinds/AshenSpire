@@ -10,6 +10,7 @@ import fixture from './fixtures/commands-bus.json' with { type: 'json' };
 import commandsConfig from '../engine/commands/commandsConfig.json' with { type: 'json' };
 import { CreateBus, Dispatch, EventLog, Redo, Undo } from '../engine/commands/bus.mjs';
 import { LoadCommandRegistry } from '../engine/commands/upgrade.js';
+import { ConfirmIdsFromArgs } from '../engine/commands/confirmArgs.mjs';
 import { SchemaErrors, ResolveRefs } from '../engine/commands/schemaCheck.js';
 
 const NAME = fixture.testName;
@@ -271,6 +272,41 @@ test(NAME.agentSafe, () =>
     assert.equal(refused.ok, false);
     assert.equal(confirmed.ok, true);
     assert.equal(safe.ok, true);
+});
+
+test(NAME.confirmIds, () =>
+{
+    const bus = makeBus();
+    const agent = { caller: fixture.agent.caller };
+    const otherConfirmed = Dispatch(
+        bus,
+        SET_ID,
+        CALLS.set,
+        {
+            ...agent,
+            confirmIds: [fixture.agent.otherId],
+        },
+    );
+    const confirmed = Dispatch(
+        bus,
+        SET_ID,
+        CALLS.set,
+        {
+            ...agent,
+            confirmIds: [SET_ID],
+        },
+    );
+
+    assert.equal(otherConfirmed.ok, false);
+    assert.equal(confirmed.ok, true);
+});
+
+test(NAME.confirmArgs, () =>
+{
+    assert.deepEqual(
+        ConfirmIdsFromArgs(fixture.confirmArgs.argv),
+        fixture.confirmArgs.ids,
+    );
 });
 
 test(NAME.upgradeV1, () =>
