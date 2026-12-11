@@ -19,6 +19,7 @@ import {
 } from '../schemas.js';
 import { FORMULA_OPS, FORMULA_OF, isFormula } from '../formulas.js';
 import { RANGES } from '../combatRanges.js';
+import { COMBINE_MODES } from '../modifierStack.js';
 import { VOCAB_KINDS, VocabEntries, VocabEntry } from '../ruleVocab.js';
 import { MissingRequiredFields } from '../ruleVocabCheck.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
@@ -104,6 +105,7 @@ const ENUM_SOURCES = {
     pilePositions: PILE_POSITIONS,
     ranges: RANGES,
     stanceChoiceSelectors: STANCE_CHOICE_SELECTORS,
+    combineModes: COMBINE_MODES,
 };
 
 function msg(key, tokens = null)

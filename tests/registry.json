@@ -11440,6 +11440,12 @@
         "an explicit 0 on a disabled multiplier stays 0": true
       }
     },
+    "tests/effect-stacking.test.mjs": {
+      "category": "general",
+      "$note": "Modifiers in mixed combine modes resolve by priority then mode order, with a breakdown.",
+      "on": true,
+      "tests": {}
+    },
     "tests/effects-fx-guards.test.mjs": {
       "category": "art",
       "$note": "EFFECTS OFF (owner, 2026-10-30): no sparks, slashes, glyphs, flares, proc flashes",

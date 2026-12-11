@@ -1753,7 +1753,9 @@ export const ruleVocab = {
         "allowed": [
           "modifies",
           "attribute",
-          "amount"
+          "amount",
+          "combine",
+          "priority"
         ],
         "required": [
           "modifies",

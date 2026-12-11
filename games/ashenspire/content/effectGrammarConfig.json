@@ -114,6 +114,14 @@
       "messageKey": "unknownPosition",
       "valueToken": "position",
       "allowedToken": "legal"
+    },
+    {
+      "op": "modifier",
+      "field": "combine",
+      "source": "combineModes",
+      "messageKey": "unknownCombine",
+      "valueToken": "mode",
+      "allowedToken": "legal"
     }
   ],
   "exclusiveSelectorRules": [
@@ -771,7 +779,8 @@
     "danglingStatKey": "Dangling reference: unknown stat id '{key}' (not an attribute or a row of the derived-stat table)",
     "statOfPer": "'statOf' per must be a number",
     "optionShape": "Each option needs an id, a name and a list of effects",
-    "optionsNonEmpty": "Choose one needs at least one option"
+    "optionsNonEmpty": "Choose one needs at least one option",
+    "unknownCombine": "Unknown combine mode '{mode}' (legal: {legal})"
   },
   "nested": {
     "$note": "Effects that hold other effects: the lists of effects, the conditions they read, and the options of a choose-one effect.",

@@ -163,6 +163,9 @@
     },
     "thisTurn": {
       "type": "boolean"
+    },
+    "priority": {
+      "type": "integer"
     }
   },
   "optionSources": {
@@ -294,6 +297,12 @@
       "words": "pile position",
       "module": "src/model/schemas.js",
       "export": "PILE_POSITIONS",
+      "studioEditable": false
+    },
+    "combineModes": {
+      "words": "how it combines",
+      "module": "src/model/modifierStack.js",
+      "export": "COMBINE_MODES",
       "studioEditable": false
     }
   },
