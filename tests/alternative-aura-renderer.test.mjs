@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createAlternativeAuraRenderer, alternativeAuraLayers } from '../src/ui/alternativeAuraRenderer.js';
 import { auraFilter } from '../src/ui/combatAura.js';
 import { COMBAT_POSE_STATES } from '../src/content/combatPoseStates.js';
+import squashCase from './fixtures/aura-squash-cache.json' with { type: 'json' };
 
 function fixture(options = {}) {
   const surfaces = [], draws = [], clears = [], reads = [];
@@ -217,29 +218,27 @@ test('a still (Effects off) aura rasterizes once per artwork + glow and never re
   assert.equal(surfaces.length, 2, 'going back to a known key reuses its bitmap');
 });
 
-test('a squashed still aura reuses the bitmap of its unsquashed base box', () => {
+test(squashCase.title, () => {
   const surfaces = [];
   const blits = [];
   const target = {
-    filter: 'none',
     save() {},
     restore() {},
     drawImage(...args) { blits.push(args); },
   };
   const renderer = createAlternativeAuraRenderer({ createCanvas() {
-    const canvas = { width: 0, height: 0, getContext: () => ({ ...target, drawImage() {} }) };
+    const canvas = { getContext: () => ({ ...target, drawImage() {} }) };
     surfaces.push(canvas);
     return canvas;
   } });
-  const image = { name: 'body' };
-  const glow = auraFilter('ready', 'bulwark', [], false);
-  const base = { x: 128, y: 16, width: 512, height: 512 };
-  const squashes = [1, 1.04, 1.12, 1.06];
-  for (const stretch of squashes) {
+  const { base, expect } = squashCase;
+  const glow = auraFilter(...squashCase.aura);
+  for (const stretch of squashCase.stretches) {
     const width = base.width * stretch;
     const height = base.height / stretch;
-    renderer.draw(target, image, glow, base.x, base.y, width, height, { still: true, base });
+    const options = { still: true, base };
+    renderer.draw(target, squashCase.image, glow, base.x, base.y, width, height, options);
   }
-  assert.equal(surfaces.length, 1, 'every squash frame blits the one baked bitmap');
-  assert.equal(blits.at(-1).length, 5, 'a squashed frame scales the bitmap');
+  assert.equal(surfaces.length, expect.surfaces, expect.surfacesMessage);
+  assert.equal(blits.at(-1).length, expect.scaledArgs, expect.scaledMessage);
 });
