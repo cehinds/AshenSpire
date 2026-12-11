@@ -3,7 +3,7 @@
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
 import { ActiveAttributes } from '../../../../../src/model/attributeCatalog.js';
-import { AttributeSenseLine } from '../../../../../src/model/attributeEffectText.js';
+import { AttributeSenseLine } from '../../../engineAdapter.js';
 import { resolvedRuleRow, ruleWeights } from '../../../../../src/model/derivedStats.js';
 import {
     DomAttr,

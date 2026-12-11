@@ -1,7 +1,7 @@
 // Dynamic choices read from live Studio content and registries (attributes, stances, cards)
 // so effects and auto-text never hardcode attribute or stance ids.
 import dynamicConfig from './dynamicChoices.json' with { type: 'json' };
-import { AttributeSenseLine } from '../../../src/model/attributeEffectText.js';
+import { AttributeSenseLine } from '../engineAdapter.js';
 import { ApprovedStanceList } from './stanceTags.js';
 import { Capitalise, studioRegistries } from './studioCore.js';
 import { state } from './studioState.js';

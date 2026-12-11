@@ -4,7 +4,7 @@ import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { ComputeEnemyCR } from '../../../src/model/enemyCR.js';
 import { BOSS_LOCATIONS } from '../../../src/content/bossDestinations.js';
 import { ActiveAttributes } from '../../../src/model/attributeCatalog.js';
-import { AttributeSenseLine } from '../../../src/model/attributeEffectText.js';
+import { AttributeSenseLine } from '../engineAdapter.js';
 import { ActiveCatalog } from '../../../src/model/activeCatalog.js';
 import { studioRegistries } from '../studio/studioCore.js';
 import ENEMIES_CFG from './enemiesSection.json' with { type: 'json' };

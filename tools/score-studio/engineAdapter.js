@@ -23,6 +23,8 @@ export {
 
 export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
 
+export { AttributeSenseLine } from '../../src/model/attributeEffectText.js';
+
 export { balance as shippedBalance } from '../../src/content/balance.js';
 
 export { contentBundle } from '../../src/content/index.js';

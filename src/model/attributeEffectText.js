@@ -1,6 +1,6 @@
 // What one point of an attribute really buys, read from the live rules so a description never
-// claims an effect the rules do not give. Wording lives in content/attributeEffectText.json.
-import { attributeEffectText as config } from '../content/generated/attributeEffectText.js';
+// claims an effect the rules do not give. Wording lives in attributeMigrationConfig.json (effectText).
+import { attributeMigrationConfig } from '../content/generated/attributeMigrationConfig.js';
 import { ActiveDerivedStatTable } from './attributeCatalog.js';
 import {
     COMBAT_SCALING_CHANNEL,
@@ -12,6 +12,7 @@ import {
     PoiseEnabled,
 } from './simpleCombatFlags.js';
 
+const config = attributeMigrationConfig.effectText;
 const GATE_READERS = Object.freeze({
     combatRatings: CombatRatingsEnabled,
     poise: PoiseEnabled,

@@ -337,6 +337,29 @@
   "idSanitizePattern": "[^A-Za-z0-9_]",
   "senseTemplate": "Dynamic attribute {id}.",
   "senseIdToken": "{id}",
+  "effectText": {
+    "$note": "Wording for the effect part of an attribute's description, generated from the live rules (src/model/attributeEffectText.js). The flavour stays authored in attributes.json.",
+    "withEffects": "{flavour} Grants {effects}.",
+    "effectSeparator": ", ",
+    "everyPoint": "{amount} {stat} per point",
+    "everyPoints": "{amount} {stat} per {points} points",
+    "positivePrefix": "+",
+    "ignoredStats": [
+      "energy"
+    ],
+    "ruleGates": {
+      "ar": "combatRatings",
+      "dr": "combatRatings",
+      "pr": "combatRatings",
+      "ward": "combatRatings",
+      "poise": "poise"
+    },
+    "scalingLabels": {
+      "damage": "Damage",
+      "block": "Block"
+    },
+    "wholeTolerance": 1e-09
+  },
   "newRowIdPrefix": "stat",
   "newRowLabelPrefix": "Stat ",
   "newRowShortPrefix": "ST",
@@ -356,7 +379,7 @@
         "shortLabel": "MGT",
         "order": 1,
         "disclosure": "face",
-        "sense": "Physical and arcane force; grants +1 Damage bonus per point.",
+        "sense": "Physical and arcane force.",
         "icon": "sword",
         "color": "#d9534f",
         "startingValue": 1,
@@ -368,7 +391,7 @@
         "shortLabel": "AGI",
         "order": 2,
         "disclosure": "face",
-        "sense": "Reflexes, balance, and guard; grants +1 Block bonus per point.",
+        "sense": "Reflexes, balance, and guard.",
         "icon": "shield",
         "color": "#4ea8de",
         "startingValue": 1,
@@ -380,7 +403,7 @@
         "shortLabel": "CON",
         "order": 3,
         "disclosure": "face",
-        "sense": "Endurance through the climb; grants +10 Max HP per point.",
+        "sense": "Endurance through the climb.",
         "icon": "heart",
         "color": "#5cb85c",
         "startingValue": 1,
@@ -392,7 +415,7 @@
         "shortLabel": "MND",
         "order": 4,
         "disclosure": "face",
-        "sense": "Focus, spirit, and spellcraft; grants +1 Max MP per point.",
+        "sense": "Focus, spirit, and spellcraft.",
         "icon": "spark",
         "color": "#9b72cf",
         "startingValue": 1,
