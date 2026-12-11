@@ -889,6 +889,10 @@
       "triggerEffect": "triggerEffect",
       "limitField": "limitField"
     },
+    "eventTargetEvents": {
+      "$note": "Targets read from the firing event (balance combatRules.eventTargets), and the events whose payload carries that entity: only those rows offer the target.",
+      "attacker": ["hpLost"]
+    },
     "untargetedEvents": [
       "playerTurnStart",
       "playerTurnEnd",

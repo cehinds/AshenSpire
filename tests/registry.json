@@ -5211,8 +5211,8 @@
       }
     },
     "tests/character-breakdown.test.mjs": {
-      "category": "general",
-      "$note": "Studio prints the modifier breakdown from the shared stack resolver.",
+      "category": "run",
+      "$note": "Studio prints the stacked value with a line per modifier, from the same resolver the game uses.",
       "on": true,
       "tests": {}
     },
@@ -11460,13 +11460,13 @@
     },
     "tests/effect-compose-editor.test.mjs": {
       "category": "general",
-      "$note": "The Studio Triggers editor nests effects: model and path edits.",
+      "$note": "The Studio Triggers editor nests effects: the model reads every nested list, and each edit",
       "on": true,
       "tests": {}
     },
     "tests/effect-compose.test.mjs": {
       "category": "general",
-      "$note": "Composed effects authored only from blocks: if/else, for each, repeat, chance, choose one, nested.",
+      "$note": "Composed effects authored only from blocks (if/else, for each, repeat, chance, choose one,",
       "on": true,
       "tests": {}
     },
@@ -11480,7 +11480,7 @@
     },
     "tests/effect-recipes.test.mjs": {
       "category": "general",
-      "$note": "Recipes: Grit, matchups, Blight, Great sword authored as named recipes.",
+      "$note": "Grit, the three stance matchups, Blight and the Great sword, authored only as recipes that",
       "on": true,
       "tests": {}
     },
@@ -11496,7 +11496,7 @@
     },
     "tests/effect-stacking.test.mjs": {
       "category": "general",
-      "$note": "Modifiers in mixed combine modes resolve by priority then mode order, with a breakdown.",
+      "$note": "Modifiers in mixed combine modes on one card resolve in one place, by priority then by the",
       "on": true,
       "tests": {}
     },
@@ -26190,7 +26190,7 @@
     },
     "tests/studio-recipe-edits.test.mjs": {
       "category": "general",
-      "$note": "Studio saves, attaches and detaches recipes over the shared resolver.",
+      "$note": "Saving, attaching and detaching recipes in Studio, over the same resolver the game reads.",
       "on": true,
       "tests": {}
     },
@@ -26826,6 +26826,33 @@
       "$note": "The calculator's amount for an attribute action: a stored formula runs through the shared",
       "on": true,
       "tests": {}
+    },
+    "tests/trigger-condition-catalogue.test.mjs": {
+      "category": "general",
+      "$note": "The + Condition picker's config-driven catalogue: every engine condition is authored, hidden",
+      "on": true,
+      "tests": {
+        "every engine condition is authored, authored elsewhere, or hidden on purpose": true,
+        "the catalogue only names predicates the engine vocabulary has, each with words": true,
+        "${testCase.name}: saved JSON round-trips and the sentence reads": true,
+        "a negated catalogue condition reads as not (...)": true,
+        "editing a chip parameter writes only that field, and a default is not saved": true,
+        "every host type reads a catalogue condition through the same rows": true,
+        "every Triggers editor host builds its rows with the one shared TriggerRowNodes": true
+      }
+    },
+    "tests/trigger-modifier-negative.test.mjs": {
+      "category": "general",
+      "$note": "A modifier trigger amount may go below 0 (a curse relic); Block and damage amounts may not.",
+      "on": true,
+      "tests": {
+        "a modifier amount reads as signed with a range that allows negatives": true,
+        "typed modifier amounts survive the clamp, negatives included": true,
+        "a negative modifier is worded as a loss": true,
+        "a Block amount still stops at 0": true,
+        "a held modifier shows no Target and a saved one is dropped on the next edit": true,
+        "a new modifier effect is written without a target": true
+      }
     },
     "tests/trigger-modifier-row.test.mjs": {
       "category": "general",

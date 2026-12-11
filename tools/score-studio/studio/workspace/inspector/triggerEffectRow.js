@@ -13,7 +13,7 @@ import { SourceItemsOf } from '../../triggerOptionLists.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
-import { StatusChoices, TargetChoices } from './effectsViewModel.js';
+import { StatusChoices, TriggerTargetChoices } from './effectsViewModel.js';
 import { ComposeChildren, ComposeControls } from './triggerComposeBlocks.js';
 import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { ValueButton } from './inspectorUi.js';
@@ -450,7 +450,7 @@ function pileButton(binding, row, part)
 
 function targetButton(binding, row, part)
 {
-    const choices = TargetChoices();
+    const choices = TriggerTargetChoices(row.eventId);
     return styledValueButton(
         part.targetText,
         triggerWords(wordIds.targetTip),

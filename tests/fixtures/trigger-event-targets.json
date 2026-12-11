@@ -1,0 +1,7 @@
+{
+  "$note": "The event target the Triggers editor offers, and where.",
+  "target": "attacker",
+  "label": "Attacker",
+  "withAttacker": "hpLost",
+  "withoutAttacker": "cardPlayed"
+}
