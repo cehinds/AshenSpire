@@ -16,6 +16,7 @@ import {
     SelectedFaceParts,
 } from './faceSelection.js';
 import { SelectModes } from './selectionModes.js';
+import { SetFitFrozen } from './fitFreeze.js';
 import { IsTextEntry } from './shortcuts.js';
 import {
     BeginContentGesture,
@@ -190,7 +191,7 @@ function applyResize(sessions, handle, pixelDelta, scope, event)
 
 // The pointer's total travel from the press, with Shift slowing the part of it made while held.
 // Nothing moves until the pointer has travelled the drag threshold, so a click changes nothing.
-function advanceTrack(track, origin, moveEvent, label)
+function advanceTrack(track, origin, moveEvent, label, freeze)
 {
     const step = {
         x: moveEvent.clientX - track.last.x,
@@ -218,6 +219,7 @@ function advanceTrack(track, origin, moveEvent, label)
     }
     track.started = true;
     BeginContentGesture(label);
+    SetFitFrozen(freeze);
 }
 
 // A click on the frame's body, with no drag, selects the innermost part under it; Alt keeps the
@@ -270,10 +272,12 @@ async function beginGesture(event, handle)
         gestureAction(handle, sessions),
         items.map((item) => item.entry.partId),
     );
+    const freeze = config.autoFitDuringDrag === config.freezeValue
+        && sessions.some((item) => item.driver.FreezesFit);
     const track = { started: false, last: origin, pixelDelta: { x: 0, y: 0 } };
     const move = (moveEvent) =>
     {
-        advanceTrack(track, origin, moveEvent, label);
+        advanceTrack(track, origin, moveEvent, label, freeze);
         if (!track.started)
         {
             return;
@@ -290,11 +294,15 @@ async function beginGesture(event, handle)
         window.removeEventListener(config.dom.events.move, move, true);
         window.removeEventListener(config.dom.events.up, stop, true);
         window.removeEventListener(config.dom.events.key, onKey, true);
+        sessions.forEach((item) => (cancelled
+            ? item.session.Discard?.()
+            : item.session.Flush?.()));
         if (cancelled)
         {
             CancelContentGesture();
         }
         EndContentGesture();
+        SetFitFrozen(false);
         refreshNotice();
         if (!cancelled && !track.started && !handle)
         {
