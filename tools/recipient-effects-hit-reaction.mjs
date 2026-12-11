@@ -60,8 +60,8 @@ function reactionOf(hit, rules, catalog, gates)
         palette: hit.palette || undefined,
         damageType: hit.damageType || undefined,
     });
-    const resolved = gates.resolveReaction(event, rules, catalog);
-    return gates.withoutGatedKinds(resolved, catalog, gates.gateIsOn);
+    const resolved = gates.ResolveReaction(event, rules, catalog);
+    return gates.WithoutGatedKinds(resolved, catalog, gates.GateIsOn);
 }
 
 async function loadRuntime()
@@ -74,10 +74,10 @@ async function loadRuntime()
     ]);
     return {
         animateEvents: fx.animateEvents,
-        gateIsOn: gates.gateIsOn,
+        GateIsOn: gates.GateIsOn,
         ReactionEvent: model.ReactionEvent,
-        resolveReaction: model.resolveReaction,
-        withoutGatedKinds: model.withoutGatedKinds,
+        ResolveReaction: model.ResolveReaction,
+        WithoutGatedKinds: model.WithoutGatedKinds,
         catalog: content.HIT_REACTION_CATALOG,
     };
 }
