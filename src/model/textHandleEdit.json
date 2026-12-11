@@ -1,6 +1,6 @@
 {
     "$note": "How a hand edit changes a text part: scaling snaps to this step and stays within the limits, and the offset snaps to the shared grid. The values land in a text rule's sizeScale and offsetYCqw.",
-    "scaleStep": 0.05,
+    "scaleStep": 0.01,
     "minScale": 0.3,
     "maxScale": 3,
     "unscaled": 1,

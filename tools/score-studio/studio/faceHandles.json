@@ -34,6 +34,8 @@
   "cancelKey": "Escape",
   "dragThresholdPx": 3,
   "fineKey": "shiftKey",
+  "parentKey": "altKey",
+  "addKey": "shiftKey",
   "fineGain": 0.25,
   "snapRadiusPx": 2,
   "faceSelector": ".illustrated-card-face",

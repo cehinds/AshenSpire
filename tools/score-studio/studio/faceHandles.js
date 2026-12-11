@@ -9,10 +9,13 @@ import {
     SetSnapSettings,
 } from '../engineAdapter.js';
 import {
+    ApplyFaceSelection,
     FaceElementOf,
     OnFaceSelectionChange,
+    PartAtPoint,
     SelectedFaceParts,
 } from './faceSelection.js';
+import { SelectModes } from './selectionModes.js';
 import {
     BeginContentGesture,
     CancelContentGesture,
@@ -215,6 +218,25 @@ function advanceTrack(track, origin, moveEvent)
     BeginContentGesture();
 }
 
+// A click on the frame's body, with no drag, selects the innermost part under it; Alt keeps the
+// part the frame belongs to, so the parent stays reachable.
+function selectDeepest(upEvent)
+{
+    if (!upEvent || upEvent[config.parentKey])
+    {
+        return;
+    }
+    const entry = PartAtPoint(upEvent.clientX, upEvent.clientY);
+    if (!entry)
+    {
+        return;
+    }
+    const mode = upEvent[config.addKey]
+        ? SelectModes.add
+        : SelectModes.replace;
+    ApplyFaceSelection([entry], mode);
+}
+
 async function beginGesture(event, handle)
 {
     event.preventDefault();
@@ -246,7 +268,7 @@ async function beginGesture(event, handle)
         }
         applyMove(sessions, track.pixelDelta, scope, moveEvent);
     };
-    const finish = (cancelled) =>
+    const finish = (cancelled, upEvent) =>
     {
         window.removeEventListener(config.dom.events.move, move, true);
         window.removeEventListener(config.dom.events.up, stop, true);
@@ -257,8 +279,12 @@ async function beginGesture(event, handle)
         }
         EndContentGesture();
         refreshNotice();
+        if (!cancelled && !track.started && !handle)
+        {
+            selectDeepest(upEvent);
+        }
     };
-    const stop = () => finish(false);
+    const stop = (upEvent) => finish(false, upEvent);
     const onKey = (keyEvent) =>
     {
         if (keyEvent.key === config.cancelKey)

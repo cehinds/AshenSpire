@@ -67,10 +67,10 @@
         }
     },
     "partScale": {
-        "title": "a part scale snaps to the step, stays in the limits and Alt skips the step",
+        "title": "a part scale is rounded to the step, stays in the limits and Alt skips the step",
         "start": 1,
         "factor": 1.23,
-        "snapped": 1.25,
+        "snapped": 1.23,
         "free": 1.23,
         "huge": 10,
         "max": 3,
