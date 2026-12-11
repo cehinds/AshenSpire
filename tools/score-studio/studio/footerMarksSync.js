@@ -9,6 +9,7 @@ import {
     SetFooterMarkPreview,
     SetRailMarkBoxPreview,
 } from '../engineAdapter.js';
+import { MergedCardTypesDraft } from './liveCardTypes.js';
 import { state } from './studioState.js';
 import { RedrawGallery } from './workspace/gallery/galleryGrid.js';
 import { RedrawInspector } from './workspace/inspector/inspectorRedraw.js';
@@ -69,7 +70,7 @@ function applyTexts(texts)
     const tagMarks = tagMarksIn(texts);
     const foldRailSigils = foldRailSigilsIn(texts);
     const railBox = jsonValueIn(texts, config.railFile, config.railPath);
-    const cardTypes = jsonValueIn(texts, config.cardTypesFile, config.wholeFile);
+    const cardTypes = MergedCardTypesDraft(texts.get(config.cardTypesFile));
     if (!marks && !footer && !tagMarks && !foldRailSigils && !railBox && !cardTypes)
     {
         return false;
