@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 const DELEGATES_PATH = fileURLToPath(new URL('./mechanics-delegates.json', import.meta.url));
 
-export const CANONICAL_MECHANIC_DELEGATES = JSON.parse(readFileSync(DELEGATES_PATH, 'utf8')).delegates;
+const DELEGATES_CONFIG = JSON.parse(readFileSync(DELEGATES_PATH, 'utf8'));
+
+export const CANONICAL_MECHANIC_DELEGATES = DELEGATES_CONFIG.delegates;
+export const SPLIT_OWNER_SETTINGS = DELEGATES_CONFIG.splitOwners;
 
 const esc = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

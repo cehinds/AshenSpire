@@ -100,6 +100,8 @@
     "tests/feature-runner.test.mjs",
     "src/engine/handRules.js",
     "src/engine/counterReturn.js",
+    "tools/lib/splitOwners.mjs",
+    "tests/split-owners.test.mjs",
     "src/model/combatAttributes.js",
     "src/engine/enemyReactions.js",
     "src/ui/screens/draft.js",
