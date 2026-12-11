@@ -22,6 +22,7 @@ import {
 import * as Control from '../combatStatusControl.js';
 import { enqueueExpandedAction } from '../combatExpansionActions.js';
 import { enemyMoveCarrier, expandedEnemyMove } from '../combatCardTactics.js';
+import { RecordPlay, ResetPlayLog } from '../playChain.js';
 import { ExpireCombatCounterAtTurnStart, startTacticalTurn } from '../combatMatchups.js';
 import { cancelKnowledgeAction } from '../enemyKnowledge.js';
 import { reconcileWardBlock } from '../../model/blockPresentation.js';
@@ -108,11 +109,19 @@ function enemyTurnStart(combat)
     drainQueue(combat);
 }
 
+// An enemy's move joins its play log once resolved, so a chain reads only the moves before it.
+function recordEnemyPlay(combat, enemy, move, moveId)
+{
+    const carrier = enemyMoveCarrier(enemy, move, moveId, combat);
+    RecordPlay(combat, enemy, carrier.tags);
+}
+
 // One enemy's own turn start: its owner-relative hooks (DoT ticks etc.) and, expanded, its status
 // recovery. Leaves the enemy dead when a tick killed it.
 function enemyOwnerTurnStart(combat, enemy)
 {
     ElementTurnStart(combat, enemy); // element identity (W25)
+    ResetPlayLog(combat, enemy);
     if (!enemy.alive)
     {
         return;
@@ -253,6 +262,7 @@ function enemyPhase(combat)
             }
             cursor.stage = 'payload';
         }
+        let played = null;
         if (cursor.stage === 'payload')
         {
             cursor.stage = 'drain';
@@ -282,7 +292,9 @@ function enemyPhase(combat)
                     const move = def.moves[moveId];
                     const spPayment = enemy.pendingMove.spPayment;
                     enemy.pendingMove = null;
-                    executeMovePayload(combat, enemy, move, moveId, { spPayment });
+                    played = executeMovePayload(combat, enemy, move, moveId, { spPayment })
+                        ? null
+                        : { move, moveId };
                 }
                 // else: still charging (delay.turns > 1) — the enemy does nothing.
             }
@@ -304,11 +316,17 @@ function enemyPhase(combat)
                 }
                 else
                 {
-                    executeMovePayload(combat, enemy, move, enemy.intent.moveId);
+                    played = executeMovePayload(combat, enemy, move, enemy.intent.moveId)
+                        ? null
+                        : { move, moveId: enemy.intent.moveId };
                 }
             }
         }
         drainQueue(combat);
+        if (played)
+        {
+            recordEnemyPlay(combat, enemy, played.move, played.moveId);
+        }
         if (Reactions.reactionPaused(combat))
         {
             return;
@@ -350,6 +368,10 @@ function enemyPhase(combat)
                 traced.outcome = executeMovePayload(combat, enemy, move, next.moveId) || 'played';
             }
             drainQueue(combat);
+            if (traced.outcome === 'played')
+            {
+                recordEnemyPlay(combat, enemy, move, next.moveId);
+            }
             if (Reactions.reactionPaused(combat))
             {
                 return;
