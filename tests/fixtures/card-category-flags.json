@@ -2,12 +2,18 @@
   "titles": {
     "plain": "a type that states no flags keeps the defaults",
     "category": "a category's own flags sit on top of the defaults",
-    "unknown": "a card of no known category keeps the defaults"
+    "unknown": "a card of no known category keeps the defaults",
+    "fallback": "a card with no card type is read by its engine type",
+    "places": "each place flag keeps a card out of its own place only",
+    "playable": "a category that is not playable is never played"
   },
   "registry": {
     "flagDefaults": {
       "playable": true,
       "entersDeck": true,
+      "entersHand": true,
+      "entersRewards": true,
+      "entersShops": true,
       "zone": "hand"
     },
     "types": [
@@ -20,6 +26,14 @@
           "playable": false,
           "zone": "strip"
         }
+      },
+      {
+        "id": "gamma",
+        "flags": {
+          "entersHand": false,
+          "entersShops": false,
+          "playable": false
+        }
       }
     ]
   },
@@ -29,12 +43,24 @@
   "categoryCard": {
     "cardType": "beta"
   },
-  "unknownCard": {
-    "cardType": "gamma"
-  },
   "expectedCategoryFlags": {
     "playable": false,
     "entersDeck": true,
+    "entersHand": true,
+    "entersRewards": true,
+    "entersShops": true,
     "zone": "strip"
+  },
+  "unknownCard": {
+    "cardType": "delta"
+  },
+  "typedCard": {
+    "type": "gamma"
+  },
+  "expectedPlaces": {
+    "deck": true,
+    "hand": false,
+    "rewards": true,
+    "shops": false
   }
 }

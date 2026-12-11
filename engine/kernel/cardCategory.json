@@ -1,8 +1,16 @@
 {
-  "$note": "Where a card category's rows and flags live in the card types registry.",
+  "$note": "Where a card category's rows and flags live in the card types registry, and which flag guards each place a card can enter.",
   "typeField": "cardType",
+  "fallbackTypeField": "type",
   "rowsKey": "types",
   "rowIdKey": "id",
   "flagsKey": "flags",
-  "defaultsKey": "flagDefaults"
+  "defaultsKey": "flagDefaults",
+  "placeFlags": {
+    "deck": "entersDeck",
+    "hand": "entersHand",
+    "rewards": "entersRewards",
+    "shops": "entersShops"
+  },
+  "playFlag": "playable"
 }
