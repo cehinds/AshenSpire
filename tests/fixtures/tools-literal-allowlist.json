@@ -404,7 +404,7 @@
       "max": 187
     },
     "tests/build-game.test.mjs": {
-      "max": 275
+      "max": 274
     },
     "tests/build-identity.test.mjs": {
       "max": 11
@@ -6020,7 +6020,7 @@
       "max": 561
     },
     "tools/build-game.mjs": {
-      "max": 473
+      "max": 470
     },
     "tools/build-stamp.mjs": {
       "max": 506

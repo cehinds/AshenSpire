@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { validateGameSchema } from '../engine/kernel/gameConfig.js';
 import { createRuntime, runCases, loadMechanics } from '../engine/runtime/interpreter.mjs';
 import { evaluate } from '../src/model/formulas.js';
-import { artifactFile, buildGame, hashOf, summaryFile, summaryText } from '../tools/build-game.mjs';
+import { artifactFile, buildGame, hashOf, summaryFile, summaryText, SummaryIsCurrent } from '../tools/build-game.mjs';
+import { GameBuildVersion, IsBuildVersion } from '../tools/versioning/gameBuildVersion.mjs';
+import versioningCases from './fixtures/versioning-contracts.json' with { type: 'json' };
 import { CONFIG_RELATIVE_PATH as RULE_VOCAB_CONFIG_PATH } from '../tools/rule-vocab.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,7 +88,33 @@ test('the artifact satisfies build-artifact.schema.json', () => {
 });
 
 test('the committed summary is current', () => {
-  assert.equal(readFileSync(join(ROOT, summaryFile('ashenspire')), 'utf8').replace(/\r\n/g, '\n'), summaryText(first.summary));
+  assert.ok(SummaryIsCurrent(readFileSync(join(ROOT, summaryFile('ashenspire')), 'utf8'), first.summary));
+});
+
+test(versioningCases.titles.engineMismatch, () =>
+{
+  assert.throws(
+    () => buildGame({ engine: versioningCases.engineMismatch.engine }),
+    (error) => error.message.includes(versioningCases.engineMismatch.error),
+  );
+});
+
+test(versioningCases.titles.summaryBuild, () =>
+{
+  assert.ok(IsBuildVersion(first.summary.build), first.summary.build);
+  assert.equal(first.summary.build, GameBuildVersion(ROOT));
+});
+
+test(versioningCases.titles.summaryStamp, () =>
+{
+  const restamped = summaryText({
+    ...first.summary,
+    build: versioningCases.staleBuild,
+  });
+  const { build: _build, ...unstamped } = first.summary;
+  assert.ok(SummaryIsCurrent(restamped, first.summary));
+  assert.equal(SummaryIsCurrent(summaryText(unstamped), first.summary), false);
+  assert.equal(SummaryIsCurrent(null, first.summary), false);
 });
 
 test('the build CLI checks without writing and explicit builds emit the expected bytes', t => {
@@ -102,6 +130,7 @@ test('the build CLI checks without writing and explicit builds emit the expected
     'tools/deploy-lists-io.mjs',
     'tools/deploy-overlay.mjs',
     'tools/deploy-lists.json',
+    ...versioningCases.cliFiles,
   ]) cpSync(join(ROOT, file), join(root, file), { recursive: true });
 
   const output = join(root, artifactFile('ashenspire'));

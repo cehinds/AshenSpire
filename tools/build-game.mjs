@@ -26,6 +26,10 @@ import { combatStatusRules } from '../src/content/combatStatusRules.js';
 const engineCards = Array.isArray(contentBundle.cards) ? contentBundle.cards : Object.values(contentBundle.cards || {});
 import { resolveAtlasPath, validateMaps } from './maps-validate.mjs';
 import { visibilityErrors, validateUi } from './ui-validate.mjs';
+import { EnginePinProblems, ReadEngine } from './versioning/engineRange.mjs';
+import { GameBuildVersion } from './versioning/gameBuildVersion.mjs';
+import { FillText } from './versioning/versionText.mjs';
+import versioning from './versioning/versioningConfig.json' with { type: 'json' };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const FORMAT = 'ashen.build@1';
@@ -73,12 +77,22 @@ function tagsOf(content) {
 
 // `patch` (tests only) edits the loaded layers before validation, so reference checks can be exercised.
 // `switches` (game switch values) let the runtime.ops switches read module ops; without them, ops.json.
-export function buildGame({ game = 'ashenspire', patch = null, switches } = {}) {
+export function buildGame({
+  game = 'ashenspire',
+  patch = null,
+  switches,
+  engine = ReadEngine(ROOT),
+  build = GameBuildVersion(ROOT),
+} = {}) {
   const errors = [];
   const fail = msg => errors.push(msg);
 
   // ----- profile and content -----
   const author = readJson(`games/${game}/game.json`);
+  for (const problem of EnginePinProblems(author, engine))
+  {
+    fail(problem);
+  }
   const resolved = resolveGameAuthor(author, loadGameProfileCatalog());
   // The resolved profile's hash/lock/provenance pin the JavaScript sources under src/ and the engine files;
   // they move on every code change, so they stay out of the artifact. Content and modules are the data.
@@ -455,7 +469,7 @@ export function buildGame({ game = 'ashenspire', patch = null, switches } = {}) 
   artifact.hash = sha(canonicalGameJSON(artifact));
   validateGameSchema(JSON.parse(canonicalGameJSON(artifact)), readJson('engine/contracts/build-artifact.schema.json'));
   const text = canonicalGameJSON(artifact) + '\n';
-  return { artifact, text, summary: summarize(artifact, Buffer.byteLength(text)) };
+  return { artifact, text, summary: summarize(artifact, Buffer.byteLength(text), build) };
 }
 
 /** Recompute the hash of a parsed artifact (everything except `hash`). */
@@ -464,7 +478,7 @@ export function hashOf(artifact) {
   return sha(canonicalGameJSON(rest));
 }
 
-export function summarize(artifact, bytes) {
+export function summarize(artifact, bytes, build) {
   const r = artifact.report;
   return {
     _: 'DERIVED by node tools/build-game.mjs, never by hand. The full artifact is build output (dist/build/); this file pins it by hash.',
@@ -472,6 +486,7 @@ export function summarize(artifact, bytes) {
     artifactFormat: artifact.format,
     game: artifact.game,
     version: artifact.version,
+    build,
     hash: artifact.hash,
     bytes,
     report: {
@@ -482,6 +497,26 @@ export function summarize(artifact, bytes) {
   };
 }
 export const summaryText = summary => JSON.stringify(summary, null, 2) + '\n';
+
+/**
+ * Whether a committed summary matches a fresh one; build is stamped on dev, so it is not compared.
+ * @param {string|null} committedText The committed summary file, or null when absent.
+ * @param {object} summary The fresh summary.
+ * @returns {boolean} True when every other field matches.
+ */
+export function SummaryIsCurrent(committedText, summary)
+{
+  try
+  {
+    const committed = JSON.parse(committedText);
+    return committed.build !== undefined
+      && summaryText({ ...committed, build: summary.build }) === summaryText(summary);
+  }
+  catch
+  {
+    return false;
+  }
+}
 
 // The local deploy overlay is for a developer's own build; a check never carries it.
 function localDeployRequested(argv)
@@ -511,8 +546,11 @@ async function main(argv) {
   const { text, summary } = buildGame({ game });
   const file = path.join(ROOT, summaryFile(game));
   if (check) {
-    if (!existsSync(file) || readFileSync(file, 'utf8').replace(/\r\n/g, '\n') !== summaryText(summary)) {
-      console.error(`error: ${summaryFile(game)} is stale; run node tools/build-game.mjs and commit it`);
+    const committed = existsSync(file)
+      ? readFileSync(file, 'utf8')
+      : null;
+    if (!SummaryIsCurrent(committed, summary)) {
+      console.error(FillText(versioning.message.summaryStale, { [versioning.token.file]: summaryFile(game) }));
       process.exit(1);
     }
   } else {
