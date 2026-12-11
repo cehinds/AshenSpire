@@ -16,13 +16,15 @@ import { join } from 'node:path';
 const INDENT = UI_CONFIG.sizes.jsonIndent;
 const TEMPLATES_FILE = JSON.parse(readText(join(REPO_ROOT, EDITOR_CONFIG.templates.file)));
 const NO_FIELD_SETS = {};
+const FILE_NAMES = fixture.fileNames;
+const WORDS = fixture.words;
 
 function memoryApi(files)
 {
     return {
         ReadFile: async (path) => files[path],
         ListFolder: async (folder) => Object.keys(files)
-            .filter((path) => path.startsWith(`${folder}/`))
+            .filter((path) => path.startsWith(`${folder}${WORDS.folderSeparator}`))
             .map((path) => path.slice(folder.length + 1)),
         SaveFile: async (path, text) =>
         {
@@ -46,13 +48,13 @@ function fieldOf(path)
     return fixture.section.fields.find((field) => field.path === path);
 }
 
-test('every primary row is a record, named by the id template', async () =>
+test(fixture.titles.primary, async () =>
 {
     const { entries } = await open();
     assert.deepEqual(entries.map((entry) => entry.key), fixture.ids);
 });
 
-test('a record reads each home through its own prefix', async () =>
+test(fixture.titles.reads, async () =>
 {
     const { byKey } = await open();
     for (const [id, paths] of Object.entries(fixture.reads))
@@ -60,13 +62,13 @@ test('a record reads each home through its own prefix', async () =>
         for (const [path, expected] of Object.entries(paths))
         {
             const found = GetFieldValue(byKey(id).Read(), path);
-            assert.deepEqual(found ?? null, expected, `${id} ${path}`);
+            assert.deepEqual(found ?? null, expected, [id, path].join(WORDS.space));
         }
     }
-    assert.equal(byKey(fixture.ids[0]).Label(), fixture.reads[fixture.ids[0]]['piece.name']);
+    assert.equal(byKey(fixture.ids[0]).Label(), fixture.reads[fixture.ids[0]][WORDS.labelPath]);
 });
 
-test('an edit with a mirror writes both homes and nothing else', async () =>
+test(fixture.titles.mirror, async () =>
 {
     const { files, store, byKey } = await open();
     const { id, field, value, changedFiles, csvAfter } = fixture.edit;
@@ -79,13 +81,13 @@ test('an edit with a mirror writes both homes and nothing else', async () =>
     entry.ChangedFiles().forEach((file) => store.MarkChanged(file));
     assert.deepEqual(store.DirtyPaths().sort(), [...changedFiles].sort());
     await store.SaveAll();
-    assert.equal(files['pieces.csv'], csvAfter);
-    assert.equal(JSON.parse(files['gear.json'])[0].range, value);
-    assert.equal(files['typed.json'], fixture.files['typed.json']);
-    assert.equal(files['groups.json'], fixture.files['groups.json']);
+    assert.equal(files[FILE_NAMES.pieces], csvAfter);
+    assert.equal(JSON.parse(files[FILE_NAMES.gear])[0][WORDS.gearField], value);
+    assert.equal(files[FILE_NAMES.typed], fixture.files[FILE_NAMES.typed]);
+    assert.equal(files[FILE_NAMES.groups], fixture.files[FILE_NAMES.groups]);
 });
 
-test('a home the record has no data in yet is made by the first edit', async () =>
+test(fixture.titles.lazy, async () =>
 {
     const { files, store, byKey } = await open();
     const { id, path, value, typedAfter } = fixture.lazyEdit;
@@ -97,10 +99,10 @@ test('a home the record has no data in yet is made by the first edit', async () 
     );
     entry.ChangedFiles().forEach((file) => store.MarkChanged(file));
     await store.SaveAll();
-    assert.deepEqual(JSON.parse(files['typed.json']), typedAfter);
+    assert.deepEqual(JSON.parse(files[FILE_NAMES.typed]), typedAfter);
 });
 
-test('an id-to-word home reads and writes as one value', async () =>
+test(fixture.titles.scalar, async () =>
 {
     const { files, store, byKey } = await open();
     const { id, path, value, groupsAfter } = fixture.scalarEdit;
@@ -112,10 +114,10 @@ test('an id-to-word home reads and writes as one value', async () =>
     );
     entry.ChangedFiles().forEach((file) => store.MarkChanged(file));
     await store.SaveAll();
-    assert.deepEqual(JSON.parse(files['groups.json']), groupsAfter);
+    assert.deepEqual(JSON.parse(files[FILE_NAMES.groups]), groupsAfter);
 });
 
-test('a record lists the homes it has no data in, never counting an optional one', async () =>
+test(fixture.titles.missing, async () =>
 {
     const { byKey } = await open();
     for (const [id, expected] of Object.entries(fixture.missing))
@@ -141,7 +143,7 @@ async function editAndSave(
     await opened.store.SaveAll();
 }
 
-test('a folder home is the record\'s own file, edited in place', async () =>
+test(fixture.titles.folder, async () =>
 {
     const opened = await open();
     const { id, path, value, file, after } = fixture.folderEdit;
@@ -152,10 +154,10 @@ test('a folder home is the record\'s own file, edited in place', async () =>
         value,
     );
     assert.deepEqual(JSON.parse(opened.files[file]), after);
-    assert.equal(opened.files['pieces.csv'], fixture.files['pieces.csv']);
+    assert.equal(opened.files[FILE_NAMES.pieces], fixture.files[FILE_NAMES.pieces]);
 });
 
-test('the first edit of a missing folder home creates its file, named by the key', async () =>
+test(fixture.titles.folderCreate, async () =>
 {
     const opened = await open();
     const { id, path, value, file, after } = fixture.folderCreate;
@@ -168,7 +170,7 @@ test('the first edit of a missing folder home creates its file, named by the key
     assert.deepEqual(JSON.parse(opened.files[file]), after);
 });
 
-test('a list home reads as a flag; the flag adds or removes the key', async () =>
+test(fixture.titles.member, async () =>
 {
     const opened = await open();
     const { off, on } = fixture.memberEdit;
@@ -178,14 +180,14 @@ test('a list home reads as a flag; the flag adds or removes the key', async () =
         fixture.memberEdit.path,
         false,
     );
-    assert.deepEqual(JSON.parse(opened.files['unlocks.json']).initial, off.after);
+    assert.deepEqual(JSON.parse(opened.files[FILE_NAMES.unlocks])[WORDS.initial], off.after);
     await editAndSave(
         opened,
         on.id,
         fixture.memberEdit.path,
         true,
     );
-    assert.deepEqual(JSON.parse(opened.files['unlocks.json']).initial, on.after);
+    assert.deepEqual(JSON.parse(opened.files[FILE_NAMES.unlocks])[WORDS.initial], on.after);
 });
 
 function createWith(opened, templateId, id, values)
@@ -205,7 +207,7 @@ function createWith(opened, templateId, id, values)
     });
 }
 
-test('a new record writes the template\'s block into every home', async () =>
+test(fixture.titles.create, async () =>
 {
     const opened = await open();
     const made = fixture.create;
@@ -219,15 +221,15 @@ test('a new record writes the template\'s block into every home', async () =>
     assert.deepEqual(opened.store.DirtyPaths().sort(), made.dirty);
     await opened.store.SaveAll();
     const { files } = opened;
-    assert.equal(files['pieces.csv'].split('\n').includes(made.csvRow), true);
-    assert.deepEqual(JSON.parse(files['gear.json']).at(-1), made.gear);
-    assert.deepEqual(JSON.parse(files['typed.json']).armour[made.key], made.typed);
-    assert.equal(JSON.parse(files['groups.json']).items[made.id], made.group);
+    assert.equal(files[FILE_NAMES.pieces].split(WORDS.lineEnd).includes(made.csvRow), true);
+    assert.deepEqual(JSON.parse(files[FILE_NAMES.gear]).at(-1), made.gear);
+    assert.deepEqual(JSON.parse(files[FILE_NAMES.typed])[WORDS.armour][made.key], made.typed);
+    assert.equal(JSON.parse(files[FILE_NAMES.groups])[WORDS.items][made.id], made.group);
     assert.deepEqual(JSON.parse(files[made.sheetFile]), made.sheet);
-    assert.deepEqual(JSON.parse(files['unlocks.json']).initial, made.starter);
+    assert.deepEqual(JSON.parse(files[FILE_NAMES.unlocks])[WORDS.initial], made.starter);
 });
 
-test('a new id is refused when any home holds it, in any letter case', async () =>
+test(fixture.titles.clash, async () =>
 {
     for (const clash of fixture.clashes)
     {
@@ -243,14 +245,14 @@ test('a new id is refused when any home holds it, in any letter case', async () 
     }
 });
 
-test('removing a record takes its row and keys out of every home', async () =>
+test(fixture.titles.remove, async () =>
 {
     const { files, store, byKey } = await open();
     const entry = byKey(fixture.ids[0]);
     entry.Remove();
     await store.SaveAll();
-    assert.equal(files['pieces.csv'].includes('Alpha,'), false);
-    assert.deepEqual(JSON.parse(files['gear.json']), []);
-    assert.deepEqual(JSON.parse(files['typed.json']).armour, {});
-    assert.deepEqual(JSON.parse(files['groups.json']).items, {});
+    assert.equal(files[FILE_NAMES.pieces].includes(WORDS.removedCsvText), false);
+    assert.deepEqual(JSON.parse(files[FILE_NAMES.gear]), []);
+    assert.deepEqual(JSON.parse(files[FILE_NAMES.typed])[WORDS.armour], {});
+    assert.deepEqual(JSON.parse(files[FILE_NAMES.groups])[WORDS.items], {});
 });

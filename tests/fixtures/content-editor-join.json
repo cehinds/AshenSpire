@@ -294,5 +294,39 @@
   ],
   "created": {
     "sheetFolder": "sheets"
+  },
+  "fileNames": {
+    "$note": "The files of the section's homes, as keys of `files`.",
+    "pieces": "pieces.csv",
+    "gear": "gear.json",
+    "typed": "typed.json",
+    "groups": "groups.json",
+    "unlocks": "unlocks.json"
+  },
+  "words": {
+    "$note": "Keys and text the test reads out of the parsed files.",
+    "initial": "initial",
+    "armour": "armour",
+    "items": "items",
+    "gearField": "range",
+    "lineEnd": "\n",
+    "removedCsvText": "Alpha,",
+    "folderSeparator": "/",
+    "space": " ",
+    "labelPath": "piece.name"
+  },
+  "titles": {
+    "primary": "every primary row is a record, named by the id template",
+    "reads": "a record reads each home through its own prefix",
+    "mirror": "an edit with a mirror writes both homes and nothing else",
+    "lazy": "a home the record has no data in yet is made by the first edit",
+    "scalar": "an id-to-word home reads and writes as one value",
+    "missing": "a record lists the homes it has no data in, never counting an optional one",
+    "folder": "a folder home is the record's own file, edited in place",
+    "folderCreate": "the first edit of a missing folder home creates its file, named by the key",
+    "member": "a list home reads as a flag; the flag adds or removes the key",
+    "create": "a new record writes the template's block into every home",
+    "clash": "a new id is refused when any home holds it, in any letter case",
+    "remove": "removing a record takes its row and keys out of every home"
   }
 }
