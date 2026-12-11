@@ -108,3 +108,64 @@ export function PanelFields(plan)
             : [];
     });
 }
+
+/**
+ * What each card view does with the selected parts: show, hide or inherit the default.
+ * @param {object[]} views The card views ({ id, label, parts }).
+ * @param {string[]} viewPartIds The card-view part id of each selected part.
+ * @param {object} words { inherit, mixed }: the inherit state and the mixed marker.
+ * @returns {{viewId: string, label: string, state: string}[]} One row per view; the state is the
+ *   shared one, or words.mixed where the parts differ.
+ */
+export function VisibilityRows(views, viewPartIds, words)
+{
+    return views.map((view) =>
+    {
+        const shared = SharedValue(viewPartIds.map((id) => view.parts?.[id] ?? words.inherit));
+
+        return {
+            viewId: view.id,
+            label: view.label,
+            state: shared.mixed
+                ? words.mixed
+                : shared.value,
+        };
+    });
+}
+
+/**
+ * The views after one view's state is set for the selected parts; inherit removes the key.
+ * @param {object[]} views The card views.
+ * @param {string} viewId The view to change.
+ * @param {string[]} viewPartIds The card-view part ids to set.
+ * @param {string} state show, hide or inherit.
+ * @param {string} inherit The inherit state.
+ * @returns {object[]} A changed copy; the input is left alone.
+ */
+export function SetVisibility(views, viewId, viewPartIds, state, inherit)
+{
+    return views.map((view) =>
+    {
+        if (view.id !== viewId)
+        {
+            return view;
+        }
+        const parts = { ...view.parts };
+        for (const id of viewPartIds)
+        {
+            if (state === inherit)
+            {
+                delete parts[id];
+            }
+            else
+            {
+                parts[id] = state;
+            }
+        }
+
+        return {
+            ...view,
+            parts,
+        };
+    });
+}

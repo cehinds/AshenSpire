@@ -1,9 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GoverningRules, PanelFields, SharedValue } from '../src/model/partPanel.js';
+import {
+    GoverningRules,
+    PanelFields,
+    SetVisibility,
+    SharedValue,
+    VisibilityRows,
+} from '../src/model/partPanel.js';
 import fixture from './fixtures/part-panel.json' with { type: 'json' };
 
-const [onceTitle, mixedTitle, alsoTitle, emptyTitle] = fixture.titles;
+const [onceTitle, mixedTitle, alsoTitle, emptyTitle, rowsTitle, setTitle] = fixture.titles;
 const { plan, expected } = fixture;
 const indexOf = (entry) => fixture.indexByPart[entry.partId] ?? -1;
 
@@ -49,4 +55,24 @@ test(emptyTitle, () =>
         .map((field) => field.path);
 
     assert.deepEqual(headings, expected.headings);
+});
+
+test(rowsTitle, () =>
+{
+    const { views, ids, words, expectedStates } = fixture.visibility;
+    const rows = VisibilityRows(views, ids, words);
+
+    assert.deepEqual(rows.map((row) => row.state), expectedStates);
+});
+
+test(setTitle, () =>
+{
+    const { views, ids, words, setState, expectedAfter, expectedCleared } = fixture.visibility;
+    const [firstView] = views;
+    const shown = SetVisibility(views, firstView.id, ids, setState, words.inherit);
+    const cleared = SetVisibility(shown, firstView.id, ids, words.inherit, words.inherit);
+
+    assert.deepEqual(shown[0].parts, expectedAfter);
+    assert.deepEqual(cleared[0].parts, expectedCleared);
+    assert.deepEqual(views[0].parts, fixture.visibility.views[0].parts);
 });

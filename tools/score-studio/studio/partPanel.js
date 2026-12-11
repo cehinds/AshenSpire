@@ -9,8 +9,10 @@ import {
     PanelFields,
     ResolveTextRule,
     RulesInForce,
+    SetVisibility,
     StyleFromPart,
     TextPartsOf,
+    VisibilityRows,
 } from '../engineAdapter.js';
 import { RuleName, RuleSummary } from './textRuleSource.js';
 import { ShowGameRulesSection } from './gameRulesHost.js';
@@ -275,6 +277,74 @@ function buildHead(entries)
     return head;
 }
 
+async function cardViewsRoot()
+{
+    const store = await ContentEditorStore();
+    await store.Load(config.visibility.file);
+
+    return {
+        store,
+        root: store.Root(config.visibility.file)[config.visibility.rootKey],
+    };
+}
+
+function viewPartIds(entries)
+{
+    return entries
+        .map((entry) => config.visibility.partMap[entry.partId])
+        .filter(Boolean);
+}
+
+async function setViewState(entries, viewId, state)
+{
+    const { store, root } = await cardViewsRoot();
+    const key = config.visibility.viewsKey;
+    root[key] = SetVisibility(root[key], viewId, viewPartIds(entries), state, config.visibility.inherit);
+    store.MarkChanged(config.visibility.file);
+    showVisibility(entries);
+}
+
+function visibilitySelect(entries, row, states)
+{
+    const select = element(tags.select, classes.select);
+    const choices = row.state === config.visibility.mixed
+        ? [config.visibility.mixed, ...states]
+        : states;
+    choices.forEach((choice) =>
+    {
+        const option = element(tags.option, config.blank, choice);
+        option.value = choice;
+        select.append(option);
+    });
+    select.value = row.state;
+    select.addEventListener(config.changeEvent, () => setViewState(entries, row.viewId, select.value));
+
+    return select;
+}
+
+async function showVisibility(entries)
+{
+    const body = document.querySelector(selectors.formBody);
+    const ids = viewPartIds(entries);
+    if (!body?.parentElement || !ids.length)
+    {
+        return;
+    }
+    const { root } = await cardViewsRoot();
+    const block = element(tags.div, classes.head);
+    block.classList.add(classes.visible);
+    block.append(element(tags.div, classes.row, words.visibility));
+    const rows = VisibilityRows(root[config.visibility.viewsKey], ids, config.visibility);
+    rows.forEach((row) =>
+    {
+        const line = element(tags.div, classes.row, row.label);
+        line.append(visibilitySelect(entries, row, config.visibility.states));
+        block.append(line);
+    });
+    body.parentElement.querySelector(selectors.visible)?.remove();
+    body.after(block);
+}
+
 function showHead(entries)
 {
     const body = document.querySelector(selectors.formBody);
@@ -284,6 +354,7 @@ function showHead(entries)
     }
     body.parentElement.querySelector(selectors.head)?.remove();
     body.before(buildHead(entries));
+    showVisibility(entries);
 }
 
 async function present(entries)
@@ -317,6 +388,12 @@ function onSync()
     {
         setTimeout(() => showHead(selected), config.settleMs);
     }
+}
+
+/** The section a click on a text part opens: the part panel. */
+export function PartPanelSection()
+{
+    return config.section;
 }
 
 /** True when the panel owns the selection (text parts are selected). */
