@@ -30,7 +30,9 @@ export function ScaleAfter(start, factor, snapOff)
 /** The vertical offset in cqw after a move of delta cqw from the one the part started with. */
 export function OffsetAfter(start, delta, snapOff)
 {
-    return SnapToGrid(start + delta, [], snapOff);
+    return delta === 0
+        ? start
+        : SnapToGrid(start + delta, [], snapOff);
 }
 
 /** The multiplier a part with none set starts from. */

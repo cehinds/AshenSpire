@@ -2,7 +2,12 @@
 // Shift-scroll to resize. One part gets its own handles; several parts get one box around them,
 // and a move or scale applies the same delta or factor to each, written to its own field. The
 // drivers (faceHandles/drivers.js) know the fields; this module only draws and tracks the drag.
-import { MoveSessions, ScaleShift, ScaleSessions } from '../engineAdapter.js';
+import {
+    MoveSessions,
+    ScaleShift,
+    ScaleSessions,
+    SetSnapSettings,
+} from '../engineAdapter.js';
 import {
     FaceElementOf,
     OnFaceSelectionChange,
@@ -83,6 +88,12 @@ function handledEntries(entries)
             entry,
             driver: DriverFor(entry),
             element: FaceElementOf(entry),
+        }))
+        .map((item) => ({
+            ...item,
+            element: item.element && item.driver?.HandleElement
+                ? item.driver.HandleElement(item.element, item.entry)
+                : item.element,
         }))
         .filter((item) => item.driver && item.element);
     const faceKey = withDrivers[0]?.entry.faceKey;
@@ -172,6 +183,38 @@ function applyResize(sessions, handle, pixelDelta, scope, event)
     scaleGroup(sessions, factor, scope, options.snapOff);
 }
 
+// The pointer's total travel from the press, with Shift slowing the part of it made while held.
+// Nothing moves until the pointer has travelled the drag threshold, so a click changes nothing.
+function advanceTrack(track, origin, moveEvent)
+{
+    const step = {
+        x: moveEvent.clientX - track.last.x,
+        y: moveEvent.clientY - track.last.y,
+    };
+    const gain = moveEvent[config.fineKey]
+        ? config.fineGain
+        : config.single;
+    track.last = {
+        x: moveEvent.clientX,
+        y: moveEvent.clientY,
+    };
+    track.pixelDelta = {
+        x: track.pixelDelta.x + step.x * gain,
+        y: track.pixelDelta.y + step.y * gain,
+    };
+    if (track.started)
+    {
+        return;
+    }
+    const travelled = Math.hypot(moveEvent.clientX - origin.x, moveEvent.clientY - origin.y);
+    if (travelled < config.dragThresholdPx)
+    {
+        return;
+    }
+    track.started = true;
+    BeginContentGesture();
+}
+
 async function beginGesture(event, handle)
 {
     event.preventDefault();
@@ -182,24 +225,26 @@ async function beginGesture(event, handle)
         ...faceUnit(items),
         start: groupRect(items),
     };
-    BeginContentGesture();
     const sessions = await beginSessions(items);
     const origin = {
         x: event.clientX,
         y: event.clientY,
     };
+    SetSnapSettings({ thresholdCqw: config.snapRadiusPx / scope.perCqw });
+    const track = { started: false, last: origin, pixelDelta: { x: 0, y: 0 } };
     const move = (moveEvent) =>
     {
-        const pixelDelta = {
-            x: moveEvent.clientX - origin.x,
-            y: moveEvent.clientY - origin.y,
-        };
-        if (handle)
+        advanceTrack(track, origin, moveEvent);
+        if (!track.started)
         {
-            applyResize(sessions, handle, pixelDelta, scope, moveEvent);
             return;
         }
-        applyMove(sessions, pixelDelta, scope, moveEvent);
+        if (handle)
+        {
+            applyResize(sessions, handle, track.pixelDelta, scope, moveEvent);
+            return;
+        }
+        applyMove(sessions, track.pixelDelta, scope, moveEvent);
     };
     const finish = (cancelled) =>
     {

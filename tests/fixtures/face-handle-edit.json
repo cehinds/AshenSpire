@@ -327,5 +327,13 @@
             "Keyword line",
             "Reminder"
         ]
+    },
+    "verticalMove": {
+        "title": "a vertical drag shifts top and bottom by the same amount and leaves left, right and size alone",
+        "delta": {
+            "x": 0,
+            "y": 8.3
+        },
+        "tolerance": 0.0001
     }
 }
