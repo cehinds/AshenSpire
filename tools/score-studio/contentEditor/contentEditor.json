@@ -2285,10 +2285,72 @@
           "hint": "A card with one of these tags starts its text with the tag's label, such as Power."
         },
         {
-          "path": "prefixFormat",
-          "label": "Prefix prints as",
+          "path": "keywordLine.format",
+          "label": "Keyword line",
           "type": "text",
-          "hint": "{label} is the tag's label."
+          "hint": "The first line of a card's text, as in Magic. {keywords} are the card's prefix tags, such as Power."
+        },
+        {
+          "path": "keywordLine.separator",
+          "label": "Between keywords",
+          "type": "text",
+          "hint": "Joins two keywords on the keyword line, such as a comma and a space."
+        },
+        {
+          "path": "keywordLine.blockBreak",
+          "label": "Line break between blocks",
+          "type": "text",
+          "hint": "What ends the keyword line and separates the ability line from the reminder line. Write \\n for a new line."
+        },
+        {
+          "path": "keywordLine.plainBreak",
+          "label": "Line break in plain text",
+          "type": "text",
+          "hint": "What a screen reader and the card's label read in place of the line break."
+        },
+        {
+          "path": "faceStyle.keywordWeight",
+          "label": "Keyword line weight",
+          "type": "text",
+          "hint": "Font weight of the keyword line on the card face, such as 700 for bold."
+        },
+        {
+          "path": "faceStyle.reminderStyle",
+          "label": "Reminder line style",
+          "type": "text",
+          "hint": "Font style of the reminder line on the card face, such as italic."
+        },
+        {
+          "path": "reminder.show.default",
+          "label": "Show reminder text",
+          "type": "boolean",
+          "hint": "On: a keyword's reminder prints under the ability. Off: never, unless a card type below turns it on."
+        },
+        {
+          "path": "reminder.show.byCardType",
+          "label": "Reminder by card type",
+          "type": "map",
+          "valueType": "boolean",
+          "keySuggest": {
+            "section": "cardTypes"
+          },
+          "hint": "A card type here overrides Show reminder text: tick to show, untick to hide."
+        },
+        {
+          "path": "reminder.format",
+          "label": "Reminder format",
+          "type": "text",
+          "hint": "How a reminder prints. {text} is the tag's reminder, usually inside parentheses."
+        },
+        {
+          "path": "reminder.texts",
+          "label": "Reminder text by tag",
+          "type": "map",
+          "valueType": "text",
+          "keySuggest": {
+            "file": "games/ashenspire/content/nodes.csv"
+          },
+          "hint": "One short line per tag, such as Triggers when you play the same stance twice in a row. No dashes."
         },
         {
           "path": "tokens.chipLook.tag.showsGlyph",
@@ -2334,7 +2396,13 @@
           "path": "foldTags.trait:chain.template",
           "label": "Chain sentence",
           "type": "text",
-          "hint": "A card with the Chain tag and its trigger reads this. {prefix} other tags, {lead} the stance and Chain, {stancePlural} the plural, {effect} what happens."
+          "hint": "A card with the Chain tag and its trigger reads this, such as Attack Chain: Gain 1 Block. {prefix} the keyword line, {lead} the stance and Chain, {effect} what happens, {stancePlural} the plural for reminders."
+        },
+        {
+          "path": "foldTags.trait:chain.capitalEffect",
+          "label": "Chain effect starts with a capital",
+          "type": "boolean",
+          "hint": "On: the effect after the colon starts with a capital letter."
         },
         {
           "path": "foldTags.trait:chain.pluralFormat",

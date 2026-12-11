@@ -3,9 +3,14 @@
 // not promote this budget: every ordinary face owes the same three lines.
 import { effectiveD20Percent } from './d20Chance.js';
 import { SplitAfter } from './splitAfter.js';
-import { SplitPrefix } from './cardTextGrammar.js';
+import { SplitFaceBlocks, SplitPrefix } from './cardTextGrammar.js';
 
 export const FACE_EFFECT_LINES = 3;
+// The keyword line and the reminder lines print on their own lines and never count against the clause budget.
+export const KEYWORD_CLAUSE_KIND = 'keyword';
+export const REMINDER_CLAUSE_KIND = 'reminder';
+export const UNBUDGETED_CLAUSE_KINDS = [KEYWORD_CLAUSE_KIND, REMINDER_CLAUSE_KIND];
+let openersKept = false;
 const COST_CLAUSE_KIND = 'cost';
 const EFFECT_CLAUSE_KIND = 'effect';
 // Owner, 2026-10-31: one to three lines, at most five words per line. A line
@@ -49,7 +54,7 @@ const shortenLine = (html, keepOpeners) => html.replace(/At the end of your turn
   .replace(/^Your attacks apply (\d+ \w+) per stack/, 'Attacks: +$1 per stack').replace(/\(maximum (\d+)\)/g, '(max $1)').replace(/\.\s*$/, '').trim();
 const shorten = html => {
   const { prefix, rest } = SplitPrefix(html);
-  return prefix + shortenLine(rest, Boolean(prefix));
+  return prefix + shortenLine(rest, openersKept || Boolean(prefix));
 };
 // A downside is never hidden or dropped for another line: it is listed first and kept (owner review, 2026-10-31).
 const COST_RE = /\b(?:take \d+ damage|lose \d+ HP|exhaust|one play per combat|discard|ethereal|cannot|unplayable)\b/i;
@@ -191,6 +196,30 @@ function withChance(html, effects, registries) {
  * before the face-line slice that bounds the compact face.
  */
 export function cardFaceProjection(def, opts = {}) {
+  const { keyword, body, reminders } = SplitFaceBlocks(opts.authoredHtml || '');
+  if (!keyword && !reminders.length) return bodyFaceProjection(def, opts);
+  openersKept = Boolean(keyword);
+  try {
+    const projection = bodyFaceProjection(def, { ...opts, authoredHtml: body });
+    return withKeywordClauses(projection, keyword, reminders);
+  } finally {
+    openersKept = false;
+  }
+}
+
+// The keyword line leads and the reminder lines follow, in the compact reading and the roomy one.
+function withKeywordClauses(projection, keyword, reminders) {
+  const lead = keyword ? [{ kind: KEYWORD_CLAUSE_KIND, html: keyword }] : [];
+  const tail = reminders.map(html => ({ kind: REMINDER_CLAUSE_KIND, html }));
+  const wrap = clauses => [...lead, ...clauses, ...tail];
+  return {
+    ...projection,
+    clauses: wrap(projection.clauses),
+    ...(projection.roomy ? { roomy: { ...projection.roomy, clauses: wrap(projection.roomy.clauses) } } : {}),
+  };
+}
+
+function bodyFaceProjection(def, opts = {}) {
   const compact = compactFaceProjection(def, opts);
   const { roomy: budget, roomyLines = opts.lines ?? null, authoredHtml = '', registries = null, effects = def.effects || [] } = opts;
   if (!budget) return compact;

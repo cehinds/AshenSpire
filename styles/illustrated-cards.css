@@ -81,6 +81,17 @@
   justify-content: var(--ic-rules-justify, center);
 }
 
+/* The keyword line and the reminder line each print on their own line (card wording, faceStyle). */
+:root .illustrated-card-face .face-line[data-face-kind='keyword'] {
+  display: block;
+  font-weight: var(--ic-keyword-weight, 700);
+}
+
+:root .illustrated-card-face .face-line[data-face-kind='reminder'] {
+  display: block;
+  font-style: var(--ic-reminder-style, italic);
+}
+
 :root .deck-view-modal .illustrated-card-face .ic-layer[data-component='rules'] {
   justify-content: var(--ic-rules-justify, flex-end);
 }

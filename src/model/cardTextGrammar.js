@@ -170,9 +170,30 @@ function tagLead(tag, stance)
         : token;
 }
 
-function prefixTextOf(tag)
+// The keyword line for these tags: "Power, Chain" and the break that ends it.
+function keywordLineOf(tags)
 {
-    return fill(settings().prefixFormat, { label: tagLead(tag) });
+    const { keywordLine } = settings();
+    const keywords = tags
+        .map((tag) => tagLead(tag))
+        .join(keywordLine.separator);
+
+    return fill(keywordLine.format, { keywords }) + keywordLine.blockBreak;
+}
+
+// Every keyword line the prefix tags can print, longest first, so a line is read whole.
+function possibleKeywordLines()
+{
+    let subsets = [[]];
+    for (const tag of settings().prefixTags)
+    {
+        subsets = subsets.concat(subsets.map((subset) => [...subset, tag]));
+    }
+
+    return subsets
+        .filter((subset) => subset.length)
+        .map(keywordLineOf)
+        .sort((first, second) => second.length - first.length);
 }
 
 /** The label of the first prefix tag a card has ("Power"), or '' for none. */
@@ -186,16 +207,44 @@ export function PrefixLabel(tags)
 }
 
 /**
- * The prefix a card's tags earn as printed ("{power}: {chain}: "), or '' for none.
+ * The keyword line a card's tags earn as printed ("{power}, {chain}" and a break), or '' for none.
  * @param {string[]} tags The card's tags.
  * @param {string[]} skip Tags the sentence says itself (a folded tag).
  */
 export function PrefixText(tags, skip = [])
 {
-    return heldPrefixTags(tags)
-        .filter((tag) => !skip.includes(tag))
-        .map(prefixTextOf)
-        .join(NONE);
+    const printed = heldPrefixTags(tags).filter((tag) => !skip.includes(tag));
+
+    return printed.length
+        ? keywordLineOf(printed)
+        : NONE;
+}
+
+function remindersShown(cardType)
+{
+    const { show } = settings().reminder;
+
+    return show.byCardType?.[cardType] ?? show.default;
+}
+
+/**
+ * The reminder lines a card's keywords earn, each after a break, or '' for none.
+ * @param {string[]} tags The card's tags.
+ * @param {string} cardType The card's type, which may switch reminders off or on.
+ */
+export function ReminderText(tags, cardType)
+{
+    const { reminder, keywordLine } = settings();
+    if (!remindersShown(cardType))
+    {
+        return NONE;
+    }
+    const lines = heldPrefixTags(tags)
+        .map((tag) => reminder.texts[tag])
+        .filter(Boolean)
+        .map((text) => keywordLine.blockBreak + fill(reminder.format, { text }));
+
+    return lines.join(NONE);
 }
 
 /** The text with its tag prefix in front; unchanged when the card earns none or has no text. */
@@ -206,25 +255,10 @@ export function WithPrefix(tags, text)
         : text;
 }
 
-function leadingPrefix(text)
-{
-    const found = settings().prefixTags
-        .map(prefixTextOf)
-        .find((prefix) => text.startsWith(prefix));
-
-    return found ?? NONE;
-}
-
-/** Splits leading prefixes off a line: { prefix: '{power}: ', rest } or { prefix: '', rest }. */
+/** Splits the keyword line off a text: { prefix: '{power}\n', rest } or { prefix: '', rest }. */
 export function SplitPrefix(text)
 {
-    let prefix = NONE;
-    let step = leadingPrefix(text);
-    while (step)
-    {
-        prefix += step;
-        step = leadingPrefix(text.slice(prefix.length));
-    }
+    const prefix = possibleKeywordLines().find((line) => text.startsWith(line)) ?? NONE;
 
     return {
         prefix,
@@ -305,7 +339,9 @@ export function RecurringSentence(parts)
             ...foldTokens,
             duration: durationText(parts),
             when: whenText(parts),
-            effect: effectText(parts),
+            effect: rule?.capitalEffect
+                ? upperFirst(effectText(parts))
+                : effectText(parts),
             if: ifText(parts),
         },
         parts.prefix,
@@ -373,4 +409,46 @@ export function TagFold(tags, eventId, predicates)
     }
 
     return null;
+}
+
+/**
+ * Takes a text apart into the blocks the face prints on their own lines.
+ * @param {string} text A card's text, tokens or html.
+ * @returns {{keyword: string, body: string, reminders: string[]}} The keyword line (no break),
+ *   the ability lines between, and each reminder line.
+ */
+export function SplitFaceBlocks(text)
+{
+    const { reminder, keywordLine } = settings();
+    const { blockBreak } = keywordLine;
+    const [opening, closing] = reminder.format.split('{text}');
+    const { prefix, rest } = SplitPrefix(text);
+    const reminders = [];
+    let body = rest;
+    let at = body.lastIndexOf(blockBreak);
+    while (at >= FIRST)
+    {
+        const line = body.slice(at + blockBreak.length);
+        if (!line.startsWith(opening) || !line.endsWith(closing))
+        {
+            break;
+        }
+        reminders.unshift(line);
+        body = body.slice(FIRST, at);
+        at = body.lastIndexOf(blockBreak);
+    }
+
+    return {
+        keyword: prefix.slice(FIRST, prefix.length - (prefix ? blockBreak.length : FIRST)),
+        body,
+        reminders,
+    };
+}
+
+/** The text with each block break read as the words' own pause, for labels and plain readers. */
+export function PlainBlockBreaks(text)
+{
+    const { blockBreak, plainBreak } = settings().keywordLine;
+
+    return text.split(blockBreak).join(plainBreak);
 }

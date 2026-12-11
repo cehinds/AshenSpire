@@ -8,11 +8,12 @@ import '../tools/score-studio/studio/cardFaceBuild.js';
 import { TextFromEffects, TriggerPreviewSentence } from '../tools/score-studio/studio/effectText.js';
 import { WordingFiles, WordingFromFiles } from '../tools/score-studio/studio/cardWordingFiles.js';
 import { SetCardTextWording, SplitPrefix } from '../src/model/cardTextGrammar.js';
+import { balanceCardText } from '../src/model/effectConfig.js';
 import { staticCardTokens } from '../src/model/playingCard.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { CardTextWords } from '../src/ui/components/cardTextChips.js';
 import { StaleTextTokens } from '../tools/score-studio/studio/cardText.js';
-import { cardFaceProjection } from '../src/model/cardFaceProjection.js';
+import { cardFaceProjection, UNBUDGETED_CLAUSE_KINDS } from '../src/model/cardFaceProjection.js';
 import { AutoTextApplies } from '../tools/score-studio/studio/cardEdit.js';
 import fixture from './fixtures/card-text-grammar-cards.json' with { type: 'json' };
 import eventsFile from '../games/ashenspire/rules/vocab/events.json' with { type: 'json' };
@@ -25,6 +26,8 @@ const [
     fifthTitle,
     sixthTitle,
     seventhTitle,
+    eighthTitle,
+    ninthTitle,
 ] = fixture.titles;
 
 function cardFor(entry)
@@ -120,12 +123,11 @@ test(fourthTitle, () =>
 
 test(fifthTitle, () =>
 {
-    for (const line of fixture.faceLines)
-    {
-        const face = cardFaceProjection(fixture.base, { authoredHtml: line.text });
+    const [line] = fixture.faceLines;
+    const face = cardFaceProjection(fixture.base, { authoredHtml: line.text });
+    const body = face.clauses.filter((clause) => !UNBUDGETED_CLAUSE_KINDS.includes(clause.kind));
 
-        assert.deepEqual(face.clauses.map((clause) => clause.html), [line.clause]);
-    }
+    assert.deepEqual(body.map((clause) => clause.html), line.clauses);
 });
 
 test(sixthTitle, () =>
@@ -145,4 +147,45 @@ test(seventhTitle, () =>
     };
 
     assert.deepEqual(StaleTextTokens(card), []);
+});
+
+function chainWith(entry, wording)
+{
+    const card = chainCard(entry);
+    try
+    {
+        SetCardTextWording({ settings: { ...balanceCardText, ...wording } });
+
+        return shownText(card);
+    }
+    finally
+    {
+        SetCardTextWording();
+    }
+}
+
+test(eighthTitle, () =>
+{
+    const [entry] = fixture.chain.rendered;
+    const [plainEntry] = fixture.chain.noReminder;
+
+    assert.equal(chainWith(entry, {}), entry.expected);
+    assert.equal(chainWith(entry, fixture.chain.reminderOff), plainEntry.expected);
+    assert.equal(chainWith(entry, fixture.chain.reminderOffByType), plainEntry.expected);
+    assert.match(TextFromEffects(chainCard(entry)), /\{block\}/);
+});
+
+test(ninthTitle, () =>
+{
+    const [, line] = fixture.faceLines;
+    const face = cardFaceProjection(fixture.base, { authoredHtml: line.text });
+    const kinds = face.clauses.map((clause) => clause.kind);
+
+    assert.deepEqual(kinds, ['keyword', 'effect', 'reminder']);
+    assert.equal(face.clauses[0].html, line.keyword);
+    assert.deepEqual(face.clauses.at(-1).html, line.reminders[0]);
+    assert.deepEqual(
+        face.clauses.filter((clause) => clause.kind === 'effect').map((clause) => clause.html),
+        line.clauses,
+    );
 });

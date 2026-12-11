@@ -108,37 +108,37 @@
       "label": "a prefix leads and the capital follows it",
       "kind": "recurring",
       "parts": {
-        "prefix": "{power}: ",
+        "prefix": "{power}\n",
         "eventId": "playerTurnEnd",
         "effects": [
           "Gain 1 Block."
         ]
       },
-      "expected": "{power}: At the end of your turn, gain 1 Block."
+      "expected": "{power}\nAt the end of your turn, gain 1 Block."
     },
     {
       "label": "a prefix with a duration",
       "kind": "recurring",
       "parts": {
-        "prefix": "{power}: ",
+        "prefix": "{power}\n",
         "eventId": "hpLost",
         "duration": "once per turn",
         "effects": [
           "Gain 1 Block."
         ]
       },
-      "expected": "{power}: Once per turn, when you take damage, gain 1 Block."
+      "expected": "{power}\nOnce per turn, when you take damage, gain 1 Block."
     },
     {
       "label": "a one-shot power",
       "kind": "once",
       "parts": {
-        "prefix": "{power}: ",
+        "prefix": "{power}\n",
         "effects": [
           "Gain 1 MP."
         ]
       },
-      "expected": "{power}: Gain 1 MP."
+      "expected": "{power}\nGain 1 MP."
     }
   ],
   "prefixes": [
@@ -148,7 +148,7 @@
         "trait:power"
       ],
       "text": "Gain 1 MP.",
-      "expected": "{power}: Gain 1 MP."
+      "expected": "{power}\nGain 1 MP."
     },
     {
       "label": "another card is left alone",
@@ -208,8 +208,8 @@
   "splits": [
     {
       "label": "a Power line",
-      "text": "{power}: Gain 1 MP.",
-      "prefix": "{power}: ",
+      "text": "{power}\nGain 1 MP.",
+      "prefix": "{power}\n",
       "rest": "Gain 1 MP."
     },
     {

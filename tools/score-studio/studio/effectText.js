@@ -15,6 +15,7 @@ import { TriggerFold, TriggerSentences } from './triggerWords.js';
 import {
     OnceSentence,
     PrefixText,
+    ReminderText,
 } from '../engineAdapter.js';
 
 const SUBCLASS_PREFIX = effectConfig.subclassPrefix;
@@ -329,7 +330,8 @@ export function TextFromEffects(def)
     );
     if (prefix && !firstTrigger && (def.effects || []).length)
     {
-        return onlyEffectsSentence(def, prefix).join(CLAUSE_SEPARATOR);
+        return onlyEffectsSentence(def, prefix).join(CLAUSE_SEPARATOR)
+            + ReminderText(def.tags, def.type);
     }
     const bind = trigger => numberRepeatedTokens(trigger, counts);
     clauses.push(...TriggerSentences(def, effectClause, leadsText ? prefix : '', fold, bind));
@@ -338,7 +340,9 @@ export function TextFromEffects(def)
     {
         return clauseText.noEffect();
     }
-    return leadsText
+    const lead = leadsText
         ? text
         : prefix + text;
+
+    return lead + ReminderText(def.tags, def.type);
 }

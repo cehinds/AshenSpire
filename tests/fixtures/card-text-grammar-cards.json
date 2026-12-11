@@ -24,7 +24,7 @@
           "family": "maneuver:"
         }
       },
-      "expected": "{power}: When you play a card of the same stance as your last, gain {block} Block."
+      "expected": "{power}\nWhen you play a card of the same stance as your last, gain {block} Block."
     },
     {
       "label": "end of turn plus an if condition",
@@ -35,7 +35,7 @@
           "stance": "gorefire"
         }
       },
-      "expected": "{power}: At the end of your turn, gain {block} Block if you are in Gorefire Stance stance."
+      "expected": "{power}\nAt the end of your turn, gain {block} Block if you are in Gorefire Stance stance."
     },
     {
       "label": "a duration leads",
@@ -43,7 +43,7 @@
         "on": "hpLost",
         "limitPerTurn": 1
       },
-      "expected": "{power}: Once per turn, when you take damage, gain {block} Block."
+      "expected": "{power}\nOnce per turn, when you take damage, gain {block} Block."
     },
     {
       "label": "a non-power trigger card has no prefix",
@@ -62,7 +62,7 @@
           "amount": 3
         }
       ],
-      "expected": "{power}: Gain {block} Block."
+      "expected": "{power}\nGain {block} Block."
     },
     {
       "label": "Grit with the chain tag: the token says the trigger",
@@ -77,7 +77,7 @@
           "family": "maneuver:"
         }
       },
-      "expected": "{power}: {chain}. Repeat plays gain {block} Block."
+      "expected": "{power}\n{chain}: Gain {block} Block.\n(Triggers when you play the same stance twice in a row.)"
     },
     {
       "label": "a chain of one stance puts the stance token first",
@@ -93,7 +93,7 @@
           "value": "attack"
         }
       },
-      "expected": "{power}: {attack} {chain}. Repeat Attacks gain {block} Block."
+      "expected": "{power}\n{attack} {chain}: Gain {block} Block.\n(Triggers when you play the same stance twice in a row.)"
     },
     {
       "label": "a chain with a run length keeps its words",
@@ -109,7 +109,7 @@
           "atLeast": 3
         }
       },
-      "expected": "{power}: {chain}: When you play a card of the same stance as your last, 3 or more in a row, gain {block} Block."
+      "expected": "{power}, {chain}\nWhen you play a card of the same stance as your last, 3 or more in a row, gain {block} Block.\n(Triggers when you play the same stance twice in a row.)"
     }
   ],
   "edit": {
@@ -117,7 +117,7 @@
     "file": "events",
     "eventId": "cardPlayed",
     "when": "whenever you play a card",
-    "expected": "{power}: Whenever you play a card of the same stance as your last, gain {block} Block."
+    "expected": "{power}\nWhenever you play a card of the same stance as your last, gain {block} Block."
   },
   "override": {
     "$note": "A card with its own text keeps it: Studio does not write over it and the face prints it.",
@@ -131,7 +131,9 @@
     "a card with its own text keeps it and the face prints it",
     "a Power line keeps its trigger sentence whole on the face",
     "a folded chain card says its stance and its repeat, with the number bound to the card",
-    "a typed number token in a trigger-only card does not warn"
+    "a typed number token in a trigger-only card does not warn",
+    "Grit prints Power, then Attack Chain, with its reminder shown or hidden by wording",
+    "the face prints the keyword line first and the reminder last, outside the clause budget"
   ],
   "chain": {
     "$note": "Grit with the chain tag: block in a trigger, shown as the face reads it.",
@@ -152,31 +154,64 @@
         "label": "one stance, block 1",
         "stance": true,
         "amount": 1,
-        "expected": "Power: Attack Chain. Repeat Attacks gain 1 Block."
+        "expected": "Power\nAttack Chain: Gain 1 Block.\n(Triggers when you play the same stance twice in a row.)"
       },
       {
         "label": "no stance, block 1",
         "stance": false,
         "amount": 1,
-        "expected": "Power: Chain. Repeat plays gain 1 Block."
+        "expected": "Power\nChain: Gain 1 Block.\n(Triggers when you play the same stance twice in a row.)"
       },
       {
         "label": "one stance, block 2",
         "stance": true,
         "amount": 2,
-        "expected": "Power: Attack Chain. Repeat Attacks gain 2 Block."
+        "expected": "Power\nAttack Chain: Gain 2 Block.\n(Triggers when you play the same stance twice in a row.)"
       }
     ],
-    "typed": "{power}: {chain}. Repeat plays gain {block} Block."
+    "typed": "{power}\n{chain}: Gain {block} Block.",
+    "noReminder": [
+      {
+        "label": "one stance, block 1, reminders off",
+        "expected": "Power\nAttack Chain: Gain 1 Block."
+      }
+    ],
+    "reminderOff": {
+      "reminder": {
+        "show": {
+          "default": false,
+          "byCardType": {}
+        }
+      }
+    },
+    "reminderOffByType": {
+      "reminder": {
+        "show": {
+          "default": true,
+          "byCardType": {
+            "skill": false
+          }
+        }
+      }
+    }
   },
   "faceLines": [
     {
-      "text": "{power}: At the end of your turn, gain 1 Block if you are in Defend stance.",
-      "clause": "{power}: At the end of your turn, gain 1 Block if you are in Defend stance"
+      "text": "{power}\nAt the end of your turn, gain 1 Block if you are in Defend stance.",
+      "keyword": "{power}",
+      "clauses": [
+        "At the end of your turn, gain 1 Block if you are in Defend stance"
+      ]
     },
     {
-      "text": "{power}: When you play a card of the same stance as your last, gain 1 Block.",
-      "clause": "{power}: When you play a card of the same stance as your last, gain 1 Block"
+      "text": "{power}\n{attack} {chain}: Gain 1 Block.\n(Triggers when you play the same stance twice in a row.)",
+      "keyword": "{power}",
+      "clauses": [
+        "{attack} {chain}: Gain 1 Block"
+      ],
+      "reminders": [
+        "(Triggers when you play the same stance twice in a row.)"
+      ]
     }
   ]
 }

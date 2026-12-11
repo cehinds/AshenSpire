@@ -51,7 +51,8 @@ import { ACTION_SIGILS, SCHOOL_SIGILS, mirrorSigil } from '../../content/combatS
 import { compactCardRules, sigilExplanationHtml } from './combatSigilView.js';
 import { armsAsCoreCounter } from '../../model/profileStance.js';
 import { WitherFaceCount, CostGrowthFaceText, CardRuleRiderLines, cardFaceLines } from '../../model/cardFaceText.js';
-import { cardFaceProjection, FACE_EFFECT_LINES } from '../../model/cardFaceProjection.js';
+import { cardFaceProjection, FACE_EFFECT_LINES, UNBUDGETED_CLAUSE_KINDS } from '../../model/cardFaceProjection.js';
+import { PlainBlockBreaks } from '../../model/cardTextGrammar.js';
 import { roomyBudgetFor } from '../../model/cardFaceBudget.js';
 import { evadeGrantOnlyCard, CounterStacksForCard, FixCoreCounterStacks } from '../../model/fixCoreMechanics.js';
 import { wardReadsAsPoise, wardOffCardText } from '../../model/wardOffCardText.js';
@@ -507,7 +508,7 @@ export function renderCard(registries, ref, opts = {}) {
     // `roomy` asks for the second, fuller reading (cardFaceBudget.js); the fitter shows it only where it fits at its floor font.
     const projection = cardFaceProjection(def, { lines: faceLines, authoredHtml: appliedRules, faceHtml: summaryHtml, summaryComplete: generatedSummary.length > 0, registries,
       effects: opts.preview?.chargedEffects || def.effects || [], roomy: registries.gameProfile?.foundation?.mode === 'configured' && opts.level !== 'inspect' ? roomyBudgetFor(faceRules) : roomyBudgetFor(null), roomyLines: allFaceLines });
-    const clauseHtml = clauses => compactCardRules(clauses.map((line, i) => `<span class="face-line" data-face-kind="${line.kind}"${line.downside || line.kind === 'cost' ? ' data-face-downside="true"' : ''} data-face-clause="${i}">${CardTextChips(line.html.replace(/\.$/, ''))}.</span>`).join(' '));
+    const clauseHtml = clauses => compactCardRules(clauses.map((line, i) => `<span class="face-line" data-face-kind="${line.kind}"${line.downside || line.kind === 'cost' ? ' data-face-downside="true"' : ''} data-face-clause="${i}">${faceClauseText(line)}</span>`).join(' '));
     const rulesHtml = clauseHtml(projection.clauses);
     el.dataset.faceLines = String(projection.clauses.length);
     el.dataset.faceOmitted = String(projection.omitted);
@@ -879,7 +880,7 @@ export function cardPlainText(registries, ref, opts = {}) {
       + CardRuleRiderLines(def, opts.rules || null, ref?.instanceId || null)
           .map(line => ` ${line.html}.`)
           .join('');
-  return CardTextWords(String(rawText))
+  return CardTextWords(PlainBlockBreaks(String(rawText)))
     .replace(/<[^>]+>/g, '')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -1198,4 +1199,12 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
   html += common;
   if (rows.length) html += `<div class="inspection-tags">${rows.map((chip) => `<span class="inspection-tag${chip.effect ? ' inspection-tag-effect' : ''}" role="button" tabindex="0" data-tip="${esc(chip.tips.join(' '))}">${esc(chip.label)}</span>`).join('')}</div>`;
   return html;
+}
+
+// A clause prints as a sentence; the keyword and reminder lines print as they are written.
+function faceClauseText(line)
+{
+  return UNBUDGETED_CLAUSE_KINDS.includes(line.kind)
+    ? CardTextChips(line.html)
+    : `${CardTextChips(line.html.replace(/\.$/, ''))}.`;
 }

@@ -32,6 +32,7 @@ export {
     OnceSentence,
     PrefixText,
     QualifierPhrase,
+    ReminderText,
     RecurringSentence,
     SetCardTextWording,
     TagFold,
