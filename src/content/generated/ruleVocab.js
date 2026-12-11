@@ -615,7 +615,8 @@ export const ruleVocab = {
     {
       "id": "passive",
       "words": "while it is held",
-      "source": "passive"
+      "source": "passive",
+      "pickerOrder": 29
     },
     {
       "id": "ownerTurnStart",
