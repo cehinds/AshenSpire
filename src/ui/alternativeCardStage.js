@@ -26,6 +26,16 @@ import { createPaintGate, paintSignature } from './paintSignature.js';
 
 import { alternativeCardAnimationFamily, cardSequenceTiming, CARD_ANIMATION_ALIASES } from '../model/cardAnimationFamily.js';
 import './liveOverlayBrowserHost.js';
+// The unsquashed body box keys the static aura cache, so a hit squash reuses its bitmap.
+function auraBase(box)
+{
+  return {
+    x: box.left,
+    y: box.top,
+    width: box.width,
+    height: box.height,
+  };
+}
 const cached = new Map();
 function load(url) {
   if (!cached.has(url)) {
@@ -210,7 +220,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     currentArt={canvas,image:source,left,top,width,height,body};
     ctx.save();
     // Loaded outfit and hurt images never change their pixels after decoding.
-    auraRenderer.draw(ctx,source,filterFor(pose,playing?.sequence.action || playing?.action),left,top,width,height,{materialize:materialize&&!FxOff('glow'),still:FxOff('glow'),immutable:true,reuse:!!classSmash&&playing?.action==='smash'&&!clipping&&!reacting});ctx.restore();
+    auraRenderer.draw(ctx,source,filterFor(pose,playing?.sequence.action || playing?.action),left,top,width,height,{materialize:materialize&&!FxOff('glow'),still:FxOff('glow'),base:auraBase(normalized),immutable:true,reuse:!!classSmash&&playing?.action==='smash'&&!clipping&&!reacting});ctx.restore();
     // Trails share body registration, but never enter its aura or hit mask.
     if(effect && !still && !FxOff('sparks') &&!reducedMotionRequested() && !document.body.classList.contains('reduce-flashes')) {
       const overlay=images.get(effect);
