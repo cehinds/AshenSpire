@@ -159,6 +159,14 @@
         "hintKey": "advancedSettings.rows.cardPreviewEnabled.hint"
       },
       {
+        "id": "formRows",
+        "scope": "studio",
+        "type": "formRows",
+        "headingKey": "advancedSettings.formRows.heading",
+        "labelKeyPrefix": "advancedSettings.formRows.",
+        "inputType": "number"
+      },
+      {
         "id": "features",
         "scope": "studio",
         "type": "features",

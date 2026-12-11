@@ -3,6 +3,7 @@
 import config from '../config/layoutDefaults.json' with { type: 'json' };
 import {
     DefaultLayoutFile,
+    DocumentWithFormRow,
     DocumentWithSetting,
     SetDefaultLayoutDocument,
 } from './layoutDefaults.js';
@@ -29,6 +30,19 @@ export async function SaveDefaultLayout(document)
 export async function ChangeLayoutDefault(name, value)
 {
     const document = DocumentWithSetting(name, value);
+    if (!document)
+    {
+        return false;
+    }
+    await SaveDefaultLayout(document);
+    return true;
+}
+
+/** Changes one Form rows size of the default layout, applies it to open forms and saves.
+ * False for a value out of range. */
+export async function ChangeFormRow(id, value)
+{
+    const document = DocumentWithFormRow(id, value);
     if (!document)
     {
         return false;

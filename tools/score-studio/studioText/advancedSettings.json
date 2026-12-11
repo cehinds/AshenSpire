@@ -95,6 +95,54 @@
       "hint": "Switch a Studio feature off to take it out of the dock, the Properties views and the menus."
     }
   },
+  "formRows": {
+    "$note": "The Form rows group in Advanced settings: its heading and each setting's label and hover hint (by tunable id).",
+    "heading": "Form rows",
+    "heightPx": {
+      "label": "Row height",
+      "hint": "Height of every control in a Game rules form, in pixels."
+    },
+    "labelMinPercent": {
+      "label": "Label share",
+      "hint": "The least share of a row, in percent, the label keeps before a control gives way."
+    },
+    "stackBelowPx": {
+      "label": "Stack below",
+      "hint": "Below this form width in pixels a row stacks, label above control."
+    },
+    "numberCh": {
+      "label": "Number box width",
+      "hint": "Characters a number box holds; its width follows this."
+    },
+    "numberMinPx": {
+      "label": "Number box min",
+      "hint": "Narrowest a number box gets, in pixels."
+    },
+    "numberMaxPx": {
+      "label": "Number box max",
+      "hint": "Widest a number box gets, in pixels."
+    },
+    "selectMinPx": {
+      "label": "Select min",
+      "hint": "Narrowest a select gets, in pixels; it is as wide as its longest option."
+    },
+    "selectMaxPx": {
+      "label": "Select max",
+      "hint": "Widest a select gets, in pixels."
+    },
+    "textSharePercent": {
+      "label": "Text box share",
+      "hint": "Share of the form a text box takes, in percent."
+    },
+    "textMinPx": {
+      "label": "Text box min",
+      "hint": "Narrowest a text box gets, in pixels."
+    },
+    "textMaxPx": {
+      "label": "Text box max",
+      "hint": "Widest a text box gets, in pixels."
+    }
+  },
   "features": {
     "$note": "The Features list in Advanced settings: its headings, the Properties pane's name, and the reasons shown when a box is fixed.",
     "heading": "Features",

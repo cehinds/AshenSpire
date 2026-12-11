@@ -5,7 +5,9 @@
     "sizesFromConfig": "control sizes come from the form kit config, one variable per type",
     "wideFields": "wide types, multiline text and layout wide take the whole row",
     "cssRules": "the stylesheet keeps rows on one line at any panel width",
-    "labelFirst": "the label keeps its share first and a narrow form stacks, from config"
+    "labelFirst": "the label keeps its share first and a narrow form stacks, from config",
+    "contentSizes": "a select sizes to its content, a number box to its typical characters and a text box to its share, each clamped",
+    "relayout": "changing a Form rows setting re-lays an open form and a bad value is refused"
   },
   "fields": {
     "number": {
@@ -50,5 +52,15 @@
   "value": 1,
   "labelSelector": "label",
   "controlSelector": "input",
-  "encoding": "utf8"
+  "encoding": "utf8",
+  "sizeTypes": {
+    "select": "select",
+    "number": "number",
+    "text": "text"
+  },
+  "tuned": {
+    "id": "heightPx",
+    "value": 36
+  },
+  "domTag": "div"
 }

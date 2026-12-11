@@ -4,7 +4,18 @@
   "$note_storageKey": "Where the inspector keeps its own preferences: the basics fields shown and each section's settings.",
   "header": {
     "$note": "The Inspector header's controls. showDesignButton: false leaves the view dropdown (Properties, Design, Game rules) as the only way to Design.",
-    "showDesignButton": false
+    "showDesignButton": false,
+    "headerId": "inspector",
+    "parts": {
+      "$note": "The ids of the header's parts. Each part's element carries its id in data-header-part.",
+      "menu": "menu",
+      "name": "name",
+      "view": "view",
+      "lock": "lock",
+      "cost": "cost",
+      "type": "type",
+      "class": "class"
+    }
   },
   "classes": {
     "$note": "The mockup's class names for the inspector's markup; the ported CSS styles them.",

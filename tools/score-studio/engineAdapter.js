@@ -47,6 +47,12 @@ export {
     SetOneSide,
 } from '../../src/model/groupedSides.js';
 export {
+    CommitAll,
+    CommitSide,
+    ParseSide,
+    SideShown,
+} from '../../src/model/boxModel.js';
+export {
     FooterMarkSignature,
     SetFooterMarkPreview,
 } from '../../src/model/footerMarks.js';
