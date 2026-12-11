@@ -3,6 +3,7 @@
   "mapPath": "games/ashenspire/settingsMap.json",
   "settingsSuffix": ".json",
   "encoding": "utf8",
+  "writeGuardLabel": "Game settings save",
   "messages": {
     "$note": "Plain texts for a setting that cannot be found.",
     "unknownStem": "{stem} is not a setting in the settings map",

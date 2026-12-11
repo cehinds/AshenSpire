@@ -46,7 +46,7 @@ import { createServer } from 'node:http';
 import { createServer as createNetServer } from 'node:net';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { resolve, join, extname, normalize, relative, sep } from 'node:path';
+import { resolve, join, extname, normalize, relative, sep, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn, execFile } from 'node:child_process';
 import { sourceDigest, stampSource, readOrdinal, padOrdinal, VERSION_MODULE, RUN_PATH_SERVE } from './buildversion.mjs';
@@ -119,6 +119,11 @@ import {
   ServeLocalGenerated,
 } from './studio-deploy-routes.mjs';
 import { ResolvePathAlias } from './lib/gamePaths.mjs';
+import {
+    EditorBindHost,
+    GuardedWritePath,
+    IsLocalRequest,
+} from './lib/writeGuard.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -508,6 +513,7 @@ function startWatch(root, emit) {
 /**
  * serve({ root, port, open, host, watch }) → Promise<{ server, url, port }>
  * `host` binds one address ('localhost': 127.0.0.1 and ::1); unset, every interface.
+ * With `editorWrite` a non-loopback `host` becomes 'localhost', so no LAN peer reaches a write route.
  * Bumps to the next port if the requested one is in use.
  */
 // studioSaveSeams goes to SaveStudioSave; tests use it to stub the game rebuild.
@@ -522,6 +528,7 @@ export function serve({
   assetRoot,
   studioSaveSeams = {},
 } = {}) {
+  host = EditorBindHost(host, editorWrite);
   const rootResolved = resolve(root);
   const checkout = existsSync(join(rootResolved, 'art-release.json'));
   const artCheckout = authoringRoot({ root: rootResolved, assetRoot, required: false });
@@ -576,8 +583,7 @@ export function serve({
       // Which folder this server serves, so the Workbench reuses it only for
       // its own project. Loopback only: the path is not for LAN clients.
       if (urlPath === '/__serve/info') {
-        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress || '');
-        const ok = local && /^(localhost|127\.0\.0\.1):\d+$/.test(req.headers.host || '');
+        const ok = IsLocalRequest(req);
         res.writeHead(ok ? 200 : 403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
         res.end(JSON.stringify(ok ? { root: rootResolved } : { error: 'Local requests only.' }));
         return;
@@ -588,28 +594,28 @@ export function serve({
         return;
       }
       // Direct edits to the master JSON become native card data on refresh.
-      if(editorWrite&&urlPath==='/src/content/cardComponents.generated.js'){
+      if(editorWrite&&urlPath==='/src/content/cardComponents.generated.js'&&IsLocalRequest(req)){
         const {refreshCardLayout}=await import('./card-layout-save.mjs');
         refreshCardLayout(rootResolved);
       }
       if(urlPath==='/__editor/card-layout'){
-        const local=['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress||''),host=req.headers.host||'';
+        const local=IsLocalRequest(req),host=req.headers.host||'';
         const reply=(status,body)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(body));};
-        if(!editorWrite||!local||!/^(localhost|127\.0\.0\.1):\d+$/.test(host)){reply(403,{error:'Game editing is unavailable on this server.'});return;}
+        if(!editorWrite||!local){reply(403,{error:'Game editing is unavailable on this server.'});return;}
         const {readCardLayout,saveCardLayout}=await import('./card-layout-save.mjs');
         if(req.method===HttpGet){const saved=readCardLayout(rootResolved),download=new URL(req.url,`http://${host}`).searchParams.get('download');if(download){if(download!==saved.revision){reply(409,{error:'The game layout changed. Save again before exporting.'});return;}res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="ashen-card-layout.json"','Cache-Control':'no-store'});res.end(JSON.stringify(saved.document,null,2)+'\n');}else reply(200,{ok:true,...saved});return;}
         if(req.method!=='POST'||req.headers.origin!==`http://${host}`||!String(req.headers['content-type']).startsWith('application/json')){reply(403,{error:'Save from the local card editor.'});return;}
         try{const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>131072)throw Error('Card layout exceeds the save limit.');chunks.push(chunk);}reply(200,{ok:true,...saveCardLayout(rootResolved,JSON.parse(Buffer.concat(chunks).toString('utf8')))});}catch(error){reply(400,{error:error.message});}return;
       }
       if (urlPath === '/__editor/recipient-effects') {
-        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress || '');
+        const local = IsLocalRequest(req);
         const host = req.headers.host || '';
         const reply = (status, body) => {
           res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
           res.end(JSON.stringify(body));
         };
         const origin = 'http://' + host;
-        if (!editorWrite || !local || !/^(localhost|127\.0\.0\.1):\d+$/.test(host)
+        if (!editorWrite || !local
             || (req.headers.origin && req.headers.origin !== origin)
             || (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin' && req.headers['sec-fetch-site'] !== 'none')) {
           reply(403, { error: 'Timing saves require a local server started with --editor-write.' });
@@ -647,11 +653,8 @@ export function serve({
         return;
       }
       if (urlPath === '/__editor/prologue-defaults') {
-        const remote = req.socket.remoteAddress || '';
-        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(remote);
         const host = req.headers.host || '';
-        const safeHost = /^(localhost|127\.0\.0\.1):\d+$/.test(host);
-        const authorized = editorWrite && local && safeHost;
+        const authorized = editorWrite && IsLocalRequest(req);
         const reply = (status, value) => {
           res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
           res.end(JSON.stringify(value));
@@ -684,15 +687,12 @@ export function serve({
       }
       if (studioApiPaths.includes(urlPath))
       {
-        const remote = req.socket.remoteAddress || '';
-        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(remote);
         const host = req.headers.host || '';
-        const safeHost = /^(localhost|127\.0\.0\.1):\d+$/.test(host);
         const reply = (status, value) => {
           res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
           res.end(JSON.stringify(value));
         };
-        if (!local || !safeHost) { reply(403, { ok: false, error: 'Score Studio API is localhost-only.' }); return; }
+        if (!IsLocalRequest(req)) { reply(403, { ok: false, error: 'Score Studio API is localhost-only.' }); return; }
         if (urlPath === '/__studio/config') {
           if (req.method !== HttpGet) { reply(405, { ok: false, error: 'Method not allowed on /__studio/config.' }); return; }
           try {
@@ -916,9 +916,8 @@ export function serve({
             const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
             const fileName = `${stem}-${digest}.${ext}`;
             const relDir = 'games/ashenspire/content/studio/custom-art';
-            const outDir = resolve(rootResolved, relDir);
-            await mkdir(outDir, { recursive: true });
-            const outFile = join(outDir, fileName);
+            const outFile = GuardedWritePath(rootResolved, urlPath)(`${relDir}/${fileName}`);
+            await mkdir(dirname(outFile), { recursive: true });
             await writeFile(outFile, bytes);
             reply(200, { ok: true, path: `${relDir}/${fileName}`, name: fileName });
           } else if (urlPath === '/__studio/character-art/upload')
@@ -934,9 +933,9 @@ export function serve({
             const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
             const relDir = 'assets-display/custom-characters';
             const relPath = `${relDir}/${rawId}-${rawSlot}.${ext}`;
-            const absDir = resolve(rootResolved, relDir);
-            mkdirSync(absDir, { recursive: true });
-            writeFileSync(resolve(rootResolved, relPath), Buffer.from(match[2], 'base64'));
+            const outFile = GuardedWritePath(rootResolved, urlPath)(relPath);
+            mkdirSync(dirname(outFile), { recursive: true });
+            writeFileSync(outFile, Buffer.from(match[2], 'base64'));
             reply(httpOk, { ok: true, path: relPath });
           }
           else if (urlPath === '/__studio/ui-layout/validate')
@@ -1101,8 +1100,7 @@ export function serve({
         body = Buffer.from(at < 0 ? html + DEV_RELOAD_SCRIPT : html.slice(0, at) + DEV_RELOAD_SCRIPT + html.slice(at), 'utf8');
       }
       if (editorWrite && urlPath === '/tools/recipient-effects-runtime-preview.html'
-          && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress || '')
-          && /^(localhost|127\.0\.0\.1):\d+$/.test(req.headers.host || '')) {
+          && IsLocalRequest(req)) {
         body = Buffer.from(body.toString('utf8').replace('<html ', '<html data-editor-write="on" '), 'utf8');
       }
       const type = MIME[extname(filePath).toLowerCase()] || 'application/octet-stream';

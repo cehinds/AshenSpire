@@ -11,6 +11,7 @@ import {
 import { dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { GuardedWritePath } from './lib/writeGuard.mjs';
 import {
     GetFolderGroup,
     GetPathBundleMap,
@@ -203,7 +204,9 @@ export function ApplyAttributeMigration(
         createdAt: new Date().toISOString(),
         files: Object.fromEntries(backupEntries),
     };
-    const backupPath = resolve(backupDir, `${backupId}${JSON_EXT}`);
+    const backupPath = GuardedWritePath(rootDir)(
+        resolve(backupDir, `${backupId}${JSON_EXT}`),
+    );
     writeFileSync(
         backupPath,
         JsonFileText(backupPayload),
@@ -408,7 +411,7 @@ export function SaveAttributePreset(
     mkdirSync(folder, { recursive: PATH_FLAGS.yes });
     const saved = { name: String(name).trim(), ...document, ...data };
     writeFileSync(
-        presetPath(rootDir, slug),
+        GuardedWritePath(rootDir)(presetPath(rootDir, slug)),
         JsonFileText(saved),
         FILE_ENCODING,
     );
@@ -498,6 +501,7 @@ export function SaveAttributeStudioConfig(
     const written = [];
     checkSaveProblems(rootDir, payload);
     checkFeatureSwitches(payload.featureSwitches);
+    const pathOf = GuardedWritePath(rootDir);
     const writeJson = (relPath, data) =>
     {
         if (data === undefined)
@@ -506,7 +510,7 @@ export function SaveAttributeStudioConfig(
         }
         const serialized = JsonFileText(data);
         writeFileSync(
-            resolve(rootDir, relPath),
+            pathOf(relPath),
             serialized,
             FILE_ENCODING,
         );
