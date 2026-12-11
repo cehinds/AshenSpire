@@ -1,0 +1,191 @@
+{
+  "$note": "Cases for the feature-ownership filter: a small registry with two features that own ids, game files that switch them, and the ids each kind hides.",
+  "registry": {
+    "stateKey": "features",
+    "enabledKey": "enabled",
+    "startModeKey": "startMode",
+    "keys": {
+      "owns": "owns",
+      "name": "name",
+      "id": "id"
+    },
+    "listKeys": [
+      "requires"
+    ],
+    "features": [
+      {
+        "id": "poise",
+        "name": "Poise",
+        "default": true,
+        "owns": {
+          "ops": [
+            "poiseDamage",
+            "gainPoise"
+          ],
+          "events": [
+            "poiseBroken"
+          ],
+          "statRows": [
+            "poise"
+          ],
+          "stanceBonusKeys": [
+            "poiseDamageBonus"
+          ]
+        }
+      },
+      {
+        "id": "ward",
+        "name": "Ward",
+        "default": true,
+        "owns": {
+          "ops": [
+            "gainWard",
+            "gainPoise"
+          ],
+          "events": [
+            "wardBroken"
+          ]
+        }
+      },
+      {
+        "id": "plain",
+        "name": "Plain",
+        "default": true
+      }
+    ]
+  },
+  "games": {
+    "allOn": {},
+    "poiseOff": {
+      "features": {
+        "enabled": {
+          "poise": false
+        }
+      }
+    },
+    "wardOff": {
+      "features": {
+        "enabled": {
+          "ward": false
+        }
+      }
+    },
+    "bothOff": {
+      "features": {
+        "enabled": {
+          "poise": false,
+          "ward": false
+        }
+      }
+    }
+  },
+  "hidden": [
+    {
+      "game": "allOn",
+      "kind": "ops",
+      "ids": []
+    },
+    {
+      "game": "poiseOff",
+      "kind": "ops",
+      "ids": [
+        "poiseDamage"
+      ]
+    },
+    {
+      "game": "poiseOff",
+      "kind": "events",
+      "ids": [
+        "poiseBroken"
+      ]
+    },
+    {
+      "game": "poiseOff",
+      "kind": "statRows",
+      "ids": [
+        "poise"
+      ]
+    },
+    {
+      "game": "poiseOff",
+      "kind": "stanceBonusKeys",
+      "ids": [
+        "poiseDamageBonus"
+      ]
+    },
+    {
+      "game": "wardOff",
+      "kind": "ops",
+      "ids": [
+        "gainWard"
+      ]
+    },
+    {
+      "game": "wardOff",
+      "kind": "events",
+      "ids": [
+        "wardBroken"
+      ]
+    },
+    {
+      "game": "wardOff",
+      "kind": "statRows",
+      "ids": []
+    },
+    {
+      "game": "bothOff",
+      "kind": "ops",
+      "ids": [
+        "poiseDamage",
+        "gainPoise",
+        "gainWard"
+      ]
+    },
+    {
+      "game": "poiseOff",
+      "kind": "unknownKind",
+      "ids": []
+    }
+  ],
+  "options": {
+    "ops": [
+      "poiseDamage",
+      "gainPoise",
+      "gainWard",
+      "damage"
+    ],
+    "poiseOffShown": [
+      "gainPoise",
+      "gainWard",
+      "damage"
+    ],
+    "allShown": [
+      "poiseDamage",
+      "gainPoise",
+      "gainWard",
+      "damage"
+    ]
+  },
+  "owners": {
+    "game": "bothOff",
+    "kind": "ops",
+    "id": "gainPoise",
+    "names": [
+      "Poise",
+      "Ward"
+    ],
+    "onGame": "allOn",
+    "onNames": []
+  },
+  "kinds": {
+    "ops": "ops",
+    "events": "events"
+  },
+  "titles": {
+    "hidden": "hides",
+    "options": "an option list loses the off feature ids and gets them back when it is on",
+    "pure": "the filter never changes the list it was given",
+    "owners": "an id shared with an owner that is on stays visible, and the owners are named",
+    "joiner": " "
+  }
+}
