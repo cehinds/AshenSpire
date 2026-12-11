@@ -7,9 +7,13 @@ import {
     SharedValue,
     VisibilityRows,
 } from '../src/model/partPanel.js';
+import panelConfig from '../tools/score-studio/studio/partPanel.json' with { type: 'json' };
+import selection from '../tools/score-studio/studio/faceSelection.json' with { type: 'json' };
+import { readFileSync } from 'node:fs';
 import fixture from './fixtures/part-panel.json' with { type: 'json' };
 
-const [onceTitle, mixedTitle, alsoTitle, emptyTitle, rowsTitle, setTitle] = fixture.titles;
+const [onceTitle, mixedTitle, alsoTitle, emptyTitle, rowsTitle, setTitle, markTitle, ownTitle] =
+    fixture.titles;
 const { plan, expected } = fixture;
 const indexOf = (entry) => fixture.indexByPart[entry.partId] ?? -1;
 
@@ -75,4 +79,31 @@ test(setTitle, () =>
     assert.deepEqual(shown[0].parts, expectedAfter);
     assert.deepEqual(cleared[0].parts, expectedCleared);
     assert.deepEqual(views[0].parts, fixture.visibility.views[0].parts);
+});
+
+test(markTitle, () =>
+{
+    const marks = selection.parts.filter((part) => part.kind === fixture.markKind);
+    const textIds = new Set(selection.parts.filter((part) => part.kind !== fixture.markKind)
+        .map((part) => part.id));
+
+    for (const [partId, mark] of Object.entries(panelConfig.marks))
+    {
+        const part = marks.find((candidate) => candidate.id === partId);
+        assert.ok(part, partId);
+        assert.equal(part.section, mark.section);
+        assert.equal(textIds.has(partId), false);
+    }
+});
+
+test(ownTitle, () =>
+{
+    const source = readFileSync(
+        new URL('../tools/score-studio/studio/partPanel.js', import.meta.url),
+        'utf8',
+    );
+
+    assert.equal(panelConfig.section, fixture.panelSection);
+    assert.ok(source.includes('shownSection !== config.section'));
+    assert.notEqual(panelConfig.section, fixture.cardCategoriesSection);
 });

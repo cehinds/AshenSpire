@@ -56,14 +56,17 @@
     "choiceTemplate": "{name} · {summary}",
     "noName": "Style",
     "visibility": "Visibility",
-    "visibilityHint": "Whether each card view shows the selected parts."
+    "visibilityHint": "Whether each card view shows the selected parts.",
+    "markLine": "{label}: {id}"
   },
   "tokens": {
     "count": "{count}",
     "part": "{part}",
     "parts": "{parts}",
     "name": "{name}",
-    "summary": "{summary}"
+    "summary": "{summary}",
+    "label": "{label}",
+    "id": "{id}"
   },
   "classes": {
     "head": "ce-part-head",
@@ -73,19 +76,22 @@
     "select": "ce-control",
     "button": "s-btn s-btn-sm",
     "note": "ce-part-note",
-    "visible": "ce-part-visibility"
+    "visible": "ce-part-visibility",
+    "mark": "ce-part-mark"
   },
   "selectors": {
     "formBody": ".ce-form-body",
     "head": ".ce-part-head",
-    "visible": ".ce-part-visibility"
+    "visible": ".ce-part-visibility",
+    "mark": ".ce-part-mark"
   },
   "values": {
     "own": "",
     "new": "new"
   },
   "events": {
-    "sync": "studio:game-content-sync"
+    "sync": "studio:game-content-sync",
+    "section": "studio:game-rules-section"
   },
   "tags": {
     "div": "div",
@@ -141,5 +147,25 @@
     "inherit": "inherit",
     "mixed": "mixed",
     "rootKey": "balanceCardViews"
+  },
+  "marks": {
+    "footerMark": {
+      "label": "Footer mark",
+      "section": "footerMarks",
+      "editSection": "sigils",
+      "editLabel": "Edit this sigil"
+    },
+    "typeMark": {
+      "label": "Class mark",
+      "section": "footerMarks",
+      "editSection": "sigils",
+      "editLabel": "Edit this sigil"
+    },
+    "railMark": {
+      "label": "Right-edge mark",
+      "section": "railMarks",
+      "editSection": "tags",
+      "editLabel": "Edit this tag"
+    }
   }
 }
