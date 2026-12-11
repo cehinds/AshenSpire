@@ -1,0 +1,21 @@
+{
+    "$note": "Data for tests/ui-commands-params.test.mjs: where the UI command registry lives and the message each failed check prints.",
+    "registryPath": "engine/ui/commands.json",
+    "repoRootFromTests": "..",
+    "fileEncoding": "utf8",
+    "closedValue": false,
+    "objectType": "object",
+    "testName": {
+        "loads": "the UI command registry loads as ashen.commands@2",
+        "closed": "every command's params schema is closed to the payload its handler receives",
+        "examples": "every command has an example and every example passes its params schema",
+        "defs": "every object schema in defs is closed"
+    },
+    "messages": {
+        "defNotClosed": "the shared object schema is not closed",
+        "notClosed": "params is not closed: additionalProperties must be false",
+        "noExample": "the command has no example",
+        "badExample": "an example does not match params"
+    },
+    "messageJoiner": ": "
+}

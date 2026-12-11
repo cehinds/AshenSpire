@@ -143,6 +143,7 @@
     "tools/commands-doc.mjs",
     "tools/commands-doc/renderCommandsDoc.js",
     "tests/commands-doc.test.mjs",
+    "tests/ui-commands-params.test.mjs",
     "tests/runtime-tick.test.mjs",
     "tests/turns-module.test.mjs"
   ],
