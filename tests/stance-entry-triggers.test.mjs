@@ -3,7 +3,6 @@
 // Triggers, cards and numbers come from tests/fixtures/stance-entry-triggers.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { contentBundle } from '../src/content/index.js';
 import { createRng } from '../src/engine/rng.js';
 import { dispatch } from '../src/engine/combat.js';
@@ -17,22 +16,24 @@ import { StanceListEngineKeys } from '../src/model/stanceList.js';
 import { createRunState } from '../src/model/state.js';
 import { CardRef } from './combatRulesHarness.mjs';
 import { createRunCombat } from './withoutWeaknesses.mjs';
+import fixture from './fixtures/stance-entry-triggers.json' with { type: 'json' };
+import defaults from '../games/ashenspire/modules/stances/defaults.json' with { type: 'json' };
 
-const fixture = JSON.parse(readFileSync(new URL('./fixtures/stance-entry-triggers.json', import.meta.url)));
-const defaults = JSON.parse(readFileSync(
-    new URL('../games/ashenspire/modules/stances/defaults.json', import.meta.url),
-));
-const { stanceIds, enemy: enemySpec, blocks } = fixture;
+const { enemy: enemySpec, blocks } = fixture;
+const stanceIds = Object.fromEntries(
+    Object.entries(fixture.stanceSlots).map(([role, slot]) => [role, defaults.triangle.stances[slot].id]),
+);
+const roleOfStance = Object.fromEntries(Object.entries(stanceIds).map(([role, id]) => [id, role]));
 
 function cardOf(spec)
 {
     const template = fixture.cardTemplate;
     const effects = spec.damage
-        ? [{ op: 'damage', target: 'enemy', amount: spec.damage }]
-        : [{ op: 'block', target: 'self', amount: spec.block }];
+        ? [{ ...fixture.effects.damage, amount: spec.damage }]
+        : [{ ...fixture.effects.block, amount: spec.block }];
     const tags = [
         ...template.baseTags,
-        `${template.tagPrefix}${spec.maneuver}`,
+        `${template.tagPrefix}${stanceIds[spec.role]}`,
         `${template.classificationPrefix}${spec.type}`,
     ];
     const { baseTags, tagPrefix, classificationPrefix, tagFamily, ...fields } = template;
@@ -61,8 +62,8 @@ function tagRows(card)
 function stanceEntries(withTriggers)
 {
     return defaults.triangle.stances.map(entry => (
-        withTriggers && fixture.stanceTriggers[entry.id]
-            ? { ...entry, triggers: structuredClone(fixture.stanceTriggers[entry.id]) }
+        withTriggers && fixture.stanceTriggers[roleOfStance[entry.id]]
+            ? { ...entry, triggers: structuredClone(fixture.stanceTriggers[roleOfStance[entry.id]]) }
             : entry
     ));
 }
@@ -109,7 +110,7 @@ function bundleOf(smashMove)
 
 function stanceOf(maneuver)
 {
-    return { maneuver, camp: 'physical', range: 'melee' };
+    return { maneuver, ...fixture.stance };
 }
 
 /** A fight against the fixture enemy; `withTriggers` false is the same fight with bare entries. */
@@ -144,7 +145,7 @@ function startFight({ withTriggers = true, smashMove = false } = {})
 
 function playCard(combat, enemy, key, index)
 {
-    const reference = CardRef(fixture.cards[key].id, `play${index}`);
+    const reference = CardRef(fixture.cards[key].id, `${fixture.instancePrefix}${index}`);
     combat.piles.hand.push(reference);
     const aimed = fixture.cards[key].damage
         ? { targetId: enemy.id }
@@ -172,8 +173,8 @@ function enemyTurn(combat, enemy, stance, moves = [enemySpec.move])
 
 function triggeredStatuses(combat, stance, status)
 {
-    return combat.eventLog.filter(event => event.type === 'statusApplied'
-        && event.status === fixture.statuses[status]
+    return combat.eventLog.filter(event => event.type === fixture.events.status
+        && event.status === status
         && event.triggeredBy?.kind === fixture.origin.kind
         && event.triggeredBy?.id === stance);
 }
@@ -181,84 +182,84 @@ function triggeredStatuses(combat, stance, status)
 function hitsBy(combat, sourceId)
 {
     return combat.eventLog
-        .filter(event => event.type === 'damageDealt' && event.sourceId === sourceId)
+        .filter(event => event.type === fixture.events.damage && event.sourceId === sourceId)
         .map(event => event.amount);
 }
 
-test('a player Smash that breaks the guard applies Vulnerable to the target', () =>
+test(fixture.titles.playerSmashBreaks, () =>
 {
     const { combat, enemy } = startFight();
     enemy.block = blocks.breaker;
     playCard(combat, enemy, stanceIds.smash, 0);
-    const applied = triggeredStatuses(combat, stanceIds.smash, 'vulnerable');
+    const applied = triggeredStatuses(combat, stanceIds.smash, fixture.statuses.vulnerable);
     assert.equal(applied.length, 1);
     assert.equal(applied[0].targetId, enemy.id);
 });
 
-test('a player Smash against a guard that holds applies nothing', () =>
+test(fixture.titles.playerSmashHeld, () =>
 {
     const { combat, enemy } = startFight();
     enemy.block = blocks.wall;
     playCard(combat, enemy, stanceIds.smash, 0);
-    assert.equal(triggeredStatuses(combat, stanceIds.smash, 'vulnerable').length, 0);
+    assert.equal(triggeredStatuses(combat, stanceIds.smash, fixture.statuses.vulnerable).length, 0);
 });
 
-test('an enemy Smash that breaks the guard applies Vulnerable to the player', () =>
+test(fixture.titles.enemySmashBreaks, () =>
 {
     const { combat, enemy } = startFight({ smashMove: true });
     combat.player.block = blocks.thin;
     enemyTurn(combat, enemy, stanceIds.smash);
-    const applied = triggeredStatuses(combat, stanceIds.smash, 'vulnerable');
+    const applied = triggeredStatuses(combat, stanceIds.smash, fixture.statuses.vulnerable);
     assert.equal(applied.length, 1);
     assert.equal(applied[0].targetId, combat.player.id);
 });
 
-test('an enemy Smash against a guard that holds applies nothing', () =>
+test(fixture.titles.enemySmashHeld, () =>
 {
     const { combat, enemy } = startFight({ smashMove: true });
     combat.player.block = blocks.wall;
     enemyTurn(combat, enemy, stanceIds.smash);
-    assert.equal(triggeredStatuses(combat, stanceIds.smash, 'vulnerable').length, 0);
+    assert.equal(triggeredStatuses(combat, stanceIds.smash, fixture.statuses.vulnerable).length, 0);
 });
 
-test('a player in Defend whose guard holds weakens the attacker', () =>
+test(fixture.titles.playerDefendHeld, () =>
 {
     const { combat, enemy } = startFight();
-    combat.player.combatStance = stanceOf(stanceIds.defend);
+    combat.player.combatStance = stanceOf(stanceIds.guard);
     combat.player.block = blocks.wall;
     enemyTurn(combat, enemy, stanceIds.attack);
-    const applied = triggeredStatuses(combat, stanceIds.defend, 'weak');
+    const applied = triggeredStatuses(combat, stanceIds.guard, fixture.statuses.weak);
     assert.equal(applied.length, 1);
     assert.equal(applied[0].targetId, enemy.id);
 });
 
-test('a player in Defend whose guard breaks weakens nobody', () =>
+test(fixture.titles.playerDefendBroken, () =>
 {
     const { combat, enemy } = startFight();
-    combat.player.combatStance = stanceOf(stanceIds.defend);
+    combat.player.combatStance = stanceOf(stanceIds.guard);
     combat.player.block = blocks.thin;
     enemyTurn(combat, enemy, stanceIds.attack);
-    assert.equal(triggeredStatuses(combat, stanceIds.defend, 'weak').length, 0);
+    assert.equal(triggeredStatuses(combat, stanceIds.guard, fixture.statuses.weak).length, 0);
 });
 
-test('an enemy in Defend whose guard holds weakens the player', () =>
+test(fixture.titles.enemyDefendHeld, () =>
 {
     const { combat, enemy } = startFight();
-    enemy.combatStance = stanceOf(stanceIds.defend);
+    enemy.combatStance = stanceOf(stanceIds.guard);
     enemy.block = blocks.wall;
     playCard(combat, enemy, stanceIds.attack, 0);
-    const applied = triggeredStatuses(combat, stanceIds.defend, 'weak');
+    const applied = triggeredStatuses(combat, stanceIds.guard, fixture.statuses.weak);
     assert.equal(applied.length, 1);
     assert.equal(applied[0].targetId, combat.player.id);
 });
 
-test('an enemy in Defend whose guard breaks weakens nobody', () =>
+test(fixture.titles.enemyDefendBroken, () =>
 {
     const { combat, enemy } = startFight();
-    enemy.combatStance = stanceOf(stanceIds.defend);
+    enemy.combatStance = stanceOf(stanceIds.guard);
     enemy.block = blocks.thin;
     playCard(combat, enemy, stanceIds.attack, 0);
-    assert.equal(triggeredStatuses(combat, stanceIds.defend, 'weak').length, 0);
+    assert.equal(triggeredStatuses(combat, stanceIds.guard, fixture.statuses.weak).length, 0);
 });
 
 function playerChain(plays, withTriggers)
@@ -273,14 +274,14 @@ function bonusesOf(withTriggers, without)
     return withTriggers.map((amount, index) => amount - without[index]);
 }
 
-test('each Attack after the first in an unbroken run deals one more than the last', () =>
+test(fixture.titles.playerChain, () =>
 {
     const plays = fixture.chainBonuses.map(() => stanceIds.attack);
     const bonuses = bonusesOf(playerChain(plays, true), playerChain(plays, false));
     assert.deepEqual(bonuses, fixture.chainBonuses);
 });
 
-test('a Guard between two Attacks starts the run again', () =>
+test(fixture.titles.playerChainReset, () =>
 {
     const { plays, bonuses } = fixture.brokenChain;
     const withTriggers = playerChain(plays, true);
@@ -295,14 +296,14 @@ function enemyChain(moves, withTriggers)
     return hitsBy(combat, enemy.id);
 }
 
-test('an enemy Attack chain grows the same way', () =>
+test(fixture.titles.enemyChain, () =>
 {
     const moves = fixture.chainBonuses.map(() => enemySpec.move);
     const bonuses = bonusesOf(enemyChain(moves, true), enemyChain(moves, false));
     assert.deepEqual(bonuses, fixture.chainBonuses);
 });
 
-test('an enemy Guard between two Attacks starts the run again', () =>
+test(fixture.titles.enemyChainReset, () =>
 {
     const moves = [enemySpec.move, enemySpec.guardMove, enemySpec.move];
     const withTriggers = enemyChain(moves, true);

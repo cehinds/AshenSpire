@@ -59,5 +59,12 @@
   },
   "tags": [
     "classification.skill"
-  ]
+  ],
+  "tagFamily": "card",
+  "unknownField": "notAField",
+  "titles": {
+    "allFields": "a trigger with every gear panel field validates",
+    "glow": "the glow flag the combat rules name is accepted on a trigger",
+    "unknown": "a field the combat rules do not name is still refused"
+  }
 }

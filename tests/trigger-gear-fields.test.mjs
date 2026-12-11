@@ -6,8 +6,6 @@ import { contentBundle } from '../src/content/index.js';
 import { validateContent } from '../src/model/validate.js';
 import fixture from './fixtures/trigger-gear-fields.json' with { type: 'json' };
 
-const TAG_FAMILY = 'card';
-
 function problemsOf(trigger)
 {
     const card = {
@@ -21,7 +19,7 @@ function problemsOf(trigger)
             ...contentBundle.tagging,
             ...fixture.tags.map(tagId => (
                 {
-                    family: TAG_FAMILY,
+                    family: fixture.tagFamily,
                     scope: '',
                     objectId: card.id,
                     tagId,
@@ -32,12 +30,12 @@ function problemsOf(trigger)
     return validateContent(bundle).errors.filter(error => error.path.includes(card.id));
 }
 
-test('a trigger with every gear panel field validates', () =>
+test(fixture.titles.allFields, () =>
 {
     assert.deepEqual(problemsOf(fixture.trigger), []);
 });
 
-test('the glow flag the combat rules name is accepted on a trigger', () =>
+test(fixture.titles.glow, () =>
 {
     const flag = contentBundle.balance.combatRules.handGlow.triggerFlag;
     assert.equal(fixture.trigger[flag], true);
@@ -46,8 +44,8 @@ test('the glow flag the combat rules name is accepted on a trigger', () =>
     assert.deepEqual(problemsOf({ ...without, [flag]: true }), []);
 });
 
-test('a field the combat rules do not name is still refused', () =>
+test(fixture.titles.unknown, () =>
 {
-    const errors = problemsOf({ ...fixture.trigger, notAField: true });
+    const errors = problemsOf({ ...fixture.trigger, [fixture.unknownField]: true });
     assert.equal(errors.length, 1);
 });

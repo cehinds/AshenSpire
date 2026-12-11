@@ -7,29 +7,52 @@
         "if": {
           "p": "all",
           "preds": [
-            { "p": "eventSourceIsOwner" },
-            { "p": "eventIsAttack" },
-            { "p": "guardOutcome", "outcome": "broken" }
+            {
+              "p": "eventSourceIsOwner"
+            },
+            {
+              "p": "eventIsAttack"
+            },
+            {
+              "p": "guardOutcome",
+              "outcome": "broken"
+            }
           ]
         },
         "do": [
-          { "op": "applyStatus", "status": "vulnerable", "stacks": 1 }
+          {
+            "op": "applyStatus",
+            "status": "vulnerable",
+            "stacks": 1
+          }
         ]
       }
     ],
-    "defend": [
+    "guard": [
       {
         "on": "damageDealt",
         "if": {
           "p": "all",
           "preds": [
-            { "p": "eventTargetIsOwner" },
-            { "p": "eventIsAttack" },
-            { "p": "guardOutcome", "outcome": "held" }
+            {
+              "p": "eventTargetIsOwner"
+            },
+            {
+              "p": "eventIsAttack"
+            },
+            {
+              "p": "guardOutcome",
+              "outcome": "held"
+            }
           ]
         },
         "do": [
-          { "op": "applyStatus", "target": "attacker", "status": "weak", "stacks": 1 }
+          {
+            "op": "applyStatus",
+            "target": "attacker",
+            "status": "weak",
+            "stacks": 1
+          }
         ]
       }
     ],
@@ -40,18 +63,43 @@
           {
             "op": "modifier",
             "modifies": "calc.outgoingDamage",
-            "amount": { "f": "chainLength", "family": "maneuver:", "value": "attack" }
+            "amount": {
+              "f": "chainLength",
+              "family": "maneuver:",
+              "value": "attack"
+            }
           }
         ]
       }
     ]
   },
-  "stanceIds": { "attack": "attack", "defend": "defend", "smash": "smash" },
-  "origin": { "kind": "stance" },
+  "stanceSlots": {
+    "attack": 0,
+    "guard": 1,
+    "smash": 2
+  },
+  "origin": {
+    "kind": "stance"
+  },
   "cards": {
-    "smash": { "id": "fixture.stance.smash", "maneuver": "smash", "type": "attack", "damage": 6 },
-    "attack": { "id": "fixture.stance.attack", "maneuver": "attack", "type": "attack", "damage": 6 },
-    "guard": { "id": "fixture.stance.guard", "maneuver": "defend", "type": "skill", "block": 5 }
+    "smash": {
+      "id": "fixture.stance.smash",
+      "role": "smash",
+      "type": "attack",
+      "damage": 6
+    },
+    "attack": {
+      "id": "fixture.stance.attack",
+      "role": "attack",
+      "type": "attack",
+      "damage": 6
+    },
+    "guard": {
+      "id": "fixture.stance.guard",
+      "role": "guard",
+      "type": "skill",
+      "block": 5
+    }
   },
   "cardTemplate": {
     "class": "colorless",
@@ -64,7 +112,9 @@
     "keywords": [],
     "textTemplate": "Fixture.",
     "tagPrefix": "maneuver:",
-    "baseTags": ["camp:physical"],
+    "baseTags": [
+      "camp:physical"
+    ],
     "classificationPrefix": "classification.",
     "tagFamily": "card"
   },
@@ -74,7 +124,10 @@
     "ruleset": "triangle",
     "builtInBenefits": false
   },
-  "player": { "classId": "reaver", "seed": 77 },
+  "player": {
+    "classId": "reaver",
+    "seed": 77
+  },
   "enemy": {
     "id": "wanderingSoldier",
     "move": "slash",
@@ -84,10 +137,68 @@
     "pool": 10,
     "hp": 100
   },
-  "blocks": { "none": 0, "thin": 1, "wall": 50, "breaker": 3 },
+  "blocks": {
+    "none": 0,
+    "thin": 1,
+    "wall": 50,
+    "breaker": 3
+  },
   "playerHp": 200,
-  "statuses": { "vulnerable": "vulnerable", "weak": "weak" },
-  "chainBonuses": [0, 1, 2],
-  "brokenChain": { "plays": ["attack", "guard", "attack"], "bonuses": [0, 0] },
-  "commands": { "play": "playCard", "endTurn": "endTurn" }
+  "statuses": {
+    "vulnerable": "vulnerable",
+    "weak": "weak"
+  },
+  "chainBonuses": [
+    0,
+    1,
+    2
+  ],
+  "brokenChain": {
+    "plays": [
+      "attack",
+      "guard",
+      "attack"
+    ],
+    "bonuses": [
+      0,
+      0
+    ]
+  },
+  "commands": {
+    "play": "playCard",
+    "endTurn": "endTurn"
+  },
+  "titles": {
+    "playerSmashBreaks": "a player Smash that breaks the guard applies Vulnerable to the target",
+    "playerSmashHeld": "a player Smash against a guard that holds applies nothing",
+    "enemySmashBreaks": "an enemy Smash that breaks the guard applies Vulnerable to the player",
+    "enemySmashHeld": "an enemy Smash against a guard that holds applies nothing",
+    "playerDefendHeld": "a player in Defend whose guard holds weakens the attacker",
+    "playerDefendBroken": "a player in Defend whose guard breaks weakens nobody",
+    "enemyDefendHeld": "an enemy in Defend whose guard holds weakens the player",
+    "enemyDefendBroken": "an enemy in Defend whose guard breaks weakens nobody",
+    "playerChain": "each Attack after the first in an unbroken run deals one more than the last",
+    "playerChainReset": "a Guard between two Attacks starts the run again",
+    "enemyChain": "an enemy Attack chain grows the same way",
+    "enemyChainReset": "an enemy Guard between two Attacks starts the run again"
+  },
+  "effects": {
+    "damage": {
+      "op": "damage",
+      "target": "enemy"
+    },
+    "block": {
+      "op": "block",
+      "target": "self"
+    }
+  },
+  "stance": {
+    "camp": "physical",
+    "range": "melee"
+  },
+  "events": {
+    "status": "statusApplied",
+    "damage": "damageDealt"
+  },
+  "instancePrefix": "play"
 }
