@@ -1,0 +1,11 @@
+{
+  "source": { "x": 24, "y": 346, "w": 312, "h": 147 },
+  "scale": 3.6,
+  "sides": { "top": 0, "right": 3, "bottom": 0, "left": 3 },
+  "tooLargeSides": { "top": 0, "right": 50, "bottom": 0, "left": 50 },
+  "rectKeys": ["x", "y", "w", "h"],
+  "layer": { "x": 57, "y": 383, "w": 246, "h": 84 },
+  "fit": { "x": "", "y": 10, "w": "", "h": "20" },
+  "expectedInset": { "x": 34.8, "y": 346, "w": 290.4, "h": 147 },
+  "expectedExplicit": { "x": 57, "y": 10, "w": 246, "h": 20 }
+}

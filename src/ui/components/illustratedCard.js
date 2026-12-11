@@ -21,6 +21,7 @@ import {
 import { fitIllustratedCards } from './illustratedCardFitter.js';
 import { UNBUDGETED_CLAUSE_KINDS } from '../../model/cardFaceProjection.js';
 import { FitSettingsFor } from './fitRules.js';
+import { FittedLayer, LayerFitFor } from './layerFit.js';
 import { RulesFaceAttributes, RulesFontScale, RulesTextAlign, RulesTextBoxStyle } from './rulesTextBox.js';
 import { esc } from './tooltip.js';
 import {
@@ -230,6 +231,25 @@ function prepareRulesMarkup(rules, completeRules)
   };
 }
 
+function fitLayer(layer, context)
+{
+  const fit = LayerFitFor(layer.id);
+  if (!fit || context.fitting)
+  {
+    return layer;
+  }
+  const { doc } = context;
+  const source = doc.layers.find(candidate => candidate.id === fit.fitTo);
+  const base = source
+    ? resolveLayerGeometry(source, {
+      ...context,
+      fitting: true,
+    })
+    : null;
+
+  return FittedLayer(layer, base, fit, doc.width);
+}
+
 function resolveLayerGeometry(source, context)
 {
   const { doc, model, equipmentArtwork, faceRules } = context;
@@ -291,6 +311,7 @@ function resolveLayerGeometry(source, context)
   {
     layer = growBox(layer, rulesBoxGrow(model));
   }
+  layer = fitLayer(layer, context);
   const override = context.componentOverrides?.[layer.id];
   if (override && typeof override === 'object')
   {
