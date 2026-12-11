@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createAlternativeAuraRenderer, alternativeAuraLayers } from '../src/ui/alternativeAuraRenderer.js';
 import { auraFilter } from '../src/ui/combatAura.js';
 import { COMBAT_POSE_STATES } from '../src/content/combatPoseStates.js';
+import squashCase from './fixtures/aura-squash-cache.json' with { type: 'json' };
 
 function fixture(options = {}) {
   const surfaces = [], draws = [], clears = [], reads = [];
@@ -215,4 +216,29 @@ test('a still (Effects off) aura rasterizes once per artwork + glow and never re
   assert.equal(surfaces.length, 2, 'a new pose is a new key');
   renderer.draw(target, image, glow, 140, 16, 512, 512, { still: true });
   assert.equal(surfaces.length, 2, 'going back to a known key reuses its bitmap');
+});
+
+test(squashCase.title, () => {
+  const surfaces = [];
+  const blits = [];
+  const target = {
+    save() {},
+    restore() {},
+    drawImage(...args) { blits.push(args); },
+  };
+  const renderer = createAlternativeAuraRenderer({ createCanvas() {
+    const canvas = { getContext: () => ({ ...target, drawImage() {} }) };
+    surfaces.push(canvas);
+    return canvas;
+  } });
+  const { base, expect } = squashCase;
+  const glow = auraFilter(...squashCase.aura);
+  for (const stretch of squashCase.stretches) {
+    const width = base.width * stretch;
+    const height = base.height / stretch;
+    const options = { still: true, base };
+    renderer.draw(target, squashCase.image, glow, base.x, base.y, width, height, options);
+  }
+  assert.equal(surfaces.length, expect.surfaces, expect.surfacesMessage);
+  assert.equal(blits.at(-1).length, expect.scaledArgs, expect.scaledMessage);
 });

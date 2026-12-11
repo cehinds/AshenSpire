@@ -386,6 +386,10 @@
       "musicVolume": 50,
       "sfxVolume": 75
     },
+    "effects": {
+      "$note": "Effects master switch (combat flash tint, screen shake, sparks, blur and shadows) for a player who never chose. A saved choice always wins.",
+      "default": true
+    },
     "advancedRows": {
       "studioOnlyPrefixes": [
         "ui.",

@@ -8187,6 +8187,12 @@
         "an unarmed attack, resolved through its profile, carries no blade tag and cannot crit under a blade rule": true
       }
     },
+    "tests/commands-bus.test.mjs": {
+      "category": "general",
+      "$note": "The schema'd command bus (engine/commands, ashen.commands@2): params, results, undo, event log and the v1 upgrader.",
+      "on": true,
+      "tests": {}
+    },
     "tests/con-poise.test.mjs": {
       "category": "general",
       "$note": "",
@@ -25101,6 +25107,13 @@
         "rowB config: visible Code tools are wired and History uses unified split buttons": true
       }
     },
+    "tests/studio-commands-registry.test.mjs": {
+      "category": "general",
+      "$note": "Score Studio's UI wiring files and tools/score-studio/studio/studioCommands.json (ashen.commands@2) list the same action ids.",
+      "on": true,
+      "tests": {}
+    },
+
     "tests/studio-cost-pins.test.mjs": {
       "category": "general",
       "$note": "An SP or MP typed into Studio's card editor is the price Studio shows and the game charges.",

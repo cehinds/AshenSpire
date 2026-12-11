@@ -6,6 +6,14 @@
     "v1": "legacy",
     "v2": "legacy"
   },
+  "bus": {
+    "$note": "With switch at contract, every engine call runs as a command on the bus (engineCommands.json). mode dev checks results; params are live objects, so they are not hashed; the log keeps the newest logLimit calls.",
+    "switch": "commands.contract",
+    "contract": "v2",
+    "mode": "dev",
+    "hashParams": false,
+    "logLimit": 500
+  },
   "message": {
     "noRoute": "Score Studio has no engine for {key} = {value}; add a route in engineAdapter.json."
   },

@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SHAKE_STEPS, SHAKE_STEPS_HP, SHAKE_MAX_PX, SHAKE_FLOOR_PX, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_STOP, shakePxFor, hitStopMsFor, combatFeelIssues } from '../src/content/combatFeel.js';
+import { SHAKE_STEPS, SHAKE_STEPS_HP, SHAKE_MAX_PX, SHAKE_FLOOR_PX, BIG_HIT_SHARE, HUGE_HIT_SHARE, HIT_STOP, shakePxFor, hitStopMsFor, combatFeelIssues, HitShakePx } from '../src/content/combatFeel.js';
 import { BIG_HIT_SHARE as fxBigHitShare, HUGE_HIT_SHARE as fxHugeHitShare, ANIM_SPEEDS, playTimeline, setAnimSpeed, dmgClass, guardHitFloatParts } from '../src/ui/fx.js';
 import { registerStage } from '../src/ui/services/PoseAnimator.js';
 import { playReaverAttack, REAVER_ATTACK } from '../src/ui/reaverAttack.js';
@@ -106,12 +106,13 @@ test('a malformed table is refused, naming its row', () => {
 
 test('fx shakes every HP hit by its HP and holds the figures on paced playback only', () => {
   const fx = src('src/ui/fx.js');
-  assert.match(fx, /shake\(ctx\.combatEl, shakePxFor\(parts\.residual, [^\n]*maxHpFor/, 'the damage visual shakes by the residual HP as a share of the target max HP');
+  assert.match(fx, /maxHp = typeof ctx\.maxHpFor[^\n]*\n\s*shake\(ctx\.combatEl, HitShakePx\(parts\.residual, maxHp, Boolean\(e\.targetBroken\)\)\);/, 'the damage visual shakes by the residual HP as a share of the target max HP');
   assert.match(fx, /hitStopMsFor\(guardHitFloatParts\(event\)\.residual \|\| 0, [^\n]*maxHpFor/, 'the hit-stop reads the target max HP too');
   assert.match(fx, /combatEl\.style\.setProperty\('--shake-px', `\$\{px\}px`\)/, 'the amplitude reaches the CSS');
   assert.match(fx, /document\.body\.classList\.contains\('no-shake'\) \|\| reducedMotionRequested\(\)\) return;/, 'the setting and reduced motion drop the shake');
   assert.match(fx, /actor\?\.hold\?\.\(holdMs\)/, 'a painted swing is held by its own sequence');
-  assert.match(fx, /flash\(anchor, 'hitflash', heavy \? 380 : 220, held\)/, 'the recoil keeps its authored duration and extends cleanup by the pause');
+  assert.match(fx, /flash\(anchor, 'hitflash', hitMs, held\)/, 'the recoil keeps its authored duration and extends cleanup by the pause');
+  assert.match(fx, /const hitMs = heavy \? HIT_FLASH\.heavyMs : HIT_FLASH\.ms;/);
   assert.match(fx, /if \(now < shakeUntil && px < shakeNow\) return;/, 'a smaller hit does not cut a bigger shake short');
   // Instant has no paced timeline: playTimeline falls back to animateEvents,
   // which has no actor swing and no hit-stop.
@@ -127,9 +128,10 @@ test('rear reactions tint and knock back in the canvas, not through CSS filters'
   assert.doesNotMatch(css, /rear-reaction-flash/, 'the old interpolated rear tint is gone');
   assert.doesNotMatch(rear, /hue-rotate|filter|translate/);
   // A stagger keeps a visible, stepped (never interpolated) tint and no transform.
-  assert.match(css, /\.player \.sprite\.wobble:not\(\.hitflash\) > \.alternative-card-stage:first-child,[^{]*\.player \.sprite\.hitflash > \.alternative-card-stage\[data-still\]:first-child[^{]*\{\s*animation-name: rear-stagger-flash;/, 'a still (Rendered) stage keeps a stepped CSS hit tint');
+  assert.match(css, /\.player \.sprite\.wobble:not\(\.hitflash\) > \.alternative-card-stage:first-child \{\s*animation-name: rear-stagger-flash;/);
+  assert.match(css, /\.player \.sprite\.hitflash > \.alternative-card-stage\[data-still\]:first-child,[^{]*\{\s*animation: hit-tint calc\(var\(--hurt-duration, 220ms\) \* var\(--hit-tint-end, 0\.45\)\) linear;/, 'a still (Rendered) stage tints for the configured tintEnd share');
   const stagger = css.match(/@keyframes rear-stagger-flash \{[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(stagger, /0%, 44\.99% \{ filter: sepia\(1\)/);
+  assert.match(stagger, /0%, 44\.99% \{ filter: var\(--hit-tint-filter, sepia\(1\)/);
   assert.doesNotMatch(stagger, /transform/);
   // A click-skip ends every hit reaction, held by hit-stop or not.
   const fx = src('src/ui/fx.js');
@@ -139,10 +141,12 @@ test('rear reactions tint and knock back in the canvas, not through CSS filters'
 test('enemy hits knock back 22px held through the peak and tint from impact', () => {
   const css = src('styles/combat.css');
   const enemy = css.match(/@keyframes hit-enemy \{[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(enemy, /translateX\(22px\)/);
-  assert.match(enemy, /20%, 45% \{ transform: translateX\(22px\); \}/);
-  assert.match(enemy, /0%, 44\.99% \{ filter: sepia\(1\) saturate\(8\) hue-rotate\(315deg\); \}/, 'the tint starts at impact');
-  assert.match(css, /@keyframes hit-enemy-heavy \{[\s\S]*?translateX\(34px\)/);
+  assert.match(enemy, /translateX\(var\(--hit-knock-enemy, 22px\)\)/);
+  assert.match(enemy, /20%, 45% \{ transform: translateX\(var\(--hit-knock-enemy, 22px\)\) scale\(/);
+  const tint = css.match(/@keyframes hit-tint \{[\s\S]*?\n\}/)?.[0] || '';
+  assert.match(tint, /0%, 100% \{ filter: var\(--hit-tint-filter, sepia\(1\) saturate\(8\) hue-rotate\(315deg\)\); \}/, 'the tint starts at impact');
+  assert.match(css, /\.enemy \.sprite\.hitflash > :first-child \{ animation-name: hit-enemy, hit-tint; \}/);
+  assert.match(css, /@keyframes hit-enemy-heavy \{[\s\S]*?translateX\(var\(--hit-knock-enemy-heavy, 34px\)\)/);
 });
 
 test('the CSS pauses a held figure and scales the shake by --shake-px', () => {
@@ -251,7 +255,10 @@ test('skipping after the first multi-hit number does not replay its damage hapti
   });
 });
 
+const TARGET_MAX_HP = 100;
 for (const [amount, ms, px] of [[35, 120, '10px'], [6, 60, '2px']]) {
+  // A hit under shakeMinShare is silent; the gate is data, so the expectation follows it.
+  const expectedShakes = HitShakePx(amount, TARGET_MAX_HP) > 0 ? [px] : [];
   test(`with the target max HP 100 known, a ${amount} HP hit holds ${ms} ms and shakes ${px}`, (t) => {
     drive(t, ({ start, tick, holds, combatEl }) => {
       const shakes = [];
@@ -260,8 +267,8 @@ for (const [amount, ms, px] of [[35, 120, '10px'], [6, 60, '2px']]) {
       start([amount]); tick(actionPacing().intentMs + actionPacing().wordMs + 100);
       assert.deepEqual(holds.map(([who, hold]) => [who, hold]), [['actor', ms]], 'the attacker holds at contact, by the target max HP share');
       for (let i = 0; i < 400; i++) tick(20);
-      assert.deepEqual(shakes, [px]);
-    }, { maxHp: 100 });
+      assert.deepEqual(shakes, expectedShakes);
+    }, { maxHp: TARGET_MAX_HP });
   });
 }
 

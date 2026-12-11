@@ -137,6 +137,8 @@
     "tools/lib/gamePaths.mjs",
     "tests/game-content-home.test.mjs",
     "tests/runtime-v1-adapter.test.mjs",
+    "tests/commands-bus.test.mjs",
+    "tests/studio-commands-registry.test.mjs",
     "tests/runtime-tick.test.mjs",
     "tests/turns-module.test.mjs"
   ],
