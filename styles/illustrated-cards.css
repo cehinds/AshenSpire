@@ -95,6 +95,25 @@
   width: var(--ic-keyword-rule-span, 100%);
 }
 
+/* A tight face prints its ability on the keyword line; the rule then sits above the reminder (card wording, abilityJoin). */
+:root .illustrated-card .illustrated-card-face[data-ability-joined='true'] .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='keyword'] {
+  display: inline;
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+:root .illustrated-card .illustrated-card-face[data-ability-joined='true'] .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='keyword']::after {
+  content: var(--ic-ability-joiner, ': ');
+}
+
+:root .illustrated-card .illustrated-card-face[data-ability-joined='true'] .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='reminder'] {
+  border-top: var(--ic-keyword-rule-width, 0) solid var(--ic-keyword-rule-color, currentColor);
+  padding-top: var(--ic-keyword-rule-gap, 0);
+  margin-top: var(--ic-keyword-rule-gap, 0);
+  width: var(--ic-keyword-rule-span, 100%);
+}
+
 :root .illustrated-card .illustrated-card-face[data-reminder-dropped='true'] .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='reminder'] {
   display: none;
 }
@@ -102,6 +121,7 @@
 :root .illustrated-card .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='reminder'] {
   display: block;
   font-style: var(--ic-reminder-style, italic);
+  font-size: calc(1em * var(--ic-reminder-scale, 1));
 }
 
 :root .deck-view-modal .illustrated-card-face .ic-layer[data-component='rules'] {

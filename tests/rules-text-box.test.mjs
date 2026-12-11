@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BoundsAtTextBox, RulesBoundHeight, RulesFontBounds, RulesFontScale, RulesLineHeight, RulesTextAlign, RulesTextBoxStyle } from '../src/ui/components/rulesTextBox.js';
+import { CanJoin, JoinFlag, JoinsAlways, JoinsWhenTight, MarkJoined } from '../src/ui/components/abilityJoin.js';
+import { SetCardTextWording } from '../src/model/cardTextGrammar.js';
 import { balanceCardText } from '../src/model/effectConfig.js';
 import { balance } from '../src/content/balance.js';
 import fixture from './fixtures/rules-text-box.json' with { type: 'json' };
 
-const [shippedTitle, centeredTitle, unreadableTitle, ruleTitle, boundsTitle, ratioTitle, boundedTitle, layoutTitle] = fixture.titles;
+const [shippedTitle, centeredTitle, unreadableTitle, ruleTitle, boundsTitle, ratioTitle, boundedTitle, layoutTitle, joinTitle] = fixture.titles;
 
 function withAlignments(settings)
 {
@@ -110,5 +112,56 @@ test(layoutTitle, () =>
         const settings = { ...shipped, horizontalAlign: by };
 
         assert.equal(RulesTextAlign(align.fallback, settings), expected, by);
+    }
+});
+
+function fakeFace(kinds)
+{
+    const dataset = {};
+
+    return {
+        dataset,
+        querySelector: (selector) => kinds.find((kind) => selector.includes(kind)) ?? null,
+    };
+}
+
+test(joinTitle, () =>
+{
+    const { modes, joiner, reminderScale, faces } = fixture.join;
+    const wordingFor = (mode) => ({
+        ...balanceCardText,
+        abilityJoin: { ...balanceCardText.abilityJoin, mode, joiner },
+        reminder: { ...balanceCardText.reminder, sizeScale: reminderScale },
+    });
+
+    try
+    {
+        for (const [mode, expected] of Object.entries(modes))
+        {
+            SetCardTextWording({ settings: wordingFor(mode) });
+
+            assert.equal(JoinsWhenTight(), expected.whenTight, mode);
+            assert.equal(JoinsAlways(), expected.always, mode);
+        }
+        SetCardTextWording({ settings: wordingFor(balanceCardText.abilityJoin.mode) });
+        for (const [name, face] of Object.entries(faces))
+        {
+            assert.equal(CanJoin(fakeFace(face.kinds)), face.canJoin, name);
+        }
+        const face = fakeFace(faces.both.kinds);
+
+        assert.equal(JoinFlag(face), undefined);
+        MarkJoined(face);
+        assert.equal(JoinFlag(face), balanceCardText.abilityJoin.dom.flagValue);
+        const shipped = balance.illustratedCard.rules.textBox;
+        const { quote } = shipped.css;
+        const style = RulesTextBoxStyle(shipped);
+
+        assert.ok(style.includes(`${quote}${joiner}${quote}`));
+        assert.ok(style.includes(String(reminderScale)));
+    }
+    finally
+    {
+        SetCardTextWording({});
     }
 });

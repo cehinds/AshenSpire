@@ -549,27 +549,27 @@
       "tokenFormat": "{{name}}",
       "stanceFormat": "{stance} {tag}",
       "chip": "<span class=\"text-chip text-chip-{kind}\"{tip}{style}>{icon}{label}</span>",
-    "chipStyle": " style=\"color:var(--{color})\"",
-    "chipLook": {
-      "tag": {
-        "showsGlyph": false,
-        "color": ""
+      "chipStyle": " style=\"color:var(--{color})\"",
+      "chipLook": {
+        "tag": {
+          "showsGlyph": false,
+          "color": ""
+        },
+        "stance": {
+          "showsGlyph": true,
+          "color": ""
+        }
       },
-      "stance": {
-        "showsGlyph": true,
-        "color": ""
-      }
-    },
-    "keywordChipLook": {
-      "tag": {
-        "showsGlyph": false,
-        "color": ""
+      "keywordChipLook": {
+        "tag": {
+          "showsGlyph": false,
+          "color": ""
+        },
+        "stance": {
+          "showsGlyph": false,
+          "color": ""
+        }
       },
-      "stance": {
-        "showsGlyph": false,
-        "color": ""
-      }
-    },
       "chipTip": " data-tip=\"{tip}\"",
       "tipSpace": "&#32;",
       "tipSpaceFrom": " ",
@@ -642,7 +642,8 @@
       },
       "texts": {
         "trait:chain": "Triggers when you play the same stance twice in a row."
-      }
+      },
+      "sizeScale": 1
     },
     "faceKinds": {
       "keyword": "keyword",
@@ -684,7 +685,24 @@
       "parts.effectLast": "Joins the last effect.",
       "durations.once": "How often a trigger may fire, said before the event.",
       "codes": "Words the grammar compares with: a condition form in the rule vocabulary (qualifier or if), the combinator that means or, and a private marker used while a sentence is built. Change the vocabulary and these together, never alone.",
-      "eventDefault": "The words of an event that has no 'when' phrase; {words} is its vocabulary words."
+      "eventDefault": "The words of an event that has no 'when' phrase; {words} is its vocabulary words.",
+      "abilityJoin": "Whether the ability text starts on the keyword line: never (own line), whenTight (only when the text would not fit the box, or would lose its reminder) or always. joiner is printed between them. The stylesheet reads dom.flag on the face (styles/illustrated-cards.css), so change a name here and there together.",
+      "reminder.sizeScale": "The reminder text size as a multiple of the rules text size. 1 is the same size."
+    },
+    "abilityJoin": {
+      "mode": "whenTight",
+      "modes": {
+        "never": "never",
+        "whenTight": "whenTight",
+        "always": "always"
+      },
+      "joiner": ": ",
+      "dom": {
+        "keywordSelector": "[data-face-kind=\"keyword\"]",
+        "effectSelector": "[data-face-kind=\"effect\"]",
+        "flag": "abilityJoined",
+        "flagValue": "true"
+      }
     }
   }
 }

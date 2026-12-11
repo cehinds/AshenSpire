@@ -13,6 +13,14 @@ const PERCENT = balance.illustratedCard.clips.percentScale;
 // Studio sets this while it previews an unsaved edit; null means the shipped settings.
 let previewTextBox = null;
 
+// Single quotes, because the declarations sit inside a double-quoted style attribute.
+function cssString(css, text)
+{
+  const { quote, escape } = css;
+
+  return quote + text.replaceAll(quote, escape + quote) + quote;
+}
+
 function declaration(css, name, value)
 {
   return FillTemplate(css.declaration, { name, value });
@@ -65,6 +73,7 @@ export function RulesTextBoxStyle(
   textBox = previewTextBox || TEXT_BOX,
   lineStyle = CardWordingSettings().faceStyle,
   rule = CardWordingSettings().keywordRule,
+  wording = CardWordingSettings(),
 )
 {
   const { css } = textBox;
@@ -76,6 +85,8 @@ export function RulesTextBoxStyle(
     declaration(css, names.keywordWeight, lineStyle.keywordWeight),
     declaration(css, names.reminderStyle, lineStyle.reminderStyle),
     ...ruleDeclarations(css, rule),
+    declaration(css, names.abilityJoiner, cssString(css, wording.abilityJoin?.joiner ?? NOTHING)),
+    declaration(css, names.reminderScale, wording.reminder.sizeScale ?? NEUTRAL_SCALE),
   ];
   if (justify)
   {

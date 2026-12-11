@@ -613,8 +613,12 @@
             "ruleWidth": "--ic-keyword-rule-width",
             "ruleColor": "--ic-keyword-rule-color",
             "ruleGap": "--ic-keyword-rule-gap",
-            "ruleSpan": "--ic-keyword-rule-span"
-          }
+            "ruleSpan": "--ic-keyword-rule-span",
+            "abilityJoiner": "--ic-ability-joiner",
+            "reminderScale": "--ic-reminder-scale"
+          },
+          "quote": "'",
+          "escape": "\\"
         },
         "$note": {
           "css": "How the settings reach the stylesheet: each variable name, the unit paddings use, and how declarations are written and joined. The stylesheet reads these variables, so change a name here and in styles/illustrated-cards.css together.",

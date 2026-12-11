@@ -4,6 +4,7 @@ import {layoutMetrics} from '../layoutMetrics.js';
 import {uiConfig} from '../../config/generated/ui.js';
 import {FACE_BUDGET} from '../../model/cardFaceBudget.js';
 import {RulesFontBounds,RulesTextBoxSignature,RulesBoundHeight,BoundsAtTextBox,RulesBoundStyle,RulesLineHeight} from './rulesTextBox.js';
+import {CanJoin,ClearJoined,JoinFlag,JoinsAlways,JoinsWhenTight,MarkJoined} from './abilityJoin.js';
 import {ReminderOverBudget,MarkReminderDropped,ClearReminderDropped,ReminderDropFlag} from './reminderDrop.js';
 // Tunables live in content/config/ui/components/card.json (components.rulesFace.rulesText).
 const FACE_TEXT=uiConfig.components.card.components?.rulesFace?.rulesText||{};
@@ -117,7 +118,7 @@ function fitSignature(face, width) {
   const texts = [...face.querySelectorAll('.ic-text[data-auto-fit="true"]')]
     .map(text => `${text.dataset.maxLines}|${text.dataset.minFont}|${text.dataset.maxFont}|${text.dataset.cardBinding}`);
   return [width, fontEpoch, fontSize, zoom, isPhoneLayout() ? 'phone' : '', surfaceRulesReduction(face), face.className, face.parentElement?.className, RulesTextBoxSignature(), face.dataset.designWidth,
-    face.dataset.fullRules, ReminderDropFlag(face), face.dataset.cardLayoutId, face.querySelector('[data-face-overflow="true"]') ? 1 : 0,
+    face.dataset.fullRules, ReminderDropFlag(face), JoinFlag(face), face.dataset.cardLayoutId, face.querySelector('[data-face-overflow="true"]') ? 1 : 0,
     face.textContent, texts.join(',')].join('\u0001');
 }
 
@@ -184,7 +185,7 @@ export function fitIllustratedCards(cards,afterDrop=false) {
     if(!widths[i])return;
     if(fitSignatures.get(face)===signatures[i]){skipped.add(face);return;}
     resetCardLayout(face);
-    if(!afterDrop)ClearReminderDropped(face);
+    if(!afterDrop){ClearReminderDropped(face);ClearJoined(face);if(JoinsAlways()&&CanJoin(face))MarkJoined(face);}
     const scale=widths[i]/Number(face.dataset.designWidth);
     const fontReduction=rulesFontReduction(phoneShrink,surfaceRulesReduction(face));
     let textIndex=0;
@@ -370,14 +371,19 @@ export function fitIllustratedCards(cards,afterDrop=false) {
     setData(row.text,'rulesComplete',String(!row.overflow));
     setData(row.face,'rulesOverflow',String(row.overflow));
   }
-  const dropped=afterDrop?[]:texts.filter(row=>row.rules&&ReminderOverBudget(row)).map(row=>row.face);
+  // A tight face first joins its ability to the keyword line; one still over its line budget loses its reminder.
+  const tight=row=>row.rules&&(row.overflow||ReminderOverBudget(row));
+  const joined=texts.filter(row=>tight(row)&&JoinsWhenTight()&&!JoinFlag(row.face)&&CanJoin(row.face)).map(row=>row.face);
+  for(const face of joined)MarkJoined(face);
+  const dropped=texts.filter(row=>row.rules&&!joined.includes(row.face)&&!ReminderDropFlag(row.face)&&ReminderOverBudget(row)).map(row=>row.face);
   for(const face of dropped)MarkReminderDropped(face);
   applyCardLayouts(faces.filter(face=>!skipped.has(face)));
   faces.forEach((face,i)=>{if(signatures[i]&&!skipped.has(face))fitSignatures.set(face,fitSignature(face,widths[i]));});
   // A face that lost its reminder is fitted again without it (it may now grow).
-  if(dropped.length){
-    for(const face of dropped)fitSignatures.delete(face);
-    fitIllustratedCards(dropped.map(face=>faceCards.get(face)).filter(Boolean),true);
+  const changed=[...joined,...dropped];
+  if(changed.length){
+    for(const face of changed)fitSignatures.delete(face);
+    fitIllustratedCards(changed.map(face=>faceCards.get(face)).filter(Boolean),true);
   }
   // The signature is taken after the reading was chosen (the roomy swap changes the face's text), so a settled face is one pass, not two.
 }

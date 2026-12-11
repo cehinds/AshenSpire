@@ -2378,6 +2378,12 @@
           "hint": "How many characters count as one line when the lines are added up, such as 22."
         },
         {
+          "path": "reminder.sizeScale",
+          "label": "Reminder text size",
+          "type": "number",
+          "hint": "The reminder text size as a multiple of the rules text, such as 1.2 for larger. 1 is the same size."
+        },
+        {
           "path": "reminder.show.default",
           "label": "Show reminder text",
           "type": "boolean",
@@ -2482,6 +2488,23 @@
             "abilityLine"
           ],
           "hint": "keywordLine: Power, Attack Chain then Gain 1 Block. abilityLine: Power, then Attack Chain: Gain 1 Block."
+        },
+        {
+          "path": "abilityJoin.mode",
+          "label": "Ability on keyword line",
+          "type": "select",
+          "options": [
+            "never",
+            "whenTight",
+            "always"
+          ],
+          "hint": "never: the ability starts on its own line. whenTight: it joins the keyword line when the text would not fit the box or would lose its reminder. always: it always joins."
+        },
+        {
+          "path": "abilityJoin.joiner",
+          "label": "Keyword to ability joiner",
+          "type": "text",
+          "hint": "The text between the keyword line and the ability when they share a line, such as a colon and a space."
         },
         {
           "path": "foldTags.trait:chain.capitalEffect",
