@@ -1021,8 +1021,7 @@ export const SCHEMAS = Object.freeze({
     startingRelic: ref('relics'),
     startingSignatureCard: opt(ref('cards')),
     // A passive class card: held while the class is, never dealt (engine/kernel/classCardBonus.js).
-    specialCardId: opt(ref('cards')),
-    specialCardPassive: opt(bool),
+    specialCardPassive: opt(ref('cards')),
     // The class ability card (plan phase 5a, proposal §4): one card that
     // teaches the class's resource loop, granted at creation beside the
     // signature and, from phase 5b, what the class tree upgrades.

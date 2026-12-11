@@ -424,7 +424,7 @@ function projectGearSignatures(bundle, profile)
 // and pool; any other special card is the class's signature.
 function specialCardFields(def, row)
 {
-  if (row.specialCardPassive === true) return { specialCardId: row.specialCardId, specialCardPassive: true };
+  if (row.specialCardPassive === true) return { specialCardPassive: row.specialCardId };
   return {
     cardPool: [...new Set([...(def.cardPool || []), row.specialCardId])],
     startingSignatureCard: row.specialCardId,

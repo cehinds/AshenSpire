@@ -1,39 +1,26 @@
 // A class card is a class's special card held as a passive: it is never dealt, and its attribute
-// effects apply for as long as the character has the class, the way a relic's do. A class opts in
-// with the passive flag on its row; every other class keeps its special card in the deck.
-const FIELDS = Object.freeze({
-    passiveFlag: 'specialCardPassive',
-    enemyCardId: 'classCardId',
-    cardIds: ['specialCardId', 'startingSignatureCard'],
-    effects: 'effects',
-    op: 'changeAttribute',
-    attribute: 'attribute',
-    amount: 'amount',
-});
+// effects apply for as long as the character has the class, the way a relic's do. A class row
+// names its class card in the passive field; every other class keeps its special card in the deck.
+import FIELDS from './classCard.json' with { type: 'json' };
 
-/** True when the class row holds its special card as a passive. */
+/** True when the class row holds a class card as a passive. */
 export function IsPassiveClassCard(classRow)
 {
-    return classRow?.[FIELDS.passiveFlag] === true;
+    return Boolean(classRow?.[FIELDS.passiveField]);
 }
 
 /** The class row an enemy that shares a class stands for, or undefined when it has none. */
 export function EnemyClassCardRow(enemyRow)
 {
     return enemyRow?.[FIELDS.enemyCardId]
-        ? {
-            [FIELDS.passiveFlag]: true,
-            [FIELDS.cardIds[0]]: enemyRow[FIELDS.enemyCardId],
-        }
+        ? { [FIELDS.passiveField]: enemyRow[FIELDS.enemyCardId] }
         : undefined;
 }
 
-/** The special card id of a class row, whichever field the row carries it in. */
+/** The class card id of a class row, or null. */
 export function ClassCardId(classRow)
 {
-    const field = FIELDS.cardIds.find((name) => classRow?.[name]);
-
-    return field ? classRow[field] : null;
+    return classRow?.[FIELDS.passiveField] ?? null;
 }
 
 /**
