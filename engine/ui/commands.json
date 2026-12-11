@@ -5,6 +5,22 @@
     "saveSlot": {
       "type": "integer",
       "minimum": 0
+    },
+    "cardInstanceRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "$ref": "#/defs/identifier"
+        }
+      },
+      "required": [
+        "instanceId"
+      ],
+      "additionalProperties": false
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "commands": {
@@ -62,14 +78,25 @@
       "handler": "src/ui/components/cardSelection.js#lightCard",
       "description": "Select (light) a card face.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "id": "card-1"
+          }
         }
       ]
     },
@@ -94,14 +121,16 @@
       "handler": "src/ui/components/hand.js#mountHand",
       "description": "Arm a hand card (tap) so a target can be chosen.",
       "params": {
-        "type": "object"
+        "$ref": "#/defs/cardInstanceRef"
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "instanceId": "card-1"
+          }
         }
       ]
     },
@@ -110,7 +139,8 @@
       "handler": "src/ui/screens/combat.js#mountCombat",
       "description": "End the player turn and resolve the enemy batch.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -126,14 +156,33 @@
       "handler": "src/ui/screens/combat.js#mountCombat",
       "description": "Play the armed or dragged hand card onto its target.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "$ref": "#/defs/identifier"
+          },
+          "targetId": {
+            "$ref": "#/defs/identifier"
+          },
+          "upcastRanks": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "instanceId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "instanceId": "card-1",
+            "targetId": "enemy-1"
+          }
         }
       ]
     },
@@ -142,14 +191,25 @@
       "handler": "src/ui/screens/combat.js#mountCombat",
       "description": "Choose the combatant a card or intent applies to.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "targetId"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "targetId": "enemy-1"
+          }
         }
       ]
     },
@@ -318,14 +378,30 @@
       "handler": "src/ui/components/hand.js#mountHand.reorderAt",
       "description": "Reorder a hand card by drag.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "$ref": "#/defs/identifier"
+          },
+          "clientX": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "instanceId",
+          "clientX"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "instanceId": "card-1",
+            "clientX": 120
+          }
         }
       ]
     },
@@ -350,7 +426,8 @@
       "handler": "src/ui/components/cardInspection.js#openCardInspection",
       "description": "Close the inspection overlay opened by inspect.open.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -366,14 +443,36 @@
       "handler": "src/ui/components/cardInspection.js#openCardInspection",
       "description": "Open the inspection sheet for a card, combatant, intent, status or meter.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "card",
+              "combatant",
+              "intent",
+              "status",
+              "meter"
+            ]
+          },
+          "id": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
       "agentSafe": true,
       "examples": [
         {
-          "params": {}
+          "params": {
+            "kind": "card",
+            "id": "card-1"
+          }
         }
       ]
     },
@@ -954,7 +1053,8 @@
       "handler": "src/ui/components/tooltip.js#hideTooltip",
       "description": "Dismiss the visible tooltip.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
@@ -970,7 +1070,8 @@
       "handler": "src/ui/components/iconTray.js#trayIcon",
       "description": "Activate an icon in a tray.",
       "params": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       },
       "result": {},
       "undo": "none",
