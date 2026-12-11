@@ -32,6 +32,13 @@ export {
 } from '../../src/model/footerMarks.js';
 export { SetActionSigilPreview } from '../../src/content/combatSigils.js';
 export { SetRailMarkBoxPreview } from '../../src/model/cardIconRailConfig.js';
+export {
+    ApplyDrag,
+    ApplyResize,
+    IsInherited,
+    MarkBoxKeys,
+    ResolveMarkBox,
+} from '../../src/model/markBoxEdit.js';
 
 export {
     DurationPhrase,

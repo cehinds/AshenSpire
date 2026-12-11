@@ -7,6 +7,9 @@ import { InstallExplorer } from './explorer/explorerInstall.js';
 import { InstallCardWordingSync } from '../cardWordingSync.js';
 import { InstallCardTextBoxSync } from '../cardTextBoxSync.js';
 import { InstallFooterMarksSync } from '../footerMarksSync.js';
+import { InstallFaceSelection } from '../faceSelection.js';
+import { InstallFaceHandles } from '../faceHandles.js';
+import { ShowGameRulesSection } from '../gameRulesHost.js';
 import { InstallNavigation } from './nav/navActions.js';
 import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
 import { InstallRowB, RestoreRowBSearch } from './gallery/rowB.js';
@@ -69,6 +72,8 @@ export function InitWorkspace()
     InstallCardWordingSync();
     InstallCardTextBoxSync();
     InstallFooterMarksSync();
+    InstallFaceSelection(ShowGameRulesSection);
+    InstallFaceHandles();
     InstallCode();
     InstallNavigation();
     RedrawPanels();

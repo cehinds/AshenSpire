@@ -69,18 +69,70 @@ export function SizeAfterResize(startSize, delta, options = {})
     return Math.min(snap.maxSizeCqw, Math.max(snap.minSizeCqw, wanted));
 }
 
-/** Writes edited box values for a group (markId blank) or one mark's override. */
-export function WriteMarkBox(target, markId, values)
+// What a mark inherits: the group's box, or the adapter's own when marks do not follow the
+// group's offset (the right edge moves as a whole by its placement).
+function referenceBox(adapter, markId)
+{
+    return IsInherited(markId)
+        ? adapter.groupBox()
+        : (adapter.markGroupBox?.() ?? adapter.groupBox());
+}
+
+function groupGuides(group)
+{
+    return {
+        guidesX: [
+            group[keys.offsetX] ?? words.zero,
+            words.zero,
+        ],
+        guidesY: [
+            group[keys.offsetY] ?? words.zero,
+            words.zero,
+        ],
+    };
+}
+
+// A mark's value that lands on the group's own value is stored blank, so it keeps inheriting.
+function inheritWhenSame(values, group)
+{
+    return Object.fromEntries(
+        Object.entries(values).map(([key, value]) => [
+            key,
+            value === group[key]
+                ? words.blank
+                : value,
+        ]),
+    );
+}
+
+function write(adapter, markId, values)
 {
     if (IsInherited(markId))
     {
-        Object.assign(target.group, values);
+        adapter.writeGroup(values);
         return;
     }
-    target.overrides[markId] = {
-        ...(target.overrides[markId] ?? {}),
-        ...values,
-    };
+    adapter.writeOverride(markId, inheritWhenSame(values, referenceBox(adapter, markId)));
+}
+
+/** Moves a group (markId blank) or one mark by a drag of delta cqw from where it began. */
+export function ApplyDrag(adapter, markId, start, delta, options = {})
+{
+    const guides = groupGuides(referenceBox(adapter, markId));
+    const offsets = OffsetAfterDrag(start, delta, {
+        ...guides,
+        ...options,
+    });
+    write(adapter, markId, offsets);
+    return offsets;
+}
+
+/** Resizes a group or one mark: delta cqw added to the size it had when the resize began. */
+export function ApplyResize(adapter, markId, startSize, delta, options = {})
+{
+    const size = { [keys.size]: SizeAfterResize(startSize, delta, options) };
+    write(adapter, markId, size);
+    return size;
 }
 
 /** The CSS declarations that give one mark its resolved size and offset. */
