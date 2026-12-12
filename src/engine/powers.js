@@ -15,6 +15,12 @@ function rulesOf(ctx)
     return ctx.registries.balance.combatRules.power;
 }
 
+// A context with no balance registry holds no Powers, so a bare entity read stays empty.
+function hasPowerRules(ctx)
+{
+    return Boolean(ctx?.registries?.balance?.combatRules?.power);
+}
+
 /** Re-reads the entity's pool modifiers so a Power's bonus follows its time in play. */
 function refreshPools(ctx, entity)
 {
@@ -87,6 +93,10 @@ export function ExpireTurnPowers(ctx, entity)
 /** The Powers an entity holds, as dynamic entries. */
 export function PowersOf(ctx, entity)
 {
+    if (!hasPowerRules(ctx))
+    {
+        return EMPTY;
+    }
     return entity?.[rulesOf(ctx).stateKey] || EMPTY;
 }
 

@@ -1,18 +1,22 @@
+// A relic's passive triggers change damage, attributes and pools while it is held. The fight
+// prices no attribute into the pools here, so each case reads only its own modifiers.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import fixture from './fixtures/passive-triggers.json' with { type: 'json' };
 import { EffectiveEntityAttributes } from '../src/model/entityModifiers.js';
 import { PlayFixtureCard, StartFixtureFight } from './combatRulesHarness.mjs';
 
-const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/passive-triggers.json', import.meta.url));
-const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 const FIRST = 0;
-const NO_PLAYER_OVERRIDES = {};
+const PINNED_RULES = { derivedStatRuleSnapshot: fixture.pinnedRules };
+
+function startFight(relicIds)
+{
+    return StartFixtureFight(fixture, [], relicIds, PINNED_RULES);
+}
 
 function hpLostByStrike(relicIds)
 {
-    const combat = StartFixtureFight(fixture, [], relicIds, NO_PLAYER_OVERRIDES);
+    const combat = startFight(relicIds);
     const [enemy] = combat.enemies;
     const before = enemy.hp;
     PlayFixtureCard(combat, fixture, fixture.strikeId, FIRST);
@@ -21,7 +25,7 @@ function hpLostByStrike(relicIds)
 
 function attributesWith(relicIds)
 {
-    const combat = StartFixtureFight(fixture, [], relicIds);
+    const combat = startFight(relicIds);
     const base = combat.player.attributes || {};
     return {
         base,
@@ -50,9 +54,9 @@ for (const row of fixture.attributeCases)
     });
 }
 
-test('a passive pool modifier changes max SP', () =>
+test(fixture.titles.staminaPool, () =>
 {
-    const plain = StartFixtureFight(fixture, [], []).player.maxStamina;
-    const cursed = StartFixtureFight(fixture, [], fixture.staminaCase.relics).player.maxStamina;
+    const plain = startFight([]).player.maxStamina;
+    const cursed = startFight(fixture.staminaCase.relics).player.maxStamina;
     assert.equal(cursed - plain, fixture.staminaCase.change);
 });
