@@ -4,7 +4,7 @@
   "artifactFormat": "ashen.build@1",
   "game": "ashenspire",
   "version": "2.0.0",
-  "build": "0.7.5.830",
+  "build": "0.7.5.832",
   "hash": "sha256:9d15ce658ac0142077a2eabb8c2e304e736e42a33787555f0a7077419d09b5c8",
   "bytes": 3269049,
   "report": {

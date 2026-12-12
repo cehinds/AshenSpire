@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-12
 
+- **Architecture check passes again** ([#3533](https://github.com/cehinds/AshenSpire/pull/3533), `0.7.5.832`). No player-visible change; engine and model code no longer name browser globals.
 - **Score Studio edits card faces like a design tool** ([#3531](https://github.com/cehinds/AshenSpire/pull/3531), `0.7.5.830`). Click a card part to move or scale it with handles, select several at once, reorder text lines and use a Layers tree, while Studio stops redrawing when idle and builds whole test games as projects.
 
 ## 2026-12-11
