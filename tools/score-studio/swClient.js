@@ -34,11 +34,11 @@ export async function RegisterStudioWorker(target = globalThis)
     {
         return null;
     }
-    const url = new URL(config.script, import.meta.url);
+    const scriptHref = String(new URL(config.script, import.meta.url));
     const container = target.navigator.serviceWorker;
     container.addEventListener(config.messageEvent, ShowUpdatedToast);
     await RemoveOtherWorkers(container, target.location.origin);
-    const registration = await container.register(url, {
+    const registration = await container.register(scriptHref, {
         scope: config.scope,
         type: config.moduleType,
     }).catch(() => null);

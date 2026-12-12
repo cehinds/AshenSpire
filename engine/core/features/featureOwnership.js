@@ -5,20 +5,36 @@ import { DisabledFeatureIds } from './featureState.js';
 
 const EMPTY_LIST = Object.freeze([]);
 
-function ownedIds(registry, feature, kind)
+function ownedIds(
+    registry,
+    feature,
+    kind,
+)
 {
     return feature[registry.keys.owns]?.[kind] ?? EMPTY_LIST;
 }
 
-function ownedByAny(registry, features, kind)
+function ownedByAny(
+    registry,
+    features,
+    kind,
+)
 {
     return features.flatMap((feature) =>
     {
-        return ownedIds(registry, feature, kind);
+        return ownedIds(
+            registry,
+            feature,
+            kind,
+        );
     });
 }
 
-function featuresWhere(registry, offIds, wantOff)
+function featuresWhere(
+    registry,
+    offIds,
+    wantOff,
+)
 {
     return registry.features.filter((feature) =>
     {
@@ -34,11 +50,31 @@ function featuresWhere(registry, offIds, wantOff)
  * @param {string} kind The owned kind, such as ops or events.
  * @returns {Set<string>} The ids to hide.
  */
-export function HiddenOwnedIds(registry, game, kind)
+export function HiddenOwnedIds(
+    registry,
+    game,
+    kind,
+)
 {
     const offIds = new Set(DisabledFeatureIds(registry, game));
-    const kept = new Set(ownedByAny(registry, featuresWhere(registry, offIds, false), kind));
-    const claimed = ownedByAny(registry, featuresWhere(registry, offIds, true), kind);
+    const kept = new Set(ownedByAny(
+        registry,
+        featuresWhere(
+            registry,
+            offIds,
+            false,
+        ),
+        kind,
+    ));
+    const claimed = ownedByAny(
+        registry,
+        featuresWhere(
+            registry,
+            offIds,
+            true,
+        ),
+        kind,
+    );
 
     return new Set(claimed.filter((id) =>
     {
@@ -53,7 +89,11 @@ export function HiddenOwnedIds(registry, game, kind)
  * @param {Function} idOf Reads an item's owned id.
  * @returns {Array} The items still shown.
  */
-export function WithoutHiddenIds(items, hiddenIds, idOf)
+export function WithoutHiddenIds(
+    items,
+    hiddenIds,
+    idOf,
+)
 {
     if (hiddenIds.size === 0)
     {
@@ -74,18 +114,37 @@ export function WithoutHiddenIds(items, hiddenIds, idOf)
  * @param {string} id The id to look up.
  * @returns {string[]} The feature names, empty when the id is not hidden.
  */
-export function OffOwnersOf(registry, game, kind, id)
+export function OffOwnersOf(
+    registry,
+    game,
+    kind,
+    id,
+)
 {
-    if (!HiddenOwnedIds(registry, game, kind).has(id))
+    if (
+        !HiddenOwnedIds(
+            registry,
+            game,
+            kind,
+        ).has(id)
+    )
     {
         return [];
     }
     const offIds = new Set(DisabledFeatureIds(registry, game));
 
-    return featuresWhere(registry, offIds, true)
+    return featuresWhere(
+        registry,
+        offIds,
+        true,
+    )
         .filter((feature) =>
         {
-            return ownedIds(registry, feature, kind).includes(id);
+            return ownedIds(
+                registry,
+                feature,
+                kind,
+            ).includes(id);
         })
         .map((feature) =>
         {
@@ -101,17 +160,23 @@ export function OffOwnersOf(registry, game, kind, id)
  * @param {Array<{id: string, feature: string}>} taggedRows The id and the feature it names.
  * @returns {Set<string>} The ids to hide.
  */
-export function HiddenTaggedIds(registry, game, taggedRows)
+export function HiddenTaggedIds(
+    registry,
+    game,
+    taggedRows,
+)
 {
     const offIds = new Set(DisabledFeatureIds(registry, game));
 
-    return new Set(taggedRows
-        .filter((row) =>
-        {
-            return offIds.has(row.feature);
-        })
-        .map((row) =>
-        {
-            return row.id;
-        }));
+    return new Set(
+        taggedRows
+            .filter((row) =>
+            {
+                return offIds.has(row.feature);
+            })
+            .map((row) =>
+            {
+                return row.id;
+            }),
+    );
 }

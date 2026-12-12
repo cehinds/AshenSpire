@@ -56,14 +56,29 @@ export function NormalizeRegistry(raw)
     });
 }
 
-/** The switches a game file holds (empty when it holds none). */
+/**
+ * The switches a game file holds (empty when it holds none).
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {object} The stored switches.
+ */
 export function FeatureSwitches(registry, game)
 {
     return game?.[registry.stateKey] ?? EMPTY_RECORD;
 }
 
-/** Whether a feature is on in this game file: locked is always on, else switch then default. */
-export function IsFeatureOn(registry, game, featureId)
+/**
+ * Whether a feature is on in this game file: locked is always on, else switch then default.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @param {string} featureId The feature id.
+ * @returns {boolean} True when the feature is on.
+ */
+export function IsFeatureOn(
+    registry,
+    game,
+    featureId,
+)
 {
     const feature = registry.byId.get(featureId);
     if (!feature)
@@ -83,13 +98,22 @@ export function IsFeatureOn(registry, game, featureId)
         : feature.default;
 }
 
-/** The ids of the features that are off in this game file. */
+/**
+ * The ids of the features that are off in this game file.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string[]} The ids of the features that are off.
+ */
 export function DisabledFeatureIds(registry, game)
 {
     return registry.features
         .filter((feature) =>
         {
-            return !IsFeatureOn(registry, game, feature.id);
+            return !IsFeatureOn(
+                registry,
+                game,
+                feature.id,
+            );
         })
         .map((feature) =>
         {
@@ -97,7 +121,12 @@ export function DisabledFeatureIds(registry, game)
         });
 }
 
-/** The start mode a game file holds, else the registry's default. */
+/**
+ * The start mode a game file holds, else the registry's default.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string} The start mode id.
+ */
 export function StartModeId(registry, game)
 {
     return FeatureSwitches(registry, game)[registry.startModeKey] ?? registry.startModes.default;
@@ -123,7 +152,12 @@ function walk(startId, nextIds)
     return [...found];
 }
 
-/** Every feature that needs this one, directly or through another. */
+/**
+ * Every feature that needs this one, directly or through another.
+ * @param {object} registry The feature registry.
+ * @param {string} featureId The feature id.
+ * @returns {string[]} The ids of the dependent features.
+ */
 export function DependentsOf(registry, featureId)
 {
     return walk(featureId, (current) =>
@@ -140,7 +174,12 @@ export function DependentsOf(registry, featureId)
     });
 }
 
-/** Every feature this one needs, directly or through another. */
+/**
+ * Every feature this one needs, directly or through another.
+ * @param {object} registry The feature registry.
+ * @param {string} featureId The feature id.
+ * @returns {string[]} The ids of the required features.
+ */
 export function RequirementsOf(registry, featureId)
 {
     return walk(featureId, (current) =>
@@ -152,16 +191,29 @@ export function RequirementsOf(registry, featureId)
 /**
  * What switching a feature changes: itself and the features that must follow it.
  * Off takes its dependents off too; on brings what it needs on too.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @param {string} featureId The feature id.
+ * @param {boolean} enabled Whether the feature is switched on.
  * @returns {{ id: string, enabled: boolean, ids: string[], follow: string[] }}
  */
-export function SwitchPlan(registry, game, featureId, enabled)
+export function SwitchPlan(
+    registry,
+    game,
+    featureId,
+    enabled,
+)
 {
     const related = enabled
         ? RequirementsOf(registry, featureId)
         : DependentsOf(registry, featureId);
     const follow = related.filter((id) =>
     {
-        return IsFeatureOn(registry, game, id) !== enabled;
+        return IsFeatureOn(
+            registry,
+            game,
+            id,
+        ) !== enabled;
     });
 
     return {
@@ -175,7 +227,11 @@ export function SwitchPlan(registry, game, featureId, enabled)
     };
 }
 
-function withSwitch(enabledMap, feature, enabled)
+function withSwitch(
+    enabledMap,
+    feature,
+    enabled,
+)
 {
     if (enabled === feature.default)
     {
@@ -185,7 +241,12 @@ function withSwitch(enabledMap, feature, enabled)
     enabledMap[feature.id] = enabled;
 }
 
-function withSwitches(registry, game, switches, enabledMap)
+function withSwitches(
+    registry,
+    game,
+    switches,
+    enabledMap,
+)
 {
     if (Object.keys(enabledMap).length > 0)
     {
@@ -210,9 +271,18 @@ function withSwitches(registry, game, switches, enabledMap)
 /**
  * The game file with a feature switched, and whatever must follow it. Switches equal to the
  * default are removed, so switching off and on again returns the file unchanged.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @param {string} featureId The feature id.
+ * @param {boolean} enabled Whether the feature is switched on.
  * @returns {object} A new game file; an unknown or locked feature changes nothing.
  */
-export function WithFeatureSwitched(registry, game, featureId, enabled)
+export function WithFeatureSwitched(
+    registry,
+    game,
+    featureId,
+    enabled,
+)
 {
     const feature = registry.byId.get(featureId);
     const next = structuredClone(game);
@@ -220,13 +290,27 @@ export function WithFeatureSwitched(registry, game, featureId, enabled)
     {
         return next;
     }
-    const plan = SwitchPlan(registry, game, featureId, enabled);
+    const plan = SwitchPlan(
+        registry,
+        game,
+        featureId,
+        enabled,
+    );
     const switches = next[registry.stateKey] ?? {};
     const enabledMap = switches[registry.enabledKey] ?? {};
     for (const id of plan.ids)
     {
-        withSwitch(enabledMap, registry.byId.get(id), enabled);
+        withSwitch(
+            enabledMap,
+            registry.byId.get(id),
+            enabled,
+        );
     }
 
-    return withSwitches(registry, next, switches, enabledMap);
+    return withSwitches(
+        registry,
+        next,
+        switches,
+        enabledMap,
+    );
 }

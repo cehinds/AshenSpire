@@ -249,7 +249,11 @@ function returnProfileHand(combat, cards)
  * Limit the cards a configured fight keeps in hand: the surplus past the Limit cards kept row
  * leaves with the cards that were not kept.
  */
-export function CapRetainedHand(combat, keep, toDiscard)
+export function CapRetainedHand(
+    combat,
+    keep,
+    toDiscard,
+)
 {
     const cap = ProfileHandRules(combat)?.retainCap ?? null;
     if (cap === null || keep.length <= cap)
@@ -439,8 +443,6 @@ export function ApplyDiscardChoice(combat, ids)
 // Lowercase names stay for existing importers until they move to the PascalCase names.
 export const returnUnplayedCards = ReturnUnplayedCards;
 export const turnDrawCount = TurnDrawCount;
-export const turnDrawFloor = TurnDrawFloor;
-export const capRetainedHand = CapRetainedHand;
 export const endTurnCardFate = EndTurnCardFate;
 export const discardChoicePlan = DiscardChoicePlan;
 export const validateDiscardChoice = ValidateDiscardChoice;

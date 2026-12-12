@@ -42,6 +42,7 @@
   ],
   "src/content/combatSigils.js": [
     "cardSigilIdentity",
+    "firstMarkedType",
     "mirrorSigil"
   ],
   "src/content/equipment.js": [
@@ -3157,6 +3158,7 @@
     "validateTriggers"
   ],
   "src/model/validate/entityCross.js": [
+    "cardClassProblems",
     "entityCrossProblems"
   ],
   "src/model/validate/equipment.js": [
@@ -3226,7 +3228,9 @@
     "thresholdProcProblems"
   ],
   "src/model/validate/tokenBindings.js": [
+    "cardTextEffects",
     "cardTokenEffects",
+    "cardTriggerBindings",
     "computeTokenBindings",
     "extractTemplateTokens",
     "relicModifierTokenBindings",
@@ -3374,10 +3378,12 @@
     "assetUrl",
     "assetsAreInlined",
     "builtInSource",
+    "setAssetUrlGuard",
     "setBuiltInSource",
     "setHighResSource"
   ],
   "src/ui/assets.js": [
+    "artPathIcon",
     "classGlyph",
     "classSprite",
     "combatEffectFrames",
@@ -3620,6 +3626,9 @@
   "src/ui/components/choiceBody.js": [
     "mountChoiceBody",
     "setChoiceStatus"
+  ],
+  "src/ui/components/classCardTile.js": [
+    "classCardTile"
   ],
   "src/ui/components/collectibleCard.js": [
     "openCollectibleInspection",

@@ -5,7 +5,7 @@ One folder per behaviour tag and per status. The contract is
 `engine/runtime/SPEC.md`.
 
 <!-- counts:start -->
-Counts below come from `index.json` (282 mechanics): 15 portable, 194 legacy, 73 data.
+Counts below come from `index.json` (283 mechanics): 15 portable, 196 legacy, 72 data.
 <!-- counts:end -->
 
 ## Files

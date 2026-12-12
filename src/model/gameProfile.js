@@ -454,6 +454,12 @@ function specialCardFields(def, row)
   };
 }
 
+/**
+ * The content bundle with a game profile applied.
+ * @param {object} baseBundle The authored content bundle.
+ * @param {string | object} [profileOrAuthor] A profile id, author or resolved profile.
+ * @returns {object} A new content bundle.
+ */
 export function applyGameProfileToContent(baseBundle, profileOrAuthor = 'default')
 {
     const profile = resolveGameProfile(profileOrAuthor), bundle = cloneLegacy(baseBundle);

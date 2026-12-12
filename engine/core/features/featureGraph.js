@@ -1,10 +1,6 @@
 // What the features do to a game file: the scene graph, module lists and module settings the game
 // boots with, the title entries it shows and what a tool or validation skips.
-import {
-    DisabledFeatureIds,
-    FeatureSwitches,
-    StartModeId,
-} from './featureState.js';
+import { DisabledFeatureIds, FeatureSwitches, StartModeId } from './featureState.js';
 
 function offFeatures(registry, game)
 {
@@ -33,7 +29,11 @@ function onFeatures(registry, game)
 }
 
 // Ids a disabled feature claims that no enabled feature also claims.
-function onlyOffIds(registry, game, key)
+function onlyOffIds(
+    registry,
+    game,
+    key,
+)
 {
     const kept = new Set(collect(onFeatures(registry, game), key));
     const claimed = new Set(collect(offFeatures(registry, game), key));
@@ -44,42 +44,90 @@ function onlyOffIds(registry, game, key)
     });
 }
 
-/** The Game rules section ids that stay hidden while their features are off. */
+/**
+ * The Game rules section ids that stay hidden while their features are off.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string[]} The hidden section ids.
+ */
 export function HiddenSectionIds(registry, game)
 {
-    return onlyOffIds(registry, game, registry.keys.sections);
+    return onlyOffIds(
+        registry,
+        game,
+        registry.keys.sections,
+    );
 }
 
-/** The validator ids content validation skips while their features are off. */
+/**
+ * The validator ids content validation skips while their features are off.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string[]} The gated validator ids.
+ */
 export function GatedValidatorIds(registry, game)
 {
-    return onlyOffIds(registry, game, registry.keys.validators);
+    return onlyOffIds(
+        registry,
+        game,
+        registry.keys.validators,
+    );
 }
 
-/** The title entries (data-title-action) that stay hidden while their features are off. */
+/**
+ * The title entries (data-title-action) that stay hidden while their features are off.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string[]} The hidden menu actions.
+ */
 export function HiddenMenuActions(registry, game)
 {
-    return onlyOffIds(registry, game, registry.keys.menuActions);
+    return onlyOffIds(
+        registry,
+        game,
+        registry.keys.menuActions,
+    );
 }
 
-/** The HUD part setting keys that stay hidden while their features are off. */
+/**
+ * The HUD part setting keys that stay hidden while their features are off.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string[]} The hidden HUD part keys.
+ */
 export function HiddenHudParts(registry, game)
 {
-    return onlyOffIds(registry, game, registry.keys.hudParts);
+    return onlyOffIds(
+        registry,
+        game,
+        registry.keys.hudParts,
+    );
 }
 
-/** The content file paths of features that are off; their data stays, nothing reads it. */
+/**
+ * The content file paths of features that are off; their data stays, nothing reads it.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string[]} The idle content file paths.
+ */
 export function IdleFilePaths(registry, game)
 {
-    return onlyOffIds(registry, game, registry.keys.files);
+    return onlyOffIds(
+        registry,
+        game,
+        registry.keys.files,
+    );
 }
 
 function passThroughOf(registry, game)
 {
-    return Object.assign({}, ...offFeatures(registry, game).map((feature) =>
-    {
-        return feature.passThrough;
-    }));
+    return Object.assign(
+        {},
+        ...offFeatures(registry, game).map((feature) =>
+        {
+            return feature.passThrough;
+        }),
+    );
 }
 
 // Follows a removed scene through its pass-through transition until a scene that stays, or null.
@@ -121,7 +169,11 @@ function rewiredTransitions(scene, context)
     return result;
 }
 
-function prunedModules(scene, offModules, key)
+function prunedModules(
+    scene,
+    offModules,
+    key,
+)
 {
     if (!scene[key])
     {
@@ -137,9 +189,36 @@ function prunedModules(scene, offModules, key)
     };
 }
 
+function prunedScene(
+    scene,
+    sceneId,
+    parts,
+)
+{
+    const { keys, separators } = parts.registry;
+    const kept = prunedModules(
+        scene,
+        parts.offModules,
+        keys.modules,
+    );
+    const transitions = rewiredTransitions(kept, parts.context);
+    for (const name of Object.keys(transitions))
+    {
+        if (parts.dropped.has(sceneId + separators.transition + name))
+        {
+            delete transitions[name];
+        }
+    }
+
+    return {
+        ...kept,
+        [keys.transitions]: transitions,
+    };
+}
+
 function prunedScenes(registry, game)
 {
-    const { keys, separators } = registry;
+    const { keys } = registry;
     const scenes = game[keys.scenes] ?? {};
     const off = offFeatures(registry, game);
     const context = {
@@ -150,28 +229,27 @@ function prunedScenes(registry, game)
         keys,
         notePrefix: registry.notePrefix,
     };
-    const offModules = new Set(onlyOffIds(registry, game, keys.modules));
-    const dropped = new Set(collect(off, keys.transitions));
+    const parts = {
+        registry,
+        context,
+        offModules: new Set(onlyOffIds(
+            registry,
+            game,
+            keys.modules,
+        )),
+        dropped: new Set(collect(off, keys.transitions)),
+    };
     const result = {};
     for (const [sceneId, scene] of Object.entries(scenes))
     {
-        if (context.removed.has(sceneId))
+        if (!context.removed.has(sceneId))
         {
-            continue;
+            result[sceneId] = prunedScene(
+                scene,
+                sceneId,
+                parts,
+            );
         }
-        const kept = prunedModules(scene, offModules, keys.modules);
-        const transitions = rewiredTransitions(kept, context);
-        for (const name of Object.keys(transitions))
-        {
-            if (dropped.has(sceneId + separators.transition + name))
-            {
-                delete transitions[name];
-            }
-        }
-        result[sceneId] = {
-            ...kept,
-            [keys.transitions]: transitions,
-        };
     }
 
     return result;
@@ -204,7 +282,11 @@ function withFlags(registry, game)
     return modules;
 }
 
-function withStartMode(registry, game, scenes)
+function withStartMode(
+    registry,
+    game,
+    scenes,
+)
 {
     const mode = registry.startModes.modes[StartModeId(registry, game)];
     if (!mode?.rewrites)
@@ -227,7 +309,11 @@ function withStartMode(registry, game, scenes)
     return result;
 }
 
-function entryOf(registry, game, scenes)
+function entryOf(
+    registry,
+    game,
+    scenes,
+)
 {
     const entryKey = registry.keys.entry;
     if (scenes[game[entryKey]])
@@ -242,6 +328,9 @@ function entryOf(registry, game, scenes)
 /**
  * The game file the game boots with: scenes, modules and module settings of the features that
  * are on, and the start mode's transitions. A game file with no switches comes back the same.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {object} The game file the game boots with.
  */
 export function EffectiveGame(registry, game)
 {
@@ -249,12 +338,20 @@ export function EffectiveGame(registry, game)
     {
         return game;
     }
-    const scenes = withStartMode(registry, game, prunedScenes(registry, game));
+    const scenes = withStartMode(
+        registry,
+        game,
+        prunedScenes(registry, game),
+    );
 
     return {
         ...game,
         [registry.keys.modules]: withFlags(registry, game),
         [registry.keys.scenes]: scenes,
-        [registry.keys.entry]: entryOf(registry, game, scenes),
+        [registry.keys.entry]: entryOf(
+            registry,
+            game,
+            scenes,
+        ),
     };
 }
