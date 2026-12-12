@@ -279,8 +279,35 @@ if (!entrySrc) fail('no <script type="module" src="..."> entry found in index.ht
 // Trailing empty statements are legal module syntax (e.g. `import './x.js';;`).
 // Match a side-effect import first so the multi-line `from` form cannot swallow
 // it together with a later named import.
-const IMPORT_RE =
-  /^[ \t]*import\s+['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$|^[ \t]*import\b(?!(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\n]*\n)*\()(?:[\s\S]*?)from\s*['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$/gm;
+// A JSON module carries an import attribute: `import x from './y.json' with { type: 'json' }`
+// (or the older `assert`). The clause sits between the specifier and the semicolon.
+const IMPORT_ATTRIBUTES_SOURCE = '(?:[ \\t]+(?:with|assert)[ \\t]*\\{[^}]*\\})?';
+const IMPORT_RE = new RegExp(
+  '^[ \\t]*import\\s+[\'"]([^\'"]+)[\'"](?:[ \\t]*;)*[ \\t]*$'
+  + '|^[ \\t]*import\\b(?!(?:\\s|\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*\\n)*\\()'
+  + '(?:[\\s\\S]*?)from\\s*[\'"]([^\'"]+)[\'"]'
+  + IMPORT_ATTRIBUTES_SOURCE
+  + '(?:[ \\t]*;)*[ \\t]*$',
+  'gm'
+);
+const JSON_MODULE_EXT = '.json';
+const JSON_DEFAULT_EXPORT_PREFIX = 'module.exports = { default: ';
+const JSON_DEFAULT_EXPORT_SUFFIX = ' };';
+
+// A JSON module's source: validated at bundle time, then one line exporting the data as default.
+function jsonModuleSource(absPath, text)
+{
+  let parsed;
+  try
+  {
+    parsed = JSON.parse(text);
+  }
+  catch (err)
+  {
+    fail('invalid JSON in ' + idOf(absPath) + ': ' + err.message);
+  }
+  return JSON_DEFAULT_EXPORT_PREFIX + JSON.stringify(parsed) + JSON_DEFAULT_EXPORT_SUFFIX;
+}
 
 // A dynamic import the bundler can follow: `import('<relative literal>')`, one
 // string-literal argument. The target is bundled like any module but its factory
@@ -335,7 +362,15 @@ function visit(absPath) {
   if (sources.has(id)) return;
   // Normalize CRLF -> LF at read time so all anchored regexes (import & export
   // matching) behave identically regardless of the file's line endings.
-  const src = readText(absPath);
+  const text = readText(absPath);
+  if (absPath.endsWith(JSON_MODULE_EXT))
+  {
+    sources.set(id, jsonModuleSource(absPath, text));
+    depsById.set(id, []);
+    order.push(id);
+    return;
+  }
+  const src = text;
   sources.set(id, src);
   const found = findImportSpecifiers(src, absPath);
   // Dynamic targets join the walk (they are bundled); the factory of a
@@ -803,6 +838,14 @@ function rewriteImport(stmt, fromAbs) {
     const [, indent, name, spec] = m;
     const id = idOf(resolveSpecifier(fromAbs, spec));
     return padLines(stmt, `${indent}const ${name} = require(${JSON.stringify(id)});`);
+  }
+
+  // Default import (JSON modules and default-exporting modules):  import x from '...'
+  m = /^([ \t]*)import\s+([A-Za-z_$][\w$]*)\s+from\s*['"]([^'"]+)['"]\s*(?:(?:with|assert)\s*\{[^}]*\})?(?:[ \t]*;)*[ \t]*$/.exec(stmt);
+  if (m) {
+    const [, indent, name, spec] = m;
+    const id = idOf(resolveSpecifier(fromAbs, spec));
+    return padLines(stmt, `${indent}const ${name} = require(${JSON.stringify(id)}).default;`);
   }
 
   // Named import (possibly multi-line):  import { a, b as c } from '...'
