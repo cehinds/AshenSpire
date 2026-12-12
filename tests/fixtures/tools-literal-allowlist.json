@@ -2198,6 +2198,9 @@
     "tests/editable-classes-and-roster.test.mjs": {
       "max": 64
     },
+    "tests/effect-compose-choice.test.mjs": {
+      "max": 4
+    },
     "tests/effect-count-keywords.test.mjs": {
       "max": 6
     },
@@ -3023,6 +3026,9 @@
     "tests/helpers/checker-cases.mjs": {
       "max": 8
     },
+    "tests/helpers/codex-fixture-fight.mjs": {
+      "max": 1
+    },
     "tests/helpers/combat-layout-plan.mjs": {
       "max": 26
     },
@@ -3671,6 +3677,9 @@
     "tests/pierce-block-ignored.test.mjs": {
       "max": 100
     },
+    "tests/play-chain-suspend.test.mjs": {
+      "max": 3
+    },
     "tests/play-chain.test.mjs": {
       "max": 9
     },
@@ -3733,6 +3742,9 @@
     },
     "tests/position-window-coordinates.test.mjs": {
       "max": 26
+    },
+    "tests/power-install-guard.test.mjs": {
+      "max": 4
     },
     "tests/pr-restamp.test.mjs": {
       "max": 185

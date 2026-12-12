@@ -35,7 +35,7 @@ test('a turn-long Power gives its pool bonus back when it expires', () =>
 {
     const combat = StartFight({
         tags: [fixture.powerTag],
-        powerDuration: 'turn',
+        powerDuration: fixture.turnDuration,
         triggers: [structuredClone(fixture.passivePoolTrigger)],
     });
     const before = combat.player.maxHp;
