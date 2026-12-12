@@ -1103,9 +1103,6 @@
     "tests/combat-composition.test.mjs": {
       "max": 161
     },
-    "tests/combat-contact-sequence.test.mjs": {
-      "max": 362
-    },
     "tests/combat-context-label.test.mjs": {
       "max": 46
     },
