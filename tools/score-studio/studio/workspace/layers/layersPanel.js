@@ -61,8 +61,14 @@ export function RowNode(row, hasChildren, handlers)
     node.classList.toggle(classes.selected, PanelState.selected.has(row.key));
     node.classList.toggle(classes.hidden, row.state === config.states.hide);
     node.classList.toggle(classes.locked, Boolean(row.locked));
+    node.classList.toggle(classes.group, Boolean(row.isGroup));
     const name = El(DomTag.Span, classes.name, row.label);
     name.title = row.label;
+    if (row.isGroup)
+    {
+        node.append(foldControl(row, hasChildren, handlers.fold), typeIcon(row), name);
+        return node;
+    }
     name.addEventListener(events.dblclick, () => handlers.rename(row, name));
     const eye = iconButton(
         classes.eye,

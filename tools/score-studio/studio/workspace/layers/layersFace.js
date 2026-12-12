@@ -78,6 +78,17 @@ export function OwnEntries(face, elements)
         .map((item) => item.entry);
 }
 
+/** The selectable entries and elements of one part on a face, such as the Rules text box. */
+export function PartOnFace(face, partId)
+{
+    const found = PartsOnFace(face).filter((item) => item.entry.partId === partId);
+
+    return {
+        elements: found.map((item) => item.element),
+        entries: found.map((item) => item.entry),
+    };
+}
+
 /** True when any of the row's entries is selected on the face. */
 export function RowIsSelected(row)
 {

@@ -22,6 +22,20 @@
     "hide": "hide",
     "inherit": "inherit"
   },
+  "groups": [
+    {
+      "$note": "A parent row the Layers panel draws over card view parts: key is its row key, partId the selectable part on the card face it selects, members the card view part ids listed below it.",
+      "key": "rulesBox",
+      "label": "Rules text box",
+      "partId": "rules",
+      "type": "group",
+      "members": [
+        "keyword",
+        "effect",
+        "reminder"
+      ]
+    }
+  ],
   "types": {
     "title": "text",
     "keyword": "text",
@@ -72,7 +86,16 @@
     "resize": "layers-resize",
     "rowAffordance": "layers-affordance",
     "on": "is-on",
-    "child": "is-child"
+    "child": "is-child",
+    "group": "is-group"
+  },
+  "selectors": {
+    "$note": "How a kept row's parts are found when the row is patched instead of built again.",
+    "name": ".layers-name",
+    "rename": ".layers-rename",
+    "fold": ".layers-fold",
+    "eye": ".layers-eye",
+    "lock": ".layers-lock"
   },
   "attributes": {
     "key": "data-layer-key",
@@ -287,6 +310,7 @@
     "$note": "SortableJS options for the Layers list (the library is in tools/score-studio/vendor/vendor.json). draggable is the selector of the rows that can be dragged: the top-level layers.",
     "global": "Sortable",
     "animationMs": 150,
-    "draggable": ".layers-row:not(.is-child)"
+    "draggable": ".layers-row:not(.is-child)",
+    "filter": ".is-group"
   }
 }

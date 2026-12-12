@@ -153,6 +153,7 @@ function bindDrag(list, root)
     const sorter = Sortable.create(list, {
         animation: config.sortable.animationMs,
         draggable: config.sortable.draggable,
+        filter: config.sortable.filter,
         ghostClass: classes.dragging,
         onEnd: (event) => afterAction(ReorderByKeys(
             current.model,
