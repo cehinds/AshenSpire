@@ -59,12 +59,12 @@ function boundsOf(face)
 }
 
 // Other layers and parts on the face, except the ones that hold or sit inside the target.
-function guidelinesOf(face, target)
+function guidelinesOf(face, targets)
 {
     const parts = AllFaceParts().map((part) => part.selector);
     const selector = [config.guidelineSelector, ...parts].join(config.selectorJoiner);
-    return [...face.querySelectorAll(selector)]
-        .filter((other) => !other.contains(target) && !target.contains(other));
+    return [...face.querySelectorAll(selector)].filter((other) => targets
+        .every((target) => !other.contains(target) && !target.contains(other)));
 }
 
 function saveStyles(element)
@@ -139,6 +139,14 @@ function onKey(event)
     }
 }
 
+function groupOptions()
+{
+    return {
+        resizable: false,
+        scalable: false,
+    };
+}
+
 function singleOptions(target)
 {
     const { entry, driver } = target;
@@ -158,21 +166,27 @@ function optionsFor(targets)
 {
     const [first] = targets;
     const face = first.element.closest(config.faceSelector);
+    const grouped = targets.length > 1;
     return {
         ...config.options,
-        ...singleOptions(first),
-        target: first.element,
+        ...(grouped
+            ? groupOptions()
+            : singleOptions(first)),
+        target: grouped
+            ? elementsOf(targets)
+            : first.element,
         container: document.body,
         bounds: boundsOf(face),
-        elementGuidelines: guidelinesOf(face, first.element),
+        elementGuidelines: guidelinesOf(face, elementsOf(targets)),
         minWidth: config.minSizePx,
         minHeight: config.minSizePx,
     };
 }
 
-function moveTransform(event, target)
+function moveTransform(event)
 {
-    return target.driver.VerticalOnly
+    const target = held.find((item) => item.element === event.target);
+    return target?.driver.VerticalOnly
         ? config.verticalTransform.replace(config.yToken, event.beforeTranslate[1])
         : event.transform;
 }
@@ -186,12 +200,12 @@ function startGesture(event, action)
     }
 }
 
-function bindEvents(instance, target)
+function bindEvents(instance)
 {
     instance.on('dragStart', () => begin(config.actions.move));
     instance.on('drag', (event) =>
     {
-        event.target.style.transform = moveTransform(event, target);
+        event.target.style.transform = moveTransform(event);
     });
     instance.on('dragEnd', (event) => finish(event.isDrag === false || !session));
     instance.on('resizeStart', (event) => startGesture(event, config.actions.resize));
@@ -210,6 +224,17 @@ function bindEvents(instance, target)
         event.target.style.transform = event.drag.transform;
     });
     instance.on('scaleEnd', () => finish(false));
+    bindGroupEvents(instance);
+}
+
+function bindGroupEvents(instance)
+{
+    instance.on('dragGroupStart', () => begin(config.actions.move));
+    instance.on('dragGroup', (event) => event.events.forEach((single) =>
+    {
+        single.target.style.transform = moveTransform(single);
+    }));
+    instance.on('dragGroupEnd', (event) => finish(event.isDrag === false || !session));
 }
 
 async function sync()
@@ -249,7 +274,7 @@ async function sync()
     }
     held = fresh;
     moveable = new Library(document.body, optionsFor(fresh));
-    bindEvents(moveable, fresh[0]);
+    bindEvents(moveable);
     WatchElements(owner, elementsOf(held));
 }
 
