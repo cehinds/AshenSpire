@@ -94,6 +94,32 @@
                 }
             }
         },
+        "timers": {
+            "type": "array",
+            "description": "The timer queue of the schedule and cancel ops, sorted by atTick then id; absent until a timer is scheduled. Each timer raises timer.<id> on the step atTick (engine/runtime/timerQueue.js).",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "atTick",
+                    "payload"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "atTick": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "payload": {
+                        "type": "object"
+                    }
+                }
+            }
+        },
         "rng": {
             "type": "object",
             "required": [

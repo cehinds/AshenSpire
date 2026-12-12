@@ -20,6 +20,7 @@ import './formKit/featureLinkCheck.js';
 import './formKit/fightSetupCheck.js';
 import './formKit/saveUpgradesCheck.js';
 import './formKit/suiteRulesCheck.js';
+import './formKit/hitReactionCheck.js';
 import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 import { RulesSearchIndex } from './rulesSearchIndex.js';
@@ -42,7 +43,6 @@ const LISTBOX_ROLE = 'listbox';
 const STYLESHEET_REL = 'stylesheet';
 // This class cannot come from config: the config itself may be what failed to load.
 const OPEN_ERROR_CLASS = 'ce-open-error';
-const SHOWN_PANEL_CLASS = 'is-active';
 const FOLDER_SEPARATOR = '/';
 const EMPTY_FILTER = '';
 // A section's `kind` picks its class; a section without one is a JSON field form.
@@ -869,25 +869,14 @@ export function ImportCurrentContentJson()
     openEditor?.current?.ImportJson?.();
 }
 
-/** Saves Game rules edits made while its panel was hidden (as from the card text popover). */
-export function SaveDirtyContentEditor()
+/** Saves unsaved Game rules edits, shown or not; true when it had files to save and report. */
+export async function SaveDirtyContentEditor()
 {
     const dirty = openEditor?.store.DirtyPaths() ?? [];
     if (dirty.length === 0)
     {
-        return Promise.resolve();
-    }
-    return openEditor.Save();
-}
-
-/** Saves the Game rules editor when its panel is showing; false leaves the key to the caller. */
-export function SaveShownContentEditor(panel)
-{
-    const shown = panel?.classList.contains(SHOWN_PANEL_CLASS);
-    if (!openEditor || !shown)
-    {
         return false;
     }
-    openEditor.Save();
+    await openEditor.Save();
     return true;
 }

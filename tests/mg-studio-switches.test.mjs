@@ -25,7 +25,12 @@ import {
     createRng,
     STREAM_NAMES,
 } from '../src/engine/rng.js';
-import { CreateRng } from '../tools/score-studio/engineAdapter.js';
+import {
+    CreateRng,
+    EngineCommandBus,
+} from '../tools/score-studio/engineAdapter.js';
+import { EventLog } from '../engine/commands/bus.mjs';
+import commandsConfig from '../engine/commands/commandsConfig.json' with { type: 'json' };
 import {
     MergeSettings,
     SetAppSettings,
@@ -214,4 +219,21 @@ test(cases.testName.onlyAdapter, () =>
         importers,
         [cases.adapterFile],
     );
+});
+
+test(cases.testName.busRoute, () =>
+{
+    SetStudioSwitches(cases.busState);
+
+    const before = EventLog(EngineCommandBus()).length;
+    const busDraws = draws(CreateRng(cases.seed));
+    const log = EventLog(EngineCommandBus());
+    const last = log.at(-1);
+
+    SetStudioSwitches();
+    assert.deepEqual(busDraws, draws(createRng(cases.seed)));
+    assert.equal(log.length, before + 1);
+    assert.equal(last.id, cases.busCommand);
+    assert.equal(last.ok, true);
+    assert.equal(last.paramsHash, commandsConfig.unhashedParams);
 });

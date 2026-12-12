@@ -6,10 +6,13 @@ import { SearchSelectRenderer } from './formKit/searchSelect.js';
 import { SizeSelectRenderer } from './formKit/sizeSelect.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { AttributeWeightsRenderer } from './formKit/attributeWeights.js';
+import { BlockListRenderer } from './formKit/blockList.js';
 import { BoxModelRenderer } from './formKit/boxModel.js';
+import { ColorTextRenderer } from './formKit/colorText.js';
 import { HeadingRenderer } from './formKit/heading.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { SigilShapeRenderer } from './formKit/sigilShape.js';
+import { TriStateRenderer } from './formKit/triState.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
 import { FieldLayoutClass, FieldTitle } from './formKit/controlSizes.js';
@@ -42,6 +45,9 @@ const RENDERER_TYPES = {
     featureValues: FeatureValuesRenderer,
     featureParts: FeaturePartsRenderer,
     featureRules: FeatureRulesRenderer,
+    blockList: BlockListRenderer,
+    colorText: ColorTextRenderer,
+    triState: TriStateRenderer,
     choiceLines: ChoiceLinesRenderer,
     boxModel: BoxModelRenderer,
     heading: HeadingRenderer,

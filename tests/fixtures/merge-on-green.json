@@ -1,0 +1,235 @@
+{
+  "$note": "Cases for the merge bot (tools/merge-on-green.mjs). Each decision case overrides the green pull request and the green check runs; expect names a verdict key in .github/merge-on-green.json. dispatch and dryRun check the calls a merge makes, from a config whose dispatch list is replaced by the one here.",
+  "pullRequest": {
+    "number": 4242,
+    "baseRefName": "dev",
+    "headRefName": "chore/SomeWork",
+    "headRefOid": "0123456789abcdef0123456789abcdef01234567",
+    "isDraft": false,
+    "mergeable": "MERGEABLE",
+    "mergeStateStatus": "UNSTABLE",
+    "labels": [
+      {
+        "name": "merge-on-green"
+      }
+    ]
+  },
+  "passingRun": {
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "fillText": {
+    "name": "FillText fills known names and keeps unknown ones",
+    "template": "#{number} {verdict}: {missing}",
+    "values": {
+      "number": 7,
+      "verdict": "merge"
+    },
+    "expected": "#7 merge: {missing}"
+  },
+  "cases": [
+    {
+      "name": "every required check green merges",
+      "expect": "merge"
+    },
+    {
+      "name": "one check still running waits",
+      "runs": {
+        "receipts": {
+          "status": "in_progress",
+          "conclusion": null
+        }
+      },
+      "expect": "wait"
+    },
+    {
+      "name": "one check failed does not merge",
+      "runs": {
+        "core suite": {
+          "status": "completed",
+          "conclusion": "failure"
+        }
+      },
+      "expect": "failed"
+    },
+    {
+      "name": "a failed check outranks a running one",
+      "runs": {
+        "receipts": {
+          "status": "queued",
+          "conclusion": null
+        },
+        "preview": {
+          "status": "completed",
+          "conclusion": "cancelled"
+        }
+      },
+      "expect": "failed"
+    },
+    {
+      "name": "a skipped check counts as passed",
+      "runs": {
+        "stage decision": {
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      },
+      "expect": "merge"
+    },
+    {
+      "name": "a required check that never ran waits",
+      "missing": [
+        "quick start input count (real browser)"
+      ],
+      "expect": "wait"
+    },
+    {
+      "name": "a second run of the same name must pass too",
+      "extraRuns": [
+        {
+          "name": "preview",
+          "status": "completed",
+          "conclusion": "failure"
+        }
+      ],
+      "expect": "failed"
+    },
+    {
+      "name": "a dirty merge state posts a conflict",
+      "pullRequest": {
+        "mergeable": "CONFLICTING",
+        "mergeStateStatus": "DIRTY"
+      },
+      "expect": "conflict"
+    },
+    {
+      "name": "unknown mergeability waits",
+      "pullRequest": {
+        "mergeable": "UNKNOWN",
+        "mergeStateStatus": "UNKNOWN"
+      },
+      "expect": "wait"
+    },
+    {
+      "name": "a draft is left alone",
+      "pullRequest": {
+        "isDraft": true
+      },
+      "expect": "skip"
+    },
+    {
+      "name": "a branch outside feature, chore and fix is left alone",
+      "pullRequest": {
+        "headRefName": "worker/SomeWork/step"
+      },
+      "expect": "skip"
+    },
+    {
+      "name": "the branch prefix matches in any letter case",
+      "pullRequest": {
+        "headRefName": "FIX/SomeWork"
+      },
+      "expect": "merge"
+    },
+    {
+      "name": "a pull request into another base is left alone",
+      "pullRequest": {
+        "baseRefName": "review"
+      },
+      "expect": "skip"
+    },
+    {
+      "name": "a pull request without the label is left alone",
+      "pullRequest": {
+        "labels": [
+          {
+            "name": "wontfix"
+          }
+        ]
+      },
+      "expect": "skip"
+    },
+    {
+      "name": "a pull request that changes a workflow file is left for a person",
+      "pullRequest": {
+        "files": [
+          {
+            "path": "tools/some-tool.mjs"
+          },
+          {
+            "path": ".github/workflows/some-workflow.yml"
+          }
+        ]
+      },
+      "expect": "manual"
+    },
+    {
+      "name": "changed files outside the workflow folder still merge",
+      "pullRequest": {
+        "files": [
+          {
+            "path": ".github/merge-on-green.json"
+          },
+          {
+            "path": "tools/some-tool.mjs"
+          }
+        ]
+      },
+      "expect": "merge"
+    }
+  ],
+  "repo": "example-owner/example-repo",
+  "dispatch": {
+    "name": "the dispatch calls come from the config list, in order, with their inputs",
+    "dispatchAfterMerge": {
+      "ref": "dev",
+      "workflows": [
+        {
+          "file": "first-workflow.yml"
+        },
+        {
+          "file": "second-workflow.yml",
+          "inputs": {
+            "as_push": "true"
+          }
+        }
+      ]
+    },
+    "expected": [
+      [
+        "workflow",
+        "run",
+        "first-workflow.yml",
+        "--repo",
+        "example-owner/example-repo",
+        "--ref",
+        "dev"
+      ],
+      [
+        "workflow",
+        "run",
+        "second-workflow.yml",
+        "--repo",
+        "example-owner/example-repo",
+        "--ref",
+        "dev",
+        "-f",
+        "as_push=true"
+      ]
+    ]
+  },
+  "dryRun": {
+    "name": "a dry run prints the merge and then every dispatch, in order",
+    "expectedCommands": [
+      "pr merge 4242 --repo example-owner/example-repo --merge --match-head-commit 0123456789abcdef0123456789abcdef01234567",
+      "workflow run first-workflow.yml --repo example-owner/example-repo --ref dev",
+      "workflow run second-workflow.yml --repo example-owner/example-repo --ref dev -f as_push=true"
+    ]
+  },
+  "liveList": {
+    "name": "the live dispatch list names each workflow once and every one exists",
+    "workflowFolder": ".github/workflows",
+    "encoding": "utf8",
+    "inputPattern": "\\n\\s+{name}:"
+  }
+}

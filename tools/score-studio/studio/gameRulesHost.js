@@ -17,6 +17,7 @@ import { PopulateAddFeatureDropdown } from './addFeatureList.js';
 import { RegisterFightSetupActions } from './fightSetupActions.js';
 import { HIDDEN_FIELDS_KEY } from '../contentEditor/fieldVisibility.js';
 import { DraftTagNodesPath } from './draftTagNodes.js';
+import { RegisterHitReactionActions } from './hitReactionActions.js';
 import { RegisterStudioRecordSources } from './studioRecordSources.js';
 import { SyncAllViews } from './views.js';
 import {
@@ -212,6 +213,7 @@ export function OpenGameRules()
     wireCustomTagsRefresh();
     RegisterStudioRecordSources();
     RegisterFightSetupActions();
+    RegisterHitReactionActions();
     return OpenContentEditor(
         document.getElementById(CONTENT_PANEL_ID),
         workspaceFiles,

@@ -89,6 +89,16 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - A new predicate is a row in `predicates` plus its id in a context's `kinds`; no code changes.
   - A new context (a field that offers a different set) is a row in `contexts`.
   - `formKit/inspectorParts.json` lists the inspector modules the fields load; add a path to reuse another.
+- `blockList` (`formKit/blockList.js`): an ordered list of blocks, each a kind from a catalog file.
+  - `methods`: `{ file, path, labelKey }`, the catalog: an object of kinds, each with `params`.
+  - A param is a type word, or `{ type, label, hint, min, max, default }`; the block shows only its kind's.
+  - `methodKey`: the key that names the kind in each block (default `method`).
+  - `paramInputs`: the input per param `type`; `paramInputsByParam`: one input for `<kind>.<param>`.
+  - A new block, and a kind switch, fill each missing param from its `default`.
+  - `reorder: true` adds up and down buttons; `labelled: true` draws each block as a card with param labels.
+  - `colorText` is a colour input (picker and text) for `#rrggbb` and CSS colours.
+  - Mechanics rules (`featureRules`) use the same block rows for their steps.
+- `triState` (`formKit/triState.js`): Any, Yes or No for a condition; Yes writes `true`, No `false`, Any removes the key.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.

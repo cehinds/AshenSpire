@@ -58,7 +58,8 @@
             "x-scope": "game",
             "x-story": "MG-F8.1",
             "x-implemented": [
-                "v1"
+                "v1",
+                "v2"
             ]
         },
         "security.writeAllowlist": {
@@ -72,7 +73,8 @@
             "x-scope": "studio",
             "x-story": "MG-F7.4",
             "x-implemented": [
-                "warn"
+                "warn",
+                "enforce"
             ]
         },
         "panels.cards": {

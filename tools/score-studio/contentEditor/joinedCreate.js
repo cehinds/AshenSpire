@@ -1,7 +1,7 @@
 // A new record of a joined section: the template's block for each home, filled with the typed id
 // and name, written into every home at once. It only changes the open store; Save writes it.
 import config from './joinConfig.json' with { type: 'json' };
-import { FillTemplate } from '../../../engine/foundation/textTemplate.js';
+import { FillTemplate } from '../../../engine/runtime/textTemplate.js';
 import { GetFieldValue } from './fieldPaths.js';
 import { HomeKeys } from './joinShapes.js';
 import { KeyPartEntries } from './keyParts.js';

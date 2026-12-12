@@ -1,0 +1,55 @@
+{
+    "$note": "The transform and body components (engine/modules/transform/guide.md). Values are whole world units; physics-lite settings say how many units make a pixel.",
+    "type": "object",
+    "properties": {
+        "transform": {
+            "type": "object",
+            "description": "Where an entity is: x, y of its top-left corner (y grows down) and its rotation.",
+            "additionalProperties": false,
+            "properties": {
+                "x": {
+                    "type": "integer"
+                },
+                "y": {
+                    "type": "integer"
+                },
+                "rotation": {
+                    "type": "integer",
+                    "description": "Rotation in whole degrees, clockwise; physics-lite never changes it."
+                }
+            },
+            "default": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0
+            }
+        },
+        "body": {
+            "type": "object",
+            "description": "How an entity moves and how much room it takes: velocity in units per second, box size in units.",
+            "additionalProperties": false,
+            "properties": {
+                "vx": {
+                    "type": "integer"
+                },
+                "vy": {
+                    "type": "integer"
+                },
+                "width": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "height": {
+                    "type": "integer",
+                    "minimum": 0
+                }
+            },
+            "default": {
+                "vx": 0,
+                "vy": 0,
+                "width": 0,
+                "height": 0
+            }
+        }
+    }
+}

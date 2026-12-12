@@ -2,7 +2,7 @@
 // (a home) and how the record sits in it. The entry reads as { homeId: record }, so a field path
 // such as `piece.range` reaches one home, and one edit marks every file it touched.
 import config from './joinConfig.json' with { type: 'json' };
-import { FillTemplate } from '../../../engine/foundation/textTemplate.js';
+import { FillTemplate } from '../../../engine/runtime/textTemplate.js';
 import { GetFieldValue } from './fieldPaths.js';
 import {
     IsKnownShape,

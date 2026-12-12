@@ -108,7 +108,7 @@
       "max": 134
     },
     "tests/alternative-card-stage.test.mjs": {
-      "max": 315
+      "max": 312
     },
     "tests/alternative-composition.test.mjs": {
       "max": 421
@@ -405,7 +405,7 @@
       "max": 187
     },
     "tests/build-game.test.mjs": {
-      "max": 275
+      "max": 274
     },
     "tests/build-identity.test.mjs": {
       "max": 11
@@ -1212,7 +1212,7 @@
       "max": 70
     },
     "tests/combat-feel.test.mjs": {
-      "max": 435
+      "max": 280
     },
     "tests/combat-feet-in-cell.browser.mjs": {
       "max": 107
@@ -1569,7 +1569,7 @@
       "max": 24
     },
     "tests/content-authority.test.mjs": {
-      "max": 306
+      "max": 302
     },
     "tests/content-editor-accordion-layout.browser.mjs": {
       "max": 55
@@ -1638,7 +1638,7 @@
       "max": 8
     },
     "tests/content-editor-rebuild.test.mjs": {
-      "max": 25
+      "max": 17
     },
     "tests/content-editor-save-policy.test.mjs": {
       "max": 24
@@ -1695,7 +1695,7 @@
       "max": 17
     },
     "tests/content-entries.test.mjs": {
-      "max": 5
+      "max": 3
     },
     "tests/content-expansion-equipment.test.mjs": {
       "max": 135
@@ -3759,7 +3759,7 @@
       "max": 91
     },
     "tests/preview-restamp-recovery.test.mjs": {
-      "max": 80
+      "max": 57
     },
     "tests/procedural-card-art.test.mjs": {
       "max": 1093
@@ -3915,10 +3915,7 @@
       "max": 11
     },
     "tests/receipts-pr.test.mjs": {
-      "max": 140
-    },
-    "tests/receipts-root.test.mjs": {
-      "max": 34
+      "max": 123
     },
     "tests/receipts-window.test.mjs": {
       "max": 144
@@ -6054,7 +6051,7 @@
       "max": 561
     },
     "tools/build-game.mjs": {
-      "max": 473
+      "max": 470
     },
     "tools/build-stamp.mjs": {
       "max": 506
@@ -6309,7 +6306,7 @@
       "max": 2
     },
     "tools/content-editor-request.mjs": {
-      "max": 14
+      "max": 11
     },
     "tools/content-editor-save.mjs": {
       "max": 24
@@ -6396,7 +6393,7 @@
       "max": 229
     },
     "tools/enemy-level-cards.mjs": {
-      "max": 133
+      "max": 127
     },
     "tools/enemy-level-content.mjs": {
       "max": 102
@@ -6471,7 +6468,7 @@
       "max": 42
     },
     "tools/game-config.mjs": {
-      "max": 136
+      "max": 135
     },
     "tools/gate-scenario.mjs": {
       "max": 18
@@ -6639,7 +6636,7 @@
       "max": 12
     },
     "tools/lib/mechanics-readers.mjs": {
-      "max": 163
+      "max": 135
     },
     "tools/lib/openrouter.mjs": {
       "max": 20
@@ -6702,7 +6699,7 @@
       "max": 15
     },
     "tools/mechanics-generate.mjs": {
-      "max": 194
+      "max": 186
     },
     "tools/menufit.mjs": {
       "max": 209
@@ -6777,7 +6774,7 @@
       "max": 306
     },
     "tools/pages-site.mjs": {
-      "max": 1479
+      "max": 1474
     },
     "tools/pages-store.mjs": {
       "max": 109
@@ -6846,7 +6843,7 @@
       "max": 89
     },
     "tools/receipts.mjs": {
-      "max": 239
+      "max": 206
     },
     "tools/recipient-effects-runtime-preview.mjs": {
       "max": 377
@@ -6903,7 +6900,7 @@
       "max": 14
     },
     "tools/score-studio-save.mjs": {
-      "max": 224
+      "max": 218
     },
     "tools/score-studio-text-dump.mjs": {
       "max": 35
@@ -6954,7 +6951,7 @@
       "max": 9
     },
     "tools/score-studio/contentEditor/contentEditor.js": {
-      "max": 15
+      "max": 14
     },
     "tools/score-studio/contentEditor/contentEntries.js": {
       "max": 1
@@ -7377,7 +7374,7 @@
       "max": 51
     },
     "tools/serve.mjs": {
-      "max": 484
+      "max": 467
     },
     "tools/settingsreach.mjs": {
       "max": 253
@@ -7422,7 +7419,7 @@
       "max": 73
     },
     "tools/studio-deploy-routes.mjs": {
-      "max": 38
+      "max": 35
     },
     "tools/studio-feature-deploy.mjs": {
       "max": 19
@@ -7506,7 +7503,7 @@
       "max": 11
     },
     "tools/ui-validate.mjs": {
-      "max": 100
+      "max": 99
     },
     "tools/uistrings.mjs": {
       "max": 132

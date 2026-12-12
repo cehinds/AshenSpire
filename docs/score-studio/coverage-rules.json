@@ -199,12 +199,6 @@
       ]
     },
     {
-      "root": "engine/foundation",
-      "extensions": [
-        ".json"
-      ]
-    },
-    {
       "root": "engine/kernel",
       "extensions": [
         ".json"
@@ -426,8 +420,8 @@
       "area": "Settings & menus",
       "studio": "None",
       "where": "read by Studio tools only",
-      "gap": "Settings defaults and choices (audio, accents, UI scale, text size, touch flick, HUD quick settings, advanced rows) have no form.",
-      "surface": "Section UI defaults, one entry per block.",
+      "gap": "Settings defaults and choices (audio, accents, UI scale, text size, touch flick, HUD quick settings, advanced rows) have no form. Only the Effects default has one (section Settings defaults).",
+      "surface": "Section Settings defaults, one entry per block.",
       "size": "S",
       "task": "S6"
     },
@@ -650,6 +644,18 @@
       "size": ""
     },
     {
+      "id": "combatFeel",
+      "match": [
+        "games/ashenspire/content/combatFeel.json"
+      ],
+      "area": "UI look",
+      "studio": "Full",
+      "where": "Game content > Combat feel",
+      "gap": "",
+      "surface": "",
+      "size": ""
+    },
+    {
       "id": "recipientEffects",
       "match": "content/config/ui/presentation/recipientEffects.json",
       "area": "UI look",
@@ -667,6 +673,7 @@
         "content/config/ui/presentation/combatEffect*.json",
         "content/config/ui/presentation/equipmentAnimations.json",
         "content/config/ui/presentation/floaterStack.json",
+        "content/config/ui/presentation/hitReactionBlocks.json",
         "content/config/ui/presentation/poseAnimator.json",
         "content/config/ui/presentation/presentationSequence.json",
         "content/config/ui/presentation/reaverAttack.json",
@@ -677,7 +684,6 @@
         "content/config/ui/presentation/footerLayout.json",
         "content/config/ui/presentation/armouryLayout.json",
         "content/config/ui/presentation/mapPresentation.json",
-        "games/ashenspire/content/combatFeel.json",
         "games/ashenspire/content/effectScales.json",
         "games/ashenspire/content/armouryUi.json"
       ],
@@ -1613,15 +1619,29 @@
       "task": "I2"
     },
     {
+      "id": "hitSounds",
+      "match": [
+        "games/ashenspire/content/sfxHitTiers.json",
+        "games/ashenspire/content/sfxVariance.json"
+      ],
+      "area": "Audio",
+      "studio": "Full",
+      "where": "Game content > Hit sounds, Hit sound pitch",
+      "gap": "",
+      "surface": "",
+      "size": ""
+    },
+    {
       "id": "audioConfig",
       "match": [
         "games/ashenspire/content/music.json",
-        "games/ashenspire/content/sfx*.json"
+        "games/ashenspire/content/sfxFamilyIds.json",
+        "games/ashenspire/content/sfxRecipes.json"
       ],
       "area": "Audio",
       "studio": "None",
       "where": "no section",
-      "gap": "Music beds, gains, scales and region music, and sound recipes, families and hit tiers have no form.",
+      "gap": "Music beds, gains, scales and region music, and sound recipes and families have no form.",
       "surface": "Audio pane: sections over these files with a Play button per bed and recipe.",
       "size": "M",
       "task": "A1"
@@ -1722,7 +1742,6 @@
       "id": "engineInternals",
       "match": [
         "engine/contracts/*.json",
-        "engine/foundation/*.json",
         "engine/kernel/*.json",
         "engine/runtime/*.json",
         "games/ashenspire/packs/*/pack.json",

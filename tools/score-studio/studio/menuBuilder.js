@@ -490,25 +490,25 @@ function lazyWebAdapter(pageVersion)
 }
 
 /**
- * Writes the game's Studio files (decks, loadouts, art layers, templates, weights, cards). A
+ * Writes the game's Studio files. When the Save lands, the templates it sent become saved. A
  * project other than the default one writes them only for an explicit export to the game.
  */
 export function SaveGameFiles(options = {})
 {
     if (options.explicit)
     {
-        return writeGameFiles();
+        return writeGameFiles(options);
     }
     return RunGameWrite(
         GameWriters.studioFiles,
-        writeGameFiles,
+        () => writeGameFiles(options),
     );
 }
 
-function writeGameFiles()
+function writeGameFiles(options)
 {
     const sentTemplates = StudioUi.cardTemplatesUi?.workingCopy();
-    const saving = StudioUi.studioSaveUi?.save();
+    const saving = StudioUi.studioSaveUi?.save(options);
     return saving?.then(async outcome =>
     {
         markTemplatesSaved(outcome, sentTemplates);
@@ -536,14 +536,15 @@ export async function SaveStudioFiles()
 {
     saveGameSideFiles();
     // The project snapshot reads the saved rules files, so they are written first.
-    await SaveDirtyContentEditor().catch(() => {});
+    const rulesSaved = await SaveDirtyContentEditor().catch(() => false);
     const session = StudioUi.projectSession;
     if (!session)
     {
         Toast(StudioText(menuTable.notReadyTextKey));
         return null;
     }
-    return session.Save();
+    // The Game rules editor already said what it saved; "No Studio changes" would contradict it.
+    return session.Save({ quietWhenUnchanged: rulesSaved });
 }
 
 /** Fills the menu bar, then the gallery controls, then hides the old toolbar the menus replace. */

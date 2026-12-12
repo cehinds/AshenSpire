@@ -21,7 +21,7 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/elementLightning.js",
-    "symbol": "seedElementStatuses"
+    "file": "src/model/cardPoolTagRules.js",
+    "symbol": "SCHOOL_DAMAGE_MAP"
   }
 }

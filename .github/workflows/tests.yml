@@ -74,6 +74,11 @@ on:
   push:
     branches: [dev, review, 'alternative/**/dev'] # core on dev; core + discovered shards on review
   workflow_dispatch:
+    inputs:
+      as_push:
+        description: Run as a push to this branch would (the merge bot's dispatch after a merge)
+        type: boolean
+        default: false
 
 concurrency:
   group: tests-${{ github.ref_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
@@ -157,6 +162,16 @@ jobs:
         if: always()
         run: node tools/verdict.mjs -- node tools/mg/recordParity.mjs --env-matrix
 
+      # docs/reference/COMMANDS.md is generated from the command registries (tools/commands-doc.mjs).
+      - name: The command reference matches the command registries
+        if: always()
+        run: node tools/verdict.mjs -- node tools/commands-doc.mjs --check
+
+      # engine/commands (the command bus) stays at full line coverage: node fails below 100%.
+      - name: The command bus keeps full line coverage
+        if: always()
+        run: npm run test:commands
+
       - name: CHANGELOG receipts run newest first and name builds that exist (no browser)
         if: always() # independent of the step above; a red there must not hide this
         run: |
@@ -166,7 +181,7 @@ jobs:
           # main the order is strict: a promoted receipt must already name its build.
           pending=""
           case "$GITHUB_EVENT_NAME:$GITHUB_REF_NAME" in
-            pull_request:*|push:dev|push:alternative/dev|push:alternative/*/dev) pending="--pending auto" ;;
+            pull_request:*|push:dev|push:alternative/dev|push:alternative/*/dev|workflow_dispatch:dev|workflow_dispatch:alternative/dev|workflow_dispatch:alternative/*/dev) pending="--pending auto" ;;
           esac
           node tools/verdict.mjs -- node tools/about-changelog.mjs --check-order $pending
 
@@ -181,6 +196,7 @@ jobs:
       github.ref_name == 'review'
       || contains(github.base_ref || github.ref_name, 'alternative/')
       || (github.event_name == 'workflow_dispatch'
+        && !inputs.as_push
         && !startsWith(github.ref_name, 'feature/')
         && !startsWith(github.ref_name, 'chore/')
         && !startsWith(github.ref_name, 'fix/'))
@@ -209,11 +225,13 @@ jobs:
   discovered:
     name: discovered tests (${{ matrix.shard }})
     # Owner 2026-11-27: the heavy shards moved from dev to review; alternative lines keep them.
-    # A dispatch on a PR branch (pr-restamp) is a dev PR, so it stays core-only.
+    # A dispatch on a PR branch (pr-restamp) is a dev PR, so it stays core-only; so does the merge
+    # bot's as_push dispatch, which stands in for a push to dev.
     if: >-
       github.ref_name == 'review'
       || contains(github.base_ref || github.ref_name, 'alternative/')
       || (github.event_name == 'workflow_dispatch'
+        && !inputs.as_push
         && !startsWith(github.ref_name, 'feature/')
         && !startsWith(github.ref_name, 'chore/')
         && !startsWith(github.ref_name, 'fix/'))

@@ -1456,6 +1456,24 @@
         "an arrow key moves between cells, unless it belongs to the caret of a cell being edited": true
       }
     },
+    "engine/modules/grid/grid.test.mjs": {
+      "category": "general",
+      "$note": "The grid module's cases (cases.json) and declarations.",
+      "on": true,
+      "tests": {}
+    },
+    "engine/modules/physics-lite/physics-lite.test.mjs": {
+      "category": "general",
+      "$note": "The physics-lite module's cases (cases.json), its tick handler and its declarations.",
+      "on": true,
+      "tests": {}
+    },
+    "engine/modules/transform/transform.test.mjs": {
+      "category": "general",
+      "$note": "The transform module's cases (cases.json) and declarations.",
+      "on": true,
+      "tests": {}
+    },
     "tests/a3-lean-retune.test.mjs": {
       "category": "legacy",
       "$note": "the A3 lean retune (FINISH D28, 2026-09-27).",
@@ -1815,7 +1833,8 @@
         "the selected turning Sweep aura retains both horizontal margins at the original logical size": true,
         "opt-in fixed phase reuse preserves pixels, filter and materialization with four bounded entries": true,
         "a context whose filter already reads back as the requested value is not assigned again": true,
-        "a still (Effects off) aura rasterizes once per artwork + glow and never reads pixels back": true
+        "a still (Effects off) aura rasterizes once per artwork + glow and never reads pixels back": true,
+        "a squashed still aura reuses the bitmap of its unsquashed base box": true
       }
     },
     "tests/alternative-backdrop-floor.test.mjs": {
@@ -3525,7 +3544,7 @@
         "build-stamp.yml runs the whole stamp as one --stamp step, before anything is added or pushed": true,
         "build-stamp.yml refuses unordered restamped receipts before staging or dispatch": true,
         "the strict guard catches a same-date rise when a lower receipt's stamp is raised in place": true,
-        "build-stamp.yml adds exactly the three derived files, never the built HTML or everything": true,
+        "build-stamp.yml adds the derived files and folded fragments, never the built HTML": true,
         "build-stamp.yml keeps its inputs out of script text": true,
         "build-stamp.yml retries the push four times with 2, 4 and 8 second backoff, like architecture-sync": true,
         "build-stamp.yml never kills a running stamp, and states that a later run covers a missed one": true,
@@ -5243,6 +5262,18 @@
         "the chain length limit stops a long chain at the event end": true
       }
     },
+    "tests/changelog-fragments.test.mjs": {
+      "category": "general",
+      "$note": "Receipt fragments (tools/changelog-fragments.mjs). A pull request writes its receipt as",
+      "on": true,
+      "tests": {}
+    },
+    "tests/merge-on-green.test.mjs": {
+      "category": "general",
+      "$note": "The merge bot's decision (tools/merge-on-green.mjs): which labelled pull requests into dev it merges, waits on, reports as conflicting or leaves alone.",
+      "on": true,
+      "tests": {}
+    },
     "tests/channel-weight-legacy.test.mjs": {
       "category": "general",
       "$note": "Review fix: a run resumed from an old runtime snapshot (attackRatingWeight / defenseRatingWeight) keeps its STR/DEX/INT contribution.",
@@ -6793,18 +6824,19 @@
         "responsive cascade keeps its fade above fighters and below HUD, selection and cards": true
       }
     },
+    "tests/combat-feel-hitfx.test.mjs": {
+      "category": "combat",
+      "$note": "The hit reaction's CSS variables, canvas box maths and validation (src/ui/authoredHitReactions.js).",
+      "on": true,
+      "tests": {}
+    },
     "tests/combat-feel.test.mjs": {
       "category": "combat",
       "$note": "SCREEN SHAKE AND HIT-STOP (SPEC §7.4, D51; docs/FINISH.md §5 \"Every HP hit",
       "on": true,
       "tests": {
-        "the shipped table is valid, and tops out at 10 px from 35% of max HP": true,
+        "the shipped reactions are valid and the damage-number shares are the authored ones": true,
         "fx still exports the two hit shares it re-exports from combatFeel": true,
-        "a hit shakes by its share of the target max HP: 1/2/4/7/10 px at 1/2/8/20/35%": true,
-        "with no known max HP the absolute-HP steps decide, as before": true,
-        "the hit-stop starts at its floor and doubles on a huge hit": true,
-        "overriding each row changes the answer (D1)": true,
-        "a malformed table is refused, naming its row": true,
         "fx shakes every HP hit by its HP and holds the figures on paced playback only": true,
         "rear reactions tint and knock back in the canvas, not through CSS filters": true,
         "enemy hits knock back 22px held through the peak and tint from impact": true,
@@ -8295,6 +8327,12 @@
         "an unarmed attack, resolved through its profile, carries no blade tag and cannot crit under a blade rule": true
       }
     },
+    "tests/commands-bus.test.mjs": {
+      "category": "general",
+      "$note": "The schema'd command bus (engine/commands, ashen.commands@2): params, results, undo, event log and the v1 upgrader.",
+      "on": true,
+      "tests": {}
+    },
     "tests/con-poise.test.mjs": {
       "category": "general",
       "$note": "",
@@ -8494,7 +8532,7 @@
         "${name}: the export deep-equals the authored JSON (with its NOTE blocks)": true,
         "mapconfig: the three tables deep-equal their authored JSON and keep their frozen state": true,
         "seats: SEATS and CAUSEWAY_REGION_ID deep-equal the authored JSON; the array is frozen, its rows are not": true,
-        "combatFeel: the tables deep-equal their authored JSON, stay frozen to the row, and keep the numbers that must agree": true,
+        "combatFeel: the damage-number shares deep-equal their authored JSON, and the shipped reactions are valid": true,
         "music: the tables deep-equal their authored JSON; quiet leads BEDS and the region beds share the map bed": true,
         "sfx: the recipe, family and tier tables deep-equal their authored JSON; aliases share one frozen row": true
       }
@@ -9445,6 +9483,12 @@
         "on the default (Current) bundle Read Intent keeps the Accuracy roll and never touches combatContest": true,
         "rangeHitLabel shows DC N for a contest preview, never a percentage": true
       }
+    },
+    "tests/contract-diff.test.mjs": {
+      "category": "tooling",
+      "$note": "Contract and engine-range versioning (tools/versioning): ranges, game pins and breaking schema changes.",
+      "on": true,
+      "tests": {}
     },
     "tests/contrast-title-continue.test.mjs": {
       "category": "ui",
@@ -15544,6 +15588,12 @@
         "a counter whose reply is stored as enemy damage shows no hit badge": true
       }
     },
+    "tests/hit-reaction.test.mjs": {
+      "category": "combat",
+      "$note": "Composable hit reactions: the rules and the resolver (src/model/hitReaction.js).",
+      "on": true,
+      "tests": {}
+    },
     "tests/hit-tables.test.mjs": {
       "category": "combat",
       "$note": "The hit tables the combat screen and the counter still read (SPEC §5): accuracy, evasion,",
@@ -16666,6 +16716,12 @@
         "unicode and nested templates cannot turn literal text into a delegation call": true,
         "the eight extracted mechanic owners retain their saved compatibility metadata": true
       }
+    },
+    "tests/readme-counts.test.mjs": {
+      "category": "engine",
+      "$note": "the inline counts the README files generate from tracked files.",
+      "on": true,
+      "tests": {}
     },
     "tests/mechanics-readme-counts.test.mjs": {
       "category": "engine",
@@ -18066,8 +18122,7 @@
         "restamped ${ref} can build with only regenerated metadata": true,
         "restamped ${ref} still rejects changed source and untracked output": true,
         "${ref} retains the strict rebuild gate": true,
-        "PR and dev builds keep their existing metadata exception": true,
-        "a successful restamp dispatches the preview with the other fast checks": true
+        "PR and dev builds keep their existing metadata exception": true
       }
     },
     "tests/procedural-card-art.test.mjs": {
@@ -18960,20 +19015,16 @@
         "ownReceipt: named is green, unnamed is red": true,
         "stampVerdict: an exact stamp passes; skew of this release is a repoint; the rest fail": true,
         "stampVerdict: leading-zero spellings are the same build; padded stamps are prose": true,
-        "--check --pr: this repository's CHANGELOG decides the pull request head": true,
+        "--check --pr: a receipt in CHANGELOG.md is not a fragment, and no receipt fails": true,
         "--check --pr auto reads the event payload, and exits 2 when there is none": true,
         "receipts.yml runs --check --pr auto on pull_request into dev, and the range check on push": true
       }
     },
     "tests/receipts-root.test.mjs": {
       "category": "content",
-      "$note": "`tools/receipts.mjs --root <dir>` reads CHANGELOG.md and buildordinal.json from",
+      "$note": "`tools/receipts.mjs --root <dir>` reads CHANGELOG.md and changelog.d/ from <dir>, not",
       "on": true,
-      "tests": {
-        "--root reads the receipt and the box from the given tree: a matching stamp passes": true,
-        "--root reads the box from the given tree: a stamp for another release fails": true,
-        "--root does not look at the tool checkout: a number only the checkout names is not found": true
-      }
+      "tests": {}
     },
     "tests/receipts-window.test.mjs": {
       "category": "content",
@@ -20324,6 +20375,12 @@
     "tests/runtime-state-v2.test.mjs": {
       "category": "run",
       "$note": "runtime state v2: schema, module components, paths, hash.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/runtime-tick.test.mjs": {
+      "category": "run",
+      "$note": "the fixed-step clock and timer queue (SPEC.md sections 3 and 9).",
       "on": true,
       "tests": {}
     },
@@ -24380,6 +24437,12 @@
         "the profile picker and device switch are never wired as settings": true
       }
     },
+    "tests/sfx-pitch-spread.test.mjs": {
+      "category": "audio",
+      "$note": "The pitch spread audio.js plays is the number authored in sfxVariance.json.",
+      "on": true,
+      "tests": {}
+    },
     "tests/sfx-voices.test.mjs": {
       "category": "audio",
       "$note": "the SFX presentation layer in ui/audio.js:",
@@ -25141,6 +25204,12 @@
       "reasons": {
         "switching casting focus filters exclusive spells while keeping shared, martial and owned pool entries": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
+    },
+    "tests/split-owners.test.mjs": {
+      "category": "general",
+      "$note": "splitOwners.keep holds a moved reader's committed owner.",
+      "on": true,
+      "tests": {}
     },
     "tests/sprite-frame-hold.test.mjs": {
       "category": "art",
@@ -25977,6 +26046,12 @@
         "codeBookmarks: toggles bookmarks per file and wraps prev/next jumps": true,
         "rowB config: visible Code tools are wired and History uses unified split buttons": true
       }
+    },
+    "tests/studio-commands-registry.test.mjs": {
+      "category": "general",
+      "$note": "Score Studio's UI wiring files and tools/score-studio/studio/studioCommands.json (ashen.commands@2) list the same action ids.",
+      "on": true,
+      "tests": {}
     },
     "tests/studio-cost-pins.test.mjs": {
       "category": "general",
@@ -27327,6 +27402,12 @@
         "the draw is quicker and the new hand waits for the discard": true,
         "five out, five in: the new hand fans as five while the old five drop away": true
       }
+    },
+    "tests/turns-module.test.mjs": {
+      "category": "combat",
+      "$note": "the turns module: turn policy settings for runtime.time turns.",
+      "on": true,
+      "tests": {}
     },
     "tests/tutorial-card-selection-hold.test.mjs": {
       "category": "run",

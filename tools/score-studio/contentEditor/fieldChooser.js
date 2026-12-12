@@ -1,7 +1,7 @@
 // The "Choose fields" modal: one dense row per field with a tick, All and Reset on top.
 // It resolves to the hidden paths the user kept, or null when cancelled.
 import { Button, El } from './dom.js';
-import { FillTemplate } from '../../../engine/foundation/textTemplate.js';
+import { FillTemplate } from '../../../engine/runtime/textTemplate.js';
 import { DomAttr, DomEvent, DomTag, InputType } from '../studio/kit/dom.js';
 
 function rowFor(field, checked, classes)

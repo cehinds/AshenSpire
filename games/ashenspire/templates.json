@@ -214,298 +214,6 @@
         }
       }
     },
-    "weapons": {
-      "$note": "New weapons. One weapon is written to every file that holds it: a block per home, copied on create. {id} and {name} are the typed id and name; {nameUnderscored} is the name with underscores for spaces, as gear names are written.",
-      "keyField": "id",
-      "copyOnCreate": true,
-      "templates": {
-        "weaponBase": {
-          "$note": "A one-handed sword to change from.",
-          "piece": {
-            "id": "{id}",
-            "name": "{name}",
-            "kind": "weapon",
-            "hand": "either",
-            "rarity": "common",
-            "geom": "sword",
-            "scale": "1.00",
-            "metal": "B8B0A0",
-            "accent": "C9A227",
-            "attackProfile": "bladeAttack",
-            "guardProfile": "weaponGuard",
-            "techniqueProfile": "weaponTechnique",
-            "blurb": "",
-            "dropWeight": "10",
-            "poiseThreshold": "5",
-            "weight": "5",
-            "weaponArtManaCost": "1",
-            "uniqueSkillStaminaCost": "0",
-            "physicalDamageType": "slashing",
-            "range": "melee",
-            "material": "metal"
-          },
-          "gear": {
-            "name": "{nameUnderscored}",
-            "slot": "rightHand",
-            "kind": "weapon",
-            "rarity": "common",
-            "tags": [
-              "sword"
-            ],
-            "points": {},
-            "source": {
-              "file": "games/ashenspire/content/weapons.csv",
-              "id": "{id}"
-            },
-            "material": "metal",
-            "range": "melee"
-          },
-          "package": {
-            "compatibility": "attack-v1",
-            "fillerAttackProfileId": "bladeAttack",
-            "handsRequired": 1,
-            "weaponArtDefaults": [
-              "guardCounter"
-            ],
-            "learnableArts": [
-              "rend",
-              "impale"
-            ],
-            "combatKit": {
-              "attackProfileId": "bladeAttack",
-              "guardProfileId": "weaponGuard",
-              "artCardId": "guardCounter"
-            }
-          },
-          "type": {
-            "value": "sword"
-          },
-          "typed": {
-            "traits": {
-              "conductive": true
-            }
-          }
-        },
-        "twoHander": {
-          "$note": "A greatsword: both hands, heavier, slower.",
-          "extends": "weaponBase",
-          "piece": {
-            "geom": "colossal",
-            "poiseThreshold": "8",
-            "weight": "8",
-            "rarity": "uncommon"
-          },
-          "gear": {
-            "rarity": "uncommon",
-            "tags": [
-              "greatsword",
-              "heavy"
-            ]
-          },
-          "package": {
-            "handsRequired": 2,
-            "weaponArtDefaults": [
-              "greatswordSunderingHew"
-            ],
-            "learnableArts": [
-              "executioner",
-              "poiseBreaker"
-            ],
-            "combatKit": {
-              "artCardId": "greatswordSunderingHew"
-            }
-          },
-          "type": {
-            "value": "greatsword"
-          }
-        }
-      }
-    },
-    "classes": {
-      "$note": "New player classes. One class is written to every file that holds it; the sheet is built from them by the sheets tool.",
-      "keyField": "id",
-      "copyOnCreate": true,
-      "templates": {
-        "classBase": {
-          "$note": "A small class to change from: a sword and shield, five cards, one relic.",
-          "class": {
-            "id": "{id}",
-            "cardTint": "#8a8a8a",
-            "glyph": "historic-crossed-swords",
-            "name": "{name}",
-            "maxHp": 80,
-            "startingFlaskAllocation": {
-              "hp": 2,
-              "mana": 1
-            },
-            "startingRelic": "forsakenMedallion",
-            "kitRelic": "ashenGrip",
-            "startingSignatureCard": "gorefireSlash",
-            "abilityCard": "brace",
-            "eligibleStartingKitIds": [
-              "{id}Baseline"
-            ],
-            "cardPool": [
-              "crimsonCleave",
-              "shieldBash",
-              "quickstep",
-              "guardCounter",
-              "ironResolve"
-            ],
-            "description": ""
-          },
-          "unlock": {
-            "member": false
-          },
-          "special": {
-            "value": "core.reaverSpecial"
-          },
-          "deck": {
-            "value": [
-              {
-                "card": "core.strike",
-                "copies": 4
-              },
-              {
-                "card": "core.defend",
-                "copies": 4
-              },
-              {
-                "card": "core.reaverSpecial",
-                "copies": 1
-              }
-            ]
-          },
-          "kit": {
-            "id": "{id}Baseline",
-            "classId": "{id}",
-            "label": "{name} Kit",
-            "baseline": "true",
-            "rightHand": "straightSword",
-            "leftHand": "roundShield"
-          },
-          "creation": {
-            "startingAbility": {
-              "skillId": "combatManeuvers",
-              "count": 1,
-              "rank": 1
-            },
-            "armourIds": [
-              "default"
-            ],
-            "handIds": [
-              "straightSword",
-              "roundShield"
-            ],
-            "equipSlotIds": [],
-            "relicIds": [
-              "forsakenMedallion",
-              "goldenSprout"
-            ]
-          },
-          "outfit": {
-            "id": "default",
-            "classId": "{id}",
-            "name": "{name} Garb",
-            "plate": "6B6B6B",
-            "plateLt": "8C8C8C",
-            "leather": "4B3522",
-            "under": "332A1E",
-            "mods": "",
-            "unlock": "",
-            "blurb": "",
-            "poiseThreshold": "3",
-            "material": "metal"
-          }
-        },
-        "martialClass": {
-          "$note": "A frontline fighter: more HP, heavier starting plate.",
-          "extends": "classBase",
-          "class": {
-            "maxHp": 90,
-            "description": "Holds the line."
-          },
-          "outfit": {
-            "poiseThreshold": "5"
-          }
-        }
-      }
-    },
-    "armour": {
-      "$note": "New armour. One piece is written to every file that holds it. {classId} is the class that wears it, asked for beside the id.",
-      "keyField": "id",
-      "copyOnCreate": true,
-      "templates": {
-        "armourBase": {
-          "$note": "A medium piece to change from.",
-          "piece": {
-            "id": "{id}",
-            "classId": "{classId}",
-            "name": "{name}",
-            "plate": "6B6B6B",
-            "plateLt": "8C8C8C",
-            "leather": "4B3522",
-            "under": "332A1E",
-            "mods": "",
-            "unlock": "",
-            "blurb": "",
-            "poiseThreshold": "4",
-            "material": "metal"
-          },
-          "gear": {
-            "id": "armor.{id}",
-            "name": "{nameUnderscored}",
-            "slot": "armor",
-            "kind": "armor",
-            "rarity": "common",
-            "tags": [
-              "mail"
-            ],
-            "points": {},
-            "classes": [
-              "{classId}"
-            ],
-            "source": {
-              "file": "games/ashenspire/content/outfits.csv",
-              "id": "{id}"
-            },
-            "material": "metal"
-          },
-          "group": {
-            "value": "medium"
-          },
-          "typed": {
-            "armorClass": "medium",
-            "flat": {
-              "slashing": 1
-            }
-          }
-        },
-        "heavyArmour": {
-          "$note": "Plate: heavy group, flat reduction against cuts and stabs.",
-          "extends": "armourBase",
-          "piece": {
-            "poiseThreshold": "6"
-          },
-          "gear": {
-            "rarity": "uncommon",
-            "tags": [
-              "plate"
-            ]
-          },
-          "group": {
-            "value": "heavy"
-          },
-          "typed": {
-            "armorClass": "heavy",
-            "flat": {
-              "slashing": 1,
-              "piercing": 1
-            }
-          }
-        }
-      }
-    },
     "relics": {
       "$note": "Relics the player can find.",
       "files": [
@@ -647,58 +355,63 @@
         }
       }
     },
-    "sigils": {
-      "$note": "Card marks. Score Studio Game rules > Sigils starts here.",
+    "hitReactions": {
+      "$note": "Hit reaction rules: what a hit does to the figure and the screen. Score Studio Game rules > Combat feel starts here.",
       "files": [
-        "games/ashenspire/content/settings/cards.json#balanceCardSigils"
+        "games/ashenspire/content/combatFeel.json"
       ],
       "keyField": "id",
       "copyOnCreate": true,
       "templates": {
-        "sigilBase": {
-          "$note": "A blank mark: pick a shape from the icon library or paste path data.",
-          "label": "New mark",
-          "help": "",
-          "shape": "<path d=\"M16 3 29 28H3Z\"/>",
-          "solid": true
-        }
-      }
-    },
-    "cardTypes": {
-      "$note": "Card categories. Score Studio Game rules > Card categories starts here.",
-      "files": [
-        "games/ashenspire/content/settings/cards.json#balanceCardTypes"
-      ],
-      "keyField": "id",
-      "copyOnCreate": true,
-      "templates": {
-        "cardTypeBase": {
-          "$note": "A category that plays like a skill: it costs, targets, and enters decks, hands, rewards and shops.",
-          "name": "New category",
-          "faceLabel": "New",
-          "baseType": "skill",
-          "maneuver": "skill",
-          "stance": "skill",
-          "scoringKind": "skill"
+        "ruleBase": {
+          "$note": "Every rule starts here: a hit, no blocks yet.",
+          "when": {
+            "event": "damageDealt"
+          },
+          "blocks": []
         },
-        "classCard": {
-          "$note": "A class card: held while its class is, like a relic. Never in a deck or hand.",
-          "extends": "cardTypeBase",
-          "name": "Class card",
-          "faceLabel": "Class card",
-          "maneuver": "",
-          "stance": "",
-          "flags": {
-            "playable": false,
-            "hasCost": false,
-            "hasTarget": false,
-            "entersDeck": false,
-            "entersHand": false,
-            "entersRewards": false,
-            "entersShops": false,
-            "activeWhile": "classHeld",
-            "zone": "passiveStrip"
-          }
+        "tint": {
+          "$note": "Tints the struck figure for the first part of the reaction.",
+          "extends": "ruleBase",
+          "blocks": [
+            {
+              "kind": "flash",
+              "color": "#ffffff",
+              "opacity": 1,
+              "filter": "",
+              "to": 0.45
+            }
+          ]
+        },
+        "push": {
+          "$note": "Pushes the struck figure and brings it back.",
+          "extends": "ruleBase",
+          "blocks": [
+            {
+              "kind": "offset",
+              "dx": 12,
+              "dy": 0,
+              "peak": 0.3,
+              "holdTo": 0.3
+            }
+          ]
+        },
+        "burst": {
+          "$note": "Throws small pieces from the point of impact.",
+          "extends": "ruleBase",
+          "blocks": [
+            {
+              "kind": "particles",
+              "count": 6,
+              "angleDeg": "away",
+              "spreadDeg": 60,
+              "lifeMs": 320,
+              "distancePx": 40,
+              "sizePx": 6,
+              "color": "#ffffff",
+              "shape": "spark"
+            }
+          ]
         }
       }
     }

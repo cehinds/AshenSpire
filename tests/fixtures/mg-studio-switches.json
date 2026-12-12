@@ -41,6 +41,14 @@
     "badImplementations": {
         "panels.cards": "sideways"
     },
+    "busState": {
+        "game": {
+            "runtime.state": "v1",
+            "commands.contract": "v2"
+        },
+        "studio": {}
+    },
+    "busCommand": "engine.createRng",
     "unroutedState": {
         "game": {
             "runtime.state": "v9"
@@ -54,6 +62,7 @@
         "shippedAppsettings": "the shipped appsettings files hold a valid implementations block in every environment",
         "routesLegacy": "every runtime.state value routes Studio to today's engine",
         "noRoute": "a switch value with no route fails loudly",
-        "onlyAdapter": "engineAdapter.js is the only Studio file that imports the engine's code"
+        "onlyAdapter": "engineAdapter.js is the only Studio file that imports the engine's code",
+        "busRoute": "with commands.contract v2 Studio's engine calls run on the command bus with the same output"
     }
 }

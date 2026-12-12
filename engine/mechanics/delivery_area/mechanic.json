@@ -3,8 +3,8 @@
   "tag": "delivery:area",
   "version": "1.0.0",
   "family": "delivery",
-  "label": "Area",
-  "description": "Categorized Area identity; effects are authored separately.",
+  "label": "Area (AOE)",
+  "description": "Categorized Area of Effect (Wave) delivery; effects are authored separately.",
   "attaches": [
     "card"
   ],

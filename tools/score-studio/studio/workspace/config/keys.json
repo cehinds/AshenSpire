@@ -26,8 +26,6 @@
   "$note_openDialogSelector": "While one of these is on the page the key table stays quiet, so a dialog keeps its own keys.",
   "$note_codeViewSelector": "Focus inside this element counts as being in the Code view, so the code scope applies.",
   "codeViewSelector": "#code-view",
-  "contentPanelId": "tab-content",
-  "$note_contentPanelId": "The Content tab's panel; a shown content editor saves itself on Ctrl+S.",
   "pinSelector": "#tb-pin",
   "$note_pinSelector": "The toolbar's pin button; Ctrl+F1 clicks it.",
   "openList": {

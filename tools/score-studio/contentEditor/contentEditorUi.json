@@ -64,6 +64,10 @@
     "add": "+ Add",
     "remove": "×",
     "removeTitle": "Remove this line",
+    "moveUp": "↑",
+    "moveUpTitle": "Move this line up",
+    "moveDown": "↓",
+    "moveDownTitle": "Move this line down",
     "cardLimits": {
       "effects": {
         "capped": "Effects {count}/{limit}",
@@ -179,6 +183,9 @@
     "$note": "Words and class names of the shared form kit (formKit/): dropdowns, tokens and field problems.",
     "text": {
       "emptyChoice": "(none)",
+      "triAny": "Any",
+      "triYes": "Yes",
+      "triNo": "No",
       "notInList": "{value} is not in the list.",
       "notNumberOrToken": "Type a number or pick a value from the list.",
       "unknownToken": "{value} is not one of the values you can use here.",
@@ -625,6 +632,9 @@
     "moreButton": "s-btn s-btn-sm ce-icon-btn ce-more-btn",
     "codeButton": "s-btn s-btn-sm ce-icon-btn ce-code-btn",
     "remove": "s-btn s-btn-sm ce-remove",
+    "move": "s-btn s-btn-sm ce-move",
+    "colorPicker": "ce-color-picker",
+    "colorText": "ce-color-text",
     "invalid": "is-invalid",
     "newBar": "ce-new-bar",
     "optionBar": "ce-option-bar",

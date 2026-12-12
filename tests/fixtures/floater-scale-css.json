@@ -1,0 +1,12 @@
+{
+  "$note": "tests/floater-scale-css.test.mjs: the Damage number block's size multiplier sits on the base font-size, not only on the pop overshoot.",
+  "title": "the floater scale multiplies the number's base size and not just its pop",
+  "stylesheet": "styles/combat.css",
+  "encoding": "utf8",
+  "root": "..",
+  "baseSize": "font-size:\\s*calc\\(var\\(--floater-font[^)]*\\)\\s*\\*\\s*var\\(--floater-scale",
+  "popKeyframes": "@keyframes num-pop\\s*\\{[^@]*?\\}\\s*\\}",
+  "scaleVar": "--floater-scale",
+  "baseMessage": "font-size carries the multiplier",
+  "popMessage": "num-pop leaves the multiplier out"
+}

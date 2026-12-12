@@ -1,6 +1,6 @@
 // The Create tag dialog's model: the dialog's values become a row of the tag tree (nodes.csv, the
 // one tag list the Tags section edits), added to the open file. No DOM, so a node test loads it.
-import { FillTemplate } from '../../../../../engine/foundation/textTemplate.js';
+import { FillTemplate } from '../../../../../engine/runtime/textTemplate.js';
 import tagCreate from '../config/tagCreate.json' with { type: 'json' };
 import masterTags from '../../../contentEditor/customTags.json' with { type: 'json' };
 import tagTreeSection from '../../../contentEditor/sections/tags.json' with { type: 'json' };

@@ -1,0 +1,45 @@
+{
+    "$note": "The transform module's op and query names, where entity components live, and its error text (engine/modules/transform/guide.md).",
+    "componentsPath": {
+        "root": "entities",
+        "components": "components"
+    },
+    "$note_componentsPath": "An entity's component lives at <root>.<entity id>.<components>.<name> in runtime state v2.",
+    "componentNames": {
+        "transform": "transform",
+        "body": "body"
+    },
+    "opNames": {
+        "place": "transform.place",
+        "setVelocity": "transform.setVelocity"
+    },
+    "queryNames": {
+        "box": "transform.box"
+    },
+    "opFields": {
+        "$note": "The component each op writes and the params it copies; a param left out keeps its value.",
+        "place": {
+            "component": "transform",
+            "fields": [
+                "x",
+                "y",
+                "rotation"
+            ]
+        },
+        "setVelocity": {
+            "component": "body",
+            "fields": [
+                "vx",
+                "vy"
+            ]
+        }
+    },
+    "tokens": {
+        "entity": "{entity}",
+        "component": "{component}"
+    },
+    "messages": {
+        "unknownEntity": "transform: no entity '{entity}'",
+        "missingComponent": "transform: entity '{entity}' has no {component} component"
+    }
+}

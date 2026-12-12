@@ -1,11 +1,14 @@
 import { COMBAT_BODY_LANDMARKS } from '../content/combatBodyLandmarks.js';
 import { bodyPlacement, bodyResize } from './models/CombatBodyModel.js';
 import { selectedWeaponSequence, selectedWeaponSequenceTiming } from '../model/selectedWeaponSequences.js';
-import { sampleSequence, hitFlashOpacity, hitRecoilX, HURT_CLIP_MIN_MS } from '../model/alternativeCardAnimation.js';
+import { sampleSequence, HURT_CLIP_MIN_MS } from '../model/alternativeCardAnimation.js';
 import { alternativeArtUrl } from './alternativeArt.js';
 import { auraFilter } from './combatAura.js';
 import { createAlternativeAuraRenderer } from './alternativeAuraRenderer.js';
 import { reducedMotionRequested } from './motion.js';
+import { ResizeBox } from '../content/hitFx.js';
+import { SampleBodyTrack } from '../model/hitReaction.js';
+import { GatedHit } from './hitReactionGates.js';
 import { liteRendering, FxOff, motionOff } from './performance.js';
 import { DEFEATED_ART } from '../content/defeatedArt.js';
 import {
@@ -25,6 +28,16 @@ import { createPaintGate, paintSignature } from './paintSignature.js';
 
 import { alternativeCardAnimationFamily, cardSequenceTiming, CARD_ANIMATION_ALIASES } from '../model/cardAnimationFamily.js';
 import './liveOverlayBrowserHost.js';
+// The unsquashed body box keys the static aura cache, so a hit squash reuses its bitmap.
+function auraBase(box)
+{
+  return {
+    x: box.left,
+    y: box.top,
+    width: box.width,
+    height: box.height,
+  };
+}
 const cached = new Map();
 function load(url) {
   if (!cached.has(url)) {
@@ -113,7 +126,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   if (DEFEATED_ART[classId]?.file) load(assetUrl(DEFEATED_ART[classId].file)).ready.then(image => { if (!disposed) { down=image; paint(); } }).catch(()=>{});
   // A hit reaction (red tint + knock-back) has its own clock: flashElapsed ms of
   // flashMs, advanced only outside hold-stop. flashAt is non-null while it runs.
-  let pose='ready', rest='idle', stance=null, playing=null, elapsed=0, last=0, request=null, holdUntil=0, flashAt=null, flashMs=220, flashElapsed=0, disposed=false;
+  let pose='ready', rest='idle', stance=null, playing=null, elapsed=0, last=0, request=null, holdUntil=0, flashAt=null, flashMs=220, flashReaction=null, flashElapsed=0, disposed=false;
   // A selected target reaction shares the RAF, but starts its own finite clock.
   // It overlays the body without replacing the action or last confirmed stance.
   let resources=[], reactionTimer=null, currentArt=null, bodyReaction=null, paintedLite=null;
@@ -145,7 +158,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     // Static until something it shows changes (owner, 2026-11-06: the figure flickered because it was
     // redrawn). The same pixels are never cleared and drawn again; a clear plus a filtered draw can show
     // a blank frame on a phone GPU. Animations change this signature every frame, so they still paint.
-    const lite=liteRendering(),off=FxOff('glow'),noFlash=FxOff('flash')||document.body.classList.contains('reduce-flashes');
+    const lite=liteRendering(),off=FxOff('glow'),noFlash=!flashReaction?.blocks.flash;
     const flashing=flashAt!==null?flashElapsed:-1;
     const rig = GetActorSpriteRig(classId);
     const rigRev = SpriteRigRevision();
@@ -177,7 +190,9 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     if (!source) return;
     const frame=images.has(pose)?frames[pose]:frames.ready;
     const place=clipping?hurtPlacement:{dx:0,dy:0,scale:1};
-    const bodyX=x+(reacting?hitRecoilX(flashElapsed/flashMs):0);
+    const reactionProgress=flashElapsed/flashMs;
+    const track=flashAt!==null?SampleBodyTrack(flashReaction,reactionProgress):null;
+    const bodyX=x+(track?track.dx:0);
     const offset=!clipping&&frame?.drawOffset ? frame.drawOffset : [128,0];
     const dimensions=!clipping&&frame?.drawOffset ? frame.size : [512,512];
     const authored = { left:leftPadding+offset[0]+bodyX+place.dx+(rig?.anchorX||0), top:16+topPadding+offset[1]+place.dy+(rig?.anchorY||0),
@@ -198,7 +213,10 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     const normalized = !landmarks ? authored
       : heldRegistration && !bodyReaction ? bodyPlacement(authored, landmarks, bodyHeight, 480+topPadding, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale)
         : readyBody ? bodyResize(authored, landmarks, bodyHeight, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale) : authored;
-    const {left,top,width,height} = normalized;
+    // The reaction's blocks carry their own gates, so a squash that Reduced motion blocks is already absent.
+    const resized = track ? ResizeBox(normalized, track) : normalized;
+    const drawn = track ? { ...resized, top: resized.top + track.dy } : resized;
+    const {left,top,width,height} = drawn;
     const body = normalized.body || (landmarks ? {
       headY: top + landmarks.headY * height / landmarks.height,
       feetY: top + landmarks.feetY * height / landmarks.height, source:'authored',
@@ -206,21 +224,23 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     currentArt={canvas,image:source,left,top,width,height,body};
     ctx.save();
     // Loaded outfit and hurt images never change their pixels after decoding.
-    auraRenderer.draw(ctx,source,filterFor(pose,playing?.sequence.action || playing?.action),left,top,width,height,{materialize:materialize&&!FxOff('glow'),still:FxOff('glow'),immutable:true,reuse:!!classSmash&&playing?.action==='smash'&&!clipping&&!reacting});ctx.restore();
+    auraRenderer.draw(ctx,source,filterFor(pose,playing?.sequence.action || playing?.action),left,top,width,height,{materialize:materialize&&!FxOff('glow'),still:FxOff('glow'),base:auraBase(normalized),immutable:true,reuse:!!classSmash&&playing?.action==='smash'&&!clipping&&!reacting});ctx.restore();
     // Trails share body registration, but never enter its aura or hit mask.
     if(effect && !still && !FxOff('sparks') &&!reducedMotionRequested() && !document.body.classList.contains('reduce-flashes')) {
       const overlay=images.get(effect);
       if(overlay){ctx.drawImage(overlay,128+leftPadding+x,16+topPadding,512,512);if(el.dataset.effect!==effect)el.dataset.effect=effect;}
     }
-    // Reduce flashes suppresses the red tint (SPEC §7.4); the knock-back stays.
-    const flash=flashAt===null||FxOff('flash')||document.body.classList.contains('reduce-flashes')?0:hitFlashOpacity('hurt',flashElapsed,{reduced,duration:flashMs});
+    // Reduce flashes suppresses the tint (SPEC §7.4); its colour follows hitFlash.style; the knock-back stays.
+    const tintOff=!track||track.tint===null;
+    // The tint holds steady until the flash block's `to` share; no strobe gaps.
+    const flash=tintOff||reduced?0:1;
     if (flash) {
       if(mask.width!==dimensions[0])mask.width=dimensions[0];
       if(mask.height!==dimensions[1])mask.height=dimensions[1];
       maskCtx.clearRect(0,0,mask.width,mask.height);maskCtx.globalCompositeOperation='source-over';
       maskCtx.drawImage(source,0,0,mask.width,mask.height);maskCtx.globalCompositeOperation='source-in';
-      maskCtx.fillStyle='#ff2424';maskCtx.fillRect(0,0,mask.width,mask.height);
-      ctx.save();ctx.globalAlpha=flash;ctx.drawImage(mask,left,top,width,height);ctx.restore();
+      maskCtx.fillStyle=track.tint;maskCtx.fillRect(0,0,mask.width,mask.height);
+      ctx.save();ctx.globalAlpha=flash>0?track.opacity:0;ctx.drawImage(mask,left,top,width,height);ctx.restore();
     }
   }
   function tick(now) {
@@ -253,7 +273,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   function endReaction() { if(flashAt===null&&!bodyReaction)return false;flashAt=null;bodyReaction=null;flashElapsed=0;holdUntil=0;if(!playing)pose=restPose();paint();return true; }
   function settleStage({reaction=false}={}) { if(reaction){flashAt=null;bodyReaction=null;flashElapsed=0;holdUntil=0;} settle(); }
   // Instant drops pacing and hit-stop but keeps fixed-duration effects, so the hurt clip still plays.
-  function hit(ms=220) { if (reducedMotionRequested() || still || motionOff('hit')) return false;flashAt=performance.now();flashMs=Math.max(HURT_CLIP_MIN_MS,ms>0?ms:220);flashElapsed=0;wake();return true; }
+  function hit(ms=220,reaction=null) { if (still || motionOff('hit')) return false;flashAt=performance.now();flashMs=Math.max(HURT_CLIP_MIN_MS,ms>0?ms:220);flashReaction=reaction||GatedHit();flashElapsed=0;wake();return true; }
   const ready=preload();
   // Registered before the return below, so dispose can always remove it.
   const onVisualRefresh = () => { if (!disposed) paint(performance.now(), true); };
@@ -332,9 +352,9 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       const sequence=family.sequences[CARD_ANIMATION_ALIASES[action]||action];if(!sequence)return null;
       return cardSequenceTiming(sequence, speed);
     },
-    play(action,ms,aura=[]){
+    play(action,ms,aura=[],options={}){
       if(disposed || (rest==='defeated'&&action!=='defeated'))return false;
-      if(action==='hit'||action==='hurt')return hit(ms);
+      if(action==='hit'||action==='hurt')return hit(ms,options?.reaction);
       ms??=260;
       if(action==='defeated'){rest='defeated';bodyReaction=null;flashAt=null;settle();return true;}
       const key=CARD_ANIMATION_ALIASES[action]||action;

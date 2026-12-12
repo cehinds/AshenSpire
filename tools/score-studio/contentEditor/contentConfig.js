@@ -1,7 +1,7 @@
 // Loads the Game content tab's JSON config, its `$include` files and section templates (`extends`).
 import { ResolveIncludesAsync } from './jsonIncludes.js';
 import config from './contentConfig.json' with { type: 'json' };
-import { FillTemplate } from '../../../engine/foundation/textTemplate.js';
+import { FillTemplate } from '../../../engine/runtime/textTemplate.js';
 
 const EDITOR_CONFIG_FILE = config.editorConfigFile;
 const EXTENDS_KEY = config.extendsKey;

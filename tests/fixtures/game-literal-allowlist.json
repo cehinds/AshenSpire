@@ -53,12 +53,6 @@
     ]
   },
   "files": {
-    "engine/foundation/textTemplate.js": {
-      "max": 2
-    },
-    "engine/foundation/valuePath.js": {
-      "max": 2
-    },
     "engine/kernel/gameConfig.js": {
       "max": 649
     },
@@ -84,10 +78,16 @@
       "max": 265
     },
     "engine/runtime/evaluator.mjs": {
-      "max": 174
+      "max": 172
     },
     "engine/runtime/interpreter.mjs": {
       "max": 44
+    },
+    "engine/runtime/textTemplate.js": {
+      "max": 2
+    },
+    "engine/runtime/valuePath.js": {
+      "max": 2
     },
     "src/buildversion.js": {
       "max": 19
@@ -160,9 +160,6 @@
     },
     "src/content/combatExpansionMartial.js": {
       "max": 98
-    },
-    "src/content/combatFeel.js": {
-      "max": 19
     },
     "src/content/combatRounds.js": {
       "max": 2
@@ -1911,7 +1908,7 @@
       "max": 37
     },
     "src/ui/alternativeCardStage.js": {
-      "max": 170
+      "max": 164
     },
     "src/ui/alternativeStanceStage.js": {
       "max": 22
@@ -1938,7 +1935,7 @@
       "max": 318
     },
     "src/ui/audio.js": {
-      "max": 127
+      "max": 126
     },
     "src/ui/bootArt.js": {
       "max": 32
@@ -2568,7 +2565,7 @@
       "max": 6
     },
     "src/ui/fx.js": {
-      "max": 700
+      "max": 692
     },
     "src/ui/gesture.js": {
       "max": 23

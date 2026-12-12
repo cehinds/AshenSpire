@@ -1,6 +1,6 @@
 // What is wrong with a game file's feature switches and start mode. Each problem is the
 // { path, msg } shape content validation reports.
-import { FillTemplate } from '../../foundation/textTemplate.js';
+import { FillTemplate } from '../../runtime/textTemplate.js';
 import { EffectiveGame } from './featureGraph.js';
 import {
     FeatureSwitches,

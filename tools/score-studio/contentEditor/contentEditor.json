@@ -984,6 +984,84 @@
         "type": "number",
         "hint": "Hue turn in degrees."
       }
+    ],
+    "combatFeelSizes": [
+      {
+        "path": "bigHitShare",
+        "label": "Big hit share",
+        "type": "number",
+        "hint": "A hit that takes this share of the target's max HP counts as big (0.2 = 20%)."
+      },
+      {
+        "path": "hugeHitShare",
+        "label": "Huge hit share",
+        "type": "number",
+        "hint": "A hit that takes this share of max HP counts as huge (0.35 = 35%)."
+      }
+    ],
+    "hitBlockDefaults": [
+      {
+        "path": "ms",
+        "label": "Reaction length (ms)",
+        "type": "number",
+        "hint": "How long a reaction lasts when no rule sets its length, in milliseconds."
+      }
+    ],
+    "hitBlockKind": [
+      {
+        "path": "label",
+        "label": "Name",
+        "type": "text",
+        "hint": "The name the block list shows for this kind."
+      },
+      {
+        "path": "hint",
+        "label": "What it does",
+        "type": "text",
+        "hint": "The sentence that explains the kind."
+      },
+      {
+        "path": "phase",
+        "label": "Phase",
+        "type": "select",
+        "from": {
+          "file": "content/config/ui/presentation/hitReactionBlocks.json",
+          "path": "components.phases"
+        },
+        "hint": "When in the hit the kind plays: contact, reaction or numbers."
+      },
+      {
+        "path": "combine",
+        "label": "More than one",
+        "type": "select",
+        "options": [
+          "single",
+          "stack"
+        ],
+        "hint": "single: a later block replaces an earlier one. stack: every block plays."
+      },
+      {
+        "path": "gates",
+        "label": "Switched off by",
+        "type": "list",
+        "itemType": "select",
+        "from": {
+          "file": "content/config/ui/presentation/hitReactionBlocks.json",
+          "path": "components.gates"
+        },
+        "hint": "The player settings that switch this kind off."
+      },
+      {
+        "path": "params",
+        "label": "Settings",
+        "type": "map",
+        "valueType": "json",
+        "fixedKeys": true,
+        "hint": "Each setting: its input type, label, hint, min, max and the default a new block starts at.",
+        "skipKeys": [
+          "$note"
+        ]
+      }
     ]
   },
   "sections": [
@@ -1537,6 +1615,30 @@
       ]
     },
     {
+      "id": "settingsDefaults",
+      "label": "Settings defaults",
+      "file": "games/ashenspire/content/settings/advanced-ui.json#balanceUi",
+      "entries": [
+        {
+          "path": "effects",
+          "label": "Effects"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "default",
+          "label": "Effects on for a new player",
+          "type": "boolean",
+          "default": false,
+          "hint": "On: combat flash tint, screen shake and sparks play until the player turns Effects off. A saved choice always wins."
+        }
+      ]
+    },
+    {
       "$include": "sections/preventionRules.json"
     },
     {
@@ -1588,6 +1690,60 @@
         "$note"
       ],
       "listValue": "{magicShare}"
+    },
+    {
+      "$include": "sections/combatFeel.json"
+    },
+    {
+      "$include": "sections/hitReactionBlocks.json"
+    },
+    {
+      "id": "hitSounds",
+      "extends": "arrayFile",
+      "label": "Hit sounds",
+      "file": "games/ashenspire/content/sfxHitTiers.json",
+      "keyField": "tier",
+      "labelField": "tier",
+      "listValue": "from {min} HP",
+      "fixedEntries": true,
+      "fields": [
+        {
+          "path": "tier",
+          "label": "Tier",
+          "type": "text",
+          "readOnly": true,
+          "hint": "The hit sound this tier plays (hit_light, hit_medium, hit_heavy)."
+        },
+        {
+          "path": "min",
+          "label": "From HP",
+          "type": "number",
+          "hint": "A hit that takes at least this much HP plays this tier. The highest tier reached wins."
+        }
+      ]
+    },
+    {
+      "id": "hitSoundPitch",
+      "label": "Hit sound pitch",
+      "file": "games/ashenspire/content/sfxVariance.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Pitch"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "spread",
+          "label": "Pitch spread",
+          "type": "number",
+          "hint": "How much each sound's pitch wanders. 0.04 = plus or minus 4%."
+        }
+      ]
     },
     {
       "id": "recoveryRules",

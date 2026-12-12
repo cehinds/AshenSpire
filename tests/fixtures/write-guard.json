@@ -1,0 +1,213 @@
+{
+    "$note": "Inputs for tests/write-guard.test.mjs: a scratch repository's allowlist, the paths that must be refused or allowed, request shapes, and the write routes a non-local request must not reach.",
+    "testName": {
+        "allowed": "allowed paths resolve inside their root",
+        "absoluteInside": "an absolute path inside an allowed root is allowed",
+        "refused": "traversal, drive letters, shares and paths outside the allowlist are refused",
+        "absoluteOutside": "an absolute path outside the repository is refused",
+        "folderLink": "a folder link out of the repository is refused",
+        "fileLink": "a linked destination file inside an allowed root is refused",
+        "danglingLink": "a dangling link as the destination is refused",
+        "warnMode": "warn mode logs a refusal and lets the write through",
+        "badRoots": "a root that is the repository or outside it is a config error in either mode",
+        "settings": "settings merge the game roots, Studio roots and the local switch",
+        "gameRootEscape": "a game root that leaves its game folder is a config error",
+        "badMode": "an unknown switch value fails loudly",
+        "repoAllowlist": "the repository allowlist is valid and covers the Studio save targets",
+        "localRequest": "only a loopback socket naming a localhost Host is local",
+        "serverRoutes": "an editor-write server binds loopback and refuses a non-local Host on every write route"
+    },
+    "label": "Guard test",
+    "tempPrefix": "write-guard-",
+    "repoFolder": "repo",
+    "allowedRoots": [
+        "games/demo/content/",
+        "tools/score-studio/projects/"
+    ],
+    "folders": [
+        "games/demo/content",
+        "tools/score-studio/projects",
+        "src/content"
+    ],
+    "outsideFolder": "outside",
+    "fileText": "{}\n",
+    "allowed": {
+        "file": "games/demo/content/cards.json",
+        "newFolderFile": "games/demo/content/new/deck.json",
+        "projectFile": "tools/score-studio/projects/core.json"
+    },
+    "refused": {
+        "traversal": "../outside/escape.json",
+        "nestedTraversal": "games/demo/content/../../../outside/escape.json",
+        "insideButNotAllowed": "src/content/balance.json",
+        "prefixLookalike": "games/demo/contentx/cards.json",
+        "windowsDrive": "D:\\elsewhere\\escape.json",
+        "windowsDriveRelative": "D:escape.json",
+        "uncShare": "\\\\server\\share\\escape.json"
+    },
+    "links": {
+        "folderLink": "games/demo/content/linked",
+        "fileInFolderLink": "games/demo/content/linked/escape.json",
+        "fileLink": "games/demo/content/linked-file.json",
+        "danglingLink": "games/demo/content/dangling.json",
+        "danglingTarget": "outside/not-there.json",
+        "outsideFile": "outside/escape.json",
+        "junctionType": "junction",
+        "fileType": "file",
+        "noPermissionCodes": [
+            "EPERM",
+            "EACCES"
+        ]
+    },
+    "badRoots": [
+        "",
+        ".",
+        "./",
+        "..",
+        "../outside",
+        "games/../.."
+    ],
+    "settings": {
+        "activeGameFile": "games/active.json",
+        "activeGame": {
+            "game": "demo"
+        },
+        "gameFile": "games/demo/game.json",
+        "game": {
+            "studio": {
+                "writableRoots": [
+                    "content/"
+                ]
+            }
+        },
+        "appsettingsFile": "tools/score-studio/appsettings.json",
+        "appsettings": {
+            "writeGuard": {
+                "writableRoots": [
+                    "tools/score-studio/projects/"
+                ]
+            },
+            "implementations": {
+                "security.writeAllowlist": "warn"
+            }
+        },
+        "appsettingsLocalFile": "tools/score-studio/appsettings.local.json",
+        "appsettingsLocal": {
+            "implementations": {
+                "security.writeAllowlist": "enforce"
+            }
+        },
+        "expectedMode": "enforce",
+        "badMode": "loose",
+        "gameEscapes": [
+            "../../src/",
+            ".",
+            "../other/content/"
+        ]
+    },
+    "modes": {
+        "warn": "warn",
+        "enforce": "enforce"
+    },
+    "requests": {
+        "loopbackAddresses": [
+            "127.0.0.1",
+            "::1",
+            "::ffff:127.0.0.1"
+        ],
+        "localHosts": [
+            "localhost:8080",
+            "127.0.0.1:8080",
+            "[::1]:8080"
+        ],
+        "remoteAddresses": [
+            "192.168.1.20",
+            "10.0.0.5",
+            "::ffff:192.168.1.20"
+        ],
+        "nonLocalHosts": [
+            "evil.example:8080",
+            "localhost.evil.example:8080",
+            "127.0.0.1.nip.io:8080",
+            "localhost",
+            ""
+        ]
+    },
+    "server": {
+        "loopbackBind": "127.0.0.1",
+        "nonLocalHost": "evil.example",
+        "forbidden": 403,
+        "routes": [
+            {
+                "method": "POST",
+                "path": "/__studio/art-upload"
+            },
+            {
+                "method": "POST",
+                "path": "/__studio/character-art/upload"
+            },
+            {
+                "method": "POST",
+                "path": "/__editor/card-layout"
+            },
+            {
+                "method": "POST",
+                "path": "/__editor/recipient-effects"
+            },
+            {
+                "method": "POST",
+                "path": "/__editor/prologue-defaults"
+            }
+        ],
+        "contentType": "application/json",
+        "body": "{}",
+        "methods": {
+            "post": "POST",
+            "del": "DELETE"
+        },
+        "$note_routes": "Inline write routes of serve.mjs; the test adds the Studio save, project, deploy and content API endpoints from their own modules.",
+        "headers": {
+            "host": "host",
+            "contentType": "content-type"
+        },
+        "events": {
+            "end": "end",
+            "error": "error"
+        }
+    },
+    "repoWriteTargets": [
+        "games/ashenspire/content/scoring.json",
+        "games/ashenspire/content/studio/custom-art/art-0a1b2c3d.png",
+        "games/ashenspire/packs/core/cards.json",
+        "games/ashenspire/content/settings/progression.json",
+        "games/ashenspire/ui/screens/title.json",
+        "games/ashenspire/studio/attributePresets/base.json",
+        "games/ashenspire/game.lock.json",
+        "games/ashenspire/templates.json",
+        "assets-display/custom-characters/hero-portrait.png",
+        "assets/studio-uploads/hero/art_sprite.png",
+        ".studio-projects/core.json",
+        ".studio-projects/backups/attr-migration-1.json",
+        ".studio-local/deploy.json",
+        "tools/score-studio/projects/startOptions/startOptions.json",
+        "engine/modules/characters/defaults.json",
+        "engine/ui/components/panel.json",
+        "content/config/ui/screens/prologue.json",
+        "content/hud-layout/desktop.json",
+        "src/content/card-layout.json",
+        "src/content/cardComponents.generated.js",
+        "src/content/generated/cards.js",
+        "src/config/generated/ui.js",
+        "src/framework/data/cards.json",
+        "tests/registry.json",
+        "tools/score-studio/studio/config/menus.json"
+    ],
+    "$note_repoWriteTargets": "One target of each Studio write route (the audit in the MG-F7.4 PR); the real allowlist must take each, and refuse repoRefused.",
+    "repoRefused": [
+        "games/ashenspire/game.json",
+        "tools/score-studio/appsettings.json",
+        "package.json",
+        "tools/serve.mjs",
+        "src/main.js"
+    ]
+}

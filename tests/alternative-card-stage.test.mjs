@@ -5,6 +5,12 @@ import { createAlternativeCardStage } from '../src/ui/alternativeCardStage.js';
 import { setAnimSpeed } from '../src/ui/fx.js';
 import { resolveCombatAnimation } from '../src/model/combatAnimation.js';
 import { playerHurtFrames } from '../src/content/playerHurtFrames.js';
+import { ResolveHit } from '../src/ui/authoredHitReactions.js';
+import DY_CASE from './fixtures/alternative-card-stage-dy.json' with { type: 'json' };
+const HIT_FLASH = ResolveHit().blocks.flash;
+const HIT_MASK = HIT_FLASH.color;
+// The tint mask copies the pose into its own canvas at the origin; body draws never sit there.
+const isMaskCopy = (paint) => paint.args[1] === 0 && paint.args[2] === 0;
 
 test('class stage owns travel, hit flashing, interruption, pause and disposal', async () => {
   const dom=rewardDom(), raf=new Map(), paints=[], contexts=[], readbacks=[];
@@ -62,12 +68,12 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     // Effects off: no red hit mask and no attack trail, but the recoil (motionHit) still travels.
     stage.settle({reaction:true});step(16);paints.length=0;
     stage.play('hit',220);const stillLeft=stage.currentArt.left;step(66);
-    assert.ok(!paints.some(p=>p.fill==='#ff2424'),'Effects off never fills the red hit mask');
+    assert.ok(!paints.some(p=>p.fill===HIT_MASK),'Effects off never fills the red hit mask');
     assert.notEqual(stage.currentArt.left,stillLeft,'the hit recoil still moves the body');
     step(300);stage.settle({reaction:true});
     quality.effects='on';paints.length=0;
     stage.play('hit',220);step(66);
-    assert.ok(paints.some(p=>p.fill==='#ff2424'),'Effects on fills the red hit mask');
+    assert.ok(paints.some(p=>p.fill===HIT_MASK),'Effects on fills the red hit mask');
     step(300);stage.settle({reaction:true});
     delete quality.effects;
     stage.setRestPose('idle');paints.length=0;
@@ -141,7 +147,7 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     const guardedBody = { ...stage.currentArt.body };
     const guardedDraw = { left:stage.currentArt.left, width:stage.currentArt.width, height:stage.currentArt.height };
     stage.play('hit');step(50);
-    assert.ok(paints.some(p=>p.fill==='#ff2424'&&p.mode==='source-in'),'red mask follows sprite alpha on strobe frame 2');
+    assert.ok(paints.some(p=>p.fill===HIT_MASK&&p.mode==='source-in'),'red mask follows sprite alpha on strobe frame 2');
     step(200);assert.equal(raf.size,1,'the default reaction (280 ms minimum) is still running');
     step(31);assert.equal(raf.size,0,'hit reaction terminates after its duration');
     // Knock-back: the painted hurt body moves left mid-reaction from its registered origin and rests afterwards.
@@ -150,23 +156,24 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     const reactionBody={...stage.currentArt};stage.setStance(null);
     assert.equal(stage.currentArt.left,reactionBody.left,'same stance preserves the in-progress reaction position');
     assert.match(stage.currentArt.image.url,/greatsword-outfits\/reaver\/HURT\.webp$/,'the clip paints the registered hurt pose');
-    assert.ok(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1]<hurtX-10,'the body is knocked left at the 30% peak');
+    assert.ok(paints.filter(p=>p.args?.[0]===stage.currentArt.image&&!isMaskCopy(p)).at(-1).args[1]<hurtX-10,'the body is knocked left at the 30% peak');
     assert.ok(stage.currentArt.left<hurtX-10,'HUD ink source follows the knock-back');
-    step(220);assert.equal(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1],guardedDraw.left,'the knock-back returns to the normalized guarded rest');
+    step(220);assert.equal(paints.filter(p=>p.args?.[0]===stage.currentArt.image&&!isMaskCopy(p)).at(-1).args[1],guardedDraw.left,'the knock-back returns to the normalized guarded rest');
     assert.deepEqual({left:stage.currentArt.left,width:stage.currentArt.width,height:stage.currentArt.height},guardedDraw);
     assert.deepEqual(stage.currentArt.body,guardedBody,'the reaction restores the same semantic head and supporting feet');
     // Hit-stop: a held reaction freezes at impact with its tint showing.
     stage.play('hit',380);assert.equal(stage.hold(100),true,'a running reaction accepts a hold');
-    paints.length=0;step(50);assert.equal(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1],hurtX,'a held hit freezes the knock-back at impact');
-    assert.ok(!paints.some(p=>p.fill==='#ff2424'),'hit-stop freezes on untinted frame 1');
-    step(50);step(100);assert.ok(paints.filter(p=>p.args?.[0]===stage.currentArt.image).at(-1).args[1]<hurtX,'the knock-back resumes once the hold ends');
+    paints.length=0;step(50);assert.equal(paints.filter(p=>p.args?.[0]===stage.currentArt.image&&!isMaskCopy(p)).at(-1).args[1],hurtX,'a held hit freezes the knock-back at impact');
+    assert.ok(paints.some(p=>p.fill===HIT_MASK),'hit-stop freezes at impact with the tint on');
+    step(50);step(100);assert.ok(paints.filter(p=>p.args?.[0]===stage.currentArt.image&&!isMaskCopy(p)).at(-1).args[1]<hurtX,'the knock-back resumes once the hold ends');
     step(280);assert.equal(raf.size,0,'the held reaction ends after its own 380 ms of motion');
-    // Hurt clip: seven 40 ms frames of the hurt pose, red on frames 2, 4 and 6 only.
+    // Hurt clip: seven 40 ms frames of the hurt pose, tinted until hitFlash.tintEnd of the reaction.
+    const CLIP_MS=280;
     const clipFrames=(label,tinted=true)=>{
       for(let i=0;i<7;i++){
         stage.play('hit');paints.length=0;step(20+40*i);
         assert.match(stage.currentArt.image.url,/HURT\.webp$/,label+' frame '+(i+1)+' paints the hurt pose');
-        assert.equal(paints.some(p=>p.fill==='#ff2424'),tinted&&[1,3,5].includes(i),label+' frame '+(i+1)+' red mask');
+        assert.equal(paints.some(p=>p.fill===HIT_MASK),tinted&&(20+40*i)/CLIP_MS<HIT_FLASH.to,label+' frame '+(i+1)+' red mask');
         step(300-(20+40*i));
       }
     };
@@ -177,7 +184,7 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     // Reduce flashes drops the red tint but keeps the knock-back (SPEC §7.4).
     document.body.classList.add('reduce-flashes');paints.length=0;
     stage.play('hit',220);step(66);
-    assert.ok(!paints.some(p=>p.fill==='#ff2424'),'reduce-flashes paints no red mask');
+    assert.ok(!paints.some(p=>p.fill===HIT_MASK),'reduce-flashes paints no red mask');
     assert.ok(stage.currentArt.left<hurtX-10,'reduce-flashes keeps the knock-back');
     document.body.classList.remove('reduce-flashes');
     // A click-skip settles the reaction and its hold at once.
@@ -189,6 +196,13 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     step(16);assert.equal(raf.size,0,'a click-skip ends the hit reaction');
     stage.play('hit',220);step(30);assert.equal(stage.endReaction(),true,'an unheld reaction can be ended');
     assert.equal(stage.currentArt.left,128,'ending the reaction returns the body');assert.equal(stage.endReaction(),false);
+    // A reaction's vertical offset lifts the drawn box, like its horizontal one pushes it.
+    const baseHit=ResolveHit();
+    const offsetReaction=dy=>({...baseHit,blocks:{...baseHit.blocks,offset:{dx:0,dy,peak:DY_CASE.peak,holdTo:DY_CASE.peak}}});
+    const topAt=dy=>{stage.settle({reaction:true});step(DY_CASE.settleMs);stage.play(DY_CASE.action,DY_CASE.ms,[],{reaction:offsetReaction(dy)});step(DY_CASE.stepMs);return stage.currentArt.top;};
+    const levelTop=topAt(0),liftedTop=topAt(DY_CASE.lift);
+    assert.ok(liftedTop<levelTop-DY_CASE.minLift,DY_CASE.message);
+    stage.settle({reaction:true});step(DY_CASE.settleMs);
     stage.seek('sweep',70);assert.equal(stage.pose,'reaver.sweep.contact');assert.equal(raf.size,0);
     assert.equal(stage.el.dataset.effect,'reaver.sweep.effect-1');
     assert.ok(paints.at(-1).args[0].url.endsWith('/effect-1.webp'));
@@ -206,7 +220,7 @@ test('class stage owns travel, hit flashing, interruption, pause and disposal', 
     stage.seek('rangedMagic',0,500);
     assert.equal(paints.at(-1).filter,'none','ranged magic retains its existing separate aura behavior');
     stage.setRestPose('idle');
-    reduced=true;stage.play('attack');assert.equal(stage.pose,'ready');assert.equal(stage.play('hit'),false);
+    reduced=true;stage.play('attack');assert.equal(stage.pose,'ready');assert.equal(stage.play('hit'),true,'the hit reaction follows its blocks gates, which let a tint and a push through Reduced motion');
     stage.setStance('defensive');stage.play('defend');assert.equal(stage.pose,'stance-defensive','reduced motion retains the readable selected pose');
     stage.setStance(null);
     reduced=false;setAnimSpeed('instant');assert.equal(stage.play('hit'),true,'Instant keeps the fixed-duration hurt clip');stage.settle({reaction:true});step(16);

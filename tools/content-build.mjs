@@ -1746,6 +1746,40 @@ function closingCallParen(source, open)
     return -1;
 }
 
+// The end of a call's first argument: the first comma outside quotes and nested brackets, else `close`.
+function firstArgumentEnd(source, open, close)
+{
+    let depth = 0;
+    let quote = null;
+    for (let i = open + 1; i < close; i++)
+    {
+        const ch = source[i];
+        if (quote)
+        {
+            quote = ch === quote
+                ? null
+                : quote;
+        }
+        else if (/["'`]/.test(ch))
+        {
+            quote = ch;
+        }
+        else if (/[([{]/.test(ch))
+        {
+            depth += 1;
+        }
+        else if (/[)\]}]/.test(ch))
+        {
+            depth -= 1;
+        }
+        else if (/,/.test(ch) && depth === 0)
+        {
+            return i;
+        }
+    }
+    return close;
+}
+
 const quotedIds = (text) => [...text.matchAll(/(['"])([A-Za-z_$][\w$]*)\1/g)].map((m) => m[2]);
 const templateFamily = (text) =>
 {
@@ -1787,7 +1821,7 @@ function sweepSfxAuthority(srcRoot, recipes, familyIds, sourceOverrides = null)
             {
                 continue;
             }
-            const arg = source.slice(open + 1, close).trim();
+            const arg = source.slice(open + 1, firstArgumentEnd(source, open, close)).trim();
             callerSites += 1;
             const directFamily = templateFamily(arg);
             if (directFamily)

@@ -9,8 +9,6 @@ import {
     mkdirSync,
     readdirSync,
     rmSync,
-    lstatSync,
-    realpathSync,
 } from 'node:fs';
 import { resolve, relative, dirname, sep, isAbsolute } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -23,6 +21,10 @@ import { tryAcquire, lockEnv, busyMessage } from './lib/build-lock.mjs';
 import { expansionStatuses } from '../src/content/combatStatusRules.js';
 import { createHash } from 'node:crypto';
 import { writeFileAtomic } from './lib/write-atomic.mjs';
+import {
+    GuardedRepoPath,
+    GuardedWritePath,
+} from './lib/writeGuard.mjs';
 import {
     StudioSaveFiles,
     StudioSaveFileNames,
@@ -52,8 +54,8 @@ export const DEFAULT_ITEM_ART_LAYERS_PATH = 'games/ashenspire/content/itemArtLay
 export const DEFAULT_CUSTOM_DECKS_PATH = 'games/ashenspire/content/studioDecks.json';
 
 const subclassExportLabel = 'Subclass export';
-const parentSegment = '..';
-const missingFileCode = 'ENOENT';
+const studioConfigSaveLabel = 'Studio config save';
+const uploadedArtLabel = 'Uploaded art';
 const studioSaveLabel = 'Studio save';
 const studioSaveRequestKeys = Object.freeze([
     'revision',
@@ -104,6 +106,17 @@ function resolveRepoPath(rootDir, relPath, fallback)
     return { target, rel: rel.split(sep).join('/') };
 }
 
+// A request may name the file these routes save, so the target must pass the write allowlist.
+function writableRepoPath(rootDir, relPath, fallback)
+{
+    const chosen = resolveRepoPath(rootDir, relPath, fallback);
+    const pathOf = GuardedWritePath(rootDir, studioConfigSaveLabel);
+    return {
+        ...chosen,
+        target: pathOf(chosen.rel),
+    };
+}
+
 const UPLOAD_DIR = 'assets/studio-uploads';
 const UPLOAD_MIME_EXT = Object.freeze({
     'image/png': 'png',
@@ -137,13 +150,7 @@ export function saveStudioUploadedArt(rootDir, { characterId, slot, fileName, da
     const slotSlug = safeSlug(slot, 'art');
     const baseSlug = safeSlug(String(fileName || '').replace(/\.[^.]+$/, ''), 'sprite');
     const rel = `${UPLOAD_DIR}/${charSlug}/${slotSlug}_${baseSlug}.${ext}`;
-    const rootResolved = resolve(rootDir);
-    const target = resolve(rootResolved, rel);
-    const check = relative(rootResolved, target);
-    if (isAbsolute(check) || check.startsWith(`..${sep}`) || check === '..')
-    {
-        throw new Error('Uploaded art path escapes the repository root.');
-    }
+    const target = GuardedWritePath(rootDir, uploadedArtLabel)(rel);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, bytes);
     return {
@@ -192,7 +199,7 @@ export function saveStudioScoring(rootDir, { path: relPath, scoring, rebuild = t
     {
         throw new Error(`Invalid scoring configuration: ${errors.join(' ')}`);
     }
-    const { target, rel } = resolveRepoPath(rootDir, relPath, DEFAULT_SCORING_PATH);
+    const { target, rel } = writableRepoPath(rootDir, relPath, DEFAULT_SCORING_PATH);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, JSON.stringify(scoring, null, 2) + '\n', 'utf8');
 
@@ -231,7 +238,7 @@ export function saveStudioArtLayers(rootDir, { path: relPath, artLayers } = {})
     {
         throw new Error('Art layers config must be an object with a "layers" array.');
     }
-    const { target, rel } = resolveRepoPath(rootDir, relPath, DEFAULT_ART_LAYERS_PATH);
+    const { target, rel } = writableRepoPath(rootDir, relPath, DEFAULT_ART_LAYERS_PATH);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, JSON.stringify(artLayers, null, 2) + '\n', 'utf8');
     return { path: rel, layerCount: artLayers.layers.length };
@@ -246,7 +253,7 @@ export function saveStudioItemArtLayers(
     {
         throw new Error('Item art layers config must be an object with a "layers" array.');
     }
-    const { target, rel } = resolveRepoPath(rootDir, relPath, DEFAULT_ITEM_ART_LAYERS_PATH);
+    const { target, rel } = writableRepoPath(rootDir, relPath, DEFAULT_ITEM_ART_LAYERS_PATH);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, JSON.stringify(itemArtLayers, null, 2) + '\n', 'utf8');
     const rebuilt = [];
@@ -275,7 +282,7 @@ export function saveStudioDecks(rootDir, { path: relPath, bundle } = {})
     {
         throw new Error('Studio deck/list bundle must be a JSON object.');
     }
-    const { target, rel } = resolveRepoPath(rootDir, relPath, DEFAULT_CUSTOM_DECKS_PATH);
+    const { target, rel } = writableRepoPath(rootDir, relPath, DEFAULT_CUSTOM_DECKS_PATH);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, JSON.stringify(bundle, null, 2) + '\n', 'utf8');
     return {
@@ -357,81 +364,14 @@ export function saveStudioSubclassCatalog(rootDir, { catalog, rebuild = true } =
     }
 }
 
-function isInsideDirectory(baseDirectory, targetPath)
-{
-    const relativePath = relative(baseDirectory, targetPath);
-    const isParent = relativePath === parentSegment;
-    const startsAbove = relativePath.startsWith(`${parentSegment}${sep}`);
-    return !isAbsolute(relativePath) && !isParent && !startsAbove;
-}
-
-// lstat must run before any existence check: existsSync follows a link,
-// so a dangling link looks absent even though a later write follows it.
-function linkStatOrNull(part)
-{
-    try
-    {
-        return lstatSync(part);
-    }
-    catch (error)
-    {
-        if (error.code === missingFileCode)
-        {
-            return null;
-        }
-        throw error;
-    }
-}
-
-function requireSafePart(part, guard)
-{
-    const stat = linkStatOrNull(part);
-    if (!stat)
-    {
-        return;
-    }
-    if (stat.isSymbolicLink())
-    {
-        throw new Error(`${guard.label} refuses symbolic-link path: ${guard.relativePath}`);
-    }
-    if (!isInsideDirectory(guard.realRoot, realpathSync(part)))
-    {
-        throw new Error(
-            `${guard.label} path resolves outside the repository: ${guard.relativePath}`,
-        );
-    }
-}
-
-// A resolver for repository-relative paths that refuses an escape, a symbolic link on the path,
-// or a part whose real path lies outside the repository. `label` starts every refusal.
-export function guardedRepoPath(rootDir, label)
-{
-    const root = resolve(rootDir);
-    const realRoot = realpathSync(root);
-    return (relativePath) =>
-    {
-        const target = resolve(root, relativePath);
-        if (!isInsideDirectory(root, target))
-        {
-            throw new Error(`${label} path escapes the repository: ${relativePath}`);
-        }
-        const guard = {
-            realRoot,
-            label,
-            relativePath,
-        };
-        for (let part = target; part !== root; part = dirname(part))
-        {
-            requireSafePart(part, guard);
-        }
-        return target;
-    };
-}
+// The guard lives in tools/lib/writeGuard.mjs; this name stays for the modules that import it here.
+export const guardedRepoPath = GuardedRepoPath;
 
 function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
 {
     const root = resolve(rootDir);
     const pathOf = guardedRepoPath(rootDir, subclassExportLabel);
+    const writePathOf = GuardedWritePath(rootDir, subclassExportLabel);
     const read = rel => readFileSync(pathOf(rel), 'utf8');
     const json = rel => JSON.parse(read(rel));
     const initialErrors = ValidateSubclassCatalog(catalog);
@@ -664,8 +604,8 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
     {
         for (const [rel, text] of writes)
         {
-            mkdirSync(dirname(pathOf(rel)), { recursive: true });
-            writeFileSync(pathOf(rel), text, 'utf8');
+            mkdirSync(dirname(writePathOf(rel)), { recursive: true });
+            writeFileSync(writePathOf(rel), text, 'utf8');
         }
         if (rebuild)
         {
@@ -700,7 +640,7 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
         {
             if (!snapshots.has(rel))
             {
-                rmSync(pathOf(rel));
+                rmSync(writePathOf(rel));
             }
         }
         for (const [rel, bytes] of snapshots)
@@ -709,13 +649,13 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
             {
                 if (existsSync(pathOf(rel)))
                 {
-                    rmSync(pathOf(rel));
+                    rmSync(writePathOf(rel));
                 }
             }
             else
             {
-                mkdirSync(dirname(pathOf(rel)), { recursive: true });
-                writeFileSync(pathOf(rel), bytes);
+                mkdirSync(dirname(writePathOf(rel)), { recursive: true });
+                writeFileSync(writePathOf(rel), bytes);
             }
         }
         throw new Error(`Subclass export rolled back: ${error.message}`);
@@ -1293,7 +1233,7 @@ export function SaveStudioSave(
 )
 {
     const dataByName = validateStudioSaveRequest(body);
-    const pathOf = guardedRepoPath(rootDir, studioSaveLabel);
+    const pathOf = GuardedWritePath(rootDir, studioSaveLabel);
     const priorBytes = readStudioSaveBytes(pathOf);
     if (studioSaveRevisionOf(priorBytes) !== body.revision)
     {

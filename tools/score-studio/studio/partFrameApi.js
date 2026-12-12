@@ -27,7 +27,7 @@ export const PartFrameSchema = config.schema;
  */
 export function RoundPartValue(value)
 {
-    return typeof value === 'number'
+    return Number.isFinite(value)
         ? Number(value.toFixed(decimals))
         : value;
 }

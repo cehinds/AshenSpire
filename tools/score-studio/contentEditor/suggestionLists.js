@@ -32,6 +32,7 @@ function fieldSources(fields)
         const children = [
             ...(field.fields || []),
             ...Object.values(field.paramInputs || {}),
+            ...Object.values(field.paramInputsByParam || {}),
         ];
         return [
             ...own,

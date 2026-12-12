@@ -40,11 +40,6 @@
   "src/content/combatExpansionMartial.js": [
     "applyCombatExpansionMartial"
   ],
-  "src/content/combatFeel.js": [
-    "combatFeelIssues",
-    "hitStopMsFor",
-    "shakePxFor"
-  ],
   "src/content/combatSigils.js": [
     "cardSigilIdentity",
     "mirrorSigil"

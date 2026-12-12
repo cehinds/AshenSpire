@@ -405,7 +405,7 @@
       "id": "damage_psychic",
       "tag": "damage:psychic",
       "family": "damage",
-      "portability": "data",
+      "portability": "legacy",
       "modules": []
     },
     {
@@ -1318,8 +1318,6 @@
       "family": "status",
       "portability": "legacy",
       "modules": [
-        "characters",
-        "gear",
         "statuses"
       ]
     },
@@ -1494,8 +1492,6 @@
       "portability": "legacy",
       "modules": [
         "cards",
-        "characters",
-        "gear",
         "statuses"
       ]
     },
@@ -1815,8 +1811,6 @@
       "family": "status",
       "portability": "portable",
       "modules": [
-        "characters",
-        "gear",
         "statuses"
       ]
     },
@@ -1919,8 +1913,6 @@
       "family": "status",
       "portability": "legacy",
       "modules": [
-        "characters",
-        "gear",
         "statuses"
       ]
     },
@@ -2069,6 +2061,13 @@
     {
       "id": "trait_adequateReach",
       "tag": "trait:adequateReach",
+      "family": "trait",
+      "portability": "legacy",
+      "modules": []
+    },
+    {
+      "id": "trait_chain",
+      "tag": "trait:chain",
       "family": "trait",
       "portability": "legacy",
       "modules": []

@@ -21,6 +21,7 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/model/combatCardProfile.js"
+    "file": "src/model/cardPoolTagRules.js",
+    "symbol": "SCHOOL_DAMAGE_MAP"
   }
 }

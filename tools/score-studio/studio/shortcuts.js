@@ -7,7 +7,6 @@ import {
 } from './menus.js';
 import { SaveStudioFiles } from './menuBuilder.js';
 import { SaveSelectedCardAs } from './paneActionHandlers.js';
-import { SaveShownContentEditor } from '../contentEditor/contentEditor.js';
 import {
     CloseInspectorSheet,
     IsInspectorSheetOpen,
@@ -18,14 +17,7 @@ const escapeShortcut = shortcutTable.escape;
 const textEntryInputTypes = new Set(shortcutTable.textEntryInputTypes);
 
 const ChordActions = Object.freeze({
-    save: chord =>
-    {
-        if (SaveShownContentEditor(document.getElementById(chord.contentPanelId)))
-        {
-            return;
-        }
-        SaveStudioFiles();
-    },
+    save: () => SaveStudioFiles(),
     saveAs: () => SaveSelectedCardAs(),
     click: chord => document.getElementById(chord.clickId).click(),
 });

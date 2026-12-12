@@ -1,0 +1,7 @@
+{
+    "turnPolicy": "oneActionFallback",
+    "baselineActions": [
+        "attack",
+        "pass"
+    ]
+}

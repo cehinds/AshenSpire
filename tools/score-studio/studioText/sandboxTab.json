@@ -26,7 +26,7 @@
   },
   "effects": {
     "$note": "The Effects Timing tab: its standalone preview link and the frame that holds the editor.",
-    "openPreview": "Open standalone preview",
+    "openPreview": "Open in tab",
     "frame": "Recipient effects timing editor"
   },
   "play": {

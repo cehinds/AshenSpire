@@ -1,0 +1,201 @@
+{
+    "$note": "Data for tests/studio-commands-registry.test.mjs: which Studio wiring files feed which area of studioCommands.json, how each file's ids are collected, and every message. A collector reads the node at path: keys takes an object's keys, values an array's values, field the named field of an array's items, deepField the named field of every object below. where keeps only nodes whose key equals a value; valueIn keeps only listed values. handlerMentionsIds is false where the reader gets its ids from data and never writes them.",
+    "testName": {
+        "loads": "the Studio command registry loads as v2, every command is studio scope with examples that pass its params",
+        "sync": "every action id in each Studio wiring file has exactly one command, and no command lacks a source id",
+        "closedParams": "every command's params schema is closed with additionalProperties false",
+        "handlers": "every command handler names an existing file and its own id, and names the id in the file where the reader writes it"
+    },
+    "messages": {
+        "noIds": "the wiring file gave no ids",
+        "openParams": "the command's params schema is open",
+        "noExamples": "the command has no example",
+        "unknownArea": "the command belongs to no source area",
+        "noFile": "the handler file does not exist",
+        "wrongId": "the handler names another id",
+        "notMentioned": "the handler file never mentions the id"
+    },
+    "repoRootFromTests": "..",
+    "fileEncoding": "utf8",
+    "registryPath": "tools/score-studio/studio/studioCommands.json",
+    "scope": "studio",
+    "idJoiner": ".",
+    "messageJoiner": ": ",
+    "handlerJoiner": "#",
+    "objectType": "object",
+    "stringType": "string",
+    "idPrefixParts": 2,
+    "exactlyOne": 1,
+    "closedValue": false,
+    "ignoreIds": [
+        "$note",
+        "-"
+    ],
+    "sources": [
+        {
+            "area": "card",
+            "file": "tools/score-studio/studio/cardCommands.json",
+            "collect": [
+                {
+                    "mode": "field",
+                    "path": [
+                        "bindings"
+                    ],
+                    "field": "action"
+                }
+            ],
+            "handlerMentionsIds": true
+        },
+        {
+            "area": "deck",
+            "file": "tools/score-studio/deckActions.json",
+            "collect": [
+                {
+                    "mode": "keys",
+                    "path": []
+                }
+            ],
+            "handlerMentionsIds": true
+        },
+        {
+            "area": "tile",
+            "file": "tools/score-studio/studio/kit/tileActions.json",
+            "collect": [
+                {
+                    "mode": "keys",
+                    "path": [
+                        "entries"
+                    ]
+                }
+            ],
+            "handlerMentionsIds": false
+        },
+        {
+            "area": "menu",
+            "file": "tools/score-studio/studio/menuCommands.json",
+            "collect": [
+                {
+                    "mode": "deepField",
+                    "path": [
+                        "menus"
+                    ],
+                    "field": "id",
+                    "where": {
+                        "key": "kind",
+                        "equals": "command"
+                    }
+                }
+            ],
+            "handlerMentionsIds": false
+        },
+        {
+            "area": "pane",
+            "file": "tools/score-studio/studio/paneActions.json",
+            "collect": [
+                {
+                    "mode": "deepField",
+                    "path": [],
+                    "field": "action"
+                }
+            ],
+            "handlerMentionsIds": true
+        },
+        {
+            "area": "play",
+            "file": "tools/score-studio/studio/playDebug/playActions.json",
+            "collect": [
+                {
+                    "mode": "keys",
+                    "path": [
+                        "actions"
+                    ]
+                },
+                {
+                    "mode": "field",
+                    "path": [
+                        "sandbox",
+                        "controls"
+                    ],
+                    "field": "action"
+                },
+                {
+                    "mode": "field",
+                    "path": [
+                        "sandbox",
+                        "controls"
+                    ],
+                    "field": "local"
+                },
+                {
+                    "mode": "deepField",
+                    "path": [
+                        "drop",
+                        "kinds"
+                    ],
+                    "field": "action"
+                }
+            ],
+            "handlerMentionsIds": false
+        },
+        {
+            "area": "quick",
+            "file": "tools/score-studio/studio/quickActions.json",
+            "collect": [
+                {
+                    "mode": "keys",
+                    "path": [
+                        "quickIds"
+                    ]
+                }
+            ],
+            "handlerMentionsIds": false
+        },
+        {
+            "area": "code",
+            "file": "tools/score-studio/studio/workspace/code/codeToolsActions.json",
+            "collect": [
+                {
+                    "mode": "keys",
+                    "path": [
+                        "toolIds"
+                    ]
+                }
+            ],
+            "handlerMentionsIds": true
+        },
+        {
+            "area": "explorer",
+            "file": "tools/score-studio/studio/workspace/config/explorerActions.json",
+            "collect": [
+                {
+                    "mode": "keys",
+                    "path": [
+                        "entries"
+                    ]
+                }
+            ],
+            "handlerMentionsIds": false
+        },
+        {
+            "area": "content",
+            "file": "tools/score-studio/studio/workspace/menus/contentMenuActions.json",
+            "idsFile": "tools/score-studio/studio/workspace/menus/menuMap.json",
+            "collect": [
+                {
+                    "mode": "deepField",
+                    "path": [
+                        "menus"
+                    ],
+                    "field": "action",
+                    "valueIn": [
+                        "browseKind",
+                        "newLoadout",
+                        "openPane",
+                        "rulesSection"
+                    ]
+                }
+            ],
+            "handlerMentionsIds": true
+        }
+    ]
+}

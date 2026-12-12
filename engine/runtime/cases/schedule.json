@@ -1,48 +1,133 @@
 {
-    "$note": "Raises timer.<id> after a delay (waits for MG-F3.1). Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "$note": "Queues timer.<id> delay ticks ahead, sorted by atTick then id (MG-F3.1). Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
     "op": "schedule",
     "cases": [
         {
-            "name": "waits for the timer queue",
+            "name": "queues the timer delay steps ahead",
             "state": {
-                "entities": {
-                    "hero": {
-                        "tags": [
-                            "unit"
-                        ],
-                        "components": {
-                            "stats": {
-                                "hp": 10,
-                                "speed": 2
-                            },
-                            "bag": {
-                                "items": [
-                                    "a",
-                                    "b",
-                                    "c"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "globals": {
-                    "board": {
-                        "cells": [
-                            1,
-                            2,
-                            3
-                        ],
-                        "score": 5
-                    }
+                "time": {
+                    "tick": 4,
+                    "dtMs": 16
                 }
             },
             "step": {
                 "op": "schedule",
                 "id": "fuse",
-                "delay": 3
+                "delay": 3,
+                "payload": {
+                    "power": 2
+                }
             },
             "expect": {
-                "error": "op schedule needs the MG-F3.1 timer queue"
+                "state": {
+                    "timers": [
+                        {
+                            "id": "fuse",
+                            "atTick": 7,
+                            "payload": {
+                                "power": 2
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "keeps the queue sorted by step, then id",
+            "state": {
+                "time": {
+                    "tick": 4,
+                    "dtMs": 16
+                },
+                "timers": [
+                    {
+                        "id": "z",
+                        "atTick": 6,
+                        "payload": {}
+                    },
+                    {
+                        "id": "b",
+                        "atTick": 9,
+                        "payload": {}
+                    }
+                ]
+            },
+            "step": {
+                "op": "schedule",
+                "id": "a",
+                "delay": 5
+            },
+            "expect": {
+                "state": {
+                    "timers": [
+                        {
+                            "id": "z",
+                            "atTick": 6,
+                            "payload": {}
+                        },
+                        {
+                            "id": "a",
+                            "atTick": 9,
+                            "payload": {}
+                        },
+                        {
+                            "id": "b",
+                            "atTick": 9,
+                            "payload": {}
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "replaces a timer with the same id",
+            "state": {
+                "time": {
+                    "tick": 4,
+                    "dtMs": 16
+                },
+                "timers": [
+                    {
+                        "id": "fuse",
+                        "atTick": 5,
+                        "payload": {
+                            "power": 1
+                        }
+                    }
+                ]
+            },
+            "step": {
+                "op": "schedule",
+                "id": "fuse",
+                "delay": 10
+            },
+            "expect": {
+                "state": {
+                    "timers": [
+                        {
+                            "id": "fuse",
+                            "atTick": 14,
+                            "payload": {}
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "refuses a delay below one step",
+            "state": {
+                "time": {
+                    "tick": 4,
+                    "dtMs": 16
+                }
+            },
+            "step": {
+                "op": "schedule",
+                "id": "fuse",
+                "delay": 0
+            },
+            "expect": {
+                "error": "op schedule: delay 0 must be at least 1"
             }
         },
         {

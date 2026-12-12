@@ -1,7 +1,7 @@
 // A new record carries the tagging rows the game's content check demands of every object (its
 // kind, its item type). Each section lists them in `tagRows`; the rows are written with the record.
 import config from './tagRows.json' with { type: 'json' };
-import { FillTemplate } from '../../../engine/foundation/textTemplate.js';
+import { FillTemplate } from '../../../engine/runtime/textTemplate.js';
 import { RegisterCreateHook } from './createHooks.js';
 import { InsertCsvRow } from './csvRecords.js';
 

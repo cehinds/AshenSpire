@@ -165,25 +165,25 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
    merge the base into your branch (or rebase, on a branch only you have
    pushed to), resolve every conflict yourself, and regenerate the derived
    files with the tooling, never by hand, in the order the CHANGELOG.md
-   header gives. The *receipt* is the PR's CHANGELOG.md entry, which names
-   the build it shipped in; the *box* is `buildordinal.json`, which the
-   build writes. Stamp the receipt with the box as it stands on your branch,
-   and do not commit `buildordinal.json`: another merge moves it, so a
-   matched stamp goes stale the moment a neighbour lands. After your merge,
-   the build-stamp workflow rebuilds `dev`, re-points your receipt to the
-   build it actually shipped in, and pushes that to `dev`. Commit the source,
-   the receipt and the generated changelog module, **never the built HTML**:
+   header gives. The *receipt* is the PR's own fragment,
+   `changelog.d/<N>.md`: one receipt line linking the PR, with no stamp
+   ([changelog.d/README.md](changelog.d/README.md)). The *box* is
+   `buildordinal.json`, which the build writes. Do not edit `CHANGELOG.md`,
+   `src/content/changelog.generated.js` or commit `buildordinal.json`: every
+   merge moves them, so an open PR that touches them conflicts each time a
+   neighbour lands. After your merge, the build-stamp workflow folds your
+   fragment into `CHANGELOG.md`, stamps it with the build it shipped in,
+   deletes the fragment and pushes that to `dev`. `receipts.yml` fails a PR
+   with no fragment, or with its receipt written into `CHANGELOG.md`. Commit
+   the source and the fragment, **never the built HTML**:
    it is ignored on `dev`, and CI builds it and publishes it as the
    `dev-standalone-<commit>` workflow artifact. The owner never resolves a
    conflict.
 
-   After each build stamp on `dev`, `pr-restamp.yml` does this for an open pull request
-   that conflicts: it merges `dev`, moves the receipt to the newest date group and
-   re-stamps it to the box (`tools/pr-restamp.mjs`, owner, 2026-10-13). It resolves
-   conflicts only in the three derived files, and it pushes only when the set of
-   non-derived files the pull request changes against `dev` is the same set before and
-   after the merge. Anything else, or a failed check,
-   is left to you; the bot posts one comment on the pull request.
+   A PR with a fragment does not conflict when the stamp moves `dev`, so no
+   bot re-stamps it. The `pr-restamp.yml` bot is retired: its `GITHUB_TOKEN`
+   pushes started no checks on the PR. An older PR whose receipt is still in
+   CHANGELOG.md moves it into `changelog.d/<N>.md` when it next merges `dev`.
 4. **Keep it green.** A failing test or gate is yours to root-cause and fix;
    "flake" is not a diagnosis. Never skip or quarantine a test to get green.
    The one way to switch a test off is `tests/registry.json`, with its reason;
@@ -224,13 +224,22 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
      review happens on `review`, owner, 2026-12-06). Send the owner the PR
      link, the preview link and fresh screenshots of anything visible, but do
      not stop and wait. `main` stays owner-only.
-     `pr-restamp.yml` may keep an open PR current after a build stamp when
-     conflicts are limited to the three derived files. It refuses (exit 3)
-     any update that adds to or drops from the set of non-derived files the PR
-     changes against `dev`; later `dev` commits enter the head as `dev`'s
-     content.
    - Once rules 1–4 hold, merge the PR into `dev` yourself. Use a merge
      commit.
+   - **Or label it `merge-on-green` and let the merge bot merge it.** Sessions
+     may not poll CI, so once the PR is ready (conflicts resolved, receipt
+     written), add the label. `merge-on-green.yml` merges it with a merge
+     commit pinned to the head it judged, as soon as that head's fast checks
+     (`core suite`, `receipts`, `preview`, `stage decision`, `quick start input
+     count (real browser)`) have all passed. A failed check leaves it open for
+     you to fix; a conflict gets one comment per head commit. It merges with
+     `GITHUB_TOKEN` (no secret to create). A merge made with that token starts
+     no push workflows, so the bot then dispatches each workflow that runs on a
+     push to `dev` (build-stamp, architecture-sync and the rest). GitHub does not
+     let that token merge a change under `.github/workflows/`, so such a PR gets
+     one comment and you merge it yourself. The lists live in
+     `.github/merge-on-green.json`. The bot does not promote: the session, or
+     the main session, still promotes `dev` → `review` as below.
    - Wait for `architecture-sync` to settle: every push to `dev` starts a
      run that commits a refreshed `docs/ARCHITECTURE-CURRENT-DEV.md` back to
      `dev`, and a newer push cancels the older run. Promote only when the
@@ -294,9 +303,8 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
 Owner's rule, 2026-09-26. The built HTML (the root `AshenSpire.html`, and
 every HTML under `build/` and `dist/`, with the `packs/` and `objects/` the
 pack-shaped build writes beside it; docs/EXTERNAL-ASSETS-PLAN.md step 8e) is
-never committed: a pull request carries source, `buildordinal.json`, the
-regenerated `src/content/changelog.generated.js` and its CHANGELOG receipt,
-and regenerated source modules when their authoritative data changes. Built
+never committed: a pull request carries source, its receipt fragment
+`changelog.d/<N>.md`, and regenerated source modules when their authoritative data changes. Built
 HTML remains ignored. CI builds every pull request into `dev` and every
 push to `dev`, `test`, `release` and `main`, runs the gates that read a build,
 and uploads the result as the `<branch>-standalone-<commit>` workflow
