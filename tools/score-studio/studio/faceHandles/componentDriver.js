@@ -34,10 +34,7 @@ function heightPercent(cqw, element)
 export const ComponentDriver = {
     Corners: true,
     Edges: false,
-    ScaleAnchor: [
-        0.5,
-        0.5,
-    ],
+    ScaleAnchor: config.scaleAnchor,
     Handles: (entry) => Boolean(componentIdOf(entry)),
     async Begin(entry, element)
     {
