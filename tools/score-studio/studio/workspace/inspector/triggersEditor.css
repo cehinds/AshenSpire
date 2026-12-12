@@ -795,3 +795,38 @@
 .tiles.is-search-empty {
   display: none;
 }
+
+/* Effects that hold effects: the nested lists sit indented under their row */
+.trigger-effect-group {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.trigger-effect-children {
+  display: grid;
+  gap: 4px;
+  margin-left: 14px;
+  padding-left: 8px;
+  border-left: 2px solid rgba(53, 60, 79, 0.9);
+  min-width: 0;
+}
+
+.trigger-effect-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.trigger-effect-child-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trigger-effect-child-label {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

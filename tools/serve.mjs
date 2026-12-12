@@ -118,7 +118,22 @@ import {
   HandleDeployRequest,
   ServeLocalGenerated,
 } from './studio-deploy-routes.mjs';
+import {
+  HandleProjectOverlayRequest,
+  ProjectOverlayEndpoint,
+  ServeProjectOverlay,
+} from './studio-project-overlay-routes.mjs';
+import {
+  ArtPackEndpointPaths,
+  HandleArtPacksRequest,
+} from './studio-art-packs-routes.mjs';
+import {
+  ChooseFolderEndpoint,
+  HandleChooseFolderRequest,
+} from './studio-choose-folder.mjs';
 import { ResolvePathAlias } from './lib/gamePaths.mjs';
+import { SendConditional } from './serve-conditional.mjs';
+import { ReplyWithVersion, StudioVersionPath } from './studio-version.mjs';
 import {
     EditorBindHost,
     GuardedWritePath,
@@ -208,6 +223,7 @@ const largeStudioPayloadPaths = Object.freeze([
 const largeStudioPayloadBytes = 4 * 1024 * 1024;
 const studioPayloadBytes = 1048576;
 const studioApiPaths = Object.freeze([
+  StudioVersionPath,
   '/__studio/config',
   '/__studio/scoring',
   '/__studio/art-layers',
@@ -681,6 +697,25 @@ export function serve({
         await HandleDeployRequest(req, res, urlPath, { root: rootResolved, editorWrite, runBuild });
         return;
       }
+      if (ArtPackEndpointPaths.includes(urlPath))
+      {
+        await HandleArtPacksRequest(req, res, urlPath, { root: rootResolved, editorWrite });
+        return;
+      }
+      if (urlPath === ChooseFolderEndpoint)
+      {
+        await HandleChooseFolderRequest(req, res, { editorWrite });
+        return;
+      }
+      if (urlPath === ProjectOverlayEndpoint)
+      {
+        await HandleProjectOverlayRequest(req, res, { root: rootResolved, editorWrite });
+        return;
+      }
+      if (ServeProjectOverlay(req, res, urlPath, { root: rootResolved, editorWrite }))
+      {
+        return;
+      }
       if (ServeLocalGenerated(req, res, urlPath, { root: rootResolved, editorWrite }))
       {
         return;
@@ -693,6 +728,7 @@ export function serve({
           res.end(JSON.stringify(value));
         };
         if (!IsLocalRequest(req)) { reply(403, { ok: false, error: 'Score Studio API is localhost-only.' }); return; }
+        if (urlPath === StudioVersionPath) { ReplyWithVersion(res, rootResolved); return; }
         if (urlPath === '/__studio/config') {
           if (req.method !== HttpGet) { reply(405, { ok: false, error: 'Method not allowed on /__studio/config.' }); return; }
           try {
@@ -1104,8 +1140,7 @@ export function serve({
         body = Buffer.from(body.toString('utf8').replace('<html ', '<html data-editor-write="on" '), 'utf8');
       }
       const type = MIME[extname(filePath).toLowerCase()] || 'application/octet-stream';
-      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
-      res.end(body);
+      SendConditional(req, res, type, body, s.mtimeMs, rel.split(sep).join('/'));
     } catch {
       res.writeHead(500);
       res.end('Server error');

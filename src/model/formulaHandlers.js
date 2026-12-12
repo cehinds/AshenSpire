@@ -207,6 +207,19 @@ function cardsPlayedThisTurn(node, ctx)
     return played * perOf(node);
 }
 
+// How many plays just before this one this turn share its group (the run a chain has built).
+function chainLength(node, ctx)
+{
+    return ctx.chainRun
+        ? ctx.chainRun(node.family, node.value) * perOf(node)
+        : 0;
+}
+
+function cardsInHand(node, ctx)
+{
+    return (ctx.cardsInHand ?? 0) * perOf(node);
+}
+
 // Counterstrike on a formula amount (docs/combat-card-traits-contract.md): the base is floored,
 // then a + max(floor(a x pct), 1) for a > 0.
 function traitBonus(node, ctx, evaluator)
@@ -237,6 +250,8 @@ export function ValueHandlers()
         blockOf,
         hpOf,
         cardsPlayedThisTurn,
+        chainLength,
+        cardsInHand,
         traitBonus,
         statOf,
     });

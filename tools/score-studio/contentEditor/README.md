@@ -28,6 +28,8 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `{ "section": "cards" }`: the ids another section lists (its `file`, `each` path and `keyField`).
   - A folder section lists the `keyField` of each of its open files.
 - `{ "entry": "values" }`: keys or ids inside the entry being edited, read fresh each draw.
+- `dropPrefix` takes a leading text off each option (`damage:` turns `damage:slashing` into `slashing`).
+- `labelField` names the item column a `select` shows for each id (a class by its `name`).
 - `prefix` and `suffix` wrap every option.
   - `{ "entry": "values", "prefix": "{values.", "suffix": "}" }` gives `{values.damage}`.
 - `{ "records": "decks" }`: the ids of records Studio holds in memory, from the reader the host registered.
@@ -57,6 +59,9 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `groupBy`: an item column; options sharing a value sit under one heading line.
   - `groupSource`: the source whose item with that value heads the group.
   - A heading shows the same `labelKey` and `hintKey`; its checkbox ticks its whole group.
+- `attributeWeights` (`formKit/attributeWeights.js`): one number line per item of `from` (the attributes file), written as a flat key of the entry itself (`rules.stamina.agility`).
+  - Give it no `path`; it edits the whole entry. `labelKey`, `hintKey`: the item columns its line shows and hovers.
+  - An emptied line removes the key; it never writes 0. Stat formulas uses it on every row.
 - `pairGrid` (`formKit/pairGrid.js`): a row-by-column table with one editable cell per pair.
   - `adapter`: the name of an entry in `formKit/pairGridAdapters.js` (rows, pair key, read, apply).
     A second pair table is a new entry there, not new renderer code.
@@ -69,6 +74,21 @@ A source names a list in config. Fields use one as `from` (dropdown options),
     store) and `triangle.outcomes`; `defaultFrom` is the base triangle, so unticking a base pair
     sets it neutral and a merge keeps it off.
   - Classes, data attribute names and renderer words live in `formKit.pairGrid`.
+- `modifiers` (`formKit/modifiersField.js`): Target, Op and Delta, then an optional condition.
+- `reactionGrants` (`formKit/reactionGrantsField.js`): hand cards a carrier lets its holder play as a reaction.
+  - Each row is a card condition, an optional state condition and a note.
+  - `cardsKey`, `conditionKey`, `noteKey`: the keys a grant is written under (`fieldSets/reactionGrants.json`).
+  - Add it to any section with `{ "$include": "fieldSets/reactionGrants.json" }`.
+  - Relics, Equipment and Player classes use it; the engine collects it like `modifiers`
+    (`games/ashenspire/content/entityModifiers.json`, `reactionGrants`).
+- Conditions (modifiers and grants) are drawn by the card inspector's own parts, never one-off controls.
+  - `studio/workspace/inspector/conditionTree.js` draws them: one dense row per condition, an ALL/ANY
+    chip per group with its children indented, × on hover, "+ ADD" at the top. Chips are `choiceChip.js`.
+  - `studio/workspace/inspector/conditionRegistry.json` is its single registry: `predicates` (id, label,
+    `params`), `groups` (all, any) and the `contexts` that say which of them each field offers.
+  - A new predicate is a row in `predicates` plus its id in a context's `kinds`; no code changes.
+  - A new context (a field that offers a different set) is a row in `contexts`.
+  - `formKit/inspectorParts.json` lists the inspector modules the fields load; add a path to reuse another.
 - `blockList` (`formKit/blockList.js`): an ordered list of blocks, each a kind from a catalog file.
   - `methods`: `{ file, path, labelKey }`, the catalog: an object of kinds, each with `params`.
   - A param is a type word, or `{ type, label, hint, min, max, default }`; the block shows only its kind's.
@@ -92,6 +112,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `map`: name to value pairs; `valueType` renders each value.
   - `fixedKeys: true`: names show as text, with no add, rename or remove.
   - `keySuggest`: a source the name box suggests from.
+  - `keysFrom`: a source whose names each get a row (with `extraKeys`, fixed names added after them), so a new name in the source gets a row; blank rows write nothing until edited.
   - `skipKeys`: keys not drawn; Save keeps them as they are.
   - `noteKey`: the key whose text shows as a hint above the rows.
   - `groupType`: the renderer for an object value; `map` gives a sub-map with the same options.
@@ -151,6 +172,24 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `entryValue()`: the entry being edited.
 - `kit`, `problems`, `slots`: the kit config, this entry's problem scope, the drawn form's marks.
 - `root(file)`: an open file's parsed value (the section loads every file its sources name).
+
+## Option lists (on/off rows)
+
+An option list is a set of rows keyed by id where each row has an on/off flag (`enabled`, or
+`active`). Studio pickers, the game and the list editor all read the same rows.
+
+- Pure helpers: `engine/core/features/optionLists.js` (`ActiveRowIds`, `InactiveRowIds`,
+  `IsRowActive`, `SetRowActive`). A row with no flag is on.
+- Reader: `WithoutOffFeature(items, kind, idOf)` and `OpenProjectHidden(kind)` in
+  `studio/features/offFeatureFilter.js` return only the active rows, minus what an off feature owns.
+- Editor: `RenderOptionListEditor({ store, file, kind, onChange })` in `optionListEditor.js` draws
+  the active rows with a remove mark and a "+ Add" button that offers the off rows. It only flips
+  the flag; the row's values stay. The model is `optionListModel.js`
+  (`OptionListState`, `SetOptionActive`).
+- Mount it in a section by adding `"optionList": "<kind>"` to the section JSON (see
+  `sections/derivedStats.json`).
+- Add a new list: put its source in `studio/features/offFeatureFilter.json` under `lists.<kind>`
+  (`file` ending, `rowsKey`, `flag`), and add the kind to `kinds`. Add a new option by adding a row.
 
 ## Mechanics (`mechanics/`)
 

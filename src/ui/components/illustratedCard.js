@@ -1,7 +1,6 @@
 // Renders an illustrated playing card face from CARD_COMPONENTS and balance.illustratedCard.
 import { balance } from '../../content/balance.js';
 import { CARD_COMPONENTS } from '../../content/cardComponents.generated.js';
-import { uiConfig } from '../../config/generated/ui.js';
 import { FACE_EFFECT_LINES } from '../../model/cardFaceProjection.js';
 import { assetUrl } from '../assetmap.js';
 import { cardArtLayersHtml } from '../cardArtLayers.js';
@@ -20,7 +19,15 @@ import {
   cardSigilsHtml,
 } from './combatSigilView.js';
 import { fitIllustratedCards } from './illustratedCardFitter.js';
+import { UNBUDGETED_CLAUSE_KINDS } from '../../model/cardFaceProjection.js';
+import { FitSettingsFor } from './fitRules.js';
+import { FittedLayer, LayerFitFor, PinTargetOf } from './layerFit.js';
+import { RulesFaceAttributes, RulesFontScale, RulesTextAlign, RulesTextBoxStyle } from './rulesTextBox.js';
 import { esc } from './tooltip.js';
+import {
+  FaceTintAttribute,
+  FaceTintStyle,
+} from './tokenStyle.js';
 
 const CARD_CFG = balance.illustratedCard;
 const ART_CFG = CARD_CFG.artwork;
@@ -115,11 +122,16 @@ export function illustratedArtwork(
     : null;
 }
 
-// The parchment rules box grows upward by this fraction from uiConfig.
-export const rulesBoxGrow = () => Math.max(
-  0,
-  Number(uiConfig.components.card.components?.rulesFace?.rulesBoxGrow) || 0,
-);
+// The parchment rules box grows upward only when the card shows a badge there (art.json, textBox.boxGrow).
+export const rulesBoxGrow = (model) =>
+{
+  const { withBadge, withoutBadge } = RULES_CFG.textBox.boxGrow;
+  const grow = model?.rankBadge
+    ? withBadge
+    : withoutBadge;
+
+  return Math.max(0, Number(grow) || 0);
+};
 
 function growBox(layer, grow)
 {
@@ -197,8 +209,12 @@ function prepareRulesMarkup(rules, completeRules)
   const faceRules = FACE_LINE_RE.test(rules);
   let faceLineCount = 0;
   const renderedRules = faceRules && !completeRules
-    ? rules.replace(FACE_LINE_OPEN_RE, (_match, attrs) =>
+    ? rules.replace(FACE_LINE_OPEN_RE, (match, attrs) =>
     {
+      if (UNBUDGETED_CLAUSE_KINDS.some(kind => attrs.includes(kind)))
+      {
+        return match;
+      }
       const overflow = faceLineCount++ >= RULES_CFG.maxCompactLines;
       const flag = overflow ? ' data-face-overflow="true"' : '';
       return `<span class="face-line"${attrs}${flag}>`;
@@ -213,6 +229,25 @@ function prepareRulesMarkup(rules, completeRules)
     faceLineCount,
     renderedRules,
   };
+}
+
+function fitLayer(layer, context)
+{
+  const fit = LayerFitFor(layer.id);
+  if (!fit || context.fitting)
+  {
+    return layer;
+  }
+  const { doc } = context;
+  const source = doc.layers.find(candidate => candidate.id === PinTargetOf(fit));
+  const base = source
+    ? resolveLayerGeometry(source, {
+      ...context,
+      fitting: true,
+    })
+    : null;
+
+  return FittedLayer(layer, base, fit, doc.width);
 }
 
 function resolveLayerGeometry(source, context)
@@ -274,8 +309,9 @@ function resolveLayerGeometry(source, context)
   }
   if (layer.id === BIND.panel || layer.bind === BIND.rules)
   {
-    layer = growBox(layer, rulesBoxGrow());
+    layer = growBox(layer, rulesBoxGrow(model));
   }
+  layer = fitLayer(layer, context);
   const override = context.componentOverrides?.[layer.id];
   if (override && typeof override === 'object')
   {
@@ -439,6 +475,7 @@ function buildImageLayerBody(layer, context)
 function buildTextLayerBody(layer, context)
 {
   const { doc, values, faceRules, completeRules, renderedRules, roomyRules } = context;
+  const textBox = FitSettingsFor(context.model.type?.id, undefined, undefined, context.model.id);
   const isRules = layer.bind === BIND.rules;
   const toIdle = html => html.replace(FACE_LINE_TAG_RE, '<span data-reading-line');
   const roomyPair = isRules && faceRules && !completeRules && roomyRules
@@ -448,7 +485,14 @@ function buildTextLayerBody(layer, context)
   const text = isRules
     ? renderedRules + roomyPair
     : values[layer.bind] ?? esc(layer.text || '');
-  const baseFontSize = layer.fontSize || RULES_CFG.defaultFontSize;
+  const authoredFontSize = layer.fontSize || RULES_CFG.defaultFontSize;
+  const baseFontSize = isRules
+    ? authoredFontSize * RulesFontScale(textBox)
+    : authoredFontSize;
+  const authoredAlign = layer.align || RULES_CFG.defaultAlign;
+  const shownAlign = isRules
+    ? RulesTextAlign(authoredAlign, textBox)
+    : authoredAlign;
   const authoredSize = `${baseFontSize / doc.width * CLIPS.percentScale}cqw`;
   const shrinkSize = isRules
     ? `font-size:calc(${authoredSize} - var(--ic-rules-shrink, 0px));`
@@ -456,7 +500,7 @@ function buildTextLayerBody(layer, context)
   const font = `font-family:${esc(layer.font || RULES_CFG.defaultFontFamily)};`
     + `font-size:${authoredSize};${shrinkSize}`
     + `font-weight:${esc(layer.fontWeight || RULES_CFG.defaultFontWeight)};`
-    + `text-align:${esc(layer.align || RULES_CFG.defaultAlign)};`
+    + `text-align:${esc(shownAlign)};`
     + `color:${esc(layer.color || RULES_CFG.defaultColor)};`;
   const clamp = layer.maxLines
     ? `display:-webkit-box;-webkit-box-orient:vertical;`
@@ -467,7 +511,7 @@ function buildTextLayerBody(layer, context)
     : '';
   const faceLinesAttr = faceRules && isRules ? ' data-face-lines="true"' : '';
   return `<div class="ic-text" data-card-binding="${esc(layer.bind || layer.id)}"`
-    + ` data-min-font="${layer.minFontSize || baseFontSize}"`
+    + ` data-min-font="${isRules ? baseFontSize : layer.minFontSize || baseFontSize}"`
     + ` data-max-font="${layer.maxFontSize || baseFontSize}"`
     + ` data-auto-fit="${layer.autoFit === true}" data-max-lines="${layer.maxLines || 1}"`
     + `${faceLinesAttr} style="${font}${clamp}${outline}">${text}</div>`;
@@ -519,7 +563,7 @@ function buildRankBadgeHtml(doc, model)
   const panel = doc.layers.find(layer => layer.id === BIND.panel);
   const lift = model.sigils ? doc.height * SIGIL_CFG.liftRatio : 0;
   const panelTop = panel
-    ? growBox({ ...panel, y: panel.y - lift }, rulesBoxGrow()).y
+    ? growBox({ ...panel, y: panel.y - lift }, rulesBoxGrow(model)).y
     : doc.height * SIGIL_CFG.fallbackPanelTopRatio;
   const anchor = rankAnchor(doc, { ...panel, y: panelTop });
   const box = anchor?.box;
@@ -645,13 +689,17 @@ export function illustratedCardHtml(
     footerWords: CardFooterWords(model.sigils),
   });
   const rankHtml = buildRankBadgeHtml(doc, model);
+  const faceTextBox = FitSettingsFor(model.type?.id, undefined, undefined, model.id);
+  const faceAttributes = RulesFaceAttributes(model.type?.id, faceTextBox, model.id);
   const hasHiddenRules = !completeRules
     && (rulesOverflow || faceLineCount > RULES_CFG.maxCompactLines);
   return `<div class="illustrated-card-face" data-card-layout-id="${esc(model.id)}"`
     + ` data-cost-layout="${costLayout}" aria-label="${esc(model.name)}"`
     + ` data-design-width="${doc.width}" data-full-rules="${completeRules}"`
     + ` data-rules-hidden="${hasHiddenRules}" data-rules-overflow="${hasHiddenRules}"`
-    + ` style="--illustrated-ratio:${doc.width}/${doc.height}">`
+    + `${FaceTintAttribute(model.sigils?.tint)}${faceAttributes}`
+    + ` style="--illustrated-ratio:${doc.width}/${doc.height}${RulesTextBoxStyle(faceTextBox)}`
+    + `${FaceTintStyle(model.sigils?.tint)}">`
     + `${layersHtml}${backdrops}${footerTrim}${railHtml}${rankHtml}</div>`;
 }
 

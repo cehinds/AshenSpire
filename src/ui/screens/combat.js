@@ -52,6 +52,7 @@ import {
 import { combatRangeRanks, applyRangeRankEvent, rangeRanksFromSnapshot, rangeRankSnapshot, StageRangeRanks } from '../models/CombatRangeRankModel.js';
 import { projectEnemyBurdenHand } from '../models/EnemyBurdenModel.js';
 import { hasCardChoice, zoneCandidates } from '../../engine/cardZones.js';
+import { GlowsForCard, HandGlowLook } from '../../engine/handGlow.js';
 import { foundationStandin } from '../components/foundationStandin.js';
 import { gameModule } from '../../model/gameProfile.js';
 import { previewEnemyAction } from '../../engine/enemyActionPreview.js';
@@ -827,6 +828,14 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   // entries off the paced snapshot, and wireCardInput as the play wiring.
   // wireCardInput is a hoisted declaration below; cards with no preview
   // (stale playback snapshot on a combat-ending play) render inert.
+  // A card that would continue a highlighted trigger glows while it can be paid for.
+  const syncHandGlow = (el, entry) => {
+    const look = HandGlowLook(registries);
+    const def = entry.preview?.resolvedDefinition;
+    const glows = !!def && entry.affordable !== false && GlowsForCard(combat, combat.player, def);
+    el.classList.toggle(look.className, glows);
+    if (glows) el.style.setProperty(look.colorVar, look.color);
+  };
   const cardRelive = new WeakMap(); // hand card element -> the function that hands its wiring the entry's new values
   const handStrip = mountHand($('.hand'), {
     inspectHold: false,
@@ -839,12 +848,14 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     liveWiring: true,
     wireCard: (el, entry) => {
       if (!entry.preview) return null;
+      syncHandGlow(el, entry);
       const release = wireCardInput(el, entry.inst, entry.preview, entry.affordable);
       wireUpcastControl(el, entry.inst, entry.preview);
       return release;
     },
     updateCard: (el, entry) => {
       cardRelive.get(el)?.(entry);
+      syncHandGlow(el, entry);
       // The upcast toggle was built disabled if the card arrived mid-playback; the kept card re-reads the lock.
       const upcast = el.querySelector?.('.card-upcast');
       if (upcast) upcast.disabled = busy || enemyPlayback || !!combat.result;
@@ -1845,7 +1856,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     // WGH6: the same relic tile renderer the rooms use (components/relicRail.js);
     // a HUD whose relic layer is off has no rail and draws none.
     const rail = $('.topbar .relics');
-    if (rail) write(rail, 'relics', JSON.stringify(p.relicIds || []), () => mountRelicRail(rail, registries, p.relicIds));
+    if (rail) write(rail, 'relics', JSON.stringify([p.relicIds || [], p.classId || null]), () => mountRelicRail(rail, registries, p.relicIds, p.classId));
     // Combat potions live in the bottom menu; the shared map HUD is unchanged.
     // Quick Access no longer carries a charge-flask tray — Crimson and Azure
     // moved into the potion belt — so the tray is looked up optionally rather

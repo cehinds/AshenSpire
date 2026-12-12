@@ -1,0 +1,70 @@
+{
+  "$note": "One trigger carrying every field the Studio trigger gear panel can write, plus the two formula amount shapes. Every host that holds triggers validates through the same rules.",
+  "trigger": {
+    "on": "cardPlayed",
+    "name": "Gear trigger",
+    "textTemplate": "Gain {block} Block.",
+    "chance": 0.5,
+    "limitPerAction": 2,
+    "limitPerTurn": 3,
+    "limitPerCombat": 4,
+    "priority": 1,
+    "highlight": true,
+    "once": false,
+    "allowSecondary": false,
+    "rollScope": "play",
+    "do": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": {
+          "f": "chainLength",
+          "family": "maneuver:",
+          "value": "attack",
+          "per": 1,
+          "min": 0,
+          "max": 5
+        }
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": {
+          "f": "cardsInHand",
+          "per": 1
+        }
+      }
+    ]
+  },
+  "card": {
+    "id": "fixture.gear.card",
+    "name": "Fixture Gear",
+    "class": "colorless",
+    "rarity": "common",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "shield",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 1
+      }
+    ],
+    "textTemplate": "Gain {block} Block."
+  },
+  "tags": [
+    "classification.skill"
+  ],
+  "tagFamily": "card",
+  "unknownField": "notAField",
+  "titles": {
+    "allFields": "a trigger with every gear panel field validates",
+    "glow": "the glow flag the combat rules name is accepted on a trigger",
+    "unknown": "a field the combat rules do not name is still refused"
+  }
+}

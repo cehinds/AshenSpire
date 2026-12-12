@@ -1,0 +1,31 @@
+{
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "startPath": "tools/score-studio/",
+  "bootWaitMs": 12000,
+  "drawWaitMs": 400,
+  "tileSelector": ".tile:not(.new-tile)",
+  "faceSelector": ".illustrated-card-face",
+  "imageTag": "IMG",
+  "selectorJoiner": ", ",
+  "childListType": "childList",
+  "galleryRoot": "#frame",
+  "modules": {
+    "state": "/tools/score-studio/studio/studioState.js",
+    "redraw": "/tools/score-studio/studio/workspace/gallery/galleryRedraw.js"
+  },
+  "redraws": 6,
+  "title": "redrawing the Cards gallery on selection and history events keeps every tile, face and image",
+  "message": "{count} tile, face or image nodes were replaced during {redraws} redraws",
+  "summary": "Cards gallery kept its tiles through {redraws} redraws",
+  "env": {
+    "playwright": "PLAYWRIGHT_MODULE",
+    "baseUrl": "BASE_URL",
+    "chrome": "CHROME"
+  },
+  "defaultPlaywright": "playwright",
+  "tokenPattern": "\\{(\\w+)\\}",
+  "tokenFlags": "g"
+}

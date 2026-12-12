@@ -379,6 +379,8 @@
     "statusTemplate": "{verb} {statusToken} {label}{area}.",
     "fallbackAmount": " {amount}",
     "fallbackTemplate": "{op}{amount}.",
+    "previewFailed": "Trigger text preview failed; the trigger is still saved.",
+    "previewFallback": "Text preview unavailable.",
     "fallbackAttribute": "Attribute",
     "keywordTemplate": "{keyword}.",
     "recurringTemplate": "Every turn: {clause}",
@@ -431,7 +433,20 @@
       "changeAttributeTargetGain": "{target} gains +{amount} {attribute} {duration}.",
       "changeAttributeTargetLose": "{target} loses {amount} {attribute} {duration}.",
       "changeAttributeThisTurn": "this turn",
-      "changeAttributeThisCombat": "for the fight"
+      "changeAttributeThisCombat": "for the fight",
+      "modifierGain": "+{amount} {label}.",
+      "modifierLose": "-{amount} {label}."
+    },
+    "modifierTargets": {
+      "$note": "What a held modifier changes, by the target it names (effectText.json).",
+      "outgoingDamage": "damage dealt",
+      "incomingDamage": "damage taken",
+      "blockGained": "Block gained",
+      "cardCost": "card cost",
+      "maxHp": "max HP",
+      "maxStamina": "max Stamina",
+      "maxMana": "max Mana",
+      "draw": "cards drawn"
     }
   },
   "viewOff": "{view} is switched off in Settings.",

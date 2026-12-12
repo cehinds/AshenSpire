@@ -8,6 +8,7 @@ import { projectGameCard } from '../model/gameProfile.js';
 import { handDrawCount, handRow, scaledCards } from '../model/handRules.js';
 import { resolveCard } from '../model/registries.js';
 import { orderedReturn } from '../model/deckRules.js';
+import { ProfileHandRules, ProfileDrawCount } from '../model/profileHandRules.js';
 
 const CARD_FATE = Object.freeze({
     keep: 'keep',
@@ -32,6 +33,8 @@ const HAND_SIZE_ROW = 'handSize';
 const OVERFLOW_DISCARD = 'discard';
 const FIRST_TURN = 1;
 const EXPANSION_VERSION_RETAINS = 2;
+const LEGACY_DRAW_FLOOR = 1;
+const PROFILE_DRAW_FLOOR = 0;
 
 function emitCardDiscarded(
     combat,
@@ -62,6 +65,10 @@ function nextTurnDrawValue(combat)
 
 function discardJoinsRefresh(combat)
 {
+    if (!combat.handRules)
+    {
+        return false;
+    }
     const nextDraw = nextTurnDrawValue(combat);
     const reshuffleAllowed = combat.handRules.reshuffle !== false;
     const discardHasCards = combat.piles.discard.length > 0;
@@ -175,8 +182,10 @@ function configuredCardFate(combat, card)
     {
         return CARD_FATE.exhaust;
     }
-    // A Retain card (keyword, from the card or an upgrade) stays in hand in Core too.
-    return keywords.includes(CARD_KEYWORD.retain)
+    // A Retain card (keyword, from the card or an upgrade) stays in hand in Core too; the
+    // Keep the hand row keeps every other card.
+    const keepsWholeHand = ProfileHandRules(combat)?.retain === true;
+    return keywords.includes(CARD_KEYWORD.retain) || keepsWholeHand
         ? CARD_FATE.keep
         : CARD_FATE.discard;
 }
@@ -215,10 +224,49 @@ function hasOnlyEligibleIds(plan, ids)
     return isUnique && isEligible;
 }
 
+// A configured fight's cards that do not stay: the whole deck is shuffled every round, or the
+// hand shuffles back into the draw pile, or (false) they fall through to the discard pile.
+function returnProfileHand(combat, cards)
+{
+    const rules = ProfileHandRules(combat);
+    if (!rules)
+    {
+        return false;
+    }
+    if (refreshProfileRound(combat, cards))
+    {
+        return true;
+    }
+    if (!rules.shuffleHand)
+    {
+        return false;
+    }
+    refreshHandIntoDraw(combat, cards);
+    return true;
+}
+
+/**
+ * Limit the cards a configured fight keeps in hand: the surplus past the Limit cards kept row
+ * leaves with the cards that were not kept.
+ */
+export function CapRetainedHand(
+    combat,
+    keep,
+    toDiscard,
+)
+{
+    const cap = ProfileHandRules(combat)?.retainCap ?? null;
+    if (cap === null || keep.length <= cap)
+    {
+        return;
+    }
+    toDiscard.push(...keep.splice(cap));
+}
+
 /** Return only ordinary unplayed cards; played/forced discards stay discarded. */
 export function ReturnUnplayedCards(combat, cards)
 {
-    if (configuredCombat(combat) && refreshProfileRound(combat, cards))
+    if (configuredCombat(combat) && returnProfileHand(combat, cards))
     {
         return;
     }
@@ -238,12 +286,36 @@ export function ReturnUnplayedCards(combat, cards)
     }
 }
 
+function profileTurnDraw(combat, opening)
+{
+    const rules = ProfileHandRules(combat);
+    if (!rules)
+    {
+        return combat.handMax;
+    }
+    const room = Math.max(0, combat.handMax - combat.piles.hand.length);
+    const drawStat = combat.drawPerTurn ?? combat.player.drawPerTurn;
+    return ProfileDrawCount(rules, {
+        drawStat,
+        room,
+        opening,
+    });
+}
+
+/** The fewest cards a turn start draws: a configured hand may already be full, so zero. */
+export function TurnDrawFloor(combat)
+{
+    return configuredCombat(combat)
+        ? PROFILE_DRAW_FLOOR
+        : LEGACY_DRAW_FLOOR;
+}
+
 export function TurnDrawCount(combat, opening = combat.turn === FIRST_TURN)
 {
     if (configuredCombat(combat))
     {
         combat.handMax = profileHandSize(combat);
-        return combat.handMax;
+        return profileTurnDraw(combat, opening);
     }
     const rules = combat.handRules;
     if (!rules)

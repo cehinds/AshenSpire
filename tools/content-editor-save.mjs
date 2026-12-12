@@ -11,6 +11,8 @@ import {
     CreateContentFile,
     ListContentFolder,
     ReadContentFile,
+    ReadContentFiles,
+    ReadContentFolder,
     SaveContentFile,
 } from './content-editor-files.mjs';
 import { ContentGate } from './content-editor-gate.mjs';
@@ -37,11 +39,19 @@ const SHIP_JOB = new ShipJob();
 const ROUTES = {
     [`${METHOD_GET} ${routes.file}`]: async (req, root, query) =>
     {
-        return { text: await ReadContentFile(root, query.get('path')) };
+        return { text: await ReadContentFile(root, query.get(CONTENT_API.pathParameter)) };
     },
     [`${METHOD_GET} ${routes.list}`]: async (req, root, query) =>
     {
-        return { files: await ListContentFolder(root, query.get('folder')) };
+        return { files: await ListContentFolder(root, query.get(CONTENT_API.folderParameter)) };
+    },
+    [`${METHOD_GET} ${routes.folder}`]: async (req, root, query) =>
+    {
+        return { texts: await ReadContentFolder(root, query.get(CONTENT_API.folderParameter)) };
+    },
+    [`${METHOD_GET} ${routes.files}`]: async (req, root, query) =>
+    {
+        return { texts: await ReadContentFiles(root, query.getAll(CONTENT_API.pathParameter)) };
     },
     [`${METHOD_GET} ${routes.strings}`]: async (req, root) =>
     {
@@ -160,7 +170,8 @@ export async function HandleContentRequest(req, res, options)
             runCheck,
             runShip,
         );
-        Reply(res, CONTENT_STATUS.ok, { ok: true, ...result });
+        const revalidates = CONTENT_API.revalidatedRoutes.includes(url.pathname);
+        Reply(res, CONTENT_STATUS.ok, { ok: true, ...result }, revalidates ? req : null);
     }
     catch (error)
     {

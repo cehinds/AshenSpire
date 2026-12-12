@@ -14,6 +14,7 @@ import {readLayeredArt} from './layered-art.mjs';
 // Usage: node tools/bundle.mjs [--light] [--single-file] [--out <dir>]
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, rmSync } from 'node:fs';
+import bundleSyntax from './bundle-syntax.json' with { type: 'json' };
 import vm from 'node:vm';
 import { scanDynamicImports, commentRanges } from './dynamic-imports.mjs';
 import { stripModulePreamble } from './js-preamble.mjs';
@@ -279,8 +280,39 @@ if (!entrySrc) fail('no <script type="module" src="..."> entry found in index.ht
 // Trailing empty statements are legal module syntax (e.g. `import './x.js';;`).
 // Match a side-effect import first so the multi-line `from` form cannot swallow
 // it together with a later named import.
-const IMPORT_RE =
-  /^[ \t]*import\s+['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$|^[ \t]*import\b(?!(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\n]*\n)*\()(?:[\s\S]*?)from\s*['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$/gm;
+// A JSON module carries an import attribute: `import x from './y.json' with { type: 'json' }`
+// (or the older `assert`). The clause sits between the specifier and the semicolon.
+const IMPORT_STATEMENT = bundleSyntax.importStatement;
+const IMPORT_RE = new RegExp(
+  [
+    IMPORT_STATEMENT.sideEffect,
+    IMPORT_STATEMENT.namedOpen + bundleSyntax.importAttributes + IMPORT_STATEMENT.tail,
+  ].join(IMPORT_STATEMENT.alternative),
+  IMPORT_STATEMENT.flags
+);
+// A one-line re-export from another module: `export { a, b as c } from './x.js';`
+const RE_EXPORT = bundleSyntax.reExport;
+const RE_EXPORT_RE = new RegExp(RE_EXPORT.line);
+const REEXPORT_ALIAS_RE = new RegExp(RE_EXPORT.alias);
+const DEFAULT_BINDING = bundleSyntax.defaultImportBinding;
+const DEFAULT_IMPORT_RE = new RegExp(bundleSyntax.defaultImport);
+const JSON_MODULE = bundleSyntax.jsonModule;
+const LINE_BREAK = bundleSyntax.lineBreak;
+
+// A JSON module's source: validated at bundle time, then one line exporting the data as default.
+function jsonModuleSource(absPath, text)
+{
+  let parsed;
+  try
+  {
+    parsed = JSON.parse(text);
+  }
+  catch (err)
+  {
+    fail(JSON_MODULE.invalidMessage + idOf(absPath) + JSON_MODULE.messageJoiner + err.message);
+  }
+  return JSON_MODULE.exportPrefix + JSON.stringify(parsed) + JSON_MODULE.exportSuffix;
+}
 
 // A dynamic import the bundler can follow: `import('<relative literal>')`, one
 // string-literal argument. The target is bundled like any module but its factory
@@ -312,6 +344,13 @@ function findImportSpecifiers(src, fromAbs) {
     const spec = m[1] !== undefined ? m[1] : m[2];
     specs.push(spec);
   }
+  for (const line of src.split(LINE_BREAK)) {
+    const reExport = RE_EXPORT_RE.exec(line);
+    if (reExport) {
+      const [, , , reExportSpec] = reExport;
+      specs.push(reExportSpec);
+    }
+  }
   const dynamic = [];
   for (const call of scanDynamicImports(src)) {
     if (call.spec === null) {
@@ -335,7 +374,15 @@ function visit(absPath) {
   if (sources.has(id)) return;
   // Normalize CRLF -> LF at read time so all anchored regexes (import & export
   // matching) behave identically regardless of the file's line endings.
-  const src = readText(absPath);
+  const text = readText(absPath);
+  if (absPath.endsWith(JSON_MODULE.extension))
+  {
+    sources.set(id, jsonModuleSource(absPath, text));
+    depsById.set(id, []);
+    order.push(id);
+    return;
+  }
+  const src = text;
   sources.set(id, src);
   const found = findImportSpecifiers(src, absPath);
   // Dynamic targets join the walk (they are bundled); the factory of a
@@ -805,6 +852,15 @@ function rewriteImport(stmt, fromAbs) {
     return padLines(stmt, `${indent}const ${name} = require(${JSON.stringify(id)});`);
   }
 
+  // Default import (JSON modules and default-exporting modules):  import x from '...'
+  m = DEFAULT_IMPORT_RE.exec(stmt);
+  if (m) {
+    const [, indent, name, spec] = m;
+    const id = idOf(resolveSpecifier(fromAbs, spec));
+    return padLines(stmt, indent + DEFAULT_BINDING.open + name + DEFAULT_BINDING.middle
+      + JSON.stringify(id) + DEFAULT_BINDING.close);
+  }
+
   // Named import (possibly multi-line):  import { a, b as c } from '...'
   m = /^([ \t]*)import\s*\{([\s\S]*?)\}\s*from\s*['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$/.exec(stmt);
   if (m) {
@@ -858,8 +914,28 @@ function transformModule(id, src, absPath) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
 
+    // export { a, b as c } from './x.js';   (re-export: bind each name, then export it)
+    let m = RE_EXPORT_RE.exec(line);
+    if (m) {
+      const [, indent, body, spec] = m;
+      const id = idOf(resolveSpecifier(absPath, spec));
+      const parts = body.split(RE_EXPORT.nameSeparator).map((s) => s.trim()).filter(Boolean).map((s) => {
+        const alias = REEXPORT_ALIAS_RE.exec(s);
+        if (!alias) {
+          exportedNames.add(s);
+          return s;
+        }
+        const [, original, renamed] = alias;
+        exportedNames.add(renamed);
+        return original + RE_EXPORT.aliasJoiner + renamed;
+      });
+      lines[i] = indent + RE_EXPORT.bindingOpen + parts.join(RE_EXPORT.bindingSeparator)
+        + RE_EXPORT.bindingMiddle + JSON.stringify(id) + RE_EXPORT.bindingClose;
+      continue;
+    }
+
     // export { a, b as c };   (re-export of local bindings; no `from`)
-    let m = /^([ \t]*)export\s*\{([^}]*)\}\s*;?[ \t]*$/.exec(line);
+    m = /^([ \t]*)export\s*\{([^}]*)\}\s*;?[ \t]*$/.exec(line);
     if (m) {
       const body = m[2];
       body

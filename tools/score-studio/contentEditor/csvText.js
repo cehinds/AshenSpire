@@ -145,15 +145,18 @@ function encodeCell(value)
     return `${QUOTE}${escaped}${QUOTE}`;
 }
 
+// Values past the line's own cells are columns the table gained; they are appended encoded.
 function rowText(cells, values)
 {
-    return cells.map((cell, index) =>
+    const own = cells.map((cell, index) =>
     {
         const edited = values[index] ?? '';
         return edited === cell.value
             ? cell.raw
             : encodeCell(edited);
-    }).join(SEPARATOR);
+    });
+    const gained = values.slice(cells.length).map(encodeCell);
+    return own.concat(gained).join(SEPARATOR);
 }
 
 // The lines of a CSV text as { text, ending, cells }; cells is null for comments and blanks.

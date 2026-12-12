@@ -9,6 +9,7 @@ import { snapshotEnemyKnowledgeRules } from '../model/enemyKnowledgeRules.js';
 import { startingWeaknesses } from './weaknesses.js';
 import { seedElementStatuses } from './elementLightning.js';
 import { fixCoreEnabled, snapshotFixCoreRules } from '../model/fixCoreMechanics.js';
+import { AttachModifierAmountReader } from './modifierAmountReader.js';
 import { ApplyPoolModifiersToEntity } from '../model/entityModifiers.js';
 import { initializeFormationOccupancy } from '../model/formationOccupancy.js';
 import { chooseZoneCards, hasCardChoice } from './cardZones.js';
@@ -66,6 +67,7 @@ import * as A from './actions.js';
 import * as DebugActions from './debugActions.js';
 import * as R from './abilityRiders.js';
 import { handRow, scaledCards } from '../model/handRules.js';
+import { ApplyMulligan, MULLIGAN_INTENT } from './profileMulligan.js';
 import { FALLBACK_HAND_MAX } from '../model/statRows.js';
 import { persistentWardMaximum, persistentPoiseMaximum } from '../model/combatRatings.js';
 import * as F from './combatRules.js';
@@ -80,6 +82,7 @@ import { attachSkillXp } from './skillXp.js';
 import { configuredSkillProgression } from '../model/gameProfileProgression.js';
 import { gameModule } from '../model/gameProfile.js';
 import { resolveCard } from '../model/registries.js';
+import { CardEntersPlace, CardPlaces } from '../model/cardPlaces.js';
 import { FluxScale } from './elementFlux.js';
 import { createPlayerCombatEntity, createEnemyCombatEntity } from '../model/state.js';
 import { playerPoiseThresholdReceipt } from '../model/statProjection.js';
@@ -170,6 +173,7 @@ export function createCombat({
     enemyLevelSteps = [],
     enemyRows = [],
     hpMult = 1,
+    enemyScaling = true,
     enemyStatuses = [],
     playerStatuses = [],
     // Called with the combat after the start statuses settle and before the first intents roll.
@@ -443,6 +447,7 @@ export function createCombat({
     }
     combat.enqueue = (action) => combat.queue.push(action);
     combat.evalPredicate = (pred, pctx) => evalPredicate(combat, pred, pctx);
+    AttachModifierAmountReader(combat);
     combat.nextInstanceId = () => `gen${++combat._idCounter}`;
     if (combatExpansionVersion === 2)
     {
@@ -607,12 +612,12 @@ export function createCombat({
                         : effectiveMaxHp;
                 }
                 // An enemy still on its rolled HP gains enemyLevelScaling.hpPerStep per floor step (owner, 2026-11-20), after hpMult; no RNG is drawn.
-                else if (Number.isFinite(hpStepScale) && hpStepScale !== 1)
+                else if (enemyScaling && Number.isFinite(hpStepScale) && hpStepScale !== 1)
                 {
                     enemy.hp = enemy.maxHp = Math.max(1, Math.round(enemy.maxHp * hpStepScale));
                 }
                 // Then its tier's HP scale (enemies.hpScaleByTier), on the level HP or the rolled range alike.
-                if (Number.isFinite(hpScale) && hpScale !== 1)
+                if (enemyScaling && Number.isFinite(hpScale) && hpScale !== 1)
                 {
                     enemy.hp = enemy.maxHp = Math.max(1, Math.round(enemy.maxHp * hpScale));
                 }
@@ -621,6 +626,11 @@ export function createCombat({
     }
     syncConfiguredEnemyProperties(combat);
     ApplyPoolModifiersToEntity(combat, combat.player, (pred) => evalPredicate(combat, pred, { owner: combat.player }));
+    // An enemy's mounted relics and gear move its pools like the player's.
+    for (const enemy of combat.enemies)
+    {
+        ApplyPoolModifiersToEntity(combat, enemy, (pred) => evalPredicate(combat, pred, { owner: enemy }));
+    }
     if (combatExpansionVersion === 2)
     {
         for (const entity of [combat.player, ...combat.enemies])
@@ -641,6 +651,7 @@ export function createCombat({
     }
     // Deck → draw pile: shuffle (stream 'shuffle'), Innate cards to top (§4.1(1)).
     const deck = (configuredCombat(combat) && !configuredModule(combat, 'cards') ? [] : player.deck)
+        .filter((c) => CardEntersPlace(registries, c.cardId, CardPlaces.hand))
         .map((c) => ({
             ...([1, 2].includes(combat.breakMeterVersion)
                 ? { breakMeterVersion: combat.breakMeterVersion }
@@ -899,6 +910,9 @@ function dispatchIntent(combat, intent)
                 refreshExpandedLoadout(combat, combat.player);
                 break;
             }
+            case MULLIGAN_INTENT:
+                ApplyMulligan(combat, intent.cardInstanceIds);
+                break;
             case 'chooseCards':
                 chooseZoneCards(combat, intent.cardInstanceIds);
                 drainQueue(combat);

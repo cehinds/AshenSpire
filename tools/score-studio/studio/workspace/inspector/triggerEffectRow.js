@@ -9,13 +9,16 @@ import {
     StanceChoices,
 } from '../../dynamicChoices.js';
 import { DomEvent, DomTag } from '../../kit/dom.js';
+import { SourceItemsOf } from '../../triggerOptionLists.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
-import { StatusChoices, TargetChoices } from './effectsViewModel.js';
+import { StatusChoices, TriggerTargetChoices } from './effectsViewModel.js';
+import { ComposeChildren, ComposeControls } from './triggerComposeBlocks.js';
 import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { ValueButton } from './inspectorUi.js';
 import { RuleActionOptions, RulePickerIds } from './ruleLinkAction.js';
+import { FormulaAmountNodes } from './triggerConditionParams.js';
 import { TriggerEffectChoices } from './triggerEffectChoices.js';
 import {
     ClampTriggerCount,
@@ -44,7 +47,7 @@ const {
     classes: triggerClasses,
     dataKeys,
 } = triggersSection;
-const { fields: effectFields, exhaustModes } = effects;
+const { fields: effectFields, exhaustModes, modifiesSource: MODIFIES_SOURCE } = effects;
 const SPACE = effects.stepper.space;
 const MOVE_UP_GLYPH = triggerGlyphs.moveUp;
 const MOVE_DOWN_GLYPH = triggerGlyphs.moveDown;
@@ -134,7 +137,7 @@ function effectTypeButton(binding, row, part)
     );
 }
 
-function countButton(binding, row, part)
+function countStepper(binding, row, part)
 {
     const { count } = part;
     const rangeKey = count.rangeKey || count.field;
@@ -177,6 +180,79 @@ function countButton(binding, row, part)
             );
         },
     });
+}
+
+function amountFormulaNodes(binding, row, part)
+{
+    const { count } = part;
+    const build = {
+        button: (text, title, onOpen) => styledValueButton(text, title, onOpen),
+    };
+    return FormulaAmountNodes(
+        count.raw,
+        build,
+        (amount) => binding.edit(
+            (def) => SetTriggerEffectField(def, row.index, part.doIndex, count.field, amount),
+        ),
+    );
+}
+
+function countNodes(binding, row, part)
+{
+    const { count } = part;
+    const isFormula = count.raw === Object(count.raw);
+    const canFormula = count.field === effects.amountField;
+    if (isFormula)
+    {
+        return amountFormulaNodes(binding, row, part);
+    }
+    return canFormula
+        ? [countStepper(binding, row, part), ...amountFormulaNodes(binding, row, part)]
+        : [countStepper(binding, row, part)];
+}
+
+function modifiesChoices()
+{
+    return SourceItemsOf(MODIFIES_SOURCE).map((item) => (
+        {
+            value: item.id,
+            label: item.label,
+        }
+    ));
+}
+
+function modifiesButton(binding, row, part)
+{
+    const choices = modifiesChoices();
+    const text = labelOf(choices, part.modifies) || triggerWords(wordIds.pickModifies);
+    return styledValueButton(
+        text,
+        triggerWords(wordIds.modifiesTip),
+        (anchor) => pickValue(
+            anchor,
+            choices,
+            part.modifies,
+            (modifies) => changeValue(
+                binding,
+                part.name,
+                part.modifies,
+                {
+                    value: modifies,
+                    shown: labelOf(choices, modifies),
+                },
+                () => binding.edit(
+                    (def) => SetTriggerEffectField(
+                        def,
+                        row.index,
+                        part.doIndex,
+                        effectFields.modifies,
+                        modifies,
+                    ),
+                ),
+            ),
+            wordIds.searchModifies,
+        ),
+    );
 }
 
 function attributeButton(binding, row, part)
@@ -404,7 +480,7 @@ function pileButton(binding, row, part)
 
 function targetButton(binding, row, part)
 {
-    const choices = TargetChoices();
+    const choices = TriggerTargetChoices(row.eventId);
     return styledValueButton(
         part.targetText,
         triggerWords(wordIds.targetTip),
@@ -510,6 +586,10 @@ function actionIconButton(glyph, title, onClick, extraClass = '', disabled = fal
 function paramControls(binding, row, part)
 {
     const nodes = [];
+    if (part.modifies !== null)
+    {
+        nodes.push(modifiesButton(binding, row, part));
+    }
     if (part.attribute !== null)
     {
         nodes.push(attributeButton(binding, row, part));
@@ -528,7 +608,7 @@ function paramControls(binding, row, part)
     }
     if (part.count)
     {
-        nodes.push(countButton(binding, row, part));
+        nodes.push(...countNodes(binding, row, part));
     }
     if (part.pile !== null)
     {
@@ -550,6 +630,7 @@ function paramControls(binding, row, part)
     {
         nodes.push(randomToggleButton(binding, row, part));
     }
+    nodes.push(...ComposeControls(binding, row, part));
     return nodes;
 }
 
@@ -564,7 +645,7 @@ export function TriggerEffectRowNode(binding, row, part, totalEffects)
         ...paramControls(binding, row, part),
     );
     const actions = El(DomTag.Div, triggerClasses.rowActions);
-    if (totalEffects > 1)
+    if ((part.siblings ?? totalEffects) > 1)
     {
         actions.append(
             actionIconButton(
@@ -572,14 +653,14 @@ export function TriggerEffectRowNode(binding, row, part, totalEffects)
                 triggerWords(wordIds.moveUpTip),
                 () => binding.edit((def) => MoveTriggerEffect(def, row.index, part.doIndex, -1)),
                 '',
-                part.doIndex === 0,
+                part.position === 0,
             ),
             actionIconButton(
                 MOVE_DOWN_GLYPH,
                 triggerWords(wordIds.moveDownTip),
                 () => binding.edit((def) => MoveTriggerEffect(def, row.index, part.doIndex, 1)),
                 '',
-                part.doIndex === totalEffects - 1,
+                part.position === (part.siblings ?? totalEffects) - 1,
             ),
         );
     }
@@ -601,5 +682,12 @@ export function TriggerEffectRowNode(binding, row, part, totalEffects)
         ),
     );
     line.append(controls, actions);
-    return line;
+    const nested = ComposeChildren(binding, row, part, TriggerEffectRowNode);
+    if (!nested)
+    {
+        return line;
+    }
+    const group = El(DomTag.Div, triggersSection.compose.classes.group);
+    group.append(line, nested);
+    return group;
 }

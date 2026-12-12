@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { balance } from '../src/content/balance.js';
 const STUDIO_URL = '../tools/score-studio/';
 const readJson = (path) => JSON.parse(readFileSync(
   fileURLToPath(new URL(STUDIO_URL + path, import.meta.url)),
@@ -47,6 +48,9 @@ const deps = {
   costsOf: () => FIXTURE_COSTS,
 };
 
+const POWER_RULES = balance.combatRules.power;
+const POWER_FIELD = POWER_RULES.durationField;
+
 function fixtureCard(changes = {})
 {
   return {
@@ -86,7 +90,7 @@ test('no card gives no view model', () =>
 test('the basics rows follow the shown list, with Studio values and words', () =>
 {
   const rows = model.BasicsRows(fixtureCard(), sectionTools.parts.E2.shown, deps);
-  assert.deepEqual(rows.map(row => row.id), sectionTools.parts.E2.shown);
+  assert.deepEqual(rows.map(row => row.id), sectionTools.parts.E2.shown.filter(id => id !== POWER_FIELD));
   const byId = Object.fromEntries(rows.map(row => [row.id, row]));
   assert.equal(byId.rarity.text, 'Rare');
   assert.equal(byId.class.value, 'reaver');
@@ -95,6 +99,21 @@ test('the basics rows follow the shown list, with Studio values and words', () =
   assert.equal(byId.target.value, 'self');
   assert.equal(byId.school.value, 'martial');
   assert.equal(byId.class.label, 'Class');
+});
+
+test(POWER_FIELD, () =>
+{
+  const plain = model.BasicsRows(fixtureCard(), [POWER_FIELD], deps);
+  assert.deepEqual(plain, []);
+  const power = fixtureCard({ tags: [POWER_RULES.tag] });
+  const [row] = model.BasicsRows(power, [POWER_FIELD], deps);
+  assert.equal(row.value, POWER_RULES.defaultDuration);
+  assert.deepEqual(
+    row.choices.map(choice => [choice.value, choice.label]),
+    Object.values(POWER_RULES.durations).map(id => [id, POWER_RULES.durationLabels[id]]),
+  );
+  assert.ok(model.FreeFieldIds([], power).includes(POWER_FIELD));
+  assert.ok(!model.FreeFieldIds([], fixtureCard()).includes(POWER_FIELD));
 });
 
 test('a list field offers the Studio options; a number field offers 0 to max', () =>

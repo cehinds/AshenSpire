@@ -1,0 +1,106 @@
+// The shared card-face selection layer: which part a pointer target is, and the selection
+// state the handles and the text components read.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import FIXTURE from './fixtures/face-selection.json' with { type: 'json' };
+
+globalThis.requestAnimationFrame = () => 0;
+globalThis.CustomEvent = class
+{
+    constructor(type, init)
+    {
+        this.type = type;
+        this.detail = init?.detail;
+    }
+};
+globalThis.window = { dispatchEvent: () => true };
+globalThis.document = {
+    body: { append: () => undefined },
+    querySelectorAll: () => [],
+    createElement: () => ({
+        style: { setProperty: () => undefined },
+        append: () => undefined,
+        replaceChildren: () => undefined,
+    }),
+};
+
+const {
+    ClearFaceSelection,
+    PartOfElement,
+    RegisterFaceParts,
+    SelectedFaceParts,
+    SetFaceSelection,
+    FacePartById,
+} = await import('../tools/score-studio/studio/faceSelection.js');
+
+function matches(node, selector)
+{
+    return node.selectors.includes(selector);
+}
+
+function fakeFace()
+{
+    const tile = {
+        selectors: [FIXTURE.tileSelector],
+        dataset: { tileId: FIXTURE.tileId },
+        closest: (selector) => (matches(tile, selector)
+            ? tile
+            : null),
+    };
+    const face = {
+        selectors: [FIXTURE.faceSelector],
+        parent: tile,
+        dataset: {},
+        children: [],
+        contains: (node) => face.children.includes(node),
+        closest: (selector) => (matches(face, selector)
+            ? face
+            : tile.closest(selector)),
+    };
+    const band = elementIn(face, FIXTURE.band, null);
+    const mark = elementIn(face, FIXTURE.mark, FIXTURE.mark.sigilId);
+    const text = elementIn(face, FIXTURE.textElement, null);
+    return { face, band, mark, text };
+}
+
+function elementIn(face, spec, sigilId)
+{
+    const node = {
+        selectors: spec.selectors,
+        getAttribute: () => sigilId,
+        querySelector: () => (sigilId
+            ? { getAttribute: () => sigilId }
+            : null),
+        closest: (selector) => (matches(node, selector)
+            ? node
+            : face.closest(selector)),
+    };
+    face.children.push(node);
+    return node;
+}
+
+test(FIXTURE.title, () =>
+{
+    const { mark, band } = fakeFace();
+    const markEntry = PartOfElement(mark);
+    assert.equal(markEntry.partId, FIXTURE.expected.markPart);
+    assert.equal(markEntry.markId, FIXTURE.mark.sigilId);
+    assert.equal(markEntry.faceKey, FIXTURE.tileId);
+    const groupEntry = PartOfElement(band);
+    assert.equal(groupEntry.partId, FIXTURE.expected.groupPart);
+    assert.equal(groupEntry.markId, FIXTURE.expected.blankMarkId);
+    SetFaceSelection([markEntry]);
+    SetFaceSelection([...SelectedFaceParts(), groupEntry]);
+    assert.equal(SelectedFaceParts().length, FIXTURE.expected.selectedCount);
+    ClearFaceSelection();
+    assert.equal(SelectedFaceParts().length, 0);
+});
+
+test(FIXTURE.registerTitle, () =>
+{
+    RegisterFaceParts([FIXTURE.extraPart]);
+    RegisterFaceParts([{ ...FIXTURE.extraPart, label: FIXTURE.changedLabel }]);
+    assert.equal(FacePartById(FIXTURE.extraPart.id).label, FIXTURE.extraPart.label);
+    const { text } = fakeFace();
+    assert.equal(PartOfElement(text).partId, FIXTURE.extraPart.id);
+});

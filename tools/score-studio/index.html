@@ -25,6 +25,10 @@
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/90-status-bar.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/95-responsive.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/cardShape.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/faceSelection.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/layers/layers.css" />
+  <script src="tools/score-studio/vendor/sortablejs/Sortable.min.js"></script>
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/cardPreview/cardPreview.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/galleryViews.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/boxArt/boxArt.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/game-layer.css" />
@@ -58,6 +62,7 @@
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/backdropStudio.css" />
   <link rel="stylesheet" href="tools/score-studio/systemsStudio.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/inspector/triggersEditor.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/inspector/conditionTree.css" />
 </head>
 <body class="studio-body">
     <div class="frame" id="frame">
@@ -192,7 +197,8 @@
   </header>
 
   <div id="art-missing-banner" class="studio-banner" role="status" hidden>
-    <span data-text="menus.artBanner.before" data-text-end="menus.artBanner.after"><code data-text="menus.artBanner.command"></code></span>
+    <span data-text="menus.artBanner.message"></span>
+    <button id="btn-open-art-packs" class="s-btn s-btn-sm" data-text="menus.artBanner.open" data-text-title="menus.artBanner.openHover"></button>
     <button id="btn-dismiss-art-banner" class="s-btn s-btn-icon" data-text-title="menus.artBanner.dismiss" data-text-aria-label="menus.artBanner.dismiss" data-text="menus.artBanner.dismissIcon"></button>
   </div>
 
@@ -706,6 +712,12 @@
           <button id="btn-play-fight" class="s-btn s-btn-sm s-btn-primary" type="button" data-text-title="sandboxTab.play.fightTip" data-text="sandboxTab.play.fight"></button>
           <select id="sel-play-setup" class="s-btn s-btn-sm" data-text-title="fightSetups.chooser.tip"></select>
           <label class="studio-toggle" data-text-title="sandboxTab.play.fightOnReloadTip" data-text-end="sandboxTab.play.fightOnReload"><input id="chk-play-fight" type="checkbox" /></label>
+          <label class="studio-toggle" data-text-title="sandboxTab.play.tuneTip" data-text-end="sandboxTab.play.tune"><input id="chk-play-tune" type="checkbox" /></label>
+          <select id="sel-play-pin" class="s-btn s-btn-sm" data-text-title="sandboxTab.play.pinTip">
+            <option value="off" data-text="sandboxTab.play.pinOff"></option>
+            <option value="hover" data-text="sandboxTab.play.pinHover"></option>
+            <option value="selected" data-text="sandboxTab.play.pinSelected"></option>
+          </select>
           <div class="play-viewport-switch" role="group">
             <button id="btn-play-desktop" class="s-btn s-btn-sm is-active" type="button" data-text="sandboxTab.play.desktop"></button>
             <button id="btn-play-mobile" class="s-btn s-btn-sm" type="button" data-text="sandboxTab.play.mobile"></button>
@@ -720,6 +732,7 @@
       </div>
     </section>
     <section id="tab-content" class="studio-panel" role="tabpanel"></section>
+    <section id="tab-card-preview" class="studio-panel" role="tabpanel"></section>
     <section id="tab-attributes" class="studio-panel systems-panel" role="tabpanel"></section>
     <section id="tab-rewards" class="studio-panel systems-panel" role="tabpanel"></section>
     <section id="tab-progression" class="studio-panel systems-panel" role="tabpanel"></section>

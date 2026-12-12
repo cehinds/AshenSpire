@@ -1,12 +1,17 @@
 // Loads the Game content tab's JSON config, its `$include` files and section templates (`extends`).
 import { ResolveIncludesAsync } from './jsonIncludes.js';
 import config from './contentConfig.json' with { type: 'json' };
+import { FillTemplate } from '../../../engine/runtime/textTemplate.js';
 
 const EDITOR_CONFIG_FILE = config.editorConfigFile;
 const EXTENDS_KEY = config.extendsKey;
 const GAME_ROOT_TOKEN = config.gameRootToken;
 const PATH_SEPARATOR = config.pathSeparator;
 const PATH_FIELDS = config.pathFields;
+const TEXT_TYPE = config.types.text;
+const OBJECT_TYPE = config.types.object;
+const SOURCE_REF_KEY = config.sourceRefKey;
+const HERE_URL = config.hereUrl;
 
 /** The game folder Studio edits, from the folder of the editor config's templates file. */
 export function GameRootOf(editorConfig)
@@ -18,26 +23,37 @@ export function GameRootOf(editorConfig)
         : '';
 }
 
+// A path field holding the token is filled at any depth, so a join block's homes follow the game.
+function expandPathValue(value, gameRoot)
+{
+    if (Array.isArray(value))
+    {
+        return value.map((item) => expandPathValue(item, gameRoot));
+    }
+    if (value === null || typeof value !== OBJECT_TYPE)
+    {
+        return value;
+    }
+    const expanded = {};
+    for (const [key, item] of Object.entries(value))
+    {
+        expanded[key] = PATH_FIELDS.includes(key) && typeof item === TEXT_TYPE
+            ? item.replaceAll(GAME_ROOT_TOKEN, gameRoot)
+            : expandPathValue(item, gameRoot);
+    }
+    return expanded;
+}
+
 function expandGameRoot(section, gameRoot)
 {
-    if (!gameRoot)
-    {
-        return section;
-    }
-    const next = { ...section };
-    for (const field of PATH_FIELDS)
-    {
-        if (next[field]?.includes?.(GAME_ROOT_TOKEN))
-        {
-            next[field] = next[field].replace(GAME_ROOT_TOKEN, gameRoot);
-        }
-    }
-    return next;
+    return gameRoot
+        ? expandPathValue(section, gameRoot)
+        : section;
 }
 
 async function fetchJson(fileName)
 {
-    const response = await fetch(new URL(`./${fileName}`, import.meta.url));
+    const response = await fetch(new URL(`${HERE_URL}${fileName}`, import.meta.url));
     return response.json();
 }
 
@@ -49,7 +65,7 @@ function resolveTemplate(
 {
     if (seen.includes(name) || !templates[name])
     {
-        throw new Error(`Section template "${name}" is missing or extends itself.`);
+        throw new Error(FillTemplate(config.messages.templateLoop, { name }));
     }
     const template = templates[name];
     const base = template[EXTENDS_KEY]
@@ -65,11 +81,9 @@ function resolveTemplate(
     };
 }
 
-const SOURCE_REF_KEY = 'sourceRef';
-
 function expandSourceRefs(value, sources, seen = [])
 {
-    if (!sources || value === null || typeof value !== 'object')
+    if (!sources || value === null || typeof value !== OBJECT_TYPE)
     {
         return value;
     }
@@ -77,12 +91,12 @@ function expandSourceRefs(value, sources, seen = [])
     {
         return value.map((item) => expandSourceRefs(item, sources, seen));
     }
-    if (typeof value[SOURCE_REF_KEY] === 'string')
+    if (typeof value[SOURCE_REF_KEY] === TEXT_TYPE)
     {
         const name = value[SOURCE_REF_KEY];
         if (seen.includes(name) || !sources[name])
         {
-            throw new Error(`Option source "${name}" is missing or references itself.`);
+            throw new Error(FillTemplate(config.messages.sourceLoop, { name }));
         }
         return expandSourceRefs(sources[name], sources, [...seen, name]);
     }
@@ -136,6 +150,6 @@ export async function LoadContentConfig()
         fieldSets: editorConfig.fieldSets,
         folderFilters: editorConfig.folderFilters,
         templates: editorConfig.templates,
-        folderUrl: new URL('./', import.meta.url),
+        folderUrl: new URL(HERE_URL, import.meta.url),
     };
 }

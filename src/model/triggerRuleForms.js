@@ -4,6 +4,7 @@ import { attributeTriggersConfig } from '../content/generated/attributeTriggersC
 import { triggerRuleShapeConfig } from '../content/generated/triggerRuleShapeConfig.js';
 import { RULE_EFFECT_OPS } from './triggerRuleOps.js';
 import { TriggerEffectRows } from './triggerVocabulary.js';
+import { VOCAB_KINDS, VocabEntry } from './ruleVocab.js';
 
 const {
     combinators: COMBINATORS,
@@ -13,6 +14,7 @@ const {
     flags: FLAGS,
     ops: ATTRIBUTE_OPS,
     opAliases: OP_ALIASES,
+    predicateKey: { key: PREDICATE_KEY },
 } = attributeTriggersConfig;
 const {
     actionFields: ACTION_FIELDS,
@@ -20,6 +22,7 @@ const {
 
 
 const ATTRIBUTE_OP_NAMES = [...ATTRIBUTE_OPS, ...Object.keys(OP_ALIASES)];
+const FIRST_FIELD = 0;
 
 export { RULE_EFFECT_OPS };
 
@@ -137,6 +140,21 @@ export function SplitCondition(node)
         anyParts,
         notPart,
         leaf,
+    };
+}
+
+/** Every present condition joined by the grammar's all predicate; one condition stays as it is. */
+export function JoinConditions(conditions)
+{
+    const present = conditions.filter(Boolean);
+    if (present.length <= 1)
+    {
+        return present[FIRST_FIELD];
+    }
+    const listField = VocabEntry(VOCAB_KINDS.conditions, COMBINATORS.all).fields[FIRST_FIELD];
+    return {
+        [PREDICATE_KEY]: COMBINATORS.all,
+        [listField]: present,
     };
 }
 

@@ -26,6 +26,7 @@ import { isConfiguredRun, IsClassDisabled, gameProfileClassAvailable } from './m
 import { StampOfferKey } from './model/upgradeOffer.js';
 import { openRestRecord, OpenSiteRecord, VisitSiteStock, StashSiteStock, recordRestConsumed, markRestLeft, restRevisitNodeId, clearRestRevisitOnTravel } from './model/restRevisit.js';
 import { completedRunMeta, commitRunFinishAsync } from './model/runCompletion.js';
+import { ApplyCardViews } from './ui/components/cardViews.js';
 import { configureDisplaySettings, installDisplaySettings, installCardSizeResize, projectHudPresentation, applyDisplaySettings, applyUiScale } from './ui/displaySettings.js';
 import { onArtSourceChange, builtInArtArrived, ART_REDRAW_EVENT } from './ui/highResArt.js';
 import { whenBuiltInArtReady, musicHold, bootLine, packsPinned, builtInArtStatus, builtInArtSettled } from './ui/assetPacks.js';
@@ -81,6 +82,7 @@ import { commitExpansionCandidate } from './engine/combatExpansionSave.js';
 import { buildActMap, bossEncounterForNode } from './engine/actmap.js';
 import { seatAtTier, seatTierHpMult, bossTierScale } from './model/seats.js';
 import { createSaveManager, createMemoryStorage, META_KEY, META_BACKUP_KEY, isStorageFullError } from './engine/save.js';
+import { IsStorageBackedBy, StorageForSearch } from './engine/saveNamespace.js';
 import { createBrowserSaveManager } from './engine/browserSave.js';
 import { createRunStartOwner } from './model/runStart.js';
 import { CreateSaveTransfer } from './engine/saveTransfer.js';
@@ -104,6 +106,12 @@ import { PoseHandFromDeck } from './dev/poseHand.js';
 import { createLocationVisit, arriveAt, leaveLocation } from './engine/locations.js';
 import { CAMP_LOCATION } from './model/locations.js';
 import { mountTitle, focusTitleDefault } from './ui/screens/title.js';
+import { HiddenHudParts, HiddenMenuActions } from '../engine/core/features/featureGraph.js';
+import { SetFeatureHiddenHudParts } from './ui/models/HudVisibilityModel.js';
+import { NormalizeRegistry } from '../engine/core/features/featureState.js';
+import { SingleFightExit, SingleFightPlan } from '../engine/core/features/singleFight.js';
+import { gameFeatures } from './content/generated/gameFeatures.js';
+import { gameProfileAuthors } from './content/generated/gameProfiles.js';
 import { refreshHudQuickSettings } from './ui/components/hudQuickSettings.js';
 import { InitUiLayoutRuntime } from './ui/uiLayoutRuntime.js';
 import { mountProfileNotice } from './ui/screens/profileNotice.js';
@@ -243,6 +251,12 @@ function reportContentValidationFailure(errors) {
   }
 }
 
+// The game file's start mode: a single fight, or null for the full flow. Read once from the
+// compiled game file; nothing else in this file knows which features are on.
+const featureRegistry = NormalizeRegistry(gameFeatures);
+const singleFight = SingleFightPlan(featureRegistry, gameProfileAuthors.default);
+SetFeatureHiddenHudParts(HiddenHudParts(featureRegistry, gameProfileAuthors.default));
+
 const profileQuery = new URLSearchParams(location.search);
 const askedGameProfile = profileQuery.get('gameProfile') || profileQuery.get('wb.gameProfile') || globalThis.__ASHEN_GAME_PROFILE_PREVIEW__ || 'default';
 // An unknown, malformed or retired ?gameProfile= falls back to the default profile; it never stops boot.
@@ -266,7 +280,7 @@ let registries;
 let xpCombat = null;
 
 const cachedContentValidation = createContentValidationCache((gameProfile, configuration, configured) => {
-  const result = validateContent(configured);
+  const result = validateContent(configured, { game: gameProfileAuthors.default, featureRegistry: gameFeatures });
   const structuralProblems = isConfiguredRun(gameProfile) ? [] : advancedConfigStructuralProblems(contentBundle, configuration?.overrides || configuration);
   return { result, structuralProblems };
 });
@@ -430,7 +444,7 @@ function pickStorage() {
   try {
     window.localStorage.setItem('sote_probe', '1');
     window.localStorage.removeItem('sote_probe');
-    return window.localStorage;
+    return StorageForSearch(window.localStorage, location.search);
   } catch (e) {
     return createMemoryStorage(); // e.g. blocked third-party storage
   }
@@ -457,7 +471,7 @@ if (shotState === 'crisis') {
 // also refuses the Web Locks API) belongs to this tab alone, so it needs none:
 // asking would make every run start fail.
 let persistentStorage = false;
-try { persistentStorage = bootStorage === window.localStorage; } catch { /* blocked browser storage */ }
+try { persistentStorage = IsStorageBackedBy(bootStorage, window.localStorage); } catch { /* blocked browser storage */ }
 // Dev toggle (content/config/ui/presentation/saves.json): a new build clears old run saves; settings are kept.
 // One-time HARD wipe (saves.json epoch): every game key, profile included; before the build wipe and before any save is read.
 const epochWipe = ApplyEpochWipe(bootStorage, { epoch: uiConfig.presentation.saves.behavior.epoch });
@@ -628,6 +642,7 @@ installDisplaySettings();
 // reset their own warmers through whenArtSourceChanges.
 onArtSourceChange(() => clearPosePreloads());
 applyDisplaySettings(activeSettings);
+ApplyCardViews();
 // The resting width follows the viewport (see installCardSizeResize).
 installCardSizeResize();
 
@@ -845,6 +860,7 @@ function beginPreparedRun({ classId, seedString, customization, custom, starting
 // player asked to be in the climb now, so this climb does not queue the opening.
 // It records nothing as seen — the next ordinary climb still plays it.
 function startClimb({ skipOpening = false } = {}) {
+  if (singleFight) return enterSingleFight();
   // A dealt deck (Sealed, Draft, with any picks) was never stamped: give its
   // cards their equipment faces now, as the load door and every later restamp
   // do, so the first fight plays the same cards a reload would. A pool deck is
@@ -857,6 +873,38 @@ function startClimb({ skipOpening = false } = {}) {
   persist();
   if (pendingPrologueScene(run) !== null) return showPrologue();
   showMap();
+}
+
+// The single fight start mode: the configured enemy's encounter is put in the registry, then the
+// fight opens at once. No map, reward or other scene is entered.
+// An enemy sits in one pool (its size follows it), so the fight takes the pool its own encounter has.
+function singleFightEncounter(plan) {
+  const [enemyId] = plan.encounter.enemies;
+  const own = registries.encounters.all()
+    .find((row) => row.id !== plan.encounter.id && row.enemies.includes(enemyId));
+  return own ? { ...plan.encounter, pool: own.pool } : plan.encounter;
+}
+
+function enterSingleFight() {
+  const encounter = singleFightEncounter(singleFight);
+  if (!registries.encounters.has(encounter.id)) registries.encounters.Replace(encounter);
+  persist();
+  // No map node: the combat save needs a node id, and the encounter's own id stands in.
+  enterCombat(encounter.id, encounter.id);
+}
+
+// Where a finished single fight goes: the game file's own transition from combat, which the
+// start mode points at the opening scene.
+function singleFightExit(result) {
+  if (!singleFight) return null;
+  const exit = SingleFightExit(singleFight, result);
+  return exit === gameProfileAuthors.default[featureRegistry.keys.entry] ? exit : null;
+}
+
+function endSingleFight(combat) {
+  if (xpCombat === combat) xpCombat = null;
+  saves.clearRun(activeSlot);
+  showTitle();
 }
 
 function showPrologue() {
@@ -1304,6 +1352,7 @@ function showTitle({ skipStartup = false, focusDefault = false, focusCursor = tr
     onSettingsChange: persistSettingsChange,
     onCollapse: showCollapsedTitle,
     onQuit: quitGame,
+    hiddenActions: HiddenMenuActions(NormalizeRegistry(gameFeatures), gameProfileAuthors.default),
     artNotice: drawArtNotice,
   });
   if (focusDefault) focusTitleDefault(app, { showCursor: focusCursor });
@@ -1477,7 +1526,7 @@ function showOfflinePlay() {
   openOfflinePlay({ transfer: ownedTransfer, onImported: refreshAfterImport, assertImportAllowed: () => {
     if (run) throw new Error('Return to the title screen before importing saves.');
     let persistent = false;
-    try { persistent = bootStorage === window.localStorage; } catch { /* blocked browser storage */ }
+    try { persistent = IsStorageBackedBy(bootStorage, window.localStorage); } catch { /* blocked browser storage */ }
     if (!persistent) throw new Error('This browser is not keeping saves. Enable browser storage and reopen the game before importing.');
   } });
 }
@@ -1837,6 +1886,9 @@ async function showFinishedRun(victory) {
 
 function showCustomize(slot = 1, catalog = false) {
   rebuildRegistries(saves.loadMeta().settings || {}, selectedGameProfile);
+  if (singleFight) {
+    return startRunInSlot({ classId: singleFight.classId, seedString: randomSeedString(), gameProfile: selectedGameProfile }, slot);
+  }
   if (isConfiguredRun(selectedGameProfile) && !gameModule(selectedGameProfile, 'class-selection')) {
     const classes = gameContent(selectedGameProfile, 'classes');
     const defaultClass = classes.find(row => !IsClassDisabled(selectedGameProfile, row.id)) || classes[0];
@@ -2426,6 +2478,7 @@ async function onCombatEnd(result, combat, enc) {
   // are then installed synchronously before the next durable checkpoint.
   if (result === 'victory') await victoryBeat(app.querySelector('.combat'), { title: victoryTitle(enc), ms: registries.balance.ui.victoryBeat.ms });
   if (!owned()) return;
+  if (singleFightExit(result)) return endSingleFight(combat);
   // A repeated callback for the same terminal combat cannot pay progression
   // twice. Reloads resume the persisted reward receipt after this settlement.
   if (configuredSkillProgression(run)) {

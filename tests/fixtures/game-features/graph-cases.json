@@ -1,0 +1,103 @@
+{
+  "$note": "Cases for the effective game file. off lists the features switched off (dependents follow); transitions is scene.transition to its target; absent lists scene.transition entries that must be gone; modulesOf is a scene to the modules it must (and must not) list.",
+  "cases": [
+    {
+      "name": "creation off sends New game on to the map",
+      "off": ["characterCreation"],
+      "absentScenes": ["creation"],
+      "transitions": { "title.newGame": "map" }
+    },
+    {
+      "name": "draft off sends creation's draft route to the map",
+      "off": ["draft"],
+      "absentScenes": ["draft"],
+      "transitions": { "creation.beginDraft": "map", "title.quickStartDraft": null }
+    },
+    {
+      "name": "shops off passes a shop visit back to the map",
+      "off": ["shops"],
+      "absentScenes": ["shop"],
+      "transitions": { "map.shop": "map", "reward.shop": "map" },
+      "modulesOf": { "shop": null }
+    },
+    {
+      "name": "rewards off drops the way from a win to the reward screen",
+      "off": ["rewards"],
+      "absentScenes": ["reward"],
+      "transitions": { "combat.won": "map" },
+      "modulesOf": { "reward": null }
+    },
+    {
+      "name": "statuses off leaves the module out of combat",
+      "off": ["statuses"],
+      "modulesOf": { "combat": { "has": ["cards", "enemies"], "lacks": ["statuses"] } }
+    },
+    {
+      "name": "continue and load off drops the resume transitions",
+      "off": ["continueSave"],
+      "absentTransitions": ["title.continue", "title.resumeCombat", "title.resumeEnded"],
+      "hiddenActions": ["continue", "load"]
+    },
+    {
+      "name": "poise off sets the module switch",
+      "off": ["poise"],
+      "moduleSettings": { "stagger": { "poise": false } }
+    },
+    {
+      "name": "stances off takes the stance benefits with it",
+      "off": ["stances"],
+      "moduleSettings": {
+        "stances": { "builtInBenefits": false, "sameStanceDiscount": false }
+      }
+    },
+    {
+      "name": "flasks off hides the potions HUD part",
+      "off": ["flasks"],
+      "hiddenHudParts": ["hudShowPotions"],
+      "shownHudParts": ["hudShowCurrency"]
+    },
+    {
+      "name": "rewards off alone keeps the currency HUD part for shops",
+      "off": ["rewards"],
+      "shownHudParts": ["hudShowCurrency"]
+    },
+    {
+      "name": "rewards and shops off hide the currency HUD part",
+      "off": ["rewards", "shops"],
+      "hiddenHudParts": ["hudShowCurrency"]
+    },
+    {
+      "name": "quick start off hides its entry and its transition",
+      "off": ["quickStart"],
+      "absentTransitions": ["title.quickStartDraft"],
+      "hiddenActions": ["quick-start"]
+    },
+    {
+      "name": "single fight, everything else off",
+      "off": [
+        "characterCreation",
+        "draft",
+        "prologue",
+        "map",
+        "rewards",
+        "shops",
+        "rest",
+        "runEnd",
+        "armoury",
+        "deckView",
+        "continueSave",
+        "quickStart",
+        "compendium"
+      ],
+      "startMode": "singleFight",
+      "scenes": ["title", "combat"],
+      "transitions": {
+        "title.newGame": "combat",
+        "combat.won": "title",
+        "combat.lost": "title",
+        "combat.quit": "title"
+      },
+      "absentTransitions": ["combat.nextAct", "combat.armoury", "title.continue"]
+    }
+  ]
+}

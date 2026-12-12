@@ -1,0 +1,8 @@
+{
+    "$note": "How a vendored library script is added to the page.",
+    "tag": "script",
+    "events": {
+        "load": "load",
+        "error": "error"
+    }
+}

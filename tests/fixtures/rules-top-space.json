@@ -1,0 +1,19 @@
+{
+  "$note": "Cases for the room above the rules text: cards with and without a rank badge.",
+  "titles": [
+    "a card with no rank badge gets no room above the text box",
+    "a card with a rank badge gets the configured badge room",
+    "edge clearance reads its setting and never goes below zero"
+  ],
+  "models": {
+    "noBadge": {},
+    "nullBadge": { "rankBadge": null },
+    "badge": { "rankBadge": "Rank 1" }
+  },
+  "clearance": [
+    { "setting": 0, "px": 0 },
+    { "setting": 3, "px": 3 },
+    { "setting": -2, "px": 0 },
+    { "setting": "", "px": 0 }
+  ]
+}

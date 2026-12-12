@@ -13,6 +13,8 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import { SetCurrentView, ShowInspectedRecord } from '../inspector/inspectorState.js';
 import { RevealPane } from '../hosted/revealPane.js';
 import { CreateRecord } from '../kinds/kindActions.js';
+import sections from '../../gallerySections.json' with { type: 'json' };
+import { NewFromSection } from '../../newFromSection.js';
 
 const { kinds, selectors } = gallery;
 const EDIT_ACTION = 'edit';
@@ -88,7 +90,7 @@ export const NewActions = Object.freeze({
         name: StudioText('workspaceGallery.new.loadoutName'),
         ...base,
     }),
-    newClass: (base = {}) => newRecordOf(kinds.class, base),
+    newClass: () => NewFromSection(sections.newClassSection),
     newCharacter: (base = {}) => newRecordOf(kinds.character, base),
 });
 

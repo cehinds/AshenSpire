@@ -76,6 +76,26 @@
   "targets": {
     "default": "enemy",
     "self": "self",
+    "defaultByType": {
+      "$note": "The target a card has until an effect or the Target field says otherwise, by card type. A type not listed uses default.",
+      "attack": "enemy",
+      "spell": "enemy",
+      "skill": "self",
+      "power": "self"
+    },
+    "opDefaults": {
+      "$note": "The target an effect has when it names none: these ops always act on the caster.",
+      "block": "self",
+      "draw": "self",
+      "heal": "self",
+      "restoreMana": "self",
+      "restoreStamina": "self",
+      "restorePoise": "self",
+      "gainBarrier": "self",
+      "applyReflect": "self",
+      "removeStatus": "self",
+      "loseHp": "self"
+    },
     "singleTags": [
       "targeting:single",
       "targeting.enemy"

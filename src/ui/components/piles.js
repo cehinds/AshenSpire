@@ -14,6 +14,7 @@
 // What is left here is the BODY, which is all this file ever should have been:
 // a grid of card faces, display-shuffled where the pile is hidden.
 
+import { CardMounts, TagCardView } from './cardViews.js';
 import { renderCard, cardDetailHtml } from './card.js';
 import { OpenModal } from './modalShell.js';
 import { decorateKeywords } from './tooltipGlossary.js';
@@ -108,7 +109,7 @@ function buildPileCardGrid(
         }
         return face;
     });
-    const grid = cardGrid(faces, { class: PILE_CLASSES.grid });
+    const grid = TagCardView(cardGrid(faces, { class: PILE_CLASSES.grid }), CardMounts.pile);
     if (!list.length)
     {
         grid.appendChild(flavour(translate(config.emptyTextKey), { class: PILE_CLASSES.empty }));

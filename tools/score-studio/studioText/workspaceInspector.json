@@ -112,6 +112,11 @@
       "label": "Price",
       "tip": "Formula lets the cost formula price it; Set keeps the SP and MP shown."
     },
+    "powerDuration": {
+      "$note": "The Power duration field, shown only on a Power card.",
+      "label": "Duration",
+      "tip": "How long the Power stays: the whole fight, or until your next turn."
+    },
     "schools": {
       "$note": "The School choices.",
       "martial": "Martial",
@@ -319,7 +324,8 @@
       "randomEnemy": "Random enemy",
       "self": "Self",
       "ally": "Ally",
-      "allAllies": "All allies"
+      "allAllies": "All allies",
+      "attacker": "Attacker"
     }
   },
   "tags": {
@@ -329,14 +335,53 @@
     "search": "Search tags…",
     "searchWeight": "Type a weight…",
     "none": "No tags. + Add picks one.",
-    "noMatch": "No tag matches. Every match is already on the card.",
+    "noMatch": "No tag matches.",
+    "allOnCard": "Every tag is already on the card.",
     "recent": "Recent",
     "chipTip": "{about} Weight {weight}.",
     "weightTip": "Weight {weight}. Click to change it for every card (shown in Weights until Apply).",
     "removeLabel": "Remove {name}",
     "added": "Added {name}.",
     "removed": "Removed {name}.",
-    "weightStaged": "{name} weight is now {value} (Apply it in Weights)."
+    "weightStaged": "{name} weight is now {value} (Apply it in Weights).",
+    "createTag": "Create tag \"{text}\"…",
+    "createTagTip": "Add this tag to Game rules > Tags and to the card.",
+    "created": "Created {name} in Game rules > Tags.",
+    "createMechanic": "New mechanic \"{text}\"…",
+    "createMechanicTip": "Make a mechanic that extends a base, as a keyword, and add it to the card.",
+    "createdMechanic": "Created mechanic {name}.",
+    "mechanicCreate": {
+      "$note": "The New mechanic dialog (config/mechanicCreate.json): its title, note, buttons and one label and hover per row.",
+      "title": "New mechanic",
+      "note": "Adds an entry that extends the base and changes nothing yet. Edit its settings in Game content, Mechanics.",
+      "confirm": "Create",
+      "base": "Extends",
+      "baseTip": "The mechanic it starts as. It holds only what you change.",
+      "id": "Mechanic id",
+      "idTip": "The keyword id. Letters, numbers, dots. No spaces.",
+      "why": "Description",
+      "whyTip": "The keyword tooltip. Blank leaves it empty.",
+      "noStore": "Game rules did not open, so the mechanic could not be saved."
+    },
+    "create": {
+      "$note": "The Create tag dialog (config/tagCreate.json): its title, note, buttons and one label and hover per row.",
+      "title": "Create tag",
+      "note": "Adds the tag to Game rules > Tags, then to this card.",
+      "noteGear": "Adds the tag to Game rules > Tags, then to this item.",
+      "noteCondition": "Adds the tag to Game rules > Tags, then to this condition.",
+      "confirm": "Create",
+      "group": "Category",
+      "groupTip": "The id prefix. Bare card tag has none.",
+      "id": "Tag id",
+      "idTip": "The id after the category prefix. No spaces.",
+      "name": "Name",
+      "nameTip": "How the tag reads in lists. Blank uses the id.",
+      "blurb": "Description",
+      "blurbTip": "What the tag means on a card or in combat.",
+      "weight": "Weight",
+      "weightTip": "Its score weight, staged in Weights until Apply. 0 leaves it unweighted.",
+      "noStore": "Game rules did not open, so the tag could not be saved."
+    }
   },
   "studio": {
     "$note": "The sections only Studio has (Upgrades, Appearances, Art layers, Override, Score parts): their names, row labels, tips and toasts.",
@@ -939,6 +984,7 @@
     "stacksTip": "Status stacks applied",
     "targetTip": "Effect target",
     "attributeTip": "Attribute to modify (loaded from attributes.json)",
+    "modifiesTip": "The number this changes while the card is held",
     "durationTip": "How long the attribute change lasts",
     "stanceTip": "Stance to enter",
     "cardTip": "Card to create or cast",
@@ -1018,6 +1064,8 @@
     "exhaustModeSelf": "This card (Self)",
     "hitsFormat": "{count}× hits",
     "pickAttribute": "Pick attribute…",
+    "pickModifies": "Pick a number…",
+    "searchModifies": "Search numbers…",
     "pickStance": "Pick stance…",
     "pickCard": "Pick card…",
     "addFilter": "+ Tag filter",
@@ -1038,6 +1086,7 @@
       "statuses": "Statuses",
       "cards": "Cards & Deck",
       "stances": "Stances",
+      "compose": "Combine effects",
       "utility": "Utility"
     },
     "conditions": {
@@ -1133,8 +1182,40 @@
       "priorityLabel": "Priority",
       "priorityTip": "Trigger execution priority (-10 to +10; 0 = default)",
       "priorityAria": "Trigger priority",
+      "nameLabel": "Name",
+      "nameTip": "The name this trigger prints on a weapon or armour card",
+      "textLabel": "Card text",
+      "textTip": "The words this trigger prints on a weapon or armour card; {amount} is its first number",
+      "highlightLabel": "Glow in hand",
+      "highlightTip": "Glow the cards in your hand that would meet this trigger's chain condition if played next",
       "toggleShort": "Adv",
       "toggleTip": "Configure advanced trigger rules (chance %, max per action, priority)"
+    },
+    "compose": {
+      "$note": "Words of the effects that hold other effects.",
+      "then": "Then",
+      "else": "Else",
+      "do": "Do",
+      "when": "If",
+      "where": "Only where",
+      "noCondition": "Pick a condition",
+      "conditionTip": "The condition this effect checks. Click to change it.",
+      "overLabel": "For each",
+      "overTip": "What this effect goes through, one at a time.",
+      "addEffect": "+ Effect",
+      "addEffectTip": "Add an effect inside this list.",
+      "empty": "Nothing yet.",
+      "sources": {
+        "handCards": "card in hand",
+        "drawCards": "card in draw pile",
+        "discardCards": "card in discard pile",
+        "exhaustCards": "exhausted card",
+        "livingEnemies": "living enemy"
+      },
+      "countLabels": {
+        "times": "times",
+        "pct": "% chance"
+      }
     }
   },
   "designStudio": {

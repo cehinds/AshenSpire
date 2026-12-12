@@ -36,7 +36,10 @@ import { RestoreLiveStats } from '../liveStats.js';
 import * as F from '../combatRules.js';
 import * as Reactions from '../combatReactions.js';
 import { findEntity } from '../triggers.js';
+import { HoldPlayForChain } from '../playChain.js';
+import { EffectsDeep } from '../../model/composeChoices.js';
 import { cardKind } from '../../model/tree.js';
+import { CategoryAllowsPlay } from '../../model/cardPlaces.js';
 import {
     cardChoice,
     assertCardChoice,
@@ -92,7 +95,7 @@ function doPlayCard(
     const chosen = assertCardChoice(cardChoice(combat.registries, def, p.classId), choice);
     def = ChoiceModeCard(def, chosen, combat);
 
-    if (combat.registries.framework.isUnplayable(def))
+    if (combat.registries.framework.isUnplayable(def) || !CategoryAllowsPlay(combat.registries, def))
     {
         throw F.playRefusal(`'${def.name}' is unplayable`, 'unplayable');
     }
@@ -165,7 +168,7 @@ function doPlayCard(
     const sourceSnapshots = rangeCardSourceSnapshots(combat, def, p, cardRef);
     if (
         combat.gameProfile?.foundation?.mode === 'configured'
-        && (sourceSnapshots?.size || def.effects.some(effect => effect.op === 'damage')
+        && (sourceSnapshots?.size || EffectsDeep(def.effects).some(effect => effect.op === 'damage')
             || cardRef.combatProfile?.maneuver === 'counter')
     )
     {
@@ -394,9 +397,10 @@ function doPlayCard(
     )
     {
         action.meta = { ...action.meta, abilityEffectIndex: index };
-        R.attachAbilityCharges(action, charges, charged, combat);
         expandedActions.push(action);
     }
+    R.AttachInCardOrder(combat, expandedActions, charges, charged);
+    R.HoldAbilityCharges(combat, charges, charged);
     cardRef.rangeRoute = rangeRoute || 'advance';
     cardRef.rangeBaseCosts = { energy: cost, stamina: staminaCost, mana: manaCost };
     const acceptedGroup = enqueueExpandedAction(combat, expandedActions, {
@@ -491,6 +495,8 @@ function doPlayCard(
         });
     }
     drainQueue(combat);
+    // Recorded once the play resolves (after any choice or reaction), so a chain reads only the plays before it.
+    HoldPlayForChain(combat, p, [...(cardRef.tags || []), ...(derivedTags || [])]);
     // An enemy reaction window on this card's own root: it resolves when the root resumes.
     if (Reactions.deferRootPlay(combat))
     {

@@ -1,15 +1,37 @@
 {
-  "$note": "The banner shown when card art is missing, read by studio/artBanner.js. After boot it waits for the gallery images up to timeoutMs, and shows the banner when more than missingShare of them failed to load. bindings are wired in order; each idPath is a path to an id in this file.",
+  "$note": "The banner shown when card art is missing, read by studio/artBanner.js. After boot it waits for the gallery images up to timeoutMs, and shows the banner when more than missingShare of them failed to load. bindings are wired in order; each idPath is a path to an id in this file. requiredPacks are the art packs whose absence shows the banner (the server says which are fetched; the gallery images are the fallback). The banner is moved out of the hidden legacy page and takes floatStyle.",
   "bannerId": "art-missing-banner",
   "dismissId": "btn-dismiss-art-banner",
+  "openId": "btn-open-art-packs",
   "imageSelector": "#cards-grid img",
   "timeoutMs": 2000,
   "missingShare": 0.5,
   "bindings": [
     {
+      "idPath": "openId",
+      "event": "click",
+      "action": "open"
+    },
+    {
       "idPath": "dismissId",
       "event": "click",
       "action": "dismiss"
     }
-  ]
+  ],
+  "requiredPacks": [
+    "light",
+    "common"
+  ],
+  "floatStyle": {
+    "position": "fixed",
+    "top": "8px",
+    "left": "50%",
+    "transform": "translateX(-50%)",
+    "zIndex": "1000",
+    "maxWidth": "90vw",
+    "background": "var(--st-surface-2, #2a2a2a)",
+    "border": "1px solid var(--st-warn, #e09f3e)",
+    "borderRadius": "var(--studio-radius, 4px)",
+    "gap": "12px"
+  }
 }

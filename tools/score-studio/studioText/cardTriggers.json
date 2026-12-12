@@ -1,23 +1,11 @@
 {
-  "$note": "Words of the card Triggers section and of the sentences its triggers add to the card text. {event} is an event phrase below, {effects} the effect clauses, {count}, {turn}, {combat} are numbers.",
+  "$note": "Words of the card Triggers section and of the sentences its triggers add to the card text. ",
   "sentence": {
-    "$note": "One sentence per trigger: the when-clause, then the non-contradictory frequency tail.",
-    "when": "When {event}{filters}: {effects}",
-    "once": "Once per combat.",
-    "limitPerCombat": "Up to {count} times per combat.",
-    "oncePerTurn": "Once per turn.",
-    "limitPerTurn": "Up to {count} times per turn.",
-    "oncePerTurnMaxCombat": "Once per turn, up to {combat} times per combat.",
-    "limitPerTurnMaxCombat": "Up to {turn} times per turn, up to {combat} times per combat.",
-    "joiner": " ",
-    "filterCard": ", if the card is tagged {tag}",
-    "filterTarget": ", if the target is tagged {tag}",
+    "$note": "Words of the tag filters on a trigger. The sentence shapes, event phrases and frequency words are in src/model/cardTextGrammar.json.",
+    "filterCard": "the card is tagged {tag}",
+    "filterTarget": "the target is tagged {tag}",
     "tagNegateFrom": " is tagged ",
-    "tagNegateTo": " is not tagged ",
-    "ifPrefix": ", if {clauses}",
-    "combinatorAnd": " and ",
-    "combinatorOr": " or ",
-    "chancePrefix": "{pct}% chance: {effects}"
+    "tagNegateTo": " is not tagged "
   },
   "conditions": {
     "$note": "Auto-text phrases for non-tag IF predicates on card triggers.",
@@ -49,6 +37,130 @@
     "cardTargetsAllEnemies": "the card targets all enemies",
     "notCardTargetsAllEnemies": "the card does not target all enemies",
     "notGeneric": "not ({vocab})"
+  },
+  "conditionCatalogue": {
+    "$note": "Words for the config-driven conditions (inspector/triggerConditionCatalogue.json), one group per entry id: label (picker), chipPrefix, sentence ({param} tokens), then per param: <key> (chip, {value}), <key>Unset, <key>Part (sentence, {value}), <key>Tip, <key>Choices.<value>, <key>SentenceChoices.<value>.",
+    "search": "Search values",
+    "families": {
+      "maneuver": "stance"
+    },
+    "chain": {
+      "label": "Continues a run of the same…",
+      "chipPrefix": "Run of same",
+      "sentence": "this card continues a run of the same {family}{value}{atLeast}",
+      "family": "{value}",
+      "familyTip": "Click to change what the run shares",
+      "value": "{value}",
+      "valueUnset": "any",
+      "valueTip": "Click to limit the run to one value",
+      "valuePart": " ({value})",
+      "atLeast": "{value}+ in a row",
+      "atLeastUnset": "1+ in a row",
+      "atLeastTip": "Click to change the run length",
+      "atLeastPart": ", {value} or more in a row"
+    },
+    "guardBroken": {
+      "label": "Guard broken or held…",
+      "chipPrefix": "Guard",
+      "sentence": "the hit {outcome}",
+      "outcome": "{value}",
+      "outcomeTip": "Click to switch between broken and held",
+      "outcomeChoices": {
+        "broken": "broken",
+        "held": "held"
+      },
+      "outcomeSentenceChoices": {
+        "broken": "broke the target's Block",
+        "held": "was held by the target's Block"
+      }
+    },
+    "chance": {
+      "label": "Chance…",
+      "chipPrefix": "Chance",
+      "sentence": "a {pct}% chance comes up",
+      "pct": "{value}%",
+      "pctTip": "Click to change the chance",
+      "pctPart": "{value}"
+    },
+    "abilityKind": {
+      "label": "Card is a spell or maneuver…",
+      "chipPrefix": "Card is a",
+      "sentence": "the card is a {kind}",
+      "kind": "{value}",
+      "kindTip": "Click to change the ability kind",
+      "kindChoices": {
+        "spell": "spell",
+        "maneuver": "maneuver"
+      }
+    },
+    "eventStatus": {
+      "label": "Event is about status…",
+      "chipPrefix": "Event is",
+      "sentence": "the event is about {status}",
+      "status": "{value}",
+      "statusTip": "Click to change the status"
+    },
+    "killedWithStatus": {
+      "label": "Enemy died with status…",
+      "chipPrefix": "Died with",
+      "sentence": "the enemy died with {status} on it",
+      "status": "{value}",
+      "statusTip": "Click to change the status"
+    },
+    "classLevel": {
+      "label": "Class level at least…",
+      "chipPrefix": "Class level ≥",
+      "sentence": "your class is level {level} or higher",
+      "level": "{value}",
+      "levelTip": "Click to change the level"
+    },
+    "damagePastBlock": {
+      "label": "Damage got past Block",
+      "sentence": "the damage got past Block"
+    },
+    "healed": {
+      "label": "The heal restored health",
+      "sentence": "the heal restored health"
+    },
+    "manaRestored": {
+      "label": "The restore gave Mana",
+      "sentence": "the restore gave Mana"
+    },
+    "eventAttack": {
+      "label": "The event is an attack",
+      "sentence": "the event is an attack"
+    },
+    "youCaused": {
+      "label": "You caused the event",
+      "sentence": "you caused the event"
+    },
+    "youTargeted": {
+      "label": "You are the target",
+      "sentence": "you are the target of the event"
+    },
+    "discardedOnPurpose": {
+      "label": "Card discarded on purpose",
+      "sentence": "the card was discarded on purpose"
+    },
+    "formulaFixed": "Fixed number",
+    "formulaTip": "Use a formula for this amount",
+    "chainLength": {
+      "label": "Chain length",
+      "family": "chain of {value}",
+      "familyTip": "Click to change what the chain shares",
+      "value": "{value}",
+      "valueUnset": "any",
+      "valueTip": "Click to limit the chain to one value",
+      "per": "×{value}",
+      "perUnset": "×1",
+      "perTip": "Click to change the multiplier"
+    },
+    "cardsInHand": {
+      "label": "Cards in hand",
+      "per": "×{value}",
+      "perUnset": "×1",
+      "perTip": "Click to change the multiplier"
+    }
   },
   "templates": {
     "$note": "Labels and tooltips for the 1-click trigger recipes in config/cardTriggers.json.",

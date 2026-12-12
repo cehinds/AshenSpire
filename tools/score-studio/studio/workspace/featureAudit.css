@@ -1,6 +1,11 @@
 /* Score Studio Feature & rules audit UI, hosted Sandbox styling, and narrow Inspector header fit. */
-.d-card { overflow: hidden; }
-.d-card > .name-edit { flex: 0 1 auto; min-width: 36px; }
+/* Header parts are never squashed: dHeader.js hides whole parts (is-collapsed), lowest priority
+   first; only the name may ellipsize, once every part after it is hidden. */
+.d-card { overflow: hidden; min-width: 0; }
+.d-card > .name-edit { flex: 0 1 auto; min-width: 0; max-width: none; }
+.d-card > :not(.name-edit) { flex: none; white-space: nowrap; }
+.d-head [data-header-part], .d-head .d-sep { flex: none; white-space: nowrap; }
+.d-head .is-collapsed { display: none; }
 
 .studio-audit-banner {
   position: fixed;
@@ -160,3 +165,9 @@ button.ctl.studio-btn-danger { border-color: rgba(224, 90, 90, .6); color: #ff8e
   background: var(--bg);
   font: 11.5px/1.45 var(--mono);
 }
+
+/* Every dock header: parts keep their width, and the tool row clips nothing mid-word. */
+.node-head [data-header-part] { flex: none; white-space: nowrap; }
+.node-head .is-collapsed { display: none; }
+.node-head .custom { min-width: 0; }
+.node-head .term-tabs, .node-head .output-chips { flex: none; min-width: 0; }

@@ -1,0 +1,62 @@
+{
+  "$note": "Cases for the picker's New mechanic: the dialog's first values, the keyword a mechanic gets, the file that holds a base, and the picker rows.",
+  "names": {
+    "defaults": "the dialog starts on the usual base with the typed id",
+    "fallback": "without the usual base the first one is chosen",
+    "keywordRow": "a keyword row has its id and name, and a tooltip only when one was typed",
+    "scoring": "the keyword's scoring entry starts unweighted and is a copy",
+    "holder": "a base is found in the file whose root holds it",
+    "creators": "the picker offers New mechanic with words that exist"
+  },
+  "bases": ["costGrowth", "useLimit", "protection"],
+  "typed": "  quickBurn ",
+  "typedId": "quickBurn",
+  "fallbackBases": ["protection", "costGrowth"],
+  "keywordRows": [
+    {
+      "id": "quickBurn",
+      "name": "Quick burn",
+      "why": "",
+      "expect": {
+        "id": "quickBurn",
+        "name": "Quick burn"
+      }
+    },
+    {
+      "id": "quickBurn",
+      "name": "Quick burn",
+      "why": " Burns fast. ",
+      "expect": {
+        "id": "quickBurn",
+        "name": "Quick burn",
+        "tooltip": "Burns fast."
+      }
+    }
+  ],
+  "roots": {
+    "a.json": {
+      "useLimit": {},
+      "exhaust": {}
+    },
+    "b.json": {
+      "costGrowth": {}
+    }
+  },
+  "holders": [
+    {
+      "id": "exhaust",
+      "expect": "a.json"
+    },
+    {
+      "id": "costGrowth",
+      "expect": "b.json"
+    },
+    {
+      "id": "missing",
+      "expect": null
+    }
+  ],
+  "wordType": "string",
+  "creatorId": "mechanic",
+  "creatorWordKeys": ["textKey", "tipKey", "doneKey"]
+}

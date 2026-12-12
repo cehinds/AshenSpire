@@ -1,0 +1,234 @@
+{
+  "$note": "The part panel (partPanel.js): when text parts are selected on a card, the Inspector shows only their settings, in these groups, with the rules they write to.",
+  "section": "textPart",
+  "fullSection": "cardTextBox",
+  "rulesField": "textRules.rules",
+  "artFile": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+  "rulesKey": "rules",
+  "textRulesKey": "textRules",
+  "targetsKey": "targets",
+  "sectionsKey": "sections",
+  "groups": [
+    {
+      "id": "typography",
+      "label": "Typography",
+      "paths": [
+        "fontFamily",
+        "fontWeight",
+        "italic",
+        "caps",
+        "sizePt",
+        "letterSpacingEm",
+        "colorToken"
+      ]
+    },
+    {
+      "id": "position",
+      "label": "Position",
+      "paths": [
+        "sitsIn",
+        "offsetYCqw"
+      ]
+    },
+    {
+      "id": "spacing",
+      "label": "Spacing",
+      "paths": [
+        "fit"
+      ]
+    },
+    {
+      "id": "autoScale",
+      "label": "Fit behaviour",
+      "paths": [
+        "fit.autoScale"
+      ]
+    }
+  ],
+  "words": {
+    "mixed": "mixed",
+    "headingSuffix": "heading",
+    "headingType": "heading",
+    "appliesTo": "Applies to",
+    "own": "Each part's own style",
+    "global": "Global",
+    "newRule": "+ New style from this part",
+    "allSettings": "All text settings",
+    "selected": "{count} parts selected",
+    "oneSelected": "{part}",
+    "hidden": "{count} settings hidden (not shared by every part)",
+    "noRule": "Only the global settings apply to this part. Create a style to change it alone.",
+    "createRule": "Create a style for {parts}",
+    "joiner": ", ",
+    "choiceTemplate": "{name} · {summary}",
+    "noName": "Style",
+    "visibility": "Visibility",
+    "visibilityHint": "Whether each card view shows the selected parts.",
+    "markLine": "{label}: {id}",
+    "detach": "Detach from the text flow",
+    "attach": "Attach to the text flow",
+    "overflow": "The text does not fit its box. Make the box bigger, set a line to auto scale, or shorten the text."
+  },
+  "tokens": {
+    "count": "{count}",
+    "part": "{part}",
+    "parts": "{parts}",
+    "name": "{name}",
+    "summary": "{summary}",
+    "label": "{label}",
+    "id": "{id}"
+  },
+  "classes": {
+    "head": "ce-part-head",
+    "chips": "ce-part-chips",
+    "chip": "ce-part-chip",
+    "row": "ce-part-row",
+    "select": "ce-control",
+    "button": "s-btn s-btn-sm",
+    "note": "ce-part-note",
+    "visible": "ce-part-visibility",
+    "mark": "ce-part-mark",
+    "warning": "ce-part-warning"
+  },
+  "selectors": {
+    "formBody": ".ce-form-body",
+    "head": ".ce-part-head",
+    "visible": ".ce-part-visibility",
+    "mark": ".ce-part-mark"
+  },
+  "values": {
+    "own": "",
+    "new": "new"
+  },
+  "events": {
+    "sync": "studio:game-content-sync",
+    "section": "studio:game-rules-section"
+  },
+  "tags": {
+    "div": "div",
+    "span": "span",
+    "select": "select",
+    "button": "button",
+    "option": "option"
+  },
+  "buttonType": "button",
+  "changeEvent": "change",
+  "clickEvent": "click",
+  "settleMs": 120,
+  "one": 1,
+  "none": -1,
+  "blank": "",
+  "cardTypeKey": "cardType",
+  "faceSelector": ".illustrated-card-face",
+  "pathJoin": ".",
+  "copyFields": [
+    "fontFamily",
+    "fontWeight",
+    "italic",
+    "caps",
+    "sizePt",
+    "letterSpacingEm",
+    "colorToken",
+    "sitsIn"
+  ],
+  "targets": {
+    "holder": "targets",
+    "sections": "sections",
+    "cardTypes": "cardTypes",
+    "cardIds": "cardIds"
+  },
+  "cardIdKey": "cardId",
+  "zero": 0,
+  "visibility": {
+    "file": "games/ashenspire/content/settings/art.json#balanceCardViews",
+    "viewsKey": "views",
+    "statesKey": "states",
+    "partMap": {
+      "title": "title",
+      "keyword": "keyword",
+      "ability": "effect",
+      "reminder": "reminder",
+      "tags": "footerLabel"
+    },
+    "states": [
+      "show",
+      "hide",
+      "inherit"
+    ],
+    "inherit": "inherit",
+    "mixed": "mixed"
+  },
+  "marks": {
+    "footerMark": {
+      "label": "Footer mark",
+      "section": "footerMarks",
+      "editSection": "sigils",
+      "editLabel": "Edit this sigil"
+    },
+    "typeMark": {
+      "label": "Class mark",
+      "section": "footerMarks",
+      "editSection": "sigils",
+      "editLabel": "Edit this sigil"
+    },
+    "railMark": {
+      "label": "Right-edge mark",
+      "section": "railMarks",
+      "editSection": "tags",
+      "editLabel": "Edit this tag"
+    }
+  },
+  "box": {
+    "partId": "rules",
+    "groups": [
+      {
+        "id": "frame",
+        "label": "Frame",
+        "paths": [
+          "rules.textBox.layerFit.layers.rules.pin.to",
+          "rules.textBox.layerFit.layers.rules.frame.x",
+          "rules.textBox.layerFit.layers.rules.frame.y",
+          "rules.textBox.layerFit.layers.rules.frame.w",
+          "rules.textBox.layerFit.layers.rules.frame.h"
+        ]
+      },
+      {
+        "id": "spacing",
+        "label": "Spacing",
+        "paths": [
+          "rules.textBox"
+        ]
+      },
+      {
+        "id": "flow",
+        "label": "Flow",
+        "paths": [
+          "rules.textBox.verticalAlign",
+          "rules.textBox.partGap"
+        ]
+      },
+      {
+        "id": "text",
+        "label": "Text",
+        "paths": [
+          "rules.textBox.horizontalAlign",
+          "rules.textBox.lineWrap",
+          "rules.textBox.lineHeight"
+        ]
+      },
+      {
+        "id": "size",
+        "label": "Fit behaviour",
+        "paths": [
+          "rules.textBox.autoScale",
+          "rules.textBox.fitBehaviour",
+          "rules.textBox.minSizePt",
+          "rules.textBox.maxSizePt"
+        ]
+      }
+    ]
+  },
+  "overflowSelector": ".ic-text[data-text-overflow]",
+  "overflowAttribute": "data-text-overflow",
+  "warningSelector": ".ce-part-warning"
+}

@@ -7,6 +7,7 @@
     "cleanBadge": "header.cleanBadge",
     "save": "header.save",
     "saveTip": "header.saveTip",
+    "saveProjectTip": "header.saveProjectTip",
     "savedToast": "header.savedToast",
     "savedDraftToast": "header.savedDraftToast",
     "revert": "header.revert",
@@ -130,7 +131,11 @@
     "facingRight": "identity.facingRight",
     "portraitUpdated": "identity.portraitUpdated",
     "portraitHoverHint": "identity.portraitHoverHint",
-    "invalidImage": "identity.invalidImage"
+    "invalidImage": "identity.invalidImage",
+    "idLocked": "identity.idLocked",
+    "idRenamed": "identity.idRenamed",
+    "idInvalid": "identity.idInvalid",
+    "idTaken": "identity.idTaken"
   },
   "stats": {
     "level": "stats.level",
@@ -141,6 +146,8 @@
     "previewBadge": "stats.previewBadge",
     "attributesTitle": "stats.attributesTitle",
     "budget": "stats.budget",
+    "effectiveBadge": "stats.effectiveBadge",
+    "effectiveTip": "stats.effectiveTip",
     "str": "stats.str",
     "dex": "stats.dex",
     "con": "stats.con",

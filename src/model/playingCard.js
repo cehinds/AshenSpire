@@ -1,5 +1,9 @@
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
 import { balanceCardTypes } from '../content/generated/balanceCardTypes.js';
+import {
+    CardTypeLook,
+    ChosenSigil,
+} from './cardTypeLook.js';
 import { CardChargeRules } from './chargedCost.js';
 import { t } from './strings.js';
 import { projectGameCard } from './gameProfile.js';
@@ -49,7 +53,7 @@ import { applyCombatExpansionCard } from '../content/combatExpansionCards.js';
 import { applyCardTraits } from '../content/traitProjection.js';
 import { tagService } from './tagService.js';
 import { ParseUpgradeTag, UpgradeTagLabel } from './combatPower.js';
-import { computeTokenBindings, cardTokenEffects } from './validate/tokenBindings.js';
+import { computeTokenBindings, cardTokenEffects, cardTextEffects } from './validate/tokenBindings.js';
 
 /** A stance as it reads in a condition: "Idle", "in Defense", "in Prepared". */
 const STANCE_WORDS = Object.freeze({
@@ -99,8 +103,12 @@ import {
     splitDamageTypesOf,
     IsFinesseHit,
 } from './combatRatings.js';
-import { cardSigilIdentity } from '../content/combatSigils.js';
+import {
+    cardSigilIdentity,
+    firstMarkedType,
+} from '../content/combatSigils.js';
 import { TriangleCardSigils, TriangleSubtype } from './cardStanceSigils.js';
+import { FooterTagSigilIds } from './footerMarks.js';
 import { resolve as resolveTags } from '../content/tags.js';
 import { constantFormulaValue, describeFormula } from './formulas.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
@@ -258,10 +266,14 @@ export function combatCardDamageLabel(def, preview = null, registries = null, in
 
 // The footer word comes from the Card Type stored on the card (cardType, a row of
 // balanceCardTypes); a card without one keeps the word its tags read as.
+function storedTypeRow(def)
+{
+    return balanceCardTypes.types.find(type => type.id === def.cardType);
+}
+
 function storedFaceLabel(def)
 {
-    const row = balanceCardTypes.types.find(type => type.id === def.cardType);
-    return row?.faceLabel;
+    return storedTypeRow(def)?.faceLabel;
 }
 
 export function combatCardType(def)
@@ -275,6 +287,90 @@ export function combatCardType(def)
     const type = (classification.stanceType !== 'prepare' && classification.stanceType)
         || (classification.cardCategory === 'curse' ? 'status' : classification.cardCategory);
     return type[0].toUpperCase() + type.slice(1);
+}
+
+/**
+ * The mark a card wears: the one its face word names, else the one its engine type names, else
+ * the configured fallback, so a category made in Studio always has a mark.
+ */
+export function SigilTypeOf(
+    def,
+    faceWord,
+    cardTypes = balanceCardTypes,
+)
+{
+    const row = cardTypes.types.find(type => type.id === def.cardType);
+    const chosen = ChosenSigil(row);
+    const marked = firstMarkedType(
+        [
+            chosen,
+            faceWord,
+            row?.baseType,
+            cardTypes.flagDefaults?.sigil,
+        ],
+    );
+    return marked ?? faceWord;
+}
+
+// The Card Type's own face word rides on the identity so the footer prints it under the mark.
+// A type that links no stance has no stance word to print instead.
+function withTypeLabel(identity, def)
+{
+    const row = storedTypeRow(def);
+    if (!row?.faceLabel)
+    {
+        return identity;
+    }
+    const { stanceLabel: _unused, ...withoutStanceWord } = identity;
+    const kept = row.stance
+        ? identity
+        : withoutStanceWord;
+    return freeze({
+        ...kept,
+        typeLabel: row.faceLabel,
+    });
+}
+
+export { CardTypeLook };
+
+let pristineCardTypes = null;
+
+/** The card categories as the game ships them, whatever Studio has previewed since. */
+export function ShippedCardTypes()
+{
+    return pristineCardTypes ?? balanceCardTypes;
+}
+
+/** Studio hands in the card categories it is editing, so faces follow them before a deploy. */
+export function SetCardTypesPreview(document)
+{
+    if (!document?.types)
+    {
+        return;
+    }
+    pristineCardTypes ??= structuredClone(balanceCardTypes);
+    balanceCardTypes.flagDefaults = document.flagDefaults;
+    balanceCardTypes.types.splice(0, balanceCardTypes.types.length, ...document.types);
+}
+
+// The marks the card's tags add to its footer ride on the identity, so every surface draws them.
+function withFooterTagMarks(identity, def)
+{
+    const tagSigils = FooterTagSigilIds(def);
+    return tagSigils.length
+        ? freeze({ ...identity, tagSigils: freeze(tagSigils) })
+        : identity;
+}
+
+function withTypeLook(identity, def)
+{
+    const look = CardTypeLook(
+        storedTypeRow(def),
+        balanceCardTypes.flagDefaults,
+    );
+    return Object.keys(look).length
+        ? freeze({ ...identity, ...look })
+        : identity;
 }
 
 /** The same profile-aware type identity for a card face and compact list rows. */
@@ -295,10 +391,19 @@ export function CardPresentationSigils(
     const stanceSubject = presentationRules?.gameProfile
         ? presentationRules
         : registries;
-    const identity = TriangleCardSigils(
-        cardSigilIdentity(combatCardType(def), profile),
+    const identity = withFooterTagMarks(
+        withTypeLook(
+            withTypeLabel(
+                TriangleCardSigils(
+                    cardSigilIdentity(SigilTypeOf(def, combatCardType(def)), profile),
+                    def,
+                    stanceSubject,
+                ),
+                def,
+            ),
+            def,
+        ),
         def,
-        stanceSubject,
     );
     if (
         presentationRules && !SpellTraditionsActive(presentationRules)
@@ -1170,7 +1275,7 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
         : rules?.faceAttributes && registries?.gameProfile
         ? { ...rules, gameProfile: registries.gameProfile }
         : null;
-    const effects = cardTokenEffects(def);
+    const effects = cardTextEffects(def);
     const baseDamageMultiplier = prepared
         ? prepared.baseDamageMultiplier
         : holder
@@ -1408,7 +1513,7 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
     }
     // An element packet hit (owner, 2026-11-19; a physical card with a magic share and no rating of its own) prints its physical part in {damage} and
     // its magic part in {packet}: STR on the first, INT / Power on the second, the same two stages the receipt reads.
-    const packetIndex = effects.findIndex(effect =>
+    const packetIndex = cardTokenEffects(def).findIndex(effect =>
         effect.op === 'damage' && typeof constant(effect.amount) === 'number'
     );
     if (

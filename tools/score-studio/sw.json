@@ -1,0 +1,53 @@
+{
+  "$note": "Score Studio's service worker: stale-while-revalidate for modules, JSON and pictures, and a remembered 404 for missing art. Read by sw.js and swClient.js.",
+  "cacheName": "score-studio-v1",
+  "script": "sw.js",
+  "scope": "/tools/score-studio/",
+  "freshSeconds": 300,
+  "millisecondsPerSecond": 1000,
+  "getMethod": "GET",
+  "defaultCacheMode": "default",
+  "revalidateCacheMode": "no-cache",
+  "moduleType": "module",
+  "events": {
+    "install": "install",
+    "activate": "activate",
+    "fetch": "fetch",
+    "message": "message"
+  },
+  "$note_freshSeconds": "A cached file younger than this is served with no request at all; an older one is served and refreshed in the background.",
+  "cachedExtensions": [
+    ".js", ".mjs", ".json", ".css", ".csv", ".webp", ".png", ".svg", ".jpg", ".woff2"
+  ],
+  "dataExtensions": [".json", ".csv"],
+  "bypassPrefixes": ["/__", "/tools/score-studio/sw.js"],
+  "$note_bypassPrefixes": "Studio's own server calls are never cached; a write to one of them drops the cached data files.",
+  "writePrefixes": ["/__content/"],
+  "gameDataPrefixes": ["/games/", "/content/"],
+  "$note_writePrefixes": "A write to one of these drops the cached game data files (gameDataPrefixes), never Studio's own config.",
+  "missingStatuses": [404],
+  "$note_missingStatuses": "These answers are kept until the Gallery's Reload message clears them.",
+  "stampHeader": "x-studio-cached-at",
+  "revalidateMessage": "revalidate",
+  "updatedMessage": {
+    "type": "updated"
+  },
+  "$note_updatedMessage": "Posted to every open tab when a background refresh of a file Studio runs (module, script or JSON) comes back with a different ETag than the cached copy.",
+  "updatedExtensions": [".js", ".mjs", ".json"],
+  "etagHeader": "etag",
+  "messageEvent": "message",
+  "updatedToast": {
+    "message": "Studio updated. Reload to use it",
+    "action": "Reload",
+    "durationMs": 60000
+  },
+  "revalidateConcurrency": 6,
+  "helloMessage": "hello",
+  "versionPath": "/__studio/version",
+  "versionKey": "/__studio/version-seen",
+  "$note_versionKey": "Cache Storage entry holding the version the cached code was fetched under.",
+  "codeExtensions": [".js", ".mjs", ".css", ".json", ".html"],
+  "$note_codeExtensions": "A new version drops these; pictures stay cached.",
+  "navigateMode": "navigate",
+  "noStoreMode": "no-store"
+}

@@ -63,6 +63,20 @@ export class DeckSelectionHandlers
         this.#ctx.toast?.(StudioText(key, tokens));
     }
 
+    // The checked cards by name; a long list shows the first few and counts the rest.
+    #cardNames(ids)
+    {
+        const named = ids.map(id => this.#state.cards?.find(card => card.id === id)?.name ?? id);
+        const shown = named.slice(0, barTable.nameLimit).join(barTable.nameSeparator);
+        const more = named.length - barTable.nameLimit;
+        return more > 0
+            ? StudioText(barTable.cardsMoreKey, {
+                names: shown,
+                more,
+            })
+            : shown;
+    }
+
     #editOpenDeck(change, textKey)
     {
         const deck = this.#getDeck();
@@ -70,7 +84,7 @@ export class DeckSelectionHandlers
         const editedId = this.#ctx.mutateDeck(deck.id, (decks, id) => change(decks, id, ids));
         const edited = resolveStudioDeck(this.#state, editedId) ?? deck;
         this.#toast(textKey, {
-            count: ids.length,
+            cards: this.#cardNames(ids),
             deck: edited.name,
         });
         if (change === RemoveFromDeck)
@@ -93,7 +107,7 @@ export class DeckSelectionHandlers
                 ? TextKey.moved
                 : TextKey.copied,
             {
-                count: ids.length,
+                cards: this.#cardNames(ids),
                 target: target?.name,
             },
         );

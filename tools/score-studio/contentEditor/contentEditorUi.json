@@ -1,6 +1,11 @@
 {
   "$note": "Words, class names and sizes of the Score Studio Game content tab. Sections live in contentEditor.json.",
   "stylesheet": "contentEditor.css",
+  "panelOnlySections": ["textPart"],
+  "attributes": {
+    "fieldPath": "data-field-path"
+  },
+  "sectionEvent": "studio:game-rules-section",
   "text": {
     "search": "Search",
     "notSaved": "Not saved",
@@ -12,6 +17,13 @@
     "conflictKeep": "Keep mine",
     "conflictUseGame": "Use the game's",
     "conflictCancel": "Cancel",
+    "chooseFields": "Choose fields…",
+    "chooseFieldsTitle": "Choose fields: {title}",
+    "chooseAll": "All",
+    "chooseReset": "Reset to default",
+    "chooseResetTip": "Show every field of this section again",
+    "chooseCancel": "Cancel",
+    "chooseDone": "Done",
     "draftMissing": "{path} is not in the game any more, so its draft was skipped.",
     "loading": "Loading...",
     "nothingToSave": "Nothing to save.",
@@ -33,6 +45,11 @@
     "codeMissing": "{file} could not be opened.",
     "codeNoFile": "This entry has no JSON file to open.",
     "loadJson": "Load JSON",
+    "deleteEntry": "Delete…",
+    "deleteEntryTip": "Remove this entry. Refused while other entries still use it.",
+    "deleteConfirmTitle": "Delete {name}?",
+    "deleteConfirmText": "It is removed until Save writes the file. Anything that still uses it stops the delete.",
+    "deleteConfirm": "Delete",
     "loadJsonTitle": "Replace this entry from a JSON file",
     "loadedJson": "Loaded {file} into {name}. Save to keep it.",
     "loadJsonError": "Could not load JSON: {error}",
@@ -68,6 +85,8 @@
       "pickerLabel": "Template",
       "idPlaceholder": "New id",
       "prefixedIdPlaceholder": "New id after {prefix}",
+      "namePlaceholder": "Name (optional)",
+      "nameTitle": "Shown to players. Left empty, it is made from the id.",
       "create": "Create",
       "createTitle": "Add the entry. Save writes it to the file.",
       "cancel": "Cancel",
@@ -144,6 +163,7 @@
   "glyphs": {
     "load": "⭳",
     "export": "⭱",
+    "remove": "×",
     "code": "</>",
     "checked": "✓",
     "unchecked": "",
@@ -210,6 +230,280 @@
       "allByDefault": true,
       "allText": "allChoice",
       "optionHint": "optionHint"
+    },
+    "numberInput": {
+      "$note": "How a number box in a Game rules form takes typing. The raw text is kept while typing and is written when it settles: on blur, Enter, or debounceMs after the last key, and only when it is a whole number (no trailing point). Arrow keys step by the field's step (defaultStep), Shift times shiftFactor, Alt times altFactor; the wheel steps only while the box is focused. Values show rounded to precision decimals.",
+      "debounceMs": 400,
+      "hintMs": 1600,
+      "defaultStep": 1,
+      "shiftFactor": 10,
+      "altFactor": 0.1,
+      "precision": 6,
+      "type": "text",
+      "inputMode": "decimal",
+      "inputModeAttribute": "inputmode",
+      "stepAttribute": "step",
+      "partialPattern": "^-?\\d*[.]?\\d*$",
+      "settledPattern": "^-?(\\d+([.]\\d+)?|[.]\\d+)$",
+      "commaPattern": ",",
+      "commaFlags": "g",
+      "dot": ".",
+      "hintText": "Enter a number such as 0.85",
+      "events": {
+        "input": "input",
+        "blur": "blur",
+        "keydown": "keydown",
+        "wheel": "wheel"
+      },
+      "keys": {
+        "commit": "Enter",
+        "up": "ArrowUp",
+        "down": "ArrowDown"
+      },
+      "classes": {
+        "hint": "has-number-hint"
+      }
+    },
+    "source": {
+      "$note": "Where a field's value comes from and how to put it back. defaultLabels names the source of a section's fields when it has no resolver of its own (sectionId: label). A field that holds its own value shows a dot; the dot's menu and a right-click offer Reset to inherited.",
+      "titleTemplate": "{title} (Source: {source})",
+      "dotTipTemplate": "Differs from {source}. Click or right-click to reset.",
+      "glyph": "●",
+      "dotTag": "button",
+      "dotType": "button",
+      "contextEvent": "contextmenu",
+      "labelSelector": ".ce-label",
+      "resetIcon": "↺",
+      "resetLabel": "Reset to inherited",
+      "resetTip": "Clear this field so it takes its inherited value.",
+      "classes": {
+        "dot": "ce-override-dot"
+      },
+      "defaultLabels": {
+        "cardTextBox": "Global"
+      }
+    },
+    "advanced": {
+      "$note": "The folded Advanced group at the end of a form: fields with advanced: true in the section config sit in it. Open or folded is one choice for every form, started from the default layout file (formAdvanced.open).",
+      "label": "Advanced",
+      "tag": "details",
+      "summaryTag": "summary",
+      "bodyTag": "div",
+      "toggleEvent": "toggle",
+      "classes": {
+        "group": "ce-advanced",
+        "summary": "ce-advanced-summary",
+        "body": "ce-advanced-body"
+      }
+    },
+    "controlSizes": {
+      "$note": "Every Game rules form line is one row: label left, control right. All controls share one height. The label takes all the room the control does not need. A control sizes to its content: a select to its longest option (content), a number box to its typical value (ch characters plus paddingPx), a text box to its share of the form; each clamped to minPx and maxPx. Types in wideTypes, a multiline text, and any field with layout 'wide' take the whole row under the label.",
+      "heightPx": 28,
+      "units": {
+        "pixel": "px",
+        "container": "cqw",
+        "character": "ch"
+      },
+      "clampTemplate": "clamp({min}, {value}, {max})",
+      "rowPercent": 100,
+      "labelMinPercent": 55,
+      "$note_labelMinPercent": "A label keeps at least this share of the row; a control's share is capped at the rest, and it shrinks to its own minPx before the label gives way.",
+      "stackBelowPx": 240,
+      "$note_stackBelowPx": "Below this form width a row stacks, the label above its control. It is the only stacked case.",
+      "titleJoin": ": ",
+      "variables": {
+        "height": "--ce-control-height",
+        "widthPrefix": "--ce-control-width-"
+      },
+      "widths": {
+        "number": {
+          "minPx": 56,
+          "maxPx": 120,
+          "ch": 6
+        },
+        "numberOrToken": {
+          "minPx": 72,
+          "maxPx": 180,
+          "ch": 10
+        },
+        "text": {
+          "minPx": 96,
+          "sharePercent": 50,
+          "maxPx": 280
+        },
+        "select": {
+          "minPx": 72,
+          "maxPx": 220,
+          "content": true
+        },
+        "searchSelect": { "minPx": 72, "maxPx": 220, "content": true },
+        "sizeSelect": { "minPx": 72, "maxPx": 220, "content": true }
+      },
+      "wideLayout": "wide",
+      "wideTypes": [
+        "boxModel",
+        "wording",
+        "list",
+        "objects",
+        "map",
+        "json",
+        "featureValues",
+        "featureParts",
+        "featureRules",
+        "choiceLines",
+        "allExceptOnly",
+        "attributeWeights",
+        "pairGrid",
+        "tagArt",
+        "sigilShape",
+        "modifiers",
+        "reactionGrants",
+        "triggers"
+      ],
+      "classes": {
+        "inline": "is-inline",
+        "wide": "is-wide",
+        "stacked": "is-stacked"
+      },
+      "paddingPx": 18,
+      "$note_paddingPx": "Added to a ch-sized control for its padding and border.",
+      "chTemplate": "calc({ch}ch + {padding})",
+      "contentWidth": "auto",
+      "shareTemplate": "min({share}, {cap})",
+      "sharedVariables": {
+        "min": "--ce-control-min-",
+        "max": "--ce-control-max-"
+      },
+      "tunables": {
+        "$note": "The row settings Options > Advanced > Form rows edits live. Each names its value in this block (path) and its allowed range; a saved choice is kept in the default layout file (formRows) and overrides the value here.",
+        "list": [
+          {
+            "id": "heightPx",
+            "path": [
+              "heightPx"
+            ],
+            "min": 20,
+            "max": 48,
+            "step": 1
+          },
+          {
+            "id": "labelMinPercent",
+            "path": [
+              "labelMinPercent"
+            ],
+            "min": 20,
+            "max": 80,
+            "step": 5
+          },
+          {
+            "id": "stackBelowPx",
+            "path": [
+              "stackBelowPx"
+            ],
+            "min": 120,
+            "max": 400,
+            "step": 10
+          },
+          {
+            "id": "numberCh",
+            "path": [
+              "widths",
+              "number",
+              "ch"
+            ],
+            "min": 3,
+            "max": 12,
+            "step": 1
+          },
+          {
+            "id": "numberMinPx",
+            "path": [
+              "widths",
+              "number",
+              "minPx"
+            ],
+            "min": 32,
+            "max": 120,
+            "step": 4
+          },
+          {
+            "id": "numberMaxPx",
+            "path": [
+              "widths",
+              "number",
+              "maxPx"
+            ],
+            "min": 64,
+            "max": 240,
+            "step": 4
+          },
+          {
+            "id": "selectMinPx",
+            "path": [
+              "widths",
+              "select",
+              "minPx"
+            ],
+            "min": 48,
+            "max": 200,
+            "step": 4
+          },
+          {
+            "id": "selectMaxPx",
+            "path": [
+              "widths",
+              "select",
+              "maxPx"
+            ],
+            "min": 80,
+            "max": 400,
+            "step": 10
+          },
+          {
+            "id": "textSharePercent",
+            "path": [
+              "widths",
+              "text",
+              "sharePercent"
+            ],
+            "min": 20,
+            "max": 80,
+            "step": 5
+          },
+          {
+            "id": "textMinPx",
+            "path": [
+              "widths",
+              "text",
+              "minPx"
+            ],
+            "min": 48,
+            "max": 240,
+            "step": 8
+          },
+          {
+            "id": "textMaxPx",
+            "path": [
+              "widths",
+              "text",
+              "maxPx"
+            ],
+            "min": 120,
+            "max": 480,
+            "step": 10
+          }
+        ]
+      }
+    },
+    "entryMenu": {
+      "$note": "The rows of an entry header's one ⋮ menu, in order. action names what the row does: loadJson, exportJson, code (the </> rows), sectionActions (the section's own buttons) or delete. text and tip are keys of the content editor's words (text) or of whereUsed; glyph is a key of glyphs.",
+      "items": [
+        { "id": "loadJson", "action": "loadJson", "text": "loadJson", "tip": "loadJsonTitle", "glyph": "load" },
+        { "id": "exportJson", "action": "exportJson", "text": "exportJson", "tip": "exportJsonTitle", "glyph": "export" },
+        { "id": "code", "action": "code" },
+        { "id": "sectionActions", "action": "sectionActions" },
+        { "id": "delete", "action": "delete", "text": "deleteEntry", "tip": "deleteEntryTip", "glyph": "remove" }
+      ]
     },
     "classes": {
       "problem": "ce-problem",
@@ -284,6 +578,10 @@
     "hostActions": "ce-entry-host-actions",
     "conflictDialog": "ce-conflict-dialog",
     "conflictActions": "ce-conflict-actions",
+    "fieldChooserDialog": "ce-field-chooser",
+    "fieldChooserTop": "ce-field-chooser-top",
+    "fieldChooserRows": "ce-field-chooser-rows",
+    "fieldChooserRow": "ce-field-chooser-row",
     "button": "s-btn s-btn-sm",
     "primaryButton": "s-btn s-btn-sm s-btn-primary",
     "body": "ce-body",
@@ -326,6 +624,8 @@
     "mapGroup": "ce-map-group",
     "mapNote": "ce-map-note",
     "add": "s-btn s-btn-sm ce-add",
+    "addHead": "ce-add-head",
+    "fieldHead": "ce-field-head",
     "clear": "s-btn s-btn-sm ce-clear",
     "loadJson": "s-btn s-btn-sm ce-load-json",
     "iconButton": "s-btn s-btn-sm ce-icon-btn",
@@ -337,6 +637,7 @@
     "colorText": "ce-color-text",
     "invalid": "is-invalid",
     "newBar": "ce-new-bar",
+    "optionBar": "ce-option-bar",
     "newButton": "s-btn s-btn-sm ce-new",
     "newRow": "ce-new-row",
     "templateLabel": "ce-template-label",
@@ -345,6 +646,7 @@
     "inherited": "is-inherited",
     "inheritCell": "ce-inherit-cell",
     "booleanToggle": "studio-toggle ce-bool-toggle",
+    "booleanLine": "ce-bool-line",
     "override": "studio-toggle ce-override",
     "templateNote": "ce-template-note",
     "templateProblem": "ce-template-problem"

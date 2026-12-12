@@ -44,6 +44,9 @@
       "type": "text",
       "multiline": true,
       "hint": "Short class summary shown during character selection."
+    },
+    {
+      "$include": "fieldSets/reactionGrants.json"
     }
   ]
 }

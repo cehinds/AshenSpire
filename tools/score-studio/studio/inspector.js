@@ -1,5 +1,9 @@
 // The card inspector: Card Basics, the scoring override and the Active Features rows with chips.
 // The Add Feature list and search are addFeatureList.js.
+import {
+    CardMounts,
+    TagCardView,
+} from '../engineAdapter.js';
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import inspectorConfig from './inspector.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
@@ -649,7 +653,10 @@ export function RenderInspector(options)
     StudioUi.cardEditorDockUi?.refreshEntity?.();
     RenderCardWithLayers(
         def,
-        byId(InspectorId.preview),
+        TagCardView(
+            byId(InspectorId.preview),
+            CardMounts.studioInspector,
+        ),
         null,
         UpgradePreview.upgraded,
     );

@@ -1,0 +1,14 @@
+{
+  "$note": "Saved Card categories drafts that lack keys the game has. For tests/card-types-draft-merge.test.mjs.",
+  "title": "a Card categories draft without flagDefaults, or without one flag, keeps the shipped defaults",
+  "noFlagDefaults": {
+    "types": []
+  },
+  "partialFlagDefaults": {
+    "flagDefaults": { "playable": false },
+    "types": []
+  },
+  "flag": "showsCornerMarks",
+  "ownFlag": "playable",
+  "ownFlagValue": false
+}

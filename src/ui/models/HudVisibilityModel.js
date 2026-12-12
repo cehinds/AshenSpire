@@ -10,8 +10,17 @@ export const HUD_VISIBILITY_SETTINGS = Object.freeze([
   { key: 'hudShowPotions', label: t('settings.row.hudShowPotions'), note: UiFullText('settings.row.hudShowPotions') },
 ].map(row => Object.freeze({ ...row, cat: 'Display', topic: 'hud', def: true })));
 
+// Parts a switched-off feature hides; no player setting brings them back.
+let featureHiddenParts = new Set();
+
+export function SetFeatureHiddenHudParts(keys = []) {
+  featureHiddenParts = new Set(keys);
+}
+
 export function resolveHudVisibility(settings = {}) {
-  return Object.fromEntries(HUD_VISIBILITY_SETTINGS.map(({ key }) => [key, settings?.[key] !== false]));
+  return Object.fromEntries(HUD_VISIBILITY_SETTINGS.map(({ key }) => {
+    return [key, settings?.[key] !== false && !featureHiddenParts.has(key)];
+  }));
 }
 
 export function applyHudVisibility(root, settings = {}) {

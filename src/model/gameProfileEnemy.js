@@ -23,7 +23,7 @@ export function gameProfileEnemyRatings(ctx,enemy,{actLevelled=false,levelStep=n
   // HP: the level row for an elite or boss under effectiveLevelHp (it climbs with level); else the rolled range, plus hpPerStep a step.
   const levelHp=effective && levelHpTier && settings.effectiveLevelHp;
   const allocated=resolveEnemyAttributes(effective ? {...definition,level} : definition,settings,`${ctx.rng.seed}/${enemy.id}`);
-  const bonus=enemyItemBonuses(definition,content,ctx.gameProfile.modules.gear);
+  const bonus=enemyItemBonuses(definition,content,ctx.gameProfile.modules.gear,{cardTypes:ctx.registries?.balance?.cardTypes,cardOf:id=>ctx.registries?.cards?.get?.(id)});
   const attributes=Object.fromEntries(Object.entries(allocated).map(([id,value])=>[id,enemyAttributeTotal(definition,settings,id,value,bonus)]));
   const pools=enemyPools({...definition,resolvedAttributes:allocated},settings,level,bonus);
   // An authored HP override replaces the level row's HP; the fight's multipliers still apply.

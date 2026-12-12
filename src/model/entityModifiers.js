@@ -2,11 +2,15 @@
 // (weapons, armor, relics, statuses, stances, characters). Zero bespoke item methods.
 import { entityModifiers as config } from '../content/generated/entityModifiers.js';
 import { FeedModifiersOf } from './derivedStatFeeds.js';
+import { DynamicEntryModifiers } from '../engine/dynamicEntryHooks.js';
+import { ResolveModifierStack } from './modifierStack.js';
+import { PassiveDerivedChanges } from './passiveDerivedPools.js';
 
 export const MODIFIER_TARGET = Object.freeze(config.targets);
 export const MODIFIER_OP = Object.freeze(config.ops);
 export const MODIFIER_TRANSITION = Object.freeze(config.transitions);
 export const DEFAULT_EQUIPMENT_BUDGET = Object.freeze(config.defaults.budget);
+export const REACTION_GRANTS = Object.freeze(config.reactionGrants);
 
 const STAT_PREFIX = config.statPrefix;
 const PLAYER_KIND = config.playerKind;
@@ -16,7 +20,9 @@ const ZERO = config.defaults.zero;
 const ONE = config.defaults.one;
 const MIN_HP = config.defaults.minHp;
 const TRIGGER_WEIGHT = config.defaults.triggerWeight;
+const MODIFIERS_FIELD = config.modifiersField;
 const BENEFIT_SIGN = config.defaults.benefitSignByTarget;
+const SOURCE_FIELD = config.stacking.fields.source;
 
 /** Builds the modifier target key for any attribute id (for example stat.might). */
 export function StatModifierTarget(attributeId)
@@ -37,88 +43,131 @@ function ownerKeyOf(ctx, entity)
     return entity?.id;
 }
 
-/** Collects active JSON modifiers[] from an entity and all of its mounted equipment/relics. */
-export function CollectEntityModifiers(ctx, entity)
+function ownField(entity, field)
+{
+    return Array.isArray(entity?.[field]) ? entity[field] : [];
+}
+
+// A mounted modifier says where it came from, so a breakdown can name the item or relic.
+function withSource(row, field, mount)
+{
+    if (field !== MODIFIERS_FIELD || !row)
+    {
+        return row;
+    }
+    return {
+        ...row,
+        [SOURCE_FIELD]: row[SOURCE_FIELD] ?? {
+            kind: mount.kind,
+            id: mount.id,
+        },
+    };
+}
+
+function mountedField(ctx, entity, field)
 {
     const out = [];
-    if (Array.isArray(entity?.modifiers))
-    {
-        out.push(...entity.modifiers);
-    }
-    out.push(...FeedModifiersOf(ctx, entity));
     const key = ownerKeyOf(ctx, entity);
     const mounts = key && ctx?.propertyMounts?.[key];
-    if (mounts)
+    if (!mounts)
     {
-        for (const sourceKey of Object.keys(mounts).sort())
+        return out;
+    }
+    for (const sourceKey of Object.keys(mounts).sort())
+    {
+        const mount = mounts[sourceKey];
+        for (const rule of mount?.rules || [])
         {
-            for (const rule of mounts[sourceKey]?.rules || [])
-            {
-                if (Array.isArray(rule?.modifiers))
-                {
-                    out.push(...rule.modifiers);
-                }
-            }
+            out.push(...ownField(rule, field).map(row => withSource(row, field, mount)));
         }
     }
     return out;
 }
 
-function applyOne(current, rule)
+/** The `field` arrays an entity carries itself plus every mounted carrier's rules add. */
+export function CollectCarrierField(ctx, entity, field)
 {
-    const op = rule.op || MODIFIER_OP.add;
-    const amount = Number(rule.delta ?? rule.amount ?? rule.value);
-    if (!Number.isFinite(amount))
+    return [...ownField(entity, field), ...mountedField(ctx, entity, field)];
+}
+
+/** Collects active JSON modifiers[] from an entity and all of its mounted equipment/relics. */
+export function CollectEntityModifiers(ctx, entity)
+{
+    return [
+        ...ownField(entity, MODIFIERS_FIELD),
+        ...FeedModifiersOf(ctx, entity),
+        ...DynamicEntryModifiers(ctx, entity),
+        ...mountedField(ctx, entity, MODIFIERS_FIELD),
+    ];
+}
+
+// A caller's own reader wins; else the fight's, read as the entity holding the modifier.
+function amountReaderOf(ctx, entity, readAmount)
+{
+    if (readAmount)
     {
-        return current;
+        return readAmount;
     }
-    if (op === MODIFIER_OP.mul)
+    if (!ctx?.evalModifierAmount)
     {
-        return current * amount;
+        return null;
     }
-    if (op === MODIFIER_OP.set)
-    {
-        return amount;
-    }
-    if (op === MODIFIER_OP.min)
-    {
-        return Math.max(current, amount);
-    }
-    if (op === MODIFIER_OP.max)
-    {
-        return Math.min(current, amount);
-    }
-    return current + amount;
+    return amount => ctx.evalModifierAmount(amount, { owner: entity });
 }
 
 /** Evaluates a list of modifiers targeting `target` over `baseValue`, gating optional `if` clauses. */
-export function EvaluateModifiers(modifiers, target, baseValue = ZERO, predicateCheck = null)
+export function EvaluateModifiers(
+    modifiers,
+    target,
+    baseValue = ZERO,
+    predicateCheck = null,
+    readAmount = null,
+)
 {
-    let value = baseValue;
-    for (const rule of modifiers || [])
-    {
-        if (!rule || rule.target !== target)
-        {
-            continue;
-        }
-        if (rule.if && (!predicateCheck || !predicateCheck(rule.if)))
-        {
-            continue;
-        }
-        value = applyOne(value, rule);
-    }
-    return value;
+    return ResolveModifierStack(modifiers, target, baseValue, predicateCheck, readAmount).value;
+}
+
+/** The same resolution with its steps: { base, value, steps } for a breakdown. */
+export function ResolveEntityModifiers(
+    ctx,
+    entity,
+    target,
+    baseValue = ZERO,
+    predicateCheck = null,
+    readAmount = null,
+)
+{
+    return ResolveModifierStack(
+        CollectEntityModifiers(ctx, entity),
+        target,
+        baseValue,
+        predicateCheck,
+        amountReaderOf(ctx, entity, readAmount),
+    );
 }
 
 /** Applies all matching entity modifiers for `target` onto `baseValue`. */
-export function ApplyEntityModifiers(ctx, entity, target, baseValue = ZERO, predicateCheck = null)
+export function ApplyEntityModifiers(
+    ctx,
+    entity,
+    target,
+    baseValue = ZERO,
+    predicateCheck = null,
+    readAmount = null,
+)
 {
     const modifiers = CollectEntityModifiers(ctx, entity);
     if (!modifiers.length)
     {
         return baseValue;
     }
-    return EvaluateModifiers(modifiers, target, baseValue, predicateCheck);
+    return EvaluateModifiers(
+        modifiers,
+        target,
+        baseValue,
+        predicateCheck,
+        amountReaderOf(ctx, entity, readAmount),
+    );
 }
 
 /** Net additive delta of matching entity modifiers for `target`. */
@@ -128,13 +177,20 @@ export function ModifierDelta(ctx, entity, target, predicateCheck = null)
 }
 
 /** Entity attributes with all active stat.<id> modifiers applied live (for example in-stance bonuses). */
-export function EffectiveEntityAttributes(ctx, entity, baseAttributes, predicateCheck = null)
+export function EffectiveEntityAttributes(
+    ctx,
+    entity,
+    baseAttributes,
+    predicateCheck = null,
+    readAmount = null,
+)
 {
     const modifiers = CollectEntityModifiers(ctx, entity);
     if (!modifiers.length)
     {
         return baseAttributes || {};
     }
+    const readNumber = amountReaderOf(ctx, entity, readAmount);
     const result = { ...(baseAttributes || {}) };
     const touched = new Set();
     for (const rule of modifiers)
@@ -147,13 +203,13 @@ export function EffectiveEntityAttributes(ctx, entity, baseAttributes, predicate
     for (const id of touched)
     {
         const base = Number(result[id]) || ZERO;
-        result[id] = EvaluateModifiers(modifiers, StatModifierTarget(id), base, predicateCheck);
+        result[id] = EvaluateModifiers(modifiers, StatModifierTarget(id), base, predicateCheck, readNumber);
     }
     return result;
 }
 
 /** Applies mounted pool.hp / pool.stamina / pool.mana / pool.draw modifiers idempotently without floor-clamp drift. */
-export function ApplyPoolModifiersToEntity(ctx, entity, predicateCheck = null)
+export function ApplyPoolModifiersToEntity(ctx, entity, predicateCheck = null, readAmount = null)
 {
     if (!entity)
     {
@@ -164,19 +220,26 @@ export function ApplyPoolModifiersToEntity(ctx, entity, predicateCheck = null)
     const baseSp = Number.isFinite(entity.maxStamina) ? entity.maxStamina - prior.stamina : null;
     const baseMp = Number.isFinite(entity.maxMana) ? entity.maxMana - prior.mana : null;
     const baseDraw = Number.isFinite(entity.drawPerTurn) ? entity.drawPerTurn - prior.draw : null;
+    // Attribute modifiers first, then the derived stats they feed, then the pool modifiers.
+    const stored = entity.attributes || {};
+    const readNumber = amountReaderOf(ctx, entity, readAmount);
+    const effective = EffectiveEntityAttributes(ctx, entity, stored, predicateCheck, readNumber);
+    const derived = PassiveDerivedChanges(ctx, entity, effective, config.derivedPoolStats);
 
-    const nextHp = baseHp === null
+    const poolWith = (target, base, floor, derivedChange) => (base === null
         ? null
-        : Math.max(MIN_HP, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolHp, baseHp, predicateCheck)));
-    const nextSp = baseSp === null
-        ? null
-        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolStamina, baseSp, predicateCheck)));
-    const nextMp = baseMp === null
-        ? null
-        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolMana, baseMp, predicateCheck)));
-    const nextDraw = baseDraw === null
-        ? null
-        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolDraw, baseDraw, predicateCheck)));
+        : Math.max(floor, Math.trunc(ApplyEntityModifiers(
+            ctx,
+            entity,
+            target,
+            base + (derivedChange ?? ZERO),
+            predicateCheck,
+            readNumber,
+        ))));
+    const nextHp = poolWith(MODIFIER_TARGET.poolHp, baseHp, MIN_HP, derived.hp);
+    const nextSp = poolWith(MODIFIER_TARGET.poolStamina, baseSp, ZERO, derived.stamina);
+    const nextMp = poolWith(MODIFIER_TARGET.poolMana, baseMp, ZERO, derived.mana);
+    const nextDraw = poolWith(MODIFIER_TARGET.poolDraw, baseDraw, ZERO, derived.draw);
 
     const applied = {
         hp: nextHp === null ? ZERO : nextHp - baseHp,

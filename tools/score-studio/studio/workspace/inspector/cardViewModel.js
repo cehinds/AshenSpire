@@ -3,7 +3,6 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import {
-    CARD_TYPE_ROWS,
     CardKindOf,
     CardSchoolsOf,
     GetCardTarget,
@@ -19,6 +18,7 @@ import {
     IsXCostCard,
 } from '../../chargedCosts.js';
 import { AvailableCardKinds, CardKindLabel } from '../../stanceTags.js';
+import { CardTypeRows } from '../../liveCardTypes.js';
 import {
     ActiveCampChoices,
     IsAreaTargetingActive,
@@ -29,6 +29,7 @@ import { FieldDiffers } from '../../fieldReset.js';
 import { ShownWeightEntry } from '../../fieldWeightEdit.js';
 import { WeightKey } from '../../weightRows.js';
 import fieldMenuData from '../../fieldMenuData.json' with { type: 'json' };
+import { gameBalance as balance } from '../../../engineAdapter.js';
 
 const { basics } = inspector;
 const FIELD_TEXT = 'workspaceInspector.fields';
@@ -38,6 +39,7 @@ const [MARTIAL_SCHOOL, MAGIC_SCHOOL, BOTH_SCHOOLS] = basics.schools;
 const FIRST_NUMBER = 0;
 const COST_RULE_FIELD = 'costRule';
 const { weightKinds } = fieldMenuData;
+const POWER_RULES = balance.combatRules.power;
 
 const FieldReaders = Object.freeze({
     class: (def) => def.class || basics.defaults.class,
@@ -49,7 +51,28 @@ const FieldReaders = Object.freeze({
     mpCost: (def, deps) => deps.costsOf(def).mana,
     hpCost: (def) => hpCostOf(def),
     costRule: (def) => CostRuleOf(def),
+    powerDuration: (def) => def[POWER_RULES.durationField] || POWER_RULES.defaultDuration,
 });
+
+// A field with a showWhen rule appears only on the cards that rule accepts.
+const ShowRules = Object.freeze({
+    power: (def) => (def?.tags || []).includes(POWER_RULES.tag),
+});
+
+function isShownFor(spec, def)
+{
+    return !spec.showWhen || ShowRules[spec.showWhen](def);
+}
+
+function powerDurationChoices()
+{
+    return Object.values(POWER_RULES.durations).map((id) => (
+        {
+            value: id,
+            label: POWER_RULES.durationLabels[id],
+        }
+    ));
+}
 
 const WeightKeyReaders = Object.freeze({
     cardKind: (def) => WeightKey(weightKinds.cardKind.group, CardKindOf(def)),
@@ -172,11 +195,11 @@ function schoolChoices(def)
 function typeChoices(def)
 {
     const current = def ? PickerKindOf(def) : '';
-    const shown = AvailableCardKinds(CARD_TYPE_ROWS.map((row) => row.id))
+    const shown = AvailableCardKinds(CardTypeRows().map((row) => row.id))
         .filter((id) => id === 'skill'
             ? IsTagActiveInStudio('classification.skill')
             : IsTagActiveInStudio(`maneuver:${id}`));
-    return CARD_TYPE_ROWS
+    return CardTypeRows()
         .filter((row) => shown.includes(row.id) || row.id === current)
         .map((row) => (
             {
@@ -234,6 +257,7 @@ export function FieldChoices(fieldId, def, deps = DefaultDeps)
         type: () => typeChoices(def),
         target: () => targetChoices(spec, def, deps),
         costRule: () => costRuleChoices(def, deps),
+        powerDuration: () => powerDurationChoices(),
     };
     return builders[fieldId]?.() ?? deps.optionsOf(spec.select);
 }
@@ -346,13 +370,17 @@ export function BasicsRows(def, shownIds, deps = DefaultDeps)
     return shownIds
         .map((id) => basics.fields.find((field) => field.id === id))
         .filter(Boolean)
+        .filter((spec) => isShownFor(spec, def))
         .map((spec) => rowOf(spec, def, deps));
 }
 
 /** The field ids the + Add menu can still offer. */
-export function FreeFieldIds(shownIds)
+export function FreeFieldIds(shownIds, def)
 {
-    return basics.fields.map((field) => field.id).filter((id) => !shownIds.includes(id));
+    return basics.fields
+        .filter((field) => isShownFor(field, def))
+        .map((field) => field.id)
+        .filter((id) => !shownIds.includes(id));
 }
 
 /** The header's and the sections' view of one card: name, CP, class and type words. */

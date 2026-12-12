@@ -1,0 +1,62 @@
+{
+  "title": "a card type with no footer mark, no right-edge marks and a tint wears that look",
+  "defaultsTitle": "a card type that states no look keeps today's look",
+  "defaults": {
+    "sigil": "skill",
+    "showsCornerMarks": true,
+    "tint": ""
+  },
+  "lookRow": {
+    "id": "fixtureClass",
+    "faceLabel": "Class",
+    "baseType": "skill",
+    "flags": {
+      "sigil": "none",
+      "showsCornerMarks": false,
+      "tint": "silver"
+    }
+  },
+  "plainRow": {
+    "id": "fixturePlain",
+    "faceLabel": "Plain",
+    "baseType": "skill"
+  },
+  "chosenRow": {
+    "id": "fixtureChosen",
+    "faceLabel": "Chosen",
+    "baseType": "skill",
+    "flags": {
+      "sigil": "smash"
+    }
+  },
+  "card": {
+    "id": "fixture.look",
+    "name": "Fixture card",
+    "type": "skill",
+    "rarity": "common",
+    "tags": [
+      "camp:physical"
+    ],
+    "effects": []
+  },
+  "identity": {
+    "action": "skill",
+    "typeLabel": "Class"
+  },
+  "expectedLook": {
+    "markHidden": true,
+    "cornerMarksHidden": true,
+    "tint": "silver"
+  },
+  "markClass": "combat-sigil",
+  "iconClass": "card-action-icon",
+  "chosenAction": "smash",
+  "tint": {
+    "token": "silver",
+    "attribute": " data-face-tint=\"silver\"",
+    "style": ";--face-tint:var(--silver)",
+    "camel": "lineSoft",
+    "camelStyle": ";--face-tint:var(--line-soft)",
+    "title": "a tint draws its attribute and token variable; no tint draws nothing"
+  }
+}

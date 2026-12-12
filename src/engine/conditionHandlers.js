@@ -18,6 +18,13 @@ import { PileHolders, ReadValueSource, ValueEntity } from './valueSources.js';
 import { CompareNumbers } from '../model/compareOperators.js';
 import { PILES } from '../model/schemas.js';
 import { conditionMacroTrees } from '../model/ruleVocab.js';
+import { ChainLength } from './playChain.js';
+import { EffectsDeep } from '../model/composeChoices.js';
+import { balanceCombatRules } from '../model/effectConfig.js';
+
+const NO_BLOCK = 0;
+
+const MIN_CHAIN_RUN = 1;
 
 const COMBAT_STANCE_ALIASES = Object.freeze({ prepared: 'casting', defense: 'defend' });
 const IDLE_STANCE = 'idle';
@@ -89,6 +96,12 @@ function ledgerFor(ctx, owner)
 /** The entity a predicate's `of` names. */
 function resolveOf(ctx, pctx, of)
 {
+    const eventField = balanceCombatRules.eventTargets[of];
+    if (eventField)
+    {
+        const entityId = pctx.event?.[eventField];
+        return [ctx.player, ...ctx.enemies].find(entity => entity.id === entityId) || null;
+    }
     switch (of)
     {
         case 'player':
@@ -102,7 +115,7 @@ function resolveOf(ctx, pctx, of)
             return pctx.target || null;
         default:
             throw new Error(
-                `Predicate 'of' ref '${of}' is not resolvable (use self/owner/player/enemy/target)`,
+                `Predicate 'of' ref '${of}' is not resolvable (use self/owner/player/enemy/target/attacker)`,
             );
     }
 }
@@ -252,7 +265,7 @@ function cardTargetsAllEnemies(ctx, pred, pctx)
     }
     const cardId = pctx.card?.cardId || pctx.event?.cardId;
     const definition = cardId && ctx.registries.cards.get(cardId);
-    return !!definition?.effects?.some(
+    return EffectsDeep(definition?.effects).some(
         (effect) => effect.op === 'damage' && effect.target === ALL_ENEMIES,
     );
 }
@@ -366,6 +379,30 @@ function cardTagIs(ctx, pred, pctx)
     return cardCarriesTag(pctx, pred.tag);
 }
 
+// Every tag of the card in question: the one being resolved, or the one the play event reports.
+function playedTags(pctx)
+{
+    const source = pctx.card
+        ? [
+            pctx.card.authoredTags ?? pctx.card.tags,
+            pctx.card.derivedTags,
+        ]
+        : [
+            pctx.event?.cardTags,
+            pctx.event?.derivedTags,
+        ];
+    return source.filter(Array.isArray).flat();
+}
+
+// The card shares a group (a tag family such as maneuver:) with the card played just before it
+// this turn, optionally only the group `value`.
+function chain(ctx, pred, pctx)
+{
+    const owner = pctx.owner || ctx.player;
+    const run = ChainLength(ctx, owner, playedTags(pctx), pred.family, pred.value);
+    return run >= (pred.atLeast ?? MIN_CHAIN_RUN);
+}
+
 function entityTagIs(ctx, pred, pctx)
 {
     const entity = resolveOf(ctx, pctx, pred.of || DEFAULT_ENTITY_OF);
@@ -391,6 +428,27 @@ function eventIsAttack(ctx, pred, pctx)
 function hpDamagePositive(ctx, pred, pctx)
 {
     return pctx.event?.type === 'damageDealt' && pctx.event.amount > pctx.event.blocked;
+}
+
+// A hit broke the guard when it took the target's Block to nothing and still hurt; it met the
+// guard when there was Block and the hit did not do that.
+function guardOutcome(ctx, pred, pctx)
+{
+    const event = pctx.event;
+    const rules = ctx.registries.balance.combatRules.guard;
+    if (event?.type !== rules.eventType)
+    {
+        return false;
+    }
+    const blockLeft = event.blockRemaining ?? pctx.target?.block ?? NO_BLOCK;
+    const healthLost = event.hpRemoved ?? event.hpLoss ?? NO_BLOCK;
+    const hadBlock = event.blocked + blockLeft > NO_BLOCK;
+    if (!hadBlock)
+    {
+        return false;
+    }
+    const broke = blockLeft === NO_BLOCK && healthLost > NO_BLOCK;
+    return (pred.outcome === rules.brokenOutcome) === broke;
 }
 
 function healPositive(ctx, pred, pctx)
@@ -571,6 +629,8 @@ export function ConditionHandlers()
         firstAttackThisCombat,
         cardTypeIs,
         cardTagIs,
+        chain,
+        guardOutcome,
         entityTagIs,
         everyNthCardThisCombat,
         random,

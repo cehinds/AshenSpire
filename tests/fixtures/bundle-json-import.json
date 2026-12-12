@@ -1,0 +1,54 @@
+{
+  "$note": "Inputs of tests/bundle-json-import.test.mjs: the small projects the bundler is run on, the import attribute keywords, and what each must bind or refuse.",
+  "token": {
+    "open": "{",
+    "close": "}"
+  },
+  "indexHtml": "<script type=\"module\" src=\"src/main.js\"></script>",
+  "tempPrefix": "ashen-jsonimport-",
+  "sourceFolder": "src",
+  "mainFile": "main.js",
+  "jsonFile": "data.json",
+  "jsonIndent": 2,
+  "payload": {
+    "answer": 42,
+    "list": [
+      "a",
+      "b"
+    ]
+  },
+  "attributeKeywords": [
+    "with",
+    "assert"
+  ],
+  "entry": {
+    "separator": ": ",
+    "afterId": "\n",
+    "closing": "\n}",
+    "joiner": ",\n"
+  },
+  "attribute": {
+    "title": "a JSON import using {keyword} binds the parsed data as default",
+    "main": "import data from './{json}' {keyword} { type: 'json' };\nglobalThis.seen = data;\n",
+    "inGraph": "the JSON file joins the module graph",
+    "idPrefix": "src/"
+  },
+  "broken": {
+    "title": "a JSON file that does not parse fails the build, naming the file",
+    "main": "import data from './{json}' with { type: 'json' };\n",
+    "json": "{ \"broken\": ",
+    "error": "invalid JSON in src/{json}"
+  },
+  "reExport": {
+    "title": "a one-line re-export binds and exports each name, renamed or not",
+    "files": {
+      "main.js": "import { plain, renamed } from './barrel.js';\nglobalThis.seen = [plain, renamed];\n",
+      "barrel.js": "export { first as renamed, plain } from './source.js';\n",
+      "source.js": "export const first = 1;\nexport const plain = 2;\n"
+    },
+    "expected": [
+      2,
+      1
+    ]
+  }
+}

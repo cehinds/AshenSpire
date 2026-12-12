@@ -246,6 +246,35 @@ function addTypedCustom(view, rawQuery, shown)
     return shown.length;
 }
 
+// A row for a typed name no choice has, so a picker can make the thing instead of saying no match.
+function addCreateRow(view, rawQuery, shown)
+{
+    const create = view.options.create;
+    if (!create || !rawQuery)
+    {
+        return;
+    }
+    const lower = rawQuery.toLowerCase();
+    const exact = shown.some((choice) =>
+        String(choice.value ?? '').toLowerCase() === lower
+        || String(choice.label ?? '').toLowerCase() === lower);
+    if (exact)
+    {
+        return;
+    }
+    const row = El(DomTag.Div, classes.item);
+    row.dataset[picker.createDataKey] = rawQuery;
+    row.title = create.tip || '';
+    row.append(El(DomTag.Span, '', create.label(rawQuery)));
+    row.addEventListener(DomEvent.Click, event =>
+    {
+        event.stopPropagation();
+        CloseMenu();
+        create.run(rawQuery);
+    });
+    view.list.append(row);
+}
+
 function appendChoiceRows(list, shown, choices, current, view, grouped)
 {
     if (!grouped)
@@ -283,6 +312,7 @@ function drawList(view)
         : choices.filter(choice => choiceMatches(choice, query));
     const showGroups = Boolean(options.grouped) && !query;
     appendChoiceRows(list, shown, choices, current, view, showGroups);
+    addCreateRow(view, rawQuery, shown);
     const typed = typedNumberOf(options, query);
     const customAt = typed === null
         ? addTypedCustom(view, rawQuery, shown)
@@ -362,7 +392,8 @@ function onPickerKey(view, event)
 
 /**
  * Opens a dropdown at the anchor; a second click closes it. Choices: value, label, tip, hint.
- * options.action = { label, run } adds one pinned row under the list.
+ * options.action = { label, run } adds one pinned row under the list. options.create = { label(text),
+ * tip, run(text) } adds a row for a typed name no choice has.
  */
 export function ValuePicker(anchor, choices, current, onPick, options = {})
 {

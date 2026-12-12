@@ -1,4 +1,5 @@
 import { EnemyBurdenProblems as enemyBurdenProblems } from '../model/enemyBurdenRules.js';
+import { ReshuffleOnEmpty } from '../model/profileHandRules.js';
 export { enemyBurdenProblems };
 
 // Enemies retain authored move plans. This explicit card overlay models only
@@ -14,7 +15,7 @@ export function addEnemyBurden(ctx, enemy, cardId, count=1, pile='draw') {
 export function beginEnemyBurdens(ctx,enemy,pool) {
   if (!enemy.burdenPiles) return;
   const piles=enemy.burdenPiles;
-  if (!piles.draw.length && piles.discard.length) {piles.draw=ctx.rng.shuffle('shuffle',piles.discard);piles.discard=[];}
+  if (!piles.draw.length && piles.discard.length && ReshuffleOnEmpty(ctx)) {piles.draw=ctx.rng.shuffle('shuffle',piles.discard);piles.discard=[];}
   const card=piles.draw.shift();
   enemy.burdenBudget=Math.max(0,pool);enemy.burdenTax=0;
   if(card)piles.hand.push(card);

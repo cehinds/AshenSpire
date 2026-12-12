@@ -10,7 +10,7 @@ const {
     tagPrefixes,
     attributeKeys,
     defaults,
-    separators,
+    idRules,
     strings,
 } = config;
 
@@ -21,20 +21,27 @@ function cloneJson(value)
         : JSON.parse(JSON.stringify(value));
 }
 
+function camelCase(name)
+{
+    const splitter = new RegExp(idRules.wordPattern, idRules.wordFlags);
+    const words = String(name || idRules.fallbackName)
+        .split(splitter)
+        .filter(Boolean);
+    const [first = idRules.fallbackName, ...rest] = words;
+    const capital = (word) => word.charAt(ciNums.zero).toUpperCase() + word.slice(ciNums.one);
+    const lowerFirst = first.charAt(ciNums.zero).toLowerCase() + first.slice(ciNums.one);
+    return [lowerFirst, ...rest.map(capital)].join(strings.empty);
+}
+
 function uniqueId(baseName, takenIds)
 {
-    const badChars = new RegExp(strings.idPattern, strings.idFlags);
-    const edgeChars = new RegExp(strings.leadingTrailingUnderscore, strings.idFlags);
-    const slug = String(baseName || strings.customIdPrefix)
-        .toLowerCase()
-        .replace(badChars, separators.underscore)
-        .replace(edgeChars, strings.empty) || strings.customIdPrefix;
+    const slug = camelCase(baseName);
     let candidate = slug;
     let suffix = ciNums.one;
     while (takenIds.has(candidate))
     {
         suffix += ciNums.one;
-        candidate = [slug, suffix].join(separators.underscore);
+        candidate = [slug, suffix].join(idRules.suffixJoin);
     }
     return candidate;
 }
@@ -64,7 +71,7 @@ function defaultEnemyProfileFor(base)
     return cloneJson(base?.enemyProfile ?? {
         tier: base?.tier ?? strings.empty,
         size: strings.defaultSize,
-        poiseMax: defaults.poiseMax,
+        poiseMax: ciNums.zero,
         equipmentSp: ciNums.zero,
         equipmentPower: ciNums.zero,
         moves: [],

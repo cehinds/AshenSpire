@@ -1,0 +1,214 @@
+{
+  "titles": [
+    "parts that share a rule write it once, and each rule is listed in part order",
+    "a setting the rules disagree on is mixed and shows no value",
+    "one edit is written to every governing rule through alsoWrites",
+    "no rule means no fields, and each group gets one heading",
+    "a view row shows the shared state, or mixed where the parts differ",
+    "setting a view state writes it for each part and inherit removes the key",
+    "a mark part is never a text part and has its own section",
+    "the part panel is never in a section that is not its own",
+    "the rules text box part gets its box fields in groups under headings"
+  ],
+  "entries": [
+    {
+      "partId": "title"
+    },
+    {
+      "partId": "ability"
+    },
+    {
+      "partId": "reminder"
+    }
+  ],
+  "indexByPart": {
+    "title": 1,
+    "ability": 0,
+    "reminder": 0
+  },
+  "expectedRules": [
+    1,
+    0
+  ],
+  "expectedPerPart": [
+    1,
+    0,
+    0
+  ],
+  "ungovernedEntries": [
+    {
+      "partId": "keyword"
+    }
+  ],
+  "ungovernedIds": [
+    "keyword"
+  ],
+  "plan": {
+    "ruleFields": [
+      {
+        "path": "sizeScale",
+        "label": "Size x",
+        "type": "number"
+      },
+      {
+        "path": "sitsIn",
+        "label": "Sits in box",
+        "type": "select"
+      }
+    ],
+    "groups": [
+      {
+        "id": "typography",
+        "label": "Typography",
+        "paths": [
+          "sizeScale",
+          "missing"
+        ]
+      },
+      {
+        "id": "position",
+        "label": "Position",
+        "paths": [
+          "sitsIn"
+        ]
+      },
+      {
+        "id": "empty",
+        "label": "Empty",
+        "paths": [
+          "missing"
+        ]
+      }
+    ],
+    "rulesPath": "textRules.rules",
+    "words": {
+      "mixed": "mixed",
+      "headingSuffix": "heading",
+      "headingType": "heading"
+    },
+    "pathJoin": "."
+  },
+  "rules": [
+    {
+      "sizeScale": 1.2,
+      "sitsIn": "top"
+    },
+    {
+      "sizeScale": 0.8,
+      "sitsIn": "top"
+    }
+  ],
+  "sameRules": [
+    {
+      "sizeScale": 1,
+      "sitsIn": "top"
+    },
+    {
+      "sizeScale": 1,
+      "sitsIn": "top"
+    }
+  ],
+  "expected": {
+    "headings": [
+      "typography.heading",
+      "position.heading"
+    ],
+    "sizePath": "textRules.rules.1.sizeScale",
+    "sizeAlso": [
+      "textRules.rules.0.sizeScale"
+    ],
+    "mixedText": "mixed",
+    "sitsMixed": false
+  },
+  "visibility": {
+    "words": {
+      "inherit": "inherit",
+      "mixed": "mixed"
+    },
+    "views": [
+      {
+        "id": "viewA",
+        "label": "View A",
+        "parts": {
+          "partA": "hide",
+          "partB": "hide"
+        }
+      },
+      {
+        "id": "viewB",
+        "label": "View B",
+        "parts": {
+          "partA": "hide"
+        }
+      }
+    ],
+    "ids": [
+      "partA",
+      "partB"
+    ],
+    "expectedStates": [
+      "hide",
+      "mixed"
+    ],
+    "setState": "show",
+    "expectedAfter": {
+      "partA": "show",
+      "partB": "show"
+    },
+    "expectedCleared": {}
+  },
+  "markKind": "mark",
+  "panelSection": "textPart",
+  "cardCategoriesSection": "cardTypes",
+  "panelSource": "../tools/score-studio/studio/partPanel.js",
+  "encoding": "utf8",
+  "guardText": "shownSection !== config.section",
+  "boxFields": [
+    {
+      "path": "a"
+    },
+    {
+      "path": "b"
+    },
+    {
+      "path": "c"
+    }
+  ],
+  "boxGroups": [
+    {
+      "id": "one",
+      "label": "One",
+      "paths": [
+        "a",
+        "missing"
+      ]
+    },
+    {
+      "id": "two",
+      "label": "Two",
+      "paths": [
+        "x"
+      ]
+    },
+    {
+      "id": "three",
+      "label": "Three",
+      "paths": [
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "boxExpected": [
+    "one.heading",
+    "a",
+    "three.heading",
+    "b",
+    "c"
+  ],
+  "boxWords": {
+    "headingSuffix": "heading",
+    "headingType": "heading"
+  },
+  "boxJoin": "."
+}

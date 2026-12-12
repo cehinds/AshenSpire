@@ -1,0 +1,95 @@
+{
+  "$note": "Payloads and expectations for tests/project-overlay-valid.test.mjs: an overlay built from a project that removes records leaves no dangling reference for the game's content validation.",
+  "names": {
+    "fixture": "removing a class and two characters leaves the content valid",
+    "snapshot": "the real project snapshot leaves no reference to a removed record",
+    "template": "a relic that extends a content template builds valid in the overlay",
+    "snapshotValid": "the real project snapshot builds an overlay the content validation accepts"
+  },
+  "rootStep": "..",
+  "encoding": "utf8",
+  "validateTool": "tools/project-overlay-validate.mjs",
+  "fixtureProjectId": "valid-fixture-test",
+  "snapshotProjectId": "valid-snapshot-test",
+  "fixturePayload": {
+    "removedRecords": {
+      "class": [
+        "reaver"
+      ],
+      "character": [
+        "reaver",
+        "wanderingSoldier"
+      ]
+    }
+  },
+  "snapshotFile": ".studio-projects/projectashnsword.json",
+  "snapshotSkip": "the project snapshot is not on this machine",
+  "overlayFields": [
+    "gameContent",
+    "gameContentBases",
+    "customCards",
+    "removedCardIds",
+    "removedRecords",
+    "customDecks",
+    "loadouts",
+    "customClasses",
+    "characterOverrides"
+  ],
+  "danglingMessages": [
+    "unknown class",
+    "unknown portrait key",
+    "no enemy with id",
+    "no enemy",
+    "no encounter with id",
+    "no class with id",
+    "no card with id",
+    "no event with id",
+    "no startingKit with id",
+    "unknown event",
+    "unknown card",
+    "unknown stance",
+    "not a shipped event",
+    "neither a class id nor",
+    "Dangling reference",
+    "granted by id from at least one event"
+  ],
+  "errorJoin": ": ",
+  "templateRelic": {
+    "projectId": "valid-template-test",
+    "file": "games/ashenspire/content/relics.json",
+    "entry": {
+      "id": "templateRelicTest",
+      "extends": "relicBase",
+      "name": "Template Relic"
+    },
+    "errorPathPrefix": "relics."
+  },
+  "snapshotCompletions": {
+    "$note": "What a project made in Studio holds once its settings and tag rows are written: added only where the snapshot lacks them, so a snapshot that has them is tested as saved.",
+    "taggingFile": "games/ashenspire/content/tagging.csv",
+    "tagRows": [
+      "class,,warrior,classification.class",
+      "class,,warrior,oathKept",
+      "startingKit,,warriorBaseline,classification.startingKit",
+      "relic,,martialAdept,classification.relic",
+      "armament,,ashGreatSword,classification.armament",
+      "armament,,ashGreatSword,item:blade",
+      "armour,warrior,default,classification.armour",
+      "armour,warrior,default,item:armor",
+      "armour,warrior,fullPlate,classification.armour",
+      "armour,warrior,fullPlate,item:armor"
+    ],
+    "lineBreak": "\n",
+    "routesDraft": "games/ashenspire/content/settings/routes.json#balanceEndless",
+    "routesFile": "games/ashenspire/content/settings/routes.json",
+    "routesKey": "balanceEndless",
+    "routesValues": {
+      "skipUnusedSeats": true
+    },
+    "creationDraft": "games/ashenspire/content/characterCreation.json",
+    "creationValues": {
+      "minimumChoices": 1
+    }
+  },
+  "snapshotValidId": "valid-snapshot-full-test"
+}

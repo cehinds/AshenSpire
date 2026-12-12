@@ -9,6 +9,11 @@
     "workspace": "Workspace",
     "repo": "Repo"
   },
+  "gameRulesHosts": {
+    "$note": "The choices in the Game rules open in row.",
+    "inspector": "Inspector",
+    "document": "Document tab"
+  },
   "confirm": {
     "$note": "Asked in a modal before a setting that reloads the Studio.",
     "mode": "Switch to {mode} mode? The Studio reloads.",
@@ -69,10 +74,78 @@
       "button": "Copy to repo…",
       "hint": "Copy every changed workspace file into the linked checkout; files changed there since are skipped."
     },
+    "gameRulesHost": {
+      "$note": "The row's label and hover hint.",
+      "label": "Game rules open in",
+      "hint": "Where Game rules shows: in the Inspector beside the card, or as a tab in the centre."
+    },
+    "solutionExplorerCollapsed": {
+      "$note": "The row's label and hover hint.",
+      "label": "Solution Explorer folded",
+      "hint": "A fresh or reset layout starts with Solution Explorer folded to its edge tab. A saved layout keeps its own."
+    },
+    "formAdvancedOpen": {
+      "$note": "The row's label and hover hint.",
+      "label": "Advanced fields start open",
+      "hint": "Game rules forms show their Advanced group open instead of folded."
+    },
+    "cardPreviewEnabled": {
+      "$note": "The row's label and hover hint.",
+      "label": "Card preview with card sections",
+      "hint": "Opens a large card in the Document area while a Game rules section that changes the card face is shown."
+    },
     "features": {
       "$note": "The row's label and hover hint.",
       "label": "Features",
       "hint": "Switch a Studio feature off to take it out of the dock, the Properties views and the menus."
+    }
+  },
+  "formRows": {
+    "$note": "The Form rows group in Advanced settings: its heading and each setting's label and hover hint (by tunable id).",
+    "heading": "Form rows",
+    "heightPx": {
+      "label": "Row height",
+      "hint": "Height of every control in a Game rules form, in pixels."
+    },
+    "labelMinPercent": {
+      "label": "Label share",
+      "hint": "The least share of a row, in percent, the label keeps before a control gives way."
+    },
+    "stackBelowPx": {
+      "label": "Stack below",
+      "hint": "Below this form width in pixels a row stacks, label above control."
+    },
+    "numberCh": {
+      "label": "Number box width",
+      "hint": "Characters a number box holds; its width follows this."
+    },
+    "numberMinPx": {
+      "label": "Number box min",
+      "hint": "Narrowest a number box gets, in pixels."
+    },
+    "numberMaxPx": {
+      "label": "Number box max",
+      "hint": "Widest a number box gets, in pixels."
+    },
+    "selectMinPx": {
+      "label": "Select min",
+      "hint": "Narrowest a select gets, in pixels; it is as wide as its longest option."
+    },
+    "selectMaxPx": {
+      "label": "Select max",
+      "hint": "Widest a select gets, in pixels."
+    },
+    "textSharePercent": {
+      "label": "Text box share",
+      "hint": "Share of the form a text box takes, in percent."
+    },
+    "textMinPx": {
+      "label": "Text box min",
+      "hint": "Narrowest a text box gets, in pixels."
+    },
+    "textMaxPx": {
+      "label": "Text box max",
+      "hint": "Widest a text box gets, in pixels."
     }
   },
   "features": {

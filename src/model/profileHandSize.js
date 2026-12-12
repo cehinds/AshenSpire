@@ -25,7 +25,7 @@ function profileHandSize(ctx)
     const drawCheck = ctx?.evalPredicate
         ? (pred) => ctx.evalPredicate(pred, { owner: ctx.player })
         : null;
-    const baseDraw = Math.floor((cards.handBase ?? 4) + attributeBonus) + ItemHandBonus(ctx);
+    const baseDraw = Math.floor((cards.handBase ?? 0) + attributeBonus) + ItemHandBonus(ctx);
     return Math.max(
         0,
         Math.trunc(ApplyEntityModifiers(ctx, ctx.player, MODIFIER_TARGET.poolDraw, baseDraw, drawCheck)),

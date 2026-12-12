@@ -1,0 +1,30 @@
+{
+  "$note": "Names and paths for tests/project-overlay-draftable.test.mjs: every file Studio can draft for a project is one the overlay accepts.",
+  "names": {
+    "sections": "every file a Game rules section reads or writes is an allowed draft root",
+    "extras": "the bundle and keyed settings drafts are allowed",
+    "snapshot": "every file the real project snapshot drafts is allowed"
+  },
+  "rootStep": "..",
+  "encoding": "utf8",
+  "sectionsFolder": "tools/score-studio/contentEditor/sections",
+  "sectionsExtension": ".json",
+  "fileKeys": [
+    "file",
+    "path"
+  ],
+  "gameToken": "{gameRoot}",
+  "extraDrafts": [
+    "{gameRoot}/bundles/core/bundle.json",
+    "{gameRoot}/content/settings/cards.json#balanceCardTypes",
+    "{gameRoot}/content/settings/cards.json#balanceCustomTags"
+  ],
+  "snapshotFile": ".studio-projects/projectashnsword.json",
+  "snapshotSkip": "the project snapshot is not on this machine",
+  "snapshotFields": [
+    "snapshot",
+    "gameContent"
+  ],
+  "objectType": "object",
+  "stringType": "string"
+}

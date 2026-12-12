@@ -306,13 +306,21 @@ function pickSearchOption(
         : '';
 }
 
+// The applied keywords plus any staged ones, so a keyword just made is offered before Apply.
+function shownKeywordIds()
+{
+    const applied = Object.keys(state.scoring.keywords || {});
+    const staged = Object.keys(state.pendingScoring?.keywords || {});
+    return [...new Set([...applied, ...staged])];
+}
+
 // The full Add Feature list, kept so the search box can rebuild the select with only the matches.
 export function PopulateAddFeatureDropdown()
 {
     const statusIds = Object.keys(state.scoring.statuses || {})
         .filter(IsStatusActiveInStudio)
         .sort();
-    const keywordIds = Object.keys(state.scoring.keywords || {})
+    const keywordIds = shownKeywordIds()
         .filter(IsKeywordActiveInStudio)
         .sort();
     StudioUi.addFeatureGroups = {

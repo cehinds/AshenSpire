@@ -29,6 +29,18 @@ class ProblemScope
     {
         this.onChange = onChange;
         this.owners = new Map();
+        this.hidden = [];
+    }
+
+    // Fields the project hides are not drawn, so nothing at or under their paths counts.
+    SetHidden(paths)
+    {
+        this.hidden = [...paths];
+    }
+
+    IsHiddenPath(path)
+    {
+        return this.hidden.some((hiddenPath) => isUnder(path, hiddenPath));
     }
 
     Report(owner, problems)
@@ -99,7 +111,7 @@ class ProblemScope
 
     All()
     {
-        return [...this.owners.values()].flat();
+        return [...this.owners.values()].flat().filter((found) => !this.IsHiddenPath(found.path));
     }
 
     At(path)

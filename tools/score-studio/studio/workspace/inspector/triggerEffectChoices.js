@@ -10,6 +10,10 @@ import {
     StatusName,
 } from './effectsViewModel.js';
 import { DefaultChoiceDeps, FeatureChoices } from './featureChoices.js';
+import {
+    OffFeatureKinds,
+    OpenProjectHidden,
+} from '../../features/offFeatureFilter.js';
 
 const { effects, triggersSection } = inspector;
 const HIDDEN_FLAG = triggersSection.hiddenFlagPath;
@@ -186,6 +190,24 @@ function presetEffectEntries(knownValues, hidden)
     return extras;
 }
 
+function prefixedIdIsHidden(value, prefix, hiddenIds)
+{
+    return value.startsWith(prefix) && hiddenIds.has(value.slice(prefix.length));
+}
+
+// An effect or status owned by a feature that is off in the open project is not offered.
+function withoutOffFeatureChoices(choices)
+{
+    const hiddenOps = OpenProjectHidden(OffFeatureKinds.ops);
+    const hiddenStatuses = OpenProjectHidden(OffFeatureKinds.statuses);
+
+    return choices.filter((choice) =>
+    {
+        return !prefixedIdIsHidden(choice.value, EFFECT_PREFIX, hiddenOps)
+            && !prefixedIdIsHidden(choice.value, STATUS_PREFIX, hiddenStatuses);
+    });
+}
+
 function buildGroupedCatalog(deps, hidden)
 {
     const statusHints = new Map(StatusChoices().map((status) => [status.value, status.hint]));
@@ -210,7 +232,7 @@ function buildGroupedCatalog(deps, hidden)
  */
 export function TriggerEffectChoices(deps = DefaultChoiceDeps)
 {
-    return buildGroupedCatalog(deps, hiddenChoiceValues());
+    return withoutOffFeatureChoices(buildGroupedCatalog(deps, hiddenChoiceValues()));
 }
 
 /**
@@ -220,5 +242,5 @@ export function TriggerEffectChoices(deps = DefaultChoiceDeps)
 export function CardEffectChoices(deps = DefaultChoiceDeps)
 {
     const internalOnly = new Set([...INTERNAL_HIDDEN].map((op) => `${EFFECT_PREFIX}${op}`));
-    return buildGroupedCatalog(deps, internalOnly);
+    return withoutOffFeatureChoices(buildGroupedCatalog(deps, internalOnly));
 }

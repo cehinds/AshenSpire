@@ -11,11 +11,7 @@ const FIXTURE = JSON.parse(readFileSync(
     new URL('./fixtures/content-editor-map-parity.json', import.meta.url),
     TEXT_ENCODING,
 ));
-const NEWER_OPTIONS = [
-    'skipKeys',
-    'groupType',
-    'noteKey',
-];
+const NEWER_OPTIONS = FIXTURE.newerOptions;
 
 function usesNewerOptions(field)
 {
@@ -49,4 +45,15 @@ test('each plain map field draws the same tree as before the newer options', () 
             where,
         );
     }
+});
+
+test(FIXTURE.titles.headAdd, () =>
+{
+    const { field } = plainMapFields()[0];
+    const value = structuredClone(FIXTURE.valuesByType[field.valueType]);
+    WithMapControl(field, value, (control) =>
+    {
+        assert.ok(control.headAction);
+        assert.equal(control.headAction.className, FIXTURE.addHeadClass);
+    });
 });

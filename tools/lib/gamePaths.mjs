@@ -25,6 +25,16 @@ export function GameIdFromArgs(argv)
 }
 
 /**
+ * The repo-relative folder of a game, with forward slashes.
+ * @param {string} [gameId]
+ * @returns {string}
+ */
+export function GameRootPath(gameId = CONFIG.defaultGame)
+{
+    return CONFIG.gameRootPath.replace(CONFIG.gamePlaceholder, gameId);
+}
+
+/**
  * The repo-relative content folder of a game, with forward slashes.
  * @param {string} [gameId]
  * @returns {string}

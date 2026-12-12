@@ -1,0 +1,123 @@
+{
+  "$note": "Records made without their tagging rows are filled on open; shipped records are left alone.",
+  "encoding": "utf8",
+  "extension": ".json",
+  "taggingFile": "games/ashenspire/content/tagging.csv",
+  "columns": [
+    "family",
+    "scope",
+    "objectId",
+    "tagId"
+  ],
+  "cases": [
+    {
+      "title": "a armour made without tagging rows is backfilled once",
+      "sectionId": "armour",
+      "kindId": "armour",
+      "templateId": "heavyArmour",
+      "id": "qaPlate",
+      "name": "Qa Plate",
+      "values": {
+        "classId": "reaver"
+      },
+      "rows": [
+        [
+          "armour",
+          "reaver",
+          "qaPlate",
+          "classification.armour"
+        ],
+        [
+          "armour",
+          "reaver",
+          "qaPlate",
+          "item:armor"
+        ]
+      ],
+      "written": 1
+    },
+    {
+      "title": "a class made without tagging rows is backfilled once",
+      "sectionId": "classes",
+      "kindId": "classes",
+      "templateId": "martialClass",
+      "id": "qaClass",
+      "name": "Qa Class",
+      "values": {},
+      "rows": [
+        [
+          "class",
+          "",
+          "qaClass",
+          "classification.class"
+        ],
+        [
+          "startingKit",
+          "",
+          "qaClassBaseline",
+          "classification.startingKit"
+        ],
+        [
+          "class",
+          "",
+          "qaClass",
+          "oathKept"
+        ]
+      ],
+      "written": 2
+    },
+    {
+      "title": "a weapon made without tagging rows is backfilled once",
+      "sectionId": "weapons",
+      "kindId": "weapons",
+      "templateId": "weaponBase",
+      "id": "qaBlade",
+      "name": "Qa Blade",
+      "values": {},
+      "rows": [
+        [
+          "armament",
+          "",
+          "qaBlade",
+          "classification.armament"
+        ],
+        [
+          "armament",
+          "",
+          "qaBlade",
+          "item:blade"
+        ]
+      ],
+      "written": 1
+    },
+    {
+      "title": "an armour piece sharing its id with other classes pieces is backfilled for its own class",
+      "sectionId": "armour",
+      "kindId": "armour",
+      "templateId": "heavyArmour",
+      "id": "default",
+      "name": "Qa Default",
+      "values": {
+        "classId": "qaClass"
+      },
+      "rows": [
+        [
+          "armour",
+          "qaClass",
+          "default",
+          "classification.armour"
+        ],
+        [
+          "armour",
+          "qaClass",
+          "default",
+          "item:armor"
+        ]
+      ],
+      "written": 1
+    }
+  ],
+  "shipped": {
+    "title": "shipped records are not changed by a backfill"
+  }
+}

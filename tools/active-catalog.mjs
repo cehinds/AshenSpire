@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import CFG from './active-catalog.json' with { type: 'json' };
 import { ParseKeyedPath } from './lib/gameSettings.mjs';
+import { OverlayRootsFromArgs } from './lib/overlayRoots.mjs';
 
 const {
     csv: CSV,
@@ -454,15 +455,20 @@ if (isMain())
 {
     const check = process.argv.includes(FLAGS.check);
     const printJson = process.argv.includes(FLAGS.json);
+    // A project overlay reads and writes its own copy of the game, never the repository's.
+    const roots = OverlayRootsFromArgs(process.argv, ROOT_DEFAULT);
+    const root = roots.overlay
+        ? roots.sourceRoot
+        : ROOT_DEFAULT;
     try
     {
         if (printJson)
         {
-            process.stdout.write(FormatActiveCatalog(BuildActiveCatalog(ROOT_DEFAULT)));
+            process.stdout.write(FormatActiveCatalog(BuildActiveCatalog(root)));
         }
         else
         {
-            const { catalog } = SyncActiveCatalog({ root: ROOT_DEFAULT, check });
+            const { catalog } = SyncActiveCatalog({ root, check });
             const summary = FillTemplate(check ? STR.okCheck : STR.okWrite, {
                 output: CFG.output,
                 tags: catalog.tags.active.length,

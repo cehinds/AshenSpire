@@ -24,7 +24,14 @@ import {
     ForgetWaitingFillsIn,
 } from './galleryLazy.js';
 import { ListHead, ListTracks } from './galleryListRow.js';
+import { RefitFaces } from '../cardPreview/cardPreviewFaces.js';
 import { RenderTile } from './galleryTile.js';
+import {
+    ForgetKept,
+    KeepTiles,
+    PlaceTiles,
+    RememberTiles,
+} from './galleryTilesKeep.js';
 import { ModeClassOf, ViewOf } from './galleryViews.js';
 import { InspectedRecord, ShowsRecord } from '../inspector/inspectorState.js';
 import {
@@ -140,6 +147,43 @@ function rowsOf(kindList)
     return settings.filterRows(rows, single ? kindList[0] : null);
 }
 
+function headNodes(kindList, isCharacters, columns, view)
+{
+    return [
+        ...(isCharacters
+            ? [CharacterGalleryFilterBar()]
+            : []),
+        ...(view.display === LIST_VIEW
+            ? [ListHead(columns)]
+            : []),
+        NewTile(kindList),
+    ];
+}
+
+// The Cards view keeps the tiles whose rows did not change; the other views build them all.
+function fillHolder(tiles, rows, view, heads)
+{
+    const keeps = view.display === CARDS_VIEW;
+    const kept = keeps
+        ? KeepTiles(tiles, rows, view, RenderTile)
+        : null;
+    if (kept)
+    {
+        PlaceTiles(tiles, heads, kept);
+        RefitFaces(tiles);
+        return;
+    }
+    forgetWaiting(tiles);
+    const built = rows.map(row => RenderTile(row, view));
+    PlaceTiles(tiles, heads, built);
+    if (keeps)
+    {
+        RememberTiles(tiles, rows, built);
+        return;
+    }
+    ForgetKept(tiles);
+}
+
 /** Fills a tile holder with the New tile and the rows of the kinds, and sets its head count. */
 export function FillTiles(tiles, kindList, head)
 {
@@ -152,18 +196,12 @@ export function FillTiles(tiles, kindList, head)
     const columns = ListColumnsFor(kindList);
     const view = tileView(mode, columns);
     setMode(tiles, mode, kindList, columns);
-    forgetWaiting(tiles);
-    tiles.replaceChildren();
-    if (isCharacters)
-    {
-        tiles.append(CharacterGalleryFilterBar());
-    }
-    if (ViewOf(mode) === LIST_VIEW)
-    {
-        tiles.append(ListHead(columns));
-    }
-    tiles.append(NewTile(kindList));
-    rows.forEach(row => tiles.append(RenderTile(row, view)));
+    fillHolder(
+        tiles,
+        rows,
+        view,
+        headNodes(kindList, isCharacters, columns, view),
+    );
     const count = head?.querySelector(selectors.headCount);
     if (count)
     {
@@ -207,6 +245,7 @@ export function FillSectionHost(host, kind)
             host.hidden = false;
         }
         forgetWaiting(tiles);
+        ForgetKept(tiles);
         tiles.replaceChildren(
             El(DomTag.Div, layout.emptyClass, StudioText(gallery.textKeys.hiddenByFilter)),
         );

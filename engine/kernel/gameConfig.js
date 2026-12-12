@@ -1,5 +1,7 @@
 import { rewardGroupProblems } from './rewardPolicy.js';
 import { RouteFloorTypeProblems } from './routeFloorTypes.js';
+import { ClassCardAttributeBonus, EnemyClassCardRow } from './classCardBonus.js';
+import { GatedByLevelGrowth } from './levelGrowth.js';
 // Pure, host-neutral configuration resolution. No runtime code is evaluated.
 export class GameConfigError extends Error {
   constructor(path, message) { super(`${path}: ${message}`); this.name = 'GameConfigError'; this.path = path; }
@@ -143,7 +145,7 @@ function verifyContent(content) {
   if (classIDs.size !== content.classes.length) fail('$/content/classes', 'duplicate class ID');
   for (const row of content.classes) {
     const values = Object.values(row.attributes || {});
-    if (values.length < 1 || values.some(n => !Number.isSafeInteger(n) || n < 0) || values.reduce((a,b)=>a+b,0) !== content.stats.attributePointTotal) fail(`$/content/classes/${row.id}/attributes`, 'invalid fixed attribute allocation');
+    if (values.length < 1 || values.some(n => !Number.isSafeInteger(n) || n < 0) || values.reduce((a,b)=>a+b,0) !== (Number.isSafeInteger(row.attributePoints) ? row.attributePoints : content.stats.attributePointTotal)) fail(`$/content/classes/${row.id}/attributes`, 'invalid fixed attribute allocation');
     if (!Number.isSafeInteger(row.maxHp) || row.maxHp < 1) fail(`$/content/classes/${row.id}/maxHp`, 'expected positive HP');
   }
   for (const row of content.cards) {
@@ -415,7 +417,8 @@ export function enemyAttributeBudget(row, settings, level = enemyLevel(row, sett
 }
 // The lowest each own attribute may be: the larger of the configured floor and the authored points.
 function enemyAttributeMinimums(row, settings) {
-  const floor = settings.attributeFill?.floor ?? 0;
+  const stated = Number.isSafeInteger(row.attributePoints);
+  const floor = stated ? 0 : settings.attributeFill?.floor ?? 0;
   return Object.fromEntries(enemyAttributesFor(settings).map(id => [id, Math.max(floor, row.attributes?.[id] || 0)]));
 }
 // Attribute caps: the fill's, then the tier's under enemyLevelScaling (owner, 2026-11-20: elite and boss Dex and Wis at most 4),
@@ -589,7 +592,8 @@ const ENEMY_POOL_MODS = ['sp', 'mp', 'hp'];
 export const enemyDeck = row => row.defaultDeck || [];
 export const enemyGearIds = row => (row.defaultGear || []).map(entry => entry.id);
 export const enemyRelicIds = row => (row.defaultRelics || []).map(entry => entry.id);
-export function enemyItemBonuses(row, content = {}, gearSettings = null) {
+// `classCards` may give { cardTypes, cardOf }: the live registries' categories and card rows, which a class card needs.
+export function enemyItemBonuses(row, content = {}, gearSettings = null, classCards = {}) {
   const gearAttrs = gearAttributesFor(gearSettings);
   const gearKeys = gearKeysFor(gearSettings);
   const extraAttrs = Object.keys(row?.attributes || {});
@@ -604,6 +608,10 @@ export function enemyItemBonuses(row, content = {}, gearSettings = null) {
     const match = ITEM_MODIFIER.exec(modifier);
     if (match) bonus[match[1]] = (bonus[match[1]] || 0) + Number(match[2]);
   }
+  // An enemy that shares a class holds its passive class card too.
+  const contentCardOf = id => (content.cards || []).find(card => card.id === id);
+  const classBonus = ClassCardAttributeBonus(EnemyClassCardRow(row), classCards.cardOf ?? contentCardOf, classCards.cardTypes);
+  for (const [id, points] of Object.entries(classBonus)) bonus[id] = (bonus[id] || 0) + points;
   return bonus;
 }
 // Authored `attributeOffset` (owner, 2026-10-25): added to each enemy attribute AFTER gear and relic bonuses, floored at 0.
@@ -696,6 +704,9 @@ export function deckCopyLimit(cardId, row, content = {}, settings = {}, gearSett
 // A missing module leaves its field null, and that feature is off.
 export function characterSettings(modules) {
   if (!modules.enemies && !modules.characters) return null;
+  return GatedByLevelGrowth(modules, () => characterSettingsView(modules));
+}
+function characterSettingsView(modules) {
   return { ...(modules.enemies || {}), ...(modules.characters || {}),
     healRules: modules['heal-rules'] || null, stagger: modules.stagger || null, visibility: modules['enemy-visibility'] || null,
     equipment: modules['enemy-relics']?.equipment || null, variance: modules['attribute-variance'] || null,
@@ -748,7 +759,7 @@ function deriveCharacterContent(content, modules) {
     const pools = enemyPools({ ...c, resolvedAttributes: attributes }, settings, enemyLevel(c, settings), enemyItemBonuses(c, content, modules.gear));
     const deck = resolveCharacterDeck(c, content, modules.gear, settings.cardPoolRules), cards = new Set((content.cards || []).map(card => card.id));
     for (const id of deck) if (!cards.has(id)) fail(`$/content/characters/${c.id}/defaultDeck`, `unresolved card '${id}'`);
-    return { id: c.id, name: row.displayName || displayName(c.name), attributes, defaultDeck: deck, loadout: { rightHand: gear.mainHand ?? null, leftHand: gear.offHand ?? null }, specialCardId: row.specialCardId, maxHp: pools.hp, ...(row.description ? { description: row.description } : {}), ...(row.enabled !== undefined ? { enabled: row.enabled } : {}) };
+    return { id: c.id, name: row.displayName || displayName(c.name), attributes, ...(Number.isSafeInteger(c.attributePoints) ? { attributePoints: c.attributePoints } : {}), defaultDeck: deck, loadout: { rightHand: gear.mainHand ?? null, leftHand: gear.offHand ?? null }, specialCardId: row.specialCardId, ...(row.specialCardPassive === true ? { specialCardPassive: true } : {}), maxHp: pools.hp, ...(row.description ? { description: row.description } : {}), ...(row.enabled !== undefined ? { enabled: row.enabled } : {}) };
   });
   if (Array.isArray(content.enemyCards) && !content.enemyCardsMerged) {
     const existing = new Set((content.cards || []).map(card => card.id));
@@ -833,7 +844,7 @@ function verifyEnemyContent(content, settings, gearSettings = null) {
       if (card && ((card.staminaCost || 0) > pools.sp || (card.manaCost || 0) > pools.mp)) fail(`${at}/defaultDeck`, `'${id}' costs ${card.staminaCost || 0} SP/${card.manaCost || 0} MP; enemy has ${pools.sp} SP/${pools.mp} MP`);
     }
     for (const id of enemyGearIds(row)) if (!gear.has(id)) fail(`${at}/defaultGear`, `unresolved gear '${id}'`);
-    for (const id of enemyRelicIds(row)) if (!relics.has(id)) fail(`${at}/defaultRelics`, `unresolved relic '${id}'`);
+    for (const entry of row.defaultRelics || []) if (!entry.catalog && !relics.has(entry.id)) fail(`${at}/defaultRelics`, `unresolved relic '${entry.id}'`);
   }
   // Level cards (characters.enemyLevelScaling, owner 2026-11-20): { enemyId: [{ id, name, move }] }, each move an enemy
   // move that names its own SP; a fight adds the first levelStep of them to that enemy's move set.

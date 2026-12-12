@@ -1,0 +1,16 @@
+{
+    "$note": "The hand-handle driver for card frame components that sit in the card's own art settings (the cost badge and the art): a move writes the component's x and y, in percent of the card width and height, and a scale writes its scale, all into card.art.components in one edit. A component grows from its centre (scaleAnchor). A part names its component in faceSelection.json (componentId).",
+    "componentsKey": "components",
+    "fields": {
+        "x": "x",
+        "y": "y",
+        "scale": "scale"
+    },
+    "scaleAnchor": [
+        0.5,
+        0.5
+    ],
+    "zero": 0,
+    "unit": 1,
+    "faceSelector": ".illustrated-card-face"
+}

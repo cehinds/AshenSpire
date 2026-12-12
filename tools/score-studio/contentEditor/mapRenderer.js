@@ -21,10 +21,26 @@ function isGroup(value)
 }
 
 // Keys a field lists in `skipKeys` are not drawn; edits write the object back, so they are kept.
-function shownKeys(field, current)
+function storedKeys(field, current)
 {
     const skipped = new Set(field.skipKeys || []);
     return Object.keys(current).filter((key) => !skipped.has(key));
+}
+
+// `keysFrom` (a source) and `extraKeys` give a row to every name they list, stored or not, so
+// a name added to the source gets its row; stored names outside them still show after.
+function shownKeys(field, current, context)
+{
+    const stored = storedKeys(field, current);
+    if (!field.keysFrom)
+    {
+        return stored;
+    }
+    const listed = [
+        ...context.options(field.keysFrom),
+        ...(field.extraKeys || []),
+    ];
+    return [...new Set([...listed, ...stored])];
 }
 
 function noteOf(field, current)
@@ -49,7 +65,7 @@ export class MapRenderer extends FieldRenderer
         const current = isObject(value)
             ? value
             : {};
-        const pairRows = shownKeys(field, current).map((key) =>
+        const pairRows = shownKeys(field, current, context).map((key) =>
             this.PairRow(
                 field,
                 current,

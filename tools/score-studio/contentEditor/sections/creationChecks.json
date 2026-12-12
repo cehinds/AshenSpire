@@ -1,0 +1,20 @@
+{
+  "id": "creationChecks",
+  "label": "Character creation checks",
+  "file": "games/ashenspire/content/characterCreation.json",
+  "entries": [
+    {
+      "path": "",
+      "label": "Choice minimums"
+    }
+  ],
+  "fixedEntries": true,
+  "fields": [
+    {
+      "path": "minimumChoices",
+      "label": "Choices per class slot",
+      "type": "number",
+      "hint": "Fewest armour, hand and relic choices a class must offer. 0 allows a single choice."
+    }
+  ]
+}

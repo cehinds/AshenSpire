@@ -147,6 +147,26 @@ function candidateOf(choice, def, deps)
     };
 }
 
+/** The text to offer Create for: the trimmed search, unless a candidate already has that id. */
+export function CreateOffer(candidates, query)
+{
+    const typed = String(query ?? '').trim();
+    const wanted = typed.toLowerCase();
+    const known = candidates.some((candidate) => candidate.id.toLowerCase() === wanted);
+    return known
+        ? ''
+        : typed;
+}
+
+/** The words a Create row shows for the typed text: { label, tip }. */
+export function CreateRowWords(creator, text)
+{
+    return {
+        label: tagsWords(creator.textKey, { text }),
+        tip: tagsWords(creator.tipKey),
+    };
+}
+
 /** The tags and keywords + Add offers: those the card lacks, recent ones flagged. */
 export function TagCandidates(def, deps = DefaultTagDeps)
 {

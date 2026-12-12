@@ -1,0 +1,50 @@
+{
+  "$note": "The names and numbers every hand rules test shares: the profile a fight is dealt from, its first player, and the words of the intents and receipts the tests read.",
+  "stockProfile": "core",
+  "corePin": "ashen.core@2.0.0",
+  "formatVersion": 1,
+  "moduleId": "cards",
+  "plainTypes": ["attack", "skill"],
+  "plainKeywords": [],
+  "fixtureIdPrefix": "fixture.",
+  "cardSection": "cards",
+  "enemyId": "wanderingSoldier",
+  "seed": 311,
+  "defaultDeckSize": 14,
+  "strikeCopies": 6,
+  "deckInstancePrefix": "deck-",
+  "drawPerTurn": 2,
+  "player": {
+    "classId": "reaver",
+    "maxHp": 1000,
+    "maxStamina": 10,
+    "maxMana": 5,
+    "energyMax": 10,
+    "poiseMax": 4
+  },
+  "attributes": {
+    "intelligence": 1,
+    "strength": 2,
+    "dexterity": 1
+  },
+  "intents": {
+    "endTurn": "endTurn",
+    "mulligan": "mulligan"
+  },
+  "events": {
+    "discarded": "cardDiscarded",
+    "exhausted": "cardExhausted",
+    "shuffled": "deckShuffled"
+  },
+  "reasons": {
+    "turnEnd": "turnEnd",
+    "handRefresh": "handRefresh",
+    "roundRefresh": "configuredRoundRefresh",
+    "handFull": "handFull"
+  },
+  "keywordsByKind": {
+    "plain": [],
+    "retain": ["retain"],
+    "ethereal": ["ethereal"]
+  }
+}

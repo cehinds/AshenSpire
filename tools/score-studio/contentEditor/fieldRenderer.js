@@ -57,6 +57,10 @@ export class FieldRenderer
             this.classes.add,
             onAdd,
         );
+        const headAdd = extraActions.length === 0;
+        addButton.className = headAdd
+            ? this.classes.addHead
+            : addButton.className;
         const footer = extraActions.length
             ? CreateElement(
                 'div',
@@ -66,8 +70,8 @@ export class FieldRenderer
                     ...extraActions,
                 ],
             )
-            : addButton;
-        return CreateElement(
+            : null;
+        const list = CreateElement(
             'div',
             { className: this.classes.rows },
             [
@@ -75,6 +79,11 @@ export class FieldRenderer
                 footer,
             ],
         );
+        if (headAdd)
+        {
+            list.headAction = addButton;
+        }
+        return list;
     }
 
     Row(

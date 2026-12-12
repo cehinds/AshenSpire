@@ -1,0 +1,111 @@
+{
+  "classRow": {
+    "specialCardPassive": "vigor"
+  },
+  "cardTypes": {
+    "flagDefaults": {
+      "activeWhile": "played"
+    },
+    "types": [
+      {
+        "id": "classCard",
+        "flags": {
+          "activeWhile": "classHeld"
+        }
+      }
+    ]
+  },
+  "cards": {
+    "legacy": {
+      "id": "vigor",
+      "effects": [
+        {
+          "op": "changeAttribute",
+          "attribute": "constitution",
+          "amount": 1
+        }
+      ]
+    },
+    "passive": {
+      "id": "vigor",
+      "cardType": "classCard",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "attribute",
+              "attribute": "constitution",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    "plainPassive": {
+      "id": "vigor",
+      "cardType": "skill",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "attribute",
+              "attribute": "constitution",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    "conditional": {
+      "id": "vigor",
+      "cardType": "classCard",
+      "triggers": [
+        {
+          "on": "passive",
+          "if": {
+            "p": "cardTagIs",
+            "tag": "martial"
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "attribute",
+              "attribute": "constitution",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "a class card's changeAttribute effects count while its class is held",
+      "card": "legacy",
+      "expected": {
+        "constitution": 1
+      }
+    },
+    {
+      "title": "a class card whose category is active while its class is held counts its passive trigger",
+      "card": "passive",
+      "expected": {
+        "constitution": 2
+      }
+    },
+    {
+      "title": "a card whose category is not held with its class ignores passive triggers",
+      "card": "plainPassive",
+      "expected": {}
+    },
+    {
+      "title": "a conditional passive trigger is not counted as a flat attribute point",
+      "card": "conditional",
+      "expected": {}
+    }
+  ]
+}

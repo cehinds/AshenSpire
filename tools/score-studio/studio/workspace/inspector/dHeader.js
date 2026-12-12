@@ -34,10 +34,26 @@ import { RecordHeaderParts } from './recordHeader.js';
 import { CharacterHeaderParts } from '../character/characterHeader.js';
 import { IsCharacterInspected } from '../character/characterInspector.js';
 import { GalleryKind } from '../../../workingContext.js';
+import {
+    FitHeader,
+    HiddenDataTexts,
+    KeepHeaderFitted,
+    MarkPart,
+    PartNode,
+    PartKinds,
+    TitleJoin,
+} from '../kit/headerCollapse.js';
 
 const { classes, attributes, glyphs, menu, fit } = inspector;
+const { parts } = inspector.header;
+const HEADER_ID = inspector.header.headerId;
 const HEADER = 'workspaceInspector.header';
 const [CLASS_FIELD, TYPE_FIELD] = menu.tightFields;
+
+function markPart(node, id, kind = PartKinds.data)
+{
+    return MarkPart(node, id, kind);
+}
 
 function headerText(key, tokens)
 {
@@ -95,14 +111,18 @@ function identityOf(card)
     const view = CardViewModel(card);
     const identity = El(DomTag.Div, classes.dCard);
     identity.append(
-        nameInput(card),
-        fieldButton(card, CLASS_FIELD),
-        El(DomTag.Span, classes.dSep, glyphs.separator),
-        fieldButton(card, TYPE_FIELD),
+        markPart(nameInput(card), parts.name),
+        markPart(fieldButton(card, CLASS_FIELD), parts.class),
+        markPart(
+            El(DomTag.Span, classes.dSep, glyphs.separator),
+            parts.class,
+            PartKinds.decor,
+        ),
+        markPart(fieldButton(card, TYPE_FIELD), parts.type),
     );
     if (view.cp !== null)
     {
-        identity.append(CpChip(headerText('cp', { cp: view.cp })));
+        identity.append(markPart(CpChip(headerText('cp', { cp: view.cp })), parts.cost));
     }
     return identity;
 }
@@ -112,7 +132,7 @@ function viewButton()
     const button = El(DomTag.Button, classes.dView);
     button.append(`${ViewLabel(CurrentView())} `, El(DomTag.Span, classes.caret, glyphs.view));
     BindMenu(button, ViewMenuItems);
-    return button;
+    return markPart(button, parts.view);
 }
 
 function lockButton(card)
@@ -135,7 +155,7 @@ function lockButton(card)
             null,
         );
     });
-    return button;
+    return markPart(button, parts.lock);
 }
 
 function moreButton(card, head)
@@ -143,7 +163,7 @@ function moreButton(card, head)
     const more = MenuButton();
     more.title = headerText('menuTip');
     BindMenu(more, () => CardMenuItems(card, more, head.classList.contains(classes.tight)));
-    return more;
+    return markPart(more, parts.menu);
 }
 
 function rightOf(card, head)
@@ -156,40 +176,66 @@ function rightOf(card, head)
     return right;
 }
 
-/** Marks the header tight when the name has no room, which moves Class and Type to the menu. */
-export function FitDHead(head)
+// The card name is squeezed when its box is narrower than its text, or the identity is clipped.
+function nameIsCramped(head)
 {
     const identity = head.querySelector(inspector.selectors.dCard);
-    if (!identity)
+    const name = identity?.firstElementChild;
+    if (!name)
+    {
+        return false;
+    }
+    const cutName = name.scrollWidth > name.clientWidth + fit.overlapSlackPx;
+    return cutName || identity.scrollWidth > identity.clientWidth + fit.overlapSlackPx;
+}
+
+// The hidden parts' values go to the name's hover title, so nothing is lost.
+function titleHiddenParts(head)
+{
+    const name = PartNode(head, parts.name);
+    if (!name)
     {
         return;
     }
-    head.classList.remove(classes.tight);
-    const name = identity.firstElementChild;
-    const cutName = Boolean(name) && name.scrollWidth > name.clientWidth + fit.overlapSlackPx;
-    const overlaps = identity.scrollWidth > identity.clientWidth + fit.overlapSlackPx;
-    head.classList.toggle(classes.tight, overlaps || cutName);
+    const base = name.dataset.baseTitle ?? name.title;
+    name.dataset.baseTitle = base;
+    name.title = [base, ...HiddenDataTexts(head)].join(TitleJoin);
+    const tight = HiddenDataTexts(head).length > 0;
+    head.classList.toggle(classes.tight, tight);
 }
 
-const headObserver = typeof ResizeObserver === 'undefined'
-    ? null
-    : new ResizeObserver((entries) => entries.forEach((entry) =>
+const fitHooks = {
+    isCramped: nameIsCramped,
+    onFit: titleHiddenParts,
+};
+
+/** Hides whole header parts, lowest priority first, until the rest fit without squashing. */
+export function FitDHead(head)
+{
+    FitHeader(head, HEADER_ID, fitHooks);
+}
+
+// A card whose identity cannot be measured still gets its header, so the inspector draws.
+function identityOrEmpty(card)
+{
+    try
     {
-        if (!entry.target.isConnected)
-        {
-            headObserver.unobserve(entry.target);
-            return;
-        }
-        FitDHead(entry.target);
-    }));
+        return card
+            ? identityOf(card)
+            : El(DomTag.Div, classes.dCard);
+    }
+    catch (error)
+    {
+        console.error(card?.id, error);
+        return El(DomTag.Div, classes.dCard);
+    }
+}
 
 function cardParts(head)
 {
     const card = InspectedCard();
     return {
-        identity: card
-            ? identityOf(card)
-            : El(DomTag.Div, classes.dCard),
+        identity: identityOrEmpty(card),
         right: rightOf(card, head),
     };
 }
@@ -231,7 +277,9 @@ export function RenderDHeader(head)
 {
     head.classList.add(classes.dHead);
     const parts = headerParts(head);
-    head.append(parts.identity, designQuickButton(), viewButton(), parts.right);
-    headObserver?.observe(head);
-    queueMicrotask(() => FitDHead(head));
+    const designButton = inspector.header.showDesignButton
+        ? [designQuickButton()]
+        : [];
+    head.append(parts.identity, ...designButton, viewButton(), parts.right);
+    KeepHeaderFitted(head, HEADER_ID, fitHooks);
 }

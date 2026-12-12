@@ -21,7 +21,7 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/ashenBlight.js",
-    "symbol": "ashenBlightSpellBuildup"
+    "file": "src/model/cardPoolTagRules.js",
+    "symbol": "SCHOOL_DAMAGE_MAP"
   }
 }

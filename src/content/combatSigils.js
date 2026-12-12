@@ -1,11 +1,10 @@
 // Original monochrome marks. Identity comes from authored combat tags, never a card name or colour.
 // Content may not import model/strings.js (tests/layering.test.mjs), so words come from uiStrings.
 import { CARD_COMPONENTS } from './cardComponents.generated.js';
+import { balanceCardSigils } from './generated/balanceCardSigils.js';
 import { uiStrings } from './generated/uiStrings.js';
 
 const SOLID_MARK = true;
-const SHIELD_SHAPE =
-  '<path d="M16 2 28 7v10c0 7-12 13-12 13S4 24 4 17V7Zm0 4v20c5-3 8-6 8-9V10Z"/>';
 const TAG_SYMBOLS = CARD_COMPONENTS.template.symbols.tags;
 const TECHNIQUE_ID = 'technique';
 const SKILL_ID = 'skill';
@@ -38,7 +37,7 @@ function uiFullText(id)
   return uiRow(id).full;
 }
 
-function mark(label, shape, help, solid = false)
+function mark(label, shape, help, solid = false, color = '')
 {
   return Object.freeze(
     {
@@ -46,92 +45,42 @@ function mark(label, shape, help, solid = false)
       shape,
       help,
       solid,
+      ...(color
+        ? { color }
+        : {}),
     },
   );
 }
 
-export const ACTION_SIGILS = Object.freeze(
+function sigilCatalog(marks)
 {
-  attack: mark(
-    'Attack',
-    '<path d="m3 2 7 3 15 18-3 3L6 10Zm26 0-7 3L7 23l3 3L26 10ZM3 22l7 7 2-2-7-7Zm19 5 2 2 7-7-2-2ZM2 29l2 2 4-4-2-2Zm22-2 4 4 2-2-4-4Z"/>',
-    'A direct attack.',
-    SOLID_MARK,
-  ),
-  defense: mark(
-    'Defense',
-    SHIELD_SHAPE,
-    'Defensive stance: grant protection.',
-    SOLID_MARK,
-  ),
-  stance: mark(
-    'Stance',
-    '<path d="M5 28 16 3l11 25M10 18h12"/>',
-    'A combat stance: Attack, Smash, Sweep, Counter, Defend or Prepared.',
-  ),
-  consumable: mark(
-    'Consumable',
-    '<path d="M11 3h10v7l5 8v11H6V18l5-8ZM11 20h10"/>',
-    'A consumable item card.',
-  ),
-  defend: mark(
-    'Defend',
-    SHIELD_SHAPE,
-    'Guard or other defensive support.',
-    SOLID_MARK,
-  ),
-  evade: mark(
-    'Evade',
-    TAG_SYMBOLS.evade.svg.body,
-    'Evade: a defensive tag and status, not a stance.',
-    SOLID_MARK,
-  ),
-  counter: mark(
-    'Counter',
-    '<path d="M15 2 26 6v3L7 28c-3-3-4-6-4-11V7Zm11 14v2c0 6-11 12-11 12l-4-2ZM28 2l2 1-1 6L12 26l-3-3ZM6 21l7 7-2 2-7-7ZM2 29l2 2 4-4-2-2Z"/>',
-    'Prepare a reply to a qualifying incoming action. Inspect for its conditions.',
-    SOLID_MARK,
-  ),
-  sweep: mark(
-    'Sweep',
-    '<path d="M4 23q12-24 24 0M4 23h24M24 18l4 5-4 5"/>',
-    'An attack across several targets.',
-  ),
-  ranged: mark(
-    'Ranged',
-    '<path d="m30 2-5 14-4-5L10 22v6l-5 3v-6H0l4-6h6L20 9l-5-3Z"/>',
-    'An attack made at range.',
-    SOLID_MARK,
-  ),
-  // Smash wears the hammer the blunt, heavy and Poise marks use.
-  smash: mark(
-    'Smash',
-    '<path d="M5 2h22v12H5Zm8 14h6v15h-6Z"/>',
-    'A heavy, forceful attack.',
-    SOLID_MARK,
-  ),
-  spell: mark(
-    'Spell',
-    '<path d="m16 2 5 9 9 5-9 5-5 9-5-9-9-5 9-5Zm0 9-5 5 5 5 5-5Z"/>',
-    'A spell. Information identifies its school.',
-    SOLID_MARK,
-  ),
-  power: mark(
-    'Power',
-    '<path d="M13 28V13H8L16 3l8 10h-5v15ZM4 16v6m-3-3h6m19 1v8m-4-4h8"/>',
-    'Cast once; its buff lasts for this combat. The paid card leaves play.',
-  ),
-  skill: mark(
-    'Skill',
-    '<path d="M5 17v-5l4-4 4 4v3l5-8 5 3-4 7h7v5l-9 6H9Z"/>',
-    'Reusable utility or a buff. Inspect for its effects.',
-  ),
-  status: mark(
-    'Status',
-    '<path d="m16 3 13 25H3ZM16 11v7m0 5h.01"/>',
-    'A status-effect card added to the deck, usually harmful.',
-  ),
-});
+  return Object.fromEntries(
+    marks.map(row => [
+      row.id.toLowerCase(),
+      mark(
+        row.label,
+        row.shape,
+        row.help,
+        row.solid,
+        row.color,
+      ),
+    ]),
+  );
+}
+
+// The action marks are rows of balanceCardSigils (Studio's Sigils section), in list order.
+export const ACTION_SIGILS = sigilCatalog(balanceCardSigils.marks);
+
+/** Studio follows the Sigils section: the marks it holds replace the shipped list. */
+export function SetActionSigilPreview(marks)
+{
+  balanceCardSigils.marks.splice(0, balanceCardSigils.marks.length, ...marks);
+  for (const id of Object.keys(ACTION_SIGILS))
+  {
+    delete ACTION_SIGILS[id];
+  }
+  Object.assign(ACTION_SIGILS, sigilCatalog(marks));
+}
 export const SCHOOL_SIGILS = Object.freeze(
 {
   frost: mark(
@@ -235,6 +184,14 @@ function mirroredBasicId(action, mirrors)
   return mirrors === TECHNIQUE_ID || mirrorsBasic
     ? mirrors
     : null;
+}
+
+/** The first name that has an action mark, ignoring case; undefined when none does. */
+export function firstMarkedType(names)
+{
+  return names
+    .filter(Boolean)
+    .find(name => Object.hasOwn(ACTION_SIGILS, name.toLowerCase()));
 }
 
 export function cardSigilIdentity(primaryType, profile)

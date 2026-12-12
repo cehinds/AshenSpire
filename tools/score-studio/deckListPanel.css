@@ -35,6 +35,8 @@ body.studio-body .deck-bar[hidden] { display: none; }
 body.studio-body .deck-bar-count { margin-right: 4px; color: var(--st-muted); font-size: 12px; }
 body.studio-body .deck-bar-button[hidden] { display: none; }
 body.studio-body .deck-member-check { flex: none; width: 16px; height: 16px; margin: 0 6px 0 4px; }
+body.studio-body .deck-member-stepper { display: inline-flex; align-items: center; gap: 2px; }
+body.studio-body .deck-member-step { min-width: 24px; padding: 0 6px; }
 body.studio-body .deck-member-copies { flex: none; padding: 0 5px; color: var(--st-accent); font-size: 12px; font-weight: 700; }
 body.studio-body .deck-list-row.deck-member { align-items: center; }
 body.studio-body .deck-rules { margin: 4px 0; border: 1px solid var(--st-border); border-radius: 6px; }

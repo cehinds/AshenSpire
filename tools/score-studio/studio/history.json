@@ -27,5 +27,6 @@
       "event": "click",
       "action": "redo"
     }
-  ]
+  ],
+  "labelKey": "label"
 }

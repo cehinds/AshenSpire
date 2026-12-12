@@ -1,4 +1,5 @@
 import { GrantRelicCardCopies } from '../model/cardCopyService.js';
+import { CardEntersPlace, CardPlaces } from '../model/cardPlaces.js';
 import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
 import { FINESSE_CHANNEL, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import * as RangeLineage from './combatRangeLineage.js';
@@ -68,7 +69,7 @@ import {
 } from '../model/combatRatings.js';
 import { swapRunClass } from '../model/classSwap.js';
 import { applyGraceRefill } from './encounters.js';
-import { allowAbilityOnce, grantAbilityCharge, recordAbilityOffering, requestAbilityDiscard } from './abilityRiders.js';
+import { allowAbilityOnce, AttachDeferredCharges, EffectKey, grantAbilityCharge, recordAbilityOffering, requestAbilityDiscard } from './abilityRiders.js';
 import * as Matchups from './combatMatchups.js';
 import { creditKnowledgeImpact } from './enemyKnowledge.js';
 
@@ -118,6 +119,7 @@ import {
     RunGuardStackOpcode as runGuardStackOpcode,
     GainPoiseOrWard as gainPoiseOrWard,
 } from './actions/actionDefenses.js';
+import { ComposeHandlers, RowGone } from './effectCompose.js';
 import {
     DrawCards as drawCards,
     DiscardFromHand as discardFromHand,
@@ -199,6 +201,8 @@ export function executeAction(ctx, action) {
   }
   if (action.effect?.op === 'completeCombatAction') { Expanded.completeExpandedAction(ctx, action); return; }
   if (ctx.result) return; // combat already decided; remaining actions fizzle
+  if (RowGone(ctx, action)) return;
+  AttachDeferredCharges(ctx, action);
   const sequence = action.meta?.expansionGroup?.contactSequence;
   if (sequence && action.meta.contactEffectFirst === false && sequence.gates[action.meta.contactEffectIndex] !== true) return;
   if (action.meta?.expansionGroup?.cancelled) return;
@@ -229,7 +233,7 @@ export function executeAction(ctx, action) {
     };
     if (!Triggers.evalPredicate(ctx, eff.if, pctx)) return;
   }
-  if (eff.oncePerTurn && !allowAbilityOnce(action.owner || action.source || ctx.player, eff.oncePerTurn, action.card, action.meta?.abilityEffectIndex ?? eff.op)) return;
+  if (eff.oncePerTurn && !allowAbilityOnce(action.owner || action.source || ctx.player, eff.oncePerTurn, action.card, EffectKey(action, eff))) return;
   if (sequence && action.meta.contactEffectFirst === true) sequence.gates[action.meta.contactEffectIndex] = true;
 
   const repeat = evalNum(ctx, action, eff.repeat, 1);
@@ -246,6 +250,7 @@ export function executeAction(ctx, action) {
 }
 
 export const OPCODE_HANDLERS = Object.freeze({
+    ...ComposeHandlers(executeAction),
     grantRollMode: (ctx, action, eff) => {
       if (ctx.combatExpansionVersion !== 2 || eff.roll !== 'evade') throw new Error('Unsupported next-roll mode');
       for (const target of resolveTargets(ctx, action, eff.target)) target.nextEvadeMode = { advantage: !!eff.advantage, disadvantage: !!eff.disadvantage };
@@ -484,6 +489,8 @@ export const OPCODE_HANDLERS = Object.freeze({
     },
     // A live attribute change (W25-L): +/- `amount` to one attribute for the rest of the fight, or until the end of the owner's turn with
     // `thisTurn`; everything derived from it follows at once (engine/liveStats.js) and returns when the fight ends.
+    // Read as an entity modifier by model/passiveTriggers.js; nothing to do when run as an event effect.
+    modifier: () => undefined,
     changeAttribute: (ctx, action, eff) => {
       for (const t of resolveTargets(ctx, action, eff.target)) {
         ChangeAttribute(ctx, t, eff.attribute, Math.trunc(evalNum(ctx, action, eff.amount, 0, t)), { thisTurn: eff.thisTurn === true });
@@ -594,6 +601,7 @@ export const OPCODE_HANDLERS = Object.freeze({
     },
     addCard: (ctx, action, eff) => {
       ctx.registries.cards.get(eff.card); // throws on dangling id
+      if (!CardEntersPlace(ctx.registries, eff.card, CardPlaces.hand)) return;
       const count = Math.max(1, evalNum(ctx, action, eff.count, 1));
       const pileName = eff.pile || 'discard';
       inOwnerSeat(ctx, action, (seated) => {
@@ -860,6 +868,7 @@ export const RUN_OPCODE_HANDLERS = Object.freeze({
     addCardToDeck: (ctx, action, eff) => {
       const run = ctx.run;
       ctx.registries.cards.get(eff.card); // throws on dangling id
+      if (!CardEntersPlace(ctx.registries, eff.card, CardPlaces.hand)) return;
       run.deck.push({ instanceId: ctx.nextInstanceId(), cardId: eff.card, upgraded: false });
       recordCollectedCards(run);
       return;

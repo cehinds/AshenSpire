@@ -17,7 +17,7 @@ So does every top-level subfolder, and every `tools/attic/` tool (in the Attic s
 A row names its tool backticked in the first column, and every such name must still be tracked.
 Add the row in the same change that adds, moves or deletes a tool.
 
-## Tools something references (<!-- count:tools-top-level -->330<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->21<!-- /count --> subfolders)
+## Tools something references (<!-- count:tools-top-level -->347<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->21<!-- /count --> subfolders)
 
 | Tool | What it does (its header comment) | Who calls it |
 | --- | --- | --- |

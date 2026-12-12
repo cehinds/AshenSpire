@@ -1,0 +1,146 @@
+{
+  "$note": "Cases for tests/footer-tag-marks.test.mjs: tag rows with a Footer mark, and the footer each card shows.",
+  "tagRows": [
+    {
+      "id": "trait:power",
+      "footerSigil": "power"
+    },
+    {
+      "id": "trait:twice",
+      "footerSigil": "power"
+    },
+    {
+      "id": "trait:guard",
+      "footerSigil": "defense"
+    },
+    {
+      "id": "trait:same",
+      "footerSigil": "skill"
+    },
+    {
+      "id": "trait:unknown",
+      "footerSigil": "notASigil"
+    },
+    {
+      "id": "trait:plain",
+      "footerSigil": ""
+    }
+  ],
+  "ariaPattern": "aria-label=\"([^\"]*)\"",
+  "bandPattern": "<div class=\"card-sigil-band\"",
+  "markPattern": "data-sigil=\"([a-z]+)\"",
+  "wordPattern": "card-type-name[^>]*>([^<]*)<",
+  "cases": [
+    {
+      "title": "a Skill card with the Power tag shows power, skill, then SKILL",
+      "action": "skill",
+      "tags": [
+        "trait:power"
+      ],
+      "marks": [
+        "power",
+        "skill"
+      ],
+      "word": "Skill",
+      "aria": "Power, Skill"
+    },
+    {
+      "title": "without the tag it shows skill and SKILL alone",
+      "action": "skill",
+      "tags": [],
+      "marks": [
+        "skill"
+      ],
+      "word": "Skill",
+      "aria": null
+    },
+    {
+      "title": "two tags drawing the same mark draw it once",
+      "action": "skill",
+      "tags": [
+        "trait:power",
+        "trait:twice"
+      ],
+      "marks": [
+        "power",
+        "skill"
+      ],
+      "word": "Skill",
+      "aria": "Power, Skill"
+    },
+    {
+      "title": "a tag naming the category's own mark draws nothing extra",
+      "action": "skill",
+      "tags": [
+        "trait:same"
+      ],
+      "marks": [
+        "skill"
+      ],
+      "word": "Skill",
+      "aria": null
+    },
+    {
+      "title": "several tags draw in tag order",
+      "action": "skill",
+      "tags": [
+        "trait:guard",
+        "trait:power"
+      ],
+      "marks": [
+        "defense",
+        "power",
+        "skill"
+      ],
+      "word": "Skill",
+      "aria": "Defense, Power, Skill"
+    },
+    {
+      "title": "a tag with an unknown or blank mark draws nothing",
+      "action": "skill",
+      "tags": [
+        "trait:unknown",
+        "trait:plain"
+      ],
+      "marks": [
+        "skill"
+      ],
+      "word": "Skill",
+      "aria": null
+    },
+    {
+      "title": "placement after puts the tag marks behind the category mark",
+      "action": "skill",
+      "tags": [
+        "trait:power"
+      ],
+      "placement": "after",
+      "marks": [
+        "skill",
+        "power"
+      ],
+      "word": "Skill",
+      "aria": "Skill, Power"
+    }
+  ],
+  "boxCases": [
+    {
+      "title": "one mark uses the one-mark row",
+      "count": 1,
+      "sizeCqw": 11.5
+    },
+    {
+      "title": "two marks use the two-mark row",
+      "count": 2,
+      "sizeCqw": 9
+    },
+    {
+      "title": "more marks than rows use the last row",
+      "count": 6,
+      "sizeCqw": 8
+    }
+  ],
+  "patternFlags": "g",
+  "captureGroup": 1,
+  "bandEnd": ">"
+}

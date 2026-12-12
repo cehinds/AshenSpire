@@ -5,6 +5,7 @@
 import { StudioText } from '../../../studioText.js';
 import { RankFeatureChoices } from '../../addFeatureSearch.js';
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
+import { DropIgnoredTargets } from '../../featureDefaults.js';
 import { CombatStanceChoices, CombatStanceLabel } from '../../dynamicChoices.js';
 import {
     DomAttr,
@@ -21,6 +22,17 @@ import { AddLink, MutedLine, ValueButton } from './inspectorUi.js';
 import { IsAutoText, SetAutoText } from './cardFieldEdits.js';
 import { RuleActionOptions, RulePickerIds } from './ruleLinkAction.js';
 import { TriggerEffectChoices } from './triggerEffectChoices.js';
+import {
+    EVERY_NTH_CHOICES,
+    HP_PCT_CHOICES,
+    OpenConditionPicker,
+    clampConditionValue,
+    pick,
+    triggerSubWord,
+    triggerWords,
+} from './triggerConditionPicker.js';
+import { CatalogueEntryFor } from './triggerConditionCatalogue.js';
+import { CatalogueChipNodes } from './triggerConditionParams.js';
 import { TriggerEffectRowNode } from './triggerEffectRow.js';
 import {
     AddConditionPredicate,
@@ -99,22 +111,6 @@ const FULL_CHANCE_PCT = advanced.chance.fullPct;
 const collapsedTriggers = new Set();
 const openAdvancedTriggers = new Set();
 
-const HP_PCT_CHOICES = Object.freeze(
-    presetChoices.hpPct.map((pct) => (
-        {
-            value: pct,
-            label: triggerWords(wordIds.pctLabel, { pct }),
-        }
-    )),
-);
-const EVERY_NTH_CHOICES = Object.freeze(
-    presetChoices.everyNth.map((n) => (
-        {
-            value: n,
-            label: triggerWords(wordIds.everyNthLabel, { n }),
-        }
-    )),
-);
 const CARD_TYPE_CHOICES = Object.freeze(
     cardTypes.map((type) => (
         {
@@ -137,21 +133,6 @@ function joinClasses(...parts)
     return parts.filter(Boolean).join(SPACE);
 }
 
-function triggerWords(wordId, wordTokens)
-{
-    return StudioText([triggersSection.textPath, wordId].join(pathSeparator), wordTokens);
-}
-
-function triggerSubWord(subPath, wordId, wordTokens)
-{
-    const fullKey = [
-        triggersSection.textPath,
-        subPath,
-        wordId,
-    ].join(pathSeparator);
-    return StudioText(fullKey, wordTokens);
-}
-
 function labelOf(choices, value)
 {
     return choices.find((choice) => choice.value === value)?.label ?? String(value);
@@ -160,20 +141,6 @@ function labelOf(choices, value)
 function triggerUiKey(binding, index)
 {
     return `${binding.record?.id || fallbackRecordId}${effects.kindSeparator}${index}`;
-}
-
-function pick(anchor, choices, current, onPick, placeholderId, extraOptions = {})
-{
-    ValuePicker(
-        anchor,
-        choices,
-        current,
-        onPick,
-        {
-            placeholder: triggerWords(placeholderId),
-            ...extraOptions,
-        },
-    );
 }
 
 function change(binding, name, current, picked, run)
@@ -454,122 +421,6 @@ function pickFilterTag(anchor, binding, row, kind)
     );
 }
 
-function clampConditionValue(range, raw)
-{
-    return Math.max(
-        range.min,
-        Math.min(range.max, Math.round(Number(raw) || range.default)),
-    );
-}
-
-function conditionPickerChoices()
-{
-    const quickGroup = triggerSubWord(subPaths.conditionGroups, conditionGroupIds.quick);
-    const paramGroup = triggerSubWord(subPaths.conditionGroups, conditionGroupIds.parameterized);
-    const presets = (triggersSection.conditionPresets || []).map((preset) => (
-        {
-            value: `${conditionPrefixes.preset}${preset.id}`,
-            label: triggerSubWord(subPaths.conditions, preset.id),
-            group: quickGroup,
-            predicate: preset.predicate,
-        }
-    ));
-    const builders = conditionBuilders.map((entry) => (
-        {
-            value: `${conditionPrefixes.builder}${entry.id}`,
-            label: triggerSubWord(subPaths.conditionBuilders, entry.id),
-            group: paramGroup,
-        }
-    ));
-    return [...builders, ...presets];
-}
-
-function handleConditionBuilder(anchor, binding, row, builderId)
-{
-    const spec = conditionBuilders.find((entry) => entry.id === builderId);
-    if (!spec)
-    {
-        return;
-    }
-    if (spec.predicate === conditionPredicates.hasStatus)
-    {
-        pick(
-            anchor,
-            StatusChoices(),
-            null,
-            (status) => binding.edit((def) => AddConditionPredicate(def, row.index, {
-                p: spec.predicate,
-                of: spec.of,
-                status,
-            })),
-            wordIds.searchStatus,
-            RuleActionOptions(RulePickerIds.status, null),
-        );
-        return;
-    }
-    if (spec.predicate === conditionPredicates.inStance)
-    {
-        pick(
-            anchor,
-            CombatStanceChoices(),
-            null,
-            (stance) => binding.edit((def) => AddConditionPredicate(def, row.index, {
-                p: spec.predicate,
-                stance,
-                of: spec.of,
-            })),
-            wordIds.searchStance,
-            RuleActionOptions(RulePickerIds.stance, null),
-        );
-        return;
-    }
-    if (spec.predicate === conditionPredicates.hpBelowPct)
-    {
-        const range = conditionRanges.hpPct;
-        ValuePicker(
-            anchor,
-            HP_PCT_CHOICES,
-            range.default,
-            (pct) => binding.edit((def) => AddConditionPredicate(def, row.index, {
-                p: spec.predicate,
-                of: spec.of,
-                pct: clampConditionValue(range, pct),
-            })),
-            {
-                allowNumber: true,
-                range,
-                placeholder: triggerSubWord(
-                    subPaths.conditionPlaceholders,
-                    conditionPlaceholderIds.hpPct,
-                    range,
-                ),
-            },
-        );
-        return;
-    }
-    if (spec.predicate === conditionPredicates.everyNthCardThisCombat)
-    {
-        const range = conditionRanges.everyNth;
-        ValuePicker(
-            anchor,
-            EVERY_NTH_CHOICES,
-            range.default,
-            (n) => binding.edit((def) => AddConditionPredicate(def, row.index, {
-                p: spec.predicate,
-                n: clampConditionValue(range, n),
-            })),
-            {
-                allowNumber: true,
-                range,
-                placeholder: triggerSubWord(
-                    subPaths.conditionPlaceholders,
-                    conditionPlaceholderIds.everyNth,
-                    range,
-                ),
-            },
-        );
-    }
-}
 
 function chipParamButton(text, title, onOpen)
 {
@@ -764,7 +615,28 @@ function chipBodyNodes(binding, row, item)
             ),
         ];
     }
+    const catalogueEntry = CatalogueEntryFor(inner?.p);
+    if (catalogueEntry)
+    {
+        return CatalogueChipNodes(
+            catalogueEntry,
+            inner,
+            catalogueChipBuild(binding, row, item),
+        );
+    }
     return [El(DomTag.Span, triggerClasses.chipLabel, item.label)];
+}
+
+function catalogueChipBuild(binding, row, item)
+{
+    return {
+        label: (text) => El(DomTag.Span, triggerClasses.chipLabel, text),
+        prefix: (text) => El(DomTag.Span, triggerClasses.chipPrefix, text),
+        button: chipParamButton,
+        change: (patch) => binding.edit(
+            (def) => UpdateIfPredicateField(def, row.index, item.position, patch),
+        ),
+    };
 }
 
 function conditionChip(binding, row, item)
@@ -820,34 +692,12 @@ function addFilterButton(binding, row)
 
 function addConditionButton(binding, row)
 {
-    const choices = conditionPickerChoices();
     const button = ValueButton(
         triggerWords(wordIds.addCondition),
         triggerWords(wordIds.addConditionTip),
-        (anchor) => pick(
+        (anchor) => OpenConditionPicker(
             anchor,
-            choices,
-            null,
-            (pickedValue) =>
-            {
-                if (pickedValue.startsWith(conditionPrefixes.builder))
-                {
-                    handleConditionBuilder(
-                        anchor,
-                        binding,
-                        row,
-                        pickedValue.slice(conditionPrefixes.builder.length),
-                    );
-                    return;
-                }
-                const preset = choices.find((choice) => choice.value === pickedValue);
-                if (preset?.predicate)
-                {
-                    binding.edit((def) => AddConditionPredicate(def, row.index, preset.predicate));
-                }
-            },
-            wordIds.searchCondition,
-            { grouped: true },
+            (predicate) => binding.edit((def) => AddConditionPredicate(def, row.index, predicate)),
         ),
     );
     button.classList.add(triggerClasses.ctl, triggerClasses.addChip);
@@ -960,6 +810,49 @@ function advWord(id)
     return triggerSubWord(subPaths.advancedUi, id);
 }
 
+function highlightToggle(binding, row)
+{
+    const toggle = ValueButton(
+        advWord(advancedUiIds.highlightLabel),
+        advWord(advancedUiIds.highlightTip),
+        () => binding.edit(
+            (def) => SetTriggerAdvancedField(
+                def,
+                row.index,
+                advancedControls.highlight.field,
+                !row.advanced.highlight,
+            ),
+        ),
+    );
+    toggle.classList.add(triggerClasses.ctl);
+    if (row.advanced.highlight)
+    {
+        toggle.classList.add(onClass);
+    }
+    return toggle;
+}
+
+function advancedTextField(binding, row, control, labelId, tipId, current)
+{
+    const field = El(DomTag.Span, triggerClasses.advField);
+    const input = El(DomTag.Input, triggerClasses.advText);
+    input.type = advancedControls.textInputType;
+    input.value = current;
+    input.title = advWord(tipId);
+    input.setAttribute(DomAttr.ariaLabel, advWord(labelId));
+    input.addEventListener(
+        DomEvent.Change,
+        () => binding.edit(
+            (def) => SetTriggerAdvancedField(def, row.index, control.field, input.value),
+        ),
+    );
+    field.append(
+        El(DomTag.Span, triggerClasses.limitText, advWord(labelId)),
+        input,
+    );
+    return field;
+}
+
 function advancedDrawer(binding, row)
 {
     const drawer = El(DomTag.Div, triggerClasses.advancedDrawer);
@@ -1008,7 +901,28 @@ function advancedDrawer(binding, row)
             ),
         }),
     );
-    drawer.append(chanceField, perActionField, priorityField);
+    drawer.append(
+        advancedTextField(
+            binding,
+            row,
+            advancedControls.name,
+            advancedUiIds.nameLabel,
+            advancedUiIds.nameTip,
+            row.advanced.name,
+        ),
+        advancedTextField(
+            binding,
+            row,
+            advancedControls.text,
+            advancedUiIds.textLabel,
+            advancedUiIds.textTip,
+            row.advanced.textTemplate,
+        ),
+        chanceField,
+        perActionField,
+        priorityField,
+        highlightToggle(binding, row),
+    );
     return drawer;
 }
 
@@ -1386,27 +1300,42 @@ export function TriggersTemplatesButton(binding)
  * Structured WHEN / IF / LIMIT / THEN trigger blocks for the bound record. `footer: false`
  * leaves out the empty line and the Add / Templates bar, for a header that holds them.
  */
+// Every edit also drops a saved target the engine ignores (a held modifier's), so old records
+// clean themselves on their next change.
+function droppingTargets(binding)
+{
+    return {
+        ...binding,
+        edit: (change) => binding.edit((def) =>
+        {
+            change(def);
+            DropIgnoredTargets(def);
+        }),
+    };
+}
+
 export function TriggerRowNodes(binding, { footer = true } = {})
 {
     const list = TriggerRows(binding.record);
+    const bound = droppingTargets(binding);
     if (!list.length)
     {
         return footer
             ? [
                 MutedLine(triggerWords(wordIds.none)),
-                footerAddBar(binding),
+                footerAddBar(bound),
             ]
             : [];
     }
-    const notice = customTextSyncNotice(binding);
-    const nodes = list.map((row) => triggerBlock(binding, row, list.length));
+    const notice = customTextSyncNotice(bound);
+    const nodes = list.map((row) => triggerBlock(bound, row, list.length));
     if (notice)
     {
         nodes.push(notice);
     }
     if (footer)
     {
-        nodes.push(footerAddBar(binding));
+        nodes.push(footerAddBar(bound));
     }
     return nodes;
 }

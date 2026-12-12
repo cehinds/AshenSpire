@@ -69,6 +69,7 @@
   },
   "toast": {
     "$note": "Toasts after a project save, export, import or failure.",
+    "gameWriteRefused": "This project keeps its edits in the project, not the game files.",
     "saved": "Saved project {name}.",
     "renamed": "Renamed project to {name}.",
     "deleted": "Deleted project {name}.",

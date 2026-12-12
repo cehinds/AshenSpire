@@ -28,7 +28,7 @@ export class FeatureLinesRenderer extends FieldRenderer
         const container = value !== null && typeof value === 'object'
             ? value
             : {};
-        const lines = this.Lines(field, context.entryValue()).map((spec) =>
+        const lines = this.Lines(field, context.entryValue(), context).map((spec) =>
         {
             return this.Line(spec, container, context);
         });

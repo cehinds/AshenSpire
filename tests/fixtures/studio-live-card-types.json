@@ -1,0 +1,21 @@
+{
+  "titles": {
+    "shipped": "with no draft the Type picker lists the shipped categories",
+    "draft": "a category made in a Game rules draft is listed at once",
+    "cleared": "dropping the draft returns the shipped categories"
+  },
+  "draft": {
+    "flagDefaults": {
+      "playable": true
+    },
+    "types": [
+      {
+        "id": "relicCard",
+        "name": "Relic card",
+        "flags": {
+          "playable": false
+        }
+      }
+    ]
+  }
+}

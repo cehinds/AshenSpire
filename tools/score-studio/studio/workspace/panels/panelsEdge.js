@@ -84,9 +84,10 @@ function edgeTabSpec(zone, id)
 function bindHoverOpen(tab, zone, id)
 {
     let hoverTimer = null;
-    tab.addEventListener(DomEvent.PointerEnter, () =>
+    tab.addEventListener(DomEvent.PointerEnter, (event) =>
     {
-        if (IsTabDragging())
+        // A pointer with a button down is dragging something, not asking for the flyout.
+        if (IsTabDragging() || event.buttons)
         {
             return;
         }
@@ -236,4 +237,5 @@ export function ApplyFlyoutClasses(frame)
         const isShown = Boolean(flyout.zone) && tab.dataset[dataKeys.tab] === flyout.tab;
         tab.classList.toggle(classes.active, isShown);
     });
+    RunPanelsHook(PanelsHooks.flyoutApplied, frame);
 }

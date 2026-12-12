@@ -9,6 +9,11 @@ import {
 import { GalleryKind, PerGallery } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
 import { Capitalise } from './studioCore.js';
+import {
+    GalleryClasses,
+    GalleryClassName,
+    IsGameClassId,
+} from './galleryClasses.js';
 import { RenderCardsGrid, RevealActiveTile } from './cardGallery.js';
 import { IsNarrowLayout } from './studioEnv.js';
 import { RenderItemsGrid } from './itemsGallery.js';
@@ -74,11 +79,12 @@ function fillSelect(
     select,
     values,
     allLabel = null,
+    labelOf = Capitalise,
 )
 {
     const options = values.map(value => [
         value,
-        Capitalise(value),
+        labelOf(value),
     ]);
     FillSelect(
         select,
@@ -168,14 +174,25 @@ function distinctCardValues({ field, fallback }, gameValues = [])
     ];
 }
 
+// The project's classes by name, plus card class values that are not game classes, so a class
+// the project dropped is not offered.
 function cardClassChoices()
 {
-    const customClassIds = (state.customClasses || []).map(customClass => customClass.id);
-    const classes = [
-        ...distinctCardValues(CardOptionField.class),
-        ...customClassIds,
-    ];
-    return [...new Set(classes)].sort();
+    const projectIds = GalleryClasses().map(row => row.id);
+    const otherValues = distinctCardValues(CardOptionField.class)
+        .filter(value => !IsGameClassId(value));
+    return [...new Set([
+        ...projectIds,
+        ...otherValues,
+    ])].sort();
+}
+
+function classLabel(classId)
+{
+    const name = GalleryClassName(classId);
+    return name === classId
+        ? Capitalise(classId)
+        : name;
 }
 
 function poolLabelText()
@@ -213,8 +230,14 @@ export function PopulateCardOptions()
         selectById(CardOptionSelectId.filterClass),
         classes,
         filterText.allClasses(),
+        classLabel,
     );
-    fillSelect(selectById(CardOptionSelectId.editClass), classes);
+    fillSelect(
+        selectById(CardOptionSelectId.editClass),
+        classes,
+        null,
+        classLabel,
+    );
     fillSelect(selectById(CardOptionSelectId.editRarity), rarities);
     StudioUi.studioToolsUi?.populateDeckAndClassDropdowns();
     const poolTextLine = poolLabelText();

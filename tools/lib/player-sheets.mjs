@@ -1,50 +1,28 @@
 // A player character's sheet: the same shape idea as an enemy sheet (typed references, derived
 // block), with the player's own fields. Pure functions; character-sheets.mjs passes the helpers.
 
+import sideTables from './characterSheets.json' with { type: 'json' };
+
+// Keys the sheet carries into its row as they are, listed in characterSheets.json.
+const PASS_KEYS = Object.freeze(sideTables.playerRowKeys.keys);
+
+const SHEET_WORDS = sideTables.playerSheet;
+
 export const PLAYER_SHEET_KEYS = Object.freeze([
-  'id',
-  'order',
-  'name',
-  'tags',
-  'stats',
-  'derived',
-  'equipment',
-  'relics',
-  'deck',
-  'presentation',
-  'player',
-  'keyOrder',
+  ...SHEET_WORDS.sheetKeys,
+  ...PASS_KEYS,
 ]);
-export const PLAYER_STATS_KEYS = Object.freeze([
-  'attributes',
-  'attributePriority',
-  'level',
-]);
-const REQUIRED_KEYS = Object.freeze([
-  'id',
-  'name',
-  'tags',
-  'stats',
-  'equipment',
-  'relics',
-  'deck',
-  'presentation',
-  'player',
-]);
-const SLOT_KEYS = Object.freeze([
-  'slot',
-  'ref',
-]);
-const DECK_SOURCE_KEYS = Object.freeze([
-  'card',
-  'pool',
-]);
+export const PLAYER_STATS_KEYS = Object.freeze(SHEET_WORDS.statsKeys);
+const REQUIRED_KEYS = Object.freeze(SHEET_WORDS.requiredKeys);
+const SLOT_KEYS = Object.freeze(SHEET_WORDS.slotKeys);
+const DECK_SOURCE_KEYS = Object.freeze(SHEET_WORDS.deckSourceKeys);
 const DECK_ENTRY_KEYS = Object.freeze([
   ...DECK_SOURCE_KEYS,
-  'copies',
+  SHEET_WORDS.copiesKey,
 ]);
-const GEAR_TYPE = 'gear';
-const RELIC_TYPE = 'relic';
+const GEAR_TYPE = SHEET_WORDS.gearType;
+const RELIC_TYPE = SHEET_WORDS.relicType;
+const POINTS_KEY = SHEET_WORDS.attributePointsKey;
 
 function statsOf(row)
 {
@@ -55,6 +33,10 @@ function statsOf(row)
   }
   stats.attributePriority = row.attributePriority;
   stats.level = row.level;
+  if (row[POINTS_KEY] !== undefined)
+  {
+    stats[POINTS_KEY] = row[POINTS_KEY];
+  }
   return stats;
 }
 
@@ -81,6 +63,13 @@ export function SheetFromRow(row, { ref, display, order })
     player: row.player,
     keyOrder: { row: Object.keys(row) },
   };
+  for (const key of PASS_KEYS)
+  {
+    if (row[key] !== undefined)
+    {
+      sheet[key] = row[key];
+    }
+  }
   return sheet;
 }
 
@@ -121,11 +110,22 @@ export function ToRow(sheet, { bare, rowName, inOrder })
   {
     row.attributes = attributes;
   }
+  if (sheet.stats[POINTS_KEY] !== undefined)
+  {
+    row[POINTS_KEY] = sheet.stats[POINTS_KEY];
+  }
+  for (const key of PASS_KEYS)
+  {
+    if (sheet[key] !== undefined)
+    {
+      row[key] = sheet[key];
+    }
+  }
   return inOrder(row, sheet.keyOrder?.row);
 }
 
-const CARD_KEY = 'card';
-const POOL_KEY = 'pool';
+const CARD_KEY = SHEET_WORDS.cardKey;
+const POOL_KEY = SHEET_WORDS.poolKey;
 
 // A card id or a pool id must exist in the tables the catalog holds for the player side.
 function deckIdProblems(entry, at, catalog)
@@ -178,6 +178,9 @@ export function Problems(sheet, file, { unknownKeys, checkRef, catalog })
   }
   const missing = REQUIRED_KEYS.filter(key => sheet[key] === undefined);
   problems.push(...missing.map(key => `${where}: missing field "${key}"`));
+  problems.push(...PASS_KEYS
+    .filter(key => sheet[key] !== undefined && !Array.isArray(sheet[key]))
+    .map(key => `${where}: "${key}" must be a list`));
   if (problems.length)
   {
     return problems;

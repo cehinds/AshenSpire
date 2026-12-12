@@ -1,0 +1,4 @@
+{
+  "$note": "Where the Game rules editor module lives, loaded on first use so menus and tiles do not pull it in when they load.",
+  "editorHost": "./gameRulesHost.js"
+}

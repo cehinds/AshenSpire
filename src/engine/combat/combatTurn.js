@@ -25,6 +25,8 @@ import { CardChargeRules, StaminaCostOf } from '../../model/chargedCost.js';
 import * as R from '../abilityRiders.js';
 import {
     turnDrawCount,
+    TurnDrawFloor,
+    CapRetainedHand,
     endTurnCardFate,
     validateDiscardChoice,
     applyDiscardChoice,
@@ -35,6 +37,8 @@ import { ChangeAttribute, ClearTurnAttributeBoosts } from '../liveStats.js';
 import * as Reactions from '../combatReactions.js';
 import { clearEnemyReactionRolls } from '../enemyReactions.js';
 import { fireOwnerHooks, findEntity } from '../triggers.js';
+import { ResetPlayLog } from '../playChain.js';
+import { ExpireTurnPowers, InstallPower, PowerExhausts } from '../powers.js';
 import * as S from '../../framework/statusSemantics.js';
 import { passiveMult } from '../../model/registries.js';
 import { FluxAfterPlay, ClearFlux } from '../elementFlux.js';
@@ -83,6 +87,8 @@ function startPlayerTurn(combat)
     delete p.combatRetainedCards;
     delete p.combatRetainAllowances;
     p.counters.cardsPlayedThisTurn = 0;
+    ResetPlayLog(combat, p);
+    ExpireTurnPowers(combat, p);
     if (combat.gameProfile?.modules?.gear?.typeEffectsVersion === 1)
     {
         p.counters.spellsPlayedThisTurn = 0;
@@ -173,7 +179,7 @@ function startPlayerTurn(combat)
     // Owner, 2026-11-14 (Wave 2.5): a player holding no stance draws one extra card (stanceBenefits.js). It sits above the hand cap for this turn;
     // turnDrawCount sets the cap again at the next turn start.
     const baseDraw = Math.max(
-        1,
+        TurnDrawFloor(combat),
         turnDrawCount(combat)
             - (combat.combatExpansionVersion === 2 && combat.turn === 1
                 ? (Blight.ashenBlightBonuses(p).openingHandPenalty || 0)
@@ -333,6 +339,10 @@ function finishPlayerHand(combat, preserveLockedHand = false)
             toDiscard.push(card);
         }
     }
+    if (!preserveLockedHand)
+    {
+        CapRetainedHand(combat, keep, toDiscard);
+    }
     if (combat.combatExpansionVersion === 2 && !combat.reactionHandCleanup)
     {
         Control.endControlTurn(combat, p, combat.controlRecoveryChoice);
@@ -381,9 +391,12 @@ function finishAbilityPlay(combat)
             cardTypes: lifecycleCardTypes,
         } = effectLifecycleConfig;
         const exhausts = def.keywords?.includes(lifecycleKeywords.exhaust)
-            || play.exhaustSelf === true;
+            || play.exhaustSelf === true
+            || PowerExhausts(combat, def);
         const withered = !exhausts && Withered(combat.player, inst, def, combat);
-        const destination = configuredCombat(combat)
+        const destination = PowerExhausts(combat, def)
+            ? lifecycleDestinations.exhaust
+            : configuredCombat(combat)
             ? (exhausts || withered
                 ? lifecycleDestinations.exhaust
                 : def.type === lifecycleCardTypes.power
@@ -409,6 +422,7 @@ function finishAbilityPlay(combat)
         {
             combat.piles.discard.push(inst);
         }
+        InstallPower(combat, combat.player, def, inst);
         drainQueue(combat);
     }
 }

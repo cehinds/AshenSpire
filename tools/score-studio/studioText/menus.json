@@ -79,10 +79,10 @@
     "autoSave": " Auto-save draft"
   },
   "artBanner": {
-    "$note": "Shown when card art is not fetched: the text before, inside and after the command.",
-    "before": "Card art is missing. Run ",
-    "command": "node tools/fetch-art.mjs --pack light,common",
-    "after": ", then reload.",
+    "$note": "Shown when card art is not fetched: the message and the button that opens the Art packs dialog.",
+    "message": "Card art is missing.",
+    "open": "Art packs…",
+    "openHover": "Choose where the art packs come from and fetch them.",
     "dismissIcon": "×",
     "dismiss": "Dismiss"
   },

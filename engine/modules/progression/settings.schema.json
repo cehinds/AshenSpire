@@ -28,6 +28,10 @@
       ],
       "description": "How a card upgrades. rolled: the authored block first, then rolled steps and rank-up bonus picks. authored: one upgrade, the card's own upgrade block; nothing is rolled. Absent is rolled."
     },
+    "perLevelGrowth": {
+      "type": "boolean",
+      "description": "Whether per-level terms apply to players and enemies (stat rows, enemy scaling, level HP). False reads every perLevel as zero and keeps the authored values. Absent is true."
+    },
     "attributePointsPerLevel": {
       "type": "integer",
       "minimum": 0,

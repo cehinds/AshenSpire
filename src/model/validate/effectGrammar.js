@@ -19,6 +19,7 @@ import {
 } from '../schemas.js';
 import { FORMULA_OPS, FORMULA_OF, isFormula } from '../formulas.js';
 import { RANGES } from '../combatRanges.js';
+import { COMBINE_MODES } from '../modifierStack.js';
 import { VOCAB_KINDS, VocabEntries, VocabEntry } from '../ruleVocab.js';
 import { MissingRequiredFields } from '../ruleVocabCheck.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
@@ -54,6 +55,7 @@ const {
     formulaOfRequiredOps: FORMULA_OF_REQUIRED_OPS,
     formulaArgsOps: FORMULA_ARGS_OPS,
     formulaNumberFieldRules: FORMULA_NUMBER_FIELD_RULES,
+    nested: NESTED,
     types: TYPES,
     ops: OPS,
     fields: FIELDS,
@@ -103,6 +105,7 @@ const ENUM_SOURCES = {
     pilePositions: PILE_POSITIONS,
     ranges: RANGES,
     stanceChoiceSelectors: STANCE_CHOICE_SELECTORS,
+    combineModes: COMBINE_MODES,
 };
 
 function msg(key, tokens = null)
@@ -303,6 +306,59 @@ function validateEffectTags(eff, p, vctx)
     }
 }
 
+function childPath(path, ...parts)
+{
+    return [path, ...parts].join(NESTED.pathSeparator);
+}
+
+function validateOptionList(options, path, vctx)
+{
+    const { err } = vctx;
+    if (!Array.isArray(options) || !options.length)
+    {
+        err(path, msg(NESTED.messageKeys.optionsNonEmpty));
+        return;
+    }
+    options.forEach((option, index) =>
+    {
+        const hasName = typeof option?.[NESTED.optionNameField] === TYPES.string;
+        const hasId = typeof option?.[NESTED.optionIdField] === TYPES.string;
+        if (!hasName || !hasId)
+        {
+            err(childPath(path, index), msg(NESTED.messageKeys.optionShape));
+        }
+        validateEffects(
+            option?.[NESTED.optionEffectsField],
+            childPath(path, index, NESTED.optionEffectsField),
+            vctx,
+        );
+    });
+}
+
+// An effect that holds other effects: its lists, its conditions and its options are checked as
+// the top-level ones are.
+function validateNestedParts(eff, p, vctx)
+{
+    for (const field of NESTED.effectLists)
+    {
+        if (eff[field] !== undefined)
+        {
+            validateEffects(eff[field], childPath(p, field), vctx);
+        }
+    }
+    for (const field of NESTED.predicates)
+    {
+        if (eff[field] !== undefined)
+        {
+            validatePredicate(eff[field], childPath(p, field), vctx);
+        }
+    }
+    if (eff[NESTED.optionsField] !== undefined)
+    {
+        validateOptionList(eff[NESTED.optionsField], childPath(p, NESTED.optionsField), vctx);
+    }
+}
+
 function validateSingleEffect(eff, p, vctx)
 {
     const { err } = vctx;
@@ -431,6 +487,7 @@ function validateSingleEffect(eff, p, vctx)
     {
         validatePredicate(eff.if, `${p}.if`, vctx);
     }
+    validateNestedParts(eff, p, vctx);
     for (const [field, reg] of Object.entries(spec.refs))
     {
         const v = eff[field];
@@ -483,7 +540,12 @@ function refuseChoiceEffects(effects, path, vctx)
 {
     (Array.isArray(effects) ? effects : []).forEach((effect, index) =>
     {
-        refuseChoiceEffect(effect, `${path}[${index}]`, vctx);
+        const effectPath = `${path}[${index}]`;
+        refuseChoiceEffect(effect, effectPath, vctx);
+        for (const field of NESTED.effectLists)
+        {
+            refuseChoiceEffects(effect?.[field], childPath(effectPath, field), vctx);
+        }
     });
 }
 
@@ -492,6 +554,10 @@ export function ValidateTriggerEffect(effect, path, vctx)
 {
     validateSingleEffect(effect, path, vctx);
     refuseChoiceEffect(effect, path, vctx);
+    for (const field of NESTED.effectLists)
+    {
+        refuseChoiceEffects(effect?.[field], childPath(path, field), vctx);
+    }
 }
 
 function applyTriggerFieldRules(trig, p, err)
@@ -549,7 +615,7 @@ export function validateTriggers(triggers, path, vctx, excludeEvents = [], refus
         }
         for (const key of Object.keys(trig))
         {
-            if (!TRIGGER_FIELDS.has(key))
+            if (!TRIGGER_FIELDS.has(key) && !vctx.extraTriggerFields?.includes(key))
             {
                 err(`${p}.${key}`, msg('unknownTriggerField', { key }));
             }

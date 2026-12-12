@@ -5,6 +5,7 @@ import { LintCopy } from './copyLint.js';
 import { El } from './dom.js';
 import { TokenPicker } from './formKit/tokenInputs.js';
 import { RenderTokenPreview, TemplateTokens } from './tokenPreview.js';
+import { ApplyControlSizes } from './formKit/controlSizes.js';
 import { WORDING_FLAGS } from './wordingModel.js';
 import { DomTag } from '../studio/kit/dom.js';
 
@@ -48,6 +49,7 @@ export class WordingForm
                 this.CodeField(),
             ],
         );
+        ApplyControlSizes(body, this.ui);
         this.Refresh();
         return [
             this.Head(),

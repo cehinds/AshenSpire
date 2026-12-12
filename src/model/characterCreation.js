@@ -24,7 +24,7 @@ function creationSlotFields(cfg) {
 export function characterCreationProblems(source) {
   const cfg = config(source);
   const problems = [];
-  const allowedRoot = new Set(['spritePreviewSide', 'visibleModeIds', 'layout', 'quickStart', 'equipmentSections', 'classes']);
+  const allowedRoot = new Set(['spritePreviewSide', 'visibleModeIds', 'layout', 'quickStart', 'equipmentSections', 'classes', 'minimumChoices']);
   for (const key of Object.keys(cfg || {})) if (!allowedRoot.has(key)) problems.push(`characterCreation.${key}: Unknown field`);
   if (!SIDES.includes(cfg.spritePreviewSide)) problems.push(`characterCreation.spritePreviewSide: must be ${SIDES.join('|')}`);
   const modeIds = new Set(rows(source, 'creationModes').filter((row) => row && typeof row.id === 'string').map((row) => row.id));
@@ -106,6 +106,7 @@ export function characterCreationProblems(source) {
       problems.push(`characterCreation.equipmentSections.${index}.slot: unknown equipment slot '${section.slot}'`);
     }
   }
+  const minimumChoices = Number(cfg.minimumChoices) || 0;
   for (const [classId, row] of Object.entries(cfg.classes)) {
     const path = `characterCreation.classes.${classId}`;
     if (!classIds.has(classId)) problems.push(`${path}: unknown class`);
@@ -124,8 +125,8 @@ export function characterCreationProblems(source) {
     }
     for (const field of REQUIRED_CLASS_FIELDS) {
       const values = row[field];
-      if (!Array.isArray(values) || values.length < 2) {
-        problems.push(`${path}.${field}: must contain at least two choices`);
+      if (!Array.isArray(values) || values.length < minimumChoices) {
+        problems.push(`${path}.${field}: must contain at least ${minimumChoices}`);
         continue;
       }
       if (new Set(values).size !== values.length) problems.push(`${path}.${field}: contains duplicate ids`);

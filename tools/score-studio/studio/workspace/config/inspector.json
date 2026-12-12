@@ -2,6 +2,21 @@
   "$note": "The inspector's classes, ids, glyphs, views and card basics fields (studio/workspace/inspector/*.js). Words are in studioText/workspaceInspector.json.",
   "storageKey": "scoreStudio.workspace.inspector",
   "$note_storageKey": "Where the inspector keeps its own preferences: the basics fields shown and each section's settings.",
+  "header": {
+    "$note": "The Inspector header's controls. showDesignButton: false leaves the view dropdown (Properties, Design, Game rules) as the only way to Design.",
+    "showDesignButton": false,
+    "headerId": "inspector",
+    "parts": {
+      "$note": "The ids of the header's parts. Each part's element carries its id in data-header-part.",
+      "menu": "menu",
+      "name": "name",
+      "view": "view",
+      "lock": "lock",
+      "cost": "cost",
+      "type": "type",
+      "class": "class"
+    }
+  },
   "classes": {
     "$note": "The mockup's class names for the inspector's markup; the ported CSS styles them.",
     "dHead": "d-head",
@@ -94,7 +109,7 @@
     "inspectedKind": "record",
     "columns": 1,
     "labelWidth": 110,
-    "paneOrder": ["E2", "E3", "E4", "E5", "E6"],
+    "paneOrder": ["E1", "E2", "E3", "E4", "E5", "E6"],
     "hiddenAttribute": "data-record-hidden",
     "kindLabelClasses": "ctl val ghost",
     "hiddenMenuActions": ["edit"]
@@ -102,6 +117,7 @@
   "ids": {
     "$note": "Pane ids the inspector fills.",
     "properties": "D",
+    "layers": "E1",
     "basics": "E2",
     "effects": "E3",
     "tags": "E4",
@@ -122,7 +138,7 @@
   },
   "lockIcon": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"7\" width=\"9\" height=\"7\" rx=\"1.5\"/><path d=\"M5.5 7V5a2.5 2.5 0 0 1 5 0v2\"/></svg>",
   "views": {
-    "$note": "The D header's view menu, in order. persistent: the element stays in the page's persistent layer and is placed over the page, so it is never re-parented (a game frame would reload). mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it. pane is the workspace pane that can show the same element: while it is open the view says so and offers to show it.",
+    "$note": "The D header's view menu, in order. persistent: the element stays in the page's persistent layer and is placed over the page, so it is never re-parented (a game frame would reload). mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it. pane is the workspace pane that can show the same element: while it is open the view says so and offers to show it. returnsOnSelect: choosing another card or record switches back to Properties.",
     "default": "properties",
     "persistentMinHeight": "360px",
     "$note_persistentMinHeight": "The room a persistent view's page keeps, since its element sits over the page instead of inside it.",
@@ -154,6 +170,7 @@
       {
         "id": "rules",
         "icon": "§",
+        "returnsOnSelect": true,
         "mount": { "selector": "#tab-content" },
         "start": "openRules",
         "pane": "X:rules"
@@ -280,7 +297,8 @@
       { "id": "spCost", "keys": ["staminaCost","cost"], "kind": "number", "max": 10 },
       { "id": "mpCost", "keys": ["manaCost"], "kind": "number", "max": 10 },
       { "id": "hpCost", "keys": ["effects"], "kind": "number", "max": 10, "derived": "hpCost" },
-      { "id": "costRule", "keys": ["costRule"], "kind": "list" }
+      { "id": "costRule", "keys": ["costRule"], "kind": "list" },
+      { "id": "powerDuration", "keys": ["powerDuration"], "kind": "list", "showWhen": "power" }
     ],
     "schools": ["martial", "magic", "both"],
     "costRules": ["formula", "set"],
@@ -452,8 +470,10 @@
       "triggeredTip": "triggeredTip"
     },
     "noCardText": "workspaceInspector.basics.noCard",
+    "modifiesSource": "modifierTargets",
     "fields": {
       "attribute": "attribute",
+      "modifies": "modifies",
       "duration": "duration",
       "stance": "stance",
       "card": "card",
@@ -478,6 +498,8 @@
     "opGroups": {
       "$note": "Shared effect op classifications used by Effects and Triggers view-models and edits.",
       "changeAttribute": "changeAttribute",
+      "modifier": "modifier",
+      "modifierAttributeTarget": "attribute",
       "enterStance": "enterStance",
       "moveEngagement": "moveEngagement",
       "damage": "damage",
@@ -549,11 +571,17 @@
       "$note": "What a typed trigger amount takes, by the effect's count field.",
       "stacks": { "min": 1, "max": 99, "whole": true },
       "amount": { "min": 0, "max": 99, "whole": true },
+      "amountRangeByOp": {
+        "$note": "Ops whose amount may go below 0, with the range key they use.",
+        "modifier": "signedAmount"
+      },
       "signedAmount": { "min": -20, "max": 99, "whole": true },
       "count": { "min": 1, "max": 10, "whole": true },
       "hits": { "min": 1, "max": 10, "whole": true },
       "bands": { "min": -3, "max": 3, "whole": true },
-      "limit": { "min": 1, "max": 99, "whole": true }
+      "limit": { "min": 1, "max": 99, "whole": true },
+      "times": { "min": 1, "max": 20, "whole": true },
+      "pct": { "min": 1, "max": 100, "whole": true }
     },
     "countValues": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
     "signedCountValues": [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10],
@@ -589,6 +617,10 @@
       {
         "id": "stances",
         "ops": ["enterStance"]
+      },
+      {
+        "id": "compose",
+        "ops": ["ifElse", "forEach", "repeat", "chance", "chooseOne"]
       },
       {
         "id": "utility",
@@ -637,6 +669,7 @@
       "signedAmountTip": "signedAmountTip",
       "targetTip": "targetTip",
       "attributeTip": "attributeTip",
+      "modifiesTip": "modifiesTip",
       "durationTip": "durationTip",
       "stanceTip": "stanceTip",
       "cardTip": "cardTip",
@@ -696,6 +729,8 @@
       "removeFilterTip": "removeFilterTip",
       "removeConditionTip": "removeConditionTip",
       "pickAttribute": "pickAttribute",
+      "pickModifies": "pickModifies",
+      "searchModifies": "searchModifies",
       "pickStance": "pickStance",
       "pickCard": "pickCard",
       "templatesLabel": "templatesLabel",
@@ -792,6 +827,12 @@
       "priorityLabel": "priorityLabel",
       "priorityTip": "priorityTip",
       "priorityAria": "priorityAria",
+      "highlightLabel": "highlightLabel",
+      "highlightTip": "highlightTip",
+      "nameLabel": "nameLabel",
+      "nameTip": "nameTip",
+      "textLabel": "textLabel",
+      "textTip": "textTip",
       "toggleShort": "toggleShort",
       "toggleTip": "toggleTip"
     },
@@ -819,7 +860,8 @@
     "cardTypes": ["attack", "skill", "power"],
     "conditionPrefixes": {
       "preset": "preset:",
-      "builder": "builder:"
+      "builder": "builder:",
+      "catalogue": "catalogue:"
     },
     "conditionPredicates": {
       "hasStatus": "hasStatus",
@@ -853,12 +895,20 @@
     "advancedControls": {
       "chance": { "field": "chance", "min": 5, "max": 100 },
       "limitPerAction": { "field": "limitPerAction", "min": 0, "max": 20, "default": 0 },
-      "priority": { "field": "priority", "min": -10, "max": 10 }
+      "priority": { "field": "priority", "min": -10, "max": 10 },
+      "highlight": { "field": "highlight" },
+      "name": { "field": "name" },
+      "textInputType": "text",
+      "text": { "field": "textTemplate" }
     },
     "fallbackRecordId": "record",
     "dataKeys": {
       "triggerEffect": "triggerEffect",
       "limitField": "limitField"
+    },
+    "eventTargetEvents": {
+      "$note": "Targets read from the firing event (balance combatRules.eventTargets), and the events whose payload carries that entity: only those rows offer the target.",
+      "attacker": ["hpLost", "damageDealt"]
     },
     "untargetedEvents": [
       "playerTurnStart",
@@ -907,6 +957,32 @@
       "attributeField": "attribute",
       "stanceField": "stance"
     },
+    "compose": {
+      "$note": "The effects that hold other effects (if/else, for each, repeat, chance, choose one): which ops they are, the argument types that make a nested list or a condition, and the words the editor prints for them.",
+      "ops": ["ifElse", "forEach", "repeat", "chance", "chooseOne"],
+      "countFields": { "repeat": "times", "chance": "pct" },
+      "ifField": "if",
+      "listType": "effects",
+      "conditionType": "predicate",
+      "optionsField": "options",
+      "optionNameField": "name",
+      "optionIdField": "id",
+      "listField": "do",
+      "overOp": "forEach",
+      "overField": "over",
+      "textPath": "compose",
+      "listWords": { "then": "then", "else": "else", "do": "do" },
+      "conditionWords": { "when": "when", "where": "where" },
+      "noCondition": "noCondition",
+      "sourceWords": "sources",
+      "classes": {
+        "group": "trigger-effect-group",
+        "children": "trigger-effect-children",
+        "child": "trigger-effect-child",
+        "childHead": "trigger-effect-child-head",
+        "childLabel": "trigger-effect-child-label"
+      }
+    },
     "classes": {
       "block": "trigger-block",
       "collapsed": "is-collapsed",
@@ -952,6 +1028,7 @@
       "limitText": "trigger-limit-text",
       "advancedDrawer": "trigger-advanced-drawer",
       "advField": "trigger-adv-field",
+      "advText": "ctl trigger-adv-text",
       "sectionLimit": "trigger-section trigger-limit",
       "cadencePick": "trigger-cadence-pick",
       "limitControls": "trigger-limit-controls",
@@ -982,7 +1059,27 @@
     "weightDecimals": 2,
     "plusSign": "+",
     "foldScope": "tags",
-    "openHeads": ["keyword"]
+    "openHeads": ["keyword"],
+    "creators": [
+      {
+        "$note": "A row the picker offers when the search text names nothing yet. id picks the handler in tagsSection.js; textKey and tipKey are studioText keys under workspaceInspector.tags; {text} is the typed text.",
+        "id": "tag",
+        "textKey": "createTag",
+        "tipKey": "createTagTip",
+        "doneKey": "created"
+      },
+      {
+        "id": "mechanic",
+        "textKey": "createMechanic",
+        "tipKey": "createMechanicTip",
+        "doneKey": "createdMechanic"
+      }
+    ],
+    "createAttribute": "create",
+    "emptyKeys": {
+      "searched": "noMatch",
+      "idle": "allOnCard"
+    }
   },
   "studioSections": {
     "$note": "The sections only Studio has, drawn after Card text in the mockup's section chrome: one node holding a label and its rows per section, in this order. Each folds and reorders through the panels' section binding under hostId.",

@@ -1,0 +1,332 @@
+{
+  "$note": "A small joined record over four sample files: a CSV table, a JSON list, a keyed map and an id-to-word map. Words and ids here are made up for the test.",
+  "files": {
+    "pieces.csv": "# pieces\nid,classId,name,range,weight\nalpha,red,Alpha,melee,5\nbeta,red,Beta,reach,7\nalpha,blue,Alpha Blue,melee,4\n",
+    "gear.json": "[\n  {\n    \"id\": \"red:alpha\",\n    \"tags\": [\n      \"one\"\n    ],\n    \"range\": \"melee\"\n  }\n]\n",
+    "typed.json": "{\n  \"armour\": {\n    \"red:alpha\": {\n      \"armorClass\": \"heavy\"\n    }\n  }\n}\n",
+    "groups.json": "{\n  \"items\": {\n    \"alpha\": \"heavy\"\n  }\n}\n",
+    "sheets/red_alpha.json": "{\n  \"id\": \"red_alpha\",\n  \"hp\": 9\n}\n",
+    "unlocks.json": "{\n  \"initial\": [\n    \"red_alpha\"\n  ]\n}\n"
+  },
+  "section": {
+    "id": "pieces",
+    "labelField": "piece.name",
+    "join": {
+      "primary": "piece",
+      "idTemplate": "{classId}:{id}",
+      "homes": {
+        "piece": {
+          "file": "pieces.csv",
+          "shape": "csvRow",
+          "match": "id"
+        },
+        "gear": {
+          "file": "gear.json",
+          "shape": "arrayRow",
+          "optional": true
+        },
+        "typed": {
+          "file": "typed.json",
+          "shape": "mapEntry",
+          "at": "armour"
+        },
+        "group": {
+          "file": "groups.json",
+          "shape": "mapValue",
+          "at": "items",
+          "key": "{id}"
+        },
+        "sheet": {
+          "folder": "sheets",
+          "shape": "folderFile",
+          "key": "{classId}_{id}"
+        },
+        "starter": {
+          "file": "unlocks.json",
+          "shape": "listMember",
+          "at": "initial",
+          "key": "{classId}_{id}",
+          "optional": true
+        }
+      }
+    },
+    "fields": [
+      {
+        "path": "piece.name",
+        "type": "text"
+      },
+      {
+        "path": "piece.range",
+        "type": "text",
+        "mirror": [
+          "gear.range"
+        ]
+      },
+      {
+        "path": "gear.tags",
+        "type": "list"
+      },
+      {
+        "path": "typed.armorClass",
+        "type": "text"
+      },
+      {
+        "path": "group.value",
+        "type": "text"
+      },
+      {
+        "path": "sheet.hp",
+        "type": "number"
+      },
+      {
+        "path": "starter.member",
+        "type": "boolean"
+      }
+    ]
+  },
+  "ids": [
+    "red:alpha",
+    "red:beta",
+    "blue:alpha"
+  ],
+  "reads": {
+    "red:alpha": {
+      "piece.name": "Alpha",
+      "gear.tags": [
+        "one"
+      ],
+      "typed.armorClass": "heavy",
+      "group.value": "heavy",
+      "sheet.hp": 9,
+      "starter.member": true
+    },
+    "red:beta": {
+      "piece.name": "Beta",
+      "gear.tags": null,
+      "typed.armorClass": null,
+      "group.value": null,
+      "sheet.hp": null,
+      "starter.member": false
+    }
+  },
+  "edit": {
+    "id": "red:alpha",
+    "field": "piece.range",
+    "value": "reach",
+    "changedFiles": [
+      "pieces.csv",
+      "gear.json"
+    ],
+    "csvAfter": "# pieces\nid,classId,name,range,weight\nalpha,red,Alpha,reach,5\nbeta,red,Beta,reach,7\nalpha,blue,Alpha Blue,melee,4\n"
+  },
+  "lazyEdit": {
+    "id": "red:beta",
+    "path": "typed.armorClass",
+    "value": "light",
+    "typedAfter": {
+      "armour": {
+        "red:alpha": {
+          "armorClass": "heavy"
+        },
+        "red:beta": {
+          "armorClass": "light"
+        }
+      }
+    }
+  },
+  "scalarEdit": {
+    "id": "red:beta",
+    "path": "group.value",
+    "value": "medium",
+    "groupsAfter": {
+      "items": {
+        "alpha": "heavy",
+        "beta": "medium"
+      }
+    }
+  },
+  "missing": {
+    "red:alpha": [],
+    "red:beta": [
+      "typed",
+      "group",
+      "sheet"
+    ]
+  },
+  "folderEdit": {
+    "id": "red:alpha",
+    "path": "sheet.hp",
+    "value": 12,
+    "file": "sheets/red_alpha.json",
+    "after": {
+      "id": "red_alpha",
+      "hp": 12
+    }
+  },
+  "folderCreate": {
+    "id": "red:beta",
+    "path": "sheet.hp",
+    "value": 5,
+    "file": "sheets/red_beta.json",
+    "after": {
+      "id": "red_beta",
+      "hp": 5
+    }
+  },
+  "memberEdit": {
+    "path": "starter.member",
+    "off": {
+      "id": "red:alpha",
+      "after": []
+    },
+    "on": {
+      "id": "red:beta",
+      "after": [
+        "red_beta"
+      ]
+    }
+  },
+  "kind": {
+    "keyField": "id",
+    "templates": {
+      "base": {
+        "$note": "Every sample piece starts here.",
+        "piece": {
+          "id": "{id}",
+          "classId": "{classId}",
+          "name": "{name}",
+          "range": "melee",
+          "weight": "3"
+        },
+        "gear": {
+          "tags": [
+            "new"
+          ],
+          "range": "melee"
+        },
+        "typed": {
+          "armorClass": "light"
+        },
+        "group": {
+          "value": "light"
+        },
+        "sheet": {
+          "id": "{classId}_{id}",
+          "hp": 7
+        },
+        "starter": {
+          "member": true
+        }
+      },
+      "heavy": {
+        "extends": "base",
+        "typed": {
+          "armorClass": "heavy"
+        },
+        "group": {
+          "value": "heavy"
+        }
+      }
+    }
+  },
+  "create": {
+    "templateId": "heavy",
+    "id": "gamma",
+    "values": {
+      "classId": "red"
+    },
+    "key": "red:gamma",
+    "csvRow": "gamma,red,Gamma,melee,3",
+    "gear": {
+      "id": "red:gamma",
+      "tags": [
+        "new"
+      ],
+      "range": "melee"
+    },
+    "typed": {
+      "armorClass": "heavy"
+    },
+    "group": "heavy",
+    "sheetFile": "sheets/red_gamma.json",
+    "sheet": {
+      "id": "red_gamma",
+      "hp": 7
+    },
+    "starter": [
+      "red_alpha",
+      "red_gamma"
+    ],
+    "dirty": [
+      "gear.json",
+      "groups.json",
+      "pieces.csv",
+      "sheets/red_gamma.json",
+      "typed.json",
+      "unlocks.json"
+    ]
+  },
+  "clashes": [
+    {
+      "why": "a case-only match in the record list",
+      "id": "ALPHA",
+      "values": {
+        "classId": "red"
+      },
+      "code": "idClash"
+    },
+    {
+      "why": "a key only a secondary home holds",
+      "id": "ALPHA",
+      "values": {
+        "classId": "green"
+      },
+      "code": "idClash"
+    },
+    {
+      "why": "an empty id",
+      "id": "  ",
+      "values": {
+        "classId": "red"
+      },
+      "code": "emptyId"
+    }
+  ],
+  "created": {
+    "sheetFolder": "sheets"
+  },
+  "fileNames": {
+    "$note": "The files of the section's homes, as keys of `files`.",
+    "pieces": "pieces.csv",
+    "gear": "gear.json",
+    "typed": "typed.json",
+    "groups": "groups.json",
+    "unlocks": "unlocks.json"
+  },
+  "words": {
+    "$note": "Keys and text the test reads out of the parsed files.",
+    "initial": "initial",
+    "armour": "armour",
+    "items": "items",
+    "gearField": "range",
+    "lineEnd": "\n",
+    "removedCsvText": "Alpha,",
+    "folderSeparator": "/",
+    "space": " ",
+    "labelPath": "piece.name"
+  },
+  "titles": {
+    "primary": "every primary row is a record, named by the id template",
+    "reads": "a record reads each home through its own prefix",
+    "mirror": "an edit with a mirror writes both homes and nothing else",
+    "lazy": "a home the record has no data in yet is made by the first edit",
+    "scalar": "an id-to-word home reads and writes as one value",
+    "missing": "a record lists the homes it has no data in, never counting an optional one",
+    "folder": "a folder home is the record's own file, edited in place",
+    "folderCreate": "the first edit of a missing folder home creates its file, named by the key",
+    "member": "a list home reads as a flag; the flag adds or removes the key",
+    "create": "a new record writes the template's block into every home",
+    "clash": "a new id is refused when any home holds it, in any letter case",
+    "remove": "removing a record takes its row and keys out of every home"
+  }
+}

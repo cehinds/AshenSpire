@@ -1,0 +1,1202 @@
+{
+  "$note": "The project overlay registry: the one authority for how a non-default Studio project changes the game's rules and plays them without touching the game's files. Read by tools/project-overlay-config.mjs. Adding an overridable file, kind or build step is one entry here. Paths use {gameRoot} (the game folder) and {game} (its id); nothing here names a game.",
+  "kind": "scoreStudio.projectOverlay",
+  "formatVersion": 1,
+  "endpoint": "/studio/project-overlay",
+  "$note_endpoint": "POST { projectId, payload }. The body limit is the project file limit (projectFormat.json maxBytes), not the deploy route's.",
+  "folders": {
+    "$note": "Where an overlay lives, from the repository root. Each project gets root/<id> holding source and out; a build goes to root/<id>.next first and replaces root/<id> only when it succeeds. activeFile names the project the server serves.",
+    "root": ".studio-projects/overlay",
+    "source": "source",
+    "out": "out",
+    "nextSuffix": ".next",
+    "oldSuffix": ".old",
+    "activeFile": ".studio-local/project-overlay.json"
+  },
+  "swap": {
+    "$note": "How a finished build replaces the live overlay folder. Windows briefly locks a folder that antivirus or the indexer is scanning, so a rename that fails with one of retryCodes is tried again after each delay in retryDelaysMs (one entry per retry, in milliseconds). When every retry fails, the new folder is copied into the live one instead. Removing a folder retries the same way.",
+    "retryCodes": [
+      "EPERM",
+      "EBUSY",
+      "EACCES"
+    ],
+    "retryDelaysMs": [
+      50,
+      100,
+      200,
+      400,
+      800
+    ],
+    "removeRetries": 5,
+    "removeRetryDelayMs": 100
+  },
+  "shadowPrefixes": {
+    "$note": "Repo-relative prefixes the overlay copies into source/. A path under one is read from the copy; every other path is read from the repository.",
+    "value": [
+      "{gameRoot}/",
+      "engine/modules/"
+    ]
+  },
+  "fingerprint": {
+    "$note": "How the overlay tells it was built from an older copy of the game. The repo's shadowed folders are hashed when the overlay is built and kept in stampFile; an overlay whose hash differs from the repo's now is stale and is not served. The hash is reused for cacheMs.",
+    "stampFile": "base.json",
+    "stampField": "baseFingerprint",
+    "algorithm": "sha1",
+    "digest": "hex",
+    "separator": "\u0000",
+    "cacheMs": 1500
+  },
+  "outputPrefixes": {
+    "$note": "Repo-relative prefixes the rebuilt modules are written to under out/, at the same paths they have in the repository.",
+    "value": [
+      "src/content/generated/",
+      "src/framework/data/",
+      "{gameRoot}/game.lock.json"
+    ]
+  },
+  "servedPrefixes": {
+    "$note": "URL prefixes the server answers from out/ then source/ while a project is active. A URL not found in either falls through to the repository.",
+    "value": [
+      "/src/content/generated/",
+      "/src/framework/data/",
+      "/{gameRoot}/",
+      "/engine/modules/"
+    ]
+  },
+  "unservedReferers": {
+    "$note": "A request whose Referer path starts with one of these gets the repository's own file, so Score Studio's pages always read the game as it is, not as a project's overlay.",
+    "value": [
+      "/tools/"
+    ]
+  },
+  "allowedDraftRoots": {
+    "$note": "Where a drafted file may be written in the copy. allowCreate lets a draft add a file that is not in the game yet.",
+    "value": [
+      {
+        "prefix": "{gameRoot}/content/",
+        "allowCreate": true
+      },
+      {
+        "$note": "The game's own file: its switches and module settings (Game content > System modules).",
+        "prefix": "{gameRoot}/game.json",
+        "allowCreate": false
+      },
+      {
+        "prefix": "{gameRoot}/modules/",
+        "allowCreate": false
+      },
+      {
+        "$note": "The bundle files Create tag and the bundle settings draft (bundles/core/bundle.json).",
+        "prefix": "{gameRoot}/bundles/",
+        "allowCreate": false
+      },
+      {
+        "$note": "Pack files the joined gear, class and character sections write; the first matching entry wins, so these sit before the general packs entry. Files under content/ are already creatable.",
+        "prefix": "{gameRoot}/packs/core/characters/",
+        "allowCreate": true
+      },
+      {
+        "prefix": "{gameRoot}/packs/core/gear.json",
+        "allowCreate": true
+      },
+      {
+        "prefix": "{gameRoot}/packs/core/starterDeck.json",
+        "allowCreate": true
+      },
+      {
+        "prefix": "{gameRoot}/packs/core/classUnlocks.json",
+        "allowCreate": true
+      },
+      {
+        "prefix": "{gameRoot}/packs/",
+        "allowCreate": false
+      },
+      {
+        "prefix": "engine/modules/",
+        "allowCreate": false
+      }
+    ]
+  },
+  "payload": {
+    "$note": "Which snapshot fields the overlay reads, and which applier handles each group. An applier is named here and implemented once in tools/project-overlay-appliers.mjs. replaceKeys sets each target key of a file to the snapshot field, so the decks, loadouts and custom classes the content build compiles come from the project.",
+    "value": [
+      {
+        "id": "gameFiles",
+        "fields": [
+          "gameContent",
+          "gameContentBases"
+        ],
+        "applier": "fileDrafts"
+      },
+      {
+        "id": "cards",
+        "fields": [
+          "customCards",
+          "removedCardIds"
+        ],
+        "applier": "packCards"
+      },
+      {
+        "id": "characterSheets",
+        "fields": [
+          "characterOverrides",
+          "gameRulesLayout"
+        ],
+        "applier": "characterSheets"
+      },
+      {
+        "id": "removed",
+        "fields": [
+          "removedRecords",
+          "removedCardIds"
+        ],
+        "applier": "removals"
+      },
+      {
+        "id": "lists",
+        "fields": [
+          "customDecks",
+          "loadouts",
+          "customClasses"
+        ],
+        "applier": "replaceKeys",
+        "targets": [
+          {
+            "field": "customDecks",
+            "file": "{gameRoot}/content/studioDecks.json",
+            "key": "customDecks"
+          },
+          {
+            "field": "customClasses",
+            "file": "{gameRoot}/content/studioDecks.json",
+            "key": "customClasses"
+          },
+          {
+            "field": "loadouts",
+            "file": "{gameRoot}/content/studioLoadouts.json",
+            "key": "loadouts"
+          }
+        ]
+      }
+    ]
+  },
+  "characterSheets": {
+    "$note": "How a project's own player characters (snapshot characterOverrides) become sheets in the copy, the shape the stock sheets have. Every value comes from the character record, its class row or the starter deck file; nothing here is a rule default.",
+    "sheetFile": "{gameRoot}/packs/core/characters/{id}.json",
+    "classesFile": "{gameRoot}/content/classes.json",
+    "starterDeckFile": "{gameRoot}/packs/core/starterDeck.json",
+    "classKind": "class",
+    "idToken": "{id}",
+    "attributePointsKey": "attributePoints",
+    "projectDeck": {
+      "$note": "A project character's opening deck: the deck assigned to it in Studio (its record's deck id), one row per card with the copies the deck states. A character with no deck keeps the class's stock deck.",
+      "decksField": "customDecks",
+      "idField": "id",
+      "classField": "assignedClassId",
+      "$note_classField": "A record that names no deck falls back to a deck assigned to its class.",
+      "recordDeckKey": "deck",
+      "recordDeckIdKey": "deckId",
+      "cardsField": "cardIds",
+      "copiesField": "copies",
+      "deckKey": "classDecks",
+      "cardKey": "card",
+      "copiesKey": "copies",
+      "defaultCopies": 1,
+      "entries": {
+        "$note": "The cards a character's deck shows in Studio (its record's deck entries, whatever their source) are its opening deck, copies merged by card id. A record with no entries uses the assigned deck above. A source listed in skippedSources is dealt another way (a weapon grants its own cards), so it is not written here.",
+        "listKey": "entries",
+        "cardKey": "cardId",
+        "copiesKey": "copies",
+        "sourceKey": "source",
+        "skippedSources": [
+          "weapon"
+        ]
+      },
+      "category": {
+        "$note": "A card whose category bars decks never lands in a deployed deck, even if a stale copies map names it. The category's flags are read from the card types setting in the copy, the card's category from its own row.",
+        "settingStem": "balanceCardTypes",
+        "place": "deck",
+        "customCardsField": "customCards",
+        "cardFiles": [
+          "{gameRoot}/packs/core/cards.json"
+        ],
+        "idKey": "id"
+      }
+    },
+    "hiddenClassFields": {
+      "$note": "A class field the project hid in Choose fields is removed from its class row, so the template row it was cloned from does not leak into the game. Only fields the class schema allows to be absent are listed.",
+      "layoutField": "gameRulesLayout",
+      "hiddenKey": "hiddenFields",
+      "kind": "classes",
+      "prefix": "class.",
+      "blankable": [
+        "kitRelic",
+        "startingSignatureCard",
+        "abilityCard",
+        "cardPool",
+        "description",
+        "cardTint",
+        "glyph"
+      ]
+    },
+    "$note_attributePointsKey": "A project character spends exactly the points its record sets: the game adds none by the tag budget.",
+    "specialsKey": "classSpecials",
+    "classCard": {
+      "$note": "A project class's special card is a passive class card: held while the class is, never in a deck. The player's class row and an enemy of the same class carry it under these keys.",
+      "passiveKey": "specialCardPassive",
+      "enemyKey": "classCardId"
+    },
+    "gearFile": "{gameRoot}/packs/core/gear.json",
+    "outfitGearPrefix": "armor.",
+    "order": 1000,
+    "$note_order": "Sheets sort by order then id; a project's own sheets follow the stock ones.",
+    "gearSlots": {
+      "mainHand": "mainHand",
+      "offHand": "offHand",
+      "armor": "armor"
+    },
+    "relicSlotPrefix": "relic",
+    "typeSeparator": ":",
+    "space": " ",
+    "spaceReplacement": "_",
+    "presentationKeys": [
+      "art",
+      "size",
+      "tint",
+      "artFaces"
+    ],
+    "creation": {
+      "$note": "A project character's creation entry comes from its loadout: the class row's relics, the creation lists and the baseline kit's hands.",
+      "creationFile": "{gameRoot}/content/characterCreation.json",
+      "creationKey": "classes",
+      "minimumKey": "minimumChoices",
+      "kitsFile": "{gameRoot}/content/startingKits.csv",
+      "kitClassColumn": "classId",
+      "kitWhere": {
+        "baseline": "true"
+      },
+      "classRowFields": {
+        "startingRelic": "startingRelic",
+        "kitRelic": "kitRelic"
+      },
+      "creationLists": {
+        "armourIds": [
+          "armor"
+        ],
+        "handIds": [
+          "mainHand",
+          "offHand"
+        ],
+        "relicIds": [
+          "startingRelic",
+          "kitRelic"
+        ]
+      },
+      "kitColumns": {
+        "rightHand": "mainHand",
+        "leftHand": "offHand"
+      },
+      "presetsFile": "{gameRoot}/content/attributeRules.json",
+      "presetsKey": "presets",
+      "presetBaseWeight": 1,
+      "$note_presetBaseWeight": "A mode's points are shared across the attributes by the character's starting attributes plus this weight each.",
+      "modesFile": "{gameRoot}/content/creationModes.json",
+      "forbidBelowBaseline": "forbid"
+    },
+    "enemy": {
+      "$note": "How a project's own enemy characters become enemy sheets and encounters. The sheet comes from the record and the class deck; the encounter's weight and bands are the registry's.",
+      "tierPrefix": "tier.",
+      "defaultTier": "boss",
+      "tierPools": {
+        "minion": "normal",
+        "elite": "elite",
+        "boss": "boss"
+      },
+      "deckKey": "classDecks",
+      "cardKey": "card",
+      "encounter": {
+        "idSuffix": "Encounter",
+        "weight": 20,
+        "floorBand": {
+          "min": 1,
+          "max": 4
+        },
+        "targetBand": {
+          "min": 1,
+          "max": 2
+        },
+        "byTier": {
+          "minion": {
+            "file": "{gameRoot}/content/wealdEncounters.json",
+            "seat": "weald"
+          },
+          "elite": {
+            "file": "{gameRoot}/content/wealdEncounters.json",
+            "seat": "weald"
+          },
+          "boss": {
+            "file": "{gameRoot}/content/reachEncounters.json",
+            "seat": null
+          }
+        },
+        "$note_byTier": "Where an enemy of each tier is placed: its encounter file and seat. The boss is the one final terminal, bound to no seat."
+      },
+      "tagging": {
+        "file": "{gameRoot}/content/tagging.csv",
+        "columns": {
+          "family": "family",
+          "scope": "scope",
+          "objectId": "objectId",
+          "tagId": "tagId"
+        },
+        "enemy": {
+          "family": "enemy",
+          "tag": "classification.enemy"
+        },
+        "encounter": {
+          "family": "encounter",
+          "tag": "classification.encounter"
+        },
+        "enemyMove": {
+          "family": "enemyMove",
+          "tag": "classification.enemyMove"
+        }
+      },
+      "customDeckCardsKey": "cardIds",
+      "defaultArt": "enemy",
+      "$note_defaultArt": "Art key of an enemy whose record sets none; the stock enemies without their own art use it.",
+      "act": {
+        "$note": "The act-file row an authored enemy gets: HP and Poise come from the derived-stat rules, moves from its deck cards (moveSources), Arcane Exposure from the record or this default.",
+        "file": "{gameRoot}/content/act1Enemies.json",
+        "rulesFile": "{gameRoot}/content/derivedStatRules.json",
+        "hpRule": "hp",
+        "poiseRule": "poise",
+        "defaultSize": "medium",
+        "moveIdSeparatorPattern": "[^A-Za-z0-9]+",
+        "damageOp": "damage",
+        "blockOp": "block",
+        "intents": {
+          "attack": "attack",
+          "block": "block",
+          "buff": "buff"
+        },
+        "moveDefaults": {
+          "weight": 10,
+          "maxConsecutive": 2
+        },
+        "arcaneDefault": {
+          "mode": "immune"
+        },
+        "arcaneConfigured": {
+          "mode": "configured",
+          "threshold": 8,
+          "buildupMultiplier": 1,
+          "resetMode": "zero",
+          "overflowPolicy": "discard",
+          "lockPolicy": "whileMagicVulnerable",
+          "onBreak": {
+            "status": "magicVulnerable",
+            "value": 25,
+            "duration": 2
+          }
+        },
+        "cardsFile": "{gameRoot}/packs/core/cards.json",
+        "gameFile": "{gameRoot}/game.json",
+        "defaultWeaknessFeature": "enemyDefaultWeakness",
+        "defaultWeaknesses": [
+          {
+            "to": "blunt",
+            "effect": "damage"
+          }
+        ]
+      }
+    }
+  },
+  "removals": {
+    "$note": "Per record kind (the kinds in projects/startOptions/startOptions.json): files lists the files whose rows (by idKey) are dropped, removeFiles the files named for one record ({id}), references the places that mention a record and are scrubbed (file, at: a dot path with * for every child, action: dropRows with field, pruneIds, dropKeys or pruneTags with tagPrefix). minimum is the fewest rows that must remain, or null. A kind with another applier is handled there. emits lists the ids a drop hands on to a derived kind (a field of each dropped row); a derived kind is not one a project removes but one that follows from another.",
+    "card": {
+      "applier": "packCards",
+      "files": [],
+      "references": [
+        {
+          "file": "{gameRoot}/packs/core/starterDeck.json",
+          "at": "shared",
+          "action": "dropRows",
+          "field": "card"
+        },
+        {
+          "file": "{gameRoot}/packs/core/starterDeck.json",
+          "at": "classDecks.*",
+          "action": "dropRows",
+          "field": "card"
+        },
+        {
+          "file": "{gameRoot}/packs/core/characters.json",
+          "at": "*.defaultDeck",
+          "action": "dropRows",
+          "field": "card"
+        },
+        {
+          "file": "{gameRoot}/packs/core/rewards.json",
+          "at": "classPools.cardLists.*",
+          "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "card"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/cardExposure.csv",
+          "action": "dropCsvRows",
+          "column": "cardId"
+        }
+      ],
+      "minimum": null,
+      "idsField": "removedCardIds"
+    },
+    "character": {
+      "applier": "removals",
+      "files": [
+        {
+          "path": "{gameRoot}/packs/core/characters.json",
+          "idKey": "id"
+        },
+        {
+          "path": "{gameRoot}/content/act1Enemies.json",
+          "idKey": "id"
+        },
+        {
+          "path": "{gameRoot}/content/act2Enemies.json",
+          "idKey": "id"
+        },
+        {
+          "path": "{gameRoot}/content/act3Enemies.json",
+          "idKey": "id"
+        }
+      ],
+      "removeFiles": [
+        "{gameRoot}/packs/core/characters/{id}.json"
+      ],
+      "references": [
+        {
+          "file": [
+            "{gameRoot}/packs/core/enemy",
+            "LevelCards",
+            ".json"
+          ],
+          "at": "",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/enemyStateArt.json",
+          "at": "",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/defeatedArt.json",
+          "at": "",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/combatExpansionEquipment.json",
+          "at": "enemies",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/wealdEncounters.json",
+          "at": "",
+          "action": "dropRowsIncluding",
+          "field": "enemies",
+          "emits": [
+            {
+              "kind": "encounter",
+              "field": "id"
+            }
+          ]
+        },
+        {
+          "file": "{gameRoot}/content/marchesEncounters.json",
+          "at": "",
+          "action": "dropRowsIncluding",
+          "field": "enemies",
+          "emits": [
+            {
+              "kind": "encounter",
+              "field": "id"
+            }
+          ]
+        },
+        {
+          "file": "{gameRoot}/content/reachEncounters.json",
+          "at": "",
+          "action": "dropRowsIncluding",
+          "field": "enemies",
+          "emits": [
+            {
+              "kind": "encounter",
+              "field": "id"
+            }
+          ]
+        },
+        {
+          "file": [
+            "{gameRoot}/packs/core/enemy",
+            "Cards",
+            ".json"
+          ],
+          "at": "",
+          "action": "dropRowsByPrefix",
+          "field": "id",
+          "separator": "."
+        },
+        {
+          "file": "{gameRoot}/content/speakers.csv",
+          "action": "clearCsvCells",
+          "column": "portraitKey"
+        },
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "enemy"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "scope",
+          "where": {
+            "family": "enemyMove"
+          }
+        }
+      ],
+      "minimum": {
+        "$note": "At least count rows of file must keep the tag that tools/score-studio/studio/workspace/character/characterConfig.json names at tagPrefixes.player.",
+        "count": 1,
+        "$note_alsoCountsFrom": "A player character the project authored counts too: the overlay writes its sheet.",
+        "alsoCountsFrom": "characterOverrides",
+        "file": "{gameRoot}/packs/core/characters.json",
+        "listField": "tags",
+        "valueFrom": {
+          "file": "tools/score-studio/studio/workspace/character/characterConfig.json",
+          "path": "tagPrefixes.player"
+        }
+      }
+    },
+    "class": {
+      "applier": "removals",
+      "files": [
+        {
+          "path": "{gameRoot}/content/classes.json",
+          "idKey": "id",
+          "emits": [
+            {
+              "kind": "relic",
+              "field": "startingRelic",
+              "unlessHeldIn": [
+                "{gameRoot}/content/classes.json",
+                "{gameRoot}/content/characterCreation.json"
+              ]
+            },
+            {
+              "kind": "relic",
+              "field": "kitRelic",
+              "unlessHeldIn": [
+                "{gameRoot}/content/classes.json",
+                "{gameRoot}/content/characterCreation.json"
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "file": "{gameRoot}/packs/core/starterDeck.json",
+          "at": "classSpecials",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/packs/core/starterDeck.json",
+          "at": "classDecks",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/packs/core/classUnlocks.json",
+          "at": "sequence",
+          "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/packs/core/classUnlocks.json",
+          "at": "initial",
+          "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/content/characterCreation.json",
+          "at": "classes",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/packs/core/cards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/armamentCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/colorlessCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/combatExpansionNewCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/corruptedCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/heraldCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/reaverCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/rogueCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/cards/starseerCards.json",
+          "at": "",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/classTree.csv",
+          "action": "dropCsvRows",
+          "column": "classId"
+        },
+        {
+          "file": "{gameRoot}/content/classMastery.csv",
+          "action": "dropCsvRows",
+          "column": "classId"
+        },
+        {
+          "file": "{gameRoot}/content/startingKits.csv",
+          "action": "dropCsvRows",
+          "column": "classId",
+          "emits": [
+            {
+              "kind": "startingKit",
+              "field": "id"
+            }
+          ]
+        },
+        {
+          "file": "{gameRoot}/content/outfits.csv",
+          "action": "dropCsvRows",
+          "column": "classId",
+          "renameOnly": true
+        },
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "scope",
+          "where": {
+            "family": "armour"
+          },
+          "renameOnly": true
+        },
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "class"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/attributeRules.json",
+          "at": "presets.*",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/derivedStatRules.json",
+          "at": "rules.*.byClass",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/stances.json",
+          "at": "",
+          "action": "clearRowField",
+          "field": "class"
+        },
+        {
+          "file": "{gameRoot}/content/characterCreation.json",
+          "at": "quickStart",
+          "action": "reassignField",
+          "field": "classId",
+          "from": {
+            "file": "{gameRoot}/content/classes.json",
+            "idKey": "id"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/progressionCardFamilies.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "classId",
+          "emits": [
+            {
+              "kind": "card",
+              "field": "id"
+            }
+          ]
+        },
+        {
+          "file": "{gameRoot}/content/progressionFeatUnlocks.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "classId"
+        },
+        {
+          "file": "{gameRoot}/content/progressionUnlockRows.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "classId"
+        },
+        {
+          "file": "{gameRoot}/content/progressionGearRequirements.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "classId"
+        },
+        {
+          "file": "{gameRoot}/content/progressionRelicUnlocks.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "classId"
+        }
+      ],
+      "minimum": null
+    },
+    "item": {
+      "applier": "removals",
+      "files": [
+        {
+          "path": "{gameRoot}/packs/core/gear.json",
+          "idKey": "id"
+        }
+      ],
+      "references": [
+        {
+          "file": "{gameRoot}/packs/core/rewards.json",
+          "at": "equipmentGroups.*.members",
+          "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/packs/core/characters.json",
+          "at": "*.defaultGear",
+          "action": "dropRows",
+          "field": "id"
+        },
+        {
+          "file": "{gameRoot}/content/characterCreation.json",
+          "at": "classes.*.handIds",
+          "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/content/characterCreation.json",
+          "at": "classes.*.armourIds",
+          "action": "pruneIds"
+        },
+        {
+          "file": "{gameRoot}/content/combatExpansionEquipment.json",
+          "at": "armaments",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/weaponCardPackages.json",
+          "at": "",
+          "action": "dropRows",
+          "field": "weaponId"
+        }
+      ],
+      "minimum": null
+    },
+    "encounter": {
+      "$note": "Not a record kind a project removes: the ids of the encounters that lost their enemies, handed on by the character kind (emits), so what names an encounter is scrubbed too.",
+      "derived": true,
+      "applier": "removals",
+      "files": [],
+      "references": [
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "encounter"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/events.json",
+          "at": "",
+          "action": "dropRowsDeep",
+          "field": "encounterId",
+          "emits": [
+            {
+              "kind": "event",
+              "field": "id"
+            },
+            {
+              "kind": "relic",
+              "deepField": "id",
+              "where": {
+                "op": "addRelic"
+              },
+              "unlessHeldIn": "{gameRoot}/content/events.json"
+            }
+          ]
+        }
+      ],
+      "minimum": null
+    },
+    "startingKit": {
+      "$note": "Not a record kind a project removes: the starting kits that left with their class, handed on by the class kind (emits).",
+      "derived": true,
+      "applier": "removals",
+      "files": [],
+      "references": [
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "startingKit"
+          }
+        }
+      ],
+      "minimum": null
+    },
+    "event": {
+      "$note": "Not a record kind a project removes: the events that left with an encounter, handed on by the encounter kind (emits).",
+      "derived": true,
+      "applier": "removals",
+      "files": [],
+      "references": [
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "event"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/eventSpeakers.json",
+          "at": "",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/eventChoiceIds.json",
+          "at": "",
+          "action": "dropKeys"
+        },
+        {
+          "file": "{gameRoot}/content/eventHistoryRequirements.json",
+          "at": "",
+          "action": "dropKeysHolding"
+        },
+        {
+          "file": "{gameRoot}/content/eventChoiceHistoryRequirements.json",
+          "at": "",
+          "action": "dropKeysHolding"
+        },
+        {
+          "file": "{gameRoot}/content/questChains.json",
+          "at": "",
+          "action": "dropKeysHolding"
+        }
+      ],
+      "minimum": null
+    },
+    "relic": {
+      "$note": "Not a record kind a project removes: the relics that only a removed class carried, handed on by the class kind (emits).",
+      "derived": true,
+      "applier": "removals",
+      "files": [
+        {
+          "path": "{gameRoot}/content/relics.json",
+          "idKey": "id"
+        }
+      ],
+      "references": [
+        {
+          "file": "{gameRoot}/content/tagging.csv",
+          "action": "dropCsvRows",
+          "column": "objectId",
+          "where": {
+            "family": "relic"
+          }
+        },
+        {
+          "file": "{gameRoot}/content/nodes.csv",
+          "action": "dropCsvRows",
+          "column": "id"
+        },
+        {
+          "file": "{gameRoot}/content/nodeVariables.csv",
+          "action": "dropCsvRows",
+          "column": "nodeId"
+        },
+        {
+          "file": "{gameRoot}/content/variableBindings.csv",
+          "action": "dropCsvRows",
+          "column": "nodeId"
+        },
+        {
+          "file": "{gameRoot}/content/nodeEffects.json",
+          "at": "",
+          "action": "dropKeys"
+        }
+      ],
+      "minimum": null
+    }
+  },
+  "buildSteps": {
+    "$note": "The build tools the overlay runs, in order. {sourceRoot} and {outRoot} become the overlay's source and out folders inside an argument; {gameRoot} the game folder. A step with whenDrafted runs only when the project drafts one of those files.",
+    "value": [
+      {
+        "$note": "Rebuilds the character sheets' rows in the copy when the project drafts a class file or authors a character, so a drafted class reaches characters.json. whenDrafted lists the drafted files that switch the step on.",
+        "tool": "tools/character-sheets.mjs",
+        "args": [
+          "--write",
+          "--pack",
+          "{sourceRoot}/{gameRoot}/packs/core"
+        ],
+        "whenDrafted": [
+          "{gameRoot}/content/classes.json"
+        ],
+        "whenPayload": [
+          "characterOverrides"
+        ]
+      },
+      {
+        "tool": "tools/active-catalog.mjs",
+        "args": [
+          "--source-root",
+          "{sourceRoot}",
+          "--out-root",
+          "{outRoot}"
+        ]
+      },
+      {
+        "tool": "tools/content-build.mjs",
+        "args": [
+          "--source-root",
+          "{sourceRoot}",
+          "--out-root",
+          "{outRoot}"
+        ]
+      },
+      {
+        "tool": "tools/game-config.mjs",
+        "args": [
+          "build",
+          "--source-root",
+          "{sourceRoot}",
+          "--out-root",
+          "{outRoot}"
+        ]
+      }
+    ],
+    "timeoutMs": 120000,
+    "maxBufferBytes": 8388608
+  },
+  "words": {
+    "$note": "Tokens and words the overlay code uses, so it holds no literals.",
+    "gameRootToken": "{gameRoot}",
+    "gameToken": "{game}",
+    "sourceRootToken": "{sourceRoot}",
+    "outRootToken": "{outRoot}",
+    "pathSeparator": "/",
+    "parentStep": "..",
+    "encoding": "utf8",
+    "jsonIndent": 2,
+    "lineEnd": "\n",
+    "types": {
+      "object": "object",
+      "string": "string"
+    },
+    "flags": {
+      "$note": "The build tools' flags that point them at an overlay.",
+      "prefix": "-",
+      "sourceRoot": "--source-root",
+      "outRoot": "--out-root"
+    },
+    "projectField": "projectId",
+    "build": {
+      "$note": "How a build step runs: the node binary runs the tool from the repository root.",
+      "tailLines": 20,
+      "lineSplit": "\\r?\\n",
+      "lineJoin": "\n",
+      "queueKeySeparator": "|"
+    },
+    "emptyText": "",
+    "csvWords": {
+      "$note": "Pieces of a CSV table the overlay reads and writes.",
+      "comma": ",",
+      "quote": "\"",
+      "escapedQuote": "\"\"",
+      "comment": "#",
+      "empty": "",
+      "lineBreak": "\n"
+    },
+    "removal": {
+      "$note": "How a removal reference names its place: dot paths with * for every child.",
+      "wildcard": "*",
+      "pathJoiner": ".",
+      "rootPath": "",
+      "csvExtension": ".csv",
+      "dropRowsAction": "dropRows"
+    },
+    "draftSegments": {
+      "$note": "Path pieces a drafted file may not hold.",
+      "parent": "..",
+      "backslash": "\\"
+    },
+    "payloadField": "payload",
+    "activeField": "projectId",
+    "http": {
+      "post": "POST",
+      "get": "GET",
+      "delete": "DELETE",
+      "ok": 200,
+      "badRequest": 400,
+      "forbidden": 403,
+      "notFound": 404,
+      "methodNotAllowed": 405,
+      "tooLarge": 413,
+      "jsonType": "application/json; charset=utf-8",
+      "noStore": "no-store",
+      "contentTypeHeader": "Content-Type",
+      "cacheHeader": "Cache-Control",
+      "defaultType": "application/octet-stream",
+      "extensionTypes": {
+        ".js": "text/javascript; charset=utf-8",
+        ".mjs": "text/javascript; charset=utf-8",
+        ".json": "application/json; charset=utf-8",
+        ".css": "text/css; charset=utf-8"
+      },
+      "headers": {
+        "$note": "Header names and values the route writes.",
+        "contentType": "Content-Type",
+        "cache": "Cache-Control",
+        "sniff": "X-Content-Type-Options",
+        "sniffValue": "nosniff"
+      },
+      "originScheme": "http://",
+      "jsonTypePattern": "^application\\/json(?:\\s*;|$)",
+      "jsonTypeFlags": "i",
+      "originHeader": "origin",
+      "contentTypeKey": "content-type",
+      "urlBase": "http://localhost",
+      "emptyBody": "{}",
+      "refererHeader": "referer"
+    },
+    "reply": {
+      "$note": "Keys of the route's json answers.",
+      "ok": "ok",
+      "error": "error",
+      "warnings": "warnings",
+      "projectId": "projectId",
+      "active": "active",
+      "stale": "stale",
+      "message": "message"
+    },
+    "extensionDot": ".",
+    "saveNamespaceParam": "saveNamespace"
+  },
+  "messages": {
+    "$note": "Plain sentences the overlay reports. {path}, {kind}, {id}, {applier} and {count} are filled in.",
+    "notLocal": "The project overlay is only available from the local Score Studio.",
+    "needsEditorWrite": "The project overlay needs a local --editor-write server.",
+    "sendJsonPost": "Send a JSON POST.",
+    "badProject": "The project id is missing or not a valid project id.",
+    "defaultProject": "The default project is the game itself and has no overlay.",
+    "badPayload": "The payload must be an object.",
+    "bodyTooLarge": "The request body is too large.",
+    "draftBadPath": "A drafted file has an unusable path: {path}.",
+    "cardNotInFile": "Card {id} is outside the card file's id namespaces and was left out.",
+    "cardProblem": "The project's cards cannot be applied: {message}",
+    "keyFileMissing": "No file to set {key} in: {path}.",
+    "badProjectKey": "The overlay cannot be built for this project: {message}",
+    "stepFailed": "{tool} failed: {message}",
+    "unknownApplier": "The overlay registry names an unknown applier: {applier}.",
+    "outsideOverlay": "Refusing to write outside the overlay folder: {path}.",
+    "flagNeedsValue": "{flag} needs a folder.",
+    "flagsTogether": "--source-root and --out-root go together.",
+    "draftNotAllowed": "A drafted file may not be written here: {path}.",
+    "draftCannotCreate": "A drafted file may not be created here: {path}.",
+    "draftBaseMoved": "The game file changed since the draft was taken: {path}.",
+    "unknownRemovalKind": "The project removes a record kind the overlay does not know: {kind}.",
+    "characterNoClass": "The project's character {id} plays a class the project does not have.",
+    "tooFewRemain": "Removing these leaves fewer than {count} {kind} records.",
+    "buildFailed": "The overlay build failed: {message}",
+    "contentBuilt": "content-build (overlay): {count} modules built.",
+    "cleared": "The project overlay is off.",
+    "enemyNoClass": "The project's enemy {id} has no class, so it has no deck."
+  },
+  "validate": {
+    "$note": "How tools/project-overlay-validate.mjs checks a built overlay: it lays the repository's src and engine, then the overlay's out and source over them, in a temporary folder, and runs the game's content validation on that tree.",
+    "repoFolders": [
+      "src",
+      "engine"
+    ],
+    "gameFolder": "games",
+    "overlayOut": "out",
+    "overlaySource": "source",
+    "contentEntry": "src/content/index.js",
+    "validateEntry": "src/model/validate.js",
+    "profileEntry": "src/model/gameProfile.js",
+    "profileId": "default",
+    "$note_profile": "The game boots the bundle with its game profile applied (the profile's own and project cards), so the check applies the same profile.",
+    "gameFile": "{gameRoot}/game.json",
+    "featureRegistryEntry": "src/content/generated/gameFeatures.js",
+    "featureRegistryExport": "gameFeatures",
+    "tempPrefix": "overlay-validate-",
+    "argumentIndex": 2
+  }
+}

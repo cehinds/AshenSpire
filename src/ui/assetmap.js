@@ -68,6 +68,8 @@ export function assetTier(path) {
   return highRes && highRes.has(path) ? 'high' : 'built-in';
 }
 
+let urlGuard = null;
+
 /**
  * assetUrl('assets/sprites/reaver_gold.webp') → the high-res file when a
  * source covers it, else the built-in pack's object when one is loaded (the
@@ -76,7 +78,13 @@ export function assetTier(path) {
  * visibly rather than silently resolving.
  */
 export function assetUrl(path) {
-  return (highRes && highRes.get(path)) || (builtIn && builtIn.get(path)) || ASSET_MAP[path] || path;
+  const resolved = (highRes && highRes.get(path)) || (builtIn && builtIn.get(path)) || ASSET_MAP[path] || path;
+  return urlGuard ? urlGuard(resolved) : resolved;
+}
+
+/** A host (Score Studio) may veto a URL it knows will fail, by returning another address. */
+export function setAssetUrlGuard(guard) {
+  urlGuard = guard;
 }
 
 /**

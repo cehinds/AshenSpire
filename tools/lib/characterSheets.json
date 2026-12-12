@@ -1,14 +1,90 @@
 {
   "$note": "Which data files the character sheet check reads its ids from, per side. A path starts at the repo root; {pack} is the pack folder being checked. shape says how ids are held: list (rows with an id), cards (an object with a cards list) or keys (the object's keys).",
+  "playerRowKeys": {
+    "$note": "Keys a player sheet may carry beside its fixed ones and hands to its characters.json row unchanged: the class card's own modifiers and triggers, read by the class carrier.",
+    "keys": [
+      "modifiers",
+      "triggers"
+    ]
+  },
   "enemy": {
-    "relics": { "file": "{pack}/enemyRelics.json", "shape": "list" }
+    "relics": {
+      "file": "{pack}/enemyRelics.json",
+      "shape": "list"
+    },
+    "cardKind": "card",
+    "playerRelicCatalog": "relics",
+    "catalogField": "catalog",
+    "$note_playerRelicCatalog": "A relic slot with this catalog names a player relic, so a character-built enemy holds the relics its loadout names.",
+    "deckAcceptsPlayerCards": true,
+    "$note_deckAcceptsPlayerCards": "An enemy sheet's deck and reserve may name player cards, so an enemy character built in Studio can fight with its class deck."
   },
   "player": {
-    "relics": { "file": "games/ashenspire/content/relics.json", "shape": "list" },
+    "relics": {
+      "file": "{pack}/../../content/relics.json",
+      "shape": "list"
+    },
     "cards": [
-      { "file": "{pack}/cards.json", "shape": "list" },
-      { "file": "games/ashenspire/packs/base-cards/cards.json", "shape": "cards" }
+      {
+        "file": "{pack}/cards.json",
+        "shape": "list"
+      },
+      {
+        "file": "games/ashenspire/packs/base-cards/cards.json",
+        "shape": "cards"
+      }
     ],
-    "pools": { "file": "{pack}/cardPools.json", "shape": "keys" }
+    "pools": {
+      "file": "{pack}/cardPools.json",
+      "shape": "keys"
+    }
+  },
+  "playerSheet": {
+    "$note": "The keys and reference types a player sheet is checked against (tools/lib/player-sheets.mjs).",
+    "sheetKeys": [
+      "id",
+      "order",
+      "name",
+      "tags",
+      "stats",
+      "derived",
+      "equipment",
+      "relics",
+      "deck",
+      "presentation",
+      "player",
+      "keyOrder"
+    ],
+    "attributePointsKey": "attributePoints",
+    "statsKeys": [
+      "attributes",
+      "attributePriority",
+      "level",
+      "attributePoints"
+    ],
+    "requiredKeys": [
+      "id",
+      "name",
+      "tags",
+      "stats",
+      "equipment",
+      "relics",
+      "deck",
+      "presentation",
+      "player"
+    ],
+    "slotKeys": [
+      "slot",
+      "ref"
+    ],
+    "deckSourceKeys": [
+      "card",
+      "pool"
+    ],
+    "copiesKey": "copies",
+    "gearType": "gear",
+    "relicType": "relic",
+    "cardKey": "card",
+    "poolKey": "pool"
   }
 }

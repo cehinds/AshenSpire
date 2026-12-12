@@ -25,6 +25,8 @@ import {
 import { InitStoredFeatures } from './features/featureStorage.js';
 import {
     LOADING_SHOT_MODE,
+    HoldGalleryLoading,
+    ReleaseGalleryLoading,
     SetCardsLoading,
     SetItemsLoading,
 } from './loadingUi.js';
@@ -95,6 +97,7 @@ function draftPill()
 // The loading screenshot mode stops here, with both galleries and the pill still loading.
 function showLoading()
 {
+    HoldGalleryLoading();
     SetCardsLoading(
         true,
         StudioText(sharedText.cardsTitle),
@@ -256,6 +259,8 @@ async function boot()
     applyWebMode();
     InitTemplatesUi();
     await loadSavedWork();
+    ReleaseGalleryLoading();
+    SyncAllViews();
     MarkWorkspaceReady();
 }
 

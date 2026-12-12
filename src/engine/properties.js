@@ -1,4 +1,5 @@
 import { fixCoreEnabled } from '../model/fixCoreMechanics.js';
+import { ExpandLoose } from '../model/recipes.js';
 // src/engine/properties.js — the one mount path for property rules
 // (docs/proposal-progression-and-property-system.md §3, plan phase 1b)
 //
@@ -38,6 +39,7 @@ import { carrierRules } from '../model/registries.js';
 import { breakPropertyRule } from '../model/breakMeter.js';
 import { equippedPieces, equippedIn, pieceItemRef } from '../model/loadout.js';
 import * as Triggers from './triggers.js';
+import { BusTriggersOf, PassiveModifiersOf } from '../model/passiveTriggers.js';
 
 // The carrier kinds the loadout owns. syncLoadoutProperties manages these and
 // never touches another kind's mounts (a relic or class carrier, later phases).
@@ -85,20 +87,23 @@ function assertCarrier(carrier) {
 const directTriggersOf = def => (Array.isArray(def?.triggers) && def.triggers.length
   ? def.triggers
   : (Array.isArray(def?.eventTriggers) && def.eventTriggers.length ? def.eventTriggers : []));
+const busTriggersOf = def => BusTriggersOf(directTriggersOf(def));
+const modifiersOf = def => [...(def?.modifiers || []), ...PassiveModifiersOf(directTriggersOf(def))];
 const mechanicMetadata = def => ({
   mechanicTags: [...(def?.mechanicTags || [])],
   mechanicBindings: structuredClone(def?.mechanicBindings || []),
-  ...(Array.isArray(def?.modifiers) && def.modifiers.length ? { modifiers: structuredClone(def.modifiers) } : {}),
-  ...(directTriggersOf(def).length ? { triggers: structuredClone(directTriggersOf(def)) } : {}),
+  ...(modifiersOf(def).length ? { modifiers: structuredClone(modifiersOf(def)) } : {}),
+  ...(busTriggersOf(def).length ? { triggers: structuredClone(busTriggersOf(def)) } : {}),
+  ...(def?.reactionGrants?.length ? { reactionGrants: structuredClone(def.reactionGrants) } : {}),
 });
-const hasDirectRules = def => !!(def?.modifiers?.length || directTriggersOf(def).length);
+const hasDirectRules = def => !!(modifiersOf(def).length || busTriggersOf(def).length || def?.reactionGrants?.length);
 const hasMechanics = def => !!(def?.mechanicTags?.length || def?.mechanicBindings?.length || hasDirectRules(def));
 
 export function mountProperties(ctx, carrier) {
   assertCarrier(carrier);
   const baseRules = carrierRules(ctx.registries, carrier.tagIds).map(rule => breakPropertyRule(ctx, rule));
   const directRules = hasDirectRules(carrier)
-    ? [{ modifiers: structuredClone(carrier.modifiers || []), triggers: structuredClone(directTriggersOf(carrier)) }]
+    ? [{ modifiers: structuredClone(modifiersOf(carrier)), triggers: structuredClone(busTriggersOf(carrier)), reactionGrants: structuredClone(carrier.reactionGrants || []) }]
     : [];
   const rules = [...baseRules, ...directRules];
   if (!rules.length && !hasMechanics(carrier)) return null;
@@ -155,7 +160,8 @@ export function loadoutCarriers(registries, loadout, classId, ownerKey, itemUpgr
       ...(authored?.mechanicTags ? { mechanicTags: authored.mechanicTags } : {}),
       ...(authored?.mechanicBindings ? { mechanicBindings: authored.mechanicBindings } : {}),
       ...(authored?.modifiers ? { modifiers: authored.modifiers } : {}),
-      ...(authored?.triggers ? { triggers: authored.triggers } : {}),
+      ...(authored?.triggers ? { triggers: ExpandLoose(registries.recipes, authored.triggers) } : {}),
+      ...(authored?.reactionGrants ? { reactionGrants: authored.reactionGrants } : {}),
       equippedSlotId: slots[index]?.id,
     };
   });
@@ -216,7 +222,8 @@ export function classCarrier(registries, classId, ownerKey, coreTags = []) {
     ...(modern && authored?.mechanicTags ? { mechanicTags: authored.mechanicTags } : {}),
     ...(modern && authored?.mechanicBindings ? { mechanicBindings: authored.mechanicBindings } : {}),
     ...(authored?.modifiers ? { modifiers: authored.modifiers } : {}),
-    ...(authored?.triggers ? { triggers: authored.triggers } : {}),
+    ...(authored?.triggers ? { triggers: ExpandLoose(registries.recipes, authored.triggers) } : {}),
+    ...(authored?.reactionGrants ? { reactionGrants: authored.reactionGrants } : {}),
   };
   const own = def && Array.isArray(def.propertyTags) ? def.propertyTags : [];
   // The run's picked tree nodes (plan phase 5b, run.coreTags) are the core
@@ -384,10 +391,17 @@ export function syncConfiguredEnemyProperties(ctx) {
     const carriers=[];
     for(const [field,catalog,relic] of [['defaultGear','gear',false],['defaultRelics','enemyRelics',true]]) {
       for(const slot of definition[field] || []) {
+        const instanceId=`${slot.id}@${slot.key}`;
+        // A slot naming a registry catalog (a character-built enemy's relic) mounts like the player's.
+        if(slot.catalog) {
+          const carrier=ctx.registries.relics?.has?.(slot.id) ? relicCarrier(ctx.registries,slot.id,enemy.id) : null;
+          if(carrier) carriers.push({...carrier,instanceId,configuredEnemy:true});
+          continue;
+        }
         const source=content[catalog]?.find(row=>row.id===slot.id);
         if(!source || !hasMechanics(source)) continue;
         carriers.push({...mechanicMetadata(source),kind:relic ? 'relic' : source.kind==='armor' ? 'armour' : 'armament',
-          id:source.id,instanceId:`${source.id}@${slot.key}`,ownerKey:enemy.id,tagIds:source.propertyTags || [],configuredEnemy:true});
+          id:source.id,instanceId,ownerKey:enemy.id,tagIds:source.propertyTags || [],configuredEnemy:true});
       }
     }
     const keys=new Set(carriers.map(propertySourceKey));

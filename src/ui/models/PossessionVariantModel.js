@@ -1,5 +1,6 @@
 import { wireframeUi } from '../../content/wireframeUi.js';
 import { relicPropertyRules } from '../../model/registries.js';
+import { WeaponArtsOn } from '../../model/equipmentCompare.js';
 import { balance } from '../../content/balance.js';
 import { HudBarRows } from '../../content/hudBarRows.js';
 import { statuses as statusTable } from '../../content/statuses.js';
@@ -119,7 +120,9 @@ function equipmentRows(registries, item, { bonuses, attributeRequirement }, omit
     else if (attributeRequirement) omit('WC2a1.body.detail2', `The hand (${hand}) gives way to the authored attribute requirement on row one.`, 'hand');
     omit('WC2a1.body.detail1', 'No per-weapon attribute scaling is authored; the row shows intrinsic Attack, Defense and Weight.', 'scaling');
     const art = [];
-    const artIds = item.weaponCardPackage?.weaponArtDefaults || [];
+    const artIds = WeaponArtsOn(registries)
+      ? item.weaponCardPackage?.weaponArtDefaults || []
+      : [];
     if (!item.weaponCardPackage) omit('WC2a1.body.detail3', 'No card package is authored for this armament.', 'weapon art');
     for (const cardId of artIds) {
       const name = registries?.cards?.get?.(cardId)?.name;

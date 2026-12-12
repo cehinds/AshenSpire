@@ -22,7 +22,9 @@ import {
 import * as Control from '../combatStatusControl.js';
 import { enqueueExpandedAction } from '../combatExpansionActions.js';
 import { enemyMoveCarrier, expandedEnemyMove } from '../combatCardTactics.js';
-import { ExpireCombatCounterAtTurnStart, startTacticalTurn } from '../combatMatchups.js';
+import { RecordPlay, ResetPlayLog } from '../playChain.js';
+import { ExpireCombatCounterAtTurnStart, setCombatStance, startTacticalTurn } from '../combatMatchups.js';
+import { sameStance } from '../../model/stanceRules.js';
 import { cancelKnowledgeAction } from '../enemyKnowledge.js';
 import { reconcileWardBlock } from '../../model/blockPresentation.js';
 import * as A from '../actions.js';
@@ -108,11 +110,30 @@ function enemyTurnStart(combat)
     drainQueue(combat);
 }
 
+// An enemy's move joins its play log once its effects have finished, so a chain reads only the
+// moves before it. Its tags wait on the reaction cursor (plain data) while a player reaction pauses it.
+function holdEnemyPlay(combat, cursor, enemy, move, moveId)
+{
+    const carrier = enemyMoveCarrier(enemy, move, moveId, combat);
+    cursor.chainTags = [...(carrier.tags || [])];
+}
+
+function settleEnemyPlay(combat, cursor, enemy)
+{
+    if (!cursor.chainTags || Reactions.reactionPaused(combat))
+    {
+        return;
+    }
+    RecordPlay(combat, enemy, cursor.chainTags);
+    delete cursor.chainTags;
+}
+
 // One enemy's own turn start: its owner-relative hooks (DoT ticks etc.) and, expanded, its status
 // recovery. Leaves the enemy dead when a tick killed it.
 function enemyOwnerTurnStart(combat, enemy)
 {
     ElementTurnStart(combat, enemy); // element identity (W25)
+    ResetPlayLog(combat, enemy);
     if (!enemy.alive)
     {
         return;
@@ -253,6 +274,7 @@ function enemyPhase(combat)
             }
             cursor.stage = 'payload';
         }
+        let played = null;
         if (cursor.stage === 'payload')
         {
             cursor.stage = 'drain';
@@ -282,7 +304,9 @@ function enemyPhase(combat)
                     const move = def.moves[moveId];
                     const spPayment = enemy.pendingMove.spPayment;
                     enemy.pendingMove = null;
-                    executeMovePayload(combat, enemy, move, moveId, { spPayment });
+                    played = executeMovePayload(combat, enemy, move, moveId, { spPayment })
+                        ? null
+                        : { move, moveId };
                 }
                 // else: still charging (delay.turns > 1) — the enemy does nothing.
             }
@@ -304,11 +328,18 @@ function enemyPhase(combat)
                 }
                 else
                 {
-                    executeMovePayload(combat, enemy, move, enemy.intent.moveId);
+                    played = executeMovePayload(combat, enemy, move, enemy.intent.moveId)
+                        ? null
+                        : { move, moveId: enemy.intent.moveId };
                 }
             }
         }
         drainQueue(combat);
+        if (played)
+        {
+            holdEnemyPlay(combat, cursor, enemy, played.move, played.moveId);
+        }
+        settleEnemyPlay(combat, cursor, enemy);
         if (Reactions.reactionPaused(combat))
         {
             return;
@@ -336,6 +367,7 @@ function enemyPhase(combat)
             presentIntent(combat, enemy, def, next.moveId);
             // The UI's "?" row (SPEC §4.6a): this follow-up's own read, rolled once by presentIntent, and what became of it.
             // No move id: a failed read must leave nothing about the move in state.
+            let resolved = false;
             const traced = { read: perceptionRead(combat, enemy), outcome: 'played' };
             ((combat.followTrace ||= {})[enemy.id] ||= []).push(traced);
             const move = expandedEnemyMove(enemy, def.moves[next.moveId], next.moveId, combat);
@@ -347,9 +379,16 @@ function enemyPhase(combat)
             }
             else
             {
-                traced.outcome = executeMovePayload(combat, enemy, move, next.moveId) || 'played';
+                const refusal = executeMovePayload(combat, enemy, move, next.moveId);
+                traced.outcome = refusal || 'played';
+                resolved = !refusal;
             }
             drainQueue(combat);
+            if (resolved)
+            {
+                holdEnemyPlay(combat, cursor, enemy, move, next.moveId);
+            }
+            settleEnemyPlay(combat, cursor, enemy);
             if (Reactions.reactionPaused(combat))
             {
                 return;
@@ -476,6 +515,16 @@ function startDelayedMove(combat, enemy, move, moveId)
 // actions mutate). Order: damage hits, block, then effects.
 // 'enemyMoveStarted' marks the acting enemy so the UI can pace playback
 // one actor at a time (SPEC §7.4); content triggers may also key off it.
+// A move puts its owner in its stance when it plays, before its effects resolve (as a card does).
+function enterMoveStance(combat, enemy, carrier)
+{
+    if (!carrier.combatProfile?.maneuver || sameStance(enemy, carrier, combat))
+    {
+        return;
+    }
+    setCombatStance(combat, enemy, carrier);
+}
+
 function executeMovePayload(combat, enemy, move, moveId, { spPayment } = {})
 {
     const prepaid = core2ActionPolicyEnabled(combat) && spPayment;
@@ -616,6 +665,7 @@ function executeMovePayload(combat, enemy, move, moveId, { spPayment } = {})
     }
     carrier.rangeQuotedPlan = rangeQuote;
     carrier.rangeBaseCosts = { energy: spCost, stamina: spCost, mana: 0 };
+    enterMoveStance(combat, enemy, carrier);
     const group = enqueueExpandedAction(combat, actions, {
         source: enemy,
         target: combat.player,

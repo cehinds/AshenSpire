@@ -1,0 +1,8 @@
+{
+  "$note": "The names Game rules option sources use to read Studio's own records ({ \"records\": name }).",
+  "decks": "decks",
+  "customCards": "customCards",
+  "projectClasses": "projectClasses",
+  "projectPlayers": "projectPlayers",
+  "classesFileEnd": "/content/classes.json"
+}

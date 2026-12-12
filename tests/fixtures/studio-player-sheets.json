@@ -1,0 +1,182 @@
+{
+  "$note": "Inputs and expected sheet for tests/studio-player-sheets.test.mjs and the snapshot build test.",
+  "names": {
+    "sheet": "a Studio player character becomes a stock-shaped sheet",
+    "keys": "the sheet carries only keys a stock player sheet has",
+    "authored": "only the project's own player characters are written",
+    "classRow": "the class row is found by id or by its custom class's name",
+    "snapshot": "the real project snapshot builds an overlay once its character has an id"
+  },
+  "words": {
+    "gearSlots": {
+      "mainHand": "mainHand",
+      "offHand": "offHand",
+      "armor": "armor"
+    },
+    "outfitGearPrefix": "armor.",
+    "relicSlotPrefix": "relic",
+    "space": " ",
+    "spaceReplacement": "_",
+    "presentationKeys": [
+      "art",
+      "size"
+    ],
+    "typeSeparator": ":"
+  },
+  "playerTag": "character.player",
+  "classTag": "class.sample",
+  "order": 1000,
+  "gearIds": [
+    "sampleSword",
+    "armor.samplePlate"
+  ],
+  "special": "core.sampleSpecial",
+  "classRows": [
+    {
+      "id": "sample",
+      "name": "Sample",
+      "description": "Class text."
+    }
+  ],
+  "customClasses": [
+    {
+      "id": "custom_one",
+      "name": "SAMPLE"
+    }
+  ],
+  "record": {
+    "id": "sampleKnight",
+    "name": "Sample Knight",
+    "builtin": false,
+    "enemy": false,
+    "classId": "sample",
+    "level": 1,
+    "description": "",
+    "tags": [
+      "character.player"
+    ],
+    "attributes": {
+      "might": 0,
+      "agility": 0,
+      "constitution": 1,
+      "mind": 0
+    },
+    "presentation": {
+      "art": "",
+      "size": "medium"
+    },
+    "loadout": {
+      "mainHand": "sampleSword",
+      "offHand": "",
+      "armor": "samplePlate",
+      "relics": [
+        "sampleRelic"
+      ]
+    },
+    "deck": {
+      "entries": []
+    }
+  },
+  "expected": {
+    "id": "sampleKnight",
+    "order": 1000,
+    "name": "Sample Knight",
+    "tags": [
+      "character.player",
+      "class.sample"
+    ],
+    "stats": {
+      "attributes": {
+        "might": 0,
+        "agility": 0,
+        "constitution": 1,
+        "mind": 0
+      },
+      "attributePriority": [
+        "constitution",
+        "might",
+        "agility",
+        "mind"
+      ],
+      "level": 1
+    },
+    "derived": null,
+    "equipment": [
+      {
+        "slot": "mainHand",
+        "ref": "gear:sampleSword"
+      },
+      {
+        "slot": "armor",
+        "ref": "gear:armor.samplePlate"
+      }
+    ],
+    "relics": [
+      {
+        "slot": "relic1",
+        "ref": "relic:sampleRelic"
+      }
+    ],
+    "deck": [],
+    "presentation": {
+      "size": "medium"
+    },
+    "player": {
+      "specialCardId": "core.sampleSpecial",
+      "description": "Class text."
+    },
+    "keyOrder": {
+      "row": [
+        "id",
+        "name",
+        "tags",
+        "attributes",
+        "attributePriority",
+        "level",
+        "defaultDeck",
+        "defaultGear",
+        "defaultRelics",
+        "presentation",
+        "player"
+      ]
+    }
+  },
+  "others": [
+    {
+      "id": "stock",
+      "builtin": true,
+      "tags": [
+        "character.player"
+      ]
+    },
+    {
+      "id": "foe",
+      "enemy": true,
+      "tags": [
+        "character.enemy"
+      ]
+    }
+  ],
+  "snapshotFile": ".studio-projects/projectashnsword.json",
+  "snapshotSkip": "the project snapshot is not on this machine",
+  "snapshotRename": {
+    "from": "new_character",
+    "to": "ashenKnight"
+  },
+  "projectId": "snapshot-sheet-test",
+  "sheetPath": "games/ashenspire/packs/core/characters/ashenKnight.json",
+  "encoding": "utf8",
+  "rootStep": "..",
+  "overlayFields": [
+    "gameContent",
+    "gameContentBases",
+    "customCards",
+    "removedCardIds",
+    "removedRecords",
+    "customDecks",
+    "loadouts",
+    "customClasses",
+    "characterOverrides"
+  ],
+  "pathSeparator": "/"
+}

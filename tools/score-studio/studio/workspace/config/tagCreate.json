@@ -1,0 +1,63 @@
+{
+  "$note": "The Create tag dialog of the tag picker: the fields it asks for and the tag tree row it writes (nodes.csv, the one tag list). Words are studioText keys under textRoot. The category choices and the empty/duplicate messages come from contentEditor/customTags.json.",
+  "textRoot": "workspaceInspector.tags.create",
+  "defaultGroup": "",
+  "defaultWeight": 0,
+  "idBlanks": "\\s+",
+  "idBlanksFlags": "g",
+  "keySeparator": ".",
+  "weightRowKey": "weight",
+  "noteContexts": {
+    "$note": "Which note each opener shows: the words say where the tag goes next.",
+    "card": "note",
+    "gear": "noteGear",
+    "condition": "noteCondition"
+  },
+  "defaultNoteContext": "card",
+  "textKeys": {
+    "title": "title",
+    "note": "note",
+    "confirm": "confirm",
+    "noStore": "noStore"
+  },
+  "rows": [
+    {
+      "key": "group",
+      "type": "select",
+      "label": "group",
+      "tip": "groupTip"
+    },
+    {
+      "key": "id",
+      "type": "text",
+      "label": "id",
+      "tip": "idTip"
+    },
+    {
+      "key": "name",
+      "type": "text",
+      "label": "name",
+      "tip": "nameTip"
+    },
+    {
+      "key": "blurb",
+      "type": "textarea",
+      "label": "blurb",
+      "tip": "blurbTip"
+    },
+    {
+      "key": "weight",
+      "type": "text",
+      "label": "weight",
+      "tip": "weightTip"
+    }
+  ],
+  "groupParents": {
+    "$note": "The tag tree root each category files its tags under; any other category uses the custom tags parent node.",
+    "school:": "school",
+    "camp:": "camp",
+    "maneuver:": "maneuver",
+    "range:": "range",
+    "trait:": "trait"
+  }
+}

@@ -6,6 +6,7 @@
     "cards": [
       "balanceCardCharge",
       "balanceCardTypes",
+      "balanceCardSigils",
       "balanceCardUpgrades",
       "balanceCosts",
       "balanceDeck",
@@ -14,13 +15,16 @@
       "balanceCustomTags",
       "balanceTagMechanics",
       "balanceBlockBreakFace",
+      "balanceCardText",
       "balanceMana"
     ],
     "art": [
       "balanceCardArt",
       "balanceCardIconRail",
       "balanceIllustratedCard",
-      "balanceStaminaOrb"
+      "balanceHandFeel",
+      "balanceStaminaOrb",
+      "balanceCardViews"
     ],
     "advanced-ui": [
       "balanceUi",

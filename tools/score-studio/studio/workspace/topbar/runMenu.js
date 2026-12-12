@@ -4,9 +4,7 @@
 import topbarConfig from '../../deployTopbar.json' with { type: 'json' };
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DeleteLocalDeploy } from '../../deployClient.js';
 import {
-    ApplyDeploySummary,
     DeployStatus,
     OnDeployStatusChanged,
 } from '../../deployStatus.js';
@@ -14,20 +12,16 @@ import {
     DeployText,
     Words,
 } from '../../deployText.js';
+import { NotifyInfo } from '../../deployNotify.js';
 import {
-    NotifyError,
-    NotifyInfo,
-} from '../../deployNotify.js';
-import {
+    ActiveRunTarget,
     NotifyRunTargetChanged,
     OnRunTargetChanged,
+    RunTargets,
+    StoreRunTarget,
 } from '../../deployRunTarget.js';
+import { RunTargetAction } from '../../runTargetActions.js';
 import { RevealDeployPane } from '../../deployPaneRegistry.js';
-import { DeployToFeatureBranch } from '../../git/featureDeploy.js';
-import {
-    ReadStoredJson,
-    WriteStoredJson,
-} from '../../studioEnv.js';
 import { DomEvent } from '../../kit/dom.js';
 import { PluralStudioText } from '../../kit/plural.js';
 import {
@@ -45,17 +39,9 @@ import { ShowGame } from './showGame.js';
 import { BindStateMenu } from './stateMenu.js';
 
 const { glyphs, ids, runPlaces } = topbar;
-const { actions: Actions, storageKeys: StorageKey } = topbarConfig;
+const { actions: Actions } = topbarConfig;
 const TEXT_ROOT = 'workspaceTopbar.run';
 const NO_LISTS = 0;
-
-function findTarget(id)
-{
-    const wanted = topbarConfig.targets.find((target) => target.id === id);
-    return wanted ?? topbarConfig.targets.find(
-        (target) => target.id === topbarConfig.defaultTarget,
-    );
-}
 
 function runWords(name, tokens)
 {
@@ -70,7 +56,7 @@ function targetLabel(target)
 /** The chosen run target (from Studio's own storage). */
 export function ChosenRunTarget()
 {
-    return findTarget(ReadStoredJson(StorageKey.target, null));
+    return ActiveRunTarget();
 }
 
 /** The words on the Run button: the target, with the deployed list count for Local Overlay. */
@@ -88,46 +74,18 @@ export function RunLabelText()
     });
 }
 
-async function restoreStock()
-{
-    const answer = await DeleteLocalDeploy();
-    if (!answer.ok)
-    {
-        NotifyError(DeployText(Words.topbar.toasts.runFailed, { error: answer.error }));
-        return false;
-    }
-    ApplyDeploySummary(answer.data.summary);
-    return true;
-}
-
 /** What the Run button does for the chosen target, as Studio's own Run does. */
 export async function RunChosenTarget()
 {
-    const target = ChosenRunTarget();
-    if (target.action === Actions.openUrl)
-    {
-        window.open(target.url, topbarConfig.openUrlTarget, topbarConfig.openUrlFeatures);
-        NotifyInfo(DeployText(Words.topbar.toasts.runUrl, { target: targetLabel(target) }));
-        return;
-    }
-    if (target.action === Actions.featureBranch)
-    {
-        await DeployToFeatureBranch(RefreshBranches);
-        return;
-    }
-    if (target.action === Actions.stock && !(await restoreStock()))
-    {
-        return;
-    }
-    ShowGame();
-    NotifyInfo(DeployText(target.action === Actions.stock
-        ? Words.topbar.toasts.runStock
-        : Words.topbar.toasts.runLocal));
+    await RunTargetAction(ChosenRunTarget(), {
+        showPlay: ShowGame,
+        onBranchChanged: RefreshBranches,
+    });
 }
 
 function chooseTarget(target)
 {
-    WriteStoredJson(StorageKey.target, target.id);
+    StoreRunTarget(target.id);
     NotifyRunTargetChanged();
     NotifyInfo(DeployText(Words.topbar.toasts.targetSelected, { target: targetLabel(target) }));
 }
@@ -186,7 +144,7 @@ function targetItems()
 {
     const unavailable = DeployStatus().unavailable;
     const chosen = ChosenRunTarget();
-    return topbarConfig.targets.map((target) =>
+    return RunTargets().map((target) =>
     {
         const blocked = unavailable && target.usesLocalServer;
         return {

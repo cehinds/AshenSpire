@@ -1,5 +1,7 @@
 import { gameProfileEquipmentReceipt, gameProfileEffectiveAttributes } from './gameProfileGear.js';
 export { gameProfileEquipmentReceipt, gameProfileEffectiveAttributes };
+import { PoiseEnabled } from './simpleCombatFlags.js';
+export { PoiseEnabled };
 import { DYNAMIC_ATTRIBUTE_RULESET_VERSION, deriveStat } from './derivedStats.js';
 // Profile-selected run policies. Legacy profiles never enter these branches.
 import { gameModule, gameContent } from './gameProfile.js';
@@ -10,7 +12,13 @@ import { CLASS_LEVEL_BONUS_VERSION } from './classLevelBonus.js';
 import { AttributeIdsOf } from './attributeIds.js';
 import { MigrateRetiredAllocation, MigrateRetiredRuleRows } from './attributes.js';
 import { attributeRules } from '../content/generated/attributeRules.js';
-import { CombatRatingsEnabled, CONTENT_KEYS, POISE_RATING_ID } from './simpleCombatFlags.js';
+import {
+  CombatRatingsEnabled,
+  CONTENT_KEYS,
+  PerLevelGrowthEnabled,
+  POISE_RATING_ID,
+} from './simpleCombatFlags.js';
+import { CardEntersPlace, CardPlaces } from './cardPlaces.js';
 export const isConfiguredRun =(subject) => (subject?.gameProfile || subject)?.foundation?.mode === 'configured';
 // A profile pinned before the four-attribute change carries its class allocations on retired seats.
 export function gameProfileAttributes(subject, classId)
@@ -41,6 +49,13 @@ export function gameProfileClassAvailable(subject, meta = {}, classId) {
   return [...rules.initial, ...activeSequence.slice(0, state?.completedRunIds?.length || 0)].includes(classId);
 }
 const unlockKey = (subject) => (subject.gameProfile || subject).id;
+
+// The class a new run opens with: the profile's first unlocked class, as New Game picks it
+// (the authored starting classes first, then the class list's order), or null when none is open.
+export function StartingClassId(subject, classIds, meta = {}) {
+  const initial = gameContent(subject, CONTENT_KEYS.classUnlocks)?.initial ?? [];
+  return [...initial, ...classIds].find(id => classIds.includes(id) && gameProfileClassAvailable(subject, meta, id)) ?? null;
+}
 
 export function gameProfileCompletedRunMeta(subject, meta, result) {
   const rules = gameContent(subject, 'classUnlocks');
@@ -157,7 +172,7 @@ export function gameProfileStatOptions(subject, options = {}, classId = subject?
   // after the first). A run layer, not the explicit override, so a relic's flat bonus still adds to the base.
   const pools = {};
   for (const [id, base] of Object.entries(stats.poolBases || {})) pools[id] = { ...(pools[id] || {}), base };
-  for (const [id, perLevel] of Object.entries(stats.levelGrowth || {})) pools[id] = { ...(pools[id] || {}), perLevel };
+  for (const [id, perLevel] of Object.entries(PerLevelGrowthEnabled(subject) ? stats.levelGrowth || {} : {})) pools[id] = { ...(pools[id] || {}), perLevel };
   const runModifiers = Array.isArray(options.runModifiers) ? options.runModifiers : options.runModifiers ? [options.runModifiers] : [];
   return { ...options,
     ...(Object.keys(pools).length ? { runModifiers: [...runModifiers, { rules: pools }] } : {}),
@@ -178,7 +193,8 @@ export function initializeGameProfileRun(registries, run, { profileMeta = {} } =
     return;
   }
   for (const id of ids) if (!registries.cards.has(id)) throw new Error(`starterDeck: unknown card '${id}'`);
-  run.deck = ids.map((cardId, i) => ({ instanceId: `gp${i + 1}`, cardId, upgraded: false }));
+  const dealt = ids.filter(id => CardEntersPlace(registries, id, CardPlaces.deck));
+  run.deck = dealt.map((cardId, i) => ({ instanceId: `gp${i + 1}`, cardId, upgraded: false }));
   run.sideboard = [];
   run.equipmentAttackSlotCount = 0;
   run.skills = {};

@@ -24,6 +24,7 @@
       "tools/score-studio/studio.js",
       "tools/attic/**",
       "**/node_modules/**",
+      "tools/score-studio/vendor/**",
       "**/scratch/**",
       "**/dist/**",
       "**/build/**",
@@ -444,6 +445,9 @@
     },
     "tests/card-actions.test.mjs": {
       "max": 56
+    },
+    "tests/card-analysis-nested.test.mjs": {
+      "max": 3
     },
     "tests/card-animation-parity.test.mjs": {
       "max": 83
@@ -1099,9 +1103,6 @@
     "tests/combat-composition.test.mjs": {
       "max": 161
     },
-    "tests/combat-contact-sequence.test.mjs": {
-      "max": 362
-    },
     "tests/combat-context-label.test.mjs": {
       "max": 46
     },
@@ -1152,9 +1153,6 @@
     },
     "tests/combat-enemy-reaction-playback.test.mjs": {
       "max": 17
-    },
-    "tests/combat-enemy-reactions.test.mjs": {
-      "max": 385
     },
     "tests/combat-enemy-slot-key-intent.test.mjs": {
       "max": 12
@@ -1411,9 +1409,6 @@
     "tests/combat-reaction-stack.test.mjs": {
       "max": 312
     },
-    "tests/combat-reactions.test.mjs": {
-      "max": 206
-    },
     "tests/combat-readout-layer.test.mjs": {
       "max": 45
     },
@@ -1525,11 +1520,20 @@
     "tests/combatPose.test.mjs": {
       "max": 98
     },
+    "tests/combatRulesHarness.mjs": {
+      "max": 6
+    },
     "tests/combatant-slot-update.test.mjs": {
       "max": 127
     },
     "tests/combatant-stat-rows.test.mjs": {
       "max": 88
+    },
+    "tests/composed-ability-charge.test.mjs": {
+      "max": 10
+    },
+    "tests/composed-once-per-turn.test.mjs": {
+      "max": 7
     },
     "tests/con-poise.test.mjs": {
       "max": 95
@@ -2194,6 +2198,9 @@
     "tests/editable-classes-and-roster.test.mjs": {
       "max": 64
     },
+    "tests/effect-compose-choice.test.mjs": {
+      "max": 4
+    },
     "tests/effect-count-keywords.test.mjs": {
       "max": 6
     },
@@ -2274,6 +2281,9 @@
     },
     "tests/enemy-cast-effect.test.mjs": {
       "max": 26
+    },
+    "tests/enemy-chain-reaction.test.mjs": {
+      "max": 4
     },
     "tests/enemy-counter-snapshot-ui.test.mjs": {
       "max": 39
@@ -2367,6 +2377,9 @@
     },
     "tests/enemy-reaction-data.test.mjs": {
       "max": 134
+    },
+    "tests/enemy-reaction-nested.test.mjs": {
+      "max": 4
     },
     "tests/enemy-retreat.test.mjs": {
       "max": 61
@@ -2746,6 +2759,9 @@
     "tests/footer-pile-art-aspect.test.mjs": {
       "max": 45
     },
+    "tests/for-each-queued-rows.test.mjs": {
+      "max": 4
+    },
     "tests/force-colour-green.test.mjs": {
       "max": 10
     },
@@ -2929,6 +2945,9 @@
     "tests/guard-bypass-live-plan.test.mjs": {
       "max": 57
     },
+    "tests/guard-outcome.test.mjs": {
+      "max": 2
+    },
     "tests/guilt.test.mjs": {
       "max": 79
     },
@@ -2940,6 +2959,9 @@
     },
     "tests/hand-forwards-surface.test.mjs": {
       "max": 32
+    },
+    "tests/hand-glow.test.mjs": {
+      "max": 6
     },
     "tests/hand-info-badge.test.mjs": {
       "max": 59
@@ -3012,6 +3034,9 @@
     },
     "tests/helpers/checker-cases.mjs": {
       "max": 8
+    },
+    "tests/helpers/codex-fixture-fight.mjs": {
+      "max": 1
     },
     "tests/helpers/combat-layout-plan.mjs": {
       "max": 26
@@ -3376,6 +3401,9 @@
     "tests/literal-asset-references.test.mjs": {
       "max": 73
     },
+    "tests/live-config.test.mjs": {
+      "max": 12
+    },
     "tests/loadout-split.test.mjs": {
       "max": 27
     },
@@ -3634,6 +3662,12 @@
     "tests/paint-signature.test.mjs": {
       "max": 20
     },
+    "tests/passive-modifier-conditions.test.mjs": {
+      "max": 0
+    },
+    "tests/passive-triggers.test.mjs": {
+      "max": 0
+    },
     "tests/pending-entry-checkpoint.test.mjs": {
       "max": 29
     },
@@ -3654,6 +3688,12 @@
     },
     "tests/pierce-block-ignored.test.mjs": {
       "max": 100
+    },
+    "tests/play-chain-suspend.test.mjs": {
+      "max": 3
+    },
+    "tests/play-chain.test.mjs": {
+      "max": 9
     },
     "tests/player-action-glyph-reuse.test.mjs": {
       "max": 62
@@ -3709,11 +3749,17 @@
     "tests/pool-deck-reload.test.mjs": {
       "max": 298
     },
+    "tests/pool-modifier-formula.test.mjs": {
+      "max": 0
+    },
     "tests/pose-invariant-body-size.test.mjs": {
       "max": 30
     },
     "tests/position-window-coordinates.test.mjs": {
       "max": 26
+    },
+    "tests/power-install-guard.test.mjs": {
+      "max": 4
     },
     "tests/pr-restamp.test.mjs": {
       "max": 185
@@ -3951,6 +3997,9 @@
     },
     "tests/relic-properties.test.mjs": {
       "max": 54
+    },
+    "tests/repeat-gates-and-resolve-chain.test.mjs": {
+      "max": 7
     },
     "tests/replay-baselines-before-fight.test.mjs": {
       "max": 21
@@ -4978,6 +5027,9 @@
     "tests/shop-ranked-offers.test.mjs": {
       "max": 39
     },
+    "tests/shot-class.test.mjs": {
+      "max": 9
+    },
     "tests/shot-match.test.mjs": {
       "max": 23
     },
@@ -5191,6 +5243,9 @@
     "tests/stance-list.test.mjs": {
       "max": 21
     },
+    "tests/stance-matchup-rules.test.mjs": {
+      "max": 8
+    },
     "tests/stance-paced-hud.test.mjs": {
       "max": 43
     },
@@ -5283,6 +5338,9 @@
     },
     "tests/studio-card-options.test.mjs": {
       "max": 7
+    },
+    "tests/studio-character-modifiers.test.mjs": {
+      "max": 0
     },
     "tests/studio-checker-panel.test.mjs": {
       "max": 22
@@ -5793,6 +5851,9 @@
     },
     "tests/way-in-fresh-profile.test.mjs": {
       "max": 56
+    },
+    "tests/weapon-arts-feature.test.mjs": {
+      "max": 13
     },
     "tests/weapon-damage-types.test.mjs": {
       "max": 226

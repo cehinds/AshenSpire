@@ -6,6 +6,7 @@ import { CardOwnRulesFor, ProjectEditedCard } from './cardText.js';
 import { LiveCardIdFor } from './cardModel.js';
 import { upgradedDefinition } from '../../../src/model/cardUpgrade.js';
 import { FaceRulesText } from './faceRulesText.js';
+import { CardTypeRegistry } from './liveCardTypes.js';
 
 const CARD_FACE_LEVEL = 'inspect';
 
@@ -54,6 +55,7 @@ export function BuildCardFace(
         ),
         rules: CardOwnRulesFor(def),
         showArt: true,
+        cardTypes: CardTypeRegistry(),
     };
     return renderCard(
         studioRegistries,

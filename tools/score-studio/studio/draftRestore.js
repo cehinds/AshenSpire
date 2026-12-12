@@ -3,6 +3,7 @@
 import { state, StudioUi } from './studioState.js';
 import { Clone } from './studioCore.js';
 import { DRAFT_STORAGE_KEY } from './draft.js';
+import { MarkCharactersSaved } from './workspace/character/characterSavedShapes.js';
 import { StorageKeys } from './kit/storage.js';
 import {
     DefaultProjectId,
@@ -13,6 +14,7 @@ import {
     RemovedRecordsField,
     SetRemovedRecords,
 } from './removedRecords.js';
+import { AddProjectOwnedItems } from './projectOwnedItemsApply.js';
 import { ReplaceLoadouts } from '../loadoutStore.js';
 import { MigrateDecksIntoStore } from './deckItemMigrationApply.js';
 import {
@@ -22,7 +24,7 @@ import {
 } from './history.js';
 import { SyncAllViews } from './views.js';
 import { MoveOldDrafts } from './draftAliases.js';
-import { SyncCustomTagsFromDraft, SyncStancesFromDraft } from './gameRulesHost.js';
+import { ReapplyGameContentDrafts } from './gameContentAppliers.js';
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
@@ -116,6 +118,7 @@ function restoreLists(draft, draftArtLayers)
     if (Array.isArray(draft.characterOverrides))
     {
         state.characterOverrides = draft.characterOverrides;
+        MarkCharactersSaved(draft.characterOverrides);
     }
     const catalog = draft.subclassCatalog;
     if (catalog?.kind === SUBCLASS_CATALOG_KIND && Array.isArray(catalog.lists))
@@ -184,8 +187,7 @@ async function applyDraft(draft)
         ? draft.gameContentBases
         : {};
     await MoveOldDrafts(state.gameContent, state.gameContentBases);
-    SyncCustomTagsFromDraft();
-    SyncStancesFromDraft();
+    ReapplyGameContentDrafts();
     state.recentFeatures = Array.isArray(draft.recentFeatures)
         ? draft.recentFeatures
         : [];
@@ -194,6 +196,7 @@ async function applyDraft(draft)
     StudioUi.cardTemplatesUi.restoreDraft(draft.templates);
     restoreItems(draft);
     restoreRemovedRecords(draft);
+    AddProjectOwnedItems();
     if (draft.generatorSettings && typeof draft.generatorSettings === OBJECT_TYPE)
     {
         state.generatorSettings = draft.generatorSettings;

@@ -13,7 +13,8 @@ import {
     StanceLabel,
 } from '../../dynamicChoices.js';
 import { TriggerPreviewSentence } from '../../effectText.js';
-import { IsTargetlessOp } from '../../featureDefaults.js';
+import { CatalogueSummary } from './triggerConditionCatalogue.js';
+import { IsTargetDropped, IsTargetlessOp } from '../../featureDefaults.js';
 import { Capitalise } from '../../studioCore.js';
 import {
     ConditionVocabWords,
@@ -26,6 +27,11 @@ import {
     TriggerEventPhrase,
     UnwrapPredicate,
 } from '../../triggerWords.js';
+import { TriggerEffectRows } from '../../../engineAdapter.js';
+import {
+    OffFeatureKinds,
+    WithoutOffFeature,
+} from '../../features/offFeatureFilter.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import {
     EffectName,
@@ -60,6 +66,8 @@ const {
 const EFFECT_PREFIX = triggersSection.addPrefixes[0];
 const STATUS_PREFIX = triggersSection.addPrefixes[1];
 const CHANGE_ATTRIBUTE_OP = opGroups.changeAttribute;
+const MODIFIER_OP = opGroups.modifier;
+const MODIFIER_ATTRIBUTE_TARGET = opGroups.modifierAttributeTarget;
 const ENTER_STANCE_OP = opGroups.enterStance;
 const STATUS_PARAM_OPS = new Set(opGroups.statusParam);
 const CARD_REF_OPS = new Set(opGroups.cardRef);
@@ -74,12 +82,26 @@ const CHANCE_FULL_RATIO = 1;
 const MIN_STACKS_DEFAULT = conditionRanges.minStacks.default;
 const UNTARGETED_EVENTS = new Set(triggersSection.untargetedEvents);
 const OBJECT_TYPE = text.types.object;
+const COMPOSE = triggersSection.compose;
+const COMPOSE_ARGUMENTS = new Map(
+    TriggerEffectRows()
+        .filter((entry) => COMPOSE.ops.includes(entry.id))
+        .map((entry) => [entry.id, entry.arguments]),
+);
+const NO_ITEMS = [];
 
 /** The events the trigger picker offers, as { value, label }, in vocabulary picker order. */
 export function TriggerEventChoices()
 {
-    return EventVocabEntries()
-        .filter((entry) => entry.pickerOrder !== undefined)
+    const offered = EventVocabEntries()
+        .filter((entry) => entry.pickerOrder !== undefined);
+    const shown = WithoutOffFeature(
+        offered,
+        OffFeatureKinds.events,
+        (entry) => entry.id,
+    );
+
+    return [...shown]
         .sort((first, second) => first.pickerOrder - second.pickerOrder)
         .map((entry) => (
             {
@@ -98,6 +120,11 @@ function signedText(value)
 
 function countFieldFor(effect)
 {
+    const composeCount = COMPOSE.countFields[effect.op];
+    if (composeCount)
+    {
+        return { field: composeCount, signed: false, rangeKey: composeCount };
+    }
     if (effect.op === effects.statusOp)
     {
         return { field: effects.stacksField, signed: false, rangeKey: effects.stacksField };
@@ -114,7 +141,18 @@ function countFieldFor(effect)
     {
         return { field: effectFields.bands, signed: true, rangeKey: effectFields.bands };
     }
+    const opRangeKey = triggersSection.ranges.amountRangeByOp[effect.op];
+    if (opRangeKey)
+    {
+        return { field: effects.amountField, signed: true, rangeKey: opRangeKey };
+    }
     return { field: effects.amountField, signed: false, rangeKey: effects.amountField };
+}
+
+function takesAttribute(effect)
+{
+    return effect.op === CHANGE_ATTRIBUTE_OP
+        || (effect.op === MODIFIER_OP && effect.modifies === MODIFIER_ATTRIBUTE_TARGET);
 }
 
 function countOf(effect)
@@ -140,6 +178,7 @@ function countOf(effect)
         text: isNumber && signed
             ? signedText(raw)
             : String(raw),
+        raw,
         editable: isNumber,
     };
 }
@@ -172,15 +211,102 @@ function exhaustModeOf(effect)
         : exhaustModes.hand;
 }
 
-function effectPart(effect, doIndex)
+export function ComposeWord(wordId, wordTokens)
+{
+    return StudioText(
+        [triggersSection.textPath, COMPOSE.textPath, wordId].join(pathSeparator),
+        wordTokens,
+    );
+}
+
+function pathOf(parentPath, position)
+{
+    return parentPath === undefined
+        ? position
+        : [parentPath, position].join(pathSeparator);
+}
+
+function argumentsOfType(effect, type)
+{
+    return (COMPOSE_ARGUMENTS.get(effect.op) ?? NO_ITEMS)
+        .filter((argument) => argument.type === type && argument.name !== COMPOSE.ifField);
+}
+
+function partsOf(list, parentPath)
+{
+    return list.map((effect, position) => effectPart(
+        effect,
+        pathOf(parentPath, position),
+        {
+            position,
+            siblings: list.length,
+        },
+    ));
+}
+
+function childList(effect, doIndex, key, label, list)
+{
+    const listPath = [doIndex, ...key].join(pathSeparator);
+    return {
+        listPath,
+        label,
+        parts: partsOf(list ?? NO_ITEMS, listPath),
+    };
+}
+
+function optionChildren(effect, doIndex)
+{
+    return (effect[COMPOSE.optionsField] ?? NO_ITEMS).map((option, at) => childList(
+        effect,
+        doIndex,
+        [COMPOSE.optionsField, at, COMPOSE.listField],
+        option[COMPOSE.optionNameField] ?? option[COMPOSE.optionIdField],
+        option[COMPOSE.listField],
+    ));
+}
+
+// The lists of effects a combining effect holds: its own named lists, or one per option.
+function childrenOf(effect, doIndex)
+{
+    const lists = argumentsOfType(effect, COMPOSE.listType);
+    return lists.flatMap((argument) => (
+        argument.name === COMPOSE.optionsField
+            ? optionChildren(effect, doIndex)
+            : [childList(
+                effect,
+                doIndex,
+                [argument.name],
+                ComposeWord(COMPOSE.listWords[argument.name]),
+                effect[argument.name],
+            )]
+    ));
+}
+
+function conditionFieldsOf(effect)
+{
+    return argumentsOfType(effect, COMPOSE.conditionType).map((argument) => (
+        {
+            field: argument.name,
+            required: argument.required,
+            label: ComposeWord(COMPOSE.conditionWords[argument.name]),
+            predicate: effect[argument.name] ?? null,
+            text: effect[argument.name]
+                ? conditionLabel(effect[argument.name])
+                : ComposeWord(COMPOSE.noCondition),
+        }
+    ));
+}
+
+function effectPart(effect, doIndex, place = {})
 {
     const isStatus = effect.op === effects.statusOp;
     const isExhaustSelf = effect.op === EXHAUST_OP && effect.self === true;
-    const hasTarget = effect.target !== undefined || !IsTargetlessOp(effect.op);
+    const hasTarget = !IsTargetDropped(effect.op)
+        && (effect.target !== undefined || !IsTargetlessOp(effect.op));
     const fallbackTarget = hasTarget
         ? effectDefaults.target
         : null;
-    const targetValue = effect.target !== undefined
+    const targetValue = hasTarget && effect.target !== undefined
         ? effect.target
         : fallbackTarget;
     const hitsValue = Number.isFinite(effect.hits)
@@ -188,6 +314,16 @@ function effectPart(effect, doIndex)
         : effectDefaults.hits;
     return {
         doIndex,
+        position: place.position ?? doIndex,
+        siblings: place.siblings,
+        children: childrenOf(effect, doIndex),
+        conditions: conditionFieldsOf(effect),
+        over: effect.op === COMPOSE.overOp
+            ? (effect[COMPOSE.overField] ?? '')
+            : null,
+        overText: effect.op === COMPOSE.overOp
+            ? ComposeWord([COMPOSE.sourceWords, effect[COMPOSE.overField]].join(pathSeparator))
+            : '',
         op: effect.op,
         featureValue: featureValueOf(effect),
         id: isStatus
@@ -208,12 +344,15 @@ function effectPart(effect, doIndex)
         targetText: targetValue !== null
             ? TargetName(targetValue)
             : text.noArea,
-        attribute: effect.op === CHANGE_ATTRIBUTE_OP
+        attribute: takesAttribute(effect)
             ? (effect.attribute || '')
             : null,
-        attributeText: effect.op === CHANGE_ATTRIBUTE_OP
+        attributeText: takesAttribute(effect)
             ? AttributeLabel(effect.attribute)
             : '',
+        modifies: effect.op === MODIFIER_OP
+            ? (effect.modifies || '')
+            : null,
         thisTurn: effect.op === CHANGE_ATTRIBUTE_OP
             ? effect.thisTurn === true
             : null,
@@ -316,6 +455,11 @@ function conditionLabel(predicate)
     {
         return chipLabelWord(chipLabelIds.everyNth, { n: predicate.n });
     }
+    const catalogueSummary = CatalogueSummary(predicate);
+    if (catalogueSummary)
+    {
+        return catalogueSummary;
+    }
     const vocab = ConditionVocabWords(predicate.p);
     return Capitalise(vocab || predicate.p);
 }
@@ -397,11 +541,18 @@ function advancedOf(trigger)
     const priority = Number.isInteger(trigger.priority) && trigger.priority !== 0
         ? trigger.priority
         : 0;
+    const highlight = trigger[advanced.fields.highlight] === true;
+    const name = trigger[advanced.fields.name] ?? '';
+    const textTemplate = trigger[advanced.fields.textTemplate] ?? '';
     return {
+        name,
+        textTemplate,
         chancePct,
         limitPerAction,
         priority,
-        hasAny: hasChance || limitPerAction !== null || priority !== 0,
+        highlight,
+        hasAny: hasChance || limitPerAction !== null || priority !== 0 || highlight
+            || Boolean(name) || Boolean(textTemplate),
     };
 }
 
@@ -539,7 +690,7 @@ function rowOf(def, trigger, index)
         index,
         eventId: trigger.on,
         eventText: Capitalise(TriggerEventPhrase(trigger.on)),
-        effects: (trigger.do || []).map(effectPart),
+        effects: partsOf(trigger.do || [], undefined),
         filters: filtersOf(trigger),
         conditions: conditionsOf(trigger),
         combinator: IfCombinator(trigger),

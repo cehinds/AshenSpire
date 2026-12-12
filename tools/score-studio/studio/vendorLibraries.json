@@ -1,0 +1,18 @@
+{
+  "$note": "The vendored Score Studio libraries: where each file is served from and its version. Studio only; the game never loads them.",
+  "moveable": {
+    "file": "/tools/score-studio/vendor/moveable/moveable.min.js",
+    "global": "Moveable",
+    "version": "0.53.0"
+  },
+  "selecto": {
+    "file": "/tools/score-studio/vendor/selecto/selecto.min.js",
+    "global": "Selecto",
+    "version": "1.26.3"
+  },
+  "sortable": {
+    "file": "/tools/score-studio/vendor/sortablejs/Sortable.min.js",
+    "global": "Sortable",
+    "version": "1.15.7"
+  }
+}

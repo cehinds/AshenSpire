@@ -1,0 +1,82 @@
+{
+  "titles": [
+    "an older fit and the pin made from it draw the same rectangle",
+    "a pin with an offset on one edge moves only that edge"
+  ],
+  "docWidth": 360,
+  "layer": {
+    "id": "rules",
+    "x": 10,
+    "y": 300,
+    "w": 200,
+    "h": 100
+  },
+  "base": {
+    "x": 20,
+    "y": 100,
+    "w": 320,
+    "h": 300
+  },
+  "legacyFit": {
+    "fitTo": "panel",
+    "inset": {
+      "unit": "cqw",
+      "all": 3,
+      "top": 7,
+      "right": "",
+      "bottom": "",
+      "left": ""
+    },
+    "x": "",
+    "y": "",
+    "w": "",
+    "h": ""
+  },
+  "pinFit": {
+    "pin": {
+      "to": "panel",
+      "edges": {
+        "top": 7,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      }
+    },
+    "frame": {
+      "x": "",
+      "y": "",
+      "w": "",
+      "h": ""
+    }
+  },
+  "topOnlyFit": {
+    "pin": {
+      "to": "panel",
+      "edges": {
+        "top": 7,
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "frame": {
+      "x": "",
+      "y": "",
+      "w": "",
+      "h": ""
+    }
+  },
+  "keys": [
+    "x",
+    "y",
+    "w",
+    "h"
+  ],
+  "tolerance": 0.001,
+  "unit": 3.6,
+  "axes": {
+    "x": "x",
+    "y": "y",
+    "w": "w"
+  }
+}

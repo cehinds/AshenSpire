@@ -54,7 +54,18 @@ export function SetFieldValue(
     return entry;
 }
 
-/** Sets the field's `path` and every path in its `alsoWrites`, so paired keys stay equal. */
+/** The entry's value for editing: an entry the file lacks is created as an empty object. */
+export function EnsuredEntryValue(entry)
+{
+    const held = entry.Read();
+    if (isContainer(held))
+    {
+        return held;
+    }
+    entry.Write({});
+    return entry.Read();
+}
+
 /** Every path a field writes: its own path, then each `alsoWrites` mirror. */
 export function FieldWritePaths(field)
 {
@@ -68,12 +79,17 @@ export function FieldWritePaths(field)
 /** The value a field shows: its own path's, else the first `alsoWrites` mirror that holds one. */
 export function FieldShownValue(entry, field)
 {
+    if (field.mixed)
+    {
+        return undefined;
+    }
     const held = FieldWritePaths(field)
         .map((path) => LookUpPath(entry, path))
         .find((lookUp) => lookUp.found);
     return held?.value;
 }
 
+/** Sets the field's `path` and every path in its `alsoWrites`, so paired keys stay equal. */
 export function SetFieldWithMirrors(
     entry,
     field,
@@ -132,11 +148,25 @@ export function IsPathSet(value, path)
     return found !== undefined && found !== null;
 }
 
+// `showWhen` is { path, equals }, or { path, in: [values] }: the field shows while that path holds
+// the value (or one of them). A path with no value counts as `equals` an empty text.
+function ShowWhenMet(showWhen, entryValue)
+{
+    const held = ValueAtPath(entryValue, showWhen.path) ?? '';
+    const wanted = showWhen.in ?? [showWhen.equals];
+
+    return wanted.includes(held);
+}
+
 // `hiddenWhen` and `shownWhen` name a path: the field shows only while it is unset, or set.
 export function FieldShown(field, entryValue)
 {
     const isSet = (path) => IsPathSet(entryValue, path);
     if (field.hiddenWhen && isSet(field.hiddenWhen))
+    {
+        return false;
+    }
+    if (field.showWhen && !ShowWhenMet(field.showWhen, entryValue))
     {
         return false;
     }

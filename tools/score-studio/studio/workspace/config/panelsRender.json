@@ -101,7 +101,7 @@
     "wellTab": ".well-tab",
     "backdrop": ".modal-backdrop",
     "titleControls": "button, input, select, textarea, a",
-    "headControls": "button, input, select, label, a",
+    "headControls": "button, input, select, textarea, label, a, [contenteditable]",
     "editable": "input, textarea",
     "flyoutRoot": ".flyout"
   },

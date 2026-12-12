@@ -25,6 +25,7 @@
   "elitePool": "elite",
   "bossPool": "boss",
   "defaultSeed": 42,
+  "scalingKey": "scaling",
   "defaultHpMult": 1,
   "defaultDamageMult": 1,
   "levelsPerActStep": 3,

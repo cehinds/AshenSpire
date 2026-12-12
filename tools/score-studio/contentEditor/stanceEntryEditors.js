@@ -4,6 +4,10 @@ import names from './domNames.json' with { type: 'json' };
 import { RankFeatureChoices } from '../studio/addFeatureSearch.js';
 import { NewEffect, NewStatusEffect } from '../studio/featureDefaults.js';
 import { state } from '../studio/studioState.js';
+import {
+    OffFeatureKinds,
+    SkippedWithOffFeature,
+} from '../studio/features/offFeatureFilter.js';
 import { ExpandingAddButton } from '../studio/workspace/kit/expandAddButton.js';
 import { ValuePicker } from '../studio/workspace/kit/valuePicker.js';
 import {
@@ -87,7 +91,10 @@ export function BonusRowPicker({
     onBonusChange,
 })
 {
-    const skipKeys = fields.bonusesSkipKeys || [];
+    const skipKeys = SkippedWithOffFeature(
+        OffFeatureKinds.stanceBonusKeys,
+        fields.bonusesSkipKeys,
+    );
     const button = Button('', classes.pickerButton, null, text.bonusRowTip);
     const syncLabel = () =>
     {

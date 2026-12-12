@@ -1,12 +1,26 @@
 import { ACTION_SIGILS, SCHOOL_SIGILS, TRADITION_SIGILS, mirrorSigil } from '../../content/combatSigils.js';
 import { esc } from './tooltip.js';
 import { t } from '../strings.js';
+import { TokenColorStyle } from './tokenStyle.js';
+import {
+  FooterMarkDeclarations,
+  FooterMarkLabels,
+  FooterMarkOrder,
+  FooterTagMarkIds,
+} from '../../model/footerMarks.js';
+import {
+  FooterBoxStyle,
+  FooterFitAttribute,
+  WithDeclarations as withDeclarations,
+} from './footerMarkBox.js';
+import footerWords from './footerMarkBox.json' with { type: 'json' };
+import { FillTemplate } from '../../model/textTemplate.js';
 
-export function sigilHtml(id, kind = 'action', { tooltip = true } = {}) {
+export function sigilHtml(id, kind = 'action', { tooltip = true, fit = footerWords.noFit } = {}) {
   const catalog = kind === 'school' ? SCHOOL_SIGILS : kind === 'tradition' ? TRADITION_SIGILS : ACTION_SIGILS;
   const mark = Object.hasOwn(catalog, id) ? catalog[id] : null;
   if (!mark) return '';
-  return `<span class="combat-sigil combat-sigil-${kind}" role="img" aria-label="${esc(mark.label)}" aria-description="${esc(mark.help)}"${tooltip ? ` title="${esc(mark.label + ': ' + mark.help)}"` : ''} data-sigil="${esc(id)}"><svg viewBox="0 0 32 32" fill="${mark.solid ? 'currentColor' : 'none'}" fill-rule="evenodd" stroke="${mark.solid ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${mark.shape}</svg></span>`;
+  return `<span class="combat-sigil combat-sigil-${kind}" role="img" aria-label="${esc(mark.label)}" aria-description="${esc(mark.help)}"${tooltip ? ` title="${esc(mark.label + ': ' + mark.help)}"` : ''}${TokenColorStyle(mark.color)} data-sigil="${esc(id)}"><svg viewBox="0 0 32 32" fill="${mark.solid ? 'currentColor' : 'none'}" fill-rule="evenodd" stroke="${mark.solid ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${fit} aria-hidden="true" focusable="false">${mark.shape}</svg></span>`;
 }
 
 // Under spell traditions only an Arcane or Divine Spell wears its category mark; Shared and schoolless Spells wear the Spell mark alone.
@@ -82,13 +96,15 @@ function subOverrideStyle(override)
   return parts.length ? ` style="${parts.join('')}"` : '';
 }
 
-function bandOverrideStyle(tagsOverride)
+function bandOverrideStyle(tagsOverride, boxStyle = '')
 {
+  const parts = boxStyle
+    ? [boxStyle]
+    : [];
   if (!tagsOverride || typeof tagsOverride !== 'object')
   {
-    return '';
+    return parts.length ? ` style="${parts.join('')}"` : '';
   }
-  const parts = [];
   if (tagsOverride.alignItems)
   {
     parts.push(`align-items:${esc(tagsOverride.alignItems)};`);
@@ -106,7 +122,7 @@ const iconHtml = (inner, className = '', attributes = '', subId = '', subStyle =
   + `${subStyle} data-card-layer="7">${inner}</span>`;
 
 // Under the stance triangle a tag with a look (Counter, Sweep) wears its own mark.
-function stanceTagIconHtml(identity, subOverrides)
+function stanceTagIconHtml(identity, subOverrides, boxFor)
 {
   if (!identity.tagIcon)
   {
@@ -120,14 +136,15 @@ function stanceTagIconHtml(identity, subOverrides)
     ' card-tag-icon',
     attributes,
     'tags.tag',
-    subOverrideStyle(subOverrides?.['tags.tag']),
+    withDeclarations(subOverrideStyle(subOverrides?.['tags.tag']), boxFor(identity.tagIcon)),
   );
 }
 
-// The word under the marks: the active stance's word, else a Spell's type label, else the mark's.
+// The word under the marks: the active stance's word, else a Spell's type label, else the Card
+// Type's own face word, else the mark's.
 function bandLabel(identity, mark)
 {
-  return identity.stanceLabel || identity.displayLabel || mark.label;
+  return identity.stanceLabel || identity.displayLabel || identity.typeLabel || mark.label;
 }
 
 /** The words the card footer prints, lower-cased, for the rail's hide-if-printed rule. */
@@ -141,6 +158,93 @@ export function CardFooterWords(identity)
   return [bandLabel(identity, mark).toLowerCase()];
 }
 
+// The ids of the marks the card's own type draws; a tag mark naming one of them is dropped.
+function ownMarkIds(identity, category)
+{
+  const mirrorId = identity.mirror
+    ? mirrorSigil(identity.mirror).id
+    : null;
+  return [
+    identity.action,
+    category,
+    mirrorId,
+    identity.tagIcon,
+  ].filter(Boolean);
+}
+
+function footerTagMarkIds(identity, category)
+{
+  return FooterTagMarkIds(identity.tagSigils, ownMarkIds(identity, category));
+}
+
+function tagMarkHtml(sigilId, subOverrides, fit, boxFor)
+{
+  return iconHtml(
+    sigilHtml(sigilId, footerWords.kinds.action, { tooltip: false, fit }),
+    footerWords.tagMark.className,
+    FillTemplate(footerWords.tagMark.attribute, { id: esc(sigilId) }),
+    footerWords.tagMark.subComponent,
+    withDeclarations(
+      subOverrideStyle(subOverrides?.[footerWords.tagMark.subComponent]),
+      boxFor(sigilId),
+    ),
+  );
+}
+
+// The marks of the footer in the order it draws them, each as html.
+function footerIcons(identity, category, subOverrides, fit)
+{
+  const count = ownMarkIds(identity, category).length + footerTagMarkIds(identity, category).length;
+  const boxFor = id => FooterMarkDeclarations(id, count);
+  const sigil = (id, kind = footerWords.kinds.action) => sigilHtml(id, kind, { tooltip: false, fit });
+  const action = iconHtml(
+    sigil(identity.action),
+    '',
+    '',
+    'tags.action',
+    withDeclarations(subOverrideStyle(subOverrides?.['tags.action']), boxFor(identity.action)),
+  );
+  const categoryIcon = category
+    ? iconHtml(
+      sigil(category, footerWords.kinds.tradition),
+      ' card-tradition-icon',
+      ` data-tradition="${esc(category)}"`,
+      'tags.tradition',
+      withDeclarations(subOverrideStyle(subOverrides?.['tags.tradition']), boxFor(category)),
+    )
+    : '';
+  const mirror = identity.mirror
+    ? iconHtml(
+      sigil(mirrorSigil(identity.mirror).id),
+      ' card-mirror-icon',
+      '',
+      'tags.mirror',
+      withDeclarations(
+        subOverrideStyle(subOverrides?.['tags.mirror']),
+        boxFor(mirrorSigil(identity.mirror).id),
+      ),
+    )
+    : '';
+  const own = [
+    action,
+    categoryIcon,
+    mirror,
+    stanceTagIconHtml(identity, subOverrides, boxFor),
+  ].filter(Boolean);
+  const tagMarks = footerTagMarkIds(identity, category)
+    .map(sigilId => tagMarkHtml(sigilId, subOverrides, fit, boxFor));
+  return FooterMarkOrder(tagMarks, own);
+}
+
+// The footer's accessible name: the names of its marks, in the order they are drawn.
+function footerLabel(identity, category)
+{
+  const tagIds = footerTagMarkIds(identity, category);
+  const ids = FooterMarkOrder(tagIds, ownMarkIds(identity, category));
+  const labelOf = id => ACTION_SIGILS[id]?.label ?? TRADITION_SIGILS[id]?.label ?? footerWords.blank;
+  return FooterMarkLabels(ids, labelOf);
+}
+
 export function cardSigilsHtml(identity, subOverrides = null) {
   if (!identity) return '';
   const mark = identity.mirror ? mirrorSigil(identity.mirror).mark : ACTION_SIGILS[identity.action];
@@ -149,41 +253,24 @@ export function cardSigilsHtml(identity, subOverrides = null) {
   // mirrored Spell's basic mark. Tradition-aware cards use the type label;
   // generic callers retain the historical basic's word.
   const category = identity.traditions ? categoryMark(identity) : null;
-  const action = iconHtml(
-    sigilHtml(identity.action, 'action', { tooltip: false }),
-    '',
-    '',
-    'tags.action',
-    subOverrideStyle(subOverrides?.['tags.action']),
-  );
-  const categoryIcon = category
-    ? iconHtml(
-      sigilHtml(category, 'tradition', { tooltip: false }),
-      ' card-tradition-icon',
-      ` data-tradition="${esc(category)}"`,
-      'tags.tradition',
-      subOverrideStyle(subOverrides?.['tags.tradition']),
-    )
-    : '';
-  const mirror = identity.mirror
-    ? iconHtml(
-      sigilHtml(mirrorSigil(identity.mirror).id, 'action', { tooltip: false }),
-      ' card-mirror-icon',
-      '',
-      'tags.mirror',
-      subOverrideStyle(subOverrides?.['tags.mirror']),
-    )
-    : '';
   const attributes = (identity.traditions ? ` data-traditions="${esc(identity.traditions.join(' '))}" data-spell-category="${esc(identity.category || 'spell')}"` : '')
     + (identity.mirror ? ` data-mirror="${esc(identity.mirror)}"` : '')
     + (identity.stanceTag ? ` data-stance-tag="${esc(identity.stanceTag)}"` : '');
-  const tagIcon = stanceTagIconHtml(identity, subOverrides);
+  const icons = identity.markHidden
+    ? []
+    : footerIcons(identity, category, subOverrides, FooterFitAttribute());
   const label = esc(bandLabel(identity, mark));
   const labelStyle = subOverrideStyle(subOverrides?.['tags.label']);
-  const bandStyle = bandOverrideStyle(subOverrides?.tags);
+  const bandStyle = bandOverrideStyle(subOverrides?.tags, FooterBoxStyle(icons.length));
+  const markNames = identity.markHidden || !footerTagMarkIds(identity, category).length
+    ? footerWords.blank
+    : footerLabel(identity, category);
+  const nameAttribute = markNames
+    ? FillTemplate(footerWords.groupAttributes, { label: esc(markNames) })
+    : footerWords.blank;
   return `<div class="card-sigil-band" data-card-binding="tags"`
-    + ` data-primary-sigil="${esc(identity.action)}"${attributes}${bandStyle}>`
-    + `${action}${categoryIcon}${mirror}${tagIcon}`
+    + ` data-primary-sigil="${esc(identity.action)}"${attributes}${nameAttribute}${bandStyle}>`
+    + icons.join('')
     + `<span class="card-type-name" data-sub-component="tags.label"${labelStyle} data-card-layer="8">${label}</span></div>`;
 }
 
@@ -200,8 +287,11 @@ function inspectionLabel(identity, kind, mark)
 export function sigilExplanationHtml(identity) {
   if (!identity) return '';
   const category = identity.traditions ? categoryMark(identity) : null;
-  const identities = [['action', identity.action], ...(category ? [['tradition', category]] : []),
-    ['mirror', identity.mirror], ['tag', identity.tagIcon], ['school', identity.school]];
+  if (identity.markHidden) return '';
+  const ownRows = [['action', identity.action], ...(category ? [['tradition', category]] : []),
+    ['mirror', identity.mirror], ['tag', identity.tagIcon]];
+  const tagRows = footerTagMarkIds(identity, category).map(id => [footerWords.kinds.footerTag, id]);
+  const identities = [...FooterMarkOrder(tagRows, ownRows), ['school', identity.school]];
   return `<div class="inspection-sigils">${identities.map(([kind, rawId]) => {
     const catalog = kind === 'school' ? SCHOOL_SIGILS : kind === 'tradition' ? TRADITION_SIGILS : ACTION_SIGILS;
     const sigilKind = kind === 'tag'

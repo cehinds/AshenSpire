@@ -1,0 +1,227 @@
+{
+  "$note": "Cases for per-section text rules: the rules, the card, and the fields or styles they give.",
+  "titles": [
+    "a keyword rule sets the font, bold and caps on the keyword line",
+    "an ability rule sets a larger size and a reminder rule sets italic and a smaller size",
+    "a rule beats global, a section and type beats a section alone, and blank inherits",
+    "unticking a target falls back to global",
+    "old Card wording keys still apply, and a rule beats them",
+    "a rule never wipes the styles a face already has, and removing it puts them back"
+  ],
+  "global": {
+    "fontFamily": "",
+    "fontWeight": "400",
+    "italic": "inherit",
+    "caps": "inherit",
+    "sizeScale": "",
+    "letterSpacingEm": "",
+    "colorToken": ""
+  },
+  "keyword": {
+    "rules": [
+      {
+        "id": "kw",
+        "targets": {
+          "sections": [
+            "keyword"
+          ]
+        },
+        "fontFamily": "display",
+        "fontWeight": "700",
+        "caps": "uppercase",
+        "letterSpacingEm": 0.1
+      }
+    ],
+    "section": "keyword",
+    "styles": {
+      "fontFamily": "var(--font-display)",
+      "fontWeight": "700",
+      "textTransform": "uppercase",
+      "letterSpacing": "0.1em"
+    }
+  },
+  "sizes": {
+    "rules": [
+      {
+        "id": "effect",
+        "targets": {
+          "sections": [
+            "ability"
+          ]
+        },
+        "sizeScale": 1.2
+      },
+      {
+        "id": "note",
+        "targets": {
+          "sections": [
+            "reminder"
+          ]
+        },
+        "italic": "on",
+        "sizeScale": 0.8
+      }
+    ],
+    "ability": {
+      "fontSize": "calc(1em * 1.2)"
+    },
+    "reminder": {
+      "fontStyle": "italic",
+      "fontSize": "calc(1em * 0.8)"
+    },
+    "titleUnscaled": {
+      "section": "title",
+      "rule": {
+        "id": "t",
+        "targets": {
+          "sections": [
+            "title"
+          ]
+        },
+        "sizeScale": 2
+      }
+    }
+  },
+  "precedence": {
+    "rules": [
+      {
+        "id": "all",
+        "targets": {
+          "sections": [
+            "keyword"
+          ]
+        },
+        "fontWeight": "600",
+        "caps": "uppercase"
+      },
+      {
+        "id": "attack",
+        "targets": {
+          "sections": [
+            "keyword"
+          ],
+          "cardTypes": [
+            "attack"
+          ]
+        },
+        "fontWeight": "800",
+        "caps": "inherit"
+      },
+      {
+        "id": "other",
+        "targets": {
+          "sections": [
+            "ability"
+          ]
+        },
+        "fontWeight": "500"
+      }
+    ],
+    "attack": {
+      "fontWeight": "800",
+      "caps": "uppercase"
+    },
+    "skill": {
+      "fontWeight": "600",
+      "caps": "uppercase"
+    },
+    "ability": {
+      "fontWeight": "500"
+    },
+    "title": {
+      "fontWeight": "400"
+    }
+  },
+  "unticked": {
+    "ticked": [
+      {
+        "id": "all",
+        "targets": {
+          "sections": [
+            "keyword",
+            "reminder"
+          ]
+        },
+        "fontWeight": "600"
+      }
+    ],
+    "unticked": [
+      {
+        "id": "all",
+        "targets": {
+          "sections": [
+            "keyword"
+          ]
+        },
+        "fontWeight": "600"
+      }
+    ],
+    "section": "reminder",
+    "ticked600": "600",
+    "fallback": "400"
+  },
+  "legacy": {
+    "wording": {
+      "faceStyle": {
+        "keywordWeight": "700",
+        "reminderStyle": "italic"
+      },
+      "reminder": {
+        "sizeScale": 1.25
+      }
+    },
+    "keyword": {
+      "fontWeight": "700"
+    },
+    "reminder": {
+      "italic": "on",
+      "sizeScale": 1.25
+    },
+    "rules": [
+      {
+        "id": "r",
+        "targets": {
+          "sections": [
+            "reminder"
+          ]
+        },
+        "sizeScale": 1.5,
+        "italic": "off"
+      }
+    ],
+    "reminderOverridden": {
+      "italic": "off",
+      "sizeScale": 1.5
+    }
+  },
+  "restore": {
+    "preset": {
+      "color": "var(--card-ink)",
+      "fontFamily": "Georgia"
+    },
+    "rule": {
+      "id": "c",
+      "targets": {
+        "sections": [
+          "keyword"
+        ]
+      },
+      "colorToken": "gold"
+    },
+    "section": "keyword",
+    "ruled": {
+      "color": "var(--gold)",
+      "fontFamily": "Georgia"
+    }
+  },
+  "names": {
+    "noType": "",
+    "keyword": "keyword",
+    "ability": "ability",
+    "reminder": "reminder",
+    "title": "title",
+    "attack": "attack",
+    "skill": "skill"
+  },
+  "separator": " "
+}

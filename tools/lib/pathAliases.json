@@ -5,6 +5,7 @@
   "flagPrefix": "-",
   "missingGameText": "--game needs a game id",
   "gamePlaceholder": "{game}",
+  "gameRootPath": "games/{game}",
   "gameContentPath": "games/{game}/content",
   "moduleRoots": {
     "$note": "Where modules live: engine modules run any game; game modules hold one game's rules. A module id lives in one root only.",

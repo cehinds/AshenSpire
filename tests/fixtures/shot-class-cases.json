@@ -1,0 +1,23 @@
+{
+  "$note": "Profiles for the quick-fight class: one where the stock class is locked, one with no class open, and a stock run with no profile.",
+  "classIds": ["reaver", "ashen-knight", "rogue"],
+  "stockClassId": "reaver",
+  "lockedProfile": {
+    "formatVersion": 1,
+    "id": "project",
+    "modules": { "class-selection": { "mode": "configured" } },
+    "content": {
+      "classUnlocks": { "initial": ["ashen-knight"], "sequence": ["rogue"], "disabled": ["reaver"] }
+    }
+  },
+  "noneOpenProfile": {
+    "formatVersion": 1,
+    "id": "empty",
+    "modules": { "class-selection": { "mode": "configured" } },
+    "content": {
+      "classUnlocks": { "initial": [], "sequence": [], "disabled": ["reaver", "ashen-knight", "rogue"] }
+    }
+  },
+  "unlockedMeta": { "gameProfileUnlocks": { "project": { "completedRunIds": ["a"] } } },
+  "freshMeta": {}
+}

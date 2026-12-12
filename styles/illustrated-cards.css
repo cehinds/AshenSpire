@@ -55,7 +55,7 @@
    Information keeps schools, damage types and the full tag vocabulary. */
 :root .illustrated-card-face .card-sigil-band {
   position:relative;box-sizing:border-box;padding:0 3cqw;
-  width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:4cqw;
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:var(--footer-gap,4cqw);
   color:#efd09a;
 }
 :root .card-sigil-band .card-action-icon {position:relative;z-index:7;display:inline-flex;align-items:center;justify-content:center;flex:none;filter:drop-shadow(0 .5cqw .5cqw #080604);}
@@ -73,21 +73,101 @@
   background: var(--card-panel);
 }
 
+/* The rules text box reads its padding and alignment from the face's variables (art.json textBox). */
+:root .illustrated-card-face .ic-layer[data-component='rules'] {
+  box-sizing: border-box;
+  padding-top: var(--ic-rules-pad-top, 0);
+  padding-bottom: var(--ic-rules-pad-bottom, 0);
+  padding-left: var(--ic-rules-pad-left, 0);
+  padding-right: var(--ic-rules-pad-right, 0);
+  margin-top: var(--ic-rules-margin-top, 0);
+  margin-right: var(--ic-rules-margin-right, 0);
+  margin-bottom: var(--ic-rules-margin-bottom, 0);
+  margin-left: var(--ic-rules-margin-left, 0);
+  justify-content: var(--ic-rules-justify, center);
+}
+
+/* The keyword line and the reminder line each print on their own line (card wording, faceStyle). */
+:root .illustrated-card .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='keyword'] {
+  display: block;
+  font-weight: var(--ic-keyword-weight, 700);
+}
+
+/* The rule under the keyword line; the variables are only set when it is on (card wording, keywordRule). */
+:root .illustrated-card .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='keyword']:not(:last-child) {
+  border-bottom: var(--ic-keyword-rule-width, 0) solid var(--ic-keyword-rule-color, currentColor);
+  padding-bottom: var(--ic-keyword-rule-gap, 0);
+  margin-bottom: var(--ic-keyword-rule-gap, 0);
+  width: var(--ic-keyword-rule-span, 100%);
+}
+
+/* An anchored text block is pinned to a point of its box and shrinks to the room beyond it (art.json, textBox anchor). */
+:root .illustrated-card-face[data-anchor-y='true'] .ic-layer[data-component='rules'] > .ic-text[data-card-binding='rules'],
+:root .illustrated-card-face[data-anchor-x='true'] .ic-layer[data-component='rules'] > .ic-text[data-card-binding='rules'] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(0, 0);
+}
+
+:root .illustrated-card-face[data-anchor-y='true'] .ic-layer[data-component='rules'] > .ic-text[data-card-binding='rules'] {
+  top: var(--ic-rules-anchor-top);
+  max-height: var(--ic-rules-anchor-room-height) !important;
+  transform: translate(0, var(--ic-rules-anchor-shift-y));
+}
+
+:root .illustrated-card-face[data-anchor-x='true'] .ic-layer[data-component='rules'] > .ic-text[data-card-binding='rules'] {
+  left: var(--ic-rules-anchor-left);
+  width: fit-content;
+  max-width: var(--ic-rules-anchor-room-width);
+  transform: translate(var(--ic-rules-anchor-shift-x), 0);
+}
+
+:root .illustrated-card-face[data-anchor-y='true'][data-anchor-x='true'] .ic-layer[data-component='rules'] > .ic-text[data-card-binding='rules'] {
+  transform: translate(var(--ic-rules-anchor-shift-x), var(--ic-rules-anchor-shift-y));
+}
+
+/* A tight face prints its ability on the keyword line; the rule then sits above the reminder (card wording, abilityJoin). */
+:root .illustrated-card .illustrated-card-face[data-ability-joined='true'] .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='keyword'] {
+  display: inline;
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+:root .illustrated-card .illustrated-card-face[data-ability-joined='true'] .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='keyword']::after {
+  content: var(--ic-ability-joiner, ': ');
+}
+
+:root .illustrated-card .illustrated-card-face[data-ability-joined='true'] .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='reminder'] {
+  border-top: var(--ic-keyword-rule-width, 0) solid var(--ic-keyword-rule-color, currentColor);
+  padding-top: var(--ic-keyword-rule-gap, 0);
+  margin-top: var(--ic-keyword-rule-gap, 0);
+  width: var(--ic-keyword-rule-span, 100%);
+}
+
+:root .illustrated-card .illustrated-card-face[data-reminder-dropped='true'] .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='reminder'] {
+  display: none;
+}
+
+:root .illustrated-card .ic-text[data-face-lines='true'][data-card-binding='rules'] .face-line[data-face-kind='reminder'] {
+  display: block;
+  font-style: var(--ic-reminder-style, italic);
+  font-size: calc(1em * var(--ic-reminder-scale, 1));
+}
+
 :root .deck-view-modal .illustrated-card-face .ic-layer[data-component='rules'] {
-  justify-content: flex-end;
+  justify-content: var(--ic-rules-justify, flex-end);
 }
 :root .inspection-sigils { margin-block:12px;display:grid;gap:10px; }
 :root .inspection-sigil-row { display:flex;align-items:center;gap:12px;line-height:1.5; }
 :root .inspection-sigils .combat-sigil { width:32px;height:32px;color:var(--gold,#d6bd85); }
 
-/* Approved B + B: solid warm-gold identity, in the existing frame. */
-:root .card-sigil-band .combat-sigil-action {width:11.5cqw;height:11.5cqw;max-height:100%;pointer-events:none;}
-:root .card-sigil-band .card-type-name {font:700 7.8cqw/1 Georgia,serif;letter-spacing:.085em;text-transform:uppercase;white-space:nowrap;}
-:root .card-sigil-band[data-traditions] { gap: 2.5cqw; }
-/* A Spell band holds up to three marks: Spell, its Arcane or Divine mark, and a mirrored basic's mark. */
-:root .card-sigil-band[data-traditions] .combat-sigil { width: 9cqw; height: 9cqw; }
-:root .card-sigil-band[data-traditions] .card-type-name { font-size: 7cqw; letter-spacing: .05em; }
-:root .card-sigil-band[data-traditions][data-mirror] .combat-sigil { width: 8cqw; height: 8cqw; }
+/* Every footer mark shares one box. Its size, the gap and the word's size are the --footer-*
+   variables from the footer settings of the Sigils list. */
+:root .card-sigil-band .combat-sigil {width:var(--footer-mark-size,11.5cqw);height:var(--footer-mark-size,11.5cqw);max-height:100%;pointer-events:none;}
+:root .card-sigil-band .card-action-icon {width:var(--footer-mark-size,11.5cqw) !important;height:var(--footer-mark-size,11.5cqw) !important;align-self:var(--footer-mark-align,center);}
+:root .card-sigil-band .card-type-name {font:700 var(--footer-label-size,7.8cqw)/1 Georgia,serif;letter-spacing:var(--footer-label-spacing,.085em);text-transform:uppercase;white-space:nowrap;}
 :root .card-sigil-band[data-traditions] .card-tradition-icon[data-tradition='arcane'] { color: var(--grace); }
 :root .card-sigil-band[data-traditions] .card-tradition-icon[data-tradition='divine'] { color: var(--combat-symbol-gold); }
 :root .illustrated-card-face .card-tag-rail {
@@ -97,6 +177,8 @@
 }
 :root .card-tag-rail .card-tag-symbol {display:flex;width:var(--rail-size,8cqw);height:var(--rail-size,8cqw);flex:none;filter:drop-shadow(0 0 .65cqw #000) drop-shadow(0 0 1.1cqw #000) drop-shadow(0 .7cqw .7cqw #000);}
 :root .card-tag-symbol svg {display:block;width:100%;height:100%;}
+/* Every rail mark shares one box, centred by the markBox align of the rail config. */
+:root .card-tag-rail .card-tag-symbol {align-items:var(--rail-mark-align,center);justify-content:var(--rail-mark-align,center);}
 :root .card-tag-symbol {pointer-events:none;cursor:inherit;}
 /* Card tooltips open only in the card inspector (owner, 2026-11-05): everywhere else a tag symbol is
    decoration, takes no pointer, and a tap on it is a tap on the card. */
@@ -134,7 +216,9 @@
 /* Owner, 2026-11-17: rules lines break evenly, so no word stands alone above the last line, and a word never splits;
    a word too wide for the box shrinks the font instead (illustratedCardFitter.js). */
 :root .illustrated-card-face .ic-text[data-card-binding="rules"],
-:root .illustrated-card-face .ic-text[data-card-binding="rules"] .face-line {text-wrap:balance;overflow-wrap:normal;word-break:normal;}
+:root .illustrated-card-face .ic-text[data-card-binding="rules"] .face-line {text-wrap:var(--ic-rules-wrap,balance);overflow-wrap:normal;word-break:normal;}
+/* A rule that sets Sits in box turns the rules text into a column: parts sit at their anchors, the gap between them stays (text layout, textRules.placement). */
+:root .illustrated-card-face .ic-text[data-part-anchors="true"] {display:flex !important;flex-direction:column;height:100% !important;gap:var(--ic-rules-part-gap,0);}
 /* Whole clauses wrap together within one three-line effect budget. */
 :root .illustrated-card .ic-text[data-face-lines="true"][data-card-binding="rules"] {white-space:normal;}
 :root .illustrated-card .ic-text[data-face-lines="true"][data-card-binding="rules"] .face-line {display:inline;white-space:normal;}
@@ -173,3 +257,11 @@
 /* Playtest 2026-11-17 item 39: on a phone the rules text runs 2pt smaller and shows in full (no line clamp). */
 :root[data-form-factor="mobile"] { --ic-rules-shrink:2pt; }
 :root[data-form-factor="mobile"] .illustrated-card .ic-text[data-card-binding="rules"] { display:block !important; -webkit-line-clamp:unset !important; overflow:visible; }
+
+/* A Card Type's frame tint (Card categories > Frame tint): its colour token, blended as colour over the face. */
+:root { --face-tint-strength: .85; --face-tint-layer: 12; --face-tint-radius: 4cqw; }
+:root .illustrated-card-face[data-face-tint]::after {
+  content:''; position:absolute; inset:0; z-index:var(--face-tint-layer); pointer-events:none;
+  border-radius:var(--face-tint-radius); background:var(--face-tint);
+  mix-blend-mode:color; opacity:var(--face-tint-strength);
+}

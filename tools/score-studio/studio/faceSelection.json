@@ -1,0 +1,136 @@
+{
+  "$note": "drill lists the text lines that a click selects the text box for first; a double-click or Ctrl+click selects the line and Esc goes back up to the box. Which parts of a card face Studio lets you hover and select, and how the selection looks and behaves. Add a part here to make it selectable. A part names its CSS selector, its Game rules section (opened on select), its kind, and for a mark which attribute names it.",
+  "faceSelector": ".illustrated-card-face",
+  "faceKeyHosts": [
+    {
+      "selector": "[data-tile-id]",
+      "attribute": "tileId"
+    },
+    {
+      "selector": "[data-face-key]",
+      "attribute": "faceKey"
+    }
+  ],
+  "faceKeyFallback": "inspector",
+  "keys": {
+    "clear": "Escape",
+    "addModifier": "shiftKey"
+  },
+  "drill": {
+    "outerFirst": [
+      "keyword",
+      "ability",
+      "reminder"
+    ],
+    "doubleClickCount": 2,
+    "keys": [
+      "ctrlKey",
+      "metaKey"
+    ]
+  },
+  "events": {
+    "changed": "studio:face-selection-change"
+  },
+  "classes": {
+    "overlay": "face-sel-overlay",
+    "hover": "face-sel-box face-sel-hover",
+    "selected": "face-sel-box face-sel-selected",
+    "label": "face-sel-label"
+  },
+  "labelGapPx": 3,
+  "idSeparator": "|",
+  "blank": "",
+  "parts": [
+    {
+      "id": "artwork",
+      "label": "Art",
+      "selector": ".ic-layer[data-component=\"art\"]",
+      "section": "",
+      "kind": "badge",
+      "componentId": "art"
+    },
+    {
+      "id": "footerGroup",
+      "label": "Footer marks",
+      "selector": ".card-sigil-band",
+      "section": "footerMarks",
+      "kind": "group"
+    },
+    {
+      "id": "footerMark",
+      "label": "Footer mark",
+      "selector": ".card-sigil-band .card-action-icon",
+      "section": "footerMarks",
+      "kind": "mark",
+      "group": "footerGroup",
+      "markIdSelector": "[data-sigil]",
+      "markIdAttribute": "data-sigil"
+    },
+    {
+      "id": "railGroup",
+      "label": "Right-edge marks",
+      "selector": ".card-tag-rail",
+      "section": "railMarks",
+      "kind": "group"
+    },
+    {
+      "id": "railMark",
+      "label": "Right-edge mark",
+      "selector": ".card-tag-rail .card-tag-symbol",
+      "section": "railMarks",
+      "kind": "mark",
+      "group": "railGroup",
+      "markIdAttribute": "data-tag-id"
+    },
+    {
+      "id": "costBadge",
+      "label": "Cost badge",
+      "selector": "[data-component='stamina-icon']",
+      "section": "",
+      "kind": "badge",
+      "componentId": "stamina-icon"
+    },
+    {
+      "id": "rankBadge",
+      "label": "Rank badge",
+      "selector": ".card-rank",
+      "section": "",
+      "kind": "badge"
+    },
+    {
+      "id": "typeMark",
+      "label": "Class mark",
+      "selector": ".card-tradition-icon",
+      "section": "footerMarks",
+      "kind": "mark",
+      "group": "footerGroup",
+      "markIdSelector": "[data-sigil]",
+      "markIdAttribute": "data-sigil"
+    }
+  ],
+  "dom": {
+    "overlayTag": "div",
+    "labelTag": "span",
+    "domEvents": {
+      "click": "click",
+      "move": "pointermove",
+      "key": "keydown"
+    },
+    "accentProperty": "--face-sel-accent",
+    "varTemplate": "var({value})",
+    "pixels": "{value}px",
+    "negativePixels": "-{value}px",
+    "valueToken": "{value}",
+    "topProperty": "top",
+    "visibilityProperty": "visibility",
+    "hiddenValue": "hidden",
+    "selectedKey": "selected:{value}",
+    "hoverKey": "hover"
+  },
+  "accentVariable": "--accent",
+  "hostSeparator": ",",
+  "single": 1,
+  "ignoreSelector": ".face-sel-chip",
+  "before": -1,
+  "after": 1
+}

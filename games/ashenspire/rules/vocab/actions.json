@@ -386,6 +386,145 @@
       ]
     },
     {
+      "id": "modifier",
+      "words": "change a number while held",
+      "scope": "combat",
+      "handler": "modifier",
+      "spec": {
+        "allowed": [
+          "modifies",
+          "attribute",
+          "amount",
+          "combine",
+          "priority"
+        ],
+        "required": [
+          "modifies",
+          "amount"
+        ],
+        "refs": {
+          "attribute": "attributes"
+        }
+      },
+      "category": "modifiers",
+      "tags": [
+        "stat",
+        "buff"
+      ]
+    },
+    {
+      "id": "ifElse",
+      "words": "if this holds, do these, else those",
+      "scope": "combat",
+      "handler": "ifElse",
+      "spec": {
+        "allowed": [
+          "when",
+          "then",
+          "else"
+        ],
+        "required": [
+          "when",
+          "then"
+        ],
+        "refs": {}
+      },
+      "category": "compose",
+      "tags": [
+        "compose"
+      ]
+    },
+    {
+      "id": "forEach",
+      "words": "for each",
+      "scope": "combat",
+      "handler": "forEach",
+      "spec": {
+        "allowed": [
+          "over",
+          "where",
+          "limit",
+          "do"
+        ],
+        "required": [
+          "over",
+          "do"
+        ],
+        "refs": {}
+      },
+      "category": "compose",
+      "tags": [
+        "compose"
+      ]
+    },
+    {
+      "id": "repeat",
+      "words": "repeat",
+      "scope": "combat",
+      "handler": "repeat",
+      "spec": {
+        "allowed": [
+          "times",
+          "do"
+        ],
+        "required": [
+          "times",
+          "do"
+        ],
+        "refs": {}
+      },
+      "category": "compose",
+      "tags": [
+        "compose"
+      ]
+    },
+    {
+      "id": "chance",
+      "words": "with a chance",
+      "scope": "combat",
+      "handler": "chance",
+      "spec": {
+        "allowed": [
+          "pct",
+          "do",
+          "else"
+        ],
+        "required": [
+          "pct",
+          "do"
+        ],
+        "refs": {}
+      },
+      "category": "compose",
+      "tags": [
+        "compose"
+      ]
+    },
+    {
+      "id": "chooseOne",
+      "words": "choose one",
+      "scope": "combat",
+      "handler": "chooseOne",
+      "spec": {
+        "allowed": [
+          "options"
+        ],
+        "required": [
+          "options"
+        ],
+        "refs": {}
+      },
+      "refusedInTriggers": [
+        {
+          "field": "options"
+        }
+      ],
+      "category": "compose",
+      "tags": [
+        "compose"
+      ]
+    },
+    {
       "id": "changeAttribute",
       "words": "change an attribute",
       "scope": "combat",

@@ -1,0 +1,13 @@
+{
+  "$note": "Changing or removing the footer mark of the card category a face shows: which file and list hold the categories, which flag names the mark, and the value that hides it.",
+  "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+  "section": "cardTypes",
+  "rootPath": "",
+  "typesKey": "types",
+  "idKey": "id",
+  "flagsKey": "flags",
+  "sigilFlag": "sigil",
+  "noSigil": "none",
+  "faceSelector": ".illustrated-card-face",
+  "cardTypeKey": "cardType"
+}

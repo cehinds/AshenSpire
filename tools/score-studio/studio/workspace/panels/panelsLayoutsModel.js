@@ -2,6 +2,8 @@
 // layouts, and the panels' part of the layout JSON file (layoutJson and applyLayout).
 // Pure: nothing here touches the store, the page or a toast.
 import { StudioText } from '../../../studioText.js';
+import layoutDefaults from '../config/layoutDefaults.json' with { type: 'json' };
+import { DefaultLayoutDocument } from '../settings/layoutDefaults.js';
 import { MoveTo, HomeTarget } from './panelsModelMove.js';
 import { Detach } from './panelsModel.js';
 import { GroupById, WellGroupOf } from './panelsModelWell.js';
@@ -76,10 +78,22 @@ export function PresetLetterOf(panels)
     return match || LayoutConfig.unmatchedPresetLetter;
 }
 
+// The default layout is the game file's whole arrangement, so it holds panels and folds, not a
+// recipe on the raw default.
+function defaultLayoutRecipe()
+{
+    const { panels, folded } = DefaultLayoutDocument();
+    return {
+        id: layoutDefaults.layoutId,
+        panels,
+        folded,
+    };
+}
+
 /** The built-in layouts with their words: { id, name, note, hide, open, autoHide, gameWhere }. */
 export function BuiltInLayouts()
 {
-    return LayoutConfig.layouts.list.map((recipe) =>
+    return [defaultLayoutRecipe(), ...LayoutConfig.layouts.list].map((recipe) =>
     {
         const textKey = `${LAYOUT_TEXT_PREFIX}${recipe.id}`;
         return {

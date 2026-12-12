@@ -12,6 +12,16 @@
       "keyPrefix": "stanceRule",
       "originKind": "stance",
       "metaFlag": "stanceEntry"
+    },
+    "power": {
+      "keyPrefix": "powerRule",
+      "originKind": "power",
+      "metaFlag": "powerEntry"
+    },
+    "matchup": {
+      "keyPrefix": "matchupRule",
+      "originKind": "stance",
+      "metaFlag": "matchupEntry"
     }
   }
 }

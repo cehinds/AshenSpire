@@ -6,6 +6,7 @@
   "required": [
     "balanceCardCharge",
     "balanceCardTypes",
+    "balanceCardSigils",
     "balanceCardUpgrades",
     "balanceCosts",
     "balanceDeck",
@@ -14,6 +15,7 @@
     "balanceCustomTags",
     "balanceTagMechanics",
     "balanceBlockBreakFace",
+    "balanceCardText",
     "balanceMana"
   ],
   "additionalProperties": false,
@@ -22,6 +24,9 @@
       "type": "string"
     },
     "balanceCardCharge": {
+      "type": "object"
+    },
+    "balanceCardSigils": {
       "type": "object"
     },
     "balanceCardTypes": {
@@ -52,6 +57,9 @@
       "type": "object"
     },
     "balanceMana": {
+      "type": "object"
+    },
+    "balanceCardText": {
       "type": "object"
     }
   }

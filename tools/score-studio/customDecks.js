@@ -5,6 +5,7 @@
 import { StudioText } from './studioText.js';
 import { WithBoxArt } from './studio/boxArt/boxArtModel.js';
 import { KindOf } from './studio/workspace/kinds/kindRegistry.js';
+import { PrunedCopies } from './deckCopies.js';
 
 export const STUDIO_BUNDLE_SCHEMA = 'ashenspire.studio.bundle.v1';
 export const DEFAULT_CUSTOM_DECKS_PATH = 'games/ashenspire/content/studioDecks.json';
@@ -91,6 +92,7 @@ export function createCustomDeck(
         assignedClassId = null,
         isActiveDeckList = false,
         cardIds = [],
+        copies = undefined,
         notes = '',
         boxArt = null,
     } = {},
@@ -106,13 +108,21 @@ export function createCustomDeck(
     {
         did = `${slugify(id || `${CUSTOM_DECK_ID_PREFIX}${label}`, DECK_SLUG_FALLBACK)}_${n++}`;
     }
+    const heldIds = [...new Set((cardIds || []).map(String).filter(Boolean))];
+    const keptCopies = PrunedCopies({
+        cardIds: heldIds,
+        copies,
+    });
     return WithBoxArt(
         {
             id: did,
             name: label,
             assignedClassId: assignedClassId || null,
             isActiveDeckList: !!isActiveDeckList,
-            cardIds: [...new Set((cardIds || []).map(String).filter(Boolean))],
+            cardIds: heldIds,
+            ...(keptCopies
+                ? { copies: keptCopies }
+                : {}),
             notes: String(notes || ''),
         },
         boxArt,

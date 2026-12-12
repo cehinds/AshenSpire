@@ -9,6 +9,14 @@ import { CONTENT_STATUS } from '../tools/content-editor-error.mjs';
 import { CreateContentFile } from '../tools/content-editor-files.mjs';
 import { HandleContentRequest } from '../tools/content-editor-save.mjs';
 import { FakeResponse, StudioPut } from './helpers/content-editor-requests.mjs';
+import joinedCase from './fixtures/content-editor-create-joined.json' with { type: 'json' };
+import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
+import { EntryTemplates } from '../tools/score-studio/contentEditor/entryTemplates.js';
+import { CreateJoined } from '../tools/score-studio/contentEditor/joinedCreate.js';
+
+const JOINED_CASE = joinedCase;
+const JOINED_INDENT = joinedCase.indent;
+const JOINED_ID_PATTERN = joinedCase.idPattern;
 
 const ENEMY_FOLDER = 'games/ashenspire/packs/core/characters';
 const NEW_PATH = `${ENEMY_FOLDER}/qa.newEnemy${CONTENT_API.listExtension}`;
@@ -63,6 +71,27 @@ test('create keeps the editable path checks of a save', async () =>
         }, path);
     }
     assert.equal(existsSync(join(root, ENEMY_FOLDER, '_reference.json')), false);
+});
+
+test(JOINED_CASE.titles.joinedFile, async () =>
+{
+    const { section, kind, templateId, id, key, expected } = JOINED_CASE;
+    const store = new ContentStore({ ListFolder: async () => [] }, JOINED_INDENT, () => {});
+    const result = await CreateJoined({
+        section,
+        store,
+        templates: new EntryTemplates(kind, {}, JOINED_ID_PATTERN),
+        entries: [],
+        templateId,
+        id,
+    });
+    assert.equal(result.key, key);
+    const [path] = store.DirtyPaths();
+    assert.equal(path, expected.path);
+    const text = store.File(path).codec.Format(null, store.Root(path), JOINED_INDENT);
+    await CreateContentFile(root, path, text);
+    assert.deepEqual(JSON.parse(readRepoFile(path)), expected.value);
+    rmSync(join(root, path));
 });
 
 test('a PUT with create true goes through the create path', async () =>

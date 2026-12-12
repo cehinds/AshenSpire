@@ -5,7 +5,10 @@
     "current": "current",
     "future": "future"
   },
+  "ignoredAreas": ["nextLabel"],
   "areas": {
+    "contentEdits": "history.areas.rules",
+    "gameContent": "history.areas.rules",
     "scoring": "history.areas.scoring",
     "baselineRanks": "history.areas.scoring",
     "cards": "history.areas.cards",

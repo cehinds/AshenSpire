@@ -1,10 +1,12 @@
 // A pane's node: its head (grip, title, tools), its body, and the nodes that hold other panes:
 // stacks, splits and tab groups. Draws from the panels; never changes them.
+import { AttachHeaderFit, MarkPart, PaneHeaderId, TitlePart } from '../kit/headerCollapse.js';
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ToggleNodeFold } from './panelsActions.js';
+import { BindHeadFold } from './panelsHeadFold.js';
 import {
     ActiveTabOf,
     IsNeverRendered,
@@ -117,7 +119,10 @@ function isBareHead(panels, id, custom)
 function nodeHeadParts(panels, id)
 {
     const lead = El(DomTag.Span, classes.group);
-    const title = El(DomTag.Span, classes.nodeTitle, TitleOf(panels, id));
+    const title = MarkPart(
+        El(DomTag.Span, classes.nodeTitle, TitleOf(panels, id)),
+        TitlePart,
+    );
     // The whole head drags the pane, so it carries no separate grip glyph
     lead.append(title);
     if (id === render.propsId || !showsTitle(panels, id))
@@ -139,14 +144,16 @@ function renderNodeHead(panels, id)
     const { lead, custom } = nodeHeadParts(panels, id);
     head.append(lead, custom);
     head.classList.toggle(classes.bareHead, isBareHead(panels, id, custom));
-    head.addEventListener(DomEvent.Click, (event) =>
+    const headerId = PaneHeaderId(id);
+    if (headerId)
     {
-        if (event.target.closest(selectors.headControls))
-        {
-            return;
-        }
-        ToggleNodeFold(id);
-    });
+        AttachHeaderFit(custom, headerId);
+    }
+    BindHeadFold(
+        head,
+        selectors.headControls,
+        () => ToggleNodeFold(id),
+    );
     BindPaneTitle(head, id);
     return head;
 }

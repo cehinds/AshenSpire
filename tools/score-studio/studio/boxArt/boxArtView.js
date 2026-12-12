@@ -6,6 +6,7 @@ import galleryViews from '../workspace/config/galleryViews.json' with { type: 'j
 import { CardFaceStage } from '../cardGalleryTiles.js';
 import { El } from '../workspace/kit/el.js';
 import { FillWhenNear } from '../workspace/gallery/galleryLazy.js';
+import { UrlFor } from '../imageGate.js';
 import {
     ArtAspect,
     BoxArtWithSize,
@@ -76,7 +77,7 @@ export function PlaceBoxArt(zoomNode, boxArt, aspect)
 function imageContent(boxArt)
 {
     const image = El(tags.block, classes.image);
-    image.style.backgroundImage = `url(${JSON.stringify(boxArt[keys.asset])})`;
+    image.style.backgroundImage = `url(${JSON.stringify(UrlFor(boxArt[keys.asset]))})`;
     return image;
 }
 

@@ -83,12 +83,14 @@ function sectionFileSource(source, sections)
     {
         return {
             folder: section.folder,
-            key: section.keyField || DEFAULT_KEY,
+            key: source.key ?? section.keyField ?? DEFAULT_KEY,
             prefix: source.prefix,
             suffix: source.suffix,
             whereSet: source.whereSet,
             whereIn: source.whereIn,
             filledFrom: source.filledFrom,
+            labelField: source.labelField,
+            dropPrefix: source.dropPrefix,
         };
     }
     if (!section?.file)
@@ -100,12 +102,14 @@ function sectionFileSource(source, sections)
     return {
         file: section.file,
         path: group?.each || '',
-        key: section.keyField || DEFAULT_KEY,
+        key: source.key ?? section.keyField ?? DEFAULT_KEY,
         prefix: source.prefix,
         suffix: source.suffix,
         whereSet: source.whereSet,
         whereIn: source.whereIn ?? group?.whereIn,
         filledFrom: source.filledFrom,
+        labelField: source.labelField,
+        dropPrefix: source.dropPrefix,
     };
 }
 
@@ -194,6 +198,15 @@ function listOptions(container, key)
         : [];
 }
 
+// `dropPrefix` takes a leading text off each option, as "damage:" leaves "slashing".
+function withoutLeading(option, source)
+{
+    const text = String(option);
+    return source.dropPrefix && text.startsWith(source.dropPrefix)
+        ? text.slice(source.dropPrefix.length)
+        : text;
+}
+
 // `prefix` and `suffix` wrap each option, as "{values." and "}" make a {values.x} token.
 function withAffixes(options, source)
 {
@@ -201,7 +214,7 @@ function withAffixes(options, source)
     const end = source.suffix || '';
     return options
         .filter((option) => option !== undefined && option !== null)
-        .map((option) => `${start}${option}${end}`);
+        .map((option) => `${start}${withoutLeading(option, source)}${end}`);
 }
 
 // The items a file source lists, after its `whereSet` and `whereIn` filters.
@@ -394,6 +407,13 @@ export function SourceOptions(named, context)
     return withAffixes(resolved.options || [], resolved);
 }
 
+// A union lists each value once, the first member's item winning.
+function uniqueItems(items)
+{
+    const seen = new Set();
+    return items.filter(({ value }) => !seen.has(value) && seen.add(value));
+}
+
 // Keep the source record when a control shows the display name beside its stored ID.
 export function SourceItems(named, context)
 {
@@ -410,7 +430,11 @@ export function SourceItems(named, context)
         }
         return [];
     }
-    const isFile = Boolean(resolved?.file) && !isUnion(resolved);
+    if (isUnion(resolved))
+    {
+        return uniqueItems(resolved[ANY_KEY].flatMap((member) => SourceItems(member, context)));
+    }
+    const isFile = Boolean(resolved?.file);
     const recordRows = IsRecordSource(resolved)
         ? RecordSourceRows(resolved)
         : null;

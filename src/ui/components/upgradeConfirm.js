@@ -4,6 +4,7 @@
 // it"). The modal's frame, header (eyebrow, "Upgrade X?", close), one-line summary and Back / Upgrade footer are the
 // confirmation modal's; this is what goes in its body, in this order: the Stone cost, the recovery preview when
 // the host has one, the card faces before and after side by side, then the updated stat rows under them.
+import { CardMounts, TagCardView } from './cardViews.js';
 import { el } from '../kit/index.js';
 
 /**
@@ -17,7 +18,7 @@ export function upgradeFacesNode({ before, after }) {
   const fits = [];
   for (const [which, node] of [['before', before], ['after', after]]) {
     if (!node) continue;
-    const holder = el('div', { class: 'upgrade-confirm-face-holder' }, node);
+    const holder = TagCardView(el('div', { class: 'upgrade-confirm-face-holder' }, node), CardMounts.upgrade);
     row.append(el('div', { class: `card-upgrade-face ${which}`, dataset: { cardUpgradeFace: which } }, holder));
     fits.push({ holder, node });
   }

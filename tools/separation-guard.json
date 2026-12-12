@@ -16,7 +16,8 @@
       "src/model/profileHandSize.js": "src/engine/gameProfileCombat.js",
       "src/model/elementAffinity.js": "src/engine/elementRules.js",
       "src/model/enemyBurdenRules.js": "src/engine/enemyBurdens.js",
-      "src/engine/combat/": "src/engine/combat.js"
+      "src/engine/combat/": "src/engine/combat.js",
+      "src/model/attributeEffectText.js": "src/model/attributeMigration.js"
     }
   },
   "scopes": [
@@ -102,7 +103,7 @@
   "forbiddenImports": {
     "$note": "A relative import that lands under one of these folders breaks the split unless the importing file is an allowed adapter (a path, or a folder ending in /**).",
     "roots": ["src/", "games/"],
-    "allowedAdapters": ["games/ashenspire/studio/adapter.js", "tools/score-studio/engineAdapter.js"]
+    "allowedAdapters": ["games/ashenspire/studio/adapter.js", "tools/score-studio/engineAdapter.js", "src/model/effectConfig.js"]
   },
   "exclude": {
     "$note": "Generated outputs (globs: `**` any depth, `*` within a folder) that no scope scans: they mirror authored files, so the source is where a reference is fixed.",

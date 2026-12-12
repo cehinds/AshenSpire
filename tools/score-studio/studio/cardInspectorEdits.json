@@ -325,7 +325,12 @@
       "addBurden",
       "castLinkedSpell",
       "grantCardCharge",
-      "grantRollMode"
+      "grantRollMode",
+      "ifElse",
+      "forEach",
+      "repeat",
+      "chance",
+      "chooseOne"
     ],
     "effectAmounts": {
       "$note": "Starting amount per effect op.",
@@ -421,6 +426,40 @@
         "target": "self",
         "roll": "evade",
         "advantage": true
+      },
+      "ifElse": {
+        "when": {
+          "p": "hasBlock",
+          "of": "owner"
+        },
+        "then": [],
+        "else": []
+      },
+      "forEach": {
+        "over": "handCards",
+        "do": []
+      },
+      "repeat": {
+        "times": 2,
+        "do": []
+      },
+      "chance": {
+        "pct": 50,
+        "do": []
+      },
+      "chooseOne": {
+        "options": [
+          {
+            "id": "optionA",
+            "name": "Option A",
+            "do": []
+          },
+          {
+            "id": "optionB",
+            "name": "Option B",
+            "do": []
+          }
+        ]
       }
     },
     "statusStacks": {
@@ -430,7 +469,16 @@
     },
     "defaultStatusStacks": 2,
     "defaultStatusTarget": "enemy",
-    "applyStatusOp": "applyStatus"
+    "applyStatusOp": "applyStatus",
+    "targetlessOps": [
+      "ifElse",
+      "forEach",
+      "repeat",
+      "chance",
+      "chooseOne",
+      "modifier"
+    ],
+    "$note_targetlessOps": "Effects that take no target: the ones that hold other effects (the effects inside do), and a held modifier, which always changes its holder (the engine ignores a target on it). A saved target on one is hidden and dropped on the next edit."
   },
   "directStackOps": {
     "$note": "Effect ops whose amount is the stacks themselves (no hero scaling), with the words (a studioText key) shown on the amount box and, in rowNames, as the row's name.",

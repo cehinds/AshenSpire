@@ -1,0 +1,41 @@
+{
+  "$note": "The Order list in the Flow group of the rules text box part panel (flowOrderList.js): the text lines in flow order, dragged into a new order with SortableJS (library in tools/score-studio/vendor/vendor.json). The rows reuse the Layers row look.",
+  "words": {
+    "title": "Order",
+    "hint": "Drag a line to change the order the text lines are drawn in.",
+    "undo": "Reorder {line}"
+  },
+  "tokens": {
+    "line": "{line}"
+  },
+  "classes": {
+    "block": "ce-part-flow-order",
+    "title": "ce-part-row",
+    "hint": "ce-part-note",
+    "list": "x-list ce-flow-order-list",
+    "row": "x-row layers-row",
+    "name": "layers-name",
+    "dragging": "is-dragging"
+  },
+  "place": {
+    "$note": "The Order block follows the last field of the Flow group (partPanel.json box groups).",
+    "blockSelector": ".ce-part-flow-order",
+    "anchorSelector": "[data-field-path=\"rules.textBox.partGap\"]"
+  },
+  "attributes": {
+    "part": "data-flow-part"
+  },
+  "blank": "",
+  "flowKey": "flow",
+  "orderKey": "order",
+  "scalesSizeKey": "scalesSize",
+  "sortable": {
+    "global": "Sortable",
+    "animationMs": 150,
+    "draggable": ".layers-row"
+  },
+  "tags": {
+    "div": "div",
+    "span": "span"
+  }
+}

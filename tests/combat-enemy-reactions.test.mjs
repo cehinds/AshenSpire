@@ -1,469 +1,881 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { contentBundle } from '../src/content/index.js';
-import { createRegistries } from '../src/model/registries.js';
-import { createCombat, dispatch } from '../src/engine/combat.js';
-import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
-import { combatLogEntries } from '../src/model/combatLog.js';
 import { createRng } from '../src/engine/rng.js';
-import { enemyReactionsActive, reactionMovesOf, incomingAgainst, decideEnemyReaction, clearEnemyReactionRolls, openEnemyWindow } from '../src/engine/enemyReactions.js';
+import { dispatch } from '../src/engine/combat.js';
+import { combatLogEntries } from '../src/model/combatLog.js';
+import { recordKnowledgeEvent } from '../src/engine/enemyKnowledge.js';
+import { restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
+import {
+    clearEnemyReactionRolls,
+    decideEnemyReaction,
+    enemyReactionsActive,
+    incomingAgainst,
+    openEnemyWindow,
+    reactionMovesOf,
+} from '../src/engine/enemyReactions.js';
+import { CountOf, Persist, Select } from './helpers/combat-test-kit.mjs';
+import { Snapshot } from './helpers/contact-sequence-fight.mjs';
+import {
+    Draws,
+    Duelist,
+    EndTurn,
+    FIXTURE,
+    OptionFor,
+    Play,
+    Reply,
+    Solo,
+    TypesOf,
+    UnitFight,
+    WindowArgs,
+} from './helpers/enemy-reaction-fight.mjs';
 
-// A soldier whose authored moves include reaction moves (never rolled as intents).
-const REACTION_MOVES = {
-  attackMove: { intent: 'attack', damage: 1, weight: 1, tags: ['camp:physical', 'maneuver:attack', 'range:melee', 'targeting:single'] },
-  guardA: { intent: 'attack', damage: 3, block: 6, reaction: { on: ['playerAction'], minIncoming: 8 } },
-  riposteB: { intent: 'attack', damage: 4, reaction: { on: ['playerReaction'], chance: 0.5 } },
-  riposteC: { intent: 'attack', damage: 2, reaction: { on: ['playerReaction'], chance: 0 } },
-  guardD: { intent: 'attack', damage: 2, reaction: { on: ['playerAction', 'playerReaction'], chance: 1, minIncoming: 20 } },
-};
+const {
+    counts,
+    engineCases,
+    events,
+    ids,
+    messages,
+    unit,
+    unitCases,
+    windows,
+} = FIXTURE;
+const { duelist } = engineCases;
 
-function fixture({ flag = true, version = 2, moves = REACTION_MOVES } = {}) {
-  moves = { attackMove: REACTION_MOVES.attackMove, ...moves };
-  const registries = createRegistries({ ...contentBundle,
-    enemies: contentBundle.enemies.map(enemy => enemy.id === 'wanderingSoldier' ? { ...enemy, firstMove: 'attackMove', moves } : enemy) });
-  const combat = createCombat({ registries, rng: createRng(4242), combatExpansionVersion: 2, reactionRulesVersion: version,
-    enemyIds: ['wanderingSoldier', 'wanderingSoldier'], player: { classId: 'reaver', maxHp: 100, hp: 100,
-      maxMana: 20, mana: 20, maxStamina: 20, stamina: 20, energyMax: 20, drawPerTurn: 1,
-      deck: [{ cardId: 'strike', instanceId: 'r0', upgraded: false }] } });
-  if (!flag && combat.reactionRules) delete combat.reactionRules.enemyReactions;
-  for (const enemy of combat.enemies) enemy.ratings = { ar: 0, dr: 0, pr: 0, poise: 100, ward: 0 };
-  first = combat.enemies[0];
-  return combat;
+function memoKey(
+    first,
+    group,
+    windowIndex,
+    moveId,
+)
+{
+    return [
+        group,
+        windowIndex,
+        first.id,
+        moveId,
+    ].join(unit.keySeparator);
 }
 
-const draws = combat => combat.rng.getCounters().enemyReaction || 0;
-let first;
-const ids = moves => moves.map(([id]) => id);
-
-test('the flag gates enemy reactions to version 2 with enemyReactions true', () => {
-  assert.equal(enemyReactionsActive(fixture()), true);
-  assert.equal(enemyReactionsActive(fixture({ flag: false })), false);
-  assert.equal(enemyReactionsActive(fixture({ version: 1 })), false);
-  assert.equal(enemyReactionsActive({ reactionRulesVersion: 2 }), false);
-});
-
-test('reactionMovesOf lists the moves that name the window, in authored order', () => {
-  const combat = fixture();
-  assert.deepEqual(ids(reactionMovesOf(combat, first, 'playerAction')), ['guardA', 'guardD']);
-  assert.deepEqual(ids(reactionMovesOf(combat, first, 'playerReaction')), ['riposteB', 'riposteC', 'guardD']);
-  assert.deepEqual(ids(reactionMovesOf(combat, first, 'nowhere')), []);
-});
-
-test('reaction moves are never rolled as intents', () => {
-  const combat = fixture();
-  // The SP pool plans several picks a turn and records each one (SPEC §4.6a), so the history may hold more than one;
-  // every pick is the attack, never a reaction move.
-  for (const enemy of combat.enemies) {
-    assert.ok(enemy.movesHistory.length >= 1);
-    assert.ok(enemy.movesHistory.every((id) => id === 'attackMove'), JSON.stringify(enemy.movesHistory));
-  }
-  assert.equal(first.intent.moveId, 'attackMove');
-});
-
-test('incomingAgainst takes the largest positive amount aimed at the enemy', () => {
-  const group = { targets: {
-    a: { id: first.id, contacts: [{ amount: 5 }, { amount: 9 }, { amount: 0, pressure: 3 }] },
-    b: { id: 'other', contacts: [{ amount: 30 }] },
-  } };
-  assert.equal(incomingAgainst(group, first.id), 9);
-  assert.equal(incomingAgainst({ group }, first.id), 9);
-  assert.equal(incomingAgainst(group, 'nobody'), 0);
-});
-
-test('a window qualifies on minIncoming and takes a chance-1 move without a draw', () => {
-  const combat = fixture();
-  const before = draws(combat);
-  assert.equal(decideEnemyReaction(combat, first, 'playerAction', { groupKey: 'g', windowIndex: 0, incoming: 7 }), null);
-  assert.equal(decideEnemyReaction(combat, first, 'playerAction', { groupKey: 'g', windowIndex: 0, incoming: 8 }), 'guardA');
-  assert.equal(decideEnemyReaction(combat, first, 'playerAction', { groupKey: 'g', windowIndex: 0, incoming: 0 }), null);
-  assert.equal(draws(combat), before);
-});
-
-test('a chance-0 move is never taken and the decision passes to the next move', () => {
-  const combat = fixture({ moves: { riposteC: { intent: 'attack', damage: 2, reaction: { on: ['playerReaction'], chance: 0 } },
-    guardD: { intent: 'attack', damage: 2, reaction: { on: ['playerReaction'], chance: 1 } } } });
-  const before = draws(combat);
-  assert.equal(decideEnemyReaction(combat, first, 'playerReaction', { groupKey: 'g', windowIndex: 1, incoming: 3 }), 'guardD');
-  assert.equal(draws(combat), before);
-});
-
-test('minIncoming 0 qualifies on any push, a pure Block included; the default needs positive incoming', () => {
-  const riposte = reaction => fixture({ moves: { riposteZ: { intent: 'attack', damage: 4, reaction } } });
-  const zero = riposte({ on: ['playerReaction'], minIncoming: 0, chance: 1 });
-  const before = draws(zero);
-  assert.equal(decideEnemyReaction(zero, first, 'playerReaction', { groupKey: 'g', windowIndex: 1, incoming: 0 }), 'riposteZ');
-  assert.equal(draws(zero), before, 'chance 1 takes the move without a draw');
-  const dflt = riposte({ on: ['playerReaction'], chance: 1 });
-  assert.equal(decideEnemyReaction(dflt, first, 'playerReaction', { groupKey: 'g', windowIndex: 1, incoming: 0 }), null);
-  assert.equal(decideEnemyReaction(dflt, first, 'playerReaction', { groupKey: 'g', windowIndex: 1, incoming: 1 }), 'riposteZ');
-});
-
-test('a locked reaction move is offered only once its id is unlocked', () => {
-  const moves = { guardL: { intent: 'attack', damage: 2, locked: true, reaction: { on: ['playerAction'], chance: 1 } } };
-  const combat = fixture({ moves });
-  const args = { groupKey: 'g', windowIndex: 0, incoming: 5 };
-  assert.equal(decideEnemyReaction(combat, first, 'playerAction', args), null);
-  first.unlockedMoves = [...(first.unlockedMoves || []), 'guardL'];
-  assert.equal(decideEnemyReaction(combat, first, 'playerAction', args), 'guardL');
-});
-
-test('a fractional chance draws once and memoises the outcome per window', () => {
-  const moves = { riposteB: { intent: 'attack', damage: 4, reaction: { on: ['playerReaction'], chance: 0.5 } } };
-  const combat = fixture({ moves });
-  const before = draws(combat);
-  const first1 = decideEnemyReaction(combat, first, 'playerReaction', { groupKey: 'g', windowIndex: 1, incoming: 2 });
-  const memo = `g:1:${first.id}:riposteB`;
-  assert.equal(draws(combat), before + 1);
-  assert.equal(combat.enemyReactionRolls[memo], first1 === 'riposteB');
-  assert.equal(decideEnemyReaction(combat, first, 'playerReaction', { groupKey: 'g', windowIndex: 1, incoming: 2 }), first1);
-  assert.equal(draws(combat), before + 1);
-});
-
-test('both outcomes of a fractional chance are reachable by seed', () => {
-  const outcomes = new Set();
-  for (let seed = 1; seed < 60 && outcomes.size < 2; seed++) {
-    const moves = { riposteB: { intent: 'attack', damage: 4, reaction: { on: ['playerReaction'], chance: 0.5 } } };
-    const combat = fixture({ moves });
-    combat.rng = createRng(seed);
-    outcomes.add(decideEnemyReaction(combat, first, 'playerReaction', { groupKey: 'g', windowIndex: 1, incoming: 2 }));
-  }
-  assert.deepEqual([...outcomes].sort(), [null, 'riposteB']);
-});
-
-test('a candidate state reads the memo and never draws', () => {
-  const moves = { riposteB: { intent: 'attack', damage: 4, reaction: { on: ['playerReaction'], chance: 0.5 } } };
-  const combat = fixture({ moves });
-  const before = draws(combat);
-  combat._reactionPlaying = true;
-  assert.equal(decideEnemyReaction(combat, first, 'playerReaction', { groupKey: 'g', windowIndex: 1, incoming: 2 }), null);
-  assert.equal(draws(combat), before);
-  delete combat._reactionPlaying;
-  combat.enemyReactionRolls = { [`g:1:${first.id}:riposteB`]: true };
-  combat._reactionPlaying = true;
-  assert.equal(decideEnemyReaction(combat, first, 'playerReaction', { groupKey: 'g', windowIndex: 1, incoming: 2 }), 'riposteB');
-});
-
-test('one reaction per enemy per combat turn', () => {
-  const combat = fixture();
-  first.combatReactionTurn = combat.turn;
-  assert.equal(decideEnemyReaction(combat, first, 'playerAction', { groupKey: 'g', windowIndex: 0, incoming: 9 }), null);
-  first.combatReactionTurn = combat.turn - 1;
-  assert.equal(decideEnemyReaction(combat, first, 'playerAction', { groupKey: 'g', windowIndex: 0, incoming: 9 }), 'guardA');
-});
-
-test('a dead, staggered or control-locked enemy does not react', () => {
-  const combat = fixture();
-  const dead = { ...first, alive: false };
-  assert.equal(decideEnemyReaction(combat, dead, 'playerAction', { groupKey: 'g', windowIndex: 0, incoming: 9 }), null);
-  const staggered = { ...first, skipNextTurn: true };
-  assert.equal(decideEnemyReaction(combat, staggered, 'playerAction', { groupKey: 'g', windowIndex: 0, incoming: 9 }), null);
-});
-
-test('clearEnemyReactionRolls drops the memo', () => {
-  const combat = fixture({ moves: { riposteB: { intent: 'attack', damage: 4, reaction: { on: ['playerReaction'], chance: 0.5 } } } });
-  decideEnemyReaction(combat, first, 'playerReaction', { groupKey: 'g', windowIndex: 1, incoming: 2 });
-  assert.ok(combat.enemyReactionRolls);
-  clearEnemyReactionRolls(combat);
-  assert.equal(combat.enemyReactionRolls, undefined);
-});
-
-test('with the flag absent nothing is decided and nothing is drawn', () => {
-  const combat = fixture({ flag: false });
-  const before = draws(combat);
-  assert.equal(decideEnemyReaction(combat, first, 'playerAction', { groupKey: 'g', windowIndex: 0, incoming: 9 }), null);
-  assert.equal(combat.enemyReactionRolls, undefined);
-  assert.equal(draws(combat), before);
-});
-
-// ---------------------------------------------------------------------------
-// The engine: windows, the stack and resolution (contract "Enemy reactions",
-// Acceptance). Real carriers: Gilded Knight's Gilded Guard and Court Duelist's
-// Binding Riposte. `heavyStrike` deals 12 (>= 8); `strike` and `heavyReact` are
-// tagged trait:reaction in this bundle.
-// ---------------------------------------------------------------------------
-const strikeDef = contentBundle.cards.find(card => card.id === 'strike');
-const heavyDef = { ...strikeDef, id: 'heavyStrike', name: 'Heavy Strike', effects: [{ op: 'damage', target: 'enemy', amount: 12 }] };
-const heavyReactDef = { ...heavyDef, id: 'heavyReact', name: 'Heavy React' };
-const strikeTags = contentBundle.tagging.filter(row => row.family === 'card' && row.objectId === 'strike');
-// blockReact: Defend tagged trait:reaction. A pure Block answer that deals the attacker no damage.
-const blockReactDef = { ...contentBundle.cards.find(card => card.id === 'defend'), id: 'blockReact', name: 'Block React' };
-const defendTags = contentBundle.tagging.filter(row => row.family === 'card' && row.objectId === 'defend');
-// counterGuard: Gilded Guard's carrier resolves to maneuver:counter instead of defend.
-const retagGuard = row => row.family === 'enemyMove' && row.objectId === 'gildedGuard' && row.tagId === 'maneuver:defend'
-  ? { ...row, tagId: 'maneuver:counter' } : row;
-function engineRegistries({ firstMoves = {}, counterGuard = false, enemyMoves = {} } = {}) {
-  return createRegistries({ ...contentBundle, cards: [...contentBundle.cards, heavyDef, heavyReactDef, blockReactDef],
-    tagging: [...(counterGuard ? contentBundle.tagging.map(retagGuard) : contentBundle.tagging), ...strikeTags.map(row => ({ ...row, objectId: 'heavyStrike' })),
-      ...strikeTags.map(row => ({ ...row, objectId: 'heavyReact' })),
-      ...defendTags.map(row => ({ ...row, objectId: 'blockReact' })),
-      { family: 'card', scope: '', objectId: 'strike', tagId: 'trait:reaction' },
-      { family: 'card', scope: '', objectId: 'heavyReact', tagId: 'trait:reaction' },
-      { family: 'card', scope: '', objectId: 'blockReact', tagId: 'trait:reaction' }],
-    enemies: contentBundle.enemies.map(enemy => {
-      const moves = enemyMoves[enemy.id] ? { ...enemy.moves, ...enemyMoves[enemy.id] } : enemy.moves;
-      return firstMoves[enemy.id] || enemyMoves[enemy.id] ? { ...enemy, moves, ...(firstMoves[enemy.id] ? { firstMove: firstMoves[enemy.id] } : {}) } : enemy;
-    }) });
-}
-const seatStats = { classId: 'reaver', maxHp: 100, hp: 100, maxMana: 20, mana: 20, maxStamina: 20, stamina: 20, energyMax: 20 };
-function solo({ enemyIds = ['gildedKnight'], cards = ['heavyStrike', 'strike'], seed = 5, flag = true, version = 2, firstMoves, counterGuard, enemyMoves } = {}) {
-  const registries = engineRegistries({ firstMoves, counterGuard, enemyMoves });
-  const combat = createCombat({ registries, rng: createRng(seed), combatExpansionVersion: 2, reactionRulesVersion: version, enemyIds,
-    player: { ...seatStats, drawPerTurn: cards.length, deck: cards.map((cardId, index) => ({ cardId, instanceId: `c${index}`, upgraded: false })) } });
-  if (!flag && combat.reactionRules) delete combat.reactionRules.enemyReactions;
-  combat.player.block = 100;
-  return { combat, registries };
-}
-const types = out => out.events.map(event => event.type);
-const play = (combat, instanceId, targetId = combat.enemies[0].id) => dispatch(combat, { type: 'playCard', cardInstanceId: instanceId, targetId });
-const reply = (combat, optionId = null) => dispatch(combat, { type: 'chooseReaction', offerId: combat.pendingReaction.id, optionId });
-const optionFor = (state, instanceId) => state.pendingReaction.options.find(option => option.play.cardInstanceId === instanceId).id;
-const json = value => JSON.parse(JSON.stringify(value));
-const indexOf = (out, predicate) => out.events.findIndex(predicate);
-
-test('Gilded Guard pushes before a heavy player hit and resolves first; a light hit does not qualify', () => {
-  const { combat, registries } = solo();
-  const knight = combat.enemies[0];
-  const opened = play(combat, 'c0');
-  assert.ok(types(opened).includes('combatEnemyReactionStacked'));
-  assert.equal(combat.reactionStack.entries[0].side, 'enemy');
-  assert.equal(combat.reactionStack.entries[0].moveId, 'gildedGuard');
-  assert.equal(knight.combatReactionTurn, combat.turn);
-  // The card waits for its root: neither resolved nor discarded yet.
-  assert.equal(types(opened).includes('cardResolved'), false);
-  assert.equal(combat.piles.discard.length, 0);
-  const out = reply(combat);
-  const started = indexOf(out, event => event.type === 'enemyMoveStarted' && event.reaction === true && event.moveId === 'gildedGuard');
-  const block = indexOf(out, event => event.type === 'blockGained' && event.targetId === knight.id);
-  const hit = indexOf(out, event => event.type === 'damageDealt' && event.targetId === knight.id);
-  assert.ok(started >= 0 && started < block && block < hit, 'the guard resolves before the root hit');
-  assert.ok(types(out).includes('cardResolved'));
-  assert.deepEqual(combat.piles.discard.map(inst => inst.instanceId), ['c0']);
-  assert.equal(combat.reactionStack, undefined);
-  assert.ok(knight.performedMoves.includes('gildedGuard'), 'the resolved reaction joins the enemy history');
-  const log = combatLogEntries(out.events, { registries, enemies: combat.enemies }).map(row => row.text);
-  assert.ok(log.includes('Gilded Knight reacts with Gilded Guard.'), log.join('\n'));
-  // A 6-damage Strike is under minIncoming 8: no window, no stack.
-  const light = solo();
-  assert.equal(types(play(light.combat, 'c1')).includes('combatEnemyReactionStacked'), false);
-  assert.equal(light.combat.reactionStack, undefined);
-});
-
-test('the acting seat can answer the enemy entry; its reaction resolves first', () => {
-  const { combat } = solo();
-  play(combat, 'c0');
-  assert.equal(combat.pendingReaction.ownerId, 'player');
-  assert.equal(combat.pendingReaction.sourceId, combat.enemies[0].id);
-  const id = optionFor(combat, 'c1');
-  assert.ok(id.endsWith(`:${combat.enemies[0].id}`), 'aimed at the entry\'s enemy');
-  const out = reply(combat, id);
-  const reaction = indexOf(out, event => event.type === 'cardPlayed' && event.cardInstanceId === 'c1');
-  const guard = indexOf(out, event => event.type === 'enemyMoveStarted' && event.reaction);
-  assert.ok(reaction >= 0 && reaction < guard);
-  assert.deepEqual(combat.piles.discard.map(inst => inst.instanceId).sort(), ['c0', 'c1']);
-});
-
-test('one reaction per enemy per combat turn', () => {
-  const { combat } = solo({ cards: ['heavyStrike', 'heavyStrike'] });
-  play(combat, 'c0');
-  if (combat.pendingReaction) reply(combat);
-  assert.equal(types(play(combat, 'c1')).includes('combatEnemyReactionStacked'), false);
-  assert.equal(combat.reactionStack, undefined);
-});
-
-test('enemyReactions absent (or version 1) disables enemy reactions entirely', () => {
-  for (const options of [{ flag: false }, { version: 1 }]) {
-    const { combat } = solo(options);
-    const before = combat.rng.getCounters().enemyReaction || 0;
-    const out = play(combat, 'c0');
-    assert.equal(types(out).includes('combatEnemyReactionStacked'), false);
-    assert.equal(combat.reactionStack, undefined);
-    assert.equal(combat.pendingReaction, undefined);
-    assert.ok(types(out).includes('cardResolved'));
-    assert.equal(combat.rng.getCounters().enemyReaction || 0, before);
-  }
-});
-
-test('a fight without reaction moves is identical to a flag-off run', () => {
-  const run = flag => {
-    const { combat } = solo({ enemyIds: ['wanderingSoldier', 'wanderingSoldier'], flag, cards: ['heavyStrike', 'strike', 'strike'] });
-    const outs = [play(combat, 'c0')];
-    if (combat.pendingReaction) outs.push(reply(combat));
-    outs.push(dispatch(combat, { type: 'endTurn' }));
-    while (combat.pendingReaction) outs.push(reply(combat, combat.pendingReaction.options[0].id));
-    const saved = json(serializeCombatSnapshot(combat));
-    delete saved.reactionRules.enemyReactions;
-    return { events: json(outs.map(out => out.events)), saved, counters: combat.rng.getCounters(),
-      intents: combat.enemies.map(enemy => enemy.movesHistory) };
-  };
-  assert.deepEqual(run(true), run(false));
-});
-
-// Court Duelist opens with Lunge (an attack): the player pushes a Strike at it, and
-// Binding Riposte (chance 0.5) decides in the playerReaction window opened by that push.
-function duelist(seed) {
-  const built = solo({ enemyIds: ['courtDuelist'], cards: ['strike', 'strike'], seed, firstMoves: { courtDuelist: 'lunge' } });
-  dispatch(built.combat, { type: 'endTurn' });
-  return built;
+function decide(
+    fight,
+    windowName,
+    overrides,
+)
+{
+    return decideEnemyReaction(
+        fight.combat,
+        fight.first,
+        windowName,
+        WindowArgs(overrides),
+    );
 }
 
-test('Binding Riposte answers a pushed reaction at its chance: both outcomes, memoised', () => {
-  const seen = new Map();
-  for (let seed = 1; seed < 80 && seen.size < 2; seed++) {
-    const { combat } = duelist(seed);
-    if (!combat.pendingReaction) continue;
-    const root = combat.pendingReaction.groupKey;
-    const before = combat.rng.getCounters().enemyReaction || 0;
-    const out = reply(combat, optionFor(combat, 'c0'));
-    const key = `${root}:0:${combat.enemies[0].id}:bindingRiposte`;
-    assert.equal(typeof combat.enemyReactionRolls?.[key], 'boolean');
-    assert.equal(combat.rng.getCounters().enemyReaction, before + 1);
-    const reacted = types(out).includes('combatEnemyReactionStacked');
-    assert.equal(reacted, combat.enemyReactionRolls[key]);
-    if (reacted) {
-      const entry = combat.reactionStack.entries.at(-1);
-      assert.deepEqual([entry.side, entry.moveId, entry.targetPlayerId], ['enemy', 'bindingRiposte', 'player']);
-      assert.equal(entry.plan.group.carrier.combatReaction, true);
+// ---- deciding a reaction ----
+
+test(unitCases.flagGate.title, () =>
+{
+    const { flagGate } = unitCases;
+    assert.equal(enemyReactionsActive(UnitFight().combat), true);
+    assert.equal(enemyReactionsActive(UnitFight({ flag: false }).combat), false);
+    assert.equal(enemyReactionsActive(UnitFight({ version: flagGate.oldVersion }).combat), false);
+    assert.equal(enemyReactionsActive(structuredClone(flagGate.bare)), false);
+});
+
+test(unitCases.listed.title, () =>
+{
+    const { combat, first } = UnitFight();
+    for (const list of unitCases.listed.lists)
+    {
+        const listed = reactionMovesOf(
+            combat,
+            first,
+            list.window,
+        ).map(([moveId]) => moveId);
+        assert.deepEqual(listed, list.ids);
     }
-    seen.set(reacted, seed);
-  }
-  assert.deepEqual([...seen.keys()].sort(), [false, true]);
 });
 
-function duelistReacting() {
-  for (let seed = 1; seed < 80; seed++) {
-    const built = duelist(seed);
-    if (!built.combat.pendingReaction) continue;
-    reply(built.combat, optionFor(built.combat, 'c0'));
-    if (built.combat.reactionStack?.entries.some(entry => entry.side === 'enemy')) return { ...built, seed };
-  }
-  throw new Error('no seed reacts');
+test(unitCases.notIntents.title, () =>
+{
+    const { combat, first } = UnitFight();
+    for (const enemy of combat.enemies)
+    {
+        assert.ok(enemy.movesHistory.length >= counts.one);
+        const attacks = enemy.movesHistory.every(moveId => moveId === unit.firstMove);
+        assert.ok(attacks, JSON.stringify(enemy.movesHistory));
+    }
+    assert.equal(first.intent.moveId, unit.firstMove);
+});
+
+test(unitCases.incoming.title, () =>
+{
+    const { incoming } = unitCases;
+    const { first } = UnitFight();
+    const group = { targets: structuredClone(incoming.targets) };
+    group.targets.a.id = first.id;
+    assert.equal(incomingAgainst(group, first.id), incoming.largest);
+    assert.equal(incomingAgainst({ group }, first.id), incoming.largest);
+    assert.equal(incomingAgainst(group, incoming.nobody), counts.none);
+});
+
+test(unitCases.qualifies.title, () =>
+{
+    const fight = UnitFight();
+    const before = Draws(fight.combat);
+    for (const call of unitCases.qualifies.calls)
+    {
+        const decided = decide(
+            fight,
+            windows.action,
+            { incoming: call.incoming },
+        );
+        assert.equal(decided, call.expect);
+    }
+    assert.equal(Draws(fight.combat), before);
+});
+
+test(unitCases.chanceZero.title, () =>
+{
+    const { chanceZero } = unitCases;
+    const fight = UnitFight({ moves: structuredClone(chanceZero.moves) });
+    const before = Draws(fight.combat);
+    const decided = decide(
+        fight,
+        windows.reaction,
+        {
+            windowIndex: chanceZero.windowIndex,
+            incoming: chanceZero.incoming,
+        },
+    );
+    assert.equal(decided, chanceZero.expect);
+    assert.equal(Draws(fight.combat), before);
+});
+
+function minZeroFight(reaction)
+{
+    const { minZero } = unitCases;
+    return UnitFight({
+        moves: {
+            [minZero.moveId]: {
+                ...minZero.move,
+                reaction: structuredClone(reaction),
+            },
+        },
+    });
 }
 
-// The Duelist's Binding Riposte with the given reaction block; the seat pushes a pure Block.
-function pureBlock(reaction) {
-  const built = solo({ enemyIds: ['courtDuelist'], cards: ['blockReact', 'strike'], seed: 3, firstMoves: { courtDuelist: 'lunge' },
-    enemyMoves: { courtDuelist: { bindingRiposte: { intent: 'attack', damage: 4, reaction } } } });
-  dispatch(built.combat, { type: 'endTurn' });
-  return built;
+test(unitCases.minZero.title, () =>
+{
+    const { minZero } = unitCases;
+    for (const variant of minZero.variants)
+    {
+        const fight = minZeroFight(variant.reaction);
+        const before = Draws(fight.combat);
+        for (const check of variant.checks)
+        {
+            const decided = decide(
+                fight,
+                windows.reaction,
+                {
+                    windowIndex: minZero.windowIndex,
+                    incoming: check.incoming,
+                },
+            );
+            assert.equal(decided, check.expect);
+        }
+        assert.equal(
+            Draws(fight.combat),
+            before,
+            messages.chanceOneNoDraw,
+        );
+    }
+});
+
+test(unitCases.locked.title, () =>
+{
+    const { locked } = unitCases;
+    const fight = UnitFight({ moves: structuredClone(locked.moves) });
+    assert.equal(
+        decide(
+            fight,
+            windows.action,
+            { incoming: locked.incoming },
+        ),
+        null,
+    );
+    fight.first.unlockedMoves = [...(fight.first.unlockedMoves || []), locked.moveId];
+    assert.equal(
+        decide(
+            fight,
+            windows.action,
+            { incoming: locked.incoming },
+        ),
+        locked.moveId,
+    );
+});
+
+test(unitCases.memo.title, () =>
+{
+    const { memo } = unitCases;
+    const fight = UnitFight({
+        moves: {
+            riposteB: unit.moves.riposteB,
+        },
+    });
+    const overrides = {
+        windowIndex: memo.windowIndex,
+        incoming: memo.incoming,
+    };
+    const before = Draws(fight.combat);
+    const decided = decide(
+        fight,
+        windows.reaction,
+        overrides,
+    );
+    const key = memoKey(
+        fight.first,
+        unit.window.groupKey,
+        memo.windowIndex,
+        memo.moveId,
+    );
+    assert.equal(Draws(fight.combat), before + counts.one);
+    assert.equal(fight.combat.enemyReactionRolls[key], decided === memo.moveId);
+    assert.equal(
+        decide(
+            fight,
+            windows.reaction,
+            overrides,
+        ),
+        decided,
+    );
+    assert.equal(Draws(fight.combat), before + counts.one);
+});
+
+test(unitCases.seeded.title, () =>
+{
+    const { seeded } = unitCases;
+    const outcomes = new Set();
+    for (let seed = seeded.firstSeed; seed <= seeded.lastSeed; seed++)
+    {
+        if (outcomes.size >= seeded.wanted)
+        {
+            break;
+        }
+        const fight = UnitFight({
+            moves: {
+                riposteB: unit.moves.riposteB,
+            },
+        });
+        fight.combat.rng = createRng(seed);
+        outcomes.add(decide(
+            fight,
+            windows.reaction,
+            {
+                windowIndex: seeded.windowIndex,
+                incoming: seeded.incoming,
+            },
+        ));
+    }
+    assert.deepEqual([...outcomes].sort(), seeded.expected);
+});
+
+test(unitCases.candidate.title, () =>
+{
+    const { candidate } = unitCases;
+    const fight = UnitFight({
+        moves: {
+            riposteB: unit.moves.riposteB,
+        },
+    });
+    const decideCandidate = () =>
+        decide(
+            fight,
+            windows.reaction,
+            {
+                windowIndex: candidate.windowIndex,
+                incoming: candidate.incoming,
+            },
+        );
+    const before = Draws(fight.combat);
+    fight.combat[unit.playingFlag] = true;
+    assert.equal(decideCandidate(), null);
+    assert.equal(Draws(fight.combat), before);
+    delete fight.combat[unit.playingFlag];
+    const group = unit.window.groupKey;
+    const key = memoKey(
+        fight.first,
+        group,
+        candidate.windowIndex,
+        candidate.moveId,
+    );
+    fight.combat.enemyReactionRolls = { [key]: true };
+    fight.combat[unit.playingFlag] = true;
+    assert.equal(decideCandidate(), candidate.moveId);
+});
+
+test(unitCases.oncePerTurn.title, () =>
+{
+    const { oncePerTurn } = unitCases;
+    const fight = UnitFight();
+    fight.first.combatReactionTurn = fight.combat.turn;
+    assert.equal(
+        decide(
+            fight,
+            windows.action,
+            { incoming: oncePerTurn.incoming },
+        ),
+        null,
+    );
+    fight.first.combatReactionTurn = fight.combat.turn - counts.one;
+    const decided = decide(
+        fight,
+        windows.action,
+        { incoming: oncePerTurn.incoming },
+    );
+    assert.equal(decided, oncePerTurn.expect);
+});
+
+test(unitCases.blocked.title, () =>
+{
+    const { blocked } = unitCases;
+    const fight = UnitFight();
+    for (const state of blocked.states)
+    {
+        const actor = {
+            ...fight.first,
+            ...state,
+        };
+        const decided = decideEnemyReaction(
+            fight.combat,
+            actor,
+            windows.action,
+            WindowArgs({ incoming: blocked.incoming }),
+        );
+        assert.equal(decided, null);
+    }
+});
+
+test(unitCases.clear.title, () =>
+{
+    const { clear } = unitCases;
+    const fight = UnitFight({
+        moves: {
+            riposteB: unit.moves.riposteB,
+        },
+    });
+    decide(
+        fight,
+        windows.reaction,
+        {
+            windowIndex: clear.windowIndex,
+            incoming: clear.incoming,
+        },
+    );
+    assert.ok(fight.combat.enemyReactionRolls);
+    clearEnemyReactionRolls(fight.combat);
+    assert.equal(fight.combat.enemyReactionRolls, undefined);
+});
+
+test(unitCases.flagAbsent.title, () =>
+{
+    const fight = UnitFight({ flag: false });
+    const before = Draws(fight.combat);
+    assert.equal(
+        decide(
+            fight,
+            windows.action,
+            { incoming: unitCases.flagAbsent.incoming },
+        ),
+        null,
+    );
+    assert.equal(fight.combat.enemyReactionRolls, undefined);
+    assert.equal(Draws(fight.combat), before);
+});
+
+// ---- the engine: windows, the stack and resolution ----
+
+function indexOfEvent(outcome, predicate)
+{
+    return outcome.events.findIndex(predicate);
 }
-// Replies (passing when no option is given) until the stack resolves; returns every event.
-function drain(combat, out) {
-  const outs = [out];
-  for (let i = 0; i < 10 && combat.pendingReaction; i++) outs.push(reply(combat));
-  return outs.flatMap(row => row.events);
+
+function assertGuardStacked(
+    combat,
+    knight,
+    opened,
+)
+{
+    const { guard } = engineCases;
+    assert.ok(TypesOf(opened).includes(events.stacked));
+    const [entry] = combat.reactionStack.entries;
+    assert.equal(entry.side, ids.enemySide);
+    assert.equal(entry.moveId, guard.knightMove);
+    assert.equal(knight.combatReactionTurn, combat.turn);
+    assert.equal(
+        TypesOf(opened).includes(events.resolved),
+        false,
+        messages.waitsForRoot,
+    );
+    assert.equal(combat.piles.discard.length, counts.none);
 }
 
-test('minIncoming 0: a pure Block push opens the Duelist\'s Binding Riposte (no incoming damage needed)', () => {
-  const { combat } = pureBlock({ on: ['playerReaction'], minIncoming: 0, chance: 1 });
-  assert.ok(combat.pendingReaction, 'the Lunge offers the seat a reaction');
-  const events = drain(combat, reply(combat, optionFor(combat, 'c0')));
-  assert.ok(events.some(event => event.type === 'combatEnemyReactionStacked'), 'the Duelist answers the Block');
-  assert.ok(events.some(event => event.type === 'enemyMoveStarted' && event.reaction && event.moveId === 'bindingRiposte'));
-  assert.equal(combat.rng.getCounters().enemyReaction || 0, 0, 'chance 1 draws nothing');
+function assertGuardFirst(outcome, knight)
+{
+    const { guard } = engineCases;
+    const started = indexOfEvent(
+        outcome,
+        event =>
+            event.type === events.moveStarted && event.reaction === true
+            && event.moveId === guard.knightMove,
+    );
+    const block = indexOfEvent(
+        outcome,
+        event => event.type === events.blockGained && event.targetId === knight.id,
+    );
+    const hit = indexOfEvent(
+        outcome,
+        event => event.type === events.damage && event.targetId === knight.id,
+    );
+    assert.ok(started >= counts.none && started < block && block < hit, messages.guardFirst);
+    assert.ok(TypesOf(outcome).includes(events.resolved));
+}
+
+test(engineCases.guard.title, () =>
+{
+    const { guard } = engineCases;
+    const { combat, registries } = Solo();
+    const knight = combat.enemies[0];
+    assertGuardStacked(
+        combat,
+        knight,
+        Play(combat, guard.heavyCard),
+    );
+    const outcome = Reply(combat);
+    assertGuardFirst(outcome, knight);
+    assert.deepEqual(combat.piles.discard.map(card => card.instanceId), [guard.heavyCard]);
+    assert.equal(combat.reactionStack, undefined);
+    assert.ok(knight.performedMoves.includes(guard.knightMove), messages.joinsHistory);
+    const rows = combatLogEntries(outcome.events, { registries, enemies: combat.enemies });
+    const log = rows.map(row => row.text);
+    assert.ok(log.includes(guard.reactsText), log.join(guard.joiner));
+    const light = Solo();
+    assert.equal(TypesOf(Play(light.combat, guard.lightCard)).includes(events.stacked), false);
+    assert.equal(light.combat.reactionStack, undefined);
 });
 
-test('default minIncoming: the same pure Block push does not open Binding Riposte', () => {
-  const { combat } = pureBlock({ on: ['playerReaction'], chance: 1 });
-  assert.ok(combat.pendingReaction, 'the Lunge offers the seat a reaction');
-  const events = drain(combat, reply(combat, optionFor(combat, 'c0')));
-  assert.equal(events.some(event => event.type === 'combatEnemyReactionStacked'), false);
-  assert.equal(events.some(event => event.type === 'enemyMoveStarted' && event.reaction), false);
-  assert.equal(combat.rng.getCounters().enemyReaction || 0, 0);
+test(engineCases.seatAnswers.title, () =>
+{
+    const { seatAnswers } = engineCases;
+    const { combat } = Solo();
+    Play(combat, seatAnswers.heavyCard);
+    const [enemy] = combat.enemies;
+    assert.equal(combat.pendingReaction.ownerId, ids.player);
+    assert.equal(combat.pendingReaction.sourceId, enemy.id);
+    const optionId = OptionFor(combat, seatAnswers.answerCard);
+    assert.ok(optionId.endsWith(seatAnswers.suffix + enemy.id), messages.aimedAtEnemy);
+    const outcome = Reply(combat, optionId);
+    const reaction = indexOfEvent(
+        outcome,
+        event =>
+            event.type === events.cardPlayed
+            && event.cardInstanceId === seatAnswers.answerCard,
+    );
+    const guard = indexOfEvent(
+        outcome,
+        event => event.type === events.moveStarted && event.reaction,
+    );
+    assert.ok(reaction >= counts.none && reaction < guard);
+    const discarded = combat.piles.discard.map(card => card.instanceId).sort();
+    assert.deepEqual(discarded, [seatAnswers.heavyCard, seatAnswers.answerCard]);
 });
 
-test('a memoised roll and a committed plan survive save/restore with identical state and RNG counters', () => {
-  const { combat, registries } = duelistReacting();
-  assert.ok(combat.pendingReaction, 'the seat is re-offered against the riposte');
-  const saved = json(serializeCombatSnapshot(combat));
-  assert.ok(saved.enemyReactionRolls && saved.reactionStack.entries.some(entry => entry.side === 'enemy' && entry.plan));
-  const restored = restoreCombatSnapshot({ registries, rng: createRng(combat.rng.seed, combat.rng.getCounters()), snapshot: json(saved) });
-  assert.deepEqual(json(serializeCombatSnapshot(restored)), saved);
-  const outs = [combat, restored].map(state => reply(state));
-  assert.deepEqual(json(outs[0].events), json(outs[1].events));
-  assert.ok(outs[0].events.some(event => event.type === 'enemyMoveStarted' && event.reaction && event.moveId === 'bindingRiposte'));
-  assert.deepEqual(json(serializeCombatSnapshot(restored)), json(serializeCombatSnapshot(combat)));
-  assert.deepEqual(restored.rng.getCounters(), combat.rng.getCounters());
+test(engineCases.oncePerTurn.title, () =>
+{
+    const { oncePerTurn } = engineCases;
+    const { combat } = Solo({ cards: oncePerTurn.cards });
+    Play(combat, oncePerTurn.firstCard);
+    if (combat.pendingReaction)
+    {
+        Reply(combat);
+    }
+    assert.equal(TypesOf(Play(combat, oncePerTurn.secondCard)).includes(events.stacked), false);
+    assert.equal(combat.reactionStack, undefined);
 });
 
-test('offer checks never draw: re-offers and canonical checks leave the enemyReaction counter alone', () => {
-  const { combat } = duelistReacting();
-  const after = combat.rng.getCounters().enemyReaction;
-  // The re-offer (already computed) replayed the committed riposte plan in candidates,
-  // and answering rechecks it canonically; neither draws.
-  const options = combat.pendingReaction.options;
-  assert.ok(options.length > 0);
-  reply(combat, options[0].id);
-  assert.equal(combat.rng.getCounters().enemyReaction, after);
+test(engineCases.disabled.title, () =>
+{
+    const { disabled } = engineCases;
+    for (const options of disabled.options)
+    {
+        const { combat } = Solo(options);
+        const before = Draws(combat);
+        const outcome = Play(combat, disabled.card);
+        assert.equal(TypesOf(outcome).includes(events.stacked), false);
+        assert.equal(combat.reactionStack, undefined);
+        assert.equal(combat.pendingReaction, undefined);
+        assert.ok(TypesOf(outcome).includes(events.resolved));
+        assert.equal(Draws(combat), before);
+    }
 });
 
-test('a version-2 snapshot without the flag key has no enemy reactions after restore', () => {
-  const { combat, registries } = solo({ flag: false });
-  const saved = json(serializeCombatSnapshot(combat));
-  const restored = restoreCombatSnapshot({ registries, rng: createRng(5, combat.rng.getCounters()), snapshot: saved });
-  assert.equal(types(play(restored, 'c0')).includes('combatEnemyReactionStacked'), false);
+function recordFight(flag)
+{
+    const { identical } = engineCases;
+    const { combat } = Solo({
+        enemyIds: identical.enemyIds,
+        flag,
+        cards: identical.cards,
+    });
+    const outcomes = [Play(combat, identical.firstCard)];
+    if (combat.pendingReaction)
+    {
+        outcomes.push(Reply(combat));
+    }
+    outcomes.push(EndTurn(combat));
+    while (combat.pendingReaction)
+    {
+        outcomes.push(Reply(combat, combat.pendingReaction.options[counts.none].id));
+    }
+    const saved = Snapshot(combat);
+    delete saved.reactionRules.enemyReactions;
+    return {
+        events: Persist(outcomes.map(outcome => outcome.events)),
+        saved,
+        counters: combat.rng.getCounters(),
+        intents: combat.enemies.map(enemy => enemy.movesHistory),
+    };
+}
+
+test(engineCases.identical.title, () =>
+{
+    assert.deepEqual(recordFight(true), recordFight(false));
 });
 
-test('no window on Counter-return roots or reaction plays', () => {
-  // A reaction play (the heavy reaction pushed against the Knight's Thrust) opens no
-  // playerAction window, though it hits the Knight for 12.
-  const { combat } = solo({ cards: ['heavyReact'], firstMoves: { gildedKnight: 'thrust' } });
-  dispatch(combat, { type: 'endTurn' });
-  assert.ok(combat.pendingReaction);
-  const out = reply(combat, optionFor(combat, 'c0'));
-  assert.ok(out.events.some(event => event.type === 'cardPlayed' && event.cardInstanceId === 'c0'));
-  assert.equal(types(out).includes('combatEnemyReactionStacked'), false);
-  // A Counter-return root (and any reaction carrier) opens no window and draws nothing.
-  const duel = duelist(3).combat;
-  const before = duel.rng.getCounters().enemyReaction || 0;
-  const pushed = { side: 'player', ownerId: 'player', incoming: { [duel.enemies[0].id]: 9 } };
-  for (const group of [{ key: 'x:1', sourceId: duel.enemies[0].id, targets: {}, counterReturn: { sourceId: duel.enemies[0].id } },
-    { key: 'x:2', sourceId: duel.enemies[0].id, targets: {}, carrier: { combatReaction: true } },
-    { key: 'x:3', sourceId: duel.enemies[0].id, targets: {}, carrier: { reactionDepth: 1 } }]) {
-    assert.deepEqual(openEnemyWindow(duel, group, 'playerReaction', pushed, {}), []);
-    assert.equal(group.enemyWindows, undefined);
-  }
-  assert.equal(duel.rng.getCounters().enemyReaction || 0, before);
+// ---- the Court Duelist's Binding Riposte ----
+
+function checkRiposteSeed(seed)
+{
+    const { combat } = Duelist(seed);
+    if (!combat.pendingReaction)
+    {
+        return undefined;
+    }
+    const root = combat.pendingReaction.groupKey;
+    const before = Draws(combat);
+    const outcome = Reply(combat, OptionFor(combat, duelist.pushCard));
+    const key = memoKey(
+        combat.enemies[0],
+        root,
+        engineCases.bindingRiposte.windowIndex,
+        duelist.riposteId,
+    );
+    assert.ok([true, false].includes(combat.enemyReactionRolls?.[key]));
+    assert.equal(Draws(combat), before + counts.one);
+    const reacted = TypesOf(outcome).includes(events.stacked);
+    assert.equal(reacted, combat.enemyReactionRolls[key]);
+    if (reacted)
+    {
+        const entry = combat.reactionStack.entries.at(-counts.one);
+        const summary = [
+            entry.side,
+            entry.moveId,
+            entry.targetPlayerId,
+        ];
+        assert.deepEqual(summary, engineCases.bindingRiposte.stackedSides);
+        assert.equal(entry.plan.group.carrier.combatReaction, true);
+    }
+    return reacted;
+}
+
+test(engineCases.bindingRiposte.title, () =>
+{
+    const seen = new Map();
+    for (let seed = duelist.firstSeed; seed <= duelist.lastSeed; seed++)
+    {
+        if (seen.size >= engineCases.bindingRiposte.wanted)
+        {
+            break;
+        }
+        const reacted = checkRiposteSeed(seed);
+        if (reacted !== undefined)
+        {
+            seen.set(reacted, seed);
+        }
+    }
+    assert.deepEqual([...seen.keys()].sort(), [false, true]);
 });
 
-test('a Counter reaction move plans no direct hit', () => {
-  // The reaction's own segment: from its enemyMoveStarted to the next event from anyone else.
-  const reactionHits = (events, knightId) => {
-    const start = events.findIndex(event => event.type === 'enemyMoveStarted' && event.reaction);
-    assert.ok(start >= 0, 'the guard reacted');
-    const end = events.findIndex((event, index) => index > start && event.type === 'damageDealt' && event.sourceId !== knightId);
-    return events.slice(start, end < 0 ? undefined : end).filter(event => event.type === 'damageDealt' && event.sourceId === knightId).length;
-  };
-  const { combat } = solo({ counterGuard: true, cards: ['heavyStrike'] });
-  const soloOut = play(combat, 'c0');
-  assert.equal(reactionHits(soloOut.events, combat.enemies[0].id), 0);
+function duelistReacting()
+{
+    for (let seed = duelist.firstSeed; seed <= duelist.lastSeed; seed++)
+    {
+        const built = Duelist(seed);
+        if (!built.combat.pendingReaction)
+        {
+            continue;
+        }
+        Reply(built.combat, OptionFor(built.combat, duelist.pushCard));
+        const entries = built.combat.reactionStack?.entries ?? [];
+        if (entries.some(entry => entry.side === ids.enemySide))
+        {
+            return {
+                ...built,
+                seed,
+            };
+        }
+    }
+    throw new Error(messages.noSeed);
+}
+
+function pureBlock(reaction)
+{
+    return Duelist(
+        duelist.pureBlockSeed,
+        duelist.pureBlockCards,
+        {
+            [duelist.enemyId]: {
+                [duelist.riposteId]: {
+                    ...duelist.riposteIdMove,
+                    reaction: structuredClone(reaction),
+                },
+            },
+        },
+    );
+}
+
+function drain(combat, outcome)
+{
+    const outcomes = [outcome];
+    for (let reply = counts.none; reply < duelist.maxReplies && combat.pendingReaction; reply++)
+    {
+        outcomes.push(Reply(combat));
+    }
+    return outcomes.flatMap(row => row.events);
+}
+
+test(engineCases.pureBlock.title, () =>
+{
+    const { combat } = pureBlock(engineCases.pureBlock.reaction);
+    assert.ok(combat.pendingReaction, messages.offersReaction);
+    const drained = drain(combat, Reply(combat, OptionFor(combat, duelist.pushCard)));
+    assert.ok(drained.some(event => event.type === events.stacked), messages.blockOpens);
+    const riposteStarted = event =>
+        event.type === events.moveStarted && event.reaction
+        && event.moveId === duelist.riposteId;
+    assert.ok(drained.some(riposteStarted));
+    assert.equal(
+        Draws(combat),
+        counts.none,
+        messages.noDraw,
+    );
 });
 
-test('a reaction move start leaves the telegraphed knowledge action unresolved', async () => {
-  const { recordKnowledgeEvent } = await import('../src/engine/enemyKnowledge.js');
-  const enemy = { id: 'e1', alive: true, intent: { kind: 'attack' }, knowledgeAction: { executed: false, reads: {} } };
-  const combat = { enemyKnowledge: {}, enemies: [enemy] };
-  recordKnowledgeEvent(combat, { type: 'enemyMoveStarted', sourceId: 'e1', reaction: true });
-  assert.equal(enemy.knowledgeAction.executed, false);
-  recordKnowledgeEvent(combat, { type: 'enemyMoveStarted', sourceId: 'e1' });
-  assert.equal(enemy.knowledgeAction.executed, true);
+test(engineCases.defaultMin.title, () =>
+{
+    const { combat } = pureBlock(engineCases.defaultMin.reaction);
+    assert.ok(combat.pendingReaction, messages.offersReaction);
+    const drained = drain(combat, Reply(combat, OptionFor(combat, duelist.pushCard)));
+    assert.equal(drained.some(event => event.type === events.stacked), false);
+    assert.equal(drained.some(event => event.type === events.moveStarted && event.reaction), false);
+    assert.equal(Draws(combat), counts.none);
 });
 
-test('a hit-back reaction answers only what a melee Counter would cover (owner 2026-11-13)', () => {
-  const moves = {
-    hitBack: { intent: 'attack', damage: 3, reaction: { on: ['playerAction'], chance: 1 } },
-    guardOnly: { intent: 'defend', block: 6, reaction: { on: ['playerAction'], chance: 1 } },
-  };
-  const args = incomingProfile => ({ groupKey: 'g', windowIndex: 0, incoming: 5, incomingProfile });
-  const profile = (maneuver, extra = {}) => ({ camp: 'physical', maneuver, damageType: 'slashing', ...extra });
-  const decide = (combat, p) => decideEnemyReaction(combat, first, 'playerAction', args(p));
-  const combat = fixture({ moves });
-  assert.equal(decide(combat, profile('attack')), 'hitBack');
-  assert.equal(decide(combat, profile('smash')), 'hitBack');
-  for (const miss of [profile('sweep'), profile('attack', { damageType: 'force' }), profile('attack', { damageType: 'piercing' }),
-    profile('ranged'), profile('attack', { delivery: 'projectile' }), { camp: 'spell', maneuver: 'attack', damageType: 'fire' }]) {
-    assert.equal(decide(combat, miss), 'guardOnly', JSON.stringify(miss));
-  }
-  // A damage-free reaction move is unchanged by the incoming profile.
-  const guard = fixture({ moves: { guardOnly: moves.guardOnly } });
-  assert.equal(decide(guard, profile('sweep')), 'guardOnly');
+test(engineCases.reload.title, () =>
+{
+    const { combat, registries } = duelistReacting();
+    assert.ok(combat.pendingReaction, messages.reofferedSeat);
+    const saved = Snapshot(combat);
+    const hasPlan = entry => entry.side === ids.enemySide && entry.plan;
+    assert.ok(saved.enemyReactionRolls && saved.reactionStack.entries.some(hasPlan));
+    const restored = restoreCombatSnapshot({
+        registries,
+        rng: createRng(combat.rng.seed, combat.rng.getCounters()),
+        snapshot: Persist(saved),
+    });
+    assert.deepEqual(Snapshot(restored), saved);
+    const outcomes = [combat, restored].map(state => Reply(state));
+    assert.deepEqual(Persist(outcomes[0].events), Persist(outcomes[1].events));
+    const riposteStarted = event =>
+        event.type === events.moveStarted && event.reaction
+        && event.moveId === duelist.riposteId;
+    assert.ok(outcomes[0].events.some(riposteStarted));
+    assert.deepEqual(Snapshot(restored), Snapshot(combat));
+    assert.deepEqual(restored.rng.getCounters(), combat.rng.getCounters());
+});
+
+test(engineCases.noDraws.title, () =>
+{
+    const { combat } = duelistReacting();
+    const after = Draws(combat);
+    const options = combat.pendingReaction.options;
+    assert.ok(options.length > counts.none);
+    Reply(combat, options[counts.none].id);
+    assert.equal(Draws(combat), after);
+});
+
+test(engineCases.noFlagKey.title, () =>
+{
+    const { combat, registries } = Solo({ flag: false });
+    const restored = restoreCombatSnapshot({
+        registries,
+        rng: createRng(FIXTURE.engine.defaults.seed, combat.rng.getCounters()),
+        snapshot: Snapshot(combat),
+    });
+    const played = Play(restored, engineCases.noFlagKey.card);
+    assert.equal(TypesOf(played).includes(events.stacked), false);
+});
+
+// ---- roots that open no window ----
+
+function assertReactionPlayOpensNoWindow()
+{
+    const { noWindow } = engineCases;
+    const { combat } = Solo({
+        cards: noWindow.cards,
+        firstMoves: noWindow.firstMoves,
+    });
+    EndTurn(combat);
+    assert.ok(combat.pendingReaction);
+    const outcome = Reply(combat, OptionFor(combat, noWindow.answerCard));
+    const played = {
+        type: events.cardPlayed,
+        cardInstanceId: noWindow.answerCard,
+    };
+    assert.ok(outcome.events.some(event => Select([event], played).length));
+    assert.equal(TypesOf(outcome).includes(events.stacked), false);
+}
+
+function assertCounterRootsOpenNoWindow()
+{
+    const { noWindow } = engineCases;
+    const duel = Duelist(noWindow.duelSeed).combat;
+    const before = Draws(duel);
+    const [enemy] = duel.enemies;
+    const pushed = {
+        side: ids.playerSide,
+        ownerId: ids.player,
+        incoming: {
+            [enemy.id]: noWindow.incoming,
+        },
+    };
+    for (const spec of noWindow.groups)
+    {
+        const group = {
+            key: spec.key,
+            sourceId: enemy.id,
+            targets: {},
+            carrier: spec.carrier,
+            counterReturn: spec.counterReturn
+                ? { sourceId: enemy.id }
+                : undefined,
+        };
+        assert.deepEqual(
+            openEnemyWindow(
+                duel,
+                group,
+                windows.reaction,
+                pushed,
+                {},
+            ),
+            [],
+        );
+        assert.equal(group.enemyWindows, undefined);
+    }
+    assert.equal(Draws(duel), before);
+}
+
+test(engineCases.noWindow.title, () =>
+{
+    assertReactionPlayOpensNoWindow();
+    assertCounterRootsOpenNoWindow();
+});
+
+function reactionHits(outcomeEvents, knightId)
+{
+    const start = outcomeEvents.findIndex(
+        event => event.type === events.moveStarted && event.reaction,
+    );
+    assert.ok(start >= counts.none, messages.guardReacted);
+    const end = outcomeEvents.findIndex(
+        (event, index) =>
+            index > start && event.type === events.damage
+            && event.sourceId !== knightId,
+    );
+    const segment = end < counts.none
+        ? outcomeEvents.slice(start)
+        : outcomeEvents.slice(start, end);
+    return CountOf(segment, {
+        type: events.damage,
+        sourceId: knightId,
+    });
+}
+
+test(engineCases.counterPlan.title, () =>
+{
+    const { counterPlan } = engineCases;
+    const { combat } = Solo({
+        counterGuard: true,
+        cards: counterPlan.cards,
+    });
+    const outcome = Play(combat, counterPlan.card);
+    assert.equal(reactionHits(outcome.events, combat.enemies[0].id), counts.none);
+});
+
+test(engineCases.knowledge.title, () =>
+{
+    const enemy = structuredClone(engineCases.knowledge.enemy);
+    const combat = {
+        enemyKnowledge: {},
+        enemies: [enemy],
+    };
+    const reactionStart = {
+        type: events.moveStarted,
+        sourceId: enemy.id,
+        reaction: true,
+    };
+    recordKnowledgeEvent(combat, reactionStart);
+    assert.equal(enemy.knowledgeAction.executed, false);
+    recordKnowledgeEvent(combat, {
+        type: events.moveStarted,
+        sourceId: enemy.id,
+    });
+    assert.equal(enemy.knowledgeAction.executed, true);
+});
+
+test(engineCases.hitBack.title, () =>
+{
+    const { hitBack } = engineCases;
+    const profileOf = extra => ({
+        ...hitBack.base,
+        ...extra,
+    });
+    const fight = UnitFight({ moves: structuredClone(hitBack.moves) });
+    const decideProfile = (target, extra) =>
+        decideEnemyReaction(
+            target.combat,
+            target.first,
+            windows.action,
+            WindowArgs({
+                incoming: hitBack.incoming,
+                incomingProfile: profileOf(extra),
+            }),
+        );
+    for (const extra of hitBack.hits)
+    {
+        assert.equal(decideProfile(fight, extra), hitBack.hitMoveId);
+    }
+    for (const extra of hitBack.misses)
+    {
+        assert.equal(
+            decideProfile(fight, extra),
+            hitBack.guardMoveId,
+            JSON.stringify(extra),
+        );
+    }
+    const guard = UnitFight({
+        moves: {
+            [hitBack.guardMoveId]: hitBack.moves[hitBack.guardMoveId],
+        },
+    });
+    assert.equal(decideProfile(guard, hitBack.damageFree), hitBack.guardMoveId);
 });

@@ -95,6 +95,8 @@
     "positioning"
   ],
   "reasons": {
+    "offFeatureOp": "Uses an off feature: {id}",
+    "offFeatureStatus": "Uses an off feature: {id}",
     "unlistedOp": "Removed unlisted effect: {id}",
     "unlistedStatus": "Removed unlisted status: {id}",
     "unlistedKeyword": "Removed unlisted keyword: {id}",

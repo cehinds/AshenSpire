@@ -1,0 +1,8 @@
+{
+  "$note": "How a weapon or armour card prints its named triggers: one line each, the trigger's name then its own text template filled from its first effect.",
+  "lineTemplate": "{name}: {text}",
+  "nameField": "name",
+  "textField": "textTemplate",
+  "triggersField": "triggers",
+  "effectsField": "do"
+}

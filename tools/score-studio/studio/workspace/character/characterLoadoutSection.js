@@ -25,6 +25,12 @@ import {
 } from './characterModel.js';
 import { OpenCodeLocation } from './characterCodeNav.js';
 import {
+    ProjectArmaments,
+    ProjectArmour,
+    ProjectRelics,
+    WithProjectPieces,
+} from './projectGearChoices.js';
+import {
     ActionButton,
     SearchablePicker,
     SectionCard,
@@ -49,14 +55,24 @@ const { loadout: lKeys, sections: secKeys } = textKeys;
 const expandedSlots = new Set();
 const swapOpenSlots = new Set();
 
+function armamentPieces()
+{
+    return WithProjectPieces(registries.equipment?.armaments ?? [], ProjectArmaments());
+}
+
+function armourPieces()
+{
+    return WithProjectPieces(registries.equipment?.armour ?? [], ProjectArmour());
+}
+
 function findArmament(id)
 {
-    return (registries.equipment?.armaments ?? []).find((piece) => piece.id === id) ?? null;
+    return armamentPieces().find((piece) => piece.id === id) ?? null;
 }
 
 function findArmour(id, classId)
 {
-    const list = registries.equipment?.armour ?? [];
+    const list = armourPieces();
     return list.find((piece) => piece.id === id && (!classId || piece.classId === classId))
         ?? list.find((piece) => piece.id === id)
         ?? null;
@@ -73,6 +89,7 @@ function findRelic(id)
         return registries.relics.get(id);
     }
     return (registries.gameProfile?.content?.enemyRelics ?? []).find((item) => item.id === id)
+        ?? ProjectRelics().find((item) => item.id === id)
         ?? null;
 }
 
@@ -410,7 +427,7 @@ function buildEquipmentSlotCard({
 
 function armamentChoices()
 {
-    return (registries.equipment?.armaments ?? []).map((piece) => ({
+    return armamentPieces().map((piece) => ({
         id: piece.id,
         label: piece.name || piece.id,
         badge: piece.grip || piece.slot || strings.empty,
@@ -419,7 +436,7 @@ function armamentChoices()
 
 function armourChoices(classId)
 {
-    const list = registries.equipment?.armour ?? [];
+    const list = armourPieces();
     const filtered = classId
         ? list.filter((piece) => !piece.classId || piece.classId === classId)
         : list;
@@ -443,7 +460,8 @@ function armourChoices(classId)
 
 function relicChoices()
 {
-    const playerRelics = (registries.relics?.all?.() ?? []).map((item) => ({
+    const builtRelics = registries.relics?.all?.() ?? [];
+    const playerRelics = WithProjectPieces(builtRelics, ProjectRelics()).map((item) => ({
         id: item.id,
         label: item.name || item.id,
         badge: item.rarity || strings.empty,

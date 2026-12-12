@@ -39,6 +39,54 @@ const MIN_LIMIT = triggersSection.ranges[effectFields.limitRangeKey].min;
 const CLEAR_WHEN_FALSE = new Set(effectFields.clearWhenFalse);
 const OBJECT_TYPE = text.types.object;
 const PATH_SEP = text.pathSeparator;
+const FIRST_INDEX = 0;
+
+// An effect is addressed by a path: its place in the trigger's do list ("2"), or inside a nested
+// list ("2.then.0", "3.options.1.do.0"). A bare number is a place in the do list.
+function pathParts(path)
+{
+    return String(path).split(PATH_SEP);
+}
+
+function walk(root, parts)
+{
+    return parts.reduce((node, part) => node?.[part], root);
+}
+
+/** The list that holds the effect at the path, and its place in that list. */
+export function EffectPlace(trigger, path)
+{
+    const parts = pathParts(path);
+    const position = Number(parts.pop());
+    const list = parts.length
+        ? walk(trigger.do, parts)
+        : trigger.do;
+    return {
+        list,
+        position,
+    };
+}
+
+function effectAt(trigger, path)
+{
+    const { list, position } = EffectPlace(trigger, path);
+    return list?.[position];
+}
+
+/** The effect list at the path: the do list for none, or a nested list such as "2.then". */
+export function EffectListAt(trigger, listPath)
+{
+    if (listPath === undefined || listPath === null || listPath === '')
+    {
+        trigger.do ||= [];
+        return trigger.do;
+    }
+    const parts = pathParts(listPath);
+    const key = parts.pop();
+    const owner = walk(trigger.do, parts);
+    owner[key] ||= [];
+    return owner[key];
+}
 
 /** The count a typed value becomes: whole, and inside the field's range. */
 export function ClampTriggerCount(field, value)
@@ -231,14 +279,13 @@ export function MoveTriggerIn(def, index, delta)
     list.splice(nextIndex, 0, item);
 }
 
-/** Appends another effect to a trigger's DO list. */
-export function AddTriggerEffect(def, index, featureValue)
+/** Appends another effect to a trigger's DO list, or to a nested list when one is named. */
+export function AddTriggerEffect(def, index, featureValue, listPath)
 {
     const trigger = def.triggers[index];
-    trigger.do ||= [];
     const created = newEffectFor(def, featureValue);
     syncEffectTargetForEvent(trigger.on, created);
-    trigger.do.push(created);
+    EffectListAt(trigger, listPath).push(created);
 }
 
 /** Replaces an existing effect inside a trigger with a newly selected effect or status. */
@@ -251,38 +298,40 @@ export function ReplaceTriggerEffect(def, index, doIndex, featureValue)
         return;
     }
     syncEffectTargetForEvent(trigger.on, next);
-    trigger.do[doIndex] = next;
+    const { list, position } = EffectPlace(trigger, doIndex);
+    list[position] = next;
 }
 
 /** Duplicates one effect inside a trigger right after itself. */
 export function DuplicateTriggerEffect(def, index, doIndex)
 {
     const trigger = def.triggers[index];
-    if (!trigger?.do?.[doIndex])
+    const { list, position } = EffectPlace(trigger, doIndex);
+    if (!list?.[position])
     {
         return;
     }
-    trigger.do.splice(doIndex + 1, 0, structuredClone(trigger.do[doIndex]));
+    list.splice(position + 1, 0, structuredClone(list[position]));
 }
 
 /** Moves one effect up or down inside a trigger's DO list. */
 export function MoveTriggerEffect(def, index, doIndex, delta)
 {
-    const list = def.triggers?.[index]?.do;
-    const nextIndex = doIndex + delta;
-    if (!list || nextIndex < 0 || nextIndex >= list.length)
+    const { list, position } = EffectPlace(def.triggers[index], doIndex);
+    const nextIndex = position + delta;
+    if (!list || nextIndex < FIRST_INDEX || nextIndex >= list.length)
     {
         return;
     }
-    const [item] = list.splice(doIndex, 1);
+    const [item] = list.splice(position, 1);
     list.splice(nextIndex, 0, item);
 }
 
 /** Removes one effect of a trigger. */
 export function RemoveTriggerEffect(def, index, doIndex)
 {
-    const trigger = def.triggers[index];
-    trigger.do = trigger.do.filter((own, at) => at !== doIndex);
+    const { list, position } = EffectPlace(def.triggers[index], doIndex);
+    list.splice(position, 1);
 }
 
 /** Points a trigger at another event and gives it that event's own preset condition. */
@@ -301,7 +350,7 @@ export function SetTriggerEvent(def, index, eventId)
 export function SetTriggerCount(def, index, doIndex, field, value, rangeKey = field)
 {
     const clamped = ClampTriggerCount(rangeKey, value);
-    const effect = def.triggers[index].do[doIndex];
+    const effect = effectAt(def.triggers[index], doIndex);
     if (field === effectFields.hits && clamped <= effectFields.hitsDefault)
     {
         delete effect[effectFields.hits];
@@ -313,19 +362,19 @@ export function SetTriggerCount(def, index, doIndex, field, value, rangeKey = fi
 /** Sets the target of one effect of the trigger. */
 export function SetTriggerTarget(def, index, doIndex, target)
 {
-    def.triggers[index].do[doIndex].target = target;
+    effectAt(def.triggers[index], doIndex).target = target;
 }
 
 /** Switches one status effect of the trigger to another status. */
 export function SetTriggerStatus(def, index, doIndex, status)
 {
-    def.triggers[index].do[doIndex].status = status;
+    effectAt(def.triggers[index], doIndex).status = status;
 }
 
 /** Sets an effect-specific parameter (attribute, thisTurn, stance, card, pile, random, etc.). */
 export function SetTriggerEffectField(def, index, doIndex, field, value)
 {
-    const effect = def.triggers[index].do[doIndex];
+    const effect = effectAt(def.triggers[index], doIndex);
     if (
         value === undefined
         || value === null
@@ -339,10 +388,22 @@ export function SetTriggerEffectField(def, index, doIndex, field, value)
     effect[field] = value;
 }
 
+/** Sets or clears one condition field (when, where) of a combining effect. */
+export function SetEffectCondition(def, index, doIndex, field, predicate)
+{
+    const effect = effectAt(def.triggers[index], doIndex);
+    if (!predicate)
+    {
+        delete effect[field];
+        return;
+    }
+    effect[field] = structuredClone(predicate);
+}
+
 /** Sets exhaust mode (hand, random, or self) on a trigger's exhaust effect. */
 export function SetTriggerExhaustMode(def, index, doIndex, mode)
 {
-    const effect = def.triggers[index].do[doIndex];
+    const effect = effectAt(def.triggers[index], doIndex);
     if (mode === exhaustModes.self)
     {
         effect[effectFieldNames.self] = true;
@@ -558,6 +619,27 @@ export function SetTriggerAdvancedField(def, index, field, value)
         }
         const bounded = Math.max(chance.minPct, Math.min(chance.maxPct, pct));
         trigger[fields.chance] = bounded / chance.fullPct;
+        return;
+    }
+    if (field === fields.name || field === fields.textTemplate)
+    {
+        const text = String(value ?? '').trim();
+        if (text)
+        {
+            trigger[field] = text;
+            return;
+        }
+        delete trigger[field];
+        return;
+    }
+    if (field === fields.highlight)
+    {
+        if (value === true)
+        {
+            trigger[fields.highlight] = true;
+            return;
+        }
+        delete trigger[fields.highlight];
         return;
     }
     if (field === fields.limitPerAction)

@@ -1,0 +1,109 @@
+{
+  "$note": "An authored enemy's act row: stats from the derived-stat rules, moves from deck cards.",
+  "rulesFile": "games/ashenspire/content/derivedStatRules.json",
+  "registryFile": "tools/score-studio/projects/overlay/overlay.json",
+  "encoding": "utf8",
+  "titles": {
+    "stats": "hit points and Poise come from the derived-stat rules, not a default",
+    "moves": "each distinct deck card becomes one move that names it in moveSources",
+    "authored": "an authored Poise is kept and a missing weakness list takes the registry default",
+    "noDefault": "with the default weakness off an enemy that lists none has no weakness key",
+    "own": "an enemy's own weakness is kept when the default is off"
+  },
+  "weaknessKey": "weaknesses",
+  "ownWeaknesses": [
+    {
+      "to": "slashing",
+      "effect": "damage"
+    }
+  ],
+  "record": {
+    "id": "fixtureFoe",
+    "name": "Fixture Foe",
+    "level": 1,
+    "attributes": {
+      "might": 0,
+      "agility": 0,
+      "constitution": 1,
+      "mind": 0
+    },
+    "levelProfile": {
+      "min": 1,
+      "max": 1
+    },
+    "presentation": {
+      "size": "medium"
+    },
+    "enemyProfile": {
+      "poiseMax": 0,
+      "weaknesses": []
+    }
+  },
+  "cards": [
+    {
+      "id": "fixture.hit",
+      "name": "Hard Hit",
+      "staminaCost": 2,
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 9
+        }
+      ]
+    },
+    {
+      "id": "fixture.hit.copy",
+      "name": "Hard Hit",
+      "staminaCost": 2,
+      "effects": []
+    },
+    {
+      "id": "fixture.cover",
+      "name": "Take Cover",
+      "staminaCost": 1,
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "fixture.rally",
+      "name": "Rally",
+      "staminaCost": 1,
+      "effects": [
+        {
+          "op": "changeAttribute",
+          "target": "self",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "hp": [
+      45,
+      45
+    ],
+    "poiseMax": 2,
+    "moveIds": [
+      "hardHit",
+      "takeCover",
+      "rally"
+    ],
+    "sources": {
+      "hardHit": "fixture.hit",
+      "takeCover": "fixture.cover",
+      "rally": "fixture.rally"
+    },
+    "intents": {
+      "hardHit": "attack",
+      "takeCover": "block",
+      "rally": "buff"
+    }
+  },
+  "authoredPoise": 7
+}

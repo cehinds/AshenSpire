@@ -3,6 +3,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { GameWriters, KeepsEditsInProject } from '../../projectWriteGuard.js';
 import { StudioText } from '../../../studioText.js';
 import {
     DomAttr,
@@ -28,6 +29,7 @@ import {
     DeleteCustomCharacter,
     DuplicateCharacterRecord,
     HydrateCharacter,
+    HasCharacterOverride,
     IsCharacterDirty,
     PatchCharacter,
     RevertCharacter,
@@ -252,7 +254,9 @@ function buildActionToolbar(character, isDirty)
         TextOf(hKeys.save),
         isDirty ? classes.primaryBtn : classes.cleanSaveBtn,
         () => handleSave(character),
-        TextOf(hKeys.saveTip),
+        TextOf(KeepsEditsInProject(GameWriters.characterSave)
+            ? hKeys.saveProjectTip
+            : hKeys.saveTip),
     );
     const revertBtn = ActionButton(
         TextOf(hKeys.revert),
@@ -260,7 +264,7 @@ function buildActionToolbar(character, isDirty)
         () => handleRevert(character),
         TextOf(hKeys.revertTip),
     );
-    revertBtn.disabled = !character.builtin || !isDirty;
+    revertBtn.disabled = !character.builtin || !HasCharacterOverride(character.id);
     const undoBtn = ActionButton(
         glyphs.undo,
         classes.ctlBtn,

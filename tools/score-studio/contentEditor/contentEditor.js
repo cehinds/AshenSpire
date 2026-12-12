@@ -8,12 +8,14 @@ import { OpenContentApi } from './offlineContentApi.js';
 import { LoadContentConfig } from './contentConfig.js';
 import { ContentSection } from './contentSection.js';
 import { ContentStore } from './contentStore.js';
+import { BackfillRows } from './tagRowsBackfill.js';
 import { El } from './dom.js';
 import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
 import { ExpandFileSections } from './fileSections.js';
 import { KitText } from './formKit/fieldChecks.js';
 import { FieldProblems } from './formKit/fieldProblems.js';
+import { FieldVisibility } from './fieldVisibility.js';
 import './formKit/featureLinkCheck.js';
 import './formKit/fightSetupCheck.js';
 import './formKit/saveUpgradesCheck.js';
@@ -29,6 +31,10 @@ import { StanceRulesSection } from './stanceRulesSection.js';
 import { CustomTagsSection } from './customTagsSection.js';
 import { WordingSection } from './wordingSection.js';
 import { EnemiesSection } from './enemiesSection.js';
+import {
+    FeaturesSection,
+    ReadHiddenSections,
+} from './featuresSection.js';
 import { SCORING_FILE_PATH, SCORING_FILE_SAVED_EVENT } from '../studio/scoringFileEvent.js';
 import { DomTag, DomEvent } from '../studio/kit/dom.js';
 
@@ -45,6 +51,7 @@ const SECTION_KINDS = {
     customTags: CustomTagsSection,
     wording: WordingSection,
     enemies: EnemiesSection,
+    features: FeaturesSection,
 };
 
 let openEditor = null;
@@ -93,6 +100,7 @@ class ContentEditor
         this.sections = new Map();
         this.renderers = CreateFieldRenderers(this.ui);
         this.problems = new FieldProblems(() => this.current?.ShowProblems());
+        this.visibility = new FieldVisibility(config.layout);
         const api = config.contentApi;
         this.store = new ContentStore(
             api,
@@ -195,6 +203,7 @@ class ContentEditor
                 },
             }),
             newBar: El(DomTag.Div, { className: classes.newBar }),
+            optionBar: El(DomTag.Div, { className: classes.optionBar }),
             form,
             formRow,
             scroller: El(
@@ -239,6 +248,7 @@ class ContentEditor
             { className: this.classes.root },
             [
                 this.toolbar.element,
+                this.panes.optionBar,
                 body,
                 this.panes.suggestions,
             ],
@@ -303,9 +313,24 @@ class ContentEditor
         this.EmitContentSync();
     }
 
+    CanEmitEvents()
+    {
+        return typeof window !== 'undefined' && typeof CustomEvent !== 'undefined';
+    }
+
+    EmitSectionShown(sectionId)
+    {
+        if (!this.CanEmitEvents())
+        {
+            return;
+        }
+        const detail = { sectionId };
+        window.dispatchEvent(new CustomEvent(this.ui.sectionEvent, { detail }));
+    }
+
     EmitContentSync()
     {
-        if (typeof window === 'undefined' || typeof CustomEvent === 'undefined')
+        if (!this.CanEmitEvents())
         {
             return;
         }
@@ -339,6 +364,26 @@ class ContentEditor
         };
     }
 
+    // Sections owned by a feature that is off leave the picker and the all-rules search.
+    HideSections(sectionIds)
+    {
+        const hidden = [...sectionIds, ...(this.ui.panelOnlySections ?? [])];
+        this.toolbar.sectionSearch.SetHidden(hidden);
+        this.rulesIndex.SetHidden(hidden);
+    }
+
+    async SyncHiddenSections()
+    {
+        const featuresConfig = this.config.sections.find((section) =>
+        {
+            return SECTION_KINDS[section.kind] === FeaturesSection;
+        });
+        if (featuresConfig)
+        {
+            this.HideSections(await ReadHiddenSections(this.store, featuresConfig));
+        }
+    }
+
     SectionConfig(sectionId)
     {
         return this.config.sections.find((candidate) => candidate.id === sectionId);
@@ -365,7 +410,9 @@ class ContentEditor
                     return this.OpenSectionEntry(targetSectionId, entryKey);
                 },
                 problems: this.problems,
+                onSectionsHidden: (ids) => this.HideSections(ids),
                 sections: this.config.sections,
+                visibility: this.visibility,
             });
             this.sections.set(sectionId, section);
         }
@@ -470,8 +517,10 @@ class ContentEditor
         }
         // The last section's New row would add to that section, so it goes until this one loads.
         this.panes.newBar.replaceChildren();
+        this.panes.optionBar.replaceChildren();
         this.SyncImpactVisibility(sectionId);
         this.toolbar.ShowSection(sectionId, this.current.filterText);
+        this.EmitSectionShown(sectionId);
         return this.Run(async () =>
         {
             this.SetStatus(this.text.loading);
@@ -602,6 +651,24 @@ class ContentEditor
         });
     }
 
+    /** Writes the tagging rows and unlock entries a project record was made without. */
+    async BackfillRows()
+    {
+        try
+        {
+            return await BackfillRows({
+                sections: this.config.sections,
+                fieldSets: this.config.fieldSets,
+                store: this.store,
+            });
+        }
+        catch (error)
+        {
+            console.error(error);
+            return 0;
+        }
+    }
+
     Check()
     {
         return this.Run(async () =>
@@ -631,6 +698,7 @@ export async function OpenContentEditor(
     panel,
     drafts = null,
     layout = null,
+    keepsEditsInProject = () => false,
 )
 {
     if (panel.dataset[OPENED_FLAG])
@@ -643,6 +711,7 @@ export async function OpenContentEditor(
         panel,
         drafts,
         layout,
+        keepsEditsInProject,
     );
     await openingEditor;
 }
@@ -651,6 +720,7 @@ async function openEditorFor(
     panel,
     drafts,
     layout,
+    keepsEditsInProject,
 )
 {
     try
@@ -660,6 +730,7 @@ async function openEditorFor(
             config.api,
             drafts,
             path => AskConflictChoice(config.ui, path),
+            keepsEditsInProject,
         );
         config.contentApi = listing;
         config.layout = layout;
@@ -672,6 +743,8 @@ async function openEditorFor(
         panel.replaceChildren();
         const editor = new ContentEditor(panel, config);
         await editor.AdoptDrafts(drafts);
+        await editor.BackfillRows();
+        await editor.SyncHiddenSections();
         await editor.ShowSection(initialSectionId(config));
         openEditor = editor;
         editor.shipPanel.Resume();
@@ -701,6 +774,47 @@ export async function ShowContentSection(panel, sectionId, entryKey)
     return true;
 }
 
+/** Gives a section new fields, as a panel does for what is selected; false when absent. */
+export function SetSectionFields(sectionId, fields)
+{
+    const sectionConfig = openEditor?.SectionConfig(sectionId);
+    if (!sectionConfig)
+    {
+        return false;
+    }
+    sectionConfig.fields = fields;
+
+    return true;
+}
+
+/** A section's own top-level fields, cloned; or []. */
+export function SectionFields(sectionId)
+{
+    return structuredClone(openEditor?.SectionConfig(sectionId)?.fields ?? []);
+}
+
+/** The fields a section's list field names (such as a rule's sub-fields), cloned; or []. */
+export function SectionFieldChildren(sectionId, fieldPath)
+{
+    const fields = openEditor?.SectionConfig(sectionId)?.fields ?? [];
+    const found = fields.find((field) => field.path === fieldPath);
+
+    return structuredClone(found?.fields ?? []);
+}
+
+/** Shows a section and opens its New row; false when the section is absent or has no templates. */
+export async function NewContentRecord(sectionId)
+{
+    const shown = await ShowContentSection(null, sectionId);
+    const section = openEditor?.sections.get(sectionId);
+    if (!shown || !section?.templates?.templates)
+    {
+        return false;
+    }
+    section.OpenNew();
+    return true;
+}
+
 /** Redraws a section from its files when it is the one shown, as after an edit made elsewhere. */
 export function RedrawContentSection(sectionId)
 {
@@ -717,6 +831,23 @@ export function RedrawContentSection(sectionId)
 export function ReloadShownSection()
 {
     return openEditor?.current?.Open();
+}
+
+/** The shown section's name and the label of its field at `path`, for naming an undo step. */
+export function DescribeShownField(path)
+{
+    const section = openEditor?.current?.config;
+    const field = section?.fields?.find((candidate) => candidate.path === path);
+    return {
+        section: section?.label ?? null,
+        field: field?.label ?? null,
+    };
+}
+
+/** The file store now, or null while the editor has not opened (for undo snapshots). */
+export function OpenContentStoreNow()
+{
+    return openEditor?.store ?? null;
 }
 
 /** The open editor's file store once the editor has opened, or null before. */
