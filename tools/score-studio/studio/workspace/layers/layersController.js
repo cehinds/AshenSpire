@@ -18,7 +18,7 @@ import {
     SelectedRows,
     SelectRow,
 } from './layersHandlers.js';
-import { ListNode, PanelState } from './layersPanel.js';
+import { FillList, ListNode, PanelState } from './layersPanel.js';
 import { InspectedCard } from '../inspector/inspectorState.js';
 import { HeightOf, ResizeHandle, StyleRoot } from './layersHeight.js';
 
@@ -29,6 +29,7 @@ let timer = 0;
 let retries = 0;
 let menu = null;
 const sorters = new WeakMap();
+const frames = new WeakMap();
 const layerActionIds = new Set(menuConfig.layerItems.map((item) => item.action));
 
 function afterAction(work)
@@ -44,7 +45,13 @@ function singleSelected()
         : null;
 }
 
+function rowByKey(key)
+{
+    return current?.model.rows.find((shown) => shown.key === key);
+}
+
 const handlers = {
+    rowByKey,
     rename: (row, node) => RenameInPlace(row, node, () => Redraw(true)),
     eye: (row, event) => afterAction(EyeClick(current.model, row, event)),
     lock: (row) => afterAction(LockClick(current.model, row)),
@@ -86,7 +93,7 @@ function layerAction(action)
 function openMenu(event)
 {
     const rowNode = event.target.closest(`[${attributes.key}]`);
-    const row = current?.model.rows.find((shown) => shown.key === rowNode?.dataset.layerKey);
+    const row = rowByKey(rowNode?.dataset.layerKey);
     if (!row)
     {
         return;
@@ -166,11 +173,11 @@ function bindDrag(list, root)
 
 function listNode(root)
 {
-    const list = ListNode(current.model, handlers);
+    const list = ListNode();
     list.addEventListener(events.click, (event) =>
     {
         const rowNode = event.target.closest(`[${attributes.key}]`);
-        const row = current.model.rows.find((shown) => shown.key === rowNode?.dataset.layerKey);
+        const row = rowByKey(rowNode?.dataset.layerKey);
         if (row && !event.target.closest(config.tags.button))
         {
             SelectRow(current.model, row, event);
@@ -182,15 +189,42 @@ function listNode(root)
     return list;
 }
 
-function drawRoot(root)
+// The bar, the list and the resize handle are built once per root; a draw only fills the list
+// (keeping its rows) and replaces the footer, which follows the selection.
+function frameOf(root)
 {
-    const list = listNode(root);
+    const known = frames.get(root);
+    if (known)
+    {
+        return known;
+    }
+    const frame = {
+        list: listNode(root),
+        footer: null,
+    };
     root.replaceChildren(
         BarNode(PanelState, () => Redraw(true)),
-        list,
+        frame.list,
         ResizeHandle(root),
-        FooterNode(singleSelected(), FooterHandlers(current.model)),
     );
+    frames.set(root, frame);
+    return frame;
+}
+
+function drawRoot(root)
+{
+    const frame = frameOf(root);
+    FillList(frame.list, current.model, handlers);
+    const footer = FooterNode(singleSelected(), FooterHandlers(current.model));
+    if (frame.footer)
+    {
+        frame.footer.replaceWith(footer);
+    }
+    else
+    {
+        root.append(footer);
+    }
+    frame.footer = footer;
 }
 
 function Draw()
