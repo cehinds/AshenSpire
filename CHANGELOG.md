@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-12
 
+- **See your chosen scene on startup** ([#3537](https://github.com/cehinds/AshenSpire/pull/3537), `0.7.5.838`). Daybreak opens on the castle grounds with a clearer title and input prompt.
 - **Show your chosen world in the web build** ([#3536](https://github.com/cehinds/AshenSpire/pull/3536), `0.7.5.836`). The title and startup screens pick up the selected background when artwork loads or is retried.
 - **Edit card rules and switch world styles in Score Studio** ([#3535](https://github.com/cehinds/AshenSpire/pull/3535), `0.7.5.834`). Try card triggers in a test fight, adjust artwork and badges, and switch between the original and Daybreak looks.
 - **Architecture check passes again** ([#3533](https://github.com/cehinds/AshenSpire/pull/3533), `0.7.5.832`). No player-visible change; engine and model code no longer name browser globals.
