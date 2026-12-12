@@ -5,7 +5,7 @@
     "profiles": "A profile can be copied, applied and reverted without changing unrelated source data",
     "contrast": "Inaccessible contrast cannot be saved",
     "runtime": "Generated runtime reads the active presentation without changing encounter icons",
-    "card": "defend",
+    "card": { "id": "fixtureRuleLab", "name": "Practice ward", "type": "skill", "cost": 1, "effects": [] },
     "rule": {
         "on": "playerTurnEnd",
         "limitPerTurn": 1,

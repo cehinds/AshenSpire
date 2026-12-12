@@ -73,7 +73,7 @@
     "timers": ["setTimeout"],
     "control": "button",
     "model": {
-        "id": "strike",
+        "id": "fixtureRankBadge",
         "name": "Strike",
         "rankBadge": "II",
         "costs": {

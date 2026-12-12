@@ -24,8 +24,7 @@ test(cases.lab, async () =>
     await import('../tools/score-studio/studio/naming.js');
     await import('../tools/score-studio/studio/cardFaceBuild.js');
     const { TriggerPreviewSentence } = await import('../tools/score-studio/studio/effectText.js');
-    const def = contentBundle.cards.find(card => card.id === cases.card);
-    const card = { ...def, triggers: [structuredClone(cases.rule)] };
+    const card = { ...cases.card, triggers: [structuredClone(cases.rule)] };
     const before = structuredClone(card);
     const result = RunRules(card, {
         hp: config.scenario.hero.hp,

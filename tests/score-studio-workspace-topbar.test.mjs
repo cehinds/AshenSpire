@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import topbar from '../tools/score-studio/studio/workspace/config/topbar.json' with { type: 'json' };
 import menuMap from '../tools/score-studio/studio/workspace/menus/menuMap.json' with { type: 'json' };
@@ -174,13 +175,13 @@ test(cases.titles.rules, () =>
         .filter((entry) => entry.action === cases.rules)
         .map((entry) => entry.arg);
     assert.ok(ruleSections.length > 0);
-    const registry = new URL(cases.registry, import.meta.url);
+    const registry = fileURLToPath(new URL(cases.registry, import.meta.url));
     const sections = JSON.parse(readFileSync(registry, cases.encoding)).sections;
     const known = new Set(sections.map(section =>
     {
         const source = section.$include;
         return source
-            ? JSON.parse(readFileSync(new URL(source, registry), cases.encoding)).id
+            ? JSON.parse(readFileSync(resolve(dirname(registry), source), cases.encoding)).id
             : section.id;
     }));
     for (const id of ruleSections)
