@@ -1409,9 +1409,6 @@
     "tests/combat-reaction-stack.test.mjs": {
       "max": 312
     },
-    "tests/combat-reactions.test.mjs": {
-      "max": 206
-    },
     "tests/combat-readout-layer.test.mjs": {
       "max": 45
     },

@@ -53,6 +53,8 @@
     "tests/helpers/contact-sequence-fight.mjs",
     "tests/combat-enemy-reactions.test.mjs",
     "tests/helpers/enemy-reaction-fight.mjs",
+    "tests/combat-reactions.test.mjs",
+    "tests/helpers/combat-reactions-fight.mjs",
     "tests/score-studio-source-keyed-resave.test.mjs",
     "tests/score-studio-source-keyed.test.mjs",
     "tests/studio-save-keyed.test.mjs",
