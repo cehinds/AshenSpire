@@ -802,8 +802,8 @@
     "pathSeparator": ".",
     "chooseOneOp": "chooseOne",
     "repeatOp": "repeat",
-    "conditionField": "if",
-    "oncePerTurnField": "oncePerTurn",
+    "repeatBodyField": "do",
+    "gateFields": ["if", "oncePerTurn"],
     "messageKeys": {
       "optionShape": "optionShape",
       "optionsNonEmpty": "optionsNonEmpty"

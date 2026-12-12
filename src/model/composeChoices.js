@@ -8,6 +8,7 @@ import {
 
 const { nested: NESTED } = effectGrammarConfig;
 const FIRST = 0;
+const ONE_ROUND = 1;
 const NONE = [];
 const SOURCE_ROWS = balanceCombatRules.compose.sources;
 
@@ -69,11 +70,31 @@ function optionEffects(effect, chosen)
     return picked?.[NESTED.optionEffectsField] ?? NONE;
 }
 
+// A chosen option runs where its choose-one stood; the wrapper's own gates (if, once per turn)
+// stay with it, checked once, by running the option inside a one-round repeat that carries them.
+function chosenRun(effect, chosen)
+{
+    const effects = expandList(optionEffects(effect, chosen), chosen);
+    const gates = NESTED.gateFields.filter(field => effect[field] !== undefined);
+    if (!gates.length)
+    {
+        return effects;
+    }
+    return [
+        {
+            op: NESTED.repeatOp,
+            times: ONE_ROUND,
+            ...Object.fromEntries(gates.map(field => [field, effect[field]])),
+            [NESTED.repeatBodyField]: effects,
+        },
+    ];
+}
+
 function expandList(effects, chosen)
 {
     return effects.flatMap(effect => (
         isChooseOne(effect)
-            ? expandList(optionEffects(effect, chosen), chosen)
+            ? chosenRun(effect, chosen)
             : [expandEffect(effect, chosen)]
     ));
 }

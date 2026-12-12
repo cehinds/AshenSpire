@@ -2373,7 +2373,7 @@
       "max": 134
     },
     "tests/enemy-reaction-nested.test.mjs": {
-      "max": 3
+      "max": 4
     },
     "tests/enemy-retreat.test.mjs": {
       "max": 61
@@ -2752,6 +2752,9 @@
     },
     "tests/footer-pile-art-aspect.test.mjs": {
       "max": 45
+    },
+    "tests/for-each-queued-rows.test.mjs": {
+      "max": 4
     },
     "tests/force-colour-green.test.mjs": {
       "max": 10
@@ -3990,7 +3993,7 @@
       "max": 54
     },
     "tests/repeat-gates-and-resolve-chain.test.mjs": {
-      "max": 5
+      "max": 7
     },
     "tests/replay-baselines-before-fight.test.mjs": {
       "max": 21
