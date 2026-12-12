@@ -8,6 +8,7 @@ import {
   StepsFor,
 } from '../tools/score-studio/studio/history/historyTimeline.js';
 import timelineTable from '../tools/score-studio/studio/history/historyTimeline.json' with { type: 'json' };
+import cases from './fixtures/score-studio-history-timeline.json' with { type: 'json' };
 
 const snap = (values) => JSON.stringify(values);
 const base = { cards: [1], items: [1], scoring: { a: 1 } };
@@ -76,34 +77,36 @@ test('with nothing to undo or redo there is just the current state', () =>
   assert.equal(entries[0].kind, 'current');
 });
 
-test('the History pane is a feature that names its module, off until Settings turns it on', async () =>
+test(cases.feature.title, async () =>
 {
-  const features = (await import('../tools/score-studio/studio/features/features.json', { with: { type: 'json' } })).default.features;
-  const modules = (await import('../tools/score-studio/studio/studioModules.json', { with: { type: 'json' } })).default.modules;
-  const entry = features.find((feature) => feature.id === 'history');
-  assert.equal(entry.enabled, false);
-  assert.equal(entry.module, 'historyPane');
-  assert.deepEqual(entry.hosts, ['pane']);
-  const wiring = modules.find((module) => module.id === 'historyPane');
-  assert.ok(wiring, 'the module is in the manifest');
-  assert.equal(wiring.wiredByBoot, undefined, 'no registration step: the loader finds Create');
+  const { features: featuresPath, modules: modulesPath, importAttributes } = cases.feature.paths;
+  const features = (await import(featuresPath, importAttributes)).default.features;
+  const modules = (await import(modulesPath, importAttributes)).default.modules;
+  const expected = cases.feature.expected;
+  const entry = features.find((feature) => feature.id === expected.id);
+  assert.equal(entry.enabled, expected.enabled);
+  assert.equal(entry.module, expected.module);
+  assert.deepEqual(entry.hosts, expected.hosts);
+  const wiring = modules.find((module) => module.id === expected.module);
+  assert.ok(wiring, cases.feature.messages.inManifest);
+  assert.equal(wiring.wiredByBoot, undefined, cases.feature.messages.noRegistration);
 });
 
-test('an entry takes the label the earlier state recorded for the change after it', () =>
+test(cases.label.titles.recorded, () =>
 {
-  const labelled = { ...base, nextLabel: 'Moved Text box' };
+  const labelled = { ...base, [cases.label.key]: cases.label.recorded };
   const entries = BuildTimeline({
     undoStack: [snap(labelled)],
     redoStack: [],
     current: snap(withCards),
   });
-  assert.deepEqual(entries.map((entry) => entry.label), [null, 'Moved Text box']);
-  assert.deepEqual(entries.map((entry) => entry.areas), [[], ['cards']]);
+  assert.deepEqual(entries.map((entry) => entry.label), [null, cases.label.recorded]);
+  assert.deepEqual(entries.map((entry) => entry.areas), [[], [cases.label.changedArea]]);
 });
 
-test('the label key never counts as a changed area', () =>
+test(cases.label.titles.neverArea, () =>
 {
-  const before = snap({ ...base, nextLabel: 'one' });
-  const after = snap({ ...base, nextLabel: 'two' });
+  const before = snap({ ...base, [cases.label.key]: cases.label.first });
+  const after = snap({ ...base, [cases.label.key]: cases.label.second });
   assert.deepEqual(ChangedAreas(before, after), []);
 });

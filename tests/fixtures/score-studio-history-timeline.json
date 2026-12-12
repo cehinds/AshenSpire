@@ -1,0 +1,38 @@
+{
+  "$note": "Inputs of tests/score-studio-history-timeline.test.mjs: the History pane feature wiring and the recorded step label cases.",
+  "feature": {
+    "title": "the History pane is a feature that names its module, off until Settings turns it on",
+    "paths": {
+      "features": "../tools/score-studio/studio/features/features.json",
+      "modules": "../tools/score-studio/studio/studioModules.json",
+      "importAttributes": {
+        "with": {
+          "type": "json"
+        }
+      }
+    },
+    "expected": {
+      "id": "history",
+      "enabled": false,
+      "module": "historyPane",
+      "hosts": [
+        "pane"
+      ]
+    },
+    "messages": {
+      "inManifest": "the module is in the manifest",
+      "noRegistration": "no registration step: the loader finds Create"
+    }
+  },
+  "label": {
+    "key": "nextLabel",
+    "recorded": "Moved Text box",
+    "first": "one",
+    "second": "two",
+    "changedArea": "cards",
+    "titles": {
+      "recorded": "an entry takes the label the earlier state recorded for the change after it",
+      "neverArea": "the label key never counts as a changed area"
+    }
+  }
+}
