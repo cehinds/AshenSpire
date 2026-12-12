@@ -7,7 +7,7 @@ import { MODES, PlayedDamage } from './helpers/composed-preview-charges.mjs';
 
 for (const name of fixture.ownerCases)
 {
-    test(`${name}: the play gives the charge to exactly one damage`, () =>
+    test([name, fixture.titles.plan].join(fixture.titleSeparator), () =>
     {
         for (const options of MODES)
         {

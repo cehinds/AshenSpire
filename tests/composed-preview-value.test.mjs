@@ -6,7 +6,7 @@ import { MODES, ShownRows, PlayedDamage, Total } from './helpers/composed-previe
 
 for (const name of fixture.composedCases)
 {
-    test(`the ${name} row shows what its children deal`, () =>
+    test([name, fixture.titles.value].join(fixture.titleSeparator), () =>
     {
         for (const options of MODES)
         {

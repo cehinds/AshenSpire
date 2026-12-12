@@ -22,7 +22,7 @@ function shownDamages(rows)
 
 for (const name of fixture.syncCases)
 {
-    test(`${name}: the preview lists what the play deals`, () =>
+    test([name, fixture.titles.sync].join(fixture.titleSeparator), () =>
     {
         const modes = fixture.ordinaryOnlyCases.includes(name) ? MODES.slice(FIRST, ONE) : MODES;
         for (const options of modes)

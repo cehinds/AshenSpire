@@ -59,7 +59,11 @@ import {
     ComposedEntry,
     COMPOSE_STEP,
     MaxComposeDepth,
+    IsComposedOp,
+    NO_AMOUNT,
     NO_INDEX,
+    NOT_FOUND,
+    ONE_ENTRY,
     StepMeta,
     TOP_DEPTH,
 } from './composedPreview.js';
@@ -655,7 +659,7 @@ function previewCard(
     const projectedSelf = (read) =>
     {
         const gained = selfBlockGained;
-        p.block = (p.block || 0) + gained;
+        p.block = (p.block || NO_AMOUNT) + gained;
         try
         {
             return read();
@@ -682,18 +686,18 @@ function previewCard(
     {
         const hand = combat.piles.hand;
         const at = hand.indexOf(inst);
-        if (at < 0)
+        if (at === NOT_FOUND)
         {
             return read();
         }
-        hand.splice(at, 1);
+        hand.splice(at, ONE_ENTRY);
         try
         {
             return read();
         }
         finally
         {
-            hand.splice(at, 0, inst);
+            hand.splice(at, NO_AMOUNT, inst);
         }
     };
     const composedRows = (eff, i, depth, primary) =>
@@ -1188,15 +1192,12 @@ function previewCard(
                 entry.value = null;
                 break;
             }
-            case 'repeat':
-            case 'ifElse':
-            case 'forEach':
-            case 'chance':
-            {
-                ComposedEntry(entry, composedRows(eff, i, depth, primary));
-                break;
-            }
             default:
+                if (IsComposedOp(combat, eff.op))
+                {
+                    ComposedEntry(combat, entry, composedRows(eff, i, depth, primary));
+                    break;
+                }
                 entry.value = null;
         }
         if (entry.value != null)

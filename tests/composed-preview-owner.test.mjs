@@ -12,7 +12,7 @@ import {
 
 for (const name of fixture.ownerCases)
 {
-    test(`${name}: the later damage row shows what the play deals`, () =>
+    test([name, fixture.titles.owner].join(fixture.titleSeparator), () =>
     {
         for (const options of MODES)
         {

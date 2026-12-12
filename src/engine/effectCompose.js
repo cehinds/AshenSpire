@@ -367,7 +367,7 @@ function runStepsOf(op, execute)
 {
     return (ctx, action, eff) =>
     {
-        const passes = op === 'chance' && chanceHolds(ctx, action, eff);
+        const passes = op === rulesOf(ctx).chanceOp && chanceHolds(ctx, action, eff);
         runSteps(ctx, STEPS[op](ctx, action, eff, stepsOf, passes), execute);
     };
 }

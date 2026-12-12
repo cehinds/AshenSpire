@@ -366,5 +366,13 @@
       "blockEnemy": 1,
       "blockAmount": 2
     }
-  }
+  },
+  "titles": {
+    "$note": "The test titles, each joined to the fixture case name.",
+    "sync": "the preview lists what the play deals",
+    "plan": "the play gives the charge to exactly one damage",
+    "owner": "the later damage row shows what the play deals",
+    "value": "the row shows what its children deal"
+  },
+  "titleSeparator": ": "
 }
