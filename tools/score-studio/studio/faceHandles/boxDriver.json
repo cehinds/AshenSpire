@@ -6,7 +6,6 @@
         }
     },
     "cqwPerFace": 100,
-    "faceSelector": ".illustrated-card-face",
     "edges": [
         "left",
         "right",
@@ -17,8 +16,5 @@
     "card": {
         "w": 360,
         "h": 540
-    },
-    "percent": "%",
-    "styleAttribute": "style",
-    "blank": ""
+    }
 }

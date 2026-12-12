@@ -77,5 +77,19 @@
         "se"
     ],
     "verticalTransform": "translate(0px, {y}px)",
-    "yToken": "{y}"
+    "yToken": "{y}",
+    "events": {
+        "dragStart": "dragStart",
+        "drag": "drag",
+        "dragEnd": "dragEnd",
+        "resizeStart": "resizeStart",
+        "resize": "resize",
+        "resizeEnd": "resizeEnd",
+        "scaleStart": "scaleStart",
+        "scale": "scale",
+        "scaleEnd": "scaleEnd",
+        "dragGroupStart": "dragGroupStart",
+        "dragGroup": "dragGroup",
+        "dragGroupEnd": "dragGroupEnd"
+    }
 }

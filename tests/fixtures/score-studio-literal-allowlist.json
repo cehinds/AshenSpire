@@ -515,6 +515,9 @@
     "tools/score-studio/studio/faceHandles/markDriver.js": {
       "max": 0
     },
+    "tools/score-studio/studio/faceHandles/partCommit.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/faceHandles/refreshThrottle.js": {
       "max": 0
     },
@@ -525,7 +528,10 @@
       "max": 0
     },
     "tools/score-studio/studio/faceMoveable.js": {
-      "max": 6
+      "max": 0
+    },
+    "tools/score-studio/studio/faceMoveable/targets.js": {
+      "max": 0
     },
     "tools/score-studio/studio/faceRulesText.js": {
       "max": 4

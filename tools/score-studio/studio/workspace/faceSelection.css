@@ -3,8 +3,6 @@
 .face-sel-hover { background: rgba(91, 140, 255, 0.12); }
 .face-sel-selected { border-width: 2px; background: rgba(91, 140, 255, 0.18); }
 .face-sel-label { position: absolute; left: 0; transform: translateY(-100%); padding: 1px 5px; font: 600 10px/14px system-ui, sans-serif; color: #fff; background: var(--face-sel-accent, #5b8cff); border-radius: 3px 3px 0 0; white-space: nowrap; }
-.face-sel-handle { position: fixed; width: 9px; height: 9px; box-sizing: border-box; margin: -5px 0 0 -5px; background: #fff; border: 2px solid var(--face-sel-accent, #5b8cff); border-radius: 2px; pointer-events: auto; cursor: nwse-resize; }
-.face-sel-move { position: fixed; pointer-events: none; }
 .face-marquee { position: fixed; z-index: 9001; box-sizing: border-box; border: 1px dashed var(--accent, #5b8cff); background: rgba(91, 140, 255, 0.12); pointer-events: none; }
 .face-marquee-active { user-select: none; }
 .face-sel-chip { position: fixed; z-index: 9002; display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px; font: 600 11px/24px system-ui, sans-serif; color: #fff; background: var(--accent, #5b8cff); border-radius: 4px; white-space: nowrap; pointer-events: auto; }

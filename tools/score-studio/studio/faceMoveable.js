@@ -36,12 +36,6 @@ function sameElements(items)
         && items.every((item, index) => item.element === held[index].element);
 }
 
-/** The rectangle of the first part Moveable holds for the selection, or null when it holds none. */
-export function MoveableHostRect()
-{
-    return held[0]?.element.getBoundingClientRect() ?? null;
-}
-
 function elementsOf(items)
 {
     return items.map((item) => item.element);
@@ -202,14 +196,14 @@ function startGesture(event, action)
 
 function bindEvents(instance)
 {
-    instance.on('dragStart', () => begin(config.actions.move));
-    instance.on('drag', (event) =>
+    instance.on(config.events.dragStart, () => begin(config.actions.move));
+    instance.on(config.events.drag, (event) =>
     {
         event.target.style.transform = moveTransform(event);
     });
-    instance.on('dragEnd', (event) => finish(event.isDrag === false || !session));
-    instance.on('resizeStart', (event) => startGesture(event, config.actions.resize));
-    instance.on('resize', (event) =>
+    instance.on(config.events.dragEnd, (event) => finish(event.isDrag === false || !session));
+    instance.on(config.events.resizeStart, (event) => startGesture(event, config.actions.resize));
+    instance.on(config.events.resize, (event) =>
     {
         Object.assign(event.target.style, {
             width: pixels(event.width),
@@ -217,24 +211,24 @@ function bindEvents(instance)
             transform: event.drag.transform,
         });
     });
-    instance.on('resizeEnd', () => finish(false));
-    instance.on('scaleStart', (event) => startGesture(event, config.actions.scale));
-    instance.on('scale', (event) =>
+    instance.on(config.events.resizeEnd, () => finish(false));
+    instance.on(config.events.scaleStart, (event) => startGesture(event, config.actions.scale));
+    instance.on(config.events.scale, (event) =>
     {
         event.target.style.transform = event.drag.transform;
     });
-    instance.on('scaleEnd', () => finish(false));
+    instance.on(config.events.scaleEnd, () => finish(false));
     bindGroupEvents(instance);
 }
 
 function bindGroupEvents(instance)
 {
-    instance.on('dragGroupStart', () => begin(config.actions.move));
-    instance.on('dragGroup', (event) => event.events.forEach((single) =>
+    instance.on(config.events.dragGroupStart, () => begin(config.actions.move));
+    instance.on(config.events.dragGroup, (event) => event.events.forEach((single) =>
     {
         single.target.style.transform = moveTransform(single);
     }));
-    instance.on('dragGroupEnd', (event) => finish(event.isDrag === false || !session));
+    instance.on(config.events.dragGroupEnd, (event) => finish(event.isDrag === false || !session));
 }
 
 async function sync()

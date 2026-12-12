@@ -7,7 +7,7 @@
     ],
     "hostSeparator": ",",
     "faceSelector": ".illustrated-card-face",
-    "ignoreSelector": ".moveable-control-box, .moveable-area, .face-sel-handle, .face-sel-chip",
+    "ignoreSelector": ".moveable-control-box, .moveable-area, .face-sel-chip",
     "options": {
         "hitRate": 0,
         "selectByClick": false,
