@@ -1,0 +1,7 @@
+{
+  "$note": "Pins for the contact-sequence fights: the stance rule these numbers need.",
+  "stanceRules": {
+    "$note": "An enemy move now enters its stance, so a zero offensive rating keeps a 5-damage hit at 5.",
+    "offensiveRating": 0
+  }
+}

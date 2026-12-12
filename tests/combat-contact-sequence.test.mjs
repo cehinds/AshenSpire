@@ -21,13 +21,18 @@ import { prepareTacticalCard, tacticalCarrier, enemyMoveCarrier } from '../src/e
 import { resolveCombatCard } from '../src/engine/combatExpansion.js';
 import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
 import { WithDefenseMitigation } from './helpers/mech-b.mjs';
+import { ReadTestFixture } from './helpers/test-fixture.mjs';
+
+const fixture = ReadTestFixture('combat-contact-sequence.json');
 // Fund the authored three-contact Slash before the planner selects its head. This file pins the
 // per-contact contract, and the Core Counter answers as a Reaction card from tests/fixtures/reaction-carriers.json.
 const profile = ReactionCarrierProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {
   // The minion SP cap (characters.enemyLevelScaling.spCap, owner 2026-11-20) is lifted with the pool so the fixture keeps its funded slash.
   characters: { tagRules: { 'tier.minion': { pools: { sp: 4 } } }, enemyLevelScaling: { spCap: { minion: 4 } } },
 } });
-const baseRegistries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
+const profiledRegistries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
+const baseRegistries = Object.freeze({ ...profiledRegistries, balance: { ...profiledRegistries.balance,
+  stanceRules: { ...profiledRegistries.balance.stanceRules, ...fixture.stanceRules } } });
 // Moves are compiled from shared authored sources by createRegistries; alter the
 // final registered move so this fixture fixes an exact 5-per-hit contract.
 const registries = Object.freeze({ ...baseRegistries, enemies: {
