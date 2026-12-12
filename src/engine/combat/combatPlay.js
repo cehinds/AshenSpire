@@ -37,6 +37,7 @@ import * as F from '../combatRules.js';
 import * as Reactions from '../combatReactions.js';
 import { findEntity } from '../triggers.js';
 import { HoldPlayForChain } from '../playChain.js';
+import { EffectsDeep } from '../../model/composeChoices.js';
 import { cardKind } from '../../model/tree.js';
 import { CategoryAllowsPlay } from '../../model/cardPlaces.js';
 import {
@@ -167,7 +168,7 @@ function doPlayCard(
     const sourceSnapshots = rangeCardSourceSnapshots(combat, def, p, cardRef);
     if (
         combat.gameProfile?.foundation?.mode === 'configured'
-        && (sourceSnapshots?.size || def.effects.some(effect => effect.op === 'damage')
+        && (sourceSnapshots?.size || EffectsDeep(def.effects).some(effect => effect.op === 'damage')
             || cardRef.combatProfile?.maneuver === 'counter')
     )
     {

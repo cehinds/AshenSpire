@@ -19,19 +19,35 @@ function isChooseOne(effect)
     return effect?.op === NESTED.chooseOneOp;
 }
 
+function optionLists(effect)
+{
+    return (effect?.[NESTED.optionsField] ?? NONE)
+        .map(option => option?.[NESTED.optionEffectsField] ?? NONE);
+}
+
+function childLists(effect)
+{
+    return [
+        ...NESTED.effectLists.map(field => effect?.[field] ?? NONE),
+        ...optionLists(effect),
+    ];
+}
+
+/**
+ * Every effect in the list, each followed by the effects nested in it (then, else, do and the
+ * options of a choose-one). For analysis only: execution runs each effect once, where it sits.
+ */
+export function EffectsDeep(effects)
+{
+    return (effects ?? NONE).flatMap(effect => [
+        effect,
+        ...childLists(effect).flatMap(EffectsDeep),
+    ]);
+}
+
 function firstChooseOne(effects)
 {
-    for (const effect of effects ?? NONE)
-    {
-        const found = isChooseOne(effect)
-            ? effect
-            : firstChooseOne(NESTED.effectLists.flatMap(field => effect?.[field] ?? NONE));
-        if (found)
-        {
-            return found;
-        }
-    }
-    return null;
+    return EffectsDeep(effects).find(isChooseOne) ?? null;
 }
 
 /** The options of the card's first choose-one effect, however deep it nests, as { id, name }. */

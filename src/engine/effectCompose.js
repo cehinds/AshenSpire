@@ -5,7 +5,9 @@
 import { evalPredicate } from './triggers.js';
 import { EvalNum, ResolveTargets } from './actions/actionTargets.js';
 import { hasCardChoice } from './cardZones.js';
+import { effectGrammarConfig } from '../model/effectConfig.js';
 
+const { nested: NESTED } = effectGrammarConfig;
 const FIRST = 0;
 const STEP = 1;
 const NONE = [];
@@ -229,4 +231,23 @@ export function ComposeHandlers(execute)
             runEffects(ctx, action, chosenOption(action, eff)?.do, execute);
         },
     };
+}
+
+/**
+ * The planned actions with each repeat opened into its rounds, so contact planning (reactions,
+ * hit receipts) sees the damage a repeat will deal. Each effect still runs once, as its own action.
+ */
+export function OpenRepeats(ctx, actions)
+{
+    return actions.flatMap(action =>
+    {
+        const effect = action.effect;
+        if (effect?.op !== NESTED.repeatOp)
+        {
+            return [action];
+        }
+        const times = Math.min(EvalNum(ctx, action, effect.times, FIRST), rulesOf(ctx).maxRepeat);
+        const rounds = Array.from({ length: times }, () => stepsOf(ctx, action, effect.do));
+        return OpenRepeats(ctx, rounds.flat());
+    });
 }

@@ -446,6 +446,9 @@
     "tests/card-actions.test.mjs": {
       "max": 56
     },
+    "tests/card-analysis-nested.test.mjs": {
+      "max": 3
+    },
     "tests/card-animation-parity.test.mjs": {
       "max": 83
     },
@@ -2374,6 +2377,9 @@
     },
     "tests/enemy-reaction-data.test.mjs": {
       "max": 134
+    },
+    "tests/enemy-reaction-nested.test.mjs": {
+      "max": 2
     },
     "tests/enemy-retreat.test.mjs": {
       "max": 61

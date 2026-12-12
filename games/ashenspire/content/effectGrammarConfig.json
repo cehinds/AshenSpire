@@ -801,6 +801,7 @@
     "optionNameField": "name",
     "pathSeparator": ".",
     "chooseOneOp": "chooseOne",
+    "repeatOp": "repeat",
     "messageKeys": {
       "optionShape": "optionShape",
       "optionsNonEmpty": "optionsNonEmpty"

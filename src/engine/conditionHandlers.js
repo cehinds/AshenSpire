@@ -19,6 +19,7 @@ import { CompareNumbers } from '../model/compareOperators.js';
 import { PILES } from '../model/schemas.js';
 import { conditionMacroTrees } from '../model/ruleVocab.js';
 import { ChainLength } from './playChain.js';
+import { EffectsDeep } from '../model/composeChoices.js';
 import { balanceCombatRules } from '../model/effectConfig.js';
 
 const NO_BLOCK = 0;
@@ -264,7 +265,7 @@ function cardTargetsAllEnemies(ctx, pred, pctx)
     }
     const cardId = pctx.card?.cardId || pctx.event?.cardId;
     const definition = cardId && ctx.registries.cards.get(cardId);
-    return !!definition?.effects?.some(
+    return EffectsDeep(definition?.effects).some(
         (effect) => effect.op === 'damage' && effect.target === ALL_ENEMIES,
     );
 }

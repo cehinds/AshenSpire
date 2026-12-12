@@ -10,6 +10,7 @@ import * as Matchups from './combatMatchups.js';
 import * as Control from './combatStatusControl.js';
 import { allowAbilityOnce } from './abilityRiders.js';
 import { traitHitAmount } from './combatCardTraitMath.js';
+import { OpenRepeats } from './effectCompose.js';
 
 const keyOf = (ctx, entity) => ctx.playerIdForEntity?.(entity) || entity?.id;
 export function effectCarrier(carrier, effect) {
@@ -38,6 +39,7 @@ export function enqueueExpandedAction(ctx, actions, { source, target, carrier } 
   }
   if (!ctx.rangeState) Matchups.assertSingleActionCamp(carrier, actions.filter(action => ['damage', 'buildup', 'applyStatus'].includes(action.effect.op))
     .map(action => effectCarrier({ ...carrier, ...action.card }, action.effect).combatProfile));
+  actions = OpenRepeats(ctx, actions);
   mountCombatCombo(ctx, source, carrier);
   const group = { key: `${ctx.combatKey || 'combat'}:${++ctx.expansionActionSerial || (ctx.expansionActionSerial = 1)}`,
     sourceId: source?.id, sourcePlayerId: ctx.playerIdForEntity?.(source), carrier, targets: {}, begun: false };
