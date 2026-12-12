@@ -30,7 +30,7 @@ function mulliganLimit(combat)
         && !combat.mulliganUsed;
     if (!isOpeningWindow)
     {
-        throw new Error(ERRORS.window);
+        throw new Error(ERRORS.openingWindow);
     }
     return rules.mulligan;
 }
