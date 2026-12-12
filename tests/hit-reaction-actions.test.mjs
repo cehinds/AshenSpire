@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import CASES from './fixtures/hit-reaction-actions.json' with { type: 'json' };
-import { SectionActionButtons } from '../tools/score-studio/contentEditor/sectionActions.js';
+import { SectionActionRows } from '../tools/score-studio/contentEditor/sectionActions.js';
 import section from '../tools/score-studio/contentEditor/sections/combatFeel.json' with {
     type: 'json',
 };
@@ -48,8 +48,8 @@ function press(handler, index)
     };
     const restore = installDom(rewardDom());
     const action = section.actions.find((candidate) => candidate.handler === handler);
-    const [button] = SectionActionButtons([action], CASES.buttonClass, context);
-    button.dispatchEvent({ type: CASES.clickEvent });
+    const [row] = SectionActionRows([action], context);
+    row.run();
     restore();
     return {
         ids: () => root[CASES.rulesKey].map((rule) => rule.id),

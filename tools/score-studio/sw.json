@@ -1,6 +1,6 @@
 {
   "$note": "Score Studio's service worker: stale-while-revalidate for modules, JSON and pictures, and a remembered 404 for missing art. Read by sw.js and swClient.js.",
-  "cacheName": "ashenspire-studio-v1",
+  "cacheName": "score-studio-v1",
   "script": "sw.js",
   "scope": "/tools/score-studio/",
   "freshSeconds": 300,
