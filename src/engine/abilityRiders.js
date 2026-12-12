@@ -87,6 +87,13 @@ export function recordAbilityEvent(ctx, type, payload) {
   }
 }
 
+// The key an effect's once-per-turn mark is kept under: a nested effect's path from its card
+// effect, else the card effect's index, else the op of an effect with neither.
+export function EffectKey(action, effect)
+{
+  return action.meta?.effectPath ?? action.meta?.abilityEffectIndex ?? effect.op;
+}
+
 export function allowAbilityOnce(entity, marker, card, effectIndex) {
   const state = stateFor(entity);
   const family = card?.abilityFamily || card?.cardId || 'effect';

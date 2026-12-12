@@ -417,6 +417,91 @@
           }
         ]
       }
+    ],
+    "onceTwoChildren": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 7,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceOneChildThreeRounds": [
+      {
+        "op": "repeat",
+        "times": 3,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceWrapperAndChild": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "oncePerTurn": true,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceChoiceThenChild": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceTopLevelPair": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5,
+        "oncePerTurn": true
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 7,
+        "oncePerTurn": true
+      }
     ]
   },
   "turnDuration": "turn",
@@ -450,5 +535,9 @@
   "pendingCharge": {
     "key": "fixture.charge",
     "block": 7
+  },
+  "onceBlocks": {
+    "first": 5,
+    "second": 7
   }
 }
