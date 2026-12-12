@@ -51,6 +51,8 @@
     "tests/combat-contact-sequence.test.mjs",
     "tests/helpers/combat-test-kit.mjs",
     "tests/helpers/contact-sequence-fight.mjs",
+    "tests/combat-enemy-reactions.test.mjs",
+    "tests/helpers/enemy-reaction-fight.mjs",
     "tests/score-studio-source-keyed-resave.test.mjs",
     "tests/score-studio-source-keyed.test.mjs",
     "tests/studio-save-keyed.test.mjs",

@@ -1,0 +1,681 @@
+{
+  "$note": "Every number, id, string and scenario the enemy-reaction tests use.",
+  "unit": {
+    "$note": "The unit fights: two soldiers whose authored moves include reaction moves.",
+    "seed": 4242,
+    "version": 2,
+    "combatExpansionVersion": 2,
+    "enemyId": "wanderingSoldier",
+    "firstMove": "attackMove",
+    "enemyIds": [
+      "wanderingSoldier",
+      "wanderingSoldier"
+    ],
+    "attackMove": {
+      "intent": "attack",
+      "damage": 1,
+      "weight": 1,
+      "tags": [
+        "camp:physical",
+        "maneuver:attack",
+        "range:melee",
+        "targeting:single"
+      ]
+    },
+    "moves": {
+      "guardA": {
+        "intent": "attack",
+        "damage": 3,
+        "block": 6,
+        "reaction": {
+          "on": [
+            "playerAction"
+          ],
+          "minIncoming": 8
+        }
+      },
+      "riposteB": {
+        "intent": "attack",
+        "damage": 4,
+        "reaction": {
+          "on": [
+            "playerReaction"
+          ],
+          "chance": 0.5
+        }
+      },
+      "riposteC": {
+        "intent": "attack",
+        "damage": 2,
+        "reaction": {
+          "on": [
+            "playerReaction"
+          ],
+          "chance": 0
+        }
+      },
+      "guardD": {
+        "intent": "attack",
+        "damage": 2,
+        "reaction": {
+          "on": [
+            "playerAction",
+            "playerReaction"
+          ],
+          "chance": 1,
+          "minIncoming": 20
+        }
+      }
+    },
+    "player": {
+      "classId": "reaver",
+      "maxHp": 100,
+      "hp": 100,
+      "maxMana": 20,
+      "mana": 20,
+      "maxStamina": 20,
+      "stamina": 20,
+      "energyMax": 20,
+      "drawPerTurn": 1
+    },
+    "deck": [
+      {
+        "cardId": "strike",
+        "instanceId": "r0",
+        "upgraded": false
+      }
+    ],
+    "ratings": {
+      "ar": 0,
+      "dr": 0,
+      "pr": 0,
+      "poise": 100,
+      "ward": 0
+    },
+    "window": {
+      "groupKey": "g",
+      "windowIndex": 0,
+      "incoming": 0
+    },
+    "keySeparator": ":",
+    "playingFlag": "_reactionPlaying"
+  },
+  "windows": {
+    "action": "playerAction",
+    "reaction": "playerReaction",
+    "nowhere": "nowhere"
+  },
+  "counts": {
+    "none": 0,
+    "one": 1,
+    "two": 2
+  },
+  "engine": {
+    "$note": "The engine fights: real carriers (Gilded Knight, Court Duelist) and three extra reaction cards.",
+    "cards": [
+      {
+        "id": "heavyStrike",
+        "name": "Heavy Strike",
+        "from": "strike",
+        "tagsFrom": "strike",
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "id": "heavyReact",
+        "name": "Heavy React",
+        "from": "heavyStrike",
+        "tagsFrom": "strike"
+      },
+      {
+        "id": "blockReact",
+        "name": "Block React",
+        "from": "defend",
+        "tagsFrom": "defend"
+      }
+    ],
+    "tagFamily": "card",
+    "reactionTagged": [
+      "strike",
+      "heavyReact",
+      "blockReact"
+    ],
+    "reactionTag": {
+      "family": "card",
+      "scope": "",
+      "tagId": "trait:reaction"
+    },
+    "counterGuard": {
+      "family": "enemyMove",
+      "objectId": "gildedGuard",
+      "from": "maneuver:defend",
+      "to": "maneuver:counter"
+    },
+    "seat": {
+      "classId": "reaver",
+      "maxHp": 100,
+      "hp": 100,
+      "maxMana": 20,
+      "mana": 20,
+      "maxStamina": 20,
+      "stamina": 20,
+      "energyMax": 20
+    },
+    "defaults": {
+      "enemyIds": [
+        "gildedKnight"
+      ],
+      "cards": [
+        "heavyStrike",
+        "strike"
+      ],
+      "seed": 5,
+      "version": 2
+    },
+    "instancePrefix": "c",
+    "playerBlock": 100,
+    "combatExpansionVersion": 2
+  },
+  "commands": {
+    "endTurn": {
+      "type": "endTurn"
+    },
+    "playCard": {
+      "type": "playCard"
+    },
+    "chooseReaction": {
+      "type": "chooseReaction"
+    }
+  },
+  "events": {
+    "stacked": "combatEnemyReactionStacked",
+    "resolved": "cardResolved",
+    "moveStarted": "enemyMoveStarted",
+    "blockGained": "blockGained",
+    "damage": "damageDealt",
+    "cardPlayed": "cardPlayed"
+  },
+  "ids": {
+    "player": "player",
+    "enemySide": "enemy",
+    "playerSide": "player"
+  },
+  "fields": {
+    "enemyReaction": "enemyReaction"
+  },
+  "messages": {
+    "intentsAreAttacks": "every pick is the attack, never a reaction move",
+    "chanceOneNoDraw": "chance 1 takes the move without a draw",
+    "waitsForRoot": "the card waits for its root: neither resolved nor discarded yet",
+    "guardFirst": "the guard resolves before the root hit",
+    "joinsHistory": "the resolved reaction joins the enemy history",
+    "logLine": "the log names the reaction",
+    "aimedAtEnemy": "aimed at the entry's enemy",
+    "offersReaction": "the Lunge offers the seat a reaction",
+    "blockOpens": "the Duelist answers the Block",
+    "noDraw": "chance 1 draws nothing",
+    "reofferedSeat": "the seat is re-offered against the riposte",
+    "guardReacted": "the guard reacted",
+    "noSeed": "no seed reacts"
+  },
+  "unitCases": {
+    "flagGate": {
+      "title": "the flag gates enemy reactions to version 2 with enemyReactions true",
+      "bare": {
+        "reactionRulesVersion": 2
+      },
+      "oldVersion": 1
+    },
+    "listed": {
+      "title": "reactionMovesOf lists the moves that name the window, in authored order",
+      "lists": [
+        {
+          "window": "playerAction",
+          "ids": [
+            "guardA",
+            "guardD"
+          ]
+        },
+        {
+          "window": "playerReaction",
+          "ids": [
+            "riposteB",
+            "riposteC",
+            "guardD"
+          ]
+        },
+        {
+          "window": "nowhere",
+          "ids": []
+        }
+      ]
+    },
+    "notIntents": {
+      "title": "reaction moves are never rolled as intents"
+    },
+    "incoming": {
+      "title": "incomingAgainst takes the largest positive amount aimed at the enemy",
+      "otherId": "other",
+      "nobody": "nobody",
+      "largest": 9,
+      "targets": {
+        "a": {
+          "contacts": [
+            {
+              "amount": 5
+            },
+            {
+              "amount": 9
+            },
+            {
+              "amount": 0,
+              "pressure": 3
+            }
+          ]
+        },
+        "b": {
+          "id": "other",
+          "contacts": [
+            {
+              "amount": 30
+            }
+          ]
+        }
+      }
+    },
+    "qualifies": {
+      "title": "a window qualifies on minIncoming and takes a chance-1 move without a draw",
+      "calls": [
+        {
+          "incoming": 7,
+          "expect": null
+        },
+        {
+          "incoming": 8,
+          "expect": "guardA"
+        },
+        {
+          "incoming": 0,
+          "expect": null
+        }
+      ]
+    },
+    "chanceZero": {
+      "title": "a chance-0 move is never taken and the decision passes to the next move",
+      "windowIndex": 1,
+      "incoming": 3,
+      "expect": "guardD",
+      "moves": {
+        "riposteC": {
+          "intent": "attack",
+          "damage": 2,
+          "reaction": {
+            "on": [
+              "playerReaction"
+            ],
+            "chance": 0
+          }
+        },
+        "guardD": {
+          "intent": "attack",
+          "damage": 2,
+          "reaction": {
+            "on": [
+              "playerReaction"
+            ],
+            "chance": 1
+          }
+        }
+      }
+    },
+    "minZero": {
+      "title": "minIncoming 0 qualifies on any push, a pure Block included; the default needs positive incoming",
+      "moveId": "riposteZ",
+      "windowIndex": 1,
+      "move": {
+        "intent": "attack",
+        "damage": 4
+      },
+      "variants": [
+        {
+          "reaction": {
+            "on": [
+              "playerReaction"
+            ],
+            "minIncoming": 0,
+            "chance": 1
+          },
+          "checks": [
+            {
+              "incoming": 0,
+              "expect": "riposteZ"
+            }
+          ]
+        },
+        {
+          "reaction": {
+            "on": [
+              "playerReaction"
+            ],
+            "chance": 1
+          },
+          "checks": [
+            {
+              "incoming": 0,
+              "expect": null
+            },
+            {
+              "incoming": 1,
+              "expect": "riposteZ"
+            }
+          ]
+        }
+      ]
+    },
+    "locked": {
+      "title": "a locked reaction move is offered only once its id is unlocked",
+      "moveId": "guardL",
+      "incoming": 5,
+      "moves": {
+        "guardL": {
+          "intent": "attack",
+          "damage": 2,
+          "locked": true,
+          "reaction": {
+            "on": [
+              "playerAction"
+            ],
+            "chance": 1
+          }
+        }
+      }
+    },
+    "memo": {
+      "title": "a fractional chance draws once and memoises the outcome per window",
+      "moveId": "riposteB",
+      "windowIndex": 1,
+      "incoming": 2
+    },
+    "seeded": {
+      "title": "both outcomes of a fractional chance are reachable by seed",
+      "moveId": "riposteB",
+      "windowIndex": 1,
+      "incoming": 2,
+      "firstSeed": 1,
+      "lastSeed": 59,
+      "wanted": 2,
+      "expected": [
+        null,
+        "riposteB"
+      ]
+    },
+    "candidate": {
+      "title": "a candidate state reads the memo and never draws",
+      "moveId": "riposteB",
+      "windowIndex": 1,
+      "incoming": 2
+    },
+    "oncePerTurn": {
+      "title": "one reaction per enemy per combat turn",
+      "incoming": 9,
+      "expect": "guardA"
+    },
+    "blocked": {
+      "title": "a dead, staggered or control-locked enemy does not react",
+      "incoming": 9,
+      "states": [
+        {
+          "alive": false
+        },
+        {
+          "skipNextTurn": true
+        }
+      ]
+    },
+    "clear": {
+      "title": "clearEnemyReactionRolls drops the memo",
+      "moveId": "riposteB",
+      "windowIndex": 1,
+      "incoming": 2
+    },
+    "flagAbsent": {
+      "title": "with the flag absent nothing is decided and nothing is drawn",
+      "incoming": 9
+    }
+  },
+  "engineCases": {
+    "guard": {
+      "title": "Gilded Guard pushes before a heavy player hit and resolves first; a light hit does not qualify",
+      "knightMove": "gildedGuard",
+      "heavyCard": "c0",
+      "lightCard": "c1",
+      "reactsText": "Gilded Knight reacts with Gilded Guard.",
+      "joiner": "\n"
+    },
+    "seatAnswers": {
+      "title": "the acting seat can answer the enemy entry; its reaction resolves first",
+      "heavyCard": "c0",
+      "answerCard": "c1",
+      "suffix": ":"
+    },
+    "oncePerTurn": {
+      "title": "one reaction per enemy per combat turn",
+      "cards": [
+        "heavyStrike",
+        "heavyStrike"
+      ],
+      "firstCard": "c0",
+      "secondCard": "c1"
+    },
+    "disabled": {
+      "title": "enemyReactions absent (or version 1) disables enemy reactions entirely",
+      "options": [
+        {
+          "flag": false
+        },
+        {
+          "version": 1
+        }
+      ],
+      "card": "c0"
+    },
+    "identical": {
+      "title": "a fight without reaction moves is identical to a flag-off run",
+      "enemyIds": [
+        "wanderingSoldier",
+        "wanderingSoldier"
+      ],
+      "cards": [
+        "heavyStrike",
+        "strike",
+        "strike"
+      ],
+      "firstCard": "c0"
+    },
+    "duelist": {
+      "enemyId": "courtDuelist",
+      "firstMove": "lunge",
+      "cards": [
+        "strike",
+        "strike"
+      ],
+      "pureBlockCards": [
+        "blockReact",
+        "strike"
+      ],
+      "pureBlockSeed": 3,
+      "pushCard": "c0",
+      "riposte": "bindingRiposte",
+      "riposteMove": {
+        "intent": "attack",
+        "damage": 4
+      },
+      "firstSeed": 1,
+      "lastSeed": 79,
+      "maxReplies": 10
+    },
+    "bindingRiposte": {
+      "title": "Binding Riposte answers a pushed reaction at its chance: both outcomes, memoised",
+      "wanted": 2,
+      "windowIndex": 0,
+      "stackedSides": [
+        "enemy",
+        "bindingRiposte",
+        "player"
+      ]
+    },
+    "pureBlock": {
+      "title": "minIncoming 0: a pure Block push opens the Duelist's Binding Riposte (no incoming damage needed)",
+      "reaction": {
+        "on": [
+          "playerReaction"
+        ],
+        "minIncoming": 0,
+        "chance": 1
+      }
+    },
+    "defaultMin": {
+      "title": "default minIncoming: the same pure Block push does not open Binding Riposte",
+      "reaction": {
+        "on": [
+          "playerReaction"
+        ],
+        "chance": 1
+      }
+    },
+    "reload": {
+      "title": "a memoised roll and a committed plan survive save/restore with identical state and RNG counters"
+    },
+    "noDraws": {
+      "title": "offer checks never draw: re-offers and canonical checks leave the enemyReaction counter alone"
+    },
+    "noFlagKey": {
+      "title": "a version-2 snapshot without the flag key has no enemy reactions after restore",
+      "card": "c0"
+    },
+    "noWindow": {
+      "title": "no window on Counter-return roots or reaction plays",
+      "cards": [
+        "heavyReact"
+      ],
+      "firstMoves": {
+        "gildedKnight": "thrust"
+      },
+      "answerCard": "c0",
+      "duelSeed": 3,
+      "incoming": 9,
+      "groups": [
+        {
+          "key": "x:1",
+          "counterReturn": true
+        },
+        {
+          "key": "x:2",
+          "carrier": {
+            "combatReaction": true
+          }
+        },
+        {
+          "key": "x:3",
+          "carrier": {
+            "reactionDepth": 1
+          }
+        }
+      ]
+    },
+    "counterPlan": {
+      "title": "a Counter reaction move plans no direct hit",
+      "cards": [
+        "heavyStrike"
+      ],
+      "card": "c0"
+    },
+    "knowledge": {
+      "title": "a reaction move start leaves the telegraphed knowledge action unresolved",
+      "enemy": {
+        "id": "e1",
+        "alive": true,
+        "intent": {
+          "kind": "attack"
+        },
+        "knowledgeAction": {
+          "executed": false,
+          "reads": {}
+        }
+      }
+    },
+    "hitBack": {
+      "title": "a hit-back reaction answers only what a melee Counter would cover (owner 2026-11-13)",
+      "incoming": 5,
+      "moves": {
+        "hitBack": {
+          "intent": "attack",
+          "damage": 3,
+          "reaction": {
+            "on": [
+              "playerAction"
+            ],
+            "chance": 1
+          }
+        },
+        "guardOnly": {
+          "intent": "defend",
+          "block": 6,
+          "reaction": {
+            "on": [
+              "playerAction"
+            ],
+            "chance": 1
+          }
+        }
+      },
+      "base": {
+        "camp": "physical",
+        "damageType": "slashing"
+      },
+      "hits": [
+        {
+          "maneuver": "attack"
+        },
+        {
+          "maneuver": "smash"
+        }
+      ],
+      "misses": [
+        {
+          "maneuver": "sweep"
+        },
+        {
+          "maneuver": "attack",
+          "damageType": "force"
+        },
+        {
+          "maneuver": "attack",
+          "damageType": "piercing"
+        },
+        {
+          "maneuver": "ranged"
+        },
+        {
+          "maneuver": "attack",
+          "delivery": "projectile"
+        },
+        {
+          "camp": "spell",
+          "maneuver": "attack",
+          "damageType": "fire"
+        }
+      ],
+      "damageFree": {
+        "maneuver": "sweep"
+      },
+      "hitMoveId": "hitBack",
+      "guardMoveId": "guardOnly"
+    }
+  }
+}

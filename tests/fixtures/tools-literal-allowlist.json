@@ -1154,9 +1154,6 @@
     "tests/combat-enemy-reaction-playback.test.mjs": {
       "max": 17
     },
-    "tests/combat-enemy-reactions.test.mjs": {
-      "max": 385
-    },
     "tests/combat-enemy-slot-key-intent.test.mjs": {
       "max": 12
     },
