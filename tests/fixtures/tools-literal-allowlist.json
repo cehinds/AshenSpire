@@ -1529,6 +1529,12 @@
     "tests/combatant-stat-rows.test.mjs": {
       "max": 88
     },
+    "tests/composed-ability-charge.test.mjs": {
+      "max": 6
+    },
+    "tests/composed-once-per-turn.test.mjs": {
+      "max": 7
+    },
     "tests/con-poise.test.mjs": {
       "max": 95
     },

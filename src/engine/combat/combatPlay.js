@@ -400,6 +400,7 @@ function doPlayCard(
         R.attachAbilityCharges(action, charges, charged, combat);
         expandedActions.push(action);
     }
+    R.holdAbilityCharges(combat, charges, charged);
     cardRef.rangeRoute = rangeRoute || 'advance';
     cardRef.rangeBaseCosts = { energy: cost, stamina: staminaCost, mana: manaCost };
     const acceptedGroup = enqueueExpandedAction(combat, expandedActions, {

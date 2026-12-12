@@ -346,6 +346,162 @@
           }
         ]
       }
+    ],
+    "topBlock": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      }
+    ],
+    "repeatBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "gatedFailRepeatBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "choiceThenRepeatBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "twoRoundRepeatBlock": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "onceTwoChildren": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 7,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceOneChildThreeRounds": [
+      {
+        "op": "repeat",
+        "times": 3,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceWrapperAndChild": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "oncePerTurn": true,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceChoiceThenChild": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceTopLevelPair": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5,
+        "oncePerTurn": true
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 7,
+        "oncePerTurn": true
+      }
     ]
   },
   "turnDuration": "turn",
@@ -375,5 +531,13 @@
     "wanderingSoldier"
   ],
   "deadRowIndex": 1,
-  "enemyMaxHpBound": 100000
+  "enemyMaxHpBound": 100000,
+  "pendingCharge": {
+    "key": "fixture.charge",
+    "block": 7
+  },
+  "onceBlocks": {
+    "first": 5,
+    "second": 7
+  }
 }
