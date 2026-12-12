@@ -2388,11 +2388,24 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
   background-position: center;
   background-size: cover;
 }
-:root[data-world] :is(.startup-gate, .title-screen) .tower-hall { display: none; }
+:root[data-world] .title-screen .tower-hall,
+:root[data-world] .startup-gate .tower-scene { display: none; }
 :root[data-world] .title-screen::before {
   background: radial-gradient(ellipse at 75% 16%, color-mix(in srgb, var(--world-aura) 25%, transparent), transparent 56%);
 }
-:root[data-world] :is(.title-screen, .startup-gate) .as-titlemenu {
+/* Keep the wordmark clear of bright scene details and reserve the menu frame for Title. */
+:root[data-world] .startup-gate {
+  background-image:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg) 20%, transparent),
+      color-mix(in srgb, var(--bg) 58%, transparent) 45%,
+      color-mix(in srgb, var(--bg) 75%, transparent)),
+    var(--world-title);
+}
+:root[data-world] .startup-gate::after {
+  background: radial-gradient(ellipse at center, transparent, color-mix(in srgb, var(--bg) 35%, transparent));
+}
+:root[data-world] .title-screen .as-titlemenu {
   background: linear-gradient(155deg, color-mix(in srgb, var(--panel) 95%, transparent), color-mix(in srgb, var(--bg) 90%, transparent));
   border-image: none;
   border: 1px solid var(--world-accent);
