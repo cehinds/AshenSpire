@@ -5334,7 +5334,7 @@
       "max": 7
     },
     "tests/studio-character-modifiers.test.mjs": {
-      "max": 6
+      "max": 0
     },
     "tests/studio-checker-panel.test.mjs": {
       "max": 22
