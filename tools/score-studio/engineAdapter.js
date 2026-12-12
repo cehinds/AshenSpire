@@ -35,6 +35,7 @@ export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
 export { TextTokenEntry } from '../../src/model/cardTextTokens.js';
 export { CardTextWords } from '../../src/ui/components/cardTextChips.js';
 export { CurrentTextBox, RulesTextBoxSignature, SetRulesTextBoxPreview } from '../../src/ui/components/rulesTextBox.js';
+export { setAssetUrlGuard as SetAssetUrlGuard } from '../../src/ui/assetmap.js';
 export {
     ResolveTextRule,
     RulesInForce,

@@ -30,7 +30,7 @@ import { InstallArtWorkspacePanes } from './inspector/artWorkspacePanes.js';
 import { InstallHosted } from './hosted/hostedInstall.js';
 import { InstallOutputCollector } from './hosted/outputCollector.js';
 import { InstallImageGate, UrlFor } from '../imageGate.js';
-import { setAssetUrlGuard } from '../../../../src/ui/assetmap.js';
+import { SetAssetUrlGuard } from '../../engineAdapter.js';
 import { InstallNetworkMeter } from './hosted/networkMeter.js';
 import { RegisterStudioWorker } from '../../swClient.js';
 import { InstallWorkspaceKeys } from './keys/keysInstall.js';
@@ -52,7 +52,7 @@ if (typeof document !== 'undefined')
 {
     InstallOutputCollector();
     InstallImageGate();
-    setAssetUrlGuard(UrlFor);
+    SetAssetUrlGuard(UrlFor);
     InstallNetworkMeter();
     RegisterStudioWorker();
 }
