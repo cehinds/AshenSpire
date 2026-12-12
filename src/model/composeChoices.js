@@ -19,10 +19,25 @@ function isChooseOne(effect)
     return effect?.op === NESTED.chooseOneOp;
 }
 
-/** The options of the card's choose-one effect as { id, name }, or none. */
+function firstChooseOne(effects)
+{
+    for (const effect of effects ?? NONE)
+    {
+        const found = isChooseOne(effect)
+            ? effect
+            : firstChooseOne(NESTED.effectLists.flatMap(field => effect?.[field] ?? NONE));
+        if (found)
+        {
+            return found;
+        }
+    }
+    return null;
+}
+
+/** The options of the card's first choose-one effect, however deep it nests, as { id, name }. */
 export function ChooseOneOptions(def)
 {
-    const effect = (def?.effects ?? NONE).find(isChooseOne);
+    const effect = firstChooseOne(def?.effects);
     return (effect?.[NESTED.optionsField] ?? NONE).map(option => (
         {
             id: option[NESTED.optionIdField],
@@ -38,19 +53,37 @@ function optionEffects(effect, chosen)
     return picked?.[NESTED.optionEffectsField] ?? NONE;
 }
 
-/** The card with each choose-one effect replaced by the chosen option's effects (default: first). */
+function expandList(effects, chosen)
+{
+    return effects.flatMap(effect => (
+        isChooseOne(effect)
+            ? expandList(optionEffects(effect, chosen), chosen)
+            : [expandEffect(effect, chosen)]
+    ));
+}
+
+function expandEffect(effect, chosen)
+{
+    const lists = NESTED.effectLists.filter(field => Array.isArray(effect?.[field]));
+    if (!lists.length)
+    {
+        return effect;
+    }
+    return {
+        ...effect,
+        ...Object.fromEntries(lists.map(field => [field, expandList(effect[field], chosen)])),
+    };
+}
+
+/** The card with each choose-one effect, at any depth, replaced by the chosen option's effects. */
 export function ExpandChooseOne(def, chosen)
 {
-    if (!(def?.effects ?? NONE).some(isChooseOne))
+    if (!firstChooseOne(def?.effects))
     {
         return def;
     }
     return {
         ...def,
-        effects: def.effects.flatMap(effect => (
-            isChooseOne(effect)
-                ? optionEffects(effect, chosen)
-                : [effect]
-        )),
+        effects: expandList(def.effects, chosen),
     };
 }
