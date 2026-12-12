@@ -33,7 +33,7 @@ function commandRow(entry, deps)
         ...tip,
         label: command.label,
         stateTip: off
-            ? deps.text(UNAVAILABLE_KEY)
+            ? command.reason || deps.text(UNAVAILABLE_KEY)
             : undefined,
         run: off
             ? undefined

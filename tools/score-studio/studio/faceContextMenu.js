@@ -19,6 +19,7 @@ import {
     PasteTextStyle,
     ResetTextPart,
 } from './faceHandles/textDriver.js';
+import { ComponentIdForEdit, ResetComponent } from './faceHandles/componentDriver.js';
 import { ResetBox } from './faceHandles/boxDriver.js';
 import { CategoryOwnsMark, NoMark, SetCategoryMark } from './faceHandles/markChange.js';
 import { ACTION_SIGILS, SetVisibility } from '../engineAdapter.js';
@@ -72,13 +73,14 @@ function enabledFor(item, context)
     const kind = kindOf(entry);
     const isText = kind === kinds.text;
     const isBox = entry.partId === kinds.box;
+    const transformable = isText || isBox || Boolean(ComponentIdForEdit(entry));
     const rules = {
         undo: state.undoStack.length > 0,
         redo: state.redoStack.length > 0,
         selectParent: Boolean(ParentPartOf(entry)),
         selectLayer: context.parts.length > 1,
-        resetPosition: isText || isBox,
-        resetSize: isText || isBox,
+        resetPosition: transformable,
+        resetSize: transformable,
         copyStyle: isText,
         pasteStyle: isText && Boolean(copiedStyle),
         hideInView: ShowsGameView() && Boolean(partPanel.visibility.partMap[entry.partId]),
@@ -198,6 +200,11 @@ async function setMark(entry, sigil)
 
 async function resetPart(entry, what)
 {
+    const componentId = FacePartById(entry.partId)?.componentId;
+    if (componentId)
+    {
+        return ComponentIdForEdit(entry) && ResetComponent(componentId, what);
+    }
     const label = fill(words.resetLabel, {
         what,
         part: partLabel(entry),

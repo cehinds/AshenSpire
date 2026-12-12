@@ -992,8 +992,8 @@ body.studio-body .export-naming-note:empty { display: none; }
    clear of the cost gems, title and banner. Studio only. */
 body.studio-body .studio-rank-badge {
   position: absolute;
-  right: 8%;
-  bottom: 39%;
+  right: calc(8% - var(--studio-rank-x, 0%));
+  bottom: calc(39% - var(--studio-rank-y, 0%));
   z-index: 6;
   min-width: 1.6em;
   padding: 1px 6px;

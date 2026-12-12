@@ -1,0 +1,69 @@
+{
+    "$note": "Tool finder menu priority, labels, keyboard shortcut and browser-local display preferences. The first menu containing a command determines its group.",
+    "menus": [
+        "View",
+        "Content",
+        "Tools",
+        "Edit",
+        "File",
+        "Window"
+    ],
+    "storageKey": "scoreStudio.workspace.toolFinder",
+    "sections": [
+        "layouts"
+    ],
+    "filters": {
+        "all": "All tools",
+        "available": "Available now",
+        "pinned": "Pinned tools"
+    },
+    "compact": false,
+    "key": "k",
+    "shift": true,
+    "dialog": "dialog[open]",
+    "separator": "/",
+    "blank": "",
+    "space": " ",
+    "attrs": {
+        "label": "aria-label",
+        "live": "aria-live",
+        "polite": "polite",
+        "pressed": "aria-pressed"
+    },
+    "classes": {
+        "finder": "tool-finder",
+        "search": "ctl",
+        "bar": "finder-bar",
+        "density": "ctl ghost",
+        "scope": "ctl finder-scope",
+        "count": "finder-count",
+        "results": "finder-results",
+        "compact": "compact",
+        "group": "finder-group",
+        "row": "finder-row",
+        "action": "finder-action",
+        "pin": "finder-pin",
+        "hint": "finder-hint",
+        "empty": "finder-empty"
+    },
+    "words": {
+        "title": "Find tools",
+        "scope": "Filter tools by menu or availability",
+        "count": "Results",
+        "noPins": "Star a tool in All tools to see it here.",
+        "shortcut": "Ctrl+Shift+K",
+        "search": "Search tools, groups and menus",
+        "instructions": "Use ↓ to select and Enter to run. Star a tool to keep it in the Tools menu.",
+        "pin": "Pin",
+        "unpin": "Unpin",
+        "star": "★",
+        "emptyStar": "☆",
+        "pinned": "Pinned tools",
+        "roomy": "Comfortable",
+        "compact": "Compact",
+        "join": "  /  ",
+        "empty": "No matches. Try All tools or a shorter search.",
+        "close": "Close",
+        "unavailable": "Unavailable"
+    }
+}

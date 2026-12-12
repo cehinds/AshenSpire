@@ -1,0 +1,49 @@
+{
+    "$note": "Independent card and event examples. Compare amounts to the supplied rule, never a shipped balance value.",
+    "lab": "Rule Lab uses the engine, respects once-per-turn limits and leaves its source untouched",
+    "invalid": "Advanced code rejects invalid events and empty effects before simulation",
+    "profiles": "A profile can be copied, applied and reverted without changing unrelated source data",
+    "contrast": "Inaccessible contrast cannot be saved",
+    "runtime": "Generated runtime reads the active presentation without changing encounter icons",
+    "card": "defend",
+    "rule": {
+        "on": "playerTurnEnd",
+        "limitPerTurn": 1,
+        "do": [
+            {
+                "op": "block",
+                "target": "self",
+                "amount": 4
+            }
+        ]
+    },
+    "forbidden": {
+        "on": "combatEnd",
+        "do": [
+            {
+                "op": "block",
+                "target": "self",
+                "amount": 1
+            }
+        ]
+    },
+    "invalidTrigger": {
+        "on": "unknownEvent",
+        "do": []
+    },
+    "times": 2,
+    "one": 1,
+    "none": 0,
+    "rename": "Second dawn",
+    "seed": {
+        "components": {
+            "copy": {
+                "untouched": "unchanged"
+            }
+        },
+        "behavior": {
+            "enabled": true
+        }
+    },
+    "encoding": "utf8"
+}

@@ -1,5 +1,6 @@
 // The workspace page's phone layout: the mockup's stacked docks, made to work inside the Studio
 // page. The rules are data in config/responsive.json; this only writes them as a media block.
+import { ObserveLayout } from '../../kit/coalescedRender.js';
 import responsive from '../config/responsive.json' with { type: 'json' };
 
 const RULE_SEPARATOR = '\n';
@@ -24,8 +25,7 @@ function watchChromeHeight()
         return;
     }
     paintChromeHeight(frame, body);
-    const observer = new ResizeObserver(() => paintChromeHeight(frame, body));
-    observer.observe(frame);
+    ObserveLayout(frame, () => paintChromeHeight(frame, body));
 }
 
 function declarationBlock(declarations)

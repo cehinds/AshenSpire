@@ -25,6 +25,7 @@ import { MatchingCustomLayers } from './artLayers.js';
 import { TextGroup } from './kit/text.js';
 import { DomTag } from './kit/dom.js';
 import { BuildCardFace } from './cardFaceBuild.js';
+import selection from './faceSelection.json' with { type: 'json' };
 import faceConfig from './cardFace.json' with { type: 'json' };
 
 const CARD_SHAPE_PROPS = cardShapeCssProperties();
@@ -93,7 +94,8 @@ function rankBadgeIn(container)
     }
     const badge = document.createElement(DomTag.Span);
     badge.className = RANK_BADGE_CLASS;
-    container.appendChild(badge);
+    const face = container.querySelector(selection.faceSelector) ?? container;
+    face.appendChild(badge);
     return badge;
 }
 
@@ -202,6 +204,16 @@ export function RankShiftOf(rank, baseRank)
         : RankShift.down;
 }
 
+function positionRankBadge(badge, def)
+{
+    const config = faceConfig.rankTransform;
+    const part = selection.parts.find((item) => item.id === config.part);
+    const values = def.art?.components?.[part?.componentId];
+    badge.style.setProperty(config.offsetX, SafeNum(values?.x, 0) + PERCENT_UNIT);
+    badge.style.setProperty(config.offsetY, SafeNum(values?.y, 0) + PERCENT_UNIT);
+    badge.style.scale = String(SafeNum(values?.scale, 1));
+}
+
 export function SetRankBadge(
     container,
     def,
@@ -212,6 +224,7 @@ export function SetRankBadge(
     try
     {
         const parts = rankBadgeParts(def, sc);
+        positionRankBadge(badge, def);
         badge.textContent = parts.text;
         badge.title = parts.title;
         badge.dataset.shift = parts.shift;

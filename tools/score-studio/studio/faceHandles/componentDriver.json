@@ -1,6 +1,43 @@
 {
-    "$note": "The hand-handle driver for card frame components that sit in the card's own art settings (the cost badge and the art): a move writes the component's x and y, in percent of the card width and height, and a scale writes its scale, all into card.art.components in one edit. A component grows from its centre (scaleAnchor). A part names its component in faceSelection.json (componentId).",
+    "$note": "The hand-handle driver for card frame components that sit in the card's own art settings (artwork and badges): a move writes the component's x and y, in percent of the card width and height, and a scale writes its scale, all into card.art.components in one edit. A component grows from its centre (scaleAnchor). A part names its component in faceSelection.json (componentId).",
     "componentsKey": "components",
+    "$note_controls": "Per-card offsets are percentages of card dimensions. Scale is a multiplier. Group keys also identify the independent reset commands.",
+    "controls": [
+        {
+            "key": "x",
+            "label": "X (%)",
+            "hint": "Horizontal offset as a percentage of card width",
+            "group": "position",
+            "neutral": 0,
+            "step": 0.01
+        },
+        {
+            "key": "y",
+            "label": "Y (%)",
+            "hint": "Vertical offset as a percentage of card height",
+            "group": "position",
+            "neutral": 0,
+            "step": 0.01
+        },
+        {
+            "key": "scale",
+            "label": "Scale (×)",
+            "hint": "Size relative to the original, measured from the centre",
+            "group": "size",
+            "neutral": 1,
+            "min": 0.01,
+            "step": 0.01
+        }
+    ],
+    "panel": {
+        "className": "component-transform",
+        "fieldClass": "ctl",
+        "buttonClass": "ctl ghost mini",
+        "inputType": "number",
+        "reset": "Reset transform",
+        "scope": "This card only",
+        "reveal": { "block": "nearest", "inline": "nearest" }
+    },
     "fields": {
         "x": "x",
         "y": "y",

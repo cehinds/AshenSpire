@@ -1,3 +1,8 @@
+/* Selection stays intact while the dialog owns the screen. */
+body:has(.modal-backdrop) :is(.face-sel-overlay, .face-sel-chip, .moveable-control-box) {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
 .face-sel-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 9000; }
 .face-sel-box { position: fixed; box-sizing: border-box; border: 1px solid var(--face-sel-accent, #5b8cff); border-radius: 2px; pointer-events: none; }
 .face-sel-hover { background: rgba(91, 140, 255, 0.12); }

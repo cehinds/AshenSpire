@@ -22,6 +22,16 @@
       "fallback": "inspector",
       "options": ["inspector", "document"]
     },
+    "openOn": {
+      "path": ["flyouts", "openOn"],
+      "fallback": "click",
+      "options": ["click", "hover"]
+    },
+    "closeOn": {
+      "path": ["flyouts", "closeOn"],
+      "fallback": "clickAway",
+      "options": ["clickAway", "leave"]
+    },
     "solutionExplorerCollapsed": {
       "path": ["panels", "autoHide", "left"],
       "fallback": true

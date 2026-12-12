@@ -1,5 +1,10 @@
 {
   "$note": "The vendored Score Studio libraries: where each file is served from and its version. Studio only; the game never loads them.",
+  "floatingUi": {
+    "file": "/tools/score-studio/vendor/floating-ui/floating-ui.min.js",
+    "version": "1.7.4",
+    "module": true
+  },
   "moveable": {
     "file": "/tools/score-studio/vendor/moveable/moveable.min.js",
     "global": "Moveable",

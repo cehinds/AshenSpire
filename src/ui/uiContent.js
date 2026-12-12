@@ -19,6 +19,21 @@ import { statusLifecycleText } from './statusLifecycle.js';
 // a number nothing synced.
 const { components, behavior } = uiConfig.presentation.uiContent;
 const copy = components.copy;
+const worlds = components.worldStyles;
+export const ActiveWorld = worlds?.profiles?.[worlds.active];
+
+function worldNodes()
+{
+    const nodes = thaw(components.nodeTypes);
+    for (const [kind, labels] of Object.entries(ActiveWorld?.nodes ?? {}))
+    {
+        if (Object.hasOwn(nodes, kind))
+        {
+            Object.assign(nodes[kind], labels);
+        }
+    }
+    return nodes;
+}
 
 /** Fill `{token}` holes from a bag — the idiom statusTooltipText already uses. */
 const fill = (template, values) => Object.entries(values)
@@ -91,7 +106,7 @@ export function statusInstanceSemanticAttrs(presentation) {
 }
 
 // ---- map node types ---------------------------------------------------------
-export const NODE_TYPES = thaw(components.nodeTypes);
+export const NODE_TYPES = worldNodes();
 export const nodeIcon = (type) => (NODE_TYPES[type] || {}).icon || copy.nodeIconFallback;
 export const nodeName = (type) => (NODE_TYPES[type] || {}).name || String(type);
 export const nodeBlurb = (type) => (NODE_TYPES[type] || {}).blurb || '';
@@ -127,7 +142,7 @@ export function legendEntries() {
 }
 
 // ---- act titles -------------------------------------------------------------
-export const ACT_NAMES = thaw(components.actNames);
+export const ACT_NAMES = { ...thaw(components.actNames), ...ActiveWorld?.acts };
 // Endless Spire: acts past 3 reuse the act 1-3 names with a "· CYCLE n" marker.
 // The cycling arithmetic is `actPlate` (below, with the per-act art it now also
 // serves) and the count is the NUMBER OF NAMES WRITTEN, asked rather than typed —

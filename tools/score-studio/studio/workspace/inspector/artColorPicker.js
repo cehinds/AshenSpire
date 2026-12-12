@@ -11,7 +11,8 @@ import {
     KeyName,
 } from '../../kit/dom.js';
 import { El, Pixels } from '../kit/el.js';
-import { KitFrame, KitZoom } from '../kit/kitHost.js';
+import { KitFrame } from '../kit/kitHost.js';
+import { OpenAnchoredSurface, SurfaceKinds } from '../../kit/floatingSurface.js';
 import { CloseMenu } from '../kit/menu.js';
 
 const { studioSections } = inspector;
@@ -226,35 +227,6 @@ export function CloseArtColorPopover()
     activePopover = null;
     cleanup();
     popover.remove();
-}
-
-function positionPopover(popover, anchor)
-{
-    const zoom = KitZoom() || ONE;
-    const anchorBox = anchor.getBoundingClientRect();
-    const popBox = popover.getBoundingClientRect();
-    const viewW = window.innerWidth / zoom;
-    const viewH = window.innerHeight / zoom;
-    const anchorLeft = anchorBox.left / zoom;
-    const anchorRight = anchorBox.right / zoom;
-    const anchorTop = anchorBox.top / zoom;
-    const anchorBottom = anchorBox.bottom / zoom;
-    const popW = (popBox.width / zoom) || cfg.popoverWidthPx;
-    const popH = popBox.height / zoom;
-    const margin = cfg.viewportMarginPx;
-    let left = anchorRight - popW;
-    if (left < margin)
-    {
-        left = anchorLeft;
-    }
-    left = Math.max(margin, Math.min(left, viewW - popW - margin));
-    let top = anchorBottom + cfg.popoverGapPx;
-    if (top + popH > viewH - margin)
-    {
-        top = Math.max(margin, anchorTop - popH - cfg.popoverGapPx);
-    }
-    popover.style.left = Pixels(Math.round(left));
-    popover.style.top = Pixels(Math.round(top));
 }
 
 function mergedSwatches(swatches)
@@ -640,47 +612,20 @@ function openColorPopover({
     popover.append(wheelWrap, valueBar, hexRow, swatchesHead, swatchGrid);
     host.append(popover);
     syncVisuals(initial.value);
-    positionPopover(popover, anchor);
-
-    const onOutside = (event) =>
-    {
-        if (popover.contains(event.target) || anchor.contains(event.target))
-        {
-            return;
-        }
-        CloseArtColorPopover();
-    };
-    const onKey = (event) =>
-    {
-        if (event.key === KeyName.Escape)
-        {
-            event.preventDefault();
-            event.stopPropagation();
-            CloseArtColorPopover();
-        }
-    };
-    const onScroll = () =>
-    {
-        if (!anchor.isConnected)
-        {
-            CloseArtColorPopover();
-            return;
-        }
-        positionPopover(popover, anchor);
-    };
-    document.addEventListener(DomEvent.PointerDown, onOutside, true);
-    document.addEventListener(DomEvent.KeyDown, onKey, true);
-    window.addEventListener(DomEvent.Resize, onScroll);
-
+    const release = OpenAnchoredSurface(anchor, popover, {
+        variant: SurfaceKinds.editor,
+        alignRight: true,
+        gap: cfg.popoverGapPx,
+        margin: cfg.viewportMarginPx,
+        close: CloseArtColorPopover,
+    });
     activePopover = {
         anchor,
         popover,
         cleanup: () =>
         {
+            release();
             onHover?.(null);
-            document.removeEventListener(DomEvent.PointerDown, onOutside, true);
-            document.removeEventListener(DomEvent.KeyDown, onKey, true);
-            window.removeEventListener(DomEvent.Resize, onScroll);
         },
     };
 }

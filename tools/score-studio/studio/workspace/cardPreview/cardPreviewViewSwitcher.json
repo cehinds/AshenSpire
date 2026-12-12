@@ -9,7 +9,7 @@
     "defaultView": "Preview size",
     "viewTitle": "Show the card at the size and with the parts of one of the game's card views.",
     "deviceTitle": "Which typical width to use: desktop or mobile.",
-    "optionFormat": "{label} \u00c2\u00b7 ~{width}px"
+    "optionFormat": "{label} · ~{width}px"
   },
   "devices": [
     {

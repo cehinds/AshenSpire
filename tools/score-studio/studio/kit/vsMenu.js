@@ -1,5 +1,6 @@
 // The Visual-Studio-style dropdown behind the topbar's branch and run controls and the dock
 // kit's "Dock to" menu: open and close, one open at a time, Escape, outside press and arrows.
+import { DismissGroup, SurfaceKinds } from './floatingSurface.js';
 import menuConfig from './vsMenu.json' with { type: 'json' };
 import { On, DomEvent } from './dom.js';
 
@@ -61,6 +62,8 @@ export class VsMenu
             openMenu.Close();
         }
         this.onOpen?.();
+        this.releaseLeave?.();
+        this.releaseLeave = DismissGroup(SurfaceKinds.menu, () => this.Close()).Bind(this.root);
         this.menu.hidden = false;
         openMenu = this;
         this.#markTriggers(Values.true);
@@ -68,6 +71,8 @@ export class VsMenu
 
     Close()
     {
+        this.releaseLeave?.();
+        this.releaseLeave = null;
         this.menu.hidden = true;
         if (openMenu === this)
         {

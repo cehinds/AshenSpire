@@ -1,5 +1,5 @@
-// A dock folded to its edge: the strip of edge tabs, the flyout that slides out when you point
-// at a tab, and the timers that open and close it.
+// Folded docks share activation and dismissal preferences across the workspace.
+import { DismissGroup, SurfaceKinds } from '../../kit/floatingSurface.js';
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
@@ -21,7 +21,8 @@ import {
     ZoneTabs,
 } from './panelsQueries.js';
 import { StudioText } from '../../../studioText.js';
-import { Zones } from './panelsShared.js';
+import { Zones, ZoneFitConfig } from './panelsShared.js';
+import { LayoutDefault } from '../settings/layoutDefaults.js';
 import {
     GetFlyout,
     GetPanels,
@@ -40,18 +41,23 @@ const {
     selectors,
     cssVars,
     ids } = render;
-const MENU_SELECTOR = '.menu';
-let flyoutTimer = null;
+const behavior = ZoneFitConfig.flyout;
+const dismissals = new Map();
+
+function opensOnHover()
+{
+    return LayoutDefault(behavior.openSetting) === behavior.hover;
+}
 
 function edgeTabTip(title)
 {
-    return StudioText('workspacePanels.tips.edgeTab', { title });
+    return StudioText(opensOnHover() ? behavior.hoverTip : behavior.tip, { title });
 }
 
 /** Opens a zone's flyout on a tab (or closes it when zone is null); nothing when unchanged. */
 export function SetEdgeFlyout(zone, id)
 {
-    clearTimeout(flyoutTimer);
+    dismissals.forEach((group) => group.Cancel());
     const now = GetFlyout();
     const unchanged = now.zone === (zone ?? null) && (!id || now.tab === id);
     if (unchanged)
@@ -87,11 +93,18 @@ function bindHoverOpen(tab, zone, id)
     tab.addEventListener(DomEvent.PointerEnter, (event) =>
     {
         // A pointer with a button down is dragging something, not asking for the flyout.
-        if (IsTabDragging() || event.buttons)
+        tab.title = edgeTabTip(TitleOf(GetPanels(), id));
+        if (!opensOnHover() || IsTabDragging() || event.buttons)
         {
             return;
         }
-        hoverTimer = setTimeout(() => SetEdgeFlyout(zone, id), GetZoneFit().hoverOpenMs);
+        hoverTimer = setTimeout(() =>
+        {
+            if (tab.isConnected && opensOnHover() && !IsTabDragging())
+            {
+                SetEdgeFlyout(zone, id);
+            }
+        }, GetZoneFit().hoverOpenMs);
     });
     tab.addEventListener(DomEvent.PointerLeave, () => clearTimeout(hoverTimer));
     tab.addEventListener(DomEvent.Click, () => clearTimeout(hoverTimer));
@@ -188,24 +201,41 @@ function busyElsewhere()
     const frame = KitFrame();
     return Boolean(
         IsTabDragging()
-        || frame.querySelector(MENU_SELECTOR)
+        || frame.querySelector(behavior.menu)
         || frame.querySelector(selectors.backdrop),
     );
 }
 
-function scheduleFlyoutClose(host, zone)
+function dockDismissal(host, zone)
 {
-    flyoutTimer = setTimeout(() =>
+    const leaves = () => GetFlyout().zone === zone
+        && LayoutDefault(behavior.closeSetting) === behavior.leave;
+    const close = () =>
     {
-        const stillOpen = GetFlyout().zone === zone;
-        if (!busyElsewhere() && stillOpen && !host.contains(document.activeElement))
+        if (leaves() && !busyElsewhere() && !host.contains(document.activeElement))
         {
             SetEdgeFlyout(null);
         }
-    }, GetZoneFit().leaveCloseMs);
+    };
+    const group = DismissGroup(SurfaceKinds.dock, close, () => leaves() ? GetZoneFit().leaveCloseMs : null);
+    group.Bind(host);
+    dismissals.set(zone, group);
 }
 
-/** Makes the flyout close shortly after the pointer leaves the dock; bound once per dock. */
+// Capture the outside press before a card click can open its inspector in this same gesture.
+function dismissOutside(host, zone, event)
+{
+    if (GetFlyout().zone !== zone || host.contains(event.target) || IsTabDragging())
+    {
+        return;
+    }
+    if (!event.target.closest?.(behavior.overlay))
+    {
+        SetEdgeFlyout(null);
+    }
+}
+
+/** Install once per stable dock host. Escape is handled by the shared key dispatcher. */
 export function BindZoneFlyout(host, zone)
 {
     if (host.dataset[dataKeys.flyoutBound])
@@ -213,14 +243,12 @@ export function BindZoneFlyout(host, zone)
         return;
     }
     host.dataset[dataKeys.flyoutBound] = dataKeys.flyoutBoundValue;
-    host.addEventListener(DomEvent.PointerEnter, () => clearTimeout(flyoutTimer));
-    host.addEventListener(DomEvent.PointerLeave, () =>
-    {
-        if (GetFlyout().zone === zone)
-        {
-            scheduleFlyoutClose(host, zone);
-        }
-    });
+    document.addEventListener(
+        DomEvent.PointerDown,
+        event => dismissOutside(host, zone, event),
+        true,
+    );
+    dockDismissal(host, zone);
 }
 
 /** Shows or hides the flyouts in place, with no redraw, so the slide keeps its transition. */
@@ -229,7 +257,7 @@ export function ApplyFlyoutClasses(frame)
     const flyout = GetFlyout();
     Zones.docks.forEach((zone) =>
     {
-        frame.querySelector(`#${ids.zonePrefix}${zone}`)
+        document.getElementById(`${ids.zonePrefix}${zone}`)
             ?.classList.toggle(classes.flyoutOpen, zone === flyout.zone);
     });
     frame.querySelectorAll(selectors.edgeTab).forEach((tab) =>

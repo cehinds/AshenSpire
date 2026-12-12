@@ -3,6 +3,9 @@
 // menuModel.js, and what is off right now follows the command's own button.
 import topbar from '../config/topbar.json' with { type: 'json' };
 import menuMap from './menuMap.json' with { type: 'json' };
+import author from '../authoring.json' with { type: 'json' };
+import { CollectTools } from './toolIndex.js';
+import { FinderRows, InstallFinder } from './toolFinder.js';
 import { StudioText } from '../../../studioText.js';
 import {
     DeployText,
@@ -63,6 +66,7 @@ function commandState(id)
         label: node?.textContent?.trim() || StudioText(CommandLabelKey(id)),
         hidden: Boolean(node?.hidden),
         disabled: Boolean(node?.disabled),
+        reason: node?.disabled && node.title?.trim(),
     };
 }
 
@@ -83,6 +87,14 @@ function clickRow(entry)
 }
 
 const ACTIONS = {
+    ruleLab: () => ({
+        label: author.words.lab,
+        run: async () => (await import('../ruleLab.js')).OpenRuleLab(),
+    }),
+    worldStyles: () => ({
+        label: author.words.world,
+        run: async () => (await import('../worldStyles.js')).OpenWorldStyles(),
+    }),
     pane: PaneRow,
     clickId: clickRow,
     ...ContentMenuActions,
@@ -114,6 +126,8 @@ function providedSections()
 }
 
 const SECTIONS = {
+    findTools: () => FinderRows(availableTools, false),
+    pinnedTools: () => FinderRows(availableTools, true),
     view: () => [...ViewMenuItems(), ...provided('view')],
     layouts: LayoutRows,
     show: ShowRows,
@@ -146,6 +160,12 @@ export function MenuRowsFor(name)
     return BuildMenuRows(menuMap.menus[name], DEPS);
 }
 
+function availableTools()
+{
+    RefreshCommandStates();
+    return CollectTools(menuMap.menus, (entry) => BuildMenuRows([entry], DEPS), DEPS.text);
+}
+
 function mergedRows()
 {
     RefreshCommandStates();
@@ -157,6 +177,7 @@ export function InstallMenubar()
 {
     const frame = KitFrame();
     EnsureDebugButton(frame);
+    InstallFinder(availableTools);
     frame.querySelectorAll(ids.menuButtons).forEach((button) =>
     {
         const name = button.textContent.trim();

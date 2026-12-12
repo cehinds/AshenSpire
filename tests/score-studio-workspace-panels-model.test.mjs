@@ -50,19 +50,23 @@ import {
 import { PreviewDockSizes } from '../tools/score-studio/studio/workspace/panels/panelsDockPreview.js';
 import { EntryTitle } from '../tools/score-studio/studio/workspace/panels/panelsTitles.js';
 import {
+  CardSections,
   PaneConfig as panes,
   ZoneFitConfig,
 } from '../tools/score-studio/studio/workspace/panels/panelsShared.js';
 import * as store from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
 
+import cases from './fixtures/score-studio-workspace-panels-model.json' with { type: 'json' };
+
+const { panes: ids, tokens, sizes, css } = cases;
 const PANELS_DIR = fileURLToPath(
-    new URL('../tools/score-studio/studio/workspace/panels/', import.meta.url),
+    new URL(tokens.panelsDirectory, import.meta.url),
 );
-const MAX_LINES = 400;
+const MAX_LINES = sizes.maxLines;
 const MADE_UP_ID = /^(T|SPLIT|DOCK|SEC|g)\d+$/;
 const KNOWN_IDS = new Set([...panes.panes.map((pane) => pane.id), panes.ids.galleryTab]);
 const NOT_FOLDED = () => false;
-const RECT = { x: 10, y: 20, w: 300, h: 200 };
+const RECT = { x: sizes.x, y: sizes.y, w: sizes.width, h: sizes.height };
 
 const fresh = () => NormalizeLayout(DefaultPanels());
 
@@ -88,360 +92,360 @@ function assertOnlyKnownPanes(panels)
     assert.deepEqual(unknown, []);
 }
 
-test('the default panels hold the mockup\'s arrangement and only known panes', () =>
+test(cases.names.arrangement, () =>
 {
     const panels = fresh();
-    assert.deepEqual(panels.zones.right, ['P']);
-    assert.deepEqual(panels.zones.bottom, ['L', 'OUT']);
-    assert.deepEqual(panels.tree.P, ['D', 'F']);
-    assert.deepEqual(panels.tree.D, ['E2', 'E3', 'E4', 'E6', 'E5']);
-    assert.deepEqual(panels.zones.center, ['C:character', 'C:loadout', 'C:deck', 'C:class', 'C:card', 'C:item']);
+    assert.deepEqual(panels.zones.right, [ids.inspector]);
+    assert.deepEqual(panels.zones.bottom, [ids.terminal, ids.output]);
+    assert.deepEqual(panels.tree.P, [ids.properties, ids.lists]);
+    assert.deepEqual(panels.tree.D, CardSections);
+    assert.deepEqual(panels.zones.center, [ids.character, ids.loadout, ids.deck, ids.class, ids.card, ids.item]);
     assert.equal(panels.autoHide.bottom, true);
     assertOnlyKnownPanes(panels);
 });
 
-test('moveTo puts a pane in a zone, a stack slot, a float, or beside another pane', () =>
+test(cases.names.move, () =>
 {
     const panels = fresh();
-    MoveTo(panels, 'F', { type: 'zone', zone: 'left' });
-    assert.deepEqual(panels.zones.left, ['F']);
-    assert.deepEqual(panels.tree.P, ['D']);
-    MoveTo(panels, 'F', { type: 'stack', stack: 'P', slot: 0 });
-    assert.deepEqual(panels.tree.P, ['F', 'D']);
-    MoveTo(panels, 'F', { type: 'float', rect: { ...RECT } });
+    MoveTo(panels, ids.lists, { type: tokens.zone, zone: tokens.left });
+    assert.deepEqual(panels.zones.left, [ids.lists]);
+    assert.deepEqual(panels.tree.P, [ids.properties]);
+    MoveTo(panels, ids.lists, { type: tokens.stack, stack: ids.inspector, slot: 0 });
+    assert.deepEqual(panels.tree.P, [ids.lists, ids.properties]);
+    MoveTo(panels, ids.lists, { type: tokens.float, rect: { ...RECT } });
     assert.deepEqual(panels.floats.F, RECT);
-    assert.equal(PlacedPanel(panels, 'F'), true);
-    assert.equal(ContainerOf(panels, 'F'), null);
-    MoveTo(panels, 'F', { type: 'split', node: 'L', side: 'right' });
+    assert.equal(PlacedPanel(panels, ids.lists), true);
+    assert.equal(ContainerOf(panels, ids.lists), null);
+    MoveTo(panels, ids.lists, { type: tokens.split, node: ids.terminal, side: tokens.right });
     assert.equal(panels.floats.F, undefined);
-    assert.equal(DockZoneOf(panels, 'F'), 'bottom');
+    assert.equal(DockZoneOf(panels, ids.lists), tokens.bottom);
 });
 
-test('moveTo refuses to drop a stack into itself', () =>
+test(cases.names.rejectCycle, () =>
 {
     const panels = fresh();
-    MoveTo(panels, 'P', { type: 'stack', stack: 'D', slot: 0 });
-    assert.deepEqual(panels.tree.P, ['D', 'F']);
-    assert.deepEqual(panels.zones.right, ['P']);
+    MoveTo(panels, ids.inspector, { type: tokens.stack, stack: ids.properties, slot: 0 });
+    assert.deepEqual(panels.tree.P, [ids.properties, ids.lists]);
+    assert.deepEqual(panels.zones.right, [ids.inspector]);
 });
 
-test('moveTo to the well adds a tab or splits the well into a second group', () =>
+test(cases.names.wellSplit, () =>
 {
     const panels = fresh();
-    MoveTo(panels, 'J', { type: 'well', group: 'g1' });
-    assert.deepEqual(panels.well.root.tabs, ['gallery', 'J']);
-    MoveTo(panels, 'K', { type: 'wellSplit', group: 'g1', side: 'bottom' });
-    assert.equal(panels.well.root.type, 'split');
-    assert.equal(panels.well.root.dir, 'column');
-    assert.deepEqual(panels.well.root.sizes, [0.5, 0.5]);
-    assert.deepEqual(wellTabs(panels), ['gallery', 'J', 'K']);
+    MoveTo(panels, ids.playtest, { type: tokens.well, group: ids.firstWell });
+    assert.deepEqual(panels.well.root.tabs, [ids.gallery, ids.playtest]);
+    MoveTo(panels, ids.code, { type: tokens.wellSplit, group: ids.firstWell, side: tokens.bottom });
+    assert.equal(panels.well.root.type, tokens.split);
+    assert.equal(panels.well.root.dir, tokens.column);
+    assert.deepEqual(panels.well.root.sizes, [sizes.half, sizes.half]);
+    assert.deepEqual(wellTabs(panels), [ids.gallery, ids.playtest, ids.code]);
 });
 
-test('a split beside a tab group goes beside the whole group', () =>
+test(cases.names.adjacentSplit, () =>
 {
     const panels = fresh();
-    JoinTabs(panels, 'F', 'D');
-    MoveTo(panels, 'L', { type: 'split', node: 'F', side: 'right' });
-    const split = Object.keys(panels.tree).find((key) => key.startsWith('SPLIT'));
+    JoinTabs(panels, ids.lists, ids.properties);
+    MoveTo(panels, ids.terminal, { type: tokens.split, node: ids.lists, side: tokens.right });
+    const split = Object.keys(panels.tree).find((key) => key.startsWith(tokens.splitPrefix));
     assert.ok(split);
-    assert.deepEqual(panels.tree[split], ['T1', 'L']);
-    assert.equal(panels.splitDir[split], 'row');
+    assert.deepEqual(panels.tree[split], [ids.firstTabs, ids.terminal]);
+    assert.equal(panels.splitDir[split], tokens.row);
 });
 
-test('hiding a pane remembers its place and showing it puts it back', () =>
+test(cases.names.restoreHidden, () =>
 {
     const panels = fresh();
-    assert.equal(HidePane(panels, 'F'), true);
-    assert.equal(HiddenZoneOf(panels, 'F'), 'right');
-    assert.deepEqual(panels.tree.P, ['D']);
+    assert.equal(HidePane(panels, ids.lists), true);
+    assert.equal(HiddenZoneOf(panels, ids.lists), tokens.right);
+    assert.deepEqual(panels.tree.P, [ids.properties]);
     assert.deepEqual(panels.paneHome.F, {
-        key: 'P',
+        key: ids.inspector,
         index: 1,
-        partner: 'D',
-        kind: 'stack',
-        axis: 'y',
+        partner: ids.properties,
+        kind: tokens.stack,
+        axis: tokens.y,
     });
-    assert.equal(ShowPane(panels, 'F'), true);
-    assert.deepEqual(panels.tree.P, ['D', 'F']);
-    assert.equal(HiddenZoneOf(panels, 'F'), null);
+    assert.equal(ShowPane(panels, ids.lists), true);
+    assert.deepEqual(panels.tree.P, [ids.properties, ids.lists]);
+    assert.equal(HiddenZoneOf(panels, ids.lists), null);
     assert.deepEqual(panels.paneHome, {});
 });
 
-test('a hidden pane returns beside its partner when its old stack is gone', () =>
+test(cases.names.missingPartner, () =>
 {
     const panels = fresh();
-    HidePane(panels, 'F');
-    MoveTo(panels, 'D', { type: 'zone', zone: 'left' });
-    ShowPane(panels, 'F');
-    assert.equal(PlacedPanel(panels, 'F'), true);
-    assert.equal(HiddenZoneOf(panels, 'F'), null);
+    HidePane(panels, ids.lists);
+    MoveTo(panels, ids.properties, { type: tokens.zone, zone: tokens.left });
+    ShowPane(panels, ids.lists);
+    assert.equal(PlacedPanel(panels, ids.lists), true);
+    assert.equal(HiddenZoneOf(panels, ids.lists), null);
 });
 
-test('only a docked pane can hide, and only a hidden one can show', () =>
+test(cases.names.hideDockOnly, () =>
 {
     const panels = fresh();
-    MoveTo(panels, 'F', { type: 'float', rect: { ...RECT } });
-    assert.equal(HidePane(panels, 'F'), false);
-    assert.equal(ShowPane(panels, 'D'), false);
+    MoveTo(panels, ids.lists, { type: tokens.float, rect: { ...RECT } });
+    assert.equal(HidePane(panels, ids.lists), false);
+    assert.equal(ShowPane(panels, ids.properties), false);
 });
 
-test('auto hide folds a whole dock without moving its panes', () =>
+test(cases.names.autoHide, () =>
 {
     const panels = fresh();
-    SetAutoHide(panels, 'right', true);
+    SetAutoHide(panels, tokens.right, true);
     assert.equal(panels.autoHide.right, true);
-    assert.deepEqual(panels.zones.right, ['P']);
+    assert.deepEqual(panels.zones.right, [ids.inspector]);
 });
 
-test('tidying drops empty and one-child splits and tab groups', () =>
+test(cases.names.tidy, () =>
 {
     const panels = fresh();
-    SplitBeside(panels, 'F', 'L', 'top');
-    const split = Object.keys(panels.tree).find((key) => key.startsWith('SPLIT'));
-    Detach(panels, 'F');
+    SplitBeside(panels, ids.lists, ids.terminal, tokens.top);
+    const split = Object.keys(panels.tree).find((key) => key.startsWith(tokens.splitPrefix));
+    Detach(panels, ids.lists);
     NormalizeSplits(panels);
     assert.equal(panels.tree[split], undefined);
     assert.equal(panels.splitDir[split], undefined);
-    assert.deepEqual(panels.zones.bottom, ['L', 'OUT']);
-    JoinTabs(panels, 'F', 'D');
-    Detach(panels, 'F');
+    assert.deepEqual(panels.zones.bottom, [ids.terminal, ids.output]);
+    JoinTabs(panels, ids.lists, ids.properties);
+    Detach(panels, ids.lists);
     NormalizeLayout(panels);
     assert.deepEqual(panels.tabs, {});
-    assert.ok(panels.tree.P.includes('D'));
+    assert.ok(panels.tree.P.includes(ids.properties));
 });
 
-test('the layout puts card sections back in their stack and fills a missing center', () =>
+test(cases.names.restoreSections, () =>
 {
     const panels = fresh();
-    Detach(panels, 'E3');
+    Detach(panels, ids.effects);
     delete panels.zones.center;
     NormalizeLayout(panels);
-    assert.ok(panels.tree.D.includes('E3'));
-    assert.deepEqual(panels.zones.center, ['C:character', 'C:loadout', 'C:deck', 'C:class', 'C:card', 'C:item']);
+    assert.ok(panels.tree.D.includes(ids.effects));
+    assert.deepEqual(panels.zones.center, [ids.character, ids.loadout, ids.deck, ids.class, ids.card, ids.item]);
 });
 
-test('a layout stored before the Class kind gets Classes after Decks, not last', () =>
+test(cases.names.insertClass, () =>
 {
     const panels = fresh();
-    panels.zones.center = ['C:item', 'C:card', 'C:loadout', 'C:deck'];
+    panels.zones.center = [ids.item, ids.card, ids.loadout, ids.deck];
     delete panels.knownKinds;
     NormalizeLayout(panels);
     assert.deepEqual(
         panels.zones.center,
-        ['C:character', 'C:item', 'C:card', 'C:loadout', 'C:deck', 'C:class'],
+        [ids.character, ids.item, ids.card, ids.loadout, ids.deck, ids.class],
     );
-    panels.zones.center = ['C:card', 'C:item'];
+    panels.zones.center = [ids.card, ids.item];
     delete panels.knownKinds;
     NormalizeLayout(panels);
-    assert.deepEqual(panels.zones.center, ['C:character', 'C:class', 'C:card', 'C:item']);
+    assert.deepEqual(panels.zones.center, [ids.character, ids.class, ids.card, ids.item]);
 });
 
-test('a section the user closed stays closed, and a never-seen kind is added once', () =>
+test(cases.names.closedSection, () =>
 {
     const panels = fresh();
-    Detach(panels, 'C:loadout');
+    Detach(panels, ids.loadout);
     NormalizeLayout(panels);
-    assert.equal(panels.zones.center.includes('C:loadout'), false);
+    assert.equal(panels.zones.center.includes(ids.loadout), false);
     const stored = fresh();
-    stored.zones.center = ['C:loadout', 'C:deck', 'C:card', 'C:item'];
+    stored.zones.center = [ids.loadout, ids.deck, ids.card, ids.item];
     delete stored.knownKinds;
     NormalizeLayout(stored);
-    assert.ok(stored.zones.center.includes('C:class'));
-    Detach(stored, 'C:class');
+    assert.ok(stored.zones.center.includes(ids.class));
+    Detach(stored, ids.class);
     NormalizeLayout(stored);
-    assert.equal(stored.zones.center.includes('C:class'), false);
+    assert.equal(stored.zones.center.includes(ids.class), false);
 });
 
-test('a layout stored before the Character kind gets Characters first, and every pane once', () =>
+test(cases.names.insertCharacter, () =>
 {
     const panels = fresh();
-    panels.zones.center = ['C:loadout', 'C:deck', 'C:class', 'C:card', 'C:item'];
+    panels.zones.center = [ids.loadout, ids.deck, ids.class, ids.card, ids.item];
     delete panels.knownKinds;
     NormalizeLayout(panels);
     assert.deepEqual(panels.zones.center, [
-        'C:character',
-        'C:loadout',
-        'C:deck',
-        'C:class',
-        'C:card',
-        'C:item',
+        ids.character,
+        ids.loadout,
+        ids.deck,
+        ids.class,
+        ids.card,
+        ids.item,
     ]);
 });
 
-test('well sizes are scaled to add up to one', () =>
+test(cases.names.normalizeSizes, () =>
 {
-    const split = { sizes: [1, 3] };
+    const split = { sizes: [1, sizes.weight] };
     NormalizeSizes(split);
-    assert.deepEqual(split.sizes, [0.25, 0.75]);
+    assert.deepEqual(split.sizes, [sizes.quarter, sizes.threeQuarters]);
 });
 
-test('a dock packs into one stack, moves as one, and unpacks when it lands alone', () =>
+test(cases.names.pack, () =>
 {
     const panels = fresh();
-    const stack = PackDock(panels, 'right');
+    const stack = PackDock(panels, tokens.right);
     assert.deepEqual(panels.zones.right, [stack]);
-    assert.deepEqual(panels.tree[stack], ['P']);
-    assert.equal(panels.dockTitles[stack], StudioText('workspacePanels.docks.right'));
-    assert.equal(EntryTitle(panels, stack), 'Right dock');
-    assert.equal(HomeTarget(panels, stack).zone, 'right');
+    assert.deepEqual(panels.tree[stack], [ids.inspector]);
+    assert.equal(panels.dockTitles[stack], StudioText(tokens.dockTitleKey));
+    assert.equal(EntryTitle(panels, stack), tokens.rightTitle);
+    assert.equal(HomeTarget(panels, stack).zone, tokens.right);
     NormalizeDockStacks(panels);
-    assert.deepEqual(panels.zones.right, ['P']);
+    assert.deepEqual(panels.zones.right, [ids.inspector]);
     assert.deepEqual(panels.dockTitles, {});
     assert.deepEqual(panels.dockHome, {});
 });
 
-test('moving a whole dock sends every pane to the other side', () =>
+test(cases.names.moveDock, () =>
 {
     const panels = fresh();
-    MoveTo(panels, 'L', { type: 'zone', zone: 'right' });
-    MoveTo(panels, 'dock:right', { type: 'zone', zone: 'left' });
-    assert.deepEqual(panels.zones.left, ['P', 'L']);
+    MoveTo(panels, ids.terminal, { type: tokens.zone, zone: tokens.right });
+    MoveTo(panels, tokens.rightDock, { type: tokens.zone, zone: tokens.left });
+    assert.deepEqual(panels.zones.left, [ids.inspector, ids.terminal]);
     assert.deepEqual(panels.zones.right, []);
-    assert.equal(Object.keys(panels.tree).some((key) => key.startsWith('DOCK')), false);
+    assert.equal(Object.keys(panels.tree).some((key) => key.startsWith(tokens.dockPrefix)), false);
 });
 
-test('joining tabs makes a group, adds to it, and moves a whole group member by member', () =>
+test(cases.names.group, () =>
 {
     const panels = fresh();
-    assert.equal(JoinTabs(panels, 'F', 'D'), true);
-    assert.deepEqual(panels.tree.P, ['T1']);
-    assert.deepEqual(panels.tree.T1, ['D', 'F']);
-    assert.equal(panels.tabs.T1, 'F');
-    assert.equal(JoinTabs(panels, 'F', 'D'), false);
-    assert.equal(JoinTabs(panels, 'D', 'D'), false);
-    MoveTo(panels, 'L', { type: 'tab', node: 'D' });
-    assert.deepEqual(panels.tree.T1, ['D', 'L', 'F']);
-    JoinTabs(panels, 'T1', 'P');
-    assert.equal(panels.tree.P.includes('T1'), false);
+    assert.equal(JoinTabs(panels, ids.lists, ids.properties), true);
+    assert.deepEqual(panels.tree.P, [ids.firstTabs]);
+    assert.deepEqual(panels.tree.T1, [ids.properties, ids.lists]);
+    assert.equal(panels.tabs.T1, ids.lists);
+    assert.equal(JoinTabs(panels, ids.lists, ids.properties), false);
+    assert.equal(JoinTabs(panels, ids.properties, ids.properties), false);
+    MoveTo(panels, ids.terminal, { type: tokens.tab, node: ids.properties });
+    assert.deepEqual(panels.tree.T1, [ids.properties, ids.terminal, ids.lists]);
+    JoinTabs(panels, ids.firstTabs, ids.inspector);
+    assert.equal(panels.tree.P.includes(ids.firstTabs), false);
 });
 
-test('edge tabs reorder within the list they share', () =>
+test(cases.names.reorder, () =>
 {
     const panels = fresh();
-    MoveTo(panels, 'N', { type: 'zone', zone: 'right' });
-    assert.equal(ReorderEdgeTab(panels, 'N', 'P', true), true);
-    assert.deepEqual(panels.zones.right, ['N', 'P']);
-    assert.equal(ReorderEdgeTab(panels, 'N', 'L', true), false);
+    MoveTo(panels, ids.git, { type: tokens.zone, zone: tokens.right });
+    assert.equal(ReorderEdgeTab(panels, ids.git, ids.inspector, true), true);
+    assert.deepEqual(panels.zones.right, [ids.git, ids.inspector]);
+    assert.equal(ReorderEdgeTab(panels, ids.git, ids.terminal, true), false);
 });
 
-test('a pane\'s home follows panes.json and falls back when its stack is gone', () =>
+test(cases.names.home, () =>
 {
     const panels = fresh();
-    assert.deepEqual(HomeTarget(panels, 'F'), { type: 'stack', stack: 'P', slot: 99 });
-    assert.deepEqual(HomeTarget(panels, 'E2'), { type: 'stack', stack: 'D', slot: 99 });
-    assert.deepEqual(HomeTarget(panels, 'L'), { type: 'zone', zone: 'bottom' });
-    assert.deepEqual(HomeTarget(panels, 'N'), { type: 'zone', zone: 'left' });
-    assert.deepEqual(HomeTarget(panels, 'C:card'), { type: 'zone', zone: 'center' });
-    assert.deepEqual(HomeTarget(panels, 'J'), { type: 'well', group: 'g1' });
-    MoveTo(panels, 'P', { type: 'float', rect: { ...RECT } });
-    Detach(panels, 'P');
-    assert.deepEqual(HomeTarget(panels, 'F'), { type: 'zone', zone: 'right' });
+    assert.deepEqual(HomeTarget(panels, ids.lists), { type: tokens.stack, stack: ids.inspector, slot: sizes.appendSlot });
+    assert.deepEqual(HomeTarget(panels, ids.basics), { type: tokens.stack, stack: ids.properties, slot: sizes.appendSlot });
+    assert.deepEqual(HomeTarget(panels, ids.terminal), { type: tokens.zone, zone: tokens.bottom });
+    assert.deepEqual(HomeTarget(panels, ids.git), { type: tokens.zone, zone: tokens.left });
+    assert.deepEqual(HomeTarget(panels, ids.card), { type: tokens.zone, zone: tokens.center });
+    assert.deepEqual(HomeTarget(panels, ids.playtest), { type: tokens.well, group: ids.firstWell });
+    MoveTo(panels, ids.inspector, { type: tokens.float, rect: { ...RECT } });
+    Detach(panels, ids.inspector);
+    assert.deepEqual(HomeTarget(panels, ids.lists), { type: tokens.zone, zone: tokens.right });
 });
 
-test('the preset letters match the arrangements they build', () =>
+test(cases.names.presets, () =>
 {
-    assert.deepEqual(PresetLetters(), ['a', 'b', 'c', 'd', 'e']);
+    assert.deepEqual(PresetLetters(), [tokens.a, tokens.b, tokens.c, tokens.d, tokens.e]);
     PresetLetters().forEach((letter) =>
     {
         assert.equal(PresetLetterOf(PresetPanels(letter)), letter);
     });
     const odd = fresh();
-    MoveTo(odd, 'F', { type: 'zone', zone: 'left' });
-    assert.equal(PresetLetterOf(odd), 'f');
+    MoveTo(odd, ids.lists, { type: tokens.zone, zone: tokens.left });
+    assert.equal(PresetLetterOf(odd), tokens.f);
 });
 
-test('the layout file round trip keeps hidden panes, splits, tabs and floats', () =>
+test(cases.names.roundTrip, () =>
 {
     const panels = fresh();
-    HidePane(panels, 'F');
-    SplitBeside(panels, 'N', 'L', 'top');
-    JoinTabs(panels, 'E3', 'E2');
-    MoveTo(panels, 'J', { type: 'float', rect: { ...RECT } });
+    HidePane(panels, ids.lists);
+    SplitBeside(panels, ids.git, ids.terminal, tokens.top);
+    JoinTabs(panels, ids.effects, ids.basics);
+    MoveTo(panels, ids.playtest, { type: tokens.float, rect: { ...RECT } });
     NormalizeLayout(panels);
-    const file = JSON.parse(JSON.stringify(PanelsLayoutJson(panels, { snapPx: 9 }, ['b', 'a'])));
+    const file = JSON.parse(JSON.stringify(PanelsLayoutJson(panels, { snapPx: sizes.snap }, [tokens.b, tokens.a])));
     const back = ApplyPanelsLayout(file, ZoneFitConfig.zoneFit);
     const { $note, ...saved } = file.panels;
     assert.ok($note);
     assert.deepEqual(back.panels, saved);
-    assert.equal(back.zoneFit.snapPx, 9);
+    assert.equal(back.zoneFit.snapPx, sizes.snap);
     assert.equal(back.zoneFit.maxShare, ZoneFitConfig.zoneFit.maxShare);
-    assert.deepEqual(back.foldedKeys, ['a', 'b']);
+    assert.deepEqual(back.foldedKeys, [tokens.a, tokens.b]);
 });
 
-test('a layout file with no panels leaves the current ones', () =>
+test(cases.names.missingPanels, () =>
 {
     const back = ApplyPanelsLayout({}, ZoneFitConfig.zoneFit);
     assert.equal(back.panels, null);
     assert.deepEqual(back.foldedKeys, []);
 });
 
-test('every built-in layout applies and holds only known panes', () =>
+test(cases.names.builtIns, () =>
 {
     const layouts = BuiltInLayouts();
-    assert.equal(layouts.length, 6);
+    assert.equal(layouts.length, sizes.layoutCount);
     layouts.forEach((layout) =>
     {
         assert.ok(layout.name && layout.note);
-        const result = ResolveWindowLayout(layout, ['node:P', 'section:x']);
+        const result = ResolveWindowLayout(layout, [tokens.inspectorFold, tokens.firstFold]);
         assertOnlyKnownPanes(result.panels);
-        assert.deepEqual(result.foldedKeys, ['section:x']);
+        assert.deepEqual(result.foldedKeys, [tokens.firstFold]);
     });
 });
 
-test('recipes hide panes, open them at home and fold docks', () =>
+test(cases.names.recipe, () =>
 {
     const byName = Object.fromEntries(BuiltInLayouts().map((layout) => [layout.name, layout]));
-    const editing = ResolveWindowLayout(byName['Card editing'], []).panels;
-    assert.equal(PlacedPanel(editing, 'L'), false);
+    const editing = ResolveWindowLayout(byName[tokens.cardEditing], []).panels;
+    assert.equal(PlacedPanel(editing, ids.terminal), false);
     const coding = ResolveWindowLayout(byName.Coding, []).panels;
-    assert.deepEqual(coding.zones.left, ['U', 'N']);
-    assert.equal(wellTabs(coding).includes('K'), true);
+    assert.deepEqual(coding.zones.left, [ids.explorer, ids.git]);
+    assert.equal(wellTabs(coding).includes(ids.code), true);
     assert.equal(coding.autoHide.bottom, false);
     const playing = ResolveWindowLayout(byName.Playtesting, []);
-    assert.equal(playing.gameWhere, 'center');
-    const wide = ResolveWindowLayout(byName['Wide gallery'], []).panels;
+    assert.equal(playing.gameWhere, tokens.center);
+    const wide = ResolveWindowLayout(byName[tokens.wideGallery], []).panels;
     assert.deepEqual(wide.autoHide, { left: true, right: true, bottom: true });
     const panels = fresh();
-    assert.equal(ApplyRecipe(panels, { open: ['S'] }), null);
-    assert.deepEqual(panels.zones.bottom, ['L', 'OUT', 'S']);
+    assert.equal(ApplyRecipe(panels, { open: [ids.sandbox] }), null);
+    assert.deepEqual(panels.zones.bottom, [ids.terminal, ids.output, ids.sandbox]);
 });
 
-test('a saved layout restores its panes and its pane folds, and keeps section folds', () =>
+test(cases.names.savedLayout, () =>
 {
     const panels = fresh();
-    MoveTo(panels, 'F', { type: 'zone', zone: 'left' });
-    const entry = SavedLayoutEntry('Mine', panels, ['node:F', 'section:x']);
-    assert.deepEqual(entry.folded, ['node:F']);
-    const result = ResolveWindowLayout(entry, ['node:P', 'section:y']);
-    assert.deepEqual(result.panels.zones.left, ['F']);
-    assert.deepEqual(result.foldedKeys, ['section:y', 'node:F']);
+    MoveTo(panels, ids.lists, { type: tokens.zone, zone: tokens.left });
+    const entry = SavedLayoutEntry(tokens.layoutName, panels, [tokens.listsFold, tokens.firstFold]);
+    assert.deepEqual(entry.folded, [tokens.listsFold]);
+    const result = ResolveWindowLayout(entry, [tokens.inspectorFold, tokens.secondFold]);
+    assert.deepEqual(result.panels.zones.left, [ids.lists]);
+    assert.deepEqual(result.foldedKeys, [tokens.secondFold, tokens.listsFold]);
     const layouts = UpsertSavedLayout([], entry);
     assert.equal(UpsertSavedLayout(layouts, { ...entry, folded: [] }).length, 1);
-    assert.deepEqual(DeleteSavedLayout(layouts, 'Mine'), []);
+    assert.deepEqual(DeleteSavedLayout(layouts, tokens.layoutName), []);
 });
 
-test('dock sizes follow the zone fit', () =>
+test(cases.names.fit, () =>
 {
     const panels = fresh();
     const fit = ZoneFitConfig.zoneFit;
-    assert.equal(ZoneSizeCss(panels, 'left', fit, NOT_FOLDED), '0px');
-    assert.equal(ZoneSizeCss(panels, 'right', fit, NOT_FOLDED), 'min(440px, 34%)');
-    assert.equal(ZoneSizeCss(panels, 'bottom', fit, NOT_FOLDED), `${fit.tabStripPx}px`);
-    SetAutoHide(panels, 'bottom', false);
-    assert.equal(ZoneSizeCss(panels, 'bottom', fit, NOT_FOLDED), 'calc(36% + 0px)');
-    assert.equal(ZoneSizeCss(panels, 'bottom', fit, () => true), `${fit.foldedHeadPx}px`);
+    assert.equal(ZoneSizeCss(panels, tokens.left, fit, NOT_FOLDED), tokens.collapsed);
+    assert.equal(ZoneSizeCss(panels, tokens.right, fit, NOT_FOLDED), tokens.fitWidth);
+    assert.equal(ZoneSizeCss(panels, tokens.bottom, fit, NOT_FOLDED), fit.tabStripPx + css.pixels);
+    SetAutoHide(panels, tokens.bottom, false);
+    assert.equal(ZoneSizeCss(panels, tokens.bottom, fit, NOT_FOLDED), tokens.bottomHeight);
+    assert.equal(ZoneSizeCss(panels, tokens.bottom, fit, () => true), fit.foldedHeadPx + css.pixels);
 });
 
-const WINDOW_WIDTH = 1280;
-const NARROW_WIDTH = 1000;
-const WINDOW_HEIGHT = 800;
-const RIGHT = 'right';
-const LEFT = 'left';
-const USER_SIZE = 600;
-const OVER_MAX_SIZE = 9000;
-const WIDE_DOCK = 700;
+const WINDOW_WIDTH = sizes.windowWidth;
+const NARROW_WIDTH = sizes.narrowWidth;
+const WINDOW_HEIGHT = sizes.windowHeight;
+const RIGHT = tokens.right;
+const LEFT = tokens.left;
+const USER_SIZE = sizes.userSize;
+const OVER_MAX_SIZE = sizes.overMax;
+const WIDE_DOCK = sizes.wideDock;
 const ZONE_FIT = ZoneFitConfig.zoneFit;
-const MAX_PERCENT = `${ZONE_FIT.maxShare * 100}%`;
+const MAX_PERCENT = ZONE_FIT.maxShare * sizes.percent + css.percent;
 
 function boxOf(width)
 {
@@ -467,8 +471,8 @@ function dragSide(panels, zone, size, width)
 function bothDocks(rightSize, leftSize)
 {
     const panels = fresh();
-    MoveTo(panels, 'L', {
-        type: 'zone',
+    MoveTo(panels, ids.terminal, {
+        type: tokens.zone,
         zone: LEFT,
     });
     panels.sizes.left = leftSize;
@@ -480,37 +484,37 @@ function bothDocks(rightSize, leftSize)
     return panels;
 }
 
-test('a default side dock is capped at the fit share', () =>
+test(cases.names.defaultCap, () =>
 {
-    const fitPercent = `${ZONE_FIT.sideMaxShare * 100}%`;
+    const fitPercent = ZONE_FIT.sideMaxShare * sizes.percent + css.percent;
     assert.equal(fresh().userSized.right, false);
     const drawn = ZoneSizeCss(fresh(), RIGHT, ZONE_FIT, NOT_FOLDED);
-    assert.ok(drawn.includes(`440px, ${fitPercent}`), drawn);
+    assert.ok(drawn.includes(css.fittedPrefix + fitPercent), drawn);
 });
 
-test('a dragged side dock is drawn at its size, up to the drag clamp', () =>
+test(cases.names.dragCap, () =>
 {
     const panels = fresh();
     dragSide(panels, RIGHT, USER_SIZE, WINDOW_WIDTH);
     assert.equal(panels.sizes.right, USER_SIZE);
     const drawn = ZoneSizeCss(panels, RIGHT, ZONE_FIT, NOT_FOLDED);
-    assert.ok(drawn.startsWith(`min(${USER_SIZE}px, ${MAX_PERCENT}`), drawn);
+    assert.ok(drawn.startsWith(css.minimum + USER_SIZE + css.pixelSeparator + MAX_PERCENT), drawn);
     const clamp = dragSide(panels, RIGHT, OVER_MAX_SIZE, WINDOW_WIDTH);
     assert.equal(clamp.size, WINDOW_WIDTH * ZONE_FIT.maxShare);
 });
 
-test('a layout saved before the user-sized flag reads as fitted', () =>
+test(cases.names.oldLayout, () =>
 {
     const old = DefaultPanels();
     delete old.userSized;
     const loaded = NormalizeLayout(old);
     assert.equal(loaded.userSized.right, false);
-    const fitPercent = `${ZONE_FIT.sideMaxShare * 100}%`;
+    const fitPercent = ZONE_FIT.sideMaxShare * sizes.percent + css.percent;
     const drawn = ZoneSizeCss(loaded, RIGHT, ZONE_FIT, NOT_FOLDED);
-    assert.ok(drawn.includes(`440px, ${fitPercent}`), drawn);
+    assert.ok(drawn.includes(css.fittedPrefix + fitPercent), drawn);
 });
 
-test('dragging a dock back to the fitted size clears the user-sized flag', () =>
+test(cases.names.clearDragFlag, () =>
 {
     const panels = fresh();
     dragSide(panels, RIGHT, USER_SIZE, WINDOW_WIDTH);
@@ -519,33 +523,33 @@ test('dragging a dock back to the fitted size clears the user-sized flag', () =>
     assert.equal(panels.userSized.right, false);
 });
 
-test('two dragged side docks leave the centre its minimum', () =>
+test(cases.names.minimumCenter, () =>
 {
     const panels = fresh();
-    MoveTo(panels, 'L', {
-        type: 'zone',
+    MoveTo(panels, ids.terminal, {
+        type: tokens.zone,
         zone: LEFT,
     });
     dragSide(panels, RIGHT, WIDE_DOCK, WINDOW_WIDTH);
     const left = dragSide(panels, LEFT, WIDE_DOCK, WINDOW_WIDTH);
     const rightPx = panels.sizes.right;
     const centrePx = WINDOW_WIDTH - rightPx - left.size;
-    assert.ok(centrePx >= WINDOW_WIDTH * ZONE_FIT.minCenterShare - 1, `centre ${centrePx}`);
+    assert.ok(centrePx >= WINDOW_WIDTH * ZONE_FIT.minCenterShare - 1, tokens.centerLabel + centrePx);
 });
 
 const CSS_PERCENT = /(\d+(?:\.\d+)?)%/g;
 const CSS_PIXELS = /(\d+(?:\.\d+)?)px/g;
 
 // Evaluates the min/max/calc CSS the docks are drawn with at a body width.
-function drawnPx(css, width)
+function drawnPx(style, width)
 {
-    const expression = css
-        .replace(CSS_PERCENT, (match, value) => `(${value} * ${width} / 100)`)
-        .replace(CSS_PIXELS, '$1')
-        .replace(/min\(/g, 'Math.min(')
-        .replace(/max\(/g, 'Math.max(')
-        .replace(/calc\(/g, '(');
-    return Function(`return ${expression}`)();
+    const expression = style
+        .replace(CSS_PERCENT, (match, value) => css.open + value + css.times + width + css.dividePercent)
+        .replace(CSS_PIXELS, tokens.numberCapture)
+        .replace(/min\(/g, tokens.mathMin)
+        .replace(/max\(/g, tokens.mathMax)
+        .replace(/calc\(/g, tokens.open);
+    return Function(css.evaluate + expression)();
 }
 
 function drawnDock(panels, zone, width)
@@ -553,24 +557,24 @@ function drawnDock(panels, zone, width)
     return drawnPx(ZoneSizeCss(panels, zone, ZONE_FIT, NOT_FOLDED), width);
 }
 
-test('two user-sized docks share the room fairly, also after a shrink', () =>
+test(cases.names.fairShare, () =>
 {
     const panels = bothDocks(USER_SIZE, USER_SIZE);
     const keepPx = NARROW_WIDTH * (1 - ZONE_FIT.minCenterShare);
-    assert.equal(drawnDock(panels, LEFT, NARROW_WIDTH), keepPx / 2);
-    assert.equal(drawnDock(panels, RIGHT, NARROW_WIDTH), keepPx / 2);
+    assert.equal(drawnDock(panels, LEFT, NARROW_WIDTH), keepPx / sizes.pair);
+    assert.equal(drawnDock(panels, RIGHT, NARROW_WIDTH), keepPx / sizes.pair);
     const wide = drawnDock(panels, RIGHT, WINDOW_WIDTH);
     assert.equal(wide, drawnDock(panels, LEFT, WINDOW_WIDTH));
-    assert.ok(wide * 2 <= WINDOW_WIDTH * (1 - ZONE_FIT.minCenterShare));
+    assert.ok(wide * sizes.pair <= WINDOW_WIDTH * (1 - ZONE_FIT.minCenterShare));
 });
 
-test('docks that fit are drawn at their own size', () =>
+test(cases.names.fitBoth, () =>
 {
     const panels = bothDocks(USER_SIZE, USER_SIZE);
-    assert.equal(drawnDock(panels, RIGHT, WINDOW_WIDTH * 2), USER_SIZE);
+    assert.equal(drawnDock(panels, RIGHT, WINDOW_WIDTH * sizes.pair), USER_SIZE);
 });
 
-test('an auto-hidden side dock counts as its strip, in the drag and the drawing', () =>
+test(cases.names.strip, () =>
 {
     const panels = bothDocks(USER_SIZE, WIDE_DOCK);
     SetAutoHide(panels, LEFT, true);
@@ -580,18 +584,18 @@ test('an auto-hidden side dock counts as its strip, in the drag and the drawing'
     assert.equal(drag.size, WINDOW_WIDTH * ZONE_FIT.maxShare);
 });
 
-test('grabbing a trimmed splitter does not jump either dock', () =>
+test(cases.names.splitter, () =>
 {
     const panels = bothDocks(USER_SIZE, USER_SIZE);
     const keepPx = NARROW_WIDTH * (1 - ZONE_FIT.minCenterShare);
-    const grabbed = keepPx / 2;
+    const grabbed = keepPx / sizes.pair;
     const snap = dragSide(panels, RIGHT, grabbed + 1, NARROW_WIDTH);
     assert.equal(snap.size, grabbed + 1);
     assert.equal(drawnDock(panels, RIGHT, NARROW_WIDTH), grabbed + 1);
     assert.equal(drawnDock(panels, LEFT, NARROW_WIDTH), grabbed - 1);
 });
 
-test('a dock squeezed below the fitted size refits again', () =>
+test(cases.names.dragRefit, () =>
 {
     const panels = bothDocks(USER_SIZE, USER_SIZE);
     const fitted = NARROW_WIDTH * ZONE_FIT.sideMaxShare;
@@ -602,10 +606,10 @@ test('a dock squeezed below the fitted size refits again', () =>
     assert.equal(panels.userSized.left, false);
 });
 
-const LEFT_VAR = '--zl';
-const SQUEEZE_WIDTH = 580;
-const FITS_WIDTH = 360;
-const COLLAPSE_WIDTH = 100;
+const LEFT_VAR = tokens.leftVariable;
+const SQUEEZE_WIDTH = sizes.squeezeWidth;
+const FITS_WIDTH = sizes.fitsWidth;
+const COLLAPSE_WIDTH = sizes.percent;
 
 function previewVars(panels, rawSize, width = NARROW_WIDTH)
 {
@@ -616,10 +620,10 @@ function previewVars(panels, rawSize, width = NARROW_WIDTH)
     return vars;
 }
 
-test('the opposite dock previews its normal width again once nothing squeezes it', () =>
+test(cases.names.refitPreview, () =>
 {
     const panels = fresh();
-    MoveTo(panels, 'L', { type: 'zone', zone: LEFT });
+    MoveTo(panels, ids.terminal, { type: tokens.zone, zone: LEFT });
     const fittedPx = NARROW_WIDTH * ZONE_FIT.sideMaxShare;
     const squeezed = previewVars(panels, SQUEEZE_WIDTH)[LEFT_VAR];
     assert.equal(drawnPx(squeezed, NARROW_WIDTH), ZONE_FIT.minSidePx);
@@ -627,11 +631,11 @@ test('the opposite dock previews its normal width again once nothing squeezes it
     assert.equal(drawnPx(previewVars(panels, COLLAPSE_WIDTH)[LEFT_VAR], NARROW_WIDTH), fittedPx);
 });
 
-test('a squeezed dock keeps its content size apart from its hidden-tab strip', () =>
+test(cases.names.contentWidth, () =>
 {
     const panels = bothDocks(USER_SIZE, USER_SIZE);
-    MoveTo(panels, 'OUT', { type: 'zone', zone: LEFT });
-    HidePane(panels, 'OUT');
+    MoveTo(panels, ids.output, { type: tokens.zone, zone: LEFT });
+    HidePane(panels, ids.output);
     const before = drawnDock(panels, LEFT, NARROW_WIDTH);
     assert.equal(before, drawnDock(panels, RIGHT, NARROW_WIDTH));
     const snap = dragSide(panels, RIGHT, FITS_WIDTH, NARROW_WIDTH);
@@ -639,7 +643,7 @@ test('a squeezed dock keeps its content size apart from its hidden-tab strip', (
     assert.equal(drawnDock(panels, LEFT, NARROW_WIDTH), before);
 });
 
-test('the opposite dock previews the width it will have once released', () =>
+test(cases.names.releasePreview, () =>
 {
     const panels = bothDocks(USER_SIZE, USER_SIZE);
     const preview = previewVars(panels, FITS_WIDTH, WINDOW_WIDTH)[LEFT_VAR];
@@ -649,96 +653,96 @@ test('the opposite dock previews the width it will have once released', () =>
     assert.equal(drawnDock(panels, LEFT, WINDOW_WIDTH), USER_SIZE);
 });
 
-test('a dock squeezed to a share above the fitted size stays user-sized', () =>
+test(cases.names.snapShare, () =>
 {
     const panels = bothDocks(USER_SIZE, USER_SIZE);
-    MoveTo(panels, 'OUT', { type: 'zone', zone: LEFT });
-    HidePane(panels, 'OUT');
-    const snap = dragSide(panels, RIGHT, ZONE_FIT.sideSnaps[2], NARROW_WIDTH);
-    assert.equal(snap.size, ZONE_FIT.sideSnaps[2]);
+    MoveTo(panels, ids.output, { type: tokens.zone, zone: LEFT });
+    HidePane(panels, ids.output);
+    const snap = dragSide(panels, RIGHT, ZONE_FIT.sideSnaps[sizes.snapIndex], NARROW_WIDTH);
+    assert.equal(snap.size, ZONE_FIT.sideSnaps[sizes.snapIndex]);
     assert.equal(panels.userSized.left, true);
     const room = NARROW_WIDTH * (1 - ZONE_FIT.minCenterShare);
     assert.equal(drawnDock(panels, LEFT, NARROW_WIDTH), room - snap.size);
 });
 
-test('a dragged dock edge snaps, floors and collapses', () =>
+test(cases.names.dragEdge, () =>
 {
-    const box = { width: 1280, height: 800 };
+    const box = { width: sizes.windowWidth, height: sizes.windowHeight };
     const fit = ZoneFitConfig.zoneFit;
-    const snapped = SnapZoneSize('left', 450, box, fit);
-    assert.deepEqual([snapped.size, snapped.snapped, snapped.collapse], [440, true, false]);
-    assert.equal(SnapZoneSize('left', 100, box, fit).collapse, true);
-    assert.equal(SnapZoneSize('left', 230, box, fit).size, 230);
-    assert.equal(SnapZoneSize('left', 9000, box, fit).size, box.width * fit.maxShare);
-    const bottom = SnapZoneSize('bottom', 300, box, fit);
-    assert.equal(StoredZoneSize('bottom', bottom), 0.36);
-    assert.equal(StoredZoneSize('left', snapped), 440);
+    const snapped = SnapZoneSize(tokens.left, sizes.midpoint, box, fit);
+    assert.deepEqual([snapped.size, snapped.snapped, snapped.collapse], [sizes.snapped, true, false]);
+    assert.equal(SnapZoneSize(tokens.left, sizes.percent, box, fit).collapse, true);
+    assert.equal(SnapZoneSize(tokens.left, sizes.freeDrag, box, fit).size, sizes.freeDrag);
+    assert.equal(SnapZoneSize(tokens.left, sizes.overMax, box, fit).size, box.width * fit.maxShare);
+    const bottom = SnapZoneSize(tokens.bottom, sizes.bottomDrag, box, fit);
+    assert.equal(StoredZoneSize(tokens.bottom, bottom), sizes.bottomShare);
+    assert.equal(StoredZoneSize(tokens.left, snapped), sizes.snapped);
 });
 
-test('a stack splitter snaps to set shares and keeps panes above the minimum', () =>
+test(cases.names.stackShare, () =>
 {
-    assert.deepEqual(SnapShare(450, 0, 900), { share: 0.5, snapped: true });
-    assert.equal(SnapShare(5, 0, 900).snapped, false);
-    assert.ok(SnapShare(5, 0, 900).share >= 60 / 900);
+    assert.deepEqual(SnapShare(sizes.midpoint, 0, sizes.stackHeight), { share: sizes.half, snapped: true });
+    assert.equal(SnapShare(sizes.nearEdge, 0, sizes.stackHeight).snapped, false);
+    assert.ok(SnapShare(sizes.nearEdge, 0, sizes.stackHeight).share >= sizes.minimumHeight / sizes.stackHeight);
     const panels = fresh();
-    SetStackShare(panels, 'D', 'F', 0.25, 2);
-    assert.deepEqual([panels.flex.D, panels.flex.F], [0.5, 1.5]);
+    SetStackShare(panels, ids.properties, ids.lists, sizes.quarter, sizes.pair);
+    assert.deepEqual([panels.flex.D, panels.flex.F], [sizes.half, sizes.largeFlex]);
 });
 
-test('the store remembers a removed float and tells listeners once per change', () =>
+test(cases.names.changeEvents, () =>
 {
     store.ResetPanelsStore();
     const topics = [];
     const stop = store.Subscribe((topic) => topics.push(topic));
-    store.MutatePanels((panels) => MoveTo(panels, 'F', { type: 'float', rect: { ...RECT } }));
-    store.SetFloatMax('F');
-    store.MutatePanels((panels) => MoveTo(panels, 'F', HomeTarget(panels, 'F')));
-    assert.deepEqual(store.GetLastFloat('F'), RECT);
+    store.MutatePanels((panels) => MoveTo(panels, ids.lists, { type: tokens.float, rect: { ...RECT } }));
+    store.SetFloatMax(ids.lists);
+    store.MutatePanels((panels) => MoveTo(panels, ids.lists, HomeTarget(panels, ids.lists)));
+    assert.deepEqual(store.GetLastFloat(ids.lists), RECT);
     assert.equal(store.GetFloatMax(), null);
-    assert.deepEqual(store.GetPanels().tree.P, ['D', 'F']);
-    assert.deepEqual(topics, ['panels', 'ui', 'panels']);
+    assert.deepEqual(store.GetPanels().tree.P, [ids.properties, ids.lists]);
+    assert.deepEqual(topics, [tokens.panels, tokens.ui, tokens.panels]);
     stop();
-    store.SetFolded('node:P', true);
-    assert.equal(store.IsFolded('node:P'), true);
-    assert.equal(topics.length, 3);
-    store.ClearFoldedWithPrefix('node:');
+    store.SetFolded(tokens.inspectorFold, true);
+    assert.equal(store.IsFolded(tokens.inspectorFold), true);
+    assert.equal(topics.length, sizes.changeCount);
+    store.ClearFoldedWithPrefix(tokens.nodePrefix);
     assert.deepEqual(store.GetFoldedKeys(), []);
     store.ResetPanelsStore();
 });
 
-test('the store snapshot is a copy and reset restores the defaults', () =>
+test(cases.names.snapshot, () =>
 {
     store.ResetPanelsStore();
     const snapshot = store.SnapshotPanels();
-    store.MutatePanels((panels) => MoveTo(panels, 'F', { type: 'zone', zone: 'left' }));
+    store.MutatePanels((panels) => MoveTo(panels, ids.lists, { type: tokens.zone, zone: tokens.left }));
     assert.deepEqual(snapshot.zones.left, []);
     store.ResetPanels();
     assert.deepEqual(store.GetPanels().zones.left, []);
     assert.deepEqual(store.GetZoneFit(), ZoneFitConfig.zoneFit);
 });
 
-test('every pane has a title, and its feature (when it names one) exists', () =>
+test(cases.names.titles, () =>
 {
     const featureIds = new Set(features.features.map((feature) => feature.id));
     panes.panes.forEach((pane) =>
     {
-        const title = StudioText(`workspacePanels.panes.${pane.id}`);
-        assert.notEqual(title, `workspacePanels.panes.${pane.id}`);
+        const title = StudioText(tokens.titlePrefix + pane.id);
+        assert.notEqual(title, tokens.titlePrefix + pane.id);
         assert.ok(pane.feature === null || featureIds.has(pane.feature), pane.id);
     });
 });
 
-test('the panes Studio has no feature for are hidden', () =>
+test(cases.names.hidden, () =>
 {
     const hidden = panes.panes.filter((pane) => pane.hidden).map((pane) => pane.id).sort();
-    assert.deepEqual(hidden, ['M', 'O', 'R', 'S']);
+    assert.deepEqual(hidden, [ids.hiddenM, ids.hiddenO, ids.hiddenR, ids.sandbox]);
 });
 
-test('no panels module is longer than 400 lines', () =>
+test(cases.names.moduleSize, () =>
 {
-    const files = readdirSync(PANELS_DIR).filter((name) => name.endsWith('.js'));
+    const files = readdirSync(PANELS_DIR).filter((name) => name.endsWith(tokens.moduleExtension));
     const long = files
-        .map((name) => [name, readFileSync(`${PANELS_DIR}${name}`, 'utf8').split('\n').length])
+        .map((name) => [name, readFileSync(PANELS_DIR + name, tokens.utf8).split(tokens.newline).length])
         .filter(([, lines]) => lines > MAX_LINES);
     assert.deepEqual(long, []);
 });

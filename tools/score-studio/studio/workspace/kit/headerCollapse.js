@@ -1,6 +1,7 @@
 // The shared panel-header fit: when a header lacks room, whole parts hide, lowest priority first
 // (the lists in config/headerCollapse.json), and nothing is squashed or cut mid-word. A hidden
 // action goes into the header's ⋮ menu; a hidden data part shows in a tooltip.
+import { ObserveLayout } from '../../kit/coalescedRender.js';
 import config from '../config/headerCollapse.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { BindMenu } from './menu.js';
@@ -145,13 +146,7 @@ export function KeepHeaderFitted(head, headerId, hooks = {})
     if (globalThis.ResizeObserver && !fitted.has(head))
     {
         fitted.add(head);
-        new ResizeObserver(() =>
-        {
-            if (head.isConnected)
-            {
-                fit();
-            }
-        }).observe(head);
+        ObserveLayout(head, fit);
     }
     queueMicrotask(fit);
     return fit;

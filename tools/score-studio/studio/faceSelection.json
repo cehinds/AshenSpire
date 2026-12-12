@@ -3,7 +3,7 @@
   "faceSelector": ".illustrated-card-face",
   "$note_editHosts": "Where a card face can be hovered, selected and moved: only views that show one card (the Card preview document and the Design view). Gallery tiles and deck thumbnails stay plain.",
   "editHosts": [
-    ".card-preview-face",
+    ".card-preview-face:not([data-frozen])",
     "#inspector-card-preview",
     ".customization-view[data-customization-view='design']"
   ],
@@ -100,9 +100,10 @@
     {
       "id": "rankBadge",
       "label": "Rank badge",
-      "selector": ".card-rank",
+      "selector": ".studio-rank-badge, .card-rank",
       "section": "",
-      "kind": "badge"
+      "kind": "badge",
+      "componentId": "rank-bar"
     },
     {
       "id": "typeMark",

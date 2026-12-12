@@ -1,0 +1,104 @@
+{
+    "$note": "Exercise the same menu groups and card component IDs as Studio.",
+    "filtering": "Tool scope combines menu, pinned and available views with search",
+    "menu": "Window",
+    "enabled": ["Painting", "Preview", "History"],
+    "lookup": "Tool search groups matching words, removes duplicate commands and preserves disabled state",
+    "layouts": "Saved layouts use stable keys and pins sort first without duplicating tools",
+    "transform": "Rank offsets survive refitting and do not alter the default card",
+    "menus": {
+        "View": [
+            {
+                "head": "Card tools"
+            },
+            {
+                "command": "Preview"
+            },
+            {
+                "command": "History"
+            },
+            {
+                "command": "Locked"
+            }
+        ],
+        "Content": [
+            {
+                "command": "Preview"
+            }
+        ],
+        "Window": [
+            {
+                "section": "layouts"
+            }
+        ]
+    },
+    "layoutsSection": "layouts",
+    "layoutsHeading": "Layouts",
+    "layoutName": "Painting",
+    "layoutId": "author",
+    "layoutKey": "layouts/author",
+    "disabled": "Locked",
+    "reason": "Select a card",
+    "query": "preview CARD",
+    "empty": "",
+    "tools": [
+        "Preview",
+        "History",
+        "Locked",
+        "Painting"
+    ],
+    "pinned": [
+        "Painting",
+        "Preview",
+        "History",
+        "Locked"
+    ],
+    "gestures": "Per-card handles retain fractional offsets and reset size independently in one edit per gesture",
+    "geometry": {
+        "width": 400,
+        "height": 600
+    },
+    "motion": {
+        "x": 3.52,
+        "y": -3.75
+    },
+    "expectedOffset": {
+        "x": 3.52,
+        "y": -2.5,
+        "scale": 1
+    },
+    "positionGroup": "position",
+    "scaleGroup": "size",
+    "steps": 4,
+    "timers": ["setTimeout"],
+    "control": "button",
+    "model": {
+        "id": "strike",
+        "name": "Strike",
+        "rankBadge": "II",
+        "costs": {
+            "action": 1,
+            "mana": 0,
+            "stamina": 1
+        },
+        "tags": []
+    },
+    "render": {
+        "rules": "Deal damage.",
+        "painting": "",
+        "glyph": ""
+    },
+    "part": "rankBadge",
+    "patch": {
+        "x": 3.5,
+        "y": -2.5,
+        "scale": 1.25
+    },
+    "badge": "class=\"card-rank\"",
+    "end": ">",
+    "inset": "data-panel-inset=\"",
+    "left": "left:",
+    "top": "top:",
+    "scale": "scale:1.25;",
+    "epsilon": 0.000001
+}

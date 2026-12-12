@@ -9,9 +9,6 @@
   "layerSelector": "dialog[open]",
   "role": "dialog",
   "edgeMarginPx": 8,
-  "scrollOverflow": "auto",
-  "pixelUnit": "px",
   "textGroup": "contextMenu.weightPopover",
-  "noClass": "",
-  "capture": true
+  "noClass": ""
 }

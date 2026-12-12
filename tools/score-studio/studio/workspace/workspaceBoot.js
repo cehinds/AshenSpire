@@ -17,7 +17,7 @@ import { InstallContentUndo } from '../contentUndo.js';
 import { InstallFaceContextMenu } from '../faceContextMenu.js';
 import { InstallLayersHost } from './layers/layersHost.js';
 import { InstallFaceSelecto } from '../faceSelecto.js';
-import { ShowGameRulesSection } from '../gameRulesHost.js';
+import { OpenFaceSection } from '../partPanel.js';
 import { InstallLiveConfigSync } from '../playDebug/liveConfigSync.js';
 import { InstallLiveConfigEdit } from '../playDebug/liveConfigEditInstall.js';
 import { InstallHandTuneControls } from '../playDebug/handTuneControls.js';
@@ -94,7 +94,7 @@ export function InitWorkspace()
     InstallCardTextBoxSync();
     InstallFooterMarksSync();
     InstallCardViewsSync();
-    InstallFaceSelection(ShowGameRulesSection);
+    InstallFaceSelection(OpenFaceSection);
     InstallTextSelection();
     InstallFaceHandles();
     InstallFaceMoveable();

@@ -1,13 +1,33 @@
 {
   "$note": "A dropdown list that floats over every panel: fixed to its anchor, flipped above it when there is no room below, and stacked just under the tooltip.",
+  "$note_variants": "Leave delays in milliseconds. A menu and its trigger or descendants share one timer. Docks read their own user-selected close mode.",
+  "variants": {
+    "menu": { "leaveMs": 420 },
+    "picker": { "leaveMs": 550 },
+    "editor": { "leaveMs": null },
+    "dock": { "leaveMs": null }
+  },
+  "touch": "touch",
   "gapPx": 4,
   "edgeMarginPx": 8,
+  "$note_bottomObstacles": "Keep anchored controls above these visible bottom notices and bars when they share horizontal space. Ignore bars higher than bottomStartRatio of the viewport.",
+  "bottomObstacles": ".studio-audit-banner, .status-bar",
+  "bottomStartRatio": 0.5,
   "pixelUnit": "px",
   "fixedPosition": "fixed",
   "autoValue": "auto",
   "zIndex": "var(--z-dropdown, 2147483646)",
-  "events": {
-    "scroll": "scroll",
-    "resize": "resize"
-  }
+  "editorPlacement": {
+    "bottom-start": { "alignment": "start", "allowedPlacements": ["bottom-start", "top-start"] },
+    "bottom-end": { "alignment": "end", "allowedPlacements": ["bottom-end", "top-end"] }
+  },
+  "placement": {
+    "list": "bottom-start",
+    "end": "bottom-end",
+    "point": "bottom-start",
+    "flush": "bottom-end",
+    "submenu": "right-start"
+  },
+  "overflow": "auto",
+  "initial": "0px"
 }

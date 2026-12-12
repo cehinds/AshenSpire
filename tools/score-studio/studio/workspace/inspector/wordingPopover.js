@@ -1,13 +1,13 @@
 // The small popover that edits one Wording row (Short, Full, Tip) beside the card text term
 // that linked to it. Each keystroke writes through the Game rules store; Escape or a click
-// outside closes it and puts the focus back on the term.
+// outside closes it. Escape also puts focus back on the term.
 import cardTextLinks from '../config/cardTextLinks.json' with { type: 'json' };
 import {
     DomAttr,
     DomEvent,
     DomTag,
-    KeyName,
 } from '../../kit/dom.js';
+import { OpenAnchoredSurface, SurfaceKinds } from '../../kit/floatingSurface.js';
 import { El, Pixels } from '../kit/el.js';
 import { LinkWords } from './cardTextLinkWords.js';
 import { EditWording, OpenWordingRow } from './wordingAccess.js';
@@ -92,41 +92,6 @@ function buildFooter(rowId)
     return foot;
 }
 
-function place(node, anchor)
-{
-    const anchorBox = anchor.getBoundingClientRect();
-    const box = node.getBoundingClientRect();
-    const view = document.documentElement;
-    const maxLeft = view.clientWidth - box.width - POPOVER.marginPx;
-    const left = Math.max(POPOVER.marginPx, Math.min(anchorBox.left, maxLeft));
-    const below = anchorBox.bottom + POPOVER.gapPx;
-    const fitsBelow = below + box.height <= view.clientHeight - POPOVER.marginPx;
-    const above = Math.max(POPOVER.marginPx, anchorBox.top - POPOVER.gapPx - box.height);
-    node.style.left = Pixels(left);
-    node.style.top = Pixels(fitsBelow
-        ? below
-        : above);
-}
-
-function onOutsidePointer(event)
-{
-    const inside = shown.node.contains(event.target) || shown.anchor.contains(event.target);
-    if (!inside)
-    {
-        ClosePopover({ restoreFocus: false });
-    }
-}
-
-function onKeyDown(event)
-{
-    if (event.key !== KeyName.Escape)
-    {
-        return;
-    }
-    event.stopPropagation();
-    ClosePopover();
-}
-
 /** Closes the open popover, and puts the focus back on its term unless asked not to. */
 export function ClosePopover({ restoreFocus = true } = {})
 {
@@ -135,8 +100,7 @@ export function ClosePopover({ restoreFocus = true } = {})
         return;
     }
     const { node, anchor } = shown;
-    document.removeEventListener(DomEvent.PointerDown, onOutsidePointer, true);
-    document.removeEventListener(DomEvent.KeyDown, onKeyDown, true);
+    shown.release();
     node.remove();
     shown = null;
     if (restoreFocus && anchor.isConnected)
@@ -162,12 +126,12 @@ export function OpenWordingPopover(anchor, rowId, context)
         buildFooter(rowId),
     );
     document.body.append(node);
-    place(node, anchor);
-    shown = {
-        node,
-        anchor,
-    };
-    document.addEventListener(DomEvent.PointerDown, onOutsidePointer, true);
-    document.addEventListener(DomEvent.KeyDown, onKeyDown, true);
+    const release = OpenAnchoredSurface(anchor, node, {
+        variant: SurfaceKinds.editor,
+        margin: POPOVER.marginPx,
+        gap: POPOVER.gapPx,
+        close: () => ClosePopover({ restoreFocus: false }),
+    });
+    shown = { node, anchor, release };
     node.querySelector(POPOVER.firstInputSelector)?.focus();
 }
