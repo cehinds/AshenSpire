@@ -1,0 +1,60 @@
+{
+  "$note": "A soldier whose move grants Block only when it chains with its previous move, fought with and without a player reaction card in hand.",
+  "cardId": "fixture.chain.reaction",
+  "baseCardType": "attack",
+  "reactionTag": "trait:reaction",
+  "enemyBaseId": "wanderingSoldier",
+  "moveId": "attackMove",
+  "seed": 4242,
+  "reactionRulesVersion": 2,
+  "expansionVersion": 2,
+  "instanceId": "x0",
+  "chainBlock": 10,
+  "firstSlashBlock": 0,
+  "slashes": 2,
+  "commands": {
+    "endTurn": "endTurn",
+    "answer": "chooseReaction"
+  },
+  "player": {
+    "classId": "reaver",
+    "maxHp": 100,
+    "hp": 100,
+    "maxMana": 20,
+    "mana": 20,
+    "maxStamina": 20,
+    "stamina": 20,
+    "energyMax": 20,
+    "drawPerTurn": 1
+  },
+  "move": {
+    "intent": "attack",
+    "damage": 1,
+    "weight": 1,
+    "sp": 1,
+    "tags": ["camp:physical", "maneuver:attack", "range:melee", "targeting:single"],
+    "cardTags": ["camp:physical", "maneuver:attack", "range:melee", "targeting:single"],
+    "effects": [
+      {
+        "op": "damage",
+        "target": "player",
+        "amount": 1
+      },
+      {
+        "op": "ifElse",
+        "when": {
+          "p": "chain",
+          "family": "maneuver:"
+        },
+        "then": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 10
+          }
+        ],
+        "else": []
+      }
+    ]
+  }
+}

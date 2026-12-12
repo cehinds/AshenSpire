@@ -110,11 +110,22 @@ function enemyTurnStart(combat)
     drainQueue(combat);
 }
 
-// An enemy's move joins its play log once resolved, so a chain reads only the moves before it.
-function recordEnemyPlay(combat, enemy, move, moveId)
+// An enemy's move joins its play log once its effects have finished, so a chain reads only the
+// moves before it. Its tags wait on the reaction cursor (plain data) while a player reaction pauses it.
+function holdEnemyPlay(combat, cursor, enemy, move, moveId)
 {
     const carrier = enemyMoveCarrier(enemy, move, moveId, combat);
-    RecordPlay(combat, enemy, carrier.tags);
+    cursor.chainTags = [...(carrier.tags || [])];
+}
+
+function settleEnemyPlay(combat, cursor, enemy)
+{
+    if (!cursor.chainTags || Reactions.reactionPaused(combat))
+    {
+        return;
+    }
+    RecordPlay(combat, enemy, cursor.chainTags);
+    delete cursor.chainTags;
 }
 
 // One enemy's own turn start: its owner-relative hooks (DoT ticks etc.) and, expanded, its status
@@ -326,8 +337,9 @@ function enemyPhase(combat)
         drainQueue(combat);
         if (played)
         {
-            recordEnemyPlay(combat, enemy, played.move, played.moveId);
+            holdEnemyPlay(combat, cursor, enemy, played.move, played.moveId);
         }
+        settleEnemyPlay(combat, cursor, enemy);
         if (Reactions.reactionPaused(combat))
         {
             return;
@@ -374,8 +386,9 @@ function enemyPhase(combat)
             drainQueue(combat);
             if (resolved)
             {
-                recordEnemyPlay(combat, enemy, move, next.moveId);
+                holdEnemyPlay(combat, cursor, enemy, move, next.moveId);
             }
+            settleEnemyPlay(combat, cursor, enemy);
             if (Reactions.reactionPaused(combat))
             {
                 return;

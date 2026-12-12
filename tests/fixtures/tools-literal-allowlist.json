@@ -2282,6 +2282,9 @@
     "tests/enemy-cast-effect.test.mjs": {
       "max": 26
     },
+    "tests/enemy-chain-reaction.test.mjs": {
+      "max": 4
+    },
     "tests/enemy-counter-snapshot-ui.test.mjs": {
       "max": 39
     },
