@@ -9,6 +9,7 @@ import { snapshotEnemyKnowledgeRules } from '../model/enemyKnowledgeRules.js';
 import { startingWeaknesses } from './weaknesses.js';
 import { seedElementStatuses } from './elementLightning.js';
 import { fixCoreEnabled, snapshotFixCoreRules } from '../model/fixCoreMechanics.js';
+import { AttachModifierAmountReader } from './modifierAmountReader.js';
 import { ApplyPoolModifiersToEntity } from '../model/entityModifiers.js';
 import { initializeFormationOccupancy } from '../model/formationOccupancy.js';
 import { chooseZoneCards, hasCardChoice } from './cardZones.js';
@@ -446,6 +447,7 @@ export function createCombat({
     }
     combat.enqueue = (action) => combat.queue.push(action);
     combat.evalPredicate = (pred, pctx) => evalPredicate(combat, pred, pctx);
+    AttachModifierAmountReader(combat);
     combat.nextInstanceId = () => `gen${++combat._idCounter}`;
     if (combatExpansionVersion === 2)
     {

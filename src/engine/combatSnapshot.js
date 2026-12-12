@@ -17,6 +17,7 @@ import { freezeProfile, configuredCombat } from './gameProfileCombat.js';
 
 import { bindTurnStamina } from '../model/turnStamina.js';
 import { emitEvent, evalPredicate } from './triggers.js';
+import { AttachModifierAmountReader } from './modifierAmountReader.js';
 import { ApplyPoolModifiersToEntity } from '../model/entityModifiers.js';
 import { syncConfiguredEnemyProperties, syncLoadoutProperties, syncRelicProperties, syncClassProperties, syncCompanionProperties, syncSigilProperties } from './properties.js';
 import { stampPlayerPoiseMax } from '../model/state.js';
@@ -333,6 +334,7 @@ export function restoreCombatSnapshot({
   if (!configuredCombat(combat) || configuredSkillProgression(combat)) attachSkillXp(combat);
   combat.enqueue = (action) => combat.queue.push(action);
   combat.evalPredicate = (pred, pctx) => evalPredicate(combat, pred, pctx);
+  AttachModifierAmountReader(combat);
   for (const key of ['reactionRulesVersion', 'reactionRules', 'reactionStack', 'reactionCursor', 'reactionHandCleanup', 'pendingReaction', 'reactionResume', 'enemyReactionRolls', 'reactionRootPlay']) {
     if (saved[key] !== undefined) combat[key] = saved[key];
   }

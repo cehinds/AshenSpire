@@ -3740,6 +3740,9 @@
     "tests/pool-deck-reload.test.mjs": {
       "max": 298
     },
+    "tests/pool-modifier-formula.test.mjs": {
+      "max": 0
+    },
     "tests/pose-invariant-body-size.test.mjs": {
       "max": 30
     },
