@@ -19,6 +19,7 @@ import {
 import { RuleName, RuleSummary } from './textRuleSource.js';
 import { AttachPart, DetachPart } from './partFrameApi.js';
 import { PinToggles } from './pinToggles.js';
+import { PlaceFlowOrder } from './flowOrderList.js';
 import { ShowGameRulesSection } from './gameRulesHost.js';
 import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
 import {
@@ -449,6 +450,10 @@ function showHead(entries)
     }
     body.parentElement.querySelector(selectors.head)?.remove();
     body.before(buildHead(entries));
+    if (isBoxOnly(entries))
+    {
+        PlaceFlowOrder(body, () => showHead(selected));
+    }
     showVisibility(entries);
 }
 
