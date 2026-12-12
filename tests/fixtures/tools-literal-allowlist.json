@@ -2753,6 +2753,9 @@
     "tests/footer-pile-art-aspect.test.mjs": {
       "max": 45
     },
+    "tests/for-each-queued-rows.test.mjs": {
+      "max": 4
+    },
     "tests/force-colour-green.test.mjs": {
       "max": 10
     },

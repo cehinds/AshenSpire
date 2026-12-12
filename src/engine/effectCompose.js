@@ -225,6 +225,29 @@ function eachRows(ctx, action, eff)
         .slice(FIRST, limit);
 }
 
+// A queued row keeps plain data only: the enemy it walks is named by id and found again when it runs.
+function plainRow({ entity, ...rest })
+{
+    return entity
+        ? {
+            ...rest,
+            entityId: entity.id,
+        }
+        : rest;
+}
+
+/** Whether a queued for-each row's enemy is gone (dead or removed), so the row runs nothing. */
+export function RowGone(ctx, action)
+{
+    const entityId = action.meta?.each?.entityId;
+    if (entityId === undefined)
+    {
+        return false;
+    }
+    const live = [ctx.player, ...(ctx.enemies ?? NONE)].find(entity => entity?.id === entityId);
+    return !live?.alive;
+}
+
 function runEach(ctx, action, eff, execute)
 {
     const steps = eachRows(ctx, action, eff).flatMap(row => stepsOf(
@@ -233,7 +256,7 @@ function runEach(ctx, action, eff, execute)
             ...action,
             meta: {
                 ...action.meta,
-                each: row.each,
+                each: plainRow(row.each),
             },
         },
         eff.do,

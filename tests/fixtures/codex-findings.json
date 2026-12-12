@@ -325,6 +325,27 @@
           }
         ]
       }
+    ],
+    "eachEnemyChoiceThenDamage": [
+      {
+        "op": "forEach",
+        "over": "livingEnemies",
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 7
+          }
+        ]
+      }
     ]
   },
   "turnDuration": "turn",
@@ -348,5 +369,11 @@
   "resolvedBlock": 10,
   "playsStep": 1,
   "playsTwice": 2,
-  "earlyBlock": 2
+  "earlyBlock": 2,
+  "twoEnemyIds": [
+    "wanderingSoldier",
+    "wanderingSoldier"
+  ],
+  "deadRowIndex": 1,
+  "enemyMaxHpBound": 100000
 }
