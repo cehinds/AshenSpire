@@ -271,6 +271,60 @@
           }
         ]
       }
+    ],
+    "blockThenTimesFromBlock": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 2
+      },
+      {
+        "op": "repeat",
+        "times": {
+          "f": "blockOf",
+          "of": "self"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "gatedChooseOne": [
+      {
+        "op": "chooseOne",
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "options": [
+          {
+            "id": "small",
+            "name": "Small",
+            "do": [
+              {
+                "op": "block",
+                "target": "self",
+                "amount": 5
+              }
+            ]
+          },
+          {
+            "id": "large",
+            "name": "Large",
+            "do": [
+              {
+                "op": "block",
+                "target": "self",
+                "amount": 9
+              }
+            ]
+          }
+        ]
+      }
     ]
   },
   "turnDuration": "turn",
@@ -293,5 +347,6 @@
   },
   "resolvedBlock": 10,
   "playsStep": 1,
-  "playsTwice": 2
+  "playsTwice": 2,
+  "earlyBlock": 2
 }

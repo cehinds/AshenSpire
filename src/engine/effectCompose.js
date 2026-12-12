@@ -4,13 +4,12 @@
 // names a for-each can walk over: balance.combatRules.compose.
 import * as Triggers from './triggers.js';
 import * as Targets from './actions/actionTargets.js';
-import { allowAbilityOnce } from './abilityRiders.js';
+import * as Expanded from './combatExpansionActions.js';
 import { hasCardChoice } from './cardZones.js';
-import { effectGrammarConfig } from '../model/effectConfig.js';
 
-const { nested: NESTED } = effectGrammarConfig;
 const FIRST = 0;
 const STEP = 1;
+const EXPANDED_VERSION = 2;
 const NONE = [];
 const depthByCombat = new WeakMap();
 
@@ -94,8 +93,54 @@ function holdRemaining(ctx, steps, heldBefore)
     ctx.queue.splice(innerHeld, FIRST, ...held);
 }
 
+// In expanded combat a card's children go back through the expanded-action entry point, ahead
+// of the rest of the queue, so their contacts and reactions are planned when they are reached.
+function queuesChildren(ctx, steps)
+{
+    const [first] = steps;
+    return Boolean(
+        first?.card
+        && first.meta?.expansionGroup
+        && ctx.combatExpansionVersion === EXPANDED_VERSION
+        && !ctx.planningCopy
+        && !ctx._expansionPreview,
+    );
+}
+
+function freshPlan(step, rules)
+{
+    const meta = { ...step.meta };
+    rules.stalePlanKeys.forEach(key => delete meta[key]);
+    return {
+        ...step,
+        meta,
+    };
+}
+
+function queueChildren(ctx, steps)
+{
+    const rules = rulesOf(ctx);
+    const [first] = steps;
+    const queuedBefore = ctx.queue.length;
+    Expanded.enqueueExpandedAction(
+        ctx,
+        steps.map(step => freshPlan(step, rules)),
+        {
+            source: first.source,
+            target: first.target,
+            carrier: first.card,
+        },
+    );
+    ctx.queue.unshift(...ctx.queue.splice(queuedBefore));
+}
+
 function runSteps(ctx, steps, execute)
 {
+    if (steps.length && queuesChildren(ctx, steps))
+    {
+        queueChildren(ctx, steps);
+        return;
+    }
     withDepth(ctx, () =>
     {
         for (let index = FIRST; index < steps.length; index += STEP)
@@ -233,109 +278,4 @@ export function ComposeHandlers(execute)
             runEffects(ctx, action, chosenOption(action, eff)?.do, execute);
         },
     };
-}
-
-function gateHolds(ctx, action, gate)
-{
-    if (gate.condition && !Triggers.evalPredicate(ctx, gate.condition, predicateContext(action)))
-    {
-        return false;
-    }
-    if (!gate.marker)
-    {
-        return true;
-    }
-    const owner = action.owner || action.source || ctx.player;
-    return allowAbilityOnce(owner, gate.marker, action.card, action.meta?.abilityEffectIndex ?? gate.op);
-}
-
-function recordResult(ctx, gate, passed)
-{
-    if (ctx.repeatGateResults)
-    {
-        ctx.repeatGateResults[gate.key] = passed;
-        return;
-    }
-    const siblings = (ctx.queue ?? NONE)
-        .flatMap(queued => queued.meta?.repeatGates ?? NONE)
-        .filter(other => other.key === gate.key);
-    for (const record of [gate, ...siblings])
-    {
-        record.checked = true;
-        record.passed = passed;
-    }
-}
-
-function gatePasses(ctx, action, gate)
-{
-    const known = ctx.repeatGateResults
-        ? ctx.repeatGateResults[gate.key]
-        : (gate.checked ? gate.passed : undefined);
-    if (known !== undefined)
-    {
-        return known;
-    }
-    const passed = gateHolds(ctx, action, gate);
-    recordResult(ctx, gate, passed);
-    return passed;
-}
-
-/**
- * Whether the repeat gates (if, once per turn) an opened round carries let it run. The first
- * round to run decides for the whole repeat, against the state at that moment; the answer rides
- * in the round's own data. A planning copy (ctx.repeatGateResults) keeps its answers apart.
- */
-export function RepeatGatesPass(ctx, action)
-{
-    return (action.meta?.repeatGates ?? NONE).every(gate => gatePasses(ctx, action, gate));
-}
-
-function gateOf(ctx, action, effect, path)
-{
-    const condition = effect[NESTED.conditionField];
-    const marker = effect[NESTED.oncePerTurnField];
-    if (!condition && !marker)
-    {
-        return null;
-    }
-    return {
-        key: [(ctx.expansionActionSerial ?? FIRST) + STEP, ...path].join(NESTED.pathSeparator),
-        op: effect.op,
-        condition,
-        marker,
-        checked: false,
-        passed: false,
-    };
-}
-
-function openRound(ctx, action, effect, path)
-{
-    const gate = gateOf(ctx, action, effect, path);
-    const gates = [...(action.meta?.repeatGates ?? NONE), ...(gate ? [gate] : NONE)];
-    const overrides = gates.length
-        ? { meta: { ...action.meta, repeatGates: gates } }
-        : {};
-    const asked = Targets.EvalNum(ctx, action, effect.times, FIRST);
-    const times = Math.min(asked, rulesOf(ctx).maxRepeat);
-    const rounds = Array.from({ length: times }, () => stepsOf(ctx, action, effect.do, overrides));
-    return openAll(ctx, rounds.flat(), path);
-}
-
-function openAll(ctx, actions, parentPath)
-{
-    return actions.flatMap((action, index) => (
-        action.effect?.op === NESTED.repeatOp
-            ? openRound(ctx, action, action.effect, [...parentPath, index])
-            : [action]
-    ));
-}
-
-/**
- * The planned actions with each repeat opened into its rounds, so contact planning (reactions,
- * hit receipts) sees the damage a repeat will deal. Each effect still runs once, as its own
- * action. The repeat's own gates travel with its rounds and are decided once, when they run.
- */
-export function OpenRepeats(ctx, actions)
-{
-    return openAll(ctx, actions, NONE);
 }

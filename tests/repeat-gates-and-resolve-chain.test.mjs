@@ -109,3 +109,26 @@ test('a snapshot taken between two rounds of a gated repeat resumes with the sam
     assert.equal(restored.player.block, control.player.block);
     assert.ok(control.player.block > FIRST);
 });
+
+test('a repeat reads its count from the Block gained earlier in the card, opened or not', () =>
+{
+    for (const options of [{}, fixture.expandedOptions])
+    {
+        const base = blockAfterPlays([], fixture.playsStep, options);
+        const early = fixture.earlyBlock;
+        const rounds = base + early;
+        const expected = early + rounds * fixture.choiceBlock;
+        assert.equal(
+            gained(fixture.effects.blockThenTimesFromBlock, fixture.playsStep, options),
+            expected,
+        );
+    }
+});
+
+test('a choose-one keeps its own if gate once its option is chosen', () =>
+{
+    for (const options of [{}, fixture.expandedOptions])
+    {
+        assert.equal(gained(fixture.effects.gatedChooseOne, fixture.playsStep, options), FIRST);
+    }
+});

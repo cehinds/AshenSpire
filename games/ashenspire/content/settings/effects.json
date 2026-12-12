@@ -326,6 +326,8 @@
       "chanceScale": 100,
       "$note_chanceScale": "A chance effect rolls from 0 up to this number; its pct is read against it.",
       "resumeFlag": "composeResume",
+      "stalePlanKeys": ["expansionContacts", "expansionTargets", "contactIndex", "contactEffectIndex", "contactEffectFirst", "contactCompletion"],
+      "$note_stalePlanKeys": "Planning fields a child action must not inherit from its parent: its contacts are planned afresh when it is queued.",
       "$note_resumeFlag": "The mark on a queued action that carries steps held back while a card choice is asked.",
       "sources": {
         "handCards": {

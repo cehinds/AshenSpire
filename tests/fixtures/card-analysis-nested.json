@@ -32,7 +32,7 @@
         "op": "ifElse",
         "when": {
           "p": "hasBlock",
-          "of": "owner"
+          "of": "attacker"
         },
         "then": [],
         "else": [
