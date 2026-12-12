@@ -1,6 +1,7 @@
 // Adaptive "..." overflow dropdown for horizontal tab strips (Code tabs and center Well tabs):
 // when the center pane narrows (for example when a side dock is expanded and pinned), excess
 // non-active tabs fold into a "..." menu instead of being clipped or covered by the neighbour.
+import { ObserveLayout } from '../../kit/coalescedRender.js';
 import config from './tabStripOverflow.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
@@ -121,19 +122,7 @@ export function InstallTabStripOverflow(
             overflowButton: button,
         });
     };
-    if (typeof ResizeObserver !== typeof undefined)
-    {
-        const observer = new ResizeObserver(() =>
-        {
-            if (!strip.isConnected)
-            {
-                observer.disconnect();
-                return;
-            }
-            refit();
-        });
-        observer.observe(strip);
-    }
+    ObserveLayout(strip, refit);
     if (typeof requestAnimationFrame !== typeof undefined)
     {
         requestAnimationFrame(refit);

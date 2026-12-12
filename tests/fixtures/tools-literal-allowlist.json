@@ -4668,7 +4668,7 @@
       "max": 27
     },
     "tests/score-studio-view-menu.test.mjs": {
-      "max": 40
+      "max": 0
     },
     "tests/score-studio-weight-settings.test.mjs": {
       "max": 14
@@ -4815,7 +4815,7 @@
       "max": 962
     },
     "tests/score-studio-workspace-panels-model.test.mjs": {
-      "max": 446
+      "max": 0
     },
     "tests/score-studio-workspace-panels-persist.test.mjs": {
       "max": 25

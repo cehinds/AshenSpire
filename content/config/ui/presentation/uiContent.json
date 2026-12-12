@@ -309,6 +309,79 @@
       "padNameFallback": "Btn {button}",
       "padNameUnbound": "—",
       "nodeIconFallback": "?"
+    },
+    "worldStyles": {
+      "$note": "Presentation profiles authored in Score Studio. An empty active key restores the original game. The profiles change only art, colors and world text.",
+      "profiles": {
+        "daybreak": {
+          "name": "High Fantasy · Daybreak",
+          "subtitle": "The Starbound Realms",
+          "tagline": "Light the beacons. Call the realms to the Spire.",
+          "palette": {
+            "--bg": "#0c1b30",
+            "--bg-raise": "#142a44",
+            "--panel": "#193650",
+            "--line": "#476e89",
+            "--line-soft": "#63899f",
+            "--map-structure": "#a6dce3",
+            "--parchment": "#fff4d6",
+            "--muted": "#b7d1dc",
+            "--environment-backdrop": "#426b84",
+            "--world-accent": "#f6cd79",
+            "--world-aura": "#8aefea"
+          },
+          "scenes": {
+            "--world-title": "assets-display/layered/batch-10-location-streets--castle-grounds--backdrop.webp",
+            "--world-creation": "assets-display/layered/batch-10-location-streets--great-tree--backdrop.webp",
+            "--world-reward": "assets-display/layered/batch-10-location-streets--castle-throne-room--backdrop.webp",
+            "--world-history": "assets-display/layered/batch-10-location-streets--mountain-road--backdrop.webp"
+          },
+          "acts": {
+            "1": "ACT I: THE STARLIT MARCHES",
+            "2": "ACT II: THE COURT OF DAWN",
+            "3": "ACT III: THE CELESTIAL CROWN"
+          },
+          "nodes": {
+            "monster": {
+              "name": "Wild encounter",
+              "blurb": "Defeat a foe to earn cinders and choose a card."
+            },
+            "fight": {
+              "name": "Wild encounter",
+              "blurb": "Defeat a foe to earn cinders and choose a card."
+            },
+            "elite": {
+              "name": "Crown champion",
+              "blurb": "Face a champion to claim a relic."
+            },
+            "boss": {
+              "name": "Realm guardian",
+              "blurb": "Defeat the guardian at the end of this act."
+            },
+            "shrine": {
+              "name": "Wellspring of dawn",
+              "blurb": "Rest, improve an armament or mend an ally."
+            },
+            "merchant": {
+              "name": "Skyroad market",
+              "blurb": "Trade for cards, relics and flasks or remove a card."
+            },
+            "treasure": {
+              "name": "Starfall cache",
+              "blurb": "Claim a relic left by the starfarers."
+            },
+            "event": {
+              "name": "Veiled path",
+              "blurb": "Beyond the veil lies a meeting, a battle or a shrine."
+            },
+            "unknown": {
+              "name": "Veiled path",
+              "blurb": "Beyond the veil lies a meeting, a battle or a shrine."
+            }
+          }
+        }
+      },
+      "active": "daybreak"
     }
   },
   "behavior": {

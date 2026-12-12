@@ -1,3 +1,4 @@
+import { ActiveWorld } from '../uiContent.js';
 import { loadableTitleSlots } from '../models/GameProfileTitleModel.js';
 // src/ui/screens/title.js — folded title menu with load/new slot modal.
 //
@@ -111,7 +112,7 @@ export function mountTitle(app, {
     });
     const menu = titleMenu({
       name: 'ASHEN SPIRE',
-      subtitle: 'A roguelike deckbuilder',
+      subtitle: ActiveWorld?.subtitle ?? 'A roguelike deckbuilder',
       entries: [
         ...(continueSlot == null ? [] : [entry(t('common.continue'), 'continue', { className: 'slot-continue' })]),
         entry('New Game', 'new', { id: 'new-game', className: 'slot-new' }),
@@ -156,7 +157,7 @@ export function mountTitle(app, {
     const tagline = document.createElement('p');
     tagline.className = 'tm-foot title-tagline';
     tagline.dataset.component = UI.titleTagline;
-    tagline.textContent = 'The ember flows upward. Follow it.';
+    tagline.textContent = ActiveWorld?.tagline ?? 'The ember flows upward. Follow it.';
     menu.appendChild(tagline);
     return html(menu);
   };

@@ -39,6 +39,7 @@ const CLIPS = CARD_CFG.clips;
 const COSTS = CARD_CFG.costLayouts;
 const RULES_CFG = CARD_CFG.rules;
 const SIGIL_CFG = CARD_CFG.sigilFooter;
+const CSS_NONE = 'none';
 const RANK_CFG = CARD_CFG.rankText;
 const FACE_LINE_RE = /class="face-line"/;
 const FACE_LINE_GLOBAL_RE = /class="face-line"/g;
@@ -354,14 +355,14 @@ function buildOverrideFilter(override, baseHue)
     const color = override.glowColor || '#fff';
     parts.push(`drop-shadow(0 0 ${override.glowRadius}px ${color})`);
   }
-  return parts.length ? parts.join(' ') : 'none';
+  return parts.length ? parts.join(' ') : CSS_NONE;
 }
 
 function buildOverrideTransform(override, baseRotation, isFooter)
 {
   if (!override)
   {
-    return isFooter || !baseRotation ? 'none' : `rotate(${baseRotation}deg)`;
+    return isFooter || !baseRotation ? CSS_NONE : `rotate(${baseRotation}deg)`;
   }
   const parts = [];
   const rotation = Number.isFinite(override.rotation) ? override.rotation : (baseRotation || 0);
@@ -378,7 +379,7 @@ function buildOverrideTransform(override, baseRotation, isFooter)
   {
     parts.push(`scale(${sx}, ${sy})`);
   }
-  return parts.length ? parts.join(' ') : 'none';
+  return parts.length ? parts.join(' ') : CSS_NONE;
 }
 
 function buildLayerPositionStyle(layer, doc, isFooter)
@@ -388,7 +389,7 @@ function buildLayerPositionStyle(layer, doc, isFooter)
   const filter = override
     ? buildOverrideFilter(override, isFooter ? 0 : layer.hue)
     : (isFooter || !layer.hue || !Number.isFinite(layer.hue)
-      ? 'none'
+      ? CSS_NONE
       : `hue-rotate(${layer.hue}deg)`);
   const transform = buildOverrideTransform(override, layer.rotation, isFooter);
   const blend = override?.blendMode && override.blendMode !== 'normal'
@@ -553,7 +554,7 @@ function renderOneLayer(source, context)
   return buildComponentPlane(layer, position, body, clip, zIndex);
 }
 
-function buildRankBadgeHtml(doc, model)
+function buildRankBadgeHtml(doc, model, override)
 {
   if (!model.rankBadge)
   {
@@ -568,10 +569,16 @@ function buildRankBadgeHtml(doc, model)
   const anchor = rankAnchor(doc, { ...panel, y: panelTop });
   const box = anchor?.box;
   const text = anchor?.text;
-  const inset = box ? (box.y - panelTop) / doc.height * pct : 0;
+  // Keep the vertical offset when the fitter reanchors the badge to the panel.
+  const dx = Number.isFinite(override?.x) ? override.x : 0;
+  const dy = Number.isFinite(override?.y) ? override.y : 0;
+  const scale = Number.isFinite(override?.scale) && override.scale > 0
+    ? `scale:${override.scale};`
+    : '';
+  const inset = box ? (box.y - panelTop) / doc.height * pct + dy : 0;
   const boxStyle = box
-    ? `left:${box.x / doc.width * pct}%;top:${box.y / doc.height * pct}%;`
-      + `width:${box.w / doc.width * pct}%;height:${box.h / doc.width * pct}cqw;transform:none;`
+    ? `left:${box.x / doc.width * pct + dx}%;top:${box.y / doc.height * pct + dy}%;`
+      + `width:${box.w / doc.width * pct}%;height:${box.h / doc.width * pct}cqw;transform:none;${scale}`
     : '';
   const textSizeCqw = text && box
     ? box.h * text.h / pct / RANK_CFG.heightDivisor / doc.width * pct
@@ -669,7 +676,7 @@ export function illustratedCardHtml(
     {
       parts.push(`translate(${tx}%, ${ty}%)`);
     }
-    if (xform !== 'none')
+    if (xform !== CSS_NONE)
     {
       parts.push(xform);
     }
@@ -678,7 +685,7 @@ export function illustratedCardHtml(
     const transformCss = parts.length
       ? `transform-origin:${originX}% ${originY}%;transform:${parts.join(' ')};`
       : '';
-    const filterCss = filter !== 'none' ? `filter:${filter};` : '';
+    const filterCss = filter !== CSS_NONE ? `filter:${filter};` : '';
     return base + opacity + transformCss + filterCss;
   })();
   const footerTrim = showFooter
@@ -688,7 +695,7 @@ export function illustratedCardHtml(
   const railHtml = cardTagRailHtml(model.sideTags, model.range, {
     footerWords: CardFooterWords(model.sigils),
   });
-  const rankHtml = buildRankBadgeHtml(doc, model);
+  const rankHtml = buildRankBadgeHtml(doc, model, componentOverrides?.[UI.cardRankBar]);
   const faceTextBox = FitSettingsFor(model.type?.id, undefined, undefined, model.id);
   const faceAttributes = RulesFaceAttributes(model.type?.id, faceTextBox, model.id);
   const hasHiddenRules = !completeRules

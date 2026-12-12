@@ -1327,7 +1327,7 @@ export function TriggerRowNodes(binding, { footer = true } = {})
             ]
             : [];
     }
-    const notice = customTextSyncNotice(bound);
+    const notice = binding.isolated ? null : customTextSyncNotice(bound);
     const nodes = list.map((row) => triggerBlock(bound, row, list.length));
     if (notice)
     {

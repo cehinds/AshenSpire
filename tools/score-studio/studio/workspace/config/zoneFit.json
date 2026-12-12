@@ -16,6 +16,17 @@
     "hoverOpenMs": 350,
     "leaveCloseMs": 500
   },
+  "flyout": {
+    "$note": "Layout choices for folded docks. Menus and dialogs own their own dismissal.",
+    "openSetting": "openOn",
+    "closeSetting": "closeOn",
+    "hover": "hover",
+    "leave": "leave",
+    "tip": "workspacePanels.tips.edgeTab",
+    "hoverTip": "workspacePanels.tips.edgeTabHover",
+    "menu": ".menu",
+    "overlay": ".menu, [role=menu], [role=listbox], .modal-backdrop, dialog[open]"
+  },
   "defaultSizes": {
     "$note": "A new layout's dock sizes: side docks in pixels, the bottom dock as a share of the body.",
     "left": 440,

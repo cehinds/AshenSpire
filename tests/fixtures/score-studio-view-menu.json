@@ -1,0 +1,46 @@
+{
+    "$note": "Expected workspace navigation groups. The Inspector section order is owned by panes.json.",
+    "groups": "View lists the tool windows, the gallery panes and the other windows",
+    "known": "every pane View lists is a pane the workspace knows",
+    "separate": "View keeps the zoom section and Window no longer toggles the panes in View",
+    "layouts": "Window keeps the Inspector views and the layouts",
+    "finder": "View and Tools expose the finder and Tools includes the pin group",
+    "view": "View",
+    "window": "Window",
+    "pane": "pane",
+    "zoom": "view",
+    "layoutSection": "layouts",
+    "findTools": "findTools",
+    "pinnedTools": "pinnedTools",
+    "inspectorPrefix": "menu-window-",
+    "inView": " is in View",
+    "inPanes": " is in panes.json",
+    "toolWindows": [
+        "U",
+        "P",
+        "D",
+        "K",
+        "N",
+        "Y",
+        "L",
+        "OUT",
+        "F"
+    ],
+    "otherWindows": [
+        "J",
+        "X:rules",
+        "X:effects",
+        "X:weights",
+        "X:design",
+        "X:cardPreview"
+    ],
+    "gallery": [
+        "gallery",
+        "C:loadout",
+        "C:deck",
+        "C:class",
+        "C:card",
+        "C:item",
+        "C:character"
+    ]
+}

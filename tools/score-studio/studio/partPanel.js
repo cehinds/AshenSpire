@@ -478,13 +478,36 @@ function showMarkHead()
     body.before(head);
 }
 
+function revealForm()
+{
+    const body = document.querySelector(selectors.formBody);
+    body?.parentElement?.scrollIntoView?.(config.reveal);
+}
+
+/** Text selection already opens the generated form. Marks use their registered section. */
+export async function OpenFaceSection(section)
+{
+    if (section === config.section)
+    {
+        return;
+    }
+    RevealRulesPane();
+    await ShowGameRulesSection(section);
+    revealForm();
+}
+
 async function present(entries)
 {
     selected = entries;
     SetSectionFields(config.section, buildFields(entries));
     RevealRulesPane();
     await ShowGameRulesSection(config.section);
+    if (selected !== entries)
+    {
+        return;
+    }
     showHead(entries);
+    revealForm();
 }
 
 function onSelection(entries)

@@ -55,6 +55,7 @@ function layoutRow(layout, shortcut)
             ? glyphs.selected
             : '',
         label: layout.name,
+        toolId: layout.id ?? layout.name,
         tip: LayoutTip(layout),
         hint: rowHint(layout, shortcut),
         run: () => ApplyWindowLayout(layout),

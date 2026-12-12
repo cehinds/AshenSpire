@@ -1,5 +1,6 @@
 // Shared context menu: opens on right-click or touch long-press, handles arrow keys and submenus.
 // The caller resolves a press into items; the menu never knows what actions do.
+import { DismissGroup, FloatContext, SurfaceKinds } from './floatingSurface.js';
 import config from './contextMenu.json' with { type: 'json' };
 import {
     DomTag,
@@ -70,6 +71,8 @@ export class ContextMenu
     #layer = null;
     #rightEdge = null;
     #openedAt = 0;
+    #positions = new WeakMap();
+    #dismiss = DismissGroup(SurfaceKinds.menu, () => this.Close());
 
     /** resolve({ target, x, y }) returns { items, context } or null; run(action, args, context). */
     constructor({
@@ -140,7 +143,6 @@ export class ContextMenu
             items,
             left,
             top,
-            altLeft: left,
         });
         this.#bindOpenListeners();
         enabledEntries(this.#popups[FIRST_LEVEL])[0]?.focus();
@@ -155,6 +157,7 @@ export class ContextMenu
         const hadFocus = this.#popups.some(popup => popup.contains(this.#doc.activeElement));
         for (const popup of this.#popups)
         {
+            this.#positions.get(popup)?.();
             popup.remove();
         }
         this.#popups = [];
@@ -307,7 +310,7 @@ export class ContextMenu
             {
                 target: this.#doc,
                 name: DomEvent.Scroll,
-                listener: () => this.#onScroll(),
+                listener: event => this.#onScroll(event),
                 capture: CAPTURE,
             },
             {
@@ -340,8 +343,12 @@ export class ContextMenu
 
     // A scroll caused by the press itself (the gallery settling on the pressed tile) must not
     // close the menu that press opened.
-    #onScroll()
+    #onScroll(event)
     {
+        if (event?.target && this.#popups.some(popup => popup.contains(event.target)))
+        {
+            return;
+        }
         if (Date.now() - this.#openedAt >= Scroll.graceMs)
         {
             this.Close();
@@ -426,6 +433,7 @@ export class ContextMenu
         const parent = this.#popups[level - 1];
         for (const popup of this.#popups.splice(level))
         {
+            this.#positions.get(popup)?.();
             popup.remove();
         }
         const open = parent.querySelector(`.${MenuConfig.openClass}`);
@@ -438,7 +446,7 @@ export class ContextMenu
         items,
         left,
         top,
-        altLeft,
+        parent,
     })
     {
         const level = this.#popups.length;
@@ -457,39 +465,15 @@ export class ContextMenu
         popup.append(...items.map(item => this.#entry(item, level)));
         this.#layer.append(popup);
         this.#popups.push(popup);
-        this.#place(
-            popup,
-            left,
-            top,
-            altLeft,
-        );
-        return popup;
-    }
-
-    #place(
-        popup,
-        anchorLeft,
-        anchorTop,
-        altLeft,
-    )
-    {
-        const view = this.#doc.defaultView;
-        const margin = Placement.edgeMarginPx;
-        const { width, height } = popup.getBoundingClientRect();
-        const room = view.innerWidth - width - margin;
-        const clamp = value => Math.max(margin, Math.min(value, room));
-        const fitsRight = anchorLeft + width + margin <= view.innerWidth;
-        const isFlush = this.#rightEdge !== null && popup === this.#popups[FIRST_LEVEL];
-        let left = fitsRight
-            ? anchorLeft
-            : clamp(altLeft - width);
-        if (isFlush)
+        const point = { left, top, rightEdge: this.#rightEdge };
+        const stop = FloatContext(popup, parent, point, Placement);
+        const detach = this.#dismiss.Bind(popup);
+        this.#positions.set(popup, () =>
         {
-            left = clamp(this.#rightEdge - width);
-        }
-        const top = Math.max(margin, Math.min(anchorTop, view.innerHeight - height - margin));
-        popup.style.left = `${left}px`;
-        popup.style.top = `${top}px`;
+            stop();
+            detach();
+        });
+        return popup;
     }
 
     #entry(item, level)
@@ -630,12 +614,9 @@ export class ContextMenu
         this.#closeDeeperThan(level);
         entry.classList.add(MenuConfig.openClass);
         entry.setAttribute(Aria.expanded, Aria.truthy);
-        const box = entry.getBoundingClientRect();
         const popup = this.#showPopup({
             items: item.items,
-            left: box.right + Placement.submenuGapPx,
-            top: box.top,
-            altLeft: box.left - Placement.submenuGapPx,
+            parent: entry,
         });
         enabledEntries(popup)[0]?.focus();
     }

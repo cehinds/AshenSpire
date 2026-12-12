@@ -56,6 +56,7 @@
       { "command": "menu-restore-names-dialog", "icon": "↺" }
     ],
     "View": [
+      { "section": "findTools" },
       { "head": "workspaceTopbar.menus.heads.toolWindows" },
       { "action": "pane", "arg": "U" },
       { "action": "pane", "arg": "P" },
@@ -163,6 +164,10 @@
       { "link": "menu-git-history", "icon": "↗" }
     ],
     "Tools": [
+      { "section": "pinnedTools" },
+      { "action": "ruleLab" },
+      { "action": "worldStyles" },
+      "-",
       { "head": "workspaceTopbar.menus.heads.cardTools" },
       { "command": "btn-generate-cards", "icon": "✦" },
       { "command": "btn-batch-generate-cards", "icon": "✦" },

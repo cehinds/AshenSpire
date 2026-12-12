@@ -115,6 +115,8 @@
   "changeEvent": "change",
   "clickEvent": "click",
   "settleMs": 120,
+  "$note_reveal": "Show the requested settings below the Layers stack on explicit selection only.",
+  "reveal": { "block": "start", "inline": "nearest" },
   "one": 1,
   "none": -1,
   "blank": "",

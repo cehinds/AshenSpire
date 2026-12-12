@@ -3,6 +3,8 @@
 import {
     AllFaceParts,
     ApplyFaceSelection,
+    EDIT_HOSTS,
+    EditableFaces,
     FaceEntryOf,
     PartAtPoint,
 } from './faceSelection.js';
@@ -14,18 +16,18 @@ let selecto = null;
 
 function hostElements()
 {
-    return [...document.querySelectorAll(config.hosts.join(config.hostSeparator))];
+    return [...document.querySelectorAll(EDIT_HOSTS)];
 }
 
 function partElements()
 {
-    return hostElements().flatMap((host) => [...host.querySelectorAll(config.faceSelector)]
+    return EditableFaces()
         .flatMap((face) => AllFaceParts()
             .flatMap((part) => [...face.querySelectorAll(part.selector)]
                 .map((element) => ({
                     part,
                     element,
-                })))));
+                }))));
 }
 
 function modeFor(event)

@@ -9,6 +9,7 @@ import {
 } from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { FoldMenuHeads } from './fold.js';
+import { DismissGroup, FollowAnchor, SurfaceKinds } from '../../kit/floatingSurface.js';
 import { MenuKey } from './menuKeys.js';
 import { MenuPosition } from './menuPlace.js';
 import { EntryTip, KitFrame, KitZoom } from './kitHost.js';
@@ -69,6 +70,10 @@ export function CloseMenu()
     }
     const anchor = state.openAnchor;
     const hadFocus = state.openMenu.contains(document.activeElement);
+    state.detach?.forEach((remove) => remove());
+    state.detach = null;
+    state.stopFollowing?.();
+    state.stopFollowing = null;
     anchor?.classList.remove(classes.open);
     state.openMenu.remove();
     state.openMenu = null;
@@ -136,21 +141,6 @@ function onAncestorScroll(event)
             return;
         }
     }
-    positionMenu(state.openMenu, state.openAnchor, MenuHost(state.openAnchor));
-}
-
-function onWindowResize()
-{
-    if (!state.openMenu || !state.openAnchor)
-    {
-        return;
-    }
-    if (!state.openAnchor.isConnected)
-    {
-        CloseMenu();
-        return;
-    }
-    positionMenu(state.openMenu, state.openAnchor, MenuHost(state.openAnchor));
 }
 
 function installDismiss()
@@ -180,7 +170,6 @@ function installDismiss()
         }
     });
     document.addEventListener(DomEvent.Scroll, onAncestorScroll, true);
-    globalThis.addEventListener?.(DomEvent.Resize, onWindowResize);
 }
 
 // The part of the frame on screen: a frame taller than the window is cut at the window's edge.
@@ -216,8 +205,24 @@ export function PlaceMenu(menuNode, anchor)
     const frame = MenuHost(anchor);
     installDismiss();
     frame.append(menuNode);
-    positionMenu(menuNode, anchor, frame);
     state.openMenu = menuNode;
+    const group = DismissGroup(SurfaceKinds.menu, CloseMenu);
+    state.detach = [group.Bind(menuNode)];
+    if (anchor.addEventListener)
+    {
+        state.detach.push(group.Bind(anchor));
+    }
+    state.stopFollowing = FollowAnchor(anchor, menuNode, () =>
+    {
+        if (state.openMenu === menuNode && anchor.isConnected === false)
+        {
+            CloseMenu();
+        }
+        else if (state.openMenu === menuNode)
+        {
+            positionMenu(menuNode, anchor, frame);
+        }
+    });
 }
 
 function markUnavailable(item, reason)
