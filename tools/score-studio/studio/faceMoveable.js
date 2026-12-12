@@ -17,6 +17,8 @@ import { MoveTargets } from './faceMoveable/targets.js';
 import { SetFitFrozen } from './fitFreeze.js';
 import { OnLayoutChange, WatchElements } from './overlayNodes.js';
 import { LoadVendor } from './vendorLoader.js';
+import { OnSnapChange, SnapSettings } from '../engineAdapter.js';
+import { GridDelta } from './faceMoveable/gridSnap.js';
 import config from './faceMoveable.json' with { type: 'json' };
 
 let moveable = null;
@@ -168,6 +170,12 @@ function singleOptions(target)
     };
 }
 
+// The toolbar's Snap switch turns Moveable's guide snapping on or off.
+function snapOptions()
+{
+    return { snappable: Boolean(SnapSettings()[config.snap.enabledKey]) };
+}
+
 function optionsFor(targets)
 {
     const [first] = targets;
@@ -181,6 +189,7 @@ function optionsFor(targets)
         target: grouped
             ? elementsOf(targets)
             : first.element,
+        ...snapOptions(),
         container: document.body,
         bounds: boundsOf(face),
         elementGuidelines: guidelinesOf(face, elementsOf(targets)),
@@ -191,10 +200,11 @@ function optionsFor(targets)
 
 function moveTransform(event)
 {
-    const target = held.find((item) => item.element === event.target);
+    const target = session?.items.find((item) => item.element === event.target);
+    const [x, y] = GridDelta(target, event.beforeTranslate);
     return target?.driver.VerticalOnly
-        ? config.verticalTransform.replace(config.yToken, event.beforeTranslate[1])
-        : event.transform;
+        ? config.verticalTransform.replace(config.yToken, y)
+        : config.translateTransform.replace(config.xToken, x).replace(config.yToken, y);
 }
 
 function startGesture(event, action)
@@ -262,6 +272,7 @@ async function sync()
     held = targets;
     if (moveable && !session)
     {
+        Object.assign(moveable, snapOptions());
         moveable.updateRect();
         WatchElements(owner, elementsOf(held));
         return;
@@ -289,5 +300,6 @@ export function InstallFaceMoveable()
 {
     OnFaceSelectionChange(() => sync());
     OnLayoutChange(() => sync());
+    OnSnapChange(() => sync());
     document.addEventListener(config.keyEvent, onKey, true);
 }

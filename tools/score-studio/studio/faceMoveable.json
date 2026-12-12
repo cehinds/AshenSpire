@@ -1,5 +1,5 @@
 {
-    "$note": "Moveable on the selected parts of a Card preview face: move and resize or scale with live preview, the options Moveable offers, and the keys. The fit stays frozen while a gesture runs and each part is written once on release through its driver. Box parts resize by their edges; other parts scale from the corners (scaleDirections).",
+    "$note": "Moveable on the selected parts of a Card preview face: move and resize or scale with live preview, the options Moveable offers, and the keys. The fit stays frozen while a gesture runs and each part is written once on release through its driver. Box parts resize by their edges; other parts scale from the corners (scaleDirections). With Snap on, a move lands on the toolbar grid (gridCqw, faceMoveable/gridSnap.json).",
     "library": "moveable",
     "faceSelector": ".illustrated-card-face",
     "options": {
@@ -43,6 +43,9 @@
         },
         "snapGap": false
     },
+    "snap": {
+        "enabledKey": "enabled"
+    },
     "minSizePx": 12,
     "centre": [
         0,
@@ -77,6 +80,8 @@
         "se"
     ],
     "verticalTransform": "translate(0px, {y}px)",
+    "translateTransform": "translate({x}px, {y}px)",
+    "xToken": "{x}",
     "yToken": "{y}",
     "events": {
         "dragStart": "dragStart",

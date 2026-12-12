@@ -1,0 +1,7 @@
+{
+    "$note": "How a Moveable move is rounded to the Card preview toolbar's grid: the settings keys and the card width in cqw. Moveable's own grid starts at the page corner, so the rounding is done from the card's top left.",
+    "enabledKey": "enabled",
+    "gridKey": "gridCqw",
+    "cqwPerFace": 100,
+    "faceSelector": ".illustrated-card-face"
+}
