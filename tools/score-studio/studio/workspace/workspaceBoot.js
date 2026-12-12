@@ -12,10 +12,11 @@ import { InstallCardViewsSync } from '../cardViewsSync.js';
 import { InstallFaceSelection } from '../faceSelection.js';
 import { InstallTextSelection } from '../textSelection.js';
 import { InstallFaceHandles } from '../faceHandles.js';
+import { InstallFaceMoveable } from '../faceMoveable.js';
 import { InstallContentUndo } from '../contentUndo.js';
 import { InstallFaceContextMenu } from '../faceContextMenu.js';
 import { InstallLayersHost } from './layers/layersHost.js';
-import { InstallFaceMarquee } from '../faceMarquee.js';
+import { InstallFaceSelecto } from '../faceSelecto.js';
 import { ShowGameRulesSection } from '../gameRulesHost.js';
 import { InstallLiveConfigSync } from '../playDebug/liveConfigSync.js';
 import { InstallLiveConfigEdit } from '../playDebug/liveConfigEditInstall.js';
@@ -28,6 +29,10 @@ import { RestoreInspectedKind } from './inspector/inspectorInstall.js';
 import { InstallArtWorkspacePanes } from './inspector/artWorkspacePanes.js';
 import { InstallHosted } from './hosted/hostedInstall.js';
 import { InstallOutputCollector } from './hosted/outputCollector.js';
+import { InstallImageGate, UrlFor } from '../imageGate.js';
+import { setAssetUrlGuard } from '../../../../src/ui/assetmap.js';
+import { InstallNetworkMeter } from './hosted/networkMeter.js';
+import { RegisterStudioWorker } from '../../swClient.js';
 import { InstallWorkspaceKeys } from './keys/keysInstall.js';
 import { ApplyComponents } from './kit/components.js';
 import { InstallNotWiredFeedback } from './kit/notWired.js';
@@ -46,6 +51,10 @@ import { InstallToolbars } from './toolbars/toolbarsInstall.js';
 if (typeof document !== 'undefined')
 {
     InstallOutputCollector();
+    InstallImageGate();
+    setAssetUrlGuard(UrlFor);
+    InstallNetworkMeter();
+    RegisterStudioWorker();
 }
 
 function frameElement()
@@ -88,10 +97,11 @@ export function InitWorkspace()
     InstallFaceSelection(ShowGameRulesSection);
     InstallTextSelection();
     InstallFaceHandles();
+    InstallFaceMoveable();
     InstallContentUndo();
     InstallFaceContextMenu();
     InstallLayersHost();
-    InstallFaceMarquee();
+    InstallFaceSelecto();
     InstallLiveConfigSync();
     InstallLiveConfigEdit();
     InstallHandTuneControls();

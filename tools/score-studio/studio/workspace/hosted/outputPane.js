@@ -13,6 +13,11 @@ import { LinesText, OutputLog } from './outputLog.js';
 import { LineNodes } from './outputRows.js';
 import { AttachHeaderFit, MarkPart, PartIds, PartKinds } from '../kit/headerCollapse.js';
 import { PaintWrap, ReadWrap, ToggleWrap } from './outputWrap.js';
+import {
+    KilobytesText,
+    NetworkMeterStats,
+    OnNetworkMeter,
+} from './networkMeter.js';
 
 const { output, classes } = hosted;
 const TEXT_ROOT = 'workspaceHosted.output';
@@ -49,9 +54,40 @@ function currentFilter()
 
 function chipLabel(level, counts)
 {
-    return words('chip', {
+    const tokens = {
         level: words(`levels.${level}`),
         count: counts[level],
+    };
+    if (level !== output.levelIds.network)
+    {
+        return words('chip', tokens);
+    }
+    return words(output.networkWords.chip, {
+        ...tokens,
+        requests: NetworkMeterStats().total,
+    });
+}
+
+function networkTip()
+{
+    const stats = NetworkMeterStats();
+    const head = words(output.networkWords.tip, {
+        requests: stats.total,
+        cached: stats.cached,
+        kilobytes: KilobytesText(stats.bytes),
+        actionRequests: stats.actionRequests,
+        actionKilobytes: KilobytesText(stats.actionBytes),
+    });
+    const rows = stats.top.map(([address, count]) => words(output.networkWords.topRow, { count, address }));
+    return [head, ...rows].join(output.stack.lineBreak);
+}
+
+function logTopRequests()
+{
+    OutputLog.Add({
+        level: output.logSummaryLevel,
+        source: output.sources.console,
+        message: networkTip(),
     });
 }
 
@@ -69,9 +105,21 @@ function buildChip(level)
 {
     const chip = El(DomTag.Button, output.classes.chip);
     chip.title = words('chipTip', { level: words(`levels.${level}`) });
+    if (level === output.levelIds.network)
+    {
+        chip.addEventListener(DomEvent.PointerEnter, () =>
+        {
+            chip.title = networkTip();
+        });
+    }
     chip.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
+        if (event.altKey && level === output.levelIds.network)
+        {
+            logTopRequests();
+            return;
+        }
         if (!view.enabled.delete(level))
         {
             view.enabled.add(level);
@@ -177,11 +225,39 @@ function buildWrap()
     return button;
 }
 
+let meterWatched = false;
+let chipPaintPending = false;
+
+function scheduleChipPaint()
+{
+    if (chipPaintPending)
+    {
+        return;
+    }
+    chipPaintPending = true;
+    requestAnimationFrame(() =>
+    {
+        chipPaintPending = false;
+        paintChips();
+    });
+}
+
+function watchMeter()
+{
+    if (meterWatched)
+    {
+        return;
+    }
+    meterWatched = true;
+    OnNetworkMeter(scheduleChipPaint);
+}
+
 /** Fills OUT's head: level chips with counts, the text filter, Copy all, Clear, Auto-scroll. */
 export function DrawOutputTools(custom)
 {
     view.custom = custom;
     view.chips = new Map();
+    watchMeter();
     const chips = El(DomTag.Span, output.classes.chips);
     output.levels.forEach((level) => chips.append(buildChip(level)));
     const buttons = {

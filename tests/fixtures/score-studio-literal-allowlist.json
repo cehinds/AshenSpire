@@ -515,6 +515,9 @@
     "tools/score-studio/studio/faceHandles/markDriver.js": {
       "max": 0
     },
+    "tools/score-studio/studio/faceHandles/partCommit.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/faceHandles/refreshThrottle.js": {
       "max": 0
     },
@@ -524,7 +527,10 @@
     "tools/score-studio/studio/faceHandles/textDriver.js": {
       "max": 0
     },
-    "tools/score-studio/studio/faceMarquee.js": {
+    "tools/score-studio/studio/faceMoveable.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/faceMoveable/targets.js": {
       "max": 0
     },
     "tools/score-studio/studio/faceRulesText.js": {
@@ -532,6 +538,9 @@
     },
     "tools/score-studio/studio/faceSelection.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/faceSelecto.js": {
+      "max": 0
     },
     "tools/score-studio/studio/featureAudit.js": {
       "max": 0
@@ -623,6 +632,9 @@
     "tools/score-studio/studio/galleryFilterMenu.js": {
       "max": 0
     },
+    "tools/score-studio/studio/galleryReload.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/galleryRowFront.js": {
       "max": 0
     },
@@ -675,9 +687,6 @@
       "max": 3
     },
     "tools/score-studio/studio/gameSource.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/gestureGeometry.js": {
       "max": 0
     },
     "tools/score-studio/studio/git/branchFilter.js": {
@@ -741,6 +750,9 @@
       "max": 0
     },
     "tools/score-studio/studio/history/historyView.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/imageGate.js": {
       "max": 0
     },
     "tools/score-studio/studio/inspector.js": {
@@ -1481,6 +1493,9 @@
     "tools/score-studio/studio/upgradeSection.js": {
       "max": 8
     },
+    "tools/score-studio/studio/vendorLoader.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/views.js": {
       "max": 1
     },
@@ -2031,6 +2046,9 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/hosted/moveInto.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/hosted/networkMeter.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/hosted/outputBadge.js": {
