@@ -77,3 +77,8 @@ test('the same damage inside a repeat opens it too', () =>
 {
     assert.equal(stackedReaction(fixture.wrappedStrike), true);
 });
+
+test('a repeat whose if is unmet plans no contact, so no reaction opens', () =>
+{
+    assert.equal(stackedReaction(fixture.gatedWrappedStrike), false);
+});

@@ -119,7 +119,7 @@ import {
     RunGuardStackOpcode as runGuardStackOpcode,
     GainPoiseOrWard as gainPoiseOrWard,
 } from './actions/actionDefenses.js';
-import { ComposeHandlers } from './effectCompose.js';
+import { ComposeHandlers, RepeatGatesPass } from './effectCompose.js';
 import {
     DrawCards as drawCards,
     DiscardFromHand as discardFromHand,
@@ -201,6 +201,7 @@ export function executeAction(ctx, action) {
   }
   if (action.effect?.op === 'completeCombatAction') { Expanded.completeExpandedAction(ctx, action); return; }
   if (ctx.result) return; // combat already decided; remaining actions fizzle
+  if (action.meta?.repeatGates && !RepeatGatesPass(ctx, action)) return;
   const sequence = action.meta?.expansionGroup?.contactSequence;
   if (sequence && action.meta.contactEffectFirst === false && sequence.gates[action.meta.contactEffectIndex] !== true) return;
   if (action.meta?.expansionGroup?.cancelled) return;

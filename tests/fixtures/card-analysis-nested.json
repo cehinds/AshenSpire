@@ -107,5 +107,24 @@
     "instanceId": "r0",
     "stackedEvent": "combatEnemyReactionStacked",
     "playCommand": "playCard"
+  },
+  "gatedWrappedStrike": {
+    "effects": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 10
+          }
+        ]
+      }
+    ]
   }
 }

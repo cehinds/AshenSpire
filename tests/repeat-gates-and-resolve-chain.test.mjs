@@ -3,7 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fixture from './fixtures/codex-findings.json' with { type: 'json' };
-import { FIRST, StartFight, PlayFirstCard } from './helpers/codex-fixture-fight.mjs';
+import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
+import { createRng } from '../src/engine/rng.js';
+import {
+    FIRST,
+    StartFight,
+    PlayFirstCard,
+    AnswerChoice,
+} from './helpers/codex-fixture-fight.mjs';
 
 function blockAfterPlays(effects, plays, combatOptions)
 {
@@ -57,4 +64,48 @@ test('a cardResolved trigger sees a first play as no chain, then a chain on the 
     };
     assert.equal(run(fixture.playsStep), FIRST);
     assert.ok(run(fixture.playsTwice) > FIRST);
+});
+
+test('Block gained earlier in the card satisfies a repeat\'s hasBlock gate, opened or not', () =>
+{
+    const expected = fixture.choiceBlock * (fixture.repeatTimes + fixture.playsStep);
+    for (const options of [{}, fixture.expandedOptions])
+    {
+        assert.equal(
+            gained(fixture.effects.earlierBlockThenGated, fixture.playsStep, options),
+            expected,
+        );
+    }
+});
+
+function gatedChoiceFight()
+{
+    const combat = StartFight({
+        triggers: [],
+        effects: structuredClone(fixture.effects.gatedChoiceRepeat),
+    }, fixture.expandedOptions);
+    PlayFirstCard(combat);
+    return combat;
+}
+
+test('a snapshot taken between two rounds of a gated repeat resumes with the same result', () =>
+{
+    const control = gatedChoiceFight();
+    while (control.pendingCardChoice)
+    {
+        AnswerChoice(control);
+    }
+    const combat = gatedChoiceFight();
+    AnswerChoice(combat);
+    const restored = restoreCombatSnapshot({
+        registries: combat.registries,
+        rng: createRng(fixture.seed, combat.rng.getCounters()),
+        snapshot: serializeCombatSnapshot(combat),
+    });
+    while (restored.pendingCardChoice)
+    {
+        AnswerChoice(restored);
+    }
+    assert.equal(restored.player.block, control.player.block);
+    assert.ok(control.player.block > FIRST);
 });
