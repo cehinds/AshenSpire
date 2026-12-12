@@ -1,0 +1,29 @@
+{
+  "$note": "Fixtures for the Power install guard and the nested card-choice suspension tests: one card clone, one hand card id, and the numbers asserted.",
+  "baseCardId": "defend",
+  "powerTag": "trait:power",
+  "seed": 9,
+  "triggerBlock": 2,
+  "trigger": {
+    "on": "cardPlayed",
+    "do": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 2
+      }
+    ]
+  },
+  "choiceBlock": 5,
+  "repeatTimes": 2,
+  "choiceMove": {
+    "op": "moveCards",
+    "from": "draw",
+    "to": "discard",
+    "look": 1,
+    "amount": 1,
+    "selection": "choose"
+  },
+  "choiceCommand": "chooseCards",
+  "playCommand": "playCard"
+}

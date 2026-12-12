@@ -34,11 +34,15 @@ function durationOf(rules, definition)
         : rules.defaultDuration;
 }
 
-/** Installs the card's triggers on the entity; a card with none installs nothing. */
+/** Installs a Power card's triggers on the entity; any other card installs nothing. */
 export function InstallPower(ctx, entity, definition, instance)
 {
     const triggers = definition?.triggers;
-    if (!entity || !Array.isArray(triggers) || triggers.length === EMPTY.length)
+    if (!entity || !IsPowerCard(ctx, definition))
+    {
+        return null;
+    }
+    if (!Array.isArray(triggers) || triggers.length === EMPTY.length)
     {
         return null;
     }
