@@ -10,7 +10,8 @@
     "ifElseDamage",
     "chanceDamage",
     "chooseOneDamage",
-    "multiHitRepeat"
+    "multiHitRepeat",
+    "cappedRepeat"
   ],
   "effects": {
     "repeatDamage": [
@@ -264,6 +265,76 @@
           }
         ]
       }
+    ],
+    "forEachEnemyGate": [
+      {
+        "op": "forEach",
+        "over": "livingEnemies",
+        "do": [
+          {
+            "op": "ifElse",
+            "when": {
+              "p": "hasBlock",
+              "of": "target"
+            },
+            "then": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 9
+              }
+            ],
+            "else": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "onceInRepeat": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5,
+            "oncePerTurn": "fixture.once"
+          }
+        ]
+      }
+    ],
+    "cappedRepeat": [
+      {
+        "op": "repeat",
+        "times": 25,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "limitedForEach": [
+      {
+        "op": "forEach",
+        "over": "handCards",
+        "limit": 1,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 1
+          }
+        ]
+      }
     ]
   },
   "ownerCases": [
@@ -275,7 +346,10 @@
     "nestedRepeatBeforeSibling",
     "blockThenGate",
     "skippedBlockThenGate",
-    "forEachHand"
+    "forEachHand",
+    "forEachEnemyGate",
+    "onceInRepeat",
+    "limitedForEach"
   ],
   "passThroughOp": "damage",
   "chargeFreeCases": [
@@ -283,7 +357,14 @@
   ],
   "$note_chargeFreeCases": "Cases compared without a charge: an ordinary-combat preview adds a charge to every hit of a multi-hit damage, a gap that predates composed rows.",
   "ordinaryOnlyCases": [
-    "skippedBlockThenGate"
+    "skippedBlockThenGate",
+    "forEachEnemyGate"
   ],
-  "$note_ordinaryOnlyCases": "Cases compared in ordinary combat only: expanded combat grants Block on entering a stance, which the preview does not yet project into a Block gate."
+  "$note_ordinaryOnlyCases": "Cases compared in ordinary combat only: expanded combat grants Block on entering a stance, which the preview does not yet project into a Block gate; and an expanded preview reports Block-absorbed damage where the event reports the gross hit.",
+  "scenarios": {
+    "forEachEnemyGate": {
+      "blockEnemy": 1,
+      "blockAmount": 2
+    }
+  }
 }

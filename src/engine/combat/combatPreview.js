@@ -53,12 +53,14 @@ import { deepFreeze } from '../../model/registries.js';
 import * as A from '../actions.js';
 import { CardChargeRules, NumericStaminaCost } from '../../model/chargedCost.js';
 import * as R from '../abilityRiders.js';
+import { allowAbilityOnce, EffectKey } from '../abilityRiders.js';
 import * as Compose from '../effectCompose.js';
 import {
     ComposedEntry,
     COMPOSE_STEP,
     MaxComposeDepth,
     NO_INDEX,
+    StepMeta,
     TOP_DEPTH,
 } from './composedPreview.js';
 import { cardRatingBonus } from '../combatRatings.js';
@@ -387,7 +389,10 @@ function previewCard(
         const taken = new Set(group.startApplied);
         const rows = group.effects.map((effect) =>
         {
-            const row = expandedRow(enemy, effect, { abilityEffectIndex: group.parentIndex });
+            const row = expandedRow(enemy, effect, {
+                abilityEffectIndex: group.parentIndex,
+                ...StepMeta(group.steps[group.effects.indexOf(effect)]),
+            });
             R.attachAbilityCharges(row, charges, taken, combat);
             return row;
         });
@@ -643,6 +648,8 @@ function previewCard(
         living.map(enemy => [enemy.id, damagePreviewState(combat, enemy)]),
     );
     let selfBlockGained = 0;
+    // Once-per-turn marks the preview spends live in a copy, so the contact plan reads the real ones.
+    const oncePreview = { abilityRiders: { once: structuredClone(p.abilityRiders?.once ?? {}) } };
     // A gate reads the card's state as the preview has it now, as the play reads it when it runs.
     // It also sees the Block the card's earlier effects gave the player, which the preview tracks.
     const projectedSelf = (read) =>
@@ -691,13 +698,15 @@ function previewCard(
     };
     const composedRows = (eff, i, depth, primary) =>
     {
-        const children = depth < MaxComposeDepth(combat)
+        const steps = depth < MaxComposeDepth(combat)
             ? projectedSelf(() => withoutPlayedCard(
                 () => Compose.PlannedChildren(combat, action, eff),
             ))
             : [];
+        const children = steps.map(step => step.effect);
         const group = {
             effects: children,
+            steps,
             parentIndex: i,
             startApplied: [...applied],
             plans: new Map(),
@@ -705,17 +714,19 @@ function previewCard(
         // The play hands out the charge across the whole sibling list before it runs any child.
         const charged = children.map(child => ({ effect: child, meta: {} }));
         charged.forEach(row => R.attachAbilityCharges(row, charges, applied, combat));
-        return children.map((child, index) => (
-            {
-                holds: gateHolds(child.if, primary),
-                row: previewEffect(
-                    child,
-                    i,
-                    depth + COMPOSE_STEP,
-                    { group, index, charge: charged[index].meta },
-                ),
-            }
-        ));
+        return children.map((child, index) =>
+        {
+            const row = previewEffect(
+                child,
+                i,
+                depth + COMPOSE_STEP,
+                { group, index, charge: charged[index].meta, step: steps[index] },
+            );
+            return {
+                holds: !row?.skipped,
+                row,
+            };
+        });
     };
     const previewEffect = (eff, i, depth, slot = null) =>
     {
@@ -727,16 +738,27 @@ function previewCard(
         action.previewSelfBlockGained = selfBlockGained;
         const authoredIndex = nested ? NO_INDEX : (def.effects || []).indexOf(chargedEffects[i]);
         const entry = { op: eff.op, target: eff.target || null };
-        const primary = firstResolvedTarget(combat, action, eff);
-        // A skipped row keeps its potential value but changes nothing the rows after it read.
-        const gainedBefore = selfBlockGained;
-        const gatedOut = !gateHolds(eff.if, primary);
+        // A composed child runs against the target and row its step names, as the play does.
+        const targetBefore = action.target;
+        action.target = slot?.step.target ?? action.target;
         action.effect = eff;
         action.meta = {
             energySpent: paidCosts.stamina,
             manaSpent: paidCosts.mana,
             staminaSpent: paidCosts.stamina,
+            abilityEffectIndex: i,
+            ...(slot ? StepMeta(slot.step) : {}),
         };
+        const primary = firstResolvedTarget(combat, action, eff);
+        // A skipped row keeps its potential value but changes nothing the rows after it read.
+        const gainedBefore = selfBlockGained;
+        const gatedOut = !gateHolds(eff.if, primary)
+            || Boolean(eff.oncePerTurn)
+                && !allowAbilityOnce(oncePreview, eff.oncePerTurn, action.card, EffectKey(action, eff));
+        if (gatedOut)
+        {
+            entry.skipped = true;
+        }
         // Card order decides who takes a charge, as the play does: the children of an earlier
         // composed effect are previewed (and attached) before the effect after them.
         if (slot)
@@ -769,7 +791,7 @@ function previewCard(
                     : null;
                 // A row whose `if` does not hold now (the Starstone pair: one branch or the other) is priced at its potential value but does not run,
                 // so what it would have done to the target (Poise, Block, a break) must not reach the rows after it: its detached state is put back.
-                const skipped = !gateHolds(eff.if, primary);
+                const skipped = gatedOut;
                 const restore = skipped
                     ? living.map(e => [e.id, PreviewStateSnapshot(damagePreviewStates.get(e.id))])
                     : [];
@@ -1246,6 +1268,7 @@ function previewCard(
         {
             selfBlockGained = gainedBefore;
         }
+        action.target = targetBefore;
         return entry;
     };
     preparedEffects.forEach((eff, i) =>

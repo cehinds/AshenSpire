@@ -16,7 +16,7 @@ function leafRows(rows)
 function shownDamages(rows)
 {
     return leafRows(rows)
-        .filter(row => row.op === fixture.passThroughOp)
+        .filter(row => row.op === fixture.passThroughOp && !row.skipped)
         .map(row => row.value);
 }
 
@@ -27,8 +27,8 @@ for (const name of fixture.syncCases)
         const modes = fixture.ordinaryOnlyCases.includes(name) ? MODES.slice(FIRST, ONE) : MODES;
         for (const options of modes)
         {
-            const rows = ShownRows(fixture.effects[name], options, true);
-            const played = PlayedDamage(fixture.effects[name], options, true);
+            const rows = ShownRows(fixture.effects[name], options, true, fixture.scenarios[name]);
+            const played = PlayedDamage(fixture.effects[name], options, true, fixture.scenarios[name]);
             assert.deepEqual(shownDamages(rows), played);
         }
     });

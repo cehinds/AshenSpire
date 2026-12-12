@@ -41,3 +41,13 @@ export function ComposedEntry(entry, planned)
     entry.children = planned.map(({ row }) => row).filter(Boolean);
     entry.value = totalOf(planned.filter(({ holds, row }) => holds && row));
 }
+
+/** What a composed child's step adds to its meta: the row it walks and its path in the card. */
+export function StepMeta(step)
+{
+    const { each, effectPath } = step.meta;
+    return {
+        ...(each ? { each } : {}),
+        effectPath,
+    };
+}

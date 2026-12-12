@@ -9,12 +9,20 @@ import { FIRST, StartFight, PlayFirstCard } from './codex-fixture-fight.mjs';
 export const MODES = [{}, base.expandedOptions];
 export const LAST = -1;
 
-function fight(effects, options, withCharge)
+function fight(effects, options, withCharge, scenario = {})
 {
+    const crowded = scenario.blockEnemy !== undefined;
     const combat = StartFight({
         triggers: [],
         effects: structuredClone(effects),
-    }, options);
+    }, {
+        ...options,
+        ...(crowded ? { enemyIds: base.twoEnemyIds } : {}),
+    });
+    if (crowded)
+    {
+        combat.enemies[scenario.blockEnemy].block = scenario.blockAmount;
+    }
     if (withCharge)
     {
         grantAbilityCharge(combat.player, structuredClone(fixture.chargeDamage));
@@ -22,15 +30,15 @@ function fight(effects, options, withCharge)
     return combat;
 }
 
-export function ShownRows(effects, options, withCharge)
+export function ShownRows(effects, options, withCharge, scenario)
 {
-    const combat = fight(effects, options, withCharge);
+    const combat = fight(effects, options, withCharge, scenario);
     return previewCard(combat, combat.piles.hand[FIRST].instanceId).values;
 }
 
-export function PlayedDamage(effects, options, withCharge)
+export function PlayedDamage(effects, options, withCharge, scenario)
 {
-    const combat = fight(effects, options, withCharge);
+    const combat = fight(effects, options, withCharge, scenario);
     PlayFirstCard(combat);
     return combat.eventLog
         .filter(event => event.type === fixture.damageEvent)
