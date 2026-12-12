@@ -5,6 +5,7 @@
 import * as Triggers from './triggers.js';
 import * as Targets from './actions/actionTargets.js';
 import * as Expanded from './combatExpansionActions.js';
+import * as Riders from './abilityRiders.js';
 import { hasCardChoice } from './cardZones.js';
 
 const FIRST = 0;
@@ -58,13 +59,15 @@ function stepsOf(ctx, action, effects, overrides = {})
 {
     const base = { ...action };
     delete base[resumeFlagOf(ctx)];
-    return (effects ?? NONE).map(effect => (
+    const steps = (effects ?? NONE).map(effect => (
         {
             ...base,
             ...overrides,
             effect,
         }
     ));
+    Riders.attachHeldCharges(ctx, steps);
+    return steps;
 }
 
 function heldCount(ctx)

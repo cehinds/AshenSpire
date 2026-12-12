@@ -346,6 +346,77 @@
           }
         ]
       }
+    ],
+    "topBlock": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      }
+    ],
+    "repeatBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "gatedFailRepeatBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "choiceThenRepeatBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "twoRoundRepeatBlock": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
     ]
   },
   "turnDuration": "turn",
@@ -375,5 +446,9 @@
     "wanderingSoldier"
   ],
   "deadRowIndex": 1,
-  "enemyMaxHpBound": 100000
+  "enemyMaxHpBound": 100000,
+  "pendingCharge": {
+    "key": "fixture.charge",
+    "block": 7
+  }
 }

@@ -160,6 +160,28 @@ export function attachAbilityCharges(action, charges, applied, ctx = null) {
   action.meta = { ...action.meta, [`abilityCharge${field[0].toUpperCase()}${field.slice(1)}`]: charges[field] };
 }
 
+// The charge a card's top-level effects left unused waits on the pending play as plain data, so a
+// composed child made later, or restored from a snapshot, can still take it.
+export function holdAbilityCharges(ctx, charges, applied)
+{
+  if (!ctx.pendingAbilityPlay || !charges.keys.length) return;
+  ctx.pendingAbilityPlay.chargeAllocation = { charges, applied: [...applied] };
+}
+
+// Only a child of the card's own effects (it carries the effect index) draws on the allocation.
+export function attachHeldCharges(ctx, actions)
+{
+  const allocation = ctx.pendingAbilityPlay?.chargeAllocation;
+  if (!allocation) return;
+  const applied = new Set(allocation.applied);
+  for (const action of actions)
+  {
+    if (action.meta?.abilityEffectIndex === undefined) continue;
+    attachAbilityCharges(action, allocation.charges, applied, ctx);
+  }
+  allocation.applied = [...applied];
+}
+
 export function recordAbilityOffering(entity, amount) {
   if (amount > 0) stateFor(entity).offeringsPaid += 1;
 }
