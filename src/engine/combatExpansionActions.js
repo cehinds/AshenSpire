@@ -8,7 +8,7 @@ import { combatProfileFor } from '../model/combatCardProfile.js';
 import { mountCombatCombo } from './combatExpansionCombos.js';
 import * as Matchups from './combatMatchups.js';
 import * as Control from './combatStatusControl.js';
-import { allowAbilityOnce, AttachDeferredCharges, EffectKey } from './abilityRiders.js';
+import { allowAbilityOnce, EffectKey, PlanDeferredCharges } from './abilityRiders.js';
 import { traitHitAmount } from './combatCardTraitMath.js';
 
 const keyOf = (ctx, entity) => ctx.playerIdForEntity?.(entity) || entity?.id;
@@ -52,7 +52,7 @@ export function enqueueExpandedAction(ctx, actions, { source, target, carrier } 
   // Planning is committed seeded work. Paused effects retain this plan in snapshots.
   for (const [rangeEffectIndex, action] of actions.entries()) {
     // A deferred effect takes the charge the earlier composed effects left, here in the plan, so its contacts carry it.
-    AttachDeferredCharges(prefix, action);
+    PlanDeferredCharges(prefix, action);
     action.meta = { ...action.meta, expansionGroup: group };
     const eff = action.effect;
     const shadow = { ...action, source: prefixEntity(action.source), owner: prefixEntity(action.owner), target: prefixEntity(action.target), meta: { ...action.meta, expansionGroup: undefined, expansionAuthoredAction: true } };

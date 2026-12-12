@@ -111,10 +111,67 @@
         "target": "enemy",
         "amount": 7
       }
+    ],
+    "zeroRepeatThenTwoDamages": [
+      {
+        "op": "repeat",
+        "times": 0,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 7
+      },
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "nestedRepeatBeforeSibling": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "repeat",
+            "times": 1,
+            "do": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 5
+              }
+            ]
+          },
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 7
+          }
+        ]
+      }
     ]
   },
   "ownerCases": [
     "gatedRepeatThenTopDamage",
     "openRepeatThenTopDamage"
-  ]
+  ],
+  "syncCases": [
+    "zeroRepeatThenTwoDamages"
+  ],
+  "passThroughOp": "damage"
 }

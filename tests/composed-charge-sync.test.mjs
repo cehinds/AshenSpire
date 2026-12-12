@@ -1,0 +1,31 @@
+// A charge is taken once across a card's top-level, nested and deferred damage, and the preview
+// lists the same amounts the play deals, in ordinary and expanded combat.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fixture from './fixtures/composed-preview-charges.json' with { type: 'json' };
+import { MODES, ShownRows, PlayedDamage } from './helpers/composed-preview-charges.mjs';
+
+function leafRows(rows)
+{
+    return rows.flatMap(row => (row.children ? leafRows(row.children) : [row]));
+}
+
+function shownDamages(rows)
+{
+    return leafRows(rows)
+        .filter(row => row.op === fixture.passThroughOp)
+        .map(row => row.value);
+}
+
+for (const name of fixture.syncCases)
+{
+    test(`${name}: the preview lists what the play deals`, () =>
+    {
+        for (const options of MODES)
+        {
+            const rows = ShownRows(fixture.effects[name], options, true);
+            const played = PlayedDamage(fixture.effects[name], options, true);
+            assert.deepEqual(shownDamages(rows), played);
+        }
+    });
+}
