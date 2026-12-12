@@ -397,9 +397,9 @@ function doPlayCard(
     )
     {
         action.meta = { ...action.meta, abilityEffectIndex: index };
-        R.attachAbilityCharges(action, charges, charged, combat);
         expandedActions.push(action);
     }
+    R.attachInCardOrder(combat, expandedActions, charges, charged);
     R.holdAbilityCharges(combat, charges, charged);
     cardRef.rangeRoute = rangeRoute || 'advance';
     cardRef.rangeBaseCosts = { energy: cost, stamina: staminaCost, mana: manaCost };

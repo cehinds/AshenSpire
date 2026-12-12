@@ -340,6 +340,7 @@ function previewCard(
         action.meta,
     );
     const applied = new Set();
+    const deferredCharges = R.chargeDeferrals(preparedEffects);
     const expandedPreviewTargets = new Map();
     const expandedPreview = (enemy, effectIndex) =>
     {
@@ -360,9 +361,9 @@ function previewCard(
                         abilityEffectIndex: index,
                     },
                 };
-                R.attachAbilityCharges(row, charges, used, combat);
                 return row;
             });
+            R.attachInCardOrder(combat, actions, charges, used);
             expandedPreviewTargets.set(
                 enemy.id,
                 previewExpandedActions(combat, actions, {
@@ -625,7 +626,10 @@ function previewCard(
             manaSpent: paidCosts.mana,
             staminaSpent: paidCosts.stamina,
         };
-        R.attachAbilityCharges(action, charges, applied, combat);
+        if (!deferredCharges.has(i))
+        {
+            R.attachAbilityCharges(action, charges, applied, combat);
+        }
         switch (eff.op)
         {
             case 'damage':

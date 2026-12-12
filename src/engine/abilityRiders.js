@@ -1,5 +1,6 @@
 import { hasCardChoice } from './cardZones.js';
 import { RecordPlay } from './playChain.js';
+import { EffectsDeep } from '../model/composeChoices.js';
 // Shared data-driven ability riders. State is per entity and bounded to a turn;
 // it is saved with the combat entity, never reconstructed from a growing log.
 import { ABILITY_TURN_METRICS } from '../model/schemas.js';
@@ -175,7 +176,38 @@ export function holdAbilityCharges(ctx, charges, applied)
   ctx.pendingAbilityPlay.chargeAllocation = { charges, applied: [...applied] };
 }
 
+// A top-level effect waits for run time when an earlier composed effect holds an effect of the
+// same op: the charge goes to whichever of them runs first and is eligible, in card order.
+export function chargeDeferrals(effects)
+{
+  const deferred = new Set();
+  const nestedOps = new Set();
+  effects.forEach((effect, index) => {
+    if (nestedOps.has(effect.op)) deferred.add(index);
+    EffectsDeep([effect]).filter(inner => inner !== effect).forEach(inner => nestedOps.add(inner.op));
+  });
+  return deferred;
+}
+
+export function attachInCardOrder(ctx, actions, charges, applied)
+{
+  const deferred = chargeDeferrals(actions.map(action => action.effect));
+  actions.forEach((action, index) => {
+    if (!deferred.has(index)) return attachAbilityCharges(action, charges, applied, ctx);
+    action.meta = { ...action.meta, chargeDeferred: true };
+  });
+}
+
 // Only a child of the card's own effects (it carries the effect index) draws on the allocation.
+// A deferred top-level effect draws on the allocation when it runs, after the effects before it.
+export function attachDeferredCharges(ctx, action)
+{
+  if (!action.meta?.chargeDeferred) return;
+  const { chargeDeferred, ...meta } = action.meta;
+  action.meta = meta;
+  attachHeldCharges(ctx, [action]);
+}
+
 export function attachHeldCharges(ctx, actions)
 {
   const allocation = ctx.pendingAbilityPlay?.chargeAllocation;

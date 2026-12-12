@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fixture from './fixtures/codex-findings.json' with { type: 'json' };
 import { grantAbilityCharge } from '../src/engine/abilityRiders.js';
+import { previewCard } from '../src/engine/combat.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import { createRng } from '../src/engine/rng.js';
 import {
@@ -109,5 +110,67 @@ test('the allocation survives a snapshot taken at a card choice inside the repea
             blockOf(restored) - blockOf(plain),
             fixture.choiceBlock + fixture.pendingCharge.block,
         );
+    }
+});
+
+// The Block amounts in the order they land, with and without the pending charge.
+function blockAmounts(effects, options, withCharge)
+{
+    const combat = withCharge
+        ? chargedFight(effects, options)
+        : StartFight({
+            triggers: [],
+            effects: structuredClone(effects),
+        }, options);
+    PlayFirstCard(combat);
+    return combat.eventLog
+        .filter(event => event.type === fixture.blockEvent)
+        .map(event => event.amount);
+}
+
+function chargeLandedAt(effects, options)
+{
+    const plain = blockAmounts(effects, options, false);
+    const charged = blockAmounts(effects, options, true);
+    assert.equal(charged.length, plain.length);
+    return {
+        plain,
+        extras: charged.map((amount, index) => amount - plain[index]),
+    };
+}
+
+test('a repeat before a top-level block gives its child the charge, not the later block', () =>
+{
+    for (const options of MODES)
+    {
+        const { plain, extras } = chargeLandedAt(fixture.effects.repeatThenTopBlock, options);
+        const topIndex = plain.indexOf(fixture.chargeOrder.topAmount);
+        assert.equal(extras[topIndex], FIRST);
+        assert.equal(extras.filter(extra => extra > FIRST).length, fixture.playsStep);
+        assert.equal(extras.find(extra => extra > FIRST), fixture.pendingCharge.block);
+    }
+});
+
+test('when the earlier repeat is gated out, the later top-level block takes the charge', () =>
+{
+    for (const options of MODES)
+    {
+        const { plain, extras } = chargeLandedAt(fixture.effects.gatedRepeatThenTopBlock, options);
+        const topIndex = plain.indexOf(fixture.chargeOrder.topAmount);
+        assert.equal(extras[topIndex], fixture.pendingCharge.block);
+        assert.equal(extras.filter(extra => extra > FIRST).length, fixture.playsStep);
+    }
+});
+
+test('the preview of a block after a repeat matches what the play then grants', () =>
+{
+    for (const options of MODES)
+    {
+        const combat = chargedFight(fixture.effects.repeatThenTopBlock, options);
+        const shown = previewCard(combat, combat.piles.hand[FIRST].instanceId).values
+            .find(entry => entry.op === fixture.blockOp);
+        const played = blockAmounts(fixture.effects.repeatThenTopBlock, options, true);
+        const plain = blockAmounts(fixture.effects.repeatThenTopBlock, options, false);
+        assert.equal(shown.value, played[plain.indexOf(fixture.chargeOrder.topAmount)]);
     }
 });

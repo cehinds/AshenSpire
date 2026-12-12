@@ -502,6 +502,46 @@
         "amount": 7,
         "oncePerTurn": true
       }
+    ],
+    "repeatThenTopBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 7
+      }
+    ],
+    "gatedRepeatThenTopBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 7
+      }
     ]
   },
   "turnDuration": "turn",
@@ -539,5 +579,10 @@
   "onceBlocks": {
     "first": 5,
     "second": 7
-  }
+  },
+  "chargeOrder": {
+    "topAmount": 7
+  },
+  "blockEvent": "blockGained",
+  "blockOp": "block"
 }

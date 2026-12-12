@@ -69,7 +69,7 @@ import {
 } from '../model/combatRatings.js';
 import { swapRunClass } from '../model/classSwap.js';
 import { applyGraceRefill } from './encounters.js';
-import { allowAbilityOnce, EffectKey, grantAbilityCharge, recordAbilityOffering, requestAbilityDiscard } from './abilityRiders.js';
+import { allowAbilityOnce, attachDeferredCharges, EffectKey, grantAbilityCharge, recordAbilityOffering, requestAbilityDiscard } from './abilityRiders.js';
 import * as Matchups from './combatMatchups.js';
 import { creditKnowledgeImpact } from './enemyKnowledge.js';
 
@@ -202,6 +202,7 @@ export function executeAction(ctx, action) {
   if (action.effect?.op === 'completeCombatAction') { Expanded.completeExpandedAction(ctx, action); return; }
   if (ctx.result) return; // combat already decided; remaining actions fizzle
   if (RowGone(ctx, action)) return;
+  attachDeferredCharges(ctx, action);
   const sequence = action.meta?.expansionGroup?.contactSequence;
   if (sequence && action.meta.contactEffectFirst === false && sequence.gates[action.meta.contactEffectIndex] !== true) return;
   if (action.meta?.expansionGroup?.cancelled) return;

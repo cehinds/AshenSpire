@@ -1530,7 +1530,7 @@
       "max": 88
     },
     "tests/composed-ability-charge.test.mjs": {
-      "max": 6
+      "max": 9
     },
     "tests/composed-once-per-turn.test.mjs": {
       "max": 7
