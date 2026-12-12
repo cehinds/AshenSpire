@@ -6,13 +6,21 @@ import { CardCategoryFlags } from './cardCategory.js';
 
 const NO_AMOUNT = 0;
 
-/** True when the class row holds a class card as a passive. */
+/**
+ * True when the class row holds a class card as a passive.
+ * @param {object | undefined} classRow The class row.
+ * @returns {boolean} True when the class card is a passive.
+ */
 export function IsPassiveClassCard(classRow)
 {
     return Boolean(classRow?.[FIELDS.passiveField]);
 }
 
-/** The class row an enemy that shares a class stands for, or undefined when it has none. */
+/**
+ * The class row an enemy that shares a class stands for, or undefined when it has none.
+ * @param {object | undefined} enemyRow The enemy row.
+ * @returns {object | undefined} The stand-in class row.
+ */
 export function EnemyClassCardRow(enemyRow)
 {
     return enemyRow?.[FIELDS.enemyCardId]
@@ -20,7 +28,11 @@ export function EnemyClassCardRow(enemyRow)
         : undefined;
 }
 
-/** The class card id of a class row, or null. */
+/**
+ * The class card id of a class row, or null.
+ * @param {object | undefined} classRow The class row.
+ * @returns {string | null} The class card id, or null.
+ */
 export function ClassCardId(classRow)
 {
     return classRow?.[FIELDS.passiveField] ?? null;

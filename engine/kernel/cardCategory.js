@@ -15,6 +15,7 @@ function categoryIdOf(card)
 }
 
 /**
+ * The flags of a card's category.
  * @param {object} cardTypes The card types registry (rows plus flag defaults).
  * @param {object | undefined} card The card row.
  * @returns {object} The card's flags: the defaults with its category's own flags on top.
@@ -32,6 +33,7 @@ export function CardCategoryFlags(cardTypes, card)
 }
 
 /**
+ * Whether the card may enter a place.
  * @param {object} cardTypes The card types registry.
  * @param {object | undefined} card The card row.
  * @param {string} place A key of the placeFlags table: deck, hand, rewards or shops.
@@ -49,6 +51,7 @@ export function CardMayEnter(
 }
 
 /**
+ * Whether the card can be played.
  * @param {object} cardTypes The card types registry.
  * @param {object | undefined} card The card row.
  * @returns {boolean} False when the card's category says it is never played.
@@ -59,6 +62,7 @@ export function CardIsPlayable(cardTypes, card)
 }
 
 /**
+ * Whether the card prints a cost.
  * @param {object} cardTypes The card types registry.
  * @param {object | undefined} card The card row.
  * @returns {boolean} False when the card's category has no cost, so its face prints none.

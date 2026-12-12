@@ -44,7 +44,12 @@ function onlyOffIds(
     });
 }
 
-/** The Game rules section ids that stay hidden while their features are off. */
+/**
+ * The Game rules section ids that stay hidden while their features are off.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string[]} The hidden section ids.
+ */
 export function HiddenSectionIds(registry, game)
 {
     return onlyOffIds(
@@ -54,7 +59,12 @@ export function HiddenSectionIds(registry, game)
     );
 }
 
-/** The validator ids content validation skips while their features are off. */
+/**
+ * The validator ids content validation skips while their features are off.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string[]} The gated validator ids.
+ */
 export function GatedValidatorIds(registry, game)
 {
     return onlyOffIds(
@@ -64,7 +74,12 @@ export function GatedValidatorIds(registry, game)
     );
 }
 
-/** The title entries (data-title-action) that stay hidden while their features are off. */
+/**
+ * The title entries (data-title-action) that stay hidden while their features are off.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string[]} The hidden menu actions.
+ */
 export function HiddenMenuActions(registry, game)
 {
     return onlyOffIds(
@@ -74,7 +89,12 @@ export function HiddenMenuActions(registry, game)
     );
 }
 
-/** The HUD part setting keys that stay hidden while their features are off. */
+/**
+ * The HUD part setting keys that stay hidden while their features are off.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string[]} The hidden HUD part keys.
+ */
 export function HiddenHudParts(registry, game)
 {
     return onlyOffIds(
@@ -84,7 +104,12 @@ export function HiddenHudParts(registry, game)
     );
 }
 
-/** The content file paths of features that are off; their data stays, nothing reads it. */
+/**
+ * The content file paths of features that are off; their data stays, nothing reads it.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {string[]} The idle content file paths.
+ */
 export function IdleFilePaths(registry, game)
 {
     return onlyOffIds(
@@ -164,9 +189,36 @@ function prunedModules(
     };
 }
 
+function prunedScene(
+    scene,
+    sceneId,
+    parts,
+)
+{
+    const { keys, separators } = parts.registry;
+    const kept = prunedModules(
+        scene,
+        parts.offModules,
+        keys.modules,
+    );
+    const transitions = rewiredTransitions(kept, parts.context);
+    for (const name of Object.keys(transitions))
+    {
+        if (parts.dropped.has(sceneId + separators.transition + name))
+        {
+            delete transitions[name];
+        }
+    }
+
+    return {
+        ...kept,
+        [keys.transitions]: transitions,
+    };
+}
+
 function prunedScenes(registry, game)
 {
-    const { keys, separators } = registry;
+    const { keys } = registry;
     const scenes = game[keys.scenes] ?? {};
     const off = offFeatures(registry, game);
     const context = {
@@ -177,36 +229,27 @@ function prunedScenes(registry, game)
         keys,
         notePrefix: registry.notePrefix,
     };
-    const offModules = new Set(onlyOffIds(
+    const parts = {
         registry,
-        game,
-        keys.modules,
-    ));
-    const dropped = new Set(collect(off, keys.transitions));
+        context,
+        offModules: new Set(onlyOffIds(
+            registry,
+            game,
+            keys.modules,
+        )),
+        dropped: new Set(collect(off, keys.transitions)),
+    };
     const result = {};
     for (const [sceneId, scene] of Object.entries(scenes))
     {
-        if (context.removed.has(sceneId))
+        if (!context.removed.has(sceneId))
         {
-            continue;
+            result[sceneId] = prunedScene(
+                scene,
+                sceneId,
+                parts,
+            );
         }
-        const kept = prunedModules(
-            scene,
-            offModules,
-            keys.modules,
-        );
-        const transitions = rewiredTransitions(kept, context);
-        for (const name of Object.keys(transitions))
-        {
-            if (dropped.has(sceneId + separators.transition + name))
-            {
-                delete transitions[name];
-            }
-        }
-        result[sceneId] = {
-            ...kept,
-            [keys.transitions]: transitions,
-        };
     }
 
     return result;
@@ -285,6 +328,9 @@ function entryOf(
 /**
  * The game file the game boots with: scenes, modules and module settings of the features that
  * are on, and the start mode's transitions. A game file with no switches comes back the same.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @returns {object} The game file the game boots with.
  */
 export function EffectiveGame(registry, game)
 {

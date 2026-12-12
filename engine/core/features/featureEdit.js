@@ -21,7 +21,13 @@ function tidied(
     return next;
 }
 
-/** The game file with its start mode set; the registry's default mode is stored as nothing. */
+/**
+ * The game file with its start mode set; the registry's default mode is stored as nothing.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @param {string} modeId The start mode id.
+ * @returns {object} A new game file.
+ */
 export function WithStartMode(
     registry,
     game,
@@ -45,7 +51,15 @@ export function WithStartMode(
     );
 }
 
-/** The game file with one setting of a start mode set; an empty value removes it. */
+/**
+ * The game file with one setting of a start mode set; an empty value removes it.
+ * @param {object} registry The feature registry.
+ * @param {object} game The game file.
+ * @param {string} modeId The start mode id.
+ * @param {string} settingId The mode setting id.
+ * @param {*} value The value to copy.
+ * @returns {object} A new game file.
+ */
 export function WithModeSetting(
     registry,
     game,

@@ -47,7 +47,13 @@ export function SingleFightPlan(registry, game)
     };
 }
 
-/** The scene a finished fight leads to: the plan's win scene for the winning result, else its loss. */
+/**
+ * The scene a finished fight leads to: the plan's win scene for the winning result,
+ * else its loss scene.
+ * @param {object} plan The single-fight plan.
+ * @param {string} result The fight result.
+ * @returns {string} The id of the next scene.
+ */
 export function SingleFightExit(plan, result)
 {
     return result === plan.victoryResult

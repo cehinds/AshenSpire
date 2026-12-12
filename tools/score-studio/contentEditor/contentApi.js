@@ -20,7 +20,11 @@ const SINCE_PARAMETER = 'since';
 
 let refusalOfWrites = () => null;
 
-/** Sets the check every server write runs first: it returns the refusal text, or null to allow. */
+/**
+ * Sets the check every server write runs first: it returns the refusal text, or null to allow.
+ * @param {Function} refusalText Returns the refusal text, or null to allow.
+ * @returns {void} Nothing.
+ */
 export function SetContentWriteGate(refusalText)
 {
     refusalOfWrites = refusalText;
