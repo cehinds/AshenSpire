@@ -10,7 +10,9 @@ const ONE = 1;
 
 function leafRows(rows)
 {
-    return rows.flatMap(row => (row.children ? leafRows(row.children) : [row]));
+    return rows
+        .filter(row => !row.skipped)
+        .flatMap(row => (row.children ? leafRows(row.children) : [row]));
 }
 
 function shownDamages(rows)

@@ -335,6 +335,56 @@
           }
         ]
       }
+    ],
+    "rejectedParentTakesNoCharge": [
+      {
+        "op": "repeat",
+        "times": 0,
+        "oncePerTurn": "fixture.same",
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "op": "repeat",
+        "times": 1,
+        "oncePerTurn": "fixture.same",
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 7
+      }
+    ],
+    "nestedGroupsShareBlock": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "repeat",
+            "times": 1,
+            "do": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 5
+              }
+            ]
+          }
+        ]
+      }
     ]
   },
   "ownerCases": [
@@ -349,7 +399,8 @@
     "forEachHand",
     "forEachEnemyGate",
     "onceInRepeat",
-    "limitedForEach"
+    "limitedForEach",
+    "rejectedParentTakesNoCharge"
   ],
   "passThroughOp": "damage",
   "chargeFreeCases": [
@@ -365,6 +416,10 @@
     "forEachEnemyGate": {
       "blockEnemy": 1,
       "blockAmount": 2
+    },
+    "nestedGroupsShareBlock": {
+      "blockEnemy": 0,
+      "blockAmount": 6
     }
   },
   "titles": {
@@ -372,7 +427,11 @@
     "sync": "the preview lists what the play deals",
     "plan": "the play gives the charge to exactly one damage",
     "owner": "the later damage row shows what the play deals",
-    "value": "the row shows what its children deal"
+    "value": "the row shows what its children deal",
+    "block": "the expanded row shows the Health the play takes through shared Block"
   },
-  "titleSeparator": ": "
+  "titleSeparator": ": ",
+  "blockCases": [
+    "nestedGroupsShareBlock"
+  ]
 }

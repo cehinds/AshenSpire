@@ -49,3 +49,12 @@ export function Total(amounts)
 {
     return amounts.reduce((sum, amount) => sum + amount, FIRST);
 }
+
+/** The Health the first enemy loses to the play: what an expanded preview row reports. */
+export function PlayedHealthLoss(effects, options, withCharge, scenario)
+{
+    const combat = fight(effects, options, withCharge, scenario);
+    const before = combat.enemies[FIRST].hp;
+    PlayFirstCard(combat);
+    return before - combat.enemies[FIRST].hp;
+}

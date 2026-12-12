@@ -259,20 +259,39 @@ export function beginExpandedAction(ctx, group, source) {
   }
 }
 
-/** Same once-rounded typed/Ward budget as execution, without spending a roll. */
-export function previewExpandedActions(ctx, actions, options) {
-  const local = Foundation.candidateState(ctx, { detached: true });
-  local._expansionPreview = true;
+/** A detached copy of the fight that a preview can plan and run one action group after another on. */
+export function createExpandedSimulation(ctx) {
+  const sim = Foundation.candidateState(ctx, { detached: true });
+  sim._expansionPreview = true;
+  sim.queue = []; sim.emit = () => {};
+  return sim;
+}
+
+/**
+ * Plans one action group on `sim` and returns each action's contacts with their typed amounts.
+ * With `execute` the group then runs on `sim`, so the next group meets what this one used.
+ */
+export function previewExpandedStep(ctx, sim, actions, options, execute = false) {
   // The preview holds the charge as the play does, so composed children and a deferred effect share it.
-  if (options.heldCharges) local.pendingAbilityPlay = { ...local.pendingAbilityPlay, chargeAllocation: structuredClone(options.heldCharges) };
-  local.queue = []; local.emit = () => {}; local.enqueue = () => {};
-  const entity = original => original && expansionEntity(local, { id: original.id, playerId: ctx.playerIdForEntity?.(original) });
+  if (options.heldCharges) sim.pendingAbilityPlay = { ...sim.pendingAbilityPlay, chargeAllocation: structuredClone(options.heldCharges) };
+  const entity = original => original && expansionEntity(sim, { id: original.id, playerId: ctx.playerIdForEntity?.(original) });
   const copied = actions.map(action => ({ ...action, source: entity(action.source), owner: entity(action.owner), target: entity(action.target), meta: { ...action.meta } }));
-  const group = enqueueExpandedAction(local, copied, { ...options, source: entity(options.source), target: entity(options.target) });
-  beginExpandedAction(local, group, entity(options.source));
-  return copied.map(action => (action.meta.expansionContacts || []).flat().map(contact => ({ ...contact,
+  const group = enqueueExpandedAction(sim, copied, { ...options, source: entity(options.source), target: entity(options.target) });
+  beginExpandedAction(sim, group, entity(options.source));
+  const contacts = copied.map(action => (action.meta.expansionContacts || []).flat().map(contact => ({ ...contact,
     amount: group.targets[contact.key].receipt.hpAmounts?.[contact.index] || 0,
     receipt: group.targets[contact.key].receipt })));
+  while (sim.queue.length) {
+    const queued = sim.queue.shift();
+    if (execute) Actions.executeAction(sim, queued);
+  }
+  return contacts;
+}
+
+/** Same once-rounded typed/Ward budget as execution, without spending a roll. */
+export function previewExpandedActions(ctx, actions, options) {
+  const sim = createExpandedSimulation(ctx);
+  return previewExpandedStep(ctx, sim, actions, options);
 }
 
 export function completeExpandedAction(ctx, action) {

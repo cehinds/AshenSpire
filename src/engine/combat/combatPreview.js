@@ -31,7 +31,11 @@ import {
 import { stanceEffectiveness, stanceEntryBonuses } from '../../model/stanceRules.js';
 import { combatStatusRules } from '../../content/combatStatusRules.js';
 import { resolveCombatCard } from '../combatExpansion.js';
-import { previewExpandedActions } from '../combatExpansionActions.js';
+import {
+    createExpandedSimulation,
+    previewExpandedActions,
+    previewExpandedStep,
+} from '../combatExpansionActions.js';
 import { CounterPreviewAgainst } from '../combatCounterPreview.js';
 import {
     tacticalCarrier,
@@ -355,6 +359,10 @@ function previewCard(
     );
     const applied = new Set();
     const expandedPreviewTargets = new Map();
+    // One detached run of the fight per enemy the card is aimed at: each composed group is
+    // planned on it, then run on it, so the next group meets the Block the last one used.
+    const groupRuns = new Map();
+    let rejectedDepth = NO_AMOUNT;
     const expandedRow = (enemy, effect, meta) => (
         {
             effect,
@@ -390,17 +398,25 @@ function previewCard(
     // each carrying the charge the card order gives it.
     const childGroupPlan = (enemy, group) =>
     {
-        const taken = new Set(group.startApplied);
-        const rows = group.effects.map((effect) =>
+        if (!groupRuns.has(enemy.id))
         {
-            const row = expandedRow(enemy, effect, {
-                abilityEffectIndex: group.parentIndex,
-                ...StepMeta(group.steps[group.effects.indexOf(effect)]),
-            });
-            R.attachAbilityCharges(row, charges, taken, combat);
-            return row;
-        });
-        return expandedPlan(enemy, rows, { charges, applied: [...taken] });
+            groupRuns.set(enemy.id, createExpandedSimulation(combat));
+        }
+        const rows = group.effects.map((effect, index) => (
+            expandedRow(enemy, effect, group.rowMetas[index])
+        ));
+        return previewExpandedStep(
+            combat,
+            groupRuns.get(enemy.id),
+            rows,
+            {
+                source: p,
+                target: enemy,
+                carrier: action.card,
+                heldCharges: { charges, applied: group.heldApplied },
+            },
+            group.commit,
+        );
     };
     const expandedPreview = (enemy, effectIndex, slot = null) =>
     {
@@ -700,6 +716,27 @@ function previewCard(
             hand.splice(at, NO_AMOUNT, inst);
         }
     };
+    // What a rejected composed effect would have changed is put back: the play never visits it.
+    const holdPreviewState = () =>
+    {
+        const appliedBefore = [...applied];
+        const onceBefore = structuredClone(oncePreview.abilityRiders.once);
+        const gainedBefore = selfBlockGained;
+        const stateBefore = living.map(
+            enemy => [enemy.id, PreviewStateSnapshot(damagePreviewStates.get(enemy.id))],
+        );
+        return () =>
+        {
+            applied.clear();
+            appliedBefore.forEach(field => applied.add(field));
+            oncePreview.abilityRiders.once = onceBefore;
+            selfBlockGained = gainedBefore;
+            stateBefore.forEach(([id, snapshot]) =>
+            {
+                PreviewStateRestore(damagePreviewStates.get(id), snapshot);
+            });
+        };
+    };
     const composedRows = (eff, i, depth, primary) =>
     {
         const steps = depth < MaxComposeDepth(combat)
@@ -712,12 +749,20 @@ function previewCard(
             effects: children,
             steps,
             parentIndex: i,
-            startApplied: [...applied],
             plans: new Map(),
+            commit: rejectedDepth === NO_AMOUNT,
         };
         // The play hands out the charge across the whole sibling list before it runs any child.
         const charged = children.map(child => ({ effect: child, meta: {} }));
         charged.forEach(row => R.attachAbilityCharges(row, charges, applied, combat));
+        group.heldApplied = [...applied];
+        group.rowMetas = children.map((child, index) => (
+            {
+                abilityEffectIndex: i,
+                ...StepMeta(steps[index]),
+                ...charged[index].meta,
+            }
+        ));
         return children.map((child, index) =>
         {
             const row = previewEffect(
@@ -1195,7 +1240,11 @@ function previewCard(
             default:
                 if (IsComposedOp(combat, eff.op))
                 {
+                    const release = gatedOut ? holdPreviewState() : null;
+                    rejectedDepth += gatedOut ? ONE_ENTRY : NO_AMOUNT;
                     ComposedEntry(combat, entry, composedRows(eff, i, depth, primary));
+                    rejectedDepth -= gatedOut ? ONE_ENTRY : NO_AMOUNT;
+                    release?.();
                     break;
                 }
                 entry.value = null;
