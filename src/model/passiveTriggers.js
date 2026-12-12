@@ -3,11 +3,21 @@
 // Triggers editor authors both what happens on an event and what a carrier changes while held.
 // The event, op and field names are the vocabulary's contract codes (rules/vocab).
 
+import { VOCAB_KINDS, VocabEntries } from './ruleVocab.js';
+
 const PASSIVE_EVENT = 'passive';
 const MODIFIER_OP = 'modifier';
 const ADD_OPERATOR = 'add';
 const ATTRIBUTE_TARGET = 'attribute';
 const STAT_PREFIX = 'stat.';
+
+const ALL_HANDLER = 'all';
+const PREDICATE_KEY = 'p';
+const FIRST_FIELD = 0;
+const ALL_ENTRY = VocabEntries(VOCAB_KINDS.conditions)
+    .find(entry => entry.handler === ALL_HANDLER);
+const ALL_ID = ALL_ENTRY.id;
+const ALL_LIST_FIELD = ALL_ENTRY.fields[FIRST_FIELD];
 
 function isPassive(trigger)
 {
@@ -34,14 +44,24 @@ function stackingOf(effect)
     };
 }
 
+// The trigger's condition and the effect's own both gate the modifier; the grammar's all joins them.
+function conditionOf(trigger, effect)
+{
+    const conditions = [trigger.if, effect.if].filter(Boolean);
+    return conditions.length > 1
+        ? { [PREDICATE_KEY]: ALL_ID, [ALL_LIST_FIELD]: conditions }
+        : conditions[FIRST_FIELD];
+}
+
 function modifierOf(trigger, effect)
 {
+    const condition = conditionOf(trigger, effect);
     return {
         target: targetOf(effect),
         ...stackingOf(effect),
         amount: effect.amount,
-        ...(trigger.if
-            ? { if: trigger.if }
+        ...(condition
+            ? { if: condition }
             : {}),
     };
 }
