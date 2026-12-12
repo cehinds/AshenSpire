@@ -5,7 +5,7 @@ import { createRegistries } from '../../src/model/registries.js';
 import { createCombat, dispatch } from '../../src/engine/combat.js';
 import { createRng } from '../../src/engine/rng.js';
 import fixture from '../fixtures/combat-enemy-reactions.json' with { type: 'json' };
-import { Command } from './combat-test-kit.mjs';
+import { Command, WithCardCopies } from './combat-test-kit.mjs';
 
 export const FIXTURE = fixture;
 
@@ -35,7 +35,7 @@ function unitRegistries(moves)
         ...moves,
     };
     return createRegistries({
-        ...contentBundle,
+        ...WithCardCopies(contentBundle, fixture.cardCopies),
         enemies: contentBundle.enemies.map(enemy =>
             enemy.id === unit.enemyId
                 ? {
@@ -99,26 +99,9 @@ export function Draws(combat)
     return combat.rng.getCounters()[fixture.fields.enemyReaction] || 0;
 }
 
-function engineCards()
+function engineContent(counterGuard)
 {
-    const built = [];
-    for (const entry of engine.cards)
-    {
-        const base = [...built, ...contentBundle.cards].find(card => card.id === entry.from);
-        built.push({
-            ...base,
-            ...(entry.effects
-                ? { effects: structuredClone(entry.effects) }
-                : {}),
-            id: entry.id,
-            name: entry.name,
-        });
-    }
-    return built;
-}
-
-function engineTags(counterGuard)
-{
+    const content = WithCardCopies(contentBundle, fixture.cardCopies);
     const guard = engine.counterGuard;
     const retag = row =>
         row.family === guard.family && row.objectId === guard.objectId && row.tagId === guard.from
@@ -127,25 +110,12 @@ function engineTags(counterGuard)
                 tagId: guard.to,
             }
             : row;
-    const copies = engine.cards.flatMap(entry =>
-        contentBundle.tagging
-            .filter(row => row.family === engine.tagFamily && row.objectId === entry.tagsFrom)
-            .map(row => ({
-                ...row,
-                objectId: entry.id,
-            }))
-    );
-    const reactions = engine.reactionTagged.map(objectId => ({
-        ...engine.reactionTag,
-        objectId,
-    }));
-    return [
-        ...(counterGuard
-            ? contentBundle.tagging.map(retag)
-            : contentBundle.tagging),
-        ...copies,
-        ...reactions,
-    ];
+    return counterGuard
+        ? {
+            ...content,
+            tagging: content.tagging.map(retag),
+        }
+        : content;
 }
 
 function engineEnemies(firstMoves, enemyMoves)
@@ -185,9 +155,7 @@ export function EngineRegistries({
 } = {})
 {
     return createRegistries({
-        ...contentBundle,
-        cards: [...contentBundle.cards, ...engineCards()],
-        tagging: engineTags(counterGuard),
+        ...engineContent(counterGuard),
         enemies: engineEnemies(firstMoves, enemyMoves),
     });
 }

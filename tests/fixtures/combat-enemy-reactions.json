@@ -80,7 +80,7 @@
     },
     "deck": [
       {
-        "cardId": "strike",
+        "cardId": "lightStrike",
         "instanceId": "r0",
         "upgraded": false
       }
@@ -112,44 +112,6 @@
   },
   "engine": {
     "$note": "The engine fights: real carriers (Gilded Knight, Court Duelist) and three extra reaction cards.",
-    "cards": [
-      {
-        "id": "heavyStrike",
-        "name": "Heavy Strike",
-        "from": "strike",
-        "tagsFrom": "strike",
-        "effects": [
-          {
-            "op": "damage",
-            "target": "enemy",
-            "amount": 12
-          }
-        ]
-      },
-      {
-        "id": "heavyReact",
-        "name": "Heavy React",
-        "from": "heavyStrike",
-        "tagsFrom": "strike"
-      },
-      {
-        "id": "blockReact",
-        "name": "Block React",
-        "from": "defend",
-        "tagsFrom": "defend"
-      }
-    ],
-    "tagFamily": "card",
-    "reactionTagged": [
-      "strike",
-      "heavyReact",
-      "blockReact"
-    ],
-    "reactionTag": {
-      "family": "card",
-      "scope": "",
-      "tagId": "trait:reaction"
-    },
     "counterGuard": {
       "family": "enemyMove",
       "objectId": "gildedGuard",
@@ -172,7 +134,7 @@
       ],
       "cards": [
         "heavyStrike",
-        "strike"
+        "lightStrike"
       ],
       "seed": 5,
       "version": 2
@@ -492,8 +454,8 @@
       ],
       "cards": [
         "heavyStrike",
-        "strike",
-        "strike"
+        "lightStrike",
+        "lightStrike"
       ],
       "firstCard": "c0"
     },
@@ -501,23 +463,23 @@
       "enemyId": "courtDuelist",
       "firstMove": "lunge",
       "cards": [
-        "strike",
-        "strike"
+        "lightStrike",
+        "lightStrike"
       ],
       "pureBlockCards": [
         "blockReact",
-        "strike"
+        "lightStrike"
       ],
       "pureBlockSeed": 3,
       "pushCard": "c0",
-      "riposte": "bindingRiposte",
       "riposteMove": {
         "intent": "attack",
         "damage": 4
       },
       "firstSeed": 1,
       "lastSeed": 79,
-      "maxReplies": 10
+      "maxReplies": 10,
+      "riposteId": "bindingRiposte"
     },
     "bindingRiposte": {
       "title": "Binding Riposte answers a pushed reaction at its chance: both outcomes, memoised",
@@ -624,7 +586,7 @@
           }
         },
         "guardOnly": {
-          "intent": "defend",
+          "intent": "attack",
           "block": 6,
           "reaction": {
             "on": [
@@ -677,5 +639,68 @@
       "hitMoveId": "hitBack",
       "guardMoveId": "guardOnly"
     }
-  }
+  },
+  "cardCopies": [
+    {
+      "id": "lightStrike",
+      "from": {
+        "tags": [
+          "blade",
+          "maneuver:attack",
+          "source:weapon",
+          "delivery:melee"
+        ]
+      },
+      "addTags": [
+        "trait:reaction"
+      ]
+    },
+    {
+      "id": "heavyStrike",
+      "from": {
+        "tags": [
+          "blade",
+          "maneuver:attack",
+          "source:weapon",
+          "delivery:melee"
+        ]
+      },
+      "fields": {
+        "name": "Heavy Strike"
+      },
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "id": "heavyReact",
+      "fromCopy": "heavyStrike",
+      "fields": {
+        "name": "Heavy React"
+      },
+      "addTags": [
+        "trait:reaction"
+      ]
+    },
+    {
+      "id": "blockReact",
+      "from": {
+        "tags": [
+          "guard",
+          "maneuver:defend"
+        ],
+        "type": "skill"
+      },
+      "fields": {
+        "name": "Block React"
+      },
+      "addTags": [
+        "trait:reaction"
+      ]
+    }
+  ]
 }

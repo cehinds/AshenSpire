@@ -567,7 +567,7 @@ function checkRiposteSeed(seed)
         combat.enemies[0],
         root,
         engineCases.bindingRiposte.windowIndex,
-        duelist.riposte,
+        duelist.riposteId,
     );
     assert.ok([true, false].includes(combat.enemyReactionRolls?.[key]));
     assert.equal(Draws(combat), before + counts.one);
@@ -634,8 +634,8 @@ function pureBlock(reaction)
         duelist.pureBlockCards,
         {
             [duelist.enemyId]: {
-                [duelist.riposte]: {
-                    ...duelist.riposteMove,
+                [duelist.riposteId]: {
+                    ...duelist.riposteIdMove,
                     reaction: structuredClone(reaction),
                 },
             },
@@ -661,7 +661,7 @@ test(engineCases.pureBlock.title, () =>
     assert.ok(drained.some(event => event.type === events.stacked), messages.blockOpens);
     const riposteStarted = event =>
         event.type === events.moveStarted && event.reaction
-        && event.moveId === duelist.riposte;
+        && event.moveId === duelist.riposteId;
     assert.ok(drained.some(riposteStarted));
     assert.equal(
         Draws(combat),
@@ -697,7 +697,7 @@ test(engineCases.reload.title, () =>
     assert.deepEqual(Persist(outcomes[0].events), Persist(outcomes[1].events));
     const riposteStarted = event =>
         event.type === events.moveStarted && event.reaction
-        && event.moveId === duelist.riposte;
+        && event.moveId === duelist.riposteId;
     assert.ok(outcomes[0].events.some(riposteStarted));
     assert.deepEqual(Snapshot(restored), Snapshot(combat));
     assert.deepEqual(restored.rng.getCounters(), combat.rng.getCounters());
