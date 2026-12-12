@@ -1,15 +1,5 @@
 # AshenSpire
-<!-- feature-preview:start -->
-## Feature preview — Score Studio and Daybreak
 
-[Download the playable build](https://github.com/cehinds/AshenSpire/actions/runs/49011591018/artifacts/16632288271) and open AshenSpire.html after extracting it. [Capture details](docs/preview/features/studio-daybreak/README.md)
-
-Choose World styles in Studio to switch the title scene, palette and wording. These views show the Daybreak preset.
-
-| Mobile | Desktop | Wide | Tablet |
-| --- | --- | --- | --- |
-| ![Daybreak on mobile](docs/preview/features/studio-daybreak/mobile.png) | ![Daybreak on desktop](docs/preview/features/studio-daybreak/desktop.png) | ![Daybreak on wide](docs/preview/features/studio-daybreak/wide.png) | ![Daybreak on tablet](docs/preview/features/studio-daybreak/tablet.png) |
-<!-- feature-preview:end -->
 
 
 
