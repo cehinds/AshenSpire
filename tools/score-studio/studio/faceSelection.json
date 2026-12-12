@@ -30,6 +30,14 @@
   "blank": "",
   "parts": [
     {
+      "id": "artwork",
+      "label": "Art",
+      "selector": ".ic-layer[data-component=\"art\"]",
+      "section": "",
+      "kind": "badge",
+      "componentId": "art"
+    },
+    {
       "id": "footerGroup",
       "label": "Footer marks",
       "selector": ".card-sigil-band",
@@ -67,7 +75,8 @@
       "label": "Cost badge",
       "selector": "[data-component='stamina-icon']",
       "section": "",
-      "kind": "badge"
+      "kind": "badge",
+      "componentId": "stamina-icon"
     },
     {
       "id": "rankBadge",

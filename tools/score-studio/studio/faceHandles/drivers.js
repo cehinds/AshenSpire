@@ -2,12 +2,14 @@
 // whether it offers corner and edge handles, and begins a session: an object with Move(delta),
 // Scale(factor) and, for a box, Resize(handle, delta); deltas are in cqw, options carry snapOff.
 import { BoxDriver } from './boxDriver.js';
+import { ComponentDriver } from './componentDriver.js';
 import { MarkDriver } from './markDriver.js';
 import { TextDriver } from './textDriver.js';
 
 const drivers = [
     BoxDriver,
     MarkDriver,
+    ComponentDriver,
     TextDriver,
 ];
 
