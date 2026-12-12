@@ -542,6 +542,42 @@
         "target": "self",
         "amount": 7
       }
+    ],
+    "repeatThenMirrorBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": {
+          "f": "blockOf",
+          "of": "owner"
+        }
+      }
+    ],
+    "plainThenMirrorBlock": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": {
+          "f": "blockOf",
+          "of": "owner"
+        }
+      }
     ]
   },
   "turnDuration": "turn",

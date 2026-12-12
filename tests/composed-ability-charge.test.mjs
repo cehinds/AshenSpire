@@ -174,3 +174,16 @@ test('the preview of a block after a repeat matches what the play then grants', 
         assert.equal(shown.value, played[plain.indexOf(fixture.chargeOrder.topAmount)]);
     }
 });
+
+test('a block that reads the owner\'s Block sees the charged block of the repeat before it', () =>
+{
+    const both = (fixture.choiceBlock + fixture.pendingCharge.block) * fixture.playsTwice;
+    for (const options of MODES)
+    {
+        const wrapped = gainedBy(fixture.effects.repeatThenMirrorBlock, options);
+        const plain = gainedBy(fixture.effects.plainThenMirrorBlock, options);
+        assert.equal(wrapped.gained, plain.gained);
+        assert.ok(wrapped.gained >= both);
+    }
+    assert.equal(gainedBy(fixture.effects.repeatThenMirrorBlock, MODES[FIRST]).gained, both);
+});
