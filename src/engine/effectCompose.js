@@ -9,7 +9,6 @@ import { hasCardChoice } from './cardZones.js';
 
 const FIRST = 0;
 const STEP = 1;
-const EXPANDED_VERSION = 2;
 const NONE = [];
 const depthByCombat = new WeakMap();
 
@@ -101,7 +100,7 @@ function queuesChildren(ctx, steps)
     return Boolean(
         first?.card
         && first.meta?.expansionGroup
-        && ctx.combatExpansionVersion === EXPANDED_VERSION
+        && ctx.combatExpansionVersion >= rulesOf(ctx).queuedFromVersion
         && !ctx.planningCopy
         && !ctx._expansionPreview,
     );
