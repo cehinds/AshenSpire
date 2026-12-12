@@ -1,4 +1,4 @@
-import { contrastRatio } from '../../../../src/framework/validate.js';
+import { contrastRatio } from '../../engineAdapter.js';
 import settings from './worldStyles.json' with { type: 'json' };
 import config from './authoring.json' with { type: 'json' };
 

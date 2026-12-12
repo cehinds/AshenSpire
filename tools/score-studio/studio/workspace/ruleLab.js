@@ -39,7 +39,8 @@ function trace(view, result)
 
 function simulation(view)
 {
-    const enemy = Select(Opponents(), scenario.opponent);
+    const opponents = Opponents();
+    const enemy = Select(opponents, opponents[0]?.value);
     const hp = number(scenario.hero.hp, scenario.hero.maxHp);
     const times = number(scenario.repeats, scenario.maxRepeats);
     const amount = number(scenario.eventAmount, scenario.maxAmount);

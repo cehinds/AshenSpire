@@ -29,7 +29,7 @@ test(cases.lab, async () =>
     const before = structuredClone(card);
     const result = RunRules(card, {
         hp: config.scenario.hero.hp,
-        enemy: config.scenario.opponent,
+        enemy: contentBundle.enemies[0].id,
         event: cases.rule.on,
         times: cases.times,
     });

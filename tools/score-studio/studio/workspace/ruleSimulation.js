@@ -1,16 +1,20 @@
 // Use the same registry, reference checks and action queue as a normal fight.
-import { contentBundle } from '../../engineAdapter.js';
-import { SCHEMAS } from '../../../../src/model/schemas.js';
-import { createCombat } from '../../../../src/engine/combat.js';
-import { createRng } from '../../../../src/engine/rng.js';
-import { createRegistries } from '../../../../src/model/registries.js';
-import { idSetProblems } from '../../../../src/model/validate/idSets.js';
-import { tagContextProblems } from '../../../../src/model/validate/tagContext.js';
-import { validateTriggers } from '../../../../src/model/validate/effectGrammar.js';
-import { emitEvent, triggerOwnerKey } from '../../../../src/engine/triggers.js';
-import { CardTriggerSources } from '../../../../src/engine/cardTriggers.js';
-import { SettleQueue, WaitingOnChoice } from '../../../../src/engine/combat/combatQueue.js';
-import { foundationTransaction } from '../../../../src/engine/combatRules.js';
+import {
+    CardTriggerSources,
+    contentBundle,
+    createCombat,
+    createRegistries,
+    CreateRng,
+    emitEvent,
+    foundationTransaction,
+    idSetProblems,
+    SCHEMAS,
+    SettleQueue,
+    tagContextProblems,
+    triggerOwnerKey,
+    validateTriggers,
+    WaitingOnChoice,
+} from '../../engineAdapter.js';
 import config from './authoring.json' with { type: 'json' };
 
 const { scenario, words } = config;
@@ -43,17 +47,21 @@ function start(card, settings)
 {
     const cards = contentBundle.cards.filter(entry => entry.id !== card.id);
     const registries = createRegistries({ ...contentBundle, cards: [...cards, card] });
+    // Keep other trigger sources out of the test when the project has a plain card.
+    const filler = (cards.find(entry => !entry.triggers?.length) ?? cards[0] ?? card).id;
+    const hero = contentBundle.classes.find(entry => entry.id === card.class)
+        ?? contentBundle.classes[0];
     const deck = Array.from({ length: scenario.deckSize }, (_, index) => ({
-        cardId: scenario.filler,
-        instanceId: scenario.filler + index,
+        cardId: filler,
+        instanceId: filler + index,
         upgraded: false,
     }));
     const combat = createCombat({
         registries,
         gameProfile: registries.gameProfile,
-        rng: createRng(scenario.seed),
+        rng: CreateRng(scenario.seed),
         enemyIds: [settings.enemy],
-        player: { ...scenario.hero, deck },
+        player: { ...scenario.hero, classId: hero?.id, deck },
     });
     combat.piles.hand = [{ cardId: card.id, instanceId: scenario.instance, upgraded: false }];
     combat.player.hp = settings.hp;

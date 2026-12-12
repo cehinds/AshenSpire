@@ -85,9 +85,7 @@
     "scenario": {
         "seed": 9,
         "deckSize": 10,
-        "filler": "strike",
         "hero": {
-            "classId": "reaver",
             "hp": 80,
             "maxHp": 100,
             "maxStamina": 50,
@@ -97,7 +95,6 @@
             "energyMax": 50,
             "drawPerTurn": 5
         },
-        "opponent": "wanderingSoldier",
         "min": 1,
         "repeats": 1,
         "maxRepeats": 10,
