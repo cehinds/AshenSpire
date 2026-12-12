@@ -1,7 +1,560 @@
 {
-  "$note": "Pins for the contact-sequence fights: the stance rule these numbers need.",
+  "$note": "Every number, id, string and scenario the contact-sequence tests use. profileAuthor lifts the minion SP cap with its pool so the fixture keeps its funded slash.",
+  "profileAuthor": {
+    "formatVersion": 1,
+    "core": "ashen.core@2.0.0",
+    "modules": {
+      "characters": {
+        "tagRules": {
+          "tier.minion": {
+            "pools": {
+              "sp": 4
+            }
+          }
+        },
+        "enemyLevelScaling": {
+          "spCap": {
+            "minion": 4
+          }
+        }
+      }
+    }
+  },
   "stanceRules": {
     "$note": "An enemy move now enters its stance, so a zero offensive rating keeps a 5-damage hit at 5.",
     "offensiveRating": 0
+  },
+  "fight": {
+    "$note": "The live fight: one Wandering Soldier whose slash is fixed at 5 damage for 3 hits.",
+    "classId": "reaver",
+    "seed": 511,
+    "rollCount": 3,
+    "enemyIds": [
+      "wanderingSoldier"
+    ],
+    "profileMeta": {
+      "gameProfileUnlocks": {
+        "core": {
+          "completedRunIds": [
+            "a",
+            "b",
+            "c"
+          ]
+        }
+      }
+    },
+    "enemy": {
+      "id": "wanderingSoldier",
+      "moveId": "slash",
+      "intentKind": "attack",
+      "slashChange": {
+        "damage": 5,
+        "hits": 3
+      },
+      "pool": {
+        "$note": "A three-contact move costs 1 SP per hit, so the slash is funded with 3 SP.",
+        "maxStamina": 3,
+        "stamina": 3,
+        "plannedMoves": []
+      }
+    },
+    "reset": {
+      "$note": "Every fighter starts the same: no Block, statuses, ratings or stance.",
+      "values": {
+        "hp": 100,
+        "maxHp": 100,
+        "block": 0,
+        "statuses": {},
+        "ratings": {
+          "ar": 0,
+          "pr": 0,
+          "dr": 0,
+          "poise": 0,
+          "ward": 0
+        },
+        "ratingSources": [],
+        "basePrecisionBonus": 1000,
+        "persistentPoise": {
+          "value": 0,
+          "max": 0
+        }
+      },
+      "remove": [
+        "combatStance",
+        "combatCounter"
+      ]
+    },
+    "counters": {
+      "cardId": "core.counter",
+      "count": 3,
+      "idPrefix": "counter-",
+      "energy": 10,
+      "source": "counter"
+    },
+    "fields": {
+      "projectedPoise": "projectedPoise"
+    }
+  },
+  "commands": {
+    "endTurn": {
+      "type": "endTurn"
+    },
+    "reactionsOff": {
+      "type": "setReactions",
+      "enabled": false
+    },
+    "chooseReaction": {
+      "type": "chooseReaction"
+    },
+    "playCard": {
+      "type": "playCard"
+    },
+    "chooseDiscard": {
+      "type": "chooseDiscard"
+    }
+  },
+  "events": {
+    "damage": "damageDealt",
+    "cardPlayed": "cardPlayed",
+    "prepared": "combatContactPrepared",
+    "offered": "combatReactionOffered",
+    "unavailable": "combatReactionUnavailable",
+    "counterTriggered": "combatCounterTriggered",
+    "counterConsumed": "combatCounterConsumed",
+    "blockGained": "blockGained",
+    "moveStarted": "enemyMoveStarted",
+    "hitStarted": "combatHitStarted",
+    "statusApplied": "statusApplied"
+  },
+  "ids": {
+    "player": "player",
+    "enemyKind": "enemy"
+  },
+  "counts": {
+    "none": 0,
+    "one": 1
+  },
+  "policies": {
+    "perHit": "perHit"
+  },
+  "reasons": {
+    "alreadyAnswered": "alreadyAnswered"
+  },
+  "results": {
+    "victory": "victory",
+    "defeat": "defeat"
+  },
+  "scopes": {
+    "contact": "contact"
+  },
+  "effects": {
+    "vulnerable": {
+      "op": "applyStatus",
+      "target": "player",
+      "status": "vulnerable",
+      "stacks": 2
+    }
+  },
+  "messages": {
+    "pool": "the native pool is three SP (level 1: 5 + 1 attribute points, owner 2026-11-07)",
+    "joiner": ",",
+    "publicBeforeChoice": "incoming contact is public before its choice",
+    "paysOnce": "choice pays and plays one card immediately",
+    "onlyOneContact": "only one incoming contact commits for hit ",
+    "ownHit": "newly paid Counter may answer its own hit",
+    "hitBlock": "each paid advantaged Counter earns its hit Block, hit ",
+    "nextAfterReturn": "the next contact is announced after this Counter return",
+    "noStack": "no upfront multi-card stack remains",
+    "offersOwn": "this contact offers its own response, hit ",
+    "ownResponse": "this hit still has its own response, hit ",
+    "rootOnce": "the root move is executed and paid once",
+    "noRefusal": "settling one contact never says the later hits cannot be answered",
+    "problemCursor": "Invalid combat contact sequence",
+    "problemPolicy": "contact policy",
+    "problemQueued": "Invalid queued combat contact",
+    "newFightPolicy": "the next newly created fight gets the new policy",
+    "noForecast": "the completed damage is no longer a forecast",
+    "sameMath": "the snapshot and announcing receipt use the same current HP math",
+    "hpLands": "the displayed current-contact hit is the HP the landed contact costs",
+    "threeContacts": "the three contacts arrive as 3 x 8",
+    "wholeForecast": "the pre-action forecast is the HP lost over the three contacts",
+    "blockCuts": "Block cuts the raw damage",
+    "takesPoise": "the impending contact takes Poise",
+    "cutByStance": "the real hit is cut by the defensive stance",
+    "contactShows": "the contact shows the HP it costs",
+    "actionShows": "the whole action shows the HP it costs",
+    "noRepeat": "the completed instance does not repeat its last attack",
+    "successorFirst": "the pooled successor begins at its own first contact",
+    "successorReplaces": "the successor replaces the spent head intent"
+  },
+  "cases": {
+    "perHit": {
+      "title": "Core offers one Counter per hit and resolves its return before the next contact",
+      "damage": 8
+    },
+    "skip": {
+      "title": "skipping a per-hit response advances only that hit and reload preserves every pause"
+    },
+    "ancillary": {
+      "title": "ancillary contacts never turn a per-hit answer into a whole-root refusal notice"
+    },
+    "readouts": {
+      "title": "three live 5-damage contacts lose 15 HP and paint three -5 readouts",
+      "text": "-5",
+      "element": "div",
+      "patterns": [
+        "\\bfloat-num\\b",
+        "\\bdmg\\b"
+      ],
+      "anchorIds": [
+        "player",
+        "e1"
+      ],
+      "speedInstant": "instant",
+      "speedNormal": "normal",
+      "timerApis": [
+        "setTimeout",
+        "Date"
+      ],
+      "startTime": 0,
+      "clockMethod": "now",
+      "tickStep": 1,
+      "maxTicks": 1000,
+      "settleTicks": 4000
+    },
+    "boundary": {
+      "title": "invalid contact cursor and policy are refused at the save boundary",
+      "badCursor": -1,
+      "badPolicy": "allAtOnce",
+      "badContact": 999
+    },
+    "missingPolicy": {
+      "title": "missing contact policy in a saved Core fight preserves its historical whole-root plan"
+    },
+    "nested": {
+      "title": "a paid Counter with a nested discard resumes its one contact exactly after JSON reload",
+      "baseCardId": "guardCounter",
+      "cardId": "chooseCounter",
+      "name": "Choose Counter",
+      "instanceId": "nested-counter",
+      "effect": {
+        "op": "discard",
+        "choose": true,
+        "amount": 1
+      },
+      "baseTagMatch": {
+        "family": "card"
+      },
+      "reactionTag": {
+        "family": "card",
+        "scope": "",
+        "tagId": "trait:reaction"
+      },
+      "fillerCardId": "strike",
+      "fillerIds": [
+        "filler-a",
+        "filler-b",
+        "filler-c"
+      ],
+      "discard": [
+        "filler-a"
+      ],
+      "combatExpansionVersion": 2,
+      "reactionRulesVersion": 2,
+      "logTail": -15,
+      "player": {
+        "classId": "reaver",
+        "hp": 100,
+        "maxHp": 100,
+        "energyMax": 20,
+        "stamina": 20,
+        "maxStamina": 20,
+        "mana": 20,
+        "maxMana": 20,
+        "drawPerTurn": 4
+      },
+      "playerState": {
+        "block": 999,
+        "basePrecisionBonus": 1000
+      },
+      "enemy": {
+        "precision": 1000,
+        "hp": 1000,
+        "poise": {
+          "value": 1000,
+          "max": 1000
+        }
+      }
+    },
+    "lethalCounter": {
+      "title": "a lethal Counter cancels the rest of the multi-hit root without another prompt",
+      "enemyHp": 1
+    },
+    "lethalIncoming": {
+      "title": "a lethal incoming hit emits no later swing or preparation at the fallen player",
+      "playerHp": 1
+    },
+    "finalHit": {
+      "title": "a final-hit lethal Counter cancels the defeated actor's trailing effects",
+      "enemyHp": 1
+    },
+    "swing": {
+      "title": "an enemy Counter stops a defeated player's later hits and trailing effects",
+      "baseCardId": "strike",
+      "baseTagMatch": {
+        "family": "card"
+      },
+      "cardId": "multiSwing",
+      "instanceId": "swing",
+      "fields": {
+        "cost": 0,
+        "costRule": "fixed",
+        "manaCost": 0
+      },
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 5,
+          "hits": 3
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "vulnerable",
+          "stacks": 2
+        }
+      ],
+      "status": "vulnerable",
+      "playerHp": 1,
+      "enemyBlock": 100,
+      "counterCardId": "core.counter",
+      "counterInstance": "enemy-counter"
+    },
+    "absent": {
+      "title": "an absent contact target does not cancel a later original living target",
+      "attackerId": "attacker",
+      "otherId": "other",
+      "contacts": [
+        {
+          "amount": 5
+        }
+      ],
+      "contactSequence": {
+        "index": 1,
+        "contacts": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "laterIndex": 2
+    },
+    "armed": {
+      "title": "an already armed automatic Counter remains one charge when optional prompts are disabled"
+    },
+    "forecast": {
+      "title": "Core2 next-contact forecasts survive reaction pauses and JSON reload without replaying full damage",
+      "damage": 8,
+      "block": 12
+    },
+    "poise": {
+      "title": "live and resumed contact displays show the same Poise without saving the forecast in the receipt",
+      "damage": 8,
+      "pool": {
+        "value": 3,
+        "max": 8
+      }
+    },
+    "playback": {
+      "title": "intent playback clears only the acting instance and restores a prepared hold after a Counter",
+      "previews": {
+        "hold": {
+          "kind": "block",
+          "moveId": "guard",
+          "block": 9,
+          "revealed": true
+        },
+        "other": {
+          "kind": "attack",
+          "moveId": "slash",
+          "damage": 17,
+          "revealed": true
+        }
+      },
+      "entities": {
+        "e1": "hold",
+        "e2": "other"
+      },
+      "steps": [
+        {
+          "apply": [
+            {
+              "type": "combatCounterTriggered",
+              "sourceId": "e1",
+              "sourceKind": "enemy",
+              "amount": 7
+            }
+          ],
+          "expect": [
+            {
+              "entity": "e1",
+              "field": "damage",
+              "value": 7,
+              "message": "a Counter return shows its amount"
+            }
+          ]
+        },
+        {
+          "apply": [
+            {
+              "type": "damageDealt",
+              "sourceId": "e1"
+            }
+          ],
+          "expect": [
+            {
+              "entity": "e1",
+              "preview": "hold",
+              "message": "the hold returns after the Counter"
+            },
+            {
+              "entity": "e2",
+              "preview": "other",
+              "message": "the other instance is untouched"
+            }
+          ]
+        },
+        {
+          "apply": [
+            {
+              "type": "damageDealt",
+              "sourceId": "e2"
+            }
+          ],
+          "expect": [
+            {
+              "entity": "e2",
+              "preview": "other",
+              "message": "damage outside an announced move does not consume a future intent"
+            }
+          ]
+        },
+        {
+          "apply": [
+            {
+              "type": "combatContactPrepared",
+              "sourceId": "e2",
+              "previewRef": "other"
+            },
+            {
+              "type": "attackMissed",
+              "sourceId": "e2"
+            }
+          ],
+          "expect": [
+            {
+              "entity": "e2",
+              "field": "damage",
+              "message": "misses consume the contact too"
+            }
+          ]
+        },
+        {
+          "apply": [
+            {
+              "type": "enemyMoveStarted",
+              "sourceId": "e1",
+              "previewRef": "hold"
+            },
+            {
+              "type": "enemyMoveEnded",
+              "sourceId": "e1"
+            }
+          ],
+          "expect": [
+            {
+              "entity": "e1",
+              "field": "block",
+              "message": "finished support moves stop advertising the previous Block"
+            }
+          ]
+        },
+        {
+          "reset": {
+            "entity": "e1",
+            "preview": "hold"
+          },
+          "apply": [
+            {
+              "type": "enemyMoveStarted",
+              "sourceId": "e1",
+              "reaction": true
+            },
+            {
+              "type": "enemyMoveEnded",
+              "sourceId": "e1",
+              "reaction": true
+            }
+          ],
+          "expect": [
+            {
+              "entity": "e1",
+              "preview": "hold",
+              "message": "support-only reactions return to their planned hold"
+            }
+          ]
+        },
+        {
+          "apply": [
+            {
+              "type": "enemyMoveStarted",
+              "sourceId": "e1",
+              "reaction": true
+            },
+            {
+              "type": "enemyMoveStarted",
+              "sourceId": "e1",
+              "previewRef": "other"
+            },
+            {
+              "type": "damageDealt",
+              "sourceId": "e1"
+            }
+          ],
+          "expect": [
+            {
+              "entity": "e1",
+              "field": "damage",
+              "message": "an unrelated move cannot resurrect the saved reaction hold"
+            }
+          ]
+        }
+      ]
+    },
+    "priced": {
+      "title": "Core2 armed Counter is priced identically before the move, at the first contact, and at impact",
+      "damage": 20,
+      "enemyHp": 1000,
+      "incoming": 15,
+      "logTail": -25
+    },
+    "pooled": {
+      "title": "completed enemy intent stays consumed while another instance pauses, and a pooled follow-up gets a fresh forecast",
+      "enemyIds": [
+        "wanderingSoldier",
+        "wanderingSoldier"
+      ],
+      "enemy": {
+        "maxStamina": 6,
+        "stamina": 6,
+        "plannedMoves": [
+          {
+            "moveId": "slash"
+          }
+        ],
+        "planDue": true
+      }
+    }
   }
 }
