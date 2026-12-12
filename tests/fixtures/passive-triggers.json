@@ -176,5 +176,31 @@
       "fixture.relic.curse"
     ],
     "change": -1
+  },
+  "pinnedRules": {
+    "$note": "Derived-stat rows that price no attribute, so a passive attribute change leaves the pools alone and the tests read only their own modifiers.",
+    "rules": {
+      "rules": {
+        "hp": {
+          "base": 1
+        },
+        "stamina": {
+          "base": 1
+        },
+        "mana": {
+          "base": 1
+        },
+        "draw": {
+          "base": 1
+        }
+      }
+    }
+  },
+  "gearId": "fixture.weapon",
+  "titles": {
+    "staminaPool": "a passive pool modifier changes max SP",
+    "studioCurse": "Studio reads the curse relic like the fight does",
+    "studioWeapon": "Studio reads a weapon trait as a stat change",
+    "conditional": "a conditional modifier is not a standing stat change"
   }
 }

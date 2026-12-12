@@ -3660,7 +3660,7 @@
       "max": 0
     },
     "tests/passive-triggers.test.mjs": {
-      "max": 3
+      "max": 0
     },
     "tests/pending-entry-checkpoint.test.mjs": {
       "max": 29
