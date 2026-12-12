@@ -1,0 +1,211 @@
+{
+  "$note": "Card face editor in Score Studio, every scene at 1280x800 and 390x844 (the Card preview and its panels are reachable at phone width, so nothing is scoped to desktop). The runner has no double-click action and no numeric rect check, so the double-click drill to a line, marquee multi-select and the exact move and resize distances stay in tests/face-gestures.browser.mjs; here a drag and a resize must leave the Moveable box on screen and Ctrl+Z must put the box back inside the card.",
+  "request": "Score Studio card editor: click a card part in Card preview to select it with Moveable handles, drag to move without resizing, resize from a corner with a live box, Ctrl+Z undoes; one click selects the Rules text box and shows its panel with the Flow Order list, double-click drills to a line; right-click menu on the card; marquee multi-select; Layers shows a Rules text box parent row; Solution Explorer and Gallery do not redraw when idle.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "select, move, resize, undo, box panel and Layers",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "$include": "../shared/studio-open-card-preview.json"
+        },
+        {
+          "$include": "../shared/studio-select-rules-box.json"
+        },
+        {
+          "drag": {
+            "from": ".moveable-area",
+            "to": "#tab-card-preview .ic-layer[data-component=\"title\"]"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "drag": {
+            "from": ".moveable-control.moveable-se",
+            "to": ".moveable-area"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "key": "Control+z"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "key": "Control+z"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Moveable handles show on the selected Rules text box",
+          "selector": ".moveable-control-box"
+        },
+        {
+          "kind": "visible",
+          "label": "A corner handle is there to resize from",
+          "selector": ".moveable-control.moveable-se"
+        },
+        {
+          "kind": "within",
+          "label": "After Ctrl+Z the Rules text box is back inside the card",
+          "selector": "#tab-card-preview .ic-layer[data-component=\"rules\"]",
+          "container": "#tab-card-preview .card"
+        },
+        {
+          "kind": "visible",
+          "label": "The Order list (Flow Order) is shown in the box panel",
+          "selector": ".ce-part-flow-order"
+        },
+        {
+          "kind": "text",
+          "label": "The Order list names the text lines",
+          "selector": ".ce-part-flow-order",
+          "includes": "Effect"
+        },
+        {
+          "kind": "text",
+          "label": "Layers shows a Rules text box parent row",
+          "selector": ".layers-host .layers-row",
+          "includes": "Rules text box"
+        },
+        {
+          "kind": "count",
+          "label": "Its lines (Reminder, Effect, Keyword line) are rows too",
+          "selector": ".layers-host .layers-row",
+          "min": 6
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No Moveable handles after selecting the Rules text box",
+          "selector": ".moveable-control-box",
+          "eq": 0
+        },
+        {
+          "kind": "count",
+          "label": "The box panel has no Order list",
+          "selector": ".ce-part-flow-order",
+          "eq": 0
+        },
+        {
+          "kind": "count",
+          "label": "Layers is empty",
+          "selector": ".layers-host .layers-row",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "right-click menu; Solution Explorer and Gallery do not redraw when idle",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "$include": "../shared/studio-open-card-preview.json"
+        },
+        {
+          "$include": "../shared/studio-select-rules-box.json"
+        },
+        {
+          "stamp": "#explorer-view .x-file"
+        },
+        {
+          "stamp": "#frame .tile:not(.new-tile)"
+        },
+        {
+          "rightClick": ".moveable-area"
+        },
+        {
+          "wait": {
+            "ms": 4000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The context menu is open",
+          "selector": ".studio-context-menu"
+        },
+        {
+          "kind": "text",
+          "label": "The menu offers Select parent",
+          "selector": ".studio-context-menu",
+          "includes": "Select parent"
+        },
+        {
+          "kind": "stamped",
+          "label": "Solution Explorer rows kept their nodes while idle",
+          "selector": "#explorer-view .x-file",
+          "min": 1
+        },
+        {
+          "kind": "stamped",
+          "label": "Gallery tiles kept their nodes while idle",
+          "selector": "#frame .tile:not(.new-tile)",
+          "min": 1
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No context menu after a right-click",
+          "selector": ".studio-context-menu",
+          "eq": 0
+        },
+        {
+          "kind": "stamped",
+          "label": "Every Solution Explorer row was rebuilt",
+          "selector": "#explorer-view .x-file",
+          "eq": 0
+        },
+        {
+          "kind": "stamped",
+          "label": "Every Gallery tile was rebuilt",
+          "selector": "#frame .tile:not(.new-tile)",
+          "eq": 0
+        }
+      ]
+    }
+  ]
+}
