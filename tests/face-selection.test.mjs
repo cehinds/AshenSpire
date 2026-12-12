@@ -40,10 +40,10 @@ function matches(node, selector)
         .some((one) => node.selectors.includes(one.trim()));
 }
 
-function fakeFace()
+function fakeFace(selectors = FIXTURE.hostSelectors, visible = true)
 {
     const host = {
-        selectors: FIXTURE.hostSelectors,
+        selectors,
         dataset: { faceKey: FIXTURE.faceKey },
         closest: (selector) => (matches(host, selector)
             ? host
@@ -55,7 +55,7 @@ function fakeFace()
         dataset: {},
         children: [],
         contains: (node) => face.children.includes(node),
-        checkVisibility: () => true,
+        checkVisibility: () => visible,
         closest: (selector) => (matches(face, selector)
             ? face
             : host.closest(selector)),
@@ -97,6 +97,14 @@ test(FIXTURE.title, () =>
     assert.equal(SelectedFaceParts().length, FIXTURE.expected.selectedCount);
     ClearFaceSelection();
     assert.equal(SelectedFaceParts().length, 0);
+});
+
+test(FIXTURE.inactiveTitle, () =>
+{
+    const frozen = fakeFace(FIXTURE.frozenHostSelectors);
+    const hidden = fakeFace(FIXTURE.hostSelectors, false);
+    assert.equal(PartOfElement(frozen.mark), null);
+    assert.equal(PartOfElement(hidden.band), null);
 });
 
 test(FIXTURE.registerTitle, () =>

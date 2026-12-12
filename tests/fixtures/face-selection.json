@@ -2,9 +2,11 @@
   "$note": "A card face as a tree of fake elements, each listing the selectors it matches. For tests/face-selection.test.mjs.",
   "faceSelector": ".illustrated-card-face",
   "hostSelectors": [
-    ".card-preview-face",
+    ".card-preview-face:not([data-frozen])",
     "[data-face-key]"
   ],
+  "frozenHostSelectors": [".card-preview-face", "[data-frozen]", "[data-face-key]"],
+  "inactiveTitle": "frozen and hidden previews do not expose editable parts",
   "faceKey": "preview:one",
   "selectorSeparator": ",",
   "title": "a face part under the pointer is found, selected, added to and cleared",
