@@ -25,9 +25,11 @@ test('applying settings sets data-effects for both Effects states and no data-pe
   const dataset = {};
   const root = permissive();
   root.dataset = dataset;
-  root.style = { setProperty() {}, getPropertyValue: () => '', removeProperty() {} };
+  const properties = new Map();
+  root.style = { setProperty: (key, value) => properties.set(key, value), getPropertyValue: () => '', removeProperty() {} };
   const doc = permissive();
   doc.documentElement = root;
+  doc.baseURI = import.meta.url;
   doc.fonts = { ready: Promise.resolve(), addEventListener() {} };
   const saved = { document: globalThis.document, window: globalThis.window, matchMedia: globalThis.matchMedia, addEventListener: globalThis.addEventListener, removeEventListener: globalThis.removeEventListener, requestAnimationFrame: globalThis.requestAnimationFrame, innerWidth: globalThis.innerWidth, innerHeight: globalThis.innerHeight };
   globalThis.addEventListener = () => {}; globalThis.removeEventListener = () => {}; globalThis.requestAnimationFrame = () => 0; globalThis.innerWidth = 1280; globalThis.innerHeight = 800;
@@ -44,6 +46,21 @@ test('applying settings sets data-effects for both Effects states and no data-pe
       assert.equal(dataset.effects, hook);
       assert.equal(dataset.ambient, ambient, 'ambient follows Effects as Lite did');
       assert.ok(!('performance' in dataset), 'data-performance is never written');
+    }
+    // The first paint precedes the pack index. Arrival must replace the source
+    // URL without waiting for a second settings change.
+    const { ActiveWorld } = await import('../src/ui/uiContent.js');
+    const { setBuiltInSource } = await import('../src/ui/assetmap.js');
+    const { builtInArtArrived } = await import('../src/ui/highResArt.js');
+    const scenes = Object.entries(ActiveWorld?.scenes ?? {});
+    const map = new Map(scenes.map(([, path]) => [path, import.meta.url]));
+    for (const [key, path] of scenes) assert.ok(properties.get(key).includes(path));
+    setBuiltInSource(map);
+    try {
+      builtInArtArrived(map);
+      for (const [key] of scenes) assert.ok(properties.get(key).includes(import.meta.url));
+    } finally {
+      setBuiltInSource(null);
     }
   } finally {
     for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete globalThis[key]; else globalThis[key] = value; }

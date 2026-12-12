@@ -37,6 +37,8 @@ import { restampWorkspaceFrames } from './components/w1Workspace.js';
 import { replanCategoryNavs } from './kit/categoryNav.js';
 import { ActiveWorld } from './uiContent.js';
 import { layeredArtUrl } from './layeredArt.js';
+import { packsPinned } from './assetPacks.js';
+import { whenArtSourceChanges } from './highResArt.js';
 
 const OFF = 'off';
 
@@ -54,11 +56,32 @@ function applyWorld(root)
             root.style.setProperty(key, value);
         }
     }
+    applyWorldScenes(root);
+}
+
+// The gate draws before the web pack has loaded. Refresh its CSS URLs when
+// the first index arrives, after a retry and on every art tier change.
+whenArtSourceChanges(() =>
+{
+    if (ActiveWorld && globalThis.document?.documentElement)
+    {
+        applyWorldScenes(document.documentElement);
+    }
+});
+
+function applyWorldScenes(root)
+{
     for (const [key, path] of Object.entries(ActiveWorld.scenes))
     {
         if (/^--world-[a-z-]+$/.test(key) && /^assets-display\/[a-z0-9/-]+\.webp$/i.test(path))
         {
-            const url = new URL(layeredArtUrl(path), document.baseURI);
+            const resolved = layeredArtUrl(path);
+            if (resolved === path && packsPinned())
+            {
+                root.style.removeProperty(key);
+                continue;
+            }
+            const url = new URL(resolved, document.baseURI);
             root.style.setProperty(key, `url("${url.href}")`);
         }
     }
