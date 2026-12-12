@@ -1,5 +1,15 @@
 # AshenSpire
+<!-- feature-preview:start -->
+## Feature preview — Daybreak startup
 
+[Download the playable build](https://github.com/cehinds/AshenSpire/actions/runs/49019002080/artifacts/16635852558) · [Capture details](docs/preview/features/daybreak-startup/README.md)
+
+The startup screen now shows the scene chosen in Studio with room around the title and input prompt.
+
+| Desktop | Mobile | Wide | Tablet |
+| --- | --- | --- | --- |
+| ![Startup on desktop](docs/preview/features/daybreak-startup/desktop.png) | ![Startup on mobile](docs/preview/features/daybreak-startup/mobile.png) | ![Startup on wide](docs/preview/features/daybreak-startup/wide.png) | ![Startup on tablet](docs/preview/features/daybreak-startup/tablet.png) |
+<!-- feature-preview:end -->
 
 
 
