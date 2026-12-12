@@ -58,7 +58,7 @@ function editWatched(page, isChanged, path)
             ...seen,
             path: filePath,
             listAfter: document.querySelector(names.listSelector) === list,
-            changedNow: list.querySelector(`[${names.pathAttribute}="${filePath}"]`)
+            changedNow: list.querySelector(names.rowTemplate.replace(names.pathToken, filePath))
                 ?.classList.contains(names.changedClass) ?? false,
         };
     }, {
@@ -86,9 +86,12 @@ try
     assert.equal(hidden.childLists, 0, Fill(messages.hidden, { count: hidden.childLists }));
     await openFlyout(page);
     await page.waitForTimeout(cases.settleMs);
-    const shownRow = await page.locator(`${cases.listSelector} [${cases.pathAttribute}="${hidden.path}"]`);
+    const shownRow = await page.locator(Fill(cases.nestedTemplate, {
+        parent: cases.listSelector,
+        child: Fill(cases.rowTemplate, { path: hidden.path }),
+    }));
     assert.ok(
-        (await shownRow.getAttribute('class')).split(' ').includes(cases.changedClass),
+        (await shownRow.getAttribute(cases.classAttribute)).split(cases.classSeparator).includes(cases.changedClass),
         Fill(messages.noChange, { path: hidden.path }),
     );
     const open = await editWatched(page, false, hidden.path);

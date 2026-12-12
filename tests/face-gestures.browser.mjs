@@ -21,12 +21,17 @@ const errors = [];
 
 function Fill(template, values)
 {
-    return template.replace(/\{(\w+)\}/g, (whole, key) => values[key]);
+    return template.replace(new RegExp(cases.tokenPattern, cases.tokenFlags), (whole, key) => values[key]);
 }
+
+const centreOf = (rect) => ({
+    x: rect.left + rect.width / cases.halfDivisor,
+    y: rect.top + rect.height / cases.halfDivisor,
+});
 
 const show = (rect) => [rect.left, rect.top, rect.width, rect.height]
     .map((value) => value.toFixed(1))
-    .join(',');
+    .join(cases.listSeparator);
 
 const same = (first, second) => Object.keys(first)
     .every((key) => Math.abs(first[key] - second[key]) <= cases.samePx);
@@ -54,7 +59,7 @@ async function openRules(page)
 async function clickBox(page)
 {
     const box = await rectOf(page, selectors.layer);
-    const point = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    const point = centreOf(box);
     const reached = await page.evaluate(([x, y, face]) =>
     {
         return Boolean(document.elementFromPoint(x, y)?.closest(face));
@@ -83,7 +88,7 @@ async function dragFrom(page, from, delta)
 async function checkMove(page)
 {
     const before = await rectOf(page, selectors.layer);
-    const from = { x: before.left + before.width / 2, y: before.top + before.height / 2 };
+    const from = centreOf(before);
     await dragFrom(page, from, cases.moveDelta);
     const after = await rectOf(page, selectors.layer);
     const values = { before: show(before), after: show(after) };
@@ -100,7 +105,7 @@ async function checkResize(page)
 {
     const before = await rectOf(page, selectors.layer);
     const handle = await rectOf(page, selectors.handle);
-    const from = { x: handle.left + handle.width / 2, y: handle.top + handle.height / 2 };
+    const from = centreOf(handle);
     await dragFrom(page, from, cases.resizeDelta);
     const after = await rectOf(page, selectors.layer);
     const values = { before: show(before), after: show(after) };
@@ -113,8 +118,6 @@ async function checkResize(page)
     const undone = await rectOf(page, selectors.layer);
     assert.ok(same(before, undone), Fill(messages.undo, { expected: show(before), actual: show(undone) }));
 }
-
-const centreOf = (rect) => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
 
 async function selectPart(page, selector, keys = [])
 {
@@ -193,10 +196,13 @@ async function checkGridSnap(page, item)
     await dragFrom(page, centreOf(await rectOf(page, selector)), item.delta);
     const [rect, face] = [await rectOf(page, selector), await faceOf(page, selector)];
     const unit = face.width / item.cqwPerFace;
-    for (const [edge, value] of [['left', (rect.left - face.left) / unit], ['top', (rect.top - face.top) / unit]])
+    for (const [edge, value] of [
+        [cases.gridEdges.horizontal, (rect.left - face.left) / unit],
+        [cases.gridEdges.vertical, (rect.top - face.top) / unit],
+    ])
     {
         const off = Math.abs(value - Math.round(value / item.gridCqw) * item.gridCqw);
-        assert.ok(off <= item.tolerance, Fill(messages.gridOff, { edge, value: value.toFixed(2), grid: item.gridCqw }));
+        assert.ok(off <= item.tolerance, Fill(messages.gridOff, { edge, value: value.toFixed(cases.valueDigits), grid: item.gridCqw }));
     }
     await page.keyboard.press(cases.undoKey);
     await page.waitForTimeout(cases.settleMs);
@@ -235,13 +241,19 @@ async function checkCostMove(page, item)
 async function useTextCard(page)
 {
     const { textCase } = cases;
-    await page.evaluate(async ({ text, views }) =>
+    await page.evaluate(async ({ text, modules }) =>
     {
-        const { state } = await import('/tools/score-studio/studio/studioState.js');
+        const { state } = await import(modules.state);
         state.cards[0].textTemplate = text;
-        (await import(views)).SyncAllViews();
-    }, { text: textCase.cardText, views: textCase.views });
-    await page.waitForTimeout(cases.bootWaitMs / 4);
+        (await import(modules.views)).SyncAllViews();
+    }, {
+        text: textCase.cardText,
+        modules: {
+            state: cases.modules.state,
+            views: textCase.views,
+        },
+    });
+    await page.waitForTimeout(cases.textCardWaitMs);
 }
 
 const partHead = (page) => page.locator(selectors.partHead).first().innerText();
@@ -283,7 +295,7 @@ try
         deviceScaleFactor: cases.deviceScaleFactor,
     });
     const page = await context.newPage();
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on(cases.errorEvent, (error) => errors.push(error.message));
     await openRules(page);
     await clickBox(page);
     await checkMove(page);
@@ -300,7 +312,7 @@ try
     await useTextCard(page);
     await checkTextPanels(page);
     await checkMenu(page);
-    assert.equal(errors.length, 0, Fill(messages.pageErrors, { errors: errors.join(' | ') }));
+    assert.equal(errors.length, 0, Fill(messages.pageErrors, { errors: errors.join(cases.errorJoiner) }));
     console.log(messages.passed);
 }
 catch (error)
