@@ -6,6 +6,16 @@
         "chrome": "CHROME_PATH"
     },
     "defaultPlaywright": "playwright-core",
+    "tokenPattern": "\\{(\\w+)\\}",
+    "tokenFlags": "g",
+    "halfDivisor": 2,
+    "errorEvent": "pageerror",
+    "rowJoiner": "|",
+    "listSeparator": ",",
+    "decimalSeparator": ".",
+    "numberType": "number",
+    "pinnedClass": "is-pinned",
+    "labelAttribute": "title",
     "viewport": {
         "width": 1600,
         "height": 1000

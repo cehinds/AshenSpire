@@ -21,10 +21,10 @@ const browser = await chromium.launch({ executablePath: process.env[env.chrome] 
 
 function Fill(template, values)
 {
-    return template.replace(/\{(\w+)\}/g, (whole, key) => values[key]);
+    return template.replace(new RegExp(cases.tokenPattern, cases.tokenFlags), (whole, key) => values[key]);
 }
 
-const centreOf = (rect) => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+const centreOf = (rect) => ({ x: rect.left + rect.width / cases.halfDivisor, y: rect.top + rect.height / cases.halfDivisor });
 
 const rectOf = (page, selector) => page.evaluate((query) =>
 {
@@ -76,7 +76,10 @@ async function pinBottomEdge(page)
     await clickBox(page);
     await pinBar(page).click();
     await page.waitForTimeout(cases.settleMs);
-    assert.ok(await pinBar(page).evaluate((bar) => bar.classList.contains('is-pinned')), titles.noPin);
+    assert.ok(await pinBar(page).evaluate(
+        (bar, pinnedClass) => bar.classList.contains(pinnedClass),
+        cases.pinnedClass,
+    ), titles.noPin);
 }
 
 const storedNumbers = (page) => page.evaluate(async (names) =>
@@ -84,10 +87,10 @@ const storedNumbers = (page) => page.evaluate(async (names) =>
     const api = await import(names.modules.frame);
     const { frame, pin } = api.ResolvePartFrame(null, names.boxPart);
     return [...Object.values(frame), ...Object.values(pin.edges ?? {})]
-        .filter((value) => typeof value === 'number');
+        .filter((value) => typeof value === names.numberType);
 }, cases);
 
-const decimalsOf = (value) => String(value).split('.')[1]?.length ?? 0;
+const decimalsOf = (value) => String(value).split(cases.decimalSeparator)[1]?.length ?? 0;
 
 async function checkRounding(page)
 {
@@ -98,10 +101,10 @@ async function checkRounding(page)
     const tooLong = numbers.filter((value) => decimalsOf(value) > frameConfig.decimals);
     assert.deepEqual(tooLong, [], Fill(titles.round, {
         digits: frameConfig.decimals,
-        values: tooLong.join(','),
+        values: tooLong.join(cases.listSeparator),
     }));
     await clickBox(page);
-    const label = await pinBar(page).getAttribute('title');
+    const label = await pinBar(page).getAttribute(cases.labelAttribute);
     assert.ok(label.includes(cases.percentWords) && !new RegExp(cases.longFloat).test(label), Fill(titles.label, { label }));
 }
 
@@ -111,7 +114,7 @@ async function checkActiveRow(page)
     await page.waitForTimeout(cases.settleMs);
     await clickBox(page);
     const rows = await page.locator(selectors.activeRow).allInnerTexts();
-    assert.ok(rows.length === 1 && rows[0].includes(cases.boxRowLabel), Fill(titles.active, { rows: rows.join('|') }));
+    assert.ok(rows.length === 1 && rows[0].includes(cases.boxRowLabel), Fill(titles.active, { rows: rows.join(cases.rowJoiner) }));
 }
 
 async function checkNoChurn(page)
@@ -142,13 +145,13 @@ try
 {
     const page = await browser.newPage({ viewport: cases.viewport });
     const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on(cases.errorEvent, (error) => errors.push(error.message));
     await openRules(page);
     await clickBox(page);
     await checkActiveRow(page);
     await checkNoChurn(page);
     await checkRounding(page);
-    assert.deepEqual(errors, [], errors.join(' | '));
+    assert.deepEqual(errors, [], errors.join(cases.rowJoiner));
     console.log(cases.passed);
 }
 catch (error)
