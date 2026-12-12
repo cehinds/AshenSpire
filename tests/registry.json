@@ -14675,6 +14675,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/game-features-author-key.test.mjs": {
+      "category": "run",
+      "$note": "A game file with the features key resolves; features is a contract flow key.",
+      "on": true,
+      "tests": {}
+    },
     "tests/game-features-graph.test.mjs": {
       "category": "run",
       "$note": "What features do to the game file: scenes, modules, module settings, title entries, the single",
