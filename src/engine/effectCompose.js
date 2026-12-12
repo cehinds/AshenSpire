@@ -2,8 +2,8 @@
 // choose one run their lists in order through the same executor as any single effect, so a
 // nested effect behaves exactly as it does at the top of a card or trigger. Tunables and the
 // names a for-each can walk over: balance.combatRules.compose.
-import { evalPredicate } from './triggers.js';
-import { EvalNum, ResolveTargets } from './actions/actionTargets.js';
+import * as Triggers from './triggers.js';
+import * as Targets from './actions/actionTargets.js';
 import { hasCardChoice } from './cardZones.js';
 import { effectGrammarConfig } from '../model/effectConfig.js';
 
@@ -141,7 +141,7 @@ function cardRows(ctx, action, source)
 
 function targetRows(ctx, action, source)
 {
-    return ResolveTargets(ctx, action, source.target).map(entity => (
+    return Targets.ResolveTargets(ctx, action, source.target).map(entity => (
         {
             each: { entity },
             overrides: { target: entity },
@@ -161,7 +161,7 @@ function matches(ctx, action, eff, row)
         return true;
     }
     const card = row.each.definition;
-    return evalPredicate(ctx, eff.where, predicateContext(action, card
+    return Triggers.evalPredicate(ctx, eff.where, predicateContext(action, card
         ? { card }
         : { target: row.each.entity }));
 }
@@ -209,13 +209,14 @@ export function ComposeHandlers(execute)
     return {
         ifElse: (ctx, action, eff) =>
         {
-            const holds = evalPredicate(ctx, eff.when, predicateContext(action));
+            const holds = Triggers.evalPredicate(ctx, eff.when, predicateContext(action));
             runEffects(ctx, action, holds ? eff.then : eff.else, execute);
         },
         forEach: (ctx, action, eff) => runEach(ctx, action, eff, execute),
         repeat: (ctx, action, eff) =>
         {
-            const times = Math.min(EvalNum(ctx, action, eff.times, FIRST), rulesOf(ctx).maxRepeat);
+            const asked = Targets.EvalNum(ctx, action, eff.times, FIRST);
+            const times = Math.min(asked, rulesOf(ctx).maxRepeat);
             const rounds = Array.from({ length: times }, () => stepsOf(ctx, action, eff.do));
             runSteps(ctx, rounds.flat(), execute);
         },
@@ -223,7 +224,7 @@ export function ComposeHandlers(execute)
         {
             const rules = rulesOf(ctx);
             const roll = ctx.rng.float(rules.chanceStream) * rules.chanceScale;
-            const passes = roll < EvalNum(ctx, action, eff.pct, FIRST);
+            const passes = roll < Targets.EvalNum(ctx, action, eff.pct, FIRST);
             runEffects(ctx, action, passes ? eff.do : eff.else, execute);
         },
         chooseOne: (ctx, action, eff) =>
@@ -246,7 +247,8 @@ export function OpenRepeats(ctx, actions)
         {
             return [action];
         }
-        const times = Math.min(EvalNum(ctx, action, effect.times, FIRST), rulesOf(ctx).maxRepeat);
+        const asked = Targets.EvalNum(ctx, action, effect.times, FIRST);
+        const times = Math.min(asked, rulesOf(ctx).maxRepeat);
         const rounds = Array.from({ length: times }, () => stepsOf(ctx, action, effect.do));
         return OpenRepeats(ctx, rounds.flat());
     });
