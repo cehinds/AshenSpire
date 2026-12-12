@@ -772,11 +772,6 @@
       "honedEdge",
       "kickOff"
     ],
-    "tests/combat-contact-sequence.test.mjs": [
-      "core.counter",
-      "guardCounter",
-      "strike"
-    ],
     "tests/combat-counter-animation.test.mjs": [
       "barrageCounter",
       "defend",
@@ -817,10 +812,6 @@
     ],
     "tests/combat-draw-keeps-hand.test.mjs": [
       "starSpark"
-    ],
-    "tests/combat-enemy-reactions.test.mjs": [
-      "defend",
-      "strike"
     ],
     "tests/combat-expansion-actions.test.mjs": [
       "defend",
@@ -1028,11 +1019,6 @@
       "strike",
       "sweepingBlow",
       "whirlingGuard"
-    ],
-    "tests/combat-reactions.test.mjs": [
-      "guardCounter",
-      "strike",
-      "sweepingBlow"
     ],
     "tests/combat-restore-card-prices.test.mjs": [
       "attune",
