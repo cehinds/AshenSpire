@@ -53,6 +53,14 @@ import { deepFreeze } from '../../model/registries.js';
 import * as A from '../actions.js';
 import { CardChargeRules, NumericStaminaCost } from '../../model/chargedCost.js';
 import * as R from '../abilityRiders.js';
+import * as Compose from '../effectCompose.js';
+import {
+    ComposedEntry,
+    COMPOSE_STEP,
+    MaxComposeDepth,
+    NO_INDEX,
+    TOP_DEPTH,
+} from './composedPreview.js';
 import { cardRatingBonus } from '../combatRatings.js';
 import { EffectFaceScale } from '../../model/features/statusFace.js';
 import * as F from '../combatRules.js';
@@ -340,40 +348,65 @@ function previewCard(
         action.meta,
     );
     const applied = new Set();
-    const deferredCharges = R.ChargeDeferrals(preparedEffects);
     const expandedPreviewTargets = new Map();
-    const expandedPreview = (enemy, effectIndex) =>
-    {
-        if (!expandedPreviewTargets.has(enemy.id))
+    const expandedRow = (enemy, effect, meta) => (
         {
-            const used = new Set();
-            const actions = preparedEffects.map((effect, index) =>
-            {
-                const row = {
-                    effect,
-                    source: p,
-                    owner: p,
-                    target: enemy,
-                    card: action.card,
-                    meta: {
-                        ...R.beforeAbilityPlay(combat, p),
-                        energySpent: shownCost,
-                        abilityEffectIndex: index,
-                    },
-                };
-                return row;
-            });
-            R.AttachInCardOrder(combat, actions, charges, used);
-            expandedPreviewTargets.set(
-                enemy.id,
-                previewExpandedActions(combat, actions, {
-                    source: p,
-                    target: enemy,
-                    carrier: action.card,
-                }),
-            );
+            effect,
+            source: p,
+            owner: p,
+            target: enemy,
+            card: action.card,
+            meta: {
+                ...R.beforeAbilityPlay(combat, p),
+                energySpent: shownCost,
+                ...meta,
+            },
         }
-        const contacts = expandedPreviewTargets.get(enemy.id)[effectIndex].filter(contact =>
+    );
+    const expandedPlan = (enemy, actions, heldCharges) => previewExpandedActions(combat, actions, {
+        source: p,
+        target: enemy,
+        carrier: action.card,
+        heldCharges,
+    });
+    const wholeCardPlan = (enemy) =>
+    {
+        const used = new Set();
+        const actions = preparedEffects.map((effect, index) => expandedRow(
+            enemy,
+            effect,
+            { abilityEffectIndex: index },
+        ));
+        R.AttachInCardOrder(combat, actions, charges, used);
+        return expandedPlan(enemy, actions, { charges, applied: [...used] });
+    };
+    // The children of one composed effect are planned as one group, as the play queues them,
+    // each carrying the charge the card order gives it.
+    const childGroupPlan = (enemy, group) =>
+    {
+        const taken = new Set(group.startApplied);
+        const rows = group.effects.map((effect) =>
+        {
+            const row = expandedRow(enemy, effect, { abilityEffectIndex: group.parentIndex });
+            R.attachAbilityCharges(row, charges, taken, combat);
+            return row;
+        });
+        return expandedPlan(enemy, rows, { charges, applied: [...taken] });
+    };
+    const expandedPreview = (enemy, effectIndex, slot = null) =>
+    {
+        if (!slot && !expandedPreviewTargets.has(enemy.id))
+        {
+            expandedPreviewTargets.set(enemy.id, wholeCardPlan(enemy));
+        }
+        if (slot && !slot.group.plans.has(enemy.id))
+        {
+            slot.group.plans.set(enemy.id, childGroupPlan(enemy, slot.group));
+        }
+        const planned = slot
+            ? slot.group.plans.get(enemy.id)
+            : expandedPreviewTargets.get(enemy.id);
+        const contacts = planned[slot ? slot.index : effectIndex].filter(contact =>
             contact.id === enemy.id
         );
         const hitDamages = contacts.map(contact => contact.amount);
@@ -610,14 +643,42 @@ function previewCard(
         living.map(enemy => [enemy.id, damagePreviewState(combat, enemy)]),
     );
     let selfBlockGained = 0;
-    preparedEffects.forEach((eff, i) =>
+    // A gate reads the card's state as the preview has it now, as the play reads it when it runs.
+    const gateHolds = (gate, target) => !gate || evalPredicate(combat, gate, {
+        owner: p,
+        source: p,
+        target,
+        card: action.card,
+        meta: action.meta,
+    });
+    const composedRows = (eff, i, depth, primary) =>
     {
+        const children = depth < MaxComposeDepth(combat)
+            ? Compose.PlannedChildren(combat, action, eff)
+            : [];
+        const group = {
+            effects: children,
+            parentIndex: i,
+            startApplied: [...applied],
+            plans: new Map(),
+        };
+        const holds = children.map(child => gateHolds(child.if, primary));
+        return children.map((child, index) => (
+            {
+                holds: holds[index],
+                row: previewEffect(child, i, depth + COMPOSE_STEP, { group, index }),
+            }
+        ));
+    };
+    const previewEffect = (eff, i, depth, slot = null) =>
+    {
+        const nested = depth > TOP_DEPTH;
         if (typeof eff.op !== 'string')
         {
-            return;
+            return null;
         }
         action.previewSelfBlockGained = selfBlockGained;
-        const authoredIndex = (def.effects || []).indexOf(chargedEffects[i]);
+        const authoredIndex = nested ? NO_INDEX : (def.effects || []).indexOf(chargedEffects[i]);
         const entry = { op: eff.op, target: eff.target || null };
         const primary = firstResolvedTarget(combat, action, eff);
         action.effect = eff;
@@ -626,17 +687,17 @@ function previewCard(
             manaSpent: paidCosts.mana,
             staminaSpent: paidCosts.stamina,
         };
-        if (!deferredCharges.has(i))
-        {
-            R.attachAbilityCharges(action, charges, applied, combat);
-        }
+        // Card order decides who takes a charge, as the play does: the children of an earlier
+        // composed effect are previewed (and attached) before the effect after them.
+        R.attachAbilityCharges(action, charges, applied, combat);
         switch (eff.op)
         {
             case 'damage':
             {
                 const attackTags = A.attackTagsFor(action, eff, combat.registries);
                 const carrier = action.card;
-                const isCounterReply = action.card.combatProfile?.maneuver === 'counter';
+                const isCounterReply = !nested
+                    && action.card.combatProfile?.maneuver === 'counter';
                 entry.hits = isCounterReply
                     ? previewCounter(primary, i).hitDamages.length
                     : evalPreview(combat, action, eff.hits != null ? eff.hits : 1, primary);
@@ -651,14 +712,7 @@ function previewCard(
                     : null;
                 // A row whose `if` does not hold now (the Starstone pair: one branch or the other) is priced at its potential value but does not run,
                 // so what it would have done to the target (Poise, Block, a break) must not reach the rows after it: its detached state is put back.
-                const skipped = eff.if
-                    && !evalPredicate(combat, eff.if, {
-                        owner: p,
-                        source: p,
-                        target: primary,
-                        card: action.card,
-                        meta: action.meta,
-                    });
+                const skipped = !gateHolds(eff.if, primary);
                 const restore = skipped
                     ? living.map(e => [e.id, PreviewStateSnapshot(damagePreviewStates.get(e.id))])
                     : [];
@@ -669,7 +723,7 @@ function previewCard(
                     const result = isCounterReply
                         ? previewCounter(e, i)
                         : !configuredCombat(combat) && combat.combatExpansionVersion === 2
-                        ? expandedPreview(e, i)
+                        ? expandedPreview(e, i, slot)
                         : previewDamageHits(
                             combat,
                             p,
@@ -1055,6 +1109,14 @@ function previewCard(
                 entry.value = null;
                 break;
             }
+            case 'repeat':
+            case 'ifElse':
+            case 'forEach':
+            case 'chance':
+            {
+                ComposedEntry(entry, composedRows(eff, i, depth, primary));
+                break;
+            }
             default:
                 entry.value = null;
         }
@@ -1123,7 +1185,15 @@ function previewCard(
                 tokens[hitsToken] = entry.hits;
             }
         }
-        values.push(entry);
+        return entry;
+    };
+    preparedEffects.forEach((eff, i) =>
+    {
+        const entry = previewEffect(eff, i, TOP_DEPTH);
+        if (entry)
+        {
+            values.push(entry);
+        }
     });
     // A Counter with no authored damage effect (a support-only Counter) still returns half the incoming hit under Core 2:
     // the conditional return is read from the revealed attack, independent of any damage opcode.

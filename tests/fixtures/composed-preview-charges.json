@@ -1,0 +1,120 @@
+{
+  "$note": "Fixtures for the composed-preview and charge-ownership tests: effect lists, the pending charge and the event the played damage is read from.",
+  "damageEvent": "damageDealt",
+  "chargeDamage": {
+    "key": "fixture.preview.charge",
+    "damage": 4
+  },
+  "composedCases": [
+    "repeatDamage",
+    "ifElseDamage",
+    "chanceDamage",
+    "chooseOneDamage"
+  ],
+  "effects": {
+    "repeatDamage": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "ifElseDamage": [
+      {
+        "op": "ifElse",
+        "when": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "then": [],
+        "else": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "chanceDamage": [
+      {
+        "op": "chance",
+        "pct": 100,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "chooseOneDamage": [
+      {
+        "op": "chooseOne",
+        "options": [
+          {
+            "id": "first",
+            "do": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 6
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "gatedRepeatThenTopDamage": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 7
+      }
+    ],
+    "openRepeatThenTopDamage": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 7
+      }
+    ]
+  },
+  "ownerCases": [
+    "gatedRepeatThenTopDamage",
+    "openRepeatThenTopDamage"
+  ]
+}

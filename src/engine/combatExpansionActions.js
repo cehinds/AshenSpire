@@ -261,6 +261,8 @@ export function beginExpandedAction(ctx, group, source) {
 export function previewExpandedActions(ctx, actions, options) {
   const local = Foundation.candidateState(ctx, { detached: true });
   local._expansionPreview = true;
+  // The preview holds the charge as the play does, so composed children and a deferred effect share it.
+  if (options.heldCharges) local.pendingAbilityPlay = { ...local.pendingAbilityPlay, chargeAllocation: structuredClone(options.heldCharges) };
   local.queue = []; local.emit = () => {}; local.enqueue = () => {};
   const entity = original => original && expansionEntity(local, { id: original.id, playerId: ctx.playerIdForEntity?.(original) });
   const copied = actions.map(action => ({ ...action, source: entity(action.source), owner: entity(action.owner), target: entity(action.target), meta: { ...action.meta } }));
