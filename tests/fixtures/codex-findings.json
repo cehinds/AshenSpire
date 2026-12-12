@@ -17,7 +17,7 @@
     "maxStamina": 20,
     "stamina": 20,
     "energyMax": 20,
-    "drawPerTurn": 2
+    "drawPerTurn": 3
   },
   "powerTag": "trait:power",
   "choiceBlock": 5,
@@ -188,7 +188,58 @@
         ],
         "else": []
       }
+    ],
+    "gatedRepeat": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "if": {
+          "p": "hasBlock",
+          "of": "owner"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "onceRepeat": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "oncePerTurn": true,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
     ]
   },
-  "turnDuration": "turn"
+  "turnDuration": "turn",
+  "expandedOptions": {
+    "combatExpansionVersion": 2
+  },
+  "resolvedChainTrigger": {
+    "on": "cardResolved",
+    "if": {
+      "p": "chain",
+      "family": "maneuver:"
+    },
+    "do": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 10
+      }
+    ]
+  },
+  "resolvedBlock": 10,
+  "playsStep": 1,
+  "playsTwice": 2
 }

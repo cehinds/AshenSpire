@@ -43,7 +43,7 @@ function playerWithDeck()
     };
 }
 
-export function StartFight(cardOverrides)
+export function StartFight(cardOverrides, combatOptions = {})
 {
     const base = createRegistries(contentBundle);
     const card = fixtureCard(base, cardOverrides);
@@ -52,6 +52,7 @@ export function StartFight(cardOverrides)
         cards: {
             ...base.cards,
             get: (id) => (id === fixture.cardId ? card : base.cards.get(id)),
+            has: (id) => id === fixture.cardId || base.cards.has(id),
         },
     };
     return createCombat({
@@ -59,6 +60,7 @@ export function StartFight(cardOverrides)
         rng: createRng(fixture.seed),
         player: playerWithDeck(),
         enemyIds: fixture.enemyIds,
+        ...combatOptions,
     });
 }
 

@@ -228,12 +228,13 @@ export function abilityResolved(ctx) {
   const play = ctx.pendingAbilityPlay;
   if (!play || hasCardChoice(ctx)) return null;
   delete ctx.pendingAbilityPlay;
-  if (play.chainTags) RecordPlay(ctx, ctx.player, play.chainTags);
   ctx.emit('cardResolved', { ...(play.ref.rangeLineagePlan?{rangeLifecycleCarrier:play.ref}:{}), ...play.before, cardInstanceId: play.instance.instanceId, cardId: play.instance.cardId, cardType: play.kind, cardTags: play.ref.authoredTags || play.ref.tags || [], abilityKind: play.ref.abilityKind, printedManaCost: play.printedManaCost, targetId: play.targetId, sourceId: ctx.player.id, ...(ctx.playerKey ? { sourcePlayerId: ctx.playerKey, playerId: ctx.playerKey } : {}), magicalResolved: play.ref.abilityKind === 'spell',
     ...(ctx.gameProfile?.foundation?.mode === 'configured' ? {
       ...(Object.hasOwn(play.ref, 'usedArmamentId') ? { usedArmamentId: play.ref.usedArmamentId } : {}),
       ...(play.ref.grantedBy ? { grantedBy: play.ref.grantedBy } : {}),
       ...(play.ref.sourceHand ? { sourceHand: play.ref.sourceHand } : {}),
     } : {}) });
+  // Logged after the emit, so cardResolved triggers read only the plays before this card.
+  if (play.chainTags) RecordPlay(ctx, ctx.player, play.chainTags);
   return play;
 }

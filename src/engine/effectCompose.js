@@ -4,6 +4,7 @@
 // names a for-each can walk over: balance.combatRules.compose.
 import * as Triggers from './triggers.js';
 import * as Targets from './actions/actionTargets.js';
+import { allowAbilityOnce } from './abilityRiders.js';
 import { hasCardChoice } from './cardZones.js';
 import { effectGrammarConfig } from '../model/effectConfig.js';
 
@@ -234,9 +235,27 @@ export function ComposeHandlers(execute)
     };
 }
 
+// The wrapper's own gates, checked once as the unopened repeat would check them when it runs.
+function wrapperRuns(ctx, action, effect)
+{
+    const condition = effect[NESTED.conditionField];
+    if (condition && !Triggers.evalPredicate(ctx, condition, predicateContext(action)))
+    {
+        return false;
+    }
+    const marker = effect[NESTED.oncePerTurnField];
+    if (!marker)
+    {
+        return true;
+    }
+    const owner = action.owner || action.source || ctx.player;
+    return allowAbilityOnce(owner, marker, action.card, action.meta?.abilityEffectIndex ?? effect.op);
+}
+
 /**
  * The planned actions with each repeat opened into its rounds, so contact planning (reactions,
- * hit receipts) sees the damage a repeat will deal. Each effect still runs once, as its own action.
+ * hit receipts) sees the damage a repeat will deal. Each effect still runs once, as its own
+ * action; the repeat's own if and once-per-turn gates are checked here, once, not per round.
  */
 export function OpenRepeats(ctx, actions)
 {
@@ -246,6 +265,10 @@ export function OpenRepeats(ctx, actions)
         if (effect?.op !== NESTED.repeatOp)
         {
             return [action];
+        }
+        if (!wrapperRuns(ctx, action, effect))
+        {
+            return [];
         }
         const asked = Targets.EvalNum(ctx, action, effect.times, FIRST);
         const times = Math.min(asked, rulesOf(ctx).maxRepeat);
