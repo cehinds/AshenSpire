@@ -342,15 +342,15 @@ export function ShippedCardTypes()
 }
 
 /** Studio hands in the card categories it is editing, so faces follow them before a deploy. */
-export function SetCardTypesPreview(document)
+export function SetCardTypesPreview(categories)
 {
-    if (!document?.types)
+    if (!categories?.types)
     {
         return;
     }
     pristineCardTypes ??= structuredClone(balanceCardTypes);
-    balanceCardTypes.flagDefaults = document.flagDefaults;
-    balanceCardTypes.types.splice(0, balanceCardTypes.types.length, ...document.types);
+    balanceCardTypes.flagDefaults = categories.flagDefaults;
+    balanceCardTypes.types.splice(0, balanceCardTypes.types.length, ...categories.types);
 }
 
 // The marks the card's tags add to its footer ride on the identity, so every surface draws them.

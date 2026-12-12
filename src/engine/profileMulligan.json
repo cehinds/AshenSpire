@@ -8,7 +8,7 @@
   "limitToken": "{limit}",
   "errors": {
     "off": "Mulligan is not allowed",
-    "window": "Mulligan is only allowed once, before the first card of turn 1",
+    "openingWindow": "Mulligan is only allowed once, before the first card of turn 1",
     "pick": "Select up to {limit} cards from your hand to mulligan"
   }
 }
