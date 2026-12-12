@@ -1,3 +1,4 @@
+import { ActiveWorld } from '../uiContent.js';
 import { behaviorModel } from './BehaviorModel.js';
 import { ComponentModel } from './ComponentModel.js';
 import { UI_COMPONENTS as UI } from './UiComponentId.js';
@@ -27,7 +28,7 @@ function particles(count = GATE.motion.particles.defaultCount) {
 export function startupGateModel({
   inputFamily = 'keyboard',
   wordmark = 'ASHEN SPIRE',
-  subtitle = 'A ROGUELIKE DECKBUILDER',
+  subtitle = ActiveWorld?.subtitle?.toUpperCase() ?? 'A ROGUELIKE DECKBUILDER',
   overline = '',
   prompts = DEFAULT_PROMPTS,
   particleCount = GATE.motion.particles.defaultCount,

@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import topbar from '../tools/score-studio/studio/workspace/config/topbar.json' with { type: 'json' };
 import menuMap from '../tools/score-studio/studio/workspace/menus/menuMap.json' with { type: 'json' };
@@ -17,77 +18,64 @@ import {
     PickTopbarStage,
 } from '../tools/score-studio/studio/workspace/topbar/topbarFit.js';
 
-const MENUS_WIDTH = 230;
-const PADDING = 16;
-const SEPARATOR = '-';
-const NOTE_PREFIX = '$';
-const BACKING_KEYS = [
-    'command',
-    'link',
-    'info',
-    'action',
-    'section',
-];
-const ID_KEYS = [
-    'command',
-    'link',
-    'info',
-];
-const WIDTH_STAGES = [
-    [1264, topbar.fit.stages.full],
-    [1000, topbar.fit.stages.scaled],
-    [760, topbar.fit.stages.scaled],
-    [620, topbar.fit.stages.icons],
-    [500, topbar.fit.stages.menu],
-];
+import cases from './fixtures/score-studio-workspace-topbar.json' with { type: 'json' };
 
-test('the top bar fit picks the full, scaled, icon and folded stages by width', () =>
+const {
+    menusWidth: MENUS_WIDTH,
+    padding: PADDING,
+    separator: SEPARATOR,
+    notePrefix: NOTE_PREFIX,
+    backing: BACKING_KEYS,
+    ids: ID_KEYS,
+} = cases;
+
+test(cases.titles.widths, () =>
 {
-    for (const [width, stage] of WIDTH_STAGES)
+    for (const [width, stage] of cases.stages)
     {
         const picked = PickTopbarStage(width - PADDING, MENUS_WIDTH);
-        assert.equal(picked.stage, stage, `${width}px`);
+        assert.equal(picked.stage, topbar.fit.stages[stage], width + cases.unit);
     }
 });
 
-test('the fixed stage uses each part\'s fixed width and a scaled one stays between the bounds', () =>
+test(cases.titles.bounds, () =>
 {
-    const full = PickTopbarStage(1264 - PADDING, MENUS_WIDTH);
+    const full = PickTopbarStage(cases.full - PADDING, MENUS_WIDTH);
     Object.entries(topbar.fit.widths).forEach(([part, [, fixed]]) =>
     {
         assert.equal(full.sizes[part], fixed, part);
     });
-    const scaled = PickTopbarStage(900 - PADDING, MENUS_WIDTH);
+    const scaled = PickTopbarStage(cases.scaled - PADDING, MENUS_WIDTH);
     Object.entries(topbar.fit.widths).forEach(([part, [smallest, fixed]]) =>
     {
         assert.ok(scaled.sizes[part] >= smallest && scaled.sizes[part] <= fixed, part);
     });
 });
 
-test('the icon and folded stages use the icon widths', () =>
+test(cases.titles.icons, () =>
 {
-    const icons = PickTopbarStage(620 - PADDING, MENUS_WIDTH);
+    const icons = PickTopbarStage(cases.icons - PADDING, MENUS_WIDTH);
     assert.deepEqual(icons.sizes, topbar.fit.icons);
-    assert.deepEqual(PickTopbarStage(500 - PADDING, MENUS_WIDTH).sizes, topbar.fit.icons);
+    assert.deepEqual(PickTopbarStage(cases.folded - PADDING, MENUS_WIDTH).sizes, topbar.fit.icons);
 });
 
-test('the menus fold into the burger once they leave the name no room beside the fold button', () =>
+test(cases.titles.fold, () =>
 {
-    const foldWidth = 72;
-    const menusWidth = 361;
+    const foldWidth = cases.foldWidth;
+    const menusWidth = cases.groupWidth;
     const room = menusWidth + topbar.fit.gap + foldWidth + topbar.fit.burger.nameMinPx;
     assert.equal(MenusNeedBurger(room, menusWidth, foldWidth), false);
     assert.equal(MenusNeedBurger(room - 1, menusWidth, foldWidth), true);
 });
 
-test('the fit table matches the mockup TOPBAR_FIT', () =>
+test(cases.titles.mockup, () =>
 {
     const mockupFile = fileURLToPath(
-        new URL('../docs/design/mockup/studio-workspace-mockup.html', import.meta.url),
+        new URL(cases.mockup, import.meta.url),
     );
-    const source = readFileSync(mockupFile, 'utf8');
+    const source = readFileSync(mockupFile, cases.encoding);
     const block = source.match(/const TOPBAR_FIT = (\{[\s\S]*?\n  \});/)[1];
-    const mockup = new Function(`return ${block};`)();
+    const mockup = new Function(cases.returnValue + block)();
     assert.deepEqual(topbar.fit.widths, mockup.widths);
     assert.deepEqual(topbar.fit.icons, mockup.icons);
     assert.equal(topbar.fit.gap, mockup.gap);
@@ -115,27 +103,27 @@ function droppedIds()
     return Object.keys(menuMap.dropped).filter((id) => !id.startsWith(NOTE_PREFIX));
 }
 
-test('every Studio menu command id is mapped in the menu map or listed as dropped', () =>
+test(cases.titles.coverage, () =>
 {
     const mapped = new Set(mappedIds());
     const covered = new Set([...mapped, ...droppedIds()]);
     const missing = StudioCommandIds().filter((id) => !covered.has(id));
-    assert.deepEqual(missing, [], 'commands in neither the map nor dropped');
+    assert.deepEqual(missing, [], cases.missing);
     droppedIds().forEach((id) =>
     {
-        assert.ok(!mapped.has(id), `${id} is both mapped and dropped`);
-        assert.ok(menuMap.dropped[id].length > 0, `${id} has no reason`);
+        assert.ok(!mapped.has(id), id + cases.duplicate);
+        assert.ok(menuMap.dropped[id].length > 0, id + cases.noReason);
     });
 });
 
-test('every id the menu map names is a Studio command id', () =>
+test(cases.titles.mapped, () =>
 {
     const known = new Set(StudioCommandIds());
     [...mappedIds(), ...droppedIds()]
-        .forEach((id) => assert.ok(known.has(id), `${id} is not in menuCommands.json`));
+        .forEach((id) => assert.ok(known.has(id), id + cases.unknown));
 });
 
-test('no menu map row lacks both a Studio command and the not-wired state', () =>
+test(cases.titles.backing, () =>
 {
     const lacking = mapEntries().filter((entry) =>
     {
@@ -145,12 +133,12 @@ test('no menu map row lacks both a Studio command and the not-wired state', () =
     assert.deepEqual(lacking, []);
     mapEntries().filter((entry) => entry.notWired).forEach((entry) =>
     {
-        assert.ok(!BACKING_KEYS.some((key) => entry[key]), 'a not-wired row names nothing to run');
-        assert.ok(entry.labelKey, 'a not-wired row needs words');
+        assert.ok(!BACKING_KEYS.some((key) => entry[key]), cases.both);
+        assert.ok(entry.labelKey, cases.words);
     });
 });
 
-test('every head and word key in the menu map resolves to text', () =>
+test(cases.titles.labels, () =>
 {
     const labelKeys = mapEntries().map((entry) => entry.labelKey).filter(Boolean);
     const heads = Object.values(menuMap.menus)
@@ -160,51 +148,46 @@ test('every head and word key in the menu map resolves to text', () =>
     [...labelKeys, ...heads].forEach((key) => assert.notEqual(StudioText(key), key, key));
 });
 
-test('the menu bar names File, Edit, View, Content, Debug, Git, Tools, Window, Help', () =>
+test(cases.titles.heads, () =>
 {
     assert.deepEqual(
         menuMap.heads,
-        ['File', 'Edit', 'View', 'Content', 'Debug', 'Git', 'Tools', 'Window', 'Help'],
+        cases.labels,
     );
-    assert.equal(menuMap.lockedMenu, 'Window');
+    assert.equal(menuMap.lockedMenu, cases.locked);
     assert.deepEqual(Object.keys(menuMap.menus), menuMap.heads);
 });
 
-test('File lists Project before New, wires New loadout, and Content covers all content kinds', () =>
+test(cases.titles.rules, () =>
 {
     const fileHeads = menuMap.menus.File
         .filter((entry) => entry.head)
         .map((entry) => entry.head);
-    assert.deepEqual(fileHeads, [
-        'workspaceTopbar.menus.heads.project',
-        'workspaceTopbar.menus.heads.new',
-    ]);
-    assert.ok(menuMap.menus.File.some((entry) => entry.action === 'newLoadout'));
+    assert.deepEqual(fileHeads, cases.fileHeads);
+    assert.ok(menuMap.menus.File.some((entry) => entry.action === cases.newLoadout));
 
     const contentHeads = menuMap.menus.Content
         .filter((entry) => entry.head)
         .map((entry) => entry.head);
-    assert.deepEqual(contentHeads, [
-        'workspaceTopbar.menus.heads.cards',
-        'workspaceTopbar.menus.heads.deck',
-        'workspaceTopbar.menus.heads.loadouts',
-        'workspaceTopbar.menus.heads.items',
-        'workspaceTopbar.menus.heads.classes',
-        'workspaceTopbar.menus.heads.characters',
-    ]);
+    assert.deepEqual(contentHeads, cases.contentHeads);
 
     const ruleSections = mapEntries()
-        .filter((entry) => entry.action === 'rulesSection')
+        .filter((entry) => entry.action === cases.rules)
         .map((entry) => entry.arg);
     assert.ok(ruleSections.length > 0);
-    ruleSections.forEach((sectionId) =>
+    const registry = fileURLToPath(new URL(cases.registry, import.meta.url));
+    const sections = JSON.parse(readFileSync(registry, cases.encoding)).sections;
+    const known = new Set(sections.map(section =>
     {
-        const sectionFile = fileURLToPath(
-            new URL(`../tools/score-studio/contentEditor/sections/${sectionId}.json`, import.meta.url),
-        );
-        const section = JSON.parse(readFileSync(sectionFile, 'utf8'));
-        assert.equal(section.id, sectionId, `rulesSection ${sectionId} exists`);
-    });
+        const source = section.$include;
+        return source
+            ? JSON.parse(readFileSync(resolve(dirname(registry), source), cases.encoding)).id
+            : section.id;
+    }));
+    for (const id of ruleSections)
+    {
+        assert.ok(known.has(id), id);
+    }
 });
 
 // The menu model: rows from the map, with Studio's state handed in.
@@ -216,27 +199,27 @@ function fakeDeps(overrides = {})
         ran,
         text: (key) => key,
         command: (id) => ({
-            label: `label:${id}`,
+            label: cases.idLabel + id,
             hidden: false,
             disabled: false,
         }),
         runCommand: (id) => ran.push(id),
         link: (id) => ({
-            label: `link:${id}`,
-            href: `https://example.test/${id}`,
+            label: cases.linkLabel + id,
+            href: cases.linkPrefix + id,
         }),
         openLink: (href) => ran.push(href),
         actions: {
             pane: (entry) => ({
-                label: `pane:${entry.arg}`,
+                label: cases.paneLabel + entry.arg,
                 run: () => ran.push(entry.arg),
             }),
         },
         sections: {
             layouts: () => [
                 {
-                    label: 'layout one',
-                    run: () => ran.push('layout'),
+                    label: cases.layoutLabel,
+                    run: () => ran.push(cases.layout),
                 },
             ],
         },
@@ -244,64 +227,69 @@ function fakeDeps(overrides = {})
     };
 }
 
-test('a command row runs Studio\'s command, and a disabled command shows its reason', () =>
+test(cases.titles.commands, () =>
 {
     const deps = fakeDeps({
         command: (id) => ({
             label: id,
             hidden: false,
-            disabled: id === 'off',
+            disabled: id === cases.off,
         }),
     });
-    const rows = BuildMenuRows([{ command: 'on', icon: '+' }, { command: 'off' }], deps);
+    const rows = BuildMenuRows([{ command: cases.on, icon: cases.plus }, { command: cases.off }], deps);
     rows[0].run();
-    assert.deepEqual(deps.ran, ['on']);
-    assert.equal(rows[0].icon, '+');
+    assert.deepEqual(deps.ran, [cases.on]);
+    assert.equal(rows[0].icon, cases.plus);
     assert.equal(rows[1].run, undefined);
-    assert.equal(rows[1].stateTip, 'workspaceTopbar.menus.unavailable');
+    assert.equal(rows[1].stateTip, cases.unavailable);
+    const blocked = fakeDeps({
+        command: label => ({ label, disabled: true, reason: cases.reason }),
+    });
+    const [row] = BuildMenuRows([{ command: cases.off }], blocked);
+    assert.equal(row.stateTip, cases.reason);
 });
 
-test('a hidden command leaves no row, and its head and dividers go with it', () =>
+test(cases.titles.hidden, () =>
 {
     const deps = fakeDeps({
         command: (id) => ({
             label: id,
-            hidden: id !== 'shown',
+            hidden: id !== cases.shown,
             disabled: false,
         }),
     });
     const entries = [
-        { head: 'one' },
-        { command: 'gone' },
+        { head: cases.one },
+        { command: cases.gone },
         SEPARATOR,
-        { head: 'two' },
-        { command: 'shown' },
+        { head: cases.two },
+        { command: cases.shown },
         SEPARATOR,
-        { command: 'gone' },
+        { command: cases.gone },
     ];
     const rows = BuildMenuRows(entries, deps);
-    assert.deepEqual(rows.map((row) => row.head ?? row.label), ['two', 'shown']);
+    assert.deepEqual(rows.map((row) => row.head ?? row.label), [cases.two, cases.shown]);
 });
 
-test('a not-wired row has words and no action; a link, an action and a section build rows', () =>
+test(cases.titles.types, () =>
 {
     const deps = fakeDeps();
     const entries = [
-        { labelKey: 'plain', notWired: true },
-        { link: 'menu-git-repository' },
-        { action: 'pane', arg: 'P' },
-        { section: 'layouts' },
+        { labelKey: cases.plain, notWired: true },
+        { link: cases.repository },
+        { action: cases.pane, arg: cases.paneId },
+        { section: cases.layouts },
     ];
     const rows = BuildMenuRows(entries, deps);
-    assert.equal(rows[0].label, 'plain');
+    assert.equal(rows[0].label, cases.plain);
     assert.equal(rows[0].run, undefined);
     rows[1].run();
     rows[2].run();
     rows[3].run();
-    assert.deepEqual(deps.ran, ['https://example.test/menu-git-repository', 'P', 'layout']);
+    assert.deepEqual(deps.ran, [cases.linkPrefix + cases.repository, cases.paneId, cases.layout]);
 });
 
-test('every row built from the real menu map has an action or an explained disabled state', () =>
+test(cases.titles.states, () =>
 {
     const row = (entry) => ({
         label: entry.arg ?? entry.action,
@@ -309,7 +297,7 @@ test('every row built from the real menu map has an action or an explained disab
     });
     const deps = fakeDeps({
         actions: new Proxy({}, { get: () => row }),
-        sections: new Proxy({}, { get: () => () => [row({ arg: 'section row' })] }),
+        sections: new Proxy({}, { get: () => () => [row({ arg: cases.section })] }),
     });
     Object.entries(menuMap.menus).forEach(([name, entries]) =>
     {
@@ -317,21 +305,21 @@ test('every row built from the real menu map has an action or an explained disab
             .filter((built) => built !== SEPARATOR && !built.head)
             .forEach((built) =>
             {
-                const notWired = !('run' in built) && !('stateTip' in built);
-                assert.ok(built.run || 'stateTip' in built || notWired, `${name}: ${built.label}`);
+                const notWired = !(cases.run in built) && !(cases.stateTip in built);
+                assert.ok(built.run || cases.stateTip in built || notWired, name + cases.colon + built.label);
             });
     });
 });
 
-test('the merged list holds every menu under its name, without dividers', () =>
+test(cases.titles.merged, () =>
 {
     const menus = {
-        File: [{ command: 'a' }, SEPARATOR, { command: 'b' }],
-        Edit: [{ command: 'c' }],
+        File: [{ command: cases.a }, SEPARATOR, { command: cases.b }],
+        Edit: [{ command: cases.c }],
     };
-    const merged = BuildMergedRows(menus, ['File', 'Edit'], fakeDeps());
+    const merged = BuildMergedRows(menus, cases.mergeHeads, fakeDeps());
     assert.deepEqual(
         merged.map((row) => row.head ?? row.label),
-        ['File', 'label:a', 'label:b', 'Edit', 'label:c'],
+        cases.merged,
     );
 });

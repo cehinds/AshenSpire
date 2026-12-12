@@ -8,18 +8,16 @@ import {
 import { ApplyPendingWeights } from './weightStaging.js';
 import { TextGroup } from './kit/text.js';
 import { Capitalise } from './studioCore.js';
-import { MenuPosition } from './workspace/kit/menuPlace.js';
+import { OpenAnchoredSurface, SurfaceKinds } from './kit/floatingSurface.js';
 import {
     DomEvent,
     DomTag,
     InputType,
     DomAttr,
-    KeyName,
 } from './kit/dom.js';
 
 const popoverText = TextGroup(config.textGroup);
 const NO_CLASS = config.noClass;
-const CAPTURE = config.capture;
 
 function make(
     tag,
@@ -58,36 +56,10 @@ function makeButton(text)
     return button;
 }
 
-function pixels(value)
-{
-    return `${value}${config.pixelUnit}`;
-}
-
-function placeNear(popover, anchor)
-{
-    const { width, height } = popover.getBoundingClientRect();
-    const place = MenuPosition({
-        anchorBox: anchor.getBoundingClientRect(),
-        hostBox: {
-            left: 0,
-            top: 0,
-            width: window.innerWidth,
-            height: window.innerHeight,
-        },
-        zoom: 1,
-        menuSize: { width, height },
-        edgePx: config.edgeMarginPx,
-    });
-    popover.style.overflowY = config.scrollOverflow;
-    popover.style.maxHeight = pixels(place.maxHeight);
-    popover.style.left = pixels(place.left);
-    popover.style.top = pixels(place.top);
-}
-
 export class FieldWeightPopover
 {
     #popover = null;
-    #unbind = [];
+    #release = null;
 
     get IsOpen()
     {
@@ -117,20 +89,20 @@ export class FieldWeightPopover
         const layer = anchor.closest(config.layerSelector) || document.body;
         layer.append(popover);
         this.#popover = popover;
-        placeNear(popover, anchor);
-        this.#bind();
+        this.#release = OpenAnchoredSurface(anchor, popover, {
+            variant: SurfaceKinds.editor,
+            margin: config.edgeMarginPx,
+            close: () => this.Close(),
+        });
         popover.querySelector(DomTag.Input)?.focus();
     }
 
     Close()
     {
+        this.#release?.();
+        this.#release = null;
         this.#popover?.remove();
         this.#popover = null;
-        for (const unbind of this.#unbind)
-        {
-            unbind();
-        }
-        this.#unbind = [];
     }
 
     #controls(weightKey, entry)
@@ -203,50 +175,5 @@ export class FieldWeightPopover
         close.addEventListener(DomEvent.Click, () => this.Close());
         actions.append(apply, close);
         return actions;
-    }
-
-    // Escape and an outside press close only the popover, never the dialog behind it.
-    #bind()
-    {
-        const onKey = event =>
-        {
-            if (event.key !== KeyName.Escape)
-            {
-                return;
-            }
-            event.preventDefault();
-            event.stopPropagation();
-            event.stopImmediatePropagation();
-            this.Close();
-        };
-        const onPointer = event =>
-        {
-            if (!this.#popover.contains(event.target))
-            {
-                this.Close();
-            }
-        };
-        document.addEventListener(
-            DomEvent.KeyDown,
-            onKey,
-            CAPTURE,
-        );
-        document.addEventListener(
-            DomEvent.PointerDown,
-            onPointer,
-            CAPTURE,
-        );
-        this.#unbind = [
-            () => document.removeEventListener(
-                DomEvent.KeyDown,
-                onKey,
-                CAPTURE,
-            ),
-            () => document.removeEventListener(
-                DomEvent.PointerDown,
-                onPointer,
-                CAPTURE,
-            ),
-        ];
     }
 }

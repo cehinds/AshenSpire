@@ -1,4 +1,5 @@
 // Sizes a textarea to its text: from the least rows to the most rows, then it scrolls.
+import { ObserveLayout } from '../../kit/coalescedRender.js';
 import kit from '../config/kit.json' with { type: 'json' };
 import { DomEvent } from '../../kit/dom.js';
 import { Pixels } from './el.js';
@@ -53,7 +54,7 @@ export function AutosizeTextarea(area, limits)
         return;
     }
     let lastWidth = 0;
-    new ResizeObserver(() =>
+    ObserveLayout(area, () =>
     {
         if (area.clientWidth === lastWidth)
         {
@@ -61,5 +62,5 @@ export function AutosizeTextarea(area, limits)
         }
         lastWidth = area.clientWidth;
         fit();
-    }).observe(area);
+    });
 }

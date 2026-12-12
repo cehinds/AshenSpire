@@ -3,6 +3,7 @@
 import popoverConfig from './deployPopover.json' with { type: 'json' };
 import menuConfig from './kit/vsMenu.json' with { type: 'json' };
 import { Render } from '../dialogKit.js';
+import { OpenAnchoredSurface, SurfaceKinds } from './kit/floatingSurface.js';
 import { DomEvent } from './kit/dom.js';
 
 const {
@@ -25,20 +26,6 @@ function stepFocus(menu, direction)
     }
     const index = focusable.indexOf(document.activeElement);
     focusable[(index + direction + focusable.length) % focusable.length].focus();
-}
-
-function placeBelow(menu, anchor, alignRight)
-{
-    const box = anchor.getBoundingClientRect();
-    const menuBox = menu.getBoundingClientRect();
-    const rawLeft = alignRight
-        ? box.right - menuBox.width
-        : box.left;
-    const maxLeft = window.innerWidth - menuBox.width - popoverConfig.edgeGap;
-    const maxTop = window.innerHeight - menuBox.height - popoverConfig.edgeGap;
-    const rawTop = box.bottom + popoverConfig.anchorGap;
-    menu.style.left = `${Math.max(popoverConfig.edgeGap, Math.min(rawLeft, maxLeft))}px`;
-    menu.style.top = `${Math.max(popoverConfig.edgeGap, Math.min(rawTop, maxTop))}px`;
 }
 
 /** Closes the open popover, if any. */
@@ -70,22 +57,15 @@ export function OpenDeployPopover(anchor, build, {
     anchor.classList.add(Classes.open);
     anchor.setAttribute(Attribute.ariaExpanded, Values.true);
     document.body.append(menu);
-    placeBelow(menu, anchor, alignRight);
-    const onPointerDown = (event) =>
-    {
-        if (!menu.contains(event.target) && !anchor.contains(event.target))
-        {
-            close();
-        }
-    };
+    const release = OpenAnchoredSurface(anchor, menu, {
+        variant: SurfaceKinds.menu,
+        alignRight,
+        gap: popoverConfig.anchorGap,
+        margin: popoverConfig.edgeGap,
+        close,
+    });
     const onKeyDown = (event) =>
     {
-        if (event.key === Keys.escape)
-        {
-            event.stopPropagation();
-            close();
-            anchor.focus();
-        }
         if (event.key === Keys.arrowDown || event.key === Keys.arrowUp)
         {
             event.preventDefault();
@@ -101,17 +81,14 @@ export function OpenDeployPopover(anchor, build, {
             return;
         }
         openPopover = null;
+        release();
         menu.remove();
         anchor.classList.remove(Classes.open);
         anchor.setAttribute(Attribute.ariaExpanded, Values.false);
-        document.removeEventListener(DomEvent.PointerDown, onPointerDown, true);
         document.removeEventListener(DomEvent.KeyDown, onKeyDown, true);
-        window.removeEventListener(DomEvent.Resize, close);
         onClose?.();
     }
-    document.addEventListener(DomEvent.PointerDown, onPointerDown, true);
     document.addEventListener(DomEvent.KeyDown, onKeyDown, true);
-    window.addEventListener(DomEvent.Resize, close);
     openPopover = {
         menu,
         close,

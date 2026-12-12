@@ -166,6 +166,19 @@ export { balance as shippedBalance } from '../../src/content/balance.js';
 
 export { contentBundle } from '../../src/content/index.js';
 
+// Studio uses the loaded game’s rule grammar, combat queue and contrast checks.
+export { SCHEMAS } from '../../src/model/schemas.js';
+export { createCombat } from '../../src/engine/combat.js';
+export { createRegistries } from '../../src/model/registries.js';
+export { idSetProblems } from '../../src/model/validate/idSets.js';
+export { tagContextProblems } from '../../src/model/validate/tagContext.js';
+export { validateTriggers } from '../../src/model/validate/effectGrammar.js';
+export { emitEvent, triggerOwnerKey } from '../../src/engine/triggers.js';
+export { CardTriggerSources } from '../../src/engine/cardTriggers.js';
+export { SettleQueue, WaitingOnChoice } from '../../src/engine/combat/combatQueue.js';
+export { foundationTransaction } from '../../src/engine/combatRules.js';
+export { contrastRatio } from '../../src/framework/validate.js';
+
 export { gameFeatures } from '../../src/content/generated/gameFeatures.js';
 
 export { derivedStatCatalog } from '../../src/content/generated/derivedStatCatalog.js';

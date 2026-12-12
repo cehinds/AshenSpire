@@ -144,6 +144,24 @@
         "hintKey": "advancedSettings.rows.gameRulesHost.hint"
       },
       {
+        "id": "openOn",
+        "scope": "studio",
+        "type": "layoutChoice",
+        "setting": "openOn",
+        "optionLabelKeyPrefix": "advancedSettings.flyoutModes.",
+        "labelKey": "advancedSettings.rows.openOn.label",
+        "hintKey": "advancedSettings.rows.openOn.hint"
+      },
+      {
+        "id": "closeOn",
+        "scope": "studio",
+        "type": "layoutChoice",
+        "setting": "closeOn",
+        "optionLabelKeyPrefix": "advancedSettings.flyoutModes.",
+        "labelKey": "advancedSettings.rows.closeOn.label",
+        "hintKey": "advancedSettings.rows.closeOn.hint"
+      },
+      {
         "id": "solutionExplorerCollapsed",
         "scope": "studio",
         "type": "layoutToggle",

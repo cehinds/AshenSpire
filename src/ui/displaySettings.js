@@ -35,6 +35,57 @@ import { applyWireframeChoices } from './wireframeChoices.js';
 import { RestampModalWireframes } from './components/modalShell.js';
 import { restampWorkspaceFrames } from './components/w1Workspace.js';
 import { replanCategoryNavs } from './kit/categoryNav.js';
+import { ActiveWorld } from './uiContent.js';
+import { layeredArtUrl } from './layeredArt.js';
+import { packsPinned } from './assetPacks.js';
+import { whenArtSourceChanges } from './highResArt.js';
+
+const OFF = 'off';
+
+function applyWorld(root)
+{
+    if (!ActiveWorld)
+    {
+        return;
+    }
+    root.dataset.world = ActiveWorld.name;
+    for (const [key, value] of Object.entries(ActiveWorld.palette))
+    {
+        if (/^--[a-z-]+$/.test(key) && /^#[a-f0-9]{6}$/i.test(value))
+        {
+            root.style.setProperty(key, value);
+        }
+    }
+    applyWorldScenes(root);
+}
+
+// The gate draws before the web pack has loaded. Refresh its CSS URLs when
+// the first index arrives, after a retry and on every art tier change.
+whenArtSourceChanges(() =>
+{
+    if (ActiveWorld && globalThis.document?.documentElement)
+    {
+        applyWorldScenes(document.documentElement);
+    }
+});
+
+function applyWorldScenes(root)
+{
+    for (const [key, path] of Object.entries(ActiveWorld.scenes))
+    {
+        if (/^--world-[a-z-]+$/.test(key) && /^assets-display\/[a-z0-9/-]+\.webp$/i.test(path))
+        {
+            const resolved = layeredArtUrl(path);
+            if (resolved === path && packsPinned())
+            {
+                root.style.removeProperty(key);
+                continue;
+            }
+            const url = new URL(resolved, document.baseURI);
+            root.style.setProperty(key, `url("${url.href}")`);
+        }
+    }
+}
 
 // Handed in once by main.js (configureDisplaySettings), before first use.
 let UI;          // registries.balance.ui
@@ -510,10 +561,10 @@ export function applyDisplaySettings(settings) {
   document.documentElement.dataset.enemySpawnColumn = advancedPresentation.enemySpawnColumn;
   // Effects (owner, 2026-10-30): `data-effects` is the one root hook (off is the old Lite).
   // The fighter-motion options are body classes (`motion-attack-off`, ...), each independent of Effects.
-  document.documentElement.dataset.effects = effectsEnabled(settings) ? 'on' : 'off';
+  document.documentElement.dataset.effects = effectsEnabled(settings) ? 'on' : OFF;
   // Effects sub-switches: `data-fx-glow="off"` etc., read by FxOff(kind).
   const fx = FxFlags(settings);
-  for (const kind of Object.keys(fx)) document.documentElement.dataset[`fx${kind[0].toUpperCase()}${kind.slice(1)}`] = fx[kind] ? 'on' : 'off';
+  for (const kind of Object.keys(fx)) document.documentElement.dataset[`fx${kind[0].toUpperCase()}${kind.slice(1)}`] = fx[kind] ? 'on' : OFF;
   ApplySurfaceFlags(document.documentElement, settings);
   const motion = motionFlags(settings);
   for (const kind of Object.keys(motion)) document.body.classList.toggle(`motion-${kind}-off`, !motion[kind]);
@@ -582,14 +633,15 @@ export function applyDisplaySettings(settings) {
   // Same shape as `ambient` below: an unknown stored value lands on the default
   // rather than on a silent no-fade, and the default here restates the settings
   // row's `def` the way every fallback in this function does.
-  const wf = ['off', 'subtle', 'half', 'strong'].includes(settings.walkedFade) ? settings.walkedFade : 'half';
+  const wf = [OFF, 'subtle', 'half', 'strong'].includes(settings.walkedFade) ? settings.walkedFade : 'half';
   document.documentElement.dataset.walkedFade = wf;
   // Ambient effects level → data attr read by the title screen (ember count) + CSS.
-  const amb = ['off', 'low', 'normal', 'high'].includes(settings.ambient) ? settings.ambient : 'normal';
-  document.documentElement.dataset.ambient = effectsEnabled(settings) ? amb : 'off';
+  const amb = [OFF, 'low', 'normal', 'high'].includes(settings.ambient) ? settings.ambient : 'normal';
+  document.documentElement.dataset.ambient = effectsEnabled(settings) ? amb : OFF;
   // Accent theme → CSS variables on the root (falls back to gold).
   const accent = ACCENTS[settings.accent] || ACCENTS.gold;
   const root = document.documentElement.style;
+  applyWorld(document.documentElement);
   root.setProperty('--gold', accent.hex);
   root.setProperty('--accent-rgb', accent.rgb);
   // UI size — zoom the whole app (see applyUiScale). Auto flexes with the window.

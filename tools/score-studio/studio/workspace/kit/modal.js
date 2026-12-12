@@ -145,6 +145,10 @@ function runDialog(spec)
         openBoxes.push(shell.box);
         const finish = value =>
         {
+            if (content.canClose && !content.canClose(value))
+            {
+                return;
+            }
             const at = openBoxes.indexOf(shell.box);
             if (at !== NOT_FOUND)
             {
@@ -162,7 +166,7 @@ function runDialog(spec)
         bindBackdrop(shell.backdrop, finish);
         document.addEventListener(DomEvent.KeyDown, onKey);
         KitFrame().append(shell.backdrop);
-        content.focus(confirm);
+        content.focus(confirm, () => finish(spec.cancelValue));
     });
 }
 

@@ -1,0 +1,213 @@
+{
+    "$note": "Studio templates seed independent game profiles. The original profile inherits the shipped art and settings. Scene options are paths in the common layered art pack.",
+    "generated": "../../../../src/config/generated/ui.js?world=",
+    "stale": "The profile was written, but the game still has an older build. Relaunch the Studio server, reopen World styles and save again.",
+    "path": "content/config/ui/presentation/uiContent.json",
+    "note": "Presentation profiles authored in Score Studio. An empty active key restores the original game. The profiles change only art, colors and world text.",
+    "original": "",
+    "preset": "daybreak",
+    "copyPrefix": "style-",
+    "previewScene": "--world-title",
+    "previewArt": "assets/player-polish/scenes/spire-vista-desktop.webp",
+    "sceneLabels": {
+        "--world-title": "Title & opening",
+        "--world-creation": "Character & deck",
+        "--world-reward": "Rewards",
+        "--world-history": "History & journey’s end"
+    },
+    "choices": [
+        {
+            "value": "assets-display/layered/batch-10-location-streets--castle-grounds--backdrop.webp",
+            "label": "Castle grounds"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--great-tree--backdrop.webp",
+            "label": "Great tree"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--mountain-road--backdrop.webp",
+            "label": "Mountain road"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--forest-path--backdrop.webp",
+            "label": "Forest path"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--open-road--backdrop.webp",
+            "label": "Open road"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--astrologer-chamber--backdrop.webp",
+            "label": "Star chamber"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--castle-throne-room--backdrop.webp",
+            "label": "Throne room"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--city-street--backdrop.webp",
+            "label": "City street"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--village-lane--backdrop.webp",
+            "label": "Village lane"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--snowy-street--backdrop.webp",
+            "label": "Snowy street"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--volcanic-castle-exterior--backdrop.webp",
+            "label": "Volcanic citadel"
+        }
+    ],
+    "colors": {
+        "--bg": "Background",
+        "--bg-raise": "Raised surface",
+        "--panel": "Panel",
+        "--line": "Border",
+        "--line-soft": "Soft border",
+        "--map-structure": "Map roads",
+        "--parchment": "Text",
+        "--muted": "Secondary text",
+        "--environment-backdrop": "Battlefield",
+        "--world-accent": "Menu trim",
+        "--world-aura": "Light"
+    },
+    "contrast": [
+        [
+            "--parchment",
+            "--panel",
+            4.5
+        ],
+        [
+            "--muted",
+            "--bg",
+            4.5
+        ],
+        [
+            "--world-accent",
+            "--bg",
+            4.5
+        ],
+        [
+            "--map-structure",
+            "--bg",
+            3
+        ]
+    ],
+    "precision": 1,
+    "words": {
+        "intro": "Choose a look, then save it to the game. Your cards, combat rules and saves stay intact.",
+        "profile": "World profile",
+        "original": "Dark Fantasy · Original",
+        "copy": "Duplicate",
+        "copyName": "Copy",
+        "save": "Save to game",
+        "saved": "Saved to game",
+        "active": "In game",
+        "saving": "Saving and rebuilding…",
+        "preview": "Scene preview",
+        "title": "ASHEN SPIRE",
+        "originalHint": "The original uses the game’s own settings. Select another profile to customize it.",
+        "scenes": "Scenes",
+        "palette": "Palette",
+        "story": "Title & acts",
+        "routes": "Map encounters",
+        "act": "Act",
+        "contrast": "Text contrast",
+        "required": "Complete all fields and use a unique profile name.",
+        "unreadable": "Increase contrast",
+        "artError": "This scene could not load. Check the common art pack.",
+        "missing": "Save failed. The file changed. Reopen World styles to reload.",
+        "invalid": "Choose a scene from the library.",
+        "restore": "Revert changes",
+        "checking": "Checking the saved game…",
+        "mismatch": "The saved profile could not be verified.",
+        "blurb": "Description",
+        "label": "Name",
+        "live": "Preview saved title",
+        "game": "Saved title screen"
+    },
+    "gameTag": "iframe",
+    "gamePath": "./?shot=title",
+    "previewClass": "world-game",
+    "defaults": {
+        "name": "High Fantasy · Daybreak",
+        "subtitle": "The Starbound Realms",
+        "tagline": "Light the beacons. Call the realms to the Spire.",
+        "palette": {
+            "--bg": "#0c1b30",
+            "--bg-raise": "#142a44",
+            "--panel": "#193650",
+            "--line": "#476e89",
+            "--line-soft": "#63899f",
+            "--map-structure": "#a6dce3",
+            "--parchment": "#fff4d6",
+            "--muted": "#b7d1dc",
+            "--environment-backdrop": "#426b84",
+            "--world-accent": "#f6cd79",
+            "--world-aura": "#8aefea"
+        },
+        "scenes": {
+            "--world-title": "assets-display/layered/batch-10-location-streets--castle-grounds--backdrop.webp",
+            "--world-creation": "assets-display/layered/batch-10-location-streets--great-tree--backdrop.webp",
+            "--world-reward": "assets-display/layered/batch-10-location-streets--castle-throne-room--backdrop.webp",
+            "--world-history": "assets-display/layered/batch-10-location-streets--mountain-road--backdrop.webp"
+        },
+        "acts": {
+            "1": "ACT I: THE STARLIT MARCHES",
+            "2": "ACT II: THE COURT OF DAWN",
+            "3": "ACT III: THE CELESTIAL CROWN"
+        },
+        "nodes": {
+            "monster": {
+                "name": "Wild encounter",
+                "blurb": "Defeat a foe to earn cinders and choose a card."
+            },
+            "fight": {
+                "name": "Wild encounter",
+                "blurb": "Defeat a foe to earn cinders and choose a card."
+            },
+            "elite": {
+                "name": "Crown champion",
+                "blurb": "Face a champion to claim a relic."
+            },
+            "boss": {
+                "name": "Realm guardian",
+                "blurb": "Defeat the guardian at the end of this act."
+            },
+            "shrine": {
+                "name": "Wellspring of dawn",
+                "blurb": "Rest, improve an armament or mend an ally."
+            },
+            "merchant": {
+                "name": "Skyroad market",
+                "blurb": "Trade for cards, relics and flasks or remove a card."
+            },
+            "treasure": {
+                "name": "Starfall cache",
+                "blurb": "Claim a relic left by the starfarers."
+            },
+            "event": {
+                "name": "Veiled path",
+                "blurb": "Beyond the veil lies a meeting, a battle or a shrine."
+            },
+            "unknown": {
+                "name": "Veiled path",
+                "blurb": "Beyond the veil lies a meeting, a battle or a shrine."
+            }
+        }
+    },
+    "titles": {
+        "name": "Profile name",
+        "subtitle": "Subtitle",
+        "tagline": "Title message"
+    },
+    "name": "name",
+    "blurb": "blurb",
+    "style": "style",
+    "source": "src",
+    "error": "error",
+    "shell": "world-editor"
+}

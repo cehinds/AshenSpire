@@ -1,6 +1,13 @@
 {
   "$note": "drill lists the text lines that a click selects the text box for first; a double-click or Ctrl+click selects the line and Esc goes back up to the box. Which parts of a card face Studio lets you hover and select, and how the selection looks and behaves. Add a part here to make it selectable. A part names its CSS selector, its Game rules section (opened on select), its kind, and for a mark which attribute names it.",
   "faceSelector": ".illustrated-card-face",
+  "$note_editHosts": "Where a card face can be hovered, selected and moved: only views that show one card (the Card preview document and the Design view). Gallery tiles and deck thumbnails stay plain.",
+  "editHosts": [
+    ".card-preview-face:not([data-frozen])",
+    "#inspector-card-preview",
+    ".customization-view[data-customization-view='design']"
+  ],
+  "selectorJoin": ", ",
   "faceKeyHosts": [
     {
       "selector": "[data-tile-id]",
@@ -93,9 +100,10 @@
     {
       "id": "rankBadge",
       "label": "Rank badge",
-      "selector": ".card-rank",
+      "selector": ".studio-rank-badge, .card-rank",
       "section": "",
-      "kind": "badge"
+      "kind": "badge",
+      "componentId": "rank-bar"
     },
     {
       "id": "typeMark",

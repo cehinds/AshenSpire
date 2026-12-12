@@ -1,12 +1,6 @@
 {
     "$note": "Selecto draws the selection box on a card face host: drag on empty space and the parts it touches are selected. Shift adds, Ctrl or Cmd removes.",
     "library": "selecto",
-    "hosts": [
-        ".card-preview-face",
-        "#inspector-card-preview"
-    ],
-    "hostSeparator": ",",
-    "faceSelector": ".illustrated-card-face",
     "ignoreSelector": ".moveable-control-box, .moveable-area, .face-sel-chip",
     "options": {
         "hitRate": 0,

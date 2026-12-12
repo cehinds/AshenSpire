@@ -1,5 +1,6 @@
 // The Deploy & Lists pane as a whole: the body (tools, rows, summary footer; the mockup's
 // renderFBody and renderHBody), its redraw, and the install that fills pane F as the dock draws.
+import { ObserveLayout } from '../../kit/coalescedRender.js';
 import deployConfig from '../config/deploy.json' with { type: 'json' };
 import { OnDeployManifestChanged } from '../../deployManifestStore.js';
 import { SetPaneRevealer } from '../../deployPaneRegistry.js';
@@ -81,13 +82,13 @@ function drawDeployPane()
 // A narrow pane hides each row's class and count text (CSS), so the name keeps its width.
 function keepNarrowClass(list)
 {
-    new ResizeObserver(() =>
+    ObserveLayout(list, () =>
     {
         list.classList.toggle(
             deployConfig.narrow.class,
             list.clientWidth < deployConfig.narrow.belowPx,
         );
-    }).observe(list);
+    });
 }
 
 function buildList()

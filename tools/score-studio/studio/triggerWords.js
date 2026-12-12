@@ -500,7 +500,12 @@ function triggerClauses(def, trigger, clauseOf, bind)
     const projected = ProjectEffectsLikeCard(def, trigger.do || []);
     if (!bind || !(def.triggers || []).includes(trigger))
     {
-        return projected.map((effect) => literalClause(effect, clauseOf));
+        // Trigger actions keep literal amounts. Only a formula needs card projection.
+        return projected.map((effect, index) =>
+        {
+            const authored = trigger.do[index];
+            return literalClause(Number.isFinite(amountOf(authored)) ? authored : effect, clauseOf);
+        });
     }
     const numbered = bind(projected.map((effect) => clauseOf(effect, text.noArea)));
 

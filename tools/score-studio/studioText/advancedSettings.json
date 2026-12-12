@@ -9,6 +9,12 @@
     "workspace": "Workspace",
     "repo": "Repo"
   },
+  "flyoutModes": {
+    "click": "Click",
+    "hover": "Click or hover",
+    "clickAway": "Click outside or press Esc",
+    "leave": "Also close when the pointer leaves"
+  },
   "gameRulesHosts": {
     "$note": "The choices in the Game rules open in row.",
     "inspector": "Inspector",
@@ -73,6 +79,14 @@
       "label": "My edits",
       "button": "Copy to repo…",
       "hint": "Copy every changed workspace file into the linked checkout; files changed there since are skipped."
+    },
+    "openOn": {
+      "label": "Open folded panels",
+      "hint": "Choose how to open a panel from a tab at the edge of the workspace."
+    },
+    "closeOn": {
+      "label": "Close folded panels",
+      "hint": "Keep the panel open while you move between the preview and its settings."
     },
     "gameRulesHost": {
       "$note": "The row's label and hover hint.",

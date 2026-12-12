@@ -19,7 +19,13 @@
   "percent": 100,
   "percentUnit": "%",
   "rankBadgeClass": "studio-rank-badge",
-  "rankBadgeSelector": ":scope > .studio-rank-badge",
+  "rankBadgeSelector": ".studio-rank-badge",
+  "rankTransform": {
+    "$note": "Studio's score badge shares the game rank component. Offsets are percentages of the entire card.",
+    "part": "rankBadge",
+    "offsetX": "--studio-rank-x",
+    "offsetY": "--studio-rank-y"
+  },
   "rankBadgeTextGroup": "editorDock.rankBadge",
   "rankShift": {
     "same": "same",

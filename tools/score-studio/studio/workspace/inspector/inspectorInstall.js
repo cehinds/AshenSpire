@@ -37,6 +37,7 @@ import {
 } from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { FillTagsSection } from './tagsSection.js';
+import { DrawTransform, WatchTransform } from './componentTransform.js';
 import { FillLayersSection } from '../layers/layersSection.js';
 import { InstallSectionReach } from './sectionReach.js';
 import { DrawStudioSections, RenderStudioHost } from './studioSections.js';
@@ -197,6 +198,7 @@ function drawProperties(node, head)
         if (!showsItem() && !ShowsRecord())
         {
             DrawStudioSections(body, InspectedCard());
+            DrawTransform(body);
         }
         addSplitters(body);
         return;
@@ -288,6 +290,7 @@ export function InstallInspector()
     const removers = [
         OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn),
         InstallSectionReach(),
+        WatchTransform(),
         OnPanelsHook(PanelsHooks.panelsDrawn, ReleaseUndrawnView),
         OnInspectorChange(RedrawInspector),
         ...RECORD_EVENTS.map((name) => OnStudioEvent(name, redrawRecord)),

@@ -1,5 +1,6 @@
 // How row A's right side shrinks: fixed widths first, then smaller ones, then icons, then it
 // folds into one button. The choice is pure; FitTopbar() writes it onto the bar.
+import { ObserveLayout } from '../../kit/coalescedRender.js';
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { KitFrame } from '../kit/kitHost.js';
 import { Pixels } from '../kit/el.js';
@@ -116,10 +117,10 @@ export function InstallTopbarFit(onResize)
     {
         return;
     }
-    new ResizeObserver(() =>
+    ObserveLayout(frame, () =>
     {
         onResize?.();
         FitTopbar();
-    }).observe(frame);
+    });
     FitTopbar();
 }

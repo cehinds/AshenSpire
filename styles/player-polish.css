@@ -2377,3 +2377,72 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
     font-size: calc(18px / var(--ui-zoom, 1));
   }
 }
+
+/* Opt-in world presentation. The original keeps its own layers and palette. */
+:root[data-world] {
+  --world-scene-shade: linear-gradient(color-mix(in srgb, var(--bg) 20%, transparent), color-mix(in srgb, var(--bg) 40%, transparent));
+}
+:root[data-world] :is(.startup-gate, .title-screen, .customize, .draft, .history-screen, .gameover, .reward-backdrop) {
+  background-color: var(--bg);
+  background-image: linear-gradient(105deg, color-mix(in srgb, var(--bg) 54%, transparent), transparent 75%), var(--world-title);
+  background-position: center;
+  background-size: cover;
+}
+:root[data-world] .title-screen .tower-hall,
+:root[data-world] .startup-gate .tower-scene { display: none; }
+:root[data-world] .title-screen::before {
+  background: radial-gradient(ellipse at 75% 16%, color-mix(in srgb, var(--world-aura) 25%, transparent), transparent 56%);
+}
+/* Keep the wordmark clear of bright scene details and reserve the menu frame for Title. */
+:root[data-world] .startup-gate {
+  background-image:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg) 20%, transparent),
+      color-mix(in srgb, var(--bg) 58%, transparent) 45%,
+      color-mix(in srgb, var(--bg) 75%, transparent)),
+    var(--world-title);
+}
+:root[data-world] .startup-gate::after {
+  background: radial-gradient(ellipse at center, transparent, color-mix(in srgb, var(--bg) 35%, transparent));
+}
+:root[data-world] .title-screen .as-titlemenu {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--panel) 95%, transparent), color-mix(in srgb, var(--bg) 90%, transparent));
+  border-image: none;
+  border: 1px solid var(--world-accent);
+  box-shadow: inset 0 0 0 .36rem var(--bg), inset 0 0 0 .43rem var(--line-soft), 0 1rem 4rem color-mix(in srgb, var(--bg) 40%, transparent);
+}
+:root[data-world] :is(.title-screen, .startup-gate) .tm-name { color: var(--parchment); }
+:root[data-world] :is(.title-screen, .startup-gate) .tm-sub { color: var(--world-accent); }
+:root[data-world] :is(.customize, .draft) { background-image: var(--world-scene-shade), var(--world-creation); }
+:root[data-world] :is(.history-screen, .gameover) { background-image: var(--world-scene-shade), var(--world-history); }
+:root[data-world] .reward-backdrop { background-image: var(--world-scene-shade), var(--world-reward); }
+
+:root[data-world] .title-screen .as-titlemenu {
+  padding: clamp(1rem, 2.4vh, 2.5rem) clamp(1.4rem, 2.8vw, 3.2rem);
+  border-radius: var(--r-3);
+}
+:root[data-world] .title-screen .title-menu .tm-entry {
+  border-image: none;
+  border: 1px solid var(--line-soft);
+  background: color-mix(in srgb, var(--bg-raise) 85%, transparent);
+  color: var(--parchment);
+}
+:root[data-world] .title-screen .title-menu .slot-new {
+  border-color: var(--world-aura);
+  background: color-mix(in srgb, var(--panel) 80%, var(--world-aura));
+}
+:root[data-world] .title-screen .title-menu .tm-entry:is(:hover, :focus-visible) {
+  border-color: var(--world-accent);
+  background: var(--panel);
+  color: var(--world-accent);
+}
+:root[data-world] .title-screen .tm-foot { color: var(--parchment); line-height: 1.5; }
+@media (max-height: 600px) {
+  :root[data-world] .title-screen .as-titlemenu { padding-block: 1rem; }
+}
+
+:root[data-world][data-layout='narrow'] .title-screen .tm-sub {
+  padding-block: .45rem;
+  background: linear-gradient(90deg, transparent, var(--bg) 25% 75%, transparent);
+  text-shadow: 0 1px 2px var(--bg);
+}

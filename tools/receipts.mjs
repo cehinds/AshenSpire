@@ -510,7 +510,9 @@ else if (argv.includes('--check') || argv.length === 0) {
   const p = argv.indexOf('--pr');
   if (p >= 0) process.exit(checkPull(argv[p + 1]));
   const i = argv.indexOf('--since');
-  process.exit(check(i >= 0 ? argv[i + 1] : null));
+  // A long range writes more than a pipe can buffer. Let stdout drain so
+  // the verdict runner receives the final count as well as the receipt list.
+  process.exitCode = check(i >= 0 ? argv[i + 1] : null);
 } else {
   console.error('usage: node tools/receipts.mjs [--check] [--since <rev> | --pr <N|auto>] [--root <dir>] | --selftest');
   process.exit(2);

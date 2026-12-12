@@ -47,9 +47,32 @@ export function AllFaceParts()
     return allParts().slice();
 }
 
-function faceOf(element)
+/** The single-card views where faces are edited, as one selector. */
+export const EDIT_HOSTS = config.editHosts.join(config.selectorJoin);
+
+/** A face is edited only where one card is in view (an edit host) and while it is shown. */
+function isEditable(face)
+{
+    return Boolean(face?.closest(EDIT_HOSTS)) && face.checkVisibility();
+}
+
+/** The card faces a click, hover or handle may act on now. */
+export function EditableFaces()
+{
+    return [...document.querySelectorAll(config.faceSelector)].filter(isEditable);
+}
+
+function cardFaceOf(element)
 {
     return element?.closest?.(config.faceSelector) ?? null;
+}
+
+function faceOf(element)
+{
+    const face = cardFaceOf(element);
+    return isEditable(face)
+        ? face
+        : null;
 }
 
 function faceKeyOf(face)
@@ -79,7 +102,7 @@ function markIdOf(part, element)
 
 function entryFor(part, element)
 {
-    const face = faceOf(element);
+    const face = cardFaceOf(element);
     return {
         partId: part.id,
         markId: markIdOf(part, element),
@@ -141,7 +164,7 @@ function areaOf(element)
  */
 export function PartAtPoint(x, y)
 {
-    const faces = [...document.querySelectorAll(config.faceSelector)]
+    const faces = EditableFaces()
         .filter((face) => rectHolds(face, x, y));
     const found = [];
     for (const face of faces)
@@ -191,7 +214,7 @@ export function PartsOnFace(face)
 /** Every selectable part whose box holds the point, the innermost (smallest) first. */
 export function PartsAtPoint(x, y)
 {
-    return [...document.querySelectorAll(config.faceSelector)]
+    return EditableFaces()
         .filter((face) => rectHolds(face, x, y))
         .flatMap((face) => PartsOnFace(face))
         .filter((item) => rectHolds(item.element, x, y) && !isLocked(item.element))
@@ -201,7 +224,7 @@ export function PartsAtPoint(x, y)
 /** The entry that contains this one on its face (the closest enclosing part), or null. */
 export function ParentPartOf(entry)
 {
-    const face = faceOf(entry.element);
+    const face = cardFaceOf(entry.element);
     if (!face)
     {
         return null;
@@ -299,7 +322,7 @@ export function SameFaceEntry(left, right)
 export function FaceElementOf(entry)
 {
     const part = FacePartById(entry.partId);
-    const faces = [...document.querySelectorAll(config.faceSelector)]
+    const faces = EditableFaces()
         .filter((face) => faceKeyOf(face) === entry.faceKey);
     for (const face of faces)
     {

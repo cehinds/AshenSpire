@@ -33,29 +33,32 @@ const {
     FacePartById,
 } = await import('../tools/score-studio/studio/faceSelection.js');
 
+// A selector list (a, b) matches when any one of its selectors does.
 function matches(node, selector)
 {
-    return node.selectors.includes(selector);
+    return selector.split(FIXTURE.selectorSeparator)
+        .some((one) => node.selectors.includes(one.trim()));
 }
 
-function fakeFace()
+function fakeFace(selectors = FIXTURE.hostSelectors, visible = true)
 {
-    const tile = {
-        selectors: [FIXTURE.tileSelector],
-        dataset: { tileId: FIXTURE.tileId },
-        closest: (selector) => (matches(tile, selector)
-            ? tile
+    const host = {
+        selectors,
+        dataset: { faceKey: FIXTURE.faceKey },
+        closest: (selector) => (matches(host, selector)
+            ? host
             : null),
     };
     const face = {
         selectors: [FIXTURE.faceSelector],
-        parent: tile,
+        parent: host,
         dataset: {},
         children: [],
         contains: (node) => face.children.includes(node),
+        checkVisibility: () => visible,
         closest: (selector) => (matches(face, selector)
             ? face
-            : tile.closest(selector)),
+            : host.closest(selector)),
     };
     const band = elementIn(face, FIXTURE.band, null);
     const mark = elementIn(face, FIXTURE.mark, FIXTURE.mark.sigilId);
@@ -85,7 +88,7 @@ test(FIXTURE.title, () =>
     const markEntry = PartOfElement(mark);
     assert.equal(markEntry.partId, FIXTURE.expected.markPart);
     assert.equal(markEntry.markId, FIXTURE.mark.sigilId);
-    assert.equal(markEntry.faceKey, FIXTURE.tileId);
+    assert.equal(markEntry.faceKey, FIXTURE.faceKey);
     const groupEntry = PartOfElement(band);
     assert.equal(groupEntry.partId, FIXTURE.expected.groupPart);
     assert.equal(groupEntry.markId, FIXTURE.expected.blankMarkId);
@@ -94,6 +97,14 @@ test(FIXTURE.title, () =>
     assert.equal(SelectedFaceParts().length, FIXTURE.expected.selectedCount);
     ClearFaceSelection();
     assert.equal(SelectedFaceParts().length, 0);
+});
+
+test(FIXTURE.inactiveTitle, () =>
+{
+    const frozen = fakeFace(FIXTURE.frozenHostSelectors);
+    const hidden = fakeFace(FIXTURE.hostSelectors, false);
+    assert.equal(PartOfElement(frozen.mark), null);
+    assert.equal(PartOfElement(hidden.band), null);
 });
 
 test(FIXTURE.registerTitle, () =>
