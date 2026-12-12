@@ -1,5 +1,14 @@
 // Calls the /__content/ API that `npm run play` serves; routes come from contentApi.json.
 import { TextHash } from './textHash.js';
+import {
+    CancelContentLoads,
+    IsCancelled,
+    PrimeFiles,
+    PrimeFolder,
+    ReadOptions,
+} from './contentPrime.js';
+
+export { CancelContentLoads };
 
 const JSON_HEADERS = {
     'Content-Type': 'application/json',
@@ -9,6 +18,27 @@ const METHOD_POST = 'POST';
 const EMPTY_BODY = '{}';
 const SINCE_PARAMETER = 'since';
 
+let refusalOfWrites = () => null;
+
+/**
+ * Sets the check every server write runs first: it returns the refusal text, or null to allow.
+ * @param {Function} refusalText Returns the refusal text, or null to allow.
+ * @returns {void} Nothing.
+ */
+export function SetContentWriteGate(refusalText)
+{
+    refusalOfWrites = refusalText;
+}
+
+function assertWritesAllowed()
+{
+    const refusal = refusalOfWrites();
+    if (refusal)
+    {
+        throw new Error(refusal);
+    }
+}
+
 export class ContentApi
 {
     constructor(apiConfig)
@@ -16,18 +46,27 @@ export class ContentApi
         this.routes = apiConfig.routes;
         this.hashAlgorithm = apiConfig.hash.web;
         this.noServer = apiConfig.messages.noServer;
+        this.folderTexts = new Map();
     }
 
     async Request(url, options = {})
     {
         let response;
+        const reading = !options.method;
         try
         {
-            response = await fetch(url, options);
+            response = await fetch(
+                url,
+                reading
+                    ? ReadOptions(options)
+                    : options,
+            );
         }
-        catch
+        catch (error)
         {
-            throw new Error(this.noServer);
+            throw IsCancelled(error)
+                ? error
+                : new Error(this.noServer);
         }
         const body = await response.json().catch(() => ({ error: this.noServer }));
         if (!response.ok)
@@ -40,11 +79,29 @@ export class ContentApi
         return body;
     }
 
-    /** The text of one repo file. */
+    /** The text of one repo file; a file its folder already brought in is not asked for again. */
     async ReadFile(path)
     {
+        if (this.folderTexts.has(path))
+        {
+            const text = this.folderTexts.get(path);
+            this.folderTexts.delete(path);
+            return text;
+        }
         const body = await this.Request(`${this.routes.file}?path=${encodeURIComponent(path)}`);
         return body.text;
+    }
+
+    /** Fetches every file of a folder in one request, so the reads that follow cost nothing. */
+    PrimeFolder(folder)
+    {
+        return PrimeFolder(this, folder);
+    }
+
+    /** Fetches several files in one request; one that cannot be read is left to its own read. */
+    PrimeFiles(paths)
+    {
+        return PrimeFiles(this, paths);
     }
 
     /** The editable *.json names in one repo folder. */
@@ -83,6 +140,8 @@ export class ContentApi
         create = false,
     )
     {
+        assertWritesAllowed();
+        this.folderTexts.delete(path);
         const body = create
             ? {
                 path,
@@ -121,6 +180,7 @@ export class ContentApi
     /** Starts a ship; resolves to the first ship status, or throws its plain refusal. */
     StartShip(title)
     {
+        assertWritesAllowed();
         return this.Request(this.routes.ship, {
             method: METHOD_POST,
             headers: JSON_HEADERS,

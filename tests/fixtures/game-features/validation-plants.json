@@ -1,0 +1,17 @@
+{
+  "$note": "Known-bad content that one gated validator catches. With the feature on the error shows; with it off the validator is skipped. set is a dot path in the content bundle to the bad value.",
+  "plants": [
+    {
+      "feature": "rewards",
+      "set": "balance.rewards.rarityWeightsByClass",
+      "value": {},
+      "errorPath": "balance.rewards.rarityWeightsByClass"
+    },
+    {
+      "feature": "quests",
+      "set": "questChains",
+      "value": [],
+      "errorPath": "questChains"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import poiseFixture from './fixtures/score-studio-character-poise.json' with { type: 'json' };
 
 const STORE = new Map();
 globalThis.localStorage ??= {
@@ -129,9 +130,9 @@ function syntheticRegistries()
 
 test('CreateCustomCharacterRecord produces unique slugs and full player/enemy defaults', () =>
 {
-    const taken = new Set(['test_hero']);
+    const taken = new Set(['testHero']);
     const hero = CreateCustomCharacterRecord({ name: 'Test Hero' }, taken);
-    assert.equal(hero.id, 'test_hero_2');
+    assert.equal(hero.id, 'testHero2');
     assert.equal(hero.builtin, false);
     assert.equal(hero.enemy, false);
     assert.equal(hero.mode, 'built');
@@ -331,7 +332,10 @@ test('SerializePlayerRow and SerializeEnemySheet preserve structure and write fu
     assert.equal(enemy.stats.poiseMax, 18);
     assert.deepEqual(enemy.stats.levelProfile, { min: 2, max: 5 });
     assert.deepEqual(enemy.equipment, [{ slot: 'mainHand', ref: 'gear:fixtureClub' }]);
-    assert.deepEqual(enemy.relics, [{ slot: 'relic1', ref: 'relic:fixtureIdol' }]);
+    assert.deepEqual(
+        enemy.relics.map(({ slot, ref }) => ({ slot, ref })),
+        [{ slot: 'relic1', ref: 'relic:fixtureIdol' }],
+    );
     assert.deepEqual(enemy.deck, ['card:fixtureSwing', 'card:fixtureSwing']);
     assert.equal(enemy.ai['card:fixtureSwing'].aiWeight, 4);
     assert.equal(enemy.ai['card:fixtureSwing'].costSource, 'custom');
@@ -500,4 +504,19 @@ test('LoadNaturalSize and PlaceBoxArt keep path-based CharacterBoxArt valid afte
     {
         globalThis.Image = prevImage;
     }
+});
+
+
+test(poiseFixture.titles.derived, () =>
+{
+    const { byId } = ComputeCharacterDerivedStats(poiseFixture.character, syntheticRegistries());
+    assert.equal(byId.poise.total, poiseFixture.expectedPoise);
+});
+
+test(poiseFixture.titles.off, () =>
+{
+    const regs = syntheticRegistries();
+    regs.gameProfile = poiseFixture.profileOff;
+    const { byId } = ComputeCharacterDerivedStats(poiseFixture.character, regs);
+    assert.equal(byId.poise.total, 0);
 });

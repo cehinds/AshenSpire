@@ -1,6 +1,10 @@
 // The card tiles of the Cards gallery: their caption, rank shift marks and in-place update.
 // Split from cardGallery.js with no change in behaviour.
 import {
+    CardMounts,
+    TagCardView,
+} from '../engineAdapter.js';
+import {
     DomEvent,
     DomTag,
     KeyName,
@@ -16,7 +20,11 @@ import {
 import {
     RankShift,
 } from './cardFace.js';
-import { ActForRank, ScoreCardEntry } from './cardModel.js';
+import {
+    ActForRank,
+    CardTypeNameOf,
+    ScoreCardEntry,
+} from './cardModel.js';
 import {
     BuildGalleryCaption,
     BuildGalleryTile,
@@ -29,7 +37,12 @@ import {
     SHIFT_COUNT_BADGE_ID,
     WEIGHTS_IMPACT_SUMMARY_ID,
 } from './cardGallery.js';
-import { Capitalise, EscapeHtml } from './studioCore.js';
+import {
+    CardMayEnter,
+    CardPlaces,
+} from '../../../engine/kernel/cardCategory.js';
+import { CardTypeRegistry } from './liveCardTypes.js';
+import { EscapeHtml } from './studioCore.js';
 import { DecorateTile } from './kit/tileActions.js';
 import { GalleryClassName } from './galleryClasses.js';
 import { GalleryKind } from '../workingContext.js';
@@ -178,21 +191,31 @@ function cardClassText(def)
         : StudioText(TileText.classless);
 }
 
-function cardMetaText(def, sc)
+// A card no deck can hold is never scored, so its tile shows no CP.
+function cardCpText(def, sc)
 {
+    if (!CardMayEnter(CardTypeRegistry(), def, CardPlaces.deck))
+    {
+        return '';
+    }
     const mark = sc.overridden
         ? StudioText(TileText.overriddenMark)
         : '';
+    return StudioText(
+        TileText.cp,
+        {
+            cp: sc.cp,
+            mark,
+        },
+    );
+}
+
+function cardMetaText(def, sc)
+{
     return GalleryMetaText([
         cardClassText(def),
-        Capitalise(def.type || ''),
-        StudioText(
-            TileText.cp,
-            {
-                cp: sc.cp,
-                mark,
-            },
-        ),
+        CardTypeNameOf(def),
+        cardCpText(def, sc),
     ]);
 }
 
@@ -239,6 +262,10 @@ function cardStage(def, sc)
 {
     const stage = document.createElement(DomTag.Div);
     stage.className = TileClass.stage;
+    TagCardView(
+        stage,
+        CardMounts.studioGallery,
+    );
     RenderCardWithLayers(
         def,
         stage,

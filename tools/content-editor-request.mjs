@@ -1,6 +1,8 @@
 // /__content/ request plumbing: the localhost gate, the same-origin check, bodies, replies.
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
+import { Validators } from './serve-conditional.mjs';
+import policy from './serve-cache.json' with { type: 'json' };
 import { IsLocalRequest } from './lib/writeGuard.mjs';
 
 const JSON_CONTENT_TYPE = /^application\/json(?:\s*;|$)/i;
@@ -11,10 +13,27 @@ const RESPONSE_HEADERS = {
     'X-Content-Type-Options': 'nosniff',
 };
 
-export function Reply(res, status, value)
+/**
+ * Sends the JSON. With `revalidating` (the request), the reply carries a validator and the
+ * browser may keep it: an unchanged answer comes back as an empty 304.
+ */
+export function Reply(res, status, value, revalidating = null)
 {
-    res.writeHead(status, RESPONSE_HEADERS);
-    res.end(JSON.stringify(value));
+    const body = JSON.stringify(value);
+    if (!revalidating)
+    {
+        res.writeHead(status, RESPONSE_HEADERS);
+        res.end(body);
+        return;
+    }
+    const { headers, unchanged } = Validators(revalidating, body);
+    const answered = unchanged
+        ? policy.notModifiedStatus
+        : status;
+    res.writeHead(answered, { ...RESPONSE_HEADERS, ...headers });
+    res.end(unchanged
+        ? undefined
+        : body);
 }
 
 /** True for a loopback request on a localhost host header, with --editor-write on. */

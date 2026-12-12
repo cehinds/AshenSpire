@@ -164,9 +164,30 @@ function characterEntry(source, record)
     };
 }
 
+// A card type the source names keeps its own word; one that no deck can hold has no CP.
+function cardMetaOf(source, def, cp)
+{
+    const type = source.cardTypeName?.(def) ?? capitalise(def.type);
+    const scored = source.cardScored?.(def) ?? true;
+    const textKey = scored
+        ? textKeys.cardMeta
+        : textKeys.cardMetaUnscored;
+    return {
+        type,
+        text: StudioText(
+            textKey,
+            {
+                type,
+                cp,
+            },
+        ),
+    };
+}
+
 function cardEntry(source, def)
 {
     const cp = source.cardPower(def);
+    const cardMeta = cardMetaOf(source, def, cp);
     return {
         ...cardFilterFacts(source, def),
         kind: kinds.card,
@@ -174,13 +195,10 @@ function cardEntry(source, def)
         name: def.name,
         classId: def.class,
         cls: classLabel(source, def.class),
-        meta: StudioText('workspaceGallery.meta.card', {
-            type: capitalise(def.type),
-            cp,
-        }),
+        meta: cardMeta.text,
         cp,
         def,
-        typeText: capitalise(def.type),
+        typeText: cardMeta.type,
         rarity: capitalise(def.rarity),
         costOf: () => source.cardCosts?.(def) ?? null,
         effectOf: () => source.cardEffectText?.(def) ?? '',

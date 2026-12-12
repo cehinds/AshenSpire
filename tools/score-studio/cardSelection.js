@@ -1,5 +1,6 @@
 // Gallery selection is independent of the inspector and survives filtering.
 import { createCustomDeck } from './customDecks.js';
+import { WithoutCopiesOf } from './deckCopies.js';
 import { StudioText } from './studioText.js';
 import {
     DomTag,
@@ -145,8 +146,15 @@ export function addSelectedCardsToDeck(decks, deckId, ids)
         throw new Error(StudioText('gallery.selection.templateDeck'));
     }
     return decks.map(deck =>
-        deck.id === deckId ? { ...deck, cardIds: unique([...(deck.cardIds || []), ...ids]) } : deck
-    );
+    {
+        if (deck.id !== deckId)
+        {
+            return deck;
+        }
+        const held = new Set(deck.cardIds || []);
+        const cleared = WithoutCopiesOf(deck, ids.filter(id => !held.has(id)));
+        return { ...cleared, cardIds: unique([...(deck.cardIds || []), ...ids]) };
+    });
 }
 
 export function removeSelectedCardsFromDeck(decks, deckId, ids)
@@ -162,7 +170,10 @@ export function removeSelectedCardsFromDeck(decks, deckId, ids)
     const wanted = new Set(ids || []);
     return decks.map(deck =>
         deck.id === deckId
-            ? { ...deck, cardIds: (deck.cardIds || []).filter(id => !wanted.has(id)) }
+            ? {
+                ...WithoutCopiesOf(deck, ids || []),
+                cardIds: (deck.cardIds || []).filter(id => !wanted.has(id)),
+            }
             : deck
     );
 }

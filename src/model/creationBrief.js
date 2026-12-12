@@ -62,6 +62,7 @@ import { SpellTraditionsActive } from './spellTraditions.js';
 import { spellTraditions } from '../content/generated/spellTraditions.js';
 import { AttributeHeir } from './attributeCatalog.js';
 import { ConfiguredCombat as configuredCombat, configuredModule } from './profileModule.js';
+import { AttributeSenseLine } from './attributeEffectText.js';
 
 /** `mods` → player-readable effect lines, through the modFields vocabulary.
  *  The rendering itself is loadout.js's (modEffectLines) — this file was one of
@@ -442,7 +443,7 @@ export function attributeCardModels(registries, attributes, { projection = null,
           context, projection?.ratingRows || null, magic), value: def.value },
       reveal: {
         title: def.label,
-        sense: def.sense,
+        sense: AttributeSenseLine(def, registries),
         lines: lines.length ? lines : ['Nothing reads it yet.'],
         flavour: foldedSummary(def.sense),
         receipt: '',

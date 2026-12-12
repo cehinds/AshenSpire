@@ -20,6 +20,6 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/elementIdentity.js"
+    "file": "src/model/ashenBlight.js"
   }
 }

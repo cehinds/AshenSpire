@@ -1,0 +1,22 @@
+{
+  "$note": "How tools/serve.mjs answers static files: the cache policy header, and which validators it sends so a reload gets a 304 instead of the whole file.",
+  "cacheControl": "no-cache",
+  "etagAlgorithm": "sha1",
+  "etagLength": 27,
+  "weakPrefix": "W/\"",
+  "ifNoneMatchHeader": "if-none-match",
+  "notModifiedStatus": 304,
+  "okStatus": 200,
+  "encoding": "utf8",
+  "digestEncoding": "base64",
+  "tagClose": "\"",
+  "separator": ",",
+  "headMethod": "HEAD",
+  "headers": {
+    "contentType": "Content-Type",
+    "cacheControl": "Cache-Control",
+    "etag": "ETag",
+    "lastModified": "Last-Modified"
+  },
+  "extraHeaders": {}
+}

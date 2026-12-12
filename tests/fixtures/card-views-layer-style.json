@@ -1,0 +1,17 @@
+{
+  "titles": {
+    "none": "the shipped parts add no style rule",
+    "styled": "a part with its own opacity, blend and stacking gets a rule on the part and on its plane",
+    "defaults": "an opaque, normal-blend part with no stacking adds nothing"
+  },
+  "partId": "art",
+  "opacity": 0.5,
+  "blend": "multiply",
+  "z": 4,
+  "ruleSeparator": "\n",
+  "opacityText": "opacity: 0.5 !important",
+  "blendText": "mix-blend-mode: multiply !important",
+  "zText": "z-index: 4 !important",
+  "planeText": ".ic-plane:has(> ",
+  "rulesPerStyledPart": 2
+}

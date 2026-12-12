@@ -1,4 +1,5 @@
 {
+  "minimumChoices": 2,
   "spritePreviewSide": "right",
   "visibleModeIds": ["lean", "assign"],
   "layout": {

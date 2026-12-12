@@ -3,6 +3,8 @@
 // Same methods as ContentApi, so the sections cannot tell the two apart.
 import { ContentApi } from './contentApi.js';
 import { ConflictChoice } from './conflictDialog.js';
+import { WithDraftedNames } from './draftedFolder.js';
+import { ReadDraftedText } from './draftedText.js';
 import { ParseKeyedPath, ReadKeyText } from './keyedPath.js';
 import { KeyedPathOf, LoadSettingsMap } from './settingsAlias.js';
 
@@ -24,6 +26,15 @@ export class OfflineContentApi extends ContentApi
         this.isOffline = true;
     }
 
+    // The web Studio has no editor server to bundle a folder; its files read one by one.
+    async PrimeFolder()
+    {
+    }
+
+    async PrimeFiles()
+    {
+    }
+
     // Without the editor server there is no owner check to ask.
     async ValidateFile()
     {
@@ -41,8 +52,17 @@ export class OfflineContentApi extends ContentApi
         const path = await this.keyed(oldPath);
         if (this.drafts.Has(path))
         {
-            return this.drafts.Read(path);
+            return ReadDraftedText(
+                this.drafts,
+                path,
+                () => this.fetchGameText(path),
+            );
         }
+        return this.fetchGameText(path);
+    }
+
+    async fetchGameText(path)
+    {
         const target = ParseKeyedPath(path);
         const response = await fetch(
             new URL(`${REPO_ROOT_FROM_HERE}${target.file}`, import.meta.url),
@@ -93,10 +113,16 @@ export class OfflineContentApi extends ContentApi
         );
     }
 
-    // A folder cannot be listed over plain fetch; its section shows no files.
-    async ListFolder()
+    // A folder cannot be listed over plain fetch, but a running editor server can list it; the
+    // files drafted in the workspace are added either way.
+    async ListFolder(folder)
     {
-        return [];
+        const listed = await super.ListFolder(folder).catch(() => []);
+        return WithDraftedNames(
+            listed,
+            this.drafts,
+            folder,
+        );
     }
 
     async WhereUsed()
@@ -152,9 +178,24 @@ export class DraftedContentApi extends ContentApi
 
     async ReadFile(path)
     {
-        return this.drafts.Has(path)
-            ? this.drafts.Read(path)
-            : super.ReadFile(path);
+        if (!this.drafts.Has(path))
+        {
+            return super.ReadFile(path);
+        }
+        return ReadDraftedText(
+            this.drafts,
+            path,
+            () => super.ReadFile(path),
+        );
+    }
+
+    async ListFolder(folder)
+    {
+        return WithDraftedNames(
+            await super.ListFolder(folder),
+            this.drafts,
+            folder,
+        );
     }
 
     async SaveFile(
@@ -237,8 +278,36 @@ export class DraftedContentApi extends ContentApi
     }
 }
 
-/** The server API when /__content/ answers, else the offline one over the workspace drafts. */
-export async function OpenContentApi(apiConfig, drafts, askConflict)
+// Asks `keepsEditsInProject()` on every call, so a project opened after the editor still keeps
+// its edits in the workspace draft: every method goes to the offline API while it says yes.
+function routedByProject(
+    api,
+    offline,
+    keepsEditsInProject,
+)
+{
+    return new Proxy(
+        api,
+        {
+            get(target, property)
+            {
+                const chosen = keepsEditsInProject()
+                    ? offline
+                    : target;
+                const value = chosen[property];
+                return value instanceof Function
+                    ? value.bind(chosen)
+                    : value;
+            },
+        },
+    );
+}
+
+async function openApi(
+    apiConfig,
+    drafts,
+    askConflict,
+)
 {
     const server = new ContentApi(apiConfig);
     if (!drafts)
@@ -256,4 +325,30 @@ export async function OpenContentApi(apiConfig, drafts, askConflict)
     {
         return new OfflineContentApi(apiConfig, drafts);
     }
+}
+
+/**
+ * The server API when /__content/ answers, else the offline one over the workspace drafts.
+ * `keepsEditsInProject` is a function; while it answers true every call uses the offline API,
+ * so a project's edits never reach the files.
+ */
+export async function OpenContentApi(
+    apiConfig,
+    drafts,
+    askConflict,
+    keepsEditsInProject = () => false,
+)
+{
+    const api = await openApi(
+        apiConfig,
+        drafts,
+        askConflict,
+    );
+    return drafts
+        ? routedByProject(
+            api,
+            new OfflineContentApi(apiConfig, drafts),
+            keepsEditsInProject,
+        )
+        : api;
 }

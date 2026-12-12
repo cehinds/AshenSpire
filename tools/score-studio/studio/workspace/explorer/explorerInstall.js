@@ -11,7 +11,7 @@ import { KeepSourceText } from '../nav/sourceFiles.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { InstallExplorerTileDrops } from './explorerDnd.js';
 import { NoteSelectedKind } from './explorerSource.js';
-import { DrawExplorerBody, PaintExplorerList } from './explorerView.js';
+import { DrawExplorerBody, PaintExplorerIfStale, PaintExplorerList } from './explorerView.js';
 
 const { panes } = explorer;
 const REDRAWING_EVENTS = [StudioEventNames.content, StudioEventNames.history];
@@ -51,6 +51,7 @@ export function InstallExplorer()
     }
     installed = true;
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
+    OnPanelsHook(PanelsHooks.flyoutApplied, PaintExplorerIfStale);
     InstallExplorerTileDrops();
     const repaint = CreateCoalescedRender(PaintExplorerList).Request;
     OnCodeChange(repaint);

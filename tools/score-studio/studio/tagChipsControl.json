@@ -1,0 +1,18 @@
+{
+  "$note": "Words tagChipsControl.js reads: the studioText keys of the + Add link, its tip, the search box and each chip's remove label.",
+  "textKeys": {
+    "add": "workspaceInspector.tags.add",
+    "addTip": "workspaceInspector.tags.addTip",
+    "search": "workspaceInspector.tags.search",
+    "removeLabel": "workspaceInspector.tags.removeLabel"
+  },
+  "createContext": "gear",
+  "headTag": "div",
+  "emptyOwn": "",
+  "keys": {
+    "add": "add",
+    "addTip": "addTip",
+    "search": "search",
+    "removeLabel": "removeLabel"
+  }
+}

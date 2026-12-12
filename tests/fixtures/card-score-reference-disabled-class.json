@@ -1,0 +1,15 @@
+{
+  "$note": "A card's neutral score run does not need its class to be playable (tests/card-score-reference-disabled-class.test.mjs).",
+  "card": {
+    "class": "reaver",
+    "tags": [],
+    "effects": []
+  },
+  "disabledKey": "classUnlocks",
+  "disabledField": "disabled",
+  "titles": {
+    "disabled": "the score reference run builds for a class the profile has disabled",
+    "missing": "the score reference run falls back to a class the profile still has attributes for"
+  },
+  "attributesKey": "classAttributes"
+}

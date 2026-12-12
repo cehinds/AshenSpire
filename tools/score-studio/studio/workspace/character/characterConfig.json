@@ -74,6 +74,7 @@
     "relicPrefix": "relic:",
     "cardPrefix": "card:",
     "relicSlotPrefix": "relic",
+    "playerRelicCatalog": "relics",
     "defaultCostSource": "stance",
     "jsonIndent": 2
   },
@@ -119,7 +120,7 @@
     "headerBar": "ci-header-bar",
     "headerTools": "ci-header-tools",
     "jumpBar": "ci-jump-bar",
-    "jumpPill": "ctl ghost mini ci-jump-pill",
+    "jumpPill": "ci-jump-pill",
     "syncBadge": "ci-sync-badge",
     "enemyTableHead": "ci-enemy-row ci-enemy-head",
     "enemyWeakHead": "ci-enemy-weak-row ci-enemy-head",
@@ -145,7 +146,6 @@
     "statPill": "ci-stat-pill",
     "statPillCr": "ci-stat-pill is-cr",
     "jumpRow": "ci-jump-row ci-jump-bar",
-    "jumpPill": "ci-jump-pill",
     "active": "is-active",
     "liveCard": "ci-live-card",
     "liveCardHead": "ci-live-card-head",
@@ -567,7 +567,6 @@
     "redoStep": 1,
     "attrMin": 0,
     "attrMax": 30,
-    "poiseMax": 12,
     "frameMs": 140,
     "tempo": 1,
     "reach": 1,
@@ -624,7 +623,6 @@
   },
   "strings": {
     "empty": "",
-    "customIdPrefix": "custom_",
     "portraitSlot": "portrait",
     "frameSlotPrefix": "-f",
     "defaultSwatchHex": "#80889a",
@@ -642,9 +640,29 @@
     "defaultCardType": "attack",
     "keyDelimiter": "|",
     "zeroText": "0",
-    "plusSign": "+",
-    "idPattern": "[^a-z0-9_]+",
-    "idFlags": "g",
-    "leadingTrailingUnderscore": "^_+|_+$"
+    "plusSign": "+"
+  },
+  "idRules": {
+    "$note": "How a character id is made and renamed. wordPattern splits a name into words (camelCase joins them); validPattern is what a typed id must match; fallbackName stands in for an empty name; renameReferences are the project lists whose field holds a character id.",
+    "wordPattern": "[^A-Za-z0-9]+",
+    "wordFlags": "g",
+    "validPattern": "^[A-Za-z][A-Za-z0-9]*$",
+    "fallbackName": "character",
+    "suffixJoin": "",
+    "renameReferences": [
+      {
+        "collection": "customDecks",
+        "field": "assignedClassId"
+      },
+      {
+        "collection": "loadouts",
+        "field": "assignedClassId"
+      }
+    ],
+    "problems": {
+      "locked": "idLocked",
+      "invalid": "idInvalid",
+      "taken": "idTaken"
+    }
   }
 }

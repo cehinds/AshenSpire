@@ -5,6 +5,7 @@ import sectionConfig from './gallerySections.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import { StudioText } from '../studioText.js';
 import { CreateLoadout } from '../loadoutStore.js';
+import { NewFromSection } from './newFromSection.js';
 import { Capitalise } from './studioCore.js';
 import { GalleryClassName } from './galleryClasses.js';
 import {
@@ -49,6 +50,7 @@ const lazyPreviews = CreateLazyRenderer(
 const newActions = {
     newLoadout: () => CreateLoadout({ name: StudioText(sectionConfig.newLoadoutNameKey) }),
     newDeck: () => StudioUi[sectionConfig.deckFileUi]?.[sectionConfig.deckFileMethod]?.(),
+    newGear: () => NewFromSection(sectionConfig.newGearSection),
 };
 
 function node(tag, className, text = '')

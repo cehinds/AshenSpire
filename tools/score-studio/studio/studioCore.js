@@ -22,6 +22,14 @@ const STANCE_LIST_FIELD = coreConfig.stanceListField;
 const MANEUVER_TAG_PREFIX = coreConfig.maneuverTagPrefix;
 
 const profile = Profile.resolveGameProfile(coreConfig.profileId);
+// How the open project's drafted tags join the built ones; draftTagNodes.js sets it.
+let extendTagList = (builtTags) => builtTags;
+
+/** Sets how the registry's tag list takes in the tags the open project drafted. */
+export function UseTagListExtender(extender)
+{
+    extendTagList = extender;
+}
 
 function configuredCustomCards()
 {
@@ -218,6 +226,11 @@ export const studioRegistries = {
         all: () => (studioSystemOverrides.attributes
             ? studioSystemOverrides.attributes
             : registries.attributes.all()),
+    },
+    // The built tag tree plus the tags the open project drafted, so every reader sees one list.
+    get tags()
+    {
+        return extendTagList(registries.tags);
     },
     get derivedStatRules()
     {

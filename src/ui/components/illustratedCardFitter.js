@@ -3,21 +3,23 @@ import {setData,setStyle} from '../domWrite.js';
 import {layoutMetrics} from '../layoutMetrics.js';
 import {uiConfig} from '../../config/generated/ui.js';
 import {FACE_BUDGET} from '../../model/cardFaceBudget.js';
+import {ApplyTextRules,TextRulesSignature} from './textRules.js';
+import {FitSettingsFor} from './fitRules.js';
+import {RulesFontBounds,RulesTextBoxSignature,RulesBoundHeight,BoundsAtTextBox,RulesBoundStyle,RulesEdgeClearancePx,RulesLineHeight,InEditorPreview} from './rulesTextBox.js';
+import {CanJoin,ClearJoined,JoinFlag,JoinsAlways,JoinsWhenTight,MarkJoined} from './abilityJoin.js';
+import {ReminderOverBudget,MarkReminderDropped,ClearReminderDropped,ReminderDropFlag} from './reminderDrop.js';
 // Tunables live in content/config/ui/components/card.json (components.rulesFace.rulesText).
 const FACE_TEXT=uiConfig.components.card.components?.rulesFace?.rulesText||{};
-const RULES_MIN_PX=Number(FACE_TEXT.minPx)||6;
 // On a phone (playtest 2026-11-17 item 39) card rules text runs phoneShrinkPt (CSS points, 4/3 px each) smaller and
 // shows in full: no two-line glance budget, the rules fill their bay instead.
 const PHONE_SHRINK_PX=(Number(FACE_TEXT.phoneShrinkPt)||0)*4/3;
 const isPhoneLayout=()=>typeof document!=='undefined'&&document.documentElement?.dataset?.formFactor==='mobile';
 const LINE_HEIGHT_FLOOR=Number(FACE_TEXT.lineHeightFloor)||0.92;
 const LINE_HEIGHT_STEP=Number(FACE_TEXT.lineHeightStep)||0.04;
-// Owner, 2026-11-17: the rules box holds up to boxLines lines of 20-25 characters inside paddingPx of inner padding,
+// Owner, 2026-11-17: the rules box holds up to boxLines lines of 20-25 characters inside the edge clearance (art.json textBox.edgeClearancePx),
 // with no bleed. When the configured floor (minPx) cannot hold the face in that many lines, the floor drops to the size
 // that does, never under hardMinPx on screen.
 const RULES_BOX_LINES=Number(FACE_TEXT.boxLines)||4;
-const RULES_PADDING_PX=Number(FACE_TEXT.paddingPx)>=0?Number(FACE_TEXT.paddingPx):1;
-const RULES_HARD_MIN_PX=Number(FACE_TEXT.hardMinPx)||6;
 // A smaller font that stops a single word standing alone on a line above the last: tried in steps of this share,
 // down to LONE_WORD_FLOOR of the row's floor (never under the hard minimum).
 const LONE_WORD_STEP=0.94, LONE_WORD_STEPS=8, LONE_WORD_FLOOR=0.8;
@@ -62,8 +64,9 @@ export function showReading(text,reading){
 // A face whose full size is already below that keeps its full size as the floor.
 // Owner, 2026-11-17: the box holds four lines of 20-25 characters, so the absolute floor gives way to `boxLines`, the size
 // at which the roomy lines fill the box, never under FACE_BUDGET.boxMinPx on screen; the share of the full size (minScale) still holds.
-export function roomyFloor(high,low,zoom,phoneShrink=0,boxLines=Infinity){
-  const minimumOnScreen=Math.min(FACE_BUDGET.minPx-phoneShrink,Math.max(FACE_BUDGET.boxMinPx,boxLines*zoom));
+export function roomyFloor(high,low,zoom,phoneShrink=0,boxLines=Infinity,cardScale=1){
+  // The pixel floors follow the card width (cardScale 1 is the design width).
+  const minimumOnScreen=Math.min(FACE_BUDGET.minPx*cardScale-phoneShrink,Math.max(FACE_BUDGET.boxMinPx*cardScale,boxLines*zoom));
   return Math.min(high,Math.max(low,high*FACE_BUDGET.minScale,Math.min(minimumOnScreen/zoom,high)));
 }
 /**
@@ -88,6 +91,8 @@ export function HasLoneWordLine(text){
 }
 // Surface rules adjustments share the existing phone reduction, rather than
 // stacking with it. Names, costs and inspection outside that surface keep their bounds.
+// The rules text box keeps its configured top and bottom padding free, so the fit works inside what is left.
+const layerPadding=layer=>{const style=getComputedStyle(layer);return(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0);};
 const surfaceRulesReduction = face => Math.max(0, parseFloat(getComputedStyle(face).getPropertyValue('--card-rules-font-reduction-px')) || 0);
 const rulesFontReduction = (phoneShrink, surfaceReduction) => Math.max(phoneShrink, surfaceReduction);
 // A face's fit is a pure function of its width, its text, its line budgets, the
@@ -113,8 +118,8 @@ function fitSignature(face, width) {
   const { fontSize, zoom } = layoutMetrics();
   const texts = [...face.querySelectorAll('.ic-text[data-auto-fit="true"]')]
     .map(text => `${text.dataset.maxLines}|${text.dataset.minFont}|${text.dataset.maxFont}|${text.dataset.cardBinding}`);
-  return [width, fontEpoch, fontSize, zoom, isPhoneLayout() ? 'phone' : '', surfaceRulesReduction(face), face.className, face.parentElement?.className, face.dataset.designWidth,
-    face.dataset.fullRules, face.dataset.cardLayoutId, face.querySelector('[data-face-overflow="true"]') ? 1 : 0,
+  return [width, fontEpoch, fontSize, zoom, isPhoneLayout() ? 'phone' : '', surfaceRulesReduction(face), face.className, face.parentElement?.className, RulesTextBoxSignature(), TextRulesSignature(), face.dataset.cardType, face.dataset.designWidth,
+    face.dataset.fullRules, ReminderDropFlag(face), JoinFlag(face), face.dataset.cardLayoutId, face.querySelector('[data-face-overflow="true"]') ? 1 : 0,
     face.textContent, texts.join(',')].join('\u0001');
 }
 
@@ -166,7 +171,7 @@ function watchFaces(pairs) {
   }
 }
 
-export function fitIllustratedCards(cards) {
+export function fitIllustratedCards(cards,afterDrop=false) {
   const faces=[],pairs=[];
   for(const card of cards){const face=card?.querySelector('.illustrated-card-face');if(face){faces.push(face);pairs.push([card,face]);}}
   watchFaces(pairs);
@@ -181,6 +186,8 @@ export function fitIllustratedCards(cards) {
     if(!widths[i])return;
     if(fitSignatures.get(face)===signatures[i]){skipped.add(face);return;}
     resetCardLayout(face);
+    ApplyTextRules(face);
+    if(!afterDrop){ClearReminderDropped(face);ClearJoined(face);if(JoinsAlways()&&CanJoin(face))MarkJoined(face);}
     const scale=widths[i]/Number(face.dataset.designWidth);
     const fontReduction=rulesFontReduction(phoneShrink,surfaceRulesReduction(face));
     let textIndex=0;
@@ -193,8 +200,9 @@ export function fitIllustratedCards(cards) {
       const fullRules=face.dataset.fullRules==='true';
       const expandedHandRules=rules&&Number(text.dataset.maxLines)>3;
       // Rules on a face hold at most RULES_BOX_LINES rendered lines (owner, 2026-11-17); a complete-rules face reads as long as it is.
-      const row={face,text,layer,scale,rules,bounded,clauses,signature:signatures[i],textIndex:textIndex++,fullRules,lineHeight:rules&&!fullRules?1.05:1.25,compact:rules&&!fullRules&&!expandedHandRules,
-        lines:rules?(fullRules?Infinity:RULES_BOX_LINES):Number(text.dataset.maxLines)||1,pad:rules?RULES_PADDING_PX/zoom:0,
+      const textBox=FitSettingsFor(face.dataset.cardType??'',undefined,undefined,face.dataset.cardId??'');
+      const row={face,text,layer,scale,rules,bounded,textBox,clauses,signature:signatures[i],textIndex:textIndex++,fullRules,lineHeight:rules?RulesLineHeight(!fullRules?1.05:1.25,textBox):1.25,compact:rules&&!fullRules&&!expandedHandRules,
+        lines:rules?(fullRules?Infinity:RULES_BOX_LINES):Number(text.dataset.maxLines)||1,pad:rules?RulesEdgeClearancePx(textBox)/zoom:0,
         hasHiddenLines:Boolean(face.querySelector('[data-face-overflow="true"]')),
         hasHiddenRules:face.dataset.rulesHidden==='true',hasRoomy};
       if(bounded){
@@ -228,8 +236,15 @@ export function fitIllustratedCards(cards) {
       // floor (rulesText.minPx). They used to stop at eleven on-screen pixels
       // and then overflow the parchment on a phone-sized card (owner 2026-11-04).
       row.fontReduction=rules?fontReduction:0;
-      row.low=rules?Math.max(1,RULES_MIN_PX-row.fontReduction)/zoom:Number(text.dataset.minFont)*scale;
-      row.high=Math.max(row.low,Number(text.dataset.maxFont)*scale-row.fontReduction/zoom);
+      if(rules){
+        // Sizes follow the card's width (the text box mode and clamp), not fixed pixel floors.
+        const reduction=row.fontReduction/zoom;
+        const bounds=RulesFontBounds({base:Number(text.dataset.minFont)*scale-reduction,top:Number(text.dataset.maxFont)*scale-reduction,width:widths[i]},row.textBox);
+        row.low=bounds.low;row.high=Math.max(bounds.low,bounds.high);row.clampMin=bounds.min||0;
+      }else{
+        row.low=Number(text.dataset.minFont)*scale;
+        row.high=Math.max(row.low,Number(text.dataset.maxFont)*scale-row.fontReduction/zoom);
+      }
       texts.push(row);
     }
   });
@@ -246,20 +261,19 @@ export function fitIllustratedCards(cards) {
     row.layer.style.top=(row.rankTop+row.rankInset)/row.faceHeight*100+'%';
     row.layer.style.height=Math.max(1,row.rankHeight-row.rankInset)/row.faceHeight*100+'%';
   }
-  for(const row of texts)row.boxHeight=row.layer.clientHeight;
-  // A face's rules may go under the configured floor to the largest size that holds them in RULES_BOX_LINES lines inside
-  // the box (the search below finds it), never under RULES_HARD_MIN_PX on screen. The floor still governs the roomy reading.
-  for(const row of texts)if(row.rules&&!row.fullRules){
-    row.low=Math.min(row.low,RULES_HARD_MIN_PX/zoom);
-    row.high=Math.max(row.high,row.low);
-  }
+  for(const row of texts)row.boxHeight=row.layer.clientHeight-layerPadding(row.layer);
+  // What bounds the rules text (the parchment, the card, a face layer or nothing) sets the height it fits.
+  for(const row of texts)if(row.rules){row.boxHeight=RulesBoundHeight(row,row.boxHeight,row.textBox);if(!BoundsAtTextBox(row.textBox))row.lines=Infinity;}
+  // The roomy reading below keeps its own floor; the rules size bounds above follow the card width.
   // THE ROOMY READING, IF IT FITS. Each roomy-capable row tries its fuller text at the floor font in three phases (write
   // them all, read them all, put back the ones that did not fit) so a hand costs two layouts, not two per card.
   const roomyRows=texts.filter(row=>row.hasRoomy);
   for(const row of roomyRows){
     // One pixel spare inside the padding: scrollHeight rounds.
-    row.floor=roomyFloor(row.high,row.low,zoom,row.fontReduction,(row.boxHeight-2*row.pad-1)/(FACE_BUDGET.lines*row.lineHeight));
+    row.floor=roomyFloor(row.high,row.low,zoom,row.fontReduction,(row.boxHeight-2*row.pad-1)/(FACE_BUDGET.lines*row.lineHeight),row.scale);
     showReading(row.text,'roomy');
+    // The roomy lines are new nodes, so they take the text rules too.
+    ApplyTextRules(row.face);
     Object.assign(row.text.style,{maxHeight:'none',lineHeight:String(row.lineHeight),fontSize:row.floor+'px',webkitLineClamp:'unset'});
   }
   for(const row of roomyRows){
@@ -302,7 +316,7 @@ export function fitIllustratedCards(cards) {
   let lonely=measured.filter(row=>row.rules&&!row.fullRules);
   for(const row of lonely)row.text.style.fontSize=row.result+'px';
   lonely=lonely.filter(row=>HasLoneWordLine(row.text));
-  for(const row of lonely){row.widest=row.result;row.loneFloor=Math.max(RULES_HARD_MIN_PX/zoom,row.low*LONE_WORD_FLOOR);}
+  for(const row of lonely){row.widest=row.result;row.loneFloor=Math.max(row.clampMin,row.low*LONE_WORD_FLOOR);}
   for(let step=0;step<LONE_WORD_STEPS&&lonely.length;step++){
     for(const row of lonely){row.result=Math.max(row.loneFloor,row.result*LONE_WORD_STEP);row.text.style.fontSize=row.result+'px';}
     lonely=lonely.filter(row=>{
@@ -356,13 +370,25 @@ export function fitIllustratedCards(cards) {
       ||row.text.scrollWidth>row.text.clientWidth+1);
   }
   for(const row of rules){
-    setStyle(row.text,'maxHeight','100%');
+    for(const [name,value] of Object.entries(RulesBoundStyle(row.textBox)))setStyle(row.text,name,value);
     setStyle(row.layer,'justifyContent',row.overflow?'flex-start':'');
     setData(row.text,'rulesComplete',String(!row.overflow));
     setData(row.face,'rulesOverflow',String(row.overflow));
   }
+  // A tight face first joins its ability to the keyword line; one still over its line budget loses its reminder.
+  const tight=row=>row.rules&&(row.overflow||ReminderOverBudget(row));
+  const joined=texts.filter(row=>tight(row)&&JoinsWhenTight()&&!JoinFlag(row.face)&&CanJoin(row.face)).map(row=>row.face);
+  for(const face of joined)MarkJoined(face);
+  const dropped=texts.filter(row=>row.rules&&!joined.includes(row.face)&&!ReminderDropFlag(row.face)&&ReminderOverBudget(row)).map(row=>row.face);
+  for(const face of dropped)MarkReminderDropped(face);
   applyCardLayouts(faces.filter(face=>!skipped.has(face)));
   faces.forEach((face,i)=>{if(signatures[i]&&!skipped.has(face))fitSignatures.set(face,fitSignature(face,widths[i]));});
+  // A face that lost its reminder is fitted again without it (it may now grow).
+  const changed=[...joined,...dropped];
+  if(changed.length){
+    for(const face of changed)fitSignatures.delete(face);
+    fitIllustratedCards(changed.map(face=>faceCards.get(face)).filter(Boolean),true);
+  }
   // The signature is taken after the reading was chosen (the roomy swap changes the face's text), so a settled face is one pass, not two.
 }
 
@@ -382,7 +408,9 @@ export function fitRulesToBox(rows){
     if(!moved)break;
     failing=failing.filter(overflowing);
   }
+  for(const row of rows)row.text.toggleAttribute('data-text-overflow',failing.includes(row)&&InEditorPreview());
   for(const row of failing){
+    if(InEditorPreview())continue;
     const lineBox=(parseFloat(row.text.style.fontSize)||1)*(parseFloat(row.text.style.lineHeight)||row.lineHeight);
     const lines=Math.max(1,Math.floor(row.boxHeight/lineBox));
     Object.assign(row.text.style,{display:'-webkit-box',webkitBoxOrient:'vertical',webkitLineClamp:String(lines),overflow:'hidden',textOverflow:'ellipsis'});

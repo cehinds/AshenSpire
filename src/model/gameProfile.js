@@ -27,6 +27,8 @@ import { ProjectEnemyContent } from './enemyProjection.js';
 import { ApplyEnemyHpOverrides } from './enemyHpOverride.js';
 import { CardTraditionTags, SpellTraditionsActive } from './spellTraditions.js';
 import { effectScales } from '../content/generated/effectScales.js';
+import { WithoutLevelGrowth } from '../../engine/kernel/levelGrowth.js';
+import { PerLevelGrowthEnabled } from './simpleCombatFlags.js';
 import {
     ApplyFeatureReplacement,
     BuildActiveFeatureManifest,
@@ -130,6 +132,11 @@ export function gameModule(subject, moduleId)
     return moduleId === EFFECTS_MODULE
         ? NeutralEffects(rule)
         : rule;
+}
+/** The shipped default settings of a module, for reading a profile saved before a setting existed. */
+export function GameModuleDefaults(moduleId)
+{
+    return gameProfileCatalog.modules?.[moduleId]?.defaults;
 }
 export function gameContent(subject, key)
 {
@@ -391,6 +398,22 @@ function projectWeaponArtResources(bundle, profile)
 // replaces them (turnGrant and the rest) stays switched off. Existing saves never carry the key, so presence alone already pins them.
 // `bundle` is the caller's private clone (cloneLegacy) and every replaced piece is a new object, so neither the base content nor the
 // frozen profile snapshot is written to.
+function projectLevelGrowth(bundle, profile)
+{
+    if (PerLevelGrowthEnabled(profile))
+    {
+        return;
+    }
+    bundle.derivedStatRules = WithoutLevelGrowth(bundle.derivedStatRules);
+    if (bundle.balance?.levels)
+    {
+        bundle.balance = {
+            ...bundle.balance,
+            levels: WithoutLevelGrowth(bundle.balance.levels),
+        };
+    }
+}
+
 function projectGearSignatures(bundle, profile)
 {
     if (gameModule(profile, 'gear')?.typeEffectsVersion !== 1 || !bundle.equipment)
@@ -420,6 +443,23 @@ function projectGearSignatures(bundle, profile)
     }
 }
 /** @param {string | object} [profileOrAuthor] */
+// A passive class card is held, never dealt or offered, so the class keeps it off its deck
+// and pool; any other special card is the class's signature.
+function specialCardFields(def, row)
+{
+  if (row.specialCardPassive === true) return { specialCardPassive: row.specialCardId };
+  return {
+    cardPool: [...new Set([...(def.cardPool || []), row.specialCardId])],
+    startingSignatureCard: row.specialCardId,
+  };
+}
+
+/**
+ * The content bundle with a game profile applied.
+ * @param {object} baseBundle The authored content bundle.
+ * @param {string | object} [profileOrAuthor] A profile id, author or resolved profile.
+ * @returns {object} A new content bundle.
+ */
 export function applyGameProfileToContent(baseBundle, profileOrAuthor = 'default')
 {
     const profile = resolveGameProfile(profileOrAuthor), bundle = cloneLegacy(baseBundle);
@@ -475,6 +515,7 @@ export function applyGameProfileToContent(baseBundle, profileOrAuthor = 'default
             ),
         ];
     }
+    projectLevelGrowth(bundle, profile);
     projectWeaponArtResources(bundle, profile);
     projectGearSignatures(bundle, profile);
     if (gameModule(profile, 'class-selection'))
@@ -491,10 +532,7 @@ export function applyGameProfileToContent(baseBundle, profileOrAuthor = 'default
                 maxHp: row.maxHp,
                 ...(row.description === undefined ? {} : { description: row.description }),
                 ...(gameModule(profile, 'cards')?.mode === 'configured'
-                    ? {
-                        cardPool: [...new Set([...(def.cardPool || []), row.specialCardId])],
-                        startingSignatureCard: row.specialCardId,
-                    }
+                    ? specialCardFields(def, row)
                     : {}),
             };
         });

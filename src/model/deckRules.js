@@ -21,6 +21,7 @@ import { equippedPieces, isCurrentEquipmentGrant, isItemOwned, stampDeck } from 
 import { resolveCard } from './registries.js';
 import { tagService } from './tagService.js';
 import { rangeCardAvailable } from './rangeCardAvailability.js';
+import { CardEntersPlace, CardPlaces } from './cardPlaces.js';
 import { hasCollectedCardPolicy, knownCollectedCardIds, recordCollectedCards } from './collectedCards.js';
 import { DeckMinDelta as DeckMinDelta_, LevelMinDeckDelta as LevelMinDeckDelta_, ReducedDeckMinimum } from './deckMinimumRules.js';
 
@@ -251,6 +252,7 @@ export function moveFromSideboard(registries, run, instanceId, settings = {}) {
   const pile = sideboard(run);
   const index = pile.findIndex((c) => c && c.instanceId === instanceId);
   if (index < 0) return false;
+  if (!CardEntersPlace(registries, pile[index].cardId, CardPlaces.deck)) return false;
   if (!deckCardEquipmentEligible(registries, run, pile[index])) return false;
   const inDeck = run.deck.filter((c) => c && c.cardId === pile[index].cardId).length;
   if (inDeck >= deckCopyLimit(registries, pile[index].cardId, settings, run)) return false;

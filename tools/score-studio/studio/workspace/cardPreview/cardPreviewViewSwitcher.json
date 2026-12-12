@@ -1,0 +1,31 @@
+{
+  "$note": "The view-size switcher of the Card preview: its words, classes and the device choices. The views themselves are the rows of balance.cardViews, so there is no second list.",
+  "classes": {
+    "root": "card-preview-views",
+    "view": "card-preview-view-picker",
+    "device": "card-preview-device-picker"
+  },
+  "text": {
+    "defaultView": "Preview size",
+    "viewTitle": "Show the card at the size and with the parts of one of the game's card views.",
+    "deviceTitle": "Which typical width to use: desktop or mobile.",
+    "optionFormat": "{label} \u00c2\u00b7 ~{width}px"
+  },
+  "devices": [
+    {
+      "id": "desktop",
+      "label": "Desktop"
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile"
+    }
+  ],
+  "defaultDevice": "desktop",
+  "defaultValue": "",
+  "originalLevelAttribute": "data-card-view-level-was",
+  "widthFormat": "{px}px",
+  "defaultMount": "studioPreview",
+  "widthProperty": "width",
+  "defaultWidth": ""
+}

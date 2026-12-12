@@ -7,6 +7,7 @@ import { TextHash } from '../../../contentEditor/textHash.js';
 import { ParseKeyedPath, ReadKeyText } from '../../../contentEditor/keyedPath.js';
 import { ResolveLine } from '../../../../code-index/resolveLine.js';
 import { EmitStudioEvent, StudioEventNames } from '../../studioEvents.js';
+import { GameWriters, RunGameWrite } from '../../projectWriteGuard.js';
 
 const { kinds, paths } = explorer;
 const { source } = nav;
@@ -149,7 +150,16 @@ export async function LoadSourceText(file, forceReload = false)
 }
 
 /** Saves an editable content JSON file via /__content/file and notifies Studio views. */
-export async function SaveSourceText(file, text)
+export function SaveSourceText(file, text)
+{
+    return RunGameWrite(
+        GameWriters.sourceFileSave,
+        () => writeSourceText(file, text),
+        (refusedText) => ({ problem: refusedText }),
+    );
+}
+
+async function writeSourceText(file, text)
 {
     if (!IsEditableSourcePath(file))
     {

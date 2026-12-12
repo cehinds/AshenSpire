@@ -12,6 +12,13 @@ import {
 } from '../../model/cardIconRailConfig.js';
 import { uiStrings } from '../../content/generated/uiStrings.js';
 import { UiFullText } from '../strings.js';
+import {
+  RailSvgAttributes,
+  RailSigilIconId,
+  RailAlignment,
+  RailSigilLook,
+  RailMarkStyleAttribute,
+} from './railSigilMark.js';
 import { esc } from './tooltip.js';
 
 const PERCENT = '%';
@@ -20,7 +27,6 @@ const PIXELS = 'px';
 const TIP_SEPARATOR = ' ';
 const NO_LIMIT = Infinity;
 const COUNT_PLUS = '+';
-const ICON_VIEW_BOX = '0 0 32 32';
 const ICON_SIZE = 32;
 const RAIL_LABEL = 'Primary card tags';
 const UI_SHORT_TEXT = new Map(uiStrings.map(entry => [entry.id, entry.short]));
@@ -34,8 +40,14 @@ function resolveAssignedIconId(tag, config)
 }
 
 // A custom icon keeps its own id; a built-in one is named by its shape so equal shapes merge.
+// A tag whose right-edge mark names a sigil draws that sigil, before any assignment.
 function resolveIconKey(tag, config)
 {
+  const sigilIconId = RailSigilIconId(tag);
+  if (sigilIconId)
+  {
+    return sigilIconId;
+  }
   const assigned = resolveAssignedIconId(tag, config);
   if (!assigned)
   {
@@ -138,6 +150,7 @@ function enforceGroupLimits(entries, config)
 function buildRailRow(entry, config)
 {
   const override = config.icons[entry.iconId] || {};
+  const sigilLook = RailSigilLook(entry.tag);
   const tag = override.label
     ? {
       ...entry.tag,
@@ -151,7 +164,8 @@ function buildRailRow(entry, config)
     tags: entry.tags,
     markup: IconMarkup(override.glyph || entry.iconId),
     asset: override.asset || null,
-    color: override.color || null,
+    color: override.color || sigilLook.color || null,
+    outlined: sigilLook.outlined,
     outlineColor: override.outlineColor || null,
     outlineWidthPx: override.outlineWidthPx ?? null,
   };
@@ -215,12 +229,12 @@ function buildGlyphStyleAttr(row)
   return parts.length ? ` style="${esc(parts.join(';'))}"` : '';
 }
 
-function buildIconGlyphHtml(row)
+function buildIconGlyphHtml(row, fit)
 {
   const body = row.asset
     ? `<image href="${esc(row.asset)}" width="${ICON_SIZE}" height="${ICON_SIZE}"/>`
     : row.markup;
-  return `<svg viewBox="${ICON_VIEW_BOX}" fill="currentColor" fill-rule="evenodd"`
+  return `<svg ${RailSvgAttributes(row.outlined, esc(fit))}`
     + ` aria-hidden="true" focusable="false"${buildGlyphStyleAttr(row)}>${body}</svg>`;
 }
 
@@ -235,17 +249,18 @@ function buildCountBadgeHtml(tag)
   return `<span class="card-tag-count" aria-hidden="true">${count}${plus}</span>`;
 }
 
-function buildTagSymbolHtml(row)
+function buildTagSymbolHtml(row, markBox, config)
 {
   const { tag } = row;
   const tips = row.tags.map(member =>
     buildSymbolTooltip(member.id === tag.id ? tag : member),
   );
   return '<span class="card-tag-symbol" role="img" tabindex="0"'
+    + RailMarkStyleAttribute(tag.id, config)
     + ` data-tip="${esc(tips.join(TIP_SEPARATOR))}" data-tag-id="${esc(tag.id)}"`
     + ` data-icon-id="${esc(row.iconId)}" aria-label="${esc(formatTagAriaLabel(tag))}"`
     + ` aria-description="${esc(tag.blurb || tag.label)}">`
-    + `${buildIconGlyphHtml(row)}${buildCountBadgeHtml(tag)}</span>`;
+    + `${buildIconGlyphHtml(row, markBox.fit)}${buildCountBadgeHtml(tag)}</span>`;
 }
 
 function buildRailStyleVars(config)
@@ -256,6 +271,7 @@ function buildRailStyleVars(config)
     `--combat-symbol-outline:${config.outlineColor}`,
     `--combat-symbol-outline-width:${config.outlineWidthPx}${PIXELS}`,
     `--rail-size:${config.sizeCqw}${CQW}`,
+    `--rail-mark-align:${esc(RailAlignment(config.markBox.align))}`,
     `--rail-gap:${config.gapCqw}${CQW}`,
     `--rail-offset-x:${placement.offsetXPercent}${PERCENT}`,
     `--rail-offset-y:${placement.offsetYPercent}${PERCENT}`,
@@ -293,7 +309,7 @@ export function CardTagRailHtml(tags, range = null, options = {})
     return '';
   }
   const { placement } = config;
-  const symbols = rows.map(buildTagSymbolHtml).join('');
+  const symbols = rows.map(row => buildTagSymbolHtml(row, config.markBox, config)).join('');
   return `<div class="card-tag-rail" aria-label="${RAIL_LABEL}"`
     + ` data-rail-side="${esc(placement.side)}" data-rail-anchor="${esc(placement.anchor)}"`
     + ` style="${esc(buildRailStyleVars(config))}">`

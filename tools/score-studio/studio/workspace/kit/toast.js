@@ -5,6 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { KitFrame, ToastsEnabled } from './kitHost.js';
+import { UpdateCoalescedToast } from './toastCoalesce.js';
 import { CopyToClipboard } from '../hosted/outputClipboard.js';
 
 const { toast, textKeys } = kit;
@@ -104,10 +105,17 @@ function scheduleHide(item, durationMs)
     {
         timer = setTimeout(() => item.remove(), toast.leaveGraceMs);
     });
+    // A coalesced update shows the toast again for the full time.
+    item.restartHide = () =>
+    {
+        clearTimeout(timer);
+        timer = setTimeout(() => item.remove(), durationMs);
+    };
 }
 
 /**
- * Shows a message; action is { label, run } or null. settings.durationMs sets how long it stays
+ * Shows a message; action is { label, run } or null. settings.coalesceKey folds repeats of one
+ * field's edit into one toast. settings.durationMs sets how long it stays
  * (0 keeps it until it is closed). Nothing shows while toasts are turned off.
  */
 export function WorkspaceToast(message, action, settings = {})
@@ -119,7 +127,16 @@ export function WorkspaceToast(message, action, settings = {})
     const frame = KitFrame();
     const stack = ensureStack(frame);
     placeStack(stack, frame);
+    if (settings.coalesceKey && UpdateCoalescedToast(stack, message, settings.coalesceKey, toast))
+    {
+        return;
+    }
     const item = El(DomTag.Div, classes.item);
+    if (settings.coalesceKey)
+    {
+        item.dataset[toast.coalesceKeyData] = settings.coalesceKey;
+        item.dataset[toast.shownAtData] = String(Date.now());
+    }
     const isError = settings.tone === toast.errorTone;
     if (isError)
     {

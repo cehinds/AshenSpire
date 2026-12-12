@@ -1,8 +1,28 @@
 {
   "$note": "Words of the hosted panes (studio/workspace/hosted/*.js): Playtest, Terminal, Git, History and the Studio tools that open as panes.",
+  "headerMenu": {
+    "$note": "The ⋮ menu a dock panel header gets when its tools do not fit: it holds the actions that had to hide.",
+    "tip": "More actions"
+  },
   "tools": {
     "$note": "The tool panes: Effects, Sandbox, Weights, Design and Game rules.",
     "missing": "This tool is not on the page."
+  },
+  "cardPreview": {
+    "$note": "The Card preview pane in the Document area.",
+    "add": "+ Add card",
+    "remove": "Remove",
+    "empty": "Select a card in the Gallery to see it here.",
+    "zoomTip": "How large the card shows: Fit fills the pane, the others scroll.",
+    "compare": "Before / after",
+    "compareTip": "Show the card as last saved next to the card with your edits.",
+    "saved": "Saved",
+    "draft": "Draft",
+    "stress": "Stress cards",
+    "stressTip": "Show the cards with the shortest and the longest rules text beside this one.",
+    "zoomFit": "Fit",
+    "zoom100": "100%",
+    "zoom150": "150%"
   },
   "play": {
     "$note": "The Playtest pane's tool row and the notes in its body.",
@@ -27,6 +47,10 @@
     "placeOther": "Elsewhere",
     "missing": "The game is not on this page.",
     "takenText": "The game is open in the Inspector's Play view.",
+    "refused": {
+      "$note": "Why the Playtest could not open a quick fight; the keys are the launch reasons in the debug protocol.",
+      "noStartingClass": "This project has no unlocked class to start a fight with. Add or unlock a starting class in its class settings."
+    },
     "takeBack": "Show it here"
   },
   "terminal": {
@@ -72,6 +96,9 @@
     },
     "chip": "{level} {count}",
     "chipTip": "Show or hide {level} lines.",
+    "networkChip": "{level} {count} / {requests} req",
+    "networkTip": "Network requests this session: {requests} ({kilobytes} KB), plus {cached} from cache. Last action: {actionRequests} ({actionKilobytes} KB). Click shows or hides Network lines; Alt+click writes this list to Output.",
+    "networkTopRow": "{count} x {address}",
     "filterPlaceholder": "Filter text",
     "filterTip": "Show only the lines that hold this text.",
     "copyAll": "Copy all",

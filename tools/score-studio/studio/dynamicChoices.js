@@ -1,6 +1,7 @@
 // Dynamic choices read from live Studio content and registries (attributes, stances, cards)
 // so effects and auto-text never hardcode attribute or stance ids.
 import dynamicConfig from './dynamicChoices.json' with { type: 'json' };
+import { ProjectAttributeSense } from './projectAttributeSense.js';
 import { ApprovedStanceList } from './stanceTags.js';
 import { Capitalise, studioRegistries } from './studioCore.js';
 import { state } from './studioState.js';
@@ -46,7 +47,7 @@ export function AttributeChoices(overrideEntries = null)
             value: entry.id,
             label: entry.label || Capitalise(entry.id),
             hint: entry.shortLabel || entry.id,
-            tip: entry.sense || '',
+            tip: ProjectAttributeSense(entry),
         }
     ));
 }

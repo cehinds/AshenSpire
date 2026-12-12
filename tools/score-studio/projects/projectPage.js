@@ -57,6 +57,11 @@ import { LoadStartOptions } from './startOptions/startOptions.js';
 import { ProjectSession } from './projectSession.js';
 import { ProjectUi } from './projectUi.js';
 import { StudioText } from '../studioText.js';
+import { NotifyRunTargetChanged } from '../studio/deployRunTarget.js';
+import {
+    ClearProjectOverlay,
+    SyncProjectOverlay,
+} from '../studio/projectOverlayRun.js';
 
 function isoNow()
 {
@@ -253,6 +258,21 @@ function computeProjectGameChanges()
     });
 }
 
+// The game's own project plays the game's own rules, so an overlay left on by a project ends;
+// every Run control repaints for the project now open.
+function settleProjectOverlay(session)
+{
+    if (session.IsDefault())
+    {
+        ClearProjectOverlay();
+    }
+    else
+    {
+        SyncProjectOverlay();
+    }
+    NotifyRunTargetChanged();
+}
+
 /** Opens the last project and wires File > New project, Load project and Export project. */
 export async function InitProjects()
 {
@@ -261,6 +281,7 @@ export async function InitProjects()
     loadedOptions.errors.forEach(message => Toast(message));
     const opened = await openSession();
     StudioUi.projectSession = opened.session;
+    settleProjectOverlay(opened.session);
     StudioUi.projectUi = new ProjectUi({
         session: opened.session,
         toast: Toast,

@@ -1,0 +1,101 @@
+{
+  "$note": "Attribute descriptions generated from live rules (tests/attribute-effect-text.test.mjs).",
+  "titles": {
+    "ratingsOn": "an attribute names every rule that is active for it",
+    "ratingsOff": "a rating rule that is switched off by its feature is not claimed",
+    "scaling": "a combat scaling weight is claimed as the stat it adds to",
+    "cadence": "a fractional weight reads as one every few points",
+    "none": "an attribute the rules give nothing keeps only its flavour",
+    "disabled": "a stat row switched off claims nothing"
+  },
+  "table": {
+    "rules": {
+      "hp": {
+        "base": 35,
+        "might": 0,
+        "constitution": 10
+      },
+      "ar": {
+        "base": 0,
+        "might": 1
+      },
+      "poise": {
+        "base": 1,
+        "constitution": 1
+      },
+      "energy": {
+        "base": 3,
+        "agility": 1
+      },
+      "stamina": {
+        "base": 3,
+        "agility": 0.25,
+        "enabled": false
+      },
+      "mana": {
+        "base": 1,
+        "mind": 0.25
+      }
+    },
+    "combatScaling": {
+      "damage": {
+        "base": 0,
+        "agility": 2
+      },
+      "block": {
+        "base": 0
+      }
+    },
+    "presentation": {
+      "hp": {
+        "label": "HP"
+      },
+      "ar": {
+        "label": "Damage bonus"
+      },
+      "poise": {
+        "label": "Poise"
+      },
+      "mana": {
+        "label": "Mana"
+      }
+    }
+  },
+  "ratingsOffProfile": {
+    "formatVersion": 1,
+    "modules": {
+      "stats": {
+        "combatRatings": false
+      }
+    }
+  },
+  "attributes": {
+    "might": "Force.",
+    "constitution": "Endurance.",
+    "agility": "Reflexes.",
+    "mind": "Spirit."
+  },
+  "expected": {
+    "ratingsOn": {
+      "might": "Force. Grants +1 Damage bonus per point.",
+      "constitution": "Endurance. Grants +10 HP per point, +1 Poise per point."
+    },
+    "ratingsOff": {
+      "might": "Force.",
+      "constitution": "Endurance. Grants +10 HP per point, +1 Poise per point."
+    },
+    "scaling": {
+      "agility": "Reflexes. Grants +2 Damage per point."
+    },
+    "cadence": {
+      "mind": "Spirit. Grants +1 Mana per 4 points."
+    }
+  },
+  "cases": {
+    "none": "might",
+    "disabled": {
+      "attribute": "agility",
+      "absent": "Stamina"
+    }
+  }
+}

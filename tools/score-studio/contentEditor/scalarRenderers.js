@@ -1,6 +1,7 @@
 // Renderers for one value: a number, a line or block of text, or a checkbox (dropdowns: formKit/).
 import { El, TextInput } from './dom.js';
 import { FormatFieldInput, ParseFieldInput } from './fieldPaths.js';
+import { BindNumberInput } from './formKit/numberInput.js';
 import { FieldRenderer, NUMBER_TYPE, TEXT_TYPE } from './fieldRenderer.js';
 import { DomTag, InputType } from '../studio/kit/dom.js';
 
@@ -16,6 +17,10 @@ export class ScalarRenderer extends FieldRenderer
 
     Control(field, value, context)
     {
+        if (this.valueType === NUMBER_TYPE)
+        {
+            return this.NumberControl(field, value, context);
+        }
         const options = {
             ...this.InputOptions(field, context),
             type: this.valueType,
@@ -26,7 +31,28 @@ export class ScalarRenderer extends FieldRenderer
         }, options);
         input.placeholder = field.compact
             ? field.label
-            : '';
+            : field.placeholder ?? '';
+        return input;
+    }
+
+    // A number box keeps its text while typing and writes once it settles (formKit/numberInput.js).
+    NumberControl(field, value, context)
+    {
+        const options = this.InputOptions(field, context);
+        const input = TextInput(FormatFieldInput(undefined), () => {}, options);
+        const allowBlank = Object.hasOwn(field, BLANK_KEY) || Boolean(field.omitEmpty);
+        BindNumberInput(input, {
+            settings: this.ui.formKit.numberInput,
+            value: Number.isFinite(value)
+                ? value
+                : undefined,
+            step: field.step,
+            allowBlank,
+            onCommit: (text) => this.Accept(field, input, text, context),
+        });
+        input.placeholder = field.compact
+            ? field.label
+            : field.placeholder ?? FormatFieldInput(undefined);
         this.ApplyRange(field, input);
         return input;
     }
@@ -119,7 +145,7 @@ export class BooleanRenderer extends FieldRenderer
         const shown = value ?? field.default;
         box.checked = shown === true;
         return El(
-            DomTag.Label,
+            DomTag.Span,
             { className: this.classes.booleanToggle },
             [box],
         );

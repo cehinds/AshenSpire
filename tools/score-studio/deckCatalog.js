@@ -28,6 +28,13 @@ const KIND_TEXT_KEYS = Object.freeze(
     },
 );
 const unique = values => [...new Set(values || [])];
+// A custom class a project character plays is that character's own class in the game, so the
+// class list shows the character's class once and not the custom class beside it.
+const adoptedCustomClassIds = (state, classRows) => new Set(
+    (state.characterOverrides || [])
+        .filter(record => classRows.some(row => row.id === record.id))
+        .map(record => record.classId),
+);
 const classesFor = state =>
 {
     const rows = [
@@ -37,9 +44,10 @@ const classesFor = state =>
             name: StudioText('toolsDialogs.deckCatalog.shared'),
         },
     ];
+    const adopted = adoptedCustomClassIds(state, rows);
     for (const row of state.customClasses || [])
     {
-        if (!rows.some(existing => existing.id === row.id))
+        if (!rows.some(existing => existing.id === row.id) && !adopted.has(row.id))
         {
             rows.push({
                 id: row.id,

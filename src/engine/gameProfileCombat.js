@@ -95,6 +95,8 @@ import {
     ForcePoiseShare,
 } from './elementIdentity.js';
 import { ProfileHandSize as profileHandSize } from '../model/profileHandSize.js';
+import { ProfileHandRules } from '../model/profileHandRules.js';
+import { EvalModifierAmount } from './actions/actionTargets.js';
 export { profileHandSize };
 
 const BLOCK_STAGE_ID = 'block';
@@ -1173,6 +1175,7 @@ function profileDamageReceiptCore(
         matchingHitWeaknesses,
         weaknessLabel,
         evalPredicate: ctx?.evalPredicate,
+        evalAmount: (amount, reading) => EvalModifierAmount(ctx, amount, reading),
     });
     base = offense.base;
     let { raw } = offense;
@@ -1688,8 +1691,7 @@ export function profileFallbackDamage(ctx)
 }
 export function refreshProfileRound(ctx, returned)
 {
-    const cards = configuredModule(ctx, 'cards');
-    if (!cards || cards.roundShuffle !== 'entireDeck')
+    if (!ProfileHandRules(ctx)?.roundShuffle)
     {
         return false;
     }

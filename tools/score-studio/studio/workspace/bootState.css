@@ -11,6 +11,10 @@
   min-height: 0;
 }
 .frame[data-workspace-ready="true"] .studio-boot-state:not(.is-error) { display: none; }
+/* Until the project session has resolved, the stock gallery and docks stay out of sight. */
+.frame:not([data-workspace-ready="true"]) :is(#grid-holder, #zone-left, #zone-right, #zone-bottom) {
+  visibility: hidden;
+}
 .studio-boot-spinner {
   width: 28px;
   height: 28px;

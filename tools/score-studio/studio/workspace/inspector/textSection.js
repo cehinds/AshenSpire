@@ -5,6 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { FaceTextFor } from '../../cardFaceBuild.js';
 import { TextWarningLines } from '../../cardText.js';
 import { CreateEditBurst } from '../../cardEdit.js';
+import { TextFromEffects } from '../../effectText.js';
 import { UndoLast } from '../../history.js';
 import { DomEvent, DomTag } from '../../kit/dom.js';
 import { AutosizeTextarea } from '../kit/autosize.js';
@@ -108,7 +109,7 @@ function buildTextArea(card, auto, printed)
     area.rows = EDITOR_CFG.minRows;
     area.spellcheck = FLAGS.yes;
     area.value = shownText(card, auto, printed);
-    area.placeholder = textWords(TEXT_KEYS.empty);
+    area.placeholder = TextFromEffects(card) || textWords(TEXT_KEYS.empty);
     area.title = textWords(TEXT_KEYS.editTip);
     area.setAttribute(EDITOR_CFG.ariaLabelAttr, textWords(TEXT_KEYS.editLabel));
     AutosizeTextarea(area, {

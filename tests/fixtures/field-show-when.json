@@ -1,0 +1,13 @@
+{
+  "$note": "Cases for showWhen: the path it reads, the values it wants, the entry and whether the field shows.",
+  "title": "showWhen shows a field only while its path holds the wanted value",
+  "path": "mode",
+  "cases": [
+    { "wants": { "equals": "axis" }, "entry": { "mode": "axis" }, "shown": true },
+    { "wants": { "equals": "axis" }, "entry": { "mode": "all" }, "shown": false },
+    { "wants": { "equals": "axis" }, "entry": {}, "shown": false },
+    { "wants": { "in": ["axis", "sides"] }, "entry": { "mode": "sides" }, "shown": true },
+    { "wants": { "in": ["axis", "sides"] }, "entry": { "mode": "all" }, "shown": false },
+    { "wants": { "equals": "" }, "entry": {}, "shown": true }
+  ]
+}

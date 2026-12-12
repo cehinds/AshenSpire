@@ -281,6 +281,8 @@ export function createRunState({
   shareFrozenProfile = false,
   // The Studio deployment to honour; unset reads the one this build shipped with.
   studioDeployment = undefined,
+  // A measurement run (Studio) is not a player's pick, so the profile's class locks do not apply.
+  ignoreClassLocks = false,
 }) {
   if (![1, 2].includes(combatExpansionVersion)) throw new Error('combatExpansionVersion must be 1 or 2');
   if (![null, 1].includes(enemyKnowledgeVersion)) throw new Error('enemyKnowledgeVersion must be 1 or null');
@@ -301,7 +303,7 @@ export function createRunState({
     reactionRulesVersion = ConfiguredReactionRulesVersion(gameProfile);
   }
   if (configured) enemyKnowledgeVersion = null;
-  if (!gameProfileClassAvailable(profileSubject, profileMeta, classId)) throw new Error(`Class '${classId}' is locked in this profile`);
+  if (!ignoreClassLocks && !gameProfileClassAvailable(profileSubject, profileMeta, classId)) throw new Error(`Class '${classId}' is locked in this profile`);
   const fixedAttributes = gameModule(profileSubject, 'class-selection')?.mode === 'configured' ? gameProfileAttributes(profileSubject, classId) : null;
   if (gameModule(profileSubject, 'class-selection')?.mode === 'configured' && !fixedAttributes) throw new Error(`Configured class '${classId}' has no attributes`);
   if (fixedAttributes && requestedAttributes && Object.entries(fixedAttributes).some(([key,value]) => requestedAttributes[key] !== value)) throw new Error('Configured creation uses fixed attributes');

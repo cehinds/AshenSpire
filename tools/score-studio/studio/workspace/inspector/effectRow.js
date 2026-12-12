@@ -89,7 +89,11 @@ function edit(row, words, change)
         return;
     }
     change.run();
-    ToastWithUndo(effectsWords(words, { name: row.name, value: change.shown }));
+    ToastWithUndo(
+        effectsWords(words, { name: row.name, value: change.shown }),
+        undefined,
+        { coalesceKey: [words, row.name].join(PATH_SEP) },
+    );
 }
 
 function effectSwapPicker(card, row)

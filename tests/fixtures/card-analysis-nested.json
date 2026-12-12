@@ -1,0 +1,130 @@
+{
+  "$note": "Cards whose enemy damage sits inside composed effects, and the ids the target plan is asked about.",
+  "actorId": "p1",
+  "enemyId": "e1",
+  "plainStrike": {
+    "effects": [
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 10
+      }
+    ]
+  },
+  "wrappedStrike": {
+    "effects": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  },
+  "ifElseStrike": {
+    "effects": [
+      {
+        "op": "ifElse",
+        "when": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "then": [],
+        "else": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  },
+  "selfBlockOnly": {
+    "effects": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  "reaction": {
+    "cardId": "fixture.nested.strike",
+    "baseCardType": "attack",
+    "enemyBaseId": "wanderingSoldier",
+    "seed": 4242,
+    "reactionRulesVersion": 2,
+    "expansionVersion": 2,
+    "attackMoveId": "attackMove",
+    "reactionMoveId": "guardA",
+    "moves": {
+      "attackMove": {
+        "intent": "attack",
+        "damage": 1,
+        "weight": 1,
+        "tags": [
+          "camp:physical",
+          "maneuver:attack",
+          "range:melee",
+          "targeting:single"
+        ]
+      },
+      "guardA": {
+        "intent": "attack",
+        "damage": 3,
+        "block": 6,
+        "reaction": {
+          "on": [
+            "playerAction"
+          ],
+          "minIncoming": 8
+        }
+      }
+    },
+    "player": {
+      "classId": "reaver",
+      "maxHp": 100,
+      "hp": 100,
+      "maxMana": 20,
+      "mana": 20,
+      "maxStamina": 20,
+      "stamina": 20,
+      "energyMax": 20,
+      "drawPerTurn": 1
+    },
+    "instanceId": "r0",
+    "stackedEvent": "combatEnemyReactionStacked",
+    "playCommand": "playCard"
+  },
+  "gatedWrappedStrike": {
+    "effects": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  }
+}

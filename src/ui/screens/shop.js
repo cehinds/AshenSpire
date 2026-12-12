@@ -1,3 +1,4 @@
+import { CardMounts, TagCardView } from '../components/cardViews.js';
 import { uiZoom } from '../fx.js';
 import { wireCardShelf } from '../components/cardShelf.js';
 import { arrangeMerchantOffer } from '../components/merchantOffer.js';
@@ -97,7 +98,7 @@ export function mountConfiguredShop(app, { registries, run, offer, onTake, onSel
     layout?.apply();
   }
   for (const kind of categories) {
-    const shelf = el('div', { class: 'card-shelf shop-shelf', dataset: { shopShelf: kind } }); shelves.set(kind, shelf); offersBox.append(shelf);
+    const shelf = TagCardView(el('div', { class: 'card-shelf shop-shelf', dataset: { shopShelf: kind } }), CardMounts.shop); shelves.set(kind, shelf); offersBox.append(shelf);
     const tab = railItem({ label: t(labels[kind]), member: kind, current: kind === active, className: 'with-status shop-railitem', attrs: { dataset: { shopCategory: kind }, 'aria-controls': 'shop-pane' } });
     tab.removeAttribute('role'); tab.addEventListener('click', () => showCategory(kind)); tabs.set(kind, tab); dock.append(tab);
   }

@@ -1,0 +1,11 @@
+{
+  "$note": "The classes the open project added to the classes file, read from its draft and base.",
+  "titles": {
+    "own": "the project's own classes are the draft's classes the base file lacks",
+    "none": "a draft without a base lists no own class"
+  },
+  "path": "g/content/classes.json",
+  "base": "[{\"id\":\"stockA\",\"name\":\"Stock A\"},{\"id\":\"stockB\",\"name\":\"Stock B\"}]",
+  "draft": "[{\"id\":\"stockA\",\"name\":\"Stock A\"},{\"id\":\"stockB\",\"name\":\"Stock B\"},{\"id\":\"mine\",\"name\":\"Mine\"}]",
+  "expected": ["mine"]
+}

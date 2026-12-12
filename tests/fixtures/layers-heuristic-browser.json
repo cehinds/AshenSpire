@@ -1,0 +1,64 @@
+{
+    "$note": "The checks for the Rules text box in the Layers panel and the pin labels: a resize writes rounded offsets, the box has its own Layers row that lights when the box is clicked, and a selection change adds or removes no Layers row node.",
+    "env": {
+        "playwright": "PLAYWRIGHT_MODULE",
+        "baseUrl": "STUDIO_BASE_URL",
+        "chrome": "CHROME_PATH"
+    },
+    "defaultPlaywright": "playwright-core",
+    "tokenPattern": "\\{(\\w+)\\}",
+    "tokenFlags": "g",
+    "halfDivisor": 2,
+    "errorEvent": "pageerror",
+    "rowJoiner": "|",
+    "listSeparator": ",",
+    "decimalSeparator": ".",
+    "numberType": "number",
+    "pinnedClass": "is-pinned",
+    "labelAttribute": "title",
+    "viewport": {
+        "width": 1600,
+        "height": 1000
+    },
+    "startPath": "tools/score-studio/",
+    "bootWaitMs": 12000,
+    "settleMs": 1500,
+    "moveSteps": 10,
+    "resizeDelta": {
+        "x": 30,
+        "y": 30
+    },
+    "escapeKey": "Escape",
+    "sectionId": "cardTextBox",
+    "modules": {
+        "state": "/tools/score-studio/studio/studioState.js",
+        "host": "/tools/score-studio/studio/gameRulesHost.js",
+        "reveal": "/tools/score-studio/studio/workspace/menus/rulesPaneReveal.js",
+        "frame": "/tools/score-studio/studio/partFrameApi.js"
+    },
+    "boxPart": "rules",
+    "pinTarget": "panel",
+    "pinEdge": "bottom",
+    "boxRowLabel": "Rules text box",
+    "percentWords": "% of card width",
+    "longFloat": "\\d\\.\\d{3,}",
+    "selectors": {
+        "layer": "#tab-card-preview .ic-layer[data-component=\"rules\"]",
+        "handle": ".moveable-control.moveable-se",
+        "controlBox": ".moveable-control-box",
+        "area": ".moveable-area",
+        "pinBar": ".ce-pin-bar[data-pin-edge=\"{edge}\"]",
+        "layersPanel": ".layers-host .layers-panel",
+        "activeRow": ".layers-host .layers-row.active",
+        "row": ".layers-row"
+    },
+    "titles": {
+        "round": "a resize wrote an offset with more than {digits} decimals: {values}",
+        "label": "the pin label is not in % of card width with a short number: {label}",
+        "active": "clicking the text box did not light the Rules text box row: {rows}",
+        "churn": "a selection change added or removed {count} Layers row nodes",
+        "noPin": "the pin edge did not pin",
+        "noHandles": "clicking the Rules text box showed no handles"
+    },
+    "passed": "layers heuristic: rounded offsets, Rules text box row, rows kept in place"
+}

@@ -49,7 +49,7 @@ test('once, limitPerCombat and limitPerTurn format cleanly without contradiction
     {
         assert.equal(
             TextFromEffects(withTrigger(entry.overrides)),
-            `${cases.watchText}${entry.expectedSuffix}`,
+            entry.expected,
             entry.label,
         );
     }
@@ -132,12 +132,12 @@ test('a tag filter is said in the trigger sentence', () =>
     );
 });
 
-test('a formula trigger amount reads as the number it equals', () =>
+test('a formula trigger amount stays written out as the number it equals', () =>
 {
     const literal = TextFromEffects(withTrigger(cases.formulaCase.literalOverrides));
     const formula = TextFromEffects(withTrigger(cases.formulaCase.formulaOverrides));
     assert.ok(literal.endsWith(cases.formulaCase.expectedSuffix));
-    assert.equal(formula, literal);
+    assert.ok(formula.endsWith(cases.formulaCase.expectedFormulaSuffix));
 });
 
 test('non-tag IF conditions, ALL/ANY combinators, NOT negation, and chance % format cleanly', () =>

@@ -18,7 +18,7 @@ import playActions from '../../playDebug/playActions.json' with { type: 'json' }
 import liveUi from '../../playDebug/liveEditUi.json' with { type: 'json' };
 import { CreateLiveBar } from '../../playDebug/liveEditUi.js';
 import { CreateSandboxBar } from '../../playDebug/playSandboxBar.js';
-import { ExportGameContent } from '../../gameContentExport.js';
+import { ExportGameContentForPlay } from '../../gameContentExport.js';
 import { ValueButton } from '../inspector/inspectorUi.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
@@ -118,7 +118,7 @@ function toolButton(control, run)
 
 function rebuildThenReload()
 {
-    ExportGameContent().then(ReloadPlayView);
+    ExportGameContentForPlay().then(ReloadPlayView);
 }
 
 function reloadEntries()

@@ -11,7 +11,13 @@ import { RevealPane } from '../hosted/revealPane.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
 import { HistoryMenuSteps } from './rowBHistorySteps.js';
-import { HistoryAvailable, RedoChange, UndoChange } from './rowBStudio.js';
+import {
+    HistoryAvailable,
+    RedoChange,
+    RedrawGalleryGrids,
+    UndoChange,
+} from './rowBStudio.js';
+import { BuildReloadButton } from '../../galleryReload.js';
 
 const { history, ids } = rowB;
 const { classes, glyphs, keys, directions } = history;
@@ -80,6 +86,7 @@ export function InstallHistoryButtons()
     host.replaceChildren(
         buildPair(directions.undo, glyphs.undo, keys.undoTip, keys.undoMenuTip, UndoChange),
         buildPair(directions.redo, glyphs.redo, keys.redoTip, keys.redoMenuTip, RedoChange),
+        BuildReloadButton(RedrawGalleryGrids, () => document.querySelector(history.reloadPaneSelector)),
     );
 }
 

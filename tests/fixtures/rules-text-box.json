@@ -1,0 +1,294 @@
+{
+  "$note": "The rules text box settings and the CSS variables they write (tests/rules-text-box.test.mjs).",
+  "alignments": {
+    "top": "flex-start",
+    "center": "center",
+    "bottom": "flex-end"
+  },
+  "shipped": {
+    "style": ";--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw;--ic-keyword-rule-width:0.25cqw;--ic-keyword-rule-color:currentColor;--ic-keyword-rule-gap:0.8cqw;--ic-keyword-rule-span:100%;--ic-ability-joiner:': ';--ic-rules-part-gap:1cqw;--ic-rules-wrap:wrap",
+    "scale": 1
+  },
+  "centered": {
+    "settings": {
+      "verticalAlign": "center",
+      "paddingTopCqw": 1.5,
+      "paddingBottomCqw": 2,
+      "fontScale": 0.9
+    },
+    "style": ";--ic-rules-pad-top:1.5cqw;--ic-rules-pad-bottom:2cqw;--ic-keyword-rule-width:0.25cqw;--ic-keyword-rule-color:currentColor;--ic-keyword-rule-gap:0.8cqw;--ic-keyword-rule-span:100%;--ic-ability-joiner:': ';--ic-rules-justify:center",
+    "scale": 0.9
+  },
+  "unreadable": {
+    "settings": {
+      "verticalAlign": "sideways",
+      "paddingTopCqw": -3,
+      "fontScale": 0
+    },
+    "style": ";--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw;--ic-keyword-rule-width:0.25cqw;--ic-keyword-rule-color:currentColor;--ic-keyword-rule-gap:0.8cqw;--ic-keyword-rule-span:100%;--ic-ability-joiner:': '",
+    "scale": 1
+  },
+  "titles": [
+    "the shipped text box settings reproduce the old look",
+    "center alignment and a smaller size write the expected variables",
+    "an unreadable setting falls back to the old look",
+    "the keyword rule writes its variables when on and none when off",
+    "auto and fixed mode and the clamp give the expected size bounds",
+    "the same card at two widths keeps the same size to width ratio",
+    "none, the text box and the card bound a long card to different heights",
+    "line height and horizontal alignment override the fit and the layer, and a blank keeps them",
+    "the ability joins the keyword line by mode, and the joiner and reminder size reach the style"
+  ],
+  "rule": {
+    "off": {
+      "settings": {
+        "show": false
+      },
+      "style": ";--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw;--ic-ability-joiner:': ';--ic-rules-part-gap:1cqw;--ic-rules-wrap:wrap"
+    },
+    "custom": {
+      "settings": {
+        "show": true,
+        "color": "#7a5a2c",
+        "thicknessCqw": 0.4,
+        "marginCqw": 1,
+        "width": "text",
+        "widths": {
+          "box": "100%",
+          "text": "fit-content"
+        }
+      },
+      "style": ";--ic-rules-pad-top:0cqw;--ic-rules-pad-bottom:0cqw;--ic-keyword-rule-width:0.4cqw;--ic-keyword-rule-color:#7a5a2c;--ic-keyword-rule-gap:1cqw;--ic-keyword-rule-span:fit-content;--ic-ability-joiner:': ';--ic-rules-part-gap:1cqw;--ic-rules-wrap:wrap"
+    }
+  },
+  "modes": {
+    "fixed": "fixed",
+    "auto": "auto"
+  },
+  "bounds": [
+    {
+      "label": "auto at the shipped settings holds today's size and shrinks to half",
+      "settings": {
+        "mode": "auto",
+        "minScale": 0.5,
+        "maxScale": 1
+      },
+      "card": {
+        "base": 10,
+        "top": 10,
+        "width": 200
+      },
+      "expected": {
+        "low": 5,
+        "high": 10
+      }
+    },
+    {
+      "label": "auto grows to maxScale",
+      "settings": {
+        "mode": "auto",
+        "minScale": 0.5,
+        "maxScale": 1.5
+      },
+      "card": {
+        "base": 10,
+        "top": 10,
+        "width": 200
+      },
+      "expected": {
+        "low": 5,
+        "high": 15
+      }
+    },
+    {
+      "label": "fixed reads its size in card widths",
+      "settings": {
+        "mode": "fixed",
+        "fixedCqw": 6,
+        "minScale": 0.5
+      },
+      "card": {
+        "base": 10,
+        "top": 10,
+        "width": 200
+      },
+      "expected": {
+        "low": 6,
+        "high": 12
+      }
+    },
+    {
+      "label": "the same fixed size scales with the card",
+      "settings": {
+        "mode": "fixed",
+        "fixedCqw": 6,
+        "minScale": 0.5
+      },
+      "card": {
+        "base": 20,
+        "top": 20,
+        "width": 400
+      },
+      "expected": {
+        "low": 12,
+        "high": 24
+      }
+    },
+    {
+      "label": "a pixel floor holds on a tiny card",
+      "settings": {
+        "mode": "auto",
+        "minScale": 0.5,
+        "maxScale": 1,
+        "clampMinPx": 8,
+        "clampMaxPx": 20
+      },
+      "card": {
+        "base": 2.8,
+        "top": 2.8,
+        "width": 50
+      },
+      "expected": {
+        "low": 8,
+        "high": 8
+      }
+    },
+    {
+      "label": "a pixel ceiling holds on a huge card",
+      "settings": {
+        "mode": "auto",
+        "minScale": 0.5,
+        "maxScale": 1,
+        "clampMinPx": 8,
+        "clampMaxPx": 20
+      },
+      "card": {
+        "base": 140,
+        "top": 140,
+        "width": 5000
+      },
+      "expected": {
+        "low": 20,
+        "high": 20
+      }
+    },
+    {
+      "label": "a card-width clamp holds",
+      "settings": {
+        "mode": "auto",
+        "minScale": 0.5,
+        "maxScale": 1,
+        "clampMinCqw": 4,
+        "clampMaxCqw": 8
+      },
+      "card": {
+        "base": 2,
+        "top": 2,
+        "width": 100
+      },
+      "expected": {
+        "low": 4,
+        "high": 4
+      }
+    }
+  ],
+  "ratio": {
+    "settings": {
+      "mode": "auto",
+      "minScale": 0.5,
+      "maxScale": 1
+    },
+    "perWidth": 0.05,
+    "widths": [
+      200,
+      400
+    ]
+  },
+  "boundedBy": {
+    "heights": {
+      "face": 300,
+      "layer": 100,
+      "panel": 150
+    },
+    "cases": [
+      {
+        "by": "none",
+        "expected": "Infinity"
+      },
+      {
+        "by": "textBox",
+        "expected": 100
+      },
+      {
+        "by": "card",
+        "expected": 300
+      },
+      {
+        "by": "panel",
+        "expected": 150
+      }
+    ],
+    "atTextBox": {
+      "none": false,
+      "textBox": true,
+      "card": false,
+      "panel": false
+    }
+  },
+  "layout": {
+    "lineHeight": {
+      "fallback": 1.05,
+      "set": 1.3,
+      "blank": "",
+      "zero": 0
+    },
+    "align": {
+      "fallback": "center",
+      "cases": {
+        "right": "right",
+        "justify": "justify",
+        "default": "center",
+        "sideways": "center"
+      }
+    }
+  },
+  "join": {
+    "modes": {
+      "never": {
+        "whenTight": false,
+        "always": false
+      },
+      "whenTight": {
+        "whenTight": true,
+        "always": false
+      },
+      "always": {
+        "whenTight": false,
+        "always": true
+      }
+    },
+    "joiner": " - ",
+    "reminderScale": 1.25,
+    "faces": {
+      "both": {
+        "kinds": [
+          "keyword",
+          "effect"
+        ],
+        "canJoin": true
+      },
+      "keywordOnly": {
+        "kinds": [
+          "keyword"
+        ],
+        "canJoin": false
+      },
+      "effectOnly": {
+        "kinds": [
+          "effect"
+        ],
+        "canJoin": false
+      }
+    }
+  }
+}

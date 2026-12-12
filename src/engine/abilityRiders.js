@@ -1,4 +1,6 @@
 import { hasCardChoice } from './cardZones.js';
+import { RecordPlay } from './playChain.js';
+import { EffectsDeep } from '../model/composeChoices.js';
 // Shared data-driven ability riders. State is per entity and bounded to a turn;
 // it is saved with the combat entity, never reconstructed from a growing log.
 import { ABILITY_TURN_METRICS } from '../model/schemas.js';
@@ -86,6 +88,13 @@ export function recordAbilityEvent(ctx, type, payload) {
   }
 }
 
+// The key an effect's once-per-turn mark is kept under: a nested effect's path from its card
+// effect, else the card effect's index, else the op of an effect with neither.
+export function EffectKey(action, effect)
+{
+  return action.meta?.effectPath ?? action.meta?.abilityEffectIndex ?? effect.op;
+}
+
 export function allowAbilityOnce(entity, marker, card, effectIndex) {
   const state = stateFor(entity);
   const family = card?.abilityFamily || card?.cardId || 'effect';
@@ -157,6 +166,59 @@ export function attachAbilityCharges(action, charges, applied, ctx = null) {
   if (!field || !charges[field] || applied.has(field)) return;
   applied.add(field);
   action.meta = { ...action.meta, [`abilityCharge${field[0].toUpperCase()}${field.slice(1)}`]: charges[field] };
+}
+
+// The charge a card's top-level effects left unused waits on the pending play as plain data, so a
+// composed child made later, or restored from a snapshot, can still take it.
+export function HoldAbilityCharges(ctx, charges, applied)
+{
+  if (!ctx.pendingAbilityPlay || !charges.keys.length) return;
+  ctx.pendingAbilityPlay.chargeAllocation = { charges, applied: [...applied] };
+}
+
+// A top-level effect waits for run time when an earlier composed effect holds an effect of the
+// same op: the charge goes to whichever of them runs first and is eligible, in card order.
+export function ChargeDeferrals(effects)
+{
+  const deferred = new Set();
+  const nestedOps = new Set();
+  effects.forEach((effect, index) => {
+    if (nestedOps.has(effect.op)) deferred.add(index);
+    EffectsDeep([effect]).filter(inner => inner !== effect).forEach(inner => nestedOps.add(inner.op));
+  });
+  return deferred;
+}
+
+export function AttachInCardOrder(ctx, actions, charges, applied)
+{
+  const deferred = ChargeDeferrals(actions.map(action => action.effect));
+  actions.forEach((action, index) => {
+    if (!deferred.has(index)) return attachAbilityCharges(action, charges, applied, ctx);
+    action.meta = { ...action.meta, chargeDeferred: true };
+  });
+}
+
+// Only a child of the card's own effects (it carries the effect index) draws on the allocation.
+// A deferred top-level effect draws on the allocation when it runs, after the effects before it.
+export function AttachDeferredCharges(ctx, action)
+{
+  if (!action.meta?.chargeDeferred) return;
+  const { chargeDeferred, ...meta } = action.meta;
+  action.meta = meta;
+  AttachHeldCharges(ctx, [action]);
+}
+
+export function AttachHeldCharges(ctx, actions)
+{
+  const allocation = ctx.pendingAbilityPlay?.chargeAllocation;
+  if (!allocation) return;
+  const applied = new Set(allocation.applied);
+  for (const action of actions)
+  {
+    if (action.meta?.abilityEffectIndex === undefined) continue;
+    attachAbilityCharges(action, allocation.charges, applied, ctx);
+  }
+  allocation.applied = [...applied];
 }
 
 export function recordAbilityOffering(entity, amount) {
@@ -233,5 +295,7 @@ export function abilityResolved(ctx) {
       ...(play.ref.grantedBy ? { grantedBy: play.ref.grantedBy } : {}),
       ...(play.ref.sourceHand ? { sourceHand: play.ref.sourceHand } : {}),
     } : {}) });
+  // Logged after the emit, so cardResolved triggers read only the plays before this card.
+  if (play.chainTags) RecordPlay(ctx, ctx.player, play.chainTags);
   return play;
 }

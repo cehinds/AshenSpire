@@ -1,0 +1,120 @@
+{
+  "$note": "The right-click menu on a card face part. Each item names its action and label; the code decides which are enabled. Mark items appear only on a footer mark. The Select layer submenu lists the parts under the pointer, innermost first.",
+  "hostSelectors": [
+    "#tab-card-preview",
+    "#inspector-card-preview"
+  ],
+  "items": [
+    {
+      "id": "undo",
+      "label": "Undo",
+      "action": "undo",
+      "shortcut": "Ctrl+Z"
+    },
+    {
+      "id": "redo",
+      "label": "Redo",
+      "action": "redo",
+      "shortcut": "Ctrl+Y"
+    },
+    {
+      "separator": true
+    },
+    {
+      "id": "selectParent",
+      "label": "Select parent",
+      "action": "selectParent"
+    },
+    {
+      "id": "selectLayer",
+      "label": "Select layer",
+      "action": "selectLayer"
+    },
+    {
+      "separator": true
+    },
+    {
+      "id": "resetPosition",
+      "label": "Reset position",
+      "action": "reset",
+      "args": {
+        "what": "position"
+      }
+    },
+    {
+      "id": "resetSize",
+      "label": "Reset size",
+      "action": "reset",
+      "args": {
+        "what": "size"
+      }
+    },
+    {
+      "id": "editRule",
+      "label": "Edit rule…",
+      "action": "editRule"
+    },
+    {
+      "id": "onlyType",
+      "label": "Only this card type",
+      "action": "onlyType"
+    },
+    {
+      "separator": true
+    },
+    {
+      "id": "copyStyle",
+      "label": "Copy style",
+      "action": "copyStyle"
+    },
+    {
+      "id": "pasteStyle",
+      "label": "Paste style",
+      "action": "pasteStyle"
+    },
+    {
+      "id": "hideInView",
+      "label": "Hide in this view",
+      "action": "hideInView"
+    },
+    {
+      "separator": true
+    },
+    {
+      "id": "changeMark",
+      "label": "Change mark…",
+      "action": "changeMark"
+    },
+    {
+      "id": "removeMark",
+      "label": "Remove mark",
+      "action": "removeMark"
+    }
+  ],
+  "words": {
+    "onlyTypeOn": "Only this card type (on)",
+    "markHint": "This mark comes from a tag. Change it in Game rules.",
+    "noParent": "This part has no parent",
+    "markLabel": "{card} footer mark → {mark}",
+    "noMarkWord": "none",
+    "resetLabel": "Reset {what} of {part}",
+    "styleLabel": "Pasted style on {part}",
+    "hideLabel": "Hid {part} in view",
+    "unnamed": "part"
+  },
+  "tokens": {
+    "card": "{card}",
+    "mark": "{mark}",
+    "what": "{what}",
+    "part": "{part}"
+  },
+  "kinds": {
+    "text": "text",
+    "mark": "mark",
+    "box": "rules"
+  },
+  "layerLimit": 12,
+  "cardTypeKey": "cardType",
+  "faceSelector": ".illustrated-card-face",
+  "hideState": "hide"
+}

@@ -1,0 +1,94 @@
+{
+  "$note": "Cases for tests/content-editor-predicate-editor.test.mjs: nested all/any conditions round-trip through the Studio's dense condition rows. Ids here are neutral stand-ins, not game content.",
+  "location": { "search": "" },
+  "dot": ".",
+  "field": {
+    "path": "modifiers",
+    "label": "Modifiers",
+    "type": "modifiers",
+    "omitEmpty": true
+  },
+  "titles": {
+    "dense": "a modifier is one dense row and its all group is rows with indented children, no selects",
+    "removeLeaf": "removing one child row keeps the group and its sibling",
+    "removeLast": "removing the only condition row drops the condition",
+    "addChild": "the group's + adds a child of the last child's kind and keeps the rest",
+    "nestedRows": "a nested group is another row with its own indented children",
+    "modelEdits": "a nested leaf edit leaves every other node as loaded",
+    "wrap": "the model wraps a leaf into a group and unwraps a group to its matching child",
+    "wrapLeaf": "a lone condition offers + that wraps it in the default group with a new child",
+    "incomplete": "a blank value is a placeholder chip and flags its row incomplete",
+    "contexts": "a context offers only its own kinds and keeps an unlisted kind a row already has"
+  },
+  "classes": {
+    "row": "condition-row",
+    "children": "condition-children",
+    "param": "condition-param",
+    "remove": "x",
+    "addLink": "add-link",
+    "addChild": "condition-add",
+    "legacyBar": "ce-add",
+    "incomplete": "is-incomplete",
+    "placeholder": "is-placeholder",
+    "condition": "if"
+  },
+  "legacyControls": "select",
+  "rowCounts": {
+    "allOfTwo": 4,
+    "allOfTwoChildren": 2,
+    "nestedGroups": 3
+  },
+  "paramLabels": {
+    "allOfTwo": ["tagA", "tagB"],
+    "nested": ["stanceA", "tagA", "typeA"]
+  },
+  "allOfTwo": [
+    {
+      "target": "calc.outgoingDamage",
+      "delta": 1,
+      "if": {
+        "p": "all",
+        "preds": [
+          { "p": "cardTagIs", "tag": "tagA" },
+          { "p": "cardTagIs", "tag": "tagB" }
+        ]
+      }
+    }
+  ],
+  "blankTag": [
+    {
+      "target": "calc.outgoingDamage",
+      "delta": 1,
+      "if": { "p": "cardTagIs", "tag": "" }
+    }
+  ],
+  "single": [
+    {
+      "target": "calc.outgoingDamage",
+      "delta": 1,
+      "if": { "p": "cardTagIs", "tag": "tagA" }
+    }
+  ],
+  "nested": {
+    "p": "all",
+    "preds": [
+      { "p": "inStance", "stance": "stanceA" },
+      {
+        "p": "any",
+        "preds": [
+          { "p": "cardTagIs", "tag": "tagA" },
+          { "p": "cardTypeIs", "type": "typeA" }
+        ]
+      }
+    ]
+  },
+  "nestedKey": "type",
+  "nestedEditedValue": "typeB",
+  "context": "modifier",
+  "cardsContext": "grantCards",
+  "groupKind": "all",
+  "noKind": "",
+  "stateKind": "inStance",
+  "unlistedKind": "unlistedKindA",
+  "leaf": { "p": "cardTagIs", "tag": "tagA" }
+}

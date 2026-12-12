@@ -1,6 +1,6 @@
 {
   "id": "cardTypes",
-  "label": "Card types",
+  "label": "Card categories",
   "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
   "code": [
     {
@@ -12,6 +12,7 @@
       "find": "combatCardType"
     }
   ],
+  "templates": "cardTypes",
   "keyField": "id",
   "labelField": "name",
   "listValue": "{baseType}",
@@ -90,6 +91,211 @@
         "status"
       ],
       "hint": "The scoring category the type is read as."
+    },
+    {
+      "path": "flags.playable",
+      "label": "Playable",
+      "type": "boolean",
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.playable"
+      },
+      "hint": "Off: the card is never played from a hand."
+    },
+    {
+      "path": "flags.hasCost",
+      "label": "Has a cost",
+      "type": "boolean",
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.hasCost"
+      },
+      "hint": "Off: the card form hides the cost and the card face drops the cost gem."
+    },
+    {
+      "path": "flags.hasTarget",
+      "label": "Has a target",
+      "type": "boolean",
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.hasTarget"
+      },
+      "hint": "Off: the card form hides the target."
+    },
+    {
+      "path": "flags.entersDeck",
+      "label": "Enters decks",
+      "type": "boolean",
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.entersDeck"
+      },
+      "hint": "Off: the card is never put in a deck, at the start or later."
+    },
+    {
+      "path": "flags.entersHand",
+      "label": "Enters hands",
+      "type": "boolean",
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.entersHand"
+      },
+      "hint": "Off: the card is never dealt or drawn into a hand."
+    },
+    {
+      "path": "flags.entersRewards",
+      "label": "Enters rewards",
+      "type": "boolean",
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.entersRewards"
+      },
+      "hint": "Off: reward offers never show the card."
+    },
+    {
+      "path": "flags.entersShops",
+      "label": "Enters shops",
+      "type": "boolean",
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.entersShops"
+      },
+      "hint": "Off: shops never stock the card."
+    },
+    {
+      "path": "flags.activeWhile",
+      "label": "Active while",
+      "type": "select",
+      "options": [
+        "played",
+        "always",
+        "held",
+        "classHeld",
+        "equipped"
+      ],
+      "optionWords": {
+        "played": "Played",
+        "always": "Always",
+        "held": "Held",
+        "classHeld": "Its class is held",
+        "equipped": "Equipped"
+      },
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.activeWhile"
+      },
+      "hint": "When the card's passive triggers count: only when played, or while it is held in its zone."
+    },
+    {
+      "path": "flags.zone",
+      "label": "Zone",
+      "type": "select",
+      "options": [
+        "hand",
+        "relicStrip",
+        "passiveStrip"
+      ],
+      "optionWords": {
+        "hand": "Hand",
+        "relicStrip": "Relic strip",
+        "passiveStrip": "Passive strip"
+      },
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.zone"
+      },
+      "hint": "Where the card shows in a fight."
+    },
+    {
+      "path": "flags.countsAsStance",
+      "label": "Counts as a stance",
+      "type": "boolean",
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.countsAsStance"
+      },
+      "hint": "Off: playing the card does not change the stance."
+    },
+    {
+      "path": "flags.frame",
+      "label": "Frame",
+      "type": "text",
+      "hint": "The card frame the face draws, a key of the card type looks. Blank uses the type's own."
+    },
+    {
+      "path": "flags.sigil",
+      "label": "Footer mark",
+      "type": "searchSelect",
+      "from": {
+        "any": [
+          {
+            "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+            "path": "marks"
+          },
+          {
+            "options": [
+              "none"
+            ]
+          }
+        ]
+      },
+      "allowEmpty": true,
+      "optionWords": {
+        "none": "None (face word only)"
+      },
+      "hint": "The mark in the card footer. Blank follows the face word and engine type; none prints only the face word.",
+      "iconFrom": "shape",
+      "labelKey": "label",
+      "hintKey": "help",
+      "offLabel": "None"
+    },
+    {
+      "path": "flags.showsCornerMarks",
+      "label": "Right-edge marks",
+      "type": "boolean",
+      "default": true,
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.showsCornerMarks"
+      },
+      "hint": "Off: the card face drops the small marks down its right edge."
+    },
+    {
+      "path": "flags.showsCategoryRailMark",
+      "label": "Category mark on right edge",
+      "type": "boolean",
+      "default": true,
+      "defaultFrom": {
+        "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+        "path": "flagDefaults.showsCategoryRailMark"
+      },
+      "hint": "Off: this category's cards do not draw their own category mark at the top of the right edge."
+    },
+    {
+      "path": "flags.tint",
+      "label": "Frame tint",
+      "type": "select",
+      "from": {
+        "file": "content/config/ui/tokens.json",
+        "path": "color.palette"
+      },
+      "allowEmpty": true,
+      "hint": "A colour from the design tokens that tints the card face. Blank keeps the normal frame."
+    },
+    {
+      "path": "flags.hidesFields",
+      "label": "Hides form fields",
+      "type": "list",
+      "itemType": "select",
+      "omitEmpty": true,
+      "hint": "Card form fields this category hides, besides cost and target which the flags above hide.",
+      "from": {
+        "options": [
+          "class",
+          "school",
+          "rarity"
+        ]
+      }
     }
   ]
 }

@@ -38,7 +38,7 @@
     "well": "well",
     "wellSplit": "wellSplit"
   },
-  "cardSections": ["E2", "E3", "E4", "E6", "E5"],
+  "cardSections": ["E1", "E2", "E3", "E4", "E6", "E5"],
   "fixedHeight": ["H"],
   "$note_dockBar": "showDockBar draws the dock bar (a dock's name, whole-dock pin and drag grip) over a dock holding dockBarMinPanes or more panes. Off (owner, 2026-12-04): each pane keeps its own pin.",
   "showDockBar": false,
@@ -56,6 +56,7 @@
   "panes": [
     { "id": "P", "feature": "properties" },
     { "id": "D", "feature": "propertiesView", "home": { "stack": "P", "fallbackZone": "right" } },
+    { "id": "E1", "feature": "properties", "home": { "stack": "D" } },
     { "id": "E2", "feature": "properties", "home": { "stack": "D" } },
     { "id": "E3", "feature": "properties", "home": { "stack": "D" } },
     { "id": "E4", "feature": "properties", "home": { "stack": "D" } },
@@ -86,6 +87,7 @@
     { "id": "X:weights", "feature": "weights", "home": { "well": true } },
     { "id": "X:design", "feature": "design", "home": { "well": true } },
     { "id": "X:rules", "feature": "rules", "home": { "well": true } },
+    { "id": "X:cardPreview", "feature": null, "home": { "well": true } },
     { "id": "X:sprites", "feature": null, "home": { "well": true } },
     { "id": "X:backdrops", "feature": null, "home": { "well": true } },
     { "id": "X:attributes", "feature": null, "home": { "well": true } },

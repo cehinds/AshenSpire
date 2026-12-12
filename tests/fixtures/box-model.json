@@ -1,0 +1,36 @@
+{
+  "titles": [
+    "editing a side writes that side only",
+    "a box label sets all four sides and clears the overrides",
+    "a blank side shows the value it inherits and is marked inherited",
+    "typed text is stored as a number, blank, or blank when it is not a number"
+  ],
+  "keys": {
+    "sides": ["top", "right", "bottom", "left"],
+    "allKey": "all",
+    "modeKey": "mode",
+    "modeKeys": {}
+  },
+  "blankShown": "0",
+  "stored": { "unit": "cqw", "all": 3, "top": "", "right": "", "bottom": 8, "left": "" },
+  "sideEdit": {
+    "side": "top",
+    "text": "7",
+    "expected": { "unit": "cqw", "all": 3, "top": 7, "right": "", "bottom": 8, "left": "" }
+  },
+  "allEdit": {
+    "text": "2",
+    "expected": { "unit": "cqw", "all": 2, "top": "", "right": "", "bottom": "", "left": "" }
+  },
+  "shown": [
+    { "side": "top", "text": "3", "inherited": true },
+    { "side": "bottom", "text": "8", "inherited": false }
+  ],
+  "unsetShown": { "stored": {}, "side": "left", "text": "0", "inherited": true },
+  "parse": [
+    { "text": "4", "value": 4 },
+    { "text": " 2.5 ", "value": 2.5 },
+    { "text": "", "value": "" },
+    { "text": "abc", "value": "" }
+  ]
+}

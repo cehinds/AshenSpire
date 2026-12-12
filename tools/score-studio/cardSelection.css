@@ -30,3 +30,5 @@ body.studio-body .card-select-control input:focus-visible { outline: 2px solid #
 body.studio-body .studio-card-tile.is-bulk-selected,
 body.studio-body .studio-card-tile.is-bulk-selected.is-selected { border-color: #32b86b; outline: 2px solid #32b86b; outline-offset: -2px; box-shadow: 0 0 0 2px rgba(50,184,107,.35); }
 body.studio-body .studio-card-tile.is-bulk-selected .studio-card-stage { outline: 2px solid #32b86b; outline-offset: 2px; border-radius: 8px; }
+
+.ic-text[data-text-overflow] { outline: 1px solid var(--st-danger, red); outline-offset: 1px; overflow: visible; }

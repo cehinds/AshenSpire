@@ -1,0 +1,5 @@
+{
+  "$note": "Text keys of the tag pickers' shared source (tagPickerSource.js): the Create row a typed name no tag has.",
+  "createTextKey": "workspaceInspector.tags.createTag",
+  "createTipKey": "workspaceInspector.tags.createTagTip"
+}

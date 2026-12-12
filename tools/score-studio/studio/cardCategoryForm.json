@@ -1,0 +1,15 @@
+{
+  "$note": "Which card form fields a card category hides. Each flag that is off hides its fields; the category's own hide list names the rest.",
+  "flagFields": {
+    "hasCost": [
+      "spCost",
+      "mpCost",
+      "hpCost",
+      "costRule"
+    ],
+    "hasTarget": [
+      "target"
+    ]
+  },
+  "listFlag": "hidesFields"
+}

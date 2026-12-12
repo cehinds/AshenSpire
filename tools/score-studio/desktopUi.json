@@ -34,7 +34,12 @@
     "actionIdPrefix": "desktop-update-"
   },
   "advanced": {
-    "$note": "The Advanced settings modal. A row's scope is desktop (needs the desktop app, reads getInfo) or studio (a Studio control that exists on the page). type: choice, path, toggle, text, readout, action or features (one box for each Studio feature).",
+    "$note": "The Advanced settings modal. A row's scope is desktop (needs the desktop app, reads getInfo) or studio (a Studio control that exists on the page). type: choice, path, toggle, text, readout, action, layoutChoice, layoutToggle or features (one box for each Studio feature).",
+    "layoutRowTypes": {
+      "layoutChoice": "layoutChoice",
+      "layoutToggle": "layoutToggle",
+      "formRows": "formRows"
+    },
     "dialogId": "advanced-settings-modal",
     "bodyId": "advanced-settings-body",
     "rows": [
@@ -128,6 +133,50 @@
         "elementId": "draft-status",
         "labelKey": "advancedSettings.rows.draftStatus.label",
         "hintKey": "advancedSettings.rows.draftStatus.hint"
+      },
+      {
+        "id": "gameRulesHost",
+        "scope": "studio",
+        "type": "layoutChoice",
+        "setting": "gameRulesHost",
+        "optionLabelKeyPrefix": "advancedSettings.gameRulesHosts.",
+        "labelKey": "advancedSettings.rows.gameRulesHost.label",
+        "hintKey": "advancedSettings.rows.gameRulesHost.hint"
+      },
+      {
+        "id": "solutionExplorerCollapsed",
+        "scope": "studio",
+        "type": "layoutToggle",
+        "setting": "solutionExplorerCollapsed",
+        "labelKey": "advancedSettings.rows.solutionExplorerCollapsed.label",
+        "hintKey": "advancedSettings.rows.solutionExplorerCollapsed.hint"
+      },
+      {
+        "id": "cardPreviewEnabled",
+        "scope": "studio",
+        "type": "layoutToggle",
+        "setting": "cardPreviewEnabled",
+        "labelKey": "advancedSettings.rows.cardPreviewEnabled.label",
+        "hintKey": "advancedSettings.rows.cardPreviewEnabled.hint"
+      },
+      {
+        "id": "formAdvancedOpen",
+        "scope": "studio",
+        "type": "layoutToggle",
+        "setting": "formAdvancedOpen",
+        "labelKey": "advancedSettings.rows.formAdvancedOpen.label",
+        "hintKey": "advancedSettings.rows.formAdvancedOpen.hint"
+      },
+      {
+        "id": "formRows",
+        "scope": "studio",
+        "type": "formRows",
+        "headingKey": "advancedSettings.formRows.heading",
+        "labelKeyTemplate": "advancedSettings.formRows.{id}.label",
+        "hintKeyTemplate": "advancedSettings.formRows.{id}.hint",
+        "idToken": "{id}",
+        "idSeparator": "-",
+        "inputType": "number"
       },
       {
         "id": "features",

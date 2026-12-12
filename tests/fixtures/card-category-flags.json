@@ -1,0 +1,107 @@
+{
+  "titles": {
+    "plain": "a type that states no flags keeps the defaults",
+    "category": "a category's own flags sit on top of the defaults",
+    "unknown": "a card of no known category keeps the defaults",
+    "fallback": "a card with no card type is read by its engine type",
+    "places": "each place flag keeps a card out of its own place only",
+    "playable": "a category that is not playable is never played",
+    "cost": "a category with no cost prints no cost gem",
+    "form": "a category hides the form fields its flags and hide list name",
+    "shown": "the shown ids drop the hidden ones and keep their order"
+  },
+  "registry": {
+    "flagDefaults": {
+      "playable": true,
+      "entersDeck": true,
+      "entersHand": true,
+      "entersRewards": true,
+      "entersShops": true,
+      "zone": "hand",
+      "hasCost": true,
+      "hasTarget": true
+    },
+    "types": [
+      {
+        "id": "alpha"
+      },
+      {
+        "id": "beta",
+        "flags": {
+          "playable": false,
+          "zone": "strip"
+        }
+      },
+      {
+        "id": "gamma",
+        "flags": {
+          "entersHand": false,
+          "entersShops": false,
+          "playable": false
+        }
+      },
+      {
+        "id": "epsilon",
+        "flags": {
+          "hasCost": false,
+          "hasTarget": false,
+          "hidesFields": [
+            "rarity"
+          ]
+        }
+      }
+    ]
+  },
+  "plainCard": {
+    "cardType": "alpha"
+  },
+  "categoryCard": {
+    "cardType": "beta"
+  },
+  "expectedCategoryFlags": {
+    "playable": false,
+    "entersDeck": true,
+    "entersHand": true,
+    "entersRewards": true,
+    "entersShops": true,
+    "hasCost": true,
+    "hasTarget": true,
+    "zone": "strip"
+  },
+  "unknownCard": {
+    "cardType": "delta"
+  },
+  "typedCard": {
+    "type": "gamma"
+  },
+  "expectedPlaces": {
+    "deck": true,
+    "hand": false,
+    "rewards": true,
+    "shops": false
+  },
+  "costlessCard": {
+    "cardType": "epsilon"
+  },
+  "expectedHidden": [
+    "spCost",
+    "mpCost",
+    "hpCost",
+    "costRule",
+    "target",
+    "rarity"
+  ],
+  "shownCase": {
+    "all": [
+      "class",
+      "rarity",
+      "target",
+      "spCost",
+      "type"
+    ],
+    "shown": [
+      "class",
+      "type"
+    ]
+  }
+}

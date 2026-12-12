@@ -41,6 +41,40 @@ function withCopies(deck, copies)
         : rest;
 }
 
+/** The deck without the stated copy counts of these cards, so a card added again counts once. */
+export function WithoutCopiesOf(deck, cardIds)
+{
+    if (!deck.copies)
+    {
+        return deck;
+    }
+    const dropped = new Set(cardIds);
+    const kept = Object.fromEntries(
+        Object.entries(deck.copies).filter(([cardId]) => !dropped.has(cardId)),
+    );
+    return withCopies(
+        deck,
+        Object.keys(kept).length
+            ? kept
+            : undefined,
+    );
+}
+
+/** The deck list with the card held at this many copies (at least one) in the deck. */
+export function SetCopies(decks, deckId, cardId, count)
+{
+    return decks.map((deck) =>
+    {
+        if (deck.id !== deckId || !deck.cardIds.includes(cardId))
+        {
+            return deck;
+        }
+        const copies = { ...deck.copies };
+        copies[cardId] = Math.max(SINGLE_COPY, Math.floor(Number(count)) || SINGLE_COPY);
+        return withCopies(deck, copies);
+    });
+}
+
 /** The deck list with one more copy of each card in the deck. */
 export function AddCopies(decks, deckId, cardIds)
 {

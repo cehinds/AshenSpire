@@ -24,9 +24,13 @@
 
 // Effect DSL opcodes (SPEC §3.4).
 import { balanceRarities } from '../content/generated/balanceRarities.js';
+import treeColumns from './treeColumns.json' with { type: 'json' };
 import { NODE_TYPES, ANCHOR_KINDS } from './floorplan.js';
 import { ratingIds } from './ratingFormula.js';
+import { ClassCardField, ClassCardRefType } from './classCardField.js';
 import { VOCAB_KINDS, VocabEntries, VocabIds, VocabIdsWhere } from './ruleVocab.js';
+import { RECIPE_KINDS } from './recipes.js';
+import { balanceCombatRules } from './effectConfig.js';
 
 /** Presentation schools carried explicitly by equipment-bound card profiles. */
 export const DAMAGE_SCHOOLS = Object.freeze(['physical', 'magic', 'arcane', 'holy', 'fire']);
@@ -54,6 +58,9 @@ export const OPCODES = Object.freeze([...COMBAT_OPCODES, ...RUN_OPCODES]);
 
 // Effect target refs (SPEC §3.4; 'owner'/'player' appear in status hooks and
 // enemy phase effects).
+// Targets read from the event that fired the trigger (combatRules.eventTargets).
+const EVENT_TARGET_IDS = Object.keys(balanceCombatRules.eventTargets);
+
 export const TARGETS = Object.freeze([
   'self',
   'enemy',
@@ -61,6 +68,7 @@ export const TARGETS = Object.freeze([
   'randomEnemy',
   'player',
   'owner',
+  ...EVENT_TARGET_IDS,
   'allAllies',
   'ally', // co-op: a chosen living teammate; resolves to self in solo play
   // Every living enemy EXCEPT the one the firing event names (and the action's
@@ -123,7 +131,7 @@ export const NODE_DOMAINS = Object.freeze([
 // would otherwise make its node a silent root. validate.js's "Unknown field"
 // discipline, for the seven tables.
 export const TREE_COLUMNS = Object.freeze({
-  nodes: ['id', 'parentId', 'label', 'color', 'glyph', 'visibility', 'priority', 'domain', 'aside', 'blurb'],
+  nodes: treeColumns.nodes,
   nodeRelations: ['sourceId', 'relation', 'targetId', 'precedence'],
   familyNodes: ['family', 'nodeId'],
   nodeTerms: ['nodeId', 'playerTermId', 'tooltipTermId', 'template'],
@@ -382,6 +390,7 @@ const int = { k: 'num', int: true };
 const bool = { k: 'bool' };
 const any = { k: 'any' };
 const effects = { k: 'effects' };
+const RECIPE_KIND_IDS = Object.values(RECIPE_KINDS);
 const triggersNode = { k: 'triggers' };
 const triggerRule = { k: triggerRuleShapeConfig.kindName };
 const en = (...values) => ({ k: 'enum', values });
@@ -547,6 +556,14 @@ const cardTriggersField = opt({
 });
 
 export const SCHEMAS = Object.freeze({
+  recipe: obj({
+    id: str,
+    name: str,
+    kind: en(...RECIPE_KIND_IDS),
+    triggers: opt(triggersNode),
+    do: opt(effects),
+    $note: opt(str),
+  }),
   basicCardProfile: obj({
     ...mechanicAttachmentFields,
     id: str,
@@ -655,6 +672,8 @@ export const SCHEMAS = Object.freeze({
     manaCost: opt(int),
     // true: the engine charges manaCost as written (no base Mana minimum, no spell cost rules).
     manaAsWritten: opt(bool),
+    // true: the card prints its own typed textTemplate, not text written from its effects (Studio Card text).
+    customFaceText: opt(bool),
     staminaCost: opt(int),
     // The Weight Class's dodge cost prices this card, not its authored cost
     // (mechanics.json dodgeStaminaCost; framework importer.js isPureDodge).
@@ -742,8 +761,11 @@ export const SCHEMAS = Object.freeze({
     // (model/itemUpgrades.js), which a global rule row cannot express.
     triggers: opt(triggersNode),
     modifiers: opt(arr(any)),
+    reactionGrants: opt(arr(any)),
     eventTriggers: opt(triggersNode),
     disabled: opt(bool),
+    // A curse relic is held like any relic; the flag only marks it for the Studio and rewards.
+    curse: opt(bool),
     // Item property ids (games/ashenspire/content/itemProperties.json) the relic always
     // holds: deck rules such as a lower minimum or unlimited Basics
     // (model/itemPicks.js ItemPropertyIds reads them for `relic/<id>`).
@@ -1018,14 +1040,16 @@ export const SCHEMAS = Object.freeze({
     glyph: opt(str), // class sigil glyph (display)
     cardTint: opt(str), // card motif hue (display; see styles/ui.css .card)
     startingRelic: ref('relics'),
-    startingSignatureCard: ref('cards'),
+    startingSignatureCard: opt(ref('cards')),
+    // A passive class card: held while the class is, never dealt (engine/kernel/classCardBonus.js).
+    [ClassCardField]: opt(ref(ClassCardRefType)),
     // The class ability card (plan phase 5a, proposal §4): one card that
     // teaches the class's resource loop, granted at creation beside the
     // signature and, from phase 5b, what the class tree upgrades.
-    abilityCard: ref('cards'),
+    abilityCard: opt(ref('cards')),
     // The kit relic (plan phase 5a, proposal §4): held from creation beside
     // the starting relic, and the one that reinforces the ability card's loop.
-    kitRelic: ref('relics'),
+    kitRelic: opt(ref('relics')),
     eligibleStartingKitIds: arr(str),
     cardPool: arr(ref('cards')),
     description: opt(str),

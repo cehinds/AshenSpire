@@ -2,6 +2,8 @@
 import names from './domNames.json' with { type: 'json' };
 import { GetFieldValue, SetFieldValue } from './fieldPaths.js';
 import { IsCsvPath } from './fileCodecs.js';
+import { JoinedEntries } from './joinedEntries.js';
+import { HiddenEntryKeys } from '../studio/features/offFeatureFilter.js';
 import {
     CsvGroupRows,
     CsvRecord,
@@ -53,14 +55,17 @@ function itemFields(
     ];
 }
 
-// Keys a group lists in `skipKeys`, such as a block's own `$note`, are not entries.
-function entryKeys(group, container)
+// Keys a group lists in `skipKeys` or an off feature hides are not entries.
+function entryKeys(section, group, container)
 {
     if (Array.isArray(container))
     {
         return container.map((item, index) => index);
     }
-    const skipped = new Set(group.skipKeys || []);
+    const skipped = new Set([
+        ...(group.skipKeys || []),
+        ...HiddenEntryKeys(section.id, group.each, container),
+    ]);
     return Object.keys(container).filter((key) => !skipped.has(key));
 }
 
@@ -208,7 +213,7 @@ function eachEntries(section, group, base)
         return csvEntries(section, group, base);
     }
     const container = GetFieldValue(base.store.Root(base.file), group.each) || {};
-    return entryKeys(group, container).map((key) =>
+    return entryKeys(section, group, container).map((key) =>
     {
         const item = container[key];
         const itemKey = Array.isArray(container)
@@ -336,6 +341,10 @@ async function folderEntries(section, fieldSets, store)
 // Every entry of a section, in file or folder order.
 export async function LoadEntries(section, fieldSets, store)
 {
+    if (section.join)
+    {
+        return JoinedEntries(section, fieldSets, store);
+    }
     return section.folder
         ? folderEntries(section, fieldSets, store)
         : fileEntries(section, fieldSets, store);

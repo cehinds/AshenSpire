@@ -1,0 +1,40 @@
+{
+  "$note": "Seat rule cases for tests/validate-seats-config.test.mjs: the pools a seat needs and whether an unused seat is skipped come from balance.endless.",
+  "names": {
+    "required": "a used seat missing a required pool is reported",
+    "skipped": "an unused seat is skipped when the setting is on",
+    "noPools": "an empty pool list asks nothing of a seat",
+    "default": "a seat with no encounter is reported when unused seats are not skipped"
+  },
+  "pools": [
+    "normal",
+    "elite",
+    "boss"
+  ],
+  "seats": [
+    {
+      "id": "alpha",
+      "baseTier": 1
+    },
+    {
+      "id": "beta",
+      "baseTier": 2
+    }
+  ],
+  "encounters": [
+    {
+      "id": "a1",
+      "seat": "alpha",
+      "pool": "normal"
+    },
+    {
+      "id": "nullBoss",
+      "seat": null,
+      "pool": "boss"
+    }
+  ],
+  "seatPath": "seats.",
+  "usedSeat": "alpha",
+  "usedSeatMissing": 2,
+  "unusedSeat": "beta"
+}

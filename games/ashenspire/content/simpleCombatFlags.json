@@ -5,7 +5,9 @@
     "stances": "stances",
     "progression": "progression",
     "enemies": "enemies",
-    "stats": "stats"
+    "stats": "stats",
+    "equipment": "equipment",
+    "gear": "gear"
   },
   "settings": {
     "poise": "poise",
@@ -15,7 +17,9 @@
     "upgradeMode": "upgradeMode",
     "turnActions": "turnActions",
     "ruleset": "ruleset",
-    "triangle": "triangle"
+    "triangle": "triangle",
+    "weaponArts": "weaponArts",
+    "weaponTypeDefaults": "weaponTypeDefaults"
   },
   "values": {
     "upgradeRolled": "rolled",
@@ -28,6 +32,7 @@
   "contentKeys": {
     "classUnlocks": "classUnlocks",
     "classes": "classes",
+    "classAttributes": "classAttributes",
     "characters": "characters"
   }
 }

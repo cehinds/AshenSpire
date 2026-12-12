@@ -1,0 +1,69 @@
+{
+  "$note": "Where a text part's look comes from (textRuleSource.js): the words that name the source.",
+  "words": {
+    "global": "Global",
+    "rule": "Style: {name}",
+    "unnamed": "Rule {number}",
+    "cardType": "Card type: {name}"
+  },
+  "scopes": {
+    "global": "global",
+    "rule": "rule"
+  },
+  "tokens": {
+    "name": "{name}",
+    "number": "{number}"
+  },
+  "none": -1,
+  "one": 1,
+  "paths": {
+    "root": "textRules",
+    "rules": "rules",
+    "global": "global",
+    "join": ".",
+    "targets": "targets"
+  },
+  "blank": "",
+  "style": {
+    "joiner": ", ",
+    "unnamed": "Style {number}",
+    "numberToken": "{number}",
+    "valueToken": "{value}",
+    "none": "no changes",
+    "summaryJoiner": " · ",
+    "summaryParts": [
+      {
+        "key": "fontFamily",
+        "template": "{value}"
+      },
+      {
+        "key": "fontWeight",
+        "template": "{value}"
+      },
+      {
+        "key": "sizePt",
+        "template": "{value} pt"
+      },
+      {
+        "key": "italic",
+        "template": "italic {value}"
+      },
+      {
+        "key": "caps",
+        "template": "caps {value}"
+      },
+      {
+        "key": "letterSpacingEm",
+        "template": "{value}em spacing"
+      },
+      {
+        "key": "colorToken",
+        "template": "{value}"
+      },
+      {
+        "key": "sitsIn",
+        "template": "sits {value}"
+      }
+    ]
+  }
+}

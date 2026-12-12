@@ -19,5 +19,9 @@
     "icon": "damage_psychic",
     "color": "9FC3E8"
   },
-  "portability": "data"
+  "portability": "legacy",
+  "legacy": {
+    "file": "src/model/cardPoolTagRules.js",
+    "symbol": "SCHOOL_DAMAGE_MAP"
+  }
 }

@@ -15,7 +15,7 @@ function entryKey(section, id, extension)
         : id;
 }
 
-function addToArrayFile(section, store, value)
+function addToArrayFile(section, store, value, key)
 {
     const group = section.entries.find((candidate) => candidate.each !== undefined);
     if (IsCsvPath(section.file))
@@ -29,7 +29,14 @@ function addToArrayFile(section, store, value)
         return;
     }
     const items = GetFieldValue(store.Root(section.file), group.each);
-    items.push(value);
+    if (Array.isArray(items))
+    {
+        items.push(value);
+    }
+    else
+    {
+        items[key] = value;
+    }
     store.MarkChanged(section.file);
 }
 

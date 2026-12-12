@@ -7,14 +7,17 @@ import { DomEvent, DomTag } from '../../kit/dom.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { El } from '../kit/el.js';
 import { MakeTab } from '../panels/panelsTabs.js';
+import { AttachHeaderFit, MarkPart, PartIds, PartKinds } from '../kit/headerCollapse.js';
 import { ClearConsole, ConsoleLines, OnConsoleLine } from './toastLog.js';
 import { ProblemItems } from './problemItems.js';
 import { MakeProblemRowOpen } from './problemOpen.js';
 import { CopyToClipboard } from './outputClipboard.js';
 
 const { classes, ids, terminal } = hosted;
+const partIds = PartIds(terminal.headerId);
 const TEXT_ROOT = 'workspaceHosted.terminal';
 const TAB_COMPONENT = 'tab.terminal';
+
 const ERRORS_TAB = 'errors';
 const CONSOLE_TAB = 'console';
 const NO_ITEMS = 0;
@@ -40,13 +43,14 @@ function tabLabel(tabId)
 
 function buildTab(tabId)
 {
-    return MakeTab(TAB_COMPONENT, {
+    const tab = MakeTab(TAB_COMPONENT, {
         label: tabLabel(tabId),
         title: words(`tabTips.${tabId}`),
         active: view.active === tabId,
         onSelect: () => selectTab(tabId),
         extra: (tab) => tab.addEventListener(DomEvent.Click, (event) => event.stopPropagation()),
     });
+    return MarkPart(tab, tabId, PartKinds.action);
 }
 
 function buildClear()
@@ -58,7 +62,7 @@ function buildClear()
         event.stopPropagation();
         ClearConsole();
     });
-    return clear;
+    return MarkPart(clear, partIds.clear, PartKinds.action);
 }
 
 function problemLineText(item)
@@ -93,7 +97,7 @@ function buildCopyAll()
             }, terminal.copiedResetMs);
         }
     });
-    return button;
+    return MarkPart(button, partIds.copyAll, PartKinds.action);
 }
 
 /** Fills L's head: the Console and Errors tabs, Copy all, and Clear while the console shows. */
@@ -107,6 +111,7 @@ export function DrawTerminalTools(custom)
     {
         custom.append(buildClear());
     }
+    AttachHeaderFit(custom, terminal.headerId);
 }
 
 function consoleView()

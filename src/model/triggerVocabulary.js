@@ -6,6 +6,8 @@
 import { effectGrammarConfig } from '../content/generated/effectGrammarConfig.js';
 import { triggerArguments } from '../content/generated/triggerArguments.js';
 import { RANGES } from './combatRanges.js';
+import { COMBINE_MODES } from './modifierStack.js';
+import { COMPOSE_SOURCES } from './composeChoices.js';
 import { PILES, PILE_POSITIONS, TARGETS } from './schemas.js';
 import { AttributeTriggerEvents } from './attributeTriggerEvents.js';
 import { RULE_EFFECT_OPS } from './triggerRuleOps.js';
@@ -33,6 +35,8 @@ const CLOSED_EXPORTS = Object.freeze({
     RANGES,
     PILES,
     PILE_POSITIONS,
+    COMBINE_MODES,
+    COMPOSE_SOURCES,
 });
 
 function closedValues(source)

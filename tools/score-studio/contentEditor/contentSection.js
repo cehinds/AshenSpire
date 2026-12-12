@@ -4,11 +4,16 @@ import { ChargeEntryFields } from './chargedCostField.js';
 import { LoadEntries } from './contentEntries.js';
 import { ValueOrDefault } from './defaultFrom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
-import { Button, CreateElement } from './dom.js';
+import { CreateElement } from './dom.js';
 import { EntryList } from './entryList.js';
-import { CodeMenuButton, IconButton } from './entryHead.js';
+import { CodeMenuEntries, IconButton } from './entryHead.js';
 import { BindMenu } from '../studio/workspace/kit/menu.js';
-import { CloneJson, FieldShown, SetFieldWithMirrors } from './fieldPaths.js';
+import {
+    CloneJson,
+    EnsuredEntryValue,
+    FieldShown,
+    SetFieldWithMirrors,
+} from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
 import {
     ApplyPriceRules,
@@ -20,11 +25,18 @@ import {
     RefusesEdit,
     ShownValueForCard,
 } from './formulaPrice.js';
+import { AskVisibleFields } from './fieldChooser.js';
+import { FieldVisibility } from './fieldVisibility.js';
+import { AdvancedGroup, SplitAdvanced } from './formKit/advancedGroup.js';
+import { DecorateFieldSource, FieldSource } from './formKit/fieldSource.js';
+import { ApplyControlSizes } from './formKit/controlSizes.js';
 import { LoadFieldChecks, RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
 import { FeaturePanels } from './mechanics/featurePanels.js';
-import { SectionActionButtons } from './sectionActions.js';
+import { RenderOptionListEditor } from './optionListEditor.js';
+import { SectionActionRows } from './sectionActions.js';
+import { Modal } from '../studio/workspace/kit/modal.js';
 import { SectionTemplates } from './sectionTemplates.js';
 import { SuggestionLists } from './suggestionLists.js';
 import { UsersSummary } from './whereUsedPanel.js';
@@ -91,8 +103,10 @@ export class ContentSection
         sections,
         whereUsed,
         setStatus,
+        visibility = new FieldVisibility(null),
     })
     {
+        this.visibility = visibility;
         this.whereUsed = whereUsed;
         this.setStatus = setStatus;
         this.config = config;
@@ -139,6 +153,7 @@ export class ContentSection
                 entriesOf: () => this.entries,
                 onCreated: (key) => this.ShowCreated(key),
                 onOverridden: () => this.RenderForm(),
+                partChoices: (section) => this.suggestions.Items({ section }, {}),
             },
         });
     }
@@ -177,6 +192,15 @@ export class ContentSection
         this.list.Render(entries, this.selected);
         this.templates.ShowPicker();
         this.RenderForm();
+    }
+
+    // Opens the New row at once, as a menu or gallery button does for this section.
+    OpenNew()
+    {
+        if (this.templates.templates)
+        {
+            this.templates.picker.Open();
+        }
     }
 
     // Reloads the entries so a new one shows, then selects it by its list key.
@@ -246,25 +270,6 @@ export class ContentSection
         this.setStatus(FillTemplate(text.deleted, words));
     }
 
-    DeleteButton(entry)
-    {
-        if (!entry.Remove)
-        {
-            return null;
-        }
-        const { delete: label, deleteTitle } = this.whereUsed.text;
-        const onDelete = () => this.Delete(entry).catch((error) =>
-        {
-            this.setStatus(error.message, true);
-        });
-        return Button(
-            label,
-            this.whereUsed.classes.delete,
-            onDelete,
-            deleteTitle,
-        );
-    }
-
     Select(entry)
     {
         this.selected = entry;
@@ -280,7 +285,9 @@ export class ContentSection
             entry.file,
             entry.key,
         ].join(SCOPE_JOIN);
-        return this.problems.Scope(scopeKey);
+        const scope = this.problems.Scope(scopeKey);
+        scope.SetHidden(this.visibility.EffectivelyHidden(this.config.id));
+        return scope;
     }
 
     // What every field check of this section sees, besides the entry it checks.
@@ -318,10 +325,10 @@ export class ContentSection
         }
     }
 
-    // Drops the drawn form's own field problems; the form that replaces it reports its own.
+    // Drops the drawn form's field problems, stored ones too; the next form reports its own.
     Leave()
     {
-        this.formScope?.ResetInput();
+        this.formScope?.ResetFields();
         this.formScope = null;
     }
 
@@ -357,9 +364,11 @@ export class ContentSection
         {
             return;
         }
-        SetFieldWithMirrors(entry.Read(), field, value);
-        const redraw = ApplyPriceRules(field, entry.Read(), value, sectionPricing(this));
-        this.store.MarkChanged(entry.file);
+        const entryValue = EnsuredEntryValue(entry);
+        SetFieldWithMirrors(entryValue, field, value);
+        const redraw = ApplyPriceRules(field, entryValue, value, sectionPricing(this));
+        // A joined record lives in several files; each one it reaches is marked changed.
+        (entry.ChangedFiles?.() ?? [entry.file]).forEach((file) => this.store.MarkChanged(file));
         if (!redraw)
         {
             this.AfterChange();
@@ -403,11 +412,9 @@ export class ContentSection
         this.RenderForm();
     }
 
-    LoadJsonButton(entry)
+    LoadJsonInput(entry)
     {
         const {
-            loadJson,
-            loadJsonTitle,
             loadedJson,
             loadJsonError,
         } = this.ui.text;
@@ -446,22 +453,8 @@ export class ContentSection
                 },
             },
         });
-        const loadButton = IconButton(
-            this.classes.iconButton,
-            this.ui.glyphs.load,
-            loadJson,
-            () => fileInput.click(),
-            loadJsonTitle,
-        );
         this.loadJsonInput = fileInput;
-        return CreateElement(
-            DomTag.Span,
-            {},
-            [
-                loadButton,
-                fileInput,
-            ],
-        );
+        return fileInput;
     }
 
     ExportFileName(entry)
@@ -506,21 +499,6 @@ export class ContentSection
         this.loadJsonInput?.click();
     }
 
-    ExportJsonButton(entry)
-    {
-        const {
-            exportJson,
-            exportJsonTitle,
-        } = this.ui.text;
-        return IconButton(
-            this.classes.iconButton,
-            this.ui.glyphs.export,
-            exportJson,
-            () => this.ExportJson(entry),
-            exportJsonTitle,
-        );
-    }
-
     // What a section action's handler receives: the entry, its section and the open store.
     ActionContext(entry)
     {
@@ -531,18 +509,6 @@ export class ContentSection
             setStatus: (text, isError) => this.setStatus?.(text, isError),
             reload: () => this.Open(),
         };
-    }
-
-    CodeButton(entry)
-    {
-        return CodeMenuButton({
-            ui: this.ui,
-            config: this.config,
-            entry,
-            isJsonShown: () => this.showJson,
-            onToggleJson: () => this.ToggleJson(),
-            setStatus: (text, isError) => this.setStatus?.(text, isError),
-        });
     }
 
     /** The rows of the ⋮ menu of the entry's header; a section with none shows no ⋮. */
@@ -558,9 +524,109 @@ export class ContentSection
             ? this.panes.headerHost.MenuEntries()
             : [];
         return [
+            ...this.EntryMenuEntries(entry),
+            ...this.ChooseFieldsEntries(entry),
             ...this.MoreMenuEntries(entry),
             ...hosted,
         ];
+    }
+
+    // A section with fields lets the project choose which of them its form shows.
+    ChooseFieldsEntries(entry)
+    {
+        const fields = entry?.fields ?? this.config.fields ?? [];
+        if (!fields.length)
+        {
+            return [];
+        }
+        return [
+            {
+                label: this.ui.text.chooseFields,
+                run: () => this.ChooseFields(fields),
+            },
+        ];
+    }
+
+    async ChooseFields(fields)
+    {
+        const kept = await AskVisibleFields({
+            ui: this.ui,
+            title: this.config.label || this.config.id,
+            fields,
+            hidden: this.visibility.Hidden(this.config.id),
+        });
+        if (!kept)
+        {
+            return;
+        }
+        this.visibility.Save(this.config.id, kept);
+        this.RenderForm();
+    }
+
+    // The one ⋮ menu: its rows come from formKit.entryMenu in the editor's config.
+    EntryMenuEntries(entry)
+    {
+        const rows = {
+            loadJson: (item) => [this.EntryMenuRow(item, () => this.loadJsonInput?.click())],
+            exportJson: (item) => [this.EntryMenuRow(item, () => this.ExportJson(entry))],
+            code: () => this.CodeRows(entry),
+            sectionActions: () => this.SectionActionRows(entry),
+            delete: (item) => this.DeleteRows(item, entry),
+        };
+        return this.ui.formKit.entryMenu.items.flatMap((item) => rows[item.action](item));
+    }
+
+    EntryMenuRow(item, run)
+    {
+        const label = this.ui.text[item.text];
+        return {
+            icon: this.ui.glyphs[item.glyph],
+            label,
+            tip: this.ui.text[item.tip] ?? label,
+            run,
+        };
+    }
+
+    CodeRows(entry)
+    {
+        return CodeMenuEntries({
+            ui: this.ui,
+            config: this.config,
+            entry,
+            isJsonShown: this.showJson,
+            onToggleJson: () => this.ToggleJson(),
+            setStatus: (text, isError) => this.setStatus?.(text, isError),
+        });
+    }
+
+    SectionActionRows(entry)
+    {
+        return SectionActionRows(this.config.actions, this.ActionContext(entry));
+    }
+
+    DeleteRows(item, entry)
+    {
+        if (!entry.Remove)
+        {
+            return [];
+        }
+        return [this.EntryMenuRow(item, () => this.ConfirmDelete(entry))];
+    }
+
+    async ConfirmDelete(entry)
+    {
+        const { text } = this.ui;
+        const confirmed = await Modal({
+            title: FillTemplate(text.deleteConfirmTitle, { name: entry.Label() }),
+            text: text.deleteConfirmText,
+            confirm: text.deleteConfirm,
+            danger: true,
+        });
+        if (!confirmed)
+        {
+            return;
+        }
+        this.Delete(entry).catch((error) => this.setStatus(error.message, true));
     }
 
     MoreButton(entry)
@@ -581,12 +647,8 @@ export class ContentSection
     // The icons sit in the open entry's accordion header, right of its title.
     HeaderIcons(entry)
     {
-        return [
-            this.LoadJsonButton(entry),
-            this.ExportJsonButton(entry),
-            this.CodeButton(entry),
-            this.MoreButton(entry),
-        ].filter(Boolean);
+        this.LoadJsonInput(entry);
+        return [this.MoreButton(entry)].filter(Boolean);
     }
 
     FormHead(entry)
@@ -600,12 +662,6 @@ export class ContentSection
         const rest = [
             ...this.templates.HeadLines(entry),
             this.limitsHost,
-            ...SectionActionButtons(
-                this.config.actions,
-                this.classes.loadJson,
-                this.ActionContext(entry),
-            ),
-            this.DeleteButton(entry),
         ].filter(Boolean);
         const inRow = slot
             ? rest
@@ -631,9 +687,13 @@ export class ContentSection
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
         this.priceControls = [];
-        const shown = entry.fields.filter((field) => FieldShown(field, entry.Read()));
+        const hidden = this.visibility.EffectivelyHidden(this.config.id);
+        const shown = entry.fields
+            .filter((field) => !hidden.has(field.path))
+            .filter((field) => FieldShown(field, entry.Read()));
         this.shownPaths = shown.map((field) => field.path);
-        return shown.map((configured) =>
+        const { ordinary, advanced } = SplitAdvanced(shown);
+        const lineOf = (configured) =>
         {
             const noted = withNoteHint(configured, entry.Read(), this.ui.noteKey);
             const field = FieldForCard(noted, entry.Read(), sectionPricing(this));
@@ -644,7 +704,24 @@ export class ContentSection
                 ?? RenderField(this.renderers, this.ui, field, value, context);
             this.KeepPriceControl(field, line);
             MarkGradedLine(field, line, sectionPricing(this));
+            this.DecorateSource(entry, field, line, ownValue);
             return line;
+        };
+        const group = AdvancedGroup(this.ui, advanced.map(lineOf));
+        return [...ordinary.map(lineOf), group].filter(Boolean);
+    }
+
+    // The source tag, the override dot and Reset to inherited, for sections that know a source.
+    DecorateSource(entry, field, line, own)
+    {
+        const source = FieldSource(this.ui, this.config.id, entry.key, field.path);
+        DecorateFieldSource(this.ui, line, source, {
+            own,
+            reset: () =>
+            {
+                this.ApplyField(field, undefined);
+                this.RenderForm();
+            },
         });
     }
 
@@ -658,6 +735,23 @@ export class ContentSection
         }
     }
 
+    // The on/off list editor for a section whose rows carry a flag, drawn in the bar under the
+    // toolbar so it shows with every row folded.
+    ShowOptionList()
+    {
+        if (!this.config.optionList)
+        {
+            return;
+        }
+
+        this.panes.optionBar.replaceChildren(RenderOptionListEditor({
+            store: this.store,
+            file: this.config.file,
+            kind: this.config.optionList,
+            onChange: () => this.Open(),
+        }));
+    }
+
     RenderForm()
     {
         const entry = this.selected;
@@ -665,6 +759,7 @@ export class ContentSection
         if (!entry)
         {
             this.Leave();
+            this.ShowOptionList();
             this.panes.form.replaceChildren();
             this.list.AttachForm(null, this.panes.formRow);
             return;
@@ -679,11 +774,13 @@ export class ContentSection
             { className: this.classes.formBody },
             this.FormFields(entry),
         );
+        ApplyControlSizes(this.formBody, this.ui);
         const parts = [
             this.FormHead(entry),
             this.formBody,
             this.panels?.Render(),
         ];
+        this.ShowOptionList();
         this.panes.form.replaceChildren(...parts.filter(Boolean));
         this.list.AttachForm(entry, this.panes.formRow);
         this.panes.scroller.scrollTop = scrollTop;

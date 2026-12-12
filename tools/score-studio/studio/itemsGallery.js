@@ -26,6 +26,7 @@ import {
     ToolbarViewFor,
 } from './galleryToolbarModel.js';
 import { DomEvent, DomTag } from './kit/dom.js';
+import { ProjectPreviewRegistries } from './projectItemPreview.js';
 
 const FILTER_ALL = 'all';
 const ITEMS_DECK_KIND = 'items';
@@ -182,15 +183,16 @@ export function RenderItemCardPreview(
     container.innerHTML = '';
     const piece = previewPiece(entry, preferEntry);
     const options = itemCardOptions(level);
+    const cardRegistries = ProjectPreviewRegistries(studioRegistries, state.gameContent);
     const rendered = entry.kind === RELIC
         ? renderCollectibleCard(
-            studioRegistries,
+            cardRegistries,
             piece,
             RELIC_TYPE_LABEL,
             options,
         )
         : renderEquipmentCard(
-            studioRegistries,
+            cardRegistries,
             piece,
             options,
         );

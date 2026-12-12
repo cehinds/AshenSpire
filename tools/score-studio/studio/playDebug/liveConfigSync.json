@@ -1,0 +1,15 @@
+{
+  "$note": "How Studio keeps a running Playtest in step with the Game rules sections: the content editor's sync event, which section files are sent (those whose key starts with sectionPrefix), and the Playtest toolbar's controls for Tune in place and Pin a hand card.",
+  "syncEvent": "studio:game-content-sync",
+  "sectionPrefix": "#balance",
+  "handFeelSectionId": "handFeel",
+  "controls": {
+    "tuneToggleId": "chk-play-tune",
+    "pinSelectId": "sel-play-pin",
+    "changeEvent": "change"
+  },
+  "pin": {
+    "$note": "The card Pin a hand card holds, by its place in the hand (0 is the first).",
+    "index": 1
+  }
+}

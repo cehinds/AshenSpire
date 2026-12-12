@@ -1,0 +1,11 @@
+{
+  "$note": "Gallery Loading stays on until the saved work is in, so the default game never flashes.",
+  "testNames": {
+    "held": "a grid drawing while held leaves the gallery panel showing Loading",
+    "released": "releasing the hold clears Loading",
+    "errorShows": "an error still shows while held"
+  },
+  "location": { "search": "", "href": "http://localhost/" },
+  "panelId": "cards-loading",
+  "gridId": "cards-grid"
+}

@@ -1,0 +1,17 @@
+{
+  "$note": "The columns each tree table may carry (schemas.js TREE_COLUMNS).",
+  "nodes": [
+    "id",
+    "parentId",
+    "label",
+    "color",
+    "glyph",
+    "visibility",
+    "priority",
+    "domain",
+    "aside",
+    "blurb",
+    "railSigil",
+    "footerSigil"
+  ]
+}

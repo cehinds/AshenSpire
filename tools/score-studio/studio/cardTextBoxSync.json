@@ -1,0 +1,28 @@
+{
+  "$note": "How Studio follows edits to the rules text box settings: the content editor's sync event, the section's file (a path, then the key its value sits under) and the path inside that value.",
+  "syncEvent": "studio:game-content-sync",
+  "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+  "path": [
+    "rules",
+    "textBox"
+  ],
+  "rulesPath": [
+    "textRules"
+  ],
+  "sectionId": "cardTextBox",
+  "migrate": {
+    "file": "games/ashenspire/content/settings/art.json",
+    "rootKey": "balanceIllustratedCard",
+    "frames": {
+      "card": {
+        "w": 360,
+        "h": 540
+      },
+      "offsetKey": "offsetYCqw",
+      "logKey": "migrationLog"
+    }
+  },
+  "keyJoin": "#",
+  "indent": 2,
+  "stringType": "string"
+}

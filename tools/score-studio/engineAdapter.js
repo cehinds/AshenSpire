@@ -25,10 +25,165 @@ import {
 import { SwitchValue } from './studio/workspace/settings/studioSwitches.js';
 
 export {
+    uiIconGlyph,
+    uiIconText,
+} from '../../src/content/uiIcons.js';
+
+export { fitIllustratedCards as FitIllustratedCards } from '../../src/ui/components/illustratedCardFitter.js';
+export { PassiveModifiersOf } from '../../src/model/passiveTriggers.js';
+
+export { TextTokenEntry } from '../../src/model/cardTextTokens.js';
+export { CardTextWords } from '../../src/ui/components/cardTextChips.js';
+export { CurrentTextBox, RulesTextBoxSignature, SetRulesTextBoxPreview } from '../../src/ui/components/rulesTextBox.js';
+export { setAssetUrlGuard as SetAssetUrlGuard } from '../../src/ui/assetmap.js';
+export {
+    ResolveTextRule,
+    RulesInForce,
+    SetTextRulesPreview,
+    TextRulesSignature,
+} from '../../src/ui/components/textRules.js';
+export {
+    FlowAttach,
+    FlowDetach,
+    FlowOrdered,
+    FlowReorder,
+    IsDetached,
+} from '../../src/model/partFlow.js';
+export {
+    EdgePinned,
+    FrameSet,
+    MigrateFrames,
+    MoveEdge,
+    MovePart,
+    PinnedEdges,
+    ResolveFrameRect,
+} from '../../src/model/partFrame.js';
+export { AutoScaleFor } from '../../src/ui/components/fitRules.js';
+export {
+    AutoScaleOf,
+    HoldsSizeMultiple,
+    MigrateTextRules,
+    ScaledSize,
+} from '../../src/model/textSize.js';
+export {
+    GoverningRuleIndex,
+    RuleForSections,
+    TextPartsOf,
+} from '../../src/ui/components/textParts.js';
+export { FillTemplate } from '../../src/model/textTemplate.js';
+export {
+    EffectiveSides,
+    HasOverrides,
+    HeaderOf,
+    NormalizeGrouped,
+    SetAllSides,
+    SetOneSide,
+} from '../../src/model/groupedSides.js';
+export {
+    BoxFields,
+    GoverningRules,
+    PanelFields,
+    SetVisibility,
+    VisibilityRows,
+} from '../../src/model/partPanel.js';
+export { StyleFromPart, StyleName, StyleSummary } from '../../src/model/textStyles.js';
+export {
+    CommitAll,
+    CommitSide,
+    ParseSide,
+    SideShown,
+} from '../../src/model/boxModel.js';
+export {
+    FooterMarkSignature,
+    SetFooterMarkPreview,
+} from '../../src/model/footerMarks.js';
+export { ACTION_SIGILS, SetActionSigilPreview } from '../../src/content/combatSigils.js';
+export {
+    ApplyCardViews,
+    CardMounts,
+    SetCardViewsPreview,
+    TagCardView,
+} from '../../src/ui/components/cardViews.js';
+export { SetRailMarkBoxPreview } from '../../src/model/cardIconRailConfig.js';
+export {
+    SetCardTypesPreview,
+    ShippedCardTypes,
+} from '../../src/model/playingCard.js';
+export {
+    ApplyDrag,
+    ApplyResize,
+    IsInherited,
+    MarkBoxKeys,
+    ResolveMarkBox,
+} from '../../src/model/markBoxEdit.js';
+export {
+    FitWrites,
+    InsetStart,
+    RectAfterMove,
+    RectAfterResize,
+    RectAfterScale,
+    RectAfterShift,
+} from '../../src/model/boxHandleEdit.js';
+export {
+    NumberOr,
+    OffsetAfter,
+    ScaleAfter,
+    UnscaledSize,
+} from '../../src/model/textHandleEdit.js';
+export {
+    NarrowRuleIndex,
+    RuleSectionLabels,
+    SharedRuleInfo,
+} from '../../src/model/sharedRule.js';
+export { MarqueePicks } from '../../src/model/marqueeSelect.js';
+export { MoveSessions, ScaleShift, ScaleSessions } from '../../src/model/groupGesture.js';
+export {
+    OnSnapChange,
+    SetSnapSettings,
+    SnapSettings,
+    SnapToGrid,
+} from '../../src/model/snapGrid.js';
+
+export {
+    DurationPhrase,
+    JoinClauses,
+    OnceSentence,
+    PrefixText,
+    FoldKeywordParts,
+    QualifierPhrase,
+    ReminderText,
+    RecurringSentence,
+    SetCardTextWording,
+    TagFold,
+} from '../../src/model/cardTextGrammar.js';
+
+export {
+    AttributeSenseLine,
+    RuleGateOpen,
+} from '../../src/model/attributeEffectText.js';
+
+export { balance as shippedBalance } from '../../src/content/balance.js';
+
+export { contentBundle } from '../../src/content/index.js';
+
+export { gameFeatures } from '../../src/content/generated/gameFeatures.js';
+
+export { derivedStatCatalog } from '../../src/content/generated/derivedStatCatalog.js';
+
+export {
+    COMBINE_LABELS,
+    ResolveModifierStack,
+} from '../../src/model/modifierStack.js';
+
+export {
+    MODIFIER_TARGET,
+    StatModifierTarget,
+} from '../../src/model/entityModifiers.js';
+
+export {
     ATTRIBUTE_TRIGGER_EVENTS,
     ATTRIBUTE_TRIGGER_OPS,
 } from '../../src/engine/attributeTriggers.js';
-export { FillTemplate } from '../../src/model/textTemplate.js';
 export { HitReactionIssues } from '../../src/model/hitReaction.js';
 
 const ENGINES = {
@@ -196,3 +351,17 @@ export const CalibrateDifficultyCurveWithCombat = routed(
 
 /** The calibration config with overrides laid over it (src/engine/crCalibration.js). */
 export const ResolveCalibrationConfig = routed(HANDLER.resolveCalibrationConfig);
+
+export { balance as gameBalance } from '../../src/content/balance.js';
+export { PartSelectors } from '../../src/model/cardViewsCss.js';
+export { COMPOSE_SOURCES } from '../../src/model/composeChoices.js';
+export { TriggerEffectRows } from '../../src/model/triggerVocabulary.js';
+export { VOCAB_KINDS, VocabEntries } from '../../src/model/ruleVocab.js';
+
+export {
+    ExpandLoose,
+    ExpandLooseEffects,
+    RECIPE_FIELDS,
+    RECIPE_KINDS,
+    RecipeIndex,
+} from '../../src/model/recipes.js';

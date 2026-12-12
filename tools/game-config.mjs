@@ -5,17 +5,27 @@ import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holdForCli } from './lib/build-lock.mjs';
 import {
+  AssertWritable,
+  IsOverlayFlag,
+  OverlayRootsFromArgs,
+  SourceRootFor,
+} from './lib/overlayRoots.mjs';
+import {
   AllFeatureSourcePaths,
   LoadFeatureCatalog,
   ReadComposedSource,
 } from './lib/featureSources.mjs';
 import { ProjectFeatureParts } from '../src/model/features/featureCatalog.js';
+import { EffectiveGame } from '../engine/core/features/featureGraph.js';
+import { NormalizeRegistry } from '../engine/core/features/featureState.js';
+import { gameFeatures } from '../src/content/generated/gameFeatures.js';
 import { catalogJSONExpression } from './catalog-json.mjs';
 import { compileBaseCards, BASE_CARD_OUTPUT } from './base-cards.mjs';
 import { resolveGameAuthor, canonicalGameJSON, gameDigest, dataClone } from '../engine/kernel/gameConfig.js';
 import { coreContentBundle } from '../src/content/index.js';
 import { ChargedStaminaField, StaminaCostFields, StaminaCostOf } from '../src/model/chargedCost.js';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
+import { SharedCardClass } from './lib/shared-card-class.mjs';
 import {
   AdvanceRuntimeHistory,
   ParseBuildJSON,
@@ -29,15 +39,17 @@ import {
 import { WriteIfChanged } from './lib/writeIfChanged.mjs';
 import { ModuleFolders } from './lib/gamePaths.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+// An overlay build reads shadowed paths from a copy and writes under its own out folder.
+const ROOTS = OverlayRootsFromArgs(process.argv, ROOT);
 const GENERATED = 'src/content/generated/gameProfiles.js';
 const LOCK = 'games/ashenspire/game.lock.json';
 const KERNEL_PATH = 'engine/kernel/kernel.json';
-const inside = (path,root=ROOT) => { const full = realpathSync(resolve(root,path)); if (!full.startsWith(root+sep)) throw new Error(`Source reference escapes repository: ${path}`); return full; };
+const inside = (path,root=SourceRootFor(ROOTS,path)) => { const full = realpathSync(resolve(root,path)); if (!full.startsWith(realpathSync(root)+sep)) throw new Error(`Source reference escapes repository: ${path}`); return full; };
 // Game files may hold {"$feature": id, "part": name} placeholders (Poise's switch in the Core bundle).
 let featureCatalogCache = null;
 function featureCatalog()
 {
-  featureCatalogCache ??= LoadFeatureCatalog(resolve(ROOT, COMPOSED_SOURCE_PREFIX));
+  featureCatalogCache ??= LoadFeatureCatalog(resolve(ROOTS.sourceRoot, COMPOSED_SOURCE_PREFIX));
   return featureCatalogCache;
 }
 function readJson(path)
@@ -68,7 +80,7 @@ function artifactText(path, text, root)
     ? canonicalGameJSON(artifactJson(path, text, root))
     : text;
 }
-function artifact(path, id, version, root = ROOT)
+function artifact(path, id, version, root = SourceRootFor(ROOTS, path))
 {
   const text = readFileSync(inside(path, root), 'utf8');
   return {
@@ -109,10 +121,11 @@ export const MECHANIC_RUNTIME_PATH = 'engine/mechanics/index.json + registered m
 // Cases and guides are authoring/test evidence, not executable rules. Hash the
 // registered definitions explicitly so a JSON-only tuning or attachment-policy
 // change cannot reinterpret a saved run under the same compatibility pin.
-export function collectMechanicsRuntimeArtifacts(root = ROOT) {
-  root=realpathSync(resolve(root));
+export function collectMechanicsRuntimeArtifacts(root) {
+  root = root === undefined ? undefined : realpathSync(resolve(root));
+  const lexicalRoot = root ?? ROOT;
   // Feature files feed combat both through placeholders and directly (Bonus Poise per stack).
-  const featurePaths = AllFeatureSourcePaths(resolve(root, COMPOSED_SOURCE_PREFIX))
+  const featurePaths = AllFeatureSourcePaths(resolve(root ?? ROOTS.sourceRoot, COMPOSED_SOURCE_PREFIX))
     .map(path => `${COMPOSED_SOURCE_PREFIX}${path}`);
   const paths=['engine/mechanics/index.json',...MECHANIC_RUNTIME_SOURCES,...ruleVocabRuntimePaths(root),...featurePaths];
   const index=JSON.parse(readFileSync(inside(paths[0],root),'utf8'));
@@ -127,7 +140,7 @@ export function collectMechanicsRuntimeArtifacts(root = ROOT) {
     for(const kind of ['model','interface','service']) {
       const file=manifest.files?.[kind];
       if(typeof file!=='string'||!file)throw new Error(`${manifestPath}: missing ${kind} reference`);
-      paths.push(relative(root,resolve(root,dirname(manifestPath),file)).split(sep).join('/'));
+      paths.push(relative(lexicalRoot,resolve(lexicalRoot,dirname(manifestPath),file)).split(sep).join('/'));
     }
   }
   return [...new Set(paths)].sort().map(path=>artifact(path,'ashen.mechanics-runtime','1.0.0',root));
@@ -189,6 +202,7 @@ function appendSharedCards(pack, content, packPath) {
     const tags = coreContentBundle.tagging.filter(row => row.family === 'card' && row.objectId === id).map(row => row.tagId);
     const card = {
       ...def,
+      class: SharedCardClass(def, content),
       tags,
       costRule: FIXED_COST_RULE,
       ...priceFields(def),
@@ -229,12 +243,12 @@ function loadFoundation()
 }
 
 export function loadGameProfileCatalog() {
-  compileBaseCards(); // validate authored effect/opcode/reference contracts before locking source packs
+  compileBaseCards(ROOTS.sourceRoot); // validate authored effect/opcode/reference contracts before locking source packs
   const contracts = json('engine/contracts/game-profile.json');
   const foundation = loadFoundation();
   const catalog = {contracts,foundation,modules:{},bundles:{},packs:{},runtimeArtifacts:[]};
   for(const path of ['engine/kernel/kernel.json','engine/kernel/gameConfig.js','engine/contracts/game-profile.json']) catalog.runtimeArtifacts.push(artifact(path,'ashen.runtime','1.0.0'));
-  for(const { id, path: folder } of ModuleFolders(ROOT)) {
+  for(const { id, path: folder } of ModuleFolders(ROOTS.sourceRoot)) {
     const path=`${folder}/module.json`;
     const manifest=json(path); if(manifest.id!==id || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error(`${path}: invalid module identity/version`);
     const defaultsPath=referenced(path,manifest.defaults), schemaPath=referenced(path,manifest.settingsSchema);
@@ -246,7 +260,7 @@ export function loadGameProfileCatalog() {
   // The shared browser evaluator and canonical mechanics are pinned separately below.
   const kernelRuntime=[];
   const visitRuntime = dir => {
-    for (const entry of readdirSync(resolve(ROOT,dir),{withFileTypes:true}).sort((a,b)=>a.name < b.name ? -1 : 1)) {
+    for (const entry of readdirSync(resolve(SourceRootFor(ROOTS,dir),dir),{withFileTypes:true}).sort((a,b)=>a.name < b.name ? -1 : 1)) {
       const path=dir+'/'+entry.name;
       if(entry.isDirectory())visitRuntime(path);
       else if(!path.endsWith('.md'))kernelRuntime.push(artifact(path,'ashen.kernel-runtime','1.0.0'));
@@ -280,7 +294,8 @@ export function loadGameProfileCatalog() {
 // Compact generated JS data keeps the standalone pack small; authored sources stay readable.
 export function compileGameProfiles() {
   const catalog=loadGameProfileCatalog();
-  const authors={default:json('games/ashenspire/game.json'),core:json('games/ashenspire/presets/core.json')};
+  // The game boots with its features applied: scenes, scene modules and module settings.
+  const authors={default:EffectiveGame(NormalizeRegistry(gameFeatures),json('games/ashenspire/game.json')),core:json('games/ashenspire/presets/core.json')};
   const profiles=Object.fromEntries(Object.entries(authors).map(([id,author])=>[id,resolveGameAuthor(author,catalog)]));
   const packed = catalogJSONExpression(catalog);
   const generated=`// Generated by tools/game-config.mjs build; edit source JSON, never this file.\n${packed.encoded ? "import { DecodeCatalogJSON as decodeCatalogJSON } from '../../config/catalogJson.js';\n" : ""}export const gameProfileCatalog = ${packed.expression};\nexport const gameProfileAuthors = ${JSON.stringify(authors)};\n`;
@@ -288,11 +303,11 @@ export function compileGameProfiles() {
   return {catalog,authors,profiles,outputs:{[GENERATED]:generated,[LOCK]:lock}};
 }
 function atomicWrite(path, text) {
-  return WriteIfChanged(resolve(ROOT, path), text);
+  return WriteIfChanged(AssertWritable(ROOTS, resolve(ROOTS.outRoot, path)), text);
 }
 function readRepositoryText(path)
 {
-  const full = resolve(ROOT, path);
+  const full = resolve(SourceRootFor(ROOTS, path), path);
   return existsSync(full)
     ? readFileSync(full, 'utf8')
     : null;
@@ -344,11 +359,11 @@ function checkedHistoryOutputs(compiled)
 }
 async function main(args) {
   const command=args.shift()||'validate',options={};
-  while(args.length) { const arg=args.shift();if(arg==='--portable')options.portable=true;else if(['--input','--out'].includes(arg)){if(!args.length||args[0].startsWith('--'))throw new Error(`${arg} requires a path`);options[arg.slice(2)]=args.shift();}else throw new Error(`Unknown argument ${arg}`); }
+  while(args.length) { const arg=args.shift();if(arg==='--portable')options.portable=true;else if(['--input','--out'].includes(arg)){if(!args.length||args[0].startsWith('--'))throw new Error(`${arg} requires a path`);options[arg.slice(2)]=args.shift();}else if(IsOverlayFlag(arg))args.shift();else throw new Error(`Unknown argument ${arg}`); }
   if(!['validate','build','check','export','apply'].includes(command))throw new Error('Usage: game-config.mjs validate|build|check|export|apply [--input PATH] [--out PATH] [--portable]');
   if (command === 'build') {
-    await holdForCli(ROOT, 'game-config');
-    atomicWrite(BASE_CARD_OUTPUT, compileBaseCards());
+    if (!ROOTS.overlay) await holdForCli(ROOT, 'game-config');
+    atomicWrite(BASE_CARD_OUTPUT, compileBaseCards(ROOTS.sourceRoot));
   }
   const inputText=options.input?readFileSync(resolve(options.input),'utf8'):null;
   const author=inputText !== null ? JSON.parse(inputText) : json('games/ashenspire/game.json');
@@ -366,7 +381,7 @@ async function main(args) {
     };
     for(const [path,value]of Object.entries(outputs)) {
       if(command==='build')atomicWrite(path,value);
-      else if(!existsSync(resolve(ROOT,path))||readFileSync(resolve(ROOT,path),'utf8')!==value)throw new Error(`Stale generated game configuration: ${path}; run node tools/game-config.mjs build`);
+      else if(!existsSync(resolve(ROOTS.outRoot,path))||readFileSync(resolve(ROOTS.outRoot,path),'utf8')!==value)throw new Error(`Stale generated game configuration: ${path}; run node tools/game-config.mjs build`);
     }
   }
   if(command==='apply') {if(!options.input)throw new Error('apply requires --input');atomicWrite(options.out||'games/ashenspire/game.json',JSON.stringify(JSON.parse(inputText),null,2)+'\n');}

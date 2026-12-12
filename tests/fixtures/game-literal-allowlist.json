@@ -299,11 +299,17 @@
     "src/dev/fightSetupEntry.js": {
       "max": 3
     },
+    "src/dev/shotClass.js": {
+      "max": 1
+    },
     "src/dev/shotStates.js": {
       "max": 284
     },
     "src/dev/studioDebugBridge.js": {
       "max": 3
+    },
+    "src/dev/studioDebugConfig.js": {
+      "max": 1
     },
     "src/dev/studioDebugGate.js": {
       "max": 3
@@ -526,6 +532,9 @@
     },
     "src/engine/normalPreview.js": {
       "max": 6
+    },
+    "src/engine/powers.js": {
+      "max": 1
     },
     "src/engine/profileStorageOwner.js": {
       "max": 8
@@ -1406,6 +1415,9 @@
     "src/model/paintedOutfitArt.js": {
       "max": 10
     },
+    "src/model/passiveTriggers.js": {
+      "max": 5
+    },
     "src/model/pathRegistry.js": {
       "max": 3
     },
@@ -2240,8 +2252,14 @@
     "src/ui/components/handDiscard.js": {
       "max": 37
     },
+    "src/ui/components/handFeel.js": {
+      "max": 2
+    },
     "src/ui/components/handInspectionOverlay.js": {
       "max": 60
+    },
+    "src/ui/components/handTune.js": {
+      "max": 18
     },
     "src/ui/components/hints.js": {
       "max": 50

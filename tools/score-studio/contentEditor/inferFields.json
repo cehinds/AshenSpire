@@ -1,0 +1,31 @@
+{
+  "$note": "How a section with inferFields draws an entry's own and inherited settings: one form field per key of the resolved entry, its type read from the stored value. A section's own inferFields object wins over these.",
+  "skipPrefix": "$",
+  "arrayKind": "array",
+  "nullKind": "null",
+  "skipKeys": ["extends"],
+  "kinds": {
+    "$note": "The field each kind of stored value gets. An array becomes a list; its itemType follows the first item, else itemDefault.",
+    "boolean": {
+      "type": "boolean"
+    },
+    "number": {
+      "type": "number"
+    },
+    "string": {
+      "type": "text"
+    },
+    "array": {
+      "type": "list"
+    },
+    "object": {
+      "type": "json"
+    }
+  },
+  "itemTypes": {
+    "number": "number",
+    "string": "text"
+  },
+  "itemDefault": "text",
+  "fallbackKind": "string"
+}

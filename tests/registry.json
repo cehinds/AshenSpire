@@ -609,8 +609,8 @@
           "tests/fixtures/card-id-allowlist.json"
         ],
         "allowlistCeiling": {
-          "files": 670,
-          "ids": 2890
+          "files": 667,
+          "ids": 2882
         }
       }
     },
@@ -1645,6 +1645,12 @@
         "the smash and sweep table is the shipped maneuver floors and unscaled ops": true
       }
     },
+    "tests/action-sigils-data.test.mjs": {
+      "category": "combat",
+      "$note": "The action marks now come from the Sigils data; they must be the marks the code once held.",
+      "on": true,
+      "tests": {}
+    },
     "tests/action-timeline.test.mjs": {
       "category": "combat",
       "$note": "",
@@ -2253,6 +2259,12 @@
         "pages: deployment checks final public preview targets after publishing": true
       }
     },
+    "tests/art-packs.test.mjs": {
+      "category": "art",
+      "$note": "The Art packs routes: the source config, the arguments each source builds for fetch-art, the",
+      "on": true,
+      "tests": {}
+    },
     "tests/art-relocation-regressions.test.mjs": {
       "category": "art",
       "$note": "",
@@ -2487,6 +2499,12 @@
     "tests/attribute-code-checks.test.mjs": {
       "category": "general",
       "$note": "What Apply checks in the code views of the Attributes tab, and the JSON text round trip.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-effect-text.test.mjs": {
+      "category": "general",
+      "$note": "An attribute's description states only what the live rules give, with the wording from config.",
       "on": true,
       "tests": {}
     },
@@ -3578,6 +3596,17 @@
         "one shard is the whole corpus": true
       }
     },
+    "tests/bundle-json-import.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a JSON import using with binds the parsed data as default": true,
+        "a JSON import using assert binds the parsed data as default": true,
+        "a JSON file that does not parse fails the build, naming the file": true,
+        "a one-line re-export binds and exports each name, renamed or not": true
+      }
+    },
     "tests/bundle-dynamic-import.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -3847,6 +3876,24 @@
         "delegating a status definition preserves target, duration, chance and conditional timing": true,
         "with the hit roll off, a card prints no Entry Precision line and no Precision chip": true
       }
+    },
+    "tests/card-category-flags.test.mjs": {
+      "category": "cards",
+      "$note": "Card categories are rows of the card types registry; a type that states no flags behaves as",
+      "on": true,
+      "tests": {}
+    },
+    "tests/card-category-form.test.mjs": {
+      "category": "cards",
+      "$note": "A card category hides the card form fields its flags and hide list name.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/card-category-guards.test.mjs": {
+      "category": "cards",
+      "$note": "The deck, hand, draw and play guards read a card's category flags, never a category name.",
+      "on": true,
+      "tests": {}
     },
     "tests/card-choice-mode-cost-ui.test.mjs": {
       "category": "cards",
@@ -4576,6 +4623,12 @@
         "a ranked card sells against its rank-raised price: more than unranked, never above that price": true
       }
     },
+    "tests/card-score-reference-disabled-class.test.mjs": {
+      "category": "cards",
+      "$note": "A project that removes a class still prices and previews that class's cards.",
+      "on": true,
+      "tests": {}
+    },
     "tests/card-selection-face-reuse.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -4731,6 +4784,18 @@
         "real run fights retain every valid bot decision, save and RNG versus forced detached targeting": true
       }
     },
+    "tests/card-text-grammar-studio.test.mjs": {
+      "category": "cards",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/card-text-grammar.test.mjs": {
+      "category": "cards",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/card-text-links.test.mjs": {
       "category": "cards",
       "$note": "Card text links: which terms of a card's text link to a Wording row, and that editing a linked",
@@ -4740,6 +4805,12 @@
         "HasLinks is true only when a segment links to a row": true,
         "editing a linked row through the helper changes only that cell and marks the file": true
       }
+    },
+    "tests/card-text-tokens.test.mjs": {
+      "category": "cards",
+      "$note": "",
+      "on": true,
+      "tests": {}
     },
     "tests/card-tooltip-every-card.test.mjs": {
       "category": "cards",
@@ -4837,7 +4908,7 @@
         "an event reads the words its vocabulary entry carries": true,
         "a card with triggers prints its text on the face, trigger sentence included": true,
         "a tag filter is said in the trigger sentence": true,
-        "a formula trigger amount reads as the number it equals": true,
+        "a formula trigger amount stays written out as the number it equals": true,
         "non-tag IF conditions, ALL/ANY combinators, NOT negation, and chance % format cleanly": true
       }
     },
@@ -4876,6 +4947,12 @@
         "every shipped core card prints the footer word it printed before": true
       }
     },
+    "tests/card-type-look.test.mjs": {
+      "category": "cards",
+      "$note": "A card type's footer mark, right-edge marks and tint come from its flags.",
+      "on": true,
+      "tests": {}
+    },
     "tests/card-type-migration.test.mjs": {
       "category": "cards",
       "$note": "Verifies searchable tag/effect catalog, tagging/effect matching, changed-vs-same preview, and bulk migration.",
@@ -4887,6 +4964,12 @@
         "PreviewCardTypeMigration classifies changed vs already-same cards and sorts changed first": true,
         "ApplyCardTypeMigration preserves tags across direct tag, tagging rows, and effect filters": true
       }
+    },
+    "tests/card-type-sigil-fallback.test.mjs": {
+      "category": "cards",
+      "$note": "A card type defined only in config renders with its own face word and a mark from config.",
+      "on": true,
+      "tests": {}
     },
     "tests/card-upgrade-batch-operation.test.mjs": {
       "category": "cards",
@@ -5211,6 +5294,12 @@
         "new keys win, and a module with neither states 0": true
       }
     },
+    "tests/character-breakdown.test.mjs": {
+      "category": "run",
+      "$note": "Studio prints the stacked value with a line per modifier, from the same resolver the game uses.",
+      "on": true,
+      "tests": {}
+    },
     "tests/character-progression.test.mjs": {
       "category": "run",
       "$note": "the Armoury's two climbs, read as",
@@ -5227,6 +5316,12 @@
         "a class the registry does not declare fails by name": true,
         "includeUntouched opens the whole ledger, and the summary names the levels": true
       }
+    },
+    "tests/character-rename.test.mjs": {
+      "category": "run",
+      "$note": "Character ids: a new character's id comes from its name, and a project-authored character's id",
+      "on": true,
+      "tests": {}
     },
     "tests/character-replay-coverage.test.mjs": {
       "category": "run",
@@ -5290,6 +5385,12 @@
         "a player relic is checked against the player relics, not the enemy relics": true,
         "a player deck card or pool id that no table holds is rejected": true
       }
+    },
+    "tests/character-stats-project-carriers.test.mjs": {
+      "category": "run",
+      "$note": "Studio's character stats count the class card, weapon and relic the open project holds, the",
+      "on": true,
+      "tests": {}
     },
     "tests/charged-cost-equivalence.test.mjs": {
       "category": "combat",
@@ -5512,6 +5613,12 @@
         "saved fight absence or zero defeats an active profile and ignores new global mode metadata": true
       }
     },
+    "tests/choose-folder.test.mjs": {
+      "category": "general",
+      "$note": "The folder chooser route: refusals, the one-at-a-time rule, the command it builds and how it",
+      "on": true,
+      "tests": {}
+    },
     "tests/ci-stage-placement.test.mjs": {
       "category": "tooling",
       "$note": "the browser full run is a functional",
@@ -5538,6 +5645,18 @@
         "class bonus obeys rarity unlocks and sends excess copies to the sideboard": true,
         "legacy frozen book definitions with no odds grant XP without bonuses": true
       }
+    },
+    "tests/class-card-bonus.test.mjs": {
+      "category": "cards",
+      "$note": "The attribute points a class card gives while its class is held: its effects, and the passive",
+      "on": true,
+      "tests": {}
+    },
+    "tests/class-card-tile.test.mjs": {
+      "category": "cards",
+      "$note": "The class card tile beside the relics: the card's art, its name, and its text on hover.",
+      "on": true,
+      "tests": {}
     },
     "tests/class-level-bonus.test.mjs": {
       "category": "cards",
@@ -7760,6 +7879,12 @@
         "restoreCounters still refuses a bad combatRounds counter": true
       }
     },
+    "tests/combat-scaling-weights.test.mjs": {
+      "category": "combat",
+      "$note": "combatScaling weights in the rules file reach a real fight: Might to Strike damage, Agility to",
+      "on": true,
+      "tests": {}
+    },
     "tests/combat-selected-action-intent.test.mjs": {
       "category": "combat",
       "$note": "",
@@ -8423,6 +8548,12 @@
         "sfx: the recipe, family and tier tables deep-equal their authored JSON; aliases share one frozen row": true
       }
     },
+    "tests/content-editor-attribute-weights.test.mjs": {
+      "category": "content",
+      "$note": "The Stat formulas section edits each attribute's weight on a stat or combat-scaling row.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-balance-impact.test.mjs": {
       "category": "content",
       "$note": "The Balance impact panel scores content with the same steps as the combat-power report.",
@@ -8446,6 +8577,12 @@
         "at a set cap, or with only one cap set, the counter is not red": true,
         "with the shipped CARD_LIMITS the counter follows whatever caps are set": true
       }
+    },
+    "tests/content-editor-card-picker.test.mjs": {
+      "category": "content",
+      "$note": "The Classes section's card and armour fields are pickers; a union option source keeps its items",
+      "on": true,
+      "tests": {}
     },
     "tests/content-editor-check-worker.test.mjs": {
       "category": "content",
@@ -8507,6 +8644,30 @@
       "on": true,
       "tests": {}
     },
+    "tests/content-editor-drafted-folder.test.mjs": {
+      "category": "content",
+      "$note": "A folder lists the files drafted in the workspace beside the ones the game has.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-enemy-scaling.test.mjs": {
+      "category": "content",
+      "$note": "The Enemy scaling Game rules section edits balanceLevels.enemyScaling. Cases: the fixture.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-field-problems.test.mjs": {
+      "category": "content",
+      "$note": "Stored field problems of one entry: replaced on a redraw, cleared by a fix, dropped on leaving.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-field-visibility.test.mjs": {
+      "category": "content",
+      "$note": "Per-project Game rules field visibility. Cases are in the fixture.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-fields.test.mjs": {
       "category": "content",
       "$note": "The content editor helpers: field paths, input parsing, templates, layout-keeping writes.",
@@ -8560,6 +8721,12 @@
         "a sectionsWith source names every flagged section, so a new mechanics family counts": true
       }
     },
+    "tests/content-editor-game-root.test.mjs": {
+      "category": "content",
+      "$note": "The {gameRoot} token is filled in path fields at any depth of a section, not only at the top.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-gate.test.mjs": {
       "category": "content",
       "$note": "The server gate: a check waits for saves in flight, and saves wait for a running check.",
@@ -8569,6 +8736,18 @@
         "a save waits for a running check, and a second check is refused": true
       }
     },
+    "tests/content-editor-gear-sections.test.mjs": {
+      "category": "content",
+      "$note": "The Armour (composite class + id key) and Classes sections over the real game files: a new",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-hand-rules.test.mjs": {
+      "category": "content",
+      "$note": "The Hand rules Game rules section: its rows come from the Core pack's handRules file, the list",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-identity-conflicts.test.mjs": {
       "category": "content",
       "$note": "The Game content Tag conflicts section loads its file, edits one rule and saves only it.",
@@ -8576,6 +8755,126 @@
       "tests": {
         "the Tag conflicts section lists one entry with a field for every rule it edits": true,
         "each Tag conflicts edit saves only its own value": true
+      }
+    },
+    "tests/content-editor-control-sizes.test.mjs": {
+      "category": "content",
+      "$note": "Game rules form lines: one row per field, label left and control right, one height and a per-type width from config; full-width rows only for wide types or layout wide.",
+      "on": true,
+      "tests": {
+        "a number field is one inline row, label and control side by side": true,
+        "control sizes come from the form kit config, one variable per type": true,
+        "the label keeps its share first and a narrow form stacks, from config": true,
+        "a select sizes to its content, a number box to its typical characters and a text box to its share, each clamped": true,
+        "changing a Form rows setting re-lays an open form and a bad value is refused": true,
+        "wide types, multiline text and layout wide take the whole row": true,
+        "the stylesheet keeps rows on one line at any panel width": true
+      }
+    },
+    "tests/panel-header-collapse.test.mjs": {
+      "category": "content",
+      "$note": "The shared dock-panel header fit: whole parts hide from the end of a priority list, actions move to the menu, data parts go to the tooltip.",
+      "on": true,
+      "tests": {
+        "a header hides whole parts from the end of its priority list until it fits": true,
+        "a hidden action part is listed for the menu and a hidden data part for the tooltip": true,
+        "the parts a header never hides stay at any width": true,
+        "every header config lists unique parts and keeps its menu first and its never-hide parts listed": true
+      }
+    },
+    "tests/card-preview-fit.test.mjs": {
+      "category": "content",
+      "$note": "The Card preview fits its cards to the pane, shares the width between two, sizes zoom from the base width, and draws faces with the Gallery's face builder.",
+      "on": true,
+      "tests": {
+        "fit mode keeps every card inside the pane, in width and height, with no overflow": true,
+        "two cards share the width and still fit": true,
+        "a zoom above fit sizes the card from the base width and only then may scroll": true,
+        "the preview draws its faces with the same face builder as the Gallery tiles": true,
+        "stress cards are the shortest and longest rules text, empty ones ignored": true
+      }
+    },
+    "tests/content-editor-advanced-group.test.mjs": {
+      "category": "content",
+      "$note": "The folded Advanced group at the end of a Game rules form: advanced fields sit in it, it starts as the layout says.",
+      "on": true,
+      "tests": {
+        "fields marked advanced sit in a folded group after the ordinary ones": true,
+        "the Advanced group is folded by default, holds the advanced lines and follows the layout's choice": true,
+        "a section with no advanced fields draws no group": true
+      }
+    },
+    "tests/content-editor-field-source.test.mjs": {
+      "category": "content",
+      "$note": "Where a Game rules field's value comes from: the source tag, the override dot and Reset to inherited.",
+      "on": true,
+      "tests": {
+        "a field's label hover names where its value comes from": true,
+        "a field with its own value that differs from the inherited one shows the override dot, and reset clears it": true,
+        "a section's own resolver replaces the config's default label": true,
+        "a section with no source draws no tag and no dot": true
+      }
+    },
+    "tests/card-preview-snapshot.test.mjs": {
+      "category": "content",
+      "$note": "The Card preview's Before side renders under the saved content and restores the draft look after.",
+      "on": true,
+      "tests": {
+        "the saved content is the baseline each content sync reports, by file path": true,
+        "a render under the snapshot sees the saved look and the draft look comes back after it": true,
+        "the draft look comes back when the render throws": true
+      }
+    },
+    "tests/content-editor-number-input.test.mjs": {
+      "category": "content",
+      "$note": "The shared Game rules number box: raw text while typing, one write on settle, steps, no float noise.",
+      "on": true,
+      "tests": {
+        "partial text such as a blank, a minus, a point or a trailing point is accepted while typing": true,
+        "typing 0.85 one character at a time writes 0.85 once and never 0 or 8": true,
+        "typing -1.5 writes -1.5": true,
+        "a decimal comma is read as a point": true,
+        "a blank box writes its blank when allowed and reverts to the last value when not": true,
+        "text that is not a number reverts on blur and flashes the hint": true,
+        "the box text is never reassigned while typing, so the caret stays put": true,
+        "a settled number is written after the debounce without leaving the box": true,
+        "arrow keys step by the field step, Shift by ten times and Alt by a tenth": true,
+        "a stepped value carries no float noise": true,
+        "the wheel steps the value only while the box is focused": true
+      }
+    },
+    "tests/layers-model.test.mjs": {
+      "category": "content",
+      "$note": "The Layers panel's pure rules: order, reorder, drop, solo, range, search and opacity.",
+      "on": true,
+      "tests": {
+        "rows list the highest stacking number first, unset ones by catalog position": true,
+        "moving a layer up, down, to the front or to the back renumbers its siblings": true,
+        "a drag's resulting order, top first, becomes stacking numbers from the bottom up": true,
+        "solo hides every other layer and a second solo gives each back what it was": true,
+        "a range runs between two rows in the shown order, either way round": true,
+        "search keeps matching rows and their parents; a folded parent hides its children": true,
+        "opacity converts to and from a percent and stays between none and full": true
+      }
+    },
+    "tests/card-views-layer-style.test.mjs": {
+      "category": "content",
+      "$note": "A card view part's own opacity, blend mode and stacking number become style rules.",
+      "on": true,
+      "tests": {
+        "the shipped parts add no style rule": true,
+        "a part with its own opacity, blend and stacking gets a rule on the part and on its plane": true,
+        "an opaque, normal-blend part with no stacking adds nothing": true
+      }
+    },
+    "tests/content-editor-entry-menu.test.mjs": {
+      "category": "content",
+      "$note": "Game rules entry header: every action is a row of one menu built from config, and the entry name shows once.",
+      "on": true,
+      "tests": {
+        "the entry menu lists Import, Export, Code and Delete from config": true,
+        "the entry header builds no icon buttons outside the menu": true,
+        "an entry key that only repeats the name in another case is left out": true
       }
     },
     "tests/content-editor-inherited-field.test.mjs": {
@@ -8588,6 +8887,12 @@
         "ticking Override copies the value in; unticking removes it again": true,
         "an own value shows Override ticked and the form head names the template": true
       }
+    },
+    "tests/content-editor-join.test.mjs": {
+      "category": "content",
+      "$note": "A joined section reads one record from several files and writes each edit back to the file it",
+      "on": true,
+      "tests": {}
     },
     "tests/content-editor-keyed.test.mjs": {
       "category": "content",
@@ -8610,6 +8915,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/content-editor-map-keys-from.test.mjs": {
+      "category": "content",
+      "$note": "A map field with keysFrom draws one row per name in the source plus extraKeys.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-map-parity.test.mjs": {
       "category": "content",
       "$note": "Every map field in contentEditor.json without the newer map options draws as it did before them.",
@@ -8621,6 +8932,12 @@
       "reasons": {
         "the baseline covers every map field that uses none of the newer options": "Off by owner rule: one smoke test per new file stays on."
       }
+    },
+    "tests/content-editor-mechanics-section.test.mjs": {
+      "category": "content",
+      "$note": "The Mechanics section: one section per file of the mechanics folder, a variant added with New",
+      "on": true,
+      "tests": {}
     },
     "tests/content-editor-mechanics.test.mjs": {
       "category": "content",
@@ -8663,6 +8980,12 @@
         "revert drops a new file without reading it from disk": true
       }
     },
+    "tests/content-editor-new-row.test.mjs": {
+      "category": "content",
+      "$note": "The New row of a joined section and the names it gives. The cases are in the fixture.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-one-cost.test.mjs": {
       "category": "content",
       "$note": "The Content tab card form edits one cost, and saving it writes every paired cost key equal.",
@@ -8689,6 +9012,18 @@
         "a second task on the same path waits until the first has finished": true,
         "a failed task passes its error on and still lets the next task run": true
       }
+    },
+    "tests/content-editor-predicate-editor.test.mjs": {
+      "category": "content",
+      "$note": "The Studio condition rows: nested all/any conditions round-trip through the card inspector's",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-reaction-grants.test.mjs": {
+      "category": "content",
+      "$note": "The reactionGrants Studio field: dense rows of card condition, state condition and note, shared",
+      "on": true,
+      "tests": {}
     },
     "tests/content-editor-rebuild-report.test.mjs": {
       "category": "content",
@@ -8906,6 +9241,12 @@
         "an entry whose id sits at a dot path is not listed as a use of itself": "Temporarily off (owner, 2026-11-29)"
       }
     },
+    "tests/content-editor-source-labels.test.mjs": {
+      "category": "content",
+      "$note": "A source can drop a leading text off each id and name each id by another column.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-status-sections.test.mjs": {
       "category": "content",
       "$note": "The Statuses and Keywords forms only write what the content build can project: a feature link",
@@ -8917,6 +9258,12 @@
         "the link check passes every shipped status and flags a relink or a clashing prop": true,
         "a linked status is offered only features with its part once templates merge": true
       }
+    },
+    "tests/content-editor-stock-classes.test.mjs": {
+      "category": "content",
+      "$note": "Each stock class's Signature, Ability and special card fields draw with no problem.",
+      "on": true,
+      "tests": {}
     },
     "tests/content-editor-store.test.mjs": {
       "category": "content",
@@ -8958,6 +9305,24 @@
         "a fixed folder section offers neither Where used nor Delete for an area file": "Off by owner rule: one smoke test per new file stays on."
       }
     },
+    "tests/content-editor-tag-chips.test.mjs": {
+      "category": "content",
+      "$note": "Tag fields draw the card inspector's chips. The cases are in the fixture.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-tag-rows-backfill.test.mjs": {
+      "category": "content",
+      "$note": "A record made without its tagging rows gets them when the project opens; shipped ones do not.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-tag-rows.test.mjs": {
+      "category": "content",
+      "$note": "A new record made through the Studio create path writes its own tagging rows.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-templates.test.mjs": {
       "category": "content",
       "$note": "New from template in the Game content tab: id rules, the written shape, the resolved view,",
@@ -8995,6 +9360,12 @@
         "keeps a file cached until it changes or is forgotten": true,
         "the usage route answers, refuses a missing id and sees a save at once": true
       }
+    },
+    "tests/content-editor-weapons.test.mjs": {
+      "category": "content",
+      "$note": "The Weapons section over the real game files: a new weapon lands in every file the engine",
+      "on": true,
+      "tests": {}
     },
     "tests/content-editor-wording.test.mjs": {
       "category": "content",
@@ -11340,6 +11711,18 @@
         "Score Studio contentEditor exposes playerClasses and classUnlocks with expanded gameRoot and rebuild triggers": true
       }
     },
+    "tests/effect-compose-editor.test.mjs": {
+      "category": "general",
+      "$note": "The Studio Triggers editor nests effects: the model reads every nested list, and each edit",
+      "on": true,
+      "tests": {}
+    },
+    "tests/effect-compose.test.mjs": {
+      "category": "general",
+      "$note": "Composed effects authored only from blocks (if/else, for each, repeat, chance, choose one,",
+      "on": true,
+      "tests": {}
+    },
     "tests/effect-count-keywords.test.mjs": {
       "category": "general",
       "$note": "countKeywords: each distinct keyword adds one effect to the effect-count score.",
@@ -11347,6 +11730,12 @@
       "tests": {
         "keywords add to the effect count only while countKeywords is on": true
       }
+    },
+    "tests/effect-recipes.test.mjs": {
+      "category": "general",
+      "$note": "Grit, the three stance matchups, Blight and the Great sword, authored only as recipes that",
+      "on": true,
+      "tests": {}
     },
     "tests/effect-scales-neutral.test.mjs": {
       "category": "general",
@@ -11357,6 +11746,12 @@
         "a disabled multiplier reads as 1 while additive weights keep their value": true,
         "an explicit 0 on a disabled multiplier stays 0": true
       }
+    },
+    "tests/effect-stacking.test.mjs": {
+      "category": "general",
+      "$note": "Modifiers in mixed combine modes on one card resolve in one place, by priority then by the",
+      "on": true,
+      "tests": {}
     },
     "tests/effects-fx-guards.test.mjs": {
       "category": "art",
@@ -12525,6 +12920,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/equipment-card-named-triggers.test.mjs": {
+      "category": "gear",
+      "$note": "An item card shows the lines its triggers name, and the weapon art only while that feature is on.",
+      "on": true,
+      "tests": {}
+    },
     "tests/equipment-compare.test.mjs": {
       "category": "gear",
       "$note": "The Replace comparison model: equipped on the left (before), candidate on the",
@@ -12550,6 +12951,12 @@
         "layered art differentiates similar weapons, armours, and relics": true,
         "Score Studio item roster, weight examples, and itemArtLayers persistence work end-to-end": true
       }
+    },
+    "tests/equipment-trigger-lines.test.mjs": {
+      "category": "gear",
+      "$note": "Weapon and armour card text comes from the piece's named triggers.",
+      "on": true,
+      "tests": {}
     },
     "tests/equipmentCard.test.mjs": {
       "category": "gear",
@@ -12933,6 +13340,18 @@
       "reasons": {
         "explicit enemy pool floors remain effective without equipment or relic bonuses": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): engine/kernel/gameConfig.js enemyAttributesFor still reads the removed FALLBACK_ATTRIBUTES (ReferenceError); fix needs an engine edit and a lock rebuild"
       }
+    },
+    "tests/feature-ownership-surfaces.test.mjs": {
+      "category": "general",
+      "$note": "Score Studio's surfaces hide what a switched-off feature owns and show it again when the",
+      "on": true,
+      "tests": {}
+    },
+    "tests/feature-ownership.test.mjs": {
+      "category": "general",
+      "$note": "The feature-ownership filter hides what an off feature owns and brings it back when the",
+      "on": true,
+      "tests": {}
     },
     "tests/feature-preview.test.mjs": {
       "category": "features",
@@ -14229,6 +14648,12 @@
         "Gale Push says it inflicts Retreat on its face and in its tag rail": true
       }
     },
+    "tests/gallery-classes-project.test.mjs": {
+      "category": "general",
+      "$note": "The class pickers read the open project's class records by name: a dropped built-in class is",
+      "on": true,
+      "tests": {}
+    },
     "tests/game-animation-playback.test.mjs": {
       "category": "run",
       "$note": "",
@@ -14252,6 +14677,36 @@
     "tests/game-content-home.test.mjs": {
       "category": "run",
       "$note": "The game's content lives in one folder; old paths resolve through the alias map only.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/game-features-acceptance.test.mjs": {
+      "category": "run",
+      "$note": "The owner's case: only the main menu and the combat scenario on, everything else off, opening",
+      "on": true,
+      "tests": {}
+    },
+    "tests/game-features-author-key.test.mjs": {
+      "category": "run",
+      "$note": "A game file with the features key resolves; features is a contract flow key.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/game-features-graph.test.mjs": {
+      "category": "run",
+      "$note": "What features do to the game file: scenes, modules, module settings, title entries, the single",
+      "on": true,
+      "tests": {}
+    },
+    "tests/game-features-registry.test.mjs": {
+      "category": "run",
+      "$note": "The features registry (games/ashenspire/content/gameFeatures.json): every entry names things that",
+      "on": true,
+      "tests": {}
+    },
+    "tests/game-features-validation.test.mjs": {
+      "category": "run",
+      "$note": "Content validation skips the validators of a feature that is off, and the stock game, with every",
       "on": true,
       "tests": {}
     },
@@ -14760,6 +15215,12 @@
         "with a guard bypass, each hit event reports amount - blocked as the HP that contact lost": true
       }
     },
+    "tests/guard-outcome.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/guilt.test.mjs": {
       "category": "general",
       "$note": "Guilt (SPEC §5.2 colorless minimum): \"curse, unplayable, at turn end in",
@@ -14811,6 +15272,17 @@
       "$note": "THE SURFACE HAS TO REACH THE DOOR.",
       "on": true,
       "tests": {}
+    },
+    "tests/hand-glow.test.mjs": {
+      "category": "cards",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a highlighted power trigger is found once the power is in play": true,
+        "only the cards that would continue the chain glow": true,
+        "nothing glows before a card has been played": true,
+        "the glow class and colour come from the rules": true
+      }
     },
     "tests/hand-info-badge.test.mjs": {
       "category": "cards",
@@ -15277,6 +15749,12 @@
         "rules that cannot fit even at the minimum tighten the line height, then clip with an ellipsis": true,
         "two face lines that each render on one line show no cue": true
       }
+    },
+    "tests/inactive-stats-game.test.mjs": {
+      "category": "general",
+      "$note": "A stat switched off in the project's stat rules is neither computed nor shown by the game.",
+      "on": true,
+      "tests": {}
     },
     "tests/input-focus-memory.test.mjs": {
       "category": "ui",
@@ -15929,6 +16407,19 @@
         "packed config preserves optional offsets and detects the same asset at a required site": true,
         "packed art and changelog projections still expose missing literal assets": true,
         "generated UI, art and changelog scan as the same ordered data that the runtime imports": true
+      }
+    },
+    "tests/live-config.test.mjs": {
+      "category": "general",
+      "$note": "Live Game rules settings: the hand feel defaults are today's hand, a changed section updates",
+      "on": true,
+      "tests": {
+        "the hand feel defaults are today's hand": true,
+        "a settings key names its balance entry": true,
+        "a configChanged message updates balance and re-renders without a reload": true,
+        "a message that names no setting changes nothing and announces nothing": true,
+        "a Tune in place edit is written into the section and marks it changed": true,
+        "Studio sends only the sections that changed since the last send": true
       }
     },
     "tests/loadout-split.test.mjs": {
@@ -17127,6 +17618,26 @@
       "on": true,
       "tests": {}
     },
+    "tests/passive-trigger-text.test.mjs": {
+      "category": "general",
+      "$note": "A passive trigger's card text reads naturally, from the words files.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/passive-triggers.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a passive pool modifier changes max SP": true
+      }
+    },
+    "tests/path-field.test.mjs": {
+      "category": "general",
+      "$note": "The formKit path field: Browse fills the input from the folder dialog's answer and tells the",
+      "on": true,
+      "tests": {}
+    },
     "tests/pending-entry-checkpoint.test.mjs": {
       "category": "general",
       "$note": "",
@@ -17137,6 +17648,12 @@
         "an older throw and its callbacks cannot overwrite or flush a replacement": true,
         "a different run at the same encounter, a changed fight, and explicit save discard the entry": true
       }
+    },
+    "tests/per-level-growth.test.mjs": {
+      "category": "general",
+      "$note": "The progression.perLevelGrowth switch: off reads every per-level term as zero for players",
+      "on": true,
+      "tests": {}
     },
     "tests/perception-toggle.test.mjs": {
       "category": "general",
@@ -17238,6 +17755,18 @@
         "Pierce settings validate every new field and reject malformed saved combat rules": true
       }
     },
+    "tests/play-chain.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "the play log empties when the next turn starts": true,
+        "chain reads one group value and a named value": true,
+        "atLeast makes the trigger wait for a longer run": true,
+        "a power exhausts when played and keeps firing its trigger": true,
+        "a turn power is dropped when the next turn starts": true
+      }
+    },
     "tests/player-action-glyph-reuse.test.mjs": {
       "category": "run",
       "$note": "",
@@ -17311,6 +17840,12 @@
       "tests": {
         "player HURT registration source ownership: ${scenario}": true
       }
+    },
+    "tests/player-sheet-class-card.test.mjs": {
+      "category": "run",
+      "$note": "A player sheet's own modifiers and triggers reach its characters.json row, so the class",
+      "on": true,
+      "tests": {}
     },
     "tests/player-text-dashes.test.mjs": {
       "category": "run",
@@ -17671,6 +18206,54 @@
         "progressive choices retain the supplied list when a profile has no ordered rules": true
       }
     },
+    "tests/profile-hand-draw-count.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-draw.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-endturn.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-enemy-burden.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-mulligan.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-overdraw.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-parity.test.mjs": {
+      "category": "run",
+      "$note": "The stock game's hand, turn by turn, equals what the engine dealt before the hand rules list.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/profile-hand-rules.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/profile-storage-owner.test.mjs": {
       "category": "features",
       "$note": "",
@@ -17753,6 +18336,126 @@
         "Purse rewards an explicit chosen discard after restoration but excludes turn cleanup": true,
         "Ember Alms Bowl pays a nonlethal offering before granting Block and rejects lethal payment atomically": true
       }
+    },
+    "tests/project-item-preview.test.mjs": {
+      "category": "tooling",
+      "$note": "The item card previews under the open project's features.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-assembler.test.mjs": {
+      "category": "tooling",
+      "$note": "BuildProjectOverlay copies the shadowed folders, applies a project's edits to the copy, runs the",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-card-text.test.mjs": {
+      "category": "tooling",
+      "$note": "A card whose text was typed by hand in Studio keeps every field it was saved with when the",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-config.test.mjs": {
+      "category": "tooling",
+      "$note": "The project overlay registry reads cleanly: kinds match the start options, paths exist, and the",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-content-build.test.mjs": {
+      "category": "tooling",
+      "$note": "content-build takes --source-root and --out-root: an overlay copy builds the same modules as the",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-creation.test.mjs": {
+      "category": "tooling",
+      "$note": "A project character's creation entry takes its armour, hands and relics from its loadout.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-deck-entries.test.mjs": {
+      "category": "tooling",
+      "$note": "A character's deployed deck holds every entry its Studio deck shows, and never a card whose",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-deck.test.mjs": {
+      "category": "tooling",
+      "$note": "A project character's opening deck is the deck assigned to its record, with the copies the deck",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-default-weakness.test.mjs": {
+      "category": "tooling",
+      "$note": "A project enemy that lists no weakness gets the stock default only while its feature is on.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-draftable.test.mjs": {
+      "category": "tooling",
+      "$note": "A project can draft any file Studio's Game rules sections and settings write; the overlay's",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-enemy-row.test.mjs": {
+      "category": "tooling",
+      "$note": "An authored enemy's act row takes its stats from the derived-stat rules and its moves from",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-game-config.test.mjs": {
+      "category": "tooling",
+      "$note": "game-config takes --source-root and --out-root: an overlay copy builds the repository's lock,",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-removals.test.mjs": {
+      "category": "tooling",
+      "$note": "A project's removed records leave the overlay copy and the build still passes with one player and",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-routes.test.mjs": {
+      "category": "tooling",
+      "$note": "The overlay route builds a project's overlay, serves its files in place of the repository's while",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-stale-draft.test.mjs": {
+      "category": "tooling",
+      "$note": "A project's draft of a rules block was made against an older game. The overlay lays the project's",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-swap.test.mjs": {
+      "category": "tooling",
+      "$note": "The overlay swap survives Windows briefly locking a folder: it retries the rename, then copies.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-overlay-valid.test.mjs": {
+      "category": "tooling",
+      "$note": "A project that removes records builds an overlay the game's content validation accepts: what a",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-owned-items.test.mjs": {
+      "category": "tooling",
+      "$note": "The Items gallery lists the equipment the project's own game content holds.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-strike-damage.test.mjs": {
+      "category": "tooling",
+      "$note": "The single fight played headless from the real Ash n Sword snapshot under the project's own",
+      "on": true,
+      "tests": {}
+    },
+    "tests/project-trigger-preview.test.mjs": {
+      "category": "tooling",
+      "$note": "The reference run behind a trigger's text preview always uses a class the project kept.",
+      "on": true,
+      "tests": {}
     },
     "tests/prologue-editor-defaults.test.mjs": {
       "category": "run",
@@ -17980,6 +18683,12 @@
         "desktop or script-opened close does not claim refusal": true,
         "return cancels the pending window-close attempt": true
       }
+    },
+    "tests/rail-marks.test.mjs": {
+      "category": "general",
+      "$note": "The right-edge mark of a trait tag: a sigil, the glyph, or one chosen by the chain's stance.",
+      "on": true,
+      "tests": {}
     },
     "tests/range-authored-runtime.test.mjs": {
       "category": "combat",
@@ -18248,6 +18957,12 @@
         "identical options show once with a count; different grades stay separate": true,
         "options whose summary failed are never collapsed, even with the same name and costs": true
       }
+    },
+    "tests/reaction-grants.test.mjs": {
+      "category": "combat",
+      "$note": "A carrier's reactionGrants make matching hand cards reaction-eligible. Cases are data in",
+      "on": true,
+      "tests": {}
     },
     "tests/reaction-note.test.mjs": {
       "category": "combat",
@@ -19400,6 +20115,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/rules-text-box.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/run-change-receipt.test.mjs": {
       "category": "run",
       "$note": "The what-changed receipt model: one row per kind, on real Core registries.",
@@ -19781,6 +20502,12 @@
         "an old profile with the retired class-mastery keys loads, and its next save drops them": true
       }
     },
+    "tests/save-namespace.test.mjs": {
+      "category": "run",
+      "$note": "A project overlay's saves are kept under their own keys, so a run saved under one set of rules",
+      "on": true,
+      "tests": {}
+    },
     "tests/save-quota-long-fight.test.mjs": {
       "category": "features",
       "$note": "A long boss fight must keep the saved run under the browser quota (the owner's 2026-11-01",
@@ -19970,6 +20697,12 @@
         "an effect writes clean text with no glued placeholder": true
       }
     },
+    "tests/score-studio-boot-hold.test.mjs": {
+      "category": "tooling",
+      "$note": "The loading hold covers a cold start: nothing of the stock game shows before the project is in.",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-box-art-records.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -20079,6 +20812,12 @@
         "a numbered import name stays within the name limit": true
       }
     },
+    "tests/score-studio-card-type-name.test.mjs": {
+      "category": "tooling",
+      "$note": "The gallery subtitle names a card by its Card Type, not its base type.",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-character-inspector.test.mjs": {
       "category": "tooling",
       "$note": "Unit tests for the unified Character Inspector models: custom character factory, live derived",
@@ -20113,6 +20852,12 @@
         "a nested kind folder keeps its kind, so it keeps its New entry": true,
         "a new loadout made in a class folder is given that class; a top folder gives nothing": true
       }
+    },
+    "tests/score-studio-character-saved.test.mjs": {
+      "category": "tooling",
+      "$note": "The inspector's Unsaved chip clears once the draft holds the character. Cases are in the fixture.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-coalesced-render.test.mjs": {
       "category": "tooling",
@@ -20210,6 +20955,12 @@
         "a deck filter whose loadout was deleted falls back to All and tells the gallery": true
       },
       "reason": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): imports studioState.js, which reads localStorage at load; Node 24 has none and the test installs no stub"
+    },
+    "tests/score-studio-deck-copies.test.mjs": {
+      "category": "tooling",
+      "$note": "Deck copy counts: re-adding a removed card, copying a deck and the copies stepper.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-deck-file.test.mjs": {
       "category": "tooling",
@@ -20354,6 +21105,12 @@
         "unchanged lists promote the same snapshot the confirmation showed": true,
         "a failed redeploy stops before promoting and returns the failure": true
       }
+    },
+    "tests/score-studio-derived-tags.test.mjs": {
+      "category": "tooling",
+      "$note": "Derived card tags are recomputed from the card's fields. Cases are in the fixture.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-desktop-adapter.test.mjs": {
       "category": "tooling",
@@ -20739,6 +21496,12 @@
         "every view the Window menu opens is a view feature, and none of them can throw": true
       }
     },
+    "tests/score-studio-features-characters.test.mjs": {
+      "category": "tooling",
+      "$note": "The Features panel's character suggestions come from the project's own player characters.",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-features-kit.test.mjs": {
       "category": "tooling",
       "$note": "kit/features encodes and parses feature values (effect:/status:/kw:/tag:) from config.",
@@ -20948,6 +21711,12 @@
         "anchoring a short gallery never requests computed styles for Document": true
       }
     },
+    "tests/score-studio-game-features.test.mjs": {
+      "category": "tooling",
+      "$note": "Score Studio's Features section model: the rows, the confirm a switch off may need, and the game",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-game-literals.test.mjs": {
       "category": "tooling",
       "$note": "Literal ratchet for the game code: no file under src/ or engine/ may gain tunable literals.",
@@ -21014,6 +21783,12 @@
         "the pressed control is found again after a redraw by its key": true,
         "Refresh reads even when hidden, and a read that throws frees the buttons": true
       }
+    },
+    "tests/score-studio-head-fold.test.mjs": {
+      "category": "tooling",
+      "$note": "A press that starts on a pane head's control never folds the pane. Values are in the fixture.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-history-list.test.mjs": {
       "category": "tooling",
@@ -21129,6 +21904,35 @@
         "a class row counts the decks and loadouts that name it and lists their names": true
       }
     },
+    "tests/score-studio-layout-defaults-settings.test.mjs": {
+      "category": "tooling",
+      "$note": "The two layout defaults in File > Advanced settings: each row shows the choice kept and a change is kept.",
+      "on": true,
+      "tests": {
+        "Advanced settings shows the Game rules home and the explorer fold as chosen": true,
+        "changing a row keeps the choice for the next open and the next fresh layout": true
+      }
+    },
+    "tests/score-studio-layout-defaults.test.mjs": {
+      "category": "tooling",
+      "$note": "The Studio layout defaults: Game rules in the Inspector, Solution Explorer folded on a fresh layout, and the choices that undo them.",
+      "on": true,
+      "tests": {
+        "a fresh Studio shows Game rules in the Inspector and folds Solution Explorer": true,
+        "only the Game rules reveal opens the Game rules pane, so every opener follows the setting": true,
+        "the Game rules Inspector view gives way to a newly selected card": true,
+        "Advanced settings shows the Game rules home and the explorer fold as chosen": true,
+        "changing a row keeps the choice for the next open and the next fresh layout": true,
+        "the document choice brings the Game rules tab back": true,
+        "an unfolded explorer choice gives a fresh layout the open dock": true,
+        "a value the setting does not allow keeps the default layout as it is": true,
+        "the default layout file becomes the layout a fresh start gives": true,
+        "an arranged layout written to the file comes back as the same layout": true,
+        "a layout the person saved overrides the default layout file": true,
+        "the default layout is listed in the file only, not as a second recipe": true,
+        "the Inspector header has no Design button and the dropdown lists Design": true
+      }
+    },
     "tests/score-studio-lazy-render.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -21155,6 +21959,12 @@
       "reasons": {
         "every id Studio code asks for by literal is defined by the page or built by code": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): Studio code asks for attr-* element ids the page does not define"
       }
+    },
+    "tests/score-studio-loading-hold.test.mjs": {
+      "category": "tooling",
+      "$note": "While held, galleries stay on Loading. Ids and words are in the fixture.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-loadout-store.test.mjs": {
       "category": "tooling",
@@ -21185,6 +21995,18 @@
         "loadouts save: an edit round-trips through the save path": true,
         "loadouts save refuses ${refused.label}": true
       }
+    },
+    "tests/score-studio-mechanic-create.test.mjs": {
+      "category": "tooling",
+      "$note": "The picker's New mechanic: the dialog's first values, the keyword a mechanic gets and the",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-menu-entries.test.mjs": {
+      "category": "tooling",
+      "$note": "Window > Game rules shows when the workspace is docked; Rename card finds the header field.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-naming-pools.test.mjs": {
       "category": "tooling",
@@ -21237,6 +22059,12 @@
         "ReadNumberFields applies card and item override rules from studioSettings.json": true
       }
     },
+    "tests/score-studio-one-tag-list.test.mjs": {
+      "category": "tooling",
+      "$note": "One tag list (owner, 2026-12-11): the card tag picker reads the tag tree the Tags section",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-option-list.test.mjs": {
       "category": "tooling",
       "$note": "kit/optionList builds <option> and <optgroup> lists consistently across Score Studio.",
@@ -21258,6 +22086,12 @@
         "painting a kept choice on a fresh list turns the class on": true,
         "a storage that throws leaves wrap at its default and still toggles": true
       }
+    },
+    "tests/score-studio-overlay-boot.test.mjs": {
+      "category": "tooling",
+      "$note": "The real project's overlay content must never stop Studio from booting its card model.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-pack-card-changes.test.mjs": {
       "category": "tooling",
@@ -21344,6 +22178,18 @@
         "Playtest Sandbox supports multi-enemy Encounter selection and RollSandboxScenarioSpoils": true
       }
     },
+    "tests/score-studio-project-classes.test.mjs": {
+      "category": "tooling",
+      "$note": "Which classes belong to the open project. Cases are in the fixture.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-project-gear.test.mjs": {
+      "category": "tooling",
+      "$note": "The character Loadout pickers also list gear the open project drafted. Cases are in the fixture.",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-project-indexeddb.test.mjs": {
       "category": "tooling",
       "$note": "The IndexedDB backend reports a write only when its transaction completes.",
@@ -21389,6 +22235,12 @@
         "a project restored from the handoff that fails to apply opens as recovered": true
       }
     },
+    "tests/score-studio-project-write-guard.test.mjs": {
+      "category": "tooling",
+      "$note": "A non-default Studio project never writes the game's files: its Game content edits stay in the",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-projects.test.mjs": {
       "category": "tooling",
       "$note": "Studio projects: ids, the store round trip, the project files and their endpoint.",
@@ -21427,6 +22279,18 @@
         "revertInvalid resets only infeasible cards so multi-card batches can apply valid changes": true,
         "async tuner receives a cancellation predicate and stale aborts stop quietly without adding history": true
       }
+    },
+    "tests/score-studio-redraw-keep.test.mjs": {
+      "category": "tooling",
+      "$note": "A pane redrawn in place keeps its scroll and focus. Elements here are plain stand-ins.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-reference-class.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-rule-links.test.mjs": {
       "category": "tooling",
@@ -21696,6 +22560,18 @@
         "FitTabStrip only enables tight active-tab truncation after all non-active tabs have folded": true
       }
     },
+    "tests/score-studio-tag-create-note.test.mjs": {
+      "category": "tooling",
+      "$note": "The Create tag note says where the new tag goes, by opener. The cases are in the fixture.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-tag-create.test.mjs": {
+      "category": "tooling",
+      "$note": "The tag picker's Create tag: the dialog's start, the tag tree row it writes, what it",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-text-kit.test.mjs": {
       "category": "tooling",
       "$note": "TextGroup, Notify and CountText resolve StudioText keys from a shared prefix, validate unknown",
@@ -21742,6 +22618,12 @@
         "a marked pane row is a draggable drop target with no checkbox or menu button": true,
         "SyncAllTileChecks refreshes every grid that holds the kind, not just the first": true
       }
+    },
+    "tests/score-studio-toast-coalesce.test.mjs": {
+      "category": "tooling",
+      "$note": "Edits to one field inside the window update one toast. Values are in the fixture.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-toast.test.mjs": {
       "category": "tooling",
@@ -22035,6 +22917,12 @@
         "leaving the page is blocked only while a Code file has edits not applied": true,
         "edits know the record text they began from, and a changed record is stale": true
       }
+    },
+    "tests/score-studio-workspace-gallery-card-type.test.mjs": {
+      "category": "tooling",
+      "$note": "A card tile's second line names the Card Type and shows CP only for a card a deck can hold.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-workspace-gallery-layout.test.mjs": {
       "category": "tooling",
@@ -23694,6 +24582,18 @@
         "a ranked card offer costs +25% per rank, keeps its rank on a revisit, and the bought card is ranked": true
       }
     },
+    "tests/shot-class.test.mjs": {
+      "category": "art",
+      "$note": "The quick fight opens with a class the project has open, not the stock class.",
+      "on": true,
+      "tests": {
+        "a project where the stock class is locked opens with its starting class": true,
+        "a class the address names is used when the profile has it open": true,
+        "a project with no class open gives none, so Studio can say so": true,
+        "a run with no profile keeps the stock class": true,
+        "the refusal reaches the host page as a launch message": true
+      }
+    },
     "tests/shot-match.test.mjs": {
       "category": "art",
       "$note": "tools/screenshot.mjs --only keeps the shots a list names.",
@@ -23775,6 +24675,12 @@
         "Block gain is 1:1 in computeBlockGain, whatever blockGainMultiplier a profile was saved with": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it.",
         "a spell's Block and Ward split is 1:1 under a saved Block scale, and the preview quotes the played total": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it."
       }
+    },
+    "tests/sigil-shape-field.test.mjs": {
+      "category": "general",
+      "$note": "The Sigils section's shape field wraps path data and refuses anything but plain shapes.",
+      "on": true,
+      "tests": {}
     },
     "tests/silenced-force.test.mjs": {
       "category": "combat",
@@ -23998,6 +24904,12 @@
         "a restored version-1 fight routes Ward guard to Poise and saves again": true,
         "a restored version-1 fight routes the arcane-exposure effect to Poise": true
       }
+    },
+    "tests/single-fight-play.test.mjs": {
+      "category": "general",
+      "$note": "The single fight played headless from the real Ash n Sword snapshot: the player and the enemy",
+      "on": true,
+      "tests": {}
     },
     "tests/site-revisit.test.mjs": {
       "category": "tooling",
@@ -24372,6 +25284,12 @@
         "the replacements point at the one home": true
       }
     },
+    "tests/stale-draft-load.test.mjs": {
+      "category": "tooling",
+      "$note": "A project draft saved before the game gained a key or column reads over the game's file as it",
+      "on": true,
+      "tests": {}
+    },
     "tests/stamina-entry.test.mjs": {
       "category": "combat",
       "$note": "Stamina refills at fight start (plan A2, mechanics.stamina.combatStartRefill);",
@@ -24501,6 +25419,12 @@
         "mounted Bestiary preserves unknown-effect privacy and explicit legacy rules": true
       }
     },
+    "tests/stance-entry-triggers.test.mjs": {
+      "category": "combat",
+      "$note": "A stance entry's triggers are live while a fighter holds the stance, for the player and for",
+      "on": true,
+      "tests": {}
+    },
     "tests/stance-evade-matchup.test.mjs": {
       "category": "combat",
       "$note": "",
@@ -24619,6 +25543,16 @@
         "the list problems name what stops a save": true,
         "reads and predictions must name listed stances and tags": true,
         "a duplicated tag stays off until it has a maneuver, and writes no undefined key": true
+      }
+    },
+    "tests/stance-matchup-rules.test.mjs": {
+      "category": "combat",
+      "$note": "The owner's three stance matchup bonuses, authored only as trigger parts (conditions, the",
+      "on": true,
+      "tests": {
+        "Smash against Defend, guard ${name}: ${row.status} stacks ${row.stacks}": true,
+        "Attack ${name}: each successive attack adds the authored steps": true,
+        "Defend against Attack, guard held: the attacker is weakened": true
       }
     },
     "tests/stance-paced-hud.test.mjs": {
@@ -25081,6 +26015,16 @@
         "a stored Card Type wins over the maneuver tag": true
       }
     },
+    "tests/studio-character-modifiers.test.mjs": {
+      "category": "general",
+      "$note": "A relic's or a weapon's passive triggers change a character's numbers the same way in Studio's",
+      "on": true,
+      "tests": {
+        "Studio reads the curse relic like the fight does": true,
+        "Studio reads a weapon trait as a stat change": true,
+        "a conditional modifier is not a standing stat change": true
+      }
+    },
     "tests/studio-checker-panel.test.mjs": {
       "category": "features",
       "$note": "Studio's Test checkers section edits tests/registry.json suites, held by the runner's rules.",
@@ -25469,6 +26413,12 @@
         "without the server, one file is downloaded and the draft stays": true
       }
     },
+    "tests/studio-live-card-types.test.mjs": {
+      "category": "general",
+      "$note": "The card Type picker reads the card categories of the open Game rules draft.",
+      "on": true,
+      "tests": {}
+    },
     "tests/studio-master-tags-sync.test.mjs": {
       "category": "general",
       "$note": "Master tags active/inactive state and live propagation across generators, pool form,",
@@ -25665,6 +26615,12 @@
         "Studio reads the pile-count field under the key the game writes it with": true
       }
     },
+    "tests/studio-player-sheets.test.mjs": {
+      "category": "general",
+      "$note": "A player character authored in Studio is written as the stock sheets are: the same keys, typed",
+      "on": true,
+      "tests": {}
+    },
     "tests/studio-pose-hand.test.mjs": {
       "category": "general",
       "$note": "A saved Fight setup names its hand cards inside the deck; loading moves them, never copies.",
@@ -25707,6 +26663,12 @@
         "an add moves its feature to the front": true,
         "the recent list keeps only its limit": true
       }
+    },
+    "tests/studio-recipe-edits.test.mjs": {
+      "category": "general",
+      "$note": "Saving, attaching and detaching recipes in Studio, over the same resolver the game reads.",
+      "on": true,
+      "tests": {}
     },
     "tests/studio-replay-watchdog.test.mjs": {
       "category": "general",
@@ -26341,6 +27303,42 @@
       "on": true,
       "tests": {}
     },
+    "tests/trigger-condition-catalogue.test.mjs": {
+      "category": "general",
+      "$note": "The + Condition picker's config-driven catalogue: every engine condition is authored, hidden",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-event-targets.test.mjs": {
+      "category": "general",
+      "$note": "The Target picker of a trigger effect offers the attacker on the events whose payload names one.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-gear-fields.test.mjs": {
+      "category": "general",
+      "$note": "Every field the Studio trigger gear panel writes passes content validation, and the hand",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-modifier-negative.test.mjs": {
+      "category": "general",
+      "$note": "A modifier trigger amount may go below 0 (a curse relic); Block and damage amounts may not.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-modifier-row.test.mjs": {
+      "category": "general",
+      "$note": "The Triggers editor row of a modifier effect: which number it changes, and the attribute.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/trigger-name-text.test.mjs": {
+      "category": "general",
+      "$note": "The Advanced drawer name and card text of a trigger: what a weapon or armour card prints.",
+      "on": true,
+      "tests": {}
+    },
     "tests/trigger-rule-model.test.mjs": {
       "category": "general",
       "$note": "The triggered rule clause model, run from JSON cases.",
@@ -26614,6 +27612,12 @@
         "card choice titles contain the readable option name without its icon ID": true
       }
     },
+    "tests/ui-icon-missing-text.test.mjs": {
+      "category": "ui",
+      "$note": "An icon id with no icon never shows as text. Values are in the fixture.",
+      "on": true,
+      "tests": {}
+    },
     "tests/ui-icons.test.mjs": {
       "category": "ui",
       "$note": "",
@@ -26782,7 +27786,7 @@
         "Example 5 & 6 — Shield (+1 block in guard stance) and Hammer (+1 might in smash stance)": true,
         "Example 8 & 9 — Grimoire #1 (+1 draw: 4 -> 5) and Grimoire #2 (end of turn retain choose max 1 spell, stacking)": true,
         "Example 10 — Cloak reduces incoming damage from effects with spell tag by 1": true,
-        "Score Studio contentEditor exposes Equipment & gear section with modifiers and triggers": true,
+        "Score Studio contentEditor exposes Weapons section with modifiers and triggers": true,
         "Review hardening: real hand instances, Ethereal exclusion, co-op playerKey, mul/set ops, and floor-clamp idempotence": true
       }
     },
@@ -26913,6 +27917,12 @@
         "flat gear attributes are rare, expensive CP-wise, cut into ratings/Poise budget, and capped at 1 Blacksmith pick": true,
         "controlled multiplicative upgrade and hybrid weights reach ScoreCard and Studio descriptions": true
       }
+    },
+    "tests/validate-seats-config.test.mjs": {
+      "category": "general",
+      "$note": "The seat encounter rule reads its pools and its unused-seat switch from balance.endless.",
+      "on": true,
+      "tests": {}
     },
     "tests/vendor-stock-and-selling.test.mjs": {
       "category": "tooling",
@@ -27511,6 +28521,17 @@
         "pressing Enter on a node shows Entering before the screen is built": true
       }
     },
+    "tests/weapon-arts-feature.test.mjs": {
+      "category": "gear",
+      "$note": "The Weapon arts feature (games/ashenspire/content/gameFeatures.json): on by default; its own",
+      "on": true,
+      "tests": {
+        "the Weapon arts feature is on by default": true,
+        "with the feature on a worn weapon adds its art card": true,
+        "with the feature off a worn weapon adds no art card": true,
+        "with the feature off the weapon card shows no art line": true
+      }
+    },
     "tests/weapon-damage-types.test.mjs": {
       "category": "gear",
       "$note": "Owner decision #19 (docs/design/rebalance-owner-decisions.md): weapon cards",
@@ -27560,6 +28581,12 @@
         "representative armaments hold the owner table": true,
         "weaponRangeOf refuses a def with no range or an unknown one": true
       }
+    },
+    "tests/weapon-type-defaults.test.mjs": {
+      "category": "gear",
+      "$note": "A project may switch the weapon type defaults off, so a weapon keeps only its own mods.",
+      "on": true,
+      "tests": {}
     },
     "tests/web-meta.test.mjs": {
       "category": "tooling",
@@ -28246,6 +29273,35 @@
         "project paths cannot escape the tool projects directory": true,
         "assets follow scene directory and embedded exports remain portable": true,
         "snapping uses grid, canvas and sibling anchors within tolerance": true
+      }
+    },
+    "tests/card-views.test.mjs": {
+      "category": "general",
+      "$note": "Card views: the generated style hides a part only where a view says so.",
+      "on": true,
+      "tests": {
+        "the shipped views add no rule, so every card looks as it did": true,
+        "a hide on one view hides the part in that view only": true,
+        "inherit takes the default, and a view can show what the default hides": true,
+        "a part hides below its minimum width, and a view minimum wins over the default": true,
+        "a view with a level leaves the same mount's other cards to the plain view": true,
+        "a screen tags its holder with the mount attribute": true
+      }
+    },
+    "tests/card-views-reload.test.mjs": {
+      "category": "general",
+      "$note": "After a Studio reload the card views follow the project's saved draft of the section.",
+      "on": true,
+      "tests": {
+        "after a Studio reload the card views apply the project's saved draft": true
+      }
+    },
+    "tests/card-preview-views.test.mjs": {
+      "category": "general",
+      "$note": "The Card preview's view-size switcher reads balance.cardViews and styles a face from a view.",
+      "on": true,
+      "tests": {
+        "the Card preview lists every card view and draws a face as the chosen view says": true
       }
     }
   }

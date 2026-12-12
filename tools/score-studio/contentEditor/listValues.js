@@ -2,8 +2,15 @@
 // A section names providers in `listValues`; each returns { token: value } for one entry.
 import { TestSwitchCounts } from './testSwitchCounts.js';
 
+// { parent }: the template the entry extends, or nothing for a base.
+function TemplateParent(entry)
+{
+    return { parent: entry.Read()?.extends ?? '' };
+}
+
 const PROVIDERS = {
     testSwitches: TestSwitchCounts,
+    templateParent: TemplateParent,
 };
 
 // True when `name` is a known list value provider.

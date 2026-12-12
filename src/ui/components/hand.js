@@ -1,7 +1,9 @@
+import { CardMounts, TagCardView } from './cardViews.js';
 import { CanvasRect } from '../viewViewport.js';
 import { desktopHandLayout } from '../models/DesktopCombatFooter.js';
 import { handLayout, responsiveHandLayout, handGeometryKey, reconcileHandOrder, moveHandInstance, holdPlaySlots, HAND_PLAY_SETTLE } from '../models/HandLayout.js';
 import { mountHandInspectionOverlay } from './handInspectionOverlay.js';
+import { ApplyHandFeel, InstallHandFeel } from './handFeel.js';
 // src/ui/components/hand.js — THE hand strip. One renderer.
 //
 // The hand was rendered twice until 2026-08-15 (combat.js's template and a
@@ -95,6 +97,7 @@ export function mountHand(handEl, { registries, wireCard = null, animateArrival 
   // The one home of the duration is balance.ui.inspectHold; the Number()||0
   // shape is why model/validate.js checks that row loud — an unreadable
   // value here would silently turn the gesture off.
+  TagCardView(handEl, CardMounts.hand);
   const inspectMs = Number((registries.balance.ui.inspectHold || {}).ms) || 0;
   // The Law 5 exemption, derived from ITS one home (handAxis.js): present and
   // mode-scoped under 'paging', absent under 'overlap'. Attribute order
@@ -210,6 +213,8 @@ export function mountHand(handEl, { registries, wireCard = null, animateArrival 
       const geometryKey = handGeometryKey({ width: clientWidth, height: clientHeight, zoom: rectZoom, fontSize, left: rect.left });
       if (handEl.dataset.handGeometry !== geometryKey) handEl.dataset.handGeometry = geometryKey;
       setVar(handEl, '--hand-selection-lift', plan.lift + 'px');
+      InstallHandFeel();
+      ApplyHandFeel(handEl);
       cards.forEach((el, i) => {
         const slot = plan.cards[i];
         setVar(el, '--hand-card-width', plan.cardWidth + 'px');

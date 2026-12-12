@@ -16,6 +16,11 @@ import {
     UpdateRecord,
 } from '../kinds/kindRecords.js';
 import { SaveCharacterToDisk } from './characterPersistence.js';
+import {
+    CharacterChangedSinceSave,
+    MarkCharacterSaved,
+} from './characterSavedShapes.js';
+import { GameWriters, RunGameWrite } from '../../projectWriteGuard.js';
 import { CreateCustomCharacterRecord } from './characterFactory.js';
 
 export { CreateCustomCharacterRecord };
@@ -286,7 +291,7 @@ function hydrateEnemyProfile(
     return {
         tier,
         size,
-        poiseMax: Number(custom.poiseMax ?? baseEnemy.poiseMax) || defaults.poiseMax,
+        poiseMax: Number(custom.poiseMax ?? baseEnemy.poiseMax) || ciNums.zero,
         equipmentSp: Number(custom.equipmentSp ?? baseEnemy.equipmentSp) || ciNums.zero,
         equipmentPower: Number(custom.equipmentPower ?? baseEnemy.equipmentPower) || ciNums.zero,
         moves: hydrateEnemyMoves(raw, override),
@@ -463,10 +468,17 @@ export function StockCharacterSnapshot(id)
 }
 
 /** True when a built-in character has overrides in Studio state or is a custom character. */
+/** True when the character has an override in Studio state, saved or not. */
+export function HasCharacterOverride(id)
+{
+    return (state.characterOverrides ?? []).some((entry) => entry.id === id);
+}
+
+/** True when the character changed since the draft last held it. */
 export function IsCharacterDirty(id)
 {
     const overrides = state.characterOverrides ?? [];
-    return overrides.some((entry) => entry.id === id);
+    return overrides.some((entry) => entry.id === id && CharacterChangedSinceSave(entry));
 }
 
 function syncWeaponGrantedCards(draft)
@@ -546,7 +558,7 @@ export function PatchCharacter(id, mutator)
 export function RevertCharacter(id)
 {
     const isBuiltIn = BuiltinRecordsOf(KIND_ID).some((row) => row.id === id);
-    if (!isBuiltIn || !IsCharacterDirty(id))
+    if (!isBuiltIn || !HasCharacterOverride(id))
     {
         return ciFlags.no;
     }
@@ -665,5 +677,14 @@ export async function SaveCharacterNow(id)
         };
     }
     WriteDraftNow({ autoName: ciFlags.no });
-    return SaveCharacterToDisk(hydrated);
+    const override = (state.characterOverrides ?? []).find((entry) => entry.id === id);
+    if (override)
+    {
+        MarkCharacterSaved(override);
+    }
+    // In a project the edit stays in the snapshot the draft write above just took.
+    return RunGameWrite(
+        GameWriters.characterSave,
+        () => SaveCharacterToDisk(hydrated),
+    ) ?? { savedToFile: ciFlags.no };
 }

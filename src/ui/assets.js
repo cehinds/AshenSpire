@@ -38,10 +38,19 @@ export function relicArtUrl(relic) {
   return path ? assetUrl(path) : null;
 }
 
+/** Decorative identity art from a file path; falls back to the engraved icon when it will not load. */
+export function artPathIcon(path, fallbackIcon, retry) {
+  return artUrlIcon(assetUrl(path), fallbackIcon, retry);
+}
+
 /** Decorative identity art; the containing control owns its accessible name. */
 export function relicIcon(relic) {
   const src = relicArtUrl(relic);
   if (!src) return null;
+  return artUrlIcon(src, relic.icon || 'relic', () => relicIcon(relic));
+}
+
+function artUrlIcon(src, fallbackIcon, retry) {
   const icon = document.createElement('span');
   icon.className = 'og relic-art';
   icon.setAttribute('aria-hidden', 'true');
@@ -51,9 +60,9 @@ export function relicIcon(relic) {
   img.alt = '';
   img.style.cssText = 'width:100%;height:100%;object-fit:contain;';
   img.addEventListener('error', () => {
-    icon.replaceChildren(engravedIcon(relic.icon || 'relic') || uiIconText(relic.icon || 'relic'));
+    icon.replaceChildren(engravedIcon(fallbackIcon) || uiIconText(fallbackIcon));
     // The art comes back with the built-in art (a Retry): the icon is drawn again.
-    markArtPlaceholder(icon, () => { const again = relicIcon(relic); if (again) icon.replaceWith(again); });
+    markArtPlaceholder(icon, () => { const again = retry(); if (again) icon.replaceWith(again); });
   }, { once: true });
   icon.append(img);
   return icon;

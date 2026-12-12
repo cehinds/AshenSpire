@@ -1,3 +1,4 @@
+import { CardMounts, TagCardView } from './cardViews.js';
 import { logicalViewport } from '../viewViewport.js';
 import { OpenModal } from './modalShell.js';
 import { attachTooltip, esc, hideTooltip } from './tooltip.js';
@@ -260,6 +261,7 @@ export function cardInspectionLayout(card, details, { chipsWithDetails = false }
   observeDoorWidth(body);
   const art = document.createElement('div');
   art.className = 'card-inspection-art';
+  TagCardView(art, CardMounts.inspect);
   bindNativeCardTooltips(card);
   art.append(card);
   const tags = details.querySelector('.inspection-tags');

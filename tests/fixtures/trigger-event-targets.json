@@ -1,0 +1,11 @@
+{
+  "$note": "The event target the Triggers editor offers, and where.",
+  "target": "attacker",
+  "label": "Attacker",
+  "withAttacker": "hpLost",
+  "withoutAttacker": "cardPlayed",
+  "titles": {
+    "offered": "the attacker is offered on the event that names one, labelled",
+    "others": "other events keep the card targets only"
+  }
+}

@@ -10,7 +10,14 @@ import { Capitalise } from './studioCore.js';
 import { TokenLabel } from './cardText.js';
 import { AttributeLabel, CardLabel, StanceLabel } from './dynamicChoices.js';
 import { TargetLabel } from './featureDefaults.js';
-import { TriggerSentences } from './triggerWords.js';
+import { ExpandCustomTags } from '../../../src/model/customTags.js';
+import { TriggerFold, TriggerSentences } from './triggerWords.js';
+import {
+    OnceSentence,
+    PrefixText,
+    FoldKeywordParts,
+    ReminderText,
+} from '../engineAdapter.js';
 
 const SUBCLASS_PREFIX = effectConfig.subclassPrefix;
 const AREA_TAG = effectConfig.areaTag;
@@ -117,8 +124,49 @@ function changeAttributeClause(effect)
     ) || fallbackClause(effect);
 }
 
+function modifierLabel(effect)
+{
+    const clauses = effectConfig.modifierClauses;
+    if (effect.modifies === clauses.attributeModifies)
+    {
+        return AttributeLabel(effect.attribute) || effect.attribute;
+    }
+    const targetKey = clauses.targets[effect.modifies];
+    return targetKey
+        ? optionalText(clauses.targetGroup, targetKey)
+        : effect.modifies;
+}
+
+function modifierClause(effect)
+{
+    const clauses = effectConfig.modifierClauses;
+    const amount = typeof effect.amount === NUMBER_TYPE
+        ? effect.amount
+        : DEFAULT_AMOUNT;
+    const label = modifierLabel(effect);
+    if (!label)
+    {
+        return fallbackClause(effect);
+    }
+    const key = amount < 0
+        ? clauses.lose
+        : clauses.gain;
+    return optionalText(
+        OP_CLAUSES_PREFIX,
+        key,
+        {
+            amount: Math.abs(amount),
+            label,
+        },
+    ) || fallbackClause(effect);
+}
+
 function effectClauseBody(effect, area)
 {
+    if (effect.op === effectConfig.modifierOp)
+    {
+        return modifierClause(effect);
+    }
     if (effect.op === APPLY_STATUS_OP)
     {
         return statusClause(effect, area);
@@ -177,9 +225,8 @@ function effectClause(effect, area)
 }
 
 // Number repeated tokens ({damage}, {damage.2}) to match playingCard.js bindings.
-function numberRepeatedTokens(clauses)
+function numberRepeatedTokens(clauses, counts = new Map())
 {
-    const counts = new Map();
     const dot = SUBCLASS_PREFIX.at(-1);
     return clauses.map((clause) =>
         clause.replace(tokenRe(), (match, name) =>
@@ -208,8 +255,16 @@ export function TriggerPreviewSentence(def, trigger)
         ...(def || {}),
         triggers: [trigger],
     };
-    const [sentence] = TriggerSentences(synthetic, effectClause);
-    return sentence || '';
+    try
+    {
+        const [sentence] = TriggerSentences(synthetic, effectClause);
+        return sentence || '';
+    }
+    catch (error)
+    {
+        console.error(clauseText.previewFailed(), error);
+        return clauseText.previewFallback();
+    }
 }
 
 /** The trigger sentences of one custom tag, for the tag's tooltip; none for another tag. */
@@ -221,22 +276,70 @@ export function TagTriggerSentences(tagId)
         : [];
 }
 
+// The effect lines of a card: its own effects, then its keywords.
+function plainClauses(def, counts)
+{
+    const area = (def.tags || []).includes(AREA_TAG)
+        ? clauseText.areaSuffix()
+        : '';
+    const clauses = numberRepeatedTokens(
+        (def.effects || []).map(effect => effectClause(effect, area)),
+        counts,
+    );
+    for (const keyword of def.keywords || [])
+    {
+        clauses.push(clauseText.keywordTemplate({ keyword: Capitalise(keyword) }));
+    }
+    return clauses;
+}
+
+// A tagged card with effects and no trigger reads as one sentence behind its prefix.
+function onlyEffectsSentence(def, prefix)
+{
+    const effectClauses = numberRepeatedTokens(
+        (def.effects || []).map(effect => effectClause(effect, '')),
+    );
+    const keywords = (def.keywords || [])
+        .map(keyword => clauseText.keywordTemplate({ keyword: Capitalise(keyword) }));
+    return [
+        OnceSentence({
+            prefix,
+            effects: effectClauses,
+        }),
+        ...keywords,
+    ];
+}
+
 export function TextFromEffects(def)
 {
     if (def.id?.startsWith(SUBCLASS_PREFIX))
     {
         return SubclassCardText(def.effects || [], def.keywords || []);
     }
-    const area = (def.tags || []).includes(AREA_TAG)
-        ? clauseText.areaSuffix()
-        : '';
-    const clauses = numberRepeatedTokens(
-        (def.effects || []).map(effect => effectClause(effect, area)),
-    );
-    for (const keyword of def.keywords || [])
+    const [firstTrigger] = ExpandCustomTags(def).triggers || [];
+    const counts = new Map();
+    const clauses = plainClauses(def, counts);
+    const leadsText = clauses.length === 0;
+    const fold = firstTrigger && leadsText
+        ? TriggerFold(def, firstTrigger)
+        : null;
+    const { skip, stances } = FoldKeywordParts(fold);
+    const prefix = PrefixText(def.tags, skip, stances);
+    if (prefix && !firstTrigger && (def.effects || []).length)
     {
-        clauses.push(clauseText.keywordTemplate({ keyword: Capitalise(keyword) }));
+        return onlyEffectsSentence(def, prefix).join(CLAUSE_SEPARATOR)
+            + ReminderText(def.tags, def.type);
     }
-    clauses.push(...TriggerSentences(def, effectClause));
-    return clauses.join(CLAUSE_SEPARATOR) || clauseText.noEffect();
+    const bind = trigger => numberRepeatedTokens(trigger, counts);
+    clauses.push(...TriggerSentences(def, effectClause, leadsText ? prefix : '', fold, bind));
+    const text = clauses.join(CLAUSE_SEPARATOR);
+    if (!text)
+    {
+        return clauseText.noEffect();
+    }
+    const lead = leadsText
+        ? text
+        : prefix + text;
+
+    return lead + ReminderText(def.tags, def.type);
 }

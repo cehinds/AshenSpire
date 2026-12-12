@@ -2,9 +2,7 @@
 // Configure Deploy Lists…. The target and flags are kept in this browser.
 import topbarConfig from './deployTopbar.json' with { type: 'json' };
 import menuConfig from './kit/vsMenu.json' with { type: 'json' };
-import { DeleteLocalDeploy } from './deployClient.js';
 import {
-    ApplyDeploySummary,
     DeployStatus,
     OnDeployStatusChanged,
 } from './deployStatus.js';
@@ -13,17 +11,16 @@ import {
     DeployPluralText,
     Words,
 } from './deployText.js';
-import {
-    NotifyError,
-    NotifyInfo,
-} from './deployNotify.js';
+import { NotifyInfo } from './deployNotify.js';
 import { SwitchToPlay } from './deployNavigation.js';
-import { DeployToFeatureBranch } from './git/featureDeploy.js';
-import { NotifyRunTargetChanged } from './deployRunTarget.js';
 import {
-    ReadStoredJson,
-    WriteStoredJson,
-} from './studioEnv.js';
+    ActiveRunTarget,
+    NotifyRunTargetChanged,
+    RunTargets,
+    StoreRunTarget,
+} from './deployRunTarget.js';
+import { RunTargetAction } from './runTargetActions.js';
+import { ReadStoredJson, WriteStoredJson } from './studioEnv.js';
 import { VsMenu } from './kit/vsMenu.js';
 import {
     RenderMenuCheck,
@@ -48,15 +45,19 @@ const {
 const NO_LISTS = 0;
 const NO_FLAGS = 0;
 
-function findTarget(id)
-{
-    return topbarConfig.targets.find(target => target.id === id)
-        || topbarConfig.targets.find(target => target.id === topbarConfig.defaultTarget);
-}
-
 function defaultFlags()
 {
     return Object.fromEntries(topbarConfig.flags.map(flag => [flag.id, flag.default]));
+}
+
+function toast(words, tokens)
+{
+    return DeployText(words, tokens);
+}
+
+function targetLabel(target)
+{
+    return DeployText(Words.topbar.targets[target.id].label);
 }
 
 export class RunTargetMenu
@@ -66,7 +67,6 @@ export class RunTargetMenu
     {
         this.onConfigure = onConfigure;
         this.onBranchChanged = onBranchChanged;
-        this.targetId = findTarget(ReadStoredJson(StorageKey.target, null)).id;
         this.flags = {
             ...defaultFlags(),
             ...ReadStoredJson(StorageKey.flags, {}),
@@ -113,53 +113,17 @@ export class RunTargetMenu
     /** Runs the selected target. */
     async Run()
     {
-        const target = findTarget(this.targetId);
-        if (target.action === Actions.openUrl)
-        {
-            window.open(target.url, topbarConfig.openUrlTarget, topbarConfig.openUrlFeatures);
-            NotifyInfo(this.#toast(
-                Words.topbar.toasts.runUrl,
-                { target: this.#targetLabel(target) },
-            ));
-            return;
-        }
-        if (target.action === Actions.featureBranch)
-        {
-            await DeployToFeatureBranch(this.onBranchChanged);
-            return;
-        }
-        if (target.action === Actions.stock && !(await this.#restoreStock()))
-        {
-            return;
-        }
-        SwitchToPlay();
-        NotifyInfo(this.#toast(
-            target.action === Actions.stock
-                ? Words.topbar.toasts.runStock
-                : Words.topbar.toasts.runLocal,
-        ));
+        const target = ActiveRunTarget();
+        await RunTargetAction(target, {
+            showPlay: SwitchToPlay,
+            onBranchChanged: this.onBranchChanged,
+        });
     }
 
-    async #restoreStock()
+    /** Repaints the Run button, for when the open project changes what it runs. */
+    Repaint()
     {
-        const answer = await DeleteLocalDeploy();
-        if (!answer.ok)
-        {
-            NotifyError(this.#toast(Words.topbar.toasts.runFailed, { error: answer.error }));
-            return false;
-        }
-        ApplyDeploySummary(answer.data.summary);
-        return true;
-    }
-
-    #toast(words, tokens)
-    {
-        return DeployText(words, tokens);
-    }
-
-    #targetLabel(target)
-    {
-        return DeployText(Words.topbar.targets[target.id].label);
+        this.#paint();
     }
 
     #renderButton(id, className)
@@ -174,12 +138,12 @@ export class RunTargetMenu
 
     #paint()
     {
-        const target = findTarget(this.targetId);
+        const target = ActiveRunTarget();
         const status = DeployStatus();
         const showCount = target.action === Actions.localOverlay && status.listCount > NO_LISTS;
         const tokens = {
             glyph: DeployText(Words.topbar.runGlyph),
-            target: this.#targetLabel(target),
+            target: targetLabel(target),
         };
         this.main.textContent = showCount
             ? DeployPluralText(
@@ -195,24 +159,24 @@ export class RunTargetMenu
 
     #choose(target)
     {
-        this.targetId = target.id;
-        WriteStoredJson(StorageKey.target, target.id);
+        StoreRunTarget(target.id);
         NotifyRunTargetChanged();
         this.controller.Close();
         this.#paint();
-        NotifyInfo(this.#toast(
+        NotifyInfo(toast(
             Words.topbar.toasts.targetSelected,
-            { target: this.#targetLabel(target) },
+            { target: targetLabel(target) },
         ));
     }
 
     #renderMenu()
     {
         const unavailable = DeployStatus().unavailable;
-        const targets = topbarConfig.targets.map(target => RenderMenuItem({
-            label: this.#targetLabel(target),
+        const chosenId = ActiveRunTarget().id;
+        const targets = RunTargets().map(target => RenderMenuItem({
+            label: targetLabel(target),
             hint: DeployText(Words.topbar.targets[target.id].hint),
-            selected: target.id === this.targetId,
+            selected: target.id === chosenId,
             disabled: unavailable && target.usesLocalServer,
             title: unavailable && target.usesLocalServer
                 ? DeployText(Words.topbar.unavailableTip)

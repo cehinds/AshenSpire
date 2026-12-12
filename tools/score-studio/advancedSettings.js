@@ -20,6 +20,17 @@ import {
     FailureMessage,
 } from './desktopDialogs.js';
 import { StudioText } from './studioText.js';
+import uiConfig from './contentEditor/contentEditorUi.json' with { type: 'json' };
+import { BindNumberInput } from './contentEditor/formKit/numberInput.js';
+import {
+    FormRowSettings,
+    LayoutDefault,
+    LayoutDefaultOptions,
+} from './studio/workspace/settings/layoutDefaults.js';
+import {
+    ChangeFormRow,
+    ChangeLayoutDefault,
+} from './studio/workspace/settings/defaultLayoutSave.js';
 import featureTable from './studio/features/features.json' with { type: 'json' };
 import {
     DescribeFeature,
@@ -82,6 +93,77 @@ function toggleRow(row)
         control.dispatchEvent(new Event(DomEvent.Change, { bubbles: true }));
     });
     return createRow(row, [box]);
+}
+
+// The choice is kept in the default layout file; a failed save is said, not hidden.
+function changeLayoutDefault(row, value, toast)
+{
+    ChangeLayoutDefault(row.setting, value).catch((error) => toast(FailureMessage(error)));
+}
+
+function layoutChoiceRow(row, toast)
+{
+    const current = LayoutDefault(row.setting);
+    const options = LayoutDefaultOptions(row.setting).map((value) => (
+        {
+            value,
+            label: StudioText(`${row.optionLabelKeyPrefix}${value}`),
+            selected: value === current,
+        }
+    ));
+    const select = CreateSelect(
+        `${FIELD_ID_PREFIX}${row.id}`,
+        options,
+        (value) => changeLayoutDefault(row, value, toast),
+    );
+    return createRow(row, [select]);
+}
+
+function layoutToggleRow(row, toast)
+{
+    const box = document.createElement(DomTag.Input);
+    box.type = InputType.checkbox;
+    box.id = `${FIELD_ID_PREFIX}${row.id}`;
+    box.checked = LayoutDefault(row.setting);
+    box.addEventListener(DomEvent.Change, () => changeLayoutDefault(row, box.checked, toast));
+    return createRow(row, [box]);
+}
+
+// One number box per Form rows setting; a change re-lays every open Game rules form at once.
+function formRowInput(row, setting, toast)
+{
+    const input = document.createElement(DomTag.Input);
+    input.id = [FIELD_ID_PREFIX, row.id, setting.id].join(row.idSeparator);
+    BindNumberInput(input, {
+        settings: uiConfig.formKit.numberInput,
+        value: setting.value,
+        step: setting.step,
+        onCommit: async (text, number) =>
+        {
+            const saved = await ChangeFormRow(setting.id, number).catch((error) =>
+            {
+                toast(FailureMessage(error));
+                return false;
+            });
+            if (!saved)
+            {
+                input.value = setting.value;
+            }
+        },
+    });
+    return input;
+}
+
+function formRowRows(row, toast)
+{
+    const rows = FormRowSettings().map((setting) => createRow(
+        {
+            labelKey: row.labelKeyTemplate.replace(row.idToken, setting.id),
+            hintKey: row.hintKeyTemplate.replace(row.idToken, setting.id),
+        },
+        [formRowInput(row, setting, toast)],
+    ));
+    return [heading(row.headingKey), ...rows];
 }
 
 function readoutRow(row)
@@ -317,9 +399,12 @@ export function CreateAdvancedSettings({
         [RowType.text]: textRow,
         [RowType.readout]: readoutRow,
         [RowType.action]: actionRow,
+        [RowType.layoutChoice]: (row) => layoutChoiceRow(row, toast),
+        [RowType.layoutToggle]: (row) => layoutToggleRow(row, toast),
     };
     const ROW_LIST_BUILDERS = {
         [RowType.features]: featureRows,
+        [RowType.formRows]: (row) => formRowRows(row, toast),
     };
 
     function render()

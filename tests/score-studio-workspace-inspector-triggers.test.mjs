@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { VOCAB_KINDS, VocabEntries, VocabEntry } from '../src/model/ruleVocab.js';
+import { balance } from '../src/content/balance.js';
+
+const HIGHLIGHT = balance.combatRules.handGlow.triggerFlag;
 
 const STUDIO_URL = '../tools/score-studio/';
 const TRIGGERS_ID = 'E6';
@@ -308,6 +311,12 @@ test('IF combinator (ALL/ANY), per-chip NOT negation, advanced fields, CP delta,
     assert.equal(card.triggers[0].chance, undefined);
     assert.equal(card.triggers[0].limitPerAction, undefined);
     assert.equal(card.triggers[0].priority, undefined);
+
+    edits.SetTriggerAdvancedField(card, 0, HIGHLIGHT, true);
+    assert.equal(card.triggers[0][HIGHLIGHT], true);
+    assert.equal(model.TriggerRows(card)[0].advanced[HIGHLIGHT], true);
+    edits.SetTriggerAdvancedField(card, 0, HIGHLIGHT, false);
+    assert.equal(card.triggers[0][HIGHLIGHT], undefined);
 
     const cardCatalog = CardEffectChoices();
     assert.ok(cardCatalog.some(choice => choice.value === 'effect:changeAttribute' && choice.groupId === 'attributes'));

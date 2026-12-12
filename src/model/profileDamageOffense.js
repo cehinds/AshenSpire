@@ -131,8 +131,12 @@ export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, re
     ? CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.damage, effectiveAttrs, scalingInputs.level)
     : 0;
   if (scalingDamage) raw = transition(COMBAT_SCALING_TRANSITION.damage.id, COMBAT_SCALING_TRANSITION.damage.label, raw, raw + scalingDamage);
+  const cardTags = carrier?.authoredTags || carrier?.tags || [];
+  const readAmount = readers?.evalAmount
+    ? (amount) => readers.evalAmount(amount, { owner: source, target, card: carrier, cardTags })
+    : null;
   const modifiedOffense = !flatReturn && !carrier.skipRatingBonus
-    ? ApplyEntityModifiers(ctx, source, MODIFIER_TARGET.outgoingDamage, raw, predicateCheck)
+    ? ApplyEntityModifiers(ctx, source, MODIFIER_TARGET.outgoingDamage, raw, predicateCheck, readAmount)
     : raw;
   if (modifiedOffense !== raw) {
     raw = transition(MODIFIER_TRANSITION.outgoingDamage.id, MODIFIER_TRANSITION.outgoingDamage.label, raw, modifiedOffense);

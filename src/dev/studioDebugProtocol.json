@@ -332,5 +332,32 @@
       "baselinesKey": "studioReplayBaselines",
       "baselinesNote": "A replay's record and definition baselines wait in the tab's session storage under baselinesKey, and the address names them with baselinesParam, so the game installs them before it builds the fight."
     }
+  },
+  "launch": {
+    "$note": "A quick fight the game cannot open: it tells Studio why instead of showing its crash screen. The reasons are the keys of workspaceHosted.play.refused.",
+    "toStudio": {
+      "refused": "launchRefused"
+    },
+    "reasons": {
+      "noStartingClass": "noStartingClass"
+    }
+  },
+  "liveConfig": {
+    "$note": "Game rules settings that change in a running Playtest without a restart. Studio sends each changed section (file#key and its new value) in one message and the game applies it in place; a debug option is a Studio toggle the game shows (Tune in place, Pin a hand card); and Tune in place sends an edit back, which Studio writes into the same section. docs/score-studio/PLAYTEST-LIVE-CONFIG.md lists each kind.",
+    "toGame": {
+      "changed": "configChanged",
+      "option": "debugOption"
+    },
+    "toStudio": {
+      "edit": "configEdit"
+    },
+    "refreshEvent": "ashenspire:config-changed",
+    "keySeparator": "#",
+    "keyPrefix": "balance",
+    "options": {
+      "$note": "The debug options Studio may set, by name. A value is kept until the page reloads.",
+      "handTune": "handTune",
+      "handPin": "handPin"
+    }
   }
 }

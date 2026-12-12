@@ -15,6 +15,7 @@
     "loadouts": "loadouts",
     "order": "order",
     "subclasses": "subclasses",
-    "templates": "templates"
+    "templates": "templates",
+    "rules": "game rules"
   }
 }

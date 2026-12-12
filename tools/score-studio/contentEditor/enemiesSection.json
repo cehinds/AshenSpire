@@ -98,6 +98,10 @@
     "relic2",
     "relic3"
   ],
+  "poiseFieldOwner": {
+    "section": "enemies",
+    "path": "stats.poiseMax"
+  },
   "weaknessEffects": [
     "damage",
     "poise"

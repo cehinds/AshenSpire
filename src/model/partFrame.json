@@ -1,0 +1,21 @@
+{
+  "$note": "The words and numbers partFrame.js uses: the four edges, the frame keys, percent of the card, and the blank value.",
+  "percent": 100,
+  "blank": "",
+  "sides": ["top", "right", "bottom", "left"],
+  "keys": ["x", "y", "w", "h"],
+  "edge": {
+    "top": "top",
+    "right": "right",
+    "bottom": "bottom",
+    "left": "left"
+  },
+  "axis": {
+    "x": "x",
+    "y": "y"
+  },
+  "size": {
+    "w": "w",
+    "h": "h"
+  }
+}

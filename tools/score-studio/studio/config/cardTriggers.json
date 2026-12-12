@@ -10,21 +10,16 @@
     "$note": "How triggerWords.js finds its words and reads event ids: the studioText paths, the sentence word ids, and the rule that splits an unlabelled camelCase id into words.",
     "pathSeparator": ".",
     "sentencePath": "cardTriggers.sentence",
+    "passiveEvent": "passive",
     "words": {
-      "when": "when",
       "once": "once",
       "limitPerCombat": "limitPerCombat",
       "oncePerTurn": "oncePerTurn",
       "limitPerTurn": "limitPerTurn",
       "oncePerTurnMaxCombat": "oncePerTurnMaxCombat",
       "limitPerTurnMaxCombat": "limitPerTurnMaxCombat",
-      "joiner": "joiner",
       "tagNegateFrom": "tagNegateFrom",
-      "tagNegateTo": "tagNegateTo",
-      "combinatorOr": "combinatorOr",
-      "combinatorAnd": "combinatorAnd",
-      "ifPrefix": "ifPrefix",
-      "chancePrefix": "chancePrefix"
+      "tagNegateTo": "tagNegateTo"
     },
     "camel": {
       "pattern": "([a-z0-9])([A-Z])",
@@ -34,10 +29,6 @@
     "patterns": {
       "vowelStart": {
         "pattern": "^[aeiou]",
-        "flags": "i"
-      },
-      "leadingIfClause": {
-        "pattern": "^,\\s*if\\s+",
         "flags": "i"
       }
     },
@@ -182,7 +173,10 @@
     "fields": {
       "chance": "chance",
       "limitPerAction": "limitPerAction",
-      "priority": "priority"
+      "priority": "priority",
+      "highlight": "highlight",
+      "name": "name",
+      "textTemplate": "textTemplate"
     },
     "chance": {
       "minPct": 1,

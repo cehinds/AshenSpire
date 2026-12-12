@@ -1,0 +1,202 @@
+{
+  "id": "armour",
+  "label": "Armour",
+  "$note": "One armour piece lives in several files. A piece is found by its class and id together (the key), so two classes can each have a piece called `default`.",
+  "file": "{gameRoot}/content/outfits.csv",
+  "entries": [
+    {
+      "each": ""
+    }
+  ],
+  "keyField": "id",
+  "labelField": "piece.name",
+  "templates": "armour",
+  "listValue": "{piece.classId} · {group.value}",
+  "join": {
+    "primary": "piece",
+    "key": "{classId}:{id}",
+    "keyParts": [
+      {
+        "name": "classId",
+        "source": "classes",
+        "defaultFrom": {
+          "records": "projectClasses"
+        }
+      },
+      "id"
+    ],
+    "homes": {
+      "piece": {
+        "file": "{gameRoot}/content/outfits.csv",
+        "shape": "csvRow",
+        "match": {
+          "id": "{id}",
+          "classId": "{classId}"
+        }
+      },
+      "gear": {
+        "file": "{gameRoot}/packs/core/gear.json",
+        "shape": "arrayRow",
+        "match": {
+          "source.id": "{id}"
+        },
+        "optional": true
+      },
+      "group": {
+        "file": "{gameRoot}/content/equipmentTypes.json",
+        "shape": "mapValue",
+        "at": "armourItems",
+        "key": "{id}"
+      },
+      "typed": {
+        "file": "{gameRoot}/content/combatExpansionEquipment.json",
+        "shape": "mapEntry",
+        "at": "armour"
+      }
+    }
+  },
+  "optionSources": {
+    "classes": {
+      "section": "classes"
+    },
+    "armourGroups": {
+      "file": "{gameRoot}/content/equipmentTypes.json",
+      "path": "armourGroups"
+    },
+    "rarities": {
+      "file": "engine/modules/gear/defaults.json",
+      "path": "rarities"
+    },
+    "damageTypes": {
+      "file": "{gameRoot}/content/nodes.csv",
+      "key": "id",
+      "whereIn": {
+        "parentId": [
+          "damageType"
+        ]
+      },
+      "dropPrefix": "damage:"
+    }
+  },
+  "fields": [
+    {
+      "path": "piece.name",
+      "label": "Name",
+      "type": "text"
+    },
+    {
+      "path": "piece.classId",
+      "label": "Class",
+      "type": "select",
+      "from": {
+        "sourceRef": "classes"
+      },
+      "hint": "The class that wears it."
+    },
+    {
+      "path": "group.value",
+      "label": "Armour group",
+      "type": "select",
+      "from": {
+        "sourceRef": "armourGroups"
+      },
+      "hint": "The group gives the base effect every piece of it carries."
+    },
+    {
+      "path": "typed.armorClass",
+      "label": "Armour class",
+      "type": "select",
+      "options": [
+        "light",
+        "medium",
+        "heavy"
+      ]
+    },
+    {
+      "path": "typed.flat",
+      "label": "Flat reduction",
+      "type": "map",
+      "valueType": "number",
+      "skipKeys": [
+        "$note"
+      ],
+      "keySuggest": {
+        "sourceRef": "damageTypes"
+      },
+      "hint": "Damage taken less per hit, by damage type."
+    },
+    {
+      "path": "gear.rarity",
+      "label": "Rarity",
+      "type": "select",
+      "from": {
+        "sourceRef": "rarities"
+      }
+    },
+    {
+      "path": "piece.poiseThreshold",
+      "label": "Poise threshold",
+      "type": "number",
+      "min": 0
+    },
+    {
+      "path": "piece.mods",
+      "label": "Signature mod",
+      "type": "text",
+      "hint": "One mod string, such as self.statPoise=+1."
+    },
+    {
+      "path": "piece.blurb",
+      "label": "Description",
+      "type": "text",
+      "multiline": true
+    },
+    {
+      "path": "gear.tags",
+      "label": "Tags",
+      "type": "list",
+      "itemType": "text",
+      "kind": "tags"
+    },
+    {
+      "path": "gear.modifiers",
+      "label": "Modifiers",
+      "type": "modifiers",
+      "from": {
+        "section": "attributes"
+      },
+      "omitEmpty": true
+    },
+    {
+      "path": "gear.reactionGrants",
+      "label": "Reaction grants",
+      "type": "reactionGrants",
+      "cardsKey": "cards",
+      "conditionKey": "if",
+      "noteKey": "$note",
+      "omitEmpty": true,
+      "hint": "Hand cards that may be played as a reaction while this is held, and the state they need."
+    },
+    {
+      "path": "gear.triggers",
+      "label": "Event triggers",
+      "type": "triggers",
+      "omitEmpty": true
+    }
+  ],
+  "tagRows": [
+    {
+      "file": "{gameRoot}/content/tagging.csv",
+      "family": "armour",
+      "scope": "{classId}",
+      "objectId": "{id}",
+      "tags": [
+        "classification.armour",
+        "item:armor"
+      ]
+    }
+  ],
+  "onCreate": [
+    "tagRows"
+  ]
+}

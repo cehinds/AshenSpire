@@ -182,6 +182,28 @@ export function cardTokenEffects(card) {
   return hook.length ? [...effects, ...hook] : effects;
 }
 
+/**
+ * cardTextEffects(card) → the play effects, then the effects inside the card's triggers, so a
+ * typed `{block}` in a card whose Block sits in a trigger binds to it. Trigger effects come last,
+ * so no play effect's token moves.
+ */
+export function cardTextEffects(card) {
+  const triggers = card && Array.isArray(card.triggers) ? card.triggers : [];
+  const inTriggers = triggers.flatMap((trigger) => (Array.isArray(trigger?.do) ? trigger.do : []));
+  return [...cardTokenEffects(card), ...inTriggers];
+}
+
+/**
+ * cardTriggerBindings(card) → the bindings of the trigger effects alone, numbered after the play
+ * effects. They are never required in a text (a literal trigger number may stay literal).
+ */
+export function cardTriggerBindings(card) {
+  const playCount = cardTokenEffects(card).length;
+  return computeTokenBindings(cardTextEffects(card))
+    .filter((binding) => binding.index >= playCount)
+    .map((binding) => ({ ...binding, literal: false }));
+}
+
 export function extractTemplateTokens(template) {
   const tokens = [];
   const re = tokenRe();

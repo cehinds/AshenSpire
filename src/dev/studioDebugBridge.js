@@ -15,6 +15,7 @@ import { serializeCombatSnapshot } from '../engine/combatSnapshot.js';
 import { CreateDescriber } from './studioDebugDescribe.js';
 import { CreateDrops } from './studioDebugDrops.js';
 import { CreatePatcher } from './studioDebugPatch.js';
+import { CreateConfigPatcher } from './studioDebugConfig.js';
 import { CombatIdOf } from './studioDebugCombatId.js';
 import { CreateSelection } from './studioDebugSelection.js';
 import { SafeData } from './studioDebugSafe.js';
@@ -149,6 +150,11 @@ function createBridge(win, params, builders)
         builders,
         commandCount: () => view.fightCommands,
         applied: () => view.combat && postSnapshot(view.combat),
+    });
+    const configPatcher = CreateConfigPatcher({
+        win,
+        post,
+        screen: () => CombatScreenOf(currentCombat()),
     });
     const causeTree = CreateCauseTree({
         post,
@@ -639,6 +645,7 @@ function createBridge(win, params, builders)
         ...inspector.handlers,
         ...selection.handlers,
         ...patcher.handlers,
+        ...configPatcher.handlers,
         ...drops.handlers,
         ...describer.handlers,
         [rewind.toGame.restore]: (payload) => restoreCheckpoint(payload),

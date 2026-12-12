@@ -2,7 +2,7 @@
 // of values, a Studio list (statuses, tags, schools, attributes) or the game's content by id.
 import config from './triggerVocabSchema.json' with { type: 'json' };
 import { contentBundle } from '../../../src/content/index.js';
-import { balance } from '../../../src/content/balance.js';
+import { CardTypeRows } from './liveCardTypes.js';
 import { TriggerOptionSources } from '../../../src/model/triggerVocabulary.js';
 import { StudioChoiceLists } from './attributeTriggerFields.js';
 import { state } from './studioState.js';
@@ -55,7 +55,7 @@ function cardItems()
 
 function cardTypeItems()
 {
-    return balance.cardTypes.types.map(type => (
+    return CardTypeRows().map(type => (
         {
             id: type.id,
             label: type.label ?? Capitalise(type.id),

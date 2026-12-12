@@ -1,0 +1,624 @@
+{
+  "$note": "Fixtures for the Power install, modifier, nested card-choice and play-chain tests: one card clone, the effect lists played and the numbers asserted.",
+  "cardId": "fixture.codex.card",
+  "baseCardType": "skill",
+  "enemyIds": [
+    "wanderingSoldier"
+  ],
+  "seed": 9,
+  "deckSize": 20,
+  "playerId": "p1",
+  "playerClassId": "herald",
+  "player": {
+    "maxHp": 80,
+    "hp": 50,
+    "maxMana": 20,
+    "mana": 20,
+    "maxStamina": 20,
+    "stamina": 20,
+    "energyMax": 20,
+    "drawPerTurn": 3
+  },
+  "powerTag": "trait:power",
+  "choiceBlock": 5,
+  "repeatTimes": 2,
+  "poolBonus": 25,
+  "playCommand": "playCard",
+  "choiceCommand": "chooseCards",
+  "chainFamily": "maneuver:",
+  "trigger": {
+    "on": "cardPlayed",
+    "do": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 2
+      }
+    ]
+  },
+  "passivePoolTrigger": {
+    "on": "passive",
+    "do": [
+      {
+        "op": "modifier",
+        "modifies": "pool.hp",
+        "amount": 25
+      }
+    ]
+  },
+  "effects": {
+    "repeatChoice": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "topLevel": [
+      {
+        "op": "moveCards",
+        "from": "draw",
+        "to": "discard",
+        "look": 1,
+        "amount": 1,
+        "selection": "choose"
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      },
+      {
+        "op": "moveCards",
+        "from": "draw",
+        "to": "discard",
+        "look": 1,
+        "amount": 1,
+        "selection": "choose"
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      }
+    ],
+    "nestedRepeat": [
+      {
+        "op": "ifElse",
+        "when": {
+          "p": "hasBlock",
+          "of": "owner"
+        },
+        "then": [],
+        "else": [
+          {
+            "op": "repeat",
+            "times": 2,
+            "do": [
+              {
+                "op": "moveCards",
+                "from": "draw",
+                "to": "discard",
+                "look": 1,
+                "amount": 1,
+                "selection": "choose"
+              },
+              {
+                "op": "block",
+                "target": "self",
+                "amount": 5
+              }
+            ]
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "doubleRepeat": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "repeat",
+            "times": 2,
+            "do": [
+              {
+                "op": "moveCards",
+                "from": "draw",
+                "to": "discard",
+                "look": 1,
+                "amount": 1,
+                "selection": "choose"
+              },
+              {
+                "op": "block",
+                "target": "self",
+                "amount": 5
+              }
+            ]
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "chain": [
+      {
+        "op": "moveCards",
+        "from": "draw",
+        "to": "discard",
+        "look": 1,
+        "amount": 1,
+        "selection": "choose"
+      },
+      {
+        "op": "ifElse",
+        "when": {
+          "p": "chain",
+          "family": "maneuver:"
+        },
+        "then": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ],
+        "else": []
+      }
+    ],
+    "gatedRepeat": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "onceRepeat": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "oncePerTurn": true,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "earlierBlockThenGated": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      },
+      {
+        "op": "repeat",
+        "times": 2,
+        "if": {
+          "p": "hasBlock",
+          "of": "owner"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "gatedChoiceRepeat": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      },
+      {
+        "op": "repeat",
+        "times": 2,
+        "if": {
+          "p": "hasBlock",
+          "of": "owner"
+        },
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "blockThenTimesFromBlock": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 2
+      },
+      {
+        "op": "repeat",
+        "times": {
+          "f": "blockOf",
+          "of": "self"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "gatedChooseOne": [
+      {
+        "op": "chooseOne",
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "options": [
+          {
+            "id": "small",
+            "name": "Small",
+            "do": [
+              {
+                "op": "block",
+                "target": "self",
+                "amount": 5
+              }
+            ]
+          },
+          {
+            "id": "large",
+            "name": "Large",
+            "do": [
+              {
+                "op": "block",
+                "target": "self",
+                "amount": 9
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "eachEnemyChoiceThenDamage": [
+      {
+        "op": "forEach",
+        "over": "livingEnemies",
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 7
+          }
+        ]
+      }
+    ],
+    "topBlock": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      }
+    ],
+    "repeatBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "gatedFailRepeatBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "choiceThenRepeatBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "twoRoundRepeatBlock": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "onceTwoChildren": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 7,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceOneChildThreeRounds": [
+      {
+        "op": "repeat",
+        "times": 3,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceWrapperAndChild": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "oncePerTurn": true,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceChoiceThenChild": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "oncePerTurn": true
+          }
+        ]
+      }
+    ],
+    "onceTopLevelPair": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5,
+        "oncePerTurn": true
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 7,
+        "oncePerTurn": true
+      }
+    ],
+    "repeatThenTopBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 7
+      }
+    ],
+    "gatedRepeatThenTopBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 7
+      }
+    ],
+    "repeatThenMirrorBlock": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": {
+          "f": "blockOf",
+          "of": "owner"
+        }
+      }
+    ],
+    "plainThenMirrorBlock": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": {
+          "f": "blockOf",
+          "of": "owner"
+        }
+      }
+    ]
+  },
+  "turnDuration": "turn",
+  "expandedOptions": {
+    "combatExpansionVersion": 2
+  },
+  "resolvedChainTrigger": {
+    "on": "cardResolved",
+    "if": {
+      "p": "chain",
+      "family": "maneuver:"
+    },
+    "do": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 10
+      }
+    ]
+  },
+  "resolvedBlock": 10,
+  "playsStep": 1,
+  "playsTwice": 2,
+  "earlyBlock": 2,
+  "twoEnemyIds": [
+    "wanderingSoldier",
+    "wanderingSoldier"
+  ],
+  "deadRowIndex": 1,
+  "enemyMaxHpBound": 100000,
+  "pendingCharge": {
+    "key": "fixture.charge",
+    "block": 7
+  },
+  "onceBlocks": {
+    "first": 5,
+    "second": 7
+  },
+  "chargeOrder": {
+    "topAmount": 7
+  },
+  "blockEvent": "blockGained",
+  "blockOp": "block"
+}

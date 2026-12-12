@@ -1,0 +1,10 @@
+{
+  "$note": "The one per-level growth switch: the module setting that turns every per-level term off, and the keys that hold those terms. Setting it to false zeroes them everywhere; the authored values stay in their files.",
+  "module": "progression",
+  "setting": "perLevelGrowth",
+  "keys": [
+    "perLevel",
+    "perLevelEvery",
+    "hpPerStep"
+  ]
+}

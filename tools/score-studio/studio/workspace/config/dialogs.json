@@ -72,6 +72,14 @@
         }
       },
       {
+        "$note": "Art packs dialog: wide enough for its rows and Fetch, so nothing is cut off and no scroll bar shows.",
+        "selector": ".art-packs-dialog",
+        "style": {
+          "width": "min(520px, 94%)",
+          "overflow": "visible"
+        }
+      },
+      {
         "selector": ".studio-modal-wide, .subclass-catalog-modal, .card-filters-modal, .item-filters-modal, .generate-cards-modal, .content-modal, .desktop-panel",
         "style": {
           "width": "min(820px, 94%)"

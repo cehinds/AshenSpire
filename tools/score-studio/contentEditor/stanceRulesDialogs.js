@@ -4,6 +4,10 @@
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { UniqueStanceId } from '../../../src/model/stanceList.js';
 import {
+    OffFeatureKinds,
+    SkippedWithOffFeature,
+} from '../studio/features/offFeatureFilter.js';
+import {
     BonusRowPicker,
     CombatEffectsEditor,
     RelatedTagsEditor,
@@ -794,30 +798,35 @@ export class StanceRulesDialogs
     BonusRows(draft)
     {
         this.bonusEdits = new Map();
+        const skip = SkippedWithOffFeature(
+            OffFeatureKinds.stanceBonusKeys,
+            this.fields.bonusesSkipKeys,
+        );
         const row = this.model.BonusRows()[draft.bonusKey];
-        const skip = this.fields.bonusesSkipKeys || [];
-        if (!row)
+        const shownEntries = Object.entries(row ?? {})
+            .filter(([key]) => !skip.includes(key));
+        if (shownEntries.length === 0)
         {
             return [El(DomTag.Paragraph, {
                 className: this.classes.empty,
-                text: this.text.bonusesNone,
+                text: row
+                    ? this.text.bonusesNoNumbers
+                    : this.text.bonusesNone,
             })];
         }
-        const rows = Object.entries(row)
-            .filter(([key]) => !skip.includes(key))
-            .map(([key, value]) =>
-            {
-                const input = El(DomTag.Input, {
-                    className: this.classes.control,
-                    attributes: {
-                        type: InputType.number,
-                        step: 'any',
-                    },
-                });
-                input.value = value;
-                this.bonusEdits.set(key, input);
-                return this.Field(key, input);
+        const rows = shownEntries.map(([key, value]) =>
+        {
+            const input = El(DomTag.Input, {
+                className: this.classes.control,
+                attributes: {
+                    type: InputType.number,
+                    step: 'any',
+                },
             });
+            input.value = value;
+            this.bonusEdits.set(key, input);
+            return this.Field(key, input);
+        });
         return [
             El(
                 DomTag.Heading4,

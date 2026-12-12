@@ -412,6 +412,7 @@ body.studio-body .studio-card-stage {
   border-radius: 7px;
 }
 body.studio-body .studio-card-stage .card { pointer-events: none; }
+body.studio-body .card-preview-root .studio-card-stage .card { pointer-events: auto; }
 body.studio-body .studio-card-meta {
   display: flex;
   flex-direction: column;

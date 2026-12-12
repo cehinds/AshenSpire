@@ -23,8 +23,12 @@ export function seatProblems(b, err, ctx) {
     for (const encounter of nullSeat) {
       if (encounter.pool !== 'boss') err(`encounters.${encounter.id}.seat`, 'the null-seat encounter must be a boss');
     }
+    const endless = (b.balance && b.balance.endless) || {};
+    const requiredPools = Array.isArray(endless.seatEncounterPools) ? endless.seatEncounterPools : [];
     for (const seat of seats) {
-      for (const pool of ['normal', 'elite', 'boss']) {
+      const seatUsed = encounters.some((encounter) => encounter.seat === seat.id);
+      if (endless.skipUnusedSeats && !seatUsed) continue;
+      for (const pool of requiredPools) {
         if (!encounters.some((encounter) => encounter.seat === seat.id && encounter.pool === pool)) {
           err(`seats.${seat.id}`, `no '${pool}' encounter is bound to this seat; a map for it cannot be built`);
         }

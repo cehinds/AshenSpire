@@ -1,4 +1,6 @@
 import { ACTION_SIGILS, SCHOOL_SIGILS, TRADITION_SIGILS } from '../../content/combatSigils.js';
+import extraShapes from './cardIconExtraShapes.json' with { type: 'json' };
+import lookWords from '../../model/cardTypeLook.json' with { type: 'json' };
 
 const ACTION_PREFIX = 'action:';
 const TRADITION_PREFIX = 'tradition:';
@@ -35,6 +37,7 @@ const SHAPES = Object.freeze({
   fire: '<path d="M18 1c4 9-5 11-1 16 4-2 6-6 6-10 12 14 9 24-7 24C1 31-2 19 9 10c-1 6 1 9 4 9-4-9 3-13 5-18ZM16 21c-7 7-3 9 0 9s8-4 0-9Z"/>',
   ritual: '<path d="M16 2 31 28H1Zm0 7L7 25h18Z"/><circle cx="16" cy="19" r="4"/>',
   power: '<path d="m16 1 4 9 10 2-7 7 1 11-8-5-8 5 1-11-7-7 10-2Z"/>',
+  ...extraShapes,
   skill: '<path d="m16 2 5 9 9 5-9 5-5 9-5-9-9-5 9-5Zm0 9-5 5 5 5 5-5Z"/>',
   bleed: '<path d="M16 1C13 8 5 15 5 21a11 11 0 0 0 22 0C27 15 19 8 16 1ZM9 21h3c0 4 2 5 5 5v3c-5 0-8-3-8-8Z"/>',
   frost: '<path d="M14 1h4v8l6-5 3 3-8 7 10-1v4l-10 1 8 7-3 3-6-7v10h-4V21l-7 7-3-3 8-7-10-1v-4l10 1-8-7 3-3 7 5Z"/>',
@@ -68,9 +71,16 @@ const SHAPES = Object.freeze({
 
 const ALIASES = Object.freeze({ fire:'fire', burn:'fire', cold:'frost', arcane:'force', psychic:'illusion', alternation:'alteration', sacred:'divine', holy:'divine', necrotic:'decay', crimsonBlight:'decay', necroticBlight:'decay', blight:'decay', blood:'bleed', gorefire:'fire', blade:'slashing', pierce:'piercing', heavy:'blunt', starstone:'force', astral:'force', venom:'decay', oath:'divine', weak:'lightning', vulnerable:'guard', staggered:'blunt', poise:'blunt', precision:'ranged', cleave:'attack', counter:'counter', flourish:'skill', prepared:'guile', concealed:'guile', ash:'guile', area:'aoe', allEnemies:'aoe', aoe:'aoe', wave:'aoe' });
 
-function actionIconIdFor(id)
+function actionIconIdFor(id, fromSigils = false)
 {
-  return ACTION_SIGILS[id]?.solid ? ACTION_PREFIX + id : id;
+  const drawnFromSigils = fromSigils ? Boolean(ACTION_SIGILS[id]) : ACTION_SIGILS[id]?.solid;
+  return drawnFromSigils ? ACTION_PREFIX + id : id;
+}
+
+// The card category's own mark always comes from the Sigils list.
+function isCategoryTag(tag)
+{
+  return tag.id.startsWith(lookWords.categoryTagPrefix);
 }
 
 function namedIconKey(tag)
@@ -94,7 +104,7 @@ function rawIconIdFor(tag)
     const tradition = tag.id.slice(TRADITION_TAG_PREFIX.length);
     return TRADITION_SIGILS[tradition]?.shape ? TRADITION_PREFIX + tradition : FALLBACK_ICON;
   }
-  return FIXED_ICONS[tag.id] || actionIconIdFor(namedIconKey(tag));
+  return FIXED_ICONS[tag.id] || actionIconIdFor(namedIconKey(tag), isCategoryTag(tag));
 }
 
 /** The SVG body drawn for an icon id (a built-in shape, an action or a tradition sigil). */
@@ -137,6 +147,13 @@ export function BuiltInIcons()
 {
   return [...CANONICAL_BY_MARKUP.values()];
 }
+
+/** Every built-in icon id with its SVG body, for Studio's icon search. */
+export const BuiltInIconShapes = Object.freeze(
+  Object.fromEntries(
+    BuiltInIcons().map(iconId => [iconId, IconMarkup(iconId)]),
+  ),
+);
 
 /** The icon a tag shows when no assignment names one: one id per distinct shape. */
 export function IconIdFor(tag)

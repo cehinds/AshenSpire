@@ -8,8 +8,16 @@ import {
     resolvedRuleRow,
     statRowValue,
 } from '../../../../../src/model/derivedStats.js';
-import { gameProfileStatOptions } from '../../../../../src/model/gameProfileRun.js';
+import { gameProfileStatOptions, PoiseEnabled } from '../../../../../src/model/gameProfileRun.js';
+import { ClassCardAttributeBonus } from '../../../../../engine/kernel/classCardBonus.js';
+import { CardTypeRegistry } from '../../liveCardTypes.js';
+import { ClassCardRowFor, ProjectCustomClasses } from './characterClassCard.js';
 import { studioRegistries as defaultRegistries } from '../../studioCore.js';
+import {
+    EffectiveAttributes,
+    LoadoutModifiers,
+    PoolChanges,
+} from './characterModifiers.js';
 
 const {
     numbers: ciNums,
@@ -48,6 +56,20 @@ function resolveRules(registries, classId, activeAttrIds)
             attributeIds: activeAttrIds,
         };
     return resolveDerivedStatRules(source, options);
+}
+
+// The class card is a passive: its attribute points count while the class is held.
+function withClassCard(hydrated, classDef, registries)
+{
+    const attributes = hydrated?.attributes ?? {};
+    const classRow = ClassCardRowFor(hydrated, classDef, registries, ProjectCustomClasses());
+    const bonus = ClassCardAttributeBonus(
+        classRow,
+        (cardId) => registries?.cards?.get?.(cardId),
+        CardTypeRegistry(),
+    );
+    return Object.fromEntries([...new Set([...Object.keys(attributes), ...Object.keys(bonus)])]
+        .map((id) => [id, numeric(attributes[id]) + numeric(bonus[id])]));
 }
 
 function emptyBonuses()
@@ -284,8 +306,20 @@ function poiseEntryFor(
     resolved,
     context,
     gearPoise,
+    registries,
 )
 {
+    if (!PoiseEnabled(registries))
+    {
+        return {
+            id: statIds.poise,
+            base: ciNums.zero,
+            attrBonus: ciNums.zero,
+            levelBonus: ciNums.zero,
+            gearBonus: ciNums.zero,
+            total: ciNums.zero,
+        };
+    }
     const enemyPoise = hydrated?.enemy
         ? numeric(hydrated.enemyProfile?.poiseMax)
         : ciNums.zero;
@@ -314,6 +348,7 @@ function buildPoolsAndSecondary({
     resolved,
     context,
     bonuses,
+    registries,
 })
 {
     const hp = safeDerive(
@@ -367,6 +402,7 @@ function buildPoolsAndSecondary({
             resolved,
             context,
             bonuses.poise,
+            registries,
         ),
         ward: buildEntry(statIds.ward, ward, bonuses.ward),
         openingHand: buildEntry(statIds.openingHand, opening, bonuses.openingHand),
@@ -375,30 +411,48 @@ function buildPoolsAndSecondary({
     };
 }
 
+/** The attributes the fight uses: spent points plus the class card, gear, relics and curses held. */
+export function EffectiveCharacterAttributes(hydrated, registries = defaultRegistries)
+{
+    const classDef = hydrated?.classId && registries?.classes?.has?.(hydrated.classId)
+        ? registries.classes.get(hydrated.classId)
+        : null;
+    const cardAttributes = withClassCard(hydrated, classDef, registries);
+
+    return EffectiveAttributes(cardAttributes, LoadoutModifiers(hydrated, registries));
+}
+
 /**
  * Computes every primary pool, secondary derived stat, and combat scaling bonus with its full
  * formula breakdown (`base + attrBonus + levelBonus + gearBonus = total`).
  */
 export function ComputeCharacterDerivedStats(hydrated, registries = defaultRegistries)
 {
-    const attributes = hydrated?.attributes ?? {};
+    const spentAttributes = hydrated?.attributes ?? {};
+    const modifiers = LoadoutModifiers(hydrated, registries);
     const level = Math.max(defaults.minLevel, numeric(hydrated?.level, defaults.level));
     const classDef = hydrated?.classId && registries?.classes?.has?.(hydrated.classId)
         ? registries.classes.get(hydrated.classId)
         : null;
+    const cardAttributes = withClassCard(hydrated, classDef, registries);
+    const attributes = EffectiveAttributes(cardAttributes, modifiers);
     const activeAttrIds = [...new Set([
         ...ActiveAttributeIds(registries),
         ...Object.keys(attributes),
     ])];
     const resolved = resolveRules(registries, hydrated?.classId, activeAttrIds);
     const bonuses = collectLoadoutBonuses(hydrated, registries);
+    for (const [pool, change] of Object.entries(PoolChanges(modifiers)))
+    {
+        bonuses[pool] += change;
+    }
     const context = {
         attributes,
         classDef,
         level,
     };
     const pointTotal = activeAttrIds.reduce(
-        (sum, key) => sum + numeric(attributes[key]),
+        (sum, key) => sum + numeric(spentAttributes[key]),
         ciNums.zero,
     );
     return {
@@ -409,6 +463,7 @@ export function ComputeCharacterDerivedStats(hydrated, registries = defaultRegis
                 resolved,
                 context,
                 bonuses,
+                registries,
             }),
             ...combatScalingStats({
                 resolved,

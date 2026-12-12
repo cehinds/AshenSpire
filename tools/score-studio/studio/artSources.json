@@ -1,0 +1,169 @@
+{
+  "$note": "Where Score Studio gets the art packs: the source kinds it offers and the packs. Read by tools/art-packs.mjs (server) and tools/score-studio/artPacksUi.js (dialog). A kind id names the argument builder in art-packs.mjs. Kind flags: showsPin shows the pinned repo and tag, listsFolder asks the server which pack zips the folder holds, prefillPin starts its fields from the pin (field ids repo and tag).",
+  "defaultSource": "pinned",
+  "fetchTool": "tools/fetch-art.mjs",
+  "kinds": [
+    {
+      "id": "pinned",
+      "label": "Pinned release",
+      "hint": "The release art-release.json names. Downloaded and checked against its sha256.",
+      "fields": [],
+      "showsPin": true
+    },
+    {
+      "id": "folder",
+      "label": "Folder on disk",
+      "hint": "A folder holding the pack zips under the names the pin gives. Each is checked against its pinned sha256.",
+      "listsFolder": true,
+      "fields": [
+        {
+          "id": "folder",
+          "label": "Folder",
+          "path": true,
+          "placeholder": "C:\\art"
+        }
+      ]
+    },
+    {
+      "id": "otherRelease",
+      "label": "Other release",
+      "hint": "A repo and tag. Only the pinned one can be fetched; another needs a reviewed pin change.",
+      "fields": [
+        {
+          "id": "repo",
+          "label": "Repo",
+          "placeholder": "owner/name"
+        },
+        {
+          "id": "tag",
+          "label": "Tag",
+          "placeholder": "release tag"
+        }
+      ],
+      "prefillPin": true
+    }
+  ],
+  "packs": [
+    {
+      "id": "high",
+      "label": "High resolution"
+    },
+    {
+      "id": "light",
+      "label": "Light (mobile)"
+    },
+    {
+      "id": "common",
+      "label": "Common (fonts, music, maps)"
+    }
+  ],
+  "states": {
+    "verified": {
+      "label": "Verified",
+      "hint": "Fetched and checked against the pin."
+    },
+    "missing": {
+      "label": "Missing",
+      "hint": "Not fetched yet."
+    },
+    "stale": {
+      "label": "Stale",
+      "hint": "Fetched for another pin or manifest. Fetch it again."
+    }
+  },
+  "limits": {
+    "maxPathLength": 1024,
+    "fetchTimeoutMs": 1800000,
+    "bodyBytes": 16384,
+    "packSeparator": ",",
+    "posixSeparator": "/"
+  },
+  "patterns": {
+    "$note": "Owner/name and tag shapes, the same as fetch-art's own checks.",
+    "repo": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$",
+    "tag": "^[A-Za-z0-9._-]+$",
+    "nulCharacter": "\\u0000",
+    "regexFlags": "i"
+  },
+  "args": {
+    "packFlag": "--pack",
+    "fromFlag": "--from"
+  },
+  "http": {
+    "endpoint": "/studio/art-packs",
+    "fetchEndpoint": "/studio/art-packs/fetch",
+    "get": "GET",
+    "post": "POST",
+    "ok": 200,
+    "badRequest": 400,
+    "forbidden": 403,
+    "methodNotAllowed": 405,
+    "conflict": 409,
+    "tooLarge": 413,
+    "serverError": 500,
+    "originScheme": "http://",
+    "originHeader": "origin",
+    "contentTypeHeader": "content-type",
+    "jsonPattern": "^application/json(?:\\s*;|$)",
+    "jsonPatternFlags": "i",
+    "jsonType": "application/json; charset=utf-8",
+    "cacheHeader": "Cache-Control",
+    "noStore": "no-store",
+    "typeHeader": "Content-Type",
+    "emptyBody": "{}",
+    "encoding": "utf8",
+    "newline": "\n",
+    "parseBase": "http://localhost",
+    "folderParam": "folder",
+    "queryMarker": "?"
+  },
+  "messages": {
+    "needsEditorWrite": "Art packs need a local --editor-write server.",
+    "sendJsonPost": "Send a JSON POST from the local Score Studio.",
+    "methodNotAllowed": "Method not allowed.",
+    "bodyTooLarge": "Request body is too large.",
+    "unknownSource": "Unknown art source {source}.",
+    "noPacks": "Pick at least one pack.",
+    "unknownPack": "Unknown pack {pack}.",
+    "repoInvalid": "The repo must look like owner/name.",
+    "tagInvalid": "The tag may hold letters, digits, dots, dashes and underscores.",
+    "unpinnedRelease": "{repo} at {tag} is not the pinned release ({pinRepo} at {pinTag}). Its bytes cannot be checked against a sha256, so nothing was fetched. Update art-release.json through a reviewed change first.",
+    "busy": "An art fetch is already running.",
+    "started": "Fetching art packs ({packs}) from {source}.",
+    "finished": "Art fetch finished with code {code}.",
+    "folderInvalid": "The folder must be an absolute path to an existing folder.",
+    "zipMissing": "The {pack} pack's zip {zip} is not in {folder}."
+  },
+  "keys": {
+    "needsEditorWrite": "needsEditorWrite",
+    "sendJsonPost": "sendJsonPost",
+    "methodNotAllowed": "methodNotAllowed",
+    "bodyTooLarge": "bodyTooLarge",
+    "unknownSource": "unknownSource",
+    "noPacks": "noPacks",
+    "unknownPack": "unknownPack",
+    "repoInvalid": "repoInvalid",
+    "tagInvalid": "tagInvalid",
+    "unpinnedRelease": "unpinnedRelease",
+    "busy": "busy",
+    "started": "started",
+    "finished": "finished",
+    "folderInvalid": "folderInvalid",
+    "zipMissing": "zipMissing"
+  },
+  "events": {
+    "data": "data",
+    "error": "error",
+    "close": "close"
+  },
+  "types": {
+    "string": "string"
+  },
+  "folderChip": {
+    "$note": "Shown in place of a pack row's state chip when the chosen folder lacks that pack's zip.",
+    "stateId": "absent",
+    "zipToken": "{zip}",
+    "label": "Not in folder",
+    "hint": "The folder has no {zip}."
+  }
+}

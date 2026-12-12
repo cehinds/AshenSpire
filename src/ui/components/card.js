@@ -1,3 +1,4 @@
+import { CardHasCost } from '../../../engine/kernel/cardCategory.js';
 import { ChannelLabel } from '../../model/damageChannels.js';
 import { StatusFaceScale, StatusFaceWord } from '../../model/features/statusFace.js';
 import { FaceCostProfile } from '../../model/faceCosts.js';
@@ -50,11 +51,21 @@ import { ACTION_SIGILS, SCHOOL_SIGILS, mirrorSigil } from '../../content/combatS
 import { compactCardRules, sigilExplanationHtml } from './combatSigilView.js';
 import { armsAsCoreCounter } from '../../model/profileStance.js';
 import { WitherFaceCount, CostGrowthFaceText, CardRuleRiderLines, cardFaceLines } from '../../model/cardFaceText.js';
-import { cardFaceProjection, FACE_EFFECT_LINES } from '../../model/cardFaceProjection.js';
+import {
+  cardFaceProjection,
+  FACE_EFFECT_LINES,
+  KEYWORD_CLAUSE_KIND,
+  UNBUDGETED_CLAUSE_KINDS,
+} from '../../model/cardFaceProjection.js';
+import { TextChipWording } from '../../model/cardTextTokens.js';
+import { PlainBlockBreaks } from '../../model/cardTextGrammar.js';
+import { balanceCardText } from '../../model/effectConfig.js';
 import { roomyBudgetFor } from '../../model/cardFaceBudget.js';
 import { evadeGrantOnlyCard, CounterStacksForCard, FixCoreCounterStacks } from '../../model/fixCoreMechanics.js';
 import { wardReadsAsPoise, wardOffCardText } from '../../model/wardOffCardText.js';
 import { spellDefenseSplit } from '../../model/spellDefense.js';
+import { CardTextChips, CardTextWords } from './cardTextChips.js';
+import { WithoutHiddenCategoryMark } from '../../model/cardTypeLook.js';
 
 const WITHER_KEYWORD_STRING_ID = 'card.keyword.wither';
 // A chip whose tooltip is also printed inline under the chips.
@@ -317,12 +328,17 @@ export function renderCard(registries, ref, opts = {}) {
       || def.defenseRulesVersion === 2 || def.minCombatExpansionVersion === 2;
     model = { ...rawModel, ...(expanded ? { faceType: combatCardType(def) } : {}),
       tags: [...rawModel.tags, ...combatTags.filter(tag => !rawModel.tags.some(existing => existing.id === tag.id))] };
-    model.sideTags = cardSideTags(model, def, registries, opts.preview || null, opts.rules || null);
+    model.sideTags = model.sigils.cornerMarksHidden
+      ? []
+      : WithoutHiddenCategoryMark(
+        cardSideTags(model, def, registries, opts.preview || null, opts.rules || null),
+        model.sigils,
+      );
     // The combat hand's range chip (opts.range), by the same rule the deck editor uses.
     model.range = opts.range ? combatCardRange(def, opts.maxRange) : null;
     damageWords = model.tags.filter(tag => tag.id.startsWith('damage:')).map(tag => tag.label);
     accessibleLabel = [model.name, model.sigils.stanceLabel || model.sigils.displayLabel
-      || ACTION_SIGILS[model.sigils.action].label,
+      || model.sigils.typeLabel || ACTION_SIGILS[model.sigils.action].label,
       model.sigils.mirror && mirrorSigil(model.sigils.mirror).mark.label,
       model.sigils.tagLabel,
       model.sigils.school && `${SCHOOL_SIGILS[model.sigils.school].label} school`,
@@ -392,10 +408,12 @@ export function renderCard(registries, ref, opts = {}) {
   // no skill at all, which reads as "no action cost printed" — i.e. unknown — not
   // as "free". Only the SECONDARY pools elide at zero: a card that spends no
   // stamina and no mana should not print two empty rails.
-  const costRows = [
+  const printedCostRows = [
     ['stamina', 'cost stamina-cost', 'skill', cost, true],
     ['mana', 'mana-cost', 'MP', manaCost, false],
   ].filter(([, , , value, keepZero]) => value != null && (keepZero || value !== 0));
+  // A category with no cost (card category flags) prints no cost gem.
+  const costRows = CardHasCost(opts.cardTypes ?? registries.balance?.cardTypes, def) ? printedCostRows : [];
   el.dataset.wireframe = 'WC1';
   // THE SAME THREE LEVELS THE EQUIPMENT FACE USES, and deliberately the same
   // vocabulary rather than a second one shaped like it. dev unified these two
@@ -500,8 +518,9 @@ export function renderCard(registries, ref, opts = {}) {
         : generatedSummary.length ? generatedSummary : null;
     // `roomy` asks for the second, fuller reading (cardFaceBudget.js); the fitter shows it only where it fits at its floor font.
     const projection = cardFaceProjection(def, { lines: faceLines, authoredHtml: appliedRules, faceHtml: summaryHtml, summaryComplete: generatedSummary.length > 0, registries,
+      measuredReminders: globalThis.document !== undefined,
       effects: opts.preview?.chargedEffects || def.effects || [], roomy: registries.gameProfile?.foundation?.mode === 'configured' && opts.level !== 'inspect' ? roomyBudgetFor(faceRules) : roomyBudgetFor(null), roomyLines: allFaceLines });
-    const clauseHtml = clauses => compactCardRules(clauses.map((line, i) => `<span class="face-line" data-face-kind="${line.kind}"${line.downside || line.kind === 'cost' ? ' data-face-downside="true"' : ''} data-face-clause="${i}">${line.html.replace(/\.$/, '')}.</span>`).join(' '));
+    const clauseHtml = clauses => compactCardRules(clauses.map((line, i) => `<span class="face-line" data-face-kind="${line.kind}"${line.downside || line.kind === 'cost' ? ' data-face-downside="true"' : ''} data-face-clause="${i}">${faceClauseText(line)}</span>`).join(' '));
     const rulesHtml = clauseHtml(projection.clauses);
     el.dataset.faceLines = String(projection.clauses.length);
     el.dataset.faceOmitted = String(projection.omitted);
@@ -873,7 +892,7 @@ export function cardPlainText(registries, ref, opts = {}) {
       + CardRuleRiderLines(def, opts.rules || null, ref?.instanceId || null)
           .map(line => ` ${line.html}.`)
           .join('');
-  return String(rawText)
+  return CardTextWords(PlainBlockBreaks(String(rawText)))
     .replace(/<[^>]+>/g, '')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -896,8 +915,8 @@ export function upgradePreviewHtml(registries, ref, faces = null) {
   const upg = faces && faces.after ? faces.after : resolveCard(registries, { ...ref, upgraded: true });
   const baseTokens = staticTokens(base);
   const upgTokens = { ...baseTokens, ...staticTokens(upg) };
-  let baseText = fillTemplate(base, baseTokens, null);
-  let upgradedText = fillTemplate(upg, upgTokens, baseTokens);
+  let baseText = CardTextChips(fillTemplate(base, baseTokens, null));
+  let upgradedText = CardTextChips(fillTemplate(upg, upgTokens, baseTokens));
   if (faces && faces.before && faces.after && !baseCardPresentation[base.id]) {
     // A procedural step (an added status, +hits) lives in the card's effects, not in its authored template, so the
     // preview reads the same face lines the card draws; lines the step changed are marked as raised.
@@ -1111,7 +1130,7 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
   const common = html.slice(commonStart);
   html = html.slice(0, commonStart);
   const growthRule = CostGrowthFaceText(def.costGrowth, registries);
-  html += `<div class="ctext">${fillTemplate(def, tokens, null, damageSequences, wardReadsAsPoise(registries) ? { preview: null } : null, registries, statusContext)}${growthRule ? ' ' + esc(growthRule) + '.' : ''}</div>`;
+  html += `<div class="ctext">${CardTextChips(fillTemplate(def, tokens, null, damageSequences, wardReadsAsPoise(registries) ? { preview: null } : null, registries, statusContext))}${growthRule ? ' ' + esc(growthRule) + '.' : ''}</div>`;
   html += cardStatusDetailsHtml(registries, def, statusContext);
   // Nested keyword + status tooltips (SPEC §7.3).
   // ONE CHIP PER DISTINCT TAG. Three authored ids carry the label "Spell"
@@ -1192,4 +1211,20 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
   html += common;
   if (rows.length) html += `<div class="inspection-tags">${rows.map((chip) => `<span class="inspection-tag${chip.effect ? ' inspection-tag-effect' : ''}" role="button" tabindex="0" data-tip="${esc(chip.tips.join(' '))}">${esc(chip.label)}</span>`).join('')}</div>`;
   return html;
+}
+
+const TRAILING_STOP = /\.$/;
+const SENTENCE_STOP = balanceCardText.parts.sentenceEnd;
+
+// A clause prints as a sentence; the keyword and reminder lines print as they are written.
+function faceClauseText(line)
+{
+  if (line.kind === KEYWORD_CLAUSE_KIND)
+  {
+    return CardTextChips(line.html, TextChipWording().keywordChipLook);
+  }
+
+  return UNBUDGETED_CLAUSE_KINDS.includes(line.kind)
+    ? CardTextChips(line.html)
+    : CardTextChips(line.html.replace(TRAILING_STOP, '')) + SENTENCE_STOP;
 }

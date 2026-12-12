@@ -17,6 +17,7 @@ import {
 import { CardDefinitionToScoreFace } from '../../../src/model/cardUpgradeCp.js';
 import { balance } from '../../../src/content/balance.js';
 import { state } from './studioState.js';
+import { CardTypeRows } from './liveCardTypes.js';
 import {
     SafeNum,
     studioCardOverrides,
@@ -70,9 +71,9 @@ export const LIVE_ID_PREFIX = modelConfig.liveIdPrefix;
 // The studio's Card Type is the play style: the type plus the maneuver tag combatProfileFor reads.
 // Martial is the physical camp, Magic the spell camp.
 // Every Card Type is a row of balance.cardTypes (games/ashenspire/content/settings/cards.json#balanceCardTypes).
-export const CARD_TYPE_ROWS = Object.freeze(balance.cardTypes.types);
+export { CardTypeRows };
 // The scoring categories the types are read as, in first-seen order.
-export const CARD_KINDS = Object.freeze([...new Set(CARD_TYPE_ROWS.map(row => row.scoringKind))]);
+export const CARD_KINDS = Object.freeze([...new Set(balance.cardTypes.types.map(row => row.scoringKind))]);
 const AUTO_BASE_TYPE = modelConfig.types.auto;
 const ATTACK_TYPE = modelConfig.types.attack;
 const SKILL_TYPE = modelConfig.types.skill;
@@ -85,6 +86,12 @@ const KEPT_ATTACK_MANEUVERS = Object.freeze(modelConfig.keptAttackManeuvers);
 const TargetTags = Object.freeze(modelConfig.targets.tagsByTarget);
 const DEFAULT_TARGET = modelConfig.targets.default;
 const SELF_TARGET = modelConfig.targets.self;
+const DefaultTargetByType = Object.freeze(modelConfig.targets.defaultByType);
+const OpDefaultTargets = Object.freeze(modelConfig.targets.opDefaults);
+const KNOWN_TARGETS = Object.freeze([
+    modelConfig.targets.default,
+    ...Object.keys(modelConfig.targets.tagsByTarget),
+]);
 const SINGLE_TARGET_TAGS = Object.freeze(modelConfig.targets.singleTags);
 const TARGETING_TAG_PREFIXES = Object.freeze(modelConfig.targets.prefixes);
 const ACT_TIER_PREFIX = modelConfig.actTierPrefix;
@@ -139,14 +146,71 @@ function prepareReferenceEnemy(enemy)
     };
 }
 
-function createReferenceContext(referenceClass)
+function createReferenceRun(classId)
 {
-    const run = createRunState({
+    return createRunState({
         registries: studioRegistries,
-        classId: referenceClass,
+        classId,
         seed: ReferenceCombat.seed,
         profileMeta: UNLOCK_META,
+        ignoreClassLocks: true,
     });
+}
+
+// A class the registry lacks is measured as the first class that can start a run.
+function createOpenReferenceRun(wantedClass)
+{
+    const candidates = [wantedClass, ...studioRegistries.classes.ids()];
+    let lastError = null;
+    for (const classId of candidates)
+    {
+        try
+        {
+            return {
+                classId,
+                run: createReferenceRun(classId),
+            };
+        }
+        catch (error)
+        {
+            lastError = error;
+        }
+    }
+    throw lastError;
+}
+
+// No class could start a run (a project class with no starting kit, say): cards are still drawn,
+// from the profile alone, and carry no measured values.
+function unavailableReferenceContext()
+{
+    return {
+        cls: null,
+        unavailable: true,
+        run: {
+            gameProfile: studioRegistries.gameProfile,
+            relics: [],
+        },
+        combat: null,
+        enemy: null,
+    };
+}
+
+function createReferenceContext(wantedClass)
+{
+    try
+    {
+        return createMeasuredContext(wantedClass);
+    }
+    catch (error)
+    {
+        console.error(wantedClass, error);
+        return unavailableReferenceContext();
+    }
+}
+
+function createMeasuredContext(wantedClass)
+{
+    const { classId: referenceClass, run } = createOpenReferenceRun(wantedClass);
     run.relics = [];
     const combat = CreateRunCombat({
         registries: studioRegistries,
@@ -186,7 +250,7 @@ function normalizeSchool(def)
 
 function typeRow(kind)
 {
-    return CARD_TYPE_ROWS.find(row => row.id === kind);
+    return CardTypeRows().find(row => row.id === kind);
 }
 
 function typeForKind(def, kind)
@@ -311,7 +375,7 @@ function targetTagsFor(target)
 function isTargetedEffect(effect)
 {
     return TARGETED_EFFECT_OPS.includes(effect.op)
-        || (effect.op === APPLY_STATUS_OP && effect.target !== SELF_TARGET);
+        || (effect.op === APPLY_STATUS_OP && targetOfEffect(effect) !== SELF_TARGET);
 }
 
 function mergedOverride(def, scoringRef)
@@ -422,7 +486,7 @@ export function PickerKindOf(def)
     }
     const kind = CardKind(def);
     const tags = tagsOf(def);
-    const tagged = CARD_TYPE_ROWS.find(row =>
+    const tagged = CardTypeRows().find(row =>
         row.scoringKind === kind
         && row.maneuver
         && row.id !== kind
@@ -430,9 +494,15 @@ export function PickerKindOf(def)
     return tagged?.id ?? kind;
 }
 
-export function SetCardKind(def, kind)
+/** The Card Type's name as the picker shows it (Defend, Smash), else the base type's name. */
+export function CardTypeNameOf(def)
 {
-    def.cardType = kind;
+    const row = typeRow(PickerKindOf(def));
+    return row?.name ?? String(def.type || '');
+}
+
+function applyKindTags(def, kind)
+{
     const keptTags = tagsOf(def).filter(tag => !isKindTag(tag));
     const maneuver = maneuverForKind(def, kind);
     def.type = typeForKind(def, kind);
@@ -444,7 +514,91 @@ export function SetCardKind(def, kind)
         ...maneuverTags,
         `${CLASSIFICATION_TAG_PREFIX}${def.type}`,
     ];
+}
+
+// The target an effect names: the first effect that targets, else the first that has one.
+function canonicalTarget(value)
+{
+    const wanted = String(value ?? '').toLowerCase();
+    return KNOWN_TARGETS.find(target => target.toLowerCase() === wanted) ?? value ?? null;
+}
+
+function targetOfEffect(effect)
+{
+    return canonicalTarget(effect.target ?? OpDefaultTargets[effect.op]);
+}
+
+function effectTargetOf(def)
+{
+    const effects = def.effects || [];
+    const named = effects.find(isTargetedEffect) ?? effects.find(targetOfEffect);
+    return named
+        ? targetOfEffect(named)
+        : null;
+}
+
+function tagTargetOf(def)
+{
+    const tags = tagsOf(def);
+    if (!tags.some(isTargetingTag))
+    {
+        return null;
+    }
+    return Object.keys(TargetTags).find(target =>
+        TargetTags[target].some(tag => tags.includes(tag))
+    ) ?? DEFAULT_TARGET;
+}
+
+function sameTags(first, second)
+{
+    return first.length === second.length && first.every(tag => second.includes(tag));
+}
+
+/**
+ * Rewrites the tags that follow from the card's fields (its type's maneuver and classification,
+ * and its targeting) from the card as it is now, so none is ever copied from another card.
+ */
+export function RefreshDerivedTags(def)
+{
+    if (!def || Object.isFrozen(def))
+    {
+        return;
+    }
+    const before = tagsOf(def);
+    if (typeRow(def.cardType))
+    {
+        applyKindTags(def, def.cardType);
+    }
+    const target = effectTargetOf(def)
+        ?? tagTargetOf(def)
+        ?? DefaultTargetByType[def.type]
+        ?? DEFAULT_TARGET;
+    const wanted = targetTagsFor(target);
+    const current = tagsOf(def).filter(isTargetingTag);
+    if (!sameTags(current, wanted))
+    {
+        def.tags = [
+            ...tagsOf(def).filter(tag => !isTargetingTag(tag)),
+            ...wanted,
+        ];
+    }
+    // Tags that came out the same keep their order, so an unchanged card stays unchanged.
+    if (sameTags(before, tagsOf(def)))
+    {
+        def.tags = before;
+    }
+}
+
+export function SetCardKind(def, kind)
+{
+    def.cardType = kind;
+    applyKindTags(def, kind);
+    if (!effectTargetOf(def))
+    {
+        def.tags = tagsOf(def).filter(tag => !isTargetingTag(tag));
+    }
     syncSchoolsToKind(def, kind);
+    RefreshDerivedTags(def);
 }
 
 export function CardSchoolsOf(def)

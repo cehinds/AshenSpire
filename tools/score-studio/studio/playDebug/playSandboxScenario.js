@@ -5,6 +5,7 @@ import setupConfig from '../playSetup.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { state } from '../studioState.js';
 import { registries } from '../studioCore.js';
+import { GalleryClasses } from '../galleryClasses.js';
 import { ReferenceFight } from '../chargedCosts.js';
 import { resolveStudioDeck } from '../../deckCatalog.js';
 import { Notify } from '../kit/text.js';
@@ -40,12 +41,12 @@ function words(key, tokens)
 
 function classChoices()
 {
-    const fromRegistry = registries.classes?.all?.() ?? [];
-    if (fromRegistry.length > numbers.zero)
+    const fromProject = GalleryClasses();
+    if (fromProject.length > numbers.zero)
     {
-        return fromRegistry.map((entry) => ({
+        return fromProject.map((entry) => ({
             id: entry.id,
-            label: entry.name || entry.id,
+            label: entry.name,
         }));
     }
     return [{

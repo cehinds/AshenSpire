@@ -1,0 +1,57 @@
+{
+  "$note": "The Features panel's character suggestions list the project's own player characters, else the game's classes (tests/score-studio-features-characters.test.mjs).",
+  "names": {
+    "project": "the suggestions are the project's player characters, not its enemies or stock classes",
+    "fallback": "a project with no player characters of its own is suggested the game's classes"
+  },
+  "location": {
+    "pathname": "/",
+    "search": "",
+    "href": "http://localhost/"
+  },
+  "sourceKey": "character",
+  "tag": "character.player",
+  "records": [
+    {
+      "id": "ashenKnight",
+      "builtin": false,
+      "enemy": false,
+      "tags": [
+        "character.player"
+      ]
+    },
+    {
+      "id": "mirrorKnight",
+      "builtin": false,
+      "enemy": true,
+      "tags": [
+        "character.player"
+      ]
+    },
+    {
+      "id": "reaver",
+      "builtin": true,
+      "enemy": false,
+      "tags": [
+        "character.player"
+      ]
+    }
+  ],
+  "classRows": [
+    {
+      "id": "reaver"
+    },
+    {
+      "id": "rogue"
+    }
+  ],
+  "expected": {
+    "project": [
+      "ashenKnight"
+    ],
+    "fallback": [
+      "reaver",
+      "rogue"
+    ]
+  }
+}

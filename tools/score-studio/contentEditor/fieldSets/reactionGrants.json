@@ -1,0 +1,12 @@
+[
+  {
+    "path": "reactionGrants",
+    "label": "Reaction grants",
+    "type": "reactionGrants",
+    "cardsKey": "cards",
+    "conditionKey": "if",
+    "noteKey": "$note",
+    "omitEmpty": true,
+    "hint": "Hand cards that may be played as a reaction while this is held, and the state they need."
+  }
+]

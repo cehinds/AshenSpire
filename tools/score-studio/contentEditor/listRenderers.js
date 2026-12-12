@@ -1,7 +1,9 @@
 import { Button, CreateElement } from './dom.js';
-import { SetFieldValue } from './fieldPaths.js';
+import { GetFieldValue, SetFieldValue } from './fieldPaths.js';
+import { TakePendingItem } from './pendingItem.js';
 import { FieldRenderer, NUMBER_TYPE } from './fieldRenderer.js';
 import { ChildPath } from './formKit/fieldProblems.js';
+import { IsTagsField, TagChipsControl } from './formKit/tagChipsField.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import {
     DomTag,
@@ -199,6 +201,16 @@ export class ListRenderer extends FieldRenderer
     {
         const context = listContext(field, fieldContext);
         const items = listItems(value);
+        const chips = IsTagsField(field)
+            ? TagChipsControl(
+                items,
+                (mutate) => this.Change(context, items, mutate),
+            )
+            : null;
+        if (chips)
+        {
+            return chips;
+        }
         const rows = items.map((item, index) =>
         {
             const input = this.ItemControl(
@@ -301,7 +313,7 @@ export class ObjectsRenderer extends FieldRenderer
                 this,
                 context,
                 items,
-                () => ({}),
+                () => TakePendingItem(context.path) ?? {},
             ),
             createListExtraActions(
                 this,
@@ -362,7 +374,7 @@ export class ObjectsRenderer extends FieldRenderer
         const renderer = this.registry[subField.type];
         const control = renderer.Control(
             compactField,
-            item[subField.path],
+            GetFieldValue(item, subField.path),
             subContext,
         );
         control.title = subField.label;

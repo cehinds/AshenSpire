@@ -1,6 +1,7 @@
 // The adapter for the Effects section: the card's effects as the rows the mockup's effectRow
 // draws (name, count, target, multiplier, points). It reads the card and its score; it changes
 // nothing. The points are what Studio's score gives the row, so they match the card's CP.
+import { gameBalance as balance } from '../../../engineAdapter.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import {
@@ -112,6 +113,27 @@ export function TargetChoices()
             label: TargetName(target),
         }
     ));
+}
+
+/**
+ * The targets a trigger effect can take on `eventId`: the card targets, plus any event target
+ * (the attacker) that event's payload names.
+ */
+export function TriggerTargetChoices(eventId)
+{
+    const engineTargets = Object.keys(balance.combatRules.eventTargets);
+    const offered = engineTargets.filter(
+        (target) => triggersSection.eventTargetEvents[target]?.includes(eventId),
+    );
+    return [
+        ...TargetChoices(),
+        ...offered.map((target) => (
+            {
+                value: target,
+                label: TargetName(target),
+            }
+        )),
+    ];
 }
 
 function countOf(def, effect, index, deps)

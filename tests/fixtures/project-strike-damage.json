@@ -1,0 +1,131 @@
+{
+  "$note": "Strike and Smash in the Ash n Sword single fight under the project's own features (tests/project-strike-damage.test.mjs).",
+  "profileId": "default",
+  "titles": {
+    "strikeHit": "Strike deals exactly its card number: no stance, rating or block is involved",
+    "smashHit": "Smash deals its card number plus the Great sword trait and nothing else",
+    "might": "the Two handed trigger adds its Might while the sword is held",
+    "enemySmash": "the enemy's Smash intent and hit include the gear passive it holds, as the player's does",
+    "enemyRelic": "a character-built enemy holds its loadout relic: its max SP and an attribute move as the relic says",
+    "effectivePools": "max SP prices the attributes gear and relics give, then the relic's SP change, for the player and the enemy"
+  },
+  "strikeCase": {
+    "card": "Strike",
+    "damage": 3,
+    "sources": [
+      "base"
+    ]
+  },
+  "smashCase": {
+    "card": "Smash",
+    "base": 8,
+    "swordBonus": 1,
+    "sources": [
+      "base",
+      "entity-modifiers-offense"
+    ]
+  },
+  "might": {
+    "attribute": "might",
+    "amount": 2
+  },
+  "modules": {
+    "entityModifiers": "src/model/entityModifiers.js",
+    "intentModel": "src/ui/models/CombatIntentProjectionModel.js"
+  },
+  "messages": {
+    "strikeTotal": "Strike did not deal exactly its card number",
+    "strikeSources": "Strike carries a source other than its card number",
+    "strikeBlock": "Strike was blocked by something",
+    "smashTotal": "Smash is not its card number plus the Great sword trait",
+    "smashSources": "Smash carries a source the project does not show",
+    "might": "Two handed does not add its Might",
+    "enemyIntent": "the enemy's Smash intent leaves out the gear passive",
+    "enemyHit": "the enemy's Smash hit leaves out the gear passive",
+    "enemyNever": "the enemy never planned Smash",
+    "enemyRelic": "the enemy's loadout relic did not apply",
+    "effectivePools": "a pool left out an attribute or pool modifier that combat counts",
+    "effectiveParity": "Studio's pools differ from the fight's"
+  },
+  "enemySmash": {
+    "moveId": "smash",
+    "maxTurns": 24,
+    "endTurn": "endTurn",
+    "expectedSources": [
+      "base",
+      "entity-modifiers-offense"
+    ],
+    "passiveSource": "entity-modifiers-offense"
+  },
+  "enemyRelic": {
+    "enemy": "mirrorKnight",
+    "relic": "blight",
+    "file": "games/ashenspire/content/relics.json",
+    "attribute": "might",
+    "staminaChange": -1,
+    "attributeChange": 1,
+    "triggers": [
+      {
+        "on": "passive",
+        "do": [
+          {
+            "op": "modifier",
+            "target": "enemy",
+            "amount": -1,
+            "modifies": "pool.stamina"
+          }
+        ]
+      },
+      {
+        "on": "passive",
+        "do": [
+          {
+            "op": "modifier",
+            "target": "enemy",
+            "amount": 1,
+            "modifies": "attribute",
+            "attribute": "might"
+          }
+        ]
+      }
+    ]
+  },
+  "effectivePools": {
+    "weapon": {
+      "file": "games/ashenspire/packs/core/gear.json",
+      "id": "ashGreatSword",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "target": "enemy",
+              "amount": 1,
+              "modifies": "attribute",
+              "attribute": "agility"
+            }
+          ]
+        }
+      ]
+    },
+    "relic": {
+      "file": "games/ashenspire/content/relics.json",
+      "id": "martialAdept",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "target": "enemy",
+              "amount": -1,
+              "modifies": "pool.stamina"
+            }
+          ]
+        }
+      ]
+    },
+    "expectedStamina": 3
+  }
+}

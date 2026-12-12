@@ -9,6 +9,7 @@ import {
     isFormula,
 } from '../../model/formulas.js';
 import * as Expanded from '../combatExpansionActions.js';
+import { ChainLength } from '../playChain.js';
 
 
 // ---------------------------------------------------------------------------
@@ -37,7 +38,15 @@ function resolveTargets(ctx, action, targetSpec) {
   return targetSpec==='allEnemies' && action.card?.targetLimit !== undefined ? eligible.slice(0,Math.max(0,evalNum(ctx,action,action.card.targetLimit,eligible.length))) : eligible;
 }
 
+// A target named in combatRules.eventTargets is whoever the firing event's field names.
+function eventTargets(ctx, action, field) {
+  const entityId = action.meta?.event?.[field];
+  return [[ctx.player, ...ctx.enemies].find(entity => entity.id === entityId)].filter(Boolean);
+}
+
 function resolveRawTargets(ctx, action, targetSpec) {
+  const eventField = ctx.registries.balance.combatRules.eventTargets[targetSpec];
+  if (eventField) return eventTargets(ctx, action, eventField);
   switch (targetSpec) {
     case undefined:
     case null:
@@ -102,6 +111,14 @@ function formulaCtxFor(ctx, action, primaryTarget) {
     evadeStackGain: evadeStackGain(ctx, action.source, action.card),
     energySpent: meta.energySpent != null ? meta.energySpent : 0,
     cardsPlayedThisTurn: ctx.player ? ctx.player.counters.cardsPlayedThisTurn : 0,
+    cardsInHand: ctx.piles?.hand?.length ?? 0,
+    chainRun: (family, value) => ChainLength(
+      ctx,
+      action.owner || action.source,
+      action.card?.authoredTags ?? action.card?.tags ?? action.meta?.event?.cardTags,
+      family,
+      value,
+    ),
   };
 }
 
@@ -128,6 +145,13 @@ function evalRaw(ctx, action, value, dflt, target) {
   const mult = action.meta && action.meta.amountMult;
   if (typeof mult === 'number' && mult !== 1) v = Math.ceil(v * mult);
   return v;
+}
+
+/** A formula amount read for a modifier: `owner` is the one hitting, `card` the move or card played. */
+export function EvalModifierAmount(ctx, amount, { owner, target, card, cardTags })
+{
+  const action = { source: owner, owner, card, meta: { event: { cardTags } } };
+  return evalNum(ctx, action, amount, 0, target);
 }
 
 export const LivingEnemies = livingEnemies;

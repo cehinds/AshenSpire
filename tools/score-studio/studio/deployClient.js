@@ -117,6 +117,12 @@ async function send(endpointKey, method, body, queryParams = null)
     }
     const query = queryParams ? new URLSearchParams(queryParams).toString() : '';
     const path = query ? `${basePath}${clientConfig.querySeparator}${query}` : basePath;
+    return SendJsonRequest(path, method, body);
+}
+
+/** One request to a known path, answered { ok, unavailable, error, data }; never throws. */
+export async function SendJsonRequest(path, method, body)
+{
     try
     {
         const response = await fetchFunction(

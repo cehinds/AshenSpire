@@ -98,6 +98,7 @@ import { initDeckWorkspace } from '../deckWorkspace.js';
 import { DeckFileUi } from '../deckFileUi.js';
 import { OpenDefaultDeckRules } from '../deckRulesDefaults.js';
 import { ImportExportUi } from '../importExportUi.js';
+import { ArtPacksUi } from '../artPacksUi.js';
 import { InitStudioBundleUi } from '../studioBundleUi.js';
 import { PublishUi } from './publishUi.js';
 import { InitDeployPane } from './deployPaneMount.js';
@@ -610,6 +611,7 @@ export function InitToolUis()
     initDeckWorkspaceUi();
     initDeckFileUi();
     StudioUi.importExportUi = new ImportExportUi({ projectUi: () => StudioUi.projectUi });
+    StudioUi.artPacksUi = new ArtPacksUi({ toast: Toast });
     StudioUi.publishUi = new PublishUi({ toast: Toast });
     initEditorDock();
     StudioUi.deployPaneUi = InitDeployPane();

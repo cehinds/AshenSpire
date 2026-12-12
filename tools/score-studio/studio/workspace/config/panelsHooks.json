@@ -10,7 +10,8 @@
     "wellDrawn": "wellDrawn",
     "floatDrawn": "floatDrawn",
     "paneBodyDrawn": "paneBodyDrawn",
-    "panelsDrawn": "panelsDrawn"
+    "panelsDrawn": "panelsDrawn",
+    "flyoutApplied": "flyoutApplied"
   },
   "hookArguments": {
     "$note": "What each hook passes, for the modules that register.",
@@ -22,7 +23,8 @@
     "wellDrawn": "(wellElement)",
     "floatDrawn": "(floatElement, nodeId)",
     "paneBodyDrawn": "(bodyElement, paneId)",
-    "panelsDrawn": "(frameElement)"
+    "panelsDrawn": "(frameElement)",
+    "flyoutApplied": "(frameElement), after the flyout classes are set with no redraw"
   },
   "unknownHookError": "Unknown panels hook"
 }

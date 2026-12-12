@@ -122,6 +122,9 @@ export function GearRelicPieces(subject, relicRows = RELICS)
  * `statPoints` and `pools` are read by the receipt and runMods; the rest is stamped on the player for the fight.
  */
 export const GearTypeEffectsEnabled = subject => subject?.gameProfile?.modules?.gear?.typeEffectsVersion === 1;
+/** A project may switch the weapon and armour type defaults off; only its own mods then apply. */
+export const GearTypeDefaultsEnabled = subject => GearTypeEffectsEnabled(subject)
+  && subject?.gameProfile?.modules?.gear?.weaponTypeDefaults !== false;
 export const GearVocabularyEnabled = (subject, spec) => GearTypeEffectsEnabled(subject) || !(spec?.scope === 'gear' || ['statPoint', 'flag', 'resist'].includes(spec?.apply) || ['thorns', 'thornsFire'].includes(spec?.status));
 
 export function GearSummary(registries, loadout, classId, subject = registries) {
@@ -136,9 +139,9 @@ export function GearSummary(registries, loadout, classId, subject = registries) 
     ...GearRelicPieces(subject),
   ];
   const out = { cardRules: [], hitRules: [], turnGrants: [], playGrants: [], resist: {}, statPoints: {}, flags: {}, startStatuses: {},
-    mainWeaponType: typeEffects && loadout ? GearWeaponTypeOf(equippedIn(registries, loadout, classId, 'rightHand')) : null };
+    mainWeaponType: GearTypeDefaultsEnabled(subject) && loadout ? GearWeaponTypeOf(equippedIn(registries, loadout, classId, 'rightHand')) : null };
   if (!typeEffects) return out;
-  for (const piece of worn) for (const raw of GearPieceMods(piece, typeEffects)) {
+  for (const piece of worn) for (const raw of GearPieceMods(piece, GearTypeDefaultsEnabled(subject))) {
     const mod = ParseGearMod(raw), spec = mod && fields[mod.field];
     if (!spec) continue;
     // Arcane and Divine selectors match nothing on a profile saved without spell traditions.

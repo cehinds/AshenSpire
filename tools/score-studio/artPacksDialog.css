@@ -1,0 +1,10 @@
+body.studio-body .art-packs-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+body.studio-body .art-packs-head h3 { margin: 0; }
+body.studio-body .art-packs-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
+body.studio-body .art-packs-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.studio-body .art-packs-tag { margin-left: auto; color: var(--st-muted); font-size: 12px; white-space: nowrap; text-align: right; }
+body.studio-body .art-packs-state { font-size: 12px; padding: 0 6px; border: 1px solid var(--st-border); border-radius: var(--studio-radius); }
+body.studio-body .art-packs-state.is-absent,
+body.studio-body .art-packs-state.is-missing,
+body.studio-body .art-packs-state.is-stale { color: var(--st-warn); }
+body.studio-body .art-packs-input { flex: 1; min-width: 0; height: var(--studio-control-h); box-sizing: border-box; background: var(--st-surface-2); color: var(--st-text); border: 1px solid var(--st-border); border-radius: var(--studio-radius); padding: 0 8px; font: inherit; }

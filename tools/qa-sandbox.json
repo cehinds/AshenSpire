@@ -12,5 +12,47 @@
     "ok": 0,
     "fail": 1,
     "error": 2
+  },
+  "checkKinds": [
+    "visible",
+    "hidden",
+    "count",
+    "text",
+    "within",
+    "noOverlap",
+    "style",
+    "consoleErrors",
+    "stamped",
+    "scrollTop",
+    "noBrokenImages"
+  ],
+  "actionKinds": [
+    "click",
+    "tap",
+    "rightClick",
+    "hold",
+    "key",
+    "wait",
+    "stamp",
+    "scrollTo",
+    "drag",
+    "select",
+    "fill",
+    "reload"
+  ],
+  "browserArgs": [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--disable-gpu"
+  ],
+  "serveHost": "127.0.0.1",
+  "jsonContentType": "application/json",
+  "timeouts": {
+    "$note": "Milliseconds the browser waits.",
+    "requestMs": 120000,
+    "navigationMs": 60000,
+    "readyMs": 30000,
+    "settleMs": 1200,
+    "afterActionsMs": 300
   }
 }

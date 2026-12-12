@@ -34,6 +34,7 @@ import { StudioText } from '../tools/score-studio/studioText.js';
 import componentData from '../tools/score-studio/studio/workspace/config/components.json' with { type: 'json' };
 import layerData from '../tools/score-studio/studio/workspace/config/layers.json' with { type: 'json' };
 
+import pickerCreate from './fixtures/score-studio-value-picker-create.json' with { type: 'json' };
 import pickerAction from './fixtures/score-studio-value-picker-action.json' with { type: 'json' };
 import kitConfig from '../tools/score-studio/studio/workspace/config/kit.json' with { type: 'json' };
 
@@ -466,6 +467,50 @@ test(pickerAction.name, () =>
         delete proto[pickerAction.props.value];
         delete proto[pickerAction.props.width];
         delete proto[pickerAction.props.height];
+        restore();
+    }
+});
+
+test(pickerCreate.name, () =>
+{
+    const { dom, restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement(pickerCreate.tags.box));
+    proto[pickerCreate.props.value] = pickerCreate.emptyValue;
+    Object.defineProperty(proto, pickerCreate.props.width, { value: MENU_SIZE.width, configurable: true });
+    Object.defineProperty(proto, pickerCreate.props.height, { value: MENU_SIZE.height, configurable: true });
+    try
+    {
+        const frame = document.createElement(pickerCreate.tags.box);
+        frame.id = pickerCreate.frameId;
+        frame.box = HOST_BOX;
+        document.body.append(frame);
+        const anchor = document.createElement(pickerCreate.tags.anchor);
+        anchor.box = ANCHOR;
+        frame.append(anchor);
+        const ran = [];
+        const create = {
+            label: text => `${pickerCreate.labelWords}${text}`,
+            run: text => ran.push([pickerCreate.ran, text]),
+        };
+        ValuePicker(anchor, pickerCreate.choices, null, () => undefined, { create });
+        const search = frame.querySelector(pickerCreate.selectors.search);
+        const type = text =>
+        {
+            search.value = text;
+            search.dispatchEvent(new dom.Event(pickerCreate.inputEvent));
+        };
+        type(pickerCreate.known);
+        assert.equal(frame.querySelector(pickerCreate.selectors.create), null);
+        type(pickerCreate.typed);
+        click(frame.querySelector(pickerCreate.selectors.create), dom);
+        assert.deepEqual(ran, [[pickerCreate.ran, pickerCreate.typed]]);
+        assert.equal(frame.querySelector(pickerCreate.selectors.menu), null);
+    }
+    finally
+    {
+        delete proto[pickerCreate.props.value];
+        delete proto[pickerCreate.props.width];
+        delete proto[pickerCreate.props.height];
         restore();
     }
 });

@@ -1,0 +1,11 @@
+{
+  "$note": "The Create tag dialog's note follows the opener: card, gear tags field or condition.",
+  "title": "each opener has its own Create tag note and the words name where the tag goes",
+  "textRoot": "workspaceInspector.tags.create",
+  "contexts": {
+    "card": "this card",
+    "gear": "this item",
+    "condition": "this condition"
+  },
+  "stop": "."
+}

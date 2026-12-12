@@ -7,6 +7,7 @@ import { RenderInspector } from './inspector.js';
 import { PopulateAddFeatureDropdown } from './addFeatureList.js';
 import { RenderArtTab } from './artTab.js';
 import { RenderSandbox } from './sandbox.js';
+import { AddProjectOwnedItems } from './projectOwnedItemsApply.js';
 import { RenderItemsGrid } from './itemsGallery.js';
 import { RenderItemInspector } from './itemInspector.js';
 import { RenderWeights } from './weightsPanel.js';
@@ -52,6 +53,7 @@ export function SetCustomizationView(view)
 export function SyncAllViews()
 {
     // Content changed: keep a still-valid active entity, clear a removed one.
+    AddProjectOwnedItems();
     activeEntities.reconcile();
     PopulateRebalanceEffectOptions();
     PopulateRebalanceStatusOptions();

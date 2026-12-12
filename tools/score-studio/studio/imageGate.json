@@ -1,0 +1,7 @@
+{
+  "$note": "The image gate: a picture that failed to load is remembered for the tab and drawn as the placeholder from then on, so redraws do not ask for it again. The Gallery's Reload forgets them.",
+  "placeholder": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+  "failedEvent": "error",
+  "imageTag": "IMG",
+  "$note_imageTag": "Only pictures are swapped; scripts and styles that fail are left alone."
+}

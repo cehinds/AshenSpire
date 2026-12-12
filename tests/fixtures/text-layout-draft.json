@@ -1,0 +1,47 @@
+{
+  "titles": [
+    "a saved text layout draft is applied when a project loads",
+    "a draft without the text layout file changes nothing",
+    "the effect section covers every ability line and no keyword or reminder line",
+    "the text layout reaches the running Playtest"
+  ],
+  "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+  "draft": {
+    "rules": {
+      "textBox": {
+        "verticalAlign": "top"
+      }
+    },
+    "textRules": {
+      "rules": [
+        {
+          "targets": {
+            "sections": [
+              "ability"
+            ]
+          },
+          "sizeScale": 1.15
+        }
+      ]
+    }
+  },
+  "otherFile": "games/ashenspire/content/settings/cards.json#balanceCardText",
+  "otherText": "{}",
+  "abilitySection": "ability",
+  "excludedKinds": [
+    "keyword",
+    "reminder"
+  ],
+  "faceKinds": [
+    "effect",
+    "damage",
+    "gain",
+    "status",
+    "keyword",
+    "reminder"
+  ],
+  "playtestSection": "illustratedCard",
+  "playtestApply": "textRules",
+  "notTemplate": ":not([data-face-kind=\"{kind}\"])",
+  "kindToken": "{kind}"
+}

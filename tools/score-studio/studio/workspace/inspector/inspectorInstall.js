@@ -16,8 +16,16 @@ import { IsFolded } from '../panels/panelsStore.js';
 import { Pixels } from '../kit/el.js';
 import { FillBasicsSection } from './basicsSection.js';
 import { FillEffectsSection } from './effectsSection.js';
+// The Game rules form fields load these on first use; re-exporting them here lists them as loaded.
+export { ChoiceChip } from './choiceChip.js';
+export { ConditionNodes } from './conditionTree.js';
 import { RenderDHeader } from './dHeader.js';
-import { IsPropertiesView, ReleaseUndrawnView, RenderDView } from './dViews.js';
+import {
+    IsPropertiesView,
+    ReleaseUndrawnView,
+    RenderDView,
+    ReturnToPropertiesOnSelect,
+} from './dViews.js';
 import {
     InspectedCard,
     InspectedItem,
@@ -29,6 +37,7 @@ import {
 } from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { FillTagsSection } from './tagsSection.js';
+import { FillLayersSection } from '../layers/layersSection.js';
 import { InstallSectionReach } from './sectionReach.js';
 import { DrawStudioSections, RenderStudioHost } from './studioSections.js';
 import { FillTextSection } from './textSection.js';
@@ -41,11 +50,13 @@ import { InspectedItemSectionTitle } from './itemTitles.js';
 import { SetTitleOverride } from '../panels/panelsContext.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { GalleryKind } from '../../../workingContext.js';
+import { RedrawCardPreview } from '../cardPreview/cardPreviewFollow.js';
 
 const { selectors, ids } = inspector;
 const SizedClass = sections.classes.sized;
 const CardSectionIds = Object.values(ids).filter((id) => id !== ids.properties);
 const SectionFillers = Object.freeze({
+    [ids.layers]: FillLayersSection,
     [ids.basics]: FillBasicsSection,
     [ids.effects]: FillEffectsSection,
     [ids.tags]: FillTagsSection,
@@ -105,6 +116,20 @@ function foldKeyOf(sectionId)
     return `${sections.foldKeys.props}${sectionId}`;
 }
 
+// One section failing to draw must not stop the inspector or the Studio from booting.
+function fillSectionSafely(node, sectionId, rows, label)
+{
+    try
+    {
+        return fillSection(node, sectionId, rows, label);
+    }
+    catch (error)
+    {
+        console.error(sectionId, error);
+        return false;
+    }
+}
+
 function drawSection(node, sectionId)
 {
     if (!IsPropertiesView())
@@ -117,7 +142,7 @@ function drawSection(node, sectionId)
     {
         return;
     }
-    if (!fillSection(node, sectionId, rows, label))
+    if (!fillSectionSafely(node, sectionId, rows, label))
     {
         return;
     }
@@ -211,6 +236,10 @@ function follow(kind, shownKey, options)
     const kindChanged = ShowInspectedKind(kind);
     const keyChanged = shownKey !== shownKeys[kind];
     shownKeys[kind] = shownKey;
+    if (kindChanged || keyChanged)
+    {
+        ReturnToPropertiesOnSelect();
+    }
     // Another view redraws only when what it shows changes, so editing inside it is not
     // interrupted.
     if (kindChanged || IsPropertiesView() || keyChanged)
@@ -222,6 +251,7 @@ function follow(kind, shownKey, options)
 function onCardEdited(options)
 {
     follow(GalleryKind.Cards, InspectedCard()?.id, options);
+    RedrawCardPreview();
 }
 
 // The item counterpart: selecting equipment (or editing it) makes it the one inspected.

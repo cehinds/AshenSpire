@@ -1,0 +1,70 @@
+{
+  "$note": "How Studio reads the default workspace layout file (the game's studio/defaultLayout.json): where it is saved, which of its values the Advanced settings rows edit, and the Inspector view that holds Game rules. The layout itself lives only in that file.",
+  "fileFromKinds": "../defaultLayout.json",
+  "$note_fileFromKinds": "The default layout file, as a path from the kinds folder like the hierarchy file; Window > Save layout as default and the settings rows write it through the Game rules save path.",
+  "path": {
+    "$note": "How the repo path of the file is worked out from the kinds folder (kinds.json folder) and fileFromKinds: leading parent steps are dropped, then each step is applied.",
+    "separator": "/",
+    "parent": "..",
+    "here": "."
+  },
+  "modules": {
+    "$note": "The modules the save loads when used, as paths from settings/defaultLayoutSave.js.",
+    "host": "../../gameRulesHost.js",
+    "editor": "../../../contentEditor/contentEditor.js"
+  },
+  "layoutId": "default",
+  "$note_layoutId": "The built-in layout id that the file stands for.",
+  "settings": {
+    "$note": "One entry per setting: its dot path in the file, its fallback when the file lacks it, and for a choice its options.",
+    "gameRulesHost": {
+      "path": ["gameRulesHost"],
+      "fallback": "inspector",
+      "options": ["inspector", "document"]
+    },
+    "solutionExplorerCollapsed": {
+      "path": ["panels", "autoHide", "left"],
+      "fallback": true
+    },
+    "formAdvancedOpen": {
+      "path": ["formAdvanced", "open"],
+      "fallback": false
+    },
+    "cardPreviewZoom": {
+      "path": ["cardPreview", "zoom"],
+      "fallback": "fit",
+      "options": ["fit", "100", "150"]
+    },
+    "cardPreviewEnabled": {
+      "path": ["cardPreview", "enabled"],
+      "fallback": true
+    }
+  },
+  "formRowsKey": "formRows",
+  "advancedOpenPath": ["formAdvanced", "open"],
+  "$note_formRowsKey": "The key in the file holding the tuned Form rows sizes ({ id: number }); they override contentEditorUi.json formKit.controlSizes.",
+  "hostSetting": "gameRulesHost",
+  "explorerSetting": "solutionExplorerCollapsed",
+  "cardPreviewSetting": "cardPreviewEnabled",
+  "cardPreviewZoomSetting": "cardPreviewZoom",
+  "cardPreviewSectionsPath": ["cardPreview", "sections"],
+  "valueTypes": {
+    "$note": "The typeof name a yes/no setting is checked against.",
+    "boolean": "boolean"
+  },
+  "hosts": {
+    "inspector": "inspector",
+    "document": "document"
+  },
+  "inspectorView": "rules",
+  "$note_inspectorView": "The Inspector view (inspector.json views.list) that holds Game rules.",
+  "inspectorPane": "D",
+  "$note_inspectorPane": "The Inspector pane that shows the views.",
+  "indent": 2,
+  "$note_indent": "The JSON indent of the saved file.",
+  "messages": {
+    "$note": "Studio words (studioText workspacePanels.layoutJson keys) the default layout actions use.",
+    "saved": "saved",
+    "failed": "failed"
+  }
+}

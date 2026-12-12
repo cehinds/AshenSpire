@@ -2,8 +2,7 @@
   "$note": "Dispatcher config for Row B's Code toolbar buttons (codeToolsActions.js).",
   "panes": {
     "explorer": "U",
-    "code": "K",
-    "rules": "X:rules"
+    "code": "K"
   },
   "toolIds": {
     "build": "build",

@@ -1069,7 +1069,22 @@
       "$include": "sections/stances.json"
     },
     {
+      "$include": "sections/cardTypeDefaults.json"
+    },
+    {
       "$include": "sections/cardTypes.json"
+    },
+    {
+      "$include": "sections/sigils.json"
+    },
+    {
+      "$include": "sections/footerMarks.json"
+    },
+    {
+      "$include": "sections/railMarks.json"
+    },
+    {
+      "$include": "sections/cardViews.json"
     },
     {
       "$include": "sections/rarities.json"
@@ -1227,6 +1242,9 @@
       "$include": "sections/enemyLevels.json"
     },
     {
+      "$include": "sections/enemyScaling.json"
+    },
+    {
       "$include": "sections/fightSetups.json"
     },
     {
@@ -1244,66 +1262,7 @@
       "fileSuffix": "Cards.json"
     },
     {
-      "id": "relics",
-      "extends": "arrayFile",
-      "label": "Relics",
-      "templates": "relics",
-      "file": "games/ashenspire/content/relics.json",
-      "listValue": "{rarity}",
-      "listDetail": "{textTemplate}",
-      "fields": [
-        {
-          "path": "name",
-          "label": "Name",
-          "type": "text"
-        },
-        {
-          "path": "rarity",
-          "label": "Rarity",
-          "type": "select",
-          "options": [
-            "starter",
-            "common",
-            "uncommon",
-            "rare",
-            "boss"
-          ]
-        },
-        {
-          "path": "textTemplate",
-          "label": "Text",
-          "type": "text",
-          "multiline": true
-        },
-        {
-          "path": "flavor",
-          "label": "Flavor",
-          "type": "text",
-          "multiline": true
-        },
-        {
-          "path": "passives",
-          "label": "Passives",
-          "type": "json"
-        },
-        {
-          "path": "modifiers",
-          "label": "Modifiers",
-          "type": "modifiers",
-          "from": {
-            "section": "attributes"
-          },
-          "omitEmpty": true,
-          "hint": "Passive or conditional stat, pool, block, and damage modifiers."
-        },
-        {
-          "path": "eventTriggers",
-          "label": "Triggers",
-          "type": "triggers",
-          "omitEmpty": true,
-          "hint": "Combat event triggers using the same trigger & effect pickers as cards."
-        }
-      ]
+      "$include": "sections/relics.json"
     },
     {
       "$include": "sections/flasks.json"
@@ -1698,6 +1657,12 @@
       "$include": "sections/cardLimits.json"
     },
     {
+      "$include": "sections/contentChecks.json"
+    },
+    {
+      "$include": "sections/creationChecks.json"
+    },
+    {
       "$include": "sections/identityConflicts.json"
     },
     {
@@ -1898,6 +1863,9 @@
       "extends": "mechanicsFolder",
       "label": "Mechanics: Modifiers",
       "folder": "games/ashenspire/content/features/modifiers"
+    },
+    {
+      "$include": "sections/mechanics.json"
     },
     {
       "id": "mechanicsGuard",
@@ -2457,13 +2425,13 @@
       ]
     },
     {
-      "id": "handRules",
-      "label": "Hand rules",
-      "file": "games/ashenspire/content/settings/cards.json#balanceHandRules",
+      "id": "cardWording",
+      "label": "Card wording",
+      "file": "games/ashenspire/content/settings/cards.json#balanceCardText",
       "entries": [
         {
           "path": "",
-          "label": "Hand rules"
+          "label": "Card wording"
         }
       ],
       "fixedEntries": true,
@@ -2472,60 +2440,362 @@
       ],
       "fields": [
         {
-          "path": "drawMode",
-          "label": "Draw mode",
-          "type": "select",
-          "options": [
-            "fill",
-            "fixed"
-          ],
-          "hint": "fill: draw up to the hand size. fixed: draw the Draw / turn row."
+          "path": "prefixTags",
+          "label": "Prefix tags",
+          "type": "list",
+          "itemType": "text",
+          "suggest": {
+            "file": "games/ashenspire/content/nodes.csv"
+          },
+          "hint": "A card with one of these tags starts its text with the tag's label, such as Power."
         },
         {
-          "path": "reshuffle",
-          "label": "Reshuffle when empty",
+          "path": "keywordLine.format",
+          "label": "Keyword line",
+          "type": "text",
+          "hint": "The first line of a card's text, as in Magic. {keywords} are the card's prefix tags, such as Power."
+        },
+        {
+          "path": "keywordLine.separator",
+          "label": "Between keywords",
+          "type": "text",
+          "hint": "Joins two keywords on the keyword line, such as a comma and a space."
+        },
+        {
+          "path": "keywordLine.blockBreak",
+          "label": "Line break between blocks",
+          "type": "text",
+          "hint": "What ends the keyword line and separates the ability line from the reminder line. Write \\n for a new line."
+        },
+        {
+          "path": "keywordLine.plainBreak",
+          "label": "Line break in plain text",
+          "type": "text",
+          "hint": "What a screen reader and the card's label read in place of the line break."
+        },
+        {
+          "path": "keywordRule.show",
+          "label": "Line under the keyword line",
           "type": "boolean",
-          "hint": "Shuffle the discard pile into the draw pile when it runs out."
+          "hint": "On draws a thin line between the keyword line and the ability, only when the card has a keyword line and text after it."
         },
         {
-          "path": "overflow",
-          "label": "Over hand size",
-          "type": "select",
-          "options": [
-            "keep",
-            "discard"
-          ],
-          "hint": "keep: cards stay and block draws. discard: extra cards go at turn end."
+          "path": "keywordRule.color",
+          "label": "Keyword line colour",
+          "type": "text",
+          "hint": "Any CSS colour, or currentColor for the card text colour."
         },
         {
-          "path": "retain",
-          "label": "Keep unplayed cards",
-          "type": "boolean",
-          "hint": "On: every unplayed card stays. Off: only Retain cards stay."
-        },
-        {
-          "path": "shuffleHand",
-          "label": "Shuffle hand back",
-          "type": "boolean",
-          "hint": "At turn end, unplayed cards go back into the draw pile. Off: they are discarded."
-        },
-        {
-          "path": "promptDiscard",
-          "label": "Offer discards",
-          "type": "boolean",
-          "hint": "While cards are kept, pause at turn end to discard some."
-        },
-        {
-          "path": "discardLimit",
-          "label": "Discard limit",
+          "path": "keywordRule.thicknessCqw",
+          "label": "Keyword line thickness",
           "type": "number",
-          "hint": "Most cards the player may discard by choice at turn end."
+          "hint": "Card widths out of 100, such as 0.25."
         },
         {
-          "path": "replaceDiscards",
-          "label": "Replace discards",
+          "path": "keywordRule.marginCqw",
+          "label": "Keyword line space",
+          "type": "number",
+          "hint": "Card widths out of 100 kept above and below the line."
+        },
+        {
+          "path": "keywordRule.width",
+          "label": "Keyword line width",
+          "type": "select",
+          "options": [
+            "box",
+            "text"
+          ],
+          "hint": "box: as wide as the text box. text: as wide as the keyword line. The line sits under the last wrapped line either way."
+        },
+        {
+          "path": "reminder.fill",
+          "label": "Add reminder text",
+          "type": "select",
+          "options": [
+            "always",
+            "whenRoom",
+            "never"
+          ],
+          "hint": "always adds it to every card with a reminder, never leaves it off, whenRoom adds it only when the keyword line, ability and reminder fit in the lines below."
+        },
+        {
+          "path": "reminder.maxLines",
+          "label": "Reminder text: most lines",
+          "type": "number",
+          "hint": "With whenRoom: the most lines the keyword line, the ability and the reminder may take together. A card over it loses the reminder."
+        },
+        {
+          "path": "reminder.charsPerLine",
+          "label": "Characters per line",
+          "type": "number",
+          "hint": "How many characters count as one line when the lines are added up, such as 22."
+        },
+        {
+          "path": "reminder.show.default",
+          "label": "Show reminder text",
           "type": "boolean",
-          "hint": "Chosen discards add to the next fixed draw."
+          "hint": "On: a keyword's reminder prints under the ability. Off: never, unless a card type below turns it on."
+        },
+        {
+          "path": "reminder.show.byCardType",
+          "label": "Reminder by card type",
+          "type": "map",
+          "valueType": "boolean",
+          "keySuggest": {
+            "section": "cardTypes"
+          },
+          "hint": "A card type here overrides Show reminder text: tick to show, untick to hide."
+        },
+        {
+          "path": "reminder.format",
+          "label": "Reminder format",
+          "type": "text",
+          "hint": "How a reminder prints. {text} is the tag's reminder, usually inside parentheses."
+        },
+        {
+          "path": "reminder.texts",
+          "label": "Reminder text by tag",
+          "type": "map",
+          "valueType": "text",
+          "keySuggest": {
+            "file": "games/ashenspire/content/nodes.csv"
+          },
+          "hint": "One short line per tag, such as Triggers when you play the same stance twice in a row. No dashes."
+        },
+        {
+          "path": "tokens.chipLook.tag.showsGlyph",
+          "label": "Tag token shows its mark",
+          "type": "boolean",
+          "hint": "On: a {token} in card text prints its glyph or mark before its name. Off: the name alone."
+        },
+        {
+          "path": "tokens.chipLook.tag.color",
+          "label": "Tag token colour",
+          "type": "select",
+          "from": {
+            "file": "content/config/ui/tokens.json",
+            "path": "color.palette"
+          },
+          "allowEmpty": true,
+          "hint": "A design token colour for the token's name. Blank keeps the card text colour."
+        },
+        {
+          "path": "tokens.chipLook.stance.showsGlyph",
+          "label": "Stance token shows its mark",
+          "type": "boolean",
+          "hint": "On: a {token} in card text prints its glyph or mark before its name. Off: the name alone."
+        },
+        {
+          "path": "tokens.chipLook.stance.color",
+          "label": "Stance token colour",
+          "type": "select",
+          "from": {
+            "file": "content/config/ui/tokens.json",
+            "path": "color.palette"
+          },
+          "allowEmpty": true,
+          "hint": "A design token colour for the token's name. Blank keeps the card text colour."
+        },
+        {
+          "path": "tokens.keywordChipLook.tag.showsGlyph",
+          "label": "Keyword line tag icon",
+          "type": "boolean",
+          "hint": "On puts the tag glyph before a tag in the keyword line. Off prints the plain word."
+        },
+        {
+          "path": "tokens.keywordChipLook.stance.showsGlyph",
+          "label": "Keyword line stance icon",
+          "type": "boolean",
+          "hint": "On puts the stance icon before a stance in the keyword line (the icon before Attack Chain). Off prints the plain word."
+        },
+        {
+          "path": "tokens.stanceFormat",
+          "label": "Stance with a tag",
+          "type": "text",
+          "hint": "How a tag limited to one stance prints, such as Attack Chain. {tag} is the tag, {stance} the stance."
+        },
+        {
+          "path": "foldTags.trait:chain.template",
+          "label": "Chain sentence in the ability line",
+          "type": "text",
+          "hint": "Used when the folded tag goes in the ability line, such as Attack Chain: Gain 1 Block. {prefix} the keyword line, {lead} the stance and Chain, {effect} what happens, {stancePlural} the plural for reminders."
+        },
+        {
+          "path": "foldTags.trait:chain.keywordTemplate",
+          "label": "Chain sentence with the tag in the keyword line",
+          "type": "text",
+          "hint": "Used when the folded tag goes in the keyword line, such as Gain 1 Block. after Power, Attack Chain. The same tokens as the ability line sentence."
+        },
+        {
+          "path": "keywordLine.foldPlacement",
+          "label": "Folded keyword goes in",
+          "type": "select",
+          "options": [
+            "keywordLine",
+            "abilityLine"
+          ],
+          "hint": "keywordLine: Power, Attack Chain then Gain 1 Block. abilityLine: Power, then Attack Chain: Gain 1 Block."
+        },
+        {
+          "path": "abilityJoin.mode",
+          "label": "Ability on keyword line",
+          "type": "select",
+          "options": [
+            "never",
+            "whenTight",
+            "always"
+          ],
+          "hint": "never: the ability starts on its own line. whenTight: it joins the keyword line when the text would not fit the box or would lose its reminder. always: it always joins."
+        },
+        {
+          "path": "abilityJoin.joiner",
+          "label": "Keyword to ability joiner",
+          "type": "text",
+          "hint": "The text between the keyword line and the ability when they share a line, such as a colon and a space."
+        },
+        {
+          "path": "foldTags.trait:chain.capitalEffect",
+          "label": "Chain effect starts with a capital",
+          "type": "boolean",
+          "hint": "On: the effect after the colon starts with a capital letter."
+        },
+        {
+          "path": "foldTags.trait:chain.pluralFormat",
+          "label": "Stance plural",
+          "type": "text",
+          "hint": "Makes a stance plural. {label} is the stance's name. A stance row with a plural field uses that instead."
+        },
+        {
+          "path": "foldTags.trait:chain.anyPlural",
+          "label": "Any stance plural",
+          "type": "text",
+          "hint": "Said when the chain names no stance, such as plays."
+        },
+        {
+          "path": "foldTags.trait:chain.railSigils",
+          "label": "Chain right-edge marks",
+          "type": "map",
+          "valueType": "select",
+          "fixedKeys": true,
+          "keysFrom": {
+            "firstNonEmpty": [
+              {
+                "records": "stances"
+              },
+              {
+                "file": "games/ashenspire/modules/stances/defaults.json",
+                "path": "triangle.stances"
+              }
+            ]
+          },
+          "extraKeys": [
+            "any"
+          ],
+          "from": {
+            "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+            "path": "marks"
+          },
+          "allowEmpty": true,
+          "hint": "The sigil on the card's right edge for a Chain limited to each stance. any: a chain with no stance. Blank uses the Chain tag's own Right-edge mark (Game rules > Tags)."
+        },
+        {
+          "path": "templates",
+          "label": "Sentence order",
+          "type": "map",
+          "valueType": "wording",
+          "fixedKeys": true,
+          "preview": false,
+          "hint": "Write the order of a sentence with {prefix} {duration} {when} {effect} {if}. Keep each {token} as it is."
+        },
+        {
+          "path": "durations",
+          "label": "Frequency words",
+          "type": "map",
+          "valueType": "wording",
+          "fixedKeys": true,
+          "preview": false,
+          "hint": "How often a trigger may fire, said before the event."
+        },
+        {
+          "path": "parts",
+          "label": "Joining words",
+          "type": "map",
+          "valueType": "wording",
+          "fixedKeys": true,
+          "preview": false,
+          "hint": "The small words the sentences are joined with."
+        },
+        {
+          "path": "eventDefault",
+          "label": "Event with no phrase",
+          "type": "text",
+          "hint": "{words} is the event's vocabulary words."
+        }
+      ]
+    },
+    {
+      "id": "eventWording",
+      "label": "Event wording",
+      "file": "{gameRoot}/rules/vocab/events.json",
+      "entries": [
+        {
+          "each": "entries"
+        }
+      ],
+      "keyField": "id",
+      "labelField": "words",
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "when",
+          "label": "Card text says",
+          "type": "text",
+          "omitEmpty": true,
+          "hint": "The words that open a trigger sentence, lower case: 'when you play a card'. Empty reads 'when' plus the event's words."
+        }
+      ]
+    },
+    {
+      "id": "conditionWording",
+      "label": "Condition wording",
+      "file": "{gameRoot}/rules/vocab/conditions.json",
+      "entries": [
+        {
+          "each": "entries"
+        }
+      ],
+      "keyField": "id",
+      "labelField": "words",
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "form",
+          "label": "Reads as",
+          "type": "select",
+          "options": [
+            "if",
+            "qualifier"
+          ],
+          "omitEmpty": true,
+          "hint": "qualifier folds into the event ('when you play a card of the same stance as your last'). if trails the effect ('gain 1 Block if ...')."
+        },
+        {
+          "path": "qualifier",
+          "label": "Qualifier by event",
+          "type": "map",
+          "valueType": "text",
+          "omitEmpty": true,
+          "keySuggest": {
+            "file": "{gameRoot}/rules/vocab/events.json",
+            "path": "entries"
+          },
+          "hint": "For each event, the words that follow it. Events with none read as an if."
         }
       ]
     },
@@ -2592,6 +2862,772 @@
       ]
     },
     {
+      "id": "cardTextBox",
+      "label": "Text layout",
+      "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+      "entries": [
+        {
+          "path": "",
+          "label": "Text layout"
+        }
+      ],
+      "fields": [
+        {
+          "path": "rules.textBox.autoScale",
+          "label": "Auto scale text",
+          "type": "boolean",
+          "default": true,
+          "hint": "On: the text resizes with its box, shrinking to fit (or as the fit behaviour says). Off: the text keeps one size when the box is scaled, and overflow clips."
+        },
+        {
+          "path": "rules.textBox.fitBehaviour",
+          "label": "Fit behaviour",
+          "type": "searchSelect",
+          "offLabel": "Shrink to fit",
+          "options": [
+            {
+              "id": "shrink",
+              "label": "Shrink to fit (default)",
+              "hint": "The text keeps its set size and only gets smaller when it would overflow, down to the smallest size."
+            },
+            {
+              "id": "grow",
+              "label": "Grow and shrink (older look)",
+              "hint": "The text may also grow up to the largest size to fill its box."
+            }
+          ],
+          "hint": "How the rules text fits its box while Auto scale text is on.",
+          "advanced": true
+        },
+        {
+          "path": "rules.textBox.mode",
+          "label": "Text size mode",
+          "type": "select",
+          "options": [
+            "auto",
+            "fixed"
+          ],
+          "hint": "auto: the text grows or shrinks to fit its box between the min and max scale. fixed: one size, shrunk only if it would overflow.",
+          "advanced": true
+        },
+        {
+          "path": "rules.textBox.fontScale",
+          "label": "Text size",
+          "type": "number",
+          "hint": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line."
+        },
+        {
+          "path": "rules.textBox.fixedCqw",
+          "label": "Fixed size",
+          "type": "number",
+          "hint": "The size in fixed mode, in % of card width. Blank keeps the authored size."
+        },
+        {
+          "path": "rules.textBox.minScale",
+          "label": "Smallest scale",
+          "type": "number",
+          "hint": "Auto: the smallest the text shrinks to, as a share of its base size, such as 0.5.",
+          "advanced": true
+        },
+        {
+          "path": "rules.textBox.maxScale",
+          "label": "Largest scale",
+          "type": "number",
+          "hint": "Auto: the largest the text grows to, as a share of its base size. 1 never grows past the authored size.",
+          "advanced": true
+        },
+        {
+          "path": "rules.textBox.minSizePt",
+          "label": "Smallest size (pt)",
+          "type": "sizeSelect",
+          "hint": "The smallest the rules text may shrink to, in pt. Blank uses the smallest scale of the set size."
+        },
+        {
+          "path": "rules.textBox.maxSizePt",
+          "label": "Largest size (pt)",
+          "type": "sizeSelect",
+          "showWhen": {
+            "path": "rules.textBox.fitBehaviour",
+            "in": [
+              "grow"
+            ]
+          },
+          "hint": "The largest the rules text may grow to, in pt. Only with Grow and shrink."
+        },
+        {
+          "path": "rules.textBox.clampMinCqw",
+          "advanced": true,
+          "label": "Clamp min (%)",
+          "type": "number",
+          "hint": "The smallest size in % of card width. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMaxCqw",
+          "advanced": true,
+          "label": "Clamp max (%)",
+          "type": "number",
+          "hint": "The largest size in % of card width. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMinPx",
+          "advanced": true,
+          "label": "Clamp min (px)",
+          "type": "number",
+          "hint": "An absolute smallest size in pixels, for readability on small screens. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMaxPx",
+          "advanced": true,
+          "label": "Clamp max (px)",
+          "type": "number",
+          "hint": "An absolute largest size in pixels. Blank for none."
+        },
+        {
+          "path": "rules.textBox.boundedBy",
+          "advanced": true,
+          "label": "Bounded by",
+          "type": "select",
+          "options": [
+            "textBox",
+            "card",
+            "panel",
+            "art",
+            "none"
+          ],
+          "hint": "What limits the text size: the text box (today), the whole card, the panel or art layer, or none (only the mode and clamp; text may overflow). The list is rules.textBox.bounds in art.json."
+        },
+        {
+          "path": "rules.textBox.lineHeight",
+          "label": "Line height",
+          "type": "number",
+          "hint": "The rules line height as a multiple of the font size, such as 1.1. Blank keeps the fit's own."
+        },
+        {
+          "path": "rules.textBox.verticalAlign",
+          "label": "Text sits",
+          "type": "select",
+          "options": [
+            "default",
+            "top",
+            "center",
+            "bottom"
+          ],
+          "hint": "Where the rules text sits in its parchment box. Default keeps the stylesheet's own placement."
+        },
+        {
+          "path": "rules.textBox.horizontalAlign",
+          "label": "Align across",
+          "type": "select",
+          "options": [
+            "default",
+            "left",
+            "center",
+            "right",
+            "justify"
+          ],
+          "hint": "How the rules text lines up across the box. Default keeps the layer's own."
+        },
+        {
+          "path": "rules.textBox.lineWrap",
+          "label": "Line wrapping",
+          "type": "select",
+          "options": [
+            "wrap",
+            "balance",
+            "pretty"
+          ],
+          "hint": "wrap: a line breaks only when the next word will not fit the full width. balance evens the lines out, which breaks them early. pretty avoids a lone last word."
+        },
+        {
+          "path": "rules.textBox.partGap",
+          "label": "Gap between parts",
+          "type": "number",
+          "hint": "The smallest space, in % of card width, kept between parts that sit in different places in the box. Only used when a rule sets Sits in box."
+        },
+        {
+          "path": "rules.textBox.anchor",
+          "label": "Anchor (text point)",
+          "type": "searchSelect",
+          "rows": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "columns": [
+            "left",
+            "center",
+            "right"
+          ],
+          "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below.",
+          "offLabel": "Off"
+        },
+        {
+          "path": "rules.textBox.anchorAt",
+          "label": "Anchor at (box point)",
+          "type": "searchSelect",
+          "rows": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "columns": [
+            "left",
+            "center",
+            "right"
+          ],
+          "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward.",
+          "offLabel": "Off"
+        },
+        {
+          "path": "rules.textBox.anchorAt.yPercent",
+          "advanced": true,
+          "label": "Anchor at, down %",
+          "type": "number",
+          "hint": "Optional: the pinned point as a percent down the box (0 top, 100 bottom). Beats the picker."
+        },
+        {
+          "path": "rules.textBox.anchorAt.xPercent",
+          "advanced": true,
+          "label": "Anchor at, across %",
+          "type": "number",
+          "hint": "Optional: the pinned point as a percent across the box (0 left, 100 right). Beats the picker."
+        },
+        {
+          "path": "rules.textBox.boxGrow.withBadge",
+          "label": "Room above (badge)",
+          "type": "number",
+          "hint": "Room above, for a card with a rank badge: how far the parchment and text box grow upward to make room for the rank badge, as a share of their height. Only a card that shows the badge gets it."
+        },
+        {
+          "path": "rules.textBox.boxGrow.withoutBadge",
+          "label": "Room above (no badge)",
+          "type": "number",
+          "hint": "Room above, for a card without a badge: growth for every card with no rank badge. 0 means the text box starts where the layout puts it."
+        },
+        {
+          "path": "rules.textBox.edgeClearancePx",
+          "advanced": true,
+          "label": "Edge clearance (px)",
+          "type": "number",
+          "hint": "Pixels kept clear between the text and the box edge on every side so a line is not clipped. 0 puts the first line on the edge. 1 is today's look."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.pin.to",
+          "label": "Pin to",
+          "type": "searchSelect",
+          "offLabel": "None",
+          "options": [
+            {
+              "id": "panel",
+              "label": "Parchment (panel)",
+              "hint": "Fill the parchment, pulled in by the inset."
+            }
+          ],
+          "hint": "The layer this box is pinned to. Each pinned edge follows that layer by its offset. Blank: not pinned."
+        },
+        {
+          "path": "rules.textBox",
+          "label": "Spacing",
+          "type": "boxModel",
+          "sides": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "layers": [
+            {
+              "id": "margin",
+              "label": "margin",
+              "path": "margin",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 14%, transparent)"
+            },
+            {
+              "id": "padding",
+              "label": "padding",
+              "path": "padding",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 26%, transparent)"
+            },
+            {
+              "id": "inset",
+              "label": "inset",
+              "path": "layerFit.layers.rules.pin.edges",
+              "showWhen": "layerFit.layers.rules.pin.to",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 40%, transparent)"
+            }
+          ],
+          "hint": "Margin, padding and the inset from the layer it fits to, in % of card width. Click a value to edit it; click a box name to set all four sides."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.frame.x",
+          "label": "X (%)",
+          "type": "number",
+          "hint": "Frame value in % of the card (width). Blank keeps the layout value; a pinned edge ignores it."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.frame.y",
+          "label": "Y (%)",
+          "type": "number",
+          "hint": "Frame value in % of the card (height). Blank keeps the layout value; a pinned edge ignores it."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.frame.w",
+          "label": "W (%)",
+          "type": "number",
+          "hint": "Frame value in % of the card (width). Blank keeps the layout value; a pinned edge ignores it."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.frame.h",
+          "label": "H (%)",
+          "type": "number",
+          "hint": "Frame value in % of the card (height). Blank keeps the layout value; a pinned edge ignores it."
+        },
+        {
+          "path": "textRules.global.fontFamily",
+          "label": "Global font",
+          "type": "select",
+          "allowEmpty": true,
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.fontFamilies",
+            "key": "id"
+          },
+          "hint": "The font family. Blank keeps the one it inherits."
+        },
+        {
+          "path": "textRules.global.fontWeight",
+          "label": "Global weight",
+          "type": "select",
+          "allowEmpty": true,
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.weights"
+          },
+          "hint": "Font weight, 400 normal to 800 extra bold. Blank inherits."
+        },
+        {
+          "path": "textRules.global.italic",
+          "label": "Global italic",
+          "type": "select",
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.italic"
+          },
+          "hint": "on, off, or inherit."
+        },
+        {
+          "path": "textRules.global.caps",
+          "label": "Global caps",
+          "type": "select",
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.caps"
+          },
+          "hint": "none, uppercase, small-caps or capitalize; inherit keeps the one it inherits."
+        },
+        {
+          "path": "textRules.sizeUnits.unit",
+          "label": "Size unit",
+          "type": "searchSelect",
+          "offLabel": "pt",
+          "options": [
+            {
+              "id": "pt",
+              "label": "pt (points)",
+              "hint": "Sizes are points; 12 pt draws 16 px on a 360 px wide card."
+            },
+            {
+              "id": "px",
+              "label": "px (pixels)",
+              "hint": "Sizes are pixels on a 360 px wide card. Changing the unit keeps the numbers as typed."
+            }
+          ],
+          "hint": "The unit every text size is set in."
+        },
+        {
+          "path": "textRules.global.sizePt",
+          "label": "Global size (pt)",
+          "type": "sizeSelect",
+          "hint": "The size in the project unit (pt), such as 12. Pick one or type any number. Blank inherits. Applies to the keyword line, effect and reminder; the text keeps this size unless the fit has to shrink it."
+        },
+        {
+          "path": "textRules.global.letterSpacingEm",
+          "label": "Letter spacing (em)",
+          "type": "number",
+          "hint": "Extra space between letters in em, such as 0.05. Blank inherits."
+        },
+        {
+          "path": "textRules.global.colorToken",
+          "label": "Global colour token",
+          "type": "text",
+          "hint": "A colour token name such as gold or card-ink, written as var(--name). Blank inherits."
+        },
+        {
+          "path": "textRules.rules",
+          "label": "Styles",
+          "type": "objects",
+          "hint": "Each style is a named look for text: set typography for the sections it targets, narrowed to card types or to single cards. Specificity: a card beats a card type, which beats a section, which beats global. A blank field inherits.",
+          "fields": [
+            {
+              "path": "label",
+              "label": "Style name",
+              "type": "text",
+              "hint": "The style name, such as Effect or Flavor. Blank names it after its sections."
+            },
+            {
+              "path": "targets.sections",
+              "label": "Sections",
+              "type": "searchSelect",
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.sections",
+                "key": "id",
+                "whereIn": {
+                  "active": [
+                    true
+                  ]
+                }
+              },
+              "labelKey": "label",
+              "hintKey": "note",
+              "hint": "The text sections this rule applies to.",
+              "multi": true,
+              "offLabel": "All"
+            },
+            {
+              "path": "targets.cardTypes",
+              "label": "Card types",
+              "type": "searchSelect",
+              "from": {
+                "file": "games/ashenspire/content/settings/cards.json",
+                "path": "balanceCardTypes.types",
+                "key": "id"
+              },
+              "labelKey": "id",
+              "hint": "Only these card types. Blank is every type; naming types makes the rule more specific than a section-only rule.",
+              "multi": true,
+              "offLabel": "All"
+            },
+            {
+              "path": "targets.cardIds",
+              "label": "Cards",
+              "type": "searchSelect",
+              "from": {
+                "file": "{gameRoot}/packs/core/cards.json",
+                "key": "id"
+              },
+              "labelKey": "name",
+              "hint": "Only these cards. Blank is every card; naming cards makes the style more specific than a card type.",
+              "multi": true,
+              "offLabel": "All"
+            },
+            {
+              "path": "fontFamily",
+              "label": "Font",
+              "type": "select",
+              "allowEmpty": true,
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.fontFamilies",
+                "key": "id"
+              },
+              "hint": "The font family. Blank keeps the one it inherits."
+            },
+            {
+              "path": "fontWeight",
+              "label": "Weight",
+              "type": "select",
+              "allowEmpty": true,
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.weights"
+              },
+              "hint": "Font weight, 400 normal to 800 extra bold. Blank inherits."
+            },
+            {
+              "path": "italic",
+              "label": "Italic",
+              "type": "select",
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.italic"
+              },
+              "hint": "on, off, or inherit."
+            },
+            {
+              "path": "caps",
+              "label": "Caps",
+              "type": "select",
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.caps"
+              },
+              "hint": "none, uppercase, small-caps or capitalize; inherit keeps the one it inherits."
+            },
+            {
+              "path": "sizePt",
+              "label": "Size (pt)",
+              "type": "sizeSelect",
+              "hint": "The size in the project unit (pt), such as 12. Pick one or type any number. Blank inherits. Applies to the keyword line, effect and reminder; the text keeps this size unless the fit has to shrink it."
+            },
+            {
+              "path": "offsetYCqw",
+              "label": "Offset Y (cqw)",
+              "type": "number",
+              "hint": "Moves the section up (negative) or down (positive) in card widths out of 100. Blank leaves it where it sits. Drag the section on the card to set it."
+            },
+            {
+              "path": "letterSpacingEm",
+              "label": "Letter spacing (em)",
+              "type": "number",
+              "hint": "Extra space between letters in em, such as 0.05. Blank inherits."
+            },
+            {
+              "path": "colorToken",
+              "label": "Colour token",
+              "type": "text",
+              "hint": "A colour token name such as gold or card-ink, written as var(--name). Blank inherits."
+            },
+            {
+              "path": "sitsIn",
+              "label": "Sits in box",
+              "type": "select",
+              "options": [
+                "",
+                "flow",
+                "top",
+                "middle",
+                "bottom"
+              ],
+              "hint": "Where this part sits in the rules box: top, middle or bottom, or flow (today's stacking). Parts keep their gaps and push each other instead of overlapping. Blank is flow."
+            },
+            {
+              "path": "fit.autoScale",
+              "label": "Auto scale text",
+              "type": "select",
+              "options": [
+                "",
+                "on",
+                "off"
+              ],
+              "hint": "Whether this text keeps one size when its box is scaled. Blank follows the rules text box; off keeps one size; on lets it resize."
+            },
+            {
+              "path": "fit.mode",
+              "label": "Fit: text size mode",
+              "type": "select",
+              "options": [
+                "auto",
+                "fixed"
+              ],
+              "hint": "auto: the text grows or shrinks to fit its box between the min and max scale. fixed: one size, shrunk only if it would overflow."
+            },
+            {
+              "path": "fit.fixedCqw",
+              "label": "Fit: fixed size",
+              "type": "number",
+              "hint": "The size in fixed mode, in % of card width. Blank keeps the authored size."
+            },
+            {
+              "path": "fit.minScale",
+              "label": "Fit: smallest scale",
+              "type": "number",
+              "hint": "Auto: the smallest the text shrinks to, as a share of its base size, such as 0.5."
+            },
+            {
+              "path": "fit.maxScale",
+              "label": "Fit: largest scale",
+              "type": "number",
+              "hint": "Auto: the largest the text grows to, as a share of its base size. 1 never grows past the authored size."
+            },
+            {
+              "path": "fit.clampMinCqw",
+              "label": "Fit: clamp min (%)",
+              "type": "number",
+              "hint": "The smallest size in % of card width. Blank for none."
+            },
+            {
+              "path": "fit.clampMaxCqw",
+              "label": "Fit: clamp max (%)",
+              "type": "number",
+              "hint": "The largest size in % of card width. Blank for none."
+            },
+            {
+              "path": "fit.clampMinPx",
+              "label": "Fit: clamp min (px)",
+              "type": "number",
+              "hint": "An absolute smallest size in pixels, for readability on small screens. Blank for none."
+            },
+            {
+              "path": "fit.clampMaxPx",
+              "label": "Fit: clamp max (px)",
+              "type": "number",
+              "hint": "An absolute largest size in pixels. Blank for none."
+            },
+            {
+              "path": "fit.boundedBy",
+              "label": "Fit: bounded by",
+              "type": "select",
+              "options": [
+                "textBox",
+                "card",
+                "panel",
+                "art",
+                "none"
+              ],
+              "hint": "What limits the text size: the text box (today), the whole card, the panel or art layer, or none (only the mode and clamp; text may overflow). The list is rules.textBox.bounds in art.json."
+            },
+            {
+              "path": "fit.lineHeight",
+              "label": "Fit: line height",
+              "type": "number",
+              "hint": "The rules line height as a multiple of the font size, such as 1.1. Blank keeps the fit's own."
+            },
+            {
+              "path": "fit.verticalAlign",
+              "label": "Fit: text sits",
+              "type": "select",
+              "options": [
+                "default",
+                "top",
+                "center",
+                "bottom"
+              ],
+              "hint": "Where the rules text sits in its parchment box. Default keeps the stylesheet's own placement."
+            },
+            {
+              "path": "fit.horizontalAlign",
+              "label": "Fit: align across",
+              "type": "select",
+              "options": [
+                "default",
+                "left",
+                "center",
+                "right",
+                "justify"
+              ],
+              "hint": "How the rules text lines up across the box. Default keeps the layer's own."
+            },
+            {
+              "path": "fit.anchor",
+              "label": "Fit: anchor (text point)",
+              "type": "searchSelect",
+              "rows": [
+                "top",
+                "middle",
+                "bottom"
+              ],
+              "columns": [
+                "left",
+                "center",
+                "right"
+              ],
+              "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below.",
+              "offLabel": "Off"
+            },
+            {
+              "path": "fit.anchorAt",
+              "label": "Fit: anchor at (box point)",
+              "type": "searchSelect",
+              "rows": [
+                "top",
+                "middle",
+                "bottom"
+              ],
+              "columns": [
+                "left",
+                "center",
+                "right"
+              ],
+              "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward.",
+              "offLabel": "Off"
+            },
+            {
+              "path": "fit",
+              "label": "Fit spacing",
+              "type": "boxModel",
+              "sides": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ],
+              "layers": [
+                {
+                  "id": "margin",
+                  "label": "margin",
+                  "path": "margin",
+                  "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 14%, transparent)"
+                },
+                {
+                  "id": "padding",
+                  "label": "padding",
+                  "path": "padding",
+                  "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 26%, transparent)"
+                }
+              ],
+              "hint": "Padding and margin for this rule, in % of card width. Blank sides follow the global values."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "textPart",
+      "label": "Selected text",
+      "file": "{gameRoot}/content/settings/art.json#balanceIllustratedCard",
+      "entries": [
+        {
+          "path": "",
+          "label": "Selected text"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "id": "handFeel",
+      "label": "Hand feel",
+      "file": "games/ashenspire/content/settings/art.json#balanceHandFeel",
+      "entries": [
+        {
+          "path": "",
+          "label": "Hand feel"
+        }
+      ],
+      "fields": [
+        {
+          "path": "hoverScale",
+          "label": "Hover scale",
+          "type": "number",
+          "hint": "How much a card grows under the pointer. 1 is its resting size."
+        },
+        {
+          "path": "selectedScale",
+          "label": "Selected scale",
+          "type": "number",
+          "hint": "How much the selected card grows. 1 is its resting size."
+        },
+        {
+          "path": "extraLiftCardHeights",
+          "label": "Extra lift",
+          "type": "number",
+          "hint": "Extra rise of the selected card in card heights, on top of the layout's own lift. 0 is today's lift."
+        },
+        {
+          "path": "transformMs",
+          "label": "Ease (ms)",
+          "type": "number",
+          "hint": "Milliseconds a card takes to ease between resting, hover and selected. 0 jumps at once."
+        },
+        {
+          "path": "selectedZ",
+          "label": "Selected stacking",
+          "type": "number",
+          "hint": "Stacking level of the selected card, so it draws over its neighbours."
+        }
+      ]
+    },
+    {
       "id": "cardCharge",
       "label": "Card costs",
       "file": "games/ashenspire/content/settings/cards.json#balanceCardCharge",
@@ -2644,7 +3680,13 @@
       "$include": "sections/derivedStats.json"
     },
     {
+      "$include": "sections/handRules.json"
+    },
+    {
       "$include": "sections/coreStats.json"
+    },
+    {
+      "$include": "sections/features.json"
     },
     {
       "$include": "sections/systemModules.json"
@@ -2656,7 +3698,13 @@
       "$include": "sections/classUnlocks.json"
     },
     {
-      "$include": "sections/equipment.json"
+      "$include": "sections/weapons.json"
+    },
+    {
+      "$include": "sections/armour.json"
+    },
+    {
+      "$include": "sections/classes.json"
     }
   ]
 }

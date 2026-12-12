@@ -90,6 +90,8 @@ const RULES_PATH = 'rules';
 const DEFENSE_FAMILY = 'defense';
 const MODIFIERS_FAMILY = 'modifiers';
 const INPUT_EVENT = 'input';
+const NUMBER_INPUT = UI_CONFIG.formKit.numberInput;
+const COMMIT_EVENT = NUMBER_INPUT.events.blur;
 const ARIA_ATTRIBUTE = 'aria-label';
 const ARIA_SELECTOR = `[${ARIA_ATTRIBUTE}]`;
 
@@ -677,12 +679,12 @@ test('a part field that names its type saves a number, and its blankIs when empt
         const control = renderers[PARTS_TYPE].Control(partsField, burn.parts, context);
         const input = [...control.querySelectorAll(ARIA_SELECTOR)]
             .find((node) => node.getAttribute(ARIA_ATTRIBUTE) === capSpec.label);
-        assert.equal(input.getAttribute('type'), capSpec.type);
+        assert.equal(input.getAttribute(NUMBER_INPUT.inputModeAttribute), NUMBER_INPUT.inputMode);
         input.value = '3';
-        input.dispatchEvent(new Event(INPUT_EVENT));
+        input.dispatchEvent(new Event(COMMIT_EVENT));
         assert.equal(changes.at(-1).coreElement.cap, 3);
         input.value = '';
-        input.dispatchEvent(new Event(INPUT_EVENT));
+        input.dispatchEvent(new Event(COMMIT_EVENT));
         assert.equal(changes.at(-1).coreElement.cap, capSpec.blankIs);
     });
 });

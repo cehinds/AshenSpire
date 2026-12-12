@@ -58,6 +58,8 @@ export function tagContextProblems(b, err, ctx) {
     tagIds,
     nodeIds,
     skillIds,
+    // The combat rules name the hand-glow field a trigger may carry beside the listed ones.
+    extraTriggerFields: [b.balance?.combatRules?.handGlow?.triggerFlag].filter(Boolean),
     attributeDefs: Array.isArray(b.attributes) ? b.attributes : undefined,
   };
   ValidateConditionMacros(vctx, validatePredicate);

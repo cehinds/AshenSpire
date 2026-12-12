@@ -6,14 +6,15 @@
   "canonicalEncoding": "ashen.canonical-json@1",
   "hashAlgorithm": "sha256",
   "numericPolicy": "ashen.adapter-numbers@1",
-  "$note_flowKeys": "game.json keys that hold the flow (engine/core/scenes). resolveGameAuthor leaves them out of the rules profile and its hash.",
+  "$note_flowKeys": "game.json keys that hold the flow (engine/core/scenes) and the feature switches (src/model/gameFeatures). resolveGameAuthor leaves them out of the rules profile and its hash.",
   "$note_pinKeys": "game.json keys that pin versions (engine: the engine range tools/build-game.mjs checks). resolveGameAuthor leaves them out of the rules profile and its hash.",
   "pinKeys": [
     "engine"
   ],
   "flowKeys": [
     "entry",
-    "scenes"
+    "scenes",
+    "features"
   ],
   "$note_hostKeys": "game.json keys that tell hosts how to run the game (engine/host). resolveGameAuthor leaves them out of the rules profile and its hash.",
   "hostKeys": [

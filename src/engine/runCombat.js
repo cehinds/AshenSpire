@@ -155,6 +155,14 @@ export function runCombatPlayer(run) {
  * equipment's own are added here. `player` overrides single player fields
  * (the screenshot door's Poise override).
  */
+// An encounter that opts out of scaling fights its enemies as their sheets state them.
+const UNSCALED_FIGHT = Object.freeze({
+  hpMult: levelsConfig.defaultHpMult,
+  damageMult: levelsConfig.defaultDamageMult,
+  levelOverride: null,
+  enemies: null,
+});
+
 export function createRunCombat({
   registries, rng, run, enemyIds: requestedEnemyIds, encounter = null, settings = {},
   hpMult = 1, enemyDamageMult = 1, enemyStatuses = [], playerStatuses = [], player = {},
@@ -170,16 +178,19 @@ export function createRunCombat({
   const configuredRatings = configuredCombat(run) ? gameProfileRatingReceipt(registries, run) : null;
   const enemiesMap = new Map((registries?.enemies?.all?.() || []).map(def => [def.id, def]));
   const syntheticEncounter = encounter || { id: enemyIds.join(','), enemies: enemyIds, pool: 'normal' };
-  const progScale = ResolveRuntimeProgressionScale(
-    registries?.balance?.levels,
-    syntheticEncounter,
-    enemiesMap,
-    {
-      act: Number.isSafeInteger(run.actNumber) && run.actNumber > 0 ? run.actNumber : 1,
-      floor: Number.isSafeInteger(run.floor) && run.floor > 0 ? run.floor : 1,
-      pool: syntheticEncounter.pool || 'normal',
-    },
-  );
+  const scaled = syntheticEncounter[levelsConfig.scalingKey] !== false;
+  const progScale = !scaled
+    ? UNSCALED_FIGHT
+    : ResolveRuntimeProgressionScale(
+      registries?.balance?.levels,
+      syntheticEncounter,
+      enemiesMap,
+      {
+        act: Number.isSafeInteger(run.actNumber) && run.actNumber > 0 ? run.actNumber : 1,
+        floor: Number.isSafeInteger(run.floor) && run.floor > 0 ? run.floor : 1,
+        pool: syntheticEncounter.pool || 'normal',
+      },
+    );
   const effectiveEnemyIds = Array.isArray(progScale.enemies)
     && progScale.enemies.length > levelsConfig.zero
     ? progScale.enemies
@@ -197,8 +208,11 @@ export function createRunCombat({
         : levelValue
     ),
   );
-  const effectiveHpMult = hpMult * progScale.hpMult;
-  const effectiveDamageMult = enemyDamageMult * progScale.damageMult;
+  // A fight that opts out of scaling ignores the seat tier multipliers its caller passes too.
+  const callerHpMult = scaled ? hpMult : levelsConfig.defaultHpMult;
+  const callerDamageMult = scaled ? enemyDamageMult : levelsConfig.defaultDamageMult;
+  const effectiveHpMult = callerHpMult * progScale.hpMult;
+  const effectiveDamageMult = callerDamageMult * progScale.damageMult;
   const combat = createCombat({
     ...(knowledgeRun ? { knowledge: { rules: run.enemyKnowledgeRules, encounter: knowledgeRun.enemyKnowledgeState.currentEncounter,
       bankable: knowledgeRun.enemyKnowledgeState.bankable, profiles: { player: mergeEnemyKnowledge(knowledgeRun.enemyKnowledgeState.pending, enemyKnowledgeProfile) } } } : {}),
@@ -233,9 +247,10 @@ export function createRunCombat({
       ...player },
     enemyIds: effectiveEnemyIds,
     enemyRows: encounter?.rows || [],
-    enemyLevels: resolvedLevels,
-    enemyLevelSteps: EnemyLevelStepsForFight(run, effectiveEnemyIds),
+    enemyLevels: scaled ? resolvedLevels : [],
+    enemyLevelSteps: scaled ? EnemyLevelStepsForFight(run, effectiveEnemyIds) : [],
     hpMult: effectiveHpMult,
+    enemyScaling: scaled,
     enemyDamageMult: effectiveDamageMult,
     enemyStatuses,
     beforeFirstIntents,
