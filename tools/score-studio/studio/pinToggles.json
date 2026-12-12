@@ -3,7 +3,7 @@
   "words": {
     "label": "Pin edges",
     "needTarget": "Pick a layer in Pin to first.",
-    "pinned": "{edge} edge pinned, {offset} card widths from the layer. Click to unpin.",
+    "pinned": "{edge} edge pinned, {offset}% of card width from the layer. Click to unpin.",
     "free": "{edge} edge free. Click to pin it where it is."
   },
   "edges": [
@@ -29,7 +29,6 @@
   "boxPart": "rules",
   "blank": "",
   "percent": 100,
-  "digits": 2,
   "click": "click",
   "tags": {
     "div": "div",

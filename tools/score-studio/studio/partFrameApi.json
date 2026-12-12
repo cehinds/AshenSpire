@@ -29,6 +29,7 @@
     "edges": "edges"
   },
   "percent": 100,
+  "decimals": 2,
   "defaultDetachedSize": {
     "w": 100,
     "h": 20
@@ -70,25 +71,25 @@
           "key": "top",
           "label": "Top",
           "unit": "cqw",
-          "note": "Offset from the target's top edge, in card widths. Blank: not pinned."
+          "note": "Offset from the target's top edge, in % of the card width. Blank: not pinned."
         },
         {
           "key": "right",
           "label": "Right",
           "unit": "cqw",
-          "note": "Offset from the target's right edge, in card widths. Blank: not pinned."
+          "note": "Offset from the target's right edge, in % of the card width. Blank: not pinned."
         },
         {
           "key": "bottom",
           "label": "Bottom",
           "unit": "cqw",
-          "note": "Offset from the target's bottom edge, in card widths. Blank: not pinned."
+          "note": "Offset from the target's bottom edge, in % of the card width. Blank: not pinned."
         },
         {
           "key": "left",
           "label": "Left",
           "unit": "cqw",
-          "note": "Offset from the target's left edge, in card widths. Blank: not pinned."
+          "note": "Offset from the target's left edge, in % of the card width. Blank: not pinned."
         }
       ]
     }

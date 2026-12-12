@@ -15,10 +15,46 @@ import {
 } from '../engineAdapter.js';
 
 const FIRST = 0;
-const { paths, keys, percent } = config;
+const { paths, keys, percent, decimals } = config;
 
 /** The frame fields and the pin the part panel shows, with labels, units and notes. */
 export const PartFrameSchema = config.schema;
+
+/**
+ * A frame or pin number at the precision the frame fields use.
+ * @param {*} value A number, or blank text, which is returned as it is.
+ * @returns {*} The rounded number.
+ */
+export function RoundPartValue(value)
+{
+    return typeof value === 'number'
+        ? Number(value.toFixed(decimals))
+        : value;
+}
+
+function roundEntries(values)
+{
+    return Object.fromEntries(Object.entries(values ?? {})
+        .map(([key, value]) => [key, RoundPartValue(value)]));
+}
+
+function roundedChange(change)
+{
+    const rounded = { ...change };
+    if (change[keys.frame])
+    {
+        rounded[keys.frame] = roundEntries(change[keys.frame]);
+    }
+    if (change[keys.pin])
+    {
+        rounded[keys.pin] = {
+            ...change[keys.pin],
+            [keys.edges]: roundEntries(change[keys.pin][keys.edges]),
+        };
+    }
+
+    return rounded;
+}
 
 async function artRoot()
 {
@@ -124,13 +160,14 @@ export function ResolvePartFrame(face, partId)
 /**
  * Writes a part's frame and pin, replacing the keys given.
  * @param {string} partId The part.
- * @param {{frame?: object, pin?: object}} change The frame values and pin to set.
+ * @param {{frame?: object, pin?: object}} rawChange The frame values and pin to set.
  * @param {{scope?: string}} options The scope; frames are written for every card today.
  * @returns {Promise<void>}
  */
 // Frames are written for every card today, so the scope is accepted and not yet used.
-export async function WritePartFrame(partId, change, options = {})
+export async function WritePartFrame(partId, rawChange, options = {})
 {
+    const change = roundedChange(rawChange);
     const { store, root } = await artRoot();
     const layerId = config.layerParts[partId];
     if (layerId)

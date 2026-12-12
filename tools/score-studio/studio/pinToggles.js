@@ -2,7 +2,7 @@
 // to pin it to the pin target where it is now, click again to free it.
 import config from './pinToggles.json' with { type: 'json' };
 import { FillTemplate } from '../engineAdapter.js';
-import { ResolvePartFrame, WritePartFrame } from './partFrameApi.js';
+import { ResolvePartFrame, RoundPartValue, WritePartFrame } from './partFrameApi.js';
 
 const { words, classes, attributes, tags } = config;
 
@@ -15,7 +15,7 @@ function edgeGap(edge, part, target, faceWidth)
         left: part.left - target.left,
     };
 
-    return Number((gaps[edge] / faceWidth * config.percent).toFixed(config.digits));
+    return RoundPartValue(gaps[edge] / faceWidth * config.percent);
 }
 
 function targetRect(face, pinTo)
@@ -51,7 +51,7 @@ function edgeBar(edge, pin, face, onChange)
     bar.setAttribute(attributes.edge, edge);
     bar.disabled = !pin.to;
     bar.title = pin.to
-        ? FillTemplate(isPinned ? words.pinned : words.free, { edge, offset })
+        ? FillTemplate(isPinned ? words.pinned : words.free, { edge, offset: RoundPartValue(offset) })
         : words.needTarget;
     bar.addEventListener(config.click, async () =>
     {
