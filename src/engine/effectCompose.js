@@ -5,7 +5,11 @@
 import * as Triggers from './triggers.js';
 import * as Targets from './actions/actionTargets.js';
 import * as Expanded from './combatExpansionActions.js';
+import * as Riders from './abilityRiders.js';
 import { hasCardChoice } from './cardZones.js';
+import { effectGrammarConfig } from '../model/effectConfig.js';
+
+const { nested: NESTED } = effectGrammarConfig;
 
 const FIRST = 0;
 const STEP = 1;
@@ -54,17 +58,52 @@ function withDepth(ctx, run)
     }
 }
 
+// Where a list of effects sits inside its parent: the field that holds it, or the option's.
+function listPath(parent, effects)
+{
+    const field = NESTED.effectLists.find(name => parent[name] === effects);
+    if (field)
+    {
+        return [field];
+    }
+    const option = (parent[NESTED.optionsField] ?? NONE)
+        .find(candidate => candidate[NESTED.optionEffectsField] === effects);
+    return option
+        ? [
+            NESTED.optionsField,
+            option[NESTED.optionIdField],
+            NESTED.optionEffectsField,
+        ]
+        : NONE;
+}
+
+function childPath(action, effects, index)
+{
+    return [
+        Riders.EffectKey(action, action.effect),
+        ...listPath(action.effect, effects),
+        index,
+    ].join(NESTED.pathSeparator);
+}
+
 function stepsOf(ctx, action, effects, overrides = {})
 {
     const base = { ...action };
     delete base[resumeFlagOf(ctx)];
-    return (effects ?? NONE).map(effect => (
+    const steps = (effects ?? NONE).map((effect, index) => (
         {
             ...base,
             ...overrides,
+            meta: {
+                ...base.meta,
+                ...overrides.meta,
+                effectPath: childPath(action, effects, index),
+            },
             effect,
         }
     ));
+    Riders.attachHeldCharges(ctx, steps);
+    return steps;
 }
 
 function heldCount(ctx)
