@@ -17,6 +17,13 @@ import {
     IsFiltering,
     SelectedPath,
 } from './explorerFilters.js';
+import {
+    KeepRows,
+    PatchFileRow,
+    PatchFolderRow,
+    RowKey,
+    RowSignature,
+} from './explorerKeep.js';
 import { OpenExplorerMenu } from './explorerMenu.js';
 import {
     ExplorerRows,
@@ -37,6 +44,7 @@ const {
     indent,
     attributes,
     visibility,
+    changedMarkText,
 } = explorer;
 const TEXT_ROOT = 'workspaceExplorer.explorer';
 const LAST = -1;
@@ -53,6 +61,9 @@ const ui = {
     scrollPending: false,
     focusKey: null,
     stale: false,
+    records: new Map(),
+    label: null,
+    empty: null,
 };
 const rowNodes = new WeakMap();
 
@@ -136,7 +147,7 @@ function wireRow(row, node, focusKey)
         event.preventDefault();
         event.stopPropagation();
         row.focus();
-        OpenExplorerMenu(node, event, hooks, row);
+        OpenExplorerMenu(rowNodes.get(row), event, hooks, row);
     });
 }
 
@@ -153,7 +164,7 @@ function fileRow(file, depth)
     );
     if (file.changed)
     {
-        row.append(El(DomTag.Span, classes.changedMark, 'M'));
+        row.append(El(DomTag.Span, classes.changedMark, changedMarkText));
     }
     if (file.generated)
     {
@@ -162,10 +173,17 @@ function fileRow(file, depth)
         row.append(mark);
     }
     row.title = fileTip(file);
-    row.addEventListener(DomEvent.Click, () => openFile(file));
+    row.addEventListener(DomEvent.Click, () => openFile(rowNodes.get(row).file));
     wireRow(row, { file }, file.path);
     WireRowDrag(row, file);
     return row;
+}
+
+function folderTip(entry)
+{
+    return entry.hasChanged
+        ? StudioText(explorer.textKeys.folderChangedTip, { path: entry.key })
+        : words('folderTip', { path: entry.key });
 }
 
 function folderRow(entry)
@@ -191,12 +209,27 @@ function folderRow(entry)
             El(DomTag.Span, classes.folderDot),
         );
     }
-    row.title = entry.hasChanged
-        ? StudioText(explorer.textKeys.folderChangedTip, { path: entry.key })
-        : words('folderTip', { path: entry.key });
+    row.title = folderTip(entry);
     row.addEventListener(DomEvent.Click, () => toggleFolder(entry.key));
     wireRow(row, { key: entry.key }, entry.key);
     return row;
+}
+
+// A kept row follows the file's or folder's state without being rebuilt; its menu and click read
+// the node set here.
+function patchFileRow(row, file)
+{
+    rowNodes.set(row, { file });
+    PatchFileRow(row, file.path === ActivePath(), Boolean(file.changed));
+}
+
+function patchFolderRow(row, entry)
+{
+    rowNodes.set(row, { key: entry.key });
+    if (PatchFolderRow(row, entry.folded, Boolean(entry.hasChanged)))
+    {
+        row.title = folderTip(entry);
+    }
 }
 
 // Follow the selection: open the folders that hold the selected record, once per new selection.
@@ -230,20 +263,65 @@ function listRows(files)
     });
 }
 
-function buildList()
+function rowEntry(row)
+{
+    if (row.type === RowTypes.folder)
+    {
+        return {
+            key: RowKey(row.type, row.key),
+            signature: RowSignature([row.key, row.name, row.depth]),
+            build: () => folderRow(row),
+            patch: (node) => patchFolderRow(node, row),
+        };
+    }
+    const { file } = row;
+    return {
+        key: RowKey(row.type, file.path),
+        signature: RowSignature([
+            file.path,
+            file.name,
+            file.kind,
+            file.ref,
+            file.label,
+            file.generated,
+            row.depth,
+        ]),
+        build: () => fileRow(file, row.depth),
+        patch: (node) => patchFileRow(node, file),
+    };
+}
+
+function setText(node, text)
+{
+    if (node.textContent !== text)
+    {
+        node.textContent = text;
+    }
+}
+
+// Rows keep their nodes by key: a redraw adds, removes and patches only what changed.
+function fillList(list)
 {
     const files = CurrentExplorerFiles();
     revealSelected(files);
-    const list = El(DomTag.Div, classes.list);
     const { rows, count } = listRows(files);
-    list.append(El(DomTag.Div, classes.sectionLabel, words('sectionLabel', { count })));
+    setText(ui.label, words('sectionLabel', { count }));
+    const heads = [ui.label];
     if (!rows.length)
     {
-        list.append(El(DomTag.Div, classes.muted, words('nothing')));
+        ui.empty ??= El(DomTag.Div, classes.muted, words('nothing'));
+        heads.push(ui.empty);
     }
-    rows.forEach((row) => list.append(row.type === RowTypes.folder
-        ? folderRow(row)
-        : fileRow(row.file, row.depth)));
+    ui.records = KeepRows(list, heads, ui.records, rows.map(rowEntry));
+}
+
+function buildList()
+{
+    ui.records = new Map();
+    ui.label = El(DomTag.Div, classes.sectionLabel);
+    ui.empty = null;
+    const list = El(DomTag.Div, classes.list);
+    fillList(list);
     return list;
 }
 
@@ -309,11 +387,9 @@ export function PaintExplorerList()
     }
     ui.stale = false;
     const key = focusedKey(ui.list);
-    const list = buildList();
-    ui.list.replaceWith(list);
-    ui.list = list;
-    refocus(list, key);
-    scrollToSync(list);
+    fillList(ui.list);
+    refocus(ui.list, key);
+    scrollToSync(ui.list);
 }
 
 function collapseAll()

@@ -35,6 +35,18 @@
     "explorerView": "explorer-view",
     "codeView": "code-view"
   },
+  "keys": {
+    "$note": "A kept row's key is its kind and its path or folder key, joined by this.",
+    "separator": "|"
+  },
+  "changedMarkText": "M",
+  "patchSelectors": {
+    "$note": "Where a kept row's marks are found when it is patched; they match the classes below.",
+    "changedMark": ".x-git",
+    "generatedMark": ".x-gen",
+    "caret": ".caret",
+    "folderMarks": ".grow, .x-folder-dot"
+  },
   "visibility": {
     "$note": "A pane is hidden while it sits in a flyout whose dock has no open flyout; the list then waits to be redrawn.",
     "flyoutSelector": ".flyout",

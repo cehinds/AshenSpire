@@ -1898,6 +1898,9 @@
     "tools/score-studio/studio/workspace/explorer/explorerInstall.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/explorer/explorerKeep.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/explorer/explorerKeys.js": {
       "max": 3
     },
@@ -1920,7 +1923,7 @@
       "max": 10
     },
     "tools/score-studio/studio/workspace/explorer/explorerView.js": {
-      "max": 16
+      "max": 15
     },
     "tools/score-studio/studio/workspace/gallery/galleryActions.js": {
       "max": 4
