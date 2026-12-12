@@ -644,17 +644,35 @@ function previewCard(
     );
     let selfBlockGained = 0;
     // A gate reads the card's state as the preview has it now, as the play reads it when it runs.
-    const gateHolds = (gate, target) => !gate || evalPredicate(combat, gate, {
-        owner: p,
-        source: p,
-        target,
-        card: action.card,
-        meta: action.meta,
-    });
+    // It also sees the Block the card's earlier effects gave the player, which the preview tracks.
+    const projectedSelf = (read) =>
+    {
+        const gained = selfBlockGained;
+        p.block = (p.block || 0) + gained;
+        try
+        {
+            return read();
+        }
+        finally
+        {
+            p.block -= gained;
+        }
+    };
+    const gateHolds = (gate, target) => !gate || projectedSelf(() => evalPredicate(
+        combat,
+        gate,
+        {
+            owner: p,
+            source: p,
+            target,
+            card: action.card,
+            meta: action.meta,
+        },
+    ));
     const composedRows = (eff, i, depth, primary) =>
     {
         const children = depth < MaxComposeDepth(combat)
-            ? Compose.PlannedChildren(combat, action, eff)
+            ? projectedSelf(() => Compose.PlannedChildren(combat, action, eff))
             : [];
         const group = {
             effects: children,
@@ -665,11 +683,15 @@ function previewCard(
         // The play hands out the charge across the whole sibling list before it runs any child.
         const charged = children.map(child => ({ effect: child, meta: {} }));
         charged.forEach(row => R.attachAbilityCharges(row, charges, applied, combat));
-        const holds = children.map(child => gateHolds(child.if, primary));
         return children.map((child, index) => (
             {
-                holds: holds[index],
-                row: previewEffect(child, i, depth + COMPOSE_STEP, { group, index, charge: charged[index].meta }),
+                holds: gateHolds(child.if, primary),
+                row: previewEffect(
+                    child,
+                    i,
+                    depth + COMPOSE_STEP,
+                    { group, index, charge: charged[index].meta },
+                ),
             }
         ));
     };

@@ -2,6 +2,7 @@
 // the children it would run, and their total when they all deal or apply the same kind of amount.
 const NONE = 0;
 const ONE = 1;
+const DAMAGE_OP = 'damage';
 
 export const TOP_DEPTH = 0;
 export const COMPOSE_STEP = 1;
@@ -13,6 +14,14 @@ export function MaxComposeDepth(combat)
     return combat.registries.balance.combatRules.compose.maxDepth;
 }
 
+// A damage row's amount is one hit; what it deals is all its hits.
+function amountOf(row)
+{
+    return row.op === DAMAGE_OP && typeof row.totalDamage === 'number'
+        ? row.totalDamage
+        : row.value;
+}
+
 function totalOf(running)
 {
     const kinds = new Set(running.map(({ row }) => row.op));
@@ -22,7 +31,7 @@ function totalOf(running)
         return NONE;
     }
     return kinds.size === ONE && numeric
-        ? running.reduce((sum, { row }) => sum + row.value, NONE)
+        ? running.reduce((sum, { row }) => sum + amountOf(row), NONE)
         : null;
 }
 

@@ -10,7 +10,8 @@ for (const name of fixture.composedCases)
     {
         for (const options of MODES)
         {
-            for (const withCharge of [false, true])
+            const charges = fixture.chargeFreeCases.includes(name) ? [false] : [false, true];
+            for (const withCharge of charges)
             {
                 const [row] = ShownRows(fixture.effects[name], options, withCharge);
                 const played = PlayedDamage(fixture.effects[name], options, withCharge);
