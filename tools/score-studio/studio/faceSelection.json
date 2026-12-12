@@ -1,5 +1,5 @@
 {
-  "$note": "Which parts of a card face Studio lets you hover and select, and how the selection looks and behaves. Add a part here to make it selectable. A part names its CSS selector, its Game rules section (opened on select), its kind, and for a mark which attribute names it.",
+  "$note": "drill lists the text lines that a click selects the text box for first; a double-click or Ctrl+click selects the line and Esc goes back up to the box. Which parts of a card face Studio lets you hover and select, and how the selection looks and behaves. Add a part here to make it selectable. A part names its CSS selector, its Game rules section (opened on select), its kind, and for a mark which attribute names it.",
   "faceSelector": ".illustrated-card-face",
   "faceKeyHosts": [
     {
@@ -15,6 +15,18 @@
   "keys": {
     "clear": "Escape",
     "addModifier": "shiftKey"
+  },
+  "drill": {
+    "outerFirst": [
+      "keyword",
+      "ability",
+      "reminder"
+    ],
+    "doubleClickCount": 2,
+    "keys": [
+      "ctrlKey",
+      "metaKey"
+    ]
   },
   "events": {
     "changed": "studio:face-selection-change"

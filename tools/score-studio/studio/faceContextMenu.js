@@ -131,9 +131,21 @@ function itemsFor(context)
     return config.items.map((item) => itemFor(item, context)).filter(Boolean);
 }
 
+// Moveable's drag area and handles sit above the card, so the press target is not inside the
+// host; the point is.
+function inHostAt(target, x, y)
+{
+    return config.hostSelectors.some((selector) => target.closest?.(selector)
+        || [...document.querySelectorAll(selector)].some((host) =>
+        {
+            const rect = host.getBoundingClientRect();
+            return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+        }));
+}
+
 function resolvePress({ target, x, y })
 {
-    const inHost = config.hostSelectors.some((selector) => target.closest?.(selector));
+    const inHost = inHostAt(target, x, y);
     const parts = inHost
         ? PartsAtPoint(x, y)
         : [];

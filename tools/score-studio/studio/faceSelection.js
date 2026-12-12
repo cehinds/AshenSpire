@@ -344,6 +344,23 @@ export function ApplyFaceSelection(entries, mode)
     }
 }
 
+function drillsDown(event)
+{
+    return event.detail >= config.drill.doubleClickCount
+        || config.drill.keys.some((key) => event[key]);
+}
+
+// A line of a text box selects the box first; a double-click or Ctrl+click goes down to the line.
+function entryToSelect(entry, event)
+{
+    const alreadyHeld = selection.some((existing) => sameEntry(existing, entry));
+    if (!config.drill.outerFirst.includes(entry.partId) || alreadyHeld || drillsDown(event))
+    {
+        return entry;
+    }
+    return ParentPartOf(entry) ?? entry;
+}
+
 function onClick(event)
 {
     if (event.target.closest?.(config.ignoreSelector))
@@ -355,7 +372,7 @@ function onClick(event)
     {
         return;
     }
-    select(entry, event[config.keys.addModifier]);
+    select(entryToSelect(entry, event), event[config.keys.addModifier]);
 }
 
 function onMove(event)
@@ -375,10 +392,20 @@ function onMove(event)
 
 function onKey(event)
 {
-    if (event.key === config.keys.clear)
+    if (event.key !== config.keys.clear)
     {
-        ClearFaceSelection();
+        return;
     }
+    const [only] = selection;
+    const parent = selection.length === config.single && config.drill.outerFirst.includes(only.partId)
+        ? ParentPartOf(only)
+        : null;
+    if (parent)
+    {
+        select(parent, false);
+        return;
+    }
+    ClearFaceSelection();
 }
 
 function ensureOverlay()
