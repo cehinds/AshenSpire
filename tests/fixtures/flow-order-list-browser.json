@@ -9,6 +9,8 @@
   "settleMs": 1200,
   "stepMs": 3,
   "dragSteps": 8,
+  "nudgeSteps": 3,
+  "halfDivisor": 2,
   "dragNudgePx": 4,
   "dragLeftPx": 20,
   "dragTopPx": 3,

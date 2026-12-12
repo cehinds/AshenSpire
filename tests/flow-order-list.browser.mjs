@@ -63,10 +63,10 @@ async function dragReminderAboveEffect(page)
     await page.locator(selectors.list).scrollIntoViewIfNeeded();
     const from = await rowOf(page, rows.reminder).boundingBox();
     const to = await rowOf(page, rows.effect).boundingBox();
-    const middle = from.y + from.height / 2;
+    const middle = from.y + from.height / cases.halfDivisor;
     await page.mouse.move(from.x + cases.dragLeftPx, middle);
     await page.mouse.down();
-    await page.mouse.move(from.x + cases.dragLeftPx, middle - cases.dragNudgePx, { steps: 3 });
+    await page.mouse.move(from.x + cases.dragLeftPx, middle - cases.dragNudgePx, { steps: cases.nudgeSteps });
     await page.mouse.move(to.x + cases.dragLeftPx, to.y + cases.dragTopPx, { steps: cases.dragSteps });
     await page.mouse.up();
     await page.waitForTimeout(cases.settleMs);
