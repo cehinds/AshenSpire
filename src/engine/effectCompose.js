@@ -4,11 +4,17 @@
 // names a for-each can walk over: balance.combatRules.compose.
 import { evalPredicate } from './triggers.js';
 import { EvalNum, ResolveTargets } from './actions/actionTargets.js';
+import { hasCardChoice } from './cardZones.js';
 
 const FIRST = 0;
 const STEP = 1;
 const NONE = [];
 const depthByCombat = new WeakMap();
+
+function resumeFlagOf(ctx)
+{
+    return rulesOf(ctx).resumeFlag;
+}
 
 function rulesOf(ctx)
 {
@@ -47,23 +53,68 @@ function withDepth(ctx, run)
     }
 }
 
-function runEffects(ctx, action, effects, execute, overrides = {})
+function stepsOf(ctx, action, effects, overrides = {})
+{
+    const base = { ...action };
+    delete base[resumeFlagOf(ctx)];
+    return (effects ?? NONE).map(effect => (
+        {
+            ...base,
+            ...overrides,
+            effect,
+        }
+    ));
+}
+
+function heldCount(ctx)
+{
+    let count = FIRST;
+    while (ctx.queue[count]?.[resumeFlagOf(ctx)])
+    {
+        count += STEP;
+    }
+    return count;
+}
+
+// A card choice pauses the paid-action queue: the steps not yet run wait there as actions of
+// their own, so each choice is asked and answered before the next step runs. Steps an inner
+// suspension just held sit first in the queue; ours go right after them.
+function holdRemaining(ctx, steps, heldBefore)
+{
+    const innerHeld = heldCount(ctx) - heldBefore;
+    const held = steps.map(step => (
+        {
+            ...step,
+            [resumeFlagOf(ctx)]: true,
+        }
+    ));
+    ctx.queue.splice(innerHeld, FIRST, ...held);
+}
+
+function runSteps(ctx, steps, execute)
 {
     withDepth(ctx, () =>
     {
-        for (const effect of effects ?? NONE)
+        for (let index = FIRST; index < steps.length; index += STEP)
         {
             if (ctx.result)
             {
                 return;
             }
-            execute(ctx, {
-                ...action,
-                ...overrides,
-                effect,
-            });
+            const heldBefore = heldCount(ctx);
+            execute(ctx, steps[index]);
+            if (hasCardChoice(ctx))
+            {
+                holdRemaining(ctx, steps.slice(index + STEP), heldBefore);
+                return;
+            }
         }
     });
+}
+
+function runEffects(ctx, action, effects, execute, overrides = {})
+{
+    runSteps(ctx, stepsOf(ctx, action, effects, overrides), execute);
 }
 
 function ownerPiles(ctx, action)
@@ -129,17 +180,19 @@ function eachRows(ctx, action, eff)
 
 function runEach(ctx, action, eff, execute)
 {
-    for (const row of eachRows(ctx, action, eff))
-    {
-        const meta = {
-            ...action.meta,
-            each: row.each,
-        };
-        runEffects(ctx, {
+    const steps = eachRows(ctx, action, eff).flatMap(row => stepsOf(
+        ctx,
+        {
             ...action,
-            meta,
-        }, eff.do, execute, row.overrides);
-    }
+            meta: {
+                ...action.meta,
+                each: row.each,
+            },
+        },
+        eff.do,
+        row.overrides,
+    ));
+    runSteps(ctx, steps, execute);
 }
 
 function chosenOption(action, eff)
@@ -161,10 +214,8 @@ export function ComposeHandlers(execute)
         repeat: (ctx, action, eff) =>
         {
             const times = Math.min(EvalNum(ctx, action, eff.times, FIRST), rulesOf(ctx).maxRepeat);
-            for (let round = FIRST; round < times; round += STEP)
-            {
-                runEffects(ctx, action, eff.do, execute);
-            }
+            const rounds = Array.from({ length: times }, () => stepsOf(ctx, action, eff.do));
+            runSteps(ctx, rounds.flat(), execute);
         },
         chance: (ctx, action, eff) =>
         {

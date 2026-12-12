@@ -363,6 +363,69 @@
       "damageSchool": "physical"
     },
     {
+      "id": "fixture.compose.chooseNested",
+      "name": "fixture.compose.chooseNested",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "repeat",
+          "times": 1,
+          "do": [
+            {
+              "op": "ifElse",
+              "when": {
+                "p": "hasBlock",
+                "of": "owner"
+              },
+              "then": [],
+              "else": [
+                {
+                  "op": "chooseOne",
+                  "options": [
+                    {
+                      "id": "small",
+                      "name": "Small",
+                      "do": [
+                        {
+                          "op": "block",
+                          "target": "self",
+                          "amount": 4
+                        }
+                      ]
+                    },
+                    {
+                      "id": "large",
+                      "name": "Large",
+                      "do": [
+                        {
+                          "op": "block",
+                          "target": "self",
+                          "amount": 9
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "textTemplate": "fixture.compose.chooseNested",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    },
+    {
       "id": "fixture.compose.chainBlock",
       "name": "fixture.compose.chainBlock",
       "class": "colorless",
@@ -560,6 +623,25 @@
         }
       ],
       "block": 9
+    },
+    {
+      "name": "choose one nested in repeat and if/else plays the named option",
+      "plays": [
+        {
+          "card": "fixture.compose.chooseNested",
+          "choice": "large"
+        }
+      ],
+      "block": 9
+    },
+    {
+      "name": "choose one nested in repeat and if/else plays the first option when none is named",
+      "plays": [
+        {
+          "card": "fixture.compose.chooseNested"
+        }
+      ],
+      "block": 4
     },
     {
       "name": "an amount can read the plays in the current chain",
