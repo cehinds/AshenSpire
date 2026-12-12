@@ -5,6 +5,7 @@ import { clampStackCounts } from '../model/combatTacticsRules.js';
 import { formationOccupancyProblems } from '../model/formationOccupancy.js';
 import { enemyBurdenProblems } from './enemyBurdens.js';
 import { hasCardChoice } from './cardZones.js';
+import { PlayLogSnapshotField, RestorePlayLogs } from './playChain.js';
 import { validateGameProfileSnapshot, gameModule } from '../model/gameProfile.js';
 import { markVerifiedProfile } from '../model/verifiedProfiles.js';
 import { freezeProfile, configuredCombat } from './gameProfileCombat.js';
@@ -135,6 +136,7 @@ export function serializeCombatSnapshot(combat) {
     swapsLeft: combat.swapsLeft,
     ...(combat.proposalRewards ? {proposalRewards:combat.proposalRewards} : {}),
     piles: combat.piles,
+    ...PlayLogSnapshotField(combat),
     ...(combat.hiddenCards ? {hiddenCards:combat.hiddenCards} : {}),
     ...(hasCardChoice(combat) || combat.pendingReaction ? {
       ...(hasCardChoice(combat) ? { ...(combat.pendingAbilityDiscard ? {pendingAbilityDiscard:combat.pendingAbilityDiscard} : {pendingCardChoice:combat.pendingCardChoice}), pendingAbilityPlay: combat.pendingAbilityPlay } : {}),
@@ -334,6 +336,7 @@ export function restoreCombatSnapshot({
   for (const key of ['reactionRulesVersion', 'reactionRules', 'reactionStack', 'reactionCursor', 'reactionHandCleanup', 'pendingReaction', 'reactionResume', 'enemyReactionRolls', 'reactionRootPlay']) {
     if (saved[key] !== undefined) combat[key] = saved[key];
   }
+  RestorePlayLogs(combat, saved);
   if (saved.abilityQueue) {
     const groups = new Map();
     for (const action of [...saved.abilityQueue, ...(saved.reactionResume?.queue || [])]) {

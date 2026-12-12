@@ -30,6 +30,25 @@ function setLog(ctx, owner, log)
     };
 }
 
+/** The log state as a snapshot field, under the configured state key; empty when none is kept. */
+export function PlayLogSnapshotField(ctx)
+{
+    const { stateKey } = rulesOf(ctx);
+    return ctx[stateKey]
+        ? { [stateKey]: ctx[stateKey] }
+        : {};
+}
+
+/** Puts a snapshot's saved log state back on the restored combat. */
+export function RestorePlayLogs(ctx, saved)
+{
+    const { stateKey } = rulesOf(ctx);
+    if (saved[stateKey])
+    {
+        ctx[stateKey] = saved[stateKey];
+    }
+}
+
 /** The tags of every card the owner has played this turn, oldest first. */
 export function PlayLogOf(ctx, owner)
 {
@@ -43,6 +62,17 @@ export function ResetPlayLog(ctx, owner)
     {
         setLog(ctx, owner, []);
     }
+}
+
+/** Keeps a play's tags on its pending play to be logged when it resolves; logs at once if none. */
+export function HoldPlayForChain(ctx, owner, tags)
+{
+    if (ctx.pendingAbilityPlay)
+    {
+        ctx.pendingAbilityPlay.chainTags = tags;
+        return;
+    }
+    RecordPlay(ctx, owner, tags);
 }
 
 /** Appends one played card's tags; the log keeps only its newest plays. */

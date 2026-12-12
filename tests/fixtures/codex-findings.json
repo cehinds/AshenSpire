@@ -25,5 +25,6 @@
     "selection": "choose"
   },
   "choiceCommand": "chooseCards",
-  "playCommand": "playCard"
+  "playCommand": "playCard",
+  "chainFamily": "maneuver:"
 }
