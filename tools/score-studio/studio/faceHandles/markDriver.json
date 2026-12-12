@@ -1,11 +1,15 @@
 {
-    "$note": "What the mark driver counts to find a footer's size row, and which part kind is a whole group.",
+    "$note": "What the mark driver counts to find a footer's size row, and where a mark grows from when its size changes (its centre), which part kind is a whole group.",
     "counts": {
         "footer": {
             "container": ".card-sigil-band",
             "marks": ".card-action-icon"
         }
     },
+    "scaleAnchor": [
+        0.5,
+        0.5
+    ],
     "groupKind": "group",
     "blank": "",
     "keySeparator": ","

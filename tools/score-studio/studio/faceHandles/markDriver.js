@@ -53,6 +53,7 @@ function markIdFor(entry)
 export const MarkDriver = {
     Corners: true,
     Edges: false,
+    ScaleAnchor: config.scaleAnchor,
     Handles: (entry) => Boolean(MarkTargetOf(entry.partId)),
     async Begin(entry, element)
     {

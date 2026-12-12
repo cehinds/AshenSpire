@@ -32,13 +32,25 @@ async function writeMove(session, delta)
     await session.Move(delta, options);
 }
 
-async function writeScale(session, factor)
+// A scaled part grows about its anchor (a fraction of its own size); the shift puts the corner
+// Moveable held fixed back where it was, so the size and the position are written together.
+function scaleShift(start, end, face, anchor)
+{
+    const [anchorX, anchorY] = anchor;
+    const perCqw = face.width / config.cqwPerFace;
+    return {
+        x: (end.left - start.left + anchorX * (end.width - start.width)) / perCqw,
+        y: (end.top - start.top + anchorY * (end.height - start.height)) / perCqw,
+    };
+}
+
+async function writeScale(session, factor, shift)
 {
     if (Math.abs(factor - config.unit) < config.epsilon)
     {
         return;
     }
-    await session.Scale(factor, options);
+    await session.Scale(factor, options, shift);
 }
 
 /**
@@ -63,7 +75,9 @@ export async function CommitPartRect(item, action, selectedIds)
         await writeMove(session, cqwDelta(start, end, face.getBoundingClientRect()));
         return;
     }
-    await writeScale(session, scaleFactor(start, end));
+    const anchor = driver.ScaleAnchor ?? config.defaultAnchor;
+    const shift = scaleShift(start, end, face.getBoundingClientRect(), anchor);
+    await writeScale(session, scaleFactor(start, end), shift);
 }
 
 /** The action names the commit understands. */
