@@ -1,0 +1,54 @@
+{
+  "$note": "Inputs of tests/flow-order-list.browser.mjs: a card whose face has an effect and a reminder line, the text box selected, and a real-mouse drag of the Reminder row above the Effect row.",
+  "viewport": {
+    "width": 1500,
+    "height": 950
+  },
+  "startPath": "tools/score-studio/",
+  "bootWaitMs": 9000,
+  "settleMs": 1200,
+  "stepMs": 3,
+  "dragSteps": 8,
+  "dragNudgePx": 4,
+  "dragLeftPx": 20,
+  "dragTopPx": 3,
+  "modules": {
+    "state": "/tools/score-studio/studio/studioState.js",
+    "host": "/tools/score-studio/studio/gameRulesHost.js",
+    "reveal": "/tools/score-studio/studio/workspace/menus/rulesPaneReveal.js",
+    "views": "/tools/score-studio/studio/views.js",
+    "selection": "/tools/score-studio/studio/faceSelection.js"
+  },
+  "sectionId": "cardTextBox",
+  "cardText": "Deal 3 damage.\n(Hits hard.)",
+  "boxPartId": "rules",
+  "selectMode": "replace",
+  "selectors": {
+    "face": ".illustrated-card-face",
+    "line": ".face-line",
+    "list": ".ce-flow-order-list",
+    "rowTemplate": "[data-flow-part=\"{id}\"]"
+  },
+  "idToken": "{id}",
+  "kinds": {
+    "reminder": "reminder"
+  },
+  "rows": {
+    "reminder": "reminder",
+    "effect": "ability"
+  },
+  "undoKey": "Control+z",
+  "errorEvent": "pageerror",
+  "titles": {
+    "drag": "dragging Reminder above Effect puts the reminder line first on the card face",
+    "undo": "Ctrl+Z puts the lines back in their order",
+    "errors": "no page errors"
+  },
+  "env": {
+    "playwright": "PLAYWRIGHT_MODULE",
+    "baseUrl": "BASE_URL",
+    "chrome": "CHROME"
+  },
+  "defaultPlaywright": "playwright",
+  "summary": "Flow Order list: a mouse drag reorders the card face and Ctrl+Z restores it"
+}

@@ -100,7 +100,7 @@ export function FlowOrderBlock(onDone)
  */
 export function PlaceFlowOrder(body, onDone)
 {
-    body.querySelector(`.${classes.block}`)?.remove();
+    body.querySelector(place.blockSelector)?.remove();
     const anchor = body.querySelector(place.anchorSelector);
     anchor?.after(FlowOrderBlock(onDone));
 }

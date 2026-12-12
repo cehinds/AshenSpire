@@ -19,6 +19,7 @@
   },
   "place": {
     "$note": "The Order block follows the last field of the Flow group (partPanel.json box groups).",
+    "blockSelector": ".ce-part-flow-order",
     "anchorSelector": "[data-field-path=\"rules.textBox.partGap\"]"
   },
   "attributes": {

@@ -56,6 +56,7 @@
     "test:studio:gestures": "node tests/face-gestures.browser.mjs",
     "test:studio:gallery-keep-tiles": "node tests/gallery-keep-tiles.browser.mjs",
     "test:studio:layers-panel": "node tests/layers-panel.browser.mjs",
+    "test:studio:flow-order-list": "node tests/flow-order-list.browser.mjs",
     "test:studio:workflows": "node tests/score-studio-workflows.browser.mjs",
     "test:studio:dock-workflow": "node tests/score-studio-dock-workflow.browser.mjs",
     "validate:ui": "node tools/ui-validate.mjs --check",

@@ -611,6 +611,9 @@
     "tools/score-studio/studio/fitFreeze.js": {
       "max": 0
     },
+    "tools/score-studio/studio/flowOrderList.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/footerMarksSync.js": {
       "max": 0
     },
