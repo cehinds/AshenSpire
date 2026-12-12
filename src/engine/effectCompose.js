@@ -102,7 +102,7 @@ function stepsOf(ctx, action, effects, overrides = {})
             effect,
         }
     ));
-    Riders.attachHeldCharges(ctx, steps);
+    Riders.AttachHeldCharges(ctx, steps);
     return steps;
 }
 

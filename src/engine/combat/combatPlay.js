@@ -399,8 +399,8 @@ function doPlayCard(
         action.meta = { ...action.meta, abilityEffectIndex: index };
         expandedActions.push(action);
     }
-    R.attachInCardOrder(combat, expandedActions, charges, charged);
-    R.holdAbilityCharges(combat, charges, charged);
+    R.AttachInCardOrder(combat, expandedActions, charges, charged);
+    R.HoldAbilityCharges(combat, charges, charged);
     cardRef.rangeRoute = rangeRoute || 'advance';
     cardRef.rangeBaseCosts = { energy: cost, stamina: staminaCost, mana: manaCost };
     const acceptedGroup = enqueueExpandedAction(combat, expandedActions, {

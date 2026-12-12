@@ -340,7 +340,7 @@ function previewCard(
         action.meta,
     );
     const applied = new Set();
-    const deferredCharges = R.chargeDeferrals(preparedEffects);
+    const deferredCharges = R.ChargeDeferrals(preparedEffects);
     const expandedPreviewTargets = new Map();
     const expandedPreview = (enemy, effectIndex) =>
     {
@@ -363,7 +363,7 @@ function previewCard(
                 };
                 return row;
             });
-            R.attachInCardOrder(combat, actions, charges, used);
+            R.AttachInCardOrder(combat, actions, charges, used);
             expandedPreviewTargets.set(
                 enemy.id,
                 previewExpandedActions(combat, actions, {

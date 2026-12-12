@@ -170,7 +170,7 @@ export function attachAbilityCharges(action, charges, applied, ctx = null) {
 
 // The charge a card's top-level effects left unused waits on the pending play as plain data, so a
 // composed child made later, or restored from a snapshot, can still take it.
-export function holdAbilityCharges(ctx, charges, applied)
+export function HoldAbilityCharges(ctx, charges, applied)
 {
   if (!ctx.pendingAbilityPlay || !charges.keys.length) return;
   ctx.pendingAbilityPlay.chargeAllocation = { charges, applied: [...applied] };
@@ -178,7 +178,7 @@ export function holdAbilityCharges(ctx, charges, applied)
 
 // A top-level effect waits for run time when an earlier composed effect holds an effect of the
 // same op: the charge goes to whichever of them runs first and is eligible, in card order.
-export function chargeDeferrals(effects)
+export function ChargeDeferrals(effects)
 {
   const deferred = new Set();
   const nestedOps = new Set();
@@ -189,9 +189,9 @@ export function chargeDeferrals(effects)
   return deferred;
 }
 
-export function attachInCardOrder(ctx, actions, charges, applied)
+export function AttachInCardOrder(ctx, actions, charges, applied)
 {
-  const deferred = chargeDeferrals(actions.map(action => action.effect));
+  const deferred = ChargeDeferrals(actions.map(action => action.effect));
   actions.forEach((action, index) => {
     if (!deferred.has(index)) return attachAbilityCharges(action, charges, applied, ctx);
     action.meta = { ...action.meta, chargeDeferred: true };
@@ -200,15 +200,15 @@ export function attachInCardOrder(ctx, actions, charges, applied)
 
 // Only a child of the card's own effects (it carries the effect index) draws on the allocation.
 // A deferred top-level effect draws on the allocation when it runs, after the effects before it.
-export function attachDeferredCharges(ctx, action)
+export function AttachDeferredCharges(ctx, action)
 {
   if (!action.meta?.chargeDeferred) return;
   const { chargeDeferred, ...meta } = action.meta;
   action.meta = meta;
-  attachHeldCharges(ctx, [action]);
+  AttachHeldCharges(ctx, [action]);
 }
 
-export function attachHeldCharges(ctx, actions)
+export function AttachHeldCharges(ctx, actions)
 {
   const allocation = ctx.pendingAbilityPlay?.chargeAllocation;
   if (!allocation) return;
