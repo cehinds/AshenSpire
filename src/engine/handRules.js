@@ -443,8 +443,6 @@ export function ApplyDiscardChoice(combat, ids)
 // Lowercase names stay for existing importers until they move to the PascalCase names.
 export const returnUnplayedCards = ReturnUnplayedCards;
 export const turnDrawCount = TurnDrawCount;
-export const turnDrawFloor = TurnDrawFloor;
-export const capRetainedHand = CapRetainedHand;
 export const endTurnCardFate = EndTurnCardFate;
 export const discardChoicePlan = DiscardChoicePlan;
 export const validateDiscardChoice = ValidateDiscardChoice;

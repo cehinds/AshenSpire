@@ -25,8 +25,8 @@ import { CardChargeRules, StaminaCostOf } from '../../model/chargedCost.js';
 import * as R from '../abilityRiders.js';
 import {
     turnDrawCount,
-    turnDrawFloor,
-    capRetainedHand,
+    TurnDrawFloor,
+    CapRetainedHand,
     endTurnCardFate,
     validateDiscardChoice,
     applyDiscardChoice,
@@ -179,7 +179,7 @@ function startPlayerTurn(combat)
     // Owner, 2026-11-14 (Wave 2.5): a player holding no stance draws one extra card (stanceBenefits.js). It sits above the hand cap for this turn;
     // turnDrawCount sets the cap again at the next turn start.
     const baseDraw = Math.max(
-        turnDrawFloor(combat),
+        TurnDrawFloor(combat),
         turnDrawCount(combat)
             - (combat.combatExpansionVersion === 2 && combat.turn === 1
                 ? (Blight.ashenBlightBonuses(p).openingHandPenalty || 0)
@@ -341,7 +341,7 @@ function finishPlayerHand(combat, preserveLockedHand = false)
     }
     if (!preserveLockedHand)
     {
-        capRetainedHand(combat, keep, toDiscard);
+        CapRetainedHand(combat, keep, toDiscard);
     }
     if (combat.combatExpansionVersion === 2 && !combat.reactionHandCleanup)
     {
