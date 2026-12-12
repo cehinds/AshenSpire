@@ -21,6 +21,7 @@ import {
 import { IsTextEntry } from './shortcuts.js';
 import { ContentGestureBurst, GestureLabel } from './contentUndo.js';
 import { DriverFor } from './faceHandles/drivers.js';
+import { IsLocked } from './faceMoveable/targets.js';
 import { SharedRuleChip, SharedRuleNotice } from './faceHandles/sharedRule.js';
 import chipConfig from './faceHandles/sharedRule.json' with { type: 'json' };
 import config from './faceHandles.json' with { type: 'json' };
@@ -144,11 +145,10 @@ function cqwCorner(rect, scope)
     };
 }
 
-// A driver may name a config switch that must be on before its parts can be dragged.
+// Only the in-flow lines are held back by the driver's drag switch; the title nudges.
 function canDrag(item)
 {
-    const switchKey = item.driver.DragSwitch;
-    return !switchKey || config[switchKey];
+    return !IsLocked(item.driver, item.entry);
 }
 
 // The notice depends on the draft rules, so it is worked out again when the selection or a

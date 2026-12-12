@@ -8,7 +8,8 @@ import {
 import { DriverFor } from '../faceHandles/drivers.js';
 import handles from '../faceHandles.json' with { type: 'json' };
 
-function isLocked(driver, entry)
+/** True when the drag switch is off and the part is an in-flow line (keyword, effect, reminder). */
+export function IsLocked(driver, entry)
 {
     const switchKey = driver.DragSwitch;
     return Boolean(switchKey) && !handles[switchKey] && Boolean(driver.IsLine?.(entry));
@@ -17,7 +18,7 @@ function isLocked(driver, entry)
 function usableDriver(entry)
 {
     const driver = entry && DriverFor(entry);
-    return driver && !isLocked(driver, entry)
+    return driver && !IsLocked(driver, entry)
         ? driver
         : null;
 }
