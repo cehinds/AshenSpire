@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
-import { applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
 import { createRng } from '../src/engine/rng.js';
 import { createCombat } from '../src/engine/combat.js';
 import { reactionRulesSnapshot } from '../src/content/combatCardTraits.js';
@@ -17,7 +16,7 @@ import {
 } from '../src/ui/models/CombatIntentProjectionModel.js';
 import { withKitDom } from './helpers/dom.mjs';
 import { WithDefenseMitigation } from './helpers/mech-b.mjs';
-import { CountOf, Persist, Select, Steps } from './helpers/combat-test-kit.mjs';
+import { CountOf, Persist, Select, Steps, WithCardCopies } from './helpers/combat-test-kit.mjs';
 import {
     Answer,
     CounterId,
@@ -27,7 +26,6 @@ import {
     LiveFight,
     PatchSoldier,
     PlayerDamage,
-    PROFILE,
     PrimeRolls,
     Registries,
     RestoreFrom,
@@ -373,31 +371,8 @@ test(cases.missingPolicy.title, () =>
 
 function nestedRegistries()
 {
-    const { nested } = cases;
-    const base = contentBundle.cards.find(card => card.id === nested.baseCardId);
-    const clone = {
-        ...base,
-        id: nested.cardId,
-        name: nested.name,
-        gradeProfiles: undefined,
-        legacyFace: undefined,
-        effects: [structuredClone(nested.effect), ...base.effects],
-    };
-    const baseTags = Select(contentBundle.tagging, nested.baseTagMatch)
-        .filter(row => row.objectId === nested.baseCardId);
-    const registries = createRegistries({
-        ...contentBundle,
-        cards: [...contentBundle.cards, clone],
-        tagging: [
-            ...contentBundle.tagging,
-            ...baseTags.map(row => ({ ...row, objectId: nested.cardId })),
-            {
-                ...nested.reactionTag,
-                objectId: nested.cardId,
-            },
-        ],
-    });
-    return WithEnemyRows(registries, row => PatchSoldier(row, { hits: hitCount }));
+    const content = WithCardCopies(contentBundle, FIXTURE.cardCopies.nested);
+    return WithEnemyRows(createRegistries(content), row => PatchSoldier(row, { hits: hitCount }));
 }
 
 function nestedPlayer()
@@ -534,40 +509,14 @@ test(cases.finalHit.title, () =>
     assert.deepEqual(combatSnapshotProblems(Snapshot(combat)), []);
 });
 
-function swingBundle()
-{
-    const { swing } = cases;
-    const base = contentBundle.cards.find(card => card.id === swing.baseCardId);
-    const card = {
-        ...base,
-        ...swing.fields,
-        id: swing.cardId,
-        gradeProfiles: undefined,
-        legacyFace: undefined,
-        effects: structuredClone(swing.effects),
-    };
-    const baseTags = Select(contentBundle.tagging, swing.baseTagMatch)
-        .filter(row => row.objectId === swing.baseCardId);
-    return {
-        ...contentBundle,
-        cards: [...contentBundle.cards, card],
-        tagging: [
-            ...contentBundle.tagging,
-            ...baseTags.map(row => ({ ...row, objectId: swing.cardId })),
-        ],
-    };
-}
-
 test(cases.swing.title, () =>
 {
     const { swing } = cases;
     const combat = LiveFight();
-    const profiled = applyGameProfileToContent(swingBundle(), PROFILE);
-    combat.registries = bindGameProfileRegistries(createRegistries(profiled), PROFILE);
     const [enemy] = combat.enemies;
     combat.player.hp = swing.playerHp;
     enemy.block = swing.enemyBlock;
-    const counter = resolveCombatCard(combat, { cardId: swing.counterCardId });
+    const counter = resolveCombatCard(combat, { cardId: fight.counters.cardId });
     const carrier = tacticalCarrier(
         counter,
         { instanceId: swing.counterInstance },

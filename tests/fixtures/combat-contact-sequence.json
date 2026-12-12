@@ -85,7 +85,7 @@
       ]
     },
     "counters": {
-      "cardId": "core.counter",
+      "cardId": "fixtureCounter",
       "count": 3,
       "idPrefix": "counter-",
       "energy": 10,
@@ -233,24 +233,9 @@
     },
     "nested": {
       "title": "a paid Counter with a nested discard resumes its one contact exactly after JSON reload",
-      "baseCardId": "guardCounter",
       "cardId": "chooseCounter",
-      "name": "Choose Counter",
       "instanceId": "nested-counter",
-      "effect": {
-        "op": "discard",
-        "choose": true,
-        "amount": 1
-      },
-      "baseTagMatch": {
-        "family": "card"
-      },
-      "reactionTag": {
-        "family": "card",
-        "scope": "",
-        "tagId": "trait:reaction"
-      },
-      "fillerCardId": "strike",
+      "fillerCardId": "fixtureFiller",
       "fillerIds": [
         "filler-a",
         "filler-b",
@@ -300,35 +285,11 @@
     },
     "swing": {
       "title": "an enemy Counter stops a defeated player's later hits and trailing effects",
-      "baseCardId": "strike",
-      "baseTagMatch": {
-        "family": "card"
-      },
       "cardId": "multiSwing",
       "instanceId": "swing",
-      "fields": {
-        "cost": 0,
-        "costRule": "fixed",
-        "manaCost": 0
-      },
-      "effects": [
-        {
-          "op": "damage",
-          "target": "enemy",
-          "amount": 5,
-          "hits": 3
-        },
-        {
-          "op": "applyStatus",
-          "target": "enemy",
-          "status": "vulnerable",
-          "stacks": 2
-        }
-      ],
       "status": "vulnerable",
       "playerHp": 1,
       "enemyBlock": 100,
-      "counterCardId": "core.counter",
       "counterInstance": "enemy-counter"
     },
     "absent": {
@@ -556,5 +517,92 @@
         "planDue": true
       }
     }
+  },
+  "cardCopies": {
+    "$note": "Test-owned copies of shipped cards, each found by tags so a card edit cannot break a test.",
+    "profiled": [
+      {
+        "id": "fixtureCounter",
+        "from": {
+          "tags": [
+            "maneuver:counter",
+            "trait:reaction"
+          ]
+        }
+      },
+      {
+        "id": "multiSwing",
+        "from": {
+          "tags": [
+            "blade",
+            "maneuver:attack",
+            "source:weapon",
+            "delivery:melee"
+          ]
+        },
+        "fields": {
+          "cost": 0,
+          "costRule": "fixed",
+          "manaCost": 0
+        },
+        "clearFields": [
+          "gradeProfiles",
+          "legacyFace"
+        ],
+        "effects": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5,
+            "hits": 3
+          },
+          {
+            "op": "applyStatus",
+            "target": "enemy",
+            "status": "vulnerable",
+            "stacks": 2
+          }
+        ]
+      }
+    ],
+    "nested": [
+      {
+        "id": "chooseCounter",
+        "from": {
+          "tags": [
+            "flourish",
+            "maneuver:counter"
+          ]
+        },
+        "fields": {
+          "name": "Choose Counter"
+        },
+        "clearFields": [
+          "gradeProfiles",
+          "legacyFace"
+        ],
+        "prependEffects": [
+          {
+            "op": "discard",
+            "choose": true,
+            "amount": 1
+          }
+        ],
+        "addTags": [
+          "trait:reaction"
+        ]
+      },
+      {
+        "id": "fixtureFiller",
+        "from": {
+          "tags": [
+            "blade",
+            "maneuver:attack",
+            "source:weapon",
+            "delivery:melee"
+          ]
+        }
+      }
+    ]
   }
 }

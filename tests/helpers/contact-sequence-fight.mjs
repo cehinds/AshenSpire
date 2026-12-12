@@ -17,7 +17,7 @@ import { withoutStanceBenefits } from '../legacyStanceRules.mjs';
 import { primeAccuracyRolls } from '../accuracyFixture.mjs';
 import fixture from '../fixtures/combat-contact-sequence.json' with { type: 'json' };
 import { ReactionCarrierProfile } from './reaction-carriers.mjs';
-import { Command, Persist, Select } from './combat-test-kit.mjs';
+import { Command, Persist, Select, WithCardCopies } from './combat-test-kit.mjs';
 
 export const FIXTURE = fixture;
 
@@ -86,10 +86,11 @@ export function WithEnemyRows(registries, patchRow)
     });
 }
 
-const profiled = bindGameProfileRegistries(
-    createRegistries(applyGameProfileToContent(contentBundle, PROFILE)),
-    PROFILE,
+const profiledContent = WithCardCopies(
+    applyGameProfileToContent(contentBundle, PROFILE),
+    FIXTURE.cardCopies.profiled,
 );
+const profiled = bindGameProfileRegistries(createRegistries(profiledContent), PROFILE);
 
 // The moves are compiled from shared sources, so the final registered move is altered here.
 export const Registries = WithEnemyRows(
