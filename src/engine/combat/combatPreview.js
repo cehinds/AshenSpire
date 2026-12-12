@@ -662,11 +662,14 @@ function previewCard(
             startApplied: [...applied],
             plans: new Map(),
         };
+        // The play hands out the charge across the whole sibling list before it runs any child.
+        const charged = children.map(child => ({ effect: child, meta: {} }));
+        charged.forEach(row => R.attachAbilityCharges(row, charges, applied, combat));
         const holds = children.map(child => gateHolds(child.if, primary));
         return children.map((child, index) => (
             {
                 holds: holds[index],
-                row: previewEffect(child, i, depth + COMPOSE_STEP, { group, index }),
+                row: previewEffect(child, i, depth + COMPOSE_STEP, { group, index, charge: charged[index].meta }),
             }
         ));
     };
@@ -689,7 +692,14 @@ function previewCard(
         };
         // Card order decides who takes a charge, as the play does: the children of an earlier
         // composed effect are previewed (and attached) before the effect after them.
-        R.attachAbilityCharges(action, charges, applied, combat);
+        if (slot)
+        {
+            action.meta = { ...action.meta, ...slot.charge };
+        }
+        else
+        {
+            R.attachAbilityCharges(action, charges, applied, combat);
+        }
         switch (eff.op)
         {
             case 'damage':
