@@ -11,6 +11,18 @@
         "height": 1000
     },
     "deviceScaleFactor": 1.25,
+    "tokenPattern": "\\{(\\w+)\\}",
+    "tokenFlags": "g",
+    "halfDivisor": 2,
+    "listSeparator": ",",
+    "errorEvent": "pageerror",
+    "errorJoiner": " | ",
+    "textCardWaitMs": 3000,
+    "valueDigits": 2,
+    "gridEdges": {
+        "horizontal": "left",
+        "vertical": "top"
+    },
     "startPath": "tools/score-studio/",
     "bootWaitMs": 12000,
     "settleMs": 1500,

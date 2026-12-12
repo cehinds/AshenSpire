@@ -12,6 +12,11 @@
   "fileRowSelector": ".x-file",
   "pathAttribute": "data-path",
   "changedClass": "changed",
+  "classSeparator": " ",
+  "classAttribute": "class",
+  "pathToken": "{path}",
+  "rowTemplate": "[data-path=\"{path}\"]",
+  "nestedTemplate": "{parent} {child}",
   "childListType": "childList",
   "flyout": {
     "zone": "left",
