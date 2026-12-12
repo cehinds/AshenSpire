@@ -361,18 +361,28 @@ function entryToSelect(entry, event)
     return ParentPartOf(entry) ?? entry;
 }
 
-function onClick(event)
+/**
+ * Selects the part under a pointer event's point, as a click does: the innermost part, except a
+ * text line, which selects its box first. Moveable's area swallows the click on a held part, so
+ * its handles call this on a release without a drag.
+ */
+export function SelectPartAtPointer(event)
 {
-    if (event.target.closest?.(config.ignoreSelector))
-    {
-        return;
-    }
     const entry = PartAtPoint(event.clientX, event.clientY);
     if (!entry)
     {
         return;
     }
     select(entryToSelect(entry, event), event[config.keys.addModifier]);
+}
+
+function onClick(event)
+{
+    if (event.target.closest?.(config.ignoreSelector))
+    {
+        return;
+    }
+    SelectPartAtPointer(event);
 }
 
 function onMove(event)

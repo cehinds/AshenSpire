@@ -2,6 +2,7 @@
 // scale and bounds; each part is written once on release, through its driver (partCommit.js).
 import {
     AllFaceParts,
+    SelectPartAtPointer,
     OnFaceSelectionChange,
     SuspendFaceHover,
 } from './faceSelection.js';
@@ -216,6 +217,16 @@ function startGesture(event, action)
     }
 }
 
+// A release without a drag is a click: Moveable's area took it, so the part under it is picked here.
+function onRelease(event)
+{
+    finish(event.isDrag === false || !session);
+    if (event.isDrag === false)
+    {
+        SelectPartAtPointer(event.inputEvent ?? event);
+    }
+}
+
 function bindEvents(instance)
 {
     instance.on(config.events.dragStart, () => begin(config.actions.move));
@@ -223,7 +234,7 @@ function bindEvents(instance)
     {
         event.target.style.transform = moveTransform(event);
     });
-    instance.on(config.events.dragEnd, (event) => finish(event.isDrag === false || !session));
+    instance.on(config.events.dragEnd, onRelease);
     instance.on(config.events.resizeStart, (event) => startGesture(event, config.actions.resize));
     instance.on(config.events.resize, (event) =>
     {
@@ -250,7 +261,7 @@ function bindGroupEvents(instance)
     {
         single.target.style.transform = moveTransform(single);
     }));
-    instance.on(config.events.dragGroupEnd, (event) => finish(event.isDrag === false || !session));
+    instance.on(config.events.dragGroupEnd, onRelease);
 }
 
 async function sync()
