@@ -290,6 +290,8 @@ const IMPORT_RE = new RegExp(
   + '(?:[ \\t]*;)*[ \\t]*$',
   'gm'
 );
+// A one-line re-export from another module: `export { a, b as c } from './x.js';`
+const RE_EXPORT_RE = /^([ \t]*)export\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"][ \t]*;?[ \t]*$/;
 const JSON_MODULE_EXT = '.json';
 const JSON_DEFAULT_EXPORT_PREFIX = 'module.exports = { default: ';
 const JSON_DEFAULT_EXPORT_SUFFIX = ' };';
@@ -338,6 +340,10 @@ function findImportSpecifiers(src, fromAbs) {
   while ((m = IMPORT_RE.exec(src)) !== null) {
     const spec = m[1] !== undefined ? m[1] : m[2];
     specs.push(spec);
+  }
+  for (const line of src.split('\n')) {
+    const reExport = RE_EXPORT_RE.exec(line);
+    if (reExport) specs.push(reExport[3]);
   }
   const dynamic = [];
   for (const call of scanDynamicImports(src)) {
@@ -901,8 +907,22 @@ function transformModule(id, src, absPath) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
 
+    // export { a, b as c } from './x.js';   (re-export: bind each name, then export it)
+    let m = RE_EXPORT_RE.exec(line);
+    if (m) {
+      const [, indent, body, spec] = m;
+      const id = idOf(resolveSpecifier(absPath, spec));
+      const parts = body.split(',').map((s) => s.trim()).filter(Boolean).map((s) => {
+        const am = /^([A-Za-z_$][\w$]*)\s+as\s+([A-Za-z_$][\w$]*)$/.exec(s);
+        exportedNames.add(am ? am[2] : s);
+        return am ? `${am[1]}: ${am[2]}` : s;
+      });
+      lines[i] = `${indent}const { ${parts.join(', ')} } = require(${JSON.stringify(id)});`;
+      continue;
+    }
+
     // export { a, b as c };   (re-export of local bindings; no `from`)
-    let m = /^([ \t]*)export\s*\{([^}]*)\}\s*;?[ \t]*$/.exec(line);
+    m = /^([ \t]*)export\s*\{([^}]*)\}\s*;?[ \t]*$/.exec(line);
     if (m) {
       const body = m[2];
       body

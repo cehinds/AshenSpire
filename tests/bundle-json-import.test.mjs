@@ -74,3 +74,22 @@ test('a JSON file that does not parse fails the build, naming the file', () =>
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('a one-line re-export binds and exports each name, renamed or not', () =>
+{
+  const root = fixture({
+    'main.js': "import { plain, renamed } from './barrel.js';\n"
+      + 'globalThis.seen = [plain, renamed];\n',
+    'barrel.js': "export { first as renamed, plain } from './source.js';\n",
+    'source.js': "export const first = 1;\nexport const plain = 2;\n",
+  });
+  try
+  {
+    const { context } = bundleAndRun(root);
+    assert.deepEqual([...context.seen], [2, 1]);
+  }
+  finally
+  {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

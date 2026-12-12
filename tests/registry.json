@@ -3603,7 +3603,8 @@
       "tests": {
         "a JSON import using with binds the parsed data as default": true,
         "a JSON import using assert binds the parsed data as default": true,
-        "a JSON file that does not parse fails the build, naming the file": true
+        "a JSON file that does not parse fails the build, naming the file": true,
+        "a one-line re-export binds and exports each name, renamed or not": true
       }
     },
     "tests/bundle-dynamic-import.test.mjs": {
