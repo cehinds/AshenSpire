@@ -101,6 +101,17 @@ async function commit(done)
     }
 }
 
+// A part drawn again in place keeps Moveable's transform, which would add to its new position.
+function clearTransforms(done)
+{
+    done.items
+        .filter((item) => !item.driver.Hosted)
+        .forEach((item) =>
+        {
+            item.element.style.transform = item.saved.transform;
+        });
+}
+
 async function finish(cancelled)
 {
     const done = session;
@@ -120,6 +131,7 @@ async function finish(cancelled)
     }
     EndContentGesture();
     SetFitFrozen(false);
+    clearTransforms(done);
     SuspendFaceHover(false);
     rebuild();
 }
