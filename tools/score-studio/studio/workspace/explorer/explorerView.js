@@ -36,6 +36,7 @@ const {
     fileIcons,
     indent,
     attributes,
+    visibility,
 } = explorer;
 const TEXT_ROOT = 'workspaceExplorer.explorer';
 const LAST = -1;
@@ -51,6 +52,7 @@ const ui = {
     syncedPath: null,
     scrollPending: false,
     focusKey: null,
+    stale: false,
 };
 const rowNodes = new WeakMap();
 
@@ -285,6 +287,14 @@ function scrollToSync(list, canWait = true)
         ?.scrollIntoView(actions.scroll);
 }
 
+// Hidden while it sits in a flyout that is shut, or in a box with no layout.
+function isShown()
+{
+    const flyout = ui.body.closest(visibility.flyoutSelector);
+    const flyoutShut = Boolean(flyout) && !ui.body.closest(visibility.openFlyoutSelector);
+    return !flyoutShut && ui.body.getClientRects().length > 0;
+}
+
 /** Draws the file list again, in place; the search box and the focused row keep their focus. */
 export function PaintExplorerList()
 {
@@ -292,6 +302,12 @@ export function PaintExplorerList()
     {
         return;
     }
+    if (!isShown())
+    {
+        ui.stale = true;
+        return;
+    }
+    ui.stale = false;
     const key = focusedKey(ui.list);
     const list = buildList();
     ui.list.replaceWith(list);
@@ -339,10 +355,20 @@ function buildTools()
     });
 }
 
+/** Draws the list that waited while the explorer was hidden, once it shows. */
+export function PaintExplorerIfStale()
+{
+    if (ui.stale)
+    {
+        PaintExplorerList();
+    }
+}
+
 /** Fills U's body. */
 export function DrawExplorerBody(body)
 {
     ui.body = body;
+    ui.stale = false;
     body.id = ids.explorerView;
     ui.list = null;
     body.replaceChildren(buildTools(), ui.list = buildList());

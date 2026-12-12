@@ -35,6 +35,11 @@
     "explorerView": "explorer-view",
     "codeView": "code-view"
   },
+  "visibility": {
+    "$note": "A pane is hidden while it sits in a flyout whose dock has no open flyout; the list then waits to be redrawn.",
+    "flyoutSelector": ".flyout",
+    "openFlyoutSelector": ".flyout-open"
+  },
   "classes": {
     "$note": "The mockup's class names; the ported CSS styles them.",
     "tools": "x-tools",

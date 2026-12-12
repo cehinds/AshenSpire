@@ -237,4 +237,5 @@ export function ApplyFlyoutClasses(frame)
         const isShown = Boolean(flyout.zone) && tab.dataset[dataKeys.tab] === flyout.tab;
         tab.classList.toggle(classes.active, isShown);
     });
+    RunPanelsHook(PanelsHooks.flyoutApplied, frame);
 }
