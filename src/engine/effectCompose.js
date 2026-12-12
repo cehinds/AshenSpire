@@ -310,29 +310,81 @@ function chosenOption(action, eff)
     return options.find(option => option.id === action.meta?.choice) ?? options[FIRST];
 }
 
+function ifElseList(ctx, action, eff)
+{
+    const holds = Triggers.evalPredicate(ctx, eff.when, predicateContext(action));
+    return holds ? eff.then : eff.else;
+}
+
+function repeatTimes(ctx, action, eff)
+{
+    const asked = Targets.EvalNum(ctx, action, eff.times, FIRST);
+    return Math.min(asked, rulesOf(ctx).maxRepeat);
+}
+
+function chanceList(ctx, action, eff, passes)
+{
+    return passes ? eff.do : eff.else;
+}
+
+function chanceHolds(ctx, action, eff)
+{
+    const rules = rulesOf(ctx);
+    const roll = ctx.rng.float(rules.chanceStream) * rules.chanceScale;
+    return roll < Targets.EvalNum(ctx, action, eff.pct, FIRST);
+}
+
+const PLANNED_LISTS = {
+    ifElse: (ctx, action, eff) => [ifElseList(ctx, action, eff)],
+    repeat: (ctx, action, eff) => Array.from(
+        { length: repeatTimes(ctx, action, eff) },
+        () => eff.do,
+    ),
+    // A preview rolls nothing: a chance that can pass is read as passing.
+    chance: (ctx, action, eff) => [
+        chanceList(
+            ctx,
+            action,
+            eff,
+            Targets.EvalNum(ctx, action, eff.pct, FIRST) > FIRST,
+        ),
+    ],
+    chooseOne: (ctx, action, eff) => [chosenOption(action, eff)?.do],
+    forEach: (ctx, action, eff) => eachRows(ctx, action, eff).map(() => eff.do),
+};
+
+/** The child effects a composed effect would run now, in order, without running any of them. */
+export function PlannedChildren(ctx, action, eff)
+{
+    const plan = PLANNED_LISTS[eff.op];
+    if (!plan)
+    {
+        return NONE;
+    }
+    const gated = eff.if && !Triggers.evalPredicate(ctx, eff.if, predicateContext(action));
+    return gated
+        ? NONE
+        : plan(ctx, action, eff).flatMap(list => list ?? NONE);
+}
+
 /** The handlers of the composed effects, bound to the executor that runs one effect. */
 export function ComposeHandlers(execute)
 {
     return {
-        ifElse: (ctx, action, eff) =>
-        {
-            const holds = Triggers.evalPredicate(ctx, eff.when, predicateContext(action));
-            runEffects(ctx, action, holds ? eff.then : eff.else, execute);
-        },
+        ifElse: (ctx, action, eff) => runEffects(ctx, action, ifElseList(ctx, action, eff), execute),
         forEach: (ctx, action, eff) => runEach(ctx, action, eff, execute),
         repeat: (ctx, action, eff) =>
         {
-            const asked = Targets.EvalNum(ctx, action, eff.times, FIRST);
-            const times = Math.min(asked, rulesOf(ctx).maxRepeat);
-            const rounds = Array.from({ length: times }, () => stepsOf(ctx, action, eff.do));
+            const rounds = Array.from(
+                { length: repeatTimes(ctx, action, eff) },
+                () => stepsOf(ctx, action, eff.do),
+            );
             runSteps(ctx, rounds.flat(), execute);
         },
         chance: (ctx, action, eff) =>
         {
-            const rules = rulesOf(ctx);
-            const roll = ctx.rng.float(rules.chanceStream) * rules.chanceScale;
-            const passes = roll < Targets.EvalNum(ctx, action, eff.pct, FIRST);
-            runEffects(ctx, action, passes ? eff.do : eff.else, execute);
+            const passes = chanceHolds(ctx, action, eff);
+            runEffects(ctx, action, chanceList(ctx, action, eff, passes), execute);
         },
         chooseOne: (ctx, action, eff) =>
         {
