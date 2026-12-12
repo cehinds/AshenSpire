@@ -1,5 +1,5 @@
 {
-    "$note": "The smoke gate for card face gestures: what to open, how far to drag, the checks.",
+    "$note": "The smoke gate for card face gestures: what to open, how far to drag, the checks. partCases drag one part with Moveable; groupCase selects two parts (the second with the add key) and moves them together.",
     "env": {
         "playwright": "PLAYWRIGHT_MODULE",
         "baseUrl": "STUDIO_BASE_URL",
@@ -37,7 +37,9 @@
         "handle": ".moveable-control.moveable-se",
         "controlBox": ".moveable-control-box",
         "area": ".moveable-area",
-        "face": ".card"
+        "face": ".card",
+        "title": "#tab-card-preview .ic-layer[data-component=\"title\"] .ic-text",
+        "footerMark": "#tab-card-preview .card-sigil-band .card-action-icon"
     },
     "messages": {
         "moveSize": "move changed the size: {before} to {after}",
@@ -48,6 +50,42 @@
         "pageErrors": "page errors: {errors}",
         "noHandles": "clicking the Rules text box showed no Moveable handles",
         "passed": "face gestures: smoke passed",
-        "blocked": "a click on the Rules box never reaches the card"
+        "blocked": "a click on the Rules box never reaches the card",
+        "partMoveSize": "{name}: the move changed the size: {before} to {after}",
+        "partMovePosition": "{name}: the move did not change the position: {before} to {after}",
+        "partNoHandles": "{name}: selecting it showed no Moveable handles",
+        "groupNotMoved": "{name}: {part} did not move with the group: {before} to {after}",
+        "groupUndo": "{name}: Ctrl+Z did not restore {part}: {expected} then {actual}"
+    },
+    "addKey": "Shift",
+    "partCases": [
+        {
+            "name": "title",
+            "selector": "title",
+            "delta": {
+                "x": 0,
+                "y": 20
+            }
+        },
+        {
+            "name": "footer mark",
+            "selector": "footerMark",
+            "delta": {
+                "x": -20,
+                "y": -15
+            }
+        }
+    ],
+    "groupCase": {
+        "name": "title and footer mark",
+        "selectors": [
+            "title",
+            "footerMark"
+        ],
+        "dragFrom": "footerMark",
+        "delta": {
+            "x": -12,
+            "y": -15
+        }
     }
 }

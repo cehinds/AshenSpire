@@ -1,6 +1,7 @@
 // PLAYWRIGHT_MODULE=/path/to/playwright node tests/face-gestures.browser.mjs
-// Real mouse clicks and drags on the Rules text box in the Card preview: a move changes the
-// position and not the size, a resize changes the size, both persist, Ctrl+Z restores, no errors.
+// Real mouse clicks and drags on the Rules text box, the title, a footer mark and a group of two
+// parts in the Card preview: a move changes the position and not the size, a resize changes the
+// size, both persist, Ctrl+Z restores, no errors.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import cases from './fixtures/face-gestures-browser.json' with { type: 'json' };
@@ -113,6 +114,66 @@ async function checkResize(page)
     assert.ok(same(before, undone), Fill(messages.undo, { expected: show(before), actual: show(undone) }));
 }
 
+const centreOf = (rect) => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+
+async function selectPart(page, selector, keys = [])
+{
+    const point = centreOf(await rectOf(page, selector));
+    await Promise.all(keys.map((key) => page.keyboard.down(key)));
+    await page.mouse.click(point.x, point.y);
+    await Promise.all(keys.map((key) => page.keyboard.up(key)));
+    await page.waitForTimeout(cases.settleMs);
+}
+
+async function checkPartMove(page, item)
+{
+    const selector = selectors[item.selector];
+    await selectPart(page, selector);
+    assert.ok(await page.locator(selectors.controlBox).count() > 0, Fill(messages.partNoHandles, item));
+    const before = await rectOf(page, selector);
+    await dragFrom(page, centreOf(before), item.delta);
+    const after = await rectOf(page, selector);
+    const values = { name: item.name, before: show(before), after: show(after) };
+    assert.ok(Math.abs(after.width - before.width) <= cases.samePx
+        && Math.abs(after.height - before.height) <= cases.samePx, Fill(messages.partMoveSize, values));
+    assert.ok(Math.abs(after.top - before.top) >= cases.minChangePx, Fill(messages.partMovePosition, values));
+    await page.keyboard.press(cases.undoKey);
+    await page.waitForTimeout(cases.settleMs);
+    const undone = await rectOf(page, selector);
+    assert.ok(same(before, undone), Fill(messages.undo, { expected: show(before), actual: show(undone) }));
+}
+
+async function checkGroupMove(page, item)
+{
+    const [first, ...others] = item.selectors.map((key) => selectors[key]);
+    await selectPart(page, first);
+    for (const selector of others)
+    {
+        await selectPart(page, selector, [cases.addKey]);
+    }
+    const before = await Promise.all(item.selectors.map((key) => rectOf(page, selectors[key])));
+    await dragFrom(page, centreOf(await rectOf(page, selectors[item.dragFrom])), item.delta);
+    const after = await Promise.all(item.selectors.map((key) => rectOf(page, selectors[key])));
+    item.selectors.forEach((key, index) =>
+    {
+        const values = { name: item.name, part: key, before: show(before[index]), after: show(after[index]) };
+        assert.ok(Math.abs(after[index].top - before[index].top) >= cases.minChangePx, Fill(messages.groupNotMoved, values));
+        assert.ok(Math.abs(after[index].height - before[index].height) <= cases.samePx, Fill(messages.partMoveSize, values));
+    });
+    await page.keyboard.press(cases.undoKey);
+    await page.waitForTimeout(cases.settleMs);
+    for (const [index, key] of item.selectors.entries())
+    {
+        const undone = await rectOf(page, selectors[key]);
+        assert.ok(same(before[index], undone), Fill(messages.groupUndo, {
+            name: item.name,
+            part: key,
+            expected: show(before[index]),
+            actual: show(undone),
+        }));
+    }
+}
+
 let code = 0;
 try
 {
@@ -127,6 +188,11 @@ try
     await checkMove(page);
     await clickBox(page);
     await checkResize(page);
+    for (const item of cases.partCases)
+    {
+        await checkPartMove(page, item);
+    }
+    await checkGroupMove(page, cases.groupCase);
     assert.equal(errors.length, 0, Fill(messages.pageErrors, { errors: errors.join(' | ') }));
     console.log(messages.passed);
 }
