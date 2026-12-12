@@ -100,7 +100,7 @@ function queuesChildren(ctx, steps)
     return Boolean(
         first?.card
         && first.meta?.expansionGroup
-        && ctx.combatExpansionVersion >= rulesOf(ctx).queuedFromVersion
+        && ctx.combatExpansionVersion >= rulesOf(ctx).queuedFromExpansion
         && !ctx.planningCopy
         && !ctx._expansionPreview,
     );
