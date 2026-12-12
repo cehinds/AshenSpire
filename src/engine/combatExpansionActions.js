@@ -8,7 +8,7 @@ import { combatProfileFor } from '../model/combatCardProfile.js';
 import { mountCombatCombo } from './combatExpansionCombos.js';
 import * as Matchups from './combatMatchups.js';
 import * as Control from './combatStatusControl.js';
-import { allowAbilityOnce, EffectKey } from './abilityRiders.js';
+import { allowAbilityOnce, EffectKey, PlanDeferredCharges } from './abilityRiders.js';
 import { traitHitAmount } from './combatCardTraitMath.js';
 
 const keyOf = (ctx, entity) => ctx.playerIdForEntity?.(entity) || entity?.id;
@@ -51,6 +51,8 @@ export function enqueueExpandedAction(ctx, actions, { source, target, carrier } 
   const prefixEntity = entity => entity && expansionEntity(prefix, { id: entity.id, playerId: ctx.playerIdForEntity?.(entity) });
   // Planning is committed seeded work. Paused effects retain this plan in snapshots.
   for (const [rangeEffectIndex, action] of actions.entries()) {
+    // A deferred effect takes the charge the earlier composed effects left, here in the plan, so its contacts carry it.
+    PlanDeferredCharges(prefix, action);
     action.meta = { ...action.meta, expansionGroup: group };
     const eff = action.effect;
     const shadow = { ...action, source: prefixEntity(action.source), owner: prefixEntity(action.owner), target: prefixEntity(action.target), meta: { ...action.meta, expansionGroup: undefined, expansionAuthoredAction: true } };
@@ -257,18 +259,39 @@ export function beginExpandedAction(ctx, group, source) {
   }
 }
 
-/** Same once-rounded typed/Ward budget as execution, without spending a roll. */
-export function previewExpandedActions(ctx, actions, options) {
-  const local = Foundation.candidateState(ctx, { detached: true });
-  local._expansionPreview = true;
-  local.queue = []; local.emit = () => {}; local.enqueue = () => {};
-  const entity = original => original && expansionEntity(local, { id: original.id, playerId: ctx.playerIdForEntity?.(original) });
+/** A detached copy of the fight that a preview can plan and run one action group after another on. */
+export function CreateExpandedSimulation(ctx) {
+  const sim = Foundation.candidateState(ctx, { detached: true });
+  sim._expansionPreview = true;
+  sim.queue = []; sim.emit = () => {};
+  return sim;
+}
+
+/**
+ * Plans one action group on `sim` and returns each action's contacts with their typed amounts.
+ * With `execute` the group then runs on `sim`, so the next group meets what this one used.
+ */
+export function PreviewExpandedStep(ctx, sim, actions, options, execute = false) {
+  // The preview holds the charge as the play does, so composed children and a deferred effect share it.
+  if (options.heldCharges) sim.pendingAbilityPlay = { ...sim.pendingAbilityPlay, chargeAllocation: structuredClone(options.heldCharges) };
+  const entity = original => original && expansionEntity(sim, { id: original.id, playerId: ctx.playerIdForEntity?.(original) });
   const copied = actions.map(action => ({ ...action, source: entity(action.source), owner: entity(action.owner), target: entity(action.target), meta: { ...action.meta } }));
-  const group = enqueueExpandedAction(local, copied, { ...options, source: entity(options.source), target: entity(options.target) });
-  beginExpandedAction(local, group, entity(options.source));
-  return copied.map(action => (action.meta.expansionContacts || []).flat().map(contact => ({ ...contact,
+  const group = enqueueExpandedAction(sim, copied, { ...options, source: entity(options.source), target: entity(options.target) });
+  beginExpandedAction(sim, group, entity(options.source));
+  const contacts = copied.map(action => (action.meta.expansionContacts || []).flat().map(contact => ({ ...contact,
     amount: group.targets[contact.key].receipt.hpAmounts?.[contact.index] || 0,
     receipt: group.targets[contact.key].receipt })));
+  while (sim.queue.length) {
+    const queued = sim.queue.shift();
+    if (execute) Actions.executeAction(sim, queued);
+  }
+  return contacts;
+}
+
+/** Same once-rounded typed/Ward budget as execution, without spending a roll. */
+export function previewExpandedActions(ctx, actions, options) {
+  const sim = CreateExpandedSimulation(ctx);
+  return PreviewExpandedStep(ctx, sim, actions, options);
 }
 
 export function completeExpandedAction(ctx, action) {
