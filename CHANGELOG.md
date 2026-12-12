@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-12
+
+- **Score Studio edits card faces like a design tool** ([#3531](https://github.com/cehinds/AshenSpire/pull/3531), `0.7.5.830`). Click a card part to move or scale it with handles, select several at once, reorder text lines and use a Layers tree, while Studio stops redrawing when idle and builds whole test games as projects.
+
 ## 2026-12-11
 
 - **Layering test green again: hit reaction resolvers moved out of the content layer** ([#3529](https://github.com/cehinds/AshenSpire/pull/3529), `0.7.5.828`). No change in play.
