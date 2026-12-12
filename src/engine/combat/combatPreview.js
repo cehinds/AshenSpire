@@ -669,10 +669,32 @@ function previewCard(
             meta: action.meta,
         },
     ));
+    // The play takes its card out of the hand before its effects run, so a walk over the hand
+    // must not meet it; the card goes back where it was, whatever the read does.
+    const withoutPlayedCard = (read) =>
+    {
+        const hand = combat.piles.hand;
+        const at = hand.indexOf(inst);
+        if (at < 0)
+        {
+            return read();
+        }
+        hand.splice(at, 1);
+        try
+        {
+            return read();
+        }
+        finally
+        {
+            hand.splice(at, 0, inst);
+        }
+    };
     const composedRows = (eff, i, depth, primary) =>
     {
         const children = depth < MaxComposeDepth(combat)
-            ? projectedSelf(() => Compose.PlannedChildren(combat, action, eff))
+            ? projectedSelf(() => withoutPlayedCard(
+                () => Compose.PlannedChildren(combat, action, eff),
+            ))
             : [];
         const group = {
             effects: children,
@@ -706,6 +728,9 @@ function previewCard(
         const authoredIndex = nested ? NO_INDEX : (def.effects || []).indexOf(chargedEffects[i]);
         const entry = { op: eff.op, target: eff.target || null };
         const primary = firstResolvedTarget(combat, action, eff);
+        // A skipped row keeps its potential value but changes nothing the rows after it read.
+        const gainedBefore = selfBlockGained;
+        const gatedOut = !gateHolds(eff.if, primary);
         action.effect = eff;
         action.meta = {
             energySpent: paidCosts.stamina,
@@ -1216,6 +1241,10 @@ function previewCard(
             {
                 tokens[hitsToken] = entry.hits;
             }
+        }
+        if (gatedOut)
+        {
+            selfBlockGained = gainedBefore;
         }
         return entry;
     };

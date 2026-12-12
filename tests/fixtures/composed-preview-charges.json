@@ -213,6 +213,57 @@
           }
         ]
       }
+    ],
+    "skippedBlockThenGate": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "if": {
+              "p": "hasBlock",
+              "of": "self"
+            }
+          },
+          {
+            "op": "ifElse",
+            "when": {
+              "p": "hasBlock",
+              "of": "self"
+            },
+            "then": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 9
+              }
+            ],
+            "else": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "forEachHand": [
+      {
+        "op": "forEach",
+        "over": "handCards",
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 1
+          }
+        ]
+      }
     ]
   },
   "ownerCases": [
@@ -222,11 +273,17 @@
   "syncCases": [
     "zeroRepeatThenTwoDamages",
     "nestedRepeatBeforeSibling",
-    "blockThenGate"
+    "blockThenGate",
+    "skippedBlockThenGate",
+    "forEachHand"
   ],
   "passThroughOp": "damage",
   "chargeFreeCases": [
     "multiHitRepeat"
   ],
-  "$note_chargeFreeCases": "Cases compared without a charge: an ordinary-combat preview adds a charge to every hit of a multi-hit damage, a gap that predates composed rows."
+  "$note_chargeFreeCases": "Cases compared without a charge: an ordinary-combat preview adds a charge to every hit of a multi-hit damage, a gap that predates composed rows.",
+  "ordinaryOnlyCases": [
+    "skippedBlockThenGate"
+  ],
+  "$note_ordinaryOnlyCases": "Cases compared in ordinary combat only: expanded combat grants Block on entering a stance, which the preview does not yet project into a Block gate."
 }
