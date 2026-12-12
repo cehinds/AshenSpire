@@ -1,4 +1,4 @@
-// A headless fight around one clone of a base card, for the Power guard and compose tests.
+// A headless fight around one fixture card, for the Power, compose and play-chain tests.
 import { contentBundle } from '../../src/content/index.js';
 import { createRegistries } from '../../src/model/registries.js';
 import { createCombat, dispatch } from '../../src/engine/combat.js';
@@ -7,55 +7,58 @@ import { botCardTargetId } from '../../tools/simbot.mjs';
 import fixture from '../fixtures/codex-findings.json' with { type: 'json' };
 
 export const FIRST = 0;
-const DECK_SIZE = 20;
-const ENEMY_IDS = ['wanderingSoldier'];
+export const STEP = 1;
 
-export function StartFight(cardOverrides)
+function fixtureCard(base, cardOverrides)
 {
-    const base = createRegistries(contentBundle);
-    const card = {
-        ...base.cards.get(fixture.baseCardId),
+    const source = contentBundle.cards.find(card => card.type === fixture.baseCardType);
+    return {
+        ...base.cards.get(source.id),
+        id: fixture.cardId,
         costRule: 'fixed',
-        cost: 0,
-        manaCost: 0,
-        staminaCost: 0,
+        cost: FIRST,
+        manaCost: FIRST,
+        staminaCost: FIRST,
         effects: [],
         triggers: [structuredClone(fixture.trigger)],
         ...cardOverrides,
     };
+}
+
+function playerWithDeck()
+{
+    const deck = Array.from({ length: fixture.deckSize }, (_, index) => (
+        {
+            instanceId: `${fixture.playerId}${index}`,
+            cardId: fixture.cardId,
+            upgraded: false,
+        }
+    ));
+    return {
+        ...fixture.player,
+        id: fixture.playerId,
+        classId: fixture.playerClassId,
+        relicIds: [],
+        deck,
+    };
+}
+
+export function StartFight(cardOverrides)
+{
+    const base = createRegistries(contentBundle);
+    const card = fixtureCard(base, cardOverrides);
     const registries = {
         ...base,
         cards: {
             ...base.cards,
-            get: (id) => (id === fixture.baseCardId ? card : base.cards.get(id)),
+            get: (id) => (id === fixture.cardId ? card : base.cards.get(id)),
         },
-    };
-    const deck = Array.from({ length: DECK_SIZE }, (_, index) => (
-        {
-            instanceId: `d${index}`,
-            cardId: fixture.baseCardId,
-            upgraded: false,
-        }
-    ));
-    const player = {
-        id: 'p1',
-        classId: 'herald',
-        maxHp: 80,
-        hp: 50,
-        maxMana: 20,
-        mana: 20,
-        maxStamina: 20,
-        stamina: 20,
-        energyMax: 20,
-        drawPerTurn: 2,
-        relicIds: [],
-        deck,
     };
     return createCombat({
         registries,
         rng: createRng(fixture.seed),
-        player,
-        enemyIds: ENEMY_IDS,
+        player: playerWithDeck(),
+        enemyIds: fixture.enemyIds,
     });
 }
 
@@ -68,4 +71,26 @@ export function PlayFirstCard(combat)
         cardInstanceId: card.instanceId,
         targetId,
     });
+}
+
+/** Answers the pending card choice with its first candidate. */
+export function AnswerChoice(combat)
+{
+    const [pendingId] = combat.pendingCardChoice.candidateIds;
+    dispatch(combat, {
+        type: fixture.choiceCommand,
+        cardInstanceIds: [pendingId],
+    });
+}
+
+/** Plays a card, then answers every choice it asks; returns how many it asked. */
+export function AnswerAll(combat)
+{
+    let asked = FIRST;
+    while (combat.pendingCardChoice)
+    {
+        AnswerChoice(combat);
+        asked += STEP;
+    }
+    return asked;
 }

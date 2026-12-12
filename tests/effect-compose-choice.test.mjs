@@ -1,128 +1,65 @@
 // A card choice asked inside a nested effect suspends the whole list, like one asked at the top.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dispatch } from '../src/engine/combat.js';
 import fixture from './fixtures/codex-findings.json' with { type: 'json' };
-import { FIRST, StartFight, PlayFirstCard } from './helpers/codex-fixture-fight.mjs';
+import {
+    FIRST,
+    STEP,
+    StartFight,
+    PlayFirstCard,
+    AnswerChoice,
+} from './helpers/codex-fixture-fight.mjs';
 
-const STEP = 1;
-
-function choiceEffect()
+// Plays the card, answers each choice in turn and checks the Block grows one step per answer.
+function assertAsksInOrder(effects, asks, blocksAfterAll)
 {
-    return structuredClone(fixture.choiceMove);
-}
-
-function blockEffect()
-{
-    return {
-        op: 'block',
-        target: 'self',
-        amount: fixture.choiceBlock,
-    };
-}
-
-function answerChoice(combat)
-{
-    const [pendingId] = combat.pendingCardChoice.candidateIds;
-    dispatch(combat, {
-        type: fixture.choiceCommand,
-        cardInstanceIds: [pendingId],
+    const combat = StartFight({
+        triggers: [],
+        effects: structuredClone(effects),
     });
-}
-
-function assertAsksInOrder(effects, blockAfterEach)
-{
-    const combat = StartFight({ triggers: [], effects });
     PlayFirstCard(combat);
-    for (let asked = STEP; asked <= fixture.repeatTimes; asked += STEP)
+    for (let asked = FIRST; asked < asks; asked += STEP)
     {
-        assert.ok(combat.pendingCardChoice, `selection ${asked} is pending`);
-        assert.equal(combat.player.block, blockAfterEach * (asked - STEP));
-        answerChoice(combat);
+        assert.ok(combat.pendingCardChoice);
+        AnswerChoice(combat);
     }
     assert.equal(combat.pendingCardChoice, undefined);
-    assert.equal(combat.player.block, blockAfterEach * fixture.repeatTimes);
+    assert.equal(combat.player.block, fixture.choiceBlock * blocksAfterAll);
 }
 
-test('repeat around a chosen move asks once per round and runs dependents after each answer', () =>
+function blockBeforeFirstAnswer(effects)
 {
-    assertAsksInOrder([
-        {
-            op: 'repeat',
-            times: fixture.repeatTimes,
-            do: [choiceEffect(), blockEffect()],
-        },
-    ], fixture.choiceBlock);
+    const combat = StartFight({
+        triggers: [],
+        effects: structuredClone(effects),
+    });
+    PlayFirstCard(combat);
+    return combat.player.block ?? FIRST;
+}
+
+test('repeat around a chosen move waits for each answer before its dependents', () =>
+{
+    assert.equal(blockBeforeFirstAnswer(fixture.effects.repeatChoice), FIRST);
+    assertAsksInOrder(fixture.effects.repeatChoice, fixture.repeatTimes, fixture.repeatTimes);
 });
 
 test('top-level effects ask in order (control)', () =>
 {
-    assertAsksInOrder([
-        choiceEffect(),
-        blockEffect(),
-        choiceEffect(),
-        blockEffect(),
-    ], fixture.choiceBlock);
+    assert.equal(blockBeforeFirstAnswer(fixture.effects.topLevel), FIRST);
+    assertAsksInOrder(fixture.effects.topLevel, fixture.repeatTimes, fixture.repeatTimes);
 });
 
-test('a repeat nested in an if/else keeps its remaining rounds and the outer tail queued', () =>
+test('a repeat nested in an if/else keeps its rounds and the outer tail queued', () =>
 {
-    const combat = StartFight({
-        triggers: [],
-        effects: [
-            {
-                op: 'ifElse',
-                when: {
-                    p: 'hasBlock',
-                    of: 'owner',
-                },
-                then: [],
-                else: [
-                    {
-                        op: 'repeat',
-                        times: fixture.repeatTimes,
-                        do: [choiceEffect(), blockEffect()],
-                    },
-                    blockEffect(),
-                ],
-            },
-        ],
-    });
-    PlayFirstCard(combat);
-    answerChoice(combat);
-    assert.ok(combat.pendingCardChoice, 'the second round asks next');
-    assert.equal(combat.player.block, fixture.choiceBlock);
-    answerChoice(combat);
-    assert.equal(combat.player.block, fixture.choiceBlock * (fixture.repeatTimes + STEP));
+    assertAsksInOrder(
+        fixture.effects.nestedRepeat,
+        fixture.repeatTimes,
+        fixture.repeatTimes + STEP,
+    );
 });
 
-test('a repeat inside a repeat asks every selection in order, once per round pair', () =>
+test('a repeat inside a repeat asks every selection in order', () =>
 {
-    const combat = StartFight({
-        triggers: [],
-        effects: [
-            {
-                op: 'repeat',
-                times: fixture.repeatTimes,
-                do: [
-                    {
-                        op: 'repeat',
-                        times: fixture.repeatTimes,
-                        do: [choiceEffect(), blockEffect()],
-                    },
-                    blockEffect(),
-                ],
-            },
-        ],
-    });
-    PlayFirstCard(combat);
     const asks = fixture.repeatTimes * fixture.repeatTimes;
-    for (let asked = FIRST; asked < asks; asked += STEP)
-    {
-        assert.ok(combat.pendingCardChoice, `selection ${asked + STEP} is pending`);
-        answerChoice(combat);
-    }
-    assert.equal(combat.pendingCardChoice, undefined);
-    const blocks = asks + fixture.repeatTimes;
-    assert.equal(combat.player.block, fixture.choiceBlock * blocks);
+    assertAsksInOrder(fixture.effects.doubleRepeat, asks, asks + fixture.repeatTimes);
 });

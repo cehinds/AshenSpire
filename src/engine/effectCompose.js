@@ -9,8 +9,12 @@ import { hasCardChoice } from './cardZones.js';
 const FIRST = 0;
 const STEP = 1;
 const NONE = [];
-const RESUME_FLAG = 'composeResume';
 const depthByCombat = new WeakMap();
+
+function resumeFlagOf(ctx)
+{
+    return rulesOf(ctx).resumeFlag;
+}
 
 function rulesOf(ctx)
 {
@@ -49,10 +53,10 @@ function withDepth(ctx, run)
     }
 }
 
-function stepsOf(action, effects, overrides = {})
+function stepsOf(ctx, action, effects, overrides = {})
 {
     const base = { ...action };
-    delete base[RESUME_FLAG];
+    delete base[resumeFlagOf(ctx)];
     return (effects ?? NONE).map(effect => (
         {
             ...base,
@@ -65,7 +69,7 @@ function stepsOf(action, effects, overrides = {})
 function heldCount(ctx)
 {
     let count = FIRST;
-    while (ctx.queue[count]?.[RESUME_FLAG])
+    while (ctx.queue[count]?.[resumeFlagOf(ctx)])
     {
         count += STEP;
     }
@@ -81,7 +85,7 @@ function holdRemaining(ctx, steps, heldBefore)
     const held = steps.map(step => (
         {
             ...step,
-            [RESUME_FLAG]: true,
+            [resumeFlagOf(ctx)]: true,
         }
     ));
     ctx.queue.splice(innerHeld, FIRST, ...held);
@@ -110,7 +114,7 @@ function runSteps(ctx, steps, execute)
 
 function runEffects(ctx, action, effects, execute, overrides = {})
 {
-    runSteps(ctx, stepsOf(action, effects, overrides), execute);
+    runSteps(ctx, stepsOf(ctx, action, effects, overrides), execute);
 }
 
 function ownerPiles(ctx, action)
@@ -177,6 +181,7 @@ function eachRows(ctx, action, eff)
 function runEach(ctx, action, eff, execute)
 {
     const steps = eachRows(ctx, action, eff).flatMap(row => stepsOf(
+        ctx,
         {
             ...action,
             meta: {
@@ -209,7 +214,7 @@ export function ComposeHandlers(execute)
         repeat: (ctx, action, eff) =>
         {
             const times = Math.min(EvalNum(ctx, action, eff.times, FIRST), rulesOf(ctx).maxRepeat);
-            const rounds = Array.from({ length: times }, () => stepsOf(action, eff.do));
+            const rounds = Array.from({ length: times }, () => stepsOf(ctx, action, eff.do));
             runSteps(ctx, rounds.flat(), execute);
         },
         chance: (ctx, action, eff) =>

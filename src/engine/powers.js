@@ -5,6 +5,7 @@ import {
     DYNAMIC_ENTRY_SOURCES,
     RegisterDynamicEntrySource,
 } from './dynamicEntryHooks.js';
+import { ApplyPoolModifiersToEntity } from '../model/entityModifiers.js';
 
 const EMPTY = [];
 const ID_SEPARATOR = '#';
@@ -12,6 +13,15 @@ const ID_SEPARATOR = '#';
 function rulesOf(ctx)
 {
     return ctx.registries.balance.combatRules.power;
+}
+
+/** Re-reads the entity's pool modifiers so a Power's bonus follows its time in play. */
+function refreshPools(ctx, entity)
+{
+    const check = ctx.evalPredicate
+        ? pred => ctx.evalPredicate(pred, { owner: entity })
+        : null;
+    ApplyPoolModifiersToEntity(ctx, entity, check);
 }
 
 /** Whether the card definition carries the power tag. */
@@ -57,6 +67,7 @@ export function InstallPower(ctx, entity, definition, instance)
         ...(entity[rules.stateKey] || EMPTY),
         power,
     ];
+    refreshPools(ctx, entity);
     return power;
 }
 
@@ -70,6 +81,7 @@ export function ExpireTurnPowers(ctx, entity)
     }
     entity[rules.stateKey] = entity[rules.stateKey]
         .filter((power) => power.duration !== rules.durations.turn);
+    refreshPools(ctx, entity);
 }
 
 /** The Powers an entity holds, as dynamic entries. */

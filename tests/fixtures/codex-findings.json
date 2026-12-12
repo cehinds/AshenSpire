@@ -1,9 +1,31 @@
 {
-  "$note": "Fixtures for the Power install guard and the nested card-choice suspension tests: one card clone, one hand card id, and the numbers asserted.",
-  "baseCardId": "defend",
-  "powerTag": "trait:power",
+  "$note": "Fixtures for the Power install, modifier, nested card-choice and play-chain tests: one card clone, the effect lists played and the numbers asserted.",
+  "cardId": "fixture.codex.card",
+  "baseCardType": "skill",
+  "enemyIds": [
+    "wanderingSoldier"
+  ],
   "seed": 9,
-  "triggerBlock": 2,
+  "deckSize": 20,
+  "playerId": "p1",
+  "playerClassId": "herald",
+  "player": {
+    "maxHp": 80,
+    "hp": 50,
+    "maxMana": 20,
+    "mana": 20,
+    "maxStamina": 20,
+    "stamina": 20,
+    "energyMax": 20,
+    "drawPerTurn": 2
+  },
+  "powerTag": "trait:power",
+  "choiceBlock": 5,
+  "repeatTimes": 2,
+  "poolBonus": 25,
+  "playCommand": "playCard",
+  "choiceCommand": "chooseCards",
+  "chainFamily": "maneuver:",
   "trigger": {
     "on": "cardPlayed",
     "do": [
@@ -14,17 +36,158 @@
       }
     ]
   },
-  "choiceBlock": 5,
-  "repeatTimes": 2,
-  "choiceMove": {
-    "op": "moveCards",
-    "from": "draw",
-    "to": "discard",
-    "look": 1,
-    "amount": 1,
-    "selection": "choose"
+  "passivePoolTrigger": {
+    "on": "passive",
+    "do": [
+      {
+        "op": "modifier",
+        "modifies": "pool.hp",
+        "amount": 25
+      }
+    ]
   },
-  "choiceCommand": "chooseCards",
-  "playCommand": "playCard",
-  "chainFamily": "maneuver:"
+  "effects": {
+    "repeatChoice": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "topLevel": [
+      {
+        "op": "moveCards",
+        "from": "draw",
+        "to": "discard",
+        "look": 1,
+        "amount": 1,
+        "selection": "choose"
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      },
+      {
+        "op": "moveCards",
+        "from": "draw",
+        "to": "discard",
+        "look": 1,
+        "amount": 1,
+        "selection": "choose"
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      }
+    ],
+    "nestedRepeat": [
+      {
+        "op": "ifElse",
+        "when": {
+          "p": "hasBlock",
+          "of": "owner"
+        },
+        "then": [],
+        "else": [
+          {
+            "op": "repeat",
+            "times": 2,
+            "do": [
+              {
+                "op": "moveCards",
+                "from": "draw",
+                "to": "discard",
+                "look": 1,
+                "amount": 1,
+                "selection": "choose"
+              },
+              {
+                "op": "block",
+                "target": "self",
+                "amount": 5
+              }
+            ]
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "doubleRepeat": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "repeat",
+            "times": 2,
+            "do": [
+              {
+                "op": "moveCards",
+                "from": "draw",
+                "to": "discard",
+                "look": 1,
+                "amount": 1,
+                "selection": "choose"
+              },
+              {
+                "op": "block",
+                "target": "self",
+                "amount": 5
+              }
+            ]
+          },
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "chain": [
+      {
+        "op": "moveCards",
+        "from": "draw",
+        "to": "discard",
+        "look": 1,
+        "amount": 1,
+        "selection": "choose"
+      },
+      {
+        "op": "ifElse",
+        "when": {
+          "p": "chain",
+          "family": "maneuver:"
+        },
+        "then": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ],
+        "else": []
+      }
+    ]
+  }
 }

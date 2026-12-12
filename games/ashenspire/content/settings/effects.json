@@ -325,6 +325,8 @@
       "$note_chanceStream": "The random stream a chance effect rolls on.",
       "chanceScale": 100,
       "$note_chanceScale": "A chance effect rolls from 0 up to this number; its pct is read against it.",
+      "resumeFlag": "composeResume",
+      "$note_resumeFlag": "The mark on a queued action that carries steps held back while a card choice is asked.",
       "sources": {
         "handCards": {
           "kind": "cards",
