@@ -1,10 +1,8 @@
-// Moveable on the selected box part (the Rules text box) of a Card preview face. Moveable does the
-// handles, move, resize and bounds; the part is written once, via the part frame API, on release.
+// Moveable on the selected parts of a Card preview face. Moveable does the handles, move, resize,
+// scale and bounds; each part is written once on release, through its driver (partCommit.js).
 import {
-    FaceElementOf,
+    AllFaceParts,
     OnFaceSelectionChange,
-    ParentPartOf,
-    SelectedFaceParts,
     SuspendFaceHover,
 } from './faceSelection.js';
 import {
@@ -13,7 +11,9 @@ import {
     EndContentGesture,
     GestureLabel,
 } from './contentUndo.js';
-import { BoxDriver, BoxLayerOf, CommitBoxRect } from './faceHandles/boxDriver.js';
+import { CanResize } from './faceHandles/drivers.js';
+import { CommitPartRect } from './faceHandles/partCommit.js';
+import { MoveTargets } from './faceMoveable/targets.js';
 import { SetFitFrozen } from './fitFreeze.js';
 import { OnLayoutChange, WatchElements } from './overlayNodes.js';
 import { LoadVendor } from './vendorLoader.js';
@@ -22,7 +22,7 @@ import config from './faceMoveable.json' with { type: 'json' };
 let moveable = null;
 let creating = null;
 let session = null;
-let entry = null;
+let held = [];
 const owner = Symbol(config.library);
 
 function pixels(value)
@@ -30,70 +30,61 @@ function pixels(value)
     return config.px.replace(config.valueToken, value);
 }
 
-function selectedBox()
+function sameElements(items)
 {
-    const [only, ...others] = SelectedFaceParts();
-    if (!only || others.length)
-    {
-        return null;
-    }
-    const owner = BoxDriver.Handles(only)
-        ? only
-        : ParentPartOf(only);
-    const element = owner && BoxDriver.Handles(owner)
-        ? FaceElementOf(owner)
-        : null;
-    return element
-        ? { entry: owner, layer: BoxLayerOf(element, owner) }
-        : null;
+    return items.length === held.length
+        && items.every((item, index) => item.element === held[index].element);
 }
 
-/** The rectangle of the box Moveable holds for the selection, or null when it holds none. */
+/** The rectangle of the first part Moveable holds for the selection, or null when it holds none. */
 export function MoveableHostRect()
 {
-    return selectedBox()?.layer.getBoundingClientRect() ?? null;
+    return held[0]?.element.getBoundingClientRect() ?? null;
 }
 
-function boundsOf(layer)
+function elementsOf(items)
 {
-    const face = layer.closest(config.faceSelector).getBoundingClientRect();
+    return items.map((item) => item.element);
+}
+
+function boundsOf(face)
+{
+    const { left, top, right, bottom } = face.getBoundingClientRect();
     return {
-        left: face.left,
-        top: face.top,
-        right: face.right,
-        bottom: face.bottom,
+        left,
+        top,
+        right,
+        bottom,
     };
 }
 
-function guidelinesOf(layer)
+// Other layers and parts on the face, except the ones that hold or sit inside the target.
+function guidelinesOf(face, target)
 {
-    const face = layer.closest(config.faceSelector);
-    return [...face.querySelectorAll(config.guidelineSelector)].filter((other) => other !== layer);
+    const parts = AllFaceParts().map((part) => part.selector);
+    const selector = [config.guidelineSelector, ...parts].join(config.selectorJoiner);
+    return [...face.querySelectorAll(selector)]
+        .filter((other) => !other.contains(target) && !target.contains(other));
 }
 
-function saveStyles(layer)
+function saveStyles(element)
 {
-    return Object.fromEntries(config.styleKeys.map((key) => [key, layer.style[key]]));
+    return Object.fromEntries(config.styleKeys.map((key) => [key, element.style[key]]));
 }
 
-function restoreStyles(layer, saved)
+function begin(action)
 {
-    Object.assign(layer.style, saved);
-}
-
-function begin(event, action)
-{
-    const layer = event.target;
     session = {
         action,
-        layer,
-        entry,
-        saved: saveStyles(layer),
-        start: layer.getBoundingClientRect(),
+        items: held.map((item) => ({
+            ...item,
+            saved: saveStyles(item.element),
+            start: item.element.getBoundingClientRect(),
+        })),
     };
     SuspendFaceHover(true);
     SetFitFrozen(true);
-    BeginContentGesture(GestureLabel(action, [entry.partId]));
+    BeginContentGesture(GestureLabel(action, session.items.map((item) => item.entry.partId)));
 }
 
 // Moveable's drag area collapses after a gesture, so a new instance serves the next one.
@@ -102,6 +93,18 @@ function rebuild()
     moveable?.destroy();
     moveable = null;
     sync();
+}
+
+async function commit(done)
+{
+    const ids = done.items.map((item) => item.entry.partId);
+    const action = done.action === config.actions.move
+        ? config.actions.move
+        : config.actions.scale;
+    for (const item of done.items)
+    {
+        await CommitPartRect(item, action, ids);
+    }
 }
 
 async function finish(cancelled)
@@ -114,14 +117,12 @@ async function finish(cancelled)
     }
     if (cancelled)
     {
-        restoreStyles(done.layer, done.saved);
+        done.items.forEach((item) => Object.assign(item.element.style, item.saved));
         CancelContentGesture();
     }
     else
     {
-        const end = done.layer.getBoundingClientRect();
-        const face = done.layer.closest(config.faceSelector);
-        await CommitBoxRect(done.entry, face, done.start, end);
+        await commit(done);
     }
     EndContentGesture();
     SetFitFrozen(false);
@@ -138,35 +139,62 @@ function onKey(event)
     }
 }
 
-function optionsFor(layer)
+function singleOptions(target)
 {
+    const { entry, driver } = target;
+    const boxed = driver.Edges;
+    const resizable = CanResize(entry, driver);
+    return {
+        resizable: Boolean(boxed && resizable),
+        scalable: Boolean(!boxed && resizable),
+        keepRatio: !boxed,
+        renderDirections: boxed
+            ? config.options.renderDirections
+            : config.scaleDirections,
+    };
+}
+
+function optionsFor(targets)
+{
+    const [first] = targets;
+    const face = first.element.closest(config.faceSelector);
     return {
         ...config.options,
-        target: layer,
+        ...singleOptions(first),
+        target: first.element,
         container: document.body,
-        bounds: boundsOf(layer),
-        elementGuidelines: guidelinesOf(layer),
+        bounds: boundsOf(face),
+        elementGuidelines: guidelinesOf(face, first.element),
         minWidth: config.minSizePx,
         minHeight: config.minSizePx,
     };
 }
 
-function bindEvents(instance)
+function moveTransform(event, target)
 {
-    instance.on('dragStart', (event) => begin(event, config.actions.move));
+    return target.driver.VerticalOnly
+        ? config.verticalTransform.replace(config.yToken, event.beforeTranslate[1])
+        : event.transform;
+}
+
+function startGesture(event, action)
+{
+    begin(action);
+    if (event.inputEvent?.altKey && event.setFixedDirection)
+    {
+        event.setFixedDirection(config.centre);
+    }
+}
+
+function bindEvents(instance, target)
+{
+    instance.on('dragStart', () => begin(config.actions.move));
     instance.on('drag', (event) =>
     {
-        event.target.style.transform = event.transform;
+        event.target.style.transform = moveTransform(event, target);
     });
     instance.on('dragEnd', (event) => finish(event.isDrag === false || !session));
-    instance.on('resizeStart', (event) =>
-    {
-        begin(event, config.actions.resize);
-        if (event.inputEvent?.altKey)
-        {
-            event.setFixedDirection(config.centre);
-        }
-    });
+    instance.on('resizeStart', (event) => startGesture(event, config.actions.resize));
     instance.on('resize', (event) =>
     {
         Object.assign(event.target.style, {
@@ -176,28 +204,35 @@ function bindEvents(instance)
         });
     });
     instance.on('resizeEnd', () => finish(false));
+    instance.on('scaleStart', (event) => startGesture(event, config.actions.scale));
+    instance.on('scale', (event) =>
+    {
+        event.target.style.transform = event.drag.transform;
+    });
+    instance.on('scaleEnd', () => finish(false));
 }
 
 async function sync()
 {
-    const box = selectedBox();
-    if (!box)
+    const targets = MoveTargets();
+    if (!targets.length)
     {
         moveable?.destroy();
         moveable = null;
+        held = [];
         WatchElements(owner, []);
         return;
     }
-    entry = box.entry;
-    if (moveable && !session && moveable.target !== box.layer)
+    if (moveable && !session && !sameElements(targets))
     {
         moveable.destroy();
         moveable = null;
     }
+    held = targets;
     if (moveable && !session)
     {
         moveable.updateRect();
-        WatchElements(owner, [box.layer]);
+        WatchElements(owner, elementsOf(held));
         return;
     }
     if (moveable || creating)
@@ -207,12 +242,18 @@ async function sync()
     creating = LoadVendor(config.library);
     const Library = await creating;
     creating = null;
-    moveable = new Library(document.body, optionsFor(selectedBox()?.layer ?? box.layer));
-    bindEvents(moveable);
-    WatchElements(owner, [box.layer]);
+    const fresh = MoveTargets();
+    if (!fresh.length)
+    {
+        return;
+    }
+    held = fresh;
+    moveable = new Library(document.body, optionsFor(fresh));
+    bindEvents(moveable, fresh[0]);
+    WatchElements(owner, elementsOf(held));
 }
 
-/** Starts Moveable on the selected box part; later calls do nothing more. */
+/** Starts Moveable on the selected parts; later calls do nothing more. */
 export function InstallFaceMoveable()
 {
     OnFaceSelectionChange(() => sync());

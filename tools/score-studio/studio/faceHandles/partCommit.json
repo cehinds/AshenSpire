@@ -1,0 +1,11 @@
+{
+    "$note": "How a part Moveable moved or scaled is written: the delta or factor from the rectangles before and after goes into the part's driver, the same write the hand handles used. A change under epsilon cqw (or factor) is not written.",
+    "cqwPerFace": 100,
+    "epsilon": 0.0001,
+    "actions": {
+        "move": "move",
+        "scale": "scale"
+    },
+    "unit": 1,
+    "faceSelector": ".illustrated-card-face"
+}

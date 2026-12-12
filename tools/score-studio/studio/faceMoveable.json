@@ -1,8 +1,7 @@
 {
-    "$note": "Moveable on the selected box part of a Card preview face: move and resize with live preview, the options Moveable offers, and the keys. The fit stays frozen while a gesture runs and the part is written once on release.",
+    "$note": "Moveable on the selected parts of a Card preview face: move and resize or scale with live preview, the options Moveable offers, and the keys. The fit stays frozen while a gesture runs and each part is written once on release through its driver. Box parts resize by their edges; other parts scale from the corners (scaleDirections).",
     "library": "moveable",
     "faceSelector": ".illustrated-card-face",
-    "driverPart": "rules",
     "options": {
         "draggable": true,
         "resizable": true,
@@ -55,7 +54,8 @@
     "valueToken": "{value}",
     "actions": {
         "move": "move",
-        "resize": "resize"
+        "resize": "resize",
+        "scale": "scale"
     },
     "controlSelector": ".moveable-control-box",
     "styleKeys": [
@@ -68,5 +68,14 @@
         "childList": true,
         "subtree": true
     },
-    "guidelineSelector": ".ic-layer"
+    "guidelineSelector": ".ic-layer",
+    "selectorJoiner": ", ",
+    "scaleDirections": [
+        "nw",
+        "ne",
+        "sw",
+        "se"
+    ],
+    "verticalTransform": "translate(0px, {y}px)",
+    "yToken": "{y}"
 }

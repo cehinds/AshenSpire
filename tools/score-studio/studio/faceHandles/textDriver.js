@@ -62,6 +62,10 @@ export const TextDriver = {
     Corners: true,
     Edges: false,
     DragSwitch: config.dragSwitch,
+    // Moving a text part writes only its vertical offset.
+    VerticalOnly: true,
+    // The in-flow lines (keyword, effect, reminder) are the ones the drag switch holds back.
+    IsLine: (entry) => Boolean(canScale(entry.partId)),
     Handles: (entry) => FacePartById(entry.partId)?.kind === config.textPartKind
         && entry.partId !== config.boxPartId,
     CanScale: (entry) => Boolean(canScale(entry.partId)),
