@@ -32,9 +32,9 @@ import { stanceEffectiveness, stanceEntryBonuses } from '../../model/stanceRules
 import { combatStatusRules } from '../../content/combatStatusRules.js';
 import { resolveCombatCard } from '../combatExpansion.js';
 import {
-    createExpandedSimulation,
+    CreateExpandedSimulation,
     previewExpandedActions,
-    previewExpandedStep,
+    PreviewExpandedStep,
 } from '../combatExpansionActions.js';
 import { CounterPreviewAgainst } from '../combatCounterPreview.js';
 import {
@@ -400,12 +400,12 @@ function previewCard(
     {
         if (!groupRuns.has(enemy.id))
         {
-            groupRuns.set(enemy.id, createExpandedSimulation(combat));
+            groupRuns.set(enemy.id, CreateExpandedSimulation(combat));
         }
         const rows = group.effects.map((effect, index) => (
             expandedRow(enemy, effect, group.rowMetas[index])
         ));
-        return previewExpandedStep(
+        return PreviewExpandedStep(
             combat,
             groupRuns.get(enemy.id),
             rows,
