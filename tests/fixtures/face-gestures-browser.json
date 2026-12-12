@@ -1,5 +1,5 @@
 {
-    "$note": "The smoke gate for card face gestures: what to open, how far to drag, the checks. partCases drag one part with Moveable; groupCase selects two parts (the second with the add key) and moves them together.",
+    "$note": "The smoke gate for card face gestures: what to open, how far to drag, the checks. partCases drag one part with Moveable; groupCase selects two parts (the second with the add key) and moves them together. gridCase, scaleCase and costCase add grid snap, a corner scale that keeps the opposite corner, and a cost badge move with undo; menuCase and drillCase use a card with a reminder line.",
     "env": {
         "playwright": "PLAYWRIGHT_MODULE",
         "baseUrl": "STUDIO_BASE_URL",
@@ -39,7 +39,14 @@
         "area": ".moveable-area",
         "face": ".card",
         "title": "#tab-card-preview .ic-layer[data-component=\"title\"] .ic-text",
-        "footerMark": "#tab-card-preview .card-sigil-band .card-action-icon"
+        "footerMark": "#tab-card-preview .card-sigil-band .card-action-icon",
+        "costBadge": "#tab-card-preview [data-component=\"stamina-icon\"]",
+        "faceOf": ".illustrated-card-face",
+        "scaleHandle": ".moveable-control.moveable-se",
+        "reminder": "#tab-card-preview .face-line[data-face-kind=\"reminder\"]",
+        "menu": ".studio-context-menu",
+        "orderList": ".ce-flow-order-list",
+        "partHead": ".ce-part-head"
     },
     "messages": {
         "moveSize": "move changed the size: {before} to {after}",
@@ -55,7 +62,14 @@
         "partMovePosition": "{name}: the move did not change the position: {before} to {after}",
         "partNoHandles": "{name}: selecting it showed no Moveable handles",
         "groupNotMoved": "{name}: {part} did not move with the group: {before} to {after}",
-        "groupUndo": "{name}: Ctrl+Z did not restore {part}: {expected} then {actual}"
+        "groupUndo": "{name}: Ctrl+Z did not restore {part}: {expected} then {actual}",
+        "gridOff": "grid snap: {edge} {value} cqw is not a multiple of {grid}",
+        "cornerDrift": "scale: the opposite corner moved from {before} to {after}",
+        "scaleNone": "scale: the size did not change: {before} to {after}",
+        "costMove": "cost badge: the move did not change the position: {before} to {after}",
+        "noMenu": "right-click on the selected box showed no menu with Select parent",
+        "noBoxPanel": "a single click on the text did not show the box panel with the Order list",
+        "noLinePanel": "a double-click on the text did not show the line panel"
     },
     "addKey": "Shift",
     "partCases": [
@@ -87,5 +101,41 @@
             "x": -12,
             "y": -15
         }
-    }
+    },
+    "gridCase": {
+        "selector": "footerMark",
+        "gridCqw": 5,
+        "delta": {
+            "x": -17,
+            "y": -23
+        },
+        "cqwPerFace": 100,
+        "tolerance": 0.2
+    },
+    "scaleCase": {
+        "selector": "footerMark",
+        "delta": {
+            "x": 25,
+            "y": 25
+        }
+    },
+    "costCase": {
+        "name": "cost badge",
+        "selector": "costBadge",
+        "delta": {
+            "x": 40,
+            "y": 30
+        }
+    },
+    "textCase": {
+        "cardText": "Deal 3 damage.\n(Hits hard.)",
+        "boxPartLabel": "Rules text box",
+        "linePartLabel": "Reminder",
+        "selectItem": "Select parent",
+        "views": "/tools/score-studio/studio/views.js",
+        "engine": "/tools/score-studio/engineAdapter.js",
+        "rightButton": "right",
+        "doubleClickDelayMs": 50
+    },
+    "escapeKey": "Escape"
 }

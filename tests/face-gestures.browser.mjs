@@ -174,6 +174,107 @@ async function checkGroupMove(page, item)
     }
 }
 
+const faceOf = (page, selector) => page.evaluate(([query, faceSelector]) =>
+{
+    const { left, top, width } = document.querySelector(query).closest(faceSelector).getBoundingClientRect();
+    return { left, top, width };
+}, [selector, selectors.faceOf]);
+
+const setSnap = (page, values) => page.evaluate(async ([path, settings]) =>
+{
+    (await import(path)).SetSnapSettings(settings);
+}, [cases.textCase.engine, values]);
+
+async function checkGridSnap(page, item)
+{
+    const selector = selectors[item.selector];
+    await setSnap(page, { enabled: true, gridCqw: item.gridCqw });
+    await selectPart(page, selector);
+    await dragFrom(page, centreOf(await rectOf(page, selector)), item.delta);
+    const [rect, face] = [await rectOf(page, selector), await faceOf(page, selector)];
+    const unit = face.width / item.cqwPerFace;
+    for (const [edge, value] of [['left', (rect.left - face.left) / unit], ['top', (rect.top - face.top) / unit]])
+    {
+        const off = Math.abs(value - Math.round(value / item.gridCqw) * item.gridCqw);
+        assert.ok(off <= item.tolerance, Fill(messages.gridOff, { edge, value: value.toFixed(2), grid: item.gridCqw }));
+    }
+    await page.keyboard.press(cases.undoKey);
+    await page.waitForTimeout(cases.settleMs);
+    await setSnap(page, { enabled: false });
+}
+
+async function checkCornerScale(page, item)
+{
+    const selector = selectors[item.selector];
+    await selectPart(page, selector);
+    const before = await rectOf(page, selector);
+    await dragFrom(page, centreOf(await rectOf(page, selectors.scaleHandle)), item.delta);
+    const after = await rectOf(page, selector);
+    const values = { before: show(before), after: show(after) };
+    assert.ok(after.width - before.width >= cases.minChangePx, Fill(messages.scaleNone, values));
+    assert.ok(same({ left: before.left, top: before.top }, { left: after.left, top: after.top }), Fill(messages.cornerDrift, values));
+    await page.keyboard.press(cases.undoKey);
+    await page.waitForTimeout(cases.settleMs);
+    assert.ok(same(before, await rectOf(page, selector)), Fill(messages.undo, { expected: show(before), actual: show(await rectOf(page, selector)) }));
+}
+
+async function checkCostMove(page, item)
+{
+    const selector = selectors[item.selector];
+    await selectPart(page, selector);
+    const before = await rectOf(page, selector);
+    await dragFrom(page, centreOf(before), item.delta);
+    const after = await rectOf(page, selector);
+    assert.ok(Math.abs(after.left - before.left) >= cases.minChangePx, Fill(messages.costMove, { before: show(before), after: show(after) }));
+    await page.keyboard.press(cases.undoKey);
+    await page.waitForTimeout(cases.settleMs);
+    const undone = await rectOf(page, selector);
+    assert.ok(same(before, undone), Fill(messages.undo, { expected: show(before), actual: show(undone) }));
+}
+
+async function useTextCard(page)
+{
+    const { textCase } = cases;
+    await page.evaluate(async ({ text, views }) =>
+    {
+        const { state } = await import('/tools/score-studio/studio/studioState.js');
+        state.cards[0].textTemplate = text;
+        (await import(views)).SyncAllViews();
+    }, { text: textCase.cardText, views: textCase.views });
+    await page.waitForTimeout(cases.bootWaitMs / 4);
+}
+
+const partHead = (page) => page.locator(selectors.partHead).first().innerText();
+
+async function checkTextPanels(page)
+{
+    const { textCase } = cases;
+    const point = centreOf(await rectOf(page, selectors.reminder));
+    await page.mouse.click(point.x, point.y);
+    await page.waitForTimeout(cases.settleMs);
+    assert.ok(await page.locator(selectors.orderList).count() > 0
+        && (await partHead(page)).includes(textCase.boxPartLabel), messages.noBoxPanel);
+    await page.mouse.dblclick(point.x, point.y);
+    await page.waitForTimeout(cases.settleMs);
+    assert.ok(await page.locator(selectors.orderList).count() === 0
+        && (await partHead(page)).includes(textCase.linePartLabel), messages.noLinePanel);
+    await page.mouse.click(point.x, point.y);
+    await page.keyboard.press(cases.escapeKey);
+    await page.waitForTimeout(cases.settleMs);
+}
+
+async function checkMenu(page)
+{
+    const point = centreOf(await rectOf(page, selectors.reminder));
+    await page.mouse.click(point.x, point.y);
+    await page.waitForTimeout(cases.settleMs);
+    await page.mouse.click(point.x, point.y, { button: cases.textCase.rightButton });
+    await page.waitForTimeout(cases.settleMs);
+    const menu = await page.locator(selectors.menu).first().innerText().catch(() => '');
+    assert.ok(menu.includes(cases.textCase.selectItem), messages.noMenu);
+    await page.keyboard.press(cases.escapeKey);
+}
+
 let code = 0;
 try
 {
@@ -193,6 +294,12 @@ try
         await checkPartMove(page, item);
     }
     await checkGroupMove(page, cases.groupCase);
+    await checkGridSnap(page, cases.gridCase);
+    await checkCornerScale(page, cases.scaleCase);
+    await checkCostMove(page, cases.costCase);
+    await useTextCard(page);
+    await checkTextPanels(page);
+    await checkMenu(page);
     assert.equal(errors.length, 0, Fill(messages.pageErrors, { errors: errors.join(' | ') }));
     console.log(messages.passed);
 }
