@@ -1,0 +1,35 @@
+{
+  "$note": "The import and export forms tools/bundle.mjs recognises beyond a plain named import: the import attribute clause, one-line re-exports, JSON modules and default imports. Each value is a regular expression source or a fixed piece of generated text.",
+  "importAttributes": "(?:[ \\t]+(?:with|assert)[ \\t]*\\{[^}]*\\})?",
+  "importStatement": {
+    "flags": "gm",
+    "sideEffect": "^[ \\t]*import\\s+['\"]([^'\"]+)['\"](?:[ \\t]*;)*[ \\t]*$",
+    "namedOpen": "^[ \\t]*import\\b(?!(?:\\s|\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*\\n)*\\()(?:[\\s\\S]*?)from\\s*['\"]([^'\"]+)['\"]",
+    "tail": "(?:[ \\t]*;)*[ \\t]*$",
+    "alternative": "|"
+  },
+  "reExport": {
+    "line": "^([ \\t]*)export\\s*\\{([^}]*)\\}\\s*from\\s*['\"]([^'\"]+)['\"][ \\t]*;?[ \\t]*$",
+    "alias": "^([A-Za-z_$][\\w$]*)\\s+as\\s+([A-Za-z_$][\\w$]*)$",
+    "nameSeparator": ",",
+    "bindingSeparator": ", ",
+    "bindingOpen": "const { ",
+    "bindingMiddle": " } = require(",
+    "bindingClose": ");",
+    "aliasJoiner": ": "
+  },
+  "defaultImport": "^([ \\t]*)import\\s+([A-Za-z_$][\\w$]*)\\s+from\\s*['\"]([^'\"]+)['\"]\\s*(?:(?:with|assert)\\s*\\{[^}]*\\})?(?:[ \\t]*;)*[ \\t]*$",
+  "jsonModule": {
+    "extension": ".json",
+    "exportPrefix": "module.exports = { default: ",
+    "exportSuffix": " };",
+    "invalidMessage": "invalid JSON in ",
+    "messageJoiner": ": "
+  },
+  "lineBreak": "\n",
+  "defaultImportBinding": {
+    "open": "const ",
+    "middle": " = require(",
+    "close": ").default;"
+  }
+}
