@@ -2,7 +2,11 @@
 // default is removed, so choosing the default again returns the file unchanged.
 import { FeatureSwitches } from './featureState.js';
 
-function tidied(registry, game, switches)
+function tidied(
+    registry,
+    game,
+    switches,
+)
 {
     const next = structuredClone(game);
     if (Object.keys(switches).length > 0)
@@ -18,7 +22,11 @@ function tidied(registry, game, switches)
 }
 
 /** The game file with its start mode set; the registry's default mode is stored as nothing. */
-export function WithStartMode(registry, game, modeId)
+export function WithStartMode(
+    registry,
+    game,
+    modeId,
+)
 {
     const switches = structuredClone(FeatureSwitches(registry, game));
     if (modeId === registry.startModes.default)
@@ -30,11 +38,21 @@ export function WithStartMode(registry, game, modeId)
         switches[registry.startModeKey] = modeId;
     }
 
-    return tidied(registry, game, switches);
+    return tidied(
+        registry,
+        game,
+        switches,
+    );
 }
 
 /** The game file with one setting of a start mode set; an empty value removes it. */
-export function WithModeSetting(registry, game, modeId, settingId, value)
+export function WithModeSetting(
+    registry,
+    game,
+    modeId,
+    settingId,
+    value,
+)
 {
     const mode = registry.startModes.modes[modeId];
     const switches = structuredClone(FeatureSwitches(registry, game));
@@ -56,5 +74,9 @@ export function WithModeSetting(registry, game, modeId, settingId, value)
         delete switches[mode.settingsKey];
     }
 
-    return tidied(registry, game, switches);
+    return tidied(
+        registry,
+        game,
+        switches,
+    );
 }

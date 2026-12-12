@@ -1,8 +1,5 @@
 // The fight the single fight start mode opens: the settings the game file configures for it.
-import {
-    FeatureSwitches,
-    StartModeId,
-} from './featureState.js';
+import { FeatureSwitches, StartModeId } from './featureState.js';
 
 /**
  * The configured single fight, or null when the game file does not start in one.
@@ -20,13 +17,15 @@ export function SingleFightPlan(registry, game)
         return null;
     }
     const chosen = FeatureSwitches(registry, game)[mode.settingsKey] ?? {};
-    const settings = Object.fromEntries(Object.keys(mode.settings).map((settingId) =>
-    {
-        return [
-            settingId,
-            chosen[settingId] ?? null,
-        ];
-    }));
+    const settings = Object.fromEntries(
+        Object.keys(mode.settings).map((settingId) =>
+        {
+            return [
+                settingId,
+                chosen[settingId] ?? null,
+            ];
+        }),
+    );
 
     const { encounter } = mode;
 

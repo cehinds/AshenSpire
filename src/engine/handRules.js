@@ -249,7 +249,11 @@ function returnProfileHand(combat, cards)
  * Limit the cards a configured fight keeps in hand: the surplus past the Limit cards kept row
  * leaves with the cards that were not kept.
  */
-export function CapRetainedHand(combat, keep, toDiscard)
+export function CapRetainedHand(
+    combat,
+    keep,
+    toDiscard,
+)
 {
     const cap = ProfileHandRules(combat)?.retainCap ?? null;
     if (cap === null || keep.length <= cap)

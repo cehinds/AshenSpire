@@ -26,16 +26,18 @@ function zeroed(value)
     {
         return value.map(zeroed);
     }
-    return Object.fromEntries(Object.entries(value).map(([key, entry]) =>
-    {
-        const isGrowthTerm = config.keys.includes(key) && Number.isFinite(entry);
-        return [
-            key,
-            isGrowthTerm
-                ? NO_GROWTH
-                : zeroed(entry),
-        ];
-    }));
+    return Object.fromEntries(
+        Object.entries(value).map(([key, entry]) =>
+        {
+            const isGrowthTerm = config.keys.includes(key) && Number.isFinite(entry);
+            return [
+                key,
+                isGrowthTerm
+                    ? NO_GROWTH
+                    : zeroed(entry),
+            ];
+        }),
+    );
 }
 
 /** A copy of `value` with every per-level term read as zero. */

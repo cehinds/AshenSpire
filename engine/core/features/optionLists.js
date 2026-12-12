@@ -57,7 +57,12 @@ export function InactiveRowIds(rows, flag)
  * @param {string} flag The flag key.
  * @returns {boolean} True when the row exists and was set.
  */
-export function SetRowActive(rows, id, active, flag)
+export function SetRowActive(
+    rows,
+    id,
+    active,
+    flag,
+)
 {
     if (!isPlainRow(rows?.[id]))
     {

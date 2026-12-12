@@ -37,7 +37,11 @@ export function CardCategoryFlags(cardTypes, card)
  * @param {string} place A key of the placeFlags table: deck, hand, rewards or shops.
  * @returns {boolean} False when the card's category keeps it out of that place.
  */
-export function CardMayEnter(cardTypes, card, place)
+export function CardMayEnter(
+    cardTypes,
+    card,
+    place,
+)
 {
     const flag = words.placeFlags[place];
 
