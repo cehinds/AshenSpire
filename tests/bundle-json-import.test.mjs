@@ -5,91 +5,100 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { loadBundleCompiler } from './helpers/production-bundle.mjs';
+import cases from './fixtures/bundle-json-import.json' with { type: 'json' };
 
 // tools/bundle.mjs bundles `import x from './y.json' with { type: 'json' }` as a module
 // whose default export is the parsed JSON, and refuses a JSON file that does not parse.
 
-const INDEX = '<script type="module" src="src/main.js"></script>';
-const JSON_FILE = 'data.json';
-const PAYLOAD = { answer: 42, list: ['a', 'b'] };
+const { token, entry } = cases;
+const JSON_FILE = cases.jsonFile;
+
+function fill(template, values)
+{
+  return Object.entries(values).reduce(
+    (text, [key, value]) => text.replaceAll(token.open + key + token.close, value),
+    template,
+  );
+}
 
 function fixture(files)
 {
-  const root = mkdtempSync(join(tmpdir(), 'ashen-jsonimport-'));
-  mkdirSync(join(root, 'src'));
+  const root = mkdtempSync(join(tmpdir(), cases.tempPrefix));
+  mkdirSync(join(root, cases.sourceFolder));
   for (const [name, text] of Object.entries(files))
   {
-    writeFileSync(join(root, 'src', name), text);
+    writeFileSync(join(root, cases.sourceFolder, name), text);
   }
   return root;
 }
 
 function bundleAndRun(root)
 {
-  const compiler = loadBundleCompiler({ root, indexHtml: INDEX });
+  const compiler = loadBundleCompiler({ root, indexHtml: cases.indexHtml });
   const entries = compiler.order.map((id) =>
   {
     const { body } = compiler.transformModule(id, compiler.sources.get(id), join(root, id));
-    return `${JSON.stringify(id)}: ${compiler.MODULE_FN}\n${compiler.guardScript(body)}\n}`;
-  }).join(',\n');
+    return JSON.stringify(id) + entry.separator + compiler.MODULE_FN + entry.afterId
+      + compiler.guardScript(body) + entry.closing;
+  }).join(entry.joiner);
   const context = { seen: null };
   vm.runInNewContext(compiler.assembleRuntime(entries, compiler.idOf(compiler.entryAbs)), context);
   return { context, order: compiler.order };
 }
 
-for (const keyword of ['with', 'assert'])
+function removeFixture(root)
 {
-  test(`a JSON import using ${keyword} binds the parsed data as default`, () =>
+  rmSync(root, { recursive: true, force: true });
+}
+
+for (const keyword of cases.attributeKeywords)
+{
+  test(fill(cases.attribute.title, { keyword }), () =>
   {
     const root = fixture({
-      'main.js': `import data from './${JSON_FILE}' ${keyword} { type: 'json' };\n`
-        + 'globalThis.seen = data;\n',
-      [JSON_FILE]: JSON.stringify(PAYLOAD, null, 2),
+      [cases.mainFile]: fill(cases.attribute.main, { json: JSON_FILE, keyword }),
+      [JSON_FILE]: JSON.stringify(cases.payload, null, cases.jsonIndent),
     });
     try
     {
       const { context, order } = bundleAndRun(root);
-      assert.ok(order.includes(`src/${JSON_FILE}`), 'the JSON file joins the module graph');
-      assert.deepEqual(JSON.parse(JSON.stringify(context.seen)), PAYLOAD);
+      assert.ok(order.includes(cases.attribute.idPrefix + JSON_FILE), cases.attribute.inGraph);
+      assert.deepEqual(JSON.parse(JSON.stringify(context.seen)), cases.payload);
     }
     finally
     {
-      rmSync(root, { recursive: true, force: true });
+      removeFixture(root);
     }
   });
 }
 
-test('a JSON file that does not parse fails the build, naming the file', () =>
+test(cases.broken.title, () =>
 {
   const root = fixture({
-    'main.js': `import data from './${JSON_FILE}' with { type: 'json' };\n`,
-    [JSON_FILE]: '{ "broken": ',
+    [cases.mainFile]: fill(cases.broken.main, { json: JSON_FILE }),
+    [JSON_FILE]: cases.broken.json,
   });
   try
   {
-    assert.throws(() => bundleAndRun(root), new RegExp(`invalid JSON in src/${JSON_FILE}`));
+    const message = new RegExp(fill(cases.broken.error, { json: JSON_FILE }));
+    assert.throws(() => bundleAndRun(root), message);
   }
   finally
   {
-    rmSync(root, { recursive: true, force: true });
+    removeFixture(root);
   }
 });
 
-test('a one-line re-export binds and exports each name, renamed or not', () =>
+test(cases.reExport.title, () =>
 {
-  const root = fixture({
-    'main.js': "import { plain, renamed } from './barrel.js';\n"
-      + 'globalThis.seen = [plain, renamed];\n',
-    'barrel.js': "export { first as renamed, plain } from './source.js';\n",
-    'source.js': "export const first = 1;\nexport const plain = 2;\n",
-  });
+  const root = fixture(cases.reExport.files);
   try
   {
     const { context } = bundleAndRun(root);
-    assert.deepEqual([...context.seen], [2, 1]);
+    assert.deepEqual([...context.seen], cases.reExport.expected);
   }
   finally
   {
-    rmSync(root, { recursive: true, force: true });
+    removeFixture(root);
   }
 });
