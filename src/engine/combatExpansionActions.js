@@ -10,7 +10,7 @@ import * as Matchups from './combatMatchups.js';
 import * as Control from './combatStatusControl.js';
 import { allowAbilityOnce } from './abilityRiders.js';
 import { traitHitAmount } from './combatCardTraitMath.js';
-import { OpenRepeats } from './effectCompose.js';
+import { OpenRepeats, RepeatGatesPass } from './effectCompose.js';
 
 const keyOf = (ctx, entity) => ctx.playerIdForEntity?.(entity) || entity?.id;
 export function effectCarrier(carrier, effect) {
@@ -48,7 +48,7 @@ export function enqueueExpandedAction(ctx, actions, { source, target, carrier } 
   // grants/removals while beforePlay keeps its original immutable snapshot.
   // Prefix chance streams are detached; execution pays those same draws once.
   const prefix = Foundation.candidateState(ctx, { detached: true });
-  prefix.queue = []; prefix._buffer = null;
+  prefix.queue = []; prefix._buffer = null; prefix.repeatGateResults = {};
   prefix.emit = () => {}; prefix.enqueue = () => {};
   const prefixEntity = entity => entity && expansionEntity(prefix, { id: entity.id, playerId: ctx.playerIdForEntity?.(entity) });
   // Planning is committed seeded work. Paused effects retain this plan in snapshots.
@@ -56,6 +56,7 @@ export function enqueueExpandedAction(ctx, actions, { source, target, carrier } 
     action.meta = { ...action.meta, expansionGroup: group };
     const eff = action.effect;
     const shadow = { ...action, source: prefixEntity(action.source), owner: prefixEntity(action.owner), target: prefixEntity(action.target), meta: { ...action.meta, expansionGroup: undefined, expansionAuthoredAction: true } };
+    if (!RepeatGatesPass(prefix, shadow)) { action.meta.expansionContacts = []; action.meta.expansionTargets = []; continue; }
     // A pure movement (Advance, Retreat) is no attack: it makes no contact, rolls no hit and cannot miss for range.
     const targeted = eff.op !== 'moveEngagement' && eff.op !== 'swapRows' && eff.op !== 'pullEnemy' && (['enemy', 'allEnemies', 'otherEnemies', 'otherEnemy', 'randomEnemy', 'player'].includes(eff.target)
       || ['removeStatus', 'loseHp', 'stagger'].includes(eff.op));

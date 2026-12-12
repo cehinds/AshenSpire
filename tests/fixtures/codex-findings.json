@@ -195,7 +195,7 @@
         "times": 2,
         "if": {
           "p": "hasBlock",
-          "of": "owner"
+          "of": "attacker"
         },
         "do": [
           {
@@ -212,6 +212,58 @@
         "times": 2,
         "oncePerTurn": true,
         "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "earlierBlockThenGated": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      },
+      {
+        "op": "repeat",
+        "times": 2,
+        "if": {
+          "p": "hasBlock",
+          "of": "owner"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "gatedChoiceRepeat": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      },
+      {
+        "op": "repeat",
+        "times": 2,
+        "if": {
+          "p": "hasBlock",
+          "of": "owner"
+        },
+        "do": [
+          {
+            "op": "moveCards",
+            "from": "draw",
+            "to": "discard",
+            "look": 1,
+            "amount": 1,
+            "selection": "choose"
+          },
           {
             "op": "block",
             "target": "self",

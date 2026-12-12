@@ -235,44 +235,107 @@ export function ComposeHandlers(execute)
     };
 }
 
-// The wrapper's own gates, checked once as the unopened repeat would check them when it runs.
-function wrapperRuns(ctx, action, effect)
+function gateHolds(ctx, action, gate)
 {
-    const condition = effect[NESTED.conditionField];
-    if (condition && !Triggers.evalPredicate(ctx, condition, predicateContext(action)))
+    if (gate.condition && !Triggers.evalPredicate(ctx, gate.condition, predicateContext(action)))
     {
         return false;
     }
-    const marker = effect[NESTED.oncePerTurnField];
-    if (!marker)
+    if (!gate.marker)
     {
         return true;
     }
     const owner = action.owner || action.source || ctx.player;
-    return allowAbilityOnce(owner, marker, action.card, action.meta?.abilityEffectIndex ?? effect.op);
+    return allowAbilityOnce(owner, gate.marker, action.card, action.meta?.abilityEffectIndex ?? gate.op);
+}
+
+function recordResult(ctx, gate, passed)
+{
+    if (ctx.repeatGateResults)
+    {
+        ctx.repeatGateResults[gate.key] = passed;
+        return;
+    }
+    const siblings = (ctx.queue ?? NONE)
+        .flatMap(queued => queued.meta?.repeatGates ?? NONE)
+        .filter(other => other.key === gate.key);
+    for (const record of [gate, ...siblings])
+    {
+        record.checked = true;
+        record.passed = passed;
+    }
+}
+
+function gatePasses(ctx, action, gate)
+{
+    const known = ctx.repeatGateResults
+        ? ctx.repeatGateResults[gate.key]
+        : (gate.checked ? gate.passed : undefined);
+    if (known !== undefined)
+    {
+        return known;
+    }
+    const passed = gateHolds(ctx, action, gate);
+    recordResult(ctx, gate, passed);
+    return passed;
+}
+
+/**
+ * Whether the repeat gates (if, once per turn) an opened round carries let it run. The first
+ * round to run decides for the whole repeat, against the state at that moment; the answer rides
+ * in the round's own data. A planning copy (ctx.repeatGateResults) keeps its answers apart.
+ */
+export function RepeatGatesPass(ctx, action)
+{
+    return (action.meta?.repeatGates ?? NONE).every(gate => gatePasses(ctx, action, gate));
+}
+
+function gateOf(ctx, action, effect, path)
+{
+    const condition = effect[NESTED.conditionField];
+    const marker = effect[NESTED.oncePerTurnField];
+    if (!condition && !marker)
+    {
+        return null;
+    }
+    return {
+        key: [(ctx.expansionActionSerial ?? FIRST) + STEP, ...path].join(NESTED.pathSeparator),
+        op: effect.op,
+        condition,
+        marker,
+        checked: false,
+        passed: false,
+    };
+}
+
+function openRound(ctx, action, effect, path)
+{
+    const gate = gateOf(ctx, action, effect, path);
+    const gates = [...(action.meta?.repeatGates ?? NONE), ...(gate ? [gate] : NONE)];
+    const overrides = gates.length
+        ? { meta: { ...action.meta, repeatGates: gates } }
+        : {};
+    const asked = Targets.EvalNum(ctx, action, effect.times, FIRST);
+    const times = Math.min(asked, rulesOf(ctx).maxRepeat);
+    const rounds = Array.from({ length: times }, () => stepsOf(ctx, action, effect.do, overrides));
+    return openAll(ctx, rounds.flat(), path);
+}
+
+function openAll(ctx, actions, parentPath)
+{
+    return actions.flatMap((action, index) => (
+        action.effect?.op === NESTED.repeatOp
+            ? openRound(ctx, action, action.effect, [...parentPath, index])
+            : [action]
+    ));
 }
 
 /**
  * The planned actions with each repeat opened into its rounds, so contact planning (reactions,
  * hit receipts) sees the damage a repeat will deal. Each effect still runs once, as its own
- * action; the repeat's own if and once-per-turn gates are checked here, once, not per round.
+ * action. The repeat's own gates travel with its rounds and are decided once, when they run.
  */
 export function OpenRepeats(ctx, actions)
 {
-    return actions.flatMap(action =>
-    {
-        const effect = action.effect;
-        if (effect?.op !== NESTED.repeatOp)
-        {
-            return [action];
-        }
-        if (!wrapperRuns(ctx, action, effect))
-        {
-            return [];
-        }
-        const asked = Targets.EvalNum(ctx, action, effect.times, FIRST);
-        const times = Math.min(asked, rulesOf(ctx).maxRepeat);
-        const rounds = Array.from({ length: times }, () => stepsOf(ctx, action, effect.do));
-        return OpenRepeats(ctx, rounds.flat());
-    });
+    return openAll(ctx, actions, NONE);
 }

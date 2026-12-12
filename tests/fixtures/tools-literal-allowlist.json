@@ -2379,7 +2379,7 @@
       "max": 134
     },
     "tests/enemy-reaction-nested.test.mjs": {
-      "max": 2
+      "max": 3
     },
     "tests/enemy-retreat.test.mjs": {
       "max": 61
@@ -3990,7 +3990,7 @@
       "max": 54
     },
     "tests/repeat-gates-and-resolve-chain.test.mjs": {
-      "max": 3
+      "max": 5
     },
     "tests/replay-baselines-before-fight.test.mjs": {
       "max": 21
