@@ -3989,6 +3989,9 @@
     "tests/relic-properties.test.mjs": {
       "max": 54
     },
+    "tests/repeat-gates-and-resolve-chain.test.mjs": {
+      "max": 3
+    },
     "tests/replay-baselines-before-fight.test.mjs": {
       "max": 21
     },
