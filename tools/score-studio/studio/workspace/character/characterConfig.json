@@ -538,6 +538,8 @@
     "evade"
   ],
   "codeFiles": {
+    "enemyExpansion": "{root}/tuning/enemyExpansion.json",
+    "enemyStates": "{root}/content/enemyStateArt.json",
     "characters": "games/ashenspire/packs/core/characters.json",
     "classes": "games/ashenspire/content/classes.json",
     "derivedStats": "games/ashenspire/content/derivedStatRules.json",

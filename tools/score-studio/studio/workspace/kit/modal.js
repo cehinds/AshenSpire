@@ -1,5 +1,6 @@
 // The workspace's dialogs: one for confirm, rename and pick-many, and one form dialog with
 // text, long text, dropdown and checkbox rows. Each resolves with the answer, or the cancel value.
+import { Documents } from '../documents/host.js';
 import kit from '../config/kit.json' with { type: 'json' };
 import { ConfigureSurface, policySelectors } from '../systems/surfaces.js';
 import { StudioText } from '../../../studioText.js';
@@ -108,12 +109,13 @@ function keyHandler(content, finish, confirm, box)
     const behaviour = BehaviourOf(kit.componentNames.modal);
     return event =>
     {
-        if (openBoxes.at(LAST) !== box)
+        if (event.defaultPrevented || event.isComposing || openBoxes.at(LAST) !== box)
         {
             return;
         }
         if (event.key === KeyName.Escape && behaviour.closeOnEsc)
         {
+            event.preventDefault();
             finish(null);
         }
         if (event.key === modal.tabKey)
@@ -151,15 +153,32 @@ function runDialog(spec)
     return new Promise(resolve =>
     {
         CloseMenu();
+        const host = spec.documentKey ? Documents() : null;
+        if (host?.entries.has(spec.documentKey))
+        {
+            host.Select(spec.documentKey);
+            resolve(null);
+            return;
+        }
         const opener = document.activeElement;
         const shell = createShell(spec.title, spec.text);
         const content = spec.fill(shell.box);
-        const policy = ConfigureSurface(shell, spec.title);
-        openBoxes.push(shell.box);
+        const policy = host ? null : ConfigureSurface(shell, spec.title);
         const finish = value =>
         {
             if (content.canClose && !content.canClose(value))
             {
+                return;
+            }
+            if (host)
+            {
+                content.dispose?.();
+                host.Remove(spec.documentKey);
+                if (!host.entries.size)
+                {
+                    ReturnFocusTo(opener);
+                }
+                resolve(value);
                 return;
             }
             const at = openBoxes.indexOf(shell.box);
@@ -175,6 +194,13 @@ function runDialog(spec)
         const { buttons, confirm } = buildButtons(spec, finish, content);
         const onKey = keyHandler(content, finish, confirm, shell.box);
         shell.box.append(buttons);
+        if (host)
+        {
+            host.Add(spec.documentKey, spec.title, shell.box, () => finish(spec.cancelValue));
+            content.focus(confirm, () => finish(spec.cancelValue));
+            return;
+        }
+        openBoxes.push(shell.box);
         shell.backdrop.append(shell.box);
         bindBackdrop(shell.backdrop, finish, policy);
         document.addEventListener(DomEvent.KeyDown, onKey);

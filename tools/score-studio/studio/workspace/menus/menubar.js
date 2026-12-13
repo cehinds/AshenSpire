@@ -1,3 +1,10 @@
+import copies from '../instances/instance.json' with { type: 'json' };
+import { PanelSession } from '../instances/storage.js';
+import { InstallQuickControls } from '../quickControls/index.js';
+import { Documents } from '../documents/host.js';
+import surfaces from '../documents/documents.json' with { type: 'json' };
+import { Appearance, ReadPreferences } from '../documents/controls.js';
+import { OpenBalance, OpenCreation, OpenExtensions, OpenPreferences } from '../documents/editors.js';
 // The workspace menu bar (A2): File Edit View Content Debug Git Tools Window Help. Each
 // row runs a Studio command through RunMenuCommand (menuMap.json says which); the rows come from
 // menuModel.js, and what is off right now follows the command's own button.
@@ -7,6 +14,9 @@ import desk from '../desk/desk.json' with { type: 'json' };
 import { InstallDesk, OpenWorkspace, RefreshDesk } from '../desk/desk.js';
 import { OpenWorkshop, StudioTool, WorkshopLabel } from '../../../workshop/bridge.js';
 import topbar from '../config/topbar.json' with { type: 'json' };
+import { ActiveBindings } from '../keys/preferences.js';
+import keyEditor from '../keys/preferences.json' with { type: 'json' };
+import review from '../review/review.json' with { type: 'json' };
 import menuMap from './menuMap.json' with { type: 'json' };
 import author from '../authoring.json' with { type: 'json' };
 import systems from '../systems/systems.json' with { type: 'json' };
@@ -93,6 +103,30 @@ function clickRow(entry)
 }
 
 const ACTIONS = {
+    keyboardSettings: () => ({
+        label: keyEditor.title,
+        run: async () => (await import('../keys/editor.js')).OpenShortcuts(),
+    }),
+    reviewChanges: () => PanelSession ? null : ({
+        label: review.words.title,
+        run: async () => (await import('../review/review.js')).OpenReview(),
+    }),
+    worldPresets: () => ({
+        label: surfaces.words.profiles,
+        run: async () => (await import('../documents/profiles.js')).OpenPresets(),
+    }),
+    createObject: () => ({ label: surfaces.words.creation, run: OpenCreation }),
+    independentPanel: () => PanelSession ? null : ({
+        label: copies.words.title,
+        run: async () => (await import('../instances/instance.js')).OpenPanelCopy(),
+    }),
+    inspectObjects: () => ({
+        label: surfaces.words.inspect,
+        run: async () => (await import('../documents/compare.js')).OpenComparison(),
+    }),
+    extensionDesigner: () => ({ label: surfaces.words.extensions, run: OpenExtensions }),
+    balanceSheet: () => ({ label: surfaces.words.balance, run: OpenBalance }),
+    workspaceAppearance: () => ({ label: surfaces.words.preferences, run: OpenPreferences }),
     workspaceDesk: () => ({ label: desk.title, run: OpenWorkspace }),
     settingsLibrary: () => ({
         label: library.title,
@@ -163,7 +197,14 @@ const SECTIONS = {
     ...providedSections(),
 };
 
+function shortcut(entry)
+{
+    const action = keyEditor.menuActions[entry.command ?? entry.action];
+    return action && ActiveBindings().find(binding => binding.action === action)?.keys;
+}
+
 const DEPS = {
+    shortcut,
     text: (key) => StudioText(key),
     command: commandState,
     runCommand: RunMenuCommand,
@@ -204,7 +245,11 @@ function mergedRows()
 export function InstallMenubar()
 {
     const frame = KitFrame();
+    Appearance(frame, ReadPreferences());
+    Documents(frame).Tools(ACTIONS);
+    InstallQuickControls(frame);
     EnsureDebugButton(frame);
+    import('../creation/index.js').then(module => module.InstallCreationLinks());
     InstallFinder(availableTools);
     frame.querySelectorAll(ids.menuButtons).forEach((button) =>
     {

@@ -9,10 +9,10 @@
   },
   "issues": {
     "$note": "The problems count: the tip, and the words when nothing is wrong.",
-    "tip": "Open the Error List",
-    "none": "No issues found",
+    "tip": "Open the card and deck problems list",
+    "none": "No problems",
     "okGlyph": "✓",
-    "errorGlyph": "✖",
+    "errorGlyph": "Problems",
     "warningGlyph": "⚠"
   },
   "branch": {

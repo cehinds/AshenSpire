@@ -6,12 +6,19 @@ import { OnFavoritesChange } from '../menus/toolFinder.js';
 import { InspectorTarget } from '../inspector/inspectorState.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { PreviewFilteredEntry, RevealGalleryEntry } from '../gallery/galleryGrid.js';
+import {
+    LayoutMenu,
+    PhoneNavigation,
+    ShortcutMenu,
+    WorkspaceTabs,
+} from './shell.js';
 import config from './desk.json' with { type: 'json' };
 import finder from '../menus/toolFinder.json' with { type: 'json' };
 import { LoadContentConfig } from '../../../contentEditor/contentConfig.js';
 import { ReadStoredJson, WriteStoredJson } from '../../studioEnv.js';
 import { DomTag, KeyName } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
+import { Documents } from '../documents/host.js';
 import { CustomModal, IsModalOpen, Modal } from '../kit/modal.js';
 import { RevealPane } from '../hosted/revealPane.js';
 import { RevealRulesPane } from '../menus/rulesPaneReveal.js';
@@ -206,7 +213,8 @@ export function RefreshDesk()
     const mode = El(DomTag.Select, classes.mode);
     mode.title = words.modeHelp;
     mode.setAttribute(attrs.label, words.mode);
-    for (const set of [...config.sets, { id: config.pinned, label: words.pins }])
+    const sets = [...config.sets, { id: config.pinned, label: words.pins }];
+    for (const set of sets)
     {
         mode.add(new Option(set.label, set.id, false, set.id === value.mode));
     }
@@ -214,7 +222,12 @@ export function RefreshDesk()
     {
         save({ ...settings(), mode: mode.value });
         RefreshDesk();
-        host.bar.querySelector(DomTag.Select)?.focus();
+        const select = host.bar.querySelector(DomTag.Select);
+        const selected = host.bar.querySelector(config.shell.selectors.activeMode);
+        const focus = select.offsetWidth
+            ? select
+            : selected;
+        focus?.focus();
     };
     const links = El(DomTag.Div, classes.list);
     const rows = index(Shortcuts(value).some(id => id.startsWith(config.objectPrefix)));
@@ -243,11 +256,22 @@ export function RefreshDesk()
     fold.title = value.hidden ? words.more : words.less;
     fold.setAttribute(attrs.label, fold.title);
     const browse = action(words.open, classes.start, () => OpenWorkspace());
-    browse.title = words.search;
+    browse.title = [words.search, config.shell.words.searchHint].join(config.join);
     const health = action(words.health, classes.link, () => run(config.healthKey));
     health.title = config.health;
-    mode.hidden = links.hidden = value.hidden;
-    host.bar.replaceChildren(browse, mode, links, health, fold);
+    const tabs = WorkspaceTabs(mode, sets);
+    mode.hidden = links.hidden = tabs.hidden = value.hidden;
+    host.bar.replaceChildren(
+        host.navigation,
+        browse,
+        mode,
+        tabs,
+        links,
+        ShortcutMenu(links, value.hidden, host),
+        LayoutMenu(),
+        health,
+        fold,
+    );
 }
 
 function updatePins(view, pins, returnKey)
@@ -478,11 +502,17 @@ export function InstallDesk(frame, build, create)
 {
     const bar = El(DomTag.Div, classes.bar);
     host?.unsubscribe();
-    const release = [OnFavoritesChange(RefreshDesk), OnExtensionChange(RefreshDesk)];
+    const release = [
+        OnFavoritesChange(RefreshDesk),
+        OnExtensionChange(RefreshDesk),
+        PhoneNavigation(frame, run),
+    ];
     host = {
         bar, build, create,
+        navigation: Documents(frame).workspaceBar,
         unsubscribe()
         {
+            this.resize?.disconnect();
             release.forEach(off => off());
             bar.remove();
         },

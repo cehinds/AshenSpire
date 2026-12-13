@@ -1,0 +1,71 @@
+{
+    "flag": "studioPanelSession",
+    "page": "tools/score-studio/index.html",
+    "frame": "iframe",
+    "storage": [
+        "localStorage",
+        "sessionStorage"
+    ],
+    "keep": [
+        "score-studio.surfaces.v1",
+        "scoreStudio.workspace.inspector"
+    ],
+    "className": "panel-copy",
+    "body": "panel-copy-body",
+    "isolated": "is-panel-copy",
+    "entryPrefix": "panel/",
+    "separator": " · ",
+    "collections": {
+        "cards": "id",
+        "items": "key",
+        "customClasses": "id",
+        "characterOverrides": "id",
+        "customDecks": "id",
+        "loadouts": "id",
+        "creationLinks": "child"
+    },
+    "ignore": [
+        "nextLabel"
+    ],
+    "defaults": {
+        "weights": "X:weights",
+        "inspector": "D"
+    },
+    "words": {
+        "title": "Independent panel",
+        "copy": "Open independent copy",
+        "select": "Panel",
+        "newCopy": "New copy",
+        "workspace": "Full workspace",
+        "single": "Focus panel",
+        "apply": "Apply to project",
+        "close": "Close",
+        "loading": "Opening a private copy…",
+        "ready": "Independent draft. Apply changes to share them with your project.",
+        "reject": "This copy belongs to another project.",
+        "stale": "Both copies changed this value. Keep the draft open and reconcile it with the project.",
+        "failed": "Could not load the panel",
+        "pending": "Apply or discard staged weights in this copy before transferring edits.",
+        "weights": "Resolve pending weights in the main workspace first.",
+        "undo": "Undo",
+        "redo": "Redo",
+        "draft": "Workspace copy",
+        "duplicate": "Open as independent panel",
+        "unknown": "This object is unavailable. Refresh the list and try again.",
+        "busy": "Finish the editor in the panel before applying."
+    },
+    "selectors": {
+        "dialog": ".modal-backdrop, dialog[open], .sd-root .sd-view"
+    },
+    "marker": "data-panel-focus",
+    "beforeUnload": "beforeunload",
+    "node": "[data-node]",
+    "gallery": "#gallery",
+    "scoring": "scoring",
+    "timeout": 60000,
+    "overlay": "[data-panel-focus]",
+    "excluded": [
+        "P"
+    ],
+    "name": "aria-label"
+}

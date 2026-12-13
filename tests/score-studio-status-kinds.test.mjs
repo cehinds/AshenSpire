@@ -90,6 +90,10 @@ test('the draft item says unsaved when the title shows the star, as the pill say
   assert.equal(draftReader(savedPill, false)(), 'Saved');
   assert.equal(draftReader(dirtyPill, true)(), 'Draft');
   assert.equal(draftReader(dirtyPill, false)(), 'Draft');
+  StudioUi.projectSession = { IsDefault: () => false };
+  assert.equal(draftReader(dirtyPill, false)(), savedPill.textContent);
+  assert.equal(draftReader(dirtyPill, true)(), draftReader(savedPill, true)());
+  delete StudioUi.projectSession;
   delete StudioUi.projectUi;
 });
 

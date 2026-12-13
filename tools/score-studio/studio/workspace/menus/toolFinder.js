@@ -229,8 +229,16 @@ export function FinderRows(build, includePins)
 }
 
 /** Keep the launcher available when the menu bar is folded or hidden. */
+let currentTools;
+
+export function LaunchFinder()
+{
+    return openFinder(currentTools);
+}
+
 export function InstallFinder(build)
 {
+    currentTools = build;
     document.addEventListener(DomEvent.KeyDown, (event) =>
     {
         if ((event.ctrlKey || event.metaKey) && !event.altKey && event.shiftKey === config.shift

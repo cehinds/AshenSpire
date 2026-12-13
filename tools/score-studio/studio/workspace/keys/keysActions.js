@@ -117,6 +117,10 @@ function unwired()
 
 /** Action id to function(argument). The key table's every action id is a key here. */
 export const KeyActions = Object.freeze({
+    findObject: async () => (await import('../desk/desk.js')).OpenWorkspace(),
+    findCommand: async () => (await import('../menus/toolFinder.js')).LaunchFinder(),
+    reviewChanges: async () => (await import('../review/review.js')).OpenReview(),
+    openShortcuts: async () => (await import('./editor.js')).OpenShortcuts(),
     applyCode: ApplyShownCodeEdits,
     save,
     saveAs: SaveSelectedCardAs,

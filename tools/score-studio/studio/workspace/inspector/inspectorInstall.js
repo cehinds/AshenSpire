@@ -1,7 +1,8 @@
 // Puts the inspector in the dock: when the panels draw the D pane and the card sections, this
 // fills their header, rows and views from the selected Studio card. Wire() installs it; the old
 // inspector tells it (through StudioUi) when the card or its edits changed.
-import { ApplyPropertyLayout } from './propertyLayout.js';
+import { ApplyPropertyLayout, DrawInspectorTools } from './propertyLayout.js';
+import { DecorateMode } from './designerModes.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import sections from '../config/sections.json' with { type: 'json' };
 import { StudioUi } from '../../studioState.js';
@@ -148,6 +149,7 @@ function drawSection(node, sectionId)
     {
         return;
     }
+    DecorateMode(rows, sectionId);
     const targets = [...rows.children].filter((child) => child !== label);
     FoldPropsSection(label, targets, sectionId);
 }
@@ -195,6 +197,7 @@ function drawProperties(node, head)
         if (IsCharacterInspected())
         {
             DrawCharacterInspector(body);
+            DrawInspectorTools(body);
             return;
         }
         if (!showsItem() && !ShowsRecord())
@@ -204,6 +207,7 @@ function drawProperties(node, head)
         }
         ApplyPropertyLayout(body);
         addSplitters(body);
+        DrawInspectorTools(body);
         return;
     }
     body.replaceChildren(RenderDView());

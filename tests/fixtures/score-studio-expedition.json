@@ -1,0 +1,161 @@
+{
+    "name": "A journey authored through Workshop controls exports, reloads and plays to a repeatable ending",
+    "id": "game.morning-delivery",
+    "title": "Sunwake Couriers · The Dewkeeper",
+    "template": "sunwake",
+    "export": "docs/score-studio/examples/Sunwake-Couriers.json",
+    "operations": [
+        {
+            "module": "journeyWorld"
+        },
+        {
+            "input": "World title",
+            "value": "Sunwake Couriers · The Dewkeeper"
+        },
+        {
+            "input": "Region",
+            "value": "The amber isles"
+        },
+        {
+            "input": "Sun and highlights",
+            "value": "#f6c173"
+        },
+        {
+            "input": "Victory",
+            "value": "Dew strikes the dawn seeds. Amber flowers open in every village."
+        },
+        {
+            "module": "expedition"
+        },
+        {
+            "input": "Score required at the finish",
+            "value": 24
+        },
+        {
+            "click": "Resources"
+        },
+        {
+            "click": "Delete resource",
+            "protected": true
+        },
+        {
+            "click": "Remove action",
+            "protected": true
+        },
+        {
+            "click": "Add resource"
+        },
+        {
+            "input": "Name",
+            "value": "Dew"
+        },
+        {
+            "input": "Resource ID",
+            "value": "dew"
+        },
+        {
+            "input": "Action name",
+            "index": 0,
+            "value": "Gather morning dew"
+        },
+        {
+            "input": "Action name",
+            "index": 1,
+            "value": "Water the seeds"
+        },
+        {
+            "input": "Base",
+            "index": 1,
+            "value": 2
+        },
+        {
+            "input": "Multiplier",
+            "index": 1,
+            "value": 1
+        },
+        {
+            "click": "Classes"
+        },
+        {
+            "click": "Add class"
+        },
+        {
+            "input": "Class name",
+            "value": "Dewkeeper"
+        },
+        {
+            "input": "Description",
+            "value": "Carry dew to wake the last dawn seeds. Save it for the spring."
+        },
+        {
+            "input": "Resource",
+            "option": "Dew"
+        },
+        {
+            "input": "Starting amount",
+            "value": 5
+        },
+        {
+            "input": "Bonus points on every use",
+            "value": 2
+        },
+        {
+            "click": "Encounters"
+        },
+        {
+            "click": "Add encounter"
+        },
+        {
+            "input": "Encounter title",
+            "value": "The morning spring"
+        },
+        {
+            "input": "Description",
+            "value": "The dawn seeds rest on dry stone. A single drop can wake them."
+        },
+        {
+            "input": "Choice",
+            "value": "Scatter dewdrops"
+        },
+        {
+            "input": "Resource",
+            "option": "Dew"
+        },
+        {
+            "input": "Resource action",
+            "option": "Water the seeds"
+        },
+        {
+            "input": "Outcome",
+            "value": "Silver roots reach toward the spring."
+        }
+    ],
+    "game": {
+        "role": "Dewkeeper",
+        "moves": [
+            "Open the sun prism",
+            "Skim between the spires",
+            "Rest in the windmills",
+            "Race the setting sun",
+            "Scatter dewdrops"
+        ],
+        "score": 25,
+        "resource": "dew",
+        "remaining": 4,
+        "goal": 24,
+        "lostGoal": 26,
+        "invalid": "missing",
+        "blocked": "wind",
+        "blockedAction": 1
+    },
+    "base": {
+        "role": "Windwright",
+        "moves": [
+            "Open the sun prism",
+            "Skim between the spires",
+            "Signal the ferryman",
+            "Race the setting sun"
+        ],
+        "score": 20
+    }
+}

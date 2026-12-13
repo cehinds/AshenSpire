@@ -256,7 +256,7 @@ export class ProjectSession
         {
             const renamed = await this.#deps.store.Rename(this.Id, name);
             this.#adopt(renamed, this.#savedDecksJson);
-            this.#deps.onSaved?.();
+            this.#deps.onRenamed?.();
             this.#deps.toast(toastText('renamed', { name: renamed.name }));
             return true;
         }
@@ -388,6 +388,7 @@ export class ProjectSession
     {
         const record = this.#liveRecord();
         const decksJson = savedDecksJsonOf(record);
+        const checkpoint = this.#deps.captureReview?.();
         const draftWritten = this.#writeReloadDraft(record.snapshot);
         const stored = await this.#deps.store.Save(record);
         this.#adopt(stored, decksJson);
@@ -395,7 +396,7 @@ export class ProjectSession
         {
             this.#writeReloadHandoff(stored.snapshot);
         }
-        this.#deps.onSaved?.();
+        this.#deps.onSaved?.(checkpoint);
     }
 
     // The game project on autosave keeps its game-file flow, so it needs no reload draft.

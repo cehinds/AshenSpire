@@ -5,11 +5,11 @@ The [coverage plan](COVERAGE-PLAN.md) describes the original work breakdown.
 
 ## Summary
 
-The inventory contains **1,072 distinct sources**. Of those, **562 sources in 108 families**
+The inventory contains **1,073 distinct sources**. Of those, **563 sources in 108 families**
 are scored. All have a structured editing path through Studio. The remaining 510 entries are
 generated artifacts or internal contracts. Multiple game systems can share a file, and an
 individual mechanic can use several files. The [file catalog](settings-sources/catalog.json)
-contains **538 backing documents**. The game and engine still implement the underlying
+contains **539 backing documents**. The game and engine still implement the underlying
 algorithms, handlers and renderers in code.
 
 Start in [All settings](WORKBENCH-GUIDE.md#all-settings). The dedicated editors and 197
@@ -94,7 +94,7 @@ editor access. Gameplay, UI, audio and replay tests remain separate checks.
 | Game modules | 75 | 11 | 75 | 0 | 0 | 0 | 100% | 100% |
 | UI look | 80 | 16 | 80 | 0 | 0 | 0 | 100% | 100% |
 | Cards | 38 | 9 | 38 | 0 | 0 | 0 | 100% | 100% |
-| Combat rules & mechanics | 117 | 14 | 117 | 0 | 0 | 0 | 100% | 100% |
+| Combat rules & mechanics | 118 | 14 | 118 | 0 | 0 | 0 | 100% | 100% |
 | Decks | 6 | 3 | 6 | 0 | 0 | 0 | 100% | 100% |
 | Enemies | 87 | 8 | 87 | 0 | 0 | 0 | 100% | 100% |
 | Encounters & battlefield | 26 | 8 | 26 | 0 | 0 | 0 | 100% | 100% |
@@ -103,7 +103,7 @@ editor access. Gameplay, UI, audio and replay tests remain separate checks.
 | Items & equipment | 22 | 6 | 22 | 0 | 0 | 0 | 100% | 100% |
 | Audio | 37 | 7 | 37 | 0 | 0 | 0 | 100% | 100% |
 | Text | 10 | 5 | 10 | 0 | 0 | 0 | 100% | 100% |
-| All scored areas | 562 | 108 | 562 | 0 | 0 | 0 | 100% | 100% |
+| All scored areas | 563 | 108 | 563 | 0 | 0 | 0 | 100% | 100% |
 
 ### Settings & menus
 
@@ -172,7 +172,7 @@ editor access. Gameplay, UI, audio and replay tests remain separate checks.
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/tuning/actShapes.json`, `games/ashenspire/tuning/battlefield.json`, `games/ashenspire/tuning/bossLocations.json` (+10 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/tuning/actShapes.json`, `games/ashenspire/tuning/battlefield.json`, `games/ashenspire/tuning/bossLocations.json` (+11 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
 | `games/ashenspire/content/attributeTriggersConfig.json`, `games/ashenspire/content/combatMatchups.json`, `games/ashenspire/content/derivedStatCatalog.json` (+5 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
 | `games/ashenspire/content/dynamicEntryHooks.json`, `games/ashenspire/content/effectGrammarConfig.json`, `games/ashenspire/content/effectLifecycleConfig.json` (+4 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
 | `games/ashenspire/content/actionFormula.json`, `games/ashenspire/content/attributeMigrationConfig.json`, `games/ashenspire/content/livePools.json` (+1 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |

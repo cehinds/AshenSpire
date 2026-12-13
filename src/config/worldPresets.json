@@ -1,0 +1,205 @@
+{
+    "modes": {
+        "mechanics": "Mechanics",
+        "content": "Content and encounters",
+        "economy": "Progression and economy"
+    },
+    "tables": {
+        "enemyBehavior": "enemyBehavior",
+        "encounterRules": "encounterRules",
+        "shop": "shop",
+        "rewards": "rewards",
+        "bonus": "bonus",
+        "availability": "availability",
+        "presentation": "presentation",
+        "map": "map",
+        "lore": "lore"
+    },
+    "fields": [
+        {
+            "mode": "mechanics",
+            "table": "enemyBehavior",
+            "key": "fallbackMoveSp",
+            "label": "Fallback action cost",
+            "type": "integer",
+            "min": 1,
+            "max": 50
+        },
+        {
+            "mode": "mechanics",
+            "table": "enemyBehavior",
+            "key": "queueLimit",
+            "label": "Maximum planned moves",
+            "type": "integer",
+            "min": 1,
+            "max": 100
+        },
+        {
+            "mode": "mechanics",
+            "table": "enemyBehavior",
+            "key": "allowRetreat",
+            "label": "Allow retreat",
+            "type": "boolean"
+        },
+        {
+            "mode": "mechanics",
+            "table": "enemyBehavior",
+            "key": "situationalWeights",
+            "label": "Situational move weights",
+            "type": "boolean"
+        },
+        {
+            "mode": "mechanics",
+            "table": "enemyBehavior",
+            "key": "fallbackWhenAllMovesRepeat",
+            "label": "Allow repeat as a last resort",
+            "type": "boolean"
+        },
+        {
+            "mode": "content",
+            "table": "encounterRules",
+            "key": "historyWindow",
+            "label": "Avoid recent encounters",
+            "type": "integer",
+            "min": 0,
+            "max": 20
+        },
+        {
+            "mode": "content",
+            "table": "encounterRules",
+            "key": "shuffleBosses",
+            "label": "Shuffle boss destinations",
+            "type": "boolean"
+        },
+        {
+            "mode": "content",
+            "table": "encounterRules",
+            "key": "useEncounterWeights",
+            "label": "Use encounter weights",
+            "type": "boolean"
+        },
+        {
+            "mode": "content",
+            "table": "encounterRules",
+            "key": "includeFinalTierGuest",
+            "label": "Include guest boss",
+            "type": "boolean"
+        },
+        {
+            "mode": "content",
+            "table": "availability",
+            "key": "excluded",
+            "label": "Exclude normal or elite encounters",
+            "type": "ids"
+        },
+        {
+            "mode": "content",
+            "table": "presentation",
+            "key": "synth",
+            "label": "Use synthesized music",
+            "type": "boolean"
+        },
+        {
+            "mode": "economy",
+            "table": "bonus",
+            "key": "fromLevel",
+            "label": "First class bonus level",
+            "type": "integer",
+            "min": 1,
+            "max": 99
+        },
+        {
+            "mode": "economy",
+            "table": "bonus",
+            "key": "amount",
+            "label": "Attribute points per bonus",
+            "type": "integer",
+            "min": 1,
+            "max": 20
+        },
+        {
+            "mode": "economy",
+            "table": "rewards",
+            "key": "cardChoices",
+            "label": "Card reward choices",
+            "type": "integer",
+            "min": 1,
+            "max": 10
+        },
+        {
+            "mode": "economy",
+            "table": "rewards",
+            "key": "bossRelicChoices",
+            "label": "Boss relic choices",
+            "type": "integer",
+            "min": 1,
+            "max": 10
+        },
+        {
+            "mode": "economy",
+            "table": "shop",
+            "key": "cardStock",
+            "label": "Shop cards",
+            "type": "integer",
+            "min": 1,
+            "max": 15
+        },
+        {
+            "mode": "economy",
+            "table": "shop",
+            "key": "relicStock",
+            "label": "Shop relics",
+            "type": "integer",
+            "min": 0,
+            "max": 10
+        },
+        {
+            "mode": "economy",
+            "table": "shop",
+            "key": "flaskStock",
+            "label": "Shop flasks",
+            "type": "integer",
+            "min": 0,
+            "max": 10
+        },
+        {
+            "mode": "economy",
+            "table": "shop",
+            "key": "armamentStock",
+            "label": "Shop armaments",
+            "type": "integer",
+            "min": 0,
+            "max": 10
+        },
+        {
+            "mode": "content",
+            "table": "map",
+            "key": "pathCount",
+            "label": "Paths per map",
+            "type": "integer",
+            "min": 1,
+            "max": 7
+        },
+        {
+            "mode": "content",
+            "table": "lore",
+            "key": "passages",
+            "label": "Creature and combat lore",
+            "type": "passages",
+            "max": 6000
+        }
+    ],
+    "integer": "integer",
+    "ids": "ids",
+    "boolean": "boolean",
+    "join": " · ",
+    "errors": {
+        "range": "Invalid override",
+        "invalid": "Invalid world preset structure",
+        "missing": "Unknown profile",
+        "name": "Choose a unique profile name",
+        "unknown": "Unrecognized field",
+        "unsafe": "Invalid encounter list"
+    },
+    "passages": "passages"
+}

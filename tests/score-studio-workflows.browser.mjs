@@ -3,8 +3,10 @@
 // Add new workflow objects to buildWorkflows() to extend coverage; all writes stay in temp dir.
 // STUDIO_PAGE=tools/score-studio/workspace.html points it at another page of the same markup.
 import assert from 'node:assert/strict';
+import { symlinkSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ActiveOverlayProject, ProjectOverlayEndpoint } from '../tools/studio-project-overlay-routes.mjs';
 import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 import {
     FormatWorkflowReport,
@@ -475,19 +477,19 @@ function buildWorkflows(
             name: '9. Upload changes to game (Export to game)',
             run: async (page, metrics) =>
             {
-                await runMenu(
-                    page,
-                    metrics,
-                    'File',
-                    'Export to game',
-                    'File > Export to game',
-                );
-                await Pause(400);
-                await confirmModal(page, metrics, 'Confirm Export to game');
-                const wroteGame = server.recordedWrites.some((write) =>
-                    write.endpoint === '/__studio/studio-save'
-                    || write.endpoint === '/__studio/scoring');
-                assert.ok(wroteGame, 'Export to game posted changes');
+                const [reply] = await Promise.all([
+                    page.waitForResponse(response =>
+                        new URL(response.url()).pathname === '/__studio/studio-save'
+                        && response.request().method() === 'POST', { timeout: TIMEOUT_MS }),
+                    runMenu(
+                        page,
+                        metrics,
+                        'File',
+                        'Export to game',
+                        'File > Export to game',
+                    ).then(() => confirmModal(page, metrics, 'Confirm Export to game')),
+                ]);
+                assert.ok(reply.ok() && (await reply.json()).ok, 'Export to game posted changes');
                 metrics.Note('Export to game verified cleanly');
             },
         },
@@ -550,13 +552,21 @@ function buildWorkflows(
                     '#btn-play-desktop',
                     'Toggle Desktop viewport',
                 );
-                await clickTracked(
-                    page,
-                    metrics,
-                    RUN_BUILD_BUTTON,
-                    'Run (reload) local build',
-                );
-                await Pause(400);
+                const [reply] = await Promise.all([
+                    page.waitForResponse(response =>
+                        new URL(response.url()).pathname === ProjectOverlayEndpoint
+                        && response.request().method() === 'POST', { timeout: TIMEOUT_MS }),
+                    clickTracked(
+                        page,
+                        metrics,
+                        RUN_BUILD_BUTTON,
+                        'Run (reload) local build',
+                    ),
+                ]);
+                const project = reply.request().postDataJSON().projectId;
+                assert.ok(reply.ok() && project, await reply.text());
+                assert.equal(ActiveOverlayProject(server.tempRoot), project);
+                await childFrame.locator('body').filter({ hasText: /\S/ }).waitFor({ timeout: TIMEOUT_MS });
                 await ShowTab(page, 'gallery');
                 metrics.Note('Live local game verified in the Playtest panel');
             },
@@ -672,9 +682,11 @@ function buildWorkflows(
 }
 
 const server = await StartIsolatedStudioServer(REPO_ROOT, [
-    'games/ashenspire/packs/core',
-    'games/ashenspire/content',
+    'games',
+    'engine/modules',
 ]);
+// Use the real build tools with the isolated project's temporary inputs and outputs.
+symlinkSync(resolve(REPO_ROOT, 'tools'), resolve(server.tempRoot, 'tools'), 'junction');
 const browser = await LaunchBrowser();
 try
 {

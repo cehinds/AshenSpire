@@ -27,6 +27,9 @@ const model = await import(
 const scores = await import(
     '../tools/score-studio/studio/workspace/inspector/fieldContribution.js'
 );
+const { PreviewBatch } = await import(
+    '../tools/score-studio/studio/workspace/inspector/batchCards.js'
+);
 const { SetLayoutName } = await import(
     '../tools/score-studio/studio/workspace/panels/panelsStore.js'
 );
@@ -135,6 +138,22 @@ test(cases.score, () =>
     const snapshot = scores.CardScoreSnapshot(definition, scoring);
     const engine = ScoreCardEntry(definition, scoring);
     const [cost, rarity] = rows.map(row => scores.FieldContribution(row, snapshot));
+    const next = { ...definition, id: fixture.record, staminaCost: fixture.cost.per };
+    const sources = [definition, next];
+    const [changed] = PreviewBatch(
+        { kind: kinds.card, sources },
+        {
+            id: rows[0].id,
+            fields: sources.map(source =>
+                ({ value: source.staminaCost, text: String(source.staminaCost) })),
+        },
+        { value: fixture.cost.per, label: String(fixture.cost.per) },
+    );
+    assert.equal(changed.next.staminaCost, fixture.cost.per);
+    assert.equal(definition.staminaCost, fixture.card.staminaCost);
+    assert.equal(changed.source, definition);
+    const previewed = scores.CardScoreSnapshot(changed.next, scoring);
+    assert.equal(scores.FieldContribution(rows[0], previewed).value, fixture.cost.weight);
     assert.equal(cost.units, definition.staminaCost);
     assert.equal(cost.per, fixture.cost.per);
     assert.equal(cost.value, engine.parts.SP);

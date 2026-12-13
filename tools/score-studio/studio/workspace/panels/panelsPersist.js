@@ -106,6 +106,13 @@ export function StartPanels()
         GetSavedLayouts(),
         GetDefaultLayoutKey(),
     );
+    const { bottom } = fresh.panels.zones;
+    const builtIn = !layoutParam() && !GetDefaultLayoutKey();
+    if (builtIn && persist.foldDiagnostics && bottom.length
+        && bottom.every(id => persist.diagnosticPanes.includes(id)))
+    {
+        fresh.panels.autoHide.bottom = true;
+    }
     SetPanels(fresh.panels);
     SetFoldedKeys(fresh.foldedKeys);
     SetLayoutName(fresh.name);

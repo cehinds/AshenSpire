@@ -1,5 +1,6 @@
 // One answer to "may this edit write the game's own files?": the registry in
 // projectWriteGuard.json says what each writer does in a project other than the default one.
+import { PanelSession } from './workspace/instances/storage.js';
 import { StudioText } from '../studioText.js';
 import { SetContentWriteGate } from '../contentEditor/contentApi.js';
 import guardConfig from './projectWriteGuard.json' with { type: 'json' };
@@ -23,7 +24,7 @@ export function UseProjectSessionSource(source)
 function writesAllowed()
 {
     const session = projectSessionSource();
-    return !session || session.IsDefault();
+    return !PanelSession && (!session || session.IsDefault());
 }
 
 /** What a writer does now: WRITE_ROUTE in the default project, else its registry route. */

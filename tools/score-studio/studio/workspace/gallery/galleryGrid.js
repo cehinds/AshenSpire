@@ -4,7 +4,7 @@
 import gallery from '../config/galleryConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomTag } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { state } from '../../studioState.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { KindOfSection } from '../panels/panelsShared.js';
@@ -33,7 +33,7 @@ import {
     RememberTiles,
 } from './galleryTilesKeep.js';
 import { ModeClassOf, ViewOf } from './galleryViews.js';
-import { InspectedRecord, PendingSelection } from '../inspector/inspectorState.js';
+import { InspectedRecord, InspectorTarget, PendingSelection } from '../inspector/inspectorState.js';
 import {
     CharacterGalleryFilterBar,
     MatchesCharacterGalleryFilter,
@@ -60,6 +60,7 @@ const settings = {
 const previousIds = new Map();
 let pass = null;
 let preview;
+let resizeWatcher;
 
 // A direct object link can fall outside the current search or class filter.
 // Preserve the filter and resolve the exception against fresh rows on every redraw.
@@ -127,7 +128,7 @@ function currentIdOf(kind, pending = PendingSelection())
 
 function tileView(mode, columns)
 {
-    const pending = PendingSelection();
+    const pending = PendingSelection() ?? InspectorTarget();
     return {
         display: ViewOf(mode),
         columns,
@@ -178,7 +179,7 @@ function headNodes(kindList, isCharacters, columns, view)
         ...(view.display === LIST_VIEW
             ? [ListHead(columns)]
             : []),
-        NewTile(kindList),
+        ...(isCharacters ? [] : [NewTile(kindList)]),
     ];
 }
 
@@ -332,15 +333,83 @@ function flashNew(entries)
     }, limits.flashMs);
 }
 
+// A resize changes the number of columns. Preserve a visible selection, not a scroll percentage.
+function observeViewport(grid)
+{
+    if (!globalThis.ResizeObserver)
+    {
+        return;
+    }
+    resizeWatcher?.disconnect();
+    let width = grid.clientWidth;
+    let anchor;
+
+    function remember()
+    {
+        if (grid.clientWidth !== width)
+        {
+            return;
+        }
+        const tile = grid.querySelector(selectors.activeTile);
+        const top = tile?.getBoundingClientRect().top - grid.getBoundingClientRect().top;
+        anchor = top < grid.clientHeight && top + tile.clientHeight > 0
+            ? { id: tile.dataset.key, top }
+            : null;
+    }
+
+    resizeWatcher = new ResizeObserver(() =>
+    {
+        if (!grid.clientWidth || width === grid.clientWidth)
+        {
+            return;
+        }
+        width = grid.clientWidth;
+        const tile = grid.querySelector(selectors.activeTile);
+        if (anchor && tile?.dataset.key === anchor.id && tile.clientHeight)
+        {
+            const top = tile.getBoundingClientRect().top - grid.getBoundingClientRect().top;
+            grid.scrollTop += top - Math.min(anchor.top, layout.revealPadding);
+        }
+        remember();
+    });
+    resizeWatcher.observe(grid);
+    grid.addEventListener(DomEvent.Scroll, remember);
+    remember();
+}
+
+// Keep opening the Gallery on the inspected row without ever changing its saved type order.
+function revealInitialSelection()
+{
+    const target = InspectorTarget();
+    const grid = document.querySelector(selectors.grid);
+    if (!grid || grid.scrollTop || !target)
+    {
+        return;
+    }
+    const query = selectors.tileByKey.replace(gallery.selectorTokens.key, CSS.escape(target.id));
+    const tile = [...grid.querySelectorAll(query)].find(node => node.dataset.tileKind === target.kind);
+    if (tile?.clientHeight)
+    {
+        const offset = tile.getBoundingClientRect().top - grid.getBoundingClientRect().top;
+        grid.scrollTop = Math.max(0, offset - layout.revealPadding);
+        observeViewport(grid);
+    }
+}
+
 /** Draws every section of the gallery again from Studio's data. */
 export function RedrawGallery()
 {
     BeginFaces();
     ForgetAllWaitingFills();
     const entries = sharedEntries();
+    const initial = !previousIds.size;
     flashNew(entries);
     settings.applyLayout();
     sectionHosts().forEach(({ host, kind }) => FillSectionHost(host, kind));
+    if (initial)
+    {
+        requestAnimationFrame(revealInitialSelection);
+    }
     if (flash.id)
     {
         RevealGalleryEntry(flash.kind, flash.id);
@@ -351,7 +420,7 @@ export function RedrawGallery()
 export function MarkCurrentTiles(galleryKind)
 {
     const kind = gallery.galleryKinds[galleryKind] ?? galleryKind;
-    const activeId = currentIdOf(kind);
+    const activeId = currentIdOf(kind, PendingSelection() ?? InspectorTarget());
     const query = selectors.currentTiles.replace(gallery.selectorTokens.kind, kind);
     document.querySelectorAll(query).forEach(tile =>
     {

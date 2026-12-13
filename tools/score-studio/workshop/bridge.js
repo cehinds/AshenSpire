@@ -24,7 +24,12 @@ export function StudioTool(id, row)
     return row;
 }
 
-export function OpenWorkshop(actions, template, closed)
+export function OpenWorkshop(
+    actions,
+    template,
+    closed,
+    component,
+)
 {
     const opener = document.activeElement;
     const dialog = document.createElement(DomTag.Dialog);
@@ -47,12 +52,13 @@ export function OpenWorkshop(actions, template, closed)
     }
     frame.workshop = {
         template,
+        component,
         close,
         open(id)
         {
             if (native.modules.includes(id) && close())
             {
-                actions[id]?.({ action: id })?.run();
+                actions?.[id]?.({ action: id })?.run();
             }
         },
     };

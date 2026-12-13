@@ -276,7 +276,7 @@ function wholeNonNegative(value, fallback)
 }
 
 // Item fields edited on change, each allowed only for the item kinds that have it.
-const ItemFieldEdits = Object.freeze({
+export const ItemFieldEdits = Object.freeze({
     rarity: {
         canEdit: anyItem,
         apply: (item, value) =>

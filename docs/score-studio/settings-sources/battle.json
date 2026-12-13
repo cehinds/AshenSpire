@@ -40,6 +40,7 @@
         "games/ashenspire/tuning/battlefield.json"
     ],
     "src/engine/encounters.js#rollEncounter": [
+        "games/ashenspire/tuning/worldPresets.json",
         "games/ashenspire/tuning/encounterRules.json"
     ],
     "src/engine/actmap.js#boss choice": [

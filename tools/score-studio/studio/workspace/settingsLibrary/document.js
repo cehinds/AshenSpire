@@ -1,6 +1,8 @@
 // Field edits replace just the selected JSON token. No reformatting, path splitting or
 // expansion of templates. CSV uses the same comment-aware codec as the content editor.
 import { CsvShapeProblems, FormatCsvLike, ParseCsvTable } from '../../../contentEditor/csvText.js';
+import { WorldPresetProblems } from '../../../engineAdapter.js';
+import profiles from '../documents/profiles.json' with { type: 'json' };
 import { AudioProblems } from './audioValidation.js';
 import { BattleProblems } from './battleValidation.js';
 import { MenuProblems } from './menuValidation.js';
@@ -231,6 +233,10 @@ export function SettingsProblems(file, data)
     if (file.endsWith(config.wording))
     {
         return wordingIssues(data);
+    }
+    if (file.endsWith(profiles.path))
+    {
+        return WorldPresetProblems(data);
     }
     return [AudioProblems, BattleProblems, MenuProblems, PaletteProblems]
         .flatMap(check => check(file, data));

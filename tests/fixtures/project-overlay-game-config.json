@@ -32,11 +32,9 @@
   "lineBreakFlags": "g",
   "lineBreak": "\n",
   "rootStep": "..",
-  "gitCommand": "git",
-  "gitArgs": [
-    "diff",
-    "--quiet",
-    "--",
+  "digest": "sha256",
+  "outputEncoding": "hex",
+  "guardedFolders": [
     "games",
     "src"
   ]

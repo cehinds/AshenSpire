@@ -1,0 +1,277 @@
+@import url("./component.css");
+
+.extension-shell {
+    container: extension / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sd-gap, 6px);
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 280px;
+    padding: 8px;
+    background: var(--panel);
+    color: var(--fg);
+    font: var(--sd-text, 12px)/1.4 var(--font);
+    overflow: auto;
+}
+
+.extension-shell *,
+.extension-shell {
+    box-sizing: border-box;
+}
+
+.extension-tabs,
+.extension-toolbar,
+.extension-inline,
+.extension-shell .row,
+.extension-form .options,
+.extension-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sd-gap, 6px);
+    min-width: 0;
+}
+
+.extension-tabs {
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--line);
+}
+
+.extension-shell .extension-field,
+.extension-shell .extension-selected,
+.extension-form button {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--sd-height, 28px);
+    padding: 3px 8px;
+    gap: 6px;
+    font: inherit;
+    color: var(--fg);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.extension-shell .extension-field[aria-pressed="true"],
+.extension-shell .extension-selected,
+.extension-form button:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--link);
+}
+
+.extension-shell .extension-selected {
+    margin-left: auto;
+}
+
+.extension-shell .extension-field:hover {
+    background: var(--raised);
+}
+
+.extension-shell button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+.extension-shell :is(input, select, textarea, button):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.extension-shell .author-status,
+.extension-message,
+.extension-hint,
+.extension-form .help,
+.extension-shell .author-field > span {
+    margin: 0;
+    color: var(--muted);
+    font-size: .94em;
+    overflow-wrap: anywhere;
+}
+
+.extension-shell .author-status.has-error {
+    color: var(--red);
+}
+
+.extension-layout {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(270px, 1fr) minmax(290px, 1fr);
+    gap: var(--sd-gap, 8px);
+    min-height: 210px;
+    min-width: 0;
+}
+
+.extension-editor,
+.extension-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    min-width: 0;
+    min-height: 0;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: auto;
+    scrollbar-gutter: stable;
+}
+
+.extension-editor > *,
+.extension-preview > * {
+    flex-shrink: 0;
+}
+
+.extension-group,
+.extension-form {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: var(--radius);
+    min-width: 0;
+}
+
+.extension-group .extension-group {
+    padding: 8px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+
+.extension-title,
+.extension-form h3 {
+    font: 600 1em/1.4 var(--font);
+    color: var(--fg);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.extension-title .extension-badge {
+    color: var(--link);
+    font-family: var(--mono);
+}
+
+.extension-shell .extension-editor .author-field {
+    display: flex;
+    flex-flow: column nowrap;
+    flex: 1 0 auto;
+    gap: 4px;
+    max-width: 100%;
+    min-width: 0;
+    align-items: stretch;
+}
+
+.extension-editor .extension-inline .author-field {
+    flex: 1 1 95px;
+}
+
+.extension-editor .extension-fields {
+    display: grid;
+    gap: 2px;
+    max-height: 160px;
+    overflow: auto;
+}
+
+.extension-fields .extension-field {
+    justify-content: space-between;
+    overflow-wrap: anywhere;
+}
+
+.extension-form .row {
+    justify-content: space-between;
+}
+
+.extension-form .help {
+    margin: 4px 0 0;
+}
+
+.extension-form :is(input, select, textarea),
+.extension-editor .author-field :is(input.ctl, select.ctl, textarea),
+.extension-shell .extension-code {
+    min-height: var(--sd-height, 28px);
+    min-width: 0;
+    width: 100%;
+    padding: 4px 7px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--fg);
+    font: inherit;
+}
+
+.extension-shell .extension-form input[type="checkbox"],
+.extension-editor .author-field input.ctl[type="checkbox"] {
+    min-height: 16px;
+    width: 16px;
+    align-self: flex-start;
+    accent-color: var(--accent);
+}
+
+.extension-shell .extension-code,
+.extension-shell .extension-summary,
+.extension-editor .extension-data,
+.extension-form textarea {
+    font: 1em/1.5 var(--mono);
+    tab-size: 2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    resize: vertical;
+}
+
+.extension-shell .extension-code {
+    flex: 1 0 180px;
+    resize: none;
+}
+
+.extension-editor .extension-data,
+.extension-form textarea {
+    min-height: 75px;
+}
+
+.extension-summary {
+    max-width: 100%;
+    margin: 0;
+    color: var(--link);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.extension-form .field[aria-invalid="true"] :is(input, select, textarea) {
+    border-color: var(--red);
+}
+
+@container extension (max-width: 620px) {
+    .extension-layout {
+        display: flex;
+        flex-flow: column nowrap;
+        overflow: auto;
+    }
+
+    .extension-editor,
+    .extension-preview {
+        flex: none;
+        max-height: 76%;
+        min-height: 230px;
+    }
+}
+
+.extension-stack {
+    display: grid;
+    gap: var(--sd-gap, 8px);
+    min-width: 0;
+}
+.extension-editor .extension-inline select {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 140px;
+}
+.extension-editor .extension-stack .extension-title { margin-inline-end: auto; }
+.extension-editor .author-status > button { margin-inline-start: var(--sd-gap, 8px); }
+
+.extension-shell .extension-editor > .author-field { flex: 0 0 auto; }

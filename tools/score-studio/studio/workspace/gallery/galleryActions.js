@@ -1,5 +1,8 @@
 // What the gallery's controls do in Studio, one table per kind of control: action id to the
 // Studio function. A control whose action is missing here is shown disabled, never faked.
+import surface from '../documents/documents.json' with { type: 'json' };
+import copies from '../instances/instance.json' with { type: 'json' };
+import { PanelSession } from '../instances/storage.js';
 import gallery from '../config/galleryConfig.js';
 import keys from '../config/keys.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -127,6 +130,7 @@ export function SelectEntry(entry)
     if (previous && previous.kind !== entry.kind)
     {
         RefreshGalleryHighlight(previous.kind);
+        RefreshGalleryHighlight(entry.kind);
     }
 }
 
@@ -190,4 +194,37 @@ export function EditEntry(entry)
 export function OpenEntry(entry)
 {
     (OpenActions[entry.kind] ?? EditEntry)(entry);
+}
+
+/** Open a record draft or, for specialist editors, the native panel for this one record. */
+export async function EditEntryTab(entry)
+{
+    if (surface.editableKinds.includes(entry.kind))
+    {
+        const { OpenObjectDocument } = await import('../inspector/objectDocument.js');
+        return OpenObjectDocument(entry);
+    }
+    return OpenEntryCopy(entry);
+}
+
+/** Middle-click always leaves existing documents and the main selection intact. */
+export async function OpenEntryCopy(entry)
+{
+    if (PanelSession)
+    {
+        return EditEntry(entry);
+    }
+    const { OpenPanelCopy } = await import('../instances/instance.js');
+    return OpenPanelCopy({
+        name: entry.name,
+        pane: copies.defaults.inspector,
+        selected: { kind: entry.kind, id: entry.id },
+    });
+}
+
+/** Display the references without changing selection. */
+export async function ShowEntryReferences(entry, tile)
+{
+    const { FindRecordReferences } = await import('../nav/navReferences.js');
+    return FindRecordReferences(entry.kind, entry.id, tile);
 }

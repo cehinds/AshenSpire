@@ -49,6 +49,7 @@ import { events, eventHistoryRequirements, eventChoiceIds, questChains, eventSpe
 import { speakers } from './generated/speakers.js';
 import { classes, LOCKED_CLASSES } from './classes.js';
 import { mapConfigs } from './mapconfig.js';
+import { WorldMapConfigs } from '../config/worldPresets.js';
 import { TAGS, TAG_DOMAINS, TAG_FAMILIES, TAG_FAMILY_DOMAINS, TAGGING } from './tags.js';
 import { PROPERTY_RULES } from './propertyRules.js';
 import { nodes } from './generated/nodes.js';
@@ -137,7 +138,7 @@ export const coreContentBundle = {
   speakers,
   flasks,
   classes: classes.map(row => ({ ...row, cardPool: [...row.cardPool, ...baseCardRewardIds] })),
-  mapConfigs,
+  mapConfigs: WorldMapConfigs(mapConfigs),
   scripts,
   recipes: recipeFile.recipes,
   // SFX recipes ride the bundle so validateContent rules on them at boot and

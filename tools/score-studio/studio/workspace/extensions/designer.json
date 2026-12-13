@@ -1,0 +1,373 @@
+{
+    "words": {
+        "designer": "Designer",
+        "code": "Manifest JSON",
+        "preview": "Live preview",
+        "inspector": "Workshop inspector",
+        "name": "Name",
+        "id": "Module ID",
+        "description": "Description",
+        "version": "Version",
+        "dependencies": "Required modules",
+        "library": "Add a field",
+        "add": "Add",
+        "fields": "Inspector fields",
+        "up": "Move up",
+        "down": "Move down",
+        "remove": "Remove",
+        "duplicate": "Duplicate",
+        "help": "Help text",
+        "type": "Type",
+        "key": "Field ID",
+        "label": "Label",
+        "min": "Minimum",
+        "max": "Maximum",
+        "options": "Choices (one value | label per line)",
+        "default": "Default",
+        "undo": "Undo",
+        "redo": "Redo",
+        "new": "New",
+        "reset": "Restore example",
+        "import": "Open JSON",
+        "download": "Save JSON",
+        "export": "Export package",
+        "test": "Test in Workshop",
+        "success": "Workshop compiled the component and resolved its defaults.",
+        "ready": "Ready to play. Use Save JSON and Workshop’s Add component to add this scene to another game.",
+        "pending": "Switch tabs or apply JSON to update the component.",
+        "revert": "Revert JSON",
+        "apply": "Apply JSON",
+        "invalid": "Check your manifest, field types and bindings.",
+        "broken": "The Workshop package catalog could not load.",
+        "onlyData": "Edit declarative JSON only. Code from a file never runs in Studio.",
+        "placement": "Preview layout",
+        "accent": "Accent",
+        "columns": "Columns",
+        "action": "Button label",
+        "target": "Number to adjust",
+        "step": "Change per click",
+        "none": "No action",
+        "layout": "Layout & behavior",
+        "saved": "Draft saved on this device.",
+        "storage": "Local storage unavailable. Download the draft before closing.",
+        "oversize": "This document exceeds the Workshop size limit.",
+        "missing": "Unresolved requirement",
+        "unsafe": "Unsupported field or unsafe package ID.",
+        "testResult": "Test results",
+        "loaded": "Imported component.",
+        "defaults": "Reset preview",
+        "module": "Module",
+        "restore": "Replace the current component? You can undo this change.",
+        "saveHint": "Export a developer ZIP to install the module in the shared catalog. For your own games, use Open in Workshop.",
+        "exported": "Developer ZIP downloaded. For a playable game without installation, use Open in Workshop.",
+        "conflicts": "Conflicts",
+        "settings": "Settings",
+        "format": "Format JSON",
+        "missingFile": "Choose component.json from an exported package.",
+        "match": "Dependency version mismatch",
+        "invalidAction": "Pick an integer field and a nonzero whole step for the action.",
+        "invalidLayout": "Choose an accent and a valid column count.",
+        "unsupported": "Unsupported component property",
+        "disabled": "Re-enable this component to test its settings.",
+        "controls": "Try the generated controls below. Preview changes do not modify defaults.",
+        "syntax": "Syntax error",
+        "delete": "Delete",
+        "closeUnsafe": "This draft could not be saved locally. Close without saving?",
+        "blank": "No inspector fields yet. Choose a field type above.",
+        "defaultHint": "Use the default value, bounds and help to configure this inspector control.",
+        "title": "Component",
+        "summary": "Summary",
+        "empty": "No fields are required.",
+        "actionHelp": "The button changes a number inside the running scene. Values stay within the configured bounds.",
+        "dependsNote": "Required modules are added to the game. Conflicting modules cannot run alongside this component.",
+        "done": "Done",
+        "editNext": "Select a field to edit its settings.",
+        "request": "Add dependency",
+        "draft": "Component draft",
+        "advanced": "Advanced",
+        "renameHint": "Name must be unique in the Workshop catalog.",
+        "play": "Open in Workshop",
+        "launchHint": "Start a new playable project. Use Save in Workshop to keep it, or Export JSON to share it. To add this scene to another game, choose Save JSON here, then Add component in Workshop.",
+        "exclude": "Add conflict",
+        "saveComponent": "Save component",
+        "libraryName": "Library name",
+        "librarySearch": "Search saved components",
+        "libraryHint": "Save a named snapshot in this browser. Open a copy or reuse controls in another module. Export a package to share it.",
+        "libraryStored": "Saved in this browser.",
+        "libraryDuplicate": "Choose a unique library name.",
+        "libraryUnavailable": "Library storage unavailable. Use Save JSON to keep a copy.",
+        "libraryEmpty": "No saved components here yet.",
+        "libraryNoMatch": "No matching components.",
+        "openCopy": "Open a copy",
+        "insertField": "Insert control",
+        "insertAll": "Insert all controls",
+        "fieldChoose": "Saved control",
+        "removed": "Removed from this browser.",
+        "undoRemove": "Undo removal",
+        "stale": "The saved version changed. Reopen the library.",
+        "libraryInvalid": "Repair the component before saving it.",
+        "requires": "Requires"
+    },
+    "views": {
+        "design": "Design",
+        "schema": "Manifest JSON",
+        "test": "Test",
+        "library": "My components"
+    },
+    "types": {
+        "integer": "Number",
+        "text": "Text",
+        "boolean": "Toggle",
+        "color": "Color",
+        "choice": "Choice",
+        "json": "JSON"
+    },
+    "templates": {
+        "integer": {
+            "label": "Count",
+            "default": 1,
+            "min": 0,
+            "max": 10
+        },
+        "text": {
+            "label": "Title",
+            "default": "Welcome"
+        },
+        "boolean": {
+            "label": "Enabled",
+            "default": true
+        },
+        "color": {
+            "label": "Accent",
+            "default": "#76a2ed"
+        },
+        "choice": {
+            "label": "Mode",
+            "options": [
+                {
+                    "value": "calm",
+                    "label": "Calm"
+                },
+                {
+                    "value": "bold",
+                    "label": "Bold"
+                }
+            ],
+            "default": "calm"
+        },
+        "json": {
+            "label": "Data",
+            "default": {}
+        }
+    },
+    "initial": {
+        "manifest": {
+            "id": "beacon",
+            "label": "Beacon tracker",
+            "description": "Collect light to power the beacon.",
+            "version": 1,
+            "requires": [],
+            "conflicts": [],
+            "fields": [
+                {
+                    "id": "light",
+                    "label": "Light",
+                    "type": "integer",
+                    "min": 0,
+                    "max": 12,
+                    "default": 4,
+                    "help": "The amount of light at the start."
+                },
+                {
+                    "id": "place",
+                    "label": "Location",
+                    "type": "text",
+                    "default": "Sunrise tower"
+                },
+                {
+                    "id": "visible",
+                    "label": "Signal visible",
+                    "type": "boolean",
+                    "default": true
+                }
+            ]
+        },
+        "appearance": {
+            "columns": 2,
+            "accent": "#79a5ff",
+            "target": "light",
+            "step": 1,
+            "button": "Collect light"
+        }
+    },
+    "blank": {
+        "manifest": {
+            "id": "component",
+            "label": "New component",
+            "description": "",
+            "version": 1,
+            "requires": [],
+            "conflicts": [],
+            "fields": []
+        },
+        "appearance": {
+            "columns": 1,
+            "accent": "#79a5ff",
+            "target": "",
+            "step": 1,
+            "button": "Increase"
+        }
+    },
+    "keys": {
+        "integer": "integer",
+        "text": "text",
+        "boolean": "boolean",
+        "choice": "choice",
+        "json": "json",
+        "color": "color",
+        "default": "default",
+        "id": "id",
+        "label": "label",
+        "help": "help",
+        "description": "description",
+        "version": "version",
+        "requires": "requires",
+        "conflicts": "conflicts",
+        "columns": "columns",
+        "accent": "accent",
+        "target": "target",
+        "step": "step",
+        "button": "button",
+        "min": "min",
+        "max": "max"
+    },
+    "allowed": {
+        "document": [
+            "manifest",
+            "appearance"
+        ],
+        "manifest": [
+            "id",
+            "label",
+            "description",
+            "version",
+            "requires",
+            "conflicts",
+            "fields"
+        ],
+        "appearance": [
+            "columns",
+            "accent",
+            "target",
+            "step",
+            "button"
+        ],
+        "field": [
+            "id",
+            "label",
+            "type",
+            "help",
+            "default",
+            "min",
+            "max",
+            "options"
+        ],
+        "dependency": [
+            "id",
+            "version"
+        ],
+        "option": [
+            "value",
+            "label"
+        ]
+    },
+    "layout": {
+        "min": 1,
+        "max": 4
+    },
+    "package": {
+        "root": "packages/",
+        "loader": "index.js",
+        "file": "component.json",
+        "demo": "example.json",
+        "registration": "catalog-entry.json",
+        "readme": "README.txt",
+        "prefix": "./",
+        "join": "/",
+        "projectPrefix": "demo.",
+        "group": "Custom components",
+        "style": "../studio/workspace/extensions/component.css",
+        "archive": ".zip",
+        "suffix": ".component.json",
+        "mime": "application/zip",
+        "script": [
+            "import { ComponentPackage } from '../../../studio/workspace/extensions/component.js';",
+            "import definition from './component.json' with { type: 'json' };",
+            "",
+            "export const packages = [ComponentPackage(definition)];"
+        ],
+        "instructions": [
+            "Open example.json directly in the Workshop player or import it into Workshop. It already contains the scene.",
+            "To add this scene to one game, choose Add component in Workshop and select the enclosed component.json.",
+            "The steps below are optional. Use them to include the scene in the shared package catalog instead.",
+            "Open the Workshop directory at tools/score-studio/workshop.",
+            "Copy the enclosed packages folder into that directory. Do not overwrite an existing package.",
+            "Review index.js. Add the object from catalog-entry.json to the packages list in catalog.json.",
+            "Reload Workshop and enable the scene under Custom components in your new or existing projects.",
+            "Reopen component.json in the Studio component designer to make changes.",
+            "The package uses the Studio component runtime under studio/workspace/extensions."
+        ]
+    },
+    "storage": "scoreStudio.extensionDesigner.v1",
+    "idPattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+    "reserved": "^(?:aux|con|com[1-9]|lpt[1-9]|nul|prn)$",
+    "insensitive": "i",
+    "choiceSeparator": "|",
+    "spacing": " ",
+    "separator": " · ",
+    "version": "@",
+    "break": "\n",
+    "colon": " · ",
+    "autoStep": "any",
+    "fileAccept": "application/json,.json",
+    "classes": {
+        "shell": "extension-shell",
+        "tabs": "extension-tabs",
+        "toolbar": "extension-toolbar",
+        "layout": "extension-layout",
+        "editor": "extension-editor",
+        "body": "extension-body",
+        "stack": "extension-stack",
+        "inline": "extension-inline",
+        "group": "extension-group",
+        "fields": "extension-fields",
+        "field": "extension-field",
+        "preview": "extension-preview",
+        "card": "extension-card",
+        "shelf": "extension-shelf",
+        "summary": "extension-summary",
+        "form": "extension-form",
+        "version": "extension-version",
+        "selected": "extension-selected",
+        "code": "extension-code",
+        "title": "extension-title",
+        "hint": "extension-hint",
+        "message": "extension-message",
+        "badge": "extension-badge",
+        "error": "extension-error",
+        "stepper": "extension-stepper",
+        "row": "extension-row",
+        "compact": "extension-compact",
+        "swatch": "extension-swatch",
+        "success": "extension-success",
+        "status": "extension-status",
+        "codeArea": "extension-codeArea",
+        "picker": "extension-picker",
+        "sub": "extension-sub",
+        "section": "extension-section",
+        "actions": "extension-actions",
+        "data": "extension-data"
+    },
+    "releaseDelay": 1000,
+    "catalogStorage": "scoreStudio.componentLibrary.v1"
+}

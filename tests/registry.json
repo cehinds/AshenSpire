@@ -20660,6 +20660,12 @@
         "MatchAllBackdropRules computes weighted % odds, ValidateBackdropOverrides flags defects, and BuildBackdropDiff reports changes": true
       }
     },
+    "tests/score-studio-balance-workspace.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-blank-card-auto-text.test.mjs": {
       "category": "tooling",
       "$note": "A blank card starts in Auto text with no placeholder, so its effects and triggers write the",
@@ -20915,6 +20921,12 @@
         "the real coverage check passes: rules cover every source, above the floor": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): games/ashenspire/content configs added without matching rules in docs/score-studio/coverage-rules.json",
         "a stale coverage.json fails only the local fresh check": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): games/ashenspire/content configs added without matching rules in docs/score-studio/coverage-rules.json"
       }
+    },
+    "tests/score-studio-creation.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-deck-catalog.test.mjs": {
       "category": "tooling",
@@ -21273,6 +21285,12 @@
         "IsRepoFolder: ${testCase.name}": true
       }
     },
+    "tests/score-studio-documents.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-draft-aliases.test.mjs": {
       "category": "tooling",
       "$note": "old-path Game rules drafts move to their keyed",
@@ -21371,6 +21389,12 @@
         "an unknown event name is refused": true
       }
     },
+    "tests/score-studio-expedition.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-explorer-actions.test.mjs": {
       "category": "tooling",
       "$note": "The Solution Explorer's actions: the menu model per row kind, the filter predicates, the drag",
@@ -21405,6 +21429,12 @@
         "every gallery kind that selects maps to a record kind": true,
         "the explorer keys stay quiet while typing in the search box": true
       }
+    },
+    "tests/score-studio-extension-designer.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-face-amount.test.mjs": {
       "category": "tooling",
@@ -21766,6 +21796,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/score-studio-health-diagnostics.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-history-list.test.mjs": {
       "category": "tooling",
       "$note": "The History pane's list: one button for each state, the current one marked, a click asking for",
@@ -21823,6 +21859,12 @@
       "reasons": {
         "every named import between Score Studio modules names an export of its target": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): featureAuditModel.js imports names studioCore.js does not export"
       }
+    },
+    "tests/score-studio-inspector-designer.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-kind-actions.test.mjs": {
       "category": "tooling",
@@ -22263,6 +22305,12 @@
       "tests": {}
     },
     "tests/score-studio-reference-class.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-rule-debugger.test.mjs": {
       "category": "tooling",
       "$note": "",
       "on": true,

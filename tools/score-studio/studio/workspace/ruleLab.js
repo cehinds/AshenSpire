@@ -1,6 +1,9 @@
+import surfaces from './documents/documents.json' with { type: 'json' };
 import { CustomModal, Modal } from './kit/modal.js';
 import { DomAttr, DomEvent, DomTag } from '../kit/dom.js';
 import { El } from './kit/el.js';
+import { state, StudioUi } from '../studioState.js';
+import { WithCardSelected } from './inspector/cardFieldEdits.js';
 import { MutateSelectedCard, SelectedCardDef } from '../cardEdit.js';
 import { TagChoices } from './inspector/triggerTagChoices.js';
 import { TriggerRowNodes } from './inspector/triggersEditor.js';
@@ -9,6 +12,12 @@ import { TriggerTemplateChoices, AddTriggerTemplateTo } from './inspector/trigge
 import { RuleProblems } from './ruleSimulation.js';
 import { DraftDocument } from './systems/document.js';
 import { RuleGraph } from './ruleGraph.js';
+import { DebugPanel } from './rules/debugPanel.js';
+import { ResetRun } from './rules/debugger.js';
+import { FormulaPanel } from './rules/formulaPanel.js';
+import { SuggestionsFor } from './rules/completion.js';
+import { Highlight } from './rules/syntax.js';
+import { Subgraphs } from './rules/library.js';
 import { RuleBench } from './ruleTrace.js';
 import lab from './ruleLab.json' with { type: 'json' };
 import {
@@ -36,9 +45,9 @@ function revision(view, change)
     refresh(view);
 }
 
-function validate(view)
+function validate(view, sourceInput = false)
 {
-    const pending = view.code.value !== codeOf(view.card);
+    const pending = view.formulaDirty || view.code.value !== (view.synced ?? codeOf(view.card));
     let issues = [];
     view.parsed = null;
     try
@@ -54,19 +63,40 @@ function validate(view)
     {
         issues.push(error.message);
     }
+    if (sourceInput && view.linked && view.parsed && pending)
+    {
+        commitSource(view, true);
+        return;
+    }
+    lockControls(view, pending, issues);
+}
+
+function lockControls(view, pending, issues)
+{
     const invalid = Boolean(issues.length);
     const locked = invalid || pending;
     view.insert.disabled = pending;
+    view.blocks.inert = Boolean(view.linked && pending);
+    view.link.disabled = pending;
+    view.code.setAttribute(lab.invalid, String(invalid));
     view.undo.disabled = pending || !view.document.canUndo;
     view.redo.disabled = pending || !view.document.canRedo;
     view.sync.disabled = invalid || !pending;
     view.format.disabled = invalid;
-    view.guided.disabled = pending;
-    view.graph.disabled = pending;
+    for (const mode of view.modes)
+    {
+        mode.disabled = Boolean(pending && (!view.parsed || view.formulaDirty) && mode !== view.mode);
+    }
+    if (view.mode === view.source || view.linked)
+    {
+        view.highlight.replaceChildren(Highlight(view.code.value));
+    }
     view.pending = pending;
     view.run.disabled = locked || !view.card.triggers?.length;
-    view.confirm.disabled = locked || codeOf(view.card) === view.original;
-    const message = pending ? words.pending : words.valid;
+    view.compare.disabled = locked || codeOf(view.card) === view.original;
+    view.confirm.disabled = view.compare.disabled;
+    const prompt = view.formulaDirty ? lab.words.formulaPending : words.pending;
+    const message = pending ? prompt : words.valid;
     Report(view.status, issues.join(config.line) || message, invalid);
     const ready = view.card.triggers?.length ? words.testReady : words.noRules;
     view.trace.replaceChildren();
@@ -88,46 +118,109 @@ function updateEvent(view, previous)
     }
 }
 
-function refresh(view)
+function refresh(view, preserveSource = false)
 {
     const previous = view.card?.triggers?.at(-1)?.on;
     view.card = view.document.read();
-    view.code.value = codeOf(view.card);
+    view.formulaDirty = false;
+    view.debugger.breaks.clear();
+    ResetRun(view.debugger);
+    if (!preserveSource)
+    {
+        view.code.value = codeOf(view.card);
+        view.suggestions.clear();
+    }
+    view.synced = view.code.value;
     updateEvent(view, previous);
+    if (preserveSource)
+    {
+        lockControls(view, false, []);
+    }
+    else
+    {
+        validate(view);
+    }
     switchView(view, view.mode);
-    validate(view);
+}
+
+function commitSource(view, preserveSource = false)
+{
+    const next = view.document.read();
+    next.triggers = view.parsed;
+    if (codeOf(next) !== codeOf(view.card))
+    {
+        view.document.replace(next);
+    }
+    refresh(view, preserveSource);
 }
 
 function codePanel(view)
 {
     const panel = El(DomTag.Div, lab.classes.code);
-    view.sync = Button(words.refresh, () =>
-    {
-        if (view.parsed)
-        {
-            revision(view, card =>
-            {
-                card.triggers = view.parsed;
-            });
-        }
-    }, classes.primary);
+    view.sync = Button(words.refresh, () => commitSource(view), classes.primary);
+    view.suggestions = SuggestionsFor(view.code);
     view.format = Button(lab.words.format, () =>
     {
         view.code.value = JSON.stringify(view.parsed, null, config.indent);
-        validate(view);
+        validate(view, true);
     });
+    view.highlight = El(DomTag.Div);
+    const details = El(DomTag.Details);
+    details.append(El(DomTag.Summary, '', lab.words.highlight), view.highlight);
     view.code.spellcheck = false;
-    view.code.addEventListener(DomEvent.Input, () => validate(view));
+    view.code.addEventListener(DomEvent.Input, () => validate(view, true));
+    view.notice = El(DomTag.Div, classes.hint);
     panel.append(
         Field(words.source, view.code),
-        Group(view.sync, view.format, Button(words.discard, () => refresh(view))),
-        El(DomTag.Div, classes.hint, lab.words.codeHelp),
+        view.suggestions.panel,
+        Group(
+            view.sync,
+            view.format,
+            Button(lab.words.hint, view.suggestions.open),
+            Button(words.discard, () => refresh(view)),
+        ),
+        details,
+        view.notice,
     );
     return panel;
 }
 
+function linkedPanel(view, selected)
+{
+    const visual = selected === view.guided || selected === view.graph;
+    view.link.hidden = !visual;
+    view.linked = Boolean(view.linkedRequested && visual);
+    view.link.setAttribute(DomAttr.ariaPressed, String(view.linked));
+    view.notice.textContent = view.linked
+        ? lab.words.linkHelp
+        : lab.words.codeHelp;
+    view.pair.classList.toggle(lab.classes.linked, view.linked);
+    view.sync.hidden = view.linked;
+    if (view.linked && view.panel.parentNode !== view.pair)
+    {
+        view.pair.append(view.panel);
+    }
+    else if (!view.linked && view.panel.parentNode === view.pair)
+    {
+        view.panel.remove();
+    }
+}
+
 function switchView(view, selected)
 {
+    if (view.formulaDirty || (view.pending && !view.parsed && selected !== view.source))
+    {
+        return;
+    }
+    if (view.pending && view.parsed && selected !== view.source)
+    {
+        view.mode = selected;
+        commitSource(view);
+        return;
+    }
+    linkedPanel(view, selected);
+    view.drawDebug = null;
+    view.scenarioChanged = null;
     view.mode = selected;
     for (const mode of view.modes)
     {
@@ -137,14 +230,21 @@ function switchView(view, selected)
     view.blocks.classList.toggle(lab.classes.graph, graph);
     if (selected === view.source)
     {
+        view.highlight.replaceChildren(Highlight(view.code.value));
         view.blocks.replaceChildren(view.panel);
         return;
     }
     const edit = change => revision(view, change);
+    if (selected === view.formula || selected === view.debug)
+    {
+        const draw = selected === view.formula ? FormulaPanel : DebugPanel;
+        view.blocks.replaceChildren(draw(view, edit));
+        return;
+    }
     try
     {
         const rows = graph
-            ? RuleGraph(view.card, edit)
+            ? [Subgraphs(view.card, edit), ...RuleGraph(view.card, edit, view)]
             : TriggerRowNodes({
                 record: view.card,
                 edit,
@@ -167,9 +267,21 @@ function modes(view)
     view.guided = Button(lab.modes.guided, () => switchView(view, view.guided));
     view.graph = Button(lab.modes.graph, () => switchView(view, view.graph));
     view.source = Button(lab.modes.source, () => switchView(view, view.source));
+    view.formula = Button(lab.modes.formula, () => switchView(view, view.formula));
+    view.debug = Button(lab.modes.debug, () => switchView(view, view.debug));
     view.mode = view.guided;
-    view.modes = [view.guided, view.graph, view.source];
-    const bar = Group(...view.modes);
+    view.modes = [view.guided, view.graph, view.formula, view.source, view.debug];
+    view.link = Button(lab.words.link, () =>
+    {
+        view.linkedRequested = !view.linkedRequested;
+        linkedPanel(view, view.mode);
+        if (view.linked)
+        {
+            view.highlight.replaceChildren(Highlight(view.code.value));
+            view.code.focus();
+        }
+    });
+    const bar = Group(...view.modes, view.link);
     bar.classList.add(lab.classes.modes);
     bar.setAttribute(DomAttr.ariaLabel, lab.words.authoring);
     return bar;
@@ -203,23 +315,33 @@ export function BuildRuleLab(box, card)
 {
     const view = {
         original: codeOf(card),
+        baseline: structuredClone(card),
         document: new DraftDocument(card),
         event: Select(TriggerEventChoices()),
         status: Feedback(),
         code: El(DomTag.TextArea, classes.code),
         blocks: El(DomTag.Div, classes.body),
     };
+    view.check = () => validate(view);
+    view.revealRule = number =>
+    {
+        view.graph.click();
+        const lane = view.blocks.querySelectorAll(lab.lane)[number - 1];
+        lane?.focus();
+    };
     view.panel = codePanel(view);
     box.classList.add(classes.shell, lab.classes.root);
     const body = El(DomTag.Div, classes.body);
     const split = El(DomTag.Div, classes.split);
-    body.append(toolbar(view), modes(view), view.blocks, view.status);
+    view.pair = El(DomTag.Div, lab.classes.pair);
+    view.pair.append(view.blocks);
+    body.append(toolbar(view), modes(view), view.status, view.pair);
     split.append(body, RuleBench(view, validate));
     box.append(split);
     return {
         read: () => view.card,
         canClose: result => result !== null ||
-            CanDiscard(view, view.code.value !== view.original ||
+            CanDiscard(view, view.formulaDirty || view.pending ||
                 codeOf(view.card) !== view.original),
         focus(confirm, cancel)
         {
@@ -239,22 +361,38 @@ export async function OpenRuleLab()
         return Modal({ title: words.lab, text: words.empty });
     }
     const original = codeOf(card);
+    const project = StudioUi.projectSession?.Id;
     const draft = await CustomModal({
+        documentKey: [surfaces.ids.rule, card.id].join(surfaces.symbols.key),
         title: words.lab + config.separator + card.name,
         text: words.intro,
         confirm: words.apply,
-        fill: box => BuildRuleLab(box, card),
+        fill(box)
+        {
+            const editor = BuildRuleLab(box, card);
+            return {
+                ...editor,
+                canClose(result)
+                {
+                    if (result)
+                    {
+                        const selected = state.cards.find(row => row.id === card.id);
+                        if (!selected || project !== StudioUi.projectSession?.Id || codeOf(selected) !== original)
+                        {
+                            Modal({ title: words.lab, text: words.old });
+                            return false;
+                        }
+                    }
+                    return editor.canClose(result);
+                },
+            };
+        },
     });
     if (!draft)
     {
         return;
     }
-    const selected = SelectedCardDef();
-    if (selected?.id !== card.id || codeOf(selected) !== original)
-    {
-        return Modal({ title: words.lab, text: words.old });
-    }
-    MutateSelectedCard(def =>
+    WithCardSelected(card.id, () => MutateSelectedCard(def =>
     {
         if (draft.triggers?.length)
         {
@@ -264,5 +402,5 @@ export async function OpenRuleLab()
         {
             delete def.triggers;
         }
-    });
+    }));
 }

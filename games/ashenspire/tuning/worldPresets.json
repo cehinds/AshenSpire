@@ -1,0 +1,28 @@
+{
+    "version": 1,
+    "active": {
+        "mechanics": "",
+        "content": "",
+        "economy": ""
+    },
+    "profiles": {
+        "mechanics": {
+            "Relentless": {
+                "allowRetreat": false,
+                "situationalWeights": true
+            }
+        },
+        "content": {
+            "Fixed paths": {
+                "shuffleBosses": false,
+                "historyWindow": 0
+            }
+        },
+        "economy": {
+            "Generous markets": {
+                "cardStock": 7,
+                "cardChoices": 4
+            }
+        }
+    }
+}

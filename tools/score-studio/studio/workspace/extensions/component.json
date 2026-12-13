@@ -1,0 +1,33 @@
+{
+    "types": {
+        "number": "integer",
+        "toggle": "boolean",
+        "color": "color",
+        "json": "json",
+        "choice": "choice"
+    },
+    "classes": {
+        "card": "workshop-component",
+        "heading": "wc-title",
+        "content": "wc-grid",
+        "item": "wc-item",
+        "label": "wc-label",
+        "value": "wc-value",
+        "swatch": "wc-swatch",
+        "button": "wc-action",
+        "actions": "wc-actions",
+        "description": "wc-description"
+    },
+    "style": {
+        "columns": "--wc-cols",
+        "accent": "--wc-accent",
+        "tone": "--wc-color"
+    },
+    "words": {
+        "reset": "Reset",
+        "on": "On",
+        "off": "Off",
+        "change": " · ",
+        "colon": " = "
+    }
+}

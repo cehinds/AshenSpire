@@ -101,7 +101,7 @@ function rowsFor(entry, deps)
     const [, build] = builders.find(([key]) => key) ?? [null, plainRow];
     const row = build(entry, deps);
     return row
-        ? [row]
+        ? [{ ...row, hint: deps.shortcut?.(entry) || row.hint }]
         : NO_ROWS;
 }
 

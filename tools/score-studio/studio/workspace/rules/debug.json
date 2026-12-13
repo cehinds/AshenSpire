@@ -1,0 +1,231 @@
+{
+    "historyLimit": 12,
+    "profileDigits": 2,
+    "storage": "score.studio.ruleSnippets.v1",
+    "path": ".",
+    "equals": " = ",
+    "valueToken": "$value",
+    "reference": "self",
+    "syntax": {
+        "pattern": "(\"(?:\\\\.|[^\"\\\\])*\"\\s*:)|(\"(?:\\\\.|[^\"\\\\])*\")|(-?\\d+(?:\\.\\d+)?(?:[Ee][+-]?\\d+)?)|(true|false|null)",
+        "flags": "g",
+        "tokens": [
+            "rl-key",
+            "rl-string",
+            "rl-number",
+            "rl-boolean"
+        ]
+    },
+    "styles": {
+        "grid": "rl-grid",
+        "panel": "rl-panel",
+        "highlight": "rl-syntax",
+        "tokens": "rl-tokens",
+        "active": "rl-active",
+        "small": "rl-meta",
+        "value": "rl-value",
+        "formula": "rl-formula",
+        "library": "rl-library",
+        "typed": "rl-type",
+        "item": "rl-row",
+        "saved": "rl-saved",
+        "inputGrid": "rl-port-grid",
+        "port": "rl-port",
+        "metric": "rl-metric"
+    },
+    "words": {
+        "step": "Step event",
+        "cont": "Continue",
+        "reset": "Restart",
+        "pause": "Break on fire",
+        "removePause": "Remove breakpoint",
+        "paused": "Paused after trigger",
+        "pausedHint": "Each step sends one event through combat. Breakpoints pause after the event finishes and before the next one starts.",
+        "first": "No events sent yet.",
+        "ended": "Finished",
+        "watch": "Watch",
+        "watched": "Watches",
+        "addWatch": "Add watch",
+        "remove": "Remove",
+        "ms": "ms",
+        "events": "events",
+        "history": "Run history",
+        "historyEmpty": "Run a scenario to record it here.",
+        "clear": "Clear",
+        "restore": "Load rules",
+        "replay": "Replay run",
+        "subgraphs": "Saved subgraphs",
+        "save": "Save a copy",
+        "saved": "Saved in this browser",
+        "localOnly": "Browser storage unavailable. Saved for this session only.",
+        "insert": "Insert trigger",
+        "append": "Append actions",
+        "appendHelp": "Append copies actions only. Insert includes the original event, conditions and limits.",
+        "name": "Name this copy",
+        "choose": "Saved copy",
+        "pickTrigger": "Trigger",
+        "libraryHelp": "Save a reusable copy for other cards. Each insertion is independent.",
+        "typed": "Number",
+        "event": "Event",
+        "noSlots": "Add an action with a numeric amount to edit a formula.",
+        "variable": "Entity",
+        "apply": "Apply formula",
+        "preview": "Live result",
+        "previewHint": "Reads the scenario before its first event. Set the target in the expression. Use Debug to watch later values.",
+        "savedWatch": "Added to Debug watches.",
+        "error": "Use a finite number or a formula object with a supported f operation.",
+        "source": "Expression",
+        "path": "Action property",
+        "resetFormula": "Reset",
+        "badScenario": "Complete the scenario fields first.",
+        "stop": "Paused",
+        "all": "All triggers",
+        "fire": "Fired",
+        "moves": "Actions",
+        "noData": "No values yet",
+        "duplicate": "A copy with that name already exists.",
+        "sourceHint": "Search by name or purpose. Press Enter to insert the first match. Add and multiply wrap the current value.",
+        "fired": "fires",
+        "watchName": "Expression to watch",
+        "pauseHint": "Breakpoints stay with this draft until the trigger list changes.",
+        "type": "Type",
+        "historyHint": "Load replaces only the draft triggers. Undo restores your previous rules.",
+        "steps": "steps",
+        "empty": "Enter a name for this trigger.",
+        "controls": "Run controls",
+        "any": "Any",
+        "editFormula": "Edit formula",
+        "autocomplete": "Find function",
+        "breaks": "Trigger breakpoints",
+        "resetWatch": "Default watches",
+        "profile": "Event profile",
+        "noMatch": "No function matches your search.",
+        "duplicateWatch": "Already in Debug watches.",
+        "watchHint": "Step once to evaluate a JSON watch such as {\"f\":\"blockOf\",\"of\":\"self\"}. You can also add a watch from Formula.",
+        "removed": "Copy removed.",
+        "unsupported": "This provider supports full runs only. Select a built-in combat provider to step through events.",
+        "nodeCalls": "calls",
+        "profileHint": "Times include nested calls. Each trigger measures scheduling. Actions run later in the queue. Only matched nodes appear.",
+        "stepPrompt": "Step an event to inspect node values and execution times.",
+        "unmapped": "No matching call this step",
+        "passCount": "passed",
+        "positive": "+",
+        "properties": "Inputs",
+        "missing": "Unset",
+        "incomplete": "Enter a value of the indicated type.",
+        "invalidLink": "This field does not accept a formula.",
+        "conditionLink": "Boolean",
+        "nested": "Action list",
+        "formulaScope": "Local variables and functions",
+        "bindingHelp": "Save a number or expression as a variable. Choose an input to make a function that wraps the current expression. Names last until you close this editor. Each use inserts independent game data.",
+        "localName": "Local name",
+        "argument": "Function input",
+        "constant": "No input (variable)",
+        "saveBinding": "Define",
+        "clearBinding": "Forget",
+        "useBinding": "Use",
+        "functionInput": "(x)",
+        "localEmpty": "Name your variable or function first.",
+        "named": "Added to this editor.",
+        "argumentHelp": "x"
+    },
+    "examples": {
+        "add": {
+            "args": [
+                "$value",
+                1
+            ]
+        },
+        "mul": {
+            "args": [
+                "$value",
+                2
+            ]
+        },
+        "percentMaxHp": {
+            "of": "self",
+            "pct": 10
+        },
+        "missingHp": {
+            "of": "self"
+        },
+        "missingMana": {
+            "of": "self"
+        },
+        "stacks": {
+            "of": "self",
+            "status": "vulnerable"
+        },
+        "energySpent": {
+            "per": 1
+        },
+        "blockOf": {
+            "of": "self"
+        },
+        "hpOf": {
+            "of": "self"
+        },
+        "cardsPlayedThisTurn": {
+            "per": 1
+        },
+        "chainLength": {
+            "family": "maneuver",
+            "value": "attack",
+            "per": 1
+        },
+        "cardsInHand": {
+            "per": 1
+        },
+        "metric": {
+            "of": "self",
+            "metric": "cardsPlayed"
+        },
+        "traitBonus": {
+            "base": "$value",
+            "pct": 10
+        },
+        "statOf": {
+            "of": "self",
+            "key": "agility"
+        }
+    },
+    "watches": [
+        {
+            "f": "hpOf",
+            "of": "self"
+        },
+        {
+            "f": "blockOf",
+            "of": "self"
+        },
+        {
+            "f": "hpOf",
+            "of": "enemy"
+        },
+        {
+            "f": "cardsInHand"
+        }
+    ],
+    "base": "base",
+    "graphTypes": {
+        "rule-entry": "Event",
+        "rule-guard": "Boolean",
+        "rule-action": "Action"
+    },
+    "actionList": "do",
+    "types": {
+        "number": "number",
+        "integer": "integer",
+        "enum": "enum",
+        "text": "text",
+        "boolean": "boolean",
+        "predicate": "predicate",
+        "effects": "effects"
+    },
+    "optionalStep": "any",
+    "args": "args",
+    "truth": [
+        true,
+        false
+    ]
+}

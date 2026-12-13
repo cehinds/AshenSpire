@@ -77,7 +77,14 @@ function actionForm(view, row, action)
     };
     const remove = Button(words.deleteAction, classes.danger, () =>
     {
-        row.actions.splice(row.actions.indexOf(action), 1);
+        const index = row.actions.indexOf(action);
+        const issue = view.beforeRemove?.(row, index);
+        if (issue)
+        {
+            view.warning.textContent = issue;
+            return;
+        }
+        row.actions.splice(index, 1);
         view.redraw(row);
     });
     remove.disabled = row.actions.length === 1;
@@ -174,6 +181,12 @@ function show(view, row)
             view.warning.textContent = words.locked;
             return;
         }
+        const issue = view.beforeRemove?.(row);
+        if (issue)
+        {
+            view.warning.textContent = issue;
+            return;
+        }
         rows.splice(rows.indexOf(row), 1);
         view.redraw(rows[0]);
     });
@@ -219,7 +232,13 @@ function show(view, row)
 }
 
 /** A play-stage Edit link selects the specific resource by stable ID. */
-export function EditResources({ root, value, change, target })
+export function EditResources({
+    root,
+    value,
+    change,
+    target,
+    beforeRemove,
+})
 {
     if (!Editable(value))
     {
@@ -231,6 +250,7 @@ export function EditResources({ root, value, change, target })
     const view = {
         host,
         rows,
+        beforeRemove,
         warning: El(DomTag.Div, classes.error),
         commit: () => change(structuredClone(rows)),
         redraw(row)

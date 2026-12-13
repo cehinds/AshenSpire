@@ -19,6 +19,7 @@ import { MultiplierText, StatusChoices, TargetChoices } from './effectsViewModel
 import { ClampCount, FeatureEdits } from './featureEdits.js';
 import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { OpenEffectKey, ShownParts, ToggleOpenEffect } from './inspectorState.js';
+import { CardAmountButton } from './amountActions.js';
 import { CardEffectChoices } from './triggerEffectChoices.js';
 
 const {
@@ -543,7 +544,15 @@ function summaryLine(card, row, picker)
     main.append(...extraInlineButtons(card, row, picker));
     if (row.count)
     {
-        main.append(countControl(card, row));
+        const amount = CardAmountButton(line, card, row);
+        if (row.count.editable || !amount)
+        {
+            main.append(countControl(card, row));
+        }
+        if (amount)
+        {
+            main.append(amount);
+        }
     }
     const shown = ShownParts(inspector.ids.effects);
     if (row.target !== null && shown.includes(PART.target))

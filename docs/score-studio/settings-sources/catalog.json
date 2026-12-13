@@ -3060,6 +3060,12 @@
     "keywords": "src/content/sceneThemes.js#themes"
   },
   {
+    "path": "games/ashenspire/tuning/worldPresets.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/engine/encounters.js#rollEncounter"
+  },
+  {
     "path": "games/ashenspire/ui/settings/availability.json",
     "area": "Settings & menus",
     "pipeline": "ui-validate.mjs",

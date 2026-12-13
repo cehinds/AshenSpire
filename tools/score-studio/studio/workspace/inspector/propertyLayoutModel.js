@@ -114,6 +114,11 @@ export function SaveLayout(context, draft)
             : [];
         next[key] = rows.map(({ id, hidden }) => ({ id, hidden })).concat(missing);
     }
+    if (draft.design)
+    {
+        const groups = { ...previous.design?.groups, ...draft.design.groups };
+        next.design = structuredClone({ ...draft.design, groups });
+    }
     const layoutSaved = save(keyOf(workspace, kind), next);
     return save(config.storageKey, draft.pin) && layoutSaved;
 }

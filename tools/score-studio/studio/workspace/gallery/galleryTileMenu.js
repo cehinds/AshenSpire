@@ -1,11 +1,20 @@
 // The tile menu: Studio's own tile actions (kit/tileActions.js) in the workspace's menu. The tile's
 // three-dot button and a right-click open it; Edit brings the selected object into Properties.
+import { BatchLabel, EditSelection } from '../inspector/batchCards.js';
+import quick from '../quickControls/config.json' with { type: 'json' };
 import gallery from '../config/galleryConfig.js';
 import kit from '../config/kit.json' with { type: 'json' };
 import { RunTileAction, TileMenuItems } from '../../kit/tileActions.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { ShowMenu } from '../kit/menu.js';
-import { EditEntry } from './galleryActions.js';
+import surface from '../documents/documents.json' with { type: 'json' };
+import { PanelSession } from '../instances/storage.js';
+import {
+    EditEntry,
+    EditEntryTab,
+    OpenEntryCopy,
+    ShowEntryReferences,
+} from './galleryActions.js';
 import { DomEvent } from '../../kit/dom.js';
 
 const { tileMenu, selectors } = gallery;
@@ -18,6 +27,29 @@ const NO_BOX = 0;
 export function RememberTileEntry(tile, entry)
 {
     entriesByTile.set(tile, entry);
+    if (renameable(entry))
+    {
+        tile.addEventListener(DomEvent.KeyDown,event =>
+        {
+            if (event.target === tile && event.key === quick.rename.key)
+            {
+                event.preventDefault();
+                event.stopPropagation();
+                renameTile(tile, entry);
+            }
+        });
+    }
+}
+
+function renameable(entry)
+{
+    return !entry.builtin || quick.rename.builtins.includes(entry.kind);
+}
+
+async function renameTile(tile, entry)
+{
+    const { RenameInline } = await import('../explorer/explorerCommands.js');
+    RenameInline(tile, entry);
 }
 
 // Other actions may use the multi-selection. Edit always targets the clicked object.
@@ -65,18 +97,61 @@ function menuEntry(item, entry, tile)
     };
 }
 
+function navigationEntries(entry, tile)
+{
+    const { references, fork, edit } = gallery.gesture;
+    const actions = [{ label: references, run: () => ShowEntryReferences(entry, tile) }];
+    if (!PanelSession)
+    {
+        actions.unshift({ label: fork, run: () => OpenEntryCopy(entry) });
+    }
+    if (surface.editableKinds.includes(entry.kind))
+    {
+        actions.unshift({ label: edit, run: () => EditEntryTab(entry) });
+    }
+    return [kit.menu.separatorEntry, ...actions];
+}
+
 /**
  * The workspace menu entries for a row: Studio's tile actions for its kind, in their order,
  * without the actions whose ids are in hiddenIds.
  */
 export function TileMenuEntries(entry, tile, hiddenIds = [])
 {
-    return TileMenuItems(entry.kind)
+    const entries = TileMenuItems(entry.kind)
         .filter(item => !hiddenIds.includes(item.id))
         .map(item => item.separator
         ? kit.menu.separatorEntry
         : menuEntry(item, entry, tile)
     );
+    if (tile && renameable(entry))
+    {
+        const action = {
+            label: quick.rename.title,
+            icon: quick.rename.icon,
+            hint: quick.rename.key,
+            run: () => renameTile(tile, entry),
+        };
+        entries.splice(
+            1,
+            0,
+            action,
+        );
+    }
+    if (tile)
+    {
+        entries.push(...navigationEntries(entry, tile));
+    }
+    const label = tile && BatchLabel(entry.kind);
+    if (label && SelectionOf(entry.kind).isSelected(entry.id))
+    {
+        entries.splice(
+            1,
+            0,
+            { label, run: () => EditSelection(entry.kind) },
+        );
+    }
+    return entries;
 }
 
 // A point the menu opens at: a zero-size box where the pointer was.

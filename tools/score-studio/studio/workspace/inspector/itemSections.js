@@ -13,6 +13,7 @@ import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { ChoiceRowNode, PickRowValue } from './choiceRows.js';
+import { FavoriteRows } from './designerActions.js';
 import { ItemEdits } from './itemFieldEdits.js';
 import {
     ItemBaseTraits,
@@ -113,7 +114,7 @@ function autoNameButton(entry)
 function fillBasics(rows, label, entry)
 {
     DecorateItemLabel(label, ids.basics, [autoNameButton(entry)]);
-    ItemBasicsRows(entry).forEach((row) => rows.append(rowNode(row)));
+    FavoriteRows(ids.basics, ItemBasicsRows(entry)).forEach(row => rows.append(rowNode(row)));
 }
 
 function baseChip(trait)
@@ -250,13 +251,13 @@ function fillTraits(rows, label, entry)
 function fillOverride(rows, label, entry)
 {
     DecorateItemLabel(label, ids.tags);
-    ItemOverrideRows(entry).forEach((row) => rows.append(rowNode(row)));
+    FavoriteRows(ids.tags, ItemOverrideRows(entry)).forEach(row => rows.append(rowNode(row)));
 }
 
 function fillParts(rows, label, entry)
 {
     DecorateItemLabel(label, ids.text);
-    const parts = ItemPartRows(entry);
+    const parts = FavoriteRows(ids.text, ItemPartRows(entry));
     parts.forEach((row) => rows.append(rowNode(row)));
     if (!parts.some((row) => row.id.startsWith(PART_ID_PREFIX)))
     {

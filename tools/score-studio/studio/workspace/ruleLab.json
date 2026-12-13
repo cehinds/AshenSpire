@@ -4,6 +4,8 @@
     "modes": {
         "guided": "Guided",
         "graph": "Graph",
+        "formula": "Formula",
+        "debug": "Debug",
         "source": "Advanced JSON"
     },
     "seed": {
@@ -13,6 +15,8 @@
     },
     "of": "of",
     "words": {
+        "formulaPending": "Apply or reset your formula before switching modes.",
+        "highlight": "Highlighted JSON",
         "rule": "Trigger",
         "when": "When",
         "whenHint": "Changing the event here keeps your conditions and targets.",
@@ -46,12 +50,26 @@
         "format": "Format",
         "capture": "Trace ID",
         "authoring": "Rule editing mode",
-        "codeHelp": "Update blocks to use the edited JSON. Errors leave your last valid draft intact.",
+        "codeHelp": "Switch views to accept valid JSON. Ctrl+Space offers values for events, operations and statuses.",
         "unavailable": "No event trace recorded.",
         "drawError": "Open Advanced JSON to inspect this rule.",
         "extension": "Extension",
         "copyTrigger": "Copy trigger",
-        "removeTrigger": "Remove trigger"
+        "removeTrigger": "Remove trigger",
+        "link": "Show linked JSON",
+        "linkHelp": "The graph, properties and JSON share this draft. Ctrl+Space suggests values.",
+        "hint": "Suggest value",
+        "choices": "Suggested values",
+        "fill": "Insert value",
+        "noChoices": "Place the cursor inside a quoted on, op or status value.",
+        "escape": "Cancel",
+        "impact": "Compare original",
+        "compareHeader": "Original → draft · same test inputs",
+        "unchanged": "No change in tracked values.",
+        "showRule": "Show in graph",
+        "baseline": "Original unavailable",
+        "impactHint": "Run this event on the original and draft with identical inputs. Only changed outcomes appear.",
+        "fires": "Trigger activations"
     },
     "classes": {
         "root": "rule-lab",
@@ -75,6 +93,20 @@
         "code": "rule-code",
         "inputs": "rule-scenario",
         "digest": "rule-digest",
-        "header": "rule-header"
-    }
+        "header": "rule-header",
+        "linked": "rule-linked",
+        "suggest": "rule-suggest",
+        "notice": "rule-notice",
+        "review": "rule-review",
+        "pair": "rule-pair"
+    },
+    "completion": {
+        "pattern": "\"(on|op|status)\"\\s*:\\s*\"([^\"\\\\]*)\"",
+        "flags": "g",
+        "on": "on",
+        "op": "op",
+        "move": "end"
+    },
+    "invalid": "aria-invalid",
+    "lane": ".rule-lane"
 }

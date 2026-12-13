@@ -7,10 +7,28 @@ import {
 import { CopiesOf } from '../../../deckCopies.js';
 import { ProjectBackendKind } from '../../../projects/projectBackends.js';
 import { ProfileIssues, ReadProfile } from '../systems/preferences.js';
+import diagnostics from './diagnostics.json' with { type: 'json' };
 import config from './projectHealth.json' with { type: 'json' };
 import author from '../authoring.json' with { type: 'json' };
 
 const { words } = config;
+
+const { kinds } = diagnostics;
+
+function mark(
+    view,
+    kind,
+    message = words[kind],
+    affected,
+)
+{
+    view.issues.push(message);
+    view.findings.push({
+        kind,
+        message,
+        affected,
+    });
+}
 
 function checkCards(view, cards)
 {
@@ -19,12 +37,17 @@ function checkCards(view, cards)
     {
         if (!card?.id)
         {
-            view.issues.push(words.invalid);
+            mark(view, kinds.invalid);
         }
         else if (view.cards.has(card.id))
         {
             duplicate.add(card.id);
-            view.issues.push([words.duplicate, card.id].join(author.separator));
+            mark(
+                view,
+                kinds.duplicate,
+                [words.duplicate, card.id].join(author.separator),
+                card.id,
+            );
         }
         else
         {
@@ -35,10 +58,15 @@ function checkCards(view, cards)
     {
         view.cards.delete(id);
     }
+    checkDecks(view, duplicate);
+}
+
+function checkDecks(view, duplicate)
+{
     const decks = view.snapshot.customDecks ?? [];
     if (!Array.isArray(decks))
     {
-        view.issues.push(words.badDeck);
+        mark(view, kinds.badDeck);
         return;
     }
     for (const [index, deck] of decks.entries())
@@ -46,7 +74,12 @@ function checkCards(view, cards)
         const name = deck?.name || deck?.id || index + 1;
         if (!Array.isArray(deck?.cardIds))
         {
-            view.issues.push([name, words.badDeck].join(author.separator));
+            mark(
+                view,
+                kinds.badDeck,
+                [name, words.badDeck].join(author.separator),
+                name,
+            );
             continue;
         }
         view.entries += deck.cardIds.length;
@@ -54,8 +87,16 @@ function checkCards(view, cards)
         {
             if (!view.cards.has(id) && !duplicate.has(id))
             {
-                const message = [name, words.missingCard, id].join(author.separator);
-                view.broken.push({ index, id, message });
+                const message = [
+                    name,
+                    words.missingCard,
+                    id,
+                ].join(author.separator);
+                view.broken.push({
+                    index,
+                    id,
+                    message,
+                });
             }
         }
     }
@@ -65,11 +106,17 @@ function checkDraft(view, source)
 {
     if (source.failed || !source.autosave)
     {
-        view.issues.push(source.failed ? words.failed : words.off);
+        mark(
+            view,
+            source.failed
+                ? kinds.failed
+                : kinds.off,
+        );
     }
     try
     {
         const raw = source.readDraft();
+        view.rawDraft = raw;
         if (raw === null)
         {
             return;
@@ -86,12 +133,12 @@ function checkDraft(view, source)
         {
             view.draft = raw;
         }
-        view.issues.push(words.badDraft);
+        mark(view, kinds.badDraft);
         view.draftInvalid = true;
     }
     catch
     {
-        view.issues.push(words.draftUnavailable);
+        mark(view, kinds.draftUnavailable);
         view.draftUnavailable = true;
     }
 }
@@ -100,23 +147,27 @@ async function checkSaved(view, source)
 {
     if (source.store.kind === ProjectBackendKind.Memory)
     {
-        view.issues.push(words.memory);
+        mark(view, kinds.memory);
     }
     try
     {
-        view.saved = await source.store.Read(source.id);
+        view.saved = structuredClone(await source.store.Read(source.id));
         if (!view.saved)
         {
-            view.issues.push(words.gone);
+            mark(view, kinds.gone);
         }
         else if (view.saved.savedAt !== source.savedAt)
         {
-            view.issues.push(words.stale);
+            mark(view, kinds.stale);
         }
     }
     catch (error)
     {
-        view.issues.push([words.unreadable, error.message].join(author.space));
+        mark(
+            view,
+            kinds.unreadable,
+            [words.unreadable, error.message].join(author.space),
+        );
     }
 }
 
@@ -127,14 +178,29 @@ async function checkSystems(view, source)
         view.profile = ReadProfile(await source.readSystems());
         const issues = ProfileIssues(view.profile);
         view.systemsOk = !issues.length;
-        view.issues.push(...issues);
+        issues.forEach(issue =>
+            mark(
+                view,
+                kinds.provider,
+                issue,
+            )
+        );
     }
     catch (error)
     {
-        view.issues.push([words.providerFailed, error.message].join(author.space));
+        mark(
+            view,
+            kinds.providerFailed,
+            [words.providerFailed, error.message].join(author.space),
+        );
     }
 }
 
+/**
+ * Compare detached working data with storage, current providers and card references.
+ * @param {object} source Editor session and read-only data access.
+ * @returns {Promise<object>} Project findings and backup data.
+ */
 export async function CheckProject(source)
 {
     const view = {
@@ -142,6 +208,7 @@ export async function CheckProject(source)
         cards: new Map(),
         entries: 0,
         issues: [],
+        findings: [],
         broken: [],
         problems: [],
     };
@@ -151,11 +218,11 @@ export async function CheckProject(source)
     }
     catch
     {
-        view.issues.push(words.problemCheck);
+        mark(view, kinds.problemCheck);
     }
     if (!HasValidScoring(view.snapshot))
     {
-        view.issues.push(words.scoring);
+        mark(view, kinds.scoring);
     }
     checkCards(view, source.cards);
     checkDraft(view, source);
@@ -184,6 +251,12 @@ function relink(deck, links)
     }
 }
 
+/**
+ * Make an independent repair copy.
+ * @param {object} view Checked data.
+ * @param {string[]} choices Replacement IDs, one per broken link.
+ * @returns {object} Repaired snapshot with merged copies.
+ */
 export function RepairSnapshot(view, choices)
 {
     const copy = structuredClone(view.snapshot);
@@ -208,7 +281,18 @@ export function RepairSnapshot(view, choices)
     return copy;
 }
 
-export function RecoveryRecord(name, snapshot, workingContext)
+/**
+ * Build a separately named project recovery file.
+ * @param {string} name Original project title.
+ * @param {object} snapshot Recovery data.
+ * @param {object} workingContext Optional editor selection.
+ * @returns {object} Exportable project record.
+ */
+export function RecoveryRecord(
+    name,
+    snapshot,
+    workingContext,
+)
 {
     const title = [words.copy, name].join(author.space);
     return BuildProjectRecord({

@@ -1,0 +1,91 @@
+{
+    "breakpoint": "Rule breaks suspend a real queue and replay a partial run without evaluating future events",
+    "step": "Step, watch failures and a new draft preserve detached replay history",
+    "formula": "Formula suggestions and nested property paths write only a validated action",
+    "copies": "Saved trigger and action copies remain independent and atomic",
+    "editor": "Graph, Formula and Debug share one undoable draft and replay real trigger results",
+    "scenario": {
+        "times": 3,
+        "hp": 47,
+        "seed": 193
+    },
+    "search": "add",
+    "invalid": {
+        "f": "invalidOp"
+    },
+    "expression": {
+        "f": "add",
+        "args": [
+            3,
+            4
+        ]
+    },
+    "nested": {
+        "on": "playerTurnEnd",
+        "do": [
+            {
+                "op": "repeat",
+                "times": 3,
+                "effects": [
+                    {
+                        "op": "block",
+                        "target": "self",
+                        "amount": 6
+                    }
+                ]
+            }
+        ]
+    },
+    "amounts": [
+        3,
+        6
+    ],
+    "library": "Reusable subgraphs survive a mode change and insert through the shared undo history",
+    "copyName": "Shield pattern",
+    "preset": "Every built-in suggestion creates a validated expression and uses a live read",
+    "early": "Breakpoints never continue past a first-fire provider stop",
+    "provider": {
+        "id": "firstFire",
+        "version": 1
+    },
+    "profile": "Measured nested actions and random gates match the unobserved engine and exact replay",
+    "links": "Typed graph inputs protect edits and keep live readings on the corresponding action",
+    "bindings": "Scoped function and variable insertions emit independent undoable formulas",
+    "profileCase": {
+        "on": "playerTurnEnd",
+        "if": {
+            "p": "random",
+            "pct": 50
+        },
+        "do": [
+            {
+                "op": "repeat",
+                "times": 3,
+                "do": [
+                    {
+                        "op": "block",
+                        "amount": 4,
+                        "target": "self"
+                    }
+                ]
+            }
+        ]
+    },
+    "timedKeys": [
+        "0",
+        "0.if",
+        "0.do.0",
+        "0.do.0.do.0"
+    ],
+    "targetPath": [
+        0,
+        "do",
+        0,
+        "target"
+    ],
+    "targetLabel": "target · targets",
+    "alternate": "owner",
+    "argument": "args.0",
+    "functionName": "bonus",
+    "variableName": "base"
+}

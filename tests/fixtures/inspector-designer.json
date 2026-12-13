@@ -1,0 +1,110 @@
+{
+    "cases": {
+        "mode": "Mode changes apply globally while section choices override them locally",
+        "design": "Saved designs transfer to another workspace without sharing mutable drafts",
+        "guard": "Import refuses duplicate sections, invalid condition targets and incompatible controls",
+        "visibility": "Essential and conditional display resolve live values without a script",
+        "position": "Keyboard and drag actions reorder settings and keep cancel non-mutating",
+        "numeric": "Number controls use schema bounds and only preview while dragging",
+        "save": "The organizer saves a reusable layout and a section override after a valid edit",
+        "actions": "Choice menus respect schema availability, readonly state and per-section favorites",
+        "drag": "Dragging a property into a new section updates only its visual grouping",
+        "schema": "JSON import keeps the last valid draft on malformed input and accepts a valid template",
+        "starter": "A compact schema can generate a fresh Inspector with ordered fields and numeric conditions",
+        "real": "Only actual engine amounts accept formula conversion and nested property references",
+        "bind": "Guided property binding validates, cancels, rejects stale edits and updates only on Apply",
+        "inheritance": "Dependency lookup follows live property links but ignores overrides, cycles and stale values",
+        "tabs": "Two editors isolate card and character drafts, guard stale updates and apply a single undoable rename"
+    },
+    "names": {
+        "section": "Costs",
+        "copy": "Cost review",
+        "invalid": "missing",
+        "alias": "Mana cost"
+    },
+    "rows": [
+        {
+            "id": "spCost",
+            "label": "Stamina",
+            "value": 1
+        },
+        {
+            "id": "mpCost",
+            "label": "Mana",
+            "value": 2
+        },
+        {
+            "id": "rarity",
+            "label": "Rarity",
+            "value": "rare"
+        }
+    ],
+    "selectors": {
+        "button": "button",
+        "input": "input",
+        "options": ".inspector-design-row select",
+        "grips": ".inspector-grip",
+        "row": ".inspector-design-row",
+        "bar": ".inspector-bar",
+        "added": ".inspector-scope",
+        "field": ".inspector-property",
+        "value": ".inspector-id",
+        "json": "textarea",
+        "sectionSelect": ".inspector-property select"
+    },
+    "value": "2",
+    "badJson": "{}",
+    "effect": {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 5
+    },
+    "hp": {
+        "f": "hpOf",
+        "of": "self"
+    },
+    "block": {
+        "f": "blockOf",
+        "of": "enemy"
+    },
+    "actor": {
+        "self": {
+            "hp": 7
+        },
+        "enemy": {
+            "block": 3
+        }
+    },
+    "total": 10,
+    "fixedOnly": {
+        "op": "addFlaskCapacity",
+        "amount": 1
+    },
+    "badFormula": {
+        "f": "unsupported"
+    },
+    "badNode": {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 1,
+        "funded": 1
+    },
+    "family": [
+        "template",
+        "child",
+        "grandchild"
+    ],
+    "kind": "card",
+    "tabs": {
+        "render": "renderAfterEdit",
+        "save": "saveDraft",
+        "cardName": "Stellar Step",
+        "characterName": "Quinn",
+        "renamed": "Luminous Step",
+        "newHero": "Tal",
+        "cost": "spCost",
+        "minLevel": "levelProfile.min",
+        "maxLevel": "levelProfile.max",
+        "heroLevel": "level"
+    }
+}

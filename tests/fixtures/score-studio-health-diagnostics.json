@@ -1,0 +1,27 @@
+{
+    "name": "Diagnostics connect missing links, source fields and undoable repair previews to a single checked version",
+    "card": {
+        "id": "invalidProperties",
+        "name": "Missing property",
+        "tags": 43,
+        "effects": []
+    },
+    "selected": "\"tags\"",
+    "replacements": [
+        "a",
+        "b"
+    ],
+    "changed": "external",
+    "selector": {
+        "preview": "#health-preview",
+        "apply": "#health-apply",
+        "list": "#health-findings",
+        "firstWarning": "Warnings 1"
+    },
+    "otherRevision": 4,
+    "outer": "not a trigger",
+    "wrongLink": "new missing card",
+    "wrongDraft": "different local data",
+    "wrongVersion": "changed record",
+    "copyCount": 5
+}

@@ -86,6 +86,12 @@
     "guardBreak": "hurt",
     "evade": "dodge"
   },
+  "expansionReactions": {
+    "hurt": "hit",
+    "fullyDefended": "block",
+    "guardBreak": "wounded",
+    "evade": "evade"
+  },
   "enemyStatePoses": {
     "hurt": "hurt",
     "fullyDefended": "defend",

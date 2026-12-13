@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "id": "game.morning-delivery",
+  "name": "Sunwake Couriers · The Dewkeeper",
+  "modules": [
+    {
+      "id": "journeyWorld",
+      "version": 1,
+      "enabled": true,
+      "settings": {
+        "title": "Sunwake Couriers · The Dewkeeper",
+        "region": "The amber isles",
+        "sun": "#f6c173",
+        "victory": "Dew strikes the dawn seeds. Amber flowers open in every village."
+      }
+    },
+    {
+      "id": "expedition",
+      "version": 1,
+      "enabled": true,
+      "settings": {
+        "goal": 24,
+        "rules": {
+          "definitions": [
+            {
+              "id": "wind",
+              "name": "Tailwind",
+              "min": 0,
+              "max": 6,
+              "start": 2,
+              "control": "stepper",
+              "overflow": "clamp",
+              "actions": [
+                {
+                  "name": "Catch an updraft",
+                  "delta": 2,
+                  "base": 1,
+                  "factor": 0,
+                  "variable": "wind"
+                },
+                {
+                  "name": "Sail",
+                  "delta": -2,
+                  "base": 3,
+                  "factor": 1,
+                  "variable": "glow"
+                }
+              ]
+            },
+            {
+              "id": "glow",
+              "name": "Sunlight",
+              "min": 0,
+              "max": 6,
+              "start": 2,
+              "control": "stepper",
+              "overflow": "clamp",
+              "actions": [
+                {
+                  "name": "Charge the lens",
+                  "delta": 2,
+                  "base": 1,
+                  "factor": 0,
+                  "variable": "glow"
+                },
+                {
+                  "name": "Shine",
+                  "delta": -2,
+                  "base": 3,
+                  "factor": 1,
+                  "variable": "wind"
+                }
+              ]
+            },
+            {
+              "id": "dew",
+              "name": "Dew",
+              "min": 0,
+              "max": 10,
+              "start": 4,
+              "control": "stepper",
+              "overflow": "clamp",
+              "actions": [
+                {
+                  "name": "Gather morning dew",
+                  "delta": 1,
+                  "base": 0,
+                  "factor": 0,
+                  "variable": "dew"
+                },
+                {
+                  "name": "Water the seeds",
+                  "delta": -1,
+                  "base": 2,
+                  "factor": 1,
+                  "variable": "dew"
+                }
+              ]
+            }
+          ],
+          "classes": [
+            {
+              "name": "Windwright",
+              "story": "Your glider follows the air currents. Sail far while your lens is full.",
+              "resource": "wind",
+              "start": 4,
+              "bonus": 1
+            },
+            {
+              "name": "Lightkeeper",
+              "story": "You carry a sun prism. Gather wind before lighting the route.",
+              "resource": "glow",
+              "start": 4,
+              "bonus": 1
+            },
+            {
+              "name": "Dewkeeper",
+              "story": "Carry dew to wake the last dawn seeds. Save it for the spring.",
+              "resource": "dew",
+              "start": 5,
+              "bonus": 2
+            }
+          ],
+          "stages": [
+            {
+              "title": "The drifting docks",
+              "story": "The last mailship has gone. A parcel of sunrise seeds must reach the floating gardens before night.",
+              "choices": [
+                {
+                  "label": "Ride the warm air",
+                  "resource": "wind",
+                  "action": 0,
+                  "result": "An updraft lifts your glider into clear sky."
+                },
+                {
+                  "label": "Open the sun prism",
+                  "resource": "glow",
+                  "action": 0,
+                  "result": "The sunrise fills your lens with liquid gold."
+                }
+              ]
+            },
+            {
+              "title": "The glass ravine",
+              "story": "Bright crystal spires turn the pass into a maze. A tiny signal blinks on the far side.",
+              "choices": [
+                {
+                  "label": "Skim between the spires",
+                  "resource": "wind",
+                  "action": 1,
+                  "result": "You thread the gap and spot the signal tower."
+                },
+                {
+                  "label": "Trace a path of light",
+                  "resource": "glow",
+                  "action": 1,
+                  "result": "A ribbon of reflections guides you through."
+                }
+              ]
+            },
+            {
+              "title": "Cloudmarket",
+              "story": "A caravan of sky whales sails past a market built on thunderheads. Cross now or pause to gather supplies.",
+              "choices": [
+                {
+                  "label": "Fly beside the whales",
+                  "resource": "wind",
+                  "action": 1,
+                  "result": "The caravan takes you to the last checkpoint."
+                },
+                {
+                  "label": "Signal the ferryman",
+                  "resource": "glow",
+                  "action": 1,
+                  "result": "The ferryman meets you at the edge of the cloud."
+                },
+                {
+                  "label": "Rest in the windmills",
+                  "resource": "wind",
+                  "action": 0,
+                  "result": "The mill blades refill your sails."
+                },
+                {
+                  "label": "Visit the mirror roof",
+                  "resource": "glow",
+                  "action": 0,
+                  "result": "The mirrors send one last beam into your lens."
+                }
+              ]
+            },
+            {
+              "title": "The night bridge",
+              "story": "The gardens are going dark. One final crossing remains.",
+              "choices": [
+                {
+                  "label": "Race the setting sun",
+                  "resource": "wind",
+                  "action": 1,
+                  "result": "You land among the sleeping vines."
+                },
+                {
+                  "label": "Light the landing beacon",
+                  "resource": "glow",
+                  "action": 1,
+                  "result": "A thousand tiny leaves turn toward your beacon."
+                }
+              ]
+            },
+            {
+              "title": "The morning spring",
+              "story": "The dawn seeds rest on dry stone. A single drop can wake them.",
+              "choices": [
+                {
+                  "label": "Scatter dewdrops",
+                  "resource": "dew",
+                  "action": 1,
+                  "result": "Silver roots reach toward the spring."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "activity",
+      "version": 1,
+      "enabled": true,
+      "settings": {}
+    }
+  ]
+}
