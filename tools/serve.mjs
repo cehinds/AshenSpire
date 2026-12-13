@@ -110,6 +110,7 @@ import {
   SaveUiLayoutBundle,
   ValidateUiLayoutPayload,
 } from './ui-layout-studio-save.mjs';
+import { IsLocalScoreSprite } from './score-sprite-files.mjs';
 import { artPath, packSource, packTreeOf, HIGH_TREE } from './art-source.mjs';
 import { authoringRoot, compositeSourcePath, isAuthoringFile } from './art-authoring.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, watch as fsWatch, writeFileSync } from 'node:fs';
@@ -1049,7 +1050,7 @@ export function serve({
         || /^assets\/studio-uploads\//i.test(rel)
         || /^music\/score\/.*\.m?js$/i.test(rel);
       const tree = checkout && !retainedDisplayMetadata ? packTreeOf(rel) : null;
-      if (tree && !authoring) {
+      if (tree && !authoring && !IsLocalScoreSprite(rootResolved, rel)) {
         try {
           filePath = artPath(rel, { root: rootResolved });
         } catch (err) {

@@ -1,6 +1,13 @@
 {
   "$note": "A still aura drawn through a hit squash: the base box, the squash stretches, and the expected cache use.",
   "title": "a squashed still aura reuses the bitmap of its unsquashed base box",
+  "flush": {
+    "title": "local pack readback restrictions do not abort the first action frame",
+    "filter": "none",
+    "size": 16,
+    "securityError": "SecurityError",
+    "failure": "Unexpected draw error"
+  },
   "image": { "name": "body" },
   "aura": ["ready", "bulwark", [], false],
   "base": { "x": 128, "y": 16, "width": 512, "height": 512 },

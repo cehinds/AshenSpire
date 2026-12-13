@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { ScoreSpriteFiles, ScoreSpritePath } from './score-sprite-files.mjs';
 import {withLayeredArt} from './layered-art.mjs';
 // tools/asset-pack.mjs — the pack format: a content-addressed object store and
 // one hash-pinnable index per pack, written from the trees in this repository.
@@ -179,6 +180,15 @@ export function withAlternativeArt(manifest, root = ROOT, opts = {}) {
     if (sha256(bytes) !== expected) throw new Error(`Alternative art changed: ${file}; regenerate its catalog`);
     addDisplayRecord(assets, id, { path:id, sha256:expected, bytes:bytes.length });
   }
+  for (const id of ScoreSpriteFiles(root))
+  {
+    const bytes = readFileSync(ScoreSpritePath(root, id, opts));
+    addDisplayRecord(assets, id, {
+      path: id,
+      sha256: sha256(bytes),
+      bytes: bytes.length,
+    });
+  }
   return { ...manifest, assets };
 }
 
@@ -190,6 +200,7 @@ export function planPacks(root = ROOT, packs = PACKS, { source: from = 'auto' } 
   const opts = { env: { ...process.env, ...(from === 'auto' ? {} : { ASHEN_ART_SOURCE: from }) } };
   const manifest = withLayeredArt(withAlternativeArt(JSON.parse(readFileSync(manifestFile, 'utf8')), root, opts),root,opts);
   if (manifest.schema !== 2) problems.push(`${MANIFEST_PATH} is schema ${manifest.schema}; the pack format needs schema 2 (node tools/art-manifest.mjs --write)`);
+  const scoreSprites = ScoreSpriteFiles(root);
   let sources = null;
   const treeSources = () => (sources = sources || new Map(commonSources(root).map((c) => [c.id, c.source])));
   const out = {};
@@ -214,7 +225,11 @@ export function planPacks(root = ROOT, packs = PACKS, { source: from = 'auto' } 
       const mime = mimeOf(id);
       if (!mime) { problems.push(`${id}: no mime for ${extname(id) || 'a file without an extension'} — the pack cannot carry it`); continue; }
       let source;
-      if (cacheDir) {
+      if (scoreSprites.has(id))
+      {
+        source = ScoreSpritePath(root, id, opts);
+      }
+      else if (cacheDir) {
         source = resolve(cacheDir, rec.path);
         if (!source.startsWith(cacheDir + sep)) { problems.push(`${id}: its ${pack} path ${rec.path} escapes the cache`); continue; }
       } else source = id.startsWith('assets-display/') ? resolve(root, rec.path) : common ? treeSources().get(id) : resolve(root, rec.path);

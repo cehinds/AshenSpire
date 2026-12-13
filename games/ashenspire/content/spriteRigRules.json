@@ -4,6 +4,41 @@
   "storageKey": "studioLiveSpriteRigs",
   "debugQueryFlag": "studioDebug=1",
   "visualRefreshEvent": "ashenspire:studio-visual-refresh",
+  "armourClips": {
+    "baseHeight": 190,
+    "defaultArmour": "default",
+    "variants": {
+      "unarmoured": "light"
+    },
+    "separator": "-",
+    "idle": "idle",
+    "defeated": "defeated",
+    "reaction": "react",
+    "aliases": {
+      "offensive": "attack",
+      "aggressive": "attack",
+      "defensive": "block",
+      "defend": "block",
+      "guard": "block",
+      "evade": "block",
+      "fully-defended": "block",
+      "guard-break": "react",
+      "counter": "smash-alt",
+      "counterPrepare": "smash-alt",
+      "counter-guard": "smash-alt",
+      "counter-evade": "smash-alt",
+      "spell": "cast",
+      "casting": "cast",
+      "ranged": "cast",
+      "rangedMagic": "cast",
+      "ready": "idle",
+      "guard-brace": "block"
+    },
+    "extraTop": 210,
+    "centerRatio": 0.5,
+    "extraSide": 110,
+    "extraBottom": 65
+  },
   "defaults": {
     "combatScale": 1,
     "poseScale": 1,

@@ -18990,6 +18990,17 @@
         "rear stages keep fixed frame geometry and held stances during automatic counter attacks": true
       }
     },
+    "tests/reaver-armour-clips.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "Reaver equips the Score frame sets without leaking into other actors": true,
+        "Rogue and Starseer use their own complete Score sets for each armour weight": true,
+        "Score contact aligns with each existing game beat": true,
+        "Idle cycles, reduced flashes select clean art, defeat freezes on its final pose": true
+      }
+    },
     "tests/receipt-reaction-pacing.test.mjs": {
       "category": "content",
       "$note": "The sprite reaction a receipt plays uses the same paced speed (frame hold) the timeline reserves with.",

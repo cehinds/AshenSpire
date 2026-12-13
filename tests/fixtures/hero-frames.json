@@ -1,0 +1,54 @@
+{
+  "names": {
+    "weights": "Reaver equips the Score frame sets without leaking into other actors",
+    "classes": "Rogue and Starseer use their own complete Score sets for each armour weight",
+    "timing": "Score contact aligns with each existing game beat",
+    "motion": "Idle cycles, reduced flashes select clean art, defeat freezes on its final pose"
+  },
+  "actor": "reaver",
+  "other": "herald",
+  "classes": [
+    "rogue",
+    "starseer"
+  ],
+  "variants": [
+    [
+      "default",
+      "heavy"
+    ],
+    [
+      "vigil",
+      "medium"
+    ],
+    [
+      "gutterLeathers",
+      "light"
+    ]
+  ],
+  "keys": [
+    "idle",
+    "attack",
+    "smash",
+    "smash-alt",
+    "block",
+    "sweep",
+    "cast",
+    "react",
+    "defeated"
+  ],
+  "files": 360,
+  "frames": 276,
+  "folder": "assets-display/heroes/",
+  "slash": "/",
+  "separator": "-",
+  "play": {
+    "armor": "warden",
+    "rest": "idle",
+    "tick": 100,
+    "half": 0.5,
+    "action": "attack",
+    "duration": 260,
+    "end": 1100,
+    "fallen": "defeated"
+  }
+}

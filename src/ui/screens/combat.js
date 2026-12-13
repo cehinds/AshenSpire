@@ -330,7 +330,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     return figure;
   };
   const profilePlayerSprite = (customization, classId, armourId, presentation) => profileArt(
-    () => playerSprite(customization, classId, configuredArt ? 'default' : armourId, presentation), { enemy: false });
+    () => playerSprite(customization, classId, configuredArt ? 'default' : armourId, { ...presentation, equippedArmourId: armourId }), { enemy: false });
   const profileEnemySprite = (definition, entity) => profileArt(
     () => enemySprite(definition, entity), { enemy: true, width: registries.balance.ui.spriteTiers[definition.size || 'medium'].w, height: registries.balance.ui.spriteTiers[definition.size || 'medium'].h });
   // Weakness discovery (SPEC 5.3): a card preview uses every weakness the play will use, so its number is true, but it never names one the

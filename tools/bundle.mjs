@@ -13,6 +13,7 @@ import {readLayeredArt} from './layered-art.mjs';
 //
 // Usage: node tools/bundle.mjs [--light] [--single-file] [--out <dir>]
 
+import { ScoreSpriteFiles, ScoreSpritePath } from './score-sprite-files.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, rmSync } from 'node:fs';
 import bundleSyntax from './bundle-syntax.json' with { type: 'json' };
 import vm from 'node:vm';
@@ -643,6 +644,7 @@ if (!EXTERNAL_ART && sources.has(alternativeId)) {
       catalog.hashes[file] = hash;catalog.filePaths[file] = smash.filePaths[file];
     }
   }
+  const webp = bytes => 'data:image/webp;base64,' + bytes.toString('base64');
   for (const [file, expectedHash] of Object.entries(catalog.hashes)) {
     if (!/^(?:stances\/[a-z]+\/)?[a-zA-Z0-9-]+\.webp$/.test(file)) fail(`Invalid alternative art filename: ${file}`);
     const path = catalog.filePaths[file] || `assets-display/alternative/${file}`;
@@ -654,8 +656,12 @@ if (!EXTERNAL_ART && sources.has(alternativeId)) {
     if (firstPathOf.has(expectedHash)) aliases.push([path, firstPathOf.get(expectedHash)]);
     else {
       firstPathOf.set(expectedHash, path);
-      map[path] = 'data:image/webp;base64,' + bytes.toString('base64');
+      map[path] = webp(bytes);
     }
+  }
+  for (const id of ScoreSpriteFiles(ROOT))
+  {
+    map[id] = webp(readFileSync(ScoreSpritePath(ROOT, id)));
   }
   sources.set(alternativeId, sources.get(alternativeId).replace(
     /\/\* ALTERNATIVE_ART_START \*\/[\s\S]*?\/\* ALTERNATIVE_ART_END \*\//,

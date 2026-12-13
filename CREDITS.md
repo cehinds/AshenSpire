@@ -1,5 +1,9 @@
 # Credits & Asset Licenses
 
+## Hero animation frames (2026-12-13)
+
+[Reaver, Rogue and Starseer](assets-display/heroes/) are original Blender renders made under Constantine Hinds’ direction from the project's character rigs. Each of the five outfits includes 276 animation frames and 84 reduced-flash alternatives. The renders contain no third-party game assets. No third-party license is claimed.
+
 ## Card effect component layers (2026-12-09)
 
 110 transparent card effect components were generated with OpenAI image generation under Constantine Hinds' direction. [Masters and provenance](https://github.com/cehinds/AI-Art/tree/ashenspire/art/card-effects-2026-12-09) are retained in the art repository; runtime images are delivered in its common art pack. No third-party artwork or Creative Commons license is claimed.
