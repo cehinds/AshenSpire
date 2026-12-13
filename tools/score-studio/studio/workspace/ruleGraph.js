@@ -1,5 +1,10 @@
 // Graph nodes bind to the same trigger and nested action addresses as the guided editor.
 import { DomAttr, DomEvent, DomTag } from '../kit/dom.js';
+import { Breakpoint, RunControls } from './rules/debugPanel.js';
+import { Monitor } from './rules/profileDisplay.js';
+import { Ports } from './rules/ports.js';
+import { FormulaSlots } from './rules/expressions.js';
+import debug from './rules/debug.json' with { type: 'json' };
 import { TriggerEffectRows } from '../../engineAdapter.js';
 import { El } from './kit/el.js';
 import { Button, Field, Group, Input, Select } from './authorControls.js';
@@ -38,6 +43,11 @@ function stage(label, style)
 {
     const node = El(DomTag.Div, [classes.stage, style].join(space));
     node.append(El(DomTag.Strong, classes.header, label));
+    const type = debug.graphTypes[style];
+    if (type)
+    {
+        node.append(El(DomTag.Span, debug.styles.typed, type));
+    }
     return node;
 }
 
@@ -49,7 +59,7 @@ function smallAction(label, subject, run, disabled = false)
     return button;
 }
 
-function conditionNode(row, condition, edit)
+function conditionNode(row, condition, edit, view)
 {
     const { index } = row;
     const { position, negated, label } = condition;
@@ -58,7 +68,12 @@ function conditionNode(row, condition, edit)
         edit(card => ToggleIfPredicateNegation(card, index, position)));
     const remove = smallAction(words.remove, label, () =>
         edit(card => RemoveIfPredicate(card, index, position)));
-    return Group(El(DomTag.Span, classes.path, text), invert, remove);
+    const controls = Group(El(DomTag.Span, classes.path, text), invert, remove);
+    if (view)
+    {
+        controls.append(...Ports(view, condition.predicate, edit));
+    }
+    return controls;
 }
 
 function operator(row, edit)
@@ -73,7 +88,7 @@ function operator(row, edit)
     return Field(words.if, select);
 }
 
-function gate(row, trigger, edit)
+function gate(row, trigger, edit, view)
 {
     const node = stage(words.if, classes.guard);
     if (row.conditions.length >= triggersSection.combinatorMinConditions)
@@ -88,7 +103,7 @@ function gate(row, trigger, edit)
     {
         tail.append(El(DomTag.Span, config.classes.hint, words.skip));
     }
-    node.append(...row.conditions.map(condition => conditionNode(row, condition, edit)), tail);
+    node.append(...row.conditions.map(condition => conditionNode(row, condition, edit, view)), tail);
     const limit = TriggerLimitWords(trigger);
     if (limit)
     {
@@ -156,8 +171,34 @@ function addAction(row, edit, listPath)
     return button;
 }
 
-function actionNode(part, row, edit, trigger)
+function formulaInputs(card)
 {
+    const fields = new WeakMap();
+    FormulaSlots(card).forEach((slot, index) =>
+    {
+        const parent = slot.path.slice(0, -1)
+            .reduce((entry, key) => entry[key], card.triggers);
+        const ports = fields.get(parent) ?? [];
+        ports.push({ key: slot.path.at(-1), index });
+        fields.set(parent, ports);
+    });
+    return fields;
+}
+
+function formulaLink(view, { key, index })
+{
+    const button = Button(debug.words.editFormula, () =>
+    {
+        view.slotIndex = index;
+        view.formula.click();
+    });
+    const badge = El(DomTag.Span, debug.styles.typed, [key, debug.words.typed].join(config.arrow));
+    return Group(badge, button);
+}
+
+function actionNode(part, row, context)
+{
+    const { edit, trigger, view } = context;
     if (!supported.has(part.op))
     {
         const { list, position } = EffectPlace(trigger, part.doIndex);
@@ -176,6 +217,13 @@ function actionNode(part, row, edit, trigger)
     {
         node.append(El(DomTag.Pre, classes.path, JSON.stringify(part.count.raw)));
     }
+    if (view)
+    {
+        const { list, position } = EffectPlace(trigger, part.doIndex);
+        const effect = list[position];
+        const fields = view.formulaInputs.get(effect) ?? [];
+        node.append(...fields.map(field => formulaLink(view, field)), ...Ports(view, effect, edit));
+    }
     node.append(actionButtons(part, row, edit));
     for (const condition of part.conditions)
     {
@@ -186,7 +234,7 @@ function actionNode(part, row, edit, trigger)
     {
         const branch = stage(child.label, classes.branch);
         branch.append(
-            ...child.parts.map(effect => actionNode(effect, row, edit, trigger)),
+            ...child.parts.map(effect => actionNode(effect, row, context)),
             addAction(row, edit, child.listPath),
         );
         node.append(branch);
@@ -194,7 +242,25 @@ function actionNode(part, row, edit, trigger)
     return node;
 }
 
-function lane(card, row, edit)
+function nodeTools(view, row)
+{
+    const number = row.index + 1;
+    const badges = Group(Breakpoint(view.debugger, number));
+    badges.append(view.monitor.badge(view.card.triggers[row.index], number));
+    badges.append(Button(lab.modes.debug, () =>
+    {
+        const event = view.card.triggers[row.index].on;
+        if (view.event.value !== event)
+        {
+            view.event.value = event;
+            view.changeInputs();
+        }
+        view.debug.click();
+    }));
+    return badges;
+}
+
+function lane(card, row, edit, view)
 {
     const trigger = card.triggers[row.index];
     const choices = TriggerEventChoices();
@@ -210,6 +276,8 @@ function lane(card, row, edit)
         draft.triggers[row.index].on = event.value;
     }));
     const node = El(DomTag.Section, classes.lane);
+    node.tabIndex = -1;
+    node.setAttribute(DomAttr.ariaLabel, [words.rule, row.index + 1].join(space));
     const entry = stage([words.rule, row.index + 1].join(space), classes.event);
     const copy = () => edit(draft => DuplicateTriggerIn(draft, row.index));
     const remove = () => edit(draft => RemoveTriggerFrom(draft, row.index));
@@ -218,12 +286,16 @@ function lane(card, row, edit)
         smallAction(words.copyTrigger, row.index + 1, copy),
         smallAction(words.removeTrigger, row.index + 1, remove),
     ));
+    if (view)
+    {
+        entry.append(nodeTools(view, row));
+    }
     const effects = stage(words.then, classes.nodes);
     effects.append(
-        ...row.effects.map(part => actionNode(part, row, edit, trigger)),
+        ...row.effects.map(part => actionNode(part, row, { edit, trigger, view })),
         addAction(row, edit),
     );
-    node.append(entry, gate(row, trigger, edit), effects);
+    node.append(entry, gate(row, trigger, edit, view), effects);
     return node;
 }
 
@@ -231,14 +303,25 @@ function lane(card, row, edit)
  * Render an editable event, gate and ordered action tree for each trigger.
  * @param {object} card A detached draft.
  * @param {Function} edit Commit an edit through the shared document.
+ * @param {object} [view] Shared debugger and formula entry points.
  * @returns {HTMLElement[]} Graph lanes.
  */
-export function RuleGraph(card, edit)
+export function RuleGraph(card, edit, view)
 {
     const rows = TriggerRows(card);
+    if (view)
+    {
+        view.formulaInputs = formulaInputs(card);
+        view.monitor = Monitor(view, RunControls);
+    }
     const lanes = rows.length
-        ? rows.map(row => lane(card, row, edit))
+        ? rows.map(row => lane(card, row, edit, view))
         : [El(DomTag.Span, config.classes.hint, config.words.noRules)];
     const add = TriggersAddLink({ edit, announce: () => {} });
+    if (view && rows.length)
+    {
+        view.drawDebug();
+        lanes.unshift(view.monitor.panel);
+    }
     return [...lanes, Group(add)];
 }

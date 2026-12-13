@@ -1,7 +1,9 @@
+import { Impact } from './rules/comparison.js';
+import { DebugState, ResetRun, TestScenario } from './rules/debugger.js';
 import { DomEvent, DomTag } from '../kit/dom.js';
 import { El } from './kit/el.js';
 import { Button, Feedback, Field, Group, Input, Report, Select } from './authorControls.js';
-import { Opponents, RecordRules, ReplayRules } from './ruleSimulation.js';
+import { Opponents, ReplayRules } from './ruleSimulation.js';
 import project from '../config/studioSettings.json' with { type: 'json' };
 import config from './authoring.json' with { type: 'json' };
 import lab from './ruleLab.json' with { type: 'json' };
@@ -42,7 +44,7 @@ function readings(result)
     return rows;
 }
 
-function sourceLine(decision)
+function sourceLine(decision, reveal)
 {
     const { key, number, fired, reason, trigger } = decision;
     const label = [labels.rule, number].join(config.space);
@@ -53,10 +55,14 @@ function sourceLine(decision)
         El(DomTag.Span, classes.hint, key),
         El(DomTag.Pre, '', JSON.stringify(trigger, null, config.indent)),
     );
+    if (reveal)
+    {
+        node.append(Button(labels.showRule, () => reveal(number)));
+    }
     return node;
 }
 
-function timeline(result, first = 0)
+function timeline(result, first = 0, reveal)
 {
     const panel = El(DomTag.Section, styles.trace);
     const page = El(DomTag.Strong);
@@ -74,7 +80,7 @@ function timeline(result, first = 0)
         next.disabled = index === last;
         const events = entry.events.join(config.arrow);
         content.replaceChildren(
-            ...entry.decisions.map(sourceLine),
+            ...entry.decisions.map(decision => sourceLine(decision, reveal)),
             readings(entry),
             El(DomTag.Div, classes.hint, events),
         );
@@ -105,7 +111,7 @@ function receipt(result, card)
     return details;
 }
 
-function trace(view, result, replay)
+function trace(view, result, replay, focus = 0)
 {
     const messages = [summary(result)];
     if (replay)
@@ -121,7 +127,7 @@ function trace(view, result, replay)
     const totals = result.steps.length > 1 ? [readings(result)] : [];
     view.trace.replaceChildren(
         ...totals,
-        timeline(result, replay?.firstDifference ?? 0),
+        timeline(result, replay?.firstDifference ?? focus, replay ? null : view.revealRule),
         receipt(result, view.recording.card),
     );
 }
@@ -155,7 +161,7 @@ function scenarioControls(event)
     };
 }
 
-function attempt(view, read)
+function attempt(view, read, compare = false)
 {
     try
     {
@@ -170,14 +176,19 @@ function attempt(view, read)
         {
             return;
         }
-        view.recording = RecordRules(view.card, settings);
-        view.recordedRevision = view.document.revision;
-        view.inputsChanged = false;
-        view.replay.disabled = false;
-        trace(view, view.recording.result);
+
+        const record = TestScenario(view.debugger, { card: view.card, settings });
+        view.present(record);
+        if (compare)
+        {
+            view.trace.replaceChildren(Impact(view.baseline, record.result), ...view.trace.children);
+        }
+        view.drawDebug?.();
     }
     catch (error)
     {
+        ResetRun(view.debugger);
+        view.drawDebug?.();
         view.trace.replaceChildren();
         Report(view.output, error.message, true);
     }
@@ -192,21 +203,38 @@ function attempt(view, read)
 export function RuleBench(view, validate)
 {
     const { controls, read } = scenarioControls(view.event);
+    view.debugger ??= DebugState();
+    view.readScenario = read;
+    view.present = (recording, replay, focus) =>
+    {
+        view.recording = recording;
+        view.recordedRevision = replay ? null : view.document.revision;
+        view.inputsChanged = false;
+        view.replay.disabled = false;
+        trace(view, replay?.result ?? recording.result, replay, focus);
+    };
     const side = El(DomTag.Div, classes.side);
     view.output = Feedback();
     view.trace = El(DomTag.Div, styles.result);
     view.run = Button(words.test, () => attempt(view, read), classes.primary);
     view.replay = Button(labels.replay, () => attempt(view), styles.replay);
     view.replay.disabled = true;
-    controls.addEventListener(DomEvent.Input, () =>
+    view.compare = Button(labels.impact, () => attempt(view, read, true));
+    view.compare.title = labels.impactHint;
+    view.compare.hidden = !view.baseline;
+    view.changeInputs = () =>
     {
         view.inputsChanged = true;
+        ResetRun(view.debugger);
         validate(view);
-    });
+        view.scenarioChanged?.();
+        view.drawDebug?.();
+    };
+    controls.addEventListener(DomEvent.Input, view.changeInputs);
     side.append(
         El(DomTag.Strong, '', words.scenario),
         controls,
-        Group(view.run, view.replay),
+        Group(view.run, view.compare, view.replay),
         view.output,
         view.trace,
         El(DomTag.Paragraph, classes.hint, words.context),

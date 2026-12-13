@@ -1,0 +1,18 @@
+{
+    "signatures": {
+        "file": 67324752,
+        "directory": 33639248,
+        "end": 101010256
+    },
+    "version": 20,
+    "utf8": 2048,
+    "date": 33,
+    "start": 4294967295,
+    "polynomial": 3988292384,
+    "bits": 8,
+    "word": 2,
+    "double": 4,
+    "narrowMax": 65535,
+    "wideMax": 4294967295,
+    "limit": "Package exceeds ZIP storage limits."
+}

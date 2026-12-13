@@ -1,0 +1,104 @@
+{
+    "name": "Designer controls survive manifest compilation, isolated Workshop previews and a downloadable package round trip",
+    "dependency": {
+        "id": "grid",
+        "version": 1
+    },
+    "unsafe": "<img src=x onerror=alert(1)>",
+    "title": "Porter's watch • 鐘",
+    "override": 8,
+    "updated": 9,
+    "path": "../../../studio/workspace/extensions/component.js",
+    "invalid": [
+        {
+            "path": [
+                "manifest",
+                "requires"
+            ],
+            "value": [
+                {
+                    "id": "absent-dependency",
+                    "version": 1
+                }
+            ],
+            "contains": "absent-dependency"
+        },
+        {
+            "path": [
+                "manifest",
+                "requires"
+            ],
+            "value": [
+                {
+                    "id": "grid",
+                    "version": 2
+                }
+            ],
+            "contains": "grid"
+        },
+        {
+            "path": [
+                "manifest",
+                "id"
+            ],
+            "value": "../../outside"
+        },
+        {
+            "path": [
+                "appearance",
+                "accent"
+            ],
+            "value": "url(data:text/html,boom)"
+        },
+        {
+            "path": [
+                "appearance",
+                "target"
+            ],
+            "value": "place"
+        },
+        {
+            "path": [
+                "manifest",
+                "fields",
+                0,
+                "default"
+            ],
+            "value": -123
+        },
+        {
+            "path": [
+                "manifest",
+                "mount"
+            ],
+            "value": "globalThis.poisoned = true"
+        },
+        {
+            "path": [
+                "manifest",
+                "id"
+            ],
+            "value": "activity"
+        },
+        {
+            "path": [
+                "appearance",
+                "step"
+            ],
+            "value": 0
+        },
+        {
+            "path": [
+                "source"
+            ],
+            "value": "./module.js"
+        }
+    ],
+    "action": "wc-action",
+    "light": "light",
+    "templateSize": 3,
+    "pathRoot": "tools/score-studio/workshop",
+    "expectedRuntime": "tools/score-studio/studio/workspace/extensions/component.js",
+    "encoding": "utf8",
+    "game": "game.portersWatch"
+}

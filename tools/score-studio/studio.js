@@ -1,5 +1,6 @@
 // Score Studio's entry point: index.html loads it, and studio/boot.js does the work.
 // The other imports are the names the browser tests' hooks read in this module.
+import './studio/workspace/instances/storage.js';
 import { BootStudio } from './studio/boot.js';
 import {
     state,

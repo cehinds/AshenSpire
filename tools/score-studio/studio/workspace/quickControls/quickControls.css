@@ -1,0 +1,78 @@
+.frame .sq-action, .sq-editor button {
+    min-inline-size: 22px;
+    inline-size: auto;
+    min-block-size: var(--sd-height, 24px);
+    padding: 2px 5px;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    line-height: 1.1;
+    cursor: pointer;
+}
+.frame .sq-action:hover, .sq-editor button:hover, .sq-editor button:last-child {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+.frame .sq-action:focus-visible, .sq-editor :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+.frame .sq-renaming { position: relative; }
+.frame .sq-renaming .sq-rename:focus-within { outline: 1px solid var(--accent); }
+.frame .sq-rename {
+    position: absolute;
+    inset-inline: 1px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 4px;
+    background: var(--panel);
+    z-index: var(--z-row);
+    cursor: default;
+}
+.frame .sq-rename input.sq-value, .sq-editor input.sq-value {
+    min-inline-size: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 3px 5px;
+    background: var(--bg);
+    color: var(--fg);
+    border-radius: 3px;
+    border: 1px solid var(--accent);
+    user-select: text;
+    font: inherit;
+}
+.frame .sq-expand, .frame .sq-weight, .sq-editor .sq-actions {
+    display: flex;
+    align-items: flex-start;
+    gap: 3px;
+    min-inline-size: 0;
+}
+.frame .sq-expand > label { flex: 1; min-inline-size: 0; }
+.frame .sq-expand textarea.sq-expanded { height: min(45dvh, 28em); min-height: 12em; resize: vertical; }
+.frame .sq-weight { align-items: center; justify-content: flex-end; }
+.frame .sq-weight > .sq-action { padding: 1px 3px; min-width: 20px; }
+.frame .sd-weight-grid .author-field:has(.sq-weight) { display: grid; grid-template-columns: minmax(0,1fr) 116px; align-items: center; overflow-wrap: anywhere; }
+.frame .sd-weight-grid .author-field .sq-weight > input { min-width: 0; flex: 1; }
+.sq-editor {
+    z-index: var(--z-dropdown);
+    padding: 12px;
+    box-sizing: border-box;
+    width: min(286px, 94vw);
+    display: grid;
+    gap: 9px;
+    background: var(--panel, #20222c);
+    color: var(--fg, #ecedfa);
+    border: 1px solid var(--line, #44475a);
+    border-radius: 6px;
+    box-shadow: 0 5px 24px #0006;
+    font-size: var(--sd-text, 13px);
+}
+.sq-editor .sq-note { color: var(--muted, #b3b7cf); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sq-editor label { display: grid; grid-template-columns: minmax(0, 1fr) 90px; align-items: center; }
+.sq-editor .sq-actions { justify-content: flex-end; gap: 6px; }
+.sq-editor .sq-value { text-align: right; font-variant-numeric: tabular-nums; }

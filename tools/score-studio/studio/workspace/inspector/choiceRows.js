@@ -6,6 +6,8 @@ import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { DomTag } from '../../kit/dom.js';
 import { ValueButton } from './inspectorUi.js';
+import { ActionButton } from './designerActions.js';
+import config from './inspectorDesigner.json' with { type: 'json' };
 
 const {
     classes,
@@ -101,7 +103,11 @@ export function RowFrame(layout, label, tip)
  */
 export function ChoiceRowNode(row, layout, options)
 {
-    const { line, cell } = RowFrame(layout, row.label, row.tip);
+    const label = row.favorite
+        ? [config.words.star, row.label].join(config.space)
+        : row.label;
+    const { line, cell } = RowFrame(layout, label, row.tip);
     fillValueCell(cell, row, options);
+    cell.append(ActionButton(cell, row, options));
     return line;
 }

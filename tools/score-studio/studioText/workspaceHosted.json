@@ -58,8 +58,8 @@
     "tabs": {
       "$note": "The tab names; {count} is how many problems the Errors tab holds.",
       "console": "Console",
-      "errors": "Errors",
-      "errorsCount": "Errors {count}"
+      "errors": "Problems",
+      "errorsCount": "Problems {count}"
     },
     "tabTips": {
       "$note": "The tip on each tab.",
@@ -80,7 +80,7 @@
     "$note": "The Output pane: level names, the chips and tool row, the empty state, the copy format of a line, and the labels of where a line came from.",
     "levels": {
       "$note": "The level names on a chip.",
-      "error": "Errors",
+      "error": "Runtime errors",
       "warn": "Warnings",
       "info": "Info",
       "log": "Log",

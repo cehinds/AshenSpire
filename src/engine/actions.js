@@ -199,6 +199,15 @@ export function executeAction(ctx, action) {
     const previous=ctx._abilityAction;ctx._abilityAction=action;
     try{return executeAction(ctx,action);}finally{if(previous)ctx._abilityAction=previous;else delete ctx._abilityAction;}
   }
+  if (ctx.observeRuleNode)
+  {
+    return ctx.observeRuleNode(action.effect, () => resolveAction(ctx, action));
+  }
+  return resolveAction(ctx, action);
+}
+
+function resolveAction(ctx, action)
+{
   if (action.effect?.op === 'completeCombatAction') { Expanded.completeExpandedAction(ctx, action); return; }
   if (ctx.result) return; // combat already decided; remaining actions fizzle
   if (RowGone(ctx, action)) return;

@@ -80,7 +80,7 @@ export function FindTools(tools, query, pins, scope = config.filters.all)
         {
             return false;
         }
-        const path = [tool.name, tool.group, tool.label].join(config.space).toLowerCase();
+        const path = [tool.name, tool.group, tool.label, tool.hint, tool.tip].join(config.space).toLowerCase();
         return words.every((word) => path.includes(word));
     });
     const pinned = matches.filter((tool) => pins.has(tool.key));

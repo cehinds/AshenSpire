@@ -192,7 +192,7 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
    Stages (owner, 2026-10-11; DEVELOPER.md, *Which checks gate a pull request*
    lists each check):
    - **PR into `dev` and push to `dev`: smoke, about five minutes or less.**
-     `tests.yml`'s core suite, `receipts.yml`,
+     `tests.yml`'s ten critical dev cases (the check is still named `core suite`), `receipts.yml`,
      `dev-preview.yml`'s preview build and fast gates, `quick-start.yml`, and
      `art-migrate.yml`'s intake. A PR is gated by these alone.
    - **Push to `review`: the discovered test shards** (`tests.yml`, `--no-slow`),

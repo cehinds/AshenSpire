@@ -7,6 +7,18 @@ import {
     CreateBus,
     Dispatch as DispatchCommand,
 } from '../../engine/commands/bus.mjs';
+export {
+    evaluate as EvaluateFormula,
+    describeFormula as DescribeFormula,
+    FORMULA_OPS,
+    FORMULA_OF,
+} from '../../src/model/formulas.js';
+export { formulaCtxFor as RuleFormulaContext } from '../../src/engine/actions.js';
+export { default as WorldPresetSchema } from '../../src/config/worldPresets.json' with { type: 'json' };
+export { WorldPresetProblems, WorldOverlay } from '../../src/config/worldPresets.js';
+export { ValidateScoringConfig } from '../../src/model/activeScoring.js';
+export { mulberry32 } from '../../src/model/rng.js';
+export { default as StudioActiveGame } from '../../games/active.json' with { type: 'json' };
 import { createRng } from '../../src/engine/rng.js';
 import { createRunCombat } from '../../src/engine/runCombat.js';
 import {
@@ -173,7 +185,7 @@ export { createCombat } from '../../src/engine/combat.js';
 export { createRegistries } from '../../src/model/registries.js';
 export { idSetProblems } from '../../src/model/validate/idSets.js';
 export { tagContextProblems } from '../../src/model/validate/tagContext.js';
-export { validateTriggers } from '../../src/model/validate/effectGrammar.js';
+export { validateEffects, ValidateTriggerEffect, validateTriggers } from '../../src/model/validate/effectGrammar.js';
 export { emitEvent, triggerOwnerKey } from '../../src/engine/triggers.js';
 export { CardTriggerSources } from '../../src/engine/cardTriggers.js';
 export { SettleQueue, WaitingOnChoice } from '../../src/engine/combat/combatQueue.js';
@@ -369,7 +381,7 @@ export const ResolveCalibrationConfig = routed(HANDLER.resolveCalibrationConfig)
 export { balance as gameBalance } from '../../src/content/balance.js';
 export { PartSelectors } from '../../src/model/cardViewsCss.js';
 export { COMPOSE_SOURCES } from '../../src/model/composeChoices.js';
-export { TriggerEffectRows } from '../../src/model/triggerVocabulary.js';
+export { TriggerEffectRows, TriggerOptionSources, TriggerPredicateRows } from '../../src/model/triggerVocabulary.js';
 export { VOCAB_KINDS, VocabEntries } from '../../src/model/ruleVocab.js';
 
 export {

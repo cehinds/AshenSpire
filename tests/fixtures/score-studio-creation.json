@@ -1,0 +1,36 @@
+{
+    "title": "Create uses gallery factories, validates imports and propagates safe links inside history",
+    "names": [
+        "Light base",
+        "Dawn",
+        "Divine",
+        "Sunrise"
+    ],
+    "cards": [
+        "fixture.base",
+        "fixture.child",
+        "fixture.grandchild",
+        "fixture.independent"
+    ],
+    "before": "common",
+    "after": "rare",
+    "override": "elite",
+    "wrong": "{\"id\":\"ignored\",\"_invalidField\":true}",
+    "bad": "{\"effects\":3}",
+    "danger": "{\"constructor\":{}}",
+    "cardId": "card",
+    "location": {
+        "pathname": "/",
+        "search": "",
+        "href": "http://localhost/"
+    },
+    "selectors": {
+        "main": ".creation-body",
+        "create": ".creation-control .primary",
+        "search": ".creation-rail input",
+        "code": ".creation-json",
+        "mode": ".creation-body select"
+    },
+    "mode": "derive",
+    "grandchildIndex": 2
+}

@@ -2,11 +2,7 @@
 // gate. Known failures listed in workspaceDev.json do not fail the run; any other failure does.
 // Usage: node tools/workspace-dev/ws-test.mjs [--full] [extra test files…]
 import { pathToFileURL } from 'node:url';
-import {
-    ExpandPatterns,
-    Run,
-    Settings,
-} from './shared.mjs';
+import { ExpandPatterns, Run, Settings } from './shared.mjs';
 
 const FULL_FLAG = '--full';
 const FLAG_PREFIX = '--';
@@ -36,7 +32,11 @@ function summaryLines(output)
     return output.split(/\r?\n/).filter((line) => /^ℹ (tests|pass|fail) /.test(line));
 }
 
-/** Runs the chosen tests; resolves { ok, unexpected, summary }. */
+/**
+ * Run the existing workspace selections.
+ * @param {object} options Full suite flag and extra files.
+ * @returns {Promise<object>} Verdict, unexpected failures and summary.
+ */
 export async function RunWorkspaceTests({ full = false, extra = [] } = {})
 {
     const patterns = full
@@ -54,19 +54,48 @@ export async function RunWorkspaceTests({ full = false, extra = [] } = {})
     };
 }
 
+async function changed(args)
+{
+    try
+    {
+        const { RunChangedTests } = await import('./changedTests.mjs');
+        process.exitCode = RunChangedTests(args)
+            ? PASS_EXIT
+            : FAIL_EXIT;
+    }
+    catch (error)
+    {
+        console.error(error.message);
+        process.exitCode = FAIL_EXIT;
+    }
+}
+
 async function main()
 {
     const args = process.argv.slice(2);
+    if (args[0] === Settings.changed.flags.changed)
+    {
+        await changed(args.slice(1));
+        return;
+    }
     const full = args.includes(FULL_FLAG);
     const extra = args.filter((arg) => !arg.startsWith(FLAG_PREFIX));
     const report = await RunWorkspaceTests({
         full,
         extra,
     });
-    console.log(`ws:test ${full ? 'full' : 'focused'} — ${report.fileCount} files`);
+    console.log(`ws:test ${
+        full
+            ? 'full'
+            : 'focused'
+    } — ${report.fileCount} files`);
     report.summary.forEach((line) => console.log(line));
     report.unexpected.forEach((name) => console.log(`FAIL ${name}`));
-    console.log(report.ok ? 'ws:test OK' : 'ws:test FAILED');
+    console.log(
+        report.ok
+            ? 'ws:test OK'
+            : 'ws:test FAILED',
+    );
     process.exitCode = report.ok
         ? PASS_EXIT
         : FAIL_EXIT;

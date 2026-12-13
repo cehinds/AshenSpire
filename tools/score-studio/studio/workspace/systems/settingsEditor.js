@@ -1,3 +1,4 @@
+import surfaces from '../documents/documents.json' with { type: 'json' };
 import routes from '../../../contentEditor/contentApi.json' with { type: 'json' };
 import { ContentApi } from '../../../contentEditor/contentApi.js';
 import { DomAttr, DomEvent, DomTag } from '../../kit/dom.js';
@@ -310,6 +311,7 @@ export async function OpenSettings()
         const baseline = SuggestProfile(initial);
         const upgrade = JSON.parse(base).workbench?.version === config.legacyVersion;
         await CustomModal({
+            documentKey: surfaces.ids.settings,
             title: words.title,
             text: upgrade ? [words.scope, words.scopeRepair].join(author.space) : words.scope,
             confirm: words.close,

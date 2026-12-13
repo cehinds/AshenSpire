@@ -1,0 +1,25 @@
+{
+    "limit": 60,
+    "bar": "sd-workspace-history",
+    "history": "Editor navigation",
+    "undo": "Previous editor",
+    "redo": "Next editor",
+    "event": "keydown",
+    "overlay": ".modal-backdrop,dialog[open],.menu.open,[popover]:popover-open",
+    "ignore": ".topbar,.menu,.sd-workspace-history,.modal-backdrop,.toast-stack,.sd-root",
+    "ready": "[data-workspace-ready]",
+    "scrollers": "#grid,.path-links,.gal-sections,.gallery,.node-body,.section-pane-body,.well-pane,.c-panel,.scrolls-as-one,.ce-list,.ce-scroller,.ce-form-row,#tab-content,#tab-weights,.rows",
+    "focusScope": "input,textarea,button,select,[tabindex]",
+    "captures": [
+        "focusin",
+        "input",
+        "change",
+        "click",
+        "scrollend"
+    ],
+    "role": "navigation",
+    "content": "#tab-content",
+    "open": "Open tabs",
+    "tool": "data-tool",
+    "toolSelector": ".path-links [data-tool]"
+}

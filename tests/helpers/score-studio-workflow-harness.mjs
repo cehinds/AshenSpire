@@ -13,6 +13,11 @@ import {
     ReadStudioProject,
     SaveStudioProject,
 } from '../../tools/score-studio-projects.mjs';
+import {
+    HandleProjectOverlayRequest,
+    ProjectOverlayEndpoint,
+    ServeProjectOverlay,
+} from '../../tools/studio-project-overlay-routes.mjs';
 import { serve } from '../../tools/serve.mjs';
 
 const LOOPBACK_HOST = 'localhost';
@@ -226,6 +231,16 @@ export async function StartIsolatedStudioServer(repoRoot, copyPaths = [])
     const front = createServer(async (req, res) =>
     {
         const pathOnly = (req.url || '/').split('?')[0];
+        // Keep the original browser origin and the workspace overlay inside the test sandbox.
+        if (pathOnly === ProjectOverlayEndpoint)
+        {
+            await HandleProjectOverlayRequest(req, res, { root: tempRoot, editorWrite: true });
+            return;
+        }
+        if (ServeProjectOverlay(req, res, pathOnly, { root: tempRoot }))
+        {
+            return;
+        }
         if (pathOnly.startsWith(CONTENT_API_PREFIX))
         {
             if (req.method !== 'GET')

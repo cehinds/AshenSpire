@@ -135,16 +135,19 @@ function wordsOfValue(row, value)
 /** Opens the field's picker; the pick goes to Studio as one undoable edit, and a toast says so. */
 export function PickAndApply(anchor, card, row)
 {
-    PickField(anchor, row, (value) =>
+    PickField(anchor, row, value => CommitValue(card, row, value));
+}
+
+/** Uses one edit and undo path for pickers, number controls and pasted values. */
+export function CommitValue(card, row, value)
+{
+    if (String(value) === String(row.value))
     {
-        if (String(value) === String(row.value))
-        {
-            return;
-        }
-        ApplyFieldValue(card.id, row.id, value);
-        ToastWithUndo(StudioText(CHANGED_TEXT, {
-            field: row.label,
-            value: wordsOfValue(row, value),
-        }));
-    });
+        return;
+    }
+    ApplyFieldValue(card.id, row.id, value);
+    ToastWithUndo(StudioText(CHANGED_TEXT, {
+        field: row.label,
+        value: wordsOfValue(row, value),
+    }));
 }

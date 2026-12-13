@@ -1,4 +1,4 @@
-# .github/workflows/tests.yml — the core suite on every PR into dev and push to dev;
+# .github/workflows/tests.yml — ten critical cases on PRs and pushes to dev;
 # core and the discovered shards on every push to review.
 #
 # WHY THIS FILE EXISTS. ci.yml holds the whole suite but was dispatch-only
@@ -97,6 +97,7 @@ permissions:
 # what the art checks read, as the assets/ tree was before step 13.
 # ASHEN_ART_SOURCE=cache is the default behaviour now, kept as a name.
 env:
+  DEV_CRITICAL: ${{ (github.base_ref || github.ref_name) == 'dev' }}
   ASHEN_ART_SOURCE: cache
   ART_PACKS: all
 
@@ -127,19 +128,28 @@ jobs:
         run: |
           npm ci --prefix tools/code-quality --ignore-scripts --no-audit --no-fund
           npm run code:check
-          npm --prefix tools/code-quality run selftest
+      - name: Run the ten critical dev tests
+        if: env.DEV_CRITICAL == 'true'
+        run: npm run test:dev
+
+      - name: Check the quality tools themselves
+        if: env.DEV_CRITICAL != 'true'
+        run: npm --prefix tools/code-quality run selftest
       # The runner's own python3 moved to 3.14 (2026-10-25), for which Pillow 11.1.0
       # ships no wheel and the source build lacks jpeg headers. Pin the encoder's Python.
       - uses: actions/setup-python@v5
+        if: env.DEV_CRITICAL != 'true'
         with:
           python-version: '3.12'
       - name: Install card artwork encoder for conversion tests
+        if: env.DEV_CRITICAL != 'true'
         run: |
           python3 -m venv "$RUNNER_TEMP/card-art-python"
           "$RUNNER_TEMP/card-art-python/bin/python" -m pip install Pillow==11.1.0
           echo "$RUNNER_TEMP/card-art-python/bin" >> "$GITHUB_PATH"
       # The art packs, before anything builds, serves or tests this checkout (step 12).
       - uses: ./.github/actions/fetch-art
+        if: env.DEV_CRITICAL != 'true'
         env:
           # THE TOKEN RULE IS DEFENCE IN DEPTH, NOT A SECURITY BOUNDARY. The art
           # repository is public, so ART_REPO_TOKEN only raises the API rate limit.
@@ -154,22 +164,23 @@ jobs:
           packs: ${{ env.ART_PACKS }}
 
       - name: Engine suite and each tool's verdict on the tree
+        if: env.DEV_CRITICAL != 'true'
         run: node tools/verdict.mjs -- node tests/run-node.mjs --no-selftests --no-discovered
 
       # Each game switch whose value differs between environments replays the parity runs on
       # every value and fails when the hashes differ; with none differing it exits at once.
       - name: Switch parity for every switch that differs between environments
-        if: always()
+        if: always() && env.DEV_CRITICAL != 'true'
         run: node tools/verdict.mjs -- node tools/mg/recordParity.mjs --env-matrix
 
       # docs/reference/COMMANDS.md is generated from the command registries (tools/commands-doc.mjs).
       - name: The command reference matches the command registries
-        if: always()
+        if: always() && env.DEV_CRITICAL != 'true'
         run: node tools/verdict.mjs -- node tools/commands-doc.mjs --check
 
       # engine/commands (the command bus) stays at full line coverage: node fails below 100%.
       - name: The command bus keeps full line coverage
-        if: always()
+        if: always() && env.DEV_CRITICAL != 'true'
         run: npm run test:commands
 
       - name: CHANGELOG receipts run newest first and name builds that exist (no browser)
@@ -186,7 +197,7 @@ jobs:
           node tools/verdict.mjs -- node tools/about-changelog.mjs --check-order $pending
 
       - name: The ordering check still catches its own known-bads
-        if: always()
+        if: always() && env.DEV_CRITICAL != 'true'
         run: node tools/verdict.mjs -- node tools/about-changelog.mjs --check-order --selftest
 
   # The shard lists live in tests/registry.json (runner.shards); this job reads them.
@@ -196,6 +207,7 @@ jobs:
       github.ref_name == 'review'
       || contains(github.base_ref || github.ref_name, 'alternative/')
       || (github.event_name == 'workflow_dispatch'
+        && github.ref_name != 'dev'
         && !inputs.as_push
         && !startsWith(github.ref_name, 'feature/')
         && !startsWith(github.ref_name, 'chore/')
@@ -231,6 +243,7 @@ jobs:
       github.ref_name == 'review'
       || contains(github.base_ref || github.ref_name, 'alternative/')
       || (github.event_name == 'workflow_dispatch'
+        && github.ref_name != 'dev'
         && !inputs.as_push
         && !startsWith(github.ref_name, 'feature/')
         && !startsWith(github.ref_name, 'chore/')

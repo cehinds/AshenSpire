@@ -3,8 +3,10 @@
 // Add new workflow objects to buildWorkflows() to extend coverage; all writes stay in temp dir.
 // STUDIO_PAGE=tools/score-studio/workspace.html points it at another page of the same markup.
 import assert from 'node:assert/strict';
+import { symlinkSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ActiveOverlayProject, ProjectOverlayEndpoint } from '../tools/studio-project-overlay-routes.mjs';
 import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 import {
     FormatWorkflowReport,
@@ -34,6 +36,8 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TIMEOUT_MS = 60000;
 const ACTION_TIMEOUT_MS = 10000;
 const SETTLE_MS = 250;
+const TILE_ID = 'data-tile-id';
+const GALLERY_TAB = 'gallery';
 const CORE_TILE_SELECTOR = `${CARD_TILE}[data-tile-id^="core."]`;
 // Workspace gallery tiles draw the card art as one `.art.face` box.
 const CARD_FACE_SELECTOR = `${CARD_TILE} .art.face`;
@@ -282,7 +286,7 @@ function buildWorkflows(
                 await Pause();
                 await gaps.Check('Undo keeps the edited card selected in the Inspector', async () =>
                 {
-                    assert.equal(await page.locator(CURRENT_TILE).getAttribute('data-tile-id'), editable.id);
+                    assert.equal(await page.locator(CURRENT_TILE).getAttribute(TILE_ID), editable.id);
                 });
                 await clickTracked(
                     page,
@@ -323,9 +327,9 @@ function buildWorkflows(
             {
                 const beforeCount = await page.locator(CARD_TILE).count();
                 await createBlankCard(page, metrics);
-                const firstId = await page.locator(CURRENT_TILE).getAttribute('data-tile-id');
+                const firstId = await page.locator(CURRENT_TILE).getAttribute(TILE_ID);
                 await createBlankCard(page, metrics);
-                const secondId = await page.locator(CURRENT_TILE).getAttribute('data-tile-id');
+                const secondId = await page.locator(CURRENT_TILE).getAttribute(TILE_ID);
                 assert.equal(await page.locator(CARD_TILE).count(), beforeCount + 2);
                 await page.locator(`${TileSelector(firstId)} input.check`).check();
                 metrics.Click('Check card 1');
@@ -426,7 +430,7 @@ function buildWorkflows(
                     server.recordedWrites.some((write) => write.endpoint === '/__studio/scoring'),
                     'weights saved to /__studio/scoring',
                 );
-                await ShowTab(page, 'gallery');
+                await ShowTab(page, GALLERY_TAB);
                 metrics.SwitchView('Gallery tab');
                 metrics.Note('Weights panel reached from the View menu; saved to scoring');
             },
@@ -475,19 +479,19 @@ function buildWorkflows(
             name: '9. Upload changes to game (Export to game)',
             run: async (page, metrics) =>
             {
-                await runMenu(
-                    page,
-                    metrics,
-                    'File',
-                    'Export to game',
-                    'File > Export to game',
-                );
-                await Pause(400);
-                await confirmModal(page, metrics, 'Confirm Export to game');
-                const wroteGame = server.recordedWrites.some((write) =>
-                    write.endpoint === '/__studio/studio-save'
-                    || write.endpoint === '/__studio/scoring');
-                assert.ok(wroteGame, 'Export to game posted changes');
+                const [reply] = await Promise.all([
+                    page.waitForResponse(response =>
+                        new URL(response.url()).pathname === '/__studio/studio-save'
+                        && response.request().method() === 'POST', { timeout: TIMEOUT_MS }),
+                    runMenu(
+                        page,
+                        metrics,
+                        'File',
+                        'Export to game',
+                        'File > Export to game',
+                    ).then(() => confirmModal(page, metrics, 'Confirm Export to game')),
+                ]);
+                assert.ok(reply.ok() && (await reply.json()).ok, 'Export to game posted changes');
                 metrics.Note('Export to game verified cleanly');
             },
         },
@@ -550,14 +554,22 @@ function buildWorkflows(
                     '#btn-play-desktop',
                     'Toggle Desktop viewport',
                 );
-                await clickTracked(
-                    page,
-                    metrics,
-                    RUN_BUILD_BUTTON,
-                    'Run (reload) local build',
-                );
-                await Pause(400);
-                await ShowTab(page, 'gallery');
+                const [reply] = await Promise.all([
+                    page.waitForResponse(response =>
+                        new URL(response.url()).pathname === ProjectOverlayEndpoint
+                        && response.request().method() === 'POST', { timeout: TIMEOUT_MS }),
+                    clickTracked(
+                        page,
+                        metrics,
+                        RUN_BUILD_BUTTON,
+                        'Run (reload) local build',
+                    ),
+                ]);
+                const project = reply.request().postDataJSON().projectId;
+                assert.ok(reply.ok() && project, await reply.text());
+                assert.equal(ActiveOverlayProject(server.tempRoot), project);
+                await childFrame.locator('body').filter({ hasText: /\S/ }).waitFor({ timeout: TIMEOUT_MS });
+                await ShowTab(page, GALLERY_TAB);
                 metrics.Note('Live local game verified in the Playtest panel');
             },
         },
@@ -565,7 +577,7 @@ function buildWorkflows(
             name: '12. Heuristic: Right-click menu Core card protection & Tune weights',
             run: async (page, metrics) =>
             {
-                await ShowTab(page, 'gallery');
+                await ShowTab(page, GALLERY_TAB);
                 const coreTile = page.locator(CORE_TILE_SELECTOR).first();
                 await coreTile.click({ button: 'right' });
                 metrics.RightClick('Core card tile');
@@ -612,7 +624,7 @@ function buildWorkflows(
             name: '13. Heuristic: Delete keyboard shortcut + Ctrl+Z recovery',
             run: async (page, metrics) =>
             {
-                await ShowTab(page, 'gallery');
+                await ShowTab(page, GALLERY_TAB);
                 const beforeCount = await page.locator(CARD_TILE).count();
                 await createBlankCard(page, metrics);
                 assert.equal(
@@ -672,9 +684,11 @@ function buildWorkflows(
 }
 
 const server = await StartIsolatedStudioServer(REPO_ROOT, [
-    'games/ashenspire/packs/core',
-    'games/ashenspire/content',
+    'games',
+    'engine/modules',
 ]);
+// Use the real build tools with the isolated project's temporary inputs and outputs.
+symlinkSync(resolve(REPO_ROOT, 'tools'), resolve(server.tempRoot, 'tools'), 'junction');
 const browser = await LaunchBrowser();
 try
 {

@@ -1,6 +1,8 @@
 // The right-click menu every tab kind shares (Visual Studio style): close, pin, color, copy,
 // float and dock. The caller says which actions exist; the ones it leaves out are not shown.
 // An entry the caller gives no action is shown disabled by the kit.
+import copies from '../instances/instance.json' with { type: 'json' };
+import { PanelSession } from '../instances/storage.js';
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { Say } from './panelsActions.js';
@@ -154,6 +156,10 @@ export function VsTabMenu(spec)
         : [];
     return [
         { head: spec.title },
+        ...when(!PanelSession && spec.pane, {
+            label: copies.words.copy,
+            run: async () => (await import('../instances/instance.js')).OpenPanelCopy({ pane: spec.pane }),
+        }),
         ...closeEntries(spec),
         SEPARATOR,
         ...pin,
@@ -185,6 +191,7 @@ export function WellTabMenu(groupId, id)
     const canSplit = !isGallery && tabs.length > 1;
     const moveTo = (target) => () => MoveWellTabToGroup(id, target.id);
     return VsTabMenu({
+        pane: id,
         title: TitleOf(panels, id),
         close: () => CloseWellTabs([id]),
         closeAll: () => CloseWellTabs(groups.flatMap((item) => item.tabs)),
@@ -226,6 +233,7 @@ export function PanelTabMenu(id, extra)
 {
     const panels = GetPanels();
     return VsTabMenu({
+        pane: id,
         title: TitleOf(panels, id),
         close: () =>
         {

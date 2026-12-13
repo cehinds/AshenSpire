@@ -566,9 +566,13 @@ export function RefreshFeatureAuditBanner()
         ...audit,
         totalNonOperational: actionableNonOp,
     }));
+    const slot = document.querySelector(dom.statusSlot);
+    const review = slot
+        ? StudioText(text.summaryReview, { count: Math.max(audit.totalChanged, actionableNonOp) })
+        : StudioText(text.bannerReview);
     const actions = makeNode(DomTag.Div, classes.bannerActions);
     actions.append(
-        makeButton(StudioText(text.bannerReview), classes.primary, () => OpenFeatureAuditDialog()),
+        makeButton(review, classes.primary, () => OpenFeatureAuditDialog()),
         makeButton(StudioText(text.bannerDismiss), classes.button, () =>
         {
             dismissedSignature = sig;
@@ -576,7 +580,12 @@ export function RefreshFeatureAuditBanner()
         }),
     );
     banner.replaceChildren(msg, actions);
-    if (!existing)
+    banner.title = msg.textContent;
+    if (slot)
+    {
+        slot.before(banner);
+    }
+    else if (!existing)
     {
         document.body.append(banner);
     }

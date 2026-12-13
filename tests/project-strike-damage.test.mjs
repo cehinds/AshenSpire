@@ -350,17 +350,34 @@ const fightOptions = {
     timeout: fixture.timeoutMs,
 };
 
+// Each case starts from a fresh parse. Reset only the inputs this experiment controls.
+function experimentPayload()
+{
+    const { snapshot: payload } = JSON.parse(readFileSync(snapshot, fixture.encoding));
+    const { baseline, enemyRelic } = strike;
+    const rules = JSON.parse(payload.gameContent[baseline.file]);
+    rules.combatScaling.damage = baseline.damage;
+    rules.rules.stamina = baseline.stamina;
+    payload.gameContent[baseline.file] = JSON.stringify(rules);
+
+    const enemy = payload.characterOverrides.find(record => record.id === enemyRelic.enemy);
+    const relics = enemy.loadout.relics ?? [];
+    enemy.loadout.relics = relics.filter(id => id !== enemyRelic.relic);
+
+    return payload;
+}
+
 async function withOpenedFight(run, tweak = (payload) => payload)
 {
     globalThis.location ??= fixture.location;
-    const payload = tweak(JSON.parse(readFileSync(snapshot, fixture.encoding)).snapshot);
-    const folders = OverlayFolders(ROOT, fixture.projectId);
+    const payload = tweak(experimentPayload());
+    const folders = OverlayFolders(ROOT, strike.projectId);
     let tempDir = null;
     try
     {
         await BuildProjectOverlay({
             root: ROOT,
-            projectId: fixture.projectId,
+            projectId: strike.projectId,
             payload: {
                 ...payload,
                 gameContent: {
@@ -468,9 +485,12 @@ function withEnemyRelic(payload)
     const spec = strike.enemyRelic;
     const records = payload.characterOverrides.map((record) =>
     {
-        return record.id === spec.enemy
-            ? { ...record, loadout: { ...record.loadout, relics: [spec.relic] } }
-            : record;
+        if (record.id !== spec.enemy)
+        {
+            return record;
+        }
+        const relics = [...record.loadout.relics, spec.relic];
+        return { ...record, loadout: { ...record.loadout, relics } };
     });
     const relics = JSON.parse(payload.gameContent[spec.file]).map((relic) =>
     {

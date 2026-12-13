@@ -18,7 +18,7 @@
     },
     "words": {
         "title": "Project health",
-        "intro": "Review the open project, check deck links and download recovery copies. Checks leave your files and draft unchanged.",
+        "intro": "Review findings, preview deck repairs or download recovery copies. Applying a repair changes the working draft until you save.",
         "check": "Check again",
         "checking": "Checking the project…",
         "export": "Export backup",
@@ -65,7 +65,7 @@
         "local": "The browser draft is shared by projects on this Studio page. Check its contents before importing.",
         "choose": "Choose a card",
         "repair": "Export repaired copy",
-        "explain": "Choose replacements for missing links. Matching cards combine their copy counts. Only the download changes.",
+        "explain": "Choose replacements for missing links, review the copy counts and apply your changes or export a separate copy.",
         "copy": "Recovered",
         "incomplete": "Check all replacement cards first.",
         "large": "This backup exceeds the project import size limit. Keep it for manual recovery.",

@@ -1,5 +1,6 @@
 // Boots Score Studio: loads the manifest's modules, the card pool and items, builds the menus,
 // wires every module in manifest order, starts the tool UIs, then loads saved work and the draft.
+import { ConnectPrivatePanel, PanelSession } from './workspace/instances/storage.js';
 import bootTable from './boot.json' with { type: 'json' };
 import {
     DomAttr,
@@ -30,7 +31,8 @@ import {
     SetCardsLoading,
     SetItemsLoading,
 } from './loadingUi.js';
-import { RefreshDirtyStatus } from './history.js';
+import { SetReviewCheckpoint } from './workspace/review/checkpoint.js';
+import { RefreshDirtyStatus, SnapshotState } from './history.js';
 import { LoadStoredNameSets } from './nameSetsUi.js';
 import {
     RevealActiveTile,
@@ -261,6 +263,11 @@ async function boot()
     await loadSavedWork();
     ReleaseGalleryLoading();
     SyncAllViews();
+    if (PanelSession)
+    {
+        await ConnectPrivatePanel();
+    }
+    SetReviewCheckpoint(SnapshotState());
     MarkWorkspaceReady();
 }
 
@@ -374,5 +381,5 @@ export function BootStudio()
             }
         })
         .then(ClearBootReloads)
-        .catch(reloadOrShowFailure);
+        .catch(PanelSession?.fail ?? reloadOrShowFailure);
 }

@@ -40,6 +40,10 @@
     "$note_scroll": "How the revealed row scrolls into view."
   },
   "entries": [
+    { "action": "findObject", "keys": "Ctrl+P", "scope": "anywhere" },
+    { "action": "findCommand", "keys": "Ctrl+Shift+P", "scope": "anywhere" },
+    { "action": "reviewChanges", "keys": "Ctrl+Alt+R", "scope": "anywhere" },
+    { "action": "openShortcuts", "keys": "Ctrl+Alt+K", "scope": "anywhere" },
     {
       "$note": "Code view: Ctrl+S applies the edited JSON; with nothing to apply it falls through to Save.",
       "keys": "Ctrl+S",

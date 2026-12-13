@@ -6,7 +6,10 @@
         "Tools",
         "Edit",
         "File",
-        "Window"
+        "Window",
+        "Debug",
+        "Git",
+        "Help"
     ],
     "storageKey": "scoreStudio.workspace.toolFinder",
     "sections": [

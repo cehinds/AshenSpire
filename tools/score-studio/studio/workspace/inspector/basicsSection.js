@@ -8,12 +8,18 @@ import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { ChangedFieldIds } from './basicsChanges.js';
-import { BasicsRows, FreeFieldIds } from './cardViewModel.js';
+import { BasicsRows, FieldValue, FreeFieldIds } from './cardViewModel.js';
+import polish from './propertyBar.json' with { type: 'json' };
+import design from './inspectorDesigner.json' with { type: 'json' };
+import layoutConfig from '../config/propertyLayout.json' with { type: 'json' };
+import { CurrentDesign, SectionMode } from './designerModes.js';
+import { VisibleProperties } from './designerModel.js';
+import { NumberControl, PropertyActions } from './designerControls.js';
 import { ShownFormFieldIds } from '../../cardCategoryForm.js';
 import { CardScoreSnapshot } from './fieldContribution.js';
 import { FieldWeightChip } from './fieldWeightChip.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
-import { AddLink, PickAndApply } from './inspectorUi.js';
+import { AddLink, CommitValue, PickAndApply } from './inspectorUi.js';
 import { SectionSettings, SetShownFieldIds, ShownFieldIds } from './inspectorState.js';
 
 const { classes, attributes, glyphs, basics } = inspector;
@@ -34,11 +40,70 @@ function removeField(fieldId, label)
     WorkspaceToast(basicsText('removed', { field: label }), null);
 }
 
+function bindDrag(button, value, card, row)
+{
+    let drag;
+    let ignoreClick = false;
+    button.classList.add(polish.classes.number);
+    button.title = polish.words.step;
+    button.addEventListener(DomEvent.PointerDown, event =>
+    {
+        ignoreClick = false;
+        if (event.button || !event.isPrimary || event.pointerType !== polish.mouse)
+        {
+            return;
+        }
+        button.setPointerCapture(event.pointerId);
+        drag = { origin: event.clientX, next: row.value };
+    });
+    button.addEventListener(DomEvent.PointerMove, event =>
+    {
+        if (!drag)
+        {
+            return;
+        }
+        const offset = Math.trunc((event.clientX - drag.origin) / polish.stepPixels);
+        const next = row.value + offset * (event.shiftKey ? polish.shiftStep : 1);
+        drag.next = Math.max(row.range.min, Math.min(row.range.max, next));
+        ignoreClick ||= Boolean(offset);
+        value.textContent = String(drag.next);
+    });
+    button.addEventListener(DomEvent.PointerUp, () =>
+    {
+        const next = drag?.next;
+        drag = null;
+        if (ignoreClick && next !== undefined)
+        {
+            CommitValue(card, row, next);
+        }
+    });
+    button.addEventListener(DomEvent.LostPointerCapture, () =>
+    {
+        if (drag)
+        {
+            value.textContent = row.text;
+            drag = null;
+        }
+    });
+    button.addEventListener(DomEvent.Click, event =>
+    {
+        if (ignoreClick && event.detail)
+        {
+            event.stopImmediatePropagation();
+            ignoreClick = false;
+        }
+    });
+}
+
 function fieldDropdown(card, row)
 {
     const button = El(DomTag.Button, classes.ctl);
     const value = El(DomTag.Span, '', row.text);
     Object.assign(value.style, basics.valueText.style);
+    if (row.range && !row.locked && Number.isFinite(row.value))
+    {
+        bindDrag(button, value, card, row);
+    }
     button.append(value, El(DomTag.Span, classes.caret, glyphs.view));
     button.dataset[attributes.menu] = attributes.menuValue;
     button.addEventListener(DomEvent.Click, (event) =>
@@ -96,8 +161,11 @@ function fieldCell(card, row, changed, snapshot)
     });
     cell.append(
         sourceDot(cell, changed),
-        fieldDropdown(card, row),
+        row.range && row.display.control
+            ? NumberControl(card, row)
+            : fieldDropdown(card, row),
         weightColumn(row, card, snapshot),
+        PropertyActions(cell, card, row, snapshot),
         remove,
     );
     return cell;
@@ -124,8 +192,28 @@ function rowOf(chunk, card, layout, changed)
     {
         const key = El(DomTag.Span, classes.key, row.label);
         key.title = row.tip;
+        if (row.display.favorite)
+        {
+            key.textContent = [design.words.star, row.label].join(design.space);
+        }
         line.append(key, fieldCell(card, row, changed.has(row.id), layout.snapshot));
     });
+    const notes = chunk.flatMap(row =>
+    {
+        const help = layout.mode === design.essential
+            ? row.tip
+            : '';
+        const description = row.display.description || help;
+        const developer = layout.mode === design.developer;
+        const source = developer
+            ? [row.id, row.source].join(design.separator)
+            : '';
+        return [description, source].filter(Boolean);
+    });
+    if (notes.length)
+    {
+        line.append(El(DomTag.Div, design.classes.description, notes.join(design.separator)));
+    }
     return line;
 }
 
@@ -193,6 +281,33 @@ function addLink(card)
     );
 }
 
+function drawGroups(rows, card, layout, shown, preferences)
+{
+    const changed = ChangedFieldIds(card, shown.map(row => row.id));
+    const groups = [
+        { id: '', label: '' },
+        ...preferences?.sections ?? [],
+    ];
+    const pinned = shown.filter(row => row.display.favorite);
+    function draw(entries, title)
+    {
+        if (title && entries.length)
+        {
+            rows.append(El(DomTag.Div, design.classes.added, title));
+        }
+        chunksOf(entries, layout.columns).forEach(
+            chunk => rows.append(rowOf(chunk, card, layout, changed)),
+        );
+    }
+    draw(pinned, design.words.favoriteTitle);
+    for (const group of groups)
+    {
+        const entries = shown.filter(row => !row.display.favorite
+            && row.display.section === group.id);
+        draw(entries, group.label || (pinned.length ? design.words.properties : ''));
+    }
+}
+
 /** Fills the Card basics section: the + Add link and chrome on the label, the rows under it. */
 export function FillBasicsSection(rows, label, card)
 {
@@ -202,12 +317,27 @@ export function FillBasicsSection(rows, label, card)
         return;
     }
     DecorateSectionLabel(label, inspector.ids.basics, card, [addLink(card)]);
-    const shown = BasicsRows(card, ShownFormFieldIds(card, ShownFieldIds()));
-    const layout = { ...layoutOf(), snapshot: CardScoreSnapshot(card) };
-    const changed = ChangedFieldIds(card, shown.map((row) => row.id));
-    chunksOf(shown, layout.columns).forEach(
-        (chunk) => rows.append(rowOf(chunk, card, layout, changed)),
-    );
+    const preferences = CurrentDesign();
+    const members = BasicsRows(card, ShownFormFieldIds(card, ShownFieldIds()));
+    const mode = SectionMode(inspector.ids.basics);
+    const display = preferences?.groups[layoutConfig.scopes.fields] ?? [];
+    const shown = VisibleProperties(members, display, mode, id => FieldValue(id, card).value);
+    const layout = {
+        ...layoutOf(),
+        mode,
+        snapshot: CardScoreSnapshot(card),
+    };
+    if (shown.some(row => row.weight))
+    {
+        const header = El(DomTag.Div, polish.classes.heading);
+        header.title = polish.words.compareWeight;
+        header.append(
+            El(DomTag.Span, polish.classes.unit, polish.words.units),
+            El(DomTag.Span, polish.classes.point, polish.words.points),
+        );
+        rows.append(header);
+    }
+    drawGroups(rows, card, layout, shown, preferences);
     if (!shown.length)
     {
         rows.append(El(DomTag.Div, classes.muted, basicsText('none')));

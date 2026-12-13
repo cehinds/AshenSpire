@@ -1,0 +1,94 @@
+.workshop-component {
+    display: grid;
+    width: min(100%, 42rem);
+    align-content: start;
+    gap: .8rem;
+    box-sizing: border-box;
+    margin-inline: auto;
+    padding: 1rem;
+    border: 1px solid color-mix(in srgb, var(--wc-accent) 35%, transparent);
+    border-radius: .65rem;
+    background: color-mix(in srgb, var(--wc-accent) 7%, transparent);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+}
+
+.workshop-component .wc-title,
+.workshop-component .wc-description {
+    margin: 0;
+    line-height: 1.45;
+}
+
+.workshop-component .wc-title {
+    font-size: 1.15rem;
+}
+
+.workshop-component .wc-description {
+    opacity: .8;
+}
+
+.workshop-component .wc-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--wc-cols), minmax(0, 1fr));
+    gap: .65rem;
+}
+
+.workshop-component .wc-item {
+    min-width: 0;
+    padding: .6rem;
+    border-radius: .45rem;
+    background: color-mix(in srgb, var(--wc-accent) 11%, transparent);
+}
+
+.workshop-component .wc-label {
+    display: block;
+    margin-bottom: .25rem;
+    font-size: .85em;
+    opacity: .85;
+}
+
+.workshop-component .wc-value {
+    font-size: 1.1em;
+    font-variant-numeric: tabular-nums;
+    white-space: pre-wrap;
+}
+
+.workshop-component .wc-swatch {
+    display: inline-block;
+    width: .95em;
+    height: .95em;
+    margin-right: .45em;
+    background: var(--wc-color);
+    vertical-align: middle;
+}
+
+.workshop-component .wc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.workshop-component .wc-action {
+    padding: .5rem .8rem;
+    border-radius: .4rem;
+    border: 1px solid var(--wc-accent);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.workshop-component .wc-action:first-child {
+    background: color-mix(in srgb, var(--wc-accent) 26%, transparent);
+}
+
+.workshop-component .wc-action:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+@container (max-width: 235px) {
+    .workshop-component .wc-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

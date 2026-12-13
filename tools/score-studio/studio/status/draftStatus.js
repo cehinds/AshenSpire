@@ -13,6 +13,14 @@ export function Create({ document, options, text })
     {
         const pill = document.getElementById(options.pillId);
         const hasUnsaved = Boolean(StudioUi.projectUi?.HasUnsaved());
+        // A separate project can be saved while its content differs from the game's files.
+        const session = StudioUi.projectSession;
+        if (session && !session.IsDefault())
+        {
+            return hasUnsaved
+                ? text(settings.unsavedKey)
+                : settings.saved;
+        }
         const isPillDirty = Boolean(pill?.classList.contains(settings.dirtyClass));
         return hasUnsaved && !isPillDirty
             ? text(settings.unsavedKey)

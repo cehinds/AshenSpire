@@ -94,14 +94,19 @@ function freshPanels(search)
   return GetPanels();
 }
 
-test('a fresh start with no layout named is the Default layout', () =>
+test('a fresh start folds the diagnostic dock and restores the saved pin on reload', () =>
 {
   const panels = freshPanels('');
   assert.ok(PlacedPanel(panels, 'U'));
   assert.ok(!PlacedPanel(panels, 'F'));
   assert.deepEqual(panels.well.root.tabs, [GALLERY, CODE]);
   assert.equal(panels.well.root.active, GALLERY);
-  assert.equal(panels.autoHide.bottom, false);
+  assert.equal(panels.autoHide.bottom, true);
+  panels.autoHide.bottom = false;
+  SavePanelsNow();
+  startFresh();
+  StartPanels();
+  assert.equal(GetPanels().autoHide.bottom, false);
   BOTTOM_PANES.forEach((id) => assert.ok(panels.zones.bottom.includes(id)));
 });
 

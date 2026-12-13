@@ -1,3 +1,4 @@
+import surfaces from '../documents/documents.json' with { type: 'json' };
 import catalog from '../../../../../docs/score-studio/settings-sources/catalog.json' with { type: 'json' };
 import config from './library.json' with { type: 'json' };
 import author from '../authoring.json' with { type: 'json' };
@@ -517,6 +518,7 @@ class Library
 export function OpenSettingsLibrary()
 {
     return CustomModal({
+        documentKey: surfaces.ids.library,
         title: config.title,
         text: config.description,
         confirm: config.close,

@@ -106,6 +106,7 @@ export const state = {
     // Card templates: the working list and the last stored copy (cardTemplatesUi.js).
     templates: [],
     savedTemplates: [],
+    creationLinks: [],
     sandbox: structuredClone(DEFAULT_SANDBOX),
 };
 

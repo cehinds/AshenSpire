@@ -1,3 +1,4 @@
+import { ApplyWorldPreset, WorldTables } from '../config/worldPresets.js';
 // src/content/balance.js — every global tuning constant (SPEC §3.1(4))
 //
 // Code never embeds a balance number; a balance change is a one-file diff.
@@ -279,14 +280,14 @@ export const balance = {
   classMastery: balanceClassMastery,
   skill: balanceSkill,
   tagMechanics: balanceTagMechanics,
-  rewards: balanceRewards,
-  shop: balanceShop,
+  rewards: ApplyWorldPreset(WorldTables.rewards, balanceRewards),
+  shop: ApplyWorldPreset(WorldTables.shop, balanceShop),
   rest: balanceRest,
   combatRules: balanceCombatRules,
   recovery: balanceRecovery,
   hudBars: balanceHudBars,
   handRules: balanceHandRules,
-  classLevelBonus: balanceClassLevelBonus,
+  classLevelBonus: ApplyWorldPreset(WorldTables.bonus, balanceClassLevelBonus),
   staminaOrb: balanceStaminaOrb,
   smithing: balanceSmithing,
   cardUpgrades: balanceCardUpgrades,

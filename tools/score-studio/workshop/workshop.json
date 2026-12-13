@@ -74,6 +74,9 @@
         "compact": "compact"
     },
     "words": {
+        "invalidComponents": "Custom components must be a list in a playable game project.",
+        "componentReady": "Your scene is playable. Save to keep the project in this browser or export JSON to share it.",
+        "componentAdded": "Component added to this game. Undo removes it.",
         "addScene": "Add to project",
         "recover": "This toolset could not be loaded. Review the defaults. Save keeps a backup of the previous profile.",
         "none": "No saved projects yet.",

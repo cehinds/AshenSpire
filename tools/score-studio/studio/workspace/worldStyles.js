@@ -1,3 +1,4 @@
+import surfaces from './documents/documents.json' with { type: 'json' };
 import settings from './worldStyles.json' with { type: 'json' };
 import config from './authoring.json' with { type: 'json' };
 import routes from '../../contentEditor/contentApi.json' with { type: 'json' };
@@ -146,6 +147,7 @@ function render(view)
     view.picker = profilePicker(view);
     view.tools.replaceChildren(
         Field(words.profile, view.picker),
+        Button(surfaces.words.profiles, async () => (await import('./documents/profiles.js')).OpenPresets()),
         duplicateButton(view, false),
         duplicateButton(view, true),
         view.reset,
@@ -351,6 +353,7 @@ export async function OpenWorldStyles()
         const worlds = ReadWorlds(base);
         const stale = !await verifyBuild(worlds);
         await CustomModal({
+            documentKey: surfaces.ids.world,
             title: config.words.world,
             text: words.intro,
             confirm: config.words.close,

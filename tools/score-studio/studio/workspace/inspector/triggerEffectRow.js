@@ -18,6 +18,7 @@ import { ComposeChildren, ComposeControls } from './triggerComposeBlocks.js';
 import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { ValueButton } from './inspectorUi.js';
 import { RuleActionOptions, RulePickerIds } from './ruleLinkAction.js';
+import { TriggerAmountButton } from './amountActions.js';
 import { FormulaAmountNodes } from './triggerConditionParams.js';
 import { TriggerEffectChoices } from './triggerEffectChoices.js';
 import {
@@ -644,6 +645,14 @@ export function TriggerEffectRowNode(binding, row, part, totalEffects)
         effectTypeButton(binding, row, part),
         ...paramControls(binding, row, part),
     );
+    if (part.count)
+    {
+        const amount = TriggerAmountButton(line, binding, row, part);
+        if (amount)
+        {
+            controls.append(amount);
+        }
+    }
     const actions = El(DomTag.Div, triggerClasses.rowActions);
     if ((part.siblings ?? totalEffects) > 1)
     {

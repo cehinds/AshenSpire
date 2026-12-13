@@ -159,6 +159,7 @@ export function SnapshotState(overrides = {})
         galleryOrder: state.galleryOrder,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
+        creationLinks: state.creationLinks,
         gameContent: state.gameContent,
         contentEdits: overrides.contentEdits ?? ContentEditsSnapshot(),
         nextLabel: Object.hasOwn(overrides, historyTable.labelKey)
@@ -297,6 +298,7 @@ export function HasUnshippedEdits()
 export function IsDirty()
 {
     return HasUnshippedEdits()
+        || hasCustomEntries(state.creationLinks)
         || hasCustomEntries(state.customDecks)
         || LoadoutsChanged();
 }
@@ -326,6 +328,7 @@ export function RestoreSnapshot(snapshotText)
     state.artLayers = snapshot.artLayers;
     restoreOptionalFields(snapshot);
     state.subclassCatalog = snapshot.subclassCatalog || null;
+    state.creationLinks = Array.isArray(snapshot.creationLinks) ? snapshot.creationLinks : [];
     if (Array.isArray(snapshot.templates))
     {
         state.templates = snapshot.templates;

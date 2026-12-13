@@ -1,3 +1,4 @@
+import { ApplyWorldPreset, WorldTables } from '../config/worldPresets.js';
 // src/ui/displaySettings.js — the display-settings cluster, moved out of
 // src/main.js (code review H4 seam c): the HUD token projection, the UI-scale /
 // layout decider, the tap-size and card-size custom properties, and
@@ -575,7 +576,8 @@ export function BootMusicSource(settings, environment = {})
         return { folder: settings.musicFolder, indexed: false };
     }
     // A double-clicked web edition can read local art but cannot fetch a Web Audio track.
-    const indexed = /^https?:$/.test(protocol) && !world?.synth;
+    const source = ApplyWorldPreset(WorldTables.presentation, world);
+    const indexed = /^https?:$/.test(protocol) && !source?.synth;
     const folder = indexed
         ? SHIPPED_MUSIC_FOLDER
         : '';

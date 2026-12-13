@@ -1,5 +1,6 @@
 // Starts the Studio's projects at boot: picks where they are kept, opens the project the last
 // visit left open, and gives the menus and the title-bar label their handles on StudioUi.
+import { SetReviewCheckpoint } from '../studio/workspace/review/checkpoint.js';
 import { StorageKeys } from '../studio/kit/storage.js';
 import {
     DRAFT_STORAGE_KEY,
@@ -7,6 +8,7 @@ import {
 } from '../studio/draft.js';
 import {
     HasUnshippedEdits,
+    SnapshotState,
     RefreshDirtyStatus,
     RemovedCoreIds,
 } from '../studio/history.js';
@@ -80,6 +82,7 @@ function freshGameSnapshot()
         editedItems: [],
         customClasses: [],
         templates: [],
+        creationLinks: [],
     };
 }
 
@@ -161,7 +164,13 @@ function createSession(backend)
         decksDifferFromFile: () => Boolean(
             StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks),
         ),
-        onSaved: () => RefreshDirtyStatus(),
+        captureReview: SnapshotState,
+        onRenamed: RefreshDirtyStatus,
+        onSaved: checkpoint =>
+        {
+            SetReviewCheckpoint(checkpoint, true);
+            RefreshDirtyStatus();
+        },
         draftRestored: () => StudioUi.draftRestored,
         handoffApplied: () => Boolean(StudioUi.handoffDraft),
         commitFocusedField: () => CommitFocusedField(IsTextEntry),

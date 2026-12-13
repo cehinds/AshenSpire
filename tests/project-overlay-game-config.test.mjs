@@ -2,9 +2,12 @@
 // a switched module changes only the copy's lock, and the repository is left as it was.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import {
     mkdtempSync,
+    readdirSync,
     readFileSync,
+    readlinkSync,
     rmSync,
     writeFileSync,
 } from 'node:fs';
@@ -37,6 +40,40 @@ function pathIn(folder, repoPath)
 function textOf(path)
 {
     return readFileSync(path, fixture.encoding).replace(lineBreakPattern, fixture.lineBreak);
+}
+
+// Include local changes and untracked sources. A link is recorded without walking its target.
+function collectDigests(folder, entries)
+{
+    for (const child of readdirSync(join(ROOT, folder), { withFileTypes: true }))
+    {
+        const path = join(folder, child.name);
+        const file = join(ROOT, path);
+        if (child.isDirectory())
+        {
+            entries.set(path, null);
+            collectDigests(path, entries);
+        }
+        else if (child.isSymbolicLink())
+        {
+            entries.set(path, { link: readlinkSync(file) });
+        }
+        else
+        {
+            const hash = createHash(fixture.digest);
+            entries.set(path, hash.update(readFileSync(file)).digest(fixture.outputEncoding));
+        }
+    }
+}
+
+function sourceDigests()
+{
+    const entries = new Map();
+    for (const folder of fixture.guardedFolders)
+    {
+        collectDigests(folder, entries);
+    }
+    return entries;
 }
 
 function buildCopy(edit)
@@ -101,6 +138,14 @@ test(fixture.names.switched, () =>
 
 test(fixture.names.clean, () =>
 {
-    const run = spawnSync(fixture.gitCommand, fixture.gitArgs, { cwd: ROOT });
-    assert.equal(run.status, 0);
+    const before = sourceDigests();
+    const tempDir = buildCopy(switchModule);
+    try
+    {
+        assert.deepEqual(sourceDigests(), before);
+    }
+    finally
+    {
+        rmSync(tempDir, { recursive: true, force: true });
+    }
 });

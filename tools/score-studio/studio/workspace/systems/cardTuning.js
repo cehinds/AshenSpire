@@ -1,6 +1,8 @@
+import surfaces from '../documents/documents.json' with { type: 'json' };
 // The same cost writers and score engine as Card basics. A preview is a copy,
 // and committing pins the pair in exactly one existing Studio history entry.
 import { DomEvent, DomTag } from '../../kit/dom.js';
+import { state, StudioUi } from '../../studioState.js';
 import { ScoreCardEntry } from '../../cardModel.js';
 import { MutateSelectedCard } from '../../cardEdit.js';
 import { IsPriceFixed, PinStudioMana, PinStudioStamina } from '../../chargedCosts.js';
@@ -88,8 +90,9 @@ function apply(view)
 {
     try
     {
-        const active = current();
-        if (!active || JSON.stringify(active) !== JSON.stringify(view.card))
+        const active = state.cards.find(card => card.id === view.card.id);
+        if (!active || view.project !== StudioUi.projectSession?.Id
+            || JSON.stringify(active) !== JSON.stringify(view.card))
         {
             throw new Error(words.staleCard);
         }
@@ -119,6 +122,7 @@ function fill(box, card, profile)
     const field = config.groups.flatMap(group => group.fields)
         .find(spec => spec.id === config.slots.expression);
     const view = {
+        project: StudioUi.projectSession?.Id,
         card: structuredClone(card),
         profile,
         key: Select(config.resources, profile.resource),
@@ -169,7 +173,8 @@ export function OpenTuning()
         return Modal({ title: words.tune, text });
     }
     return CustomModal({
-        title: words.tune,
+        documentKey: [surfaces.ids.tuning, card.id].join(surfaces.symbols.key),
+        title: [words.tune, card.name].join(author.separator),
         text: words.quick,
         confirm: words.close,
         cancelLabel: '',

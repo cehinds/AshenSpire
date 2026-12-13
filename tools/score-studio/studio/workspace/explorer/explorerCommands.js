@@ -22,7 +22,7 @@ import { NewBaseFor } from './explorerHierarchy.js';
 import { FolderKind } from './explorerMenuModel.js';
 import { CopyToClipboard } from '../hosted/outputClipboard.js';
 import { OpenGitChangesTab } from '../hosted/gitPane.js';
-import { Modal } from '../kit/modal.js';
+import { InlineName } from '../quickControls/rename.js';
 import { WorkspaceToast } from '../kit/toast.js';
 
 const { kinds } = explorer;
@@ -104,21 +104,32 @@ function navigate(actionName, file)
     });
 }
 
-async function renameFile(file)
+/**
+ * Inline rename shared by the Gallery and Solution Explorer.
+ * @param {HTMLElement} anchor Row or tile.
+ * @param {object} record Named Studio record.
+ */
+export function RenameInline(anchor, record)
 {
-    const typed = await Modal({
-        title: words('ask.renameTitle', { name: file.label || file.name }),
-        text: words('ask.renameText'),
-        input: file.label,
-        confirm: words('ask.renameConfirm'),
-        cancelValue: NO_ACTION,
-    });
-    const name = typeof typed === 'string'
-        ? typed.trim()
-        : '';
-    if (name && name !== file.label)
+    const {
+        kind,
+        id,
+        name,
+    } = record;
+    const rename = RENAMERS[kind];
+    if (rename && anchor?.isConnected)
     {
-        RENAMERS[file.kind](file.ref, name);
+        InlineName(
+            anchor,
+            name,
+            next =>
+            {
+                if (next !== name)
+                {
+                    rename(id, next);
+                }
+            },
+        );
     }
 }
 
@@ -198,7 +209,11 @@ function fileRunners(file, hooks)
         peekJson: () => navigate(nav.actions.peekJson, file),
         goToCode: () => navigate(nav.actions.goToCode, file),
         findReferences: () => navigate(nav.actions.findReferences, file),
-        rename: () => renameFile(file),
+        rename: () => RenameInline(hooks.row, {
+            kind: file.kind,
+            id: file.ref,
+            name: file.label || file.name,
+        }),
         duplicate: () => RunTileAction(tileHandlers.actions.duplicate, tilePayload(file)),
         delete: () => RunTileAction(tileHandlers.actions.delete, tilePayload(file)),
     };

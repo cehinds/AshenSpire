@@ -9,7 +9,9 @@ import { selectedWeaponSequence } from '../../../../../src/model/selectedWeaponS
 import { alternativeCardAnimations } from '../../../../../src/content/alternativeCardAnimations.js';
 import { alternativeSelectedStances } from '../../../../../src/content/alternativeSelectedStances.js';
 import { playerHurtFrames } from '../../../../../src/content/playerHurtFrames.js';
-import { enemyExpansion } from '../../../../../src/content/enemyExpansion.js';
+import editor from '../../../contentEditor/contentEditor.json' with { type: 'json' };
+import { GameRootOf } from '../../../contentEditor/contentConfig.js';
+import { conceptEnemyIds, enemyExpansion } from '../../../../../src/content/enemyExpansion.js';
 import { enemyStanceSprites } from '../../../../../src/content/enemyStanceSprites.js';
 import { FillTemplate } from '../../../../../src/model/textTemplate.js';
 import boxArtConfig from '../../boxArt/boxArt.json' with { type: 'json' };
@@ -331,6 +333,30 @@ function playerReactionFile(hydrated, reactionKey, binding)
     return byKey[reactionKey] ?? set?.references?.[spriteMap.equipReactionRoles[reactionKey]] ?? strings.empty;
 }
 
+function enemyReaction(id, key)
+{
+    const useExpansion = conceptEnemyIds.includes(id);
+    const source = useExpansion
+        ? codeFiles.enemyExpansion
+        : codeFiles.enemyStates;
+    const action = spriteMap.expansionReactions[key];
+    const pose = useExpansion
+        ? enemyExpansion[id].actions?.[action]?.[0]?.pose
+        : spriteMap.enemyStatePoses[key];
+    const pattern = useExpansion
+        ? assetPatterns.enemyExpansion
+        : assetPatterns.enemyState;
+    return {
+        file: pose
+            ? FillTemplate(pattern, { id, pose })
+            : strings.empty,
+        codeRef: {
+            file: FillTemplate(source, { root: GameRootOf(editor) }),
+            anchor: id,
+        },
+    };
+}
+
 function resolveReaction(hydrated, reactionKey, binding)
 {
     const override = hydrated?.sprites?.reactions?.[reactionKey];
@@ -347,15 +373,9 @@ function resolveReaction(hydrated, reactionKey, binding)
             },
         };
     }
-    const pose = spriteMap.enemyStatePoses[reactionKey];
-    const enemyFile = pose
-        ? FillTemplate(assetPatterns.enemyState, {
-            id: hydrated.id,
-            pose,
-        })
-        : strings.empty;
-    const file = hydrated.enemy
-        ? enemyFile
+    const enemy = hydrated.enemy && enemyReaction(hydrated.id, reactionKey);
+    const file = enemy
+        ? enemy.file
         : playerReactionFile(hydrated, reactionKey, binding);
     return {
         key: reactionKey,
@@ -364,7 +384,7 @@ function resolveReaction(hydrated, reactionKey, binding)
         sourceKind: file
             ? sourceKinds.inherited
             : sourceKinds.missing,
-        codeRef: {
+        codeRef: enemy?.codeRef ?? {
             file: codeFiles.selectedWeaponSequences,
             anchor: anchors.selectedWeapon,
         },

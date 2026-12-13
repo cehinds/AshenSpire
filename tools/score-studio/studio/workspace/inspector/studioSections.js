@@ -4,6 +4,8 @@
 import layout from '../config/propertyLayout.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { DomTag } from '../../kit/dom.js';
+import { SectionExtras, SectionMode } from './designerModes.js';
+import { FavoriteRows } from './designerActions.js';
 import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { BindSections } from '../panels/panelsSections.js';
@@ -96,7 +98,7 @@ function labelNode(card, sectionId)
 
 function rowContent(card, sectionId)
 {
-    const rows = RowBuilders[sectionId](card);
+    const rows = FavoriteRows(sectionId, RowBuilders[sectionId](card));
     return rows.length
         ? rows.map((row) => rowNode(card, row))
         : [MutedLine(studioWords([sectionId, studioSections.noneWordId].join(PATH_SEP)))];
@@ -110,9 +112,12 @@ function sectionNodes(card, sectionId)
     const face = sectionId === UPGRADES_SECTION
         ? UpgradeFaceNode(card)
         : null;
+    const label = labelNode(card, sectionId);
+    label.dataset.inspectorMode = SectionMode(sectionId, layout.scopes.studio);
     return [
-        labelNode(card, sectionId),
+        label,
         ...content,
+        ...SectionExtras(sectionId, layout.scopes.studio),
         ...(face
             ? [face]
             : []),

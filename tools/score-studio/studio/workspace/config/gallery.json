@@ -29,7 +29,17 @@
     "key": "key",
     "$note_key": "The data attribute that holds an entry's id on its tile."
   },
+  "gesture": {
+    "middle": 1,
+    "edit": "Edit in tab",
+    "fork": "Open independent copy",
+    "references": "Find references",
+    "tip": "Select to inspect. Double-click to edit. Middle-click for a copy. Alt+click for references.",
+    "space": " "
+  },
   "selectors": {
+    "activeTile": ".tile.current[data-key]",
+    "grid": "#grid",
     "sectionNode": ".c-section[data-node]",
     "sectionPane": ".c-panel[data-pane]",
     "hiddenFrame": "[hidden]",
@@ -99,6 +109,7 @@
     "block": "nearest"
   },
   "layout": {
+    "revealPadding": 58,
     "$note": "One combined set (row B's Group): one holder before the sections, which hide while it shows; a type the Filter hides hides its section.",
     "combinedClass": "gallery-combined",
     "combinedSelector": ":scope > .gallery-combined",

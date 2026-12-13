@@ -1,0 +1,410 @@
+{
+    "world": {
+        "id": "journeyWorld",
+        "version": 1,
+        "label": "Journey world",
+        "description": "Change the setting, ending text, colors and score currency of a journey.",
+        "requires": [],
+        "conflicts": [],
+        "fields": [
+            {
+                "id": "title",
+                "label": "World title",
+                "default": "Sunwake Couriers",
+                "type": "text",
+                "min": 1,
+                "max": 250
+            },
+            {
+                "id": "region",
+                "label": "Region",
+                "default": "The floating archipelago",
+                "type": "text",
+                "min": 1,
+                "max": 250
+            },
+            {
+                "id": "currency",
+                "label": "Score name",
+                "default": "Renown",
+                "type": "text",
+                "min": 1,
+                "max": 250
+            },
+            {
+                "id": "victory",
+                "label": "Victory",
+                "default": "The seeds burst into morning glory. A new sun rises over the gardens.",
+                "type": "text",
+                "min": 1,
+                "max": 250
+            },
+            {
+                "id": "failure",
+                "label": "Missed goal",
+                "default": "Your parcel arrives too late. Try another route and pair your resources.",
+                "type": "text",
+                "min": 1,
+                "max": 250
+            },
+            {
+                "id": "stranded",
+                "label": "Stranded",
+                "default": "Your glider has run out of energy. Stock up at the market next time.",
+                "type": "text",
+                "min": 1,
+                "max": 250
+            },
+            {
+                "id": "sky",
+                "label": "Sky",
+                "default": "#485693",
+                "type": "color"
+            },
+            {
+                "id": "ground",
+                "label": "Distance",
+                "default": "#152238",
+                "type": "color"
+            },
+            {
+                "id": "sun",
+                "label": "Sun and highlights",
+                "default": "#ffdb83",
+                "type": "color"
+            }
+        ]
+    },
+    "manifest": {
+        "id": "expedition",
+        "version": 1,
+        "label": "Expedition",
+        "description": "Design playable classes, resource actions and a route through connected encounters.",
+        "requires": [
+            {
+                "id": "journeyWorld",
+                "version": 1
+            }
+        ],
+        "conflicts": [],
+        "fields": [
+            {
+                "id": "goal",
+                "label": "Score required at the finish",
+                "type": "integer",
+                "min": 0,
+                "max": 999999,
+                "default": 17
+            },
+            {
+                "id": "rules",
+                "type": "json",
+                "label": "Journey designer",
+                "default": {
+                    "definitions": [
+                        {
+                            "id": "wind",
+                            "name": "Tailwind",
+                            "min": 0,
+                            "max": 6,
+                            "start": 2,
+                            "control": "stepper",
+                            "overflow": "clamp",
+                            "actions": [
+                                {
+                                    "name": "Catch an updraft",
+                                    "delta": 2,
+                                    "base": 1,
+                                    "factor": 0,
+                                    "variable": "wind"
+                                },
+                                {
+                                    "name": "Sail",
+                                    "delta": -2,
+                                    "base": 3,
+                                    "factor": 1,
+                                    "variable": "glow"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "glow",
+                            "name": "Sunlight",
+                            "min": 0,
+                            "max": 6,
+                            "start": 2,
+                            "control": "stepper",
+                            "overflow": "clamp",
+                            "actions": [
+                                {
+                                    "name": "Charge the lens",
+                                    "delta": 2,
+                                    "base": 1,
+                                    "factor": 0,
+                                    "variable": "glow"
+                                },
+                                {
+                                    "name": "Shine",
+                                    "delta": -2,
+                                    "base": 3,
+                                    "factor": 1,
+                                    "variable": "wind"
+                                }
+                            ]
+                        }
+                    ],
+                    "classes": [
+                        {
+                            "name": "Windwright",
+                            "story": "Your glider follows the air currents. Sail far while your lens is full.",
+                            "resource": "wind",
+                            "start": 4,
+                            "bonus": 1
+                        },
+                        {
+                            "name": "Lightkeeper",
+                            "story": "You carry a sun prism. Gather wind before lighting the route.",
+                            "resource": "glow",
+                            "start": 4,
+                            "bonus": 1
+                        }
+                    ],
+                    "stages": [
+                        {
+                            "title": "The drifting docks",
+                            "story": "The last mailship has gone. A parcel of sunrise seeds must reach the floating gardens before night.",
+                            "choices": [
+                                {
+                                    "label": "Ride the warm air",
+                                    "resource": "wind",
+                                    "action": 0,
+                                    "result": "An updraft lifts your glider into clear sky."
+                                },
+                                {
+                                    "label": "Open the sun prism",
+                                    "resource": "glow",
+                                    "action": 0,
+                                    "result": "The sunrise fills your lens with liquid gold."
+                                }
+                            ]
+                        },
+                        {
+                            "title": "The glass ravine",
+                            "story": "Bright crystal spires turn the pass into a maze. A tiny signal blinks on the far side.",
+                            "choices": [
+                                {
+                                    "label": "Skim between the spires",
+                                    "resource": "wind",
+                                    "action": 1,
+                                    "result": "You thread the gap and spot the signal tower."
+                                },
+                                {
+                                    "label": "Trace a path of light",
+                                    "resource": "glow",
+                                    "action": 1,
+                                    "result": "A ribbon of reflections guides you through."
+                                }
+                            ]
+                        },
+                        {
+                            "title": "Cloudmarket",
+                            "story": "A caravan of sky whales sails past a market built on thunderheads. Cross now or pause to gather supplies.",
+                            "choices": [
+                                {
+                                    "label": "Fly beside the whales",
+                                    "resource": "wind",
+                                    "action": 1,
+                                    "result": "The caravan takes you to the last checkpoint."
+                                },
+                                {
+                                    "label": "Signal the ferryman",
+                                    "resource": "glow",
+                                    "action": 1,
+                                    "result": "The ferryman meets you at the edge of the cloud."
+                                },
+                                {
+                                    "label": "Rest in the windmills",
+                                    "resource": "wind",
+                                    "action": 0,
+                                    "result": "The mill blades refill your sails."
+                                },
+                                {
+                                    "label": "Visit the mirror roof",
+                                    "resource": "glow",
+                                    "action": 0,
+                                    "result": "The mirrors send one last beam into your lens."
+                                }
+                            ]
+                        },
+                        {
+                            "title": "The night bridge",
+                            "story": "The gardens are going dark. One final crossing remains.",
+                            "choices": [
+                                {
+                                    "label": "Race the setting sun",
+                                    "resource": "wind",
+                                    "action": 1,
+                                    "result": "You land among the sleeping vines."
+                                },
+                                {
+                                    "label": "Light the landing beacon",
+                                    "resource": "glow",
+                                    "action": 1,
+                                    "result": "A thousand tiny leaves turn toward your beacon."
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "editor": {
+        "tabs": {
+            "classes": "Classes",
+            "resources": "Resources",
+            "stages": "Encounters"
+        },
+        "labels": {
+            "name": "Class name",
+            "story": "Description",
+            "resource": "Resource",
+            "start": "Starting amount",
+            "bonus": "Bonus points on every use",
+            "title": "Encounter title",
+            "action": "Resource action",
+            "label": "Choice",
+            "result": "Outcome"
+        },
+        "keys": {
+            "name": "name",
+            "story": "story",
+            "resource": "resource",
+            "start": "start",
+            "bonus": "bonus",
+            "action": "action",
+            "label": "label",
+            "result": "result",
+            "title": "title",
+            "role": "role",
+            "stage": "stage"
+        },
+        "first": "classes",
+        "newClass": "New class",
+        "newStory": "Describe this class.",
+        "newScene": "New encounter",
+        "newPrompt": "What happens next?",
+        "newChoice": "New choice",
+        "newResult": "You continue your journey."
+    },
+    "words": {
+        "goal": "Goal",
+        "select": "Choose your class",
+        "trigger": "Use",
+        "restart": "Start over",
+        "victory": "Delivered",
+        "lost": "Missed delivery",
+        "stuck": "Stranded",
+        "score": "Score",
+        "bonus": "bonus",
+        "stage": "Stop",
+        "per": "each use",
+        "finish": "Complete the route and earn",
+        "start": "starts at",
+        "blocked": "Unavailable at this balance",
+        "edit": "Edit",
+        "invalid": "The journey needs at least one resource, class and encounter with choices.",
+        "classIssue": "Each class needs a unique name, a valid starting amount for its resource, and an integer bonus.",
+        "sceneIssue": "Every encounter and choice needs a title, description and a valid resource action.",
+        "empty": "Choose an action to continue.",
+        "history": "Journey log",
+        "addClass": "Add class",
+        "addScene": "Add encounter",
+        "addChoice": "Add choice",
+        "remove": "Remove",
+        "up": "Earlier",
+        "down": "Later",
+        "detail": "Design the class bonus and starting supply. Other resources use their normal starting amounts.",
+        "hint": "Choices apply a resource action and advance one stop. The class bonus applies whenever its matching resource changes.",
+        "actions": "Choices",
+        "missing": "Missing resource or action",
+        "change": "Change",
+        "safe": "The result is outside the safe numeric range.",
+        "reset": "Reset journey rules",
+        "to": "→",
+        "steps": "Route",
+        "max": "Maximum",
+        "failure": "Missed delivery",
+        "linked": "An expedition class or choice uses this resource or action. Change its selection before removing it."
+    },
+    "spaces": {
+        "slash": " / ",
+        "dot": " · ",
+        "space": " ",
+        "colon": ": ",
+        "plus": "+",
+        "comma": ", "
+    },
+    "classes": {
+        "game": "expedition-game",
+        "sky": "expedition-sky",
+        "eyebrow": "expedition-eyebrow",
+        "title": "expedition-title",
+        "subtitle": "expedition-subtitle",
+        "path": "expedition-path",
+        "point": "expedition-point",
+        "active": "expedition-active",
+        "past": "expedition-past",
+        "heading": "expedition-heading",
+        "cards": "expedition-cards",
+        "option": "expedition-option",
+        "detail": "expedition-detail",
+        "chip": "expedition-chip",
+        "stats": "expedition-stats",
+        "meter": "expedition-meter",
+        "line": "expedition-line",
+        "actions": "expedition-actions",
+        "muted": "expedition-muted",
+        "hero": "expedition-hero",
+        "story": "expedition-story",
+        "result": "expedition-result",
+        "trace": "expedition-trace",
+        "panel": "expedition-panel",
+        "edit": "expedition-edit",
+        "entry": "expedition-entry",
+        "editor": "expedition-editor",
+        "tabs": "expedition-tabs",
+        "field": "expedition-field",
+        "flex": "expedition-flex",
+        "block": "expedition-block",
+        "selected": "expedition-selected",
+        "caption": "expedition-caption",
+        "warning": "expedition-warning",
+        "meta": "expedition-meta",
+        "description": "expedition-description",
+        "sun": "expedition-sun",
+        "cloud": "expedition-cloud",
+        "island": "expedition-island",
+        "score": "expedition-score",
+        "progress": "expedition-progress",
+        "name": "expedition-name"
+    },
+    "style": {
+        "sky": "--route-sky",
+        "ground": "--route-ground",
+        "sun": "--route-sun",
+        "fill": "--route-fill"
+    },
+    "stages": {
+        "choose": "select",
+        "active": "active",
+        "victory": "victory",
+        "lost": "failure",
+        "stuck": "stuck"
+    },
+    "history": 1,
+    "percent": 100,
+    "suffix": "%",
+    "space": " ",
+    "editorTarget": "stages"
+}

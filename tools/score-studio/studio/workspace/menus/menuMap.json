@@ -11,6 +11,7 @@
       { "head": "workspaceTopbar.menus.heads.project" },
       { "command": "menu-project-new", "icon": "+" },
       { "command": "menu-project-load", "icon": "📂" },
+      { "action": "reviewChanges" },
       { "command": "menu-studio-save", "icon": "⤓" },
       { "command": "menu-project-save-as" },
       { "command": "menu-start-option-save" },
@@ -166,13 +167,21 @@
     "Tools": [
       { "section": "pinnedTools" },
       { "action": "workspaceDesk" },
-        { "action": "settingsLibrary" },
+      { "action": "createObject" },
+      { "action": "workspaceAppearance" },
+      { "action": "keyboardSettings" },
+      { "action": "settingsLibrary" },
+      { "action": "balanceSheet" },
+      { "action": "inspectObjects" },
+      { "action": "independentPanel" },
       { "action": "projectHealth" },
       { "action": "workshop" },
+      { "action": "extensionDesigner" },
       { "action": "projectSystems" },
       { "action": "cardTuning" },
       { "action": "ruleLab" },
       { "action": "worldStyles" },
+      { "action": "worldPresets" },
       "-",
       { "head": "workspaceTopbar.menus.heads.cardTools" },
       { "command": "btn-generate-cards", "icon": "✦" },
@@ -236,7 +245,7 @@
       { "section": "menuBar" }
     ],
     "Help": [
-      { "labelKey": "workspaceTopbar.menus.items.shortcuts", "icon": "?", "notWired": true },
+      { "action": "keyboardSettings" },
       { "info": "desktop-version", "icon": "i" }
     ]
   },
