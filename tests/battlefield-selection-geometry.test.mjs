@@ -4,8 +4,10 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { SPRITE_VISUAL_REFRESH_EVENT } from '../src/model/spriteRigOverrides.js';
 
-const stage = new URL('../src/ui/components/battlefieldStage.js', import.meta.url);
-const source = readFileSync(stage, 'utf8');
+const source = readFileSync(
+    new URL('../src/ui/components/battlefieldStage.js', import.meta.url),
+    'utf8',
+);
 
 test('rebuilding detailed HUD racks preserves reserved artwork headroom', () => {
   const start = source.indexOf('      const racked = ');

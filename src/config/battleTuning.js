@@ -31,10 +31,6 @@ checkRange({
     settleMs: tracking.settleMs,
 }, 0);
 
-export {
-    actShapes,
-    battlefield,
-    encounterRules,
-    enemyBehavior,
-    formationLayout,
-};
+export { actShapes, battlefield };
+export { encounterRules, enemyBehavior };
+export { formationLayout };

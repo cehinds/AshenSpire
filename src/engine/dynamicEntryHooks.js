@@ -5,11 +5,13 @@
 import { dynamicEntryHooks as config } from '../content/generated/dynamicEntryHooks.js';
 import { ActiveStanceEntriesFor } from '../model/stanceList.js';
 import { TriangleRules } from '../model/simpleCombatFlags.js';
-import { EntrySources, RegisterDynamicEntrySource } from '../model/dynamicEntrySources.js';
-export {
+import {
     DynamicEntryModifiers,
+    EntrySources,
     RegisterDynamicEntrySource,
 } from '../model/dynamicEntrySources.js';
+
+export { DynamicEntryModifiers, RegisterDynamicEntrySource };
 
 export const DYNAMIC_ENTRY_SOURCES = Object.freeze(
     Object.fromEntries(Object.keys(config.sources || {}).map(id => [id, id])),
