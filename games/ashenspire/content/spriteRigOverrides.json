@@ -8009,6 +8009,2148 @@
               "isContact": false
             }
           ]
+        },
+        "heavy-hold-block": {
+          "label": "Heavy / Defend idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-block"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 11.4,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 11.653,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 12.667,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 13.933,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 14.44,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 13.933,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 12.92,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 11.907,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 11.147,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 10.893,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 10.893,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-block-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 11.147,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "heavy-hold-attack": {
+          "label": "Heavy / Attack idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-attack"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -42.307,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -42.813,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.067,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.32,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.827,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.32,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -42.56,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-attack-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -42.053,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "heavy-hold-smash": {
+          "label": "Heavy / Smash idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-smash"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.28,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.787,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.547,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.547,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.8,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -42.053,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.8,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.533,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.027,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "heavy-hold-smash-alt": {
+          "label": "Heavy / Counter idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-smash-alt"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -36.48,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -37.24,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -37.747,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -38,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -38.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -38,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -37.747,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -36.733,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-smash-alt-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -36.227,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "heavy-hold-sweep": {
+          "label": "Heavy / Sweep idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-sweep"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.02133,
+              "offsetX": 0.76,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.024,
+              "offsetX": 0.76,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.02667,
+              "offsetX": 0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.02667,
+              "offsetX": 0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.024,
+              "offsetX": 0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.024,
+              "offsetX": 0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.02133,
+              "offsetX": 0,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01867,
+              "offsetX": -0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.016,
+              "offsetX": -0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.016,
+              "offsetX": 0,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01333,
+              "offsetX": 0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-sweep-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.016,
+              "offsetX": 0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "heavy-hold-cast": {
+          "label": "Heavy / Cast idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-cast"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 7.853,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 7.093,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.84,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.84,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.587,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.333,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.333,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.08,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.333,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.587,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 7.347,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/heavy-hold-cast-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 8.107,
+              "offsetY": 19.253,
+              "isContact": false
+            }
+          ]
+        },
+        "medium-hold-block": {
+          "label": "Medium / Defend idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "medium-hold-block"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 11.4,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 11.653,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 12.92,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 13.933,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 14.693,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 13.933,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 12.667,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 11.907,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 11.147,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 10.64,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 10.893,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-block-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48533,
+              "offsetX": 11.147,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "light-hold-block": {
+          "label": "Light / Defend idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "light-hold-block"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 11.4,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 11.653,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 12.667,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 14.187,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 14.44,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 13.933,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 12.667,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 11.907,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 11.147,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 10.893,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 10.893,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-block-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.48267,
+              "offsetX": 11.147,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "medium-hold-attack": {
+          "label": "Medium / Attack idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "medium-hold-attack"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -42.053,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -42.813,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.067,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.32,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.827,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -43.32,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -42.56,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-attack-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -42.053,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "light-hold-attack": {
+          "label": "Light / Attack idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "light-hold-attack"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -42.053,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -42.813,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -43.067,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -43.32,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -43.32,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -42.56,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-attack-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.056,
+              "offsetX": -42.053,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "medium-hold-smash": {
+          "label": "Medium / Smash idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "medium-hold-smash"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.28,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.787,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.547,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.8,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.8,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.8,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.533,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.027,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "light-hold-smash": {
+          "label": "Light / Smash idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "light-hold-smash"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.28,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.787,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.547,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.8,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.8,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.8,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.533,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.44533,
+              "offsetX": -40.027,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "medium-hold-smash-alt": {
+          "label": "Medium / Counter idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "medium-hold-smash-alt"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -36.733,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -37.493,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -37.747,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -37.24,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-smash-alt-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -36.48,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "light-hold-smash-alt": {
+          "label": "Light / Counter idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "light-hold-smash-alt"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -36.733,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -37.493,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -38.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -37.747,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -36.987,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-smash-alt-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -36.48,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "medium-hold-sweep": {
+          "label": "Medium / Sweep idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "medium-hold-sweep"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01867,
+              "offsetX": 0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.02133,
+              "offsetX": 0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.024,
+              "offsetX": 0,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.024,
+              "offsetX": 0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.024,
+              "offsetX": 0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.02133,
+              "offsetX": 0,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01867,
+              "offsetX": -0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.016,
+              "offsetX": -0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.016,
+              "offsetX": -0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01333,
+              "offsetX": -0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01333,
+              "offsetX": 0,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-sweep-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01333,
+              "offsetX": 0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "light-hold-sweep": {
+          "label": "Light / Sweep idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "light-hold-sweep"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1,
+              "offsetX": 0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.00267,
+              "offsetX": 0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.008,
+              "offsetX": 0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.008,
+              "offsetX": 0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.00533,
+              "offsetX": 0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.00267,
+              "offsetX": 0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.00267,
+              "offsetX": -0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1,
+              "offsetX": -0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.99733,
+              "offsetX": -0.507,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.99467,
+              "offsetX": -0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.99467,
+              "offsetX": 0,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-sweep-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.99733,
+              "offsetX": 0.253,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "medium-hold-cast": {
+          "label": "Medium / Cast idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "medium-hold-cast"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 7.6,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 6.84,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 6.587,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 6.587,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 6.333,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 6.08,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 6.333,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 6.08,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 6.08,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 6.587,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 7.093,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/medium-hold-cast-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22667,
+              "offsetX": 7.853,
+              "offsetY": 19.253,
+              "isContact": false
+            }
+          ]
+        },
+        "light-hold-cast": {
+          "label": "Light / Cast idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "light-hold-cast"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 7.853,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 7.093,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.84,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.84,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.587,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.333,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.333,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.333,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.333,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 6.587,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 7.6,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/reaver/light-hold-cast-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.22933,
+              "offsetX": 8.107,
+              "offsetY": 19.253,
+              "isContact": false
+            }
+          ]
         }
       }
     },
@@ -9550,8 +11692,8 @@
               "file": "assets-display/heroes/rogue/rogue-attack-01.webp",
               "durationMs": 42,
               "weight": 1,
-              "scale": 1.01867,
-              "offsetX": -38.76,
+              "scale": 1.08,
+              "offsetX": -29.387,
               "offsetY": 21.28,
               "isContact": false
             },
@@ -9559,8 +11701,8 @@
               "file": "assets-display/heroes/rogue/rogue-attack-02.webp",
               "durationMs": 41,
               "weight": 1,
-              "scale": 1.01867,
-              "offsetX": -38.507,
+              "scale": 1.06933,
+              "offsetX": -29.387,
               "offsetY": 21.28,
               "isContact": false
             },
@@ -9568,8 +11710,8 @@
               "file": "assets-display/heroes/rogue/rogue-attack-03.webp",
               "durationMs": 42,
               "weight": 1,
-              "scale": 1.02933,
-              "offsetX": -37.747,
+              "scale": 1.04267,
+              "offsetX": -28.88,
               "offsetY": 21.28,
               "isContact": false
             },
@@ -9578,7 +11720,7 @@
               "durationMs": 42,
               "weight": 1,
               "scale": 1.032,
-              "offsetX": -38.507,
+              "offsetX": -30.907,
               "offsetY": 21.28,
               "isContact": false
             },
@@ -9587,7 +11729,7 @@
               "durationMs": 41,
               "weight": 1,
               "scale": 1.02133,
-              "offsetX": -40.787,
+              "offsetX": -36.48,
               "offsetY": 21.787,
               "isContact": false
             },
@@ -9595,7 +11737,7 @@
               "file": "assets-display/heroes/rogue/rogue-attack-06.webp",
               "durationMs": 42,
               "weight": 1,
-              "scale": 1.00533,
+              "scale": 1.01067,
               "offsetX": -43.067,
               "offsetY": 22.8,
               "isContact": false
@@ -9604,7 +11746,7 @@
               "file": "assets-display/heroes/rogue/rogue-attack-07.webp",
               "durationMs": 42,
               "weight": 1,
-              "scale": 0.98133,
+              "scale": 1.00533,
               "offsetX": -47.88,
               "offsetY": 22.8,
               "isContact": false
@@ -9613,7 +11755,7 @@
               "file": "assets-display/heroes/rogue/rogue-attack-08.webp",
               "durationMs": 41,
               "weight": 1,
-              "scale": 0.96267,
+              "scale": 0.976,
               "offsetX": -52.44,
               "offsetY": 22.8,
               "isContact": false
@@ -9623,7 +11765,7 @@
               "durationMs": 42,
               "weight": 1,
               "scale": 0.94933,
-              "offsetX": -53.96,
+              "offsetX": -53.707,
               "offsetY": 22.8,
               "isContact": false
             },
@@ -9767,8 +11909,8 @@
               "file": "assets-display/heroes/rogue/rogue-attack-24.webp",
               "durationMs": 42,
               "weight": 1,
-              "scale": 1.20533,
-              "offsetX": -19.507,
+              "scale": 1.21067,
+              "offsetX": -17.227,
               "offsetY": 8.613,
               "isContact": false
             },
@@ -9776,8 +11918,8 @@
               "file": "assets-display/heroes/rogue/rogue-attack-25.webp",
               "durationMs": 42,
               "weight": 1,
-              "scale": 1.10133,
-              "offsetX": -17.733,
+              "scale": 1.184,
+              "offsetX": -11.147,
               "offsetY": 7.6,
               "isContact": false
             },
@@ -9785,8 +11927,8 @@
               "file": "assets-display/heroes/rogue/rogue-attack-26.webp",
               "durationMs": 41,
               "weight": 1,
-              "scale": 1.09067,
-              "offsetX": -17.733,
+              "scale": 1.168,
+              "offsetX": -9.12,
               "offsetY": 7.6,
               "isContact": false
             }
@@ -10699,6 +12841,732 @@
               "weight": 1,
               "scale": 1.06133,
               "offsetX": -6.587,
+              "offsetY": 19.253,
+              "isContact": false
+            }
+          ]
+        },
+        "rogue-hold-block": {
+          "label": "Rogue / Defend idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-block",
+            "medium-hold-block",
+            "light-hold-block"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.992,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.99733,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.99733,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.99467,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.992,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.98933,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.98933,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.98933,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-block-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.98933,
+              "offsetX": -19.253,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "rogue-hold-attack": {
+          "label": "Rogue / Attack idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-attack",
+            "medium-hold-attack",
+            "light-hold-attack"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -29.387,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -28.88,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -28.373,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -28.12,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -28.12,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -28.627,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -29.133,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -29.64,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -29.893,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -30.4,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -30.4,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-attack-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.08,
+              "offsetX": -29.893,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "rogue-hold-smash": {
+          "label": "Rogue / Smash idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-smash",
+            "medium-hold-smash",
+            "light-hold-smash"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.208,
+              "offsetX": -38.253,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "rogue-hold-smash-alt": {
+          "label": "Rogue / Counter idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-smash-alt",
+            "medium-hold-smash-alt",
+            "light-hold-smash-alt"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.016,
+              "offsetX": -36.227,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01867,
+              "offsetX": -35.467,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.02133,
+              "offsetX": -35.213,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.02133,
+              "offsetX": -34.96,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01867,
+              "offsetX": -34.96,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01867,
+              "offsetX": -35.213,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.016,
+              "offsetX": -35.72,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01333,
+              "offsetX": -36.227,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01333,
+              "offsetX": -36.733,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01067,
+              "offsetX": -37.24,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01067,
+              "offsetX": -37.24,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-smash-alt-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.01067,
+              "offsetX": -36.733,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "rogue-hold-sweep": {
+          "label": "Rogue / Sweep idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-sweep",
+            "medium-hold-sweep",
+            "light-hold-sweep"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1,
+              "offsetX": -7.093,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.00267,
+              "offsetX": -6.587,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.00533,
+              "offsetX": -6.08,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.00533,
+              "offsetX": -5.827,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.00533,
+              "offsetX": -5.827,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.00267,
+              "offsetX": -6.333,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1,
+              "offsetX": -6.587,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1,
+              "offsetX": -7.093,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.99733,
+              "offsetX": -7.6,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.99467,
+              "offsetX": -7.853,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.99467,
+              "offsetX": -7.853,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-sweep-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 0.99467,
+              "offsetX": -7.6,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "rogue-hold-cast": {
+          "label": "Rogue / Cast idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-cast",
+            "medium-hold-cast",
+            "light-hold-cast"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.06133,
+              "offsetX": -5.827,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.06667,
+              "offsetX": -5.827,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.06933,
+              "offsetX": -5.827,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.06933,
+              "offsetX": -5.827,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.06667,
+              "offsetX": -5.827,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.06667,
+              "offsetX": -5.827,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.064,
+              "offsetX": -5.827,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.06133,
+              "offsetX": -5.827,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -5.827,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -5.827,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -5.827,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/rogue/rogue-hold-cast-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.05867,
+              "offsetX": -5.827,
               "offsetY": 19.253,
               "isContact": false
             }
@@ -13393,6 +16261,732 @@
               "weight": 1,
               "scale": 1.144,
               "offsetX": -12.16,
+              "offsetY": 19.253,
+              "isContact": false
+            }
+          ]
+        },
+        "starseer-hold-block": {
+          "label": "Starseer / Defend idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-block",
+            "medium-hold-block",
+            "light-hold-block"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -25.333,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -24.067,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -23.307,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -23.053,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -23.053,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -23.56,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -24.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -25.587,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -26.347,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -26.853,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -26.853,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-block-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.26667,
+              "offsetX": -26.347,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "starseer-hold-attack": {
+          "label": "Starseer / Attack idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-attack",
+            "medium-hold-attack",
+            "light-hold-attack"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -42.307,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -41.547,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -41.293,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -42.053,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -42.813,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -44.333,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -44.84,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -44.84,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-attack-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.20267,
+              "offsetX": -44.333,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "starseer-hold-smash": {
+          "label": "Starseer / Smash idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-smash",
+            "medium-hold-smash",
+            "light-hold-smash"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -37.747,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -36.733,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -35.213,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -34.707,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -34.96,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -35.72,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -36.733,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -38,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -39.267,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -39.773,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -39.773,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.4,
+              "offsetX": -39.013,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "starseer-hold-smash-alt": {
+          "label": "Starseer / Counter idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-smash-alt",
+            "medium-hold-smash-alt",
+            "light-hold-smash-alt"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -42.053,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -41.04,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -40.28,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -40.027,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -40.28,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -40.533,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -41.547,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -42.307,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -43.067,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -43.573,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-smash-alt-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.21333,
+              "offsetX": -43.067,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "starseer-hold-sweep": {
+          "label": "Starseer / Sweep idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-sweep",
+            "medium-hold-sweep",
+            "light-hold-sweep"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04,
+              "offsetX": -13.933,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04267,
+              "offsetX": -12.92,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -12.16,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -11.907,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.048,
+              "offsetX": -12.16,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04533,
+              "offsetX": -12.667,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04267,
+              "offsetX": -13.427,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04,
+              "offsetX": -14.187,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.04,
+              "offsetX": -14.947,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.03733,
+              "offsetX": -15.453,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.03733,
+              "offsetX": -15.453,
+              "offsetY": 21.28,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-sweep-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.03733,
+              "offsetX": -14.947,
+              "offsetY": 21.28,
+              "isContact": false
+            }
+          ]
+        },
+        "starseer-hold-cast": {
+          "label": "Starseer / Cast idle",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": true,
+          "triggers": [
+            "heavy-hold-cast",
+            "medium-hold-cast",
+            "light-hold-cast"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-01.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -11.907,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-02.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -10.893,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-03.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -10.133,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-04.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -9.373,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-05.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -9.627,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-06.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -10.133,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-07.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -11.147,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-08.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -11.907,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-09.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -12.667,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-10.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -13.427,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-11.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -13.427,
+              "offsetY": 19.253,
+              "isContact": false
+            },
+            {
+              "file": "assets-display/heroes/starseer/starseer-hold-cast-12.webp",
+              "durationMs": 140,
+              "weight": 1,
+              "scale": 1.11467,
+              "offsetX": -12.92,
               "offsetY": 19.253,
               "isContact": false
             }

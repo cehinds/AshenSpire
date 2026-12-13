@@ -27,7 +27,7 @@ import { warmImageBoundsWhenIdle } from './artBounds.js';
 import { createPaintGate, paintSignature } from './paintSignature.js';
 
 import { alternativeCardAnimationFamily, cardSequenceTiming, CARD_ANIMATION_ALIASES } from '../model/cardAnimationFamily.js';
-import { ArmourClipRules } from '../model/armourClips.js';
+import { ArmourClipRules, ArmourReactionFor } from '../model/armourClips.js';
 import { CreateArmourPlayback, ArmourPlacement } from './armourPlayback.js';
 import './liveOverlayBrowserHost.js';
 // The unsquashed body box keys the static aura cache, so a hit squash reuses its bitmap.
@@ -80,7 +80,10 @@ export function createAlternativeCardStage(classId, { armourId, still = false, w
   // by this head-to-feet body (combatSpriteGeometry), like every enemy.
   if (readyBody) el.dataset.bodyHeightRatio = String(bodyHeight * scale / 190);
   el.dataset.maximumHeightRatio = String((464-Math.min(...Object.values(frames).map(frame=>(frame.stageBounds || frame.bounds)[1])))/height);
-  const width = Math.max(256-family.frames.ready.bounds[0], family.frames.ready.bounds[2]-256)*2*scale;
+  // A narrow legacy outfit can underestimate the reach of a Score cape.
+  // Reserve a square around the anchor for the phone's screen-edge clamp.
+  const authoredWidth = Math.max(256-family.frames.ready.bounds[0], family.frames.ready.bounds[2]-256)*2*scale;
+  const width = playback ? Math.max(authoredWidth, ArmourClipRules.baseHeight) : authoredWidth;
   el.dataset.idleWidthRatio = String(width/190);
   // Selected poses share one canvas scale and floor. Reserve their full reach
   // for the viewport edge clamp without shrinking the readable idle body.
@@ -111,18 +114,19 @@ export function createAlternativeCardStage(classId, { armourId, still = false, w
   placeholder.setAttribute('role','img');placeholder.setAttribute('aria-label',classId+' character');
   placeholder.style.cssText='position:absolute;inset:0;pointer-events:none;';el.append(placeholder);
   async function preload(){
-    const motion = playback?.preload();
-    const results=await Promise.allSettled(Object.entries({ ...frames, ...selected.effects }).map(async([name,frame])=>{
+    const motion = playback?.preload({ progressive: true });
+    const results=await Promise.allSettled(Object.entries(playback ? { ready: frames.ready } : { ...frames, ...selected.effects }).map(async([name,frame])=>{
       // Keep the foreground body sharp at its fixed display scale on phones too.
       const image = await load(alternativeArtUrl(frame.path)).ready;
       if (!disposed) images.set(name, image);
     }));
-    await motion;
+    const score = await motion;
     if(disposed)return false;
+    if (score) results.push(...score);
     const failed=results.some(result=>result.status==='rejected');
     if(failed){el.dataset.artError='Character artwork could not load.';markArtPlaceholder(el,preload);}
     else{delete el.dataset.artError;el.removeAttribute(ART_PLACEHOLDER_ATTR);delete el.ashenRestoreArt;}
-    placeholder.hidden=images.has('ready');paint();warmBounds();
+    placeholder.hidden=images.has('ready');paint();if (!playback) warmBounds();
     if (playback?.moving()) wake();
     return !failed;
   }
@@ -295,7 +299,10 @@ export function createAlternativeCardStage(classId, { armourId, still = false, w
     }
     // A queued RAF can carry a timestamp from before synchronous first-paint
     // work. Never move the action clock backwards and count that work twice.
-    last=Math.max(last,now);paint(now);
+    last=Math.max(last,now);
+    // A held pose can span many refreshes. Keep action clocks responsive
+    // without resolving the rig and aura settings for identical idle pixels.
+    if (playing || flashAt!==null || bodyReaction || !playback || now >= playback.nextFrame()) paint(now);
     if (playing || flashAt!==null || bodyReaction || (playback?.moving() && el.isConnected))
     {
       request=requestAnimationFrame(tick);
@@ -318,7 +325,8 @@ export function createAlternativeCardStage(classId, { armourId, still = false, w
   const onVisualRefresh = async () =>
   {
     playback = createPlayback();
-    await playback?.preload();
+    if (!playback) return preload();
+    await playback.preload({ progressive: true });
     if (!disposed)
     {
       paint(performance.now(), true);
@@ -356,10 +364,21 @@ export function createAlternativeCardStage(classId, { armourId, still = false, w
     // Capability belongs to the selected profile, not transient bitmap readiness.
     // The receipt callback is chosen before its paced reaction runs, so an image
     // that finishes loading during the wind-up must still be eligible to play.
-    get reactionPoses(){return pilotFrames ? ['evade','guard-break','fully-defended','defend'].filter(kind=>selectedWeaponSequence(kind).poses.every(pose=>frames[pose])) : [];},
+    reactionForHit(event, fallback)
+    {
+      return playback ? ArmourReactionFor(event, fallback) : fallback;
+    },
+    get reactionPoses()
+    {
+      if (!pilotFrames) return playback ? [ArmourClipRules.guard.reaction] : [];
+      return ['evade','guard-break','fully-defended','defend'].filter(kind=>selectedWeaponSequence(kind).poses.every(pose=>frames[pose]));
+    },
     reactionTiming(kind,speed=ANIM_SPEEDS.normal){return selectedWeaponSequenceTiming(selectedWeaponSequence(kind),speed);},
     reactPose(kind, ms=280){
-      if(disposed || rest==='defeated' || !pilotFrames || !['evade','guard-break','fully-defended','defend'].includes(kind) || !selectedWeaponSequence(kind).poses.every(pose=>images.has(pose)))return false;
+      if(disposed || rest==='defeated')return false;
+      const block = playback && kind === ArmourClipRules.guard.reaction;
+      if (block && (still || reducedMotionRequested())) return false;
+      if (!block && (!pilotFrames || !['evade','guard-break','fully-defended','defend'].includes(kind) || !selectedWeaponSequence(kind).poses.every(pose=>images.has(pose))))return false;
       bodyReaction={kind,sequence:selectedWeaponSequence(kind),elapsed:0,last:performance.now(),duration:Number.isFinite(ms)&&ms>0?ms:280};
       paint();bodyReaction.last=performance.now();wake();return true;
     },
@@ -379,7 +398,13 @@ export function createAlternativeCardStage(classId, { armourId, still = false, w
     seek(action, time, duration=260){
       const sequence=family.sequences[action];if(!sequence||disposed)return false;
       if(request!==null)cancelAnimationFrame(request);request=null;
-      playing={action,sequence,duration};elapsed=time;paint();return true;
+      playing={action,sequence,duration};elapsed=time;paint();
+      // A paused scrub has no next RAF to pick up a cold frame.
+      const sought = playing;
+      playback?.pendingFrame()?.then(() => {
+        if (!disposed && playing === sought) paint();
+      }, () => {});
+      return true;
     },
     setRestPose(next='idle',{resume,immediate=false}={}){
       if(next===rest&&playing&&!resume)return;

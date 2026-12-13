@@ -18995,10 +18995,12 @@
       "$note": "",
       "on": true,
       "tests": {
+        "Combat loads current poses first and keeps the last available frame during a cold action": true,
         "Reaver equips the Score frame sets without leaking into other actors": true,
         "Rogue and Starseer use their own complete Score sets for each armour weight": true,
         "Score contact aligns with each existing game beat": true,
-        "Idle cycles, reduced flashes select clean art, defeat freezes on its final pose": true
+        "Idle cycles, reduced flashes select clean art, defeat freezes on its final pose": true,
+        "Defend raises guard once, loops every stance and reserves contact for a blocked attack": true
       }
     },
     "tests/receipt-reaction-pacing.test.mjs": {

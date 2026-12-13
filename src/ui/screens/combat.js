@@ -531,12 +531,19 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       return kind && stageFor(fxCtx.anchorFor(event.sourceId))?.poses?.includes(kind);
     });
   }
+  function receiptPose(event)
+  {
+    const fallback = selectedWeaponReactionFor(event, selectedProfile());
+    if (event.targetId !== combat.player.id) return fallback;
+    const stage = stageFor(fxCtx.anchorFor(event.targetId));
+    return stage?.reactionForHit ? stage.reactionForHit(event, fallback) : fallback;
+  }
   const fxCtx = {
     layer: $('.fx-layer'),
     figureAnimations: figureAnimationsEnabled(run),
     reactionForReceipt: event => {
       if (fxCtx.figureAnimations === false) return null;
-      const kind = selectedWeaponReactionFor(event, selectedProfile());
+      const kind = receiptPose(event);
       if (playbackCounterOrigins.has(event) && ['fully-defended','evade'].includes(kind)) return null;
       const stage = kind && stageFor(fxCtx.anchorFor(event.targetId));
       // dispatch(endTurn) resolves the whole enemy batch before its receipts are
@@ -556,7 +563,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       };
     },
     reactionTimingForReceipt: (event,speed) => {
-      const kind=selectedWeaponReactionFor(event,selectedProfile());
+      const kind=receiptPose(event);
       if(!kind || playbackCounterOrigins.has(event))return speed.reactionMs;
       const stage=stageFor(fxCtx.anchorFor(event.targetId));
       return stage?.reactionPoses?.includes(kind) ? stage.reactionTiming?.(kind,speed)?.totalMs || speed.reactionMs : speed.reactionMs;

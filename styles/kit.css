@@ -5607,8 +5607,9 @@ body.reduced-motion button.primary, body.reduced-motion .as-btn.primary { transi
 }
 :root .combat[data-layout='formation'] .combatant .sprite::before {
   content: ''; position: absolute; left: 50%; bottom: 0;
-  width: var(--floor-shadow-width, 70%); height: 8%; border-radius: 50%; transform: translate(-50%,50%);
-  background: var(--paint-kit-layoutFormationCombatantSpriteBeforeBackground,#0008); pointer-events: none; z-index: -1;
+  width: calc(var(--floor-shadow-width, 70%) * 1.38); height: 15%; border-radius: 50%; transform: translate(-50%,40%);
+  background: radial-gradient(ellipse, #0a0603ed, var(--paint-kit-layoutFormationCombatantSpriteBeforeBackground,#0008) 32%, transparent 72%);
+  pointer-events: none; z-index: -1;
 }
 .modal-foot-actions[data-action-count] {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);

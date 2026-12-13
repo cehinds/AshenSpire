@@ -1,5 +1,6 @@
 {
   "names": {
+    "streaming": "Combat loads current poses first and keeps the last available frame during a cold action",
     "weights": "Reaver equips the Score frame sets without leaking into other actors",
     "classes": "Rogue and Starseer use their own complete Score sets for each armour weight",
     "timing": "Score contact aligns with each existing game beat",
@@ -34,10 +35,16 @@
     "sweep",
     "cast",
     "react",
-    "defeated"
+    "defeated",
+    "hold-block",
+    "hold-attack",
+    "hold-smash",
+    "hold-sweep",
+    "hold-smash-alt",
+    "hold-cast"
   ],
-  "files": 360,
-  "frames": 276,
+  "files": 432,
+  "frames": 348,
   "folder": "assets-display/heroes/",
   "slash": "/",
   "separator": "-",
@@ -50,5 +57,30 @@
     "duration": 260,
     "end": 1100,
     "fallen": "defeated"
+  },
+  "guardTest": {
+    "name": "Defend raises guard once, loops every stance and reserves contact for a blocked attack",
+    "entryEnd": 249,
+    "cycle": 1680,
+    "tick": 140,
+    "action": "guard",
+    "guardStance": "defensive",
+    "contact": "fully-defended",
+    "block": "block",
+    "idle": "hold-block",
+    "targetId": "player",
+    "sourceId": "enemy",
+    "type": "damageDealt",
+    "amount": 8,
+    "stances": [
+      "defensive",
+      "offensive",
+      "casting",
+      "sweep",
+      "smash",
+      "counter"
+    ],
+    "frameCount": 12,
+    "defenseTime": 260
   }
 }

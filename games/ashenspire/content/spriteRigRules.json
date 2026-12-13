@@ -34,6 +34,14 @@
       "ready": "idle",
       "guard-brace": "block"
     },
+    "holdPrefix": "hold-",
+    "guard": {
+      "action": "block",
+      "entryFrames": 6,
+      "reaction": "fully-defended",
+      "player": "player",
+      "damage": "damageDealt"
+    },
     "extraTop": 210,
     "centerRatio": 0.5,
     "extraSide": 110,

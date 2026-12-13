@@ -26,6 +26,19 @@ function compile(group)
     };
 }
 
+/** Only an incoming attack fully absorbed by Block earns the contact animation. */
+export function ArmourReactionFor(event, fallback)
+{
+    const { guard } = ArmourClipRules;
+    if (event?.type === guard.damage && event.targetId === guard.player && event.isAttack === true
+        && event.sourceId && event.sourceId !== event.targetId && Number.isFinite(event.amount)
+        && event.blocked > 0 && event.amount === event.blocked)
+    {
+        return guard.reaction;
+    }
+    return fallback === guard.reaction ? null : fallback;
+}
+
 /** Select the Score groups matching the equipped body slot. */
 export function ArmourClipsFor(rig, classId, armourId = defaultArmour)
 {

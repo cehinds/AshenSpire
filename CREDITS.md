@@ -2,7 +2,7 @@
 
 ## Hero animation frames (2026-12-13)
 
-[Reaver, Rogue and Starseer](assets-display/heroes/) are original Blender renders made under Constantine Hinds’ direction from the project's character rigs. Each of the five outfits includes 276 animation frames and 84 reduced-flash alternatives. The renders contain no third-party game assets. No third-party license is claimed.
+[Reaver, Rogue and Starseer](assets-display/heroes/) are original Blender renders made under Constantine Hinds’ direction from the project's character rigs. Each of the five outfits includes 276 action frames, 72 stance idle frames and 84 reduced-flash alternatives. The renders contain no third-party game assets. No third-party license is claimed.
 
 ## Card effect component layers (2026-12-09)
 

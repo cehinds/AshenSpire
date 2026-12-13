@@ -1,7 +1,7 @@
 import { ArmourClipsFor, ArmourClipRules, SampleArmourClip } from '../model/armourClips.js';
 import { GetActorSpriteRig } from '../model/spriteRigOverrides.js';
 
-const { baseHeight, idle, defeated, reaction } = ArmourClipRules;
+const { baseHeight, idle, defeated, reaction, aliases, holdPrefix, guard } = ArmourClipRules;
 
 /** Keep a common body scale and ground point across the cropped Score Studio frames. */
 export function ArmourPlacement(sample, image, height, anchor, floor, rig)
@@ -43,39 +43,140 @@ export function CreateArmourPlayback(classId, armourId, load)
     let falling = false;
     let moving = false;
     let quiet = false;
+    let held = null;
+    let heldSince = 0;
 
-    async function preload()
+    const pending = new Map();
+    const primed = new Map();
+    let deferred = false;
+    let frozen = false;
+    let nextFrame = 0;
+    let waiting;
+
+    function fetchFrame(file)
     {
-        const tasks = [];
-        for (const { group } of clips.values())
+        if (images.has(file))
         {
-            for (const frame of group.frames)
+            return images.get(file);
+        }
+        if (!pending.has(file))
+        {
+            const task = load(file).then(image => { images.set(file, image); return image; })
+                .finally(() => pending.delete(file));
+            pending.set(file, task);
+        }
+        return pending.get(file);
+    }
+
+    // Previews can request the whole set. Live stages need only idle, the
+    // first pose of each action, guard entry and the precise impact frames.
+    function preload({ progressive = false } = {})
+    {
+        deferred = progressive;
+        primed.clear();
+        const tasks = [];
+        for (const [name, { group }] of clips)
+        {
+            group.frames.forEach((frame, index) =>
             {
-                const files = [frame.file, frame.quietFile].filter(Boolean);
-                for (const file of files)
+                if (!deferred || name === idle || !index || frame.isContact
+                    || (name === guard.action && index < guard.entryFrames)
+                    || (name === defeated && index === group.frames.length - 1))
                 {
-                    tasks.push(load(file).then(image => images.set(file, image)));
+                    tasks.push(fetchFrame(frame.file));
+                    if (frame.quietFile)
+                    {
+                        tasks.push(fetchFrame(frame.quietFile));
+                    }
                 }
-            }
+            });
         }
         return Promise.allSettled(tasks);
+    }
+
+    function source(frame)
+    {
+        return quiet && frame.quietFile ? frame.quietFile : frame.file;
     }
 
     function sample(action, progress, sequence)
     {
         const result = SampleArmourClip(clips, action, progress, sequence);
-        const file = quiet && result.frame.quietFile ? result.frame.quietFile : result.frame.file;
+        const { group } = result;
+        const { frames } = group;
+        if (deferred && !frozen && primed.get(group) !== quiet)
+        {
+            primed.set(group, quiet);
+            void Promise.allSettled(frames.map(frame => fetchFrame(source(frame))));
+        }
+        let frame = result.frame;
+        let file = source(frame);
+        waiting = pending.get(file);
+        if (!images.has(file) && deferred)
+        {
+            // Stay in this action while cold frames arrive. Never show a
+            // later impact early or use offsets from a different crop.
+            let index = frames.indexOf(frame);
+            while (index > 0 && !images.has(file))
+            {
+                frame = frames[--index];
+                file = source(frame);
+            }
+        }
         const image = images.get(file);
-        return image ? { ...result, image, file } : null;
+        return image ? { frame, group, image, file } : null;
+    }
+
+    function hold(action, now, freeze)
+    {
+        const name = aliases[action] ?? action;
+        const loop = clips.has(holdPrefix + name) ? holdPrefix + name : idle;
+        if (held !== loop)
+        {
+            held = loop;
+            heldSince = now;
+        }
+        moving = !freeze;
+        let age = Math.max(0, now - heldSince);
+        if (!freeze && name === guard.action && clips.has(name))
+        {
+            const entry = guardEntryMs();
+            if (age < entry)
+            {
+                return enterGuard(age / entry);
+            }
+            age -= entry;
+        }
+        const duration = clips.get(loop).duration;
+        const phase = age % duration;
+        const end = clips.get(loop).ends.find(time => time > phase);
+        nextFrame = now + (end - phase);
+        return sample(loop, freeze ? 0 : phase / duration);
+    }
+
+    function guardEntryMs()
+    {
+        const clip = clips.get(guard.action);
+        return clip.ends[guard.entryFrames - 1] ?? clip.contact ?? clip.duration;
+    }
+
+    function enterGuard(progress)
+    {
+        const clip = clips.get(guard.action);
+        const time = Math.min(progress * guardEntryMs(), guardEntryMs() - 1);
+        return sample(guard.action, time / clip.duration);
     }
 
     function read(state)
     {
         const { now, freeze, rest, playing, elapsed, bodyReaction, hurt, stance } = state;
         moving = false;
-        quiet = state.quiet || freeze;
+        nextFrame = 0;
+        frozen = freeze;
+        quiet = !!(state.quiet || freeze);
         if (rest === defeated)
         {
+            held = null;
             if (!falling)
             {
                 start = now;
@@ -90,8 +191,13 @@ export function CreateArmourPlayback(classId, armourId, load)
         start = null;
         if (bodyReaction)
         {
+            const kind = bodyReaction.kind;
+            if (kind !== guard.reaction && aliases[kind] === guard.action)
+            {
+                return hold(stance || rest, now, freeze);
+            }
             return sample(
-                bodyReaction.kind,
+                kind,
                 bodyReaction.elapsed / bodyReaction.duration,
                 bodyReaction.sequence,
             );
@@ -103,20 +209,27 @@ export function CreateArmourPlayback(classId, armourId, load)
         if (playing)
         {
             const { action, sequence, duration } = playing;
-            return sample(sequence.action || action, elapsed / duration, sequence);
+            const key = sequence.action || action;
+            if ((aliases[key] ?? key) === guard.action && clips.has(guard.action))
+            {
+                // A confirmed stance may arrive before the card's visual beat.
+                // Share its clock so the raise only plays once.
+                if ((aliases[stance || rest] ?? stance ?? rest) === guard.action)
+                {
+                    return hold(guard.action, now, freeze);
+                }
+                return enterGuard(elapsed / duration);
+            }
+            return sample(key, elapsed / duration, sequence);
         }
-        if (stance || rest !== idle)
-        {
-            return sample(stance || rest, 0);
-        }
-        moving = !freeze;
-        const duration = clips.get(idle).duration;
-        return sample(idle, freeze ? 0 : (now % duration) / duration);
+        return hold(stance || rest, now, freeze);
     }
     return {
         read,
         preload,
         readyPose: () => sample(idle, 0),
+        pendingFrame: () => waiting,
         moving: () => moving,
+        nextFrame: () => nextFrame,
     };
 }
